@@ -2091,7 +2091,8 @@ informativo senza vendor lock-in.
 - Garmin: prevista, non implementata (vedi DECISIONS §2).
 - Apple HealthKit e Android Health Connect: pilota Capacitor che legge passi degli ultimi sette
   giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,
-  disponibile in Connessioni solo quando `HEALTH_SYNC_ENABLED=true` (default falso). Il consenso si
+  disponibile in Connessioni solo quando `app.health.enabled` è vero (falso in `application.properties`, vero in
+  produzione dal 19/10; **[v4.252]** scritto in `application-prod.properties`, era la variabile `HEALTH_SYNC_ENABLED`). Il consenso si
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
   cancella la relativa sorgente. La lettura riparte da sé a ogni apertura dell'applicazione [v4.242] (era: se l'ultima
   era più vecchia di quindici minuti; resta un minuto di margine), sempre in primo piano; il comando manuale non guarda l'orologio.
@@ -3412,8 +3413,8 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 
 ## 9.2 Configurazione Spring AI
 
-- **ChatClient** con modello di default ~~`gpt-4o-mini`~~ `gpt-6-luna` (variabile `APP_AI_CHAT_MODEL`, cioè
-  `spring.ai.openai.chat.options.model`, sostituibile senza codice), `temperature 0.3`, `max_tokens 700`.
+- **ChatClient** con modello di default ~~`gpt-4o-mini`~~ `gpt-6-luna` (`spring.ai.openai.chat.options.model` in
+  `application.properties`, uguale in ogni ambiente; **[v4.252]** era la variabile `APP_AI_CHAT_MODEL`, sostituibile senza codice), `temperature 0.3`, `max_tokens 700`.
   **[v4.121]** Per un modello dalla famiglia gpt-5 in poi i 700 token escono come `max_completion_tokens`, e ogni
   chiamata dichiara il ragionamento `none` (`ModelParameters`).
 
@@ -3758,9 +3759,13 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | **Foto/giorno** | Lo stesso registro, con il proprio prefisso, sulla stessa finestra | 5 invii |
 | **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, dalla mezzanotte dell'atleta | 16 |
 | Processo | Semaforo LLM concorrenti | 20 |
-| Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate |
-| **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento per default (`AI_DAILY_PLATFORM_TOKEN_CAP`) |
+| Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate; **1000 in produzione** |
+| **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento fuori produzione; **10 milioni in produzione** |
 
+> **[v4.252] (2026-10-23)** La tabella diceva il valore del codice e «spento per default (`AI_DAILY_PLATFORM_TOKEN_CAP`)»:
+> i due tetti della piattaforma erano variabili di Railway, e quello in vigore si sapeva solo da lì. Da oggi i valori di
+> produzione stanno in `application-prod.properties` (DA-FARE §44), e `docs/prodotto/LIMITI.md` li confronta con il codice.
+>
 > **[v3.18] (2026-09-23)** La riga «Utente/giorno» diceva «dalla mezzanotte dell'atleta»: dalla V71
 > non è così, la finestra si apre alla prima chiamata dopo la scadenza della precedente (scan di
 > produzione S-075/S-084). Aggiunta la riga delle foto, che hanno una corsia loro da cinque invii e
@@ -4451,16 +4456,24 @@ mai pubblicata. Vedi [`OPERAZIONI.md §6`](../../OPERAZIONI.md).
 | Profilo | Uso | Differenze |
 |---|---|---|
 | `local` | Sviluppo | Importa `.env`, logging leggibile, Thymeleaf cache off, cookie non-Secure (niente TLS in locale) |
-| `prod` | Produzione/staging | Log JSON, cache on, cookie Secure, actuator segregato |
+| `prod` | Produzione/staging | Log JSON, cache on, cookie Secure, actuator segregato; **[v4.252]** i valori di produzione (`application-prod.properties`: i tetti della piattaforma, il pilota della Salute, l'origine pubblica, la cartella dei `.FIT`) |
 
 Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
-`OPENAI_API_KEY`, `APP_STORAGE_PATH` (**[v4.240]** le chiavi Strava sono uscite con Strava, il 19/10).
+`OPENAI_API_KEY` (**[v4.240]** le chiavi Strava sono uscite con Strava, il 19/10), e le email: `SUPPORT_EMAIL`,
+`AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`. **[v4.252]** Tutto il resto è nel repository: su Railway restano solo
+queste (`OPERAZIONI.md` §6.3).
 
 Le tre del database **non hanno default**: senza, l'applicazione si ferma durante l'avvio invece di
 partire contro un database che nessuno ha scelto. Sotto `local` arrivano da `.env`, che
 `application-local.properties` importa — ed è l'unico profilo che lo fa; su Railway sono variabili
 del servizio.
 
+> **[v4.252] (2026-10-23)** L'elenco diceva anche `APP_STORAGE_PATH`, che sensibile non è. Da oggi (DA-FARE §44, Luca:
+> *«tenere tutto su application properties, tranne le variabili sensibili»*, e *«le email rimangono su railway»*) i valori
+> di produzione che non lo sono stanno in `application-prod.properties`, letto solo con il profilo `prod`, e le variabili
+> che li portavano su Railway si tolgono: `TheProductionFileHoldsNothingSecretTest` rifiuta in quel file una chiave, una
+> password, un'email o una variabile.
+>
 > **[v1.3] (2026-09-17)** L'elenco citava `APP_AI_DAILY_BUDGET_EUR`, che non esiste in nessun file
 > del progetto: il tetto di spesa è a chiamate e non a euro, e si chiama `app.ai.daily-*-cap`. Ed è
 > qui che si vede il difetto di una variabile elencata e mai cablata — si legge come una manopola,

@@ -188,6 +188,6 @@ class TheNightWritesEveryHabitTest {
                 .contains("@Scheduled(cron = \"${app.ai.insight-cron}\", zone = \"Europe/Rome\")");
         assertThat(Files.readString(
                         Path.of("src/main/resources/application.properties"), StandardCharsets.UTF_8))
-                .contains("app.ai.insight-cron=${APP_AI_INSIGHT_CRON:0 0 3 * * *}");
+                .contains("app.ai.insight-cron=0 0 3 * * *");
     }
 }

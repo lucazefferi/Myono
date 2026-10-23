@@ -9,7 +9,7 @@ import java.util.List;
  * account di {@code AI_CONTEXT_ACCOUNTS} (04/10, Luca: «un conteggio nel menu laterale di token giornalieri
  * spesi e token mensili spesi, ovviamente calcolando anche il costo»).
  *
- * @param model     il modello che risponde in chat adesso ({@code APP_AI_CHAT_MODEL})
+ * @param model     il modello che risponde in chat adesso ({@code spring.ai.openai.chat.options.model})
  * @param mine      le chiamate di chi guarda
  * @param all       quelle di tutti gli utenti, cioè quello che finisce in fattura
  * @param pricesOf  il giorno in cui i prezzi e il cambio sono stati letti

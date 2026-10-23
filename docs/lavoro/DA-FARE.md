@@ -240,7 +240,7 @@ firmati elencata in `docs/prodotto/APP-MOBILE.md`.
 
 **Cosa fare.** Nell'ordine: generare il keystore e metterlo dove stanno gli altri segreti del
 deploy; fare una release firmata; poi la matrice salute, poi
-`HEALTH_SYNC_ENABLED=true` su staging, poi la sottomissione.
+`app.health.enabled=true` su staging, poi la sottomissione.
 
 **Se non si fa.** Il pilota resta quello che è: un contenitore che funziona, con la manopola spenta
 e nessuno che possa installarlo se non compilandolo. Non è uno stato pericoloso — è solo uno stato
@@ -1776,10 +1776,8 @@ le voci dopo S6-D21 marcate «dopo le verifiche» vengono dalle quattro verifich
   stesso testo ed è di pochi secondi fa, si ridà il filo senza chiamare (la query c'è già); per le note un
   confronto esatto sul testo. *Se non si fa:* chi usa l'app senza script e tocca due volte paga due domande (e
   consuma due delle 25).
-- **Il valore del tetto di piattaforma su Railway** (per **Luca**): il codice ha `2000` di default
-  (`AI_DAILY_PLATFORM_CALL_CAP`); `OPERAZIONI.md` (S-007) dice che il 23/09 su Railway è stato messo a `1000`, e
-  `MODELLO.md` §8 lo scriveva come il valore del codice. Adesso i documenti dicono il default e rimandano qui.
-  *Se non si fa:* i documenti non dicono quanto vale oggi in produzione, e chi lo cerca apre Railway.
+- ~~**Il valore del tetto di piattaforma su Railway**~~ (per **Luca**): chiusa il 23/10. Luca ha confermato `1000`, e da
+  quel giorno il valore sta in `application-prod.properties` invece che su Railway (§44).
 - ~~**«No» su una proposta sparita fra il controllo e l'annullamento**~~: corretta il 27/09, e non era solo il «No».
   Questa voce diceva «niente si scrive»: si scrivevano due righe per sempre, e con il «Sì» doppio senza script la
   frase era «Non ho potuto applicare la proposta. Chiedimi di prepararla di nuovo.» sotto una proposta appena
@@ -2220,7 +2218,7 @@ voci sono in `docs/lavoro/SCAN-PRODUZIONE.md`.
   coach a tutti per 24 ore. La proposta: contare anche i token di ogni atleta nella sua finestra, in `AiBudgetGuard`,
   con lo stesso messaggio degli altri tetti. **Due numeri da decidere (Luca)**: il tetto per atleta (proposta **1
   milione di token al giorno**: più di quattro volte l'uso tipico di ~230.000, al più ~0,20 € al giorno per atleta), e
-  il fusibile di piattaforma (`AI_DAILY_PLATFORM_TOKEN_CAP`, oggi 10 milioni, che regge ~40-50 atleti attivi; 30
+  il fusibile di piattaforma (`app.ai.daily-platform-token-cap`, oggi 10 milioni, che regge ~40-50 atleti attivi; 30
   milioni ~130, 100 milioni ~430). *Se non si fa:* con pochi atleti nessun effetto; aprendo la beta, il coach si spegne
   per tutti a metà giornata appena gli attivi passano i 40-50, o prima se un'atleta lo usa molto.
 - **S-252**: il secondo controllo della settimana proposta e della scheda di palestra parte dopo che la chiamata ha
@@ -2289,7 +2287,7 @@ per tre ragioni:
 - **Un elenco chiuso di azioni**, non istruzioni in testo libero «per il backend»; un eventuale moltiplicatore d'intensità limitato dal
   server, e **mai sopra 1** deciso dal modello.
 - **Una proposta, non una modifica**: la seduta cambia se l'atleta la accetta, come le altre proposte del coach.
-- **Più avanti** HRV, frequenza a riposo e passo, quando arrivano davvero (Apple Salute, §22; `HEALTH_SYNC_ENABLED`), con soglie scelte
+- **Più avanti** HRV, frequenza a riposo e passo, quando arrivano davvero (Apple Salute, §22; `app.health.enabled`), con soglie scelte
   da Davide su dati veri.
 
 **Cosa serve prima.** Le soglie e le regole di Davide (come per la §21); e una decisione di Luca su quando gira (ogni sera, o
@@ -3145,34 +3143,32 @@ dal telefono al primo consenso: l'informativa va riletta.
 **Se non si fa.** La pagina si riempie da sola, una settimana alla volta; chi ha appena collegato il telefono vede una
 curva corta.
 
-## 44. I valori di produzione nel file, non su Railway — *deciso (23/10), aspetta il connettore di Railway*
+## 44. ~~I valori di produzione nel file, non su Railway~~ — *fatta (23/10), tranne togliere le otto variabili da Railway*
 
-**Cos'è.** Luca, 23/10: *«Ma non posso tenere tutto su application properties? Tranne le variabili sensibili che invece
-vanno messe nel server?»*, e poi *«procedi, elimina le variabili non più usate su railway»*. Oggi i tetti, il modello e gli
-interruttori di produzione sono variabili su Railway che scavalcano il valore del codice: `LIMITI.md` dice «2000 nel
-codice, 1000 in produzione», e il modello in uso (`APP_AI_CHAT_MODEL`) si sa solo leggendo Railway.
+**Cos'era.** Luca, 23/10: *«Ma non posso tenere tutto su application properties? Tranne le variabili sensibili che invece
+vanno messe nel server?»*, e poi *«procedi, elimina le variabili non più usate su railway»*. I tetti, il modello e gli
+interruttori di produzione erano variabili su Railway che scavalcavano il valore del codice.
 
-**Cosa si fa.**
-- I valori di produzione **scritti fissi** in `application-prod.properties` (letto solo con il profilo `prod`, che mette il
-  `Dockerfile`), senza la forma `${VARIABILE:valore}`: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`,
-  `APP_AI_CHAT_MODEL`, `HEALTH_SYNC_ENABLED`, `APP_PUBLIC_BASE_URL`, `APP_AI_INSIGHT_CRON`, `APP_SLOW_REQUEST_MS`,
-  `APP_STORAGE_PATH`, `SUPPORT_EMAIL` (l'indirizzo di assistenza è dell'attività, non di una persona). La variabile d'emergenza
-  non serve: una variabile su Railway riavvia il servizio come un commit, qualche minuto di differenza (Luca: *«in ogni caso
-  devo fare un deploy»*).
-- **Restano su Railway**: `OPENAI_API_KEY`, `DB_PASSWORD`, `DB_URL`, `DB_USER` (riferimenti al servizio Postgres),
-  `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS` (email di persone: mai nel repository), e le `RAILWAY_*`.
-- Una prova rifiuta in quel file una chiave, una password o un'email di persona; `TheLimitsPageIsCurrentTest` legge anche
-  i valori di produzione, e la colonna «Produzione» di `LIMITI.md` diventa una fonte del codice.
-- `OPERAZIONI.md` §6.3 dice cosa sta sul server e cosa nel file.
-- **I valori si leggono da Railway, non si indovinano**; dopo il deploy `SUCCESS`, le variabili spostate si tolgono da
-  Railway (Luca l'ha chiesto: *«elimina le variabili non più usate»*). Finché ci sono non fanno niente, perché il file non le
-  legge più.
+**Fatto il 23/10** (`docs/DECISIONI.md` 2026-10-23 (11)). I valori sono stati letti da Railway con quello che il
+connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti a Luca: 1000 chiamate confermato, e
+`SUPPORT_EMAIL` resta su Railway (*«Ma non avevamo detto che le email rimangono su railway?»*).
+- `application-prod.properties` scrive fissi i cinque valori che in produzione sono diversi (le 1000 chiamate, i 10
+  milioni di token, il pilota della Salute acceso, `https://www.hybrx.it`, `/data/fit`); il modello, l'orario della notte
+  e la soglia delle richieste lente, uguali al codice, stanno in `application.properties`.
+- Su Railway restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email (`SUPPORT_EMAIL`,
+  `AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
+- `TheProductionFileHoldsNothingSecretTest` rifiuta nel file di produzione una chiave, una password, un'email o una
+  variabile; `TheLimitsPageIsCurrentTest` legge la colonna «Produzione» di `LIMITI.md` come la legge la produzione.
+- `OPERAZIONI.md` §6.3 dice cosa sta sul server e cosa nei due file.
 
-**Perché non è fatto.** Il connettore di Railway non era nella sessione del 23/10: va collegato su claude.ai e si vede solo
-in una sessione aperta dopo.
+**Cosa resta, a Luca.** Togliere dal servizio `Hybrx` le otto variabili spostate: `AI_DAILY_PLATFORM_CALL_CAP`,
+`AI_DAILY_PLATFORM_TOKEN_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`, `APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS`,
+`APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED` (`OPERAZIONI.md` §6.3bis). Il connettore di Railway elenca le variabili ma non
+ne cancella una, e l'agente di Railway era senza quota. **Non è vero che finché ci sono non fanno niente**, come diceva
+questa voce: le quattro `APP_*` hanno il nome di una proprietà, e Spring le legge ancora al posto dei file.
 
-**Se non si fa.** Due posti per lo stesso valore, e una variabile dimenticata su Railway che cambia il comportamento senza
-che il codice lo dica.
+**Se non si fa.** Con gli stessi valori dei file non cambia niente oggi; ma chi cambiasse una delle quattro `APP_*` su
+Railway cambierebbe la produzione senza che il repository lo dica, che è quello che questa voce toglieva.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -3205,7 +3201,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10, il 5 il 15/10 (con l'app nuova); il lotto 3, Hyrox, è il prossimo |
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
-| **§44** | I valori di produzione nel file, non su Railway | tetti, modello e interruttori fissi in `application-prod.properties`; su Railway solo segreti, database ed email; poi via le variabili spostate | il connettore di Railway in una sessione nuova | deciso (23/10), in attesa |
+| **§44** | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email. **Resta:** togliere da Railway le otto variabili spostate | Luca (un clic per variabile) | fatta (23/10), tranne Railway |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
@@ -3376,8 +3372,8 @@ Con centinaia che aprono la home più volte al giorno è il carico principale de
 ### 13.8 Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) — *da fare*
 
 **Cos'è.** Il tetto giornaliero delle chiamate al modello per tutta la piattaforma è
-`AI_DAILY_PLATFORM_CALL_CAP`: 2000 di default nel codice, 1000 messo su Railway il 23/09 (S-007), e quanto vale
-oggi è da confermare con Luca (§23, taglio 7). Al 100% il coach risponde «riprova più tardi» a tutti gli atleti, e
+`app.ai.daily-platform-call-cap`: 1000 in produzione dal 23/09 (S-007), confermato da Luca il 23/10 e scritto da quel
+giorno in `application-prod.properties` (§44); 2000 fuori produzione. Al 100% il coach risponde «riprova più tardi» a tutti gli atleti, e
 oggi nessuno lo sa finché qualcuno non se ne lamenta. L'avviso è **per noi sviluppatori, mai per
 l'atleta**: l'atleta al tetto legge il solito messaggio, e il tetto della piattaforma non è affar suo.
 Con dieci atleti all'80% non si arriva a meno di un difetto - un ciclo che chiama il modello - ed è

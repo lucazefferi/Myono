@@ -39,7 +39,8 @@ fuori da Hyrox, al più 20 blocchi) e **riempie il passo «Scheda» senza salvar
 con gli stessi controlli di una scritta a mano. «Me la scrive Hybrx» per questi sport è «A breve»: il modello non scrive
 ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi.
 
-**Il modello è uno per tutte**, `APP_AI_CHAT_MODEL`: dal 05/10 `gpt-6-luna`, **senza ragionamento** (`none`). Risponde
+**Il modello è uno per tutte**, `spring.ai.openai.chat.options.model` in `application.properties` (fino al 23/10 la
+variabile `APP_AI_CHAT_MODEL` su Railway): dal 05/10 `gpt-6-luna`, **senza ragionamento** (`none`). Risponde
 subito, come faceva `gpt-4.1-mini`, senza la «brutta copia» nascosta che un modello che ragiona scrive prima della
 risposta: a `medium`, sulla strada che usa Spring AI 1.1.8, la chat perderebbe gli strumenti, e i tetti delle risposte
 sono fatti per un modello che non ragiona. I parametri della chiamata li adatta al modello `ModelParameters`, in un punto
@@ -941,9 +942,9 @@ riunione di notte lo toglie anche dalle note scritte dall'applicazione che resta
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una
 finestra di circa un giorno per atleta, 20 chiamate contemporanee in tutto (e al più 8 dello stesso
 atleta, scan S-216), e un tetto giornaliero
-per tutta la piattaforma (`AI_DAILY_PLATFORM_CALL_CAP`: il default del codice è **2000**; su Railway è stato
-messo a 1000 il 23/09 per la beta, e il valore di oggi va chiesto a Luca - DA-FARE §23, `OPERAZIONI.md` §8;
-fino al 26/09 qui c'era scritto «oggi 1000» come fosse il codice). Foto, commenti della home,
+per tutta la piattaforma (`app.ai.daily-platform-call-cap`: **1000** in produzione dal 23/09, confermato da Luca il 23/10 e
+scritto da quel giorno in `application-prod.properties`; 2000 fuori produzione - `OPERAZIONI.md` §6.3 e §8,
+`docs/prodotto/LIMITI.md`; fino al 26/09 qui c'era scritto «oggi 1000» come fosse il codice). Foto, commenti della home,
 lettura delle note e il lavoro che nessuno ha chiesto in quel momento (la compattazione della notte, la
 lettura dei carichi degli esercizi; l'analisi notturna dal 03/10 non chiama più il modello) hanno corsie loro e non consumano le 25 domande;
 il lavoro notturno prende al più il 30% del tetto di piattaforma, così la notte non spende il giorno

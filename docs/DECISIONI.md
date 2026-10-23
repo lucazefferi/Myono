@@ -707,6 +707,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-18 (1) — Spring Boot 4 e Spring AI 2: la migrazione, e le tre cose che cambiavano senza un errore
 
 - 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
+- 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
 - 1. Deliberate deviations
@@ -36220,3 +36221,64 @@ rompendo apposta il controller.
 *Non fatto, e scritto:* i dolori aperti si leggono ancora due volte («Come va?» e l'impronta del coach), gli obiettivi una
 terza per la pagina, e l'account in sei transazioni diverse. Ognuna chiede di passare un valore attraverso un servizio in
 più: si fa quando una carta nuova ne avrà bisogno.
+
+## 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
+
+Luca, 23/10, dopo la pagina dei limiti: *«Ma non posso tenere tutto su application properties? Tranne le variabili
+sensibili che invece vanno messe nel server?»*, poi *«procedi, elimina le variabili non più usate su railway»* (DA-FARE
+§44); e lo stesso giorno, alla domanda su che indirizzo ci fosse in `SUPPORT_EMAIL`: *«Ma non avevamo detto che le email
+rimangono su railway?»*.
+
+**Cosa non andava.** I tetti della piattaforma, il modello e gli interruttori erano variabili di Railway che scavalcavano
+il valore del codice. `docs/prodotto/LIMITI.md` diceva «2000 nel codice, 1000 in produzione», il modello in uso si sapeva
+solo aprendo Railway, e il tetto delle chiamate era «da confermare con Luca» dal 26/09 perché nessun file del repository
+lo diceva. Due posti per lo stesso valore, e quello che decideva era il meno visibile.
+
+**Cosa si fa.**
+- `application-prod.properties`, letto solo con il profilo `prod` che mette il `Dockerfile`, scrive fissi i cinque
+  valori che in produzione sono diversi: 1000 chiamate al modello in 24 ore, 10 milioni di token, il pilota della Salute
+  acceso, l'origine pubblica `https://www.hybrx.it`, la cartella `/data/fit`.
+- Il modello (`gpt-6-luna`), l'orario della notte (le 03:00) e la soglia delle richieste lente (2000 ms) erano su Railway
+  con lo stesso valore del codice: stanno in `application.properties`, uguali ovunque, e cambiarli è una riga.
+- Le otto proprietà non leggono più una variabile: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`,
+  `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`, `APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS`, `APP_STORAGE_PATH` e
+  `HEALTH_SYNC_ENABLED` escono da `application.properties`, da `.env.example` e dalle tabelle di `OPERAZIONI.md` §6.3. In
+  locale una proprietà si scrive in `.env` con il suo nome (`app.health.enabled=true`): Spring lo legge come un file di
+  proprietà.
+- Su Railway restano `OPENAI_API_KEY`, il database (`DB_URL`, `DB_USER`, `DB_PASSWORD`, riferimenti al servizio
+  Postgres), le tre email (`SUPPORT_EMAIL`, `AI_UNLIMITED_ACCOUNTS`, `AI_CONTEXT_ACCOUNTS`) e le `RAILWAY_*`.
+  **`SUPPORT_EMAIL` resta lì**: la §44 la spostava perché è l'indirizzo dell'attività e non di una persona, e Luca ha
+  ricordato la regola, le email stanno sul server.
+
+**I valori si sono letti, non indovinati.** Il connettore di Railway, presente in questa sessione, dà i nomi delle
+variabili ma non i valori, e l'agente di Railway aveva finito la quota. Quindi, uno per uno: il modello dalla riga d'avvio
+(`Model gpt-6-luna: reasoning medium…`, letta il 23/10); il pilota dalle richieste del telefono a `/api/health/workouts`,
+che rispondono 200 (spento sarebbero 404); l'origine dal dominio del servizio, `www.hybrx.it`; l'orario della notte dal
+lavoro delle abitudini, alle 01:00 UTC ogni giorno, cioè le 03:00 di Roma; la soglia dai log di sette giorni, dove la
+richiesta lenta più breve è di 2015 ms e una da 1913 ms non è registrata; la cartella dall'immagine, l'unica in cui
+l'applicazione può scrivere; i 10 milioni di token confermati da Luca lo stesso giorno (2026-10-23 (9)); e le 1000
+chiamate chieste a Luca, che le ha confermate.
+
+**E una frase della §44 era sbagliata.** «Finché ci sono non fanno niente, perché il file non le legge più» vale per
+quattro delle otto. Spring legge una variabile d'ambiente anche sotto il nome della proprietà scritto in maiuscolo con i
+trattini bassi (`APP_STORAGE_PATH` è `app.storage.path`), e l'ambiente viene prima di ogni file: `APP_STORAGE_PATH`,
+`APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS` e `APP_AI_INSIGHT_CRON` continuano a decidere finché stanno su Railway.
+Provato su Spring Boot 4.1.1 prima di scriverlo. Hanno gli stessi valori dei file, quindi non cambia niente, ma il
+secondo posto c'è ancora: per questo si tolgono, e su Railway non si mette una variabile con il nome di una proprietà.
+
+**Le prove.** `TheProductionFileHoldsNothingSecretTest` rifiuta in `application-prod.properties` una chiave, una password,
+un'email (anche in un commento) o un valore letto da una variabile, e una proprietà `app.*` che `application.properties`
+non ha o che lì legge ancora una variabile; una prova a parte dà alla guardia ogni forma che promette di vedere.
+`TheLimitsPageIsCurrentTest` legge la colonna «Produzione» di `LIMITI.md` con Spring Boot e il profilo `prod`, come la
+legge la produzione. Viste fallire: una chiave scritta male nel file di produzione (rosse tutte e due), un'email e una
+variabile nel file, il file comune che legge ancora `HEALTH_SYNC_ENABLED`, un tetto cambiato senza la pagina.
+
+*Non fatto, di proposito:*
+- **Le altre variabili che il codice legge** (`AI_SECOND_CHECK_ENABLED`, `APP_AI_REASONING`, `PLAN_GENERATOR_ENABLED`, i
+  tetti per atleta e il resto della tabella delle variabili «quasi mai impostate») restano variabili: su Railway non ci
+  sono, il valore in vigore è quello di `application.properties`, e alcune sono un interruttore d'emergenza. Il giorno
+  che una servisse diversa in produzione, il valore va in `application-prod.properties`, non su Railway.
+- **Una variabile d'emergenza per i valori spostati**: non serve, una variabile su Railway riavvia il servizio come un
+  commit (Luca: *«in ogni caso devo fare un deploy»*).
+- **Togliere le otto variabili da Railway**: il connettore elenca le variabili ma non ha un comando per cancellarne una, e
+  l'agente di Railway era senza quota. È un clic per variabile nel pannello (`OPERAZIONI.md` §6.3bis).

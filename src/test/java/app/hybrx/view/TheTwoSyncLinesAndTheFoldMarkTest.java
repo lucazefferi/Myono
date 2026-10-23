@@ -59,7 +59,7 @@ class TheTwoSyncLinesAndTheFoldMarkTest {
     }
 
     /**
-     * <b>Niente riga con il pilota spento.</b> Con {@code HEALTH_SYNC_ENABLED} a false la lettura dal
+     * <b>Niente riga con il pilota spento.</b> Con {@code app.health.enabled} a false la lettura dal
      * telefono non esiste per quel deploy, e una riga che invita a collegarla sarebbe una funzione
      * presentata come disponibile quando non lo è — la stessa regola scritta per gli abbonamenti.
      */

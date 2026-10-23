@@ -475,7 +475,7 @@ class AvailableInTheAppTest {
 
     /** E con il flag spento non c'è né l'una né l'altra: una sola manopola, nessuno stato a metà. */
     @Test
-    @DisplayName("con HEALTH_SYNC_ENABLED falso la carta non esiste per nessuno dei due")
+    @DisplayName("con app.health.enabled falso la carta non esiste per nessuno dei due")
     void theFlagClosesBothHalves() {
         for (boolean insideTheApp : new boolean[] {false, true}) {
             String page = render(context -> {

@@ -21,7 +21,8 @@ import org.springframework.ai.openai.OpenAiChatOptions;
  * <p><b>Cosa fa.</b> Per un modello nuovo, su Chat Completions, ogni chiamata dichiara il ragionamento {@code none}: è
  * il livello a cui la chat tiene i suoi strumenti e ogni superficie la sua temperatura. Il tetto che il chiamante scrive
  * con {@code maxTokens} esce come {@code max_completion_tokens}, con lo stesso numero. Per {@code gpt-4.1-mini} e
- * {@code gpt-4o-mini} il modello esce da qui com'era, e tornare indietro resta un cambio di {@code APP_AI_CHAT_MODEL}.
+ * {@code gpt-4o-mini} il modello esce da qui com'era, e tornare indietro resta il cambio di una riga
+ * ({@code spring.ai.openai.chat.options.model} in {@code application.properties}; una variabile di Railway fino al 23/10).
  *
  * <p><b>E dal 16/10 sceglie la strada</b> (DA-FARE §34, Luca: <i>«Fai punto 34»</i>). Con un livello di ragionamento
  * configurato ({@code APP_AI_REASONING}, {@code medium} di default) una chiamata che chiede almeno {@link #SHORTEST_THAT_REASONS}

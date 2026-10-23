@@ -88,7 +88,7 @@ The following self-service controls remain:
   `.FIT` being imported or a phone upload half way through finishes and goes with the account (it was a
   deadlock, and the account stayed); the files on disk go **after** the commit.
   **If the `SECURITY` log says `Files left on disk after an erasure userId=…`**, the rows are gone and that
-  athlete's folder could not be removed: delete `APP_STORAGE_PATH/<userId>/` by hand. The same line comes from
+  athlete's folder could not be removed: delete `/data/fit/<userId>/` (`app.storage.path`) by hand. The same line comes from
   the reset;
 - erase recorded history while keeping the account/profile after password confirmation. It clears
   every table of recorded history - the list is `AccountResetRepository`'s, and a test checks it
@@ -355,8 +355,8 @@ one of the columns: the previous deploy keeps serving, and the object is what to
 **`V112__a_consent_says_to_which_text.sql`** adds two columns to `health_consents`: `text_version
 NOT NULL DEFAULT 1`, which is a catalogue change and rewrites nothing, and `renewed_at`, nullable.
 Every consent already there becomes version 1, the text that said steps and sleep did not reach the
-AI coach (scan S-130). **What the athletes see after the deploy**, only with `HEALTH_SYNC_ENABLED`
-on: whoever had consented is asked again on the Connections card, the reading on opening waits for
+AI coach (scan S-130). **What the athletes see after the deploy**, only with the pilot
+(`app.health.enabled`) on: whoever had consented is asked again on the Connections card, the reading on opening waits for
 the answer, and until then their steps and sleep are not in the coach's prompt. Nothing is deleted,
 and nobody needs to do anything by hand.
 
@@ -1038,7 +1038,7 @@ scritture. **Annullare**: un'immagine di prima la ignora. Niente da fare su Rail
 
 ### 6.2 Uploaded files: no volume
 
-`.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
+`.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and
 deleted as soon as the import job ends. No volume is needed, and none should be mounted just in case:
 a volume would keep nothing, because nothing is left to keep.
 
@@ -1046,58 +1046,97 @@ a volume would keep nothing, because nothing is left to keep.
 > the originals are lost at every deploy. Nothing re-reads an original after the import, and since
 > 2026-09-23 an import that failed - for instance because its file was lost during a deploy - no
 > longer blocks uploading the same file again. **Decided on 2026-09-23: no volume.** Each file is
-> deleted as soon as its import job ends (`docs/lavoro/DA-FARE.md` §13.3), so `APP_STORAGE_PATH` only
+> deleted as soon as its import job ends (`docs/lavoro/DA-FARE.md` §13.3), so `app.storage.path` only
 > holds files for the few seconds between upload and import. A deploy in that window can still lose a
 > file; the athlete sees a failed import and uploads it again.
 
 ### 6.3 Application variables
 
-Typical Railway application variables:
+**Since 2026-10-23 production's values are in the repository, and Railway holds only what must not be**
+(DA-FARE §44). Luca: *«Ma non posso tenere tutto su application properties? Tranne le variabili sensibili che invece
+vanno messe nel server?»*, and the same day *«le email rimangono su railway»*. Until then the platform ceilings, the
+model and the switches were Railway variables overriding the code: `docs/prodotto/LIMITI.md` said «2000 in the code,
+1000 in production», and the value in force was known only by opening Railway. A change is now a commit and a deploy;
+a variable restarted the service just the same, so the only thing given up is the second place.
+
+**On Railway** (service `Hybrx`, Variables tab), the keys, the database and the emails:
 
 | Variable | Value / purpose |
 | --- | --- |
 | `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
 | `DB_USER` | `${{Postgres.PGUSER}}` |
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
-| `APP_STORAGE_PATH` | `/data/fit` |
 | `OPENAI_API_KEY` | OpenAI provider key |
-| `SPRING_PROFILES_ACTIVE` | `prod` |
-| `SUPPORT_EMAIL` | reachable support address |
-| `PRIVACY_EMAIL` | Optional, `info@hybrx.it` by default (27/09/2026, taglio 9). The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
-| `HEALTH_SYNC_ENABLED` | `false` by default. **Set to `true` in production on 2026-10-19** (Luca, *«attiva health»*), for the first TestFlight testers and before the signed-device matrix: DECISIONI 2026-10-19 (11). The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. **Except the erasure** (27/09/2026, taglio 9): «Elimina i dati importati» on `/connections` and its route work with the pilot off too, so an athlete who synced before it was closed can still withdraw the consent and erase what the phone sent. |
-| `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`) |
-| `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
-| `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. **Set in production to `10000000` on 2026-09-24** (scan S-006): a fuse, to be checked against the busiest day after a week. See *A call is not a call* below. |
-| `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
+| `SUPPORT_EMAIL` | Reachable support address, set by Luca on 2026-10-03 (scan S-243). An email, so on Railway and not in the repository. |
+| `AI_UNLIMITED_ACCOUNTS` | Optional comma-separated developer/test accounts, exempt from the per-athlete caps (§8). |
 | `AI_CONTEXT_ACCOUNTS` | Empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
-| `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
-| `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
-| `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
-| `APP_PUBLIC_BASE_URL` | The public origin, no trailing path: `https://www.hybrx.it`. **Set it in production.** The application cannot infer it behind Railway's proxy, and two things read it: `ForwardedHeaderHygieneFilter` believes an `X-Forwarded-Host` only when it names this host (§12, scan S-111), and `StaleVisit` recognises a form sent from this origin. Empty means neither is believed, which is safe and leaves redirects on the `Host` header alone. |
-| `AI_DAILY_PLATFORM_CALL_CAP` | **The value on Railway is Luca's to confirm** (26/09): S-007 below says it was set to `1000` on 2026-09-23 for the beta, and `docs/prodotto/MODELLO.md` §8 had written that number as if it were the code's - the documents now say the code's default and ask (DA-FARE §23). `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
-| `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
-| `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
+| `RAILWAY_*` | Injected by Railway; `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` is set by hand (§6.4). |
+
+`SPRING_PROFILES_ACTIVE=prod` is not a Railway variable: the image sets it (`Dockerfile`), and with it Spring reads
+`application-prod.properties`.
+
+**In `application-prod.properties`**, what production does differently from `application.properties`:
+
+| Property | Production | Elsewhere | Purpose |
+| --- | --- | --- | --- |
+| `app.ai.daily-platform-call-cap` | `1000` | `2000` | The whole deployment's AI calls in 24 hours. `1000` since 2026-09-23 for the beta (S-007 below), **confirmed by Luca on 2026-10-23**; a Railway variable, `AI_DAILY_PLATFORM_CALL_CAP`, until that day. At about 15 ledger rows per active athlete a day it runs out near **65 active athletes** (130 at `2000`), and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with the token ceiling (scan S-007); `0` switches it off. |
+| `app.ai.daily-platform-token-cap` | `10000000` | `0` (off) | The whole deployment's ceiling for a day **counted in tokens**: a fuse at ten million since 2026-09-24 (scan S-006), **kept there by Luca on 2026-10-23**, to be raised when the active athletes approach forty. See *A call is not a call* below. |
+| `app.health.enabled` | `true` | `false` | The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. **On in production since 2026-10-19** (Luca, *«attiva health»*), for the first TestFlight testers and before the signed-device matrix: DECISIONI 2026-10-19 (11). **Except the erasure** (27/09/2026, taglio 9): «Elimina i dati importati» on `/connections` and its route work with the pilot off too, so an athlete who synced before it was closed can still withdraw the consent and erase what the phone sent. |
+| `app.public-base-url` | `https://www.hybrx.it` | empty | The public origin, no trailing path. The application cannot infer it behind Railway's proxy, and two things read it: `ForwardedHeaderHygieneFilter` believes an `X-Forwarded-Host` only when it names this host (§12, scan S-111), and `StaleVisit` recognises a form sent from this origin. Empty means neither is believed, which is safe and leaves redirects on the `Host` header alone. |
+| `app.storage.path` | `/data/fit` | `./data/fit` | Where a `.FIT` waits for its import (§6.2): the folder the image creates and gives to the user the application runs as. |
+
+`TheProductionFileHoldsNothingSecretTest` refuses in that file a key, a password, an email or a value read from a
+variable, and a property that `application.properties` does not have (a misspelt key would change nothing, silently);
+`TheLimitsPageIsCurrentTest` reads the file through Spring Boot with the `prod` profile and holds `LIMITI.md` to it.
+
+**In `application.properties`, the same everywhere** (Railway variables until 2026-10-23, with these same values):
+
+- **The model**, `spring.ai.openai.chat.options.model=gpt-6-luna` (`APP_AI_CHAT_MODEL` until 2026-10-23): one for the
+  chat, the photos, the cards and the second check, `gpt-6-luna` since 2026-10-05 (DECISIONI 2026-10-05 (18)). The code
+  writes the parameters for the model it finds (`ModelParameters`): `gpt-4.1-mini` and `gpt-4o-mini` get the request
+  they always had, so **going back is that line and a deploy**, if the log shows the model refusing calls (a 400 that
+  names `temperature`, `max_completion_tokens` or `reasoning_effort`, and every AI feature failing for everybody).
+  Changing it changes the bill per call (§8) - redo the arithmetic first. Reasoning is not this line: it is
+  `APP_AI_REASONING`, below.
+- **The night's schedule**, `app.ai.insight-cron=0 0 3 * * *`: when the nightly habits run, in `Europe/Rome` (the
+  annotation's zone, not the server's). Spring cron, six fields.
+- **The slow-request threshold**, `app.slow-request-ms=2000`: a request slower than this is logged as slow, with its
+  path and duration. Lowering it to see production's real times (DECISIONI 2026-10-02) is a commit.
+
+**A variable named after a property still wins over both files.** Spring reads `APP_STORAGE_PATH` as
+`app.storage.path` - upper case, dots and dashes as underscores - and the environment comes before every file (checked
+on 2026-10-23 on Spring Boot 4.1.1). So while they are on Railway, `APP_STORAGE_PATH`, `APP_PUBLIC_BASE_URL`,
+`APP_SLOW_REQUEST_MS` and `APP_AI_INSIGHT_CRON` still decide, with the same values as the files: nothing changes, but
+the second place is still there. The other four - `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`,
+`APP_AI_CHAT_MODEL`, `HEALTH_SYNC_ENABLED` - are read by nothing any more. **All eight are deleted from Railway** after
+the deploy of 2026-10-23 (§6.3bis). And no variable named after a property goes on Railway: it would be the second
+place again, and one nothing in the repository mentions.
 
 Read by the application and **almost never set**: each has a default that is the right value in
-production. They are here because a variable only the code knows about is found in the wrong place on
-the day it is needed (scan S-036); `EveryVariableIsDocumentedTest` keeps this table, `.env.example`
-and `application.properties` in step.
+production, and the switches are there for an emergency. They are here because a variable only the code knows about is
+found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsDocumentedTest` keeps this table,
+`.env.example` and `application.properties` in step.
 
 | Variable | Default and purpose |
 | --- | --- |
+| `PRIVACY_EMAIL` | Optional, `info@hybrx.it` by default (27/09/2026, taglio 9). The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
+| `AI_DAILY_BOX_ADVICE_CAP` | `16`: the dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`). |
 | `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
-| `AI_DAILY_ATHLETE_TOKEN_CAP` | `500000` by default (23/10, S-251): **tokens per athlete per window, every lane together**, on top of the counters. A typical day is about 230,000 and a chat question with tools 43,000-65,000, so it bites only on heavy use; it is what keeps one athlete from tripping `AI_DAILY_PLATFORM_TOKEN_CAP` for everybody. `0` switches it off. Unlimited accounts are exempt. Refusals show in `ai.refusals` as `athlete_token_cap`. Nothing to set on Railway: the default is the decided value. |
-| `APP_AI_CHAT_MODEL` | The model every coach talks to: one for the chat, the photos, the cards and the second check. The code's default is `gpt-6-luna` since 2026-10-05; Railway was set to `gpt-4.1-mini` on 2026-10-04 (DECISIONI 2026-10-04 (16)) and **must be set to `gpt-6-luna`** (or deleted, which gives the default) for the change of 2026-10-05 to happen (DECISIONI 2026-10-05 (18)). The code writes the parameters for the model it finds (`ModelParameters`): from gpt-5 onwards every call says `reasoning_effort: none` and sends its limit as `max_completion_tokens`; `gpt-4.1-mini` and `gpt-4o-mini` get the request they always had. **So going back is this variable alone**: set `gpt-4.1-mini` again if, after the change, the log shows the model refusing calls (a 400 that names `temperature`, `max_completion_tokens` or `reasoning_effort`, and every AI feature failing for everybody). Changing it changes the bill per call (§8) - redo the arithmetic first. **Reasoning is not this variable**: it is `APP_AI_REASONING`, below. |
+| `AI_DAILY_ATHLETE_TOKEN_CAP` | `500000` by default (23/10, S-251): **tokens per athlete per window, every lane together**, on top of the counters. A typical day is about 230,000 and a chat question with tools 43,000-65,000, so it bites only on heavy use; it is what keeps one athlete from tripping the platform's token ceiling for everybody. `0` switches it off. Unlimited accounts are exempt. Refusals show in `ai.refusals` as `athlete_token_cap`. Nothing to set on Railway: the default is the decided value. |
+| `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
+| `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `APP_AI_REASONING` | Since 2026-10-16 (DA-FARE §34, DECISIONI 2026-10-16 (2)). The reasoning of every model call that asks for at least 400 tokens - the chat with its tools, the cards, the photos, the meal estimate, the gym cards - through the Responses API (`ResponsesChatModel`): `minimal`, `low`, `medium` (**the default**) or `high`. The short calls (the second check, the reading of a goal) stay on Chat Completions without reasoning. **`none` turns it off**: every call goes back to Chat Completions as until 2026-10-15, with no deploy - the switch to use if the chat gets slow or the bill grows. A call the Responses API refuses (a 400) is redone on Chat Completions and the log says `Responses API refused a call`: one now and then is a curiosity, many in a row mean a field to fix in `ResponsesChatModel`, and `none` meanwhile. Each reasoning call may take up to 120 seconds (`AiConfig.REASONING_READ_TIMEOUT`) and holds one of the twenty call permits for that long. The reasoning is billed as output: watch `ai_calls` the first days (§8). |
-| `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
-| `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
+| `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
+| `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
+| `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
+| `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
 
-Railway does not read the repository `.env`; set these in the service Variables tab.
+Railway does not read the repository `.env`; set the variables above in the service Variables tab.
 
 #### Uploads never touch the disk, and the tmpfs has a size
 
@@ -1204,8 +1243,9 @@ changes it. Each is a setting or a deletion, done once:
 | S-004 | ~~Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4)~~ **done 2026-09-23** on the `Hybrx` service, in force from the next deploy | a deploy that cannot start stays off, the old one keeps serving |
 | S-002 | «Wait for CI» on: done 2026-09-23 (`checkSuites: true` on `Hybrx`, read from Railway), **turned off again on 2026-09-24** because the GitHub Actions minutes ran out and the jobs do not start; turned back on 2026-09-30 with the minutes still exhausted, which blocked every deploy, and **turned off again the same day**. Turn it back on only once the minutes or the spending limit are restored and a CI run on `main` is green (§6.4) | a red build is not deployed |
 | S-003 | Remove the public TCP proxy of the database; `DB_URL` already uses the private host (checked 2026-09-23). **Postponed by decision on 2026-09-23**, see `docs/lavoro/DA-FARE.md` §13.9 | the health data is reachable only through the application |
-| S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8). Scan round 2: with it off, the worst case at the 1000-row ceiling is $65–140 a day, not the ~$30 a month written in the row below; the provider's spending limit stops the money, and with it the coach for every athlete | a ceiling on what is said to the model, not only how often |
-| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
+| S-006 | ~~Set the token ceiling~~ **done 2026-09-24: `10000000`**, kept there by Luca on 2026-10-23 and written in `application-prod.properties` since that day (`app.ai.daily-platform-token-cap`); move it from a week of the ledger (§8). Scan round 2: with it off, the worst case at the 1000-row ceiling is $65–140 a day, not the ~$30 a month written in the row below; the provider's spending limit stops the money, and with it the coach for every athlete | a ceiling on what is said to the model, not only how often |
+| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, confirmed by Luca on 2026-10-23 and since that day `app.ai.daily-platform-call-cap` in `application-prod.properties`, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
+| §44 | **Delete from the `Hybrx` service, after the deploy of 2026-10-23**: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`, `APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS`, `APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED`. Their values are in the repository since that deploy (§6.3); the connector of these sessions lists variables and cannot delete one, so it is a click each in the Variables tab. Keep the keys, the database, the three emails and the `RAILWAY_*` | one place for each value: the four `APP_*` still override the files by name while they are there |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
 | S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
@@ -1297,7 +1337,7 @@ goes to `/login?expired`, whose form then opens its session under the count abov
 athletes without «Mantieni l'accesso» reach the sign-in page through that count: thirty a minute from one
 network (a gym's wifi) is the figure to remember if a 429 is ever reported there.
 **A form posted to Hybrx by another site** (`Sec-Fetch-Site: cross-site`, or an `Origin` that is not
-`APP_PUBLIC_BASE_URL`) gets the 403 page and no `Set-Cookie` at all: before, the new session cookie of the
+`app.public-base-url`) gets the 403 page and no `Set-Cookie` at all: before, the new session cookie of the
 answer replaced the athlete's, and a page she merely visited signed her out (S-238). An athlete has at most
 three sessions, each with at most five redirects' worth of flash attributes still unread
 (`BoundedFlashMaps`, S-201: five maps, one per redirect, whatever each carries), and a
@@ -1410,8 +1450,8 @@ is smaller and there are at most 16 a day.
 > each: about **$0.01-0.025** a question, the low end when OpenAI serves the repeated prompt from its cache. Count a
 > chat question at $0.005 without tools and up to $0.025 with them.
 
-> **2026-10-05: the model is `gpt-6-luna`, without reasoning** (DECISIONI 2026-10-05 (18); once `APP_AI_CHAT_MODEL` says so on
-> Railway). $0.10 / $1M input, $0.01 cached, $0.50 output (the launch price lists of 22/09, to check on OpenAI's page). With the
+> **2026-10-05: the model is `gpt-6-luna`, without reasoning** (DECISIONI 2026-10-05 (18); in production once `APP_AI_CHAT_MODEL` said so on
+> Railway, and since 2026-10-23 written in `application.properties`). $0.10 / $1M input, $0.01 cached, $0.50 output (the launch price lists of 22/09, to check on OpenAI's page). With the
 > tokens above, a chat question is about **$0.0008-0.0015** without tools and **$0.002-0.007** with them, where on
 > `gpt-4.1-mini` it was $0.0035-0.0056 and $0.010-0.025: about **a quarter**, and less than `gpt-4o-mini` too. On `gpt-6-luna`
 > the table below, which is the `gpt-4o-mini` arithmetic, is about **×0.5-0.7**: the first row, the ceiling in force, about
@@ -1420,8 +1460,8 @@ is smaller and there are at most 16 a day.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|
-| ceiling in force in production since 2026-09-23 (`AI_DAILY_PLATFORM_CALL_CAP`, at most ten athletes) | 1000 platform-wide | ~$30 |
-| the code's default, without the variable | 2000 platform-wide | ~$60 |
+| ceiling in force in production since 2026-09-23 (`application-prod.properties`, at most ten athletes) | 1000 platform-wide | ~$30 |
+| the value of `application.properties`, outside production | 2000 platform-wide | ~$60 |
 | 1000 accounts, ~25% active, a handful of questions each | ~2,500 | ~$75 |
 | 1000 accounts, all active daily, moderate use | ~9,000 | ~$270 |
 | 1000 accounts, every one at the full per-athlete cap: 25 questions + 16 advice + 5 photos + 30 note readings + 12 service calls = 88 rows | 88,000 asked, of which the platform cap lets 1000-2000 through | the platform cap's row above; the other 86,000 are refused *(until 2026-09-24 this row said «25 + 16 → 41,000 → ~$1,000»: scan, giro 5)* |
@@ -1446,7 +1486,7 @@ that happened on 2026-10-01 between 01:00 and 03:42 UTC (scan S-239). What stand
 low-balance alert on the provider's console**, to Luca's address, at an amount he chooses: set it, and when it fires,
 top up by hand. If the coach is silent for everybody, search the log for `insufficient_quota` first.
 
-#### A call is not a call, and `AI_DAILY_PLATFORM_TOKEN_CAP`
+#### A call is not a call, and the token ceiling
 
 The ceiling above counts ledger rows. A row is one athlete-facing call, but what it costs varies by
 more than an order of magnitude: a turn in which the coach uses three tools is four completions on
@@ -1454,10 +1494,11 @@ one row, and a photograph is several thousand tokens in one. So the row cap boun
 provider is spoken to, not how much is said to it — and the arithmetic above assumes an average that
 nothing enforces.
 
-`AI_DAILY_PLATFORM_TOKEN_CAP` is the same ceiling counted in tokens, from the same ledger, across
-every athlete. It ships **off** (`0`) on purpose: the right number depends on the models in use and
-on what the month's bill is allowed to be, and a default guessed here would either do nothing or
-refuse a working deployment at three in the morning. To set it, read a week of
+`app.ai.daily-platform-token-cap` is the same ceiling counted in tokens, from the same ledger, across
+every athlete. It is **off** (`0`) in `application.properties` on purpose: the right number depends on the models in use
+and on what the month's bill is allowed to be, and a default guessed there would either do nothing or
+refuse a working deployment at three in the morning. Production's fuse is `10000000` since 2026-09-24, in
+`application-prod.properties` since 2026-10-23 (`AI_DAILY_PLATFORM_TOKEN_CAP` on Railway before). To move it, read a week of
 `SELECT SUM(input_tokens + output_tokens) FROM ai_calls WHERE created_at > now() - interval '1 day'`
 and put the ceiling comfortably above the busiest day — it is a fuse, not a quota. When it bites, the
 `SECURITY` log says `AI platform daily token cap reached`, the athlete gets the ordinary "try again
@@ -1613,7 +1654,7 @@ GROUP BY feature ORDER BY input DESC;
 The three token columns are **nullable and stay null when the call never answered**: the row is
 written before the provider is contacted, so a failed call has spent one of the athlete's attempts
 and no tokens, and those are different facts. The platform token cap reads them
-(`AI_DAILY_PLATFORM_TOKEN_CAP`, when it is above zero: `AiCallRepository.sumTokensSince`); otherwise
+(`app.ai.daily-platform-token-cap`, when it is above zero: `AiCallRepository.sumTokensSince`); otherwise
 they are there for analysis.
 
 Cost is not stored. Multiply the tokens by the price for the `model` on the row — that is why the
@@ -1654,7 +1695,7 @@ tokens of `meal-estimate` / `photo:meal-estimate` rows should drop by about a th
 still costs the athlete one interaction, as before.
 
 - **In the ledger** as `check:<surface>`, with its tokens. Not counted among the athlete's 25, nor in
-  `AI_DAILY_PLATFORM_CALL_CAP` (it would halve it); the token ceiling sees it.
+  `app.ai.daily-platform-call-cap` (it would halve it); the token ceiling sees it.
 - **What it withholds** is in the log (`Model answer on <surface> second check withheld: DIET`) and in
   the metric of withheld answers, with the surface marked `second check`. A burst of `UNCHECKED` is
   the provider, not the athletes.
@@ -1887,7 +1928,8 @@ renames, refactors and comments leave the fingerprint where it was.
 
 ## 9bis. Native health pilot (Apple Salute / Health Connect)
 
-`HEALTH_SYNC_ENABLED` defaults to `false`. **On in production since 2026-10-19** (DECISIONI 2026-10-19 (11)): turned on
+`app.health.enabled` is `false` in `application.properties`. **On in production since 2026-10-19** (DECISIONI 2026-10-19 (11);
+`HEALTH_SYNC_ENABLED` on Railway until 2026-10-23, `application-prod.properties` since): turned on
 for the TestFlight testers before the signed-device checks were run, by Luca's decision. The plan below was to enable it only on staging after the Java and native CI
 and the signed-device checks in [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), then restart. The migrations run
 whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `activity_sources` and
@@ -2138,11 +2180,12 @@ Before opening public registration, verify from the deployed environment rather 
   `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
   comes, the edge is not appending and the assumption is wrong — say so here before anything else.
 - **The host of a redirect is ours, whatever the request says** (scan S-111). `X-Forwarded-Host`
-  counts only when every value in it is the host of `APP_PUBLIC_BASE_URL`, and `X-Forwarded-Port`
+  counts only when every value in it is the host of `app.public-base-url`, and `X-Forwarded-Port`
   never does. Railway sets `X-Forwarded-Host` itself, with the original host (its "Specs & Limits"
   page); what nobody documents is whether it overwrites one the client sent, or whether the `Host`
   header the container receives is the public one - which is why the header is checked against the
-  configuration rather than dropped. **`APP_PUBLIC_BASE_URL` must therefore be set in production**:
+  configuration rather than dropped. **`app.public-base-url` must therefore be set in production**, and it is
+  (`application-prod.properties`):
   without it no forwarded host is believed, and the redirects rest on the `Host` header alone. To
   confirm on the deployed instance: `curl -sI -H 'X-Forwarded-Host: example.invalid'
   https://www.hybrx.it/dashboard` must answer with a `Location` on `www.hybrx.it`, never on

@@ -144,7 +144,7 @@ of a `@Cacheable` method never executes.
 
 **Photographs are read and thrown away.** Scanned schedules, meals and body photos are never stored;
 the profile picture is the one exception and it is scaled down and deleted with the account. **So are
-`.FIT` files**: written to `APP_STORAGE_PATH` only for the import, deleted when the job ends
+`.FIT` files**: written to `app.storage.path` only for the import, deleted when the job ends
 (`FitImportService.forgetTheFile`), never before a retry. Decided on 23/09 - *«una volta che
 l'abbiamo letto perché non scartare?»* - because nothing re-reads them and they carry the GPS track.
 

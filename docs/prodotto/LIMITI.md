@@ -5,10 +5,11 @@ l'applicazione o per le azioni senza modello. **Si aggiorna nello stesso commit 
 `TheLimitsPageIsCurrentTest` confronta ogni valore scritto qui con il codice, e va rossa anche quando nasce un limite
 o una funzione del modello che qui non c'è.
 
-Come si legge la colonna «Fonte»: `chiave = valore` è il valore di riserva in `application.properties`, che vale finché
-su Railway non c'è la variabile che lo sostituisce (la colonna «Produzione»); `Classe.COSTANTE = valore` è scritto nel
-codice, e si cambia solo con un rilascio. I valori di produzione sono quelli che `OPERAZIONI.md` §6.3 registra: Railway è
-la fonte vera.
+Come si legge la colonna «Fonte»: `chiave = valore` è il valore in `application.properties`; `Classe.COSTANTE = valore`
+è scritto nel codice. La colonna «Produzione» è quello che vale in produzione: lo stesso, o in grassetto quello che
+`application-prod.properties` scrive al suo posto. Dal 23/10 (DA-FARE §44) i valori di produzione stanno in quel file e
+non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legge la colonna con Spring Boot e il profilo
+`prod`, come la legge la produzione.
 
 Verificata sul codice il 23/10/2026.
 
@@ -74,8 +75,8 @@ I valori delle corsie:
 
 | Contatore | Cosa conta | Fonte | Produzione |
 |---|---|---|---|
-| Chiamate al modello in 24 ore | tutte le corsie di tutti gli atleti, tranne embedding e controlli; 24 ore scorrevoli | `app.ai.daily-platform-call-cap = 2000` | **1000** (`AI_DAILY_PLATFORM_CALL_CAP`, dal 23/09) |
-| Token in 24 ore | tutti i token di tutte le righe del registro, embedding e controlli compresi | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (`AI_DAILY_PLATFORM_TOKEN_CAP`, dal 24/09) |
+| Chiamate al modello in 24 ore | tutte le corsie di tutti gli atleti, tranne embedding e controlli; 24 ore scorrevoli | `app.ai.daily-platform-call-cap = 2000` | **1000** (dal 23/09; confermato il 23/10) |
+| Token in 24 ore | tutti i token di tutte le righe del registro, embedding e controlli compresi | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (dal 24/09; confermato il 23/10) |
 | Chiamate contemporanee | in tutta l'applicazione | `app.ai.max-concurrent-calls = 20` | 20 |
 | Lavori notturni contemporanei | posti per il lavoro in blocco | `AiBudgetGuard.BATCH_SLOTS = 2` | 2 |
 | Quota notturna | parte del tetto delle chiamate usabile dalla corsia di servizio | `AiBudgetGuard.SERVICE_SHARE_PERCENT = 30` | 30% |

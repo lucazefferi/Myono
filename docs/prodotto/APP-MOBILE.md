@@ -1,7 +1,7 @@
 # Capacitor mobile-health pilot
 
-Status: step and workout-summary implementations are together behind `HEALTH_SYNC_ENABLED`, **on in production since
-19/10** for the TestFlight testers (DECISIONI 2026-10-19 (11)), before the signed-device matrix below.
+Status: step and workout-summary implementations are together behind `app.health.enabled`, **on in production since
+19/10** (`application-prod.properties`; the Railway variable `HEALTH_SYNC_ENABLED` until 23/10) for the TestFlight testers (DECISIONI 2026-10-19 (11)), before the signed-device matrix below.
 Automated Java, Android and iOS builds are required, while signed-device validation and store review
 remain release gates.
 The web application stays Spring/Thymeleaf/HTMX. Capacitor loads its HTTPS origin; no templates are
@@ -36,7 +36,7 @@ origin is compiled into the bridge configuration. Changing it requires rebuildin
 API 28+ and an available Health Connect provider; iOS requires HealthKit availability. Follow
 Capacitor's platform minimums when choosing Xcode and deployment targets.
 
-For staging only, set `HEALTH_SYNC_ENABLED=true`, then restart. This exposes both step and workout
+For staging only, set `app.health.enabled=true` (in production it is `application-prod.properties`), then restart. This exposes both step and workout
 controls so the complete device matrix must be run before production activation. V87 creates
 `health_daily_steps`, V88 creates the normalized `activity_sources`, V89 closes the
 activity/provider uniqueness invariant, V90 creates the shared health API budget and V91 adds its
@@ -272,8 +272,8 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
    external testers are wanted, the account is made first - fake data, invited like any other - and its login goes
    into App Store Connect's *Test Information*.
    The export-compliance question is already answered in `Info.plist`. **Each build lasts 90 days.**
-10. **On the server**, Luca's call: `HEALTH_SYNC_ENABLED=true` opens the health import to the testers'
-    phones (`OPERAZIONI.md`).
+10. **On the server**, Luca's call: `app.health.enabled=true` in `application-prod.properties` opens the health import to
+    the testers' phones (`OPERAZIONI.md` §6.3; done on 19/10).
 
 **The icon** is the ring Luca delivered on 22/10 (DECISIONI 2026-10-22 (3)), the same one the site puts on a home
 screen. `python3 tools/build-icons.py` writes it from `tools/art/hybrx-anello.jpg`: for iPhone `mobile/assets/AppIcon-1024.png`
@@ -694,7 +694,7 @@ that already has a job: an open sheet, the drawer, a field, a container scrolled
   it is right before the first paint and right with scripts blocked. If the marker is ever dropped
   from one platform, that platform's athletes are told to open the app they are already inside —
   `configuration.test.mjs` asserts it on both.
-- Workout readers, permissions and consent UI are implemented. `HEALTH_SYNC_ENABLED` was meant to stay false
+- Workout readers, permissions and consent UI are implemented. `app.health.enabled` was meant to stay false
   until signed devices verified (Luca turned it on on 19/10 for the TestFlight testers; the checks still have to be run) every available/missing metric, partial permission grants,
   sessions from multiple recording apps, 101–500 sessions, the explicit truncation path,
   replay/update/delete, 150-second
