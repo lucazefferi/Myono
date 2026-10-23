@@ -36053,7 +36053,7 @@ il blu e il verde chiari non si leggono, da qui il tono più scuro nel tema chia
 
 ## 2026-10-23 (7) — Le medie portano al loro grafico, le caselle della home che si toccano battono, e numeri e curve crescono ogni volta
 
-Chiesto il 23/10, con due catture. Sulla prima, le quattro caselle della home cerchiate: Questa settimana, Bruciate
+Chiesto da Luca il 23/10, con due catture. Sulla prima, le quattro caselle della home cerchiate: Questa settimana, Bruciate
 oggi, Passi, Sonno. Sulla seconda, le tre medie della pagina dell'andamento. *«Cliccando le card delle medie deve
 mostrare il grafico corrispondente. In home le card cerchiate devono presentare la stessa animazione di "battito" degli
 altri elementi interagibili. I grafici e i valori devono sempre presentare animazione di crescita»*.
@@ -36071,7 +36071,7 @@ qualunque punto fa qualcosa:
   apre la «V». Per qualche ora ha battuto anche lei, poi *«Questa settimana togli effetto battito»*: la casella sta
   ferma, e battono il «?» e la «V», come prima.
 - Il «?» e la «V» tengono il loro battito.
-- **Da far sapere a Luca**, perché tocca una sua regola.
+- **L'ha chiesto Luca**, che la regola del 29/09 l'aveva scritta: l'eccezione è sua.
 
 **Numeri e curve crescono ogni volta che la pagina si apre.**
 
