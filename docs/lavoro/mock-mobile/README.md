@@ -29,6 +29,10 @@ pista dietro la carta, e la fila di passi e sonno quando ci sono. Le immagini in
 pagine che le rendono, le foto lavorate e `ritaglia.py` che le ricava dagli originali: è la versione a
 cui tornare se l'implementazione cambia strada.
 
+«Inizia un allenamento» in una pagina sola ha il suo mock in [`inizia/`](inizia/README.md) (23/10): il promemoria di
+oggi in cima, la corsa col GPS senza scheda, e le schede per disciplina con «Esegui», al posto di «Che allenamento fai?»
+più «Le tue schede».
+
 ## Cosa si tiene, perché funziona già
 
 - **La materia**: la tessera di domino, l'accento scelto dall'atleta, i due temi, il carattere Jost.

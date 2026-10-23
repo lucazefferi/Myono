@@ -1,0 +1,32 @@
+/* Solo quello che il foglio vero non ha ancora: il resto sono le classi dell'applicazione. */
+.mm .app-shell { padding-bottom: 120px; }
+.mk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mk-top .page-top { margin-bottom: 0; }
+
+/* «In programma oggi»: la carta della seconda cattura, tenuta com'è; sotto, una riga che dice dove andare. */
+.mk-today { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--accent-line); }
+.mk-today .live-today-kicker { color: var(--accent-text); }
+.mk-today-hint { margin: 6px 0 0; color: var(--mut); font-size: 14px; }
+.mk-today-sub { margin: 4px 0 0; font-family: var(--cond); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
+.mk-today .live-go { margin-top: 14px; min-height: 56px; font-size: 18px; }
+
+/* La riga senza scheda: la corsa col GPS. */
+.mk-free { padding: 6px; margin: 0 0 22px; }
+.mk-free .record-tile { margin: 0; border: 0; }
+.mk-free .record-ico .ico { color: var(--accent-text); }
+
+.mk-label { margin: 0 4px 10px; font-family: var(--cond); font-size: 12px; font-weight: 650; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mut2); }
+
+/* Il segno «OGGI» sulla disciplina della seduta di oggi. */
+.mk-badge { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #000); font-family: var(--cond); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+.plan-discipline.is-today { border: 1px solid var(--accent-line); }
+/* Dentro a una disciplina la riga non ripete lo sport, né la sua sagoma. */
+.mk-rows .record-tile.plan-row .record-open { padding-left: 14px; }
+.mk-top { margin-bottom: 18px; }
+.mk-label + .plan-disciplines { margin-top: 0; }
+/* I colori fissi della corsa (live.css li dichiara su .live-shell): il verde per partire. */
+.mk-today { --live-go: #2fd170; --live-ink: #06150c; }
+.mm .plan-disciplines { margin-top: 0; }
+.mm .mk-free { margin-bottom: 0; }
+.mm .mk-label { margin: 24px 4px 10px; }
+.mm .plan-disciplines > .card { margin: 0; }
