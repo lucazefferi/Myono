@@ -610,6 +610,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-22 (1) — Nell'app si tira giù per aggiornare: il cerchio che si riempie, e la pagina si ricarica
 - 2026-10-22 (3) — L'icona è l'anello: la favicon del sito, la schermata Home, l'app su iPhone e su Android
 - 2026-10-23 — Il microfono porta alla chat e ci detta, lo schermo resta acceso mentre si parla, e la domanda arriva a 4.000 caratteri
+- 2026-10-23 (3) — Tenute premute, le icone della barra non aprono il menu dei collegamenti di iPhone
 
 ### Mobile e integrazioni
 
@@ -35804,4 +35805,32 @@ di token in più per una domanda così lunga, dentro ai tetti di `AiBudgetGuard`
     nel campo, Wake Lock o `keepScreenOn(true)`, e il rilascio cambiando pagina;
   - dalla pagina del cibo: chat intera, partenza da sola, e la frase del tocco quando il telefono dice no;
   - dalla chat stessa.
+
+---
+
+## 2026-10-23 (3) — Tenute premute, le icone della barra non aprono il menu dei collegamenti di iPhone
+
+Segnalato il 23/10, con la cattura: *«Tenendo premuto tasto del microfono svariona così, chiede di aprire link e apre
+una pagina web. no»*. Sopra la chat c'era l'anteprima della pagina d'accesso (hybrx.it, «Nascondi anteprima»), e sotto
+«Open Link», «Copy Link», «Share…».
+
+**La causa.** Il microfono è un collegamento alla chat (`<a href="/chat">`), che lo script trasforma in un comando:
+senza script resta il collegamento, ed è per questo che è un `<a>`. Su un collegamento tenuto premuto iOS mostra il suo
+menu e l'anteprima. L'anteprima era la pagina d'accesso perché il browser dell'anteprima non ha la sessione dell'app.
+Le altre quattro icone della barra sono collegamenti anche loro, e facevano lo stesso.
+
+**La correzione.** `.bottom-bar a` ha `-webkit-touch-callout: none`, che spegne quel menu e l'anteprima in Safari e
+nella WebView dell'app, e il testo non selezionabile. È una regola del foglio di stile: arriva con il deploy, senza una
+build nuova dell'app.
+
+**Cosa non si fa.**
+
+- Tenere premuto il microfono non fa altro: niente «tieni premuto per parlare». Il gesto resta il tocco, e il
+  secondo tocco manda.
+- Non si spegne l'anteprima dei collegamenti in tutta l'app (`allowsLinkPreview` di Capacitor): vorrebbe una build
+  nativa e toccherebbe ogni collegamento, mentre il difetto era nella barra.
+- Che iPhone rispetti la regola si vede solo sul telefono: Chromium non ha quel menu.
+
+**Prova.** `TheBarHasNoLinkMenuTest` chiede alla cascata, con e senza script, che il microfono e le icone della barra
+abbiano `-webkit-touch-callout: none` e nessuna selezione. Vista rossa senza la regola.
 

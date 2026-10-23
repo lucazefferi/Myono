@@ -6080,6 +6080,15 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   color: color-mix(in srgb, var(--ink) 78%, transparent);
   text-decoration: none;
 }
+/* Tenuto premuto, un collegamento su iPhone apre l'anteprima della pagina con «Apri link», «Copia link», «Condividi»
+   (23/10, sul microfono: «tenendo premuto il tasto del microfono chiede di aprire link e apre una pagina web»). Le
+   icone della barra sono collegamenti tutte, e sono comandi: niente menu, niente anteprima, niente testo da
+   selezionare, nel browser e nell'app. */
+.bottom-bar a {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 /* Recording state. Movement, not just colour: a ring that keeps expanding is
    what actually reads as "it is listening right now". */
