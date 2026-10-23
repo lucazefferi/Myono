@@ -36370,7 +36370,8 @@ e la scrive. Il reset, l'export e la prova della cancellazione dell'account la n
 main» delle 19:48 è partito il ramo delle calorie, e la pagina non è mai stata scritta né messa in `docs/lavoro/DA-FARE.md`.
 Luca, il 23/10: *«Il task degli switch per i consensi su quale brench è? Non c'è in produzione»*. Rifatta dal mock
 approvato, con le tre risposte di quel giorno: *«Sì, scrivila adesso»*, spegnere *«Ferma solo la lettura»*, e si apre
-*«Da Sincronizzazioni, Anche da "I tuoi dati"»*.
+*«Da Sincronizzazioni, Anche da "I tuoi dati"»*, ristretta subito dopo a Sincronizzazioni sola: *«Gli switch solo su
+sincronizzazioni non da i tuoi dati»*.
 
 **Cosa fa.** `/consensi`, «I tuoi consensi». Cinque righe «Dal telefono» - passi, calorie attive e a riposo, sonno,
 allenamenti, GPS - ognuna con un interruttore come quello del telefono, che vale subito: spenta, quella lettura non si
@@ -36378,7 +36379,7 @@ chiede al telefono, nemmeno all'apertura dell'app, e il server non la scrive. Qu
 c'è «Elimina i dati importati», che ritira anche i consensi. Sotto, «Permessi del telefono» (solo nell'app, apre le sue
 impostazioni) e «Il tuo account»: il consenso ai dati di salute dato all'iscrizione e l'informativa accettata, senza
 interruttore, perché senza il primo non c'è l'account e si ritira cancellandolo. Si apre dal bottone «Gestisci i tuoi
-consensi» sotto la carta Salute di Sincronizzazioni (Indietro torna lì) e dalla riga «I tuoi consensi» di «I tuoi dati».
+consensi» sotto la carta Salute di Sincronizzazioni, e solo da lì: Indietro torna lì, e «I tuoi dati» non ha la riga.
 
 **Come è fatto.**
 - Lo spento è una riga in `phone_reads_off` (V172), una per lettura, con la data: spegnere scrive (un doppio tocco tiene la

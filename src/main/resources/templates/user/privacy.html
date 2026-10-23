@@ -10,8 +10,9 @@
   (?elimina).
 
   La copia dei dati non si scarica: si chiede per email, all'indirizzo dell'informativa, e la prepara una
-  persona entro un mese (T9-D11). La riga dice questo, non promette un download. La riga «I tuoi consensi» apre la
-  pagina dei consensi (23/10): fino ad allora non c'era, e la riga del mock era rimasta fuori.
+  persona entro un mese (T9-D11). La riga dice questo, non promette un download. La riga «Consensi» del mock non c'e':
+  gli interruttori dei consensi si aprono solo da Sincronizzazioni (Luca, 23/10: «Gli switch solo su sincronizzazioni non
+  da i tuoi dati»).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -36,16 +37,6 @@
                     <span class="record-head">
                         <span class="record-what" th:text="#{privacy.copy.row}">Ask for a copy of your data</span>
                         <span class="record-sub" th:text="#{privacy.copy.sub}">We email it to you, within a month</span>
-                    </span>
-                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
-                </a>
-            </li>
-            <li class="record-tile body-row">
-                <a class="record-open" th:href="@{/consensi}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('shield')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{privacy.consents.row}">Your consents</span>
-                        <span class="record-sub" th:text="#{privacy.consents.sub}">What Hybrx reads from your phone</span>
                     </span>
                     <span class="record-state record-go" aria-hidden="true">&#8250;</span>
                 </a>

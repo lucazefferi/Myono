@@ -2086,7 +2086,7 @@ piano. Tutte di **Luca**, salvo dove è scritto.
   configurazione).
 - **T9-D17, l'importazione a metà durante il reset** (D9): fatta in questo taglio (la IT regge).
 - ~~**La riga «Consensi» del mock**~~ — **fatta il 23/10**: la pagina «I tuoi consensi», con un interruttore per ogni
-  lettura del telefono e per il GPS, da «I tuoi dati» e da Sincronizzazioni (`docs/DECISIONI.md`, 2026-10-23 (14)).
+  lettura del telefono e per il GPS, aperta solo da Sincronizzazioni (Luca: «non da i tuoi dati») (`docs/DECISIONI.md`, 2026-10-23 (14)).
 - **«Quanto ti muovi» al posto di «Attività nella settimana»**, e la stima della frequenza nella riga piccola: a 360 i
   nomi del mock finivano nei puntini. *Se non si fa:* nessuna differenza; si torna alle parole del mock se Luca le
   preferisce con i puntini.

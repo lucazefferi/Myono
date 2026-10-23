@@ -141,26 +141,23 @@ class TheConsentsPageTest {
         verify(consents).switchTo(eq(athlete), eq(PhoneRead.LOCATION), eq(true), any());
     }
 
+    /**
+     * Gli interruttori si aprono da Sincronizzazioni e basta (Luca, 23/10: «Gli switch solo su sincronizzazioni non da i
+     * tuoi dati»): «I tuoi dati» non ha la riga, e Indietro torna sempre alla carta Salute.
+     */
     @Test
-    @DisplayName("la pagina si apre da «I tuoi dati» e da Sincronizzazioni, e Indietro torna da dove si è arrivati")
-    void itOpensFromBothPlaces() {
+    @DisplayName("la pagina si apre solo da Sincronizzazioni, e Indietro torna lì")
+    void itOpensOnlyFromSync() {
         assertThat(render("user/privacy", Set.of("main"), model -> {
             model.setVariable("privacyEmail", "privacy@example.com");
             model.setVariable("plan", app.hybrx.model.AthletePlan.FREE);
-        })).contains("href=\"/consensi\"").contains("I tuoi consensi");
-
-        var consents = mock(HealthConsentService.class);
-        var current = mock(CurrentUserProvider.class);
-        when(current.get()).thenReturn(new CurrentUser(UUID.randomUUID(), "a@example.com", "A", app.hybrx.model.Role.USER));
-        var users = mock(UserService.class);
-        when(users.accountConsentOf(any())).thenReturn(java.util.Optional.empty());
-        var controller = new ConsentsController(consents, users, current);
-        var fromSync = new ExtendedModelMap();
-        controller.page("sincronizzazioni", fromSync);
-        assertThat(fromSync.get("back")).isEqualTo("/connections#salute");
-        var fromMenu = new ExtendedModelMap();
-        controller.page("https://altrove.example", fromMenu);
-        assertThat(fromMenu.get("back")).as("un valore chiuso, mai un indirizzo").isEqualTo("/privacy");
+        })).as("«I tuoi dati» non porta agli interruttori").doesNotContain("/consensi").doesNotContain("I tuoi consensi");
+        assertThat(render("connections/index", Set.of("main"), model -> {
+            model.setVariable("healthEnabled", true);
+            model.setVariable("nativeApp", false);
+            model.setVariable("healthConsent", app.hybrx.repository.HealthConsentRepository.State.NONE);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        })).contains("href=\"/consensi\"").contains("Gestisci i tuoi consensi");
     }
 
     private static String render(String template, Set<String> selectors, Consumer<WebContext> model) {

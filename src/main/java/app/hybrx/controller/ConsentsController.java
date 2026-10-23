@@ -26,8 +26,9 @@ import app.hybrx.service.UserService;
  * iscrivendosi (23/10).
  *
  * <p>Era stata disegnata il 20/10 e approvata, e poi persa: al «Push su main» era partito un altro ramo. Rifatta dal mock
- * approvato, con le tre risposte di Luca: spegnere ferma solo la lettura (i dati arrivati restano, li cancella «Elimina
- * i dati importati»), e la pagina si apre da Sincronizzazioni e da «I tuoi dati».
+ * approvato, con le risposte di Luca: spegnere ferma solo la lettura (i dati arrivati restano, li cancella «Elimina
+ * i dati importati»), e la pagina si apre solo da Sincronizzazioni («Gli switch solo su sincronizzazioni non da i tuoi
+ * dati»).
  */
 @Controller
 public class ConsentsController {
@@ -42,14 +43,11 @@ public class ConsentsController {
         this.currentUser = currentUser;
     }
 
-    /**
-     * La pagina. Indietro torna da dove si arriva: da «I tuoi dati», il suo posto nel menu, o dalla carta di Sincronizzazioni
-     * ({@code ?da=sincronizzazioni}). Un'altra parola è «I tuoi dati».
-     */
+    /** La pagina. Indietro torna alla carta Salute di Sincronizzazioni, l'unico posto da cui si apre. */
     @GetMapping("/consensi")
-    public String page(@RequestParam(value = "da", required = false) String from, Model model) {
+    public String page(Model model) {
         UUID userId = currentUser.get().id();
-        model.addAttribute("back", "sincronizzazioni".equals(from) ? "/connections#salute" : "/privacy");
+        model.addAttribute("back", "/connections#salute");
         model.addAttribute("rows", consents.phoneRows(userId));
         model.addAttribute("account", users.accountConsentOf(userId).orElse(null));
         model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);

@@ -2151,7 +2151,7 @@ informativo senza vendor lock-in.
   > All. La media del grafico che si vede è accesa. I numeri crescono e la curva si disegna ogni volta che la pagina si
   > apre. Sulla home «Bruciate oggi», «Passi» e «Sonno» battono al tocco, e «Questa settimana» si apre toccandola tutta
   > (`docs/DECISIONI.md`, 2026-10-23 (7)).
-  > **[v4.253] (2026-10-23)** La pagina **«I tuoi consensi»** (`/consensi`), da «I tuoi dati» e dal bottone «Gestisci i
+  > **[v4.253] (2026-10-23)** La pagina **«I tuoi consensi»** (`/consensi`), solo dal bottone «Gestisci i
   > tuoi consensi» sotto la carta Salute di Sincronizzazioni. Un interruttore per passi, calorie, sonno, allenamenti e GPS,
   > che vale subito:
   > - spenta, la lettura non si chiede al telefono e il server non la scrive (`phone_reads_off`, V172);
