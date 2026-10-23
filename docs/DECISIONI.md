@@ -407,6 +407,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
+- 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
 
 ### Interfaccia e marchio
 
@@ -36012,4 +36013,38 @@ pagina si fermava a metà, e in Chromium il caricamento non finiva mai. Ora si c
 - `ThePhoneTrendCountsEachDayOnceIT`: i punti per giorno.
 - In Chromium a 360 e 390, i tre numeri per i tre periodi: diciotto pagine intere, niente fuori dallo schermo, nessuna
   etichetta sovrapposta.
+
+---
+
+## 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
+
+Chiesto il 23/10: *«Calorie linea grafici arancione, passi verde, sonno blu»*.
+
+**Cosa cambia.** Sulla pagina dell'andamento (2026-10-23 (4) e (5)) la linea e i pallini prendono il colore del loro
+numero, e non più l'accento. Il resto della pagina resta nell'accento: il titolo, le pastiglie scelte, il numero di oggi.
+
+| Numero | Tema scuro | Tema chiaro |
+|---|---|---|
+| calorie | `#ff8a1c` | `#d96a00` |
+| passi | `#2fd170` | `#138a43` |
+| sonno | `#4fa8ff` | `#1f6fd1` |
+
+La pagina porta la classe del suo numero (`is-calorie`, `is-passi`, `is-sonno`) e il foglio di stile dà a ciascuna il
+suo `--phone-line`.
+
+**Perché fissi, contro la regola dell'accento.** Tre numeri che si riconoscono dal colore non lo cambiano con la
+tavolozza: è la stessa eccezione del semaforo della corsa dal vivo (`src/main/resources/CLAUDE.md`). Su fondo bianco
+il blu e il verde chiari non si leggono, da qui il tono più scuro nel tema chiaro.
+
+**Cosa non si fa.**
+
+- La linea tratteggiata delle sette ore resta nel verde del «va bene», anche sulla pagina del sonno, accanto al blu.
+- Le caselle della home non cambiano colore.
+
+**Prove.**
+
+- `EachPhoneFigureHasItsLineColourTest`: dalla cascata, il colore di ogni numero e la linea, i pallini e l'ultimo pieno
+  che lo usano. Vista rossa senza la regola della linea.
+- `ThePhoneTrendPageRendersTest`: la pagina porta la classe del suo numero. Vista rossa senza.
+- Guardata in Chromium nei due temi.
 

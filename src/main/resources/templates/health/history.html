@@ -16,7 +16,7 @@
     <title th:text="#{${figure.messageKey('title')}}">Steps</title>
 </head>
 <body>
-<main class="app-shell phone-history">
+<main class="app-shell phone-history" th:classappend="${'is-' + figure.slug()}">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
     <!--/* Solo il titolo (23/10): il grafico deve stare nella prima schermata, «per restare nella prima schermata aperta

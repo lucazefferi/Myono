@@ -75,6 +75,8 @@ class ThePhoneTrendPageRendersTest {
                         new HealthStepsView("HEALTHKIT", TODAY, "Europe/Rome", 2134)));
         assertThat(html)
                 .contains("2.134")
+                .as("la pagina dice il suo numero, e la linea ne prende il colore")
+                .contains("class=\"app-shell phone-history is-passi\"")
                 .contains("Settimana").contains("Mese").contains("Storica")
                 .contains("class=\"trend-line\"")
                 .contains("+1.475")

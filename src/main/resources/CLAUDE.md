@@ -19,6 +19,9 @@ semaforo che cambia col tema non e' un semaforo - e la materia resta quella dei 
 Dal 12/10 le due cifre sotto l'anello hanno un colore fisso anche loro (Luca): il passo arancione, la distanza azzurra
 (`--live-sky`, solo li').
 La pagina della corsa scrive solo testo (`th:text`, e `textContent` nello script) e si apre con un caricamento intero.
+**E le linee dei grafici del telefono** (chiesto il 23/10: *«Calorie linea grafici arancione, passi verde, sonno blu»*):
+`--phone-line` per numero, con un tono più scuro nel tema chiaro, solo sulla linea e sui pallini della pagina
+dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigureHasItsLineColourTest`).
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
