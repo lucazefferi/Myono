@@ -4067,10 +4067,33 @@ window.hybrxSchermoAcceso = (function () {
    */
   var NUMERO = /^([^\d-]*?)(\d+(?:[.,]\d)?)(\D*)$/;
 
+  /*
+   * E due forme che il server dichiara, perche' lui la lingua la sa (23/10: «I grafici e i valori devono sempre presentare
+   * animazione di crescita», sulle pagine di calorie, passi e sonno, dove i numeri sono «2.134» e «5h 24m»):
+   *  - data-countup="thousands": un intero con il separatore delle migliaia, che si rimette quello trovato nel testo;
+   *  - data-countup="hm": le ore e i minuti del sonno, «5h 24m», contati in minuti.
+   * Senza la dichiarazione la regola qui sopra resta: un numero con le migliaia non si indovina.
+   */
+  var MIGLIAIA = /^([^\d-]*?)(\d{1,3}(?:([.,\u00a0\u202f])\d{3})*)(\D*)$/;
+  var ORE = /^(\d+)h\s*(\d{1,2})m$/;
+
   /** Spezza il testo di un contatore, o null se non e' un numero che si possa contare. */
   function leggi(element) {
+    var testo = (element.dataset.countupTo || element.textContent).trim();
+    if (element.dataset.countup === 'hm') {
+      var ore = ORE.exec(testo);
+      var minuti = ore ? Number(ore[1]) * 60 + Number(ore[2]) : 0;
+      return minuti > 0 ? { forma: 'hm', target: minuti } : null;
+    }
+    if (element.dataset.countup === 'thousands') {
+      var gruppi = MIGLIAIA.exec(testo);
+      var intero = gruppi ? parseInt(gruppi[2].replace(/\D/g, ''), 10) : 0;
+      return intero > 0
+          ? { forma: 'thousands', prima: gruppi[1], dopo: gruppi[4], gruppo: gruppi[3] || '.', target: intero }
+          : null;
+    }
     // Il valore vero, che dopo l'azzeramento non e' piu' nel testo ma sull'elemento.
-    var pezzi = NUMERO.exec((element.dataset.countupTo || element.textContent).trim());
+    var pezzi = NUMERO.exec(testo);
     if (!pezzi) {
       return null;
     }
@@ -4089,6 +4112,16 @@ window.hybrxSchermoAcceso = (function () {
 
   /** Scrive un valore con lo stesso contorno e lo stesso separatore del valore vero. */
   function scrivi(element, parti, valore) {
+    if (parti.forma === 'hm') {
+      var minuti = Math.round(valore);
+      element.textContent = Math.floor(minuti / 60) + 'h ' + String(minuti % 60).padStart(2, '0') + 'm';
+      return;
+    }
+    if (parti.forma === 'thousands') {
+      element.textContent = parti.prima
+          + String(Math.round(valore)).replace(/\B(?=(\d{3})+(?!\d))/g, parti.gruppo) + parti.dopo;
+      return;
+    }
     var cifra = parti.decimali
         ? valore.toFixed(1).replace('.', parti.separatore)
         : String(Math.round(valore));
@@ -6460,7 +6493,8 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Questa settimana» aperta non allunga la tessera accanto (Luca, 08/10: «il box delle calorie non deve allungarsi anche lui»).
+ * «Questa settimana» aperta non allunga la tessera accanto (Luca, 08/10: «il box delle calorie non deve allungarsi anche lui»);
+ * e dal 23/10 si apre toccando la tessera intera, non solo la «V».
  *
  * Le due tessere della home stanno in due righe da una frazione ciascuna: aprire la «V» della settimana dava anche a quella del
  * cibo l'altezza di quella aperta. Toccando la «V» si ricorda l'altezza che la tessera delle calorie ha da chiusa (--burn-h sul
@@ -6487,6 +6521,16 @@ window.hybrxSchermoAcceso = (function () {
       riquadro.classList.add('is-week-open');
     }
   }, true);
+
+  /* E la tessera intera apre la «V» (23/10): la casella batte al tocco come le altre, e un battito che non fa niente
+     sarebbe una promessa vuota. Fuori dal «?» e dalla «V» stessa, che hanno il loro clic: questo lo gira alla «V», e
+     passa dall'ascolto qui sopra come un tocco vero. */
+  document.addEventListener('click', function (event) {
+    var tessera = event.target.closest && event.target.closest('.tile-week');
+    if (!tessera || event.target.closest('summary, a, button, .explain')) return;
+    var segno = tessera.querySelector('.week-more > summary');
+    if (segno) segno.click();
+  });
 })();
 
 
@@ -6631,7 +6675,17 @@ window.hybrxSchermoAcceso = (function () {
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.running-workout, '
-      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace';
+      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open, .tile-week';
+  /*
+   * Le caselle che SONO il comando (23/10, cerchiate sulla home: «devono presentare la stessa animazione di "battito"
+   * degli altri elementi interagibili»): «Bruciate oggi», «Passi» e «Sonno», e le medie della pagina dell'andamento,
+   * portano altrove con un collegamento steso sopra (a.tile-open), e batte la casella che lo porta, come una scritta. Non
+   * e' il riquadro che contiene un comando, che resta fermo: e' un riquadro che si tocca tutto. «Questa settimana» batte
+   * quando ha la piega dei contatori, che il tocco apre (vedi sotto).
+   */
+  function beating(el) {
+    return el.matches('a.tile-open') ? el.parentElement : el;
+  }
   var NEVER_MOVES = '.menu-panel';
   var CLASSES = ['is-tapped', 'is-tapped-icon'];
   var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
@@ -6646,6 +6700,9 @@ window.hybrxSchermoAcceso = (function () {
     var el = event.target && event.target.closest ? event.target.closest(TAPPABLE) : null;
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') {
       return null;
+    }
+    if (el.matches('.tile-week') && !el.querySelector('.week-more')) {
+      return null; // senza la piega dei contatori il tocco non fa niente, e non batte
     }
     return el;
   }
@@ -6678,6 +6735,7 @@ window.hybrxSchermoAcceso = (function () {
     if (!el || el.closest(NEVER_MOVES)) {
       return;
     }
+    el = beating(el);
     /* Toccata l'icona - il segno, la freccia, la stella - si stringe lei e basta, del 20%: non la scritta accanto
        (Luca, 29/09: «se clicco in icona deve contrarsi solo l'icona non tutta la scritta associata»).
        Un comando che e' tutto icona si stringe intero, sempre del 20%. Il resto - una scritta - del 10%; un riquadro mai. */

@@ -408,6 +408,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
+- 2026-10-23 (7) — Le medie portano al loro grafico, le caselle della home che si toccano battono, e numeri e curve crescono ogni volta
 
 ### Interfaccia e marchio
 
@@ -36047,4 +36048,62 @@ il blu e il verde chiari non si leggono, da qui il tono più scuro nel tema chia
   che lo usano. Vista rossa senza la regola della linea.
 - `ThePhoneTrendPageRendersTest`: la pagina porta la classe del suo numero. Vista rossa senza.
 - Guardata in Chromium nei due temi.
+
+---
+
+## 2026-10-23 (7) — Le medie portano al loro grafico, le caselle della home che si toccano battono, e numeri e curve crescono ogni volta
+
+Chiesto il 23/10, con due catture. Sulla prima, le quattro caselle della home cerchiate: Questa settimana, Bruciate
+oggi, Passi, Sonno. Sulla seconda, le tre medie della pagina dell'andamento. *«Cliccando le card delle medie deve
+mostrare il grafico corrispondente. In home le card cerchiate devono presentare la stessa animazione di "battito" degli
+altri elementi interagibili. I grafici e i valori devono sempre presentare animazione di crescita»*.
+
+**Le medie portano al loro grafico.** Settimana porta a S, Mese a M, Storica ad All, con un collegamento steso sopra la
+casella (`a.tile-open`, come quelle della home). La casella del grafico che si vede ha il filo nel colore della linea.
+
+**Il battito delle caselle.** La regola del 29/09 dice che un riquadro non batte mai (Luca: *«togliere dai box»*). Fa
+eccezione, scritta in `src/main/resources/CLAUDE.md`, la casella che è essa stessa il comando, perché toccata in
+qualunque punto fa qualcosa:
+
+- **Bruciate oggi, Passi, Sonno e le tre medie** portano altrove. `app.js` fa battere la casella che porta il
+  collegamento, del 10% come una scritta.
+- **Questa settimana** non portava da nessuna parte: aveva solo la «V» dei contatori. Un battito che non fa niente
+  sarebbe una promessa vuota, quindi ora il tocco su tutta la casella apre la «V», e la casella batte solo quando la
+  «V» c'è.
+- Il «?» e la «V» tengono il loro battito.
+- **Da far sapere a Luca**, perché tocca una sua regola.
+
+**Numeri e curve crescono ogni volta che la pagina si apre.**
+
+- Sulla pagina dell'andamento contano il numero di oggi, quello in testa alla curva e le tre medie, con il conteggio di
+  casa (`data-countup`).
+  - Il conteggio non sapeva contare «2.134» né «5h 24m»: per scelta scritta, un numero con il separatore delle
+    migliaia non si indovina.
+  - Ora il server dichiara la forma: `data-countup="thousands"` (rimette il separatore che trova) e
+    `data-countup="hm"` (ore e minuti, contati in minuti).
+  - Contano quando entrano nello schermo, come ovunque: le medie sotto la piega partono da zero e salgono quando ci si
+    arriva.
+- La curva si disegna da sinistra e accende i pallini che incontra in due secondi, con le stesse regole del grafico del
+  peso (`weight-draw`, `lights-N`), senza `data-seen-once`: ogni volta.
+- Con «riduci movimento» niente si muove, e senza script tutto è già al suo posto.
+
+**Cosa non si fa.**
+
+- Le righe dell'elenco dei giorni o delle settimane non contano: sono tante, e il conteggio è per i numeri da guardare.
+- Il sonno sulla casella della home resta fermo: Luca, 28/09, *«solo le cifre che variano durante la giornata»*.
+
+**Prove.**
+
+- `ThePhoneTrendPageRendersTest`:
+  - le medie con il loro indirizzo, e quella accesa;
+  - le forme del conteggio dichiarate;
+  - la curva che si disegna ogni volta (`data-when-seen` senza `data-seen-once`, `pathLength`).
+- `WeightLineDrawTest` adattata alle regole del peso, ora condivise con la curva del telefono: cerca il selettore del
+  peso nella regola, non la riga esatta.
+- Visto in Chromium con il dito vero (eventi touch via CDP):
+  - i numeri a metà strada a 250 ms («899» per 2.134, «2h 31m» per 5h 24m), e le medie che salgono scorrendo;
+  - la curva con l'animazione;
+  - «Mese» che porta a `?vista=m` con la casella accesa;
+  - le quattro caselle della home che battono;
+  - il tocco su «Questa settimana» che apre la «V».
 

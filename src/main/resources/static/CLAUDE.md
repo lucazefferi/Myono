@@ -295,6 +295,10 @@ i punti anche a schermo bloccato e li da' alla pagina quando torna. Una pagina n
 CrossFit con la corsa) usa la stessa sorgente e tiene `phoneSeq` nella copia, o a schermo spento torna a contare il buco
 in linea retta; e `onFix(position, quiet)` disegna solo all'ultimo punto di una consegna (`run-background.test.mjs`).
 
+**Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):
+`data-countup="thousands"` («2.134», rimette il separatore che trova) o `data-countup="hm"` («5h 24m»). Senza la forma
+dichiarata un numero con le migliaia resta fermo: lo script non indovina la lingua che il server sa.
+
 **Lo schermo acceso passa da `window.hybrxSchermoAcceso(acceso, quandoNonSiPuo)`** (app.js, 23/10): nell'app `keepScreenOn`
 del pezzo nativo, nel browser il Wake Lock. La usano la corsa dal vivo (`run.js`) e il microfono mentre ascolta; una pagina
 nuova che non deve spegnersi la chiama, e la lascia quando ha finito (`TheMicTakesYouToTheChatTest`).

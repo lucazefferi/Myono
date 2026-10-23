@@ -88,6 +88,14 @@ class ThePhoneTrendPageRendersTest {
                 .contains("href=\"/salute/passi?vista=s#andamento\"")
                 .containsPattern("href=\"/salute/passi\\?vista=all#andamento\"\\s+aria-current=\"page\"")
                 .contains("sulla settimana prima")
+                .as("le medie portano al loro grafico, e quella del grafico che si vede è accesa")
+                .contains("href=\"/salute/passi?vista=m#andamento\"")
+                .containsPattern("class=\"metric is-current\"[\\s\\S]*?Storica")
+                .as("i numeri contano, con la forma che il server dichiara")
+                .contains("data-countup=\"thousands\"")
+                .as("la curva si disegna quando si vede, ogni volta")
+                .contains("data-when-seen").doesNotContain("data-seen-once")
+                .contains("pathLength=\"100\"")
                 .contains("Le settimane")
                 .contains("href=\"/salute/sonno?vista=all\"")
                 .as("nessuna linea delle sette ore fuori dal sonno")
@@ -103,7 +111,7 @@ class ThePhoneTrendPageRendersTest {
     void sleepAndCaloriesRender() {
         String sleep = page(PhoneFigure.SLEEP, history(PhoneFigure.SLEEP, 398, 393),
                 model -> model.setVariable("lastNight", new HealthSleepView("HEALTHKIT", TODAY, "Europe/Rome", 324)));
-        assertThat(sleep).contains("5h 24m").contains("class=\"phone-guide\"").contains("7 ORE").contains("6h 33m");
+        assertThat(sleep).contains("data-countup=\"hm\"").contains("5h 24m").contains("class=\"phone-guide\"").contains("7 ORE").contains("6h 33m");
 
         String calories = page(PhoneFigure.CALORIES, history(PhoneFigure.CALORIES, 2454, 2503),
                 model -> model.setVariable("energy", new DailyEnergy(71, true, 873, DailyEnergy.Scope.DAY, false)));

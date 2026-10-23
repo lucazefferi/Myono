@@ -2145,6 +2145,10 @@ informativo senza vendor lock-in.
   >
   > Poi le medie, poi l'elenco del periodo. Un giorno senza lettura lascia il suo posto vuoto sull'asse. Il grafico sta
   > nella prima schermata: sotto il titolo niente riga, e «Oggi» è una riga sola (`docs/DECISIONI.md`, 2026-10-23 (5)).
+  > **[v4.251] (2026-10-23)** Le tre medie si toccano e aprono il loro grafico: Settimana porta a S, Mese a M, Storica ad
+  > All. La media del grafico che si vede è accesa. I numeri crescono e la curva si disegna ogni volta che la pagina si
+  > apre. Sulla home le quattro caselle dei numeri battono al tocco, e «Questa settimana» si apre toccandola tutta
+  > (`docs/DECISIONI.md`, 2026-10-23 (7)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

@@ -349,7 +349,9 @@ class LastSessionLayoutTest {
                 // 360, solo dentro .phone-averages-grid - la home non le vede.
                 ".phone-averages-grid .metric",
                 ".phone-averages-grid .metric-label",
-                ".phone-averages-grid .metric-value");
+                ".phone-averages-grid .metric-value",
+                // E quella del grafico che si vede, accesa nel colore della linea (23/10).
+                ".phone-averages-grid .metric.is-current");
     }
 
     /**

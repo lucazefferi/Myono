@@ -47,7 +47,9 @@ dell'applicazione non ha.
 **Ogni comando che si preme risponde al tocco con un piccolo battito, e mai un riquadro** (Luca, 29/09, al posto di una
 rotazione): **toccata un'icona si stringe lei sola, del 20%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona); **una
 scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
-gia' il suo. La carta o la tessera che contiene il comando sta ferma. Le voci del menu laterale e il suo pannello non si muovono mai
+gia' il suo. La carta o la tessera che contiene il comando sta ferma. **Tranne la casella che e' essa stessa il comando**
+(23/10, le quattro della home cerchiate e le medie dell'andamento): un collegamento steso sopra (`a.tile-open`) fa battere
+la casella che lo porta, del 10%; «Questa settimana» batte perche' il tocco su tutta la casella apre la sua «V». Le voci del menu laterale e il suo pannello non si muovono mai
 (`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (`navigator.vibrate` su Android,
 su iOS il tick di un `<input switch>`, non verificato senza un telefono; non il plugin di Capacitor, che l'app nativa non porta). **Una vibrazione
 che dice qualcosa passa da `window.hybrxVibra(volte)`** (lotto 1b, 10/10: una a PAUSA, due a RIPRENDI, tre al bersaglio della corsa), che sa

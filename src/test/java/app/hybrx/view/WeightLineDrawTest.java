@@ -60,9 +60,10 @@ class WeightLineDrawTest {
     void twoSecondsAtAConstantSpeed() throws IOException {
         String css = read(CSS);
 
-        assertThat(css).contains(
-                "  .weight-chart.is-visible .weight-line,\n"
-                + "  .weight-chart.is-visible .weight-target-line { animation: weight-draw 2s linear; }");
+        // La regola la condivide la curva del telefono (23/10): il peso ci sta dentro, con le sue due linee.
+        assertThat(css).containsPattern(
+                "  \\.weight-chart\\.is-visible \\.weight-line,\n"
+                + "  \\.weight-chart\\.is-visible \\.weight-target-line,?[^{]*\\{ animation: weight-draw 2s linear; \\}");
         int movimento = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n"
                 + "  /* La riga dell'obiettivo corre con quella del peso");
         assertThat(movimento).as("dentro alla regola del movimento").isGreaterThan(0);
@@ -84,7 +85,7 @@ class WeightLineDrawTest {
         for (int percent = 0; percent <= 100; percent += 5) {
             assertThat(css)
                     .as("il ritardo del punto al " + percent + "%")
-                    .contains(".weight-chart.is-visible .lights-" + percent + " { animation-delay: ");
+                    .containsPattern("\\.weight-chart\\.is-visible \\.lights-" + percent + "(,[^{]*)? \\{ animation-delay: ");
         }
         assertThat(css).contains(".lights-0 { animation-delay: 0s; }");
         assertThat(css)

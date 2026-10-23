@@ -234,6 +234,15 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return out;
     }
 
+    /**
+     * Quando si accende un pallino mentre la linea si disegna: «lights-0» … «lights-100», a passi di cinque, dalla sua
+     * posizione sull'asse (le classi del grafico del peso: la CSP non lascia scrivere un ritardo nello stile).
+     */
+    public String lightsAt(SmoothPath.Point dot) {
+        long step = Math.round((dot.x() - LEFT) / (RIGHT - LEFT) * 20);
+        return "lights-" + Math.max(0, Math.min(20, step)) * 5;
+    }
+
     public SmoothPath.Point lastDot() {
         List<SmoothPath.Point> all = dots();
         return all.get(all.size() - 1);
