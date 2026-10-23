@@ -128,8 +128,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
                 .thenReturn(MealLogged.ok());
         when(nutrition.today(athlete)).thenReturn(new NutritionDay(LocalDate.of(2026, 9, 25),
                 List.of(meal(910, 120, 45, 25)), TARGETS));
+        when(nutrition.card(athlete)).thenAnswer(ask -> new app.hybrx.service.NutritionService.Card(nutrition.today(athlete), TARGETS));
         when(nutrition.recentDays(athlete)).thenReturn(List.of());
-        when(nutrition.estimatedTargets(athlete)).thenReturn(TARGETS);
         UserService users = mock(UserService.class);
         when(users.getMacroTargets(athlete)).thenReturn(new MacroTargetForm(null, null, null, null));
         DailyEnergyService energy = mock(DailyEnergyService.class);

@@ -157,12 +157,15 @@ public class NutritionCardModel {
 
     /** What the card draws, for every caller: the day, the targets and their form, the week, the balance. */
     private void fill(Model model, UUID userId, DailyEnergy energy, String page) {
-        var today = nutrition.today(userId);
+        // The day and the untouched estimate in one reading: the goals once for the card (23/10).
+        var card = nutrition.card(userId);
+        var today = card.day();
         model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
         // What the edit form needs: the athlete's own ceilings to fill the boxes, and the untouched
-        // estimate as each placeholder, so they can see the number they are replacing.
-        model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(userId));
+        // estimate as each placeholder, so they can see the number they are replacing. Without it they
+        // would see their own value as the placeholder and have no way to know what they were replacing.
+        model.addAttribute("nutritionEstimate", card.estimate());
         model.addAttribute("macroTargets", model.getAttribute("macroTyped") instanceof MacroTargetForm typed
                 ? typed : users.getMacroTargets(userId));
         model.addAttribute("nutritionHistory", nutrition.recentDays(userId));

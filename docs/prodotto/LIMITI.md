@@ -98,7 +98,7 @@ I valori delle corsie:
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
 | Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
-| Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 56 |
+| Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
 profilo, gli allenamenti scritti a mano, lo storico, la modifica delle note, le preferenze. Non costano niente; li

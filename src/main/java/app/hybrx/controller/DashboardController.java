@@ -460,9 +460,12 @@ public class DashboardController {
         }
         // Le righe dei riquadri lette una volta, per quello che si mostra e per quello che si riscrive (19/10).
         var onFile = boxComments.onFile(user.id());
+        // E le schede una volta, per il coach dei riquadri e per la carta della palestra, e solo se una delle due le chiede
+        // (23/10: erano un conto e tre letture la' e tre letture qui sotto).
+        var allPlans = org.springframework.util.function.SingletonSupplier.of(() -> plans.all(user.id()));
         model.addAttribute("boxComments", boxComments.stored(user.id(), onFile));
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.hybrx.model.DashboardBox.class)
-                : boxComments.needingAdvice(user.id(), summary, onFile));
+                : boxComments.needingAdvice(user.id(), summary, onFile, allPlans));
         trace.mark("advice");
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable
@@ -545,7 +548,7 @@ public class DashboardController {
         if (sessionsToTouch || showPlan) {
             // Tutte le schede, con il loro sport: la tendina «Scheda» dei fogli mostra quelle della disciplina della
             // seduta (V149, 09/10). Il conto degli esercizi solo per la palestra: una scheda a blocchi non ne ha.
-            var all = plans.all(user.id());
+            var all = allPlans.get();
             model.addAttribute("plans", all);
             model.addAttribute("planSizes", all.stream().filter(plan -> !plan.usesBlocks()).collect(Collectors.toMap(
                     app.hybrx.dto.TrainingPlanView::id, plan -> plan.exercises().size())));

@@ -109,7 +109,12 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Il 23/10 il tetto in token per atleta (S-251) aggiunge la somma dei token a «Uso di oggi», che e' su ogni pagina: 57,
         // main rosso. I tre numeri della barra - domande, commenti, token - diventano una lettura sola (AiCallRepository.spentFor):
         // 55 sul banco, un venerdi'.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
+        // E lo stesso giorno (Luca: «Riducila adesso») le schede si leggono una volta per il coach dei riquadri e la carta
+        // della palestra (erano un conto e tre letture, e tre), e la carta del cibo legge gli obiettivi una volta per il
+        // giorno e per la stima (NutritionService.card): 50. Il giorno della settimana non conta piu' dal 09/10 (L7), e la
+        // soglia scende li'. Restano doppi i dolori aperti («Come va?» e l'impronta del coach) e l'account, letto in sei
+        // transazioni diverse.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(50);
     }
 
     /**

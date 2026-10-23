@@ -109,8 +109,7 @@ class ScheduleFingerprintTest {
     }
 
     private void athleteHas(TrainingPlanView... schedules) {
-        when(plans.count(ATHLETE)).thenReturn((long) schedules.length);
-        when(plans.recent(ATHLETE)).thenReturn(List.of(schedules));
+        when(plans.all(ATHLETE)).thenReturn(List.of(schedules));
     }
 
     /** Advice written today from whatever the schedules were when {@code fingerprintNow} was taken. */
@@ -264,8 +263,10 @@ class ScheduleFingerprintTest {
      * discover twice a day for the rest of its life.
      */
     private String candidateFingerprint() {
-        StringBuilder given = new StringBuilder().append(plans.count(ATHLETE));
-        plans.recent(ATHLETE).forEach(plan -> given.append('|').append(plan.name())
+        // Il conto e le prime tre, come le davano count e recent prima del 23/10: l'impronta e' la stessa.
+        List<TrainingPlanView> all = plans.all(ATHLETE);
+        StringBuilder given = new StringBuilder().append(all.size());
+        all.stream().limit(TrainingPlanService.RECENT_ON_DASHBOARD).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
         return DashboardCommentService.storable(sharedFacts() + "-" + digest(given.toString()));

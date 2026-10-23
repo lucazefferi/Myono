@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -447,7 +448,7 @@ public class DashboardCommentService {
 
     /**
      * The rows on file for each box, as they are, for a page that asks both {@link #stored(UUID, Map)} and
-     * {@link #needingAdvice(UUID, DashboardSummary, Map)}: the home read the table twice in one render (19/10,
+     * {@link #needingAdvice(UUID, DashboardSummary, Map, Supplier)}: the home read the table twice in one render (19/10,
      * the query count over its threshold), and two reads are two chances to see two versions of it.
      */
     public Map<DashboardBox, BoxAdvice> onFile(UUID userId) {
@@ -509,11 +510,16 @@ public class DashboardCommentService {
      * opens neither page that day — which a 04:00 cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
-        return needingAdvice(userId, summary, comments.advice(userId));
+        return needingAdvice(userId, summary, comments.advice(userId), () -> plans.all(userId));
     }
 
-    /** {@link #needingAdvice(UUID, DashboardSummary)} over rows already read with {@link #onFile}. */
-    public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile) {
+    /**
+     * {@link #needingAdvice(UUID, DashboardSummary)} over rows already read with {@link #onFile}, and over the athlete's
+     * schedules as the page reads them: the home asks for them once, for this and for the gym card, and reads them only
+     * if one of the two needs them (23/10; it was a count and three reads here, and three more for the card).
+     */
+    public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
+            Supplier<List<TrainingPlanView>> allPlans) {
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
         // quella che finisce nella loro impronta devono essere la stessa, o un riquadro si dichiara
         // da riscrivere e poi si riscrive datato a ieri.
@@ -552,7 +558,7 @@ public class DashboardCommentService {
                 }
                 continue;
             }
-            String facts = factsFor(userId, box, shared);
+            String facts = factsFor(box, shared, allPlans);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
@@ -766,12 +772,15 @@ public class DashboardCommentService {
      * completion spent on a card whose subject did not move, which is the mistake
      * {@code StoredAdviceTest} exists to catch.
      */
-    private String factsFor(UUID userId, DashboardBox box, String shared) {
+    private String factsFor(DashboardBox box, String shared, Supplier<List<TrainingPlanView>> allPlans) {
         if (box != DashboardBox.PLANS) {
             return storable(shared);
         }
-        StringBuilder given = new StringBuilder().append(plans.count(userId));
-        plans.recent(userId).forEach(plan -> given.append('|').append(plan.name())
+        // Il conto e le prime tre come le davano count e recent - lo stesso ordine, la stessa vista - così l'impronta
+        // dei commenti già scritti non cambia, e nessun riquadro si riscrive per questo.
+        List<TrainingPlanView> all = allPlans.get();
+        StringBuilder given = new StringBuilder().append(all.size());
+        all.stream().limit(TrainingPlanService.RECENT_ON_DASHBOARD).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
         return storable(shared + "-" + shortDigest(given.toString()));
@@ -872,8 +881,9 @@ public class DashboardCommentService {
         // di domenica, e due totali diversi per la stessa settimana a cinque minuti di distanza.
         AthleteNow now = clock.now(userId);
         LocalDate day = daysFor(now).of(box);
-        String facts = factsFor(userId, box, sharedFacts(userId, now,
-                dashboard.summaryFor(userId).factsFingerprint(), shortDigest(planned.fingerprint(userId))));
+        String facts = factsFor(box, sharedFacts(userId, now,
+                dashboard.summaryFor(userId).factsFingerprint(), shortDigest(planned.fingerprint(userId))),
+                () -> plans.all(userId));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,

@@ -239,9 +239,9 @@ public final class BodyPages {
                     List.of(meal(RISO, "Riso, pollo e zucchine", 640, "2026-09-26T11:10:00Z"),
                             meal(YOGURT, "Yogurt greco, avena e mirtilli", 420, "2026-09-26T06:01:00Z")),
                     targets));
+            when(nutrition.card(ATHLETE)).thenAnswer(ask -> new app.hybrx.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
             when(nutrition.isEstimateAvailable()).thenReturn(true);
             when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
-            when(nutrition.estimatedTargets(ATHLETE)).thenReturn(targets);
             when(users.getMacroTargets(ATHLETE)).thenReturn(new app.hybrx.dto.MacroTargetForm(null, null, null, null));
             when(energy.today(any(), any()))
                     .thenReturn(new app.hybrx.dto.DailyEnergy(0, false));

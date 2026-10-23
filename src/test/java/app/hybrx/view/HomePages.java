@@ -95,8 +95,8 @@ final class HomePages {
                 new NutritionDay.Entry(BodyPages.Food.YOGURT, "Yogurt greco, avena e mirtilli", 420,
                         new BigDecimal("50"), new BigDecimal("30"), new BigDecimal("10"), NutritionSource.TEXT,
                         false, Instant.parse("2026-09-26T06:01:00Z"))), targets));
+        when(nutrition.card(BodyPages.ATHLETE)).thenAnswer(ask -> new app.hybrx.service.NutritionService.Card(nutrition.today(BodyPages.ATHLETE), targets));
         when(nutrition.isEstimateAvailable()).thenReturn(true);
-        when(nutrition.estimatedTargets(BodyPages.ATHLETE)).thenReturn(targets);
         when(nutrition.recentDays(BodyPages.ATHLETE)).thenReturn(List.of());
         controller = new DashboardController(dashboard, mock(MemoryService.class),
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), nextWorkout, planned,

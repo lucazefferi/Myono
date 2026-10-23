@@ -116,6 +116,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
         NutritionService nutrition = mock(NutritionService.class, RETURNS_DEEP_STUBS);
         when(nutrition.today(ATHLETE)).thenReturn(new NutritionDay(day, List.of(),
                 new NutritionDay.Targets(2200, 280, 120, 65, false, false)));
+        when(nutrition.card(ATHLETE)).thenAnswer(ask -> new app.hybrx.service.NutritionService.Card(nutrition.today(ATHLETE), null));
         NextWorkoutService nextWorkout = mock(NextWorkoutService.class);
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new app.hybrx.dto.NextWorkout(List.of(), false, null, false));
         service = new DashboardCommentService(repository, provider, dashboard, nutrition,
@@ -136,8 +137,8 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
         HomePages home = new HomePages();
         when(home.comments.onFile(ATHLETE)).thenAnswer(ask -> service.onFile(ATHLETE));
         when(home.comments.stored(eq(ATHLETE), any())).thenAnswer(ask -> service.stored(ATHLETE, ask.getArgument(1)));
-        when(home.comments.needingAdvice(eq(ATHLETE), any(), any()))
-                .thenAnswer(ask -> service.needingAdvice(ATHLETE, ask.getArgument(1), ask.getArgument(2)));
+        when(home.comments.needingAdvice(eq(ATHLETE), any(), any(), any()))
+                .thenAnswer(ask -> service.needingAdvice(ATHLETE, ask.getArgument(1), ask.getArgument(2), ask.getArgument(3)));
         return home.render(Map.of());
     }
 

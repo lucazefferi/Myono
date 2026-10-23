@@ -137,7 +137,7 @@ class TheHomeRendersWholeTest {
 
         NutritionDay.Targets targets = new NutritionDay.Targets(2200, 280, 130, 70, false, false);
         when(nutrition.today(ATHLETE)).thenReturn(new NutritionDay(SATURDAY, List.of(), targets));
-        when(nutrition.estimatedTargets(ATHLETE)).thenReturn(targets);
+        when(nutrition.card(ATHLETE)).thenAnswer(ask -> new app.hybrx.service.NutritionService.Card(nutrition.today(ATHLETE), targets));
         when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
 
         controller = new DashboardController(dashboard, mock(MemoryService.class),

@@ -60,6 +60,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (18) — Un ramo nuovo per ogni sviluppo nuovo, e il rebase su main prima del merge
 - 2026-10-23 (1) — I limiti in una pagina sola, confrontata con il codice
 - 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
+- 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
 
 ### Il coach e il modello
 
@@ -36192,3 +36193,27 @@ build di TestFlight: l'app carica il sito.
 `TheIphoneStatusBarIsLeftFreeTest` chiede le tre regole alla cascata a 812 e a 932 punti, vista rossa prima. Le catture
 sono di Chromium con le zone sicure simulate (`Emulation.setSafeAreaInsetsOverride`) e un rettangolo dove sta la tacca.
 *Non fatto:* la vetrina `landing.html`, che l'app non apre; e la conferma vera la dà il telefono, non il banco.
+
+## 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
+
+La home era esattamente al tetto della sua prova, 56, e la prossima carta l'avrebbe fatta diventare rossa (DECISIONI
+2026-10-19 (10) lo diceva). Luca, 23/10, alla domanda se ridurla adesso o metterla in lista: *«Riducila adesso»*. Contate
+una per una sul banco, su un'atleta con un anno di dati:
+
+- **«Uso di oggi», tre letture in una** (57 → 55, già in 2026-10-23 (9)): domande, commenti e token.
+- **Le schede, una volta** (55 → 51): il coach dei riquadri le leggeva con un conto e tre letture per l'impronta, e la
+  carta della palestra le rileggeva tutte, altre tre. Ora il controller le chiede una volta, e solo se una delle due le
+  vuole (`SingletonSupplier`), e le passa a `DashboardCommentService.needingAdvice`. L'impronta è la stessa di prima - il
+  conto e le prime tre, nello stesso ordine - quindi nessun commento già scritto si riscrive per questo.
+- **Gli obiettivi, una volta per la carta del cibo** (51 → 50): il giorno e la stima del modulo «Obiettivi» erano due
+  transazioni, e ognuna leggeva gli obiettivi. Ora una (`NutritionService.card`); `estimatedTargets`, che aveva un solo
+  chiamante, è tolto.
+
+La soglia di `TheHomeCountsItsQueriesIT` scende a 50. E una prova che guardava il metodo sbagliato:
+`NoAdviceBeforeThePainIsToldTest` controllava che con «Come va?» aperto la home non chiedesse i consigli verificando la
+firma a due argomenti, che il controller non usa dal 19/10: era verde comunque. Ora guarda quella vera, vista rossa
+rompendo apposta il controller.
+
+*Non fatto, e scritto:* i dolori aperti si leggono ancora due volte («Come va?» e l'impronta del coach), gli obiettivi una
+terza per la pagina, e l'account in sei transazioni diverse. Ognuna chiede di passare un valore attraverso un servizio in
+più: si fa quando una carta nuova ne avrà bisogno.

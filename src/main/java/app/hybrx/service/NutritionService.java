@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.dto.MealCorrectionForm;
 import app.hybrx.dto.MealEstimate;
@@ -19,6 +20,7 @@ import app.hybrx.dto.MealLogged;
 import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.NutritionHistoryDay;
 import app.hybrx.dto.UploadedImage;
+import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.NutritionEntry;
 import app.hybrx.model.NutritionSource;
 import app.hybrx.repository.NutritionEntryRepository;
@@ -115,13 +117,36 @@ public class NutritionService {
      */
     @Transactional(readOnly = true)
     public NutritionDay today(UUID userId) {
+        var profile = users.getProfile(userId);
+        return day(userId, profile, goals.findFor(userId));
+    }
+
+    /**
+     * The food card's two readings: the day with its targets, and the estimate alone that the edit form shows as each
+     * placeholder. One transaction, so the account and the goals are read once: the card asked {@link #today} and the
+     * estimate separately, and the goals were read twice for one card (23/10, the home's query count).
+     */
+    public record Card(NutritionDay day, NutritionDay.Targets estimate) {
+    }
+
+    /** {@link #today} and the untouched estimate, for the card that draws both. */
+    @Transactional(readOnly = true)
+    public Card card(UUID userId) {
+        var profile = users.getProfile(userId);
+        var athleteGoals = goals.findFor(userId);
+        var estimate = targets.forProfile(profile, athleteGoals);
+        return new Card(day(userId, profile, athleteGoals), new NutritionDay.Targets(estimate.kcal(),
+                estimate.carbsG(), estimate.proteinG(), estimate.fatG(), false, false));
+    }
+
+    /** The day of eating with its meals and targets, from a profile and goals the caller has already read. */
+    private NutritionDay day(UUID userId, AthleteProfile profile, List<AthleteGoal> athleteGoals) {
         // The estimate first, then the athlete's own figures over the top of it, field by field.
         // Both reads land in the same transaction, so they are one statement: the second finds the
         // account already in the persistence context.
         MacroTargetForm own = users.getMacroTargets(userId);
-        var profile = users.getProfile(userId);
         LocalDate day = clock.dayOfEating(profile);
-        var targetsForDay = targets.forAthlete(profile, goals.findFor(userId), own);
+        var targetsForDay = targets.forAthlete(profile, athleteGoals, own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
@@ -150,20 +175,6 @@ public class NutritionService {
                         userId, today.minusDays(days - 1L), today),
                 effective.kcal(),
                 effective.proteinG());
-    }
-
-    /**
-     * The estimate alone, with no overrides applied.
-     *
-     * <p>For the edit form, whose placeholders show what each number would be if the athlete left
-     * the field empty. Without this they would see their own value as the placeholder and have no way
-     * to know what they were replacing.
-     */
-    @Transactional(readOnly = true)
-    public NutritionDay.Targets estimatedTargets(UUID userId) {
-        var estimate = targets.forProfile(users.getProfile(userId), goals.findFor(userId));
-        return new NutritionDay.Targets(estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
-                estimate.fatG(), false, false);
     }
 
     /**
