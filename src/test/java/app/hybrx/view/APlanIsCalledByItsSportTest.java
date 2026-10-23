@@ -106,7 +106,7 @@ class APlanIsCalledByItsSportTest {
     }
 
     @Test
-    @DisplayName("la libreria e' «I tuoi allenamenti»; con uno sport acceso, il nome dei suoi e il bottone che lo crea")
+    @DisplayName("la libreria e' «I tuoi allenamenti», con «+ Nuovo allenamento»")
     void theLibraryIsYourWorkouts() {
         GymPages.Server server = new GymPages.Server();
         List<TrainingPlanView> library = List.of(GymPages.forzaA(), of(SportType.RUNNING), of(SportType.CROSSFIT));
@@ -114,12 +114,6 @@ class APlanIsCalledByItsSportTest {
         String all = TemplatePages.main("plan/list", server.list(library));
         assertThat(all).contains(">I tuoi allenamenti<").contains(">+ Nuovo allenamento<")
                 .contains("href=\"/plans/new\"");
-        assertThat(TemplatePages.main("plan/list", server.list(library, "RUNNING")))
-                .contains(">Le tue attività<").contains(">+ Nuova attività<").contains("href=\"/plans/new?scelto=RUNNING\"");
-        assertThat(TemplatePages.main("plan/list", server.list(library, "CROSSFIT")))
-                .contains(">I tuoi WOD<").contains(">+ Nuovo WOD<");
-        assertThat(TemplatePages.main("plan/list", server.list(library, "STRENGTH")))
-                .contains(">Le tue schede<").contains(">+ Nuova scheda<");
     }
 
     @Test

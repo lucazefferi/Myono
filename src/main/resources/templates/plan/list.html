@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="${sportFilter == null} ? #{plan.title} : #{${'plan.noun.mine.' + sportFilter.planNoun()}}">Your workouts</title>
+    <title th:text="#{plan.title}">Your workouts</title>
 </head>
 <body>
 <main class="app-shell">
@@ -17,12 +17,13 @@
       «Inizia un allenamento»), e con zero schede la carta non c'e'. Un'ancora sta su un elemento
       che c'e' sempre (la lezione di #oggi sulla home).
 
-      Il titolo e' «I tuoi allenamenti» (Luca, 12/10), e con uno sport acceso prende il nome dei suoi: «Le tue schede» per
-      la palestra, «I tuoi WOD», «I tuoi circuiti», «Le tue attività» (SportType.planNoun).
+      Il titolo e' «I tuoi allenamenti» (Luca, 12/10). Con uno sport acceso prendeva il nome dei suoi («Le tue schede» per la
+      palestra): quella vista era un passaggio di «Che allenamento fai?», ed e' andata con lei il 23/10 - le schede di uno
+      sport si scelgono in «Scegli la scheda».
     */-->
     <header class="page-top" id="schede">
         <p class="eyebrow" th:text="#{plan.list.eyebrow}">Training</p>
-        <h1 class="page-title" th:text="${sportFilter == null} ? #{plan.heading} : #{${'plan.noun.mine.' + sportFilter.planNoun()}}">Your workouts</h1>
+        <h1 class="page-title" th:text="#{plan.heading}">Your workouts</h1>
         <p class="muted" th:text="#{plan.intro}">What you have planned, one schedule per session.</p>
     </header>
 
@@ -38,7 +39,9 @@
       data-arrive-here: la pagina che torna al pixel di prima lo lasciava sopra lo schermo, a chi
       aveva premuto «Esegui» sulla quinta riga. app.js lo porta in vista.
     */-->
-    <a class="alert alert-error running-blocked" th:if="${workoutAlreadyRunning != null}"
+    <!--/* Un frammento senza parametri, quindi a posto anche dentro al <main>: lo include anche «Scegli la scheda» (23/10),
+         dove «Inizia» e' lo stesso «Esegui». */-->
+    <a th:fragment="runningBlocked" class="alert alert-error running-blocked" th:if="${workoutAlreadyRunning != null}"
        data-arrive-here th:href="@{'/sessions/' + ${workoutAlreadyRunning.id()}}">
         <span th:text="#{session.alreadyRunning(${workoutAlreadyRunning.planName()})}">
             You already have a workout open.
@@ -56,12 +59,11 @@
       scheda come quando avvia un'attività non programmata. Metti icone delle discipline.» Al posto delle pastiglie del filtro:
       ogni disciplina e' gia' la sua carta. In testa la sagoma e il nome, poi le righe di sempre (presa, nome, «Esegui»), e in
       fondo «Nuova scheda», «Nuova attività», «Nuovo circuito», «Nuovo WOD» - il nome dell'allenamento di quello sport
-      (SportType.planNoun) - verso la scheda nuova di quello sport, la stessa strada di «Che allenamento fai?» senza una scheda
-      (/plans/new?sport=). Le righe si riordinano dentro alla loro carta: la presa e le frecce non passano da una disciplina
+      (SportType.planNoun) - verso la scheda nuova di quello sport, la stessa strada di «+ Nuova scheda di …» in «Scegli la
+      scheda» (/plans/new?sport=). Le righe si riordinano dentro alla loro carta: la presa e le frecce non passano da una disciplina
       all'altra (app.js, TrainingPlanService.movePlan). I posti restano quelli di tutta la libreria, dall'ordine nel documento.
     */-->
-    <div class="plan-cards plan-disciplines" th:if="${sportFilter == null}"
-         th:with="ordering=${plans.size() > 1}">
+    <div class="plan-cards plan-disciplines" th:with="ordering=${plans.size() > 1}">
         <!--/* Chiuse, con la V a destra (Luca, 19/10: «tutte le discipline devono essere di base chiuse con la V a dx per
              espanderle, e devono indicare "X schede" per palestra, "X attività" per le altre discipline, e sotto o affianco
              "+ aggiungi attività/scheda". Se non c'è niente rimane solo "+ aggiungi attività"»). Il conto dice il nome
@@ -107,55 +109,14 @@
     </div>
 
     <!--/*
-      ---------- le schede: una carta di righe ----------
-
-      Una riga per scheda, come le righe della home e dell'agenda (li.record-tile): il nome, la riga
-      piccola, il bersaglio che e' la tessera intera. Era una carta per scheda con il collegamento
-      esteso da un velo (::after, inset: 0) e «Esegui scheda» sopra con uno z-index: un impilamento da
-      tenere in ordine, e uno sbagliato e' un comando che non prende il dito.
-
-      Le classi che lo script del trascinamento legge restano tutte: .plan-cards sulla lista,
-      .plan-card-row sulla riga, .plan-grip, .plan-place-field, .plan-move. Nessuna riga di quello
-      script e' cambiata. Nessuna classe senza una regola o uno script che la legga: .plan-library
-      sulla carta e .plan-card-link sul collegamento non le leggeva nessuno, e sono uscite (26/09).
-    */-->
-    <!--/* Le righe sono tessere sole, una sotto l'altra, senza una carta intorno (mock A dell'08/10). */-->
-    <div class="plan-library" th:if="${sportFilter != null and !#lists.isEmpty(plans)}" th:with="ordering=false">
-        <ul class="record-list plan-cards">
-            <th:block th:each="plan, row : ${plans}">
-                <li th:replace="~{plan/list :: planRow(${plan}, ${row.first}, ${row.last}, ${row.index}, ${ordering}, ${ordering})}"></li>
-            </th:block>
-        </ul>
-        <!--/*
-          Il modulo del salva, vuoto: i posti sono i campi nascosti dentro alle righe. A spedirlo e'
-          la barra in sovraimpressione, lo stesso frammento della settimana, degli obiettivi e del
-          profilo.
-        */-->
-        <form id="plan-order" th:action="@{/plans/order}" method="post"
-              th:if="${ordering}"></form>
-        <!--/*
-          Il th:if sta sul blocco e non sull'inclusione: th:replace ha precedenza 100 e th:if 300,
-          quindi affiancati l'inclusione avviene per prima e la condizione non decide piu' niente.
-          E' la quarta volta che questo progetto ci sbatte contro, ed e' FragmentPrecedenceTest che
-          l'ha fermata anche stavolta.
-        */-->
-        <th:block th:if="${ordering}">
-            <div th:replace="~{fragments/save-bar :: floating('plan-order')}"></div>
-        </th:block>
-    </div>
-
-    <!--/*
       «+ Nuovo allenamento», in fondo all'elenco e pieno nell'accento (mock A dell'08/10; era in cima, sotto al titolo). Il menu
-      non ci porta piu': «Crea un allenamento» apre /plans/new direttamente (12/10). Con uno sport acceso dice il suo nome («+ Nuova
-      attività») e apre il primo passo con quello sport gia' scelto (scelto=, come «Indietro»).
+      non ci porta piu': «Crea un allenamento» apre /plans/new direttamente (12/10).
     */-->
-    <a class="btn btn-primary plan-new-bottom"
-       th:href="${sportFilter == null} ? @{/plans/new} : @{/plans/new(scelto=${sportFilter.id()})}"
-       th:text="${sportFilter == null} ? #{plan.new} : '+ ' + #{${'plan.noun.new.' + sportFilter.planNoun()}}">+ New workout</a>
+    <a class="btn btn-primary plan-new-bottom" th:href="@{/plans/new}" th:text="#{plan.new}">+ New workout</a>
 
 </main>
 
-<!--/* La riga di un allenamento: nelle carte delle discipline e nella vista di uno sport (?sport=). Fuori dal <main>:
+<!--/* La riga di un allenamento, nelle carte delle discipline. Fuori dal <main>:
      un frammento con parametri dentro al <main> passato al layout si rende con i parametri vuoti (src/main/resources/templates/CLAUDE.md). */-->
 <ul>
     <li th:fragment="planRow(plan, first, last, place, ordering, movable)" class="record-tile plan-row plan-card-row">
@@ -168,13 +129,11 @@
 
           C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche quando
           c'e' solo una scheda". Una presa che non ha niente da riordinare non fa danni; una
-          riga che cambia forma da sola quando ne nasce una seconda si nota. Manca solo con il filtro di
-          uno sport acceso (V149), dove le schede non si riordinano (vedi la nav del filtro).
+          riga che cambia forma da sola quando ne nasce una seconda si nota.
         */-->
         <!--/* La sagoma dello sport (mock A dell'08/10) e' anche la presa: con lo script si trascina da qui, e la
-             riga non ha un secondo segno a sinistra. Con il filtro acceso non si riordina, e resta la sagoma. */-->
-        <span class="record-ico plan-sport-ico" aria-hidden="true"
-              th:classappend="${sportFilter == null} ? 'plan-grip'"
+             riga non ha un secondo segno a sinistra. */-->
+        <span class="record-ico plan-sport-ico plan-grip" aria-hidden="true"
               th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}"><span
               th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
         <!--/*

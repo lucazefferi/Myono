@@ -370,6 +370,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
 - 2026-10-21 (3) — «Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio concluso non si tocca più
 - 2026-10-21 (4) — «Termina allenamento» passa subito al riepilogo: le carte chiuse, il totale dei kg, il trend di oggi
+- 2026-10-23 (12) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36417,3 +36418,51 @@ Aggiunge un modo di ritirare, non chiede niente di nuovo: chi aveva accettato la
 `ASwitchedOffReadingIsNotWrittenTest`, `TheConsentsPageTest`, le due prove nuove di `mobile/tests` (le letture spente e il
 GPS spento), viste rosse togliendo la correzione; `TheConsentSwitchesIT` sul database.
 
+## 2026-10-23 (12) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
+
+Luca, con le catture di «Che allenamento fai?» e di «Le tue schede»: *«Attualmente il flusso di creazione allenamenti è
+molto confusionario, voglio che inizia un allenamento ti porti direttamente su [le tue schede], che però deve essere
+rinominato, magari rivedendo un po' la GUI e mantenendo il promemoria in alto»*. Il primo mock (la libreria con il
+promemoria sopra) è stato bocciato - *«il dominio comunque deve essere il concetto di scheda, puoi fare di meglio e deve
+essere mobile friendly»* -; del secondo (`docs/lavoro/mock-mobile/inizia/`) ha scelto la A: *«Questa pagina e le pagine
+intermedie che ottieni cliccando le varie voci in questa pagina devono sparire, in home deve rimanere il bottone che apriva
+questa pagina ma ora deve portare al flusso nuovo definito nella soluzione A»*.
+
+**Cosa non andava.** Per far partire una scheda servivano due pagine con due nomi: «Che allenamento fai?» chiedeva la
+modalità, INIZIA portava altrove - a «Che disciplina fai?» per la corsa, alle schede di quello sport (`/plans?sport=`,
+«Le tue schede») per il resto - e lì c'era un «Esegui» verde su ogni riga. La scelta della modalità ripeteva quello che le
+schede dicono già, e nella cattura la barra in basso copriva «+ Nuova scheda».
+
+**Cosa fa adesso.** `/allenamento` è «Scegli la scheda» (`training/start.html`), a schermo intero con la X: «In programma
+oggi» in cima con la foto della disciplina, le discipline in pastiglie che scorrono di lato, le schede di quella aperta da
+scegliere con un tocco, con i conti e «Ultima volta 8 giorni fa», e un INIZIA solo, fermo sotto al pollice, che dice cosa
+parte. Cosa è già scelto lo decide `StartChoice`: la scheda della seduta di oggi; se no, nelle discipline col GPS,
+l'attività libera (la prima carta, che prende il posto di «Che disciplina fai?»); se no **quella che tocca a lei**, la
+fatta meno di recente (`WorkoutSessionRepository.lastDoneByPlan`, una query per tutta la pagina). `POST /allenamento`
+inoltra una scheda a «Esegui» (`forward:/plans/{id}/execute`, con `da=allenamento`): dove porta una scheda - il tracker,
+le ripetute dal vivo, il rifiuto con un allenamento già aperto - lo decide un posto solo, e i rifiuti e la X delle
+ripetute tornano alla scelta. Tolte `training/live-choice.html`, `training/live-sport.html`, `/allenamento/disciplina` e
+la vista per sport della libreria; un `/plans?sport=` di prima porta a `/allenamento?sport=`, e «Inizia l'attività» su una
+seduta senza scheda apre la scelta su quello sport. La home tiene i suoi due «Inizia un allenamento», che aprivano già
+`/allenamento`.
+
+**Il dominio è la scheda, in questa pagina.** «Nuova scheda di corsa», «Nuova scheda di Hyrox»: è la parola di Luca per
+questa pagina. Il nome per sport del 12/10 (2026-10-12 (2): WOD, circuito, attività) resta in tutte le altre - la
+libreria, la pagina di una scheda, la creazione -, e `src/main/resources/CLAUDE.md` lo dice come eccezione scritta.
+Estenderla a tutta l'app è una decisione di Luca, non presa qui.
+
+**Scostamenti dal mock, detti con le catture.** La durata stimata di una scheda di palestra («~60 min») non c'è: nessuno
+la calcola, e inventarla qui sarebbe una regola nuova; le schede a blocchi la dicono già. Una pastiglia senza schede non
+dice «0». Le carte sono quelle di scelta della casa (`.plan-create-choice-card`), le pastiglie `.programme-pill`; il pallino
+del radio è il cerchio con la spunta del mock.
+
+**Non fatto, di proposito.** Senza script si vedono tutte le discipline una sotto l'altra e INIZIA dice solo «Inizia»: un
+nome scritto dal server diventerebbe falso al primo tocco su un'altra carta. La pastiglia aperta è la prima della fila,
+invece di far scorrere la fila fino a lei: una fila che scorre nasce sul primo figlio, e rimetterla al posto giusto sarebbe
+uno script che misura.
+
+Prove: `StartChoiceTest` (cosa è scelto e in che ordine stanno le discipline), `TheStartPageTest` (la pagina resa e il
+legame con `run.js`), `TheLastTimeIsPerPlanIT` (la query, su PostgreSQL), e le prove della corsa e della libreria spostate
+sulla pagina nuova. Viste fallire: la IT senza il filtro delle sedute finite, `StartChoiceTest` con le mai fatte in fondo e
+senza l'attività libera. Guardata a 360 punti col dito vero (CDP) sull'app avviata contro PostgreSQL: scelta, cambio di
+disciplina, INIZIA che apre il tracker, il rifiuto che torna con l'avviso, e senza script.

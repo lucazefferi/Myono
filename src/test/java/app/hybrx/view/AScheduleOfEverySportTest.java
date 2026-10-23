@@ -194,28 +194,25 @@ class AScheduleOfEverySportTest {
                 .contains("/plans/" + RUN + "/execute")
                 .doesNotContainPattern("class=\"btn btn-primary plan-row-go\" href=");
         assertThat(all).contains("record-ico plan-sport-ico plan-grip");
-
-        String running = TemplatePages.main("plan/list", server.list(library, "RUNNING"));
-        assertThat(running).contains("Ripetute 6×1000").doesNotContain(gym.name());
-        assertThat(running).as("filtrata non si riordina").doesNotContain("plan-grip").doesNotContain("plan-order");
     }
 
     /**
-     * «Che allenamento fai?» porta Ripetute, Hyrox e CrossFit alle schede di quello sport ({@code /plans?sport=}). Senza
-     * nessuna, la libreria ripiegava su «Tutte» senza dirlo, e si vedeva la palestra (scan del lotto 1 dei moduli in
-     * esecuzione): si apre la scheda nuova di quello sport. Uno sport che non e' di una scheda resta «Tutte».
+     * Le schede di uno sport ({@code /plans?sport=}) erano un passaggio di «Che allenamento fai?», ed e' andato con lei il
+     * 23/10 (Luca: «le pagine intermedie [...] devono sparire»): si scelgono in «Scegli la scheda». Un indirizzo di prima - una
+     * pagina aperta prima del rilascio, un segnalibro - porta li', sullo sport se e' uno degli sport delle schede; un valore
+     * qualunque non viene ricopiato nell'indirizzo. Senza, la libreria.
      */
     @Test
-    @DisplayName("le schede di uno sport che la libreria non ha: la scheda nuova di quello sport, non «Tutte»")
-    void aSportWithoutSchedulesOpensANewOne() {
+    @DisplayName("le schede di uno sport non sono piu' una pagina: «Scegli la scheda» su quello sport, mai un valore ricopiato")
+    void theScheduleOfASportIsTheChoice() {
         GymPages.Server server = new GymPages.Server();
         when(server.plans.library(GymPages.ATHLETE)).thenReturn(List.of(GymPages.forzaA()));
 
-        assertThat(server.controller.list("HYROX", new ExtendedModelMap())).isEqualTo("redirect:/plans/new?sport=HYROX");
-        assertThat(server.controller.list("RUNNING", new ExtendedModelMap()))
-                .isEqualTo("redirect:/plans/new?sport=RUNNING");
-        assertThat(server.controller.list("STRENGTH", new ExtendedModelMap())).isEqualTo("plan/list");
-        assertThat(server.controller.list("FOO", new ExtendedModelMap())).isEqualTo("plan/list");
+        assertThat(server.controller.list("HYROX", new ExtendedModelMap())).isEqualTo("redirect:/allenamento?sport=HYROX");
+        assertThat(server.controller.list("STRENGTH", new ExtendedModelMap()))
+                .isEqualTo("redirect:/allenamento?sport=STRENGTH");
+        assertThat(server.controller.list("FOO&x=https://evil.example", new ExtendedModelMap()))
+                .isEqualTo("redirect:/allenamento");
         assertThat(server.controller.list(null, new ExtendedModelMap())).isEqualTo("plan/list");
     }
 

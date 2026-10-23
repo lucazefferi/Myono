@@ -19,7 +19,6 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import app.hybrx.controller.LiveWorkoutController;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SessionKind;
@@ -28,10 +27,10 @@ import app.hybrx.model.SportType;
 /**
  * Le due pagine della corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10), rese con i template e i messaggi veri.
  *
- * <p>La scelta come il mock 0: la seduta di oggi, le modalita' (le quattro del mock e la palestra) con quella di oggi gia' scelta, INIZIA, la X. La
- * corsa come i mock 1a-1d: uno stato alla volta, il bersaglio della seduta, le pastiglie dello sport solo senza seduta. E
- * il legame fra i due file della corsa: ogni parola che run.js chiede la pagina ce l'ha (un legame si prova sui due lati,
- * {@code src/test/CLAUDE.md}), su una pagina a cui il telefono da' la posizione e che quindi scrive solo testo.
+ * <p>La scelta, «Scegli la scheda» dal 23/10, ha la sua prova ({@code TheStartPageTest}). La corsa come i mock 1a-1d:
+ * uno stato alla volta, il bersaglio della seduta, le pastiglie dello sport solo senza seduta. E il legame fra i due file
+ * della corsa: ogni parola che run.js chiede la pagina ce l'ha (un legame si prova sui due lati, {@code src/test/CLAUDE.md}),
+ * su una pagina a cui il telefono da' la posizione e che quindi scrive solo testo.
  */
 class TheLiveRunPagesRenderTest {
 
@@ -99,30 +98,6 @@ class TheLiveRunPagesRenderTest {
     }
 
     @Test
-    @DisplayName("«Che disciplina fai?»: le cinque discipline grandi, con l'icona, verso la corsa di quella disciplina")
-    void theDisciplineStep() {
-        Map<String, Object> model = new HashMap<>();
-        model.put("fullScreen", true);
-        model.put("liveSports", List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING, SportType.WALKING,
-                SportType.HIKING));
-        String page = TemplatePages.main("training/live-sport", model);
-
-        assertThat(page).contains("Che disciplina fai?");
-        String previous = "";
-        int at = -1;
-        for (String sport : List.of("RUNNING", "TRAIL", "CYCLING", "WALKING", "HIKING")) {
-            String href = "href=\"/allenamento/corsa?sport=" + sport + "\"";
-            assertThat(page.indexOf(href)).as(sport + " dopo " + previous).isGreaterThan(at);
-            at = page.indexOf(href);
-            previous = sport;
-        }
-        assertThat(page).contains(">Corsa<").contains(">Trail<").contains(">Bici<").contains(">Camminata<")
-                .contains(">Trekking<");
-        assertThat(page.split("class=\"plan-create-choice-ico\"", -1).length - 1).as("un'icona per riga").isEqualTo(5);
-        assertThat(page).as("la X torna alla scelta").contains("class=\"orb-x live-close\" href=\"/allenamento\"");
-    }
-
-    @Test
     @DisplayName("in bici la velocita' al posto del passo")
     void onTheBike() {
         String page = runPage(SportType.CYCLING, null);
@@ -174,7 +149,7 @@ class TheLiveRunPagesRenderTest {
     @Test
     @DisplayName("la corsa scrive solo testo: niente th:utext nei due template, niente innerHTML ne' console nello script")
     void theRunWritesOnlyText() throws IOException {
-        for (String template : List.of("training/live-run.html", "training/live-choice.html")) {
+        for (String template : List.of("training/live-run.html", "training/start.html")) {
             assertThat(Files.readString(Path.of("src/main/resources/templates", template))).doesNotContain("utext");
         }
         // Senza i commenti: quello che spiega perche' la console non c'e' la nomina (src/test/CLAUDE.md).
@@ -184,35 +159,11 @@ class TheLiveRunPagesRenderTest {
     }
 
     @Test
-    @DisplayName("sulla home, «Aggiungi attivita'» ha per prima «Inizia un allenamento», verso la scelta")
+    @DisplayName("sulla home, «Aggiungi attivita'» ha per prima «Inizia un allenamento», verso «Scegli la scheda»")
     void theHomeStartsAWorkout() throws Exception {
         String sheet = TemplatePages.element(new HomePages().render(Map.of()), "id=\"add-activity\"");
         assertThat(sheet).contains("Inizia un allenamento").contains("href=\"/allenamento\"");
         assertThat(sheet.indexOf("href=\"/allenamento\"")).as("prima di «Programma» e «Registra»")
                 .isLessThan(sheet.indexOf("/planned"));
-    }
-
-    @Test
-    @DisplayName("la scelta: la seduta di oggi in cima e gia' scelta, le cinque modalita', INIZIA e la X")
-    void theChoice() {
-        Map<String, Object> model = new HashMap<>();
-        PlannedSessionView today = easyRun();
-        model.put("fullScreen", true);
-        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
-        model.put("todaySession", today);
-        model.put("modes", LiveWorkoutController.Mode.values());
-        model.put("chosenMode", LiveWorkoutController.Mode.CORSA);
-        String page = TemplatePages.main("training/live-choice", model);
-
-        assertThat(page).contains("Che allenamento fai?").contains("In programma oggi").contains("Fondo lento")
-                .contains("8 km").contains("name=\"seduta\" value=\"" + today.id() + "\"");
-        assertThat(page).contains("Corsa, bici, camminata, trekking").contains("Ripetute").contains("Hyrox")
-                .contains("CrossFit e circuiti").contains(">Inizia<").contains("action=\"/allenamento\"");
-        assertThat(page).as("la palestra, ultima (Luca, 11/10: «Aggiungi anche palestra qui»)").contains(">Palestra<")
-                .contains("value=\"palestra\"");
-        assertThat(page.indexOf("value=\"palestra\"")).isGreaterThan(page.indexOf("value=\"crossfit\""));
-        assertThat(page).containsPattern("value=\"corsa\"\\s+checked=\"checked\"");
-        assertThat(page).contains("class=\"orb-x live-close\" href=\"/dashboard\"");
-        assertThat(page).as("la corsa non salvata la scrive run.js, e nasce nascosta").contains("data-live-draft hidden");
     }
 }

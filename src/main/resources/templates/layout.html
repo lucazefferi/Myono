@@ -471,8 +471,9 @@
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <span class="menu-label" th:text="#{menu.group.quick}">Quick actions</span>
         </summary>
-        <!--/* «Che allenamento fai?», come la riga del foglio «Aggiungi attività» della home (lotto 1b, 10/10): portava alle
-             schede, e la stessa parola apriva due posti. Un collegamento normale: la scelta e la corsa si aprono intere. */-->
+        <!--/* «Scegli la scheda» (dal 23/10; era «Che allenamento fai?»), come la riga del foglio «Aggiungi attività» della home
+             (lotto 1b, 10/10): portava alle schede, e la stessa parola apriva due posti. Un collegamento normale: la scelta e la
+             corsa si aprono intere. */-->
         <a th:href="@{/allenamento}" th:text="#{menu.plan.start}">Start a workout</a>
         <!--/* «Crea un allenamento» apre la creazione, il cui primo passo sono le discipline (12/10): portava in fondo alla
              libreria, a un bottone che apriva la stessa pagina. */-->

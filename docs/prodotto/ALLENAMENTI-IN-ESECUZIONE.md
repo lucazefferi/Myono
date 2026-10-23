@@ -27,15 +27,32 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 
 ### Per chi si allena
 
-- **«Che allenamento fai?»** (`/allenamento`), dalla riga «Inizia un allenamento», la prima del foglio «Aggiungi attività»
-  della home, e dall'11/10 dal bottone grande «Inizia un allenamento» fra la carta «Oggi» e «In programma». A schermo intero come nel mock, con la X in alto che torna alla home. In cima la seduta di oggi ancora da
-  fare, se una modalità la fa (la corsa, il trail, la bici senza scheda; un'attività di corsa, un circuito Hyrox o un WOD - i nomi dal 12/10, DECISIONI 2026-10-12 (2); la palestra), già
-  scelta; sotto le quattro modalità (dall'11/10 cinque, con la palestra in fondo) e INIZIA, verde. «Corsa, trail, bici»
-  (dall'11/10 «Corsa, bici, camminata, trekking») apre la corsa dal vivo - senza una seduta di oggi, dall'11/10, passando
-  da «Che disciplina fai?» (`/allenamento/disciplina`: Corsa, Trail, Bici, Camminata, Trekking, grandi, con la loro icona); Ripetute porta
-  dal 12/10 alle ripetute dal vivo della seduta di oggi (lotto 2, sotto), o alle attività di corsa; Hyrox, CrossFit e Palestra
-  alla scheda della seduta di oggi o alle schede di quello sport, che si eseguono con «Esegui», finché i loro lotti non arrivano; senza nessuna scheda di quello sport, alla scheda nuova di quello sport. Una corsa non
-  salvata sul telefono compare in cima, «Allenamento non salvato · Riprendi», con lo sport, i km e il tempo di adesso.
+- **«Scegli la scheda»** (`/allenamento`, dal 23/10; DECISIONI 2026-10-23 (12)), dalla riga «Inizia un allenamento», la
+  prima del foglio «Aggiungi attività» della home, dal bottone grande «Inizia un allenamento» della home e dal menu. È la
+  soluzione A del mock di Luca (`docs/lavoro/mock-mobile/inizia/`), al posto di «Che allenamento fai?» e delle pagine a cui
+  portava («Che disciplina fai?», `/allenamento/disciplina`, e le schede di uno sport, `/plans?sport=`), tolte. A schermo
+  intero, con la X in alto che torna alla home:
+  - in cima **«In programma oggi»**, la prima seduta di oggi ancora da fare che non è un riposo, con la foto della
+    disciplina come la carta della home;
+  - **le discipline in pastiglie** che scorrono di lato, con il numero delle schede: tutte quelle delle schede, e la bici
+    (col GPS, senza schede). Si apre su quella chiesta dall'indirizzo (`?sport=`, da «Inizia l'attività» della carta di
+    oggi), o su quella della scheda di oggi, o su quella della seduta di oggi, o sulla prima che ha schede; quella aperta
+    è la prima della fila;
+  - **le schede di quella disciplina**, da scegliere con un tocco: il nome, i conti senza lo sport («6 esercizi · 18
+    serie», «6 km · ~28 min») e «Ultima volta 8 giorni fa» (o «Mai fatta»), dalla seduta finita più recente di quella
+    scheda, nel giorno dell'atleta. Nelle discipline col GPS (corsa, trail, bici, camminata, trekking) la prima carta è
+    **l'attività libera**, «Corsa libera · Senza scheda · col GPS». In fondo «+ Nuova scheda di …»; una disciplina senza
+    schede né GPS dice di crearne una;
+  - **già scelta**: la scheda della seduta di oggi (segno «Oggi»); se no, in una disciplina col GPS, l'attività libera;
+    se no **quella che tocca a lei**, la fatta meno di recente - mai fatta prima di tutte, a pari merito la prima della
+    libreria, mai una scheda vuota - col segno «Tocca a lei» quando le schede sono almeno due;
+  - **INIZIA**, verde e fermo in fondo, dice cosa parte («Inizia · Gambe») e sotto i suoi conti; spento se non c'è niente
+    da far partire. Una scheda la esegue «Esegui» (`POST /allenamento` la inoltra a `/plans/{id}/execute`): il tracker,
+    o le ripetute dal vivo per un'attività di corsa o di trail; un allenamento già aperto torna qui con «Hai già … in
+    corso · Aprilo». L'attività libera apre la corsa dal vivo di quella disciplina, con la seduta di oggi se è quella che
+    la corsa chiude. Cambiando disciplina si sceglie la sua (quella toccata l'ultima volta, o quella già scelta).
+  Senza script si vedono tutte le discipline una sotto l'altra, e INIZIA dice solo «Inizia». Una corsa non salvata sul
+  telefono compare in cima, «Allenamento non salvato · Riprendi», con lo sport, i km e il tempo di adesso.
 - **La corsa** (`/allenamento/corsa`), a schermo intero, senza la barra in alto e quella in basso:
   dal 12/10 l'anello grande col tempo, e sotto distanza e passo impilati, centrati, grandi; la distanza sale di 10 in 10
   metri fra un punto del GPS e l'altro (si salvano i metri contati) e il passo si riscrive ogni 2 secondi, anche a piedi
@@ -165,15 +182,16 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   corsa fermata sotto il minuto non c'e': non ha niente da salvare (la scelta la mostra, per «Elimina»). Il tocco riapre la
   corsa, che torna alla home.
 - **«Inizia» nella carta di oggi** della home, aperta (dall'11/10 si chiama «Inizia l'attività», piccolo, lo stesso per ogni
-  sport: con la scheda la esegue, senza scheda apre le schede di quello sport; DECISIONI 2026-10-11 (6)), su una corsa, un trail o una bici in
+  sport: con la scheda la esegue, senza scheda apre «Scegli la scheda» su quello sport - dal 23/10; erano le schede di
+  quello sport -; DECISIONI 2026-10-11 (6)), su una corsa, un trail o una bici in
   programma senza scheda (un fondo, un lungo, o senza tipo): apre la corsa con il nome e il bersaglio della seduta. Non sulle
   sedute di qualita' (il lotto 2) ne' sulle gare. Con due corse oggi, solo sulla prima ancora da fare: e' quella che la corsa
   salvata chiude; fatta quella, compare sulla seconda. Per lo stesso motivo, se la prima corsa ancora da fare oggi e' di
   qualita' o una gara, la corsa libera dopo non ha «Inizia» finche' la prima non e' fatta o saltata. La X (prima di START)
   ed «Elimina» tornano alla home, anche quando sul telefono c'era una corsa non salvata di un altro sport e «Inizia» ha
   riaperto quella.
-- **Il menu**: «Azioni rapide › Inizia un allenamento» porta a «Che allenamento fai?», come il foglio della home (portava
-  alle schede).
+- **Il menu**: «Azioni rapide › Inizia un allenamento» porta a «Scegli la scheda», come il foglio della home (portava
+  alle schede; dal 10/10 al 23/10 a «Che allenamento fai?»).
 - **I km del tapis roulant, dei rulli o della cyclette** nel riepilogo, «Km fatti», quando il GPS non ha misurato una
   corsa: zero metri, o il tremolio di un telefono al chiuso (sotto i 3 km/h di media; non nel trail, dove sotto i 3 km/h
   c'e' una salita ripida e i metri sono del GPS). Si scrivono con la virgola o il punto; titolo e passo medio si aggiornano;
@@ -223,8 +241,8 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
 ### Per chi si allena
 
 - **Ci si arriva da «Esegui»** su un'attività di corsa o di trail a blocchi (prima apriva il tracker della palestra: *«me la
-  fa eseguire come una scheda palestra»*), da «Inizia l'attività» sulla carta di oggi che ha quell'attività, e da «Che
-  allenamento fai?» › Ripetute con la seduta di oggi. Gli altri sport a blocchi (nuoto, Hyrox, OCR, CrossFit) restano al
+  fa eseguire come una scheda palestra»*), da «Inizia l'attività» sulla carta di oggi che ha quell'attività, e da «Scegli la
+  scheda» con INIZIA su quell'attività (la X e i rifiuti tornano lì). Gli altri sport a blocchi (nuoto, Hyrox, OCR, CrossFit) restano al
   tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
 - **Una serie alla volta**, nell'ordine della scheda: il riscaldamento, le ripetute, il defaticamento, ogni serie con la sua
   misura. In alto le tre parti della seduta e una tacca per ripetuta; **STOP rosso in alto, sempre**. Sopra il comando, grande,

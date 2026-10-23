@@ -17938,21 +17938,10 @@ h2.home-heading {
 .is-soon .plan-create-choice-copy { opacity: .55; }
 .plan-create-choice-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .is-soon .soon-card-chip { padding: 2px 8px; font-size: 11px; }
-/* Le righe della libreria sono tessere sole, senza una carta intorno (mock A): ognuna ha la faccia di metallo di un
-   riquadro, e dieci punti fra l'una e l'altra. Dentro a una carta «PALESTRA · 5 ESERCIZI · 15 SERIE» finiva nei puntini
-   a 390; da sole ci sta anche a 360 (misurato il 09/10). */
-.plan-library > .plan-cards { display: grid; gap: 10px; }
-.plan-library > .plan-cards > .plan-row {
-  --solid: var(--surface-2);
-  border: 0;
-  border-radius: 16px;
-  background: var(--metal-face);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
-}
 
 /* ---------- il piano fatto di schede (V150, DA-FARE §37 L2, mock 3 e 4 dell'08/10) ----------
 
-   Seguono i mock. Le righe della settimana sono tessere sole come quelle della libreria (.plan-library): il giorno
+   Seguono i mock. Le righe della settimana sono tessere sole, con la faccia di metallo di un riquadro: il giorno
    corto e maiuscolo nell'accento a sinistra, la sagoma dello sport, il nome e la riga piccola, e a destra la X (nella
    pagina che compone) o lo stato della seduta (nella pagina del piano). «+ Aggiungi una scheda a un giorno» e'
    tratteggiato come «+ Aggiungi un blocco»; le gare sono righe da scegliere, quella scelta col filo dell'accento. */

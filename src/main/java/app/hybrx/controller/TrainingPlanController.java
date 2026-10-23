@@ -172,34 +172,26 @@ public class TrainingPlanController {
     }
 
     /**
-     * The library: one row per schedule, and the row «Me la scrive Hybrx» when the model is there.
+     * The library: one card per discipline, with its schedules and «Nuovo …» of that discipline.
      *
      * <p>The photo is not read from here any more: it is the third way of {@code /plans/new}, and
      * this page has no row for it (decisions of 26/09, D3: the mock does not have one, and at 360
      * points it did not fit).
      *
-     * @param sport il filtro di uno sport; uno sport delle schede che la libreria non ha porta alla scheda nuova di
-     *              quello sport (10/10), uno che non e' delle schede e' «Tutte»
+     * @param sport il filtro di uno sport, che non c'e' piu' (23/10): «Le tue schede» di uno sport era una pagina di
+     *              passaggio di «Che allenamento fai?», e le schede di uno sport adesso si scelgono in «Scegli la scheda».
+     *              Un indirizzo di prima - una pagina aperta prima del rilascio, un segnalibro - porta li', su quello sport
+     *              se e' uno degli sport delle schede; mai un valore ricopiato cosi' com'e'
      */
     @GetMapping("/plans")
     public String list(@RequestParam(name = "sport", required = false) String sport, Model model) {
-        List<app.hybrx.dto.TrainingPlanView> library = plans.library(currentUser.get().id());
-        // Il filtro degli sport (V149, mock A dell'08/10): le pastiglie degli sport che la libreria ha, quando sono
-        // piu' di uno - un filtro con una scelta sola non filtra niente. Uno sport che non c'e' e' «Tutte».
-        List<SportType> present = SportType.forSchedules().stream()
-                .filter(choice -> library.stream().anyMatch(plan -> plan.sport() == choice)).toList();
-        SportType chosen = present.stream().filter(choice -> choice.id().equals(sport)).findFirst().orElse(null);
-        // Uno sport delle schede che la libreria non ha, da «Che allenamento fai?» (Ripetute, Hyrox, CrossFit): la scheda
-        // nuova di quello sport. «Tutte» in silenzio mostrava la palestra a chi cercava un Hyrox (scan del lotto 1).
-        Optional<SportType> missing = chosen != null ? Optional.empty()
-                : SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport)).findFirst();
-        if (missing.isPresent()) {
-            return "redirect:/plans/new?sport=" + missing.get().id();
+        if (sport != null) {
+            return SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport)).findFirst()
+                    .map(choice -> "redirect:/allenamento?sport=" + choice.id()).orElse("redirect:/allenamento");
         }
-        model.addAttribute("sportFilter", chosen);
-        model.addAttribute("plans", chosen == null ? library
-                : library.stream().filter(plan -> plan.sport() == chosen).toList());
-        model.addAttribute("groups", chosen == null ? groupsOf(library) : List.of());
+        List<app.hybrx.dto.TrainingPlanView> library = plans.library(currentUser.get().id());
+        model.addAttribute("plans", library);
+        model.addAttribute("groups", groupsOf(library));
         return "plan/list";
     }
 
@@ -1336,8 +1328,8 @@ public class TrainingPlanController {
      * <p>Always a full navigation, even from HTMX: this one leaves the builder for a different
      * page, which is a redirect's job and not a swap's.
      *
-     * <p>A schedule that is not the caller's sends the athlete back to the library rather than into
-     * a broken tracker page. One without exercises goes back to itself, saying so: «Esegui» is off
+     * <p>A schedule that is not the caller's sends the athlete back to the library - or to «Scegli la scheda», when it
+     * was pressed there ({@link #FROM_THE_CHOICE}) - rather than into a broken tracker page. One without exercises goes back to itself, saying so: «Esegui» is off
      * there, and only a page opened before it was emptied, or a request by hand, gets here (26/09).
      *
      * <p>One workout at a time. Pressing "Esegui" with one already open is refused and says so, by
@@ -1355,8 +1347,9 @@ public class TrainingPlanController {
         // palestra). Il tracker resta per chi corre senza GPS, sul tapis roulant: «Senza GPS» sulla pagina dal vivo manda
         // tracker=1. Niente si scrive qui: la seduta nasce con «Salva allenamento».
         if (!"1".equals(tracker) && plans.liveIntervals(userId, planId).isPresent()) {
-            // Dalla carta di oggi si torna alla home (da=home, un valore chiuso, mai un indirizzo).
-            return "redirect:/allenamento/ripetute?scheda=" + planId + ("home".equals(da) ? "&da=home" : "");
+            // Dalla carta di oggi si torna alla home, da «Scegli la scheda» li' (un valore chiuso, mai un indirizzo).
+            return "redirect:/allenamento/ripetute?scheda=" + planId
+                    + ("home".equals(da) ? "&da=home" : FROM_THE_CHOICE.equals(da) ? "&da=" + FROM_THE_CHOICE : "");
         }
         // Anche una scheda a blocchi si esegue, dal 09/10: il tracker suo, una riga per ripetuta (V154).
         WorkoutStart start = sessions.start(userId, planId);
@@ -1371,8 +1364,16 @@ public class TrainingPlanController {
             redirect.addFlashAttribute(BUILDER_ERROR, "plan.run.empty");
             return "redirect:/plans/" + planId;
         }
-        return "redirect:/plans";
+        // Il rifiuto torna dove si e' premuto: la libreria, o «Scegli la scheda», che dice anche lei quale allenamento e'
+        // aperto e porta dentro.
+        return FROM_THE_CHOICE.equals(da) ? "redirect:/allenamento" : "redirect:/plans";
     }
+
+    /**
+     * Il {@code da} di «Scegli la scheda» ({@code LiveWorkoutController.start}, che inoltra qui la scheda scelta): i rifiuti
+     * e le ripetute dal vivo tornano a quella pagina, non alla libreria.
+     */
+    static final String FROM_THE_CHOICE = "allenamento";
 
     /**
      * The builder in place for HTMX, a redirect for everyone else - and for HTMX on a plan that is not

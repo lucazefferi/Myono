@@ -17,6 +17,11 @@
      «CORSA · 10 KM · ~55 MIN». La libreria e le pagine dei piani di schede la scrivono uguale. */-->
 <th:block th:fragment="scheduleLine(plan)"><th:block
         th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}} + ' · '">Corsa · </th:block><th:block
+        th:replace="~{fragments/plan-blocks :: sums(${plan})}">10 km</th:block></th:block>
+
+<!--/* I conti di una scheda, senza lo sport: «6 esercizi · 24 serie», «10 km · ~55 min». Dove lo sport e' gia' detto - la
+     disciplina aperta in «Scegli la scheda» (23/10) - la riga non lo ripete. */-->
+<th:block th:fragment="sums(plan)"><th:block
         th:if="${plan.usesBlocks()}"><th:block th:replace="~{fragments/plan-blocks :: line(${plan.blockSummary()})}">10 km</th:block></th:block><th:block
         th:if="${!plan.usesBlocks() and !plan.isEmpty()}"
         th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</th:block><th:block

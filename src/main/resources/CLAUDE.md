@@ -565,3 +565,6 @@ CrossFit ha il WOD, Hyrox e OCR il circuito, il resto l'attivita' (Luca, 12/10: 
 come un foglio di palestra). Il nome lo da' `SportType.planNoun()`, e una pagina che nomina un allenamento di uno sport
 qualsiasi usa `#{${'plan.noun.<frase>.' + sport.planNoun()}}`, non «scheda» e non un `{0}` con il nome dentro: il genere
 cambia l'articolo e i pronomi («Nuovo WOD», «Lo scrivo io»). Dove lo sport non c'e' ancora si dice «allenamento».
+**L'eccezione scritta e' «Scegli la scheda»** (`/allenamento`, 23/10): li' ogni allenamento salvato e' una scheda, di ogni
+sport («Nuova scheda di corsa») - Luca: *«il dominio comunque deve essere il concetto di scheda»*. Vale per quella pagina;
+estenderla al resto e' una decisione sua (`docs/DECISIONI.md` 2026-10-23 (12)).

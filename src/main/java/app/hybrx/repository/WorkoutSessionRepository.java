@@ -54,6 +54,21 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             UUID userId, UUID planId, Pageable pageable);
 
     /**
+     * Quando ogni scheda dell'atleta e' stata fatta l'ultima volta («Scegli la scheda», 23/10): l'inizio della seduta finita
+     * piu' recente, una riga per scheda che ne ha almeno una. Calcolato dal database, una query per tutta la pagina e non
+     * una per scheda; una seduta aperta non conta, come per i carichi. L'atleta e' nella query.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.PlanLastDone(s.planId, max(s.startedAt))
+            FROM WorkoutSession s
+            WHERE s.userId = :userId
+              AND s.planId IS NOT NULL
+              AND s.finishedAt IS NOT NULL
+            GROUP BY s.planId
+            """)
+    List<app.hybrx.dto.PlanLastDone> lastDoneByPlan(@Param("userId") UUID userId);
+
+    /**
      * The workouts this athlete started and has not finished, newest first.
      *
      * <p>What the home page's reminder is drawn from.

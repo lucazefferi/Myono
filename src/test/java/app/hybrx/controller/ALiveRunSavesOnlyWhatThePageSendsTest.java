@@ -50,7 +50,8 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         when(live.save(eq(ATHLETE), any(), any(), any()))
                 .thenReturn(new LiveWorkoutService.Saved(UUID.randomUUID(), null));
         controller = new LiveWorkoutController(currentUser, mock(CurrentAthlete.class),
-                mock(PlannedSessionService.class), live, mock(app.hybrx.service.TrainingPlanService.class), limiter,
+                mock(PlannedSessionService.class), live, mock(app.hybrx.service.TrainingPlanService.class),
+                mock(app.hybrx.service.WorkoutSessionService.class), limiter,
                 mock(app.hybrx.service.HealthConsentService.class));
     }
 
@@ -68,8 +69,8 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
     /** Un controller con il suo limitatore: il limite conta anche i rifiuti, e qui si prova il lettore. */
     private LiveWorkoutController fresh() {
         return new LiveWorkoutController(currentUser, mock(CurrentAthlete.class), mock(PlannedSessionService.class),
-                live, mock(app.hybrx.service.TrainingPlanService.class), new RateLimiter(),
-                mock(app.hybrx.service.HealthConsentService.class));
+                live, mock(app.hybrx.service.TrainingPlanService.class), mock(app.hybrx.service.WorkoutSessionService.class),
+                new RateLimiter(), mock(app.hybrx.service.HealthConsentService.class));
     }
 
     @Test

@@ -54,12 +54,12 @@ class TheRunStartsFromTheHomeTest {
     }
 
     @Test
-    @DisplayName("la palestra di oggi senza scheda ha «Inizia l'attivita'» verso le schede della palestra")
-    void todaysGymWithoutAPlanOpensTheLibrary() throws Exception {
+    @DisplayName("la palestra di oggi senza scheda ha «Inizia l'attivita'» verso «Scegli la scheda», sulla palestra")
+    void todaysGymWithoutAPlanOpensTheChoice() throws Exception {
         PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(),
                 null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null);
         String card = TemplatePages.element(home(gym), "class=\"week-today\"");
-        assertThat(card).contains("href=\"/plans?sport=STRENGTH\"").contains("Inizia l&#39;attività");
+        assertThat(card).contains("href=\"/allenamento?sport=STRENGTH\"").contains("Inizia l&#39;attività");
     }
 
     @Test

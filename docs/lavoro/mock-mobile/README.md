@@ -31,7 +31,7 @@ cui tornare se l'implementazione cambia strada.
 
 «Scegli la scheda», il modo di iniziare un allenamento, ha il suo mock in [`inizia/`](inizia/README.md) (23/10): il promemoria di
 oggi in cima, le discipline in pastiglie, le schede da scegliere e un INIZIA solo sotto al pollice, al posto di «Che allenamento fai?»
-più «Le tue schede».
+più «Le tue schede». La A è nel codice dal 23/10.
 
 ## Cosa si tiene, perché funziona già
 

@@ -1,0 +1,176 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.controller.StartChoice;
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.dto.RunningWorkout;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+
+/**
+ * «Scegli la scheda» (23/10, la soluzione A del mock di Luca), resa con i template e i messaggi veri: al posto di «Che
+ * allenamento fai?» e delle pagine a cui portava. La seduta di oggi in cima, le discipline in pastiglie, le schede da
+ * scegliere con quella che tocca a lei gia' scelta, INIZIA che dice cosa parte. E il legame con run.js, che apre una
+ * disciplina alla volta e riscrive INIZIA: provato sui due lati ({@code src/test/CLAUDE.md}).
+ */
+class TheStartPageTest {
+
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 23);
+    private static final AthleteNow NOW = new AthleteNow(ROME, TODAY, LocalTime.of(18, 0));
+    private static final Path RUN_JS = Path.of("src/main/resources/static/js/run.js");
+
+    private static TrainingPlanView gym(String name) {
+        TrainingPlanView shape = GymPages.forzaA();
+        return new TrainingPlanView(UUID.randomUUID(), name, null, shape.exercises(), shape.totalSets());
+    }
+
+    private static Instant daysAgo(int days) {
+        return ZonedDateTime.of(TODAY.minusDays(days), LocalTime.of(20, 0), ROME).toInstant();
+    }
+
+    private static PlannedSessionView gymToday() {
+        return new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null, (short) 75, null, null,
+                null, PlannedStatus.PLANNED, null, null, null);
+    }
+
+    private static String page(StartChoice choice, PlannedSessionView today, Map<String, Object> more) {
+        Map<String, Object> model = new HashMap<>(more);
+        model.put("fullScreen", true);
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("todaySession", today);
+        model.put("todayPhoto", today == null ? null : "gym");
+        model.put("todayVariant", null);
+        model.put("choice", choice);
+        return TemplatePages.main("training/start", model);
+    }
+
+    @Test
+    @DisplayName("la pagina come il mock A: oggi in cima, le pastiglie, le schede con la scelta fatta, INIZIA · Gambe e la X")
+    void theChoiceAsInTheMock() {
+        TrainingPlanView legs = gym("Gambe"), push = gym("Spinta"), arms = gym("Braccia");
+        StartChoice choice = StartChoice.of(List.of(push, legs, arms),
+                Map.of(legs.id(), daysAgo(8), push.id(), daysAgo(1), arms.id(), daysAgo(4)), NOW, gymToday(), null);
+        String page = page(choice, gymToday(), Map.of());
+
+        assertThat(page).contains(">Scegli la scheda<").contains(">Nuova sessione<")
+                .contains("class=\"orb-x live-close\" href=\"/dashboard\"");
+        String today = TemplatePages.element(page, "class=\"card week-plan live-today\"");
+        assertThat(today).as("il promemoria di oggi, con la foto della home").contains("In programma oggi")
+                .contains("Palestra").contains("75 min").contains("data-photo=\"gym\"").contains("Venerdì 23/10");
+
+        String chips = TemplatePages.element(page, "class=\"programme-kinds start-chips\"");
+        assertThat(chips).contains(">Palestra<").contains(">Corsa<").contains(">Bici<").contains(">Nuoto<")
+                .containsPattern("value=\"STRENGTH\"\\s+checked=\"checked\"");
+        assertThat(chips.indexOf(">Palestra<")).as("l'aperta per prima").isLessThan(chips.indexOf(">Corsa<"));
+        assertThat(chips).as("il conto delle schede, e niente «0» dove non ce n'e'").contains("<small>3</small>")
+                .doesNotContain("<small>0</small>");
+
+        String gym = TemplatePages.element(page, "data-start-panel=\"STRENGTH\"");
+        assertThat(gym).contains("is-open").contains("data-start-default=\"" + legs.id() + "\"");
+        assertThat(gym).containsPattern("value=\"" + legs.id() + "\"\\s+checked=\"checked\"")
+                .contains(">Tocca a lei<").contains("Ultima volta").contains(">8 giorni fa<").contains(">ieri<")
+                .contains("5 esercizi · 15 serie").as("la riga non ripete lo sport").doesNotContain("Palestra · 5")
+                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda di palestra");
+        assertThat(gym).as("la palestra non si fa col GPS").doesNotContain("gps:");
+
+        String foot = TemplatePages.element(page, "class=\"live-foot\"");
+        assertThat(foot).contains(">Inizia<").contains("· Gambe").contains("5 esercizi · 15 serie")
+                .doesNotContain("disabled");
+        assertThat(page).contains("action=\"/allenamento\"").contains("method=\"post\"")
+                .contains("name=\"da\" value=\"allenamento\"");
+        assertThat(page).as("la corsa non salvata la scrive run.js, e nasce nascosta").contains("data-live-draft hidden");
+    }
+
+    @Test
+    @DisplayName("nella corsa la prima carta e' l'attivita' libera col GPS; un nuoto senza schede dice cosa fare")
+    void theFreeRunAndAnEmptyDiscipline() {
+        StartChoice choice = StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, "RUNNING");
+        String page = page(choice, null, Map.of());
+
+        assertThat(page).as("niente seduta oggi, niente carta").doesNotContain("live-today\"")
+                .doesNotContain("name=\"seduta\"");
+        String run = TemplatePages.element(page, "data-start-panel=\"RUNNING\"");
+        assertThat(run).containsPattern("value=\"gps:RUNNING\"\\s+checked=\"checked\"").contains(">Corsa libera<")
+                .contains("Senza scheda · col GPS").contains("Tempo, distanza e passo")
+                .contains("Nuova scheda di corsa");
+        assertThat(TemplatePages.element(page, "class=\"live-foot\"")).contains("· Corsa libera");
+        assertThat(TemplatePages.element(page, "data-start-panel=\"CYCLING\"")).contains(">Bici libera<")
+                .contains("Tempo, distanza e velocità").doesNotContain("/plans/new");
+        String swim = TemplatePages.element(page, "data-start-panel=\"SWIMMING\"");
+        assertThat(swim).contains("Non hai ancora schede di questa disciplina: creane una qui sotto.").contains("href=\"/plans/new?sport=SWIMMING\"")
+                .doesNotContain("name=\"scelta\"");
+    }
+
+    @Test
+    @DisplayName("senza niente da far partire INIZIA e' spento; «hai gia' un allenamento in corso» dice quale e porta li'")
+    void nothingToStartAndAWorkoutAlreadyOpen() {
+        StartChoice nothing = StartChoice.of(List.of(), Map.of(), NOW, null, "SWIMMING");
+        UUID open = UUID.randomUUID();
+        String page = page(nothing, null, Map.of("workoutAlreadyRunning",
+                new RunningWorkout(open, "Gambe", Instant.parse("2026-10-23T16:00:00Z"), true)));
+
+        assertThat(TemplatePages.element(page, "data-start-go")).contains("disabled");
+        assertThat(TemplatePages.element(page, "class=\"alert alert-error running-blocked\""))
+                .contains("href=\"/sessions/" + open + "\"").contains("Gambe").contains("data-arrive-here");
+    }
+
+    @Test
+    @DisplayName("la seduta di oggi viaggia con INIZIA, per la corsa libera che la chiude")
+    void todaysSessionTravels() {
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("8.0"), null, null, null, null, PlannedStatus.PLANNED, null, null,
+                app.hybrx.model.SessionKind.EASY_RUN);
+        String page = page(StartChoice.of(List.of(), Map.of(), NOW, run, null), run, Map.of());
+        assertThat(page).contains("name=\"seduta\" value=\"" + run.id() + "\"").contains("8 km");
+    }
+
+    /**
+     * Il legame con run.js, sui due lati: ogni {@code data-start-*} che lo script cerca la pagina ce l'ha, e i nomi dei due
+     * gruppi di radio sono quelli che il server legge e che lo script ascolta.
+     */
+    @Test
+    @DisplayName("ogni segno che run.js cerca per «Scegli la scheda», la pagina lo scrive")
+    void theScriptFindsWhatItLooksFor() throws IOException {
+        String page = page(StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, null), null, Map.of());
+        String script = Files.readString(RUN_JS);
+        String section = script.substring(script.indexOf("«Scegli la scheda»"), script.indexOf("---------- La corsa ----------"));
+        Matcher asked = Pattern.compile("\\[(data-start[a-z-]*)\\]|'(data-start[a-z-]*)'").matcher(section);
+        int seen = 0;
+        while (asked.find()) {
+            String name = asked.group(1) != null ? asked.group(1) : asked.group(2);
+            if (!"data-start-picked".equals(name)) {
+                assertThat(page).as(name).contains(name);
+            }
+            seen++;
+        }
+        assertThat(seen).as("il pattern vede i segni dello script").isGreaterThanOrEqualTo(7);
+        assertThat(section).contains("input[name=\"scelta\"]").contains("'disciplina'").contains(".start-card")
+                .contains(".start-form");
+        assertThat(page).contains("name=\"scelta\"").contains("name=\"disciplina\"").contains("class=\"start-form\"")
+                .contains("start-card");
+        assertThat(section).as("solo testo, dalla pagina").doesNotContain("innerHTML");
+    }
+}

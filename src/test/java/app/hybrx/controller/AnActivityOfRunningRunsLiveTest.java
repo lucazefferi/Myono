@@ -70,15 +70,33 @@ class AnActivityOfRunningRunsLiveTest {
                 .as("Senza GPS, sul tapis roulant").isEqualTo("redirect:/sessions/" + sessionId);
     }
 
+    /**
+     * Da «Scegli la scheda» (23/10) un'attivita' di corsa passa da «Esegui» come dalla libreria, e va alle ripetute dal vivo;
+     * {@code da=allenamento} fa tornare li' la X delle ripetute, e li' un rifiuto («hai gia' un allenamento in corso»).
+     */
     @Test
-    @DisplayName("la seduta di ripetute di oggi, da «Che allenamento fai?», va diritta alle ripetute dal vivo")
-    void todaysIntervalsGoStraightThere() {
+    @DisplayName("da «Scegli la scheda» un'attivita' di corsa va alle ripetute dal vivo, e la X e i rifiuti tornano li'")
+    void fromTheChoiceTheIntervalsComeBackToIt() {
+        GymPages.Server server = new GymPages.Server();
         UUID planId = UUID.randomUUID();
-        app.hybrx.dto.PlannedSessionView today = new app.hybrx.dto.PlannedSessionView(UUID.randomUUID(),
-                SportType.RUNNING, java.time.LocalDate.of(2026, 10, 12), null, null, null, planId, "4 × 1.000 m", null,
-                app.hybrx.model.PlannedStatus.PLANNED, null, null, app.hybrx.model.SessionKind.QUALITY, null, null);
-        assertThat(LiveWorkoutController.whereToStart(LiveWorkoutController.Mode.RIPETUTE, today))
-                .isEqualTo("/allenamento/ripetute?scheda=" + planId);
+        when(server.plans.liveIntervals(GymPages.ATHLETE, planId)).thenReturn(Optional.of(intervals(planId)));
+        assertThat(server.controller.execute(planId, null, "allenamento", new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/allenamento/ripetute?scheda=" + planId + "&da=allenamento");
+
+        UUID gym = UUID.randomUUID();
+        when(server.sessions.start(GymPages.ATHLETE, gym)).thenReturn(WorkoutStart.blockedBy(
+                new app.hybrx.dto.RunningWorkout(UUID.randomUUID(), "Gambe", java.time.Instant.now(), true)));
+        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
+        assertThat(server.controller.execute(gym, null, "allenamento", refused)).isEqualTo("redirect:/allenamento");
+        assertThat(refused.getFlashAttributes()).containsKey("workoutAlreadyRunning");
+        assertThat(server.controller.execute(gym, null, null, new RedirectAttributesModelMap()))
+                .as("dalla libreria, alla libreria").isEqualTo("redirect:/plans");
+
+        LiveWorkoutController controller = controller();
+        when(plans.liveIntervals(ATHLETE, planId)).thenReturn(Optional.of(intervals(planId)));
+        ExtendedModelMap model = new ExtendedModelMap();
+        controller.intervals(planId, "allenamento", model);
+        assertThat(model.get("leaveUrl")).isEqualTo("/allenamento");
     }
 
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
@@ -88,7 +106,8 @@ class AnActivityOfRunningRunsLiveTest {
     private LiveWorkoutController controller() {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "A", Role.USER));
         return new LiveWorkoutController(currentUser, mock(CurrentAthlete.class), mock(PlannedSessionService.class), live,
-                plans, new RateLimiter(), mock(app.hybrx.service.HealthConsentService.class));
+                plans, mock(app.hybrx.service.WorkoutSessionService.class), new RateLimiter(),
+                mock(app.hybrx.service.HealthConsentService.class));
     }
 
     @Test
@@ -109,7 +128,8 @@ class AnActivityOfRunningRunsLiveTest {
 
         UUID gym = UUID.randomUUID();
         assertThat(controller.intervals(gym, null, new ExtendedModelMap())).isEqualTo("redirect:/plans/" + gym);
-        assertThat(controller.intervals(null, null, new ExtendedModelMap())).isEqualTo("redirect:/plans?sport=RUNNING");
+        assertThat(controller.intervals(null, null, new ExtendedModelMap())).as("a scegliere la scheda, sulla corsa")
+                .isEqualTo("redirect:/allenamento?sport=RUNNING");
     }
 
     private static final String GOOD = """

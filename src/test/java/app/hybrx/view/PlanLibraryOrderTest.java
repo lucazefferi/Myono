@@ -146,7 +146,7 @@ class PlanLibraryOrderTest {
         assertThat(rules).contains(".plan-grip::before { content: \"\\28FF\"; }")
                 .doesNotContain("proposal-grip");
         assertThat(read(LIST)).as("la presa e' la sagoma dello sport (mock A dell'08/10)")
-                .contains("th:classappend=\"${sportFilter == null} ? 'plan-grip'\"");
+                .contains("class=\"record-ico plan-sport-ico plan-grip\"");
 
         assertThat(js).contains("event.target.closest('.plan-grip')");
         assertThat(js)
@@ -191,7 +191,7 @@ class PlanLibraryOrderTest {
         String list = read(LIST);
 
         assertThat(list)
-                .contains("class=\"record-list plan-cards\"")
+                .contains("class=\"plan-cards plan-disciplines\"")
                 .contains("class=\"record-tile plan-row plan-card-row\"")
                 .contains("class=\"plan-row-run\"")
                 .contains("class=\"btn btn-primary plan-row-go\"")
@@ -214,7 +214,7 @@ class PlanLibraryOrderTest {
         String js = read(Path.of("src/main/resources/static/js/app.js"));
 
         assertThat(list)
-                .contains("th:classappend=\"${sportFilter == null} ? 'plan-grip'\"")
+                .contains("class=\"record-ico plan-sport-ico plan-grip\"")
                 .contains("class=\"plan-place-field\" form=\"plan-order\"");
         assertThat(js)
                 .contains("event.target.closest('.plan-grip')")

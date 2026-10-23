@@ -45,7 +45,7 @@ class TheLocationIsOnlyForTheRunTest {
     @Test
     @DisplayName("ogni altra risposta, la scelta e il salvataggio compresi, ha la regola di sempre")
     void everythingElseKeepsTheRuleOfAlways() {
-        for (String[] request : new String[][] {{"GET", "/dashboard"}, {"GET", "/allenamento"},
+        for (String[] request : new String[][] {{"GET", "/dashboard"}, {"GET", "/allenamento"}, {"POST", "/allenamento"},
                 {"POST", "/api/allenamento/corsa"}, {"POST", "/allenamento/corsa"},
                 {"POST", "/api/allenamento/ripetute"}, {"GET", "/allenamento/ripetute/x"}, {"GET", "/allenamento/corsa/x"},
                 {"GET", "/error/404"}}) {

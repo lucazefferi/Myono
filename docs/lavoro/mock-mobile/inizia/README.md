@@ -1,6 +1,8 @@
 # «Scegli la scheda»: iniziare un allenamento da telefono (mock del 23/10)
 
-Una **proposta, non ancora implementata**. Chiesta così: *«Attualmente il flusso di creazione allenamenti è molto
+**La A è nel codice dal 23/10** (*«…devono sparire, in home deve rimanere il bottone che apriva questa pagina ma ora deve
+portare al flusso nuovo definito nella soluzione A»*): `/allenamento`, `training/start.html`, con gli scostamenti detti in
+`docs/DECISIONI.md` 2026-10-23 (12). La B (il carosello) resta qui come proposta. Chiesta così: *«Attualmente il flusso di creazione allenamenti è molto
 confusionario, voglio che inizia un allenamento ti porti direttamente su [le tue schede], che però deve essere rinominato,
 magari rivedendo un po' la GUI e mantenendo il promemoria in alto»*. Il primo giro (la libreria delle schede con il
 promemoria sopra) è stato bocciato: *«il dominio comunque deve essere il concetto di scheda, puoi fare di meglio e deve

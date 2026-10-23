@@ -47,7 +47,8 @@ public class LiveWorkoutService {
     /**
      * Gli sport che si registrano dal vivo col GPS del telefono: corsa, trail e bici dal lotto 1, camminata e trekking
      * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Le ripetute dal vivo
-     * (lotto 2) sono di corsa e trail ({@code RunSteps.SPORTS}); Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). Un elenco, nell'ordine di «Che disciplina fai?», che lo legge cosi' com'e'.
+     * (lotto 2) sono di corsa e trail ({@code RunSteps.SPORTS}); Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). Le discipline
+     * di «Scegli la scheda» che hanno la prima carta senza scheda, col GPS ({@code StartChoice}).
      */
     public static final List<SportType> LIVE_SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
             SportType.WALKING, SportType.HIKING);

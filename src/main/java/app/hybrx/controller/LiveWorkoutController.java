@@ -37,11 +37,13 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.LiveWorkoutService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.TrainingPlanService;
+import app.hybrx.service.WorkoutSessionService;
 import app.hybrx.util.RateLimiter;
 
 /**
- * Le sedute registrate dal vivo (lotto 1 dei moduli in esecuzione, 10/10): la scelta «Che allenamento fai?», la corsa a
- * schermo intero, e il salvataggio con «Salva allenamento». docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md.
+ * Le sedute registrate dal vivo (lotto 1 dei moduli in esecuzione, 10/10): «Scegli la scheda» (dal 23/10, al posto di
+ * «Che allenamento fai?»), la corsa a schermo intero, e il salvataggio con «Salva allenamento».
+ * docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md.
  *
  * <p>La corsa vive sul telefono (static/js/run.js): il tempo, il GPS e la distanza si misurano li', e la posizione non
  * arriva mai qui. Il server disegna la pagina e riceve, una volta sola, i numeri finali.
@@ -82,6 +84,7 @@ public class LiveWorkoutController {
     private final PlannedSessionService planned;
     private final LiveWorkoutService live;
     private final TrainingPlanService plans;
+    private final WorkoutSessionService sessions;
     private final RateLimiter rateLimiter;
     /** Il GPS spento in «I tuoi consensi» (23/10): la corsa e le ripetute misurano solo il tempo. */
     private final app.hybrx.service.HealthConsentService consents;
@@ -117,7 +120,7 @@ public class LiveWorkoutController {
     }
 
     public LiveWorkoutController(CurrentUserProvider currentUser, CurrentAthlete athlete, PlannedSessionService planned,
-            LiveWorkoutService live, TrainingPlanService plans, RateLimiter rateLimiter,
+            LiveWorkoutService live, TrainingPlanService plans, WorkoutSessionService sessions, RateLimiter rateLimiter,
             app.hybrx.service.HealthConsentService consents) {
         this.consents = consents;
         this.currentUser = currentUser;
@@ -125,105 +128,67 @@ public class LiveWorkoutController {
         this.planned = planned;
         this.live = live;
         this.plans = plans;
+        this.sessions = sessions;
         this.rateLimiter = rateLimiter;
     }
 
-    /** Le modalita' della scelta, nell'ordine del mock e poi la palestra (11/10): la parola e' quella dell'indirizzo. Pubblica: la legge la pagina. */
-    public enum Mode {
-        CORSA("sport-running"), RIPETUTE("clock"), HYROX("sport-hyrox"), CROSSFIT("sport-crossfit"),
-        // La palestra, ultima (Luca, 11/10, cerchiando il posto sotto CrossFit: «Aggiungi anche palestra qui»; il 10/10 era
-        // «resta dalle schede»).
-        PALESTRA("sport-strength");
-
-        private final String icon;
-
-        Mode(String icon) {
-            this.icon = icon;
-        }
-
-        public String key() {
-            return name().toLowerCase(java.util.Locale.ROOT);
-        }
-
-        /** La sagoma della riga, da {@code fragments/icons}. */
-        public String icon() {
-            return icon;
-        }
-
-        static Optional<Mode> of(String key) {
-            for (Mode mode : values()) {
-                if (mode.key().equals(key)) {
-                    return Optional.of(mode);
-                }
-            }
-            return Optional.empty();
-        }
-
-        /** La modalita' di una seduta in programma, o niente quando nessuna la fa (il nuoto, la camminata...). */
-        static Optional<Mode> of(PlannedSessionView session) {
-            return switch (session.sport()) {
-                case RUNNING, TRAIL -> Optional.of(session.hasPlan() ? RIPETUTE : CORSA);
-                case CYCLING, WALKING, HIKING -> session.hasPlan() ? Optional.empty() : Optional.of(CORSA);
-                case HYROX -> Optional.of(HYROX);
-                case CROSSFIT -> Optional.of(CROSSFIT);
-                case STRENGTH -> Optional.of(PALESTRA);
-                default -> Optional.empty();
-            };
-        }
-    }
-
     /**
-     * «Che allenamento fai?»: la seduta di oggi ancora da fare, se una modalita' la fa, gia' scelta; sotto le
-     * modalita'. Con {@code modo} e' «Inizia»: porta dove quella modalita' si fa.
+     * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): la seduta di oggi in cima, le discipline in pastiglie, le
+     * schede di quella aperta da scegliere con un tocco, e INIZIA fermo in fondo ({@link StartChoice}). Prende il posto di
+     * «Che allenamento fai?», che chiedeva la modalita' e poi portava a un'altra pagina: «Che disciplina fai?» per la corsa,
+     * le schede di uno sport per il resto. La seduta di oggi e' la prima ancora da fare che non e' un riposo.
      *
-     * @param modo   la modalita' scelta, dal modulo; senza, la pagina
-     * @param seduta la seduta di oggi da cui si parte, quando e' quella scelta
+     * @param sport la disciplina da aprire, da «Inizia l'attivita'» della home ({@link #startsOf}); senza, quella di oggi
      */
     @GetMapping("/allenamento")
-    public String choose(@RequestParam(name = "modo", required = false) String modo,
-            @RequestParam(name = "seduta", required = false) UUID seduta, Model model) {
+    public String choose(@RequestParam(name = "sport", required = false) String sport, Model model) {
         UUID userId = currentUser.get().id();
-        List<PlannedSessionView> today = planned.plannedFor(userId, athlete.now().today()).stream()
-                .filter(PlannedSessionView::isOpen).filter(session -> Mode.of(session).isPresent()).toList();
-        Optional<Mode> chosen = Mode.of(modo);
-        if (chosen.isPresent()) {
-            Optional<PlannedSessionView> session = today.stream()
-                    .filter(candidate -> candidate.id().equals(seduta))
-                    .filter(candidate -> Mode.of(candidate).equals(chosen)).findFirst();
-            return "redirect:" + whereToStart(chosen.get(), session.orElse(null));
-        }
-        PlannedSessionView first = today.isEmpty() ? null : today.get(0);
+        app.hybrx.dto.AthleteNow now = athlete.now();
+        PlannedSessionView today = planned.plannedFor(userId, now.today()).stream()
+                .filter(PlannedSessionView::isOpen).filter(session -> session.kind() != SessionKind.REST)
+                .findFirst().orElse(null);
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
-        model.addAttribute("todaySession", first);
-        model.addAttribute("modes", Mode.values());
-        model.addAttribute("chosenMode", first == null ? Mode.CORSA : Mode.of(first).orElse(Mode.CORSA));
-        return "training/live-choice";
+        model.addAttribute("todaySession", today);
+        model.addAttribute("choice", StartChoice.of(plans.library(userId), sessions.lastDoneByPlan(userId), now, today,
+                sport));
+        if (today != null) {
+            // La foto della disciplina, come la carta di oggi della home e dallo stesso mazzo: lo stesso giorno, la stessa.
+            String photo = today.photo(null);
+            model.addAttribute("todayPhoto", photo);
+            model.addAttribute("todayVariant", photo == null ? null : new app.hybrx.dto.PhotoDeck(userId, now.today(),
+                    athlete.profile().map(app.hybrx.dto.AthleteProfile::sex).orElse(null)).next(photo));
+        }
+        return "training/start";
     }
 
     /**
-     * Dove si fa una modalita'. La corsa e' la pagina dal vivo, con il bersaglio della seduta di oggi, o senza una seduta
-     * «Che disciplina fai?» ({@link #discipline}); le ripetute dal vivo con la scheda della seduta di oggi (lotto 2,
-     * {@link #intervals}), senza le attivita' di corsa della libreria; Hyrox e CrossFit, finche' i loro lotti non arrivano
-     * (DA-FARE §40), e la palestra (11/10) la scheda della seduta di oggi o la libreria di quello sport, che si esegue con il
-     * tracker; senza schede di quello sport la libreria apre la scheda nuova.
+     * INIZIA: la scelta della pagina. Una scheda la esegue «Esegui» della scheda - lo stesso indirizzo, inoltrato e non
+     * ricopiato, cosi' dove porta una scheda (il tracker, le ripetute dal vivo, il rifiuto con un allenamento gia' aperto)
+     * lo decide un posto solo; {@code da=allenamento}, dal modulo, fa tornare qui i rifiuti. L'attivita' libera e' la corsa
+     * dal vivo di quella disciplina, con la seduta di oggi, che la pagina della corsa tiene solo se e' quella che la corsa
+     * chiude. Niente di scelto, o un valore che una pagina vera non manda, torna alla scelta.
+     *
+     * @param scelta l'id della scheda, o {@link StartChoice#FREE} e lo sport
+     * @param seduta la seduta di oggi, se la pagina ne aveva una
      */
-    static String whereToStart(Mode mode, PlannedSessionView session) {
-        return switch (mode) {
-            // Senza una seduta, prima la disciplina (11/10): la pagina della corsa non ha piu' le pastiglie dello sport.
-            case CORSA -> session == null ? "/allenamento/disciplina"
-                    : "/allenamento/corsa?sport=" + session.sport().id() + "&seduta=" + session.id();
-            // Le ripetute dal vivo (lotto 2): la scheda della seduta di oggi si corre col GPS; se non si corre dal vivo (un
-            // altro sport, vuota) la pagina rimanda alla scheda.
-            case RIPETUTE -> session != null ? "/allenamento/ripetute?scheda=" + session.planId()
-                    : "/plans?sport=" + SportType.RUNNING.id();
-            case HYROX -> session != null && session.hasPlan() ? "/plans/" + session.planId()
-                    : "/plans?sport=" + SportType.HYROX.id();
-            case CROSSFIT -> session != null && session.hasPlan() ? "/plans/" + session.planId()
-                    : "/plans?sport=" + SportType.CROSSFIT.id();
-            case PALESTRA -> session != null && session.hasPlan() ? "/plans/" + session.planId()
-                    : "/plans?sport=" + SportType.STRENGTH.id();
-        };
+    @PostMapping("/allenamento")
+    public String start(@RequestParam(name = "scelta", required = false) String scelta,
+            @RequestParam(name = "seduta", required = false) UUID seduta) {
+        if (scelta == null) {
+            return "redirect:/allenamento";
+        }
+        if (scelta.startsWith(StartChoice.FREE)) {
+            String sport = scelta.substring(StartChoice.FREE.length());
+            return LiveWorkoutService.LIVE_SPORTS.stream().filter(live -> live.id().equals(sport)).findFirst()
+                    .map(live -> "redirect:/allenamento/corsa?sport=" + live.id() + (seduta == null ? "" : "&seduta=" + seduta))
+                    .orElse("redirect:/allenamento");
+        }
+        try {
+            return "forward:/plans/" + UUID.fromString(scelta) + "/execute";
+        } catch (IllegalArgumentException notAPlan) {
+            return "redirect:/allenamento";
+        }
     }
 
     /**
@@ -237,7 +202,8 @@ public class LiveWorkoutController {
         for (SportType sport : LiveWorkoutService.LIVE_SPORTS) {
             PlannedSessionService.closedByALiveRun(today, sport)
                     .filter(found -> found.kind() != SessionKind.QUALITY && found.kind() != SessionKind.RACE)
-                    .ifPresent(found -> starts.put(found.id(), whereToStart(Mode.CORSA, found) + "&da=home"));
+                    .ifPresent(found -> starts.put(found.id(),
+                            "/allenamento/corsa?sport=" + found.sport().id() + "&seduta=" + found.id() + "&da=home"));
         }
         return starts;
     }
@@ -245,8 +211,8 @@ public class LiveWorkoutController {
     /**
      * Dove porta «Inizia l'attivita'» nella carta di oggi (Luca, 11/10: «apre direttamente l'attivita' programmata, se non
      * c'e' programma correlato apre la sezione di selezione»): una corsa, un trail o una bici libera la corsa dal vivo
-     * ({@link #liveStartsOf}); una seduta senza scheda di uno sport delle schede - palestra, nuoto, Hyrox... - la scelta
-     * delle schede di quello sport, che senza schede apre la scheda nuova ({@code TrainingPlanController.list}). Una seduta
+     * ({@link #liveStartsOf}); una seduta senza scheda di uno sport delle schede - palestra, nuoto, Hyrox... - «Scegli la
+     * scheda» aperta su quello sport (dal 23/10; erano le schede di quello sport, una pagina che non c'e' piu'). Una seduta
      * con la sua scheda non sta qui: la esegue il modulo della carta («Esegui», che per un'attivita' di corsa o di trail apre
      * le ripetute dal vivo, lotto 2). Niente su una gara, e niente su una corsa di qualita' senza scheda: non ha le serie.
      */
@@ -256,23 +222,10 @@ public class LiveWorkoutController {
             if (session.isOpen() && !session.hasPlan() && session.kind() != SessionKind.RACE
                     && !LiveWorkoutService.LIVE_SPORTS.contains(session.sport())
                     && SportType.forSchedules().contains(session.sport())) {
-                starts.put(session.id(), "/plans?sport=" + session.sport().id());
+                starts.put(session.id(), "/allenamento?sport=" + session.sport().id());
             }
         }
         return starts;
-    }
-
-    /**
-     * «Che disciplina fai?», il passaggio fra la scelta e la corsa (Luca, 11/10: «La schermata di esecuzione deve essere
-     * pulita, metti in passaggi intermedi che disciplina fa (elenco discipline grossi con icona affianco)»): le cinque
-     * discipline col GPS, ognuna un collegamento alla corsa dal vivo di quella disciplina. Ci si arriva dalla riga del GPS
-     * senza una seduta; con la seduta di oggi, da «Inizia l'attivita'» o da «Torna alla corsa» la disciplina e' gia' nota.
-     */
-    @GetMapping("/allenamento/disciplina")
-    public String discipline(Model model) {
-        model.addAttribute("fullScreen", true);
-        model.addAttribute("liveSports", LiveWorkoutService.LIVE_SPORTS);
-        return "training/live-sport";
     }
 
     /**
@@ -281,7 +234,7 @@ public class LiveWorkoutController {
      * i minuti.
      *
      * @param da {@code home} quando si parte da «Inizia» sulla home: la X e «Elimina» tornano li'; ogni altro valore, o
-     *           nessuno, torna a «Che allenamento fai?». Un valore chiuso, mai un indirizzo: un parametro che porta un
+     *           nessuno, torna a «Scegli la scheda». Un valore chiuso, mai un indirizzo: un parametro che porta un
      *           indirizzo sarebbe un rimando verso qualunque sito
      */
     @GetMapping("/allenamento/corsa")
@@ -310,24 +263,26 @@ public class LiveWorkoutController {
     /**
      * Le ripetute dal vivo (lotto 2, 12/10; mock 2a-2f di Luca): un'attivita' di corsa o di trail a blocchi, eseguita col GPS
      * del telefono, una serie alla volta. Ci si arriva da «Esegui» sulla scheda, da «Inizia l'attivita'» sulla carta di oggi,
-     * o da «Che allenamento fai?»; una scheda che non si corre dal vivo - di un altro, di un altro sport, vuota - torna alla
-     * scheda. Solo lettura: la seduta nasce con «Salva allenamento».
+     * o da «Scegli la scheda»; una scheda che non si corre dal vivo - di un altro, di un altro sport, vuota - torna alla
+     * scheda, e senza una scheda si torna a sceglierla, sulla corsa. Solo lettura: la seduta nasce con «Salva allenamento».
      *
      * @param scheda la scheda da correre, dell'atleta ({@link TrainingPlanService#liveIntervals})
-     * @param da     {@code home} quando si parte dalla home: la X e «Elimina» tornano li'; altrimenti alla scheda
+     * @param da     {@code home} quando si parte dalla home: la X e «Elimina» tornano li'; {@code allenamento} da «Scegli la
+     *               scheda», che ci torna; altrimenti alla scheda
      */
     @GetMapping("/allenamento/ripetute")
     public String intervals(@RequestParam(name = "scheda", required = false) UUID scheda,
             @RequestParam(name = "da", required = false) String da, Model model) {
         if (scheda == null) {
-            return "redirect:/plans?sport=" + SportType.RUNNING.id();
+            return "redirect:/allenamento?sport=" + SportType.RUNNING.id();
         }
         UUID userId = currentUser.get().id();
         Optional<app.hybrx.dto.LiveIntervals> intervals = plans.liveIntervals(userId, scheda);
         if (intervals.isEmpty()) {
             return "redirect:/plans/" + scheda;
         }
-        model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard" : "/plans/" + scheda);
+        model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard"
+                : "allenamento".equals(da) ? "/allenamento" : "/plans/" + scheda);
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("intervals", intervals.get());

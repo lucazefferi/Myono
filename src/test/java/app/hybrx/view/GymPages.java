@@ -88,14 +88,9 @@ public final class GymPages {
 
         /** {@code /plans} con queste schede: il modello che il controller ha scritto. */
         public Map<String, Object> list(List<TrainingPlanView> library) {
-            return list(library, null);
-        }
-
-        /** {@code /plans?sport=}: la libreria con il filtro di uno sport. */
-        public Map<String, Object> list(List<TrainingPlanView> library, String sport) {
             when(plans.library(ATHLETE)).thenReturn(library);
             ExtendedModelMap model = new ExtendedModelMap();
-            controller.list(sport, model);
+            controller.list(null, model);
             return new HashMap<>(model);
         }
 

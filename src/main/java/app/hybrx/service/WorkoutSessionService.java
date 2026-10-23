@@ -349,6 +349,17 @@ public class WorkoutSessionService {
                         session.getStartedAt(), session.getStartedAt().isAfter(fresh)));
     }
 
+    /**
+     * Quando ogni scheda dell'atleta e' stata fatta l'ultima volta, per scheda: l'inizio della seduta finita piu' recente
+     * ({@link WorkoutSessionRepository#lastDoneByPlan}). Una scheda mai fatta non c'e'. La legge «Scegli la scheda».
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Instant> lastDoneByPlan(UUID userId) {
+        return sessions.lastDoneByPlan(userId).stream()
+                .collect(java.util.stream.Collectors.toMap(app.hybrx.dto.PlanLastDone::planId,
+                        app.hybrx.dto.PlanLastDone::startedAt));
+    }
+
     @Transactional(readOnly = true)
     public Optional<WorkoutSessionView> find(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId).map(WorkoutSessionService::toView);

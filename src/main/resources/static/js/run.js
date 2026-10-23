@@ -427,7 +427,7 @@
   }
 
   /**
-   * La corsa non salvata, per la riga che la riapre (in cima a «Che allenamento fai?» e sulla home, lotto 1b): la copia
+   * La corsa non salvata, per la riga che la riapre (in cima a «Scegli la scheda» e sulla home, lotto 1b): la copia
    * letta, lo stato che la corsa avra' riaprendola - in corso, in pausa (anche «in corso» ma non toccata da piu' di
    * STALE_RUN_MS), da salvare - e il tempo di adesso. Senza impronta non legge e non cancella niente: una pagina resa senza
    * l'attributo avrebbe cancellato la corsa. «forget» dice se la copia andrebbe tolta; lo fa solo la scelta.
@@ -907,7 +907,7 @@
       .format(value);
   }
 
-  // ---------- La corsa non salvata: in cima a «Che allenamento fai?» e sulla home ----------
+  // ---------- La corsa non salvata: in cima a «Scegli la scheda» e sulla home ----------
 
   /** «ieri», o il giorno e il mese, per una corsa partita prima di oggi; niente per una di oggi. */
   function dayOf(startedAt, now, texts) {
@@ -979,6 +979,73 @@
     });
   }
   showUnsavedRuns(doc);
+
+  // ---------- «Scegli la scheda» (23/10) ----------
+
+  /**
+   * Una disciplina alla volta, e INIZIA che dice cosa parte. Le pastiglie sono radio («disciplina») e le carte radio della
+   * stessa scelta («scelta»), quindi una scelta fatta in un'altra disciplina resterebbe spuntata, fuori dalla vista, e
+   * partirebbe lei: cambiando disciplina si sceglie la sua, quella toccata l'ultima volta che era aperta o quella che il
+   * server ha scelto (data-start-default), o niente. Il nome e i conti di INIZIA si leggono dalla carta scelta, che il
+   * server ha gia' scritto: nessuna parola nello script. Senza script la pagina mostra tutto, e INIZIA dice «Inizia».
+   */
+  function syncStart(form) {
+    var picked = form.querySelector('input[name="scelta"]:checked');
+    var card = picked ? picked.closest('.start-card') : null;
+    form.querySelector('[data-start-go]').disabled = !card;
+    form.querySelector('[data-start-chosen]').textContent =
+      card ? '· ' + card.querySelector('[data-start-name]').textContent.trim() : '';
+    form.querySelector('[data-start-sub]').textContent =
+      card ? card.querySelector('[data-start-meta]').textContent.trim() : '';
+  }
+
+  function openDiscipline(form, sport) {
+    var opened = null;
+    Array.prototype.forEach.call(form.querySelectorAll('[data-start-panel]'), function (panel) {
+      var open = panel.getAttribute('data-start-panel') === sport;
+      panel.classList.toggle('is-open', open);
+      if (open) {
+        opened = panel;
+      }
+    });
+    var current = form.querySelector('input[name="scelta"]:checked');
+    if (current) {
+      current.checked = false;
+    }
+    var keep = opened && (opened.getAttribute('data-start-picked') || opened.getAttribute('data-start-default'));
+    var next = keep && Array.prototype.filter.call(opened.querySelectorAll('input[name="scelta"]'), function (input) {
+      return input.value === keep && !input.disabled;
+    })[0];
+    if (next) {
+      next.checked = true;
+    }
+  }
+
+  var startForm = doc.querySelector('[data-start] .start-form');
+  if (startForm) {
+    startForm.addEventListener('change', function (event) {
+      var input = event.target;
+      if (input.name === 'disciplina') {
+        openDiscipline(startForm, input.value);
+      } else if (input.name === 'scelta') {
+        input.closest('[data-start-panel]').setAttribute('data-start-picked', input.value);
+      }
+      syncStart(startForm);
+    });
+    // Tornando indietro dalla scheda il browser rimette i radio com'erano lasciati, e la pagina dietro al rifiuto puo'
+    // arrivare dalla sua cache: la disciplina aperta e INIZIA seguono i radio, non il markup.
+    var reopen = function () {
+      var chip = startForm.querySelector('input[name="disciplina"]:checked');
+      if (chip) {
+        Array.prototype.forEach.call(startForm.querySelectorAll('[data-start-panel]'), function (panel) {
+          panel.classList.toggle('is-open', panel.getAttribute('data-start-panel') === chip.value);
+        });
+      }
+      syncStart(startForm);
+    };
+    reopen();
+    root.addEventListener('pageshow', reopen);
+  }
 
   // ---------- La corsa ----------
 

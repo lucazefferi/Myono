@@ -46,7 +46,7 @@ class PlanCreateWizardTest {
     void libraryStartsTheWizard() throws IOException {
         assertThat(read(LIST))
                 .contains("class=\"btn btn-primary plan-new-bottom\"")
-                .contains("th:href=\"${sportFilter == null} ? @{/plans/new} :");
+                .contains("th:href=\"@{/plans/new}\"");
     }
 
     /**
