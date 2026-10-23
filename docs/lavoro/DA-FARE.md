@@ -1068,8 +1068,8 @@ sparse in quaranta voci non si vedono.
     cinque richieste ferme dal 20/09;
   - ~~**S-243, `SUPPORT_EMAIL`** da impostare su Railway~~: **impostata da Luca il 03/10**; **S-246**, l'informativa che non nomina gli orari; ~~**S-266**, la
     pagina di prova della vibrazione da togliere o tenere~~: **tolta nel lotto 1b (10/10)**;
-  - **il lotto 2** (il costo del modello), in lista più sotto: il valore del fusibile (~~il tetto in token per atleta~~:
-    **fatto il 23/10**, 500.000).
+  - ~~**il lotto 2** (il costo del modello)~~: il tetto in token per atleta **fatto il 23/10** (500.000), e il fusibile
+    **resta a 10 milioni** (Luca, 23/10), da alzare quando gli attivi si avvicinano a 40.
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
 
@@ -2213,7 +2213,8 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
 bene come farlo»*, poi *«lotto due mettilo in da fare»*). Iniziato e fermato prima di un commit: si riparte da capo. Le
 voci sono in `docs/lavoro/SCAN-PRODUZIONE.md`.
 - ~~**S-251, un tetto in token per atleta**~~: **fatto il 23/10** (Luca: *«Abbassa i token per user alla metà»*: 500.000,
-  `AI_DAILY_ATHLETE_TOKEN_CAP`; DECISIONI 2026-10-23 (9)). Resta da decidere il fusibile, qui sotto. Com'era: oggi i tetti per atleta contano le chiamate, non quanto
+  `AI_DAILY_ATHLETE_TOKEN_CAP`; DECISIONI 2026-10-23 (9)); il fusibile resta a 10 milioni (Luca, 23/10: *«Lascialo a 10
+  milioni»*), da alzare quando gli attivi si avvicinano a 40. Com'era: oggi i tetti per atleta contano le chiamate, non quanto
   costano: un'atleta dentro le sue 25 domande, facendole tutte «pesanti» (il coach che usa i suoi strumenti per sette
   giri, con le foto), arriva a 7-8 milioni di token, e il fusibile di tutta l'app è 10 milioni: due così spengono il
   coach a tutti per 24 ore. La proposta: contare anche i token di ogni atleta nella sua finestra, in `AiBudgetGuard`,
@@ -2545,7 +2546,7 @@ voce sono elencate con il rimando, così da qui si vede tutto.
 **Già in lista, con la loro voce.**
 - **Le tappe e le sedute dure di due piani**: §31. *Davide.*
 - **L'onboarding**: §29, il mock aspetta il via di Luca, la migrazione del ramo va rinumerata a V131 o dopo.
-- **Il lotto 2** (il costo del modello: il fusibile; il tetto in token per atleta è fatto, 23/10) e **i crediti del fornitore** (S-239,
+- ~~**Il lotto 2**~~ (il costo del modello: tetto per atleta fatto, fusibile deciso, 23/10) e **i crediti del fornitore** (S-239,
   la soglia d'avviso sulla console): voci dello scan, giro 10, qui sopra.
 - ~~**Strava «Inactive»** (S-240)~~ (Strava tolto il 19/10), **Dependabot** (S-249), **l'informativa sugli orari** (S-246): stesse voci, qui sopra. La
   pagina di prova della vibrazione (S-266) è tolta (lotto 1b, 10/10).

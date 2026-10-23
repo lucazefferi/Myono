@@ -268,6 +268,9 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 9. **The testers**: App Store Connect → the app → *TestFlight*. Internal testers (up to 100, members
    of the team) need no review; external ones (up to 10,000, by email or public link) wait for Apple's
    Beta App Review on the first build, which asks for a demo account the reviewer can sign in with.
+   **For now internal testers only** (Luca, 23/10: *«Per ora solo interni»*): no demo account, no review. The day
+   external testers are wanted, the account is made first - fake data, invited like any other - and its login goes
+   into App Store Connect's *Test Information*.
    The export-compliance question is already answered in `Info.plist`. **Each build lasts 90 days.**
 10. **On the server**, Luca's call: `HEALTH_SYNC_ENABLED=true` opens the health import to the testers'
     phones (`OPERAZIONI.md`).

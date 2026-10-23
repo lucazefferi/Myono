@@ -34850,7 +34850,8 @@ frase resta la `waiting-label` che lo script cambia in «Sto inviando le foto…
 **Cosa non si sa ancora.** Quale delle tre cause ha fermato le letture di Luca: lo dirà il registro al prossimo screen.
 **Cosa resta come prima, apposta.** Dal «+», su una corsa scritta a mano, il server chiede ancora il «sì» sotto la
 risposta: il riepilogo dei numeri letti serve a vedere un 6×880 letto al posto di 6×800 prima che diventi un dato. Se il
-«sì» dal «+» è di troppo, è una decisione di Luca.
+«sì» dal «+» è di troppo, è una decisione di Luca. **Decisa il 23/10: il «sì» resta** (Luca, alla domanda se i numeri
+dovessero entrare subito: *«Tieni la conferma»*).
 
 **Come è provato.** `CoachAnswerShapeTest.aWatchScreenshotIsReadPartByPart` (i tre passi in ordine, la nota senza parole
 di sistema; rossa prima), `WorkoutFromPhotoTest.aStandingLapStaysAndAnUnreadableOneLeavesAlone` (rossa prima),
@@ -36163,7 +36164,9 @@ con il messaggio del tetto giornaliero anche per una foto - quello delle foto di
 - **I token si scrivono a chiamata finita**, quindi l'ultima chiamata della giornata può sforare di una risposta: contare
   prima vorrebbe dire indovinare quanto risponderà il modello.
 - **Gli account illimitati ne sono esenti**, come dalle corsie; il limite al minuto e quelli dell'app restano.
-- **Il fusibile di piattaforma resta a 10 milioni**: è l'altra metà di S-251, ancora da decidere (DA-FARE).
+- **Il fusibile di piattaforma resta a 10 milioni**: l'altra metà di S-251, decisa lo stesso giorno (Luca: *«Lascialo a
+  10 milioni»*). Con il tetto per atleta regge circa 40-50 atleti attivi; si alza quando gli attivi si avvicinano a 40, e
+  la variabile su Railway la cambia Luca.
 
 `AnAthleteHasATokenCeilingTest` (vista rossa con il controllo vuoto) e `AnAthletesTokensAreTheirRowsIT` per la somma su
 PostgreSQL. La pagina dei limiti ha la riga nuova.
