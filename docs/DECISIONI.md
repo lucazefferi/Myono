@@ -58,6 +58,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 - 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 - 2026-10-08 (18) — Un ramo nuovo per ogni sviluppo nuovo, e il rebase su main prima del merge
+- 2026-10-23 (1) — I limiti in una pagina sola, confrontata con il codice
 
 ### Il coach e il modello
 
@@ -36107,3 +36108,29 @@ qualunque punto fa qualcosa:
   - le tre caselle della home che portano altrove battono, «Questa settimana» no;
   - il tocco su «Questa settimana» che apre la «V».
 
+## 2026-10-23 (1) — I limiti in una pagina sola, confrontata con il codice
+
+Luca, 23/10, dopo una serie di domande sui tetti: *«fai un analisi approfondita per verificare che i tetti che mi hai
+detto sono corretti, poi prepara un file con le due tabelle da mettere nel repo che deve essere aggiornato quando si
+cambia qualcosa»*.
+
+**L'analisi ha trovato tre imprecisioni nella risposta in chat della stessa sera**, che è il motivo della pagina:
+- il limite di 10 chiamate al minuto non vale per tutte le funzioni: i commenti della home, le riletture per le note, il
+  lavoro notturno e gli embedding ne sono fuori;
+- il tetto di una risposta non è 700 token dappertutto: ogni funzione ha il suo, da 32 (il controllo) a 6000 (la scheda
+  alimentare fotografata);
+- il tetto in token dell'applicazione conta tutte le righe del registro, embedding e controlli compresi, mentre quello
+  delle chiamate li lascia fuori.
+
+E una cosa morta: `PhotoReadingService.read`, la lettura di una foto da sola, non ha più chiamanti dal giorno in cui le
+foto della chat viaggiano con la domanda. È nella pagina con quello che è.
+
+**La pagina** è `docs/prodotto/LIMITI.md`: le funzioni del modello con il nome nel registro, la corsia e il tetto, e i
+contatori dell'applicazione e delle azioni senza modello. Ogni valore porta la sua fonte (`chiave = valore` o
+`Classe.COSTANTE = valore`) e `TheLimitsPageIsCurrentTest` la confronta con il codice, e va rossa anche quando nasce un
+limite in `application.properties`, una funzione del modello o una classe che conta richieste senza essere nella pagina.
+Per poterlo fare, due numeri scritti in mezzo al codice sono diventati costanti con un nome
+(`HealthRequestFilter.HEALTH_PER_MINUTE`, `WORKOUTS_PER_MINUTE`; `DashboardBox.ASKABLE_WRITES_PER_DAY`).
+
+*Non fatto:* i valori di produzione la prova non li vede, perché stanno su Railway; la colonna li prende da `OPERAZIONI.md`.
+Togliere `PhotoReadingService.read` è una decisione a parte.

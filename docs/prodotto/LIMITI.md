@@ -1,0 +1,100 @@
+# I limiti: quanto può fare un atleta, e quanto l'applicazione intera
+
+Due tabelle: le funzioni che chiamano il modello, con il limite di ciascuna, e i contatori che valgono per tutta
+l'applicazione o per le azioni senza modello. **Si aggiorna nello stesso commit che cambia un limite**:
+`TheLimitsPageIsCurrentTest` confronta ogni valore scritto qui con il codice, e va rossa anche quando nasce un limite
+o una funzione del modello che qui non c'è.
+
+Come si legge la colonna «Fonte»: `chiave = valore` è il valore di riserva in `application.properties`, che vale finché
+su Railway non c'è la variabile che lo sostituisce (la colonna «Produzione»); `Classe.COSTANTE = valore` è scritto nel
+codice, e si cambia solo con un rilascio. I valori di produzione sono quelli che `OPERAZIONI.md` §6.3 registra: Railway è
+la fonte vera.
+
+Verificata sul codice il 23/10/2026.
+
+## 1. Le funzioni dell'atleta che usano il modello
+
+Ogni chiamata è una riga del registro `ai_calls`, con il nome della sua funzione («Nel registro»). Il nome dice la
+corsia: senza prefisso è una delle **domande**; `advice:`, `photo:`, `notes:`, `service:`, `embed:`, `check:` sono le
+corsie separate.
+
+| Funzione | Dove nell'app | Nel registro | Corsia e limite al giorno | Al minuto | Risposta al massimo (token) |
+|---|---|---|---|---|---|
+| Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **25** | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
+| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **5** invii (fino a 5 foto, 10 dai grafici) | 10 | come la chat |
+| Pasto scritto | Alimentazione, home | `meal-estimate` | domande: nelle 25; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 400` |
+| Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 5 | 10 | come sopra |
+| Lettura di una foto da sola | Nessuna: il metodo non ha più chiamanti (le foto della chat vanno con la domanda) | `photo:photo-read` | foto: nelle 5 | 10 | `PhotoReadingService.MAX_REPLY_TOKENS = 800` |
+| Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 5 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
+| Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 5 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
+| Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 5 | 10 | come sopra |
+| Scheda scritta dal coach | Nuova scheda | `gym-plan` | domande: nelle 25 | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |
+| Lettura delle richieste per la scheda («spalle ogni giorno») | Nuova scheda | `gym-words` | domande: nelle 25 | 10 | `GymWordsReader.MAX_REPLY_TOKENS = 700` |
+| Lettura degli obiettivi scritti («Analizza») | Ingresso, obiettivi | `goal-text` | domande: nelle 25 | 10 | `GoalTextReader.MAX_REPLY_TOKENS = 200` |
+| Coach in palestra: un esercizio, un blocco, il riepilogo a fine seduta | Tracker | `gym-feedback`, `block-feedback`, `gym-summary` | domande: nelle 25 | 10 | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
+| Nota scritta a mano | Note | `note` | domande: nelle 25 (la nota si legge con un embedding) | 10 | — |
+| Commenti dei riquadri della home | Home | `advice:box-…` | commenti: **16**; il riquadro del cibo al massimo 6 riscritture | nessuno | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
+| Commento sull'efficacia di un allenamento | Pagina dell'allenamento | `advice:effectiveness` | commenti: nei 16 | nessuno | come sopra |
+| Rilettura di quello che scrivi per ricavarne note | Chat, check-up, note di allenamento, ingresso | `notes:self-report` | letture: **30**; al tetto salta la nota, mai la risposta | nessuno | — |
+| Unione delle note di giorno | Note | `notes:note-merge` | letture: nelle 30 | nessuno | — |
+| Note dai moduli (data segnata, seduta saltata) | Calendario, sedute | `embed:form` | `AiBudgetGuard.FORM_NOTES_PER_DAY = 30` | nessuno | — (un embedding) |
+| Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge` | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 1500` |
+| Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda | nessuno | — |
+| Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
+
+I valori delle corsie:
+
+| Corsia | Fonte | Produzione |
+|---|---|---|
+| Domande al giorno | `app.ai.daily-user-call-cap = 25` | 25 |
+| Commenti della home al giorno | `app.ai.daily-box-advice-cap = 16` | 16 |
+| Foto al giorno | `app.ai.daily-photo-cap = 5` | 5 |
+| Riletture per le note al giorno | `app.ai.daily-note-read-cap = 30` | 30 |
+| Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
+| Chiamate al minuto, per atleta | `app.ratelimit.ai-per-minute = 10` | 10 |
+| Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
+| Giri di strumenti per una risposta della chat | `app.ai.max-tool-rounds = 5` | 5 |
+
+- **«Al giorno»** è una finestra: si apre alla prima chiamata e dura fino alla mezzanotte dell'atleta, mai meno di 20
+  ore (`AthleteClock.allowanceWindowStart`).
+- **«Al minuto»** è un contatore solo per tutte le funzioni che l'atleta chiede in quel momento; i commenti della home
+  no, perché la home ne apre cinque insieme.
+- **I due piani** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori: abbonati e non abbonati hanno
+  gli stessi limiti.
+- **`AI_UNLIMITED_ACCOUNTS`** è esente dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
+  servizio), non dal limite al minuto né da quelli dell'applicazione intera.
+- **Non c'è un tetto in token per atleta**: lo limitano le chiamate e la lunghezza massima di ogni risposta.
+
+## 2. I contatori dell'applicazione intera, e le azioni senza modello
+
+| Contatore | Cosa conta | Fonte | Produzione |
+|---|---|---|---|
+| Chiamate al modello in 24 ore | tutte le corsie di tutti gli atleti, tranne embedding e controlli; 24 ore scorrevoli | `app.ai.daily-platform-call-cap = 2000` | **1000** (`AI_DAILY_PLATFORM_CALL_CAP`, dal 23/09) |
+| Token in 24 ore | tutti i token di tutte le righe del registro, embedding e controlli compresi | `app.ai.daily-platform-token-cap = 0` (spento) | **10.000.000** (`AI_DAILY_PLATFORM_TOKEN_CAP`, dal 24/09) |
+| Chiamate contemporanee | in tutta l'applicazione | `app.ai.max-concurrent-calls = 20` | 20 |
+| Lavori notturni contemporanei | posti per il lavoro in blocco | `AiBudgetGuard.BATCH_SLOTS = 2` | 2 |
+| Quota notturna | parte del tetto delle chiamate usabile dalla corsia di servizio | `AiBudgetGuard.SERVICE_SHARE_PERCENT = 30` | 30% |
+| Registrazioni all'ora | da tutte le reti insieme | `app.ratelimit.registrations-per-hour = 50` | 50 |
+| Registrazioni all'ora per rete | | `app.ratelimit.registration-per-hour-per-ip = 3` | 3 |
+| Registrazioni rifiutate all'ora per rete | | `app.ratelimit.registration-refusals-per-hour-per-ip = 20` | 20 |
+| Accessi al minuto per rete ed email | | `app.ratelimit.login-per-minute-per-ip-email = 5` | 5 |
+| Accessi al minuto per rete | | `app.ratelimit.login-per-minute-per-ip = 30` | 30 |
+| Accessi per account in 15 minuti | | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
+| Pagine di accesso e registrazione al minuto per rete | | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
+| Password richiesta di nuovo al minuto, per atleta | cancellazioni e reset | `PasswordAttempts.PER_MINUTE = 5` | 5 |
+| Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore | `app.ratelimit.chat-messages-per-day = 300` | 300 |
+| Check-up all'ora, per atleta | | `app.ratelimit.check-ins-per-hour = 12` | 12 |
+| Caricamenti `.FIT` all'ora, per atleta | | `app.ratelimit.uploads-per-hour = 10` | 10 |
+| Foto caricate all'ora, per atleta | ogni foto dell'app, prima del modello | `app.ratelimit.photos-per-hour = 20` | 20 |
+| Date segnate e piani creati all'ora, per atleta | date, piani, piani di schede | `app.ratelimit.events-per-hour = 30` | 30 |
+| Salvataggi di una seduta dal vivo, per atleta | in 10 minuti / al giorno | `LiveWorkoutController.SAVES_PER_WINDOW = 10`, `LiveWorkoutController.SAVES_PER_DAY = 20` | 10 / 20 |
+| Gettoni per una seduta dal vivo in 10 minuti, per atleta | | `LiveWorkoutController.TOKENS_PER_WINDOW = 10` | 10 |
+| Cambi di fuso orario all'ora, per atleta | | `TimeZoneController.PER_HOUR = 20` | 20 |
+| Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
+| Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
+| Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
+| Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 56 |
+
+**Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
+profilo, gli allenamenti scritti a mano, lo storico, la modifica delle note, le preferenze. Non costano niente; li
+limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`).

@@ -21,6 +21,10 @@ import org.springframework.web.util.UrlPathHelper;
 public class HealthRequestFilter extends OncePerRequestFilter {
     public static final int MAX_BYTES = 4096;
     public static final int MAX_WORKOUT_BYTES = 65536;
+    /** Richieste della salute (consenso, passi, sonno) per atleta in un minuto; docs/prodotto/LIMITI.md. */
+    static final int HEALTH_PER_MINUTE = 12;
+    /** Lotti di allenamenti dal telefono per atleta in un minuto: pesano fino a 64 KiB l'uno. */
+    static final int WORKOUTS_PER_MINUTE = 6;
     private final HealthRateLimiter limiter;
     private final CurrentUserProvider currentUser;
     private final boolean enabled;
@@ -61,7 +65,7 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         if (user.isEmpty()) { response.setStatus(401); return; }
         boolean workouts = path.endsWith("/workouts");
         if (!limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
-                workouts ? 6 : 12)) {
+                workouts ? WORKOUTS_PER_MINUTE : HEALTH_PER_MINUTE)) {
             response.setHeader("Retry-After", "60");
             response.setStatus(429);
             return;

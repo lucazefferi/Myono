@@ -178,8 +178,11 @@ public enum DashboardBox {
      * advice and the button's.
      */
     public int maxWritesPerDay() {
-        return isAskable() ? 6 : Integer.MAX_VALUE;
+        return isAskable() ? ASKABLE_WRITES_PER_DAY : Integer.MAX_VALUE;
     }
+
+    /** The six of {@link #maxWritesPerDay}, named so docs/prodotto/LIMITI.md can be checked against it. */
+    static final int ASKABLE_WRITES_PER_DAY = 6;
 
     /** The value in the URL, in the column, and the suffix of its message key. */
     public String id() {

@@ -29,7 +29,7 @@ documentation that states something false is worse than none, because the next p
 |---|---|
 | Il perché di una scelta; una regola che il codice ora fa rispettare; un compromesso preso | `docs/DECISIONI.md`, una sezione datata per tema |
 | Qualcosa che la specifica descrive, e il codice ora fa diversamente | `docs/prodotto/SPECIFICA.md`: si corregge il passaggio **e** si lascia una nota datata `> **[vN]**` che dice cosa l'ha sostituito |
-| Cosa fa o non fa il modello: un prompt, un limite, un controllo del server sulle risposte | `docs/prodotto/MODELLO.md` |
+| Cosa fa o non fa il modello: un prompt, un controllo del server sulle risposte; un tetto o un contatore | `docs/prodotto/MODELLO.md`; i tetti in `docs/prodotto/LIMITI.md` (`TheLimitsPageIsCurrentTest`) |
 | Come funziona una funzionalità che ha un documento suo | il suo file in `docs/prodotto/` |
 | Tutto quello che chi gestisce Railway deve fare o sapere: variabili, migrazioni da tenere d'occhio, passi a mano, limiti | `OPERAZIONI.md` |
 | Cos'è il prodotto, o un fatto del primo contatto («perché mi registro ma non entro?») | `README.md` |

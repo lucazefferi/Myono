@@ -35,6 +35,8 @@ deployment. Four, and not one, so that no single mistake removes them all.
   di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,
   taglio 7). Un campo multipart non ha il tetto di un modulo: il testo che va al modello si taglia alla lunghezza
   della sua casella.
+- **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova
+  che chiama il modello, va scritta lì nello stesso commit (`TheLimitsPageIsCurrentTest`).
 - **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
   belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
 - **I parametri che il modello accetta li scrive `ModelParameters`, per tutte le superfici.** Una superficie scrive

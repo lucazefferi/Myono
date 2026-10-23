@@ -35,6 +35,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | File | Cosa c'è |
 |---|---|
 | [`SPECIFICA.md`](prodotto/SPECIFICA.md) | cosa fa il prodotto; dove il codice è cambiato, il passaggio è corretto e ha una nota datata `> **[vN]**` |
+| [`LIMITI.md`](prodotto/LIMITI.md) | i limiti: le funzioni del modello con la corsia e il tetto di ciascuna, e i contatori dell'applicazione intera; `TheLimitsPageIsCurrentTest` la confronta con il codice |
 | [`MODELLO.md`](prodotto/MODELLO.md) | cosa fa e non fa l'intelligenza artificiale: salute, nome, controlli del server, argomenti, dati, costi; e in fondo (§10) il perimetro della chat con le prove a mano |
 | [`CHECK-UP.md`](prodotto/CHECK-UP.md) | il check-up giornaliero |
 | [`PROMEMORIA-PESO.md`](prodotto/PROMEMORIA-PESO.md) | il promemoria settimanale del peso |
