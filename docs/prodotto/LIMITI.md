@@ -49,6 +49,7 @@ I valori delle corsie:
 | Commenti della home al giorno | `app.ai.daily-box-advice-cap = 16` | 16 |
 | Foto al giorno | `app.ai.daily-photo-cap = 5` | 5 |
 | Riletture per le note al giorno | `app.ai.daily-note-read-cap = 30` | 30 |
+| Token al giorno, per atleta, tutte le corsie insieme | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
 | Chiamate al minuto, per atleta | `app.ratelimit.ai-per-minute = 10` | 10 |
 | Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
@@ -62,7 +63,12 @@ I valori delle corsie:
   gli stessi limiti.
 - **`AI_UNLIMITED_ACCOUNTS`** è esente dalle corsie per atleta (domande, commenti, foto, letture, note dai moduli,
   servizio), non dal limite al minuto né da quelli dell'applicazione intera.
-- **Non c'è un tetto in token per atleta**: lo limitano le chiamate e la lunghezza massima di ogni risposta.
+- **Il tetto in token dell'atleta** (dal 23/10, S-251) sta sopra ai contatori: i contatori dicono quante volte, lui
+  quanto. Somma tutte le righe dell'atleta nella sua finestra, embedding e controlli compresi, e ferma ogni corsia che si
+  prenota (domande, foto, commenti, riletture, lavori notturni) con il messaggio del tetto giornaliero; non ferma mai un
+  embedding, un controllo o una nota da un modulo. I token si scrivono a chiamata finita, quindi l'ultima può sforare di
+  una risposta. Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica è circa 230.000 token, una
+  domanda con gli strumenti 43.000-65.000.
 
 ## 2. I contatori dell'applicazione intera, e le azioni senza modello
 

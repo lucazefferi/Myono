@@ -52,7 +52,7 @@ class AiBudgetGuardTest {
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30);
+                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
     }
 
     @Test
@@ -228,7 +228,7 @@ class AiBudgetGuardTest {
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         AiBudgetGuard esente = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30);
+                TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
 
         AiBudgetGuard.Allowance left = esente.allowance(founder);
         assertThat(left.unlimited()).isTrue();
@@ -321,7 +321,7 @@ class AiBudgetGuardTest {
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                " founder@example.com , tester@example.com ", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30);
+                " founder@example.com , tester@example.com ", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
 
         assertThat(exempt.checkAllowance(founder))
                 .as("the address is matched case-insensitively and trimmed")
@@ -339,7 +339,7 @@ class AiBudgetGuardTest {
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30);
+                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
@@ -370,7 +370,7 @@ class AiBudgetGuardTest {
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30);
+                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
 
         // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
         // the bill however many accounts exist did not apply to the accounts allowed to call freely.
@@ -386,7 +386,7 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30);
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0, 30, 0);
         when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(0L);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString(), anyString())).thenReturn(999_999L);
 
@@ -414,7 +414,7 @@ class AiBudgetGuardTest {
 
         var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(registry), TestClocks.utc(), accounts, "",
-                3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000, 30);
+                3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000, 30, 0);
 
         assertThat(capped.checkAllowance(athlete))
                 .as("dentro la propria quota, e la piattaforma ha comunque speso la giornata")

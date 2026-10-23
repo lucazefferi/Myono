@@ -47,7 +47,7 @@ class TheLedgerKnowsWhatWasCachedTest {
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(),
             new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(UserAccountRepository.class),
-            "", 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30);
+            "", 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30, 0);
     private final UUID call = UUID.randomUUID();
 
     @Test

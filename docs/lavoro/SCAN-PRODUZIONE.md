@@ -4039,7 +4039,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: S.
 
 ### S-251 — Un'atleta sola, dentro i suoi tetti, può far scattare il fusibile a token di piattaforma e spegnere il coach a tutti per 24 ore
-**MEDIO · VERIFICATO (giro 10, 03/10: codice e token misurati con un fornitore finto, una domanda in chat parte da 11.850 token) + PLAUSIBILE (che il modello vero riempia i sette giri) · APERTO**
+**MEDIO · VERIFICATO (giro 10, 03/10: codice e token misurati con un fornitore finto, una domanda in chat parte da 11.850 token) + PLAUSIBILE (che il modello vero riempia i sette giri) · CORRETTO (23/10: AI_DAILY_ATHLETE_TOKEN_CAP, 500.000 token per finestra su tutte le corsie, AnAthleteHasATokenCeilingTest vista rossa; DECISIONI 2026-10-23 (9))**
 
 - **Dove**: `AiBudgetGuard.java:409-436` (`platformCeiling`: il tetto a token è solo di piattaforma), `:281-335` (i tetti per atleta
   contano righe, mai token); `BoundedToolRounds` (fino a 7 completamenti per riga, S-050); `ChatService.java:655-668` (le foto

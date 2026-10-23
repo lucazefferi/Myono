@@ -42,7 +42,7 @@ class ChangingTheZoneResetsNothingTest {
         // 5 al giorno, 4 consigli, 50 in piattaforma: i numeri di AiBudgetGuardTest.
         return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), clock, mock(UserAccountRepository.class),
-                "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30);
+                "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30, 0);
     }
 
     @Test

@@ -59,6 +59,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
 - 2026-10-08 (18) — Un ramo nuovo per ogni sviluppo nuovo, e il rebase su main prima del merge
 - 2026-10-23 (1) — I limiti in una pagina sola, confrontata con il codice
+- 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
 
 ### Il coach e il modello
 
@@ -36135,3 +36136,32 @@ Per poterlo fare, due numeri scritti in mezzo al codice sono diventati costanti 
 (`HealthRequestFilter.HEALTH_PER_MINUTE`, `WORKOUTS_PER_MINUTE`; `DashboardBox.ASKABLE_WRITES_PER_DAY`).
 
 *Non fatto:* i valori di produzione la prova non li vede, perché stanno su Railway; la colonna li prende da `OPERAZIONI.md`.
+
+## 2026-10-23 (9) — Un tetto in token per atleta, sopra ai contatori: 500.000 per finestra
+
+S-251, dal giro 10 dello scan. I tetti per atleta contavano le chiamate e non quanto costano: dentro le sue 25 domande,
+facendole tutte con gli strumenti e le foto, un'atleta arrivava a 7-8 milioni di token, e il fusibile di tutta l'app
+(`AI_DAILY_PLATFORM_TOKEN_CAP`) è 10 milioni. Due così spegnevano il coach a tutti per 24 ore. La proposta era un milione
+per finestra, circa quattro volte una giornata tipica di 230.000; Luca, 23/10: *«Abbassa i token per user alla metà»*.
+Quindi **500.000**, `AI_DAILY_ATHLETE_TOKEN_CAP`, zero lo spegne.
+
+Prima avevo proposto 150.000 scrivendo «circa 50 domande lunghe»: era falso, una domanda con gli strumenti costa
+43.000-65.000 token, e 150.000 avrebbe fermato un atleta normale alla terza o alla quarta.
+
+**Come sta con gli altri tetti.** I contatori restano: dicono quante volte (25 domande, 5 foto, 16 commenti, 30
+riletture, 12 lavori notturni). Il tetto in token dice quanto, e somma tutte le righe dell'atleta nella stessa finestra
+delle domande, embedding e controlli compresi, perché sono anche loro la fattura. Ogni corsia che si prenota lo chiede
+dopo il suo contatore e prima dei tetti dell'app intera (`AiBudgetGuard.athleteThenPlatform`); il primo pieno rifiuta,
+con il messaggio del tetto giornaliero anche per una foto - quello delle foto direbbe «hai usato le 5 foto», e non è vero.
+«Uso di oggi» al tetto dice zero domande e zero commenti, invece di «ne restano 10» sopra a un rifiuto.
+
+*Deliberatamente non fatto:*
+- **Gli embedding, i secondi controlli e le note da un modulo non si fermano**: sono parte di una risposta già pagata, e
+  rifiutarli butta via quella risposta (la regola di `UNCAPPED_PREFIX`).
+- **I token si scrivono a chiamata finita**, quindi l'ultima chiamata della giornata può sforare di una risposta: contare
+  prima vorrebbe dire indovinare quanto risponderà il modello.
+- **Gli account illimitati ne sono esenti**, come dalle corsie; il limite al minuto e quelli dell'app restano.
+- **Il fusibile di piattaforma resta a 10 milioni**: è l'altra metà di S-251, ancora da decidere (DA-FARE).
+
+`AnAthleteHasATokenCeilingTest` (vista rossa con il controllo vuoto) e `AnAthletesTokensAreTheirRowsIT` per la somma su
+PostgreSQL. La pagina dei limiti ha la riga nuova.

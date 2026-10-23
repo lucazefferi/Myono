@@ -35,7 +35,7 @@ class AiBatchSlotTest {
         return new AiBudgetGuard(
                 mock(AiCallRepository.class), new RateLimiter(), mock(IdGenerator.class),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, sharedSlots, 0, 30);
+                mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, sharedSlots, 0, 30, 0);
     }
 
     @Test

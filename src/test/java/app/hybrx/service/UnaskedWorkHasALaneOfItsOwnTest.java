@@ -43,7 +43,7 @@ class UnaskedWorkHasALaneOfItsOwnTest {
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
             TestClocks.utc(), mock(UserAccountRepository.class), "",
-            10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30);
+            10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, 0);
 
     private double refusals(String reason) {
         Counter counter = registry.find("ai.refusals").tag("reason", reason).counter();

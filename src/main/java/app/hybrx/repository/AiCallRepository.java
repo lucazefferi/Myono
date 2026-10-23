@@ -146,6 +146,16 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     long sumTokensSince(@Param("since") Instant since);
 
     /**
+     * Tokens one athlete has spent since the instant, every lane included: the athlete's own token
+     * ceiling (S-251). On the {@code (user_id, created_at)} index, like {@link #countCappedFor}.
+     */
+    @Query("""
+            SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)
+            FROM AiCall c WHERE c.userId = :userId AND c.createdAt > :since
+            """)
+    long sumTokensFor(@Param("userId") UUID userId, @Param("since") Instant since);
+
+    /**
      * Drops ledger rows older than a cut-off, in bounded slices.
      *
      * <p>The ledger is written on every billed call and, until this existed, was never pruned: the

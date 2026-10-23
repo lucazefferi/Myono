@@ -191,7 +191,7 @@ Ogni domanda ha le sue regole per intero nella cartella dove morde:
   ogni cache ha un tetto e una scadenza: `src/main/java/app/hybrx/repository/CLAUDE.md` e
   `src/main/java/CLAUDE.md`.
 - **Cosa tiene, e per quanto?** Chi cancella da qui, e quando: `src/main/resources/db/CLAUDE.md`.
-- **Quanto costa quando c'è di mezzo il modello?** Quattro tetti in `AiBudgetGuard`, un registro solo:
+- **Quanto costa quando c'è di mezzo il modello?** I tetti in `AiBudgetGuard`, un registro solo:
   `src/main/java/app/hybrx/service/CLAUDE.md`.
 - **Cosa apre?** Negato per default, ogni input verificato dal server, niente di personale nei log:
   `src/main/java/CLAUDE.md`; e ogni risposta del modello controllata dal server, su ogni superficie:

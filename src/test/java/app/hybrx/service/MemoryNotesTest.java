@@ -62,7 +62,7 @@ class MemoryNotesTest {
         // A real guard rather than a mock, so the tests below measure the allowance that actually
         // runs in production: ten a minute, and the shared daily cap.
         budget = new AiBudgetGuard(mock(app.hybrx.repository.AiCallRepository.class),
-                new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30);
+                new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30, 0);
         service = new MemoryService(memories, provider, budget, ids, 0.70,
                 mock(org.springframework.context.ApplicationEventPublisher.class));
     }
@@ -170,7 +170,7 @@ class MemoryNotesTest {
     /** The service with a ledger the test can read. */
     private MemoryService ledgered(app.hybrx.repository.AiCallRepository calls) {
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30);
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30, 0);
         return new MemoryService(memories, provider, guard, mock(IdGenerator.class), 0.70,
                 mock(org.springframework.context.ApplicationEventPublisher.class));
     }

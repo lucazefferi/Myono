@@ -947,7 +947,11 @@ fino al 26/09 qui c'era scritto «oggi 1000» come fosse il codice). Foto, comme
 lettura delle note e il lavoro che nessuno ha chiesto in quel momento (la compattazione della notte, la
 lettura dei carichi degli esercizi; l'analisi notturna dal 03/10 non chiama più il modello) hanno corsie loro e non consumano le 25 domande;
 il lavoro notturno prende al più il 30% del tetto di piattaforma, così la notte non spende il giorno
-(scan S-113, S-007). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
+(scan S-113, S-007).
+> **[23/10]** **E un tetto in token per atleta, sopra a tutte le corsie** (S-251, `AI_DAILY_ATHLETE_TOKEN_CAP`, 500.000 per
+> finestra; Luca: *«Abbassa i token per user alla metà»* del milione proposto): dentro le sue 25 domande un'atleta poteva
+> spendere 7-8 milioni di token, e il fusibile dell'app è 10. Ferma le corsie che si prenotano, non gli embedding né i
+> controlli; i conti e le eccezioni sono in `docs/prodotto/LIMITI.md`, `docs/DECISIONI.md` 2026-10-23 (9). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
 

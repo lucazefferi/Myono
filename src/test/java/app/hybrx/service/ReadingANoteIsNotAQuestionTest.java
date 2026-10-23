@@ -40,7 +40,7 @@ class ReadingANoteIsNotAQuestionTest {
     private final AiBudgetGuard guard = new AiBudgetGuard(
             calls, new RateLimiter(), new IdGenerator(), new AiMetrics(new SimpleMeterRegistry()),
             TestClocks.utc(), mock(UserAccountRepository.class), "",
-            10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30);
+            10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30, 0);
 
     /**
      * The questions are the rows that name no lane - no colon in the tag - and a lane is a prefix
