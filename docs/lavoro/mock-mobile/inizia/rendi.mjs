@@ -1,6 +1,6 @@
 // Rende il mock di «Inizia un allenamento» (23/10) con il foglio di stile vero dell'applicazione.
 //   node docs/lavoro/mock-mobile/inizia/rendi.mjs
-// Ogni schermo-*.html è il corpo della pagina: {{top}} la testata, {{bar}} la barra in basso, {{i:nome}} un'icona di
+// Ogni schermo-*.html è il corpo della pagina: {{i:nome}} un'icona di
 // fragments/icons.html, letta da lì e non copiata. Le immagini a 360 punti (il telefono più piccolo), densità 2,
 // tavolozza neon: quella delle catture di Luca.
 import { createRequire } from 'module';
@@ -41,8 +41,7 @@ function page(body) {
     .replace(/\{\{i:([a-z0-9-]+)\}\}/g, (_, n) => ICONS[n] ?? `[${n}?]`);
   return `<!DOCTYPE html><html lang="it" data-theme="dark" data-accent="neon"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/live.css">
-<link rel="stylesheet" href="/mock/mock.css"></head><body class="mm">${filled}</body></html>`;
+<link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/mock/mock.css"></head><body class="mm">${filled}</body></html>`;
 }
 
 const server = http.createServer((req, res) => {
@@ -60,16 +59,15 @@ await new Promise(ok => server.listen(0, ok));
 const PORT = server.address().port;
 
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-const p = await browser.newPage({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+const p = await browser.newPage({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2 });
 for (const name of fs.readdirSync(HERE).filter(f => /^schermo-.*\.html$/.test(f)).sort()) {
-  await p.setViewportSize({ width: 360, height: 780 });
+  await p.setViewportSize({ width: 360, height: 760 });
   await p.goto(`http://localhost:${PORT}/render/${name}`, { waitUntil: 'networkidle' });
   await p.evaluate(() => document.fonts.ready);
-  // Alta quanto la pagina: la barra in basso è fissa, e così sta in fondo.
-  const h = await p.evaluate(() => Math.max(780, document.documentElement.scrollHeight));
-  await p.setViewportSize({ width: 360, height: h });
+  // Lo schermo di un telefono, non la pagina intera: il comando fermo in fondo si vede dove lo trova il pollice.
   await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(HERE, name.replace('.html', '.jpg')), type: 'jpeg', quality: 85 });
+  const h = await p.evaluate(() => document.documentElement.scrollHeight);
   console.log('reso', name, h);
 }
 await browser.close();
