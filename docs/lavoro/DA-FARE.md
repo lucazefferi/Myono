@@ -3145,6 +3145,35 @@ dal telefono al primo consenso: l'informativa va riletta.
 **Se non si fa.** La pagina si riempie da sola, una settimana alla volta; chi ha appena collegato il telefono vede una
 curva corta.
 
+## 44. I valori di produzione nel file, non su Railway — *deciso (23/10), aspetta il connettore di Railway*
+
+**Cos'è.** Luca, 23/10: *«Ma non posso tenere tutto su application properties? Tranne le variabili sensibili che invece
+vanno messe nel server?»*, e poi *«procedi, elimina le variabili non più usate su railway»*. Oggi i tetti, il modello e gli
+interruttori di produzione sono variabili su Railway che scavalcano il valore del codice: `LIMITI.md` dice «2000 nel
+codice, 1000 in produzione», e il modello in uso (`APP_AI_CHAT_MODEL`) si sa solo leggendo Railway.
+
+**Cosa si fa.**
+- I valori di produzione **scritti fissi** in `application-prod.properties` (letto solo con il profilo `prod`, che mette il
+  `Dockerfile`), senza la forma `${VARIABILE:valore}`: `AI_DAILY_PLATFORM_CALL_CAP`, `AI_DAILY_PLATFORM_TOKEN_CAP`,
+  `APP_AI_CHAT_MODEL`, `HEALTH_SYNC_ENABLED`, `APP_PUBLIC_BASE_URL`, `APP_AI_INSIGHT_CRON`, `APP_SLOW_REQUEST_MS`,
+  `APP_STORAGE_PATH`, `SUPPORT_EMAIL` (l'indirizzo di assistenza è dell'attività, non di una persona). La variabile d'emergenza
+  non serve: una variabile su Railway riavvia il servizio come un commit, qualche minuto di differenza (Luca: *«in ogni caso
+  devo fare un deploy»*).
+- **Restano su Railway**: `OPENAI_API_KEY`, `DB_PASSWORD`, `DB_URL`, `DB_USER` (riferimenti al servizio Postgres),
+  `AI_UNLIMITED_ACCOUNTS` e `AI_CONTEXT_ACCOUNTS` (email di persone: mai nel repository), e le `RAILWAY_*`.
+- Una prova rifiuta in quel file una chiave, una password o un'email di persona; `TheLimitsPageIsCurrentTest` legge anche
+  i valori di produzione, e la colonna «Produzione» di `LIMITI.md` diventa una fonte del codice.
+- `OPERAZIONI.md` §6.3 dice cosa sta sul server e cosa nel file.
+- **I valori si leggono da Railway, non si indovinano**; dopo il deploy `SUCCESS`, le variabili spostate si tolgono da
+  Railway (Luca l'ha chiesto: *«elimina le variabili non più usate»*). Finché ci sono non fanno niente, perché il file non le
+  legge più.
+
+**Perché non è fatto.** Il connettore di Railway non era nella sessione del 23/10: va collegato su claude.ai e si vede solo
+in una sessione aperta dopo.
+
+**Se non si fa.** Due posti per lo stesso valore, e una variabile dimenticata su Railway che cambia il comportamento senza
+che il codice lo dica.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3176,6 +3205,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10, il 5 il 15/10 (con l'app nuova); il lotto 3, Hyrox, è il prossimo |
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
+| **§44** | I valori di produzione nel file, non su Railway | tetti, modello e interruttori fissi in `application-prod.properties`; su Railway solo segreti, database ed email; poi via le variabili spostate | il connettore di Railway in una sessione nuova | deciso (23/10), in attesa |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
