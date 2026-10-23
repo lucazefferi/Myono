@@ -2129,6 +2129,14 @@ informativo senza vendor lock-in.
   > Informativa 1.22 (`docs/DECISIONI.md`, 2026-10-20 (4)).
   > **[v4.243] (2026-10-21)** La casella dei passi della home mostra i passi del giorno alimentare, che comincia alle
   > 04:00: zero finché di oggi non arriva niente. Era l'ultimo giorno letto (`docs/DECISIONI.md`, 2026-10-21 (1)).
+  > **[v4.249] (2026-10-23)** Le caselle «Bruciate oggi», «Passi» e «Sonno» della home si toccano e portano alla pagina del
+  > loro andamento (`/salute/calorie`, `/salute/passi`, `/salute/sonno`). La pagina mostra:
+  > - il numero di oggi;
+  > - la media degli ultimi 7 giorni, degli ultimi 30 e storica (dalla prima lettura, al più dodici mesi);
+  > - la curva delle medie settimanali (mensili oltre ventisei settimane), nello stile del Trend carichi, con l'elenco.
+  >
+  > Un giorno conta una volta; un giorno senza lettura non entra. Passi e calorie di oggi non entrano nelle medie. Lo
+  > storico di prima della prima sincronizzazione non c'è (`docs/DECISIONI.md`, 2026-10-23 (4)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

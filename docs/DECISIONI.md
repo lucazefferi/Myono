@@ -405,6 +405,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
 - 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
+- 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 
 ### Interfaccia e marchio
 
@@ -35885,4 +35886,70 @@ build nuova dell'app.
 
 **Prova.** `TheBarHasNoLinkMenuTest` chiede alla cascata, con e senza script, che il microfono e le icone della barra
 abbiano `-webkit-touch-callout: none` e nessuna selezione. Vista rossa senza la regola.
+
+---
+
+## 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
+
+Chiesto il 23/10, con la cattura delle tre caselle della home cerchiate: *«Cliccando quelle box deve portare a una
+pagina che mostra andamento nel tempo da prima sincronizzazione [...] di ogni valore (passi, sonno, calorie bruciate).
+Andamento tendenziale come trend carichi palestra, stesso stile dei grafici e deve anche dare la media dei valori
+settimanale, mensile e storica. Fai mock»*. Il mock è stato mostrato lo stesso giorno, poi *«Push su main»*, con la
+scelta fatta: per ora i dati che ci sono già.
+
+**La pagina** (`/salute/calorie`, `/salute/passi`, `/salute/sonno`, `PhoneHistoryController`):
+
+- **Tre pastiglie** in cima, per passare da un numero all'altro senza tornare alla home.
+- **Oggi**: lo stesso numero della casella, letto allo stesso modo:
+  - i passi del giorno che comincia alle 04:00;
+  - la giornata bruciata di `DailyEnergyService`, attive più a riposo;
+  - l'ultima notte.
+- **Le medie**: ultimi 7 giorni, ultimi 30, e storica dalla prima lettura, con quanti giorni.
+- **La curva** del Trend carichi: lo stesso riquadro, la stessa linea morbida (`SmoothPath`), gli stessi pallini con
+  l'ultimo pieno. Sul sonno c'è la linea tratteggiata delle sette ore, la soglia di `PhoneEvidence`.
+- **L'elenco** delle settimane sotto la curva.
+
+**Le caselle della home** portano lì con un collegamento steso sopra la casella (`.tile-open`), non con la casella
+dentro a un `<a>`. Quella delle calorie ha il «?», che è una piega, e una piega dentro a un collegamento non è HTML
+valido: il «?» sta sopra il collegamento e si apre ancora. Le calorie portano alla pagina solo quando sono quelle della
+giornata dal telefono; «bruciate in allenamento» è un altro numero.
+
+**Le regole dei numeri**, scritte perché sono scelte e non ovvietà:
+
+- **Un giorno conta una volta, con la sua lettura più recente.** Due telefoni sullo stesso giorno non si sommano, come
+  nella casella e nelle abitudini.
+- **Un giorno senza lettura non entra nella media, e non vale zero.**
+- **Oggi resta fuori dalle medie e dalla curva per passi e calorie**: alle dieci del mattino una giornata a metà
+  abbasserebbe tutto. Il sonno di stanotte invece è una notte finita, ed entra.
+- **Le calorie contano solo i giorni con attive e a riposo**: un giorno con una metà sola sarebbe un totale falso.
+- **Un punto della curva è una settimana, da lunedì.** Oltre ventisei settimane diventa un mese, perché cinquantadue
+  pallini a 360 punti sono una riga e non una curva.
+- **Le medie e i punti li conta il database**, in una finestra di date sull'indice delle due tabelle
+  (`PhoneHistoryRepository`): due query per pagina.
+
+**Cosa non si fa.**
+
+- **Lo storico di prima della prima sincronizzazione.** Il telefono manda al più gli ultimi sette giorni per lettura,
+  quindi la pagina parte da una settimana prima della prima sincronizzazione. Prendere da Apple Salute o Health Connect
+  anche i mesi precedenti vuole una lettura più lunga nel pezzo nativo e una build nuova: scelto di no per ora, ed è in
+  `docs/lavoro/DA-FARE.md` §43.
+- **«Storica» vuol dire al più dodici mesi.** Passi, calorie e sonno si cancellano dopo un anno (S-188), e la finestra
+  della pagina è quella.
+- **Il coach non legge questa pagina.** Le abitudini della notte hanno le loro medie, con il consenso per il coach
+  (`PhoneEvidence`).
+
+**Prove.**
+
+- `ThePhoneTrendCountsEachDayOnceIT`, contro PostgreSQL:
+  - due telefoni sullo stesso giorno, oggi fuori, un altro atleta non conta;
+  - le settimane da lunedì, i mesi;
+  - le calorie con tutte e due le metà, stanotte dentro, la finestra.
+
+  Vista rossa contando ogni lettura invece di ogni giorno.
+- `PhoneHistoryViewTest`: i numeri come si leggono, le settimane a cavallo di due mesi, la scala del sonno che comprende
+  le sette ore (vista rossa senza).
+- `ThePhoneTrendPageRendersTest`: le tre pagine rese intere, la pagina vuota, le caselle della home che portano lì
+  (vista rossa senza il collegamento).
+- Guardata in Chromium a 360 e 390: niente esce dallo schermo, le tre medie ci stanno, il tocco sulla casella porta
+  alla pagina, il «?» delle calorie apre ancora il suo fumetto.
 

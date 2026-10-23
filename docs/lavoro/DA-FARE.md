@@ -3124,6 +3124,24 @@ dolore che tagliava le parole e cancellava le date, e le note chieste dall'atlet
 **Se non si fa.** Le tre più serie sono quelle del cerchio che ricarica: un carico scritto e non salvato si perde, e il
 cerchio può restare appeso. Le altre costano chiamate al modello in più o segnano un'abitudine sbagliata.
 
+## 43. Lo storico del telefono di prima della prima sincronizzazione — *in lista (23/10)*
+
+**Cos'è.** La pagina dell'andamento di calorie, passi e sonno (DECISIONI 2026-10-23 (4)) parte dalla prima
+sincronizzazione meno una settimana: il telefono manda al più gli ultimi sette giorni per lettura. La richiesta era
+*«da prima sincronizzazione (anche in base ai dati importati esternamente)»*: Apple Salute e Health Connect hanno mesi o
+anni di passi, sonno e calorie.
+
+**Cosa servirebbe.** Una lettura una tantum più lunga alla prima sincronizzazione (per esempio dodici mesi, il tetto di
+quanto si tiene: S-188) nel pezzo nativo (`readSteps`, `readSleep`, `readEnergy` con un intervallo più lungo), un
+caricamento a lotti verso il server (oggi un caricamento ha al più sette giorni: `validateResult`), e una build nuova
+dell'app per iPhone e Android.
+
+**Perché non adesso.** Scelto il 23/10: *«per ora i dati che ci sono»*. Vuole la build nativa, e cambia quanto si legge
+dal telefono al primo consenso: l'informativa va riletta.
+
+**Se non si fa.** La pagina si riempie da sola, una settimana alla volta; chi ha appena collegato il telefono vede una
+curva corta.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

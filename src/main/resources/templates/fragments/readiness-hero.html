@@ -516,7 +516,8 @@
               measured figure and an estimate added together stop being distinguishable, and this
               one sits next to what they have eaten, where it reads as permission.
             */-->
-            <div class="tile tile-wide tile-photo tile-burn" data-when-seen>
+            <div class="tile tile-wide tile-photo tile-burn" data-when-seen
+                 th:classappend="${energy.wholeDay()} ? 'has-history'">
                 <details class="explain tile-explain">
                     <summary>
                         <span class="tile-label">
@@ -600,6 +601,11 @@
                     <span class="tile-hint" th:if="${energy.waiting()}"
                           th:text="#{dashboard.load.spendWaiting}">today's calories are not here from the phone yet</span>
                 </span>
+                <!--/* Toccata porta all'andamento (23/10), quando le calorie sono quelle della giornata dal telefono. Un
+                     collegamento steso sulla casella e non la casella dentro a un <a>: il «?» è una piega, e un elemento
+                     che si apre dentro a un collegamento non è markup valido. Il «?» sta sopra, e si apre ancora. */-->
+                <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
+                   th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
             </div>
         </th:block>
 
@@ -651,7 +657,7 @@
       due righe corte (dal 30/09), la parola e la data. «Oggi, dal telefono» su una casella larga
       settanta punti andava su tre righe per dire la cosa che si da' per scontata.
     */-->
-    <div class="tile tile-small" th:if="${todaySteps != null}">
+    <div class="tile tile-small has-history" th:if="${todaySteps != null}">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
             <span th:text="#{dashboard.steps}">Steps</span>
@@ -667,6 +673,9 @@
                 <span class="tile-hint-line" th:text="${todaySteps.dayLabel()}">20/09</span>
             </span>
         </span>
+        <!--/* Toccata porta all'andamento (23/10), come le calorie: in fondo, perche' la casella comincia con la sua etichetta. */-->
+        <a class="tile-open" th:href="@{/salute/passi}"
+           th:with="opens=#{phone.history.steps.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
 </th:block>
 
@@ -683,7 +692,7 @@
   che le sommasse non saprebbe piu' dire quale delle due sta riportando.
 */-->
 <th:block th:fragment="sleepTile">
-    <div class="tile tile-small" th:if="${lastNight != null}">
+    <div class="tile tile-small has-history" th:if="${lastNight != null}">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('moon')}"></span>
             <span th:text="#{dashboard.sleep}">Sleep</span>
@@ -700,6 +709,8 @@
                 <span class="tile-hint-line" th:text="${lastNight.dayLabel()}">20/09</span>
             </span>
         </span>
+        <a class="tile-open" th:href="@{/salute/sonno}"
+           th:with="opens=#{phone.history.sleep.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
 </th:block>
 

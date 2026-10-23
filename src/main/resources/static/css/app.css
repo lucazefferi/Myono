@@ -12577,6 +12577,61 @@ h3.session-exercise-name {
 .trend-row-kg { font-weight: 700; }
 .trend-row-reps { color: var(--mut); font-size: 13px; }
 
+/* ---------- l'andamento di calorie, passi e sonno dal telefono (23/10) ----------
+   La curva e l'elenco sono quelli del trend carichi qui sopra: «stesso stile dei grafici». */
+
+/* La casella della home che porta alla pagina: un collegamento steso sopra la casella, e il «?» delle calorie sopra
+   di lui (una piega non sta dentro a un <a>). Fuori dalla griglia delle caselle, perche' e' posizionato. */
+.tile.has-history { position: relative; }
+.tile-open { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.tile-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile.has-history .tile-explain { position: relative; z-index: 2; }
+
+/* Le tre pastiglie: tutta la riga, una per numero; quella della pagina piena nell'accento. */
+.phone-figures { display: flex; gap: 8px; margin: 0 0 14px; }
+.phone-figures .phone-figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 6px;
+  gap: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.phone-figures .phone-figure[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.phone-figure .ico { display: block; width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* Oggi: il numero grande della carta del peso. */
+.phone-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.phone-now { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; }
+.phone-now-value { font-size: 40px; font-weight: 700; color: var(--accent-text); line-height: 1; }
+.phone-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); text-transform: uppercase; }
+.phone-now-sub { margin: 0; font-size: 13px; line-height: 1.45; }
+
+/* Le tre medie su una riga: a 360 «7h 05m» e «12.345» ci stanno in un terzo, a corpo 19. */
+.phone-averages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phone-averages-grid .metric { padding: 10px; }
+.phone-averages-grid .metric-label { font-size: 11px; letter-spacing: .6px; }
+.phone-averages-grid .metric-value { font-size: 19px; white-space: nowrap; }
+.phone-average-sub { font-size: 11px; line-height: 1.3; color: var(--mut); }
+
+/* Le sette ore del sonno: tratteggiata, nel verde del «va bene», come il peso obiettivo. */
+.phone-guide { stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 2 4; opacity: .85; }
+.phone-guide-label { fill: var(--ok); }
+.phone-empty .btn { margin-top: 12px; }
+
 /* Il comando che toglie un esercizio aggiunto: in fondo, sotto le sue serie, e discreto. E' il
    comando che si usa meno di tutti in questa schermata e l'unico che cancella qualcosa. */
 .session-exercise-remove { margin-top: 14px; }

@@ -344,7 +344,12 @@ class LastSessionLayoutTest {
                 ".live-recap-figures .metric",
                 ".live-recap-figures .metric-label",
                 ".live-recap-figures .metric-value",
-                ".live-recap-figures .metric-value small");
+                ".live-recap-figures .metric-value small",
+                // Le tre medie della pagina dell'andamento di calorie, passi e sonno (23/10): tre caselle su una riga a
+                // 360, solo dentro .phone-averages-grid - la home non le vede.
+                ".phone-averages-grid .metric",
+                ".phone-averages-grid .metric-label",
+                ".phone-averages-grid .metric-value");
     }
 
     /**
