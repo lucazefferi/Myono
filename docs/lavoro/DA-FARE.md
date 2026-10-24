@@ -3152,6 +3152,21 @@ connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti
 `APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED` (rilette dal connettore: non ci sono più). Andavano tolte davvero, e non solo per
 ordine: le quattro `APP_*` hanno il nome di una proprietà, e Spring le avrebbe lette ancora al posto dei file.
 
+## 45. Il menu laterale da rivedere — *in lista (24/10)*
+
+**Cos'è.** Nel menu, le Azioni rapide hanno solo il check-up: il 24/10 ne è uscito «Inizia un allenamento», che apre la
+stessa pagina di «Le mie schede» (`docs/DECISIONI.md` 2026-10-24 (6)). Alla domanda se tenerle, toglierle o aggiungerne,
+Luca: *«Menù laterale da rivedere in da fare»*. Quindi non solo le Azioni rapide: tutto il menu, voci, gruppi e ordine,
+dopo che «Scegli la scheda» ha preso il posto della libreria e del passo «Che sport è?».
+
+**Cosa servirebbe.** Un giro di mock del menu intero, con le voci di oggi raggruppate per quello che si fa (allenarsi,
+mangiare, misurarsi, lo storico, l'account); la scelta di Luca; poi `AppSection` e il cassetto del layout, con le prove
+del cassetto (`TheDrawerRendersTest`, `TheDrawerHasTheMockGroupsTest`).
+
+**Perché non adesso.** Deciso così il 24/10: è un ripensamento, non una correzione, e va fatto con i mock davanti.
+
+**Se non si fa.** Il menu funziona com'è: una sezione con una voce sola, che si legge come un avanzo.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

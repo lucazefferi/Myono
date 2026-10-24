@@ -49,6 +49,8 @@ final class TrackerPages {
     /** I giri dell'orologio: la carta «Dall'orologio», vuota se una prova non la istruisce. */
     final app.hybrx.service.WatchLaps watchLaps = mock(app.hybrx.service.WatchLaps.class);
     final app.hybrx.service.TrainingPlanService plans = mock(app.hybrx.service.TrainingPlanService.class);
+    /** Le righe di activities: quella di una seduta finita, vuota se una prova non la istruisce. */
+    final app.hybrx.service.ActivityService activities = mock(app.hybrx.service.ActivityService.class);
     final WorkoutSessionController controller;
 
     TrackerPages() {
@@ -57,7 +59,7 @@ final class TrackerPages {
         when(sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(WorkoutSessionService.ExerciseSave.SAVED);
         controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current,
-                watchLaps, plans);
+                watchLaps, plans, activities);
     }
 
     /** Questa seduta, per il servizio finto: quella che {@code find} restituisce. */
@@ -114,7 +116,7 @@ final class TrackerPages {
 
     /** La pagina della seduta, come la apre il browser ({@code GET /sessions/{id}}). */
     Answer open(UUID sessionId) {
-        return answer((model, flash, response) -> controller.open(sessionId, model));
+        return answer((model, flash, response) -> controller.open(sessionId, null, model));
     }
 
     /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */

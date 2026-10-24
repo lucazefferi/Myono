@@ -130,7 +130,7 @@ class AWorkoutTakesItsWatchDataTest {
         // Dal 24/10 (mock A di Luca) il caricamento e' sotto alle caselle, e la X e' l'ultima della colonna dei comandi.
         assertThat(html).as("niente piu' grafici con il «+»").doesNotContain("has-data-plus")
                 .doesNotContain("session-add-data");
-        assertThat(html.indexOf("class=\"last-session-load\"")).as("il caricamento sotto alle caselle")
+        assertThat(html.indexOf("class=\"workout-load\"")).as("il caricamento sotto alle caselle")
                 .isGreaterThan(html.indexOf("class=\"metric-grid\""));
         int tools = html.indexOf("last-session-tools");
         assertThat(html.indexOf("<form class=\"session-delete\"")).as("la X nella colonna dei comandi, dopo i grafici")
@@ -186,7 +186,7 @@ class AWorkoutTakesItsWatchDataTest {
         var redirect = new RedirectAttributesModelMap();
 
         String view = importer(uploads, mock(ActivityService.class), true).uploadOnto(id,
-                new MockMultipartFile("file", "corsa.fit", "application/octet-stream", new byte[] {1, 2, 3}), redirect);
+                new MockMultipartFile("file", "corsa.fit", "application/octet-stream", new byte[] {1, 2, 3}), null, redirect);
 
         assertThat(view).isEqualTo("redirect:/dashboard#last-session");
         verify(uploads).queueOnto(eq(ATHLETE), any(), eq(id));
@@ -204,11 +204,11 @@ class AWorkoutTakesItsWatchDataTest {
         when(notMine.requireOwned(id, ATHLETE)).thenThrow(new NotFoundException("no"));
         MultipartFile file = new MockMultipartFile("file", "corsa.fit", "application/octet-stream", new byte[] {1});
 
-        assertThatThrownBy(() -> importer(uploads, notMine, true).uploadOnto(id, file, new RedirectAttributesModelMap()))
+        assertThatThrownBy(() -> importer(uploads, notMine, true).uploadOnto(id, file, null, new RedirectAttributesModelMap()))
                 .isInstanceOf(NotFoundException.class);
 
         var limited = new RedirectAttributesModelMap();
-        importer(uploads, mock(ActivityService.class), false).uploadOnto(id, file, limited);
+        importer(uploads, mock(ActivityService.class), false).uploadOnto(id, file, null, limited);
         assertThat(flash(limited)).containsEntry("dataKey", "import.upload.rate-limited");
 
         MultipartFile huge = new MockMultipartFile("file", "enorme.fit", "application/octet-stream", new byte[1]) {
@@ -225,7 +225,7 @@ class AWorkoutTakesItsWatchDataTest {
         when(uploads.tooLarge("enorme.fit")).thenReturn(UploadResult.rejected("enorme.fit",
                 app.hybrx.service.FitFileValidator.Rejection.TOO_LARGE));
         var tooLarge = new RedirectAttributesModelMap();
-        importer(uploads, mock(ActivityService.class), true).uploadOnto(id, huge, tooLarge);
+        importer(uploads, mock(ActivityService.class), true).uploadOnto(id, huge, null, tooLarge);
         assertThat(flash(tooLarge)).containsEntry("dataKey", "import.upload.too-large");
 
         verify(uploads, never()).queueOnto(any(), any(), any());
@@ -299,5 +299,34 @@ class AWorkoutTakesItsWatchDataTest {
                 new MockHttpServletRequest(), new MockHttpServletResponse())).isInstanceOf(NotFoundException.class);
 
         verify(chat.chat(), never()).ask(any(), any(), any(), any(), any(), anyBoolean(), any());
+    }
+
+    /**
+     * Dalla pagina dell'allenamento il .FIT torna li' (24/10, Luca: «Anche nella pagina dell'allenamento»), sull'ancora del
+     * comando: {@code attivita} la pagina dell'attivita', {@code seduta} quella della seduta di palestra dietro alla riga, e
+     * la pagina della riga se la seduta non c'e' piu'. Senza {@code from}, o con un valore che non conosce, la home: un
+     * valore noto e non un indirizzo.
+     */
+    @Test
+    @DisplayName("il .FIT torna alla pagina da cui e' partito: la home, l'attivita' o la seduta")
+    void theFileGoesBackWhereItCameFrom() {
+        UUID id = UUID.randomUUID();
+        UUID session = UUID.randomUUID();
+        UploadService uploads = mock(UploadService.class);
+        when(uploads.queueOnto(eq(ATHLETE), any(), eq(id))).thenReturn(UploadResult.queued("corsa.fit"));
+        ActivityService withSession = mock(ActivityService.class);
+        when(withSession.sessionBehind(ATHLETE, id)).thenReturn(java.util.Optional.of(session));
+        ActivityService withoutSession = mock(ActivityService.class);
+        when(withoutSession.sessionBehind(ATHLETE, id)).thenReturn(java.util.Optional.empty());
+        MultipartFile file = new MockMultipartFile("file", "corsa.fit", "application/octet-stream", new byte[] {1});
+
+        assertThat(importer(uploads, withoutSession, true).uploadOnto(id, file, "attivita",
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/activities/" + id + "#dati");
+        assertThat(importer(uploads, withSession, true).uploadOnto(id, file, "seduta", new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/sessions/" + session + "#dati");
+        assertThat(importer(uploads, withoutSession, true).uploadOnto(id, file, "seduta",
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/activities/" + id + "#dati");
+        assertThat(importer(uploads, withoutSession, true).uploadOnto(id, file, "https://altrove.example",
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard#last-session");
     }
 }

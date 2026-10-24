@@ -113,18 +113,17 @@
            th:text="#{lastSession.allHistory}">All workouts</a>
     </details>
 
-    <!--/* I fogli del «+», uno per allenamento, FUORI dalla piega: un foglio dentro a un <details> chiuso non si
-         disegna, e senza script ?dati=id di un allenamento del giorno prima arriverebbe aperto in una piega chiusa. */-->
+    <!--/* I fogli di «Carica foto o file .FIT», uno per allenamento, FUORI dalla piega: un foglio dentro a un <details>
+         chiuso non si disegna, e senza script ?dati=id di un allenamento del giorno prima arriverebbe aperto in una piega
+         chiusa. */-->
     <th:block th:each="done : ${latest.sessions()}">
-        <th:block th:with="block=${done}">
-            <th:block th:replace="~{fragments/last-session :: addDataSheet}"></th:block>
-        </th:block>
+        <th:block th:replace="~{fragments/last-session :: addDataSheet(${done.activity().id()},
+                  ${done.activity().sportType()}, ${done.activity().startTime()}, '/dashboard#last-session', null)}"></th:block>
     </th:block>
     <th:block th:if="${earlier != null}">
         <th:block th:each="done : ${earlier.sessions()}">
-            <th:block th:with="block=${done}">
-                <th:block th:replace="~{fragments/last-session :: addDataSheet}"></th:block>
-            </th:block>
+            <th:block th:replace="~{fragments/last-session :: addDataSheet(${done.activity().id()},
+                      ${done.activity().sportType()}, ${done.activity().startTime()}, '/dashboard#last-session', null)}"></th:block>
         </th:block>
     </th:block>
 
@@ -351,12 +350,7 @@
       foglio del caricamento (addDataSheet); senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla
       riga di una gara non c'e': la corsa collegata ha gia' i suoi dati.
     */-->
-    <a class="last-session-load" th:with="sheet=${'carica-' + block.activity().id()}"
-       th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
-       th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.addData}">
-        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-        <span th:text="#{lastSession.load}">Upload a photo or a .FIT file</span>
-    </a>
+    <a th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></a>
 </div>
 
 
@@ -399,6 +393,19 @@
 
 
 <!--/*
+  «Carica foto o file .FIT» (24/10): sotto alle caselle di un allenamento sulla home, e in fondo alla pagina
+  dell'allenamento. Apre il suo foglio (addDataSheet, sotto); senza script e' un collegamento alla stessa pagina con
+  ?dati=id, che il server manda aperto. page e' la pagina, senza parametri.
+*/-->
+<a th:fragment="workoutLoad(sid, page)" class="workout-load"
+   th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
+   th:attr="data-sheet-open=${'carica-' + sid},aria-label=#{lastSession.addData}">
+    <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+    <span th:text="#{lastSession.load}">Upload a photo or a .FIT file</span>
+</a>
+
+
+<!--/*
   ---------- il foglio del caricamento: «Carica i dati dell'allenamento» (Luca, 13/10) ----------
 
   Lo apre «Carica foto o file .FIT» sotto alle caselle (dal 24/10; era l'icona dei grafici con il «+»): «metti due opzione "carica
@@ -413,10 +420,15 @@
     gia' legato a questa riga e propone, e la pagina arriva sulla risposta (ChatController.screenshotOnto). Dal 14/10
     piu' foto partono una per richiesta (data-photo-one-by-one, PhotoBatches): dieci in una sola si fermavano al 28%.
 
-  Il server lo manda aperto con ?dati=id; la X e' un collegamento alla home senza il parametro.
+  Il server lo manda aperto con ?dati=id; la X e' un collegamento alla pagina senza il parametro (close).
+
+  DAL 24/10 ANCHE NELLA PAGINA DELL'ALLENAMENTO (Luca: «Anche nella pagina dell'allenamento»): i parametri sono
+  l'allenamento (sid, la riga di activities), lo sport e l'inizio per l'occhiello, dove porta la X (close) e da dove
+  si parte (from: null dalla home, «attivita» o «seduta» dalle due pagine), che il .FIT porta con se' perche' la
+  risposta torni li' (ImportController.uploadOnto). Un frammento con parametri, quindi fuori da ogni <main>.
 */-->
-<dialog th:fragment="addDataSheet" class="checkin-dialog add-data-sheet"
-        th:with="sid=${block.activity().id()}, apre=${openSheet == 'carica-' + sid}"
+<dialog th:fragment="addDataSheet(sid, sport, start, close, from)" class="checkin-dialog add-data-sheet"
+        th:with="apre=${openSheet == 'carica-' + sid}"
         th:id="${'carica-' + sid}"
         th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                  data-sheet-autoopen-drop=${apre} ? 'dati' : null,
@@ -425,10 +437,10 @@
         <header class="checkin-dialog-head">
             <div>
                 <p class="eyebrow"
-                   th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}} + ' · ' + ${when.format(block.activity().startTime(), 'd/MM HH:mm')}">Trail running · 13/10 18:33</p>
+                   th:text="#{'sport.' + ${#strings.toLowerCase(sport)}} + ' · ' + ${when.format(start, 'd/MM HH:mm')}">Trail running · 13/10 18:33</p>
                 <h2 th:text="#{lastSession.addData.heading}">Upload the workout's data</h2>
             </div>
-            <a class="orb-x" data-sheet-close th:href="@{/dashboard} + '#last-session'" th:attr="aria-label=#{records.edit.close}">
+            <a class="orb-x" data-sheet-close th:href="@{${close}}" th:attr="aria-label=#{records.edit.close}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </a>
         </header>
@@ -438,6 +450,7 @@
                 <li class="record-tile">
                     <form class="add-data-form" method="post" enctype="multipart/form-data" data-send-on-choose
                           th:action="@{'/import/onto/' + ${sid}}">
+                        <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
                         <label class="record-open" th:for="${'carica-fit-' + sid}">
                             <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
                             <span class="record-head">

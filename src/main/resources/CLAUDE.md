@@ -288,7 +288,8 @@ mandare a capo.
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
   prende il posto). **Dal 24/10 i comandi sono condividi, i grafici (dritti alla pagina) e la X**, alla stessa distanza
   fra loro (mock A di Luca); il caricamento di una foto o di un `.FIT` è **«Carica foto o file .FIT»**, tratteggiato a tutta
-  larghezza sotto alle caselle (`.last-session-load`). Dal 13/10 al 24/10 erano condividi, i grafici e i grafici con un
+  larghezza sotto alle caselle (`.workout-load`), e dallo stesso giorno anche in fondo alla pagina dell'allenamento: un
+  frammento solo con il suo foglio (`fragments/last-session :: workoutLoad`, `addDataSheet`), che dice da dove si parte. Dal 13/10 al 24/10 erano condividi, i grafici e i grafici con un
   piccolo «+», con la X sopra all'ultimo, nell'angolo della carta: *«troppo attaccata al bordo destro»*. La X equidistante
   è di Luca dal 13/10 (*«il bottone elimina è troppo staccato dagli altri»*): la guardia è la conferma, non i dieci punti
   di `--destructive-gap`. Colonne da 36 alte almeno 65 (più di un 44 per 44, come la presa della libreria), con la tessera

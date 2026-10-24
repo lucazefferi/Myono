@@ -243,4 +243,29 @@ class TheStartPageTest {
         assertThat(css.winner(Cascade.chain("html", "body", "footer.site-footer.is-bare"), "display", phone).value())
                 .as("il pie' di pagina non si vede").isEqualTo("none");
     }
+
+    /**
+     * <b>Un nome lungo in INIZIA si taglia con i puntini</b> (24/10, Luca, alla domanda: <i>«Tagliato con i puntini»</i>):
+     * INIZIA resta su una riga, alta quanto gli altri pieni, e il nome intero e' sulla carta scelta sopra. Misurato a 360
+     * con «Ripetute 6×1000 in salita con recupero attivo»: bottone 254 per 64, il nome 97 punti con i puntini.
+     */
+    @Test
+    @DisplayName("un nome lungo in INIZIA si taglia con i puntini, su una riga")
+    void aLongNameIsCut() throws java.io.IOException {
+        StringBuilder sheets = new StringBuilder();
+        for (String sheet : List.of("app.css", "live.css")) {
+            sheets.append(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/" + sheet)));
+        }
+        Cascade css = Cascade.ofText(sheets.toString());
+        List<Cascade.El> go = Cascade.chain("html", "body.fills-the-screen", "main.app-shell.live-shell.start",
+                "form.start-form", "div.live-foot", "div.start-foot-row", "button.btn.live-go");
+        List<Cascade.El> name = new java.util.ArrayList<>(go);
+        name.add(Cascade.El.of("em.start-go-name"));
+        Cascade.Context phone = Cascade.Context.PHONE;
+        assertThat(css.winner(go, "min-width", phone).value()).as("INIZIA cede alla fila").isEqualTo("0");
+        assertThat(css.winner(name, "white-space", phone).value()).isEqualTo("nowrap");
+        assertThat(css.winner(name, "overflow", phone).value()).isEqualTo("hidden");
+        assertThat(css.winner(name, "text-overflow", phone).value()).isEqualTo("ellipsis");
+        assertThat(css.winner(name, "min-width", phone).value()).isEqualTo("0");
+    }
 }

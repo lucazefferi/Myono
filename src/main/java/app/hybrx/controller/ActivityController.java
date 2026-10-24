@@ -59,7 +59,7 @@ public class ActivityController {
     }
 
     @GetMapping("/activities/{id}")
-    public String detail(@PathVariable UUID id, Model model) {
+    public String detail(@PathVariable UUID id, @RequestParam(required = false) String dati, Model model) {
         CurrentUser user = currentUserProvider.get();
         ActivityDetail activity = activityQueries.detail(id, user.id());
         model.addAttribute("activity", activity);
@@ -75,6 +75,9 @@ public class ActivityController {
         // in the query too.
         ActivityLaps lapTable = activityQueries.laps(id, user.id());
         model.addAttribute("laps", lapTable);
+        // «Carica foto o file .FIT» in fondo alla pagina (24/10, Luca: «Anche nella pagina dell'allenamento»): ?dati apre il
+        // suo foglio, come sulla home.
+        model.addAttribute("openSheet", DashboardController.addDataSheet(dati));
         return "activity/detail";
     }
 

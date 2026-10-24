@@ -103,6 +103,25 @@ public class ActivitySourceRepository {
         }
     }
 
+    /**
+     * La riga di {@code activities} che una seduta di palestra fatta qui ha scritto: il contrario di
+     * {@link #sessionBehind}, con le stesse due strade - la sua osservazione {@code IN_APP}, o una riga di prima di V88
+     * che porta la seduta in {@code source}/{@code external_id}. Serve alla pagina della seduta, che carica sulla riga
+     * un file .FIT o gli screenshot dell'orologio (24/10). Vuota per una seduta che non e' finita, o di un altro atleta.
+     */
+    public Optional<UUID> activityOf(UUID userId, UUID sessionId) {
+        String session = sessionId.toString();
+        List<UUID> ids = jdbc.query("""
+                SELECT activity_id FROM activity_sources
+                WHERE user_id = ? AND provider = 'IN_APP' AND external_id = ?
+                UNION ALL
+                SELECT id FROM activities
+                WHERE user_id = ? AND source = 'IN_APP' AND external_id = ?
+                LIMIT 1
+                """, (rs, row) -> rs.getObject(1, UUID.class), userId, session, userId, session);
+        return ids.stream().findFirst();
+    }
+
     /** Returns the canonical activity already owning an external provider record. */
     public Optional<UUID> findActivityId(UUID userId, String provider, String externalId) {
         if (externalId == null || externalId.isBlank()) {

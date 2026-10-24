@@ -386,6 +386,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (13) — Condividi a nove punti dalla X nello storico; i comandi di «Ultima sessione» più lontani dal bordo
 - 2026-10-24 (14) — Nello storico allenamenti la cifra della riga è da 15
 - 2026-10-24 (15) — «Ultima sessione»: la X torna nella riga, e «Carica foto o file .FIT» è un comando sotto alle caselle
+- 2026-10-24 (16) — «Carica foto o file .FIT» anche nella pagina dell'allenamento; la cifra dello storico in una colonna da 52; INIZIA taglia il nome; il menu laterale in lista
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36880,3 +36881,36 @@ nell'angolo della carta.
 Prove: `TheLastSessionTakesAFingerTest.theXIsTheLastCommand` e `theUploadIsADashedCommand` (viste rosse senza il modulo
 steso e senza il tratteggiato), `AWorkoutTakesItsWatchDataTest` e `TheWorkoutSaysWhereItsDetailsAreTest` (l'ordine nel
 markup, il collegamento al foglio). Nel browser a 360, con e senza script.
+
+## 2026-10-24 (16) — «Carica foto o file .FIT» anche nella pagina dell'allenamento; la cifra dello storico in una colonna da 52; INIZIA taglia il nome; il menu laterale in lista
+
+Luca, *«Fammi domande»*, e le risposte sulle voci aperte del giorno.
+
+**«Carica foto o file .FIT» anche nella pagina dell'allenamento** (*«Anche nella pagina dell'allenamento»*). La pagina
+che apre il nome o i grafici: `/activities/{id}` per un allenamento importato, `/sessions/{id}` per la palestra fatta qui.
+- Lo stesso comando e lo stesso foglio della home, in due frammenti con parametri (`fragments/last-session ::
+  workoutLoad`, `addDataSheet`): la riga di `activities`, lo sport e l'inizio per l'occhiello, dove porta la X, da dove si
+  parte. Sulla pagina dell'attività in fondo, sopra a «Elimina attività»; su quella della seduta sotto al tracker, solo
+  per una seduta finita, sulla riga che ha scritto a «Termina» (`ActivityService.activityOfSession`, una query nuova con
+  la sua IT, `ASessionFindsItsActivityIT`: l'osservazione `IN_APP`, o una riga di prima di V88).
+- Il .FIT torna alla pagina da cui parte (`from`: `attivita` o `seduta`, valori noti e non indirizzi;
+  `ImportController.backFrom`), sull'ancora del comando, con la risposta sopra di lui. Provato nel browser: dalla seduta
+  si torna sulla seduta, con la frase. Lo screenshot va in chat, come dalla home.
+- La frase dei grafici vuoti diceva *«caricali con il «+» dei grafici»*: ora nomina il comando.
+
+**Nello storico la cifra sta in una colonna da 52** (*«Sì, stringi»*): era 62; nel corpo 15 «16 / 22» e «10,0 km» ci
+stanno, le cifre restano incolonnate a destra (misurate a 360: il bordo di ogni cifra a 234), e «Corsa facile» ora si
+legge intero accanto a «8,0 km».
+
+**INIZIA taglia un nome lungo con i puntini** (*«Tagliato con i puntini»*): lo faceva già - misurato a 360 con «Ripetute
+6×1000 in salita con recupero attivo», il bottone resta alto 64, il nome prende 97 punti con i puntini - e nessuna prova
+lo teneva: `TheStartPageTest.aLongNameIsCut`.
+
+**Il menu laterale va in lista** (*«Menù laterale da rivedere in da fare»*): le Azioni rapide hanno solo il check-up, e
+il menu va ripensato intero con i mock davanti (`docs/lavoro/DA-FARE.md` §45).
+
+**Non fatto, apposta.** Il comando non c'è nello storico allenamenti: Luca ha scelto la pagina dell'allenamento.
+
+Prove: `TheWorkoutPageUploadsItsDataTest`, `AWorkoutTakesItsWatchDataTest.theFileGoesBackWhereItCameFrom`,
+`ASessionFindsItsActivityIT`, `TheHistoryTakesAFingerTest.theFigureIsSmall`, `TheStartPageTest.aLongNameIsCut`, ognuna
+vista rossa senza il pezzo che prova.

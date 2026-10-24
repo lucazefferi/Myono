@@ -79,7 +79,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         // tratteggiato sotto alle caselle, che apre il foglio, o ?dati senza script.
         assertThat(row).doesNotContain("has-data-plus").doesNotContain("data-plus");
         String card = TheGymCardAlwaysHasFourTilesTest.render(new LastSessionCard(run(id), 4, WorkoutRating.none(), null));
-        assertThat(element(card, "a", "last-session-load"))
+        assertThat(element(card, "a", "workout-load"))
                 .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
                 .contains("data-sheet-open=\"carica-" + id + "\"")
                 .contains("aria-label=\"Carica i dati di questo allenamento\"")

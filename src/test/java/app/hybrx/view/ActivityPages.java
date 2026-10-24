@@ -75,7 +75,7 @@ public final class ActivityPages {
             when(telemetry.hasDetailedData(activity.id(), ATHLETE)).thenReturn(detailed);
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
-            String view = controller.detail(activity.id(), model);
+            String view = controller.detail(activity.id(), null, model);
             if (!"activity/detail".equals(view)) {
                 throw new IllegalStateException("l'attivita' non si e' aperta: " + view);
             }

@@ -118,17 +118,20 @@ public class ImportController {
      * registrazioni si cercano da sole ({@code DuplicateWorkoutMerge.mergeOnto}).
      *
      * <p>L'allenamento deve essere dell'atleta ({@link ActivityService#requireOwned}: uno che non lo è risponde come
-     * uno che non c'è), e la lettura lo ricontrolla da sé. La risposta torna sulla home, sotto la riga di
-     * quell'allenamento ({@code dataFor}, {@code dataKey}): in cima alla pagina non la vedeva nessuno, e la pagina
-     * arriva su «Attività recenti».
+     * uno che non c'è), e la lettura lo ricontrolla da sé. La risposta torna da dove si è partiti, accanto al comando
+     * di quell'allenamento ({@code dataFor}, {@code dataKey}): in cima alla pagina non la vedeva nessuno. Dalla home su
+     * «Attività recenti»; dal 24/10 anche dalla pagina dell'allenamento ({@code from}: {@code attivita} la pagina
+     * dell'attività, {@code seduta} quella della seduta di palestra dietro di lei), con un valore noto e non un
+     * indirizzo, come {@code from} di {@code POST /events}.
      */
     @PostMapping("/import/onto/{activityId}")
     public String uploadOnto(@PathVariable UUID activityId,
-            @RequestParam(name = "file", required = false) MultipartFile file, RedirectAttributes redirect) {
+            @RequestParam(name = "file", required = false) MultipartFile file,
+            @RequestParam(required = false) String from, RedirectAttributes redirect) {
         CurrentUser user = currentUserProvider.get();
         activities.requireOwned(activityId, user.id());
         redirect.addFlashAttribute("dataFor", activityId);
-        String back = "redirect:/dashboard#last-session";
+        String back = "redirect:" + backFrom(from, activityId, user.id());
         if (!rateLimiter.tryConsumeFor(user.id(), "upload", uploadsPerHour, Duration.ofHours(1))) {
             redirect.addFlashAttribute("dataKey", "import.upload.rate-limited");
             return back;
@@ -143,6 +146,21 @@ public class ImportController {
         redirect.addFlashAttribute("dataKey", result.outcome() == UploadResult.Outcome.QUEUED
                 ? "activity.addData.fit.queued" : result.messageKey());
         return back;
+    }
+
+    /**
+     * Dove torna un .FIT caricato su un allenamento: la pagina da cui si è partiti, sull'ancora del comando
+     * ({@code #dati}). Una seduta che non c'è più dietro alla riga torna sulla pagina della riga.
+     */
+    private String backFrom(String from, UUID activityId, UUID userId) {
+        if ("attivita".equals(from)) {
+            return "/activities/" + activityId + "#dati";
+        }
+        if ("seduta".equals(from)) {
+            return activities.sessionBehind(userId, activityId).map(session -> "/sessions/" + session + "#dati")
+                    .orElse("/activities/" + activityId + "#dati");
+        }
+        return "/dashboard#last-session";
     }
 
     /**

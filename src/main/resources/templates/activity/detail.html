@@ -178,7 +178,7 @@
     <div class="card" th:if="${!hasDetailedData}">
         <h3 th:text="#{activity.detail.charts}">Charts</h3>
         <!--/* Perche' non ci sono: il telefono, un allenamento scritto a mano, un .FIT piu' vecchio di tredici
-             mesi - la frase dice da dove arrivano: dal 14/10 anche dagli screenshot dei grafici, con il «+». */-->
+             mesi - la frase dice da dove arrivano: dal 14/10 anche dagli screenshot dei grafici, con «Carica foto o file .FIT» in fondo (era il «+»). */-->
         <p class="muted" th:text="#{activity.detail.noTelemetry}">
             Second-by-second data is not kept for older activities.
         </p>
@@ -271,6 +271,21 @@
             </li>
         </ul>
     </div>
+
+    <!--/*
+      «Carica foto o file .FIT» (24/10, Luca: «Anche nella pagina dell'allenamento»): lo stesso comando e lo stesso foglio
+      della home, sotto ai grafici e alle zone, che vengono anche da li'. Il .FIT torna qui (from=attivita), con la
+      risposta sopra al comando; lo screenshot va in chat, come dalla home.
+    */-->
+    <div class="workout-load-at" id="dati">
+        <p class="alert last-session-data-said" role="status" data-arrive-here
+           th:if="${dataFor != null and dataKey != null and dataFor == activity.id()}"
+           th:classappend="${dataKey == 'activity.addData.fit.queued'} ? 'alert-success' : 'alert-error'"
+           th:text="#{${dataKey}}">File received.</p>
+        <a th:replace="~{fragments/last-session :: workoutLoad(${activity.id()}, '/activities/' + ${activity.id()})}"></a>
+    </div>
+    <th:block th:replace="~{fragments/last-session :: addDataSheet(${activity.id()}, ${activity.sportType()},
+              ${activity.startTime()}, '/activities/' + ${activity.id()}, 'attivita')}"></th:block>
 
     <!--/* «Elimina attività» in fondo alla pagina, in vista e quieto, fuori da una carta sua: come
          «Elimina» di una seduta di palestra finita (taglio 4b). Era un bottone rosso pieno in una

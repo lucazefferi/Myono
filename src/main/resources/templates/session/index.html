@@ -16,6 +16,25 @@
     */-->
     <div th:replace="~{fragments/workout-tracker :: tracker}">Tracker.</div>
 
+    <!--/*
+      «Carica foto o file .FIT» in fondo a una seduta finita (24/10, Luca: «Anche nella pagina dell'allenamento»): lo stesso
+      comando e lo stesso foglio della home, sulla riga di activities che la seduta ha scritto a «Termina» (loadOnto, dal
+      controller). Il .FIT torna qui (from=seduta), con la risposta sopra al comando; lo screenshot va in chat.
+    */-->
+    <th:block th:if="${loadOnto != null}">
+        <div class="workout-load-at" id="dati">
+            <p class="alert last-session-data-said" role="status" data-arrive-here
+               th:if="${dataFor != null and dataKey != null and dataFor == loadOnto}"
+               th:classappend="${dataKey == 'activity.addData.fit.queued'} ? 'alert-success' : 'alert-error'"
+               th:text="#{${dataKey}}">File received.</p>
+            <a th:replace="~{fragments/last-session :: workoutLoad(${loadOnto}, '/sessions/' + ${workout.id()})}"></a>
+        </div>
+        <th:block th:with="sportName=${workout.sport() != null ? workout.sport().name() : 'STRENGTH'}">
+            <th:block th:replace="~{fragments/last-session :: addDataSheet(${loadOnto}, ${sportName}, ${workout.startedAt()},
+                      '/sessions/' + ${workout.id()}, 'seduta')}"></th:block>
+        </th:block>
+    </th:block>
+
     <!--/* Il foglio del trend carichi arriva qui dentro su richiesta: una volta sola per la pagina,
          invece di uno per esercizio. */-->
     <div id="trend-slot"></div>

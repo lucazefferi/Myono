@@ -109,14 +109,17 @@ public class WorkoutSessionController {
     private final WatchLaps watchLaps;
     /** La scheda, per «per sempre nella scheda» sopra un esercizio ripreso (19/10). */
     private final app.hybrx.service.TrainingPlanService plans;
+    private final app.hybrx.service.ActivityService activities;
 
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
-            CurrentUserProvider currentUser, WatchLaps watchLaps, app.hybrx.service.TrainingPlanService plans) {
+            CurrentUserProvider currentUser, WatchLaps watchLaps, app.hybrx.service.TrainingPlanService plans,
+            app.hybrx.service.ActivityService activities) {
         this.sessions = sessions;
         this.history = history;
         this.currentUser = currentUser;
         this.watchLaps = watchLaps;
         this.plans = plans;
+        this.activities = activities;
     }
 
     /**
@@ -207,7 +210,7 @@ public class WorkoutSessionController {
     }
 
     @GetMapping("/sessions/{sessionId}")
-    public String open(@PathVariable UUID sessionId, Model model) {
+    public String open(@PathVariable UUID sessionId, @RequestParam(required = false) String dati, Model model) {
         UUID userId = currentUser.get().id();
         return sessions.find(userId, sessionId)
                 .map(workout -> {
@@ -220,6 +223,14 @@ public class WorkoutSessionController {
                     model.addAttribute("pastSwaps", sessions.pastSwaps(userId, sessionId));
                     // La carta «Dall'orologio» di una seduta a blocchi finita e unita all'allenamento dell'orologio.
                     watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
+                    // «Carica foto o file .FIT» in fondo a una seduta finita (24/10, Luca: «Anche nella pagina
+                    // dell'allenamento»): sulla sua riga di activities, che c'e' solo da «Termina». ?dati apre il foglio.
+                    if (workout.finishedAt() != null) {
+                        activities.activityOfSession(userId, sessionId).ifPresent(activity -> {
+                            model.addAttribute("loadOnto", activity);
+                            model.addAttribute("openSheet", DashboardController.addDataSheet(dati));
+                        });
+                    }
                     return "session/index";
                 })
                 .orElse("redirect:" + START_CHOICE);

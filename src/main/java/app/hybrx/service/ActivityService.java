@@ -458,6 +458,24 @@ public class ActivityService {
     }
 
     /**
+     * La seduta di palestra dietro a una riga di {@code activities}, se c'e' (24/10): il .FIT caricato dalla pagina della
+     * seduta torna li', e non sulla pagina della riga compagna, che ha la durata e nient'altro.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> sessionBehind(UUID userId, UUID activityId) {
+        return sources.sessionBehind(userId, activityId);
+    }
+
+    /**
+     * La riga di {@code activities} di una seduta di palestra fatta qui (24/10): la pagina della seduta carica su di lei
+     * un file .FIT o gli screenshot dell'orologio. Vuota per una seduta non finita, o di un altro atleta.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> activityOfSession(UUID userId, UUID sessionId) {
+        return sources.activityOf(userId, sessionId);
+    }
+
+    /**
      * Deletes a workout and, through the schema's cascade, its telemetry.
      *
      * <p>And announces it, so everything built on this history hears: the cached dashboard figures, and

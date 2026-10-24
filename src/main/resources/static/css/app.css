@@ -15233,8 +15233,10 @@ button.plan-create-remove-exercise.badge-delete {
    della colonna della cifra (62), e il nome tiene i suoi. */
 .record-tile.history-tile > .record-open > .history-open { max-width: 70px; }
 /* La cifra piu' piccola (24/10, Luca: «Fai più piccoli i testi del riepilogo attività tipo 8km, 10/19 di fianco elimina e
-   condividi nello storico»): 15 e non i 19 delle cifre delle righe, che accanto a due tessere da 27 pesavano piu' del nome. */
-.record-tile.history-tile > .record-open > .record-time { font-size: 15px; }
+   condividi nello storico»): 15 e non i 19 delle cifre delle righe, che accanto a due tessere da 27 pesavano piu' del nome.
+   E la colonna da 52 e non 62 (Luca, lo stesso giorno: «Sì, stringi»): «16 / 22» e «10,0 km» nel corpo 15 ci stanno, le
+   cifre restano incolonnate a destra, e il nome prende i dieci punti - «Corsa fa…» era tagliato accanto a «8,0 km». */
+.record-tile.history-tile > .record-open > .record-time { font-size: 15px; min-width: 52px; }
 /* E il collegamento stringe i suoi spazi, per la riga piccola: sei punti fra il segno, il nome e la
    cifra invece di otto, dieci a sinistra invece di dodici. */
 .record-tile.history-tile > .record-open { gap: 6px; padding-left: 10px; }
@@ -15356,7 +15358,7 @@ button.plan-create-remove-exercise.badge-delete {
 
    TRE COMANDI: dal 13/10 sera condividi, i grafici, e i grafici con un piccolo «+» che apriva il caricamento, con la X
    sopra all'ultima; dal 24/10 (mock A di Luca) condividi, i grafici e la X, alla stessa distanza fra loro, e il
-   caricamento sotto alle caselle (.last-session-load). La X equidistante e' di Luca, 13/10: «il bottone elimina è troppo
+   caricamento sotto alle caselle (.workout-load). La X equidistante e' di Luca, 13/10: «il bottone elimina è troppo
    staccato dagli altri e i bottoni sono ancora troppo grossi»; la conferma prima di cancellare fa da guardia, al posto
    dei dieci punti di --destructive-gap. Le misure di quel giro restano:
    - ogni comando e' una colonna larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un bersaglio piu' grande di un
@@ -17955,8 +17957,8 @@ h2.home-heading {
    elemento. */
 .schedule-plan .schedule-plan-add,
 .schedule-plan .schedule-plan-add:active,
-.last-session .last-session-load,
-.last-session .last-session-load:active {
+a.workout-load,
+a.workout-load:active {
   display: block;
   width: 100%;
   min-height: 52px;
@@ -17970,10 +17972,10 @@ h2.home-heading {
   font: inherit;
   font-weight: 700;
 }
-/* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A): il tratteggiato dei comandi che
-   aggiungono, con la sagoma del caricamento davanti alla parola. */
-.last-session .last-session-load { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-.last-session-load .ico { display: block; width: 18px; height: 18px; flex: none; }
+/* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A), e nella pagina dell'allenamento: il
+   tratteggiato dei comandi che aggiungono, con la sagoma del caricamento davanti alla parola. */
+a.workout-load { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.workout-load .ico { display: block; width: 18px; height: 18px; flex: none; }
 .schedule-plan-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 /* Quattro in una riga anche a 360: «12 sett.» andava a capo dentro alla sua pastiglia (catture del 09/10). */
 .schedule-plan-weeks .programme-pill { min-width: 0; padding: 8px 2px; white-space: nowrap; }

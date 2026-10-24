@@ -352,6 +352,9 @@ class TheHistoryTakesAFingerTest {
         for (Row row : Row.values()) {
             assertThat(value(css, with(row.link(), El.of("span.record-time")), "font-size", Context.PHONE))
                     .as("%s", row).isEqualTo("15px");
+            // E la colonna da 52 (Luca, lo stesso giorno: «Sì, stringi»): il nome prende i dieci punti.
+            assertThat(px(css, with(row.link(), El.of("span.record-time")), "min-width", Context.PHONE))
+                    .as("%s: la colonna della cifra", row).isEqualTo(52);
         }
     }
 }

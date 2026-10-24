@@ -1879,6 +1879,9 @@ informativo senza vendor lock-in.
 > 28 del [v4.266] e il 32 di prima (`docs/DECISIONI.md`, 2026-10-24 (12)).
 > **[v4.268] (2026-10-24)** **«Ultima sessione»: condividi, grafici e la X nella riga; «Carica foto o file .FIT» sotto
 > alle caselle**, al posto dei grafici con il «+» e della X nell'angolo della carta (`docs/DECISIONI.md`, 2026-10-24 (15)).
+> **[v4.269] (2026-10-24)** **«Carica foto o file .FIT» anche nella pagina dell'allenamento** (quella di un'attività e
+> quella di una seduta di palestra finita): lo stesso foglio, e il .FIT torna alla pagina. Nello storico la cifra di una
+> riga sta in una colonna da 52 (`docs/DECISIONI.md`, 2026-10-24 (16)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

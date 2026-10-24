@@ -202,7 +202,7 @@ class TheLastSessionTakesAFingerTest {
     @DisplayName("«Carica foto o file .FIT» e' un tratteggiato a tutta larghezza sotto alle caselle")
     void theUploadIsADashedCommand() throws IOException {
         Cascade css = Cascade.app();
-        List<El> load = with(with(CARD, El.of("div.last-session-block")), El.of("a.last-session-load").at(false, true));
+        List<El> load = with(with(CARD, El.of("div.last-session-block")), El.of("a.workout-load").at(false, true));
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
             assertThat(value(css, load, "border", context)).isEqualTo("1.5px dashed var(--line)");
             assertThat(value(css, load, "width", context)).isEqualTo("100%");
