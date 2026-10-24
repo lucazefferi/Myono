@@ -72,8 +72,8 @@
         <input type="hidden" name="da" value="allenamento">
         <input type="hidden" name="seduta" th:if="${todaySession != null}" th:value="${todaySession.id()}">
 
-        <nav class="programme-kinds start-chips" th:attr="aria-label=#{live.choice.disciplines}">
-            <label class="programme-pill start-chip" th:each="discipline : ${choice.disciplines()}"
+        <nav class="programme-kinds sport-chips" th:attr="aria-label=#{live.choice.disciplines}">
+            <label class="programme-pill sport-chip" th:each="discipline : ${choice.disciplines()}"
                    th:with="glyph=${'sport-' + discipline.sport().name().toLowerCase()}">
                 <input type="radio" name="disciplina" th:value="${discipline.sport().id()}"
                        th:checked="${discipline.sport() == choice.open()}">
@@ -91,7 +91,7 @@
                 <h2 class="start-panel-name" th:text="#{'live.sport.' + ${sport}}">Gym</h2>
 
                 <!--/* L'attivita' libera: la corsa dal vivo di questa disciplina, senza scheda. */-->
-                <label class="plan-create-choice-card start-card" th:if="${discipline.gps()}">
+                <label class="plan-create-choice-card start-card" th:if="${discipline.gps()}" data-start-free>
                     <input type="radio" name="scelta" th:value="${discipline.freeValue()}"
                            th:checked="${opened and discipline.freeValue() == discipline.chosen()}">
                     <span class="start-card-body">
@@ -124,12 +124,6 @@
                               th:text="#{live.choice.last.when(${option.daysAgo()})}">8 days ago</b></th:block><span
                               th:if="${option.daysAgo() == null}" th:text="#{live.choice.last.never}">Never done</span></span>
                     </span>
-                    <!--/* La penna apre la scheda, per leggerla o modificarla (24/10): «Le mie schede» del menu porta qui, e
-                         la libreria che le apriva dal menu non ha piu' la sua voce. Un collegamento dentro all'etichetta:
-                         il tocco sul collegamento apre, non sceglie. */-->
-                    <a class="orb-x start-card-open" th:href="@{'/plans/' + ${option.plan().id()}}"
-                       th:attr="aria-label=#{live.choice.open(${option.plan().name()})}"><span
-                       th:replace="~{fragments/icons :: icon('edit')}"></span></a>
                     <span class="start-radio" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
                 </label>
 
@@ -159,8 +153,12 @@
         <!--/* INIZIA, fermo in fondo sotto al pollice: dice cosa parte, e sotto i suoi conti. Lo scrive il server per la scelta
              fatta all'arrivo, run.js per quella dopo; senza script resta «Inizia» e basta (la scelta puo' cambiare). Con niente
              da far partire non c'e' (is-idle, solo con lo script: senza, si vedono tutte le discipline e si sceglie altrove). */-->
+        <!--/* E accanto a INIZIA la penna, che apre la scheda scelta per leggerla o modificarla (Luca, 24/10: «Metterei modifica
+             di fianco il bottone start»; era una penna su ogni carta). Un bottone dello stesso modulo (azione=modifica): apre
+             la scelta anche senza script. Con lo script e' spento sull'attivita' libera, che non ha una scheda (run.js). */-->
         <div class="live-foot" th:with="plan=${choice.chosenPlan().orElse(null)}, free=${choice.chosenIsFree()}"
              th:classappend="${plan == null and !free} ? 'is-idle'">
+            <div class="start-foot-row">
             <button class="btn live-go" type="submit" data-start-go th:disabled="${plan == null and !free}">
                 <span th:replace="~{fragments/icons :: icon('play')}"></span>
                 <span th:text="#{live.choice.start}">Start</span>
@@ -168,6 +166,11 @@
                     th:text="'· ' + ${plan.plan().name()}">· Legs</th:block><th:block th:if="${free}"
                     th:text="'· ' + #{'live.choice.free.' + ${choice.open().name().toLowerCase()}}">· Free run</th:block></em>
             </button>
+            <button class="btn btn-secondary start-edit" type="submit" name="azione" value="modifica" data-start-edit
+                    th:disabled="${free}" th:attr="aria-label=#{live.choice.edit},title=#{live.choice.edit}">
+                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+            </button>
+            </div>
             <p class="start-foot-sub" data-start-sub><th:block th:if="${plan != null}"><th:block
                th:replace="~{fragments/plan-blocks :: sums(${plan.plan()})}">6 exercises · 18 sets</th:block></th:block><th:block
                th:if="${free}" th:text="${gpsOff == true} ? #{live.choice.free.metaOff} : #{live.choice.free.meta}">No schedule · with GPS</th:block></p>

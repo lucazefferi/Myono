@@ -107,13 +107,29 @@ class TheRunStartsFromTodaysCardTest {
         UUID plan = UUID.randomUUID();
         UUID today = UUID.randomUUID();
 
-        assertThat(controller.start(plan.toString(), today)).isEqualTo("forward:/plans/" + plan + "/execute");
-        assertThat(controller.start("gps:WALKING", today))
+        assertThat(controller.start(plan.toString(), today, null)).isEqualTo("forward:/plans/" + plan + "/execute");
+        assertThat(controller.start("gps:WALKING", today, null))
                 .isEqualTo("redirect:/allenamento/corsa?sport=WALKING&seduta=" + today);
-        assertThat(controller.start("gps:CYCLING", null)).isEqualTo("redirect:/allenamento/corsa?sport=CYCLING");
+        assertThat(controller.start("gps:CYCLING", null, null)).isEqualTo("redirect:/allenamento/corsa?sport=CYCLING");
         for (String refused : new String[] {null, "gps:STRENGTH", "gps:", "gps:RUNNING&x=1", "palestra",
                 "https://evil.example"}) {
-            assertThat(controller.start(refused, today)).as(String.valueOf(refused)).isEqualTo("redirect:/allenamento");
+            assertThat(controller.start(refused, today, null)).as(String.valueOf(refused)).isEqualTo("redirect:/allenamento");
+        }
+    }
+
+    /** Luca, 24/10: «Metterei modifica di fianco il bottone start». */
+    @Test
+    @DisplayName("«Modifica» accanto a INIZIA apre la scheda scelta; l'attivita' libera, o un valore storto, torna alla scelta")
+    void editOpensTheChosenPlan() {
+        LiveWorkoutController controller = new LiveWorkoutController(mock(CurrentUserProvider.class),
+                mock(CurrentAthlete.class), mock(PlannedSessionService.class), mock(LiveWorkoutService.class),
+                mock(app.hybrx.service.TrainingPlanService.class), mock(app.hybrx.service.WorkoutSessionService.class),
+                mock(RateLimiter.class), mock(app.hybrx.service.HealthConsentService.class));
+        UUID plan = UUID.randomUUID();
+
+        assertThat(controller.start(plan.toString(), null, "modifica")).isEqualTo("redirect:/plans/" + plan);
+        for (String refused : new String[] {"gps:RUNNING", "palestra", "https://evil.example"}) {
+            assertThat(controller.start(refused, null, "modifica")).as(refused).isEqualTo("redirect:/allenamento");
         }
     }
 

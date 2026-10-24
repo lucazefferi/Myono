@@ -75,8 +75,19 @@ public final class HistoryPages {
          */
         public Map<String, Object> list(int page, long total, List<HistoryRow> rows,
                 Map<String, Object> flash, String... params) {
-            when(history.page(ATHLETE, Pages.within(page))).thenReturn(rows);
-            when(history.count(ATHLETE)).thenReturn(total);
+            // Una disciplina sola, cosi' le pastiglie non si disegnano: le prove di prima del 24/10 guardano l'elenco.
+            return list(page, total == 0 ? Map.of() : Map.of(app.hybrx.model.SportType.STRENGTH, total), rows, flash,
+                    params);
+        }
+
+        /**
+         * {@code /sessions?page=N} con quanti allenamenti ha ogni disciplina (le pastiglie, 24/10) e queste righe, quale
+         * che sia la disciplina chiesta ({@code "sport", "RUNNING"} fra i parametri).
+         */
+        public Map<String, Object> list(int page, Map<app.hybrx.model.SportType, Long> bySport, List<HistoryRow> rows,
+                Map<String, Object> flash, String... params) {
+            when(history.page(eq(ATHLETE), eq(Pages.within(page)), any())).thenReturn(rows);
+            when(history.countBySport(ATHLETE)).thenReturn(bySport);
             AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/sessions")
                     .param("page", String.valueOf(page));
             if (!flash.isEmpty()) {

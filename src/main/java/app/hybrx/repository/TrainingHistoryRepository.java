@@ -64,7 +64,13 @@ public class TrainingHistoryRepository {
      * while this javadoc said "one small index scan a row over a page of twenty" (scan, giro 3,
      * S-166). Measured the same rows, in 1.5 ms. Package-private so an IT can read its plan.
      */
-    static final String PAGE_SQL = historySql(false);
+    static final String PAGE_SQL = historySql(false, false);
+
+    /**
+     * The same page, of one discipline (24/10, Luca: «pillole in alto per filtrare»). The filter is in each branch, before
+     * the {@code LIMIT}: filtered after it, a page of ten would show the three runs among them.
+     */
+    static final String PAGE_OF_SPORT_SQL = historySql(false, true);
 
     /**
      * The same rows from an instant on, newest first, with a ceiling instead of a page.
@@ -75,15 +81,19 @@ public class TrainingHistoryRepository {
      * load up without knowing it (03/10). A window of days is a predicate on the date, in the
      * database; the limit here is a guard against a runaway importer, not the window.
      */
-    static final String SINCE_SQL = historySql(true);
+    static final String SINCE_SQL = historySql(true, false);
 
     /**
      * One text for both statements, so the two branches of the union cannot drift apart: the
-     * {@code since} variant adds the date predicate to each branch and drops the offset.
+     * {@code since} variant adds the date predicate to each branch and drops the offset, the {@code ofSport} one the
+     * discipline: {@code workout_sessions.sport} and {@code activities.sport_type}, both never null (the gym is
+     * STRENGTH, V154).
      */
-    private static String historySql(boolean since) {
-        String gymSince = since ? "\n                       AND s.started_at >= ?" : "";
-        String activitySince = since ? "\n                       AND a.start_time >= ?" : "";
+    private static String historySql(boolean since, boolean ofSport) {
+        String gymWhere = (since ? "\n                       AND s.started_at >= ?" : "")
+                + (ofSport ? "\n                       AND s.sport = ?" : "");
+        String activityWhere = (since ? "\n                       AND a.start_time >= ?" : "")
+                + (ofSport ? "\n                       AND a.sport_type = ?" : "");
         String paging = since ? "LIMIT ?" : "LIMIT ? OFFSET ?";
         return """
             WITH page AS (
@@ -180,8 +190,26 @@ public class TrainingHistoryRepository {
               ) canon ON true
              ORDER BY p.started_at DESC, p.id DESC
             """.formatted(app.hybrx.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT,
-                gymSince, activitySince, paging, (int) app.hybrx.dto.Pace.SLOWEST_S_PER_KM);
+                gymWhere, activityWhere, paging, (int) app.hybrx.dto.Pace.SLOWEST_S_PER_KM);
     }
+
+    /**
+     * How many workouts of each discipline, the same rows the pages list: the pills of the history and their numbers, and
+     * the total of the page. Grouped in the database, a row per discipline, over the indexes on {@code user_id}.
+     */
+    private static final String BY_SPORT = """
+            SELECT sport, sum(n)::bigint AS n
+              FROM (SELECT s.sport, count(*) AS n
+                      FROM workout_sessions s
+                     WHERE s.user_id = ?
+                     GROUP BY s.sport
+                    UNION ALL
+                    SELECT a.sport_type AS sport, count(*) AS n
+                      FROM activities a
+                     WHERE a.user_id = ? AND NOT EXISTS (%s)
+                     GROUP BY a.sport_type) by_sport
+             GROUP BY sport
+            """.formatted(HAS_A_SESSION_BEHIND_IT);
 
     private static final String COUNT = """
             SELECT (SELECT count(*) FROM workout_sessions WHERE user_id = ?)
@@ -197,6 +225,21 @@ public class TrainingHistoryRepository {
 
     public List<HistoryRow> findPage(UUID userId, int limit, int offset) {
         return jdbc.query(PAGE_SQL, TrainingHistoryRepository::toRow, userId, userId, limit, offset);
+    }
+
+    /** One page of one discipline: see {@link #PAGE_OF_SPORT_SQL}. */
+    public List<HistoryRow> findPage(UUID userId, String sport, int limit, int offset) {
+        return jdbc.query(PAGE_OF_SPORT_SQL, TrainingHistoryRepository::toRow, userId, sport, userId, sport, limit,
+                offset);
+    }
+
+    /** How many workouts of each discipline, by its name ({@code RUNNING}): see {@link #BY_SPORT}. */
+    public java.util.Map<String, Long> countBySport(UUID userId) {
+        java.util.Map<String, Long> counts = new java.util.HashMap<>();
+        jdbc.query(BY_SPORT, rs -> {
+            counts.put(rs.getString("sport"), rs.getLong("n"));
+        }, userId, userId);
+        return counts;
     }
 
     /** Every workout from {@code from} on, newest first, at most {@code limit}: see {@link #SINCE_SQL}. */

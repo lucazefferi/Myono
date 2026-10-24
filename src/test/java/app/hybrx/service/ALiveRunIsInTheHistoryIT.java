@@ -68,7 +68,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
     }
 
     private HistoryRow theOnlyRow() {
-        List<HistoryRow> rows = history.page(athlete, 0);
+        List<HistoryRow> rows = history.page(athlete, 0, null);
         assertThat(rows).as("un allenamento, una riga").hasSize(1);
         return rows.get(0);
     }
@@ -180,7 +180,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
         transactions.executeWithoutResult(status -> activities.createWithResult(athlete, slower, "Lenta"));
         UUID session = tenKilometres(Instant.now().minus(65, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS));
 
-        HistoryRow live = history.page(athlete, 0).stream().filter(row -> row.id().equals(session)).findFirst()
+        HistoryRow live = history.page(athlete, 0, null).stream().filter(row -> row.id().equals(session)).findFirst()
                 .orElseThrow();
         assertThat(live.personalBest()).isEqualTo("10k");
     }

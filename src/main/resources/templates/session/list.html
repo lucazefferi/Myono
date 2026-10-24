@@ -48,9 +48,8 @@
         <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
     </div>
 
-    <div class="card">
-        <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
-    </div>
+    <!--/* Le pastiglie e la carta dell'elenco stanno nel frammento (24/10): la X ridisegna tutte e due. */-->
+    <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
 
     <!--/*
       Dove atterra il foglio della condivisione, una volta sola per tutta la lista. Lo script sta

@@ -13136,6 +13136,51 @@ h3.session-exercise-name {
 .programme-pill:focus-within,
 .programme-goal:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* LE DISCIPLINE IN UNA FILA DI PASTIGLIE: «Scegli la scheda» (23/10, radio) e lo storico (24/10, collegamenti a ?sport=;
+   Luca: «deve essere come la pagina schede, quindi pillole in alto per filtrare»). Una fila che scorre di lato, larga
+   quanto lo schermo: dieci discipline su tre righe spingerebbero l'elenco sotto il pollice. La scelta e' piena
+   nell'accento, come nel mock; il fianco la segue (--solid). Erano in live.css, che lo storico non carica. */
+.sport-chips {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 -16px 6px;
+  padding: 2px 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sport-chips::-webkit-scrollbar { display: none; }
+.sport-chips > .sport-chip {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 14px 0 12px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+}
+.sport-chip .ico { display: block; width: 20px; height: 20px; color: var(--accent-text); }
+.sport-chip small { color: var(--mut2); font-family: var(--cond); font-size: 12.5px; font-weight: 650; }
+.sport-chips > .sport-chip:has(input:checked),
+.sport-chips > .sport-chip[aria-current="page"] {
+  --solid: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.sport-chip:has(input:checked) .ico,
+.sport-chip:has(input:checked) small,
+.sport-chip[aria-current="page"] .ico,
+.sport-chip[aria-current="page"] small { color: var(--on-accent); }
+/* L'anello del fuoco solo dalla tastiera: il tocco di un dito lasciava sulla pastiglia piena un secondo bordo, che si
+   leggeva come una seconda scelta (le catture del 23/10). */
+.sport-chips > .sport-chip:focus-within { outline: none; }
+.sport-chips > .sport-chip:has(input:focus-visible),
+.sport-chips > .sport-chip:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
 .programme-goals legend {
   padding: 0;
   font-family: var(--cond);

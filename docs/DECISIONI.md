@@ -374,6 +374,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (1) — Nel menu «Le mie schede» apre «Scegli la scheda», con la penna su ogni scheda, INIZIA fermo sul fondo, e una disciplina senza schede è una carta che dice come crearne una
 - 2026-10-24 (2) — Un esercizio è concluso quando ha tutte le serie spuntate: via «Concludi e salva esercizio»
 - 2026-10-24 (3) — Via il passo «Che sport è?»: una scheda nuova si crea da «Scegli la scheda»
+- 2026-10-24 (4) — Lo storico allenamenti filtra per disciplina, con le pastiglie di «Scegli la scheda»
+- 2026-10-24 (5) — «Scegli la scheda»: la penna accanto a INIZIA, non su ogni carta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36591,3 +36593,53 @@ e le chiavi `menu.plan.create`, `plan.createWizard.kicker`, `stepSport`, `sportT
 Prove: `AScheduleOfEverySportTest.aNewScheduleStartsFromTheChoice` (vista rossa con il passo rimesso), «Indietro» nel
 passo «Come» della palestra e della corsa, `TheDrawerHasTheMockGroupsTest` (le Azioni rapide), `PlanCreateWizardTest`
 (il conto dei passi), `TheLibraryRowsTest` e `APlanIsCalledByItsSportTest` («+ Nuovo allenamento»).
+
+## 2026-10-24 (4) — Lo storico allenamenti filtra per disciplina, con le pastiglie di «Scegli la scheda»
+
+Luca, con la cattura dello storico (palestra e ripetute mescolate, una riga sotto l'altra): *«Migliora questa
+interfaccia, deve essere come la pagina schede, quindi pillole in alto per filtrare»*.
+
+**Cosa fa adesso.** Sopra all'elenco la fila di pastiglie di «Scegli la scheda»: «Tutti», poi una per ogni disciplina
+che lo storico ha, con la sagoma e il numero di allenamenti, nell'ordine di quella pagina e in fondo «Altro allenamento»
+e «Altro» (`HistoryFilter`). La scelta è piena nell'accento come là.
+
+- **Collegamenti e non radio** (`/sessions?sport=RUNNING`): là le schede ci sono tutte nella pagina e lo script ne mostra
+  una disciplina, qui l'elenco è a pagine. **Il filtro lo fa il database**, in ogni ramo dell'unione e prima del
+  `LIMIT` (`TrainingHistoryRepository.PAGE_OF_SPORT_SQL`): filtrata dopo, una pagina da dieci avrebbe mostrato le tre
+  corse che c'erano fra quelle dieci. **I numeri** vengono da una query sola, raggruppata per disciplina sulle stesse
+  righe che le pagine elencano (la compagna di una seduta in `activities` non conta due volte), e fanno anche il totale
+  del pager.
+- **La scelta resta**: il pager e la X la portano con sé, e le pastiglie stanno dentro alla regione che la X ridisegna,
+  così il numero scende con la riga. Una disciplina chiesta che non ha pastiglie (scritta a mano, o appena svuotata) è
+  «Tutti», non una pagina vuota; e torna nell'indirizzo del redirect solo come una delle pastiglie, mai com'è arrivata.
+- **Le regole della fila** stanno in `app.css` (`.sport-chips`, `.sport-chip`), per le due pagine: erano in `live.css`,
+  che lo storico non carica. La pastiglia accesa è `:has(input:checked)` là e `[aria-current="page"]` qui.
+- **La schermata vuota** porta a «Scegli la scheda» («Scegli una scheda e premi INIZIA per cominciare»): portava alla
+  libreria e diceva «Esegui».
+
+**Non fatto, di proposito.**
+- *Una pastiglia per una disciplina senza allenamenti*: là c'è perché si crea una scheda, qui sarebbe un tocco che
+  risponde vuoto. E con una disciplina sola la fila non c'è: «Tutti» e la sua pastiglia direbbero la stessa cosa.
+- *Il filtro senza ricaricare la pagina* (HTMX): un tocco su una pastiglia è un caricamento intero, come il pager.
+- *I totali della settimana del mock 09* restano fuori, come dal 26/09.
+
+Prove: `HistoryFilterTest` (quali pastiglie, l'ordine, la scelta, «Tutti» per una disciplina sconosciuta),
+`TheHistoryFiltersByDisciplineTest` (la pagina resa dal controller vero: le pastiglie, la scelta accesa, il pager e la X con
+`sport=`), `TheHistoryFiltersByDisciplineIT` (su PostgreSQL: una pagina di corse ha le corse più vecchie, i conti senza le
+compagne e senza l'altro atleta; vista rossa senza il filtro sulle attività).
+
+## 2026-10-24 (5) — «Scegli la scheda»: la penna accanto a INIZIA, non su ogni carta
+
+Luca, con la cattura di «Scegli la scheda» e un riquadro disegnato a destra di INIZIA: *«Metterei modifica di fianco il
+bottone start»*. Sostituisce la penna su ogni carta del 2026-10-24 (1).
+
+**Cosa fa adesso.** INIZIA si stringe e alla sua destra c'è un bottone quadrato alto quanto lui, con la penna
+nell'accento, che apre la scheda scelta per leggerla o modificarla. È un bottone dello stesso modulo
+(`azione=modifica`), così apre la scheda scelta anche senza script; il server porta a `/plans/{id}` con l'id e
+nient'altro, e la proprietà la guarda `/plans/{id}` nella sua query. Sull'attività libera, che non ha una scheda, è spento
+(`run.js`, `data-start-free`); un nome lungo su INIZIA si taglia con i puntini.
+
+**Tolta la penna su ogni carta**: due comandi per la stessa porta. Con lei la chiave `live.choice.open` e la sua regola.
+
+Prove: `TheRunStartsFromTodaysCardTest.editOpensTheChosenPlan` (vista rossa senza il ramo), `TheStartPageTest` (il
+bottone dopo INIZIA, spento sull'attività libera, nessuna penna sulle carte).

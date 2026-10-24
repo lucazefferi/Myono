@@ -141,11 +141,14 @@ public class WorkoutSessionController {
      * without a script the server opens the sheet, where a button did nothing (26/09, cut 5). Any
      * value opens it, as {@code ?abitudini} and {@code ?nuova} do on the agenda: a boolean here would
      * answer {@code ?inserisci=abc} with a 404.
+     *
+     * <p>{@code ?sport=RUNNING} shows one discipline (24/10, Luca: «pillole in alto per filtrare», {@link HistoryFilter}).
      */
     @GetMapping("/sessions")
     public String history(@RequestParam(defaultValue = "0") int page,
-            @RequestParam(name = "inserisci", required = false) String inserisci, Model model) {
-        addHistory(model, page);
+            @RequestParam(name = "inserisci", required = false) String inserisci,
+            @RequestParam(required = false) String sport, Model model) {
+        addHistory(model, page, sport);
         model.addAttribute("manualBack", "/sessions");
         model.addAttribute("manualOpen", inserisci != null);
         return "session/list";
@@ -161,18 +164,20 @@ public class WorkoutSessionController {
      * reading. Deleting the last row of page 3 can leave page 3 empty, which is honest - inventing a
      * jump to another page would move them somewhere they did not ask to be - and since 26/09 (cut 5,
      * D4) the empty page says so, «Niente in questa pagina», with a link to the last page that has
-     * rows; «Più recenti» goes there too, not to the page before.
+     * rows; «Più recenti» goes there too, not to the page before. The discipline travels the same way: the swap comes
+     * back with the same pill lit, and its number one lower.
      */
     @PostMapping("/sessions/{sessionId}/delete")
     public String delete(@PathVariable UUID sessionId,
             @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String sport,
             @RequestParam(required = false) String from,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model) {
 
         sessions.delete(currentUser.get().id(), sessionId);
         if (htmx != null) {
-            addHistory(model, page);
+            addHistory(model, page, sport);
             return "fragments/workout-history :: historyList";
         }
         // Deleted from inside the workout itself: home, not the history list. The workout the
@@ -182,16 +187,22 @@ public class WorkoutSessionController {
         if ("tracker".equals(from)) {
             return "redirect:/dashboard";
         }
-        return "redirect:/sessions" + (page > 0 ? "?page=" + page : "");
+        // La disciplina e' una delle pastiglie o niente: rimessa nell'indirizzo cosi' com'e' arrivata sarebbe testo del
+        // mittente in un'intestazione.
+        String chosen = HistoryFilter.of(history.countBySport(currentUser.get().id()), sport).chosenId();
+        return "redirect:/sessions" + (page > 0 ? "?page=" + page : "")
+                + (chosen == null ? "" : (page > 0 ? "&" : "?") + "sport=" + chosen);
     }
 
-    /** One page of the history, for the page and for the fragment alike. */
-    private void addHistory(Model model, int page) {
+    /** One page of the history, of one discipline or of all, for the page and for the fragment alike. */
+    private void addHistory(Model model, int page, String sport) {
         UUID userId = currentUser.get().id();
         int wanted = Pages.within(page);
-        model.addAttribute("workouts", history.page(userId, wanted));
+        HistoryFilter filter = HistoryFilter.of(history.countBySport(userId), sport);
+        model.addAttribute("filter", filter);
+        model.addAttribute("workouts", history.page(userId, wanted, filter.chosen()));
         model.addAttribute("page", wanted);
-        model.addAttribute("total", history.count(userId));
+        model.addAttribute("total", filter.total());
         model.addAttribute("pageSize", TrainingHistoryService.PAGE_SIZE);
     }
 

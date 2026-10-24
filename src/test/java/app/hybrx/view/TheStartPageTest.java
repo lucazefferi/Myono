@@ -81,7 +81,7 @@ class TheStartPageTest {
         assertThat(today).as("il promemoria di oggi, con la foto della home").contains("In programma oggi")
                 .contains("Palestra").contains("75 min").contains("data-photo=\"gym\"").contains("Venerdì 23/10");
 
-        String chips = TemplatePages.element(page, "class=\"programme-kinds start-chips\"");
+        String chips = TemplatePages.element(page, "class=\"programme-kinds sport-chips\"");
         assertThat(chips).contains(">Palestra<").contains(">Corsa<").contains(">Bici<").contains(">Nuoto<")
                 .containsPattern("value=\"STRENGTH\"\\s+checked=\"checked\"");
         assertThat(chips.indexOf(">Palestra<")).as("l'aperta per prima").isLessThan(chips.indexOf(">Corsa<"));
@@ -94,14 +94,18 @@ class TheStartPageTest {
                 .contains(">Tocca a lei<").contains("Ultima volta").contains(">8 giorni fa<").contains(">ieri<")
                 .contains("5 esercizi · 15 serie").as("la riga non ripete lo sport").doesNotContain("Palestra · 5")
                 .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda di palestra");
-        assertThat(gym).as("la penna apre la scheda (24/10): la libreria non ha piu' la voce del menu")
-                .contains("class=\"orb-x start-card-open\" href=\"/plans/" + legs.id() + "\"")
-                .contains("aria-label=\"Apri la scheda Gambe\"");
+        assertThat(gym).as("la penna non e' piu' su ogni carta: e' accanto a INIZIA (24/10)").doesNotContain("start-card-open")
+                .doesNotContain("href=\"/plans/" + legs.id() + "\"");
         assertThat(gym).as("la palestra non si fa col GPS").doesNotContain("gps:");
 
         String foot = TemplatePages.element(page, "class=\"live-foot\"");
         assertThat(foot).contains(">Inizia<").contains("· Gambe").contains("5 esercizi · 15 serie")
                 .doesNotContain("disabled");
+        // Luca, 24/10: «Metterei modifica di fianco il bottone start». Un bottone dello stesso modulo, dopo INIZIA.
+        String edit = TemplatePages.element(foot, "data-start-edit");
+        assertThat(edit).contains("type=\"submit\"").contains("name=\"azione\" value=\"modifica\"")
+                .contains("aria-label=\"Modifica la scheda\"").contains("<svg");
+        assertThat(foot.indexOf("data-start-go")).as("a destra di INIZIA").isLessThan(foot.indexOf("data-start-edit"));
         assertThat(page).contains("action=\"/allenamento\"").contains("method=\"post\"")
                 .contains("name=\"da\" value=\"allenamento\"");
         assertThat(page).as("la corsa non salvata la scrive run.js, e nasce nascosta").contains("data-live-draft hidden");
@@ -120,6 +124,8 @@ class TheStartPageTest {
                 .contains("Senza scheda · col GPS").contains("Tempo, distanza e passo")
                 .contains("Nuova scheda di corsa");
         assertThat(TemplatePages.element(page, "class=\"live-foot\"")).contains("· Corsa libera");
+        assertThat(TemplatePages.element(page, "data-start-edit")).as("l'attivita' libera non ha una scheda da modificare")
+                .contains("disabled");
         assertThat(TemplatePages.element(page, "data-start-panel=\"CYCLING\"")).contains(">Bici libera<")
                 .contains("Tempo, distanza e velocità").doesNotContain("/plans/new");
         String swim = TemplatePages.element(page, "data-start-panel=\"SWIMMING\"");

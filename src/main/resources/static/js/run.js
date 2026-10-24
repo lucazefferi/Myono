@@ -993,6 +993,8 @@
     var picked = form.querySelector('input[name="scelta"]:checked');
     var card = picked ? picked.closest('.start-card') : null;
     form.querySelector('[data-start-go]').disabled = !card;
+    // «Modifica» apre una scheda: l'attivita' libera non ne ha.
+    form.querySelector('[data-start-edit]').disabled = !card || card.hasAttribute('data-start-free');
     // Niente da far partire, niente INIZIA: la disciplina vuota ha il suo comando, «+ Nuova scheda».
     form.querySelector('.live-foot').classList.toggle('is-idle', !card);
     form.querySelector('[data-start-chosen]').textContent =

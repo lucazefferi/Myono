@@ -171,14 +171,28 @@ public class LiveWorkoutController {
      * dal vivo di quella disciplina, con la seduta di oggi, che la pagina della corsa tiene solo se e' quella che la corsa
      * chiude. Niente di scelto, o un valore che una pagina vera non manda, torna alla scelta.
      *
+     * <p>Il bottone accanto a INIZIA ({@code azione=modifica}, 24/10, Luca: «Metterei modifica di fianco il bottone
+     * start») apre la scheda scelta, dove si legge e si modifica; e' lo stesso modulo, cosi' apre quella scelta anche
+     * senza script. L'attivita' libera non ha una scheda: torna alla scelta (con lo script il bottone e' spento).
+     *
      * @param scelta l'id della scheda, o {@link StartChoice#FREE} e lo sport
      * @param seduta la seduta di oggi, se la pagina ne aveva una
+     * @param azione {@code modifica} dal bottone accanto a INIZIA; nessuna da INIZIA
      */
     @PostMapping("/allenamento")
     public String start(@RequestParam(name = "scelta", required = false) String scelta,
-            @RequestParam(name = "seduta", required = false) UUID seduta) {
+            @RequestParam(name = "seduta", required = false) UUID seduta,
+            @RequestParam(name = "azione", required = false) String azione) {
         if (scelta == null) {
             return "redirect:/allenamento";
+        }
+        if (EDIT.equals(azione)) {
+            // Un id e nient'altro nell'indirizzo; che la scheda sia dell'atleta lo guarda /plans/{id}, nella sua query.
+            try {
+                return "redirect:/plans/" + UUID.fromString(scelta);
+            } catch (IllegalArgumentException notAPlan) {
+                return "redirect:/allenamento";
+            }
         }
         if (scelta.startsWith(StartChoice.FREE)) {
             String sport = scelta.substring(StartChoice.FREE.length());
@@ -192,6 +206,9 @@ public class LiveWorkoutController {
             return "redirect:/allenamento";
         }
     }
+
+    /** Il valore del bottone «Modifica» accanto a INIZIA. */
+    static final String EDIT = "modifica";
 
     /**
      * Le sedute di oggi che «Inizia» apre dalla carta della home (lotto 1b, Luca 10/10), con il loro indirizzo: per ogni

@@ -13,6 +13,31 @@
 
 <div th:fragment="historyList" id="workout-history" hx-disabled-elt="find button">
 
+    <!--/*
+      LE DISCIPLINE IN PASTIGLIE (24/10, Luca: «deve essere come la pagina schede, quindi pillole in alto per filtrare»):
+      quelle di «Scegli la scheda», nella stessa fila che scorre di lato, con «Tutti» per prima e il numero di ognuna.
+      Qui sono collegamenti e non radio: l'elenco e' a pagine, e il filtro lo fa il database (?sport=), che conta le
+      pagine giuste. Una disciplina senza allenamenti non c'e' (HistoryFilter), e con una sola la fila non si disegna.
+      DENTRO alla regione che la X ridisegna: cancellando, il numero della pastiglia scende con la riga.
+    */-->
+    <nav class="programme-kinds sport-chips history-chips" th:if="${filter.shown()}"
+         th:attr="aria-label=#{history.disciplines}">
+        <a class="programme-pill sport-chip" th:href="@{/sessions}"
+           th:attr="aria-current=${filter.chosen() == null} ? 'page' : null">
+            <span th:text="#{history.all}">All</span>
+            <small th:text="${filter.all()}">42</small>
+        </a>
+        <a class="programme-pill sport-chip" th:each="chip : ${filter.chips()}" th:href="@{/sessions(sport=${chip.id()})}"
+           th:attr="aria-current=${chip.sport() == filter.chosen()} ? 'page' : null"
+           th:with="glyph=${'sport-' + chip.key()}">
+            <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
+            <span th:text="#{'live.sport.' + ${chip.key()}}">Gym</span>
+            <small th:text="${chip.count()}">30</small>
+        </a>
+    </nav>
+
+    <div class="card">
+
     <!--/* Il vuoto guarda il TOTALE, non le righe di questa pagina: a una pagina oltre la fine - ci si
          arriva cancellando l'ultima riga dell'ultima pagina, o a mano - diceva «Nessun allenamento
          registrato» a chi ne aveva diciassette, sopra il pager che li contava (26/09, taglio 5, D4).
@@ -23,12 +48,14 @@
          raggiungibile. Il «+» per scriverne uno a mano sta gia' sopra. */-->
     <p class="muted history-empty" th:if="${total == 0}">
         <th:block th:text="#{history.empty}">No workouts yet.</th:block>
-        <a th:href="@{/plans}" th:text="#{history.toPlans}">Go to your schedules</a>
+        <a th:href="@{/allenamento}" th:text="#{history.toPlans}">Pick your schedule</a>
     </p>
     <th:block th:with="lastPage=${total > 0 ? (total - 1) / pageSize : 0}">
     <p class="muted history-page-empty" th:if="${total > 0 and #lists.isEmpty(workouts)}">
         <span th:text="#{history.pageEmpty}">Nothing on this page.</span>
-        <a th:href="@{/sessions(page=${lastPage})}" th:text="#{history.pageEmpty.back}">Go to the last page</a>
+        <a th:href="${filter.chosen() == null} ? @{/sessions(page=${lastPage})}
+                                               : @{/sessions(page=${lastPage},sport=${filter.chosenId()})}"
+           th:text="#{history.pageEmpty.back}">Go to the last page</a>
     </p>
 
     <!--/*
@@ -213,9 +240,12 @@
               reading rather than the first one.
             */-->
             <form class="history-delete" th:if="${workout.isSession()}"
-                  th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
+                  th:with="deleteAt=${filter.chosen() == null}
+                          ? @{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}
+                          : @{'/sessions/' + ${workout.id()} + '/delete'(page=${page},sport=${filter.chosenId()})}"
+                  th:action="${deleteAt}" method="post"
                   th:attr="data-confirm=#{history.deleteConfirm}"
-                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
+                  th:hx-post="${deleteAt}"
                   hx-target="#workout-history" hx-swap="outerHTML">
                 <button class="rbtn delete-x orb-x" type="submit"
                         th:attr="aria-label=#{history.delete}">
@@ -234,15 +264,18 @@
 
          Sta DENTRO alla regione che HTMX sostituisce, di proposito: cancellare l'ultima riga di una
          pagina cambia se una pagina dopo esiste ancora, e un pager lasciato fuori continuerebbe a
-         offrirla. */-->
+         offrirla. E porta la disciplina scelta, o «Più vecchi» tornerebbe a tutte. */-->
     <th:block th:with="quanti=#{history.count(${total})},
-                       indietro=#{pager.newer}, avanti=#{pager.older}">
+                       indietro=#{pager.newer}, avanti=#{pager.older},
+                       newer=${page > lastPage ? lastPage : page - 1}, sport=${filter.chosenId()}">
         <div th:replace="~{fragments/pager :: pager(
-                back=${page > 0} ? @{/sessions(page=${page > lastPage ? lastPage : page - 1})} : null,
-                forward=${(page + 1) * pageSize < total} ? @{/sessions(page=${page + 1})} : null,
+                back=${page > 0} ? (${sport == null} ? @{/sessions(page=${newer})} : @{/sessions(page=${newer},sport=${sport})}) : null,
+                forward=${(page + 1) * pageSize < total}
+                        ? (${sport == null} ? @{/sessions(page=${page + 1})} : @{/sessions(page=${page + 1},sport=${sport})}) : null,
                 count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
     </th:block>
     </th:block>
+    </div>
 
 </div>
 

@@ -40,7 +40,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
     è la prima della fila;
   - **le schede di quella disciplina**, da scegliere con un tocco: il nome, i conti senza lo sport («6 esercizi · 18
     serie», «6 km · ~28 min») e «Ultima volta 8 giorni fa» (o «Mai fatta»), dalla seduta finita più recente di quella
-    scheda, nel giorno dell'atleta. Dal 24/10 la penna su ogni scheda la apre, per leggerla o modificarla. Nelle discipline col GPS (corsa, trail, bici, camminata, trekking) la prima carta è
+    scheda, nel giorno dell'atleta. Dal 24/10 la penna accanto a INIZIA apre la scheda scelta, per leggerla o modificarla (spenta sull'attività libera). Nelle discipline col GPS (corsa, trail, bici, camminata, trekking) la prima carta è
     **l'attività libera**, «Corsa libera · Senza scheda · col GPS» (col GPS spento in «I tuoi consensi»: «GPS spento ·
     Solo il tempo: i km li scrivi alla fine»). In fondo «+ Nuova scheda di …»; una disciplina senza
     schede né GPS è una carta (dal 24/10): la sua sagoma, «Ancora nessuna scheda», le tre strade per crearne una e il

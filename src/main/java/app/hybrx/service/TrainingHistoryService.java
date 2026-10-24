@@ -76,9 +76,31 @@ public class TrainingHistoryService {
      * page renders what the row says it is.
      */
     @Transactional(readOnly = true)
-    public List<HistoryRow> page(UUID userId, int page) {
+    public List<HistoryRow> page(UUID userId, int page, app.hybrx.model.SportType sport) {
         int wanted = Pages.within(page);
-        return withRecords(userId, history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE));
+        return withRecords(userId, sport == null
+                ? history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE)
+                : history.findPage(userId, sport.name(), PAGE_SIZE, wanted * PAGE_SIZE));
+    }
+
+    /**
+     * Quanti allenamenti per disciplina, le righe che le pagine elencano: le pastiglie dello storico e i loro numeri
+     * (24/10). Un nome che non e' una disciplina - non ce ne sono, ma la colonna e' testo - conta in «Altro».
+     */
+    @Transactional(readOnly = true)
+    public Map<app.hybrx.model.SportType, Long> countBySport(UUID userId) {
+        Map<app.hybrx.model.SportType, Long> counts = new java.util.EnumMap<>(app.hybrx.model.SportType.class);
+        history.countBySport(userId).forEach((name, n) -> counts.merge(sportOf(name), n, Long::sum));
+        return counts;
+    }
+
+    private static app.hybrx.model.SportType sportOf(String name) {
+        for (app.hybrx.model.SportType sport : app.hybrx.model.SportType.values()) {
+            if (sport.name().equals(name)) {
+                return sport;
+            }
+        }
+        return app.hybrx.model.SportType.OTHER;
     }
 
     /**
