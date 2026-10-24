@@ -96,7 +96,7 @@ public final class GymPages {
 
         /**
          * Il passo «Come» della palestra, {@code /plans/new?sport=STRENGTH}, con o senza {@code &strada=}: la creazione
-         * guidata. Dal 09/10 {@code /plans/new} da solo e' il passo dello sport ({@link #sportStep}).
+         * guidata. Dal 24/10 {@code /plans/new} da solo porta a «Scegli la scheda» ({@link #withoutSport}).
          */
         public Map<String, Object> newPlan(String strada) {
             ExtendedModelMap model = new ExtendedModelMap();
@@ -112,10 +112,10 @@ public final class GymPages {
             return new HashMap<>(model);
         }
 
-        /** {@code /plans/new}, il primo passo: lo sport, con quello scelto prima ({@code ?scelto=}) o la palestra. */
-        public String sportStep(String scelto, Map<String, Object> into) {
+        /** {@code /plans/new} senza sport e senza strada. */
+        public String withoutSport(Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
-            String view = controller.newPlan(null, scelto, model);
+            String view = controller.newPlan(null, model);
             into.putAll(model);
             return view;
         }

@@ -6,14 +6,15 @@
 </head>
 <body>
 <main class="app-shell">
-    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+    <div th:replace="~{fragments/back-link :: back(@{/allenamento(sport=${scheduleSport.id()})})}">Back.</div>
 
     <!--/*
-      Dal 09/10 il primo passo e' lo sport (Luca: «la selezione dello sport deve essere lo step 1»), una pagina sua
-      (sportStep): «Avanti» manda lo sport scelto a /plans/new?sport=, che e' il passo «Come». Per la palestra e' la
-      creazione guidata qui sotto, con le sue tre strade; per ogni altro sport «La scrivo io» porta alla pagina dei
-      blocchi (/plans/new/blocks) e «Fotografa una scheda» la riempie da una foto, mentre «Me la scrive Hybrx» c'e',
-      spenta e «A breve». La barra dei passi conta anche lo sport (data-plan-create-progress-before).
+      Dal 24/10 lo sport lo sceglie «Scegli la scheda» (/allenamento), dove ogni disciplina ha la sua «+ Nuova scheda» che
+      porta qui con lo sport (/plans/new?sport=): il passo «Che sport è?» di questa pagina, che c'era dal 09/10, non c'e'
+      piu' (Luca: «Deve sparire anche questo», «Si centralizza tutto su schede»). «Indietro» torna alla scelta, su quello
+      sport. Per la palestra e' la creazione guidata qui sotto, con le sue tre strade; per ogni altro sport «La scrivo io»
+      porta al passo dei blocchi e «Fotografa una scheda» lo riempie da una foto, mentre «Me la scrive Hybrx» c'e',
+      spenta e «A breve».
 
       Per la palestra, poi, due passi: come la vuoi fare, e la scheda (il nome e gli esercizi).
 
@@ -31,56 +32,19 @@
       dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
     */-->
     <header class="page-top">
-        <p class="eyebrow" th:text="${sportStep == null} ? #{${'plan.noun.new.' + scheduleSport.planNoun()}} : #{plan.createWizard.kicker}">New workout</p>
+        <p class="eyebrow" th:text="#{${'plan.noun.new.' + scheduleSport.planNoun()}}">New workout</p>
         <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
         <p class="muted" th:text="#{plan.createWizard.intro}">
             Choose how to build it, then the name and the exercises.
         </p>
     </header>
 
-    <!--/* IL PRIMO PASSO, LO SPORT. Dal 12/10 l'elenco delle discipline come le carte della libreria (Luca: «idem su azioni
-         rapide > crea un allenamento»): Palestra, Corsa, Hyrox e poi le altre, una riga per disciplina con la sua sagoma e il
-         nome di quello che si crea («Nuova scheda», «Nuovo circuito»…), che porta al passo «Come» di quello sport
-         (/plans/new?sport=). Collegamenti: funzionano senza script, e un tocco basta - erano pastiglie radio con «Avanti».
-         La barra e la frase «Passo 1 di 3» le scrive il server; «Indietro» dal passo dopo torna qui con lo sport segnato
-         (scelto=, aria-current). */-->
-    <section class="card plan-create" th:if="${sportStep}">
-        <div class="plan-create-sport-step" th:with="stepName=#{plan.createWizard.stepSport}">
-            <p class="dash-progress-count" th:text="#{plan.createWizard.stepCount(1, 3, ${stepName})}">Step 1 of 3 · Sport</p>
-            <ol class="dash-progress plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
-                <li class="is-current" aria-current="step"><span class="sr-only" th:text="${stepName}">Sport</span></li>
-                <li><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
-                <li><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
-            </ol>
-            <h2 class="plan-create-step-title" th:text="#{plan.createWizard.sportTitle}">Which sport?</h2>
-            <p class="plan-create-step-copy" th:text="#{plan.createWizard.sportCopy}">
-                The gym is written exercise by exercise; the other sports in blocks.
-            </p>
-            <ul class="record-list plan-sport-rows">
-                <li class="record-tile plan-sport-row" th:each="choice : ${scheduleSports}">
-                    <a class="record-open" th:href="@{/plans/new(sport=${choice.id()})}"
-                       th:attr="aria-current=${choice == chosenSport} ? 'true' : null">
-                        <span class="record-ico" aria-hidden="true"
-                              th:with="glyph=${'sport-' + choice.name().toLowerCase()}"><span
-                              th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
-                        <span class="record-head">
-                            <span class="record-what" th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
-                            <span class="record-sub" th:text="#{${'plan.noun.new.' + choice.planNoun()}}">New activity</span>
-                        </span>
-                        <span class="nutrition-row-go" aria-hidden="true"><span
-                              th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </section>
-
     <!--/* UNO SPORT A BLOCCHI: il passo «Come» e il passo «Scheda», nello stesso modulo come per la palestra (Luca, 09/10:
          «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
          esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me la scrive Hybrx» e' una carta
          spenta, senza radio: c'e' per dire che arriva, non si sceglie. Un modello di Hybrx, una foto letta o un rifiuto
          riaprono la pagina sul passo «Scheda» gia' riempito (data-plan-create-start). */-->
-    <section class="card plan-create" th:if="${sportStep == null and scheduleSport.usesBlocks()}"
+    <section class="card plan-create" th:if="${scheduleSport.usesBlocks()}"
              th:with="noun=${scheduleSport.planNoun()}">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
               th:attr="data-plan-create-start=${blocksStart == true} ? '2' : null">
@@ -89,7 +53,6 @@
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
-                <li class="is-done" data-plan-create-progress-before><span class="sr-only" th:text="#{plan.createWizard.stepSport}">Sport</span></li>
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
                 <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{${'plan.noun.one.' + noun}}">Activity</span></li>
             </ol>
@@ -134,7 +97,7 @@
                     </label>
                 </div>
                 <div class="plan-create-nav plan-create-nav-next">
-                    <a class="btn btn-secondary" th:href="@{/plans/new(scelto=${scheduleSport.id()})}"
+                    <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
                     <button class="btn btn-primary" type="button" data-plan-create-next data-plan-create-own-nav
                             th:text="#{plan.add.next}">Next</button>
@@ -207,7 +170,7 @@
         </form>
     </section>
 
-    <th:block th:if="${sportStep == null and !scheduleSport.usesBlocks()}">
+    <th:block th:if="${!scheduleSport.usesBlocks()}">
     <section class="card plan-create">
         <!--/* Una foto letta (19/10) riapre la creazione sul passo «Nome ed esercizi» gia' riempito (data-plan-create-start),
              con il nome da scrivere: come «La scrivo io», niente e' salvato finche' non si preme «Crea scheda». */-->
@@ -229,7 +192,6 @@
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
-                <li class="is-done" data-plan-create-progress-before><span class="sr-only" th:text="#{plan.createWizard.stepSport}">Sport</span></li>
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
                 <li data-plan-create-progress-step="days" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepDays}">Days</span></li>
                 <li data-plan-create-progress-step="brief" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
@@ -314,7 +276,7 @@
                   secondo. Solo la foto non ha Avanti: ha il suo modulo, sotto.
                 */-->
                 <div class="plan-create-nav plan-create-nav-next">
-                    <a class="btn btn-secondary" th:href="@{/plans/new(scelto=${scheduleSport.id()})}"
+                    <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
                     <button class="btn btn-primary" type="button" data-plan-create-next data-plan-create-own-nav
                             th:text="#{plan.add.next}">Next</button>
@@ -552,7 +514,7 @@
       riempie la pagina dei blocchi senza salvarla. Le frasi dicono la differenza.
     */-->
     <section class="card plan-create-photo" id="foto" data-plan-create-photo
-             th:if="${sportStep == null and scanAvailable}" th:with="blocks=${scheduleSport.usesBlocks()}">
+             th:if="${scanAvailable}" th:with="blocks=${scheduleSport.usesBlocks()}">
         <h2 class="plan-create-photo-title" th:text="#{${'plan.noun.photo.' + scheduleSport.planNoun()}}">Photograph a schedule</h2>
 
         <div class="alert alert-error" data-arrive-here

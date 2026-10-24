@@ -42,11 +42,11 @@ class PlanCreateWizardTest {
     }
 
     @Test
-    @DisplayName("crea una nuova scheda apre il wizard")
+    @DisplayName("«+ Nuovo allenamento» porta alla scelta della disciplina")
     void libraryStartsTheWizard() throws IOException {
         assertThat(read(LIST))
                 .contains("class=\"btn btn-primary plan-new-bottom\"")
-                .contains("th:href=\"@{/plans/new}\"");
+                .as("dal 24/10 la creazione parte da «Scegli la scheda», con la disciplina").contains("th:href=\"@{/allenamento}\"");
     }
 
     /**
@@ -63,7 +63,7 @@ class PlanCreateWizardTest {
     void theWizardHasTwoSteps() throws IOException {
         // La parte della palestra: dal 09/10 la pagina ha anche il passo «Scheda» di uno sport a blocchi, che e' suo.
         String wizard = read(WIZARD);
-        String gym = wizard.substring(wizard.indexOf("<th:block th:if=\"${sportStep == null and !scheduleSport.usesBlocks()}\">"));
+        String gym = wizard.substring(wizard.indexOf("<th:block th:if=\"${!scheduleSport.usesBlocks()}\">"));
         assertThat(gym)
                 .contains("data-plan-create-step=\"1\"")
                 .doesNotContain("data-plan-create-step=\"2\"");
@@ -136,9 +136,9 @@ class PlanCreateWizardTest {
                 .doesNotContain("plan-add-progress");
         assertThat(css).as("i pallini non ci sono piu'").doesNotContain("plan-add-progress");
         assertThat(read(JS)).contains("item.classList.toggle('is-current', number === step)")
-                .contains(".replace('%N%', String(step + before)).replace('%OF%', String(number + before))")
-                .as("lo sport e' un passo fatto, prima, che conta nella frase (09/10)")
-                .contains("form.querySelectorAll('[data-plan-create-progress-before]').length");
+                .as("lo sport si sceglie in «Scegli la scheda» (24/10): i passi sono solo quelli della pagina")
+                .contains(".replace('%N%', String(step)).replace('%OF%', String(number))");
+        assertThat(html).doesNotContain("data-plan-create-progress-before");
     }
 
     @Test

@@ -217,50 +217,30 @@ class AScheduleOfEverySportTest {
     }
 
     /**
-     * Luca, 09/10: <i>«quando clicco nuova scheda, la selezione dello sport deve essere lo step 1»</i>; e dal 12/10 il passo 1
-     * e' l'elenco delle discipline come le carte della libreria (Luca: «idem su azioni rapide > crea un allenamento»): Palestra,
-     * Corsa, Hyrox e poi le altre, ognuna una riga con la sua sagoma che porta al passo «Come» di quello sport. «Indietro» da li'
-     * ci torna con lo sport scelto segnato.
+     * Il passo «Che sport è?» c'e' stato dal 09/10 al 24/10 (Luca: «Deve sparire anche questo», «Si centralizza tutto su
+     * schede»): lo sport lo sceglie «Scegli la scheda», con la «+ Nuova scheda» di ogni disciplina, e {@code /plans/new}
+     * senza sport - un collegamento rimasto vecchio - porta li'.
      */
     @Test
-    @DisplayName("«Nuovo allenamento»: il passo 1 e' l'elenco delle discipline, palestra, corsa e Hyrox in cima, ognuna verso il suo «Come»")
-    void aNewScheduleStartsFromTheSport() {
+    @DisplayName("«Nuovo allenamento» senza sport porta a «Scegli la scheda»: il passo dello sport non c'e' piu'")
+    void aNewScheduleStartsFromTheChoice() {
         GymPages.Server server = new GymPages.Server();
-        Map<String, Object> first = new HashMap<>();
-        assertThat(server.sportStep(null, first)).isEqualTo("plan/new");
-        String page = TemplatePages.main("plan/new", first);
-        String step = TemplatePages.element(page, "class=\"plan-create-sport-step\"");
-        assertThat(step).contains("Passo 1 di 3 · Sport").contains("Che sport è?").doesNotContain("CYCLING")
-                .as("righe che portano, non radio con «Avanti»").doesNotContain("type=\"radio\"").doesNotContain("type=\"submit\"");
-        int gym = step.indexOf("href=\"/plans/new?sport=STRENGTH\""), run = step.indexOf("href=\"/plans/new?sport=RUNNING\""),
-                hyrox = step.indexOf("href=\"/plans/new?sport=HYROX\""), swim = step.indexOf("href=\"/plans/new?sport=SWIMMING\"");
-        assertThat(gym).isPositive().isLessThan(run);
-        assertThat(run).isLessThan(hyrox);
-        assertThat(hyrox).isLessThan(swim);
-        assertThat(step).contains("Nuova scheda").contains("Nuovo circuito").contains("Nuovo WOD").contains("Nuova attività");
-        assertThat(TemplatePages.element(step, "href=\"/plans/new?sport=STRENGTH\"")).as("la sagoma della disciplina")
-                .contains("<svg").contains(">Palestra<");
-        assertThat(page).as("il passo dello sport non ha ancora le strade").doesNotContain("plan-create-choice-card")
-                .doesNotContain("id=\"foto\"");
-
-        Map<String, Object> back = new HashMap<>();
-        server.sportStep("RUNNING", back);
-        assertThat(TemplatePages.element(TemplatePages.main("plan/new", back), "href=\"/plans/new?sport=RUNNING\""))
-                .as("«Indietro» ritrova lo sport scelto").contains("aria-current=\"true\"");
+        assertThat(server.withoutSport(new HashMap<>())).isEqualTo("redirect:/allenamento");
         assertThat(server.newPlan("CYCLING", new HashMap<>())).as("la bici non ha schede: e' la palestra")
                 .isEqualTo("plan/new");
     }
 
     @Test
-    @DisplayName("il passo «Come» della palestra e' quello di sempre, con le tre strade e «Indietro» allo sport")
+    @DisplayName("il passo «Come» della palestra e' quello di sempre, con le tre strade e «Indietro» alla scelta")
     void theGymKeepsItsThreeWays() {
         Map<String, Object> gymModel = new HashMap<>();
         assertThat(new GymPages.Server().newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
         String gym = TemplatePages.main("plan/new", gymModel);
         assertThat(gym).contains("value=\"own\"").contains("value=\"hybrx\"").contains("value=\"photo\"")
-                .doesNotContain("is-soon").contains("href=\"/plans/new?scelto=STRENGTH\"")
-                .contains("data-plan-create-progress-before").contains("action=\"/plans/import\"")
-                .doesNotContain("plan-create-sport-step");
+                .doesNotContain("is-soon").contains("action=\"/plans/import\"")
+                .as("«Indietro», in cima e in fondo al passo, torna alla scelta sulla palestra (24/10)")
+                .contains("class=\"back-link\" href=\"/allenamento?sport=STRENGTH\"")
+                .contains("href=\"/allenamento?sport=STRENGTH\">Indietro<");
     }
 
     /**
@@ -278,7 +258,7 @@ class AScheduleOfEverySportTest {
                 .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
                 .contains("value=\"own\"").contains("value=\"photo\"").doesNotContain("value=\"hybrx\"")
                 .contains("Me la scrive Hybrx").contains("A breve").contains("aria-disabled=\"true\"")
-                .contains("href=\"/plans/new?scelto=RUNNING\"");
+                .contains("href=\"/allenamento?sport=RUNNING\"");
         assertThat(TemplatePages.element(run, "id=\"foto\"")).contains("action=\"/plans/import/blocks\"")
                 .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">");
         assertThat(run).as("niente creazione guidata della palestra").doesNotContain("data-plan-create-exercise-list");

@@ -5656,13 +5656,10 @@ window.hybrxSchermoAcceso = (function () {
         item.removeAttribute('aria-current');
       }
     });
-    // Lo sport, scelto alla pagina prima (09/10), e' un passo fatto che lo script non tocca
-    // (data-plan-create-progress-before): conta nella frase, «Passo 2 di 3 · Come».
-    var before = form.querySelectorAll('[data-plan-create-progress-before]').length;
     var count = form.querySelector('[data-plan-create-count]');
     if (count) {
       count.textContent = way === 'photo' ? '' : (count.getAttribute('data-step-label') || '')
-          .replace('%N%', String(step + before)).replace('%OF%', String(number + before)).replace('%NAME%', current);
+          .replace('%N%', String(step)).replace('%OF%', String(number)).replace('%NAME%', current);
     }
 
     if (focus) {

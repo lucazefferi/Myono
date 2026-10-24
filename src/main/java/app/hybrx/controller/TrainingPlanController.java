@@ -259,30 +259,22 @@ public class TrainingPlanController {
     }
 
     /**
-     * «Nuova scheda», il primo passo: lo sport (09/10). Con una strada chiesta e' invece il passo «Come» della palestra,
-     * la creazione guidata ({@link #newPlan(String, String, String, Model)}).
+     * {@code /plans/new} senza sport. Il passo «Che sport è?» non c'e' piu' (24/10, Luca: «Deve sparire anche questo»,
+     * «Si centralizza tutto su schede»): le discipline le sceglie «Scegli la scheda», dove ognuna ha la sua «+ Nuova
+     * scheda», e qui si arriva solo da un collegamento rimasto vecchio. Con una strada chiesta e' invece il passo «Come»
+     * della palestra, la creazione guidata ({@link #newPlan(String, String, String, Model)}).
      *
      * @param strada la carta scelta all'arrivo: {@code hybrx} dalla riga «Me la scrive Hybrx» di
      *               {@code /plans}, {@code foto} dal ritorno di una foto respinta. Scegliere la carta
      *               non chiama il modello: lo chiama «Scrivimela».
-     * @param scelto lo sport gia' scelto, quando si torna con «Indietro»
      */
     @GetMapping("/plans/new")
-    public String newPlan(@RequestParam(required = false) String strada,
-            @RequestParam(name = "scelto", required = false) String scelto, Model model) {
+    public String newPlan(@RequestParam(required = false) String strada, Model model) {
         // Una strada chiesta e' della palestra: «Me la scrive Hybrx» dalla libreria, il ritorno di una foto respinta.
         if (strada != null && !strada.isBlank()) {
             return newPlan(strada, SportType.STRENGTH.id(), null, model);
         }
-        // Il primo passo (09/10, Luca: «la selezione dello sport deve essere lo step 1»): lo sport, e «Avanti» porta
-        // al passo «Come» di quello sport. «Indietro» da li' torna qui con lo sport scelto (scelto=).
-        model.addAttribute("sportStep", true);
-        // L'ordine della libreria (12/10): palestra, corsa e Hyrox in cima, poi le altre.
-        model.addAttribute("scheduleSports", LIBRARY_ORDER);
-        model.addAttribute("scheduleSport", scheduleSport(scelto));
-        // Lo sport da segnare tornando con «Indietro»; nessuno la prima volta (i collegamenti non hanno una scelta di partenza).
-        model.addAttribute("chosenSport", scelto == null ? null : scheduleSport(scelto));
-        return "plan/new";
+        return "redirect:/allenamento";
     }
 
     /** Lo sport di una scheda dal suo id; uno che non e' di una scheda, o nessuno, e' la palestra. */

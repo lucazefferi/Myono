@@ -218,25 +218,4 @@ class TheLibraryTakesAFingerTest {
         return all.toString();
     }
 
-    /**
-     * <b>Le righe del primo passo di «Nuovo allenamento» si toccano tutte</b> (12/10): la prima versione
-     * aveva il margine sulla tessera, e il collegamento era alto 41 su una riga di 67 - la stessa misura
-     * della lezione del 26/09, ritrovata nel browser a 360 punti. E lo sfondo della disciplina di prima
-     * («Indietro») copriva solo quei 41. Chiesto alla cascata, con e senza script.
-     */
-    @Test
-    @DisplayName("il primo passo: il margine sul collegamento, la tessera senza")
-    void theSportRowIsAllLink() throws IOException {
-        Cascade css = Cascade.app();
-        List<Cascade.El> tile = Cascade.chain("html", "body", "main.app-shell", "section.card.plan-create",
-                "div.plan-create-sport-step", "ul.record-list.plan-sport-rows", "li.record-tile.plan-sport-row");
-        List<Cascade.El> link = new ArrayList<>(tile);
-        link.add(Cascade.El.of("a.record-open"));
-        for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(Cascade.px(css.winner(tile, "padding-top", where))).as("la tessera").isZero();
-            assertThat(Cascade.px(css.winner(tile, "padding-left", where))).as("la tessera").isZero();
-            assertThat(Cascade.px(css.winner(link, "padding-top", where))).as("il collegamento").isEqualTo(12);
-            assertThat(css.winner(link, "align-self", where).value()).isEqualTo("stretch");
-        }
-    }
 }

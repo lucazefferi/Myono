@@ -113,7 +113,7 @@ class APlanIsCalledByItsSportTest {
 
         String all = TemplatePages.main("plan/list", server.list(library));
         assertThat(all).contains(">I tuoi allenamenti<").contains(">+ Nuovo allenamento<")
-                .contains("href=\"/plans/new\"");
+                .as("e porta a «Scegli la scheda», dove si sceglie la disciplina (24/10)").contains("href=\"/allenamento\"");
     }
 
     @Test
@@ -131,10 +131,5 @@ class APlanIsCalledByItsSportTest {
         Map<String, Object> gym = new HashMap<>();
         new GymPages.Server().newPlan("STRENGTH", gym);
         assertThat(TemplatePages.main("plan/new", gym)).contains(">Nuova scheda<");
-
-        Map<String, Object> first = new HashMap<>();
-        new GymPages.Server().sportStep(null, first);
-        assertThat(TemplatePages.main("plan/new", first)).as("il primo passo non sa ancora lo sport")
-                .contains(">Nuovo allenamento<");
     }
 }

@@ -373,6 +373,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (15) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
 - 2026-10-24 (1) — Nel menu «Le mie schede» apre «Scegli la scheda», con la penna su ogni scheda, INIZIA fermo sul fondo, e una disciplina senza schede è una carta che dice come crearne una
 - 2026-10-24 (2) — Un esercizio è concluso quando ha tutte le serie spuntate: via «Concludi e salva esercizio»
+- 2026-10-24 (3) — Via il passo «Che sport è?»: una scheda nuova si crea da «Scegli la scheda»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36554,3 +36555,39 @@ spuntata - un corpo libero senza numeri - è fatta, e resta.
 Prove: `AConcludedExerciseIsReadOnlyTest` (l'ultima spunta conclude, le altre no, la successiva, niente scritto dopo, la
 riga vuota spuntata resta; vista rossa senza la regola), `ConcludeAnExerciseTest` (la risposta del tracker con e senza
 script, il bottone che non c'è), `AConcludedExerciseStaysConcludedIT` (sul database).
+
+## 2026-10-24 (3) — Via il passo «Che sport è?»: una scheda nuova si crea da «Scegli la scheda»
+
+Luca, con la cattura di `/plans/new` («Crea un nuovo allenamento – Passo 1 di 3 · Sport – Che sport è?»): *«Deve sparire
+anche questo»*, e subito dopo *«Si centralizza tutto su schede»*. Sostituisce il primo passo del 2026-10-09 (10) e del
+2026-10-12 (10).
+
+**Perché.** Dal 23/10 «Scegli la scheda» (`/allenamento`) ha tutte le discipline in pastiglie, e ognuna la sua «+ Nuova
+scheda di …»: il passo dello sport era una seconda scelta della disciplina, con lo stesso elenco nello stesso ordine, in
+una pagina diversa. Due porte per la stessa cosa, e chi passava dalla seconda doveva scegliere lo sport due volte se poi
+voleva allenarsi.
+
+**Cosa fa adesso.**
+- `GET /plans/new` senza sport né strada porta a `/allenamento`. Resta per i collegamenti di prima (un segnalibro, una
+  pagina aperta durante il rilascio); `?strada=` resta la palestra, come prima.
+- La creazione parte dal passo «Come»: la barra non conta più lo sport come passo fatto («Passo 1 di 2», 1 di 4 sulla
+  strada di Hybrx; era 2 di 3).
+- «Indietro», in cima e in fondo al passo «Come», torna a «Scegli la scheda» con lo sport aperto
+  (`/allenamento?sport=`); era il passo dello sport con lo sport segnato (`?scelto=`).
+- **Il menu perde «Crea un allenamento»**: apriva quel passo, e la stessa cosa la fa «Inizia un allenamento», due righe
+  sopra. «+ Nuovo allenamento» in fondo alla libreria e «Creane una» nel foglio di un piano senza schede portano a
+  «Scegli la scheda».
+
+**Tolti:** il passo nel template, `sportStep`, `scheduleSports`, `chosenSport` e il parametro `scelto`, le righe
+`.plan-sport-rows` del foglio di stile, il conto dei passi fatti prima (`data-plan-create-progress-before`) nello script,
+e le chiavi `menu.plan.create`, `plan.createWizard.kicker`, `stepSport`, `sportTitle`, `sportCopy`.
+
+**Non fatto, di proposito.**
+- *La libreria* (`/plans`) resta, raggiungibile dalla penna di una scheda e dal suo «Indietro»: tolta dal menu il 24/10
+  (1), ma ha il riordino delle schede, che «Scegli la scheda» non ha.
+- *«Inizia un allenamento» e «Le mie schede»* aprono adesso la stessa pagina da due gruppi del menu: se tenerle tutte e
+  due è una decisione di Luca.
+
+Prove: `AScheduleOfEverySportTest.aNewScheduleStartsFromTheChoice` (vista rossa con il passo rimesso), «Indietro» nel
+passo «Come» della palestra e della corsa, `TheDrawerHasTheMockGroupsTest` (le Azioni rapide), `PlanCreateWizardTest`
+(il conto dei passi), `TheLibraryRowsTest` e `APlanIsCalledByItsSportTest` («+ Nuovo allenamento»).

@@ -467,7 +467,7 @@
            th:text="#{menu.lifestyle}">Lifestyle and hours</a>
     </details>
 
-    <!--/* Le tre cose che si fanno adesso, e non si consultano: iniziare, creare, il check-up. */-->
+    <!--/* Le cose che si fanno adesso, e non si consultano: iniziare (e creare una scheda), il check-up. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/check-up'} ? 'open' : null">
         <summary class="menu-top">
@@ -478,9 +478,8 @@
              (lotto 1b, 10/10): portava alle schede, e la stessa parola apriva due posti. Un collegamento normale: la scelta e la
              corsa si aprono intere. */-->
         <a th:href="@{/allenamento}" th:text="#{menu.plan.start}">Start a workout</a>
-        <!--/* «Crea un allenamento» apre la creazione, il cui primo passo sono le discipline (12/10): portava in fondo alla
-             libreria, a un bottone che apriva la stessa pagina. */-->
-        <a th:href="@{/plans/new}" th:text="#{menu.plan.create}">Create a schedule</a>
+        <!--/* «Crea un allenamento» non c'e' piu' (24/10): apriva il passo «Che sport è?», tolto, e una scheda nuova si crea da
+             «Scegli la scheda», con la «+ Nuova scheda» della sua disciplina - la voce qui sopra. */-->
         <a th:href="@{/check-up}"
            th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
            th:text="#{menu.checkIn}">Daily check-up</a>

@@ -66,7 +66,7 @@ class TheLibraryRowsTest {
         assertThat(head).contains("Allenamento").contains("<h1").contains(">I tuoi allenamenti<")
                 .contains("Un allenamento è una seduta che ripeti: la scheda in palestra, l&#39;attività in pista o in vasca, il WOD, il circuito.");
         assertThat(page.split("<h1", -1)).as("un titolo solo").hasSize(2);
-        assertThat(page).containsPattern("<a[^>]*class=\"btn btn-primary plan-new-bottom\"[^>]*href=\"/plans/new\"");
+        assertThat(page).containsPattern("<a[^>]*class=\"btn btn-primary plan-new-bottom\"[^>]*href=\"/allenamento\"");
         assertThat(page).as("la foto non sta più qui: è la terza strada di /plans/new")
                 .doesNotContain("/plans/import")
                 .doesNotContain("plan-import");
@@ -203,7 +203,7 @@ class TheLibraryRowsTest {
     void noHybrxShortcut() {
         String with = page(new GymPages.Server(true, true), GymPages.forzaA());
         assertThat(with).doesNotContain("strada=hybrx").doesNotContain("strada=foto").doesNotContain("plan-way")
-                .contains("href=\"/plans/new\"");
+                .contains("href=\"/allenamento\"");
     }
 
     @Test
