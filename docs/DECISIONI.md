@@ -36449,10 +36449,11 @@ seduta senza scheda apre la scelta su quello sport. La home tiene i suoi due «I
 **Il dominio è la scheda, in questa pagina.** «Nuova scheda di corsa», «Nuova scheda di Hyrox»: è la parola di Luca per
 questa pagina. Il nome per sport del 12/10 (2026-10-12 (2): WOD, circuito, attività) resta in tutte le altre - la
 libreria, la pagina di una scheda, la creazione -, e `src/main/resources/CLAUDE.md` lo dice come eccezione scritta.
-Estenderla a tutta l'app è una decisione di Luca, non presa qui.
+Luca, il 24/10, alla domanda se estenderla a tutta l'app: *«Solo in questa pagina»*.
 
 **Scostamenti dal mock, detti con le catture.** La durata stimata di una scheda di palestra («~60 min») non c'è: nessuno
-la calcola, e inventarla qui sarebbe una regola nuova; le schede a blocchi la dicono già. Una pastiglia senza schede non
+la calcola, e inventarla qui sarebbe una regola nuova; le schede a blocchi la dicono già. Luca, il 24/10: *«No, va bene
+così»* - non la si aggiunge, e non va in lista. Una pastiglia senza schede non
 dice «0». Le carte sono quelle di scelta della casa (`.plan-create-choice-card`), le pastiglie `.programme-pill`; il pallino
 del radio è il cerchio con la spunta del mock.
 
@@ -36460,6 +36461,10 @@ del radio è il cerchio con la spunta del mock.
 nome scritto dal server diventerebbe falso al primo tocco su un'altra carta. La pastiglia aperta è la prima della fila,
 invece di far scorrere la fila fino a lei: una fila che scorre nasce sul primo figlio, e rimetterla al posto giusto sarebbe
 uno script che misura.
+
+**Il carosello, tolto.** Il mock aveva una seconda forma, B: una scheda grande alla volta da sfogliare di lato, con la
+foto e i primi esercizi. Luca ha scelto la A, e il 24/10 della B ha detto *«Toglilo»*: le sue schermate e le sue regole
+sono uscite da `docs/lavoro/mock-mobile/inizia/`, e non c'è una voce in `DA-FARE.md`.
 
 Prove: `StartChoiceTest` (cosa è scelto e in che ordine stanno le discipline), `TheStartPageTest` (la pagina resa e il
 legame con `run.js`), `TheLastTimeIsPerPlanIT` (la query, su PostgreSQL), e le prove della corsa e della libreria spostate
