@@ -71,7 +71,8 @@ class ATickIsNotLostToTheFieldLeftIT extends DatabaseIntegrationTestBase {
      */
     private boolean raceTheFieldAgainstTheTick(Workout workout) throws Exception {
         Map<String, String> form = Map.of(
-                "reps-" + workout.set, "8", "weight-" + workout.set, "62,5", "rest-" + workout.set, "90");
+                "reps-" + workout.set, "8", "weight-" + workout.set, "62,5", "rest-" + workout.set, "90",
+                "reps-" + workout.second, "8", "weight-" + workout.second, "60", "rest-" + workout.second, "90");
         CountDownLatch fieldRead = new CountDownLatch(1);
         CountDownLatch tickSaved = new CountDownLatch(1);
         ExecutorService field = Executors.newSingleThreadExecutor();
@@ -98,15 +99,20 @@ class ATickIsNotLostToTheFieldLeftIT extends DatabaseIntegrationTestBase {
                 "SELECT completed FROM workout_set_logs WHERE id = ?", Boolean.class, workout.set));
     }
 
-    private record Workout(UUID athlete, UUID session, UUID exercise, UUID set) {
+    private record Workout(UUID athlete, UUID session, UUID exercise, UUID set, UUID second) {
     }
 
-    /** Una seduta aperta, un esercizio, una serie da 8 × 60 kg, spuntata o no. */
+    /**
+     * Una seduta aperta, un esercizio, una serie da 8 × 60 kg, spuntata o no, e una seconda non spuntata: dal 24/10 la
+     * spunta che completa le serie conclude l'esercizio ({@code CONCLUDED}), e qui si guarda la gara fra il campo e la
+     * spunta, non la conclusione.
+     */
     private Workout aWorkout(boolean ticked) {
         UUID athlete = ItUsers.insert(jdbc, "spunta");
         UUID session = UUID.randomUUID();
         UUID exercise = UUID.randomUUID();
         UUID set = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
         jdbc.update("INSERT INTO workout_sessions (id, user_id, plan_name, started_at) VALUES (?, ?, 'Forza', now())",
                 session, athlete);
         jdbc.update("INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name) VALUES (?, ?, 1, 'Squat')",
@@ -116,7 +122,11 @@ class ATickIsNotLostToTheFieldLeftIT extends DatabaseIntegrationTestBase {
                                               completed, completed_at)
                 VALUES (?, ?, 1, '8', 60, 90, ?, CASE WHEN ? THEN now() END)
                 """, set, exercise, ticked, ticked);
-        return new Workout(athlete, session, exercise, set);
+        jdbc.update("""
+                INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, rest_seconds, completed)
+                VALUES (?, ?, 2, '8', 60, 90, false)
+                """, second, exercise);
+        return new Workout(athlete, session, exercise, set, second);
     }
 
     private String weightOf(Workout workout) {
