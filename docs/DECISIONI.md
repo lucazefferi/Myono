@@ -36334,7 +36334,8 @@ notte», e dal 22/10 le chiamate possono essere due (il riassunto, e la riunione
 
 *Deliberatamente non fatto:*
 - **La riunione di giorno resta nelle 30 letture delle note**: una nota con una vicina ne costa due; al tetto si salta
-  la nota, mai la risposta. Lasciata in lista (DA-FARE §42).
+  la nota, mai la risposta. Lasciata in lista il 23/10, **chiusa senza correggerla il 24/10** (Luca: *«Chiudila, non
+  correggere»*): trenta letture bastano per una giornata, e una corsia in più è un tetto e un contatore in più da tenere.
 - **La riunione notturna «una volta sola»** (tre voci: gli iscritti dopo il 22/10, un rifiuto che ferma la notte, il
   confronto su tutte le note): Luca vuole capire prima cosa fa. Il suo lavoro è finito la notte del 23/10 (dai log: 4
   atleti, 5 note riunite, nessun rifiuto).
@@ -36364,6 +36365,13 @@ note erano finite non l'avrebbe vista comunque, perché per ogni atleta passava 
 versioni (`src/main/resources/db/CLAUDE.md`): la versione di prima, che serve ancora le pagine durante il deploy, la legge
 e la scrive. Il reset, l'export e la prova della cancellazione dell'account la nominano finché c'è; se ne vanno con lei
 (DA-FARE §42).
+
+**La tabella, in due rilasci (24/10).** Luca: *«Toglila adesso»*. Ma il 23/10 era rimasta nominata dal reset
+dell'account, che la svuotava: tolta nello stesso rilascio della migrazione, un reset fatto nel minuto del deploy, sulla
+versione di prima, avrebbe trovato la tabella sparita. Quindi prima il reset smette di toccarla (un segno lasciato da un
+reset non lo legge più nessuno; `AccountResetTest.LEAVING_NEXT_RELEASE` lo dice alla prova che vuole ogni tabella
+svuotata o tenuta), e dopo il deploy riuscito la migrazione la toglie, con l'export e le prove. Il 23/10 avrei dovuto
+togliere dal reset anche lei, insieme al lavoro: è il passo che mancava.
 
 ## 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
 

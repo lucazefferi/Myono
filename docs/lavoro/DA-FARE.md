@@ -3090,7 +3090,7 @@ La frase del rifiuto per chi non è premium dice che con l'abbonamento sono diec
 modello), ma restano una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`), quindi i tetti del giorno
 reggono.
 
-## 42. Le voci aperte della revisione del codice del 22/10 — *verificate e in gran parte corrette (23/10); restano una voce, una prova sul telefono e la tabella da togliere*
+## 42. Le voci aperte della revisione del codice del 22/10 — *verificate e chiuse (23-24/10); restano la tabella da togliere e una prova sul telefono*
 
 **Cos'è.** Prima di portare su `main` i rami `osservazioni` e `tira-per-aggiornare` una revisione del codice ha trovato 19
 problemi. Corretti prima del rilascio, il 22/10, solo i tre che rovinavano le note degli atleti senza ritorno (il filtro del
@@ -3105,13 +3105,12 @@ tre); ~~il javadoc della compattazione notturna~~.
 
 **Resta, in attesa di Luca:**
 - ~~**La riunione notturna delle note «una volta sola»**~~: **tolta il 23/10** (Luca: *«toglila adesso»*; DECISIONI 2026-10-23
-  (13)): aveva finito il suo lavoro, e le sue tre voci si chiudono con lei. **Nel rilascio dopo** si toglie la sua tabella:
-  una migrazione `DROP TABLE notes_tidied`, e la tabella esce dal reset (`AccountResetRepository`), dall'export
-  (`scripts/export-athlete.sql`), da `TheResetSaysWhatItErasesTest` e dalla prova della cancellazione dell'account
-  (`one-row-per-table.sql`). Non nello stesso rilascio: la versione di prima la usa durante il deploy.
-- **La riunione di giorno nelle 30 letture delle note** (`NoteMerger`, `reserveNoteRead`): una nota con una vicina costa
-  due letture. Lasciata in lista il 23/10. *Se non si fa:* in una giornata con molti messaggi lunghi la rilettura per le
-  note si ferma prima; la risposta arriva sempre.
+  (13)): aveva finito il suo lavoro, e le sue tre voci si chiudono con lei. **La sua tabella, in due rilasci (24/10)**:
+  ~~il reset smette di svuotarla~~ (fatto); poi la migrazione `DROP TABLE notes_tidied`, e la tabella esce dall'export
+  (`scripts/export-athlete.sql`), dalla prova della cancellazione dell'account (`one-row-per-table.sql`) e da
+  `AccountResetTest.LEAVING_NEXT_RELEASE`.
+- ~~**La riunione di giorno nelle 30 letture delle note**~~: **chiusa senza correggerla il 24/10** (Luca: *«Chiudila, non
+  correggere»*; DECISIONI 2026-10-23 (12)).
 - **Il cerchio su iPhone**: nel rimbalzo di iOS può finire dietro la barra. Da guardare su un telefono vero.
 
 ## 43. Lo storico del telefono di prima della prima sincronizzazione — *in lista (23/10)*
