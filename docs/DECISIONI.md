@@ -36369,9 +36369,10 @@ e la scrive. Il reset, l'export e la prova della cancellazione dell'account la n
 **La tabella, in due rilasci (24/10).** Luca: *«Toglila adesso»*. Ma il 23/10 era rimasta nominata dal reset
 dell'account, che la svuotava: tolta nello stesso rilascio della migrazione, un reset fatto nel minuto del deploy, sulla
 versione di prima, avrebbe trovato la tabella sparita. Quindi prima il reset smette di toccarla (un segno lasciato da un
-reset non lo legge più nessuno; `AccountResetTest.LEAVING_NEXT_RELEASE` lo dice alla prova che vuole ogni tabella
+reset non lo legge più nessuno; `AccountResetTest.LEAVING_NEXT_RELEASE`, tolta con la V173, lo diceva alla prova che vuole ogni tabella
 svuotata o tenuta), e dopo il deploy riuscito la migrazione la toglie, con l'export e le prove. Il 23/10 avrei dovuto
-togliere dal reset anche lei, insieme al lavoro: è il passo che mancava.
+togliere dal reset anche lei, insieme al lavoro: è il passo che mancava. Il secondo rilascio è la V173, lo stesso
+giorno, con l'export (`scripts/export-athlete.sql`) e la prova della cancellazione dell'account che non la nominano più.
 
 ## 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
 

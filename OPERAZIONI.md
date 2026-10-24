@@ -979,6 +979,11 @@ tabella che cresce con ogni esercizio di ogni seduta, quindi il controllo è la 
 misure di oggi. **Annullare**: un'immagine di prima ignora la colonna; le sedute aperte in quel momento rifarebbero la domanda
 alla versione dopo, niente si rompe. Niente da fare su Railway.
 
+**V173: il segno della riunione delle note se ne va** (24/10, DECISIONI 2026-10-23 (13)). `DROP TABLE notes_tidied` (V170),
+in un rilascio suo dopo quello in cui il reset ha smesso di svuotarla (`a94aa374`, `SUCCESS` il 24/10): il lavoro che la
+scriveva era già tolto il 23/10. Nessuna entità la mappava, quindi un rollback del codice oltre questo punto parte lo
+stesso. Niente da fare su Railway.
+
 **V167: Strava esce** (19/10, DECISIONI 2026-10-19 (9)). `DROP TABLE` di `provider_events`, `provider_connections` e
 `strava_subscription`, e `DROP COLUMN activities.merged_external_id` con il suo indice. **In due rilasci, non in uno.** Il
 primo porta il codice senza Strava: le tabelle e la colonna restano, nessuno le legge più. Il secondo porta la sola V167, e
@@ -1016,9 +1021,8 @@ prima restano non concluse, come sono. Un rilascio solo: il codice di prima non 
 un'immagine di prima la ignora, e un esercizio concluso torna modificabile finché non si ripubblica. Niente da fare su
 Railway.
 
-**V170: le note dette due volte** (22/10, DECISIONI 2026-10-22 (2)). *Il lavoro che la usava è tolto il 23/10, e il
-24/10 il reset ha smesso di svuotarla; la tabella si toglie nel rilascio dopo (DA-FARE §42), e fino ad allora l'export la
-nomina ancora.*
+**V170: le note dette due volte** (22/10, DECISIONI 2026-10-22 (2)). *Il lavoro che la usava è tolto il 23/10, il
+24/10 il reset ha smesso di svuotarla, e la V173 l'ha tolta lo stesso giorno.*
 Crea `notes_tidied`, vuota: una riga per atleta
 le cui note di prima del 22/10 sono state riunite dal lavoro delle 03:40 (`app.ai.notes-tidy-cron`). Nessuna riga
 riletta. Se ne va con l'atleta e con il reset, insieme alle note, ed esce nell'export (`scripts/export-athlete.sql`).

@@ -72,16 +72,6 @@ public class AccountResetTest {
             "phone_reads_off");
 
     /**
-     * Le tabelle che se ne vanno nel rilascio dopo: il reset ha già smesso di toccarle, perché la migrazione che le toglie
-     * gira mentre la versione di prima serve ancora le pagine, e quella non deve trovarle sparite sotto un reset
-     * ({@code src/main/resources/db/CLAUDE.md}). Una riga lasciata da un reset non la legge nessuno. Si vuota con la
-     * migrazione che le toglie.
-     */
-    static final List<String> LEAVING_NEXT_RELEASE = List.of(
-            // Il segno della riunione delle note di prima del 22/10, tolta il 23/10 (DECISIONI 2026-10-23 (13)).
-            "notes_tidied");
-
-    /**
      * Che il lettore delle migrazioni stia davvero leggendo.
      *
      * <p>Il difetto peggiore di un test che deriva la propria lista e' che la derivazione smetta di
@@ -110,8 +100,7 @@ public class AccountResetTest {
         List<String> cleared = AccountResetRepository.clearedTables();
 
         for (String table : hangsOffUsers()) {
-            assertThat(cleared.contains(table) || DELIBERATELY_KEPT.contains(table)
-                    || LEAVING_NEXT_RELEASE.contains(table))
+            assertThat(cleared.contains(table) || DELIBERATELY_KEPT.contains(table))
                     .as("%s is neither cleared by the reset nor listed as deliberately kept - "
                             + "decide which it is", table)
                     .isTrue();

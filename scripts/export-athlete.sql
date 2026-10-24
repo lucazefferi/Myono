@@ -88,8 +88,6 @@ SELECT jsonb_build_object('table', 'macro_cycles', 'row', to_jsonb(t))::text FRO
 UNION ALL
 SELECT jsonb_build_object('table', 'nutrition_entries', 'row', to_jsonb(t))::text FROM nutrition_entries t JOIN me ON t.user_id = me.id
 UNION ALL
-SELECT jsonb_build_object('table', 'notes_tidied', 'row', to_jsonb(t))::text FROM notes_tidied t JOIN me ON t.user_id = me.id
-UNION ALL
 SELECT jsonb_build_object('table', 'phone_reads_off', 'row', to_jsonb(t))::text FROM phone_reads_off t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'plan_events', 'row', to_jsonb(t))::text FROM plan_events t JOIN me ON t.user_id = me.id

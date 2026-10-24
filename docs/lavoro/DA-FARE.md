@@ -3090,7 +3090,7 @@ La frase del rifiuto per chi non è premium dice che con l'abbonamento sono diec
 modello), ma restano una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`), quindi i tetti del giorno
 reggono.
 
-## 42. Le voci aperte della revisione del codice del 22/10 — *verificate e chiuse (23-24/10); restano la tabella da togliere e una prova sul telefono*
+## 42. Le voci aperte della revisione del codice del 22/10 — *verificate e chiuse (23-24/10); resta una prova sul telefono*
 
 **Cos'è.** Prima di portare su `main` i rami `osservazioni` e `tira-per-aggiornare` una revisione del codice ha trovato 19
 problemi. Corretti prima del rilascio, il 22/10, solo i tre che rovinavano le note degli atleti senza ritorno (il filtro del
@@ -3105,10 +3105,8 @@ tre); ~~il javadoc della compattazione notturna~~.
 
 **Resta, in attesa di Luca:**
 - ~~**La riunione notturna delle note «una volta sola»**~~: **tolta il 23/10** (Luca: *«toglila adesso»*; DECISIONI 2026-10-23
-  (13)): aveva finito il suo lavoro, e le sue tre voci si chiudono con lei. **La sua tabella, in due rilasci (24/10)**:
-  ~~il reset smette di svuotarla~~ (fatto); poi la migrazione `DROP TABLE notes_tidied`, e la tabella esce dall'export
-  (`scripts/export-athlete.sql`), dalla prova della cancellazione dell'account (`one-row-per-table.sql`) e da
-  `AccountResetTest.LEAVING_NEXT_RELEASE`.
+  (13)): aveva finito il suo lavoro, e le sue tre voci si chiudono con lei. ~~La sua tabella~~: tolta il 24/10 in due
+  rilasci, prima il reset e poi la V173.
 - ~~**La riunione di giorno nelle 30 letture delle note**~~: **chiusa senza correggerla il 24/10** (Luca: *«Chiudila, non
   correggere»*; DECISIONI 2026-10-23 (12)).
 - **Il cerchio su iPhone**: nel rimbalzo di iOS può finire dietro la barra. Da guardare su un telefono vero.
