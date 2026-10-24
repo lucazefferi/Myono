@@ -14,7 +14,7 @@ mock.
 **La corsa dal vivo e' a schermo intero, con tre colori fissi** (10/10, mock di Luca con gli adattamenti):
 `fullScreen` nel modello toglie dal guscio la barra in alto, il cassetto, gli avvisi, la barra in basso e il pie' di pagina
 (il pie' resta nel markup, `is-bare`); si esce con la X della pagina. **La sua scelta («Scegli la scheda») non lo e' piu' dal
-24/10**: ha la barra in alto con il logo e il menu, e senza pie' di pagina (`footerHidden`, che mette `fills-the-screen` sul
+24/10**: ha la barra in alto con il logo e il menu, «Indietro» in alto a sinistra e non la X, e niente pie' di pagina (`footerHidden`, che mette `fills-the-screen` sul
 corpo: la pagina e' alta quanto lo schermo e INIZIA e' appiccicato in fondo, sopra la barra in basso). Verde per partire e riprendere, arancione per la
 pausa, rosso per fermare e buttare, in ogni tavolozza (`static/css/live.css`): e' l'eccezione scritta all'accento - un
 semaforo che cambia col tema non e' un semaforo - e la materia resta quella dei bottoni di casa, cambia solo `--solid`.

@@ -13120,6 +13120,10 @@ h3.session-exercise-name {
 }
 .sport-chips::-webkit-scrollbar { display: none; }
 .sport-chips > .sport-chip {
+  /* Il radio nascosto (.programme-pill input, assoluto) sta dentro alla sua pastiglia. Senza, si metteva rispetto al
+     primo antenato posizionato - nel foglio delle schede il <dialog> - e una pastiglia scorsa fuori vista lo portava
+     oltre il bordo: toccandola, il browser portava il radio in vista e il foglio intero scorreva di lato (24/10). */
+  position: relative;
   flex: 0 0 auto;
   margin: 0;
   padding: 0 14px 0 12px;

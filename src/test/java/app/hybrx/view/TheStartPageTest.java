@@ -68,7 +68,7 @@ class TheStartPageTest {
     }
 
     @Test
-    @DisplayName("la pagina come il mock A: oggi in cima, le pastiglie, le schede con la scelta fatta, INIZIA · Gambe e la X")
+    @DisplayName("la pagina come il mock A: «Indietro», oggi in cima, le pastiglie, le schede con la scelta fatta, INIZIA · Gambe")
     void theChoiceAsInTheMock() {
         TrainingPlanView legs = gym("Gambe"), push = gym("Spinta"), arms = gym("Braccia");
         StartChoice choice = StartChoice.of(List.of(push, legs, arms),
@@ -76,7 +76,9 @@ class TheStartPageTest {
         String page = page(choice, gymToday(), Map.of());
 
         assertThat(page).contains(">Scegli la scheda<").contains(">Nuova sessione<")
-                .contains("class=\"orb-x live-close\" href=\"/dashboard\"");
+                .as("«Indietro» in alto a sinistra, non la X (24/10)")
+                .contains("<a class=\"back-link\" href=\"/dashboard\">Indietro</a>").doesNotContain("orb-x live-close");
+        assertThat(page.indexOf("class=\"back-link\"")).as("prima del titolo").isLessThan(page.indexOf(">Scegli la scheda<"));
         String today = TemplatePages.element(page, "class=\"card week-plan live-today\"");
         assertThat(today).as("il promemoria di oggi, con la foto della home").contains("In programma oggi")
                 .contains("Palestra").contains("75 min").contains("data-photo=\"gym\"").contains("Venerdì 23/10");

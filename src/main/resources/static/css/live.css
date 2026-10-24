@@ -81,7 +81,6 @@ button.live-stop-line {
   gap: 12px;
 }
 .live-top-text { min-width: 0; }
-.live-close { flex: 0 0 auto; }
 
 .live-draft {
   display: flex;

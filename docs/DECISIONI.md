@@ -380,6 +380,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (7) — Una spunta tolta riapre un esercizio concluso
 - 2026-10-24 (8) — «Scegli la scheda» con la barra in alto e il menu, senza piè di pagina, e INIZIA sempre in fondo
 - 2026-10-24 (9) — «Nuovo piano» senza gare ha «+ Segna una gara o un test», e si torna al piano con la gara scelta; il foglio delle schede ha le discipline e i giorni in maiuscolo
+- 2026-10-24 (10) — «Scegli la scheda» ha «Indietro» in alto a sinistra, non la X
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36763,3 +36764,21 @@ Prove: `ARaceMarkedFromThePlanKeepsTheDraftTest` (la bozza messa da parte, ripre
 ritorno tradotto), `ARaceMarkedFromThePlanGoesBackToItTest` (`POST /events` torna al piano, e la cascata: giorni in
 maiuscolo, schede nascoste solo con lo script), `ThePlansPagesRenderTest` (il comando, il foglio della gara, le
 pastiglie). Ognuna vista rossa togliendo il pezzo che prova.
+
+**Corretto lo stesso giorno: il foglio che scorreva di lato.** Luca, con la cattura del foglio a metà fuori dallo
+schermo: *«Quando clicco aggiungi una scheda e poi clicco camminata succede questo»*. Il radio di ogni pastiglia è
+nascosto e assoluto (`.programme-pill input`), e la pastiglia non era posizionata: il radio si metteva rispetto al
+`<dialog>`, e con sei discipline quello di una pastiglia scorsa fuori vista stava oltre il bordo del foglio. Toccandola, il
+browser portava il radio in vista e il foglio intero scorreva di 329 punti (misurato a 360 con sei pastiglie; con tre,
+come l'utente di prova, non succedeva). Ora `.sport-chips > .sport-chip` è `position: relative`, e il radio sta nella sua
+pastiglia, anche su «Scegli la scheda» e sullo storico (`ASportPillKeepsItsRadioInsideTest`, vista rossa senza).
+
+## 2026-10-24 (10) — «Scegli la scheda» ha «Indietro» in alto a sinistra, non la X
+
+Luca, con la cattura della pagina: *«Non ci deve essere la x in alto a destra, ma la solita torna indietro in alto a
+sinistra»*. Era la X del mock A, rimasta quando la pagina ha preso la barra in alto e il menu (2026-10-24 (8): «La X della
+pagina resta»), ed era la domanda lasciata aperta da quel giro. Ora c'è `fragments/back-link :: back`, il modo di tornare
+indietro di tutte le pagine, sopra all'occhiello, e porta dove portava la X: la home. La chiave `live.choice.close` e la
+regola `.live-close` sono andate con lei. La corsa dal vivo, a schermo intero, tiene la sua X.
+
+Prova: `TheStartPageTest.theChoiceAsInTheMock` («Indietro» verso la home prima del titolo, niente X; vista rossa senza).

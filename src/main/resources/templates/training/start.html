@@ -11,7 +11,8 @@
   «Questa pagina e le pagine intermedie che ottieni cliccando le varie voci in questa pagina devono sparire». Ci si arriva
   da «Inizia un allenamento», sulla home e nel menu; e da «Inizia l'attivita'» della carta di oggi, aperta sul suo sport.
 
-  COME NEL MOCK, con la X; dal 24/10 con la barra in alto e il menu, e senza il pie' di pagina (Luca: «deve esserci
+  COME NEL MOCK, ma con «Indietro» in alto a sinistra al posto della X (24/10); dal 24/10 con la barra in alto e il menu,
+  e senza il pie' di pagina (Luca: «deve esserci
   l'header con il logo e il menù», «Il footer non si deve vedere»; era a schermo intero). «In programma oggi» in cima, con la foto della disciplina come la
   carta della home; le discipline in pastiglie che si sfogliano di lato; le schede di quella aperta, da scegliere con un
   tocco, con i conti e quando sono state fatte l'ultima volta; un INIZIA solo, fermo in fondo, che dice cosa parte. Nelle
@@ -29,14 +30,14 @@
   Il nome di una scheda e' testo libero: solo th:text.
 */-->
 <main class="app-shell live-shell start" data-start th:attr="data-draft-owner=${draftOwner}">
+    <!--/* «Indietro» in alto a sinistra, come ogni pagina (24/10, Luca: «Non ci deve essere la x in alto a destra, ma la
+         solita torna indietro in alto a sinistra»): verso la home, dove andava la X. */-->
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
     <header class="page-top live-top">
         <div class="live-top-text">
             <p class="eyebrow" th:text="#{live.choice.kicker}">New session</p>
             <h1 class="page-title" th:text="#{live.choice.title}">Pick your schedule</h1>
         </div>
-        <a class="orb-x live-close" th:href="@{/dashboard}" th:attr="aria-label=#{live.choice.close}">
-            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-        </a>
     </header>
 
     <!--/* «Hai gia' un allenamento in corso»: INIZIA su una scheda e' «Esegui», e il suo rifiuto torna qui. */-->
