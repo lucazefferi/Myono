@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpSession;
+
 import app.hybrx.dto.TextLimits;
 import app.hybrx.dto.WeekdayChoice;
 import app.hybrx.security.CurrentUserProvider;
@@ -54,13 +56,69 @@ public class SchedulePlanController {
     }
 
     /** Dove sta la pagina che compone un piano nuovo. */
-    private static final String NEW = "/piani/schede/nuovo";
+    static final String NEW = "/piani/schede/nuovo";
 
-    /** La pagina, con quello che si stava scrivendo se si torna da un comando; {@code ?aggiungi} apre il foglio. */
+    /**
+     * La bozza messa da parte da «+ Segna una gara o un test» (24/10), nella sessione: la pagina tiene quello che si sta
+     * scrivendo solo nel modulo, e il foglio della gara salva su {@code /events}, un altro modulo. Si riprende tornando
+     * con {@code ?gara=} (la gara appena segnata, che diventa l'obiettivo) o {@code ?bozza} (un rifiuto del foglio).
+     */
+    static final String RACE_DRAFT = "schedulePlan.draftWhileMarkingARace";
+
+    /**
+     * Da dove parte il foglio della gara di questa pagina ({@code from} di {@code POST /events}): {@code piano}, o
+     * {@code piano:<id>} da «Modifica il piano». Un valore noto e non un indirizzo: lo traduce {@link #returnFrom}.
+     */
+    static final String EVENT_FROM = "piano";
+
+    /**
+     * Dove torna il foglio della gara partito da questa pagina, dal suo {@code from}: «Nuovo piano», o «Modifica il piano»
+     * di quel piano; vuoto per ogni altro valore. L'id si rilegge come id, e un piano che non e' dell'atleta lo dice la
+     * pagina del piano, con l'atleta dentro.
+     */
+    static java.util.Optional<String> returnFrom(String from) {
+        if (EVENT_FROM.equals(from)) {
+            return java.util.Optional.of(NEW);
+        }
+        if (from != null && from.startsWith(EVENT_FROM + ":")) {
+            UUID plan = uuid(from.substring(EVENT_FROM.length() + 1));
+            return plan == null ? java.util.Optional.empty() : java.util.Optional.of("/piani/" + plan + "/modifica");
+        }
+        return java.util.Optional.empty();
+    }
+
+    /**
+     * La pagina, con quello che si stava scrivendo se si torna da un comando; {@code ?aggiungi} apre il foglio delle
+     * schede, {@code ?gara=} e {@code ?bozza} riprendono la bozza messa da parte per segnare una gara.
+     */
     @GetMapping(NEW)
-    public String compose(@RequestParam(required = false) String aggiungi, Locale locale, Model model) {
-        Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed : Draft.fresh();
+    public String compose(@RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false) String gara, @RequestParam(required = false) String bozza,
+            HttpSession session, Locale locale, Model model) {
+        Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed
+                : back(session, gara, bozza).orElse(Draft.fresh());
         return page(draft, null, aggiungi, locale, model);
+    }
+
+    /**
+     * La bozza messa da parte per segnare una gara, ripresa (24/10, Luca: dopo aver segnato la gara si torna al piano,
+     * con la gara gia' scelta). Con {@code gara=} la gara diventa l'obiettivo, e la bozza esce dalla sessione; con
+     * {@code bozza} (il foglio ha rifiutato) resta, per il prossimo tentativo. Una gara che non e' dell'atleta non si
+     * vede fra le scelte: la sceglie il servizio, con l'atleta dentro.
+     */
+    private static java.util.Optional<Draft> back(HttpSession session, String gara, String bozza) {
+        if (gara == null && bozza == null) {
+            return java.util.Optional.empty();
+        }
+        Draft kept = session.getAttribute(RACE_DRAFT) instanceof Draft stored ? stored : null;
+        if (gara == null) {
+            return java.util.Optional.ofNullable(kept);
+        }
+        session.removeAttribute(RACE_DRAFT);
+        UUID race = uuid(gara);
+        Draft base = kept != null ? kept : Draft.fresh();
+        return java.util.Optional.of(race == null ? base
+                : new Draft(base.title(), base.entries(), base.weeks(), race.toString(), base.grows()));
     }
 
     /**
@@ -68,8 +126,9 @@ public class SchedulePlanController {
      * partono dall'inizio del piano, che non si sposta. Salvando cambia solo il futuro.
      */
     @GetMapping("/piani/{planId}/modifica")
-    public String edit(@PathVariable UUID planId, @RequestParam(required = false) String aggiungi, Locale locale,
-            Model model, RedirectAttributes redirect) {
+    public String edit(@PathVariable UUID planId, @RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false) String gara, @RequestParam(required = false) String bozza,
+            HttpSession session, Locale locale, Model model, RedirectAttributes redirect) {
         var found = plans.edited(currentUser.get().id(), planId);
         if (found.isEmpty()) {
             redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
@@ -77,9 +136,9 @@ public class SchedulePlanController {
         }
         var plan = found.get();
         Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed
-                : Draft.of(plan.title(), plan.entries(),
+                : back(session, gara, bozza).orElseGet(() -> Draft.of(plan.title(), plan.entries(),
                         plan.forever() ? Draft.FOREVER : plan.weeks() == null ? null : String.valueOf(plan.weeks()),
-                        plan.eventId() == null ? null : plan.eventId().toString(), plan.grows());
+                        plan.eventId() == null ? null : plan.eventId().toString(), plan.grows()));
         return page(draft, planId, plan.startedOn(), plan.pausedWeeks(), aggiungi, locale, model);
     }
 
@@ -92,12 +151,32 @@ public class SchedulePlanController {
         model.addAttribute("draft", draft);
         model.addAttribute("editing", editing);
         model.addAttribute("formAction", editing == null ? NEW : "/piani/" + editing + "/modifica");
-        model.addAttribute("composer", plans.composer(currentUser.get().id(), draft.entriesRead(),
-                draft.weeksAsNumber(), draft.isForever(), uuid(draft.event()), startedOn, pausedWeeks, locale));
+        var composer = plans.composer(currentUser.get().id(), draft.entriesRead(),
+                draft.weeksAsNumber(), draft.isForever(), uuid(draft.event()), startedOn, pausedWeeks, locale);
+        model.addAttribute("composer", composer);
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("mostEntries", SchedulePlanService.MOST_ENTRIES);
-        model.addAttribute("addOpen", aggiungi != null || model.containsAttribute("addError")
-                || Boolean.TRUE.equals(model.getAttribute("addOpen")));
+        boolean raceOpen = Boolean.TRUE.equals(model.getAttribute("raceOpen"));
+        model.addAttribute("addOpen", !raceOpen && (aggiungi != null || model.containsAttribute("addError")
+                || Boolean.TRUE.equals(model.getAttribute("addOpen"))));
+        // Il foglio «Fissa una gara» di questa pagina (24/10): si apre dopo «+ Segna una gara o un test», o con il suo
+        // rifiuto (eventError, dal flash); il modulo dice da dove parte, e la X senza script torna alla pagina con la bozza
+        // (?bozza), che altrimenti ripartirebbe vuota.
+        String base = editing == null ? NEW : "/piani/" + editing + "/modifica";
+        model.addAttribute("eventAdding", raceOpen ? Boolean.TRUE : null);
+        model.addAttribute("eventFrom", editing == null ? EVENT_FROM : EVENT_FROM + ":" + editing);
+        model.addAttribute("eventSheetClose", base + "?bozza=1");
+        // Le discipline delle schede, in pastiglie sopra all'elenco del foglio (24/10, Luca: «deve avere le pillole come per
+        // "le mie schede"»), nell'ordine di «Scegli la scheda». Si apre sulla prima, con la sua prima scheda scelta: lo
+        // scrive il server, e senza script le pastiglie non ci sono e le schede si vedono tutte.
+        java.util.Map<app.hybrx.model.SportType, Long> counts = new java.util.EnumMap<>(app.hybrx.model.SportType.class);
+        composer.library().forEach(schedule -> counts.merge(schedule.sport(), 1L, Long::sum));
+        HistoryFilter sheet = HistoryFilter.of(counts, null);
+        var sheetSport = sheet.chips().isEmpty() ? null : sheet.chips().get(0).sport();
+        model.addAttribute("sheetFilter", sheet);
+        model.addAttribute("sheetSport", sheetSport);
+        model.addAttribute("sheetPick", composer.library().stream().filter(one -> one.sport() == sheetSport)
+                .map(app.hybrx.dto.TrainingPlanView::id).findFirst().orElse(null));
         return "training/plan-schedules-new";
     }
 
@@ -148,7 +227,8 @@ public class SchedulePlanController {
 
     /**
      * I comandi della pagina: {@code aggiungi} mette la scheda scelta nel giorno scelto, {@code togli-N} toglie la
-     * N-esima, {@code apri} riapre la pagina con il foglio (senza script), {@code crea} mette il piano in calendario e
+     * N-esima, {@code apri} riapre la pagina con il foglio (senza script), {@code gara} con il foglio «Fissa una gara»
+     * (mettendo da parte la bozza), {@code crea} mette il piano in calendario e
      * porta alla sua pagina. Ogni altro comando - il «resta» di Invio in un campo - rimanda la pagina com'era: solo
      * {@code crea} scrive.
      */
@@ -161,8 +241,8 @@ public class SchedulePlanController {
             @RequestParam(required = false) String cresce,
             @RequestParam(required = false) String giorno,
             @RequestParam(required = false) String scheda,
-            RedirectAttributes redirect) {
-        return handle(null, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, redirect);
+            HttpSession session, RedirectAttributes redirect) {
+        return handle(null, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, session, redirect);
     }
 
     /** I comandi di «Modifica il piano»: gli stessi, con la durata e la gara, e {@code salva} al posto di {@code crea}. */
@@ -176,12 +256,13 @@ public class SchedulePlanController {
             @RequestParam(required = false) String cresce,
             @RequestParam(required = false) String giorno,
             @RequestParam(required = false) String scheda,
-            RedirectAttributes redirect) {
-        return handle(planId, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, redirect);
+            HttpSession session, RedirectAttributes redirect) {
+        return handle(planId, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, session, redirect);
     }
 
     private String handle(UUID editing, String comando, String titolo, List<String> voce, String settimane,
-            String evento, String cresce, String giorno, String scheda, RedirectAttributes redirect) {
+            String evento, String cresce, String giorno, String scheda, HttpSession session,
+            RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         String base = editing == null ? NEW : "/piani/" + editing + "/modifica";
         List<Entry> entries = new ArrayList<>();
@@ -218,6 +299,14 @@ public class SchedulePlanController {
         }
 
         Draft draft = Draft.of(title, entries, settimane, evento, grows);
+        if ("gara".equals(command)) {
+            // «+ Segna una gara o un test» (24/10): la bozza nella sessione, perche' il foglio della gara salva su
+            // /events e il ritorno (?gara=) la riprende; la pagina torna com'era, con il foglio aperto.
+            session.setAttribute(RACE_DRAFT, draft);
+            redirect.addFlashAttribute("draft", draft);
+            redirect.addFlashAttribute("raceOpen", true);
+            return "redirect:" + base + "#event-sheet";
+        }
         if ("apri".equals(command)) {
             // «+ Aggiungi una scheda a un giorno» senza script: la pagina torna com'era, con il foglio aperto.
             redirect.addFlashAttribute("draft", draft);

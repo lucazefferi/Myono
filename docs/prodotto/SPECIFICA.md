@@ -1863,6 +1863,10 @@ informativo senza vendor lock-in.
 > intero (la corsa sì). INIZIA è appiccicato al fondo di una pagina alta quanto lo schermo, sopra alla barra in basso, nello
 > stesso punto con una scheda o con tante. Il piè di pagina non si vede qui né nelle pagine a schermo intero. Corregge il
 > «fisso sul bordo» del [v4.256] (`docs/DECISIONI.md`, 2026-10-24 (8)).
+> **[v4.264] (2026-10-24)** **«Nuovo piano» senza gare ha «+ Segna una gara o un test»**: apre il foglio «Fissa una gara»
+> tenendo da parte quello che si è scritto, e salvata la gara si torna al piano con lei scelta come obiettivo (anche da
+> «Modifica il piano»). Il foglio «Aggiungi una scheda a un giorno» ha le pastiglie delle discipline, come «Scegli la
+> scheda», e i giorni in maiuscolo, LUN MAR (`docs/DECISIONI.md`, 2026-10-24 (9)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

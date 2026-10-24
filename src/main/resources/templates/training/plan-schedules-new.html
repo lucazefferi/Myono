@@ -13,7 +13,12 @@
 
   IL FOGLIO «Aggiungi una scheda a un giorno» sta dopo il modulo, e i suoi campi gli appartengono per attributo
   (form="schedule-plan"): con lo script si apre sopra la pagina, senza e' il server a mandarlo aperto (comando «apri»,
-  addOpen), nel flusso. Il giorno e la scheda sono radio: il server controlla che la scheda sia dell'atleta.
+  addOpen), nel flusso. Il giorno e la scheda sono radio: il server controlla che la scheda sia dell'atleta. Sopra le schede
+  le pastiglie delle discipline (24/10), che filtrano l'elenco e non partono col modulo; i giorni in maiuscolo.
+
+  SENZA GARE, «+ Segna una gara o un test» (24/10): un comando del modulo («gara») che mette da parte la bozza e riapre la
+  pagina con il foglio «Fissa una gara» (fragments/athlete-events :: eventSheet); salvata la gara si torna qui con lei
+  scelta (?gara=), un rifiuto torna con la bozza (?bozza).
 
   «MODIFICA IL PIANO» (L4) e' questa pagina, riempita con il piano com'e' (editing), con «Salva il piano» al posto di
   «Metti in calendario»: anche la durata e la gara, contate dall'inizio del piano, che non si sposta.
@@ -128,6 +133,13 @@
         </div>
         <p class="muted" th:if="${#lists.isEmpty(composer.races())}" th:text="#{schedulePlan.new.goal.empty}">
             No race or test marked in the coming months: the plan ends after the weeks you chose.</p>
+        <!--/* Senza gare, il modo di segnarne una (24/10, Luca: «se non ci sono gare devi dare la possibilita' di crearla con
+             un collegamento»). Un comando del modulo e non il foglio aperto dallo script: il foglio salva su /events, un
+             altro modulo, e quello che si e' scritto qui il server lo mette da parte prima (comando «gara»). Salvata la
+             gara si torna qui, con lei scelta come obiettivo. */-->
+        <button class="schedule-plan-add" type="submit" name="comando" value="gara" formnovalidate
+                th:if="${#lists.isEmpty(composer.races())}"
+                th:text="#{schedulePlan.new.goal.mark}">+ Mark a race or a test</button>
 
         </th:block>
 
@@ -180,10 +192,26 @@
                     </label>
                 </div>
                 <p class="plan-blocks-label" th:text="#{schedulePlan.add.schedule}">The schedule</p>
+                <!--/* Le discipline, come in «Scegli la scheda» (24/10): filtrano l'elenco qui sotto e non partono con il
+                     modulo (nessun form="schedule-plan"). Da due discipline in su; senza script non ci sono, e le schede si
+                     vedono tutte (app.css). */-->
+                <nav class="programme-kinds sport-chips schedule-plan-sports" th:if="${sheetFilter.shown()}"
+                     th:attr="aria-label=#{live.choice.disciplines}">
+                    <label class="programme-pill sport-chip" th:each="chip : ${sheetFilter.chips()}"
+                           th:with="glyph=${'sport-' + chip.key()}">
+                        <input type="radio" name="disciplina-foglio" data-plan-sheet-sport th:value="${chip.id()}"
+                               th:checked="${chip.sport() == sheetSport}">
+                        <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
+                        <span th:text="#{'live.sport.' + ${chip.key()}}">Gym</span>
+                        <small th:text="${chip.count()}">5</small>
+                    </label>
+                </nav>
                 <div class="schedule-plan-goals" th:unless="${#lists.isEmpty(composer.library())}">
-                    <label class="schedule-plan-goal" th:each="schedule, it : ${composer.library()}">
+                    <label class="schedule-plan-goal" th:each="schedule : ${composer.library()}"
+                           th:classappend="${schedule.sport() == sheetSport} ? 'is-shown'"
+                           th:attr="data-sport=${schedule.sport().id()}">
                         <input type="radio" name="scheda" form="schedule-plan" th:value="${schedule.id()}"
-                               th:checked="${it.first}">
+                               th:checked="${schedule.id() == sheetPick}">
                         <span class="record-ico plan-sport-ico" aria-hidden="true"
                               th:with="glyph=${'sport-' + schedule.sport().name().toLowerCase()}"><span
                               th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
@@ -207,6 +235,10 @@
             </div>
         </div>
     </dialog>
+
+    <!--/* «Fissa una gara» (24/10), dopo «+ Segna una gara o un test»: il foglio di «Gare, eventi e obiettivi», che dice da
+         dove parte (eventFrom) e torna qui. */-->
+    <th:block th:replace="~{fragments/athlete-events :: eventSheet}"></th:block>
 </main>
 </body>
 </html>

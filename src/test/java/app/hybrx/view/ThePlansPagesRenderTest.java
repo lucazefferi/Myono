@@ -304,6 +304,7 @@ class ThePlansPagesRenderTest {
             model.setVariable("mostEntries", 14);
             model.setVariable("addOpen", false);
             model.setVariable("formAction", "/piani/schede/nuovo");
+            sheet(model, null, List.of(LEGS, INTERVALS));
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
@@ -325,6 +326,33 @@ class ThePlansPagesRenderTest {
                 .contains("value=\"aggiungi\"");
         assertThat(html.indexOf("value=\"resta\"")).as("Invio nel titolo non mette niente in calendario")
                 .isLessThan(html.indexOf("value=\"crea\""));
+        assertThat(html).as("con le gare segnate, nessun «+ Segna una gara o un test»")
+                .doesNotContain("value=\"gara\"").doesNotContain("Segna una gara o un test");
+
+        String sheet = TemplatePages.element(html, "id=\"aggiungi\"");
+        assertThat(sheet).as("le discipline, come in «Scegli la scheda» (24/10): Palestra scelta, e non partono col modulo")
+                .containsPattern("<input type=\"radio\" name=\"disciplina-foglio\" data-plan-sheet-sport"
+                        + " value=\"STRENGTH\" checked")
+                .contains(">Palestra<").contains(">Corsa<")
+                .doesNotContain("name=\"disciplina-foglio\" form=");
+        assertThat(sheet).as("la carta di palestra si vede ed e' scelta, quella di corsa aspetta la sua pastiglia")
+                .containsPattern("class=\"schedule-plan-goal is-shown\" data-sport=\"STRENGTH\">\\s*"
+                        + "<input type=\"radio\" name=\"scheda\" form=\"schedule-plan\" value=\"" + LEGS.id() + "\" checked")
+                .containsPattern("class=\"schedule-plan-goal\" data-sport=\"RUNNING\">\\s*"
+                        + "<input type=\"radio\" name=\"scheda\" form=\"schedule-plan\" value=\"" + INTERVALS.id() + "\">");
+    }
+
+    /** Le pastiglie del foglio come le scrive {@code SchedulePlanController.page}: si apre sulla prima disciplina. */
+    private static void sheet(WebContext model, String eventFrom, List<app.hybrx.dto.TrainingPlanView> library) {
+        java.util.Map<SportType, Long> counts = new java.util.EnumMap<>(SportType.class);
+        library.forEach(one -> counts.merge(one.sport(), 1L, Long::sum));
+        List<app.hybrx.controller.HistoryFilter.Chip> chips = counts.entrySet().stream()
+                .map(one -> new app.hybrx.controller.HistoryFilter.Chip(one.getKey(), one.getValue())).toList();
+        model.setVariable("sheetFilter", new app.hybrx.controller.HistoryFilter(chips, null, library.size()));
+        model.setVariable("sheetSport", library.get(0).sport());
+        model.setVariable("sheetPick", library.get(0).id());
+        model.setVariable("eventFrom", eventFrom == null ? "piano" : eventFrom);
+        model.setVariable("eventSheetClose", "/piani/schede/nuovo?bozza=1");
     }
 
     @Test
@@ -345,12 +373,23 @@ class ThePlansPagesRenderTest {
             model.setVariable("addOpen", false);
             model.setVariable("editing", plan);
             model.setVariable("formAction", "/piani/" + plan + "/modifica");
+            sheet(model, "piano:" + plan, List.of(LEGS));
+            model.setVariable("eventSheetClose", "/piani/" + plan + "/modifica?bozza=1");
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html).contains("action=\"/piani/" + plan + "/modifica\"").contains("Modifica il piano")
                 .contains("value=\"salva\"").contains("Salva il piano").contains("href=\"/piani/" + plan + "\"")
                 .as("anche la durata e la gara (Luca, 09/10)").contains("Per quanto").contains("name=\"settimane\"");
+        assertThat(html).as("senza gare, il modo di segnarne una (24/10): un comando del modulo, non lo script")
+                .containsPattern("<button class=\"schedule-plan-add\" type=\"submit\" name=\"comando\" value=\"gara\""
+                        + " formnovalidate>\\+ Segna una gara o un test</button>");
+        String race = TemplatePages.element(html, "id=\"event-sheet\"");
+        assertThat(race).as("il foglio della gara, chiuso, che dice da dove parte e torna qui con la bozza")
+                .doesNotContain(" open=\"open\"").contains("name=\"from\" value=\"piano:" + plan + "\"")
+                .contains("href=\"/piani/" + plan + "/modifica?bozza=1\"");
+        assertThat(TemplatePages.element(html, "id=\"aggiungi\"")).as("una disciplina sola: niente pastiglie")
+                .doesNotContain("data-plan-sheet-sport");
     }
 
     @Test

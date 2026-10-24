@@ -18014,6 +18014,9 @@ h2.home-heading {
 /* I sette giorni su una riga sola: a capo, la domenica restava sola sotto e sembrava un'altra domanda. */
 .schedule-plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 .schedule-plan-days .programme-pill { min-width: 0; padding: 8px 2px; }
+/* I giorni in maiuscolo, LUN MAR (24/10, Luca: «i giorni lun mar ecc devono essere LUN MAR ecc»): dopo la regola comune
+   con le settimane, che il maiuscolo lo toglie. */
+.schedule-plan-days .programme-pill { text-transform: uppercase; }
 .schedule-plan-span { margin: 10px 2px 0; font-size: 14px; }
 .schedule-plan-goals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 /* Nel mock 3 la riga piccola di una gara e' una frase, «sab 7 dicembre · il piano finisce li'», non un'etichetta. */
@@ -18042,6 +18045,15 @@ h2.home-heading {
 .schedule-plan-goal:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .schedule-plan-save { width: 100%; min-height: 54px; margin-top: 22px; }
 .schedule-plan-sheet .schedule-plan-goals { margin-bottom: 8px; }
+/* Le discipline del foglio (24/10, come «Scegli la scheda»): con lo script si vedono le schede della pastiglia scelta,
+   che il server segna is-shown e app.js sposta; senza, le pastiglie non ci sono e le schede si vedono tutte. */
+.schedule-plan-sheet .sport-chips { margin-bottom: 4px; }
+@media (scripting: enabled) {
+  .schedule-plan-sheet .schedule-plan-goal[data-sport]:not(.is-shown) { display: none; }
+}
+@media (scripting: none) {
+  .schedule-plan-sheet .sport-chips { display: none; }
+}
 /* La carta della settimana (mock 4): «SETTIMANA 3 DI 8» nell'accento, «FRA 39 GIORNI» a destra, la barra a trattini
    di tutta l'app sotto, e le date. */
 .schedule-plan-now { padding: 16px; }

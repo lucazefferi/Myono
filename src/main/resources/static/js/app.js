@@ -265,6 +265,29 @@ window.hybrxSchermoAcceso = (function () {
   window.hybrxPagina.quando(apriQuelloMarcato);
 
   /*
+   * Le discipline del foglio «Aggiungi una scheda a un giorno» (24/10, come «Scegli la scheda»): la pastiglia toccata
+   * mostra le sue schede e nasconde le altre (is-shown, app.css). E sceglie la prima delle sue se quella scelta e' di
+   * un'altra disciplina: una scheda spuntata fuori dalla vista partirebbe lei, con «Aggiungi». Ascolto sul documento,
+   * quindi vale anche per il foglio di una pagina arrivata senza ricaricare.
+   */
+  document.addEventListener('change', function (event) {
+    var pastiglia = event.target;
+    if (!pastiglia.matches || !pastiglia.matches('[data-plan-sheet-sport]')) return;
+    var foglio = pastiglia.closest('.schedule-plan-sheet');
+    if (!foglio) return;
+    var prima = null;
+    var scelta = null;
+    Array.prototype.forEach.call(foglio.querySelectorAll('.schedule-plan-goal[data-sport]'), function (carta) {
+      var sua = carta.getAttribute('data-sport') === pastiglia.value;
+      carta.classList.toggle('is-shown', sua);
+      var radio = carta.querySelector('input[name="scheda"]');
+      if (sua && !prima) prima = radio;
+      if (sua && radio && radio.checked) scelta = radio;
+    });
+    if (!scelta && prima) prima.checked = true;
+  });
+
+  /*
    * Premuto il salva: la parola cambia e la spunta compare, come nel check-up e in "aggiorna la
    * scheda" - "quando salvi il bottone salva deve avere la stessa animazione salvataggio e poi
    * spunta".

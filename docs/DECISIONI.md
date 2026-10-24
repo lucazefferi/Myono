@@ -379,6 +379,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (6) — Via la libreria delle schede e il suo riordino; nel menu solo «Le mie schede»
 - 2026-10-24 (7) — Una spunta tolta riapre un esercizio concluso
 - 2026-10-24 (8) — «Scegli la scheda» con la barra in alto e il menu, senza piè di pagina, e INIZIA sempre in fondo
+- 2026-10-24 (9) — «Nuovo piano» senza gare ha «+ Segna una gara o un test», e si torna al piano con la gara scelta; il foglio delle schede ha le discipline e i giorni in maiuscolo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36728,3 +36729,37 @@ Prove: `TheStartPageTest.startStaysAboveTheFooter` (la cascata di `app.css` e `l
 che cresce, il corpo alto quanto lo schermo, la barra in alto larga, il piè di pagina nascosto; vista rossa con
 `position: fixed`), `TheRunStartsFromTodaysCardTest.theChoiceHasTheChromeButNoFooter` (il controller; vista rossa con
 `fullScreen`).
+
+## 2026-10-24 (9) — «Nuovo piano» senza gare ha «+ Segna una gara o un test», e si torna al piano con la gara scelta; il foglio delle schede ha le discipline e i giorni in maiuscolo
+
+Due catture di Luca su «Nuovo piano» (`/piani/schede/nuovo`). Sull'obiettivo, che senza gare diceva solo «Nessuna gara o
+test segnati nei prossimi mesi»: *«Se non ci sono gare devi dare la possibilità di crearla con un collegamento»*. Sul
+foglio «Aggiungi una scheda a un giorno»: *«Qui deve avere le pillole come per "le mie schede" e i nomi dei titoli con
+lettere grandi»*, e i titoli sono *«i giorni lun mar ecc devono essere LUN MAR ecc»*. Dai mock ha scelto il comando
+tratteggiato e il ritorno *«al piano, gara già scelta»*.
+
+**Cosa fa adesso.**
+- **Senza gare, sotto la frase c'è «+ Segna una gara o un test»**, tratteggiato come «+ Aggiungi una scheda a un giorno».
+  È un bottone del modulo del piano (`comando=gara`) e non lo script che apre il foglio: il foglio della gara salva su
+  `/events`, un altro modulo, e quello che si è scritto qui (titolo, schede, durata, carico) andrebbe perso. Il server mette
+  la bozza nella sessione (`SchedulePlanController.RACE_DRAFT`) e rimanda la pagina com'era, con il foglio «Fissa una
+  gara» di «Gare, eventi e obiettivi» aperto.
+- **Salvata la gara si torna al piano** (`from=piano`, o `piano:<id>` da «Modifica il piano»; lo traduce
+  `SchedulePlanController.returnFrom`, mai un indirizzo): `?gara=<id>` riprende la bozza con la gara come obiettivo, e la
+  bozza esce dalla sessione. La domanda «Vuoi collegarlo a un piano?» lì non c'è: è già la risposta. Un rifiuto del foglio
+  (nome vuoto, durata illeggibile, il limite all'ora) riapre il foglio sul piano con la frase (`?bozza`), e la X senza
+  script torna al piano con la bozza.
+- **Il foglio delle schede ha le pastiglie delle discipline**, quelle di «Scegli la scheda» (`.sport-chips`), nel suo
+  ordine e con il numero di schede: si apre sulla prima con la sua prima scheda scelta (lo scrive il server), e cambiando
+  pastiglia lo script mostra le schede di quella e sceglie la prima se quella scelta è rimasta nascosta. Le pastiglie non
+  partono con il modulo. Da due discipline in su; senza script non ci sono, e le schede si vedono tutte.
+- **I giorni del foglio sono in maiuscolo**, LUN MAR MER.
+
+**Non fatto, apposta.** Il comando c'è solo senza gare, come chiesto: con le gare segnate l'obiettivo è la loro lista, e
+una gara in più si segna da «Gare, eventi e obiettivi». Una data segnata da qui che il piano non può avere come obiettivo
+(un intervento, una gara passata o oltre i mesi che la lista mostra) torna al piano senza nessuna gara scelta, come prima.
+
+Prove: `ARaceMarkedFromThePlanKeepsTheDraftTest` (la bozza messa da parte, ripresa con la gara, tenuta dopo un rifiuto, il
+ritorno tradotto), `ARaceMarkedFromThePlanGoesBackToItTest` (`POST /events` torna al piano, e la cascata: giorni in
+maiuscolo, schede nascoste solo con lo script), `ThePlansPagesRenderTest` (il comando, il foglio della gara, le
+pastiglie). Ognuna vista rossa togliendo il pezzo che prova.

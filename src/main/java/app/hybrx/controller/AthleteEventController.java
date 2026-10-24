@@ -72,6 +72,10 @@ public class AthleteEventController {
      * obiettivi», dove una gara di un anno fa non c'è: <i>«se inserisco una gara passata… serve solo per
      * metterla a storico»</i>. Una data che sullo storico non si vedrebbe - futura, di oggi, un intervento -
      * va su «Gare, eventi e obiettivi» come prima, con la domanda «Vuoi collegarlo a un piano?».
+     *
+     * <p><b>Dal piano</b> ({@code from=piano}, o {@code piano:<id>} da «Modifica il piano»; 24/10) si torna al piano, con la
+     * gara appena segnata già scelta come obiettivo ({@code ?gara=}) e la bozza ripresa: la domanda «Vuoi collegarlo a un
+     * piano?» lì è già risposta. Un rifiuto riapre il foglio sul piano ({@code ?bozza}), con la frase dentro.
      */
     @PostMapping("/events")
     public String add(
@@ -90,24 +94,29 @@ public class AthleteEventController {
 
         java.util.UUID userId = currentUser.get().id();
         boolean fromHistory = "storico".equals(from);
+        java.util.Optional<String> plan = SchedulePlanController.returnFrom(from);
         // Prima del salvataggio, perche' e' il salvataggio a scrivere la riga e a mandare la nota al
         // modello per l'embedding - che qui non sta dentro a nessuna domanda gia' contata. Senza, uno
         // script con la sessione chiamava il fornitore senza limite e faceva crescere la tabella
         // senza tetto (scan S-097). Per atleta, come il check-up. Anche lui torna da dove si e'
         // partiti: dallo storico finiva su /programma (critica al piano, R4).
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, java.time.Duration.ofHours(1))) {
-            return addRefused("event.error.tooFast", fromHistory, redirect);
+            return addRefused("event.error.tooFast", fromHistory, plan, redirect);
         }
         EventDuration duration = new EventDuration(expectedHours, expectedMinutes);
         if (!duration.readable()) {
-            return addRefused("event.error.duration", fromHistory, redirect);
+            return addRefused("event.error.duration", fromHistory, plan, redirect);
         }
         EventKind what = EventKind.from(kind);
         var saved = events.add(userId, eventOn, what, title, note,
                 discipline(sport), startsAt, duration.inMinutes());
 
         if (saved.isEmpty()) {
-            return addRefused("event.error.incomplete", fromHistory, redirect);
+            return addRefused("event.error.incomplete", fromHistory, plan, redirect);
+        }
+
+        if (plan.isPresent()) {
+            return "redirect:" + plan.get() + "?gara=" + saved.get();
         }
 
         if (fromHistory && events.belongsToTheHistory(userId, eventOn, what)) {
@@ -140,10 +149,15 @@ public class AthleteEventController {
 
     /**
      * Un foglio d'aggiunta respinto: la frase dentro al foglio, che si riapre da solo, sulla pagina da
-     * cui si è partiti. Sullo storico con {@code ?aggiungi}, perché lì il foglio si apre dall'indirizzo.
+     * cui si è partiti. Sullo storico con {@code ?aggiungi}, perché lì il foglio si apre dall'indirizzo; sul piano con
+     * {@code ?bozza}, che riprende quello che si stava scrivendo.
      */
-    private static String addRefused(String why, boolean fromHistory, RedirectAttributes redirect) {
+    private static String addRefused(String why, boolean fromHistory, java.util.Optional<String> plan,
+            RedirectAttributes redirect) {
         redirect.addFlashAttribute("eventError", why);
+        if (plan.isPresent()) {
+            return "redirect:" + plan.get() + "?bozza=1#event-sheet";
+        }
         return fromHistory ? "redirect:/storico/gare?aggiungi=true#event-sheet" : "redirect:/programma#gare";
     }
 
