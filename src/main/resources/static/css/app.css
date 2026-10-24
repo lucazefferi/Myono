@@ -15243,6 +15243,12 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 44px;
   margin: 0;
 }
+/* CONDIVIDI ACCANTO ALLA X (24/10, Luca: «C'è troppa spazio tra il condividi e la x»): con le tessere da 27 su due
+   colonne da 44 fra le due restavano 17 punti, sulla carta «Ultima sessione» 9. La tessera e il segno di condividi si
+   spostano di otto punti verso la X dentro alla loro colonna: 9 punti, come sulla home, e i bersagli restano due 44 che
+   non si toccano. Anche dove la X non c'e', perche' condividi stia nello stesso punto su ogni riga. */
+.record-tile.history-tile .history-tools .history-share::before,
+.record-tile.history-tile .history-tools .history-share .ico { translate: 8px 0; }
 /* Senza la X, condividi prende anche il suo posto, con il segno dove sta sulle altre righe. */
 .record-tile.history-tile.history-no-x .history-tools .history-share { flex-basis: 88px; width: 88px; padding-right: 44px; }
 /* E la sua tessera (la materia dei segni) sta sotto al segno, nei primi 44: centrata negli 88 era una
@@ -15353,13 +15359,16 @@ button.plan-create-remove-exercise.badge-delete {
    - ogni comando e' una colonna larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un bersaglio piu' grande di un
      44 per 44, come la presa della libreria;
    - la tessera e' da 22, il glifo da 13;
-   - sette punti verso l'interno: i grafici restano dentro al bordo della riga.
+   - sette punti verso l'interno, dodici dal 24/10 (sotto): i grafici restano dentro al bordo della riga.
    Il conto del nome e' in TheLastSessionTakesAFingerTest.
 
    LEGGERMENTE PIU' GRANDI DAL 24/10 (Luca: «migliorare questi 3 bottoni, sia icona che leggermente più grandi», e dai
    mock «le stesse di oggi»): la colonna da 30 a 36, e la tessera e il segno quelli di ogni bottone a icona, 27 e 17
    (erano 22 e 13). Al nome restano 196 punti a 360 invece di 214 (misurati sulla home). */
-.last-session-tools .orb-x { translate: -7px 0; }
+/* Dodici punti e non sette dal 24/10 (Luca: «l'icona per caricare una foto o un file fit nell'allenamento è troppo
+   attaccata al bordo destro, dai un po' di spazio»): la tessera dei grafici con il «+» stava a 6,5 punti dal bordo della
+   riga e il pallino a 2; ora a 11,5, quanto la X dallo stesso bordo nello storico. */
+.last-session-tools .orb-x { translate: -12px 0; }
 .record-tile.last-session-row .last-session-tools .orb-x {
   width: 36px;
   height: auto;
@@ -15398,8 +15407,8 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-block > .session-delete {
   position: absolute;
   top: var(--last-session-x-top);
-  /* -2 e non -5 dal 24/10: con la colonna da 36 il centro dei grafici si e' spostato di tre punti verso l'interno. */
-  right: -2px;
+  /* 3 e non -5 dal 24/10: la colonna da 36 e lo scarto da 12 hanno portato il centro dei grafici otto punti piu' dentro. */
+  right: 3px;
   margin: 0;
   display: block;
   z-index: 1;
@@ -15420,7 +15429,7 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session { --last-session-x-top: -40px; }
 .last-session > .card-eyebrow { padding-right: 38px; }
 .last-session-block.is-card-first { position: static; }
-.last-session-block.is-card-first > .session-delete { top: -23px; right: 2px; }
+.last-session-block.is-card-first > .session-delete { top: -23px; right: 7px; }
 /* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,

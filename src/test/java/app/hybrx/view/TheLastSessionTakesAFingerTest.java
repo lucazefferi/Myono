@@ -296,4 +296,20 @@ class TheLastSessionTakesAFingerTest {
         assertThat(rail == null || rail == 0).as("nessun rientro del binario: %s", rail).isTrue();
         assertThat(value(css, fold, "border-left", Context.PHONE)).isIn(null, "0", "none");
     }
+
+    /**
+     * I comandi a dodici punti dal bordo della riga, non sette (24/10, Luca: <i>«l'icona per caricare una foto o un file fit
+     * nell'allenamento è troppo attaccata al bordo destro, dai un po' di spazio»</i>): la tessera dei grafici con il «+»
+     * stava a 6,5 punti dal bordo e il pallino a 2; misurata nel browser, ora a 11,5 e 7, e la X sopra in colonna.
+     */
+    @Test
+    @DisplayName("i comandi della riga stanno dodici punti dentro al bordo")
+    void theCommandsKeepAwayFromTheEdge() throws IOException {
+        Cascade css = Cascade.app();
+        for (List<El> row : rows()) {
+            for (List<El> command : List.of(share(row), charts(row), plus(row))) {
+                assertThat(value(css, command, "translate", Context.PHONE)).isEqualTo("-12px 0");
+            }
+        }
+    }
 }

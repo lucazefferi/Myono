@@ -319,4 +319,25 @@ class TheHistoryTakesAFingerTest {
             }
         }
     }
+
+    /**
+     * Condividi sta a nove punti dalla X, come i comandi della carta «Ultima sessione» (24/10, Luca: <i>«C'è troppa spazio
+     * tra il condividi e la x»</i>): con le tessere da 27 su due colonne da 44 ne restavano 17. La tessera e il segno si
+     * spostano di otto punti dentro alla loro colonna; i bersagli restano due 44 che non si toccano, e senza la X
+     * condividi sta nello stesso punto.
+     */
+    @Test
+    @DisplayName("condividi si avvicina alla X di otto punti, tessera e segno, senza toccare i bersagli")
+    void shareSitsNextToTheX() throws IOException {
+        Cascade css = Cascade.app();
+        for (Row row : List.of(Row.SHARE_AND_X, Row.SHARE_ONLY)) {
+            List<El> share = row.shareButton();
+            assertThat(css.winner(share, "translate", Context.PHONE, "::before")).as("%s: la tessera", row).isNotNull();
+            assertThat(css.winner(share, "translate", Context.PHONE, "::before").value()).isEqualTo("8px 0");
+            assertThat(value(css, with(share, El.of("svg.ico")), "translate", Context.PHONE)).as("%s: il segno", row)
+                    .isEqualTo("8px 0");
+            assertThat(value(css, share, "translate", Context.PHONE)).as("%s: il bersaglio resta dov'e'", row)
+                    .isIn(null, "none");
+        }
+    }
 }

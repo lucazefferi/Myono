@@ -383,6 +383,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (10) — «Scegli la scheda» ha «Indietro» in alto a sinistra, non la X
 - 2026-10-24 (11) — I comandi di «Ultima sessione» e dello storico allenamenti: le stesse icone, tessera da 28 su tutte e due
 - 2026-10-24 (12) — Tutti i bottoni a icona hanno la tessera da 27 e il segno da 17
+- 2026-10-24 (13) — Condividi a nove punti dalla X nello storico; i comandi di «Ultima sessione» più lontani dal bordo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36824,3 +36825,20 @@ bottone sotto la penna (decisa il 29/09, *«omologa questi due bottoni»*): non 
 
 Prova: `OrbXStyleTest.everyTileIsTwentySeven` (otto segni con la catena vera e la penna: 27 e 17), vista rossa con il 32
 della testata e con il 20 delle righe rimessi; `TheLastSessionTakesAFingerTest` e `TheHistoryTakesAFingerTest` chiedono 27.
+
+## 2026-10-24 (13) — Condividi a nove punti dalla X nello storico; i comandi di «Ultima sessione» più lontani dal bordo
+
+Luca, dopo le tessere da 27: *«C'è troppa spazio tra il condividi e la x, e inoltre l'icona per caricare una foto o un file
+fit nell'allenamento è troppo attaccata al bordo destro, dai un po' di spazio»*. Misurati a 360: nello storico fra le
+due tessere 17 punti (due colonne da 44 con tessere da 27), sulla carta «Ultima sessione» 9; la tessera dei grafici con il
+«+» a 6,5 punti dal bordo della riga e il pallino a 2.
+
+**Cosa fa adesso.**
+- **Nello storico** la tessera e il segno di condividi si spostano di otto punti verso la X, dentro alla loro colonna:
+  fra le due 9 punti, come sulla home. I bersagli restano due 44 che non si toccano; senza la X condividi sta nello
+  stesso punto delle altre righe.
+- **Su «Ultima sessione»** i tre comandi stanno dodici punti dentro (erano sette): l'ultima tessera a 11,5 punti dal
+  bordo, quanto la X dello storico, e il pallino a 7. La X sopra ai grafici si è spostata con loro (centri 302 e 302).
+
+Prove: `TheHistoryTakesAFingerTest.shareSitsNextToTheX`, `TheLastSessionTakesAFingerTest.theCommandsKeepAwayFromTheEdge`,
+viste rosse senza lo spostamento.
