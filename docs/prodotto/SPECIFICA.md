@@ -1859,10 +1859,10 @@ informativo senza vendor lock-in.
 > «Inizia un allenamento»: «Scegli la scheda» la apre «Le mie schede». Sostituisce la libreria del [v4.209] e il
 > riordino delle schede (`docs/DECISIONI.md`, 2026-10-24 (6)). Nello storico una seduta aperta dice «In corso» al posto
 > della cifra (era «Ancora aperto», che schiacciava il nome).
-> **[v4.263] (2026-10-24)** **INIZIA non copre il piè di pagina**: appiccicato al fondo di una pagina alta quanto lo
-> spazio sopra al piè di pagina - sul bordo dello schermo con tante schede, subito sopra al piè di pagina con poche.
-> Corregge il «fisso sul bordo» del [v4.256]; nelle pagine a schermo intero il piè di pagina non tiene il posto della
-> barra in basso (`docs/DECISIONI.md`, 2026-10-24 (8)).
+> **[v4.263] (2026-10-24)** **«Scegli la scheda» ha la barra in alto e il menu, senza piè di pagina**: non è più a schermo
+> intero (la corsa sì). INIZIA è appiccicato al fondo di una pagina alta quanto lo schermo, sopra alla barra in basso, nello
+> stesso punto con una scheda o con tante. Il piè di pagina non si vede qui né nelle pagine a schermo intero. Corregge il
+> «fisso sul bordo» del [v4.256] (`docs/DECISIONI.md`, 2026-10-24 (8)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

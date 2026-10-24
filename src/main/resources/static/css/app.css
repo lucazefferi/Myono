@@ -6125,9 +6125,9 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 body.has-save-float .site-footer {
   padding-bottom: calc(var(--bar-h) + 112px + env(safe-area-inset-bottom, 0px));
 }
-/* Nelle pagine a schermo intero la barra non c'e' (fullScreen, il layout mette is-bare): il pie' di pagina tiene solo i
-   suoi 28 punti e la barretta di casa di iOS (24/10). */
-.site-footer.is-bare { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+/* Nelle pagine a schermo intero e in «Scegli la scheda» il pie' di pagina non si vede (il layout mette is-bare; Luca,
+   24/10: «Il footer non si deve vedere»): la corsa lo copriva gia', e nella scelta stava sotto a INIZIA. */
+.site-footer.is-bare { display: none; }
 
 /*
   ---------- rimosso: html { overscroll-behavior-y: none } ----------

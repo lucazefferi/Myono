@@ -30,8 +30,9 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 - **«Scegli la scheda»** (`/allenamento`, dal 23/10; DECISIONI 2026-10-23 (15)), dalla riga «Inizia un allenamento», la
   prima del foglio «Aggiungi attività» della home, dal bottone grande «Inizia un allenamento» della home e dal menu. È la
   soluzione A del mock di Luca (`docs/lavoro/mock-mobile/inizia/`), al posto di «Che allenamento fai?» e delle pagine a cui
-  portava («Che disciplina fai?», `/allenamento/disciplina`, e le schede di uno sport, `/plans?sport=`), tolte. A schermo
-  intero, con la X in alto che torna alla home:
+  portava («Che disciplina fai?», `/allenamento/disciplina`, e le schede di uno sport, `/plans?sport=`), tolte. Con la X in
+  alto che torna alla home; dal 24/10 con la barra in alto (il logo, il menu) e quella in basso, senza piè di pagina (era a
+  schermo intero):
   - in cima **«In programma oggi»**, la prima seduta di oggi ancora da fare che non è un riposo, con la foto della
     disciplina come la carta della home;
   - **le discipline in pastiglie** che scorrono di lato, con il numero delle schede: tutte quelle delle schede, e la bici

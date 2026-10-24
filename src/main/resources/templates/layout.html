@@ -99,13 +99,15 @@
 */-->
 <!--/*
   chrome: la cornice di un atleta che e' entrato - la barra in alto, il cassetto, gli avvisi e la barra in basso. Non sulle
-  pagine a schermo intero (fullScreen: la scelta dell'allenamento e la corsa dal vivo, LiveWorkoutController, 10/10), come
+  pagine a schermo intero (fullScreen: la corsa dal vivo e le ripetute, LiveWorkoutController, 10/10; la scelta dell'allenamento
+  lo e' stata fino al 24/10), come
   nei mock: un tocco sulla barra mentre si corre porterebbe via la pagina che sta misurando. Si esce con la X della pagina,
-  o con STOP e il riepilogo. Il pie' di pagina resta su ogni pagina (BottomBarTest), e sulla corsa lo copre la pagina.
+  o con STOP e il riepilogo. Il pie' di pagina c'e' nel markup di ogni pagina (BottomBarTest), e qui non si vede (is-bare,
+  24/10: «Il footer non si deve vedere»).
 */-->
 <body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null"
       th:with="chrome=${#authorization.expression('isAuthenticated()') and fullScreen == null}"
-      th:classappend="${chrome or fullScreen != null} ? null : 'no-chrome'">
+      th:classappend="${(chrome or fullScreen != null ? '' : 'no-chrome') + (footerHidden == true ? ' fills-the-screen' : '')}">
 <!--/*
   The menu's open/closed state.
 
@@ -647,9 +649,10 @@
   information, and saying plainly where it lives - and that it is theirs to take
   or delete - is part of earning that (spec §7.12).
 */-->
-<!--/* Nelle pagine a schermo intero (fullScreen) non c'e' la barra in basso, e il pie' di pagina non le tiene il posto
-     (is-bare, 24/10: sotto a «Scegli la scheda» restavano cento punti vuoti). */-->
-<footer class="site-footer" th:classappend="${fullScreen != null} ? 'is-bare'">
+<!--/* Nelle pagine a schermo intero (fullScreen) e dove la pagina lo chiede (footerHidden: «Scegli la scheda», con INIZIA in
+     fondo) il pie' di pagina non si vede (is-bare; Luca, 24/10: «Il footer non si deve vedere»): c'e' nel markup, come su
+     ogni pagina, e il foglio di stile lo nasconde. */-->
+<footer class="site-footer" th:classappend="${fullScreen != null or footerHidden == true} ? 'is-bare'">
     <div class="footer-inner">
         <div class="footer-brand">
             <!--/*

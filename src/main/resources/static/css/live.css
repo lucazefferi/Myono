@@ -253,27 +253,32 @@ button.live-stop-line {
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
 .start-new .ico { display: block; width: 18px; height: 18px; }
 
-/* INIZIA in fondo, come nel mock: dice cosa parte, e sotto i suoi conti. Due richieste di Luca, tutte e due del 24/10:
-   «Il bottone inizia a seconda del numero di schede quando cambio categoria sale o scende, deve rimanere sempre in basso»,
-   e poi, con INIZIA fisso sopra al pie' di pagina: «Deve stare sopra al footer se non ci sono schede, se ci sono schede
-   deve stare in fondo». Quindi APPICCICATO al fondo, e la pagina e' alta almeno quanto lo schermo: il corpo e' una colonna,
-   la pagina prende tutto lo spazio sopra al pie' di pagina e INIZIA sta in fondo a lei (margin-top: auto). Con poche schede
-   e' subito sopra al pie' di pagina, sempre nello stesso punto; con tante resta sul bordo dello schermo, e in fondo si
-   ferma sopra al pie' di pagina invece di coprirlo. Fisso (position: fixed) copriva il pie' di pagina, e appiccicato senza
-   la colonna saliva e scendeva con le schede. Il fondo sfumato copre le carte che gli passano sotto, da bordo a bordo
-   della colonna (i 16 punti di margine della pagina). */
-body:has(> main.app-shell.start) {
+/* INIZIA in fondo, come nel mock: dice cosa parte, e sotto i suoi conti. Tre richieste di Luca, tutte del 24/10: «Il
+   bottone inizia a seconda del numero di schede quando cambio categoria sale o scende, deve rimanere sempre in basso»;
+   poi, con INIZIA fisso sopra al pie' di pagina, «Deve stare sopra al footer se non ci sono schede, se ci sono schede deve
+   stare in fondo»; «Il footer non si deve vedere» (.site-footer.is-bare, app.css); e «deve esserci l'header con il logo e il
+   menù» (la cornice di ogni pagina, non piu' lo schermo intero). Quindi APPICCICATO al fondo di una
+   pagina che prende tutto lo spazio sotto alla barra in alto e agli avvisi: il corpo e' una colonna (fills-the-screen, dal
+   layout, solo dove il pie' di pagina non c'e'), la pagina cresce, e INIZIA sta in fondo a lei (margin-top: auto). Con
+   poche schede e' sul bordo perche' li' finisce la pagina; con tante resta sul bordo finche' la pagina non finisce con lui. Con poche schede e' sul bordo dello schermo perche' li' finisce la pagina; con tante resta sul
+   bordo mentre le carte scorrono, e la pagina finisce con lui. Fisso (position: fixed) copriva il pie' di pagina, e
+   appiccicato senza la colonna saliva e scendeva con le schede. Il fondo sfumato copre le carte che gli passano sotto, da
+   bordo a bordo della colonna (i 16 punti di margine della pagina). */
+body.fills-the-screen {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
 }
+/* In una colonna un margine automatico vince sullo stiramento: la barra in alto, gli avvisi e la pagina si stringevano alla
+   misura del loro contenuto. Larghi quanto lo schermo, e la pagina resta centrata dal suo max-width. */
+body.fills-the-screen > nav.top,
+body.fills-the-screen > .setup-banners,
+body.fills-the-screen > main.app-shell { box-sizing: border-box; width: 100%; }
 main.app-shell.start {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
-  box-sizing: border-box;
-  width: 100%;
   padding-bottom: 0;
 }
 .start > .start-form { display: flex; flex: 1 0 auto; flex-direction: column; }
@@ -282,8 +287,11 @@ main.app-shell.start {
   bottom: 0;
   z-index: 5;
   margin: auto -16px 0;
-  padding: 26px 16px calc(14px + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--bg) 34%);
+  /* Sotto INIZIA c'e' la barra in basso, con il menu (24/10: la scelta ha la cornice di ogni pagina): il fondo sfumato
+     arriva al bordo dello schermo e copre le carte che passano sotto, e INIZIA sta 30 punti sopra alla barra, come gli
+     altri comandi fermi sopra di lei. */
+  padding: 26px 16px calc(var(--bar-h) + 30px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, transparent, var(--bg) 18%);
 }
 .start-go-name {
   min-width: 0;

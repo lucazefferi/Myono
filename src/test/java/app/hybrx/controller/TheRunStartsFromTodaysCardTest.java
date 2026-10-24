@@ -117,6 +117,30 @@ class TheRunStartsFromTodaysCardTest {
         }
     }
 
+    /**
+     * Luca, 24/10: <i>«Il footer non si deve vedere»</i> e <i>«deve esserci l'header con il logo e il menù»</i>. La scelta
+     * ha la cornice di ogni pagina (non e' piu' a schermo intero) e nasconde il pie' di pagina.
+     */
+    @Test
+    @DisplayName("«Scegli la scheda» ha la barra in alto e il menu, e niente pie' di pagina")
+    void theChoiceHasTheChromeButNoFooter() {
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(UUID.randomUUID(), "a@b.c", "A", Role.USER));
+        CurrentAthlete athlete = mock(CurrentAthlete.class);
+        when(athlete.now()).thenReturn(new AthleteNow(java.time.ZoneId.of("Europe/Rome"), LocalDate.of(2026, 10, 24),
+                java.time.LocalTime.of(9, 0)));
+        LiveWorkoutController controller = new LiveWorkoutController(current, athlete, mock(PlannedSessionService.class),
+                mock(LiveWorkoutService.class), mock(app.hybrx.service.TrainingPlanService.class),
+                mock(app.hybrx.service.WorkoutSessionService.class), mock(RateLimiter.class),
+                mock(app.hybrx.service.HealthConsentService.class));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        assertThat(controller.choose(null, model)).isEqualTo("training/start");
+        assertThat(model).as("la cornice di ogni pagina: la barra in alto, il menu, la barra in basso")
+                .doesNotContainKey("fullScreen");
+        assertThat(model.get("footerHidden")).isEqualTo(true);
+    }
+
     /** Luca, 24/10: «Metterei modifica di fianco il bottone start». */
     @Test
     @DisplayName("«Modifica» accanto a INIZIA apre la scheda scelta; l'attivita' libera, o un valore storto, torna alla scelta")

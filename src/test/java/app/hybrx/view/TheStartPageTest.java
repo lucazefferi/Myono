@@ -58,7 +58,7 @@ class TheStartPageTest {
 
     private static String page(StartChoice choice, PlannedSessionView today, Map<String, Object> more) {
         Map<String, Object> model = new HashMap<>(more);
-        model.put("fullScreen", true);
+        model.put("footerHidden", true);
         model.put("draftOwner", "0123456789abcdef0123456789abcdef");
         model.put("todaySession", today);
         model.put("todayPhoto", today == null ? null : "gym");
@@ -208,11 +208,12 @@ class TheStartPageTest {
 
     /**
      * Luca, 24/10, con INIZIA fisso sopra al pie' di pagina: <i>«Deve stare sopra al footer se non ci sono schede, se ci
-     * sono schede deve stare in fondo»</i>. Appiccicato al fondo, in fondo a una pagina che prende tutto lo spazio sopra
-     * al pie' di pagina; fisso, copriva il pie' di pagina. Chiesto alla cascata dei due fogli, nell'ordine della pagina.
+     * sono schede deve stare in fondo»</i>, e poi <i>«Il footer non si deve vedere»</i>. Appiccicato al fondo, in fondo a
+     * una pagina alta quanto lo schermo; fisso, copriva il pie' di pagina. Chiesto alla cascata dei due fogli, nell'ordine
+     * della pagina.
      */
     @Test
-    @DisplayName("INIZIA e' appiccicato al fondo di una pagina alta quanto lo schermo, e non copre il pie' di pagina")
+    @DisplayName("INIZIA e' appiccicato al fondo di una pagina alta quanto lo schermo, e il pie' di pagina non si vede")
     void startStaysAboveTheFooter() throws java.io.IOException {
         StringBuilder sheets = new StringBuilder();
         for (String sheet : List.of("app.css", "live.css")) {
@@ -220,7 +221,7 @@ class TheStartPageTest {
                     java.nio.charset.StandardCharsets.UTF_8));
         }
         Cascade css = Cascade.ofText(sheets.toString());
-        List<Cascade.El> page = Cascade.chain("html", "body", "main.app-shell.live-shell.start");
+        List<Cascade.El> page = Cascade.chain("html", "body.fills-the-screen", "main.app-shell.live-shell.start");
         List<Cascade.El> form = new java.util.ArrayList<>(page);
         form.add(Cascade.El.of("form.start-form"));
         List<Cascade.El> foot = new java.util.ArrayList<>(form);
@@ -230,10 +231,14 @@ class TheStartPageTest {
         assertThat(css.winner(foot, "bottom", phone).value()).isEqualTo("0");
         assertThat(css.winner(foot, "margin", phone).value()).as("in fondo alla pagina").startsWith("auto");
         assertThat(css.winner(page, "display", phone).value()).isEqualTo("flex");
-        assertThat(css.winner(page, "flex", phone).value()).as("la pagina prende lo spazio sopra al pie' di pagina")
+        assertThat(css.winner(page, "flex", phone).value()).as("la pagina prende lo spazio sotto alla barra in alto")
                 .isEqualTo("1 0 auto");
+        assertThat(css.winner(Cascade.chain("html", "body.fills-the-screen"), "min-height", phone).value())
+                .as("il corpo e' alto almeno quanto lo schermo").isEqualTo("100dvh");
+        assertThat(css.winner(Cascade.chain("html", "body.fills-the-screen", "nav.top"), "width", phone).value())
+                .as("la barra in alto non si stringe nella colonna").isEqualTo("100%");
         assertThat(css.winner(form, "flex", phone).value()).isEqualTo("1 0 auto");
-        assertThat(css.winner(Cascade.chain("html", "body", "footer.site-footer.is-bare"), "padding-bottom", phone).value())
-                .as("senza la barra in basso, il pie' di pagina non le tiene il posto").doesNotContain("--bar-h");
+        assertThat(css.winner(Cascade.chain("html", "body", "footer.site-footer.is-bare"), "display", phone).value())
+                .as("il pie' di pagina non si vede").isEqualTo("none");
     }
 }

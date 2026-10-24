@@ -147,7 +147,9 @@ public class LiveWorkoutController {
         PlannedSessionView today = planned.plannedFor(userId, now.today()).stream()
                 .filter(PlannedSessionView::isOpen).filter(session -> session.kind() != SessionKind.REST)
                 .findFirst().orElse(null);
-        model.addAttribute("fullScreen", true);
+        // Con la cornice di ogni pagina, la barra in alto con il logo e il menu (Luca, 24/10: «deve esserci l'header con il
+        // logo e il menù»; era a schermo intero come la corsa), ma senza il pie' di pagina: «Il footer non si deve vedere».
+        model.addAttribute("footerHidden", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("todaySession", today);
         // Con il GPS spento in «I tuoi consensi» l'attivita' libera misura solo il tempo, e la sua carta lo dice.

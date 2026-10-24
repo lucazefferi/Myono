@@ -378,7 +378,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (5) — «Scegli la scheda»: la penna accanto a INIZIA, non su ogni carta
 - 2026-10-24 (6) — Via la libreria delle schede e il suo riordino; nel menu solo «Le mie schede»
 - 2026-10-24 (7) — Una spunta tolta riapre un esercizio concluso
-- 2026-10-24 (8) — INIZIA non copre il piè di pagina: in fondo allo schermo, o subito sopra al piè di pagina
+- 2026-10-24 (8) — «Scegli la scheda» con la barra in alto e il menu, senza piè di pagina, e INIZIA sempre in fondo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36701,25 +36701,30 @@ Prove: `AConcludedExerciseIsReadOnlyTest.anUntickReopens` (vista rossa senza la 
 (le spunte accese sulla carta conclusa), `AConcludedExerciseStaysConcludedIT` (sul database: la spunta tolta, la
 conclusione azzerata, i numeri invariati).
 
-## 2026-10-24 (8) — INIZIA non copre il piè di pagina: in fondo allo schermo, o subito sopra al piè di pagina
+## 2026-10-24 (8) — «Scegli la scheda» con la barra in alto e il menu, senza piè di pagina, e INIZIA sempre in fondo
 
-Luca, con la cattura di «Scegli la scheda» su Camminata (una scheda) e INIZIA disegnato sopra al piè di pagina: *«Deve
-stare sopra al footer se non ci sono schede, se ci sono schede deve stare in fondo»*. Corregge il 2026-10-24 (1), che
-l'aveva reso fisso sul bordo dello schermo (*«deve rimanere sempre in basso»*): fisso, con poche schede la pagina finiva
-prima dello schermo e INIZIA copriva il piè di pagina.
+Tre messaggi di Luca in fila, con le catture di «Scegli la scheda» dopo il 2026-10-24 (1), che aveva reso INIZIA fisso sul
+bordo dello schermo: con poche schede la pagina finiva prima dello schermo e INIZIA copriva il piè di pagina. *«Deve stare
+sopra al footer se non ci sono schede, se ci sono schede deve stare in fondo»*, poi *«Il footer non si deve vedere»*, e
+*«E poi deve esserci l'header con il logo e il menù»*.
 
-**Cosa fa adesso.** INIZIA è **appiccicato** al fondo (`position: sticky`) e sta in fondo alla pagina, che prende tutto
-lo spazio sopra al piè di pagina: il corpo è una colonna, la pagina e il modulo crescono (`flex: 1 0 auto`), INIZIA ha
-`margin-top: auto`. Con tante schede resta sul bordo dello schermo, e in fondo si ferma sopra al piè di pagina; con poche
-sta subito sopra al piè di pagina, sempre nello stesso punto per lo stesso telefono. Misurato a 360×740 e 412×915, con 1 e
-con 7 schede: mai sopra al piè di pagina, niente scorrimento orizzontale.
+**Cosa fa adesso.**
+- **La pagina non è più a schermo intero**: ha la barra in alto con il logo, il colore e il profilo, gli avvisi, il menu e
+  la barra in basso, come ogni pagina (`LiveWorkoutController.choose` non mette più `fullScreen`). La X della pagina resta.
+- **Il piè di pagina non si vede** (`footerHidden`): c'è nel markup, come su ogni pagina, e `.site-footer.is-bare` lo
+  nasconde; anche nella corsa e nelle ripetute dal vivo, dove la pagina lo copriva già.
+- **INIZIA è appiccicato al fondo** (`position: sticky`) di una pagina che prende tutto lo spazio sotto alla barra in alto
+  e agli avvisi: il corpo è una colonna (`fills-the-screen`, dal layout), la pagina cresce e INIZIA ha `margin-top: auto`.
+  Sta 30 punti sopra alla barra in basso, come gli altri comandi fermi sopra di lei, e il suo fondo sfumato copre le carte
+  fino al bordo. Misurato a 360×740 e 412×915, con una scheda e con sette, all'apertura e scorso in fondo: sempre nello
+  stesso punto, il dito lo prende, niente scorrimento orizzontale né a vuoto.
 
-**E il piè di pagina delle pagine a schermo intero** (`fullScreen`) non tiene più il posto della barra in basso, che lì
-non c'è (`.site-footer.is-bare`): sotto a «Scegli la scheda» restavano 70 punti vuoti.
+**Provato e scartato nello stesso giro.** Il corpo a colonna con `:has()` sul `<main>`: in una colonna un margine
+automatico vince sullo stiramento, e la barra in alto si stringeva alla misura del suo contenuto; ora la classe la mette
+il layout, e la barra, gli avvisi e la pagina sono larghi quanto lo schermo. E la pagina alta quanto lo schermo da sola,
+senza la colonna: con la barra in alto e un avviso sopra, scorreva di duecento punti vuoti.
 
-**Non fatto, di proposito.** Con il piè di pagina alto 254 punti, con poche schede INIZIA sta a metà dello schermo dei
-telefoni piccoli: è quello che la richiesta chiede (sopra al piè di pagina). Accorciare il piè di pagina su questa pagina
-è un'altra domanda.
-
-Prove: `TheStartPageTest.startStaysAboveTheFooter` (la cascata di `app.css` e `live.css`: appiccicato, in fondo, la
-pagina che cresce, il piè di pagina senza la barra; vista rossa con `position: fixed`).
+Prove: `TheStartPageTest.startStaysAboveTheFooter` (la cascata di `app.css` e `live.css`: appiccicato, in fondo, la pagina
+che cresce, il corpo alto quanto lo schermo, la barra in alto larga, il piè di pagina nascosto; vista rossa con
+`position: fixed`), `TheRunStartsFromTodaysCardTest.theChoiceHasTheChromeButNoFooter` (il controller; vista rossa con
+`fullScreen`).
