@@ -98,9 +98,11 @@
                         <span class="start-card-name"><span class="start-card-ico"><span
                               th:replace="~{fragments/icons :: icon('compass')}"></span></span><span data-start-name
                               th:text="#{'live.choice.free.' + ${sport}}">Free run</span></span>
-                        <span class="start-card-meta" data-start-meta th:text="#{live.choice.free.meta}">No schedule · with GPS</span>
+                        <span class="start-card-meta" data-start-meta
+                              th:text="${gpsOff == true} ? #{live.choice.free.metaOff} : #{live.choice.free.meta}">No schedule · with GPS</span>
                         <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><span
-                              th:text="${discipline.sport().name() == 'CYCLING'} ? #{live.choice.free.speed} : #{live.choice.free.pace}">Time, distance and pace</span></span>
+                              th:text="${gpsOff == true} ? #{live.choice.free.timeOnly}
+                                       : (${discipline.sport().name() == 'CYCLING'} ? #{live.choice.free.speed} : #{live.choice.free.pace})">Time, distance and pace</span></span>
                     </span>
                     <span class="start-radio" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
                 </label>
@@ -146,7 +148,7 @@
             </button>
             <p class="start-foot-sub" data-start-sub><th:block th:if="${plan != null}"><th:block
                th:replace="~{fragments/plan-blocks :: sums(${plan.plan()})}">6 exercises · 18 sets</th:block></th:block><th:block
-               th:if="${free}" th:text="#{live.choice.free.meta}">No schedule · with GPS</th:block></p>
+               th:if="${free}" th:text="${gpsOff == true} ? #{live.choice.free.metaOff} : #{live.choice.free.meta}">No schedule · with GPS</th:block></p>
         </div>
     </form>
 

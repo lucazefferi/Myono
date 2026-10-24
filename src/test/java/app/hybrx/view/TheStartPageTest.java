@@ -124,6 +124,21 @@ class TheStartPageTest {
                 .doesNotContain("name=\"scelta\"");
     }
 
+    /**
+     * Con il GPS spento in «I tuoi consensi» (23/10) la corsa misura solo il tempo: la carta dell'attivita' libera e INIZIA
+     * non promettono il GPS.
+     */
+    @Test
+    @DisplayName("col GPS spento in «I tuoi consensi» la corsa libera dice che misura solo il tempo")
+    void theFreeRunWithTheGpsOff() {
+        StartChoice choice = StartChoice.of(List.of(), Map.of(), NOW, null, "RUNNING");
+        String page = page(choice, null, Map.of("gpsOff", true));
+        String run = TemplatePages.element(page, "data-start-panel=\"RUNNING\"");
+        assertThat(run).contains("Senza scheda · GPS spento").contains("Solo il tempo: i km li scrivi alla fine")
+                .doesNotContain("col GPS").doesNotContain("Tempo, distanza e passo");
+        assertThat(TemplatePages.element(page, "class=\"live-foot\"")).contains("GPS spento").doesNotContain("col GPS");
+    }
+
     @Test
     @DisplayName("senza niente da far partire INIZIA e' spento; «hai gia' un allenamento in corso» dice quale e porta li'")
     void nothingToStartAndAWorkoutAlreadyOpen() {

@@ -27,7 +27,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 
 ### Per chi si allena
 
-- **«Scegli la scheda»** (`/allenamento`, dal 23/10; DECISIONI 2026-10-23 (12)), dalla riga «Inizia un allenamento», la
+- **«Scegli la scheda»** (`/allenamento`, dal 23/10; DECISIONI 2026-10-23 (15)), dalla riga «Inizia un allenamento», la
   prima del foglio «Aggiungi attività» della home, dal bottone grande «Inizia un allenamento» della home e dal menu. È la
   soluzione A del mock di Luca (`docs/lavoro/mock-mobile/inizia/`), al posto di «Che allenamento fai?» e delle pagine a cui
   portava («Che disciplina fai?», `/allenamento/disciplina`, e le schede di uno sport, `/plans?sport=`), tolte. A schermo
@@ -41,7 +41,8 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   - **le schede di quella disciplina**, da scegliere con un tocco: il nome, i conti senza lo sport («6 esercizi · 18
     serie», «6 km · ~28 min») e «Ultima volta 8 giorni fa» (o «Mai fatta»), dalla seduta finita più recente di quella
     scheda, nel giorno dell'atleta. Nelle discipline col GPS (corsa, trail, bici, camminata, trekking) la prima carta è
-    **l'attività libera**, «Corsa libera · Senza scheda · col GPS». In fondo «+ Nuova scheda di …»; una disciplina senza
+    **l'attività libera**, «Corsa libera · Senza scheda · col GPS» (col GPS spento in «I tuoi consensi»: «GPS spento ·
+    Solo il tempo: i km li scrivi alla fine»). In fondo «+ Nuova scheda di …»; una disciplina senza
     schede né GPS dice di crearne una;
   - **già scelta**: la scheda della seduta di oggi (segno «Oggi»); se no, in una disciplina col GPS, l'attività libera;
     se no **quella che tocca a lei**, la fatta meno di recente - mai fatta prima di tutte, a pari merito la prima della

@@ -370,7 +370,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
 - 2026-10-21 (3) — «Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio concluso non si tocca più
 - 2026-10-21 (4) — «Termina allenamento» passa subito al riepilogo: le carte chiuse, il totale dei kg, il trend di oggi
-- 2026-10-23 (12) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
+- 2026-10-23 (15) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36418,7 +36418,7 @@ Aggiunge un modo di ritirare, non chiede niente di nuovo: chi aveva accettato la
 `ASwitchedOffReadingIsNotWrittenTest`, `TheConsentsPageTest`, le due prove nuove di `mobile/tests` (le letture spente e il
 GPS spento), viste rosse togliendo la correzione; `TheConsentSwitchesIT` sul database.
 
-## 2026-10-23 (12) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
+## 2026-10-23 (15) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
 
 Luca, con le catture di «Che allenamento fai?» e di «Le tue schede»: *«Attualmente il flusso di creazione allenamenti è
 molto confusionario, voglio che inizia un allenamento ti porti direttamente su [le tue schede], che però deve essere
@@ -36461,6 +36461,10 @@ del radio è il cerchio con la spunta del mock.
 nome scritto dal server diventerebbe falso al primo tocco su un'altra carta. La pastiglia aperta è la prima della fila,
 invece di far scorrere la fila fino a lei: una fila che scorre nasce sul primo figlio, e rimetterla al posto giusto sarebbe
 uno script che misura.
+
+**Col GPS spento in «I tuoi consensi»** (arrivato su `main` lo stesso giorno, 2026-10-23 (14)) la corsa misura solo il
+tempo: la carta dell'attività libera dice «Senza scheda · GPS spento · Solo il tempo: i km li scrivi alla fine», e non
+promette il GPS (`TheStartPageTest`).
 
 **Il carosello, tolto.** Il mock aveva una seconda forma, B: una scheda grande alla volta da sfogliare di lato, con la
 foto e i primi esercizi. Luca ha scelto la A, e il 24/10 della B ha detto *«Toglilo»*: le sue schermate e le sue regole

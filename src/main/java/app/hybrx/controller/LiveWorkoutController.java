@@ -150,6 +150,8 @@ public class LiveWorkoutController {
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("todaySession", today);
+        // Con il GPS spento in «I tuoi consensi» l'attivita' libera misura solo il tempo, e la sua carta lo dice.
+        model.addAttribute("gpsOff", consents.locationOff(userId));
         model.addAttribute("choice", StartChoice.of(plans.library(userId), sessions.lastDoneByPlan(userId), now, today,
                 sport));
         if (today != null) {
