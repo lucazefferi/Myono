@@ -58,14 +58,9 @@ class TheLastSessionTakesAFingerTest {
         return with(tools(row), El.of("a.orb-x.last-session-charts"));
     }
 
-    /** I grafici con il «+», l'ultimo a destra (13/10): apre il caricamento. */
-    private static List<El> plus(List<El> row) {
-        return with(tools(row), El.of("a.orb-x.last-session-charts.has-data-plus").at(false, true));
-    }
-
-    /** La X e' sorella della riga, nel blocco dell'allenamento (13/10): sopra alla riga, non nella colonna dei comandi. */
+    /** La X e' l'ultimo comando della colonna dal 24/10 (mock A): un modulo, dopo condividi e i grafici. */
     private static List<El> form(List<El> row) {
-        return with(row.subList(0, row.size() - 1), El.of("form.session-delete").at(false, true));
+        return with(tools(row), El.of("form.session-delete").at(false, true));
     }
 
     private static List<El> x(List<El> row) {
@@ -147,7 +142,7 @@ class TheLastSessionTakesAFingerTest {
                 assertThat(value(css, tools(row), "align-items", context))
                         .as("e stende i comandi per tutta l'altezza").isEqualTo("stretch");
 
-                List<List<El>> commands = new ArrayList<>(List.of(charts(row), plus(row)));
+                List<List<El>> commands = new ArrayList<>(List.of(charts(row), x(row)));
                 if (context.script()) {
                     commands.add(0, share(row));
                 }
@@ -177,26 +172,43 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>La X sta sopra ai grafici</b> (13/10, mock A): fuori dalla riga, posata sopra di lei - nell'angolo della carta, sopra all'occhiello,
-     * per il primo allenamento della carta, sulla riga vuota sopra alla sua per gli altri - con un bersaglio da 44 e la
-     * tessera da 22 come i comandi sotto. Che sia in colonna con i grafici lo dice la misura nel browser (DECISIONI
-     * 2026-10-13 (9)); qui la cascata tiene la forma.
+     * <b>La X e' l'ultimo comando della riga</b> (24/10, mock A di Luca: la X scende dall'angolo al posto dei grafici con il
+     * «+»). Dal 13/10 stava sopra alla riga, posata nell'angolo della carta. Ora e' un modulo nella colonna, steso per
+     * l'altezza della riga, con la colonna e la tessera dei grafici accanto: equidistante, come Luca l'ha voluta il 13/10.
      */
     @Test
-    @DisplayName("la X sta sopra alla riga, da 44, con la tessera dei comandi sotto")
-    void theXSitsAboveTheCharts() throws IOException {
+    @DisplayName("la X e' l'ultimo comando della riga, con la colonna e la tessera degli altri")
+    void theXIsTheLastCommand() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
             for (List<El> row : rows()) {
-                assertThat(value(css, form(row), "position", context)).as("posata sopra alla riga").isEqualTo("absolute");
-                assertThat(px(css, x(row), "min-width", context)).isGreaterThanOrEqualTo(44);
-                assertThat(px(css, x(row), "min-height", context)).isGreaterThanOrEqualTo(44);
+                assertThat(value(css, form(row), "position", context)).as("nel flusso della colonna, non posata sopra")
+                        .isIn(null, "static");
+                assertThat(value(css, form(row), "display", context)).as("il modulo si stende").isEqualTo("flex");
+                assertThat(basis(css, x(row), context)).isEqualTo(basis(css, charts(row), context));
+                assertThat(px(css, x(row), "min-height", context)).isEqualTo(px(css, charts(row), "min-height", context));
                 assertThat(Cascade.px(css.winner(x(row), "width", context, "::before"))).as("la tessera della X")
-                        .isEqualTo(Cascade.px(css.winner(plus(row), "width", context, "::before")));
+                        .isEqualTo(Cascade.px(css.winner(charts(row), "width", context, "::before")));
             }
-            List<El> first = with(CARD, El.of("div.last-session-block.is-card-first"));
-            assertThat(value(css, first, "position", context))
-                    .as("il primo della carta lascia misurare la X dalla carta, nel suo angolo").isEqualTo("static");
+        }
+    }
+
+    /**
+     * <b>«Carica foto o file .FIT» sotto alle caselle</b> (24/10, mock A): era l'icona dei grafici con il «+», l'ultima della
+     * riga e attaccata al bordo (<i>«troppo attaccata al bordo destro»</i>). Tratteggiato come «+ Aggiungi una scheda a un
+     * giorno», a tutta larghezza, senza la faccia dei bottoni: un comando che aggiunge, non il comando della pagina.
+     */
+    @Test
+    @DisplayName("«Carica foto o file .FIT» e' un tratteggiato a tutta larghezza sotto alle caselle")
+    void theUploadIsADashedCommand() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> load = with(with(CARD, El.of("div.last-session-block")), El.of("a.last-session-load").at(false, true));
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            assertThat(value(css, load, "border", context)).isEqualTo("1.5px dashed var(--line)");
+            assertThat(value(css, load, "width", context)).isEqualTo("100%");
+            assertThat(value(css, load, "display", context)).isEqualTo("flex");
+            assertThat(value(css, load, "box-shadow", context)).isEqualTo("none");
+            assertThat(px(css, load, "min-height", context)).isGreaterThanOrEqualTo(44);
         }
     }
 
@@ -227,7 +239,7 @@ class TheLastSessionTakesAFingerTest {
         for (List<El> row : rows()) {
             for (boolean hover : new boolean[] {false, true}) {
                 Context where = new Context(360, true, hover);
-                for (List<El> door : List.of(charts(row), plus(row))) {
+                for (List<El> door : List.of(charts(row))) {
                     assertThat(value(css, door, "color", where)).as(hover ? "sotto al dito" : "da ferma")
                             .isEqualTo("var(--accent-text)");
                 }
@@ -299,15 +311,15 @@ class TheLastSessionTakesAFingerTest {
 
     /**
      * I comandi a dodici punti dal bordo della riga, non sette (24/10, Luca: <i>«l'icona per caricare una foto o un file fit
-     * nell'allenamento è troppo attaccata al bordo destro, dai un po' di spazio»</i>): la tessera dei grafici con il «+»
-     * stava a 6,5 punti dal bordo e il pallino a 2; misurata nel browser, ora a 11,5 e 7, e la X sopra in colonna.
+     * nell'allenamento è troppo attaccata al bordo destro, dai un po' di spazio»</i>): l'ultima tessera stava a 6,5 punti
+     * dal bordo; misurata nel browser, ora a 11,5. Dal mock A dello stesso giorno l'ultima e' la X.
      */
     @Test
     @DisplayName("i comandi della riga stanno dodici punti dentro al bordo")
     void theCommandsKeepAwayFromTheEdge() throws IOException {
         Cascade css = Cascade.app();
         for (List<El> row : rows()) {
-            for (List<El> command : List.of(share(row), charts(row), plus(row))) {
+            for (List<El> command : List.of(share(row), charts(row), x(row))) {
                 assertThat(value(css, command, "translate", Context.PHONE)).isEqualTo("-12px 0");
             }
         }

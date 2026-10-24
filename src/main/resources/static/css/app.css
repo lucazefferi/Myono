@@ -15318,11 +15318,11 @@ button.plan-create-remove-exercise.badge-delete {
    e sopra al primo dentro alla piega («Sistema la spaziatura, non deve sovrapporsi alla scheda sopra»:
    due allenamenti nello stesso pomeriggio sono il caso normale). Dal 27/09 ogni blocco comincia con la
    sua riga incorniciata, che dice gia' dove comincia: un filo sopra a una cornice erano due righe, e
-   sotto alla piega un filo, trentatre punti vuoti e la riga. Dal 13/10 lo stacco e' di quaranta, anche
-   per il primo blocco nella piega: la X di un allenamento sta sopra alla sua riga, e per il primo della
-   carta cade sull'occhiello, per gli altri in questa riga vuota (la regola della X, piu' in giu'). */
+   sotto alla piega un filo, trentatre punti vuoti e la riga. Dal 13/10 al 24/10 lo stacco era di quaranta,
+   per la X sopra alla riga; dal 24/10 la X e' nella riga, il blocco finisce con «Carica foto o file .FIT», e
+   ventotto bastano a dire dove comincia il prossimo. */
 .last-session-block + .last-session-block,
-.last-session-more > .last-session-block { margin-top: 40px; }
+.last-session-more > .last-session-block { margin-top: 28px; }
 .last-session-ico .ico { width: 22px; height: 22px; }
 /* La riga di una gara finita (04/10) non ha la X: tutta la riga porta al suo risultato. Senza una corsa
    collegata non ha nessun comando in coda, e il nome si ferma a dieci punti dal bordo, come davanti alla
@@ -15354,11 +15354,11 @@ button.plan-create-remove-exercise.badge-delete {
    della riga. Si sposta il bottone intero - tessera e icona insieme - verso l'interno con `translate`, che non cambia
    l'impaginazione: restano alla stessa distanza fra loro e il nome non perde niente.
 
-   TRE COMANDI DAL 13/10, sera: condividi, i grafici, e i grafici con un piccolo «+» che apre il caricamento - «Le icone
-   grafici devono essere due, una senza + che porta direttamente alla schermata dei grafici, una con + che apre opzioni di
-   caricamento» (Luca); la X e' salita sopra all'ultima (sotto). Prima, nello stesso giorno, erano quattro - il «+», condividi, grafici, X - e Luca sulla
-   cattura: «il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi». Le misure di quel
-   giro restano:
+   TRE COMANDI: dal 13/10 sera condividi, i grafici, e i grafici con un piccolo «+» che apriva il caricamento, con la X
+   sopra all'ultima; dal 24/10 (mock A di Luca) condividi, i grafici e la X, alla stessa distanza fra loro, e il
+   caricamento sotto alle caselle (.last-session-load). La X equidistante e' di Luca, 13/10: «il bottone elimina è troppo
+   staccato dagli altri e i bottoni sono ancora troppo grossi»; la conferma prima di cancellare fa da guardia, al posto
+   dei dieci punti di --destructive-gap. Le misure di quel giro restano:
    - ogni comando e' una colonna larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un bersaglio piu' grande di un
      44 per 44, come la presa della libreria;
    - la tessera e' da 22, il glifo da 13;
@@ -15369,8 +15369,8 @@ button.plan-create-remove-exercise.badge-delete {
    mock «le stesse di oggi»): la colonna da 30 a 36, e la tessera e il segno quelli di ogni bottone a icona, 27 e 17
    (erano 22 e 13). Al nome restano 196 punti a 360 invece di 214 (misurati sulla home). */
 /* Dodici punti e non sette dal 24/10 (Luca: «l'icona per caricare una foto o un file fit nell'allenamento è troppo
-   attaccata al bordo destro, dai un po' di spazio»): la tessera dei grafici con il «+» stava a 6,5 punti dal bordo della
-   riga e il pallino a 2; ora a 11,5, quanto la X dallo stesso bordo nello storico. */
+   attaccata al bordo destro, dai un po' di spazio»): l'ultima tessera stava a 6,5 punti dal bordo della riga; ora a 11,5,
+   quanto la X dallo stesso bordo nello storico. */
 .last-session-tools .orb-x { translate: -12px 0; }
 .record-tile.last-session-row .last-session-tools .orb-x {
   width: 36px;
@@ -15380,59 +15380,9 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 36px;
   margin: 0;
 }
-/* IL «+» DEI GRAFICI: un disco pieno nell'accento sull'angolo in alto a destra della tessera, col segno nel colore che
-   si legge sull'accento. Fuori dal flusso, quindi la tessera e il bersaglio restano quelli. */
-.last-session-charts.has-data-plus .data-plus {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  width: 12px;
-  height: 12px;
-  margin-top: -18px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 0 0 2px var(--surface-2);
-  pointer-events: none;
-}
-.last-session-charts.has-data-plus .data-plus .ico { width: 9px; height: 9px; }
-
-/* LA X IN ALTO A DESTRA, SOPRA AI GRAFICI (Luca, 13/10): «Sposta la X [...] in alto a dx della card [...] ultima icona a
-   dx allineata orizzontalmente alla X», sulla riga di «Ultima sessione» (mock A). E' sorella della riga, posata sopra di
-   lei: il centro della tessera e' quello dei grafici sotto (la colonna da 30 esce di sei oltre il bordo, e la tessera
-   rientra di sette: diciassette punti dal bordo destro della riga, misurati), e il bersaglio e' quello di ogni X, 44 con il
-   ritaglio di tre (29/09). Per il primo allenamento della carta cade nell'angolo sopra all'occhiello; per gli altri - un
-   secondo allenamento nello stesso giorno, quelli del giorno prima - sulla riga che il margine qui sotto lascia vuota
-   sopra alla loro. Cancellare chiede sempre prima: ADestructiveIconHasAirAroundItTest. */
-.last-session-block { position: relative; }
-.last-session-block > .session-delete {
-  position: absolute;
-  top: var(--last-session-x-top);
-  /* 3 e non -5 dal 24/10: la colonna da 36 e lo scarto da 12 hanno portato il centro dei grafici otto punti piu' dentro. */
-  right: 3px;
-  margin: 0;
-  display: block;
-  z-index: 1;
-}
-.last-session-block > .session-delete .orb-x {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-}
-/* Per gli altri allenamenti la X sta nello spazio vuoto sopra alla loro riga (quaranta di stacco piu'
-   dodici di margine della riga), con il bersaglio che si ferma dove comincia la riga. Per il primo della carta, subito
-   sotto all'occhiello (.is-card-first, lo mette il template), la X si misura dalla carta e non dal blocco: sta
-   nell'angolo in alto a destra della carta, quindici punti sopra al centro della prima riga dell'occhiello e trenta
-   sotto al bordo della carta - dove Luca l'ha disegnata sulla cattura del telefono (13/10) - anche quando il giorno va
-   a capo - «mercoledì 30 settembre» a 360 arriva a 312, e la tessera della X comincia a 299 (misurati). L'occhiello lascia
-   alla X il suo posto a destra, cosi' il giorno va a capo invece di passarci sotto. */
-.last-session { --last-session-x-top: -40px; }
-.last-session > .card-eyebrow { padding-right: 38px; }
-.last-session-block.is-card-first { position: static; }
-.last-session-block.is-card-first > .session-delete { top: -23px; right: 7px; }
+/* La X e' un modulo, ultimo figlio della colonna: il modulo si stende per l'altezza della riga, e il bottone dentro prende
+   la misura degli altri comandi (la regola qui sopra). */
+.last-session-tools > .session-delete { display: flex; margin: 0; }
 /* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,
@@ -18004,7 +17954,9 @@ h2.home-heading {
 /* «+ Aggiungi una scheda a un giorno»: un antenato nel selettore, perche' button[class] pesa quanto una classe e un
    elemento. */
 .schedule-plan .schedule-plan-add,
-.schedule-plan .schedule-plan-add:active {
+.schedule-plan .schedule-plan-add:active,
+.last-session .last-session-load,
+.last-session .last-session-load:active {
   display: block;
   width: 100%;
   min-height: 52px;
@@ -18018,6 +17970,10 @@ h2.home-heading {
   font: inherit;
   font-weight: 700;
 }
+/* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A): il tratteggiato dei comandi che
+   aggiungono, con la sagoma del caricamento davanti alla parola. */
+.last-session .last-session-load { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.last-session-load .ico { display: block; width: 18px; height: 18px; flex: none; }
 .schedule-plan-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 /* Quattro in una riga anche a 360: «12 sett.» andava a capo dentro alla sua pastiglia (catture del 09/10). */
 .schedule-plan-weeks .programme-pill { min-width: 0; padding: 8px 2px; white-space: nowrap; }

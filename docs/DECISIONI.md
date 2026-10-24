@@ -385,6 +385,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (12) — Tutti i bottoni a icona hanno la tessera da 27 e il segno da 17
 - 2026-10-24 (13) — Condividi a nove punti dalla X nello storico; i comandi di «Ultima sessione» più lontani dal bordo
 - 2026-10-24 (14) — Nello storico allenamenti la cifra della riga è da 15
+- 2026-10-24 (15) — «Ultima sessione»: la X torna nella riga, e «Carica foto o file .FIT» è un comando sotto alle caselle
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36856,3 +36857,26 @@ cifre restano incolonnate.
 storico.
 
 Prova: `TheHistoryTakesAFingerTest.theFigureIsSmall` (15 per i quattro tipi di riga), vista rossa senza la regola.
+
+## 2026-10-24 (15) — «Ultima sessione»: la X torna nella riga, e «Carica foto o file .FIT» è un comando sotto alle caselle
+
+Luca, con una cattura disegnata - una freccia dalla X in alto ai grafici con il «+», e da lì una linea fino allo spazio
+sotto alle caselle - e *«Fammi un mock»*. Dai tre mock sulla home vera (A: X nella riga e comando tratteggiato sotto; B: X
+nella riga e un collegamento sotto; C: X in alto e comando sotto) ha scelto **A**, subito. Era la carta del 13/10: i
+grafici con un piccolo «+» per il caricamento, gli ultimi della riga e attaccati al bordo, e la X posata sopra di loro
+nell'angolo della carta.
+
+**Cosa fa adesso.**
+- **La riga ha condividi, i grafici e la X**, alla stessa distanza (9 punti fra le tessere, colonne da 36 alte 65): la X
+  è un modulo nella colonna dei comandi, non più posato sopra. Senza i dieci punti di `--destructive-gap`, come Luca ha
+  voluto la X su questa carta il 13/10 (*«il bottone elimina è troppo staccato dagli altri»*): cancellare chiede sempre
+  prima, con la conferma che nomina la cosa (provato col dito: «Sei sicuro di voler eliminare questo allenamento?»).
+- **«Carica foto o file .FIT»** sta sotto alle caselle di ogni allenamento, tratteggiato a tutta larghezza come «+ Aggiungi
+  una scheda a un giorno», con la sagoma del caricamento: apre il foglio di prima (il `.FIT` e lo screenshot), o senza
+  script porta a `?dati=id`, che il server manda aperto. Sulla riga di una gara non c'è, come prima.
+- Via quello che serviva solo alla X in alto: il posto a destra dell'occhiello, lo stacco di 40 fra due allenamenti (ora
+  28), `cardFirst` e `.is-card-first`, e il pallino «+» dei grafici.
+
+Prove: `TheLastSessionTakesAFingerTest.theXIsTheLastCommand` e `theUploadIsADashedCommand` (viste rosse senza il modulo
+steso e senza il tratteggiato), `AWorkoutTakesItsWatchDataTest` e `TheWorkoutSaysWhereItsDetailsAreTest` (l'ordine nel
+markup, il collegamento al foglio). Nel browser a 360, con e senza script.

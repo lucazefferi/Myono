@@ -46,7 +46,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     @Test
-    @DisplayName("in coda alla riga condividi e i grafici; la X dopo la riga, sopra di loro (13/10)")
+    @DisplayName("in coda alla riga condividi, i grafici e la X (24/10)")
     void shareThenChartsThenX() {
         UUID id = UUID.randomUUID();
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
@@ -57,12 +57,12 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         int x = row.indexOf("session-delete");
         assertThat(share).as("condividi c'e'").isPositive();
         assertThat(charts).as("dopo condividi, i grafici").isGreaterThan(share);
-        assertThat(x).as("e la X dopo, sorella della riga").isGreaterThan(charts);
+        assertThat(x).as("e la X, l'ultima della riga").isGreaterThan(charts);
         assertThat(row.indexOf("class=\"record-open\"")).as("tutti e tre dopo il nome").isLessThan(share);
     }
 
     @Test
-    @DisplayName("l'icona dei grafici porta a detailsHref, quella con il «+» apre il caricamento; tutte e due hanno un nome")
+    @DisplayName("l'icona dei grafici porta a detailsHref; «Carica foto o file .FIT» sotto alle caselle apre il caricamento")
     void theChartsOpenTheDetails() {
         UUID id = UUID.randomUUID();
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
@@ -75,15 +75,15 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
                 .doesNotContain("data-plus")
                 .as("le tre barre, disegnate: nessuna parola accanto")
                 .contains("<rect");
-        // E l'ultima a destra, le stesse barre con il «+» (13/10, Luca: «una senza + che porta direttamente alla
-        // schermata dei grafici, una con + che apre opzioni di caricamento»): apre il foglio, o ?dati senza script.
-        String plus = element(row, "a", "has-data-plus");
-        assertThat(plus)
+        // Il caricamento non e' piu' le barre con il «+» in coda alla riga (13/10): dal 24/10, mock A di Luca, e' un comando
+        // tratteggiato sotto alle caselle, che apre il foglio, o ?dati senza script.
+        assertThat(row).doesNotContain("has-data-plus").doesNotContain("data-plus");
+        String card = TheGymCardAlwaysHasFourTilesTest.render(new LastSessionCard(run(id), 4, WorkoutRating.none(), null));
+        assertThat(element(card, "a", "last-session-load"))
                 .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
                 .contains("data-sheet-open=\"carica-" + id + "\"")
                 .contains("aria-label=\"Carica i dati di questo allenamento\"")
-                .contains("data-plus");
-        assertThat(row.indexOf("has-data-plus")).as("dopo i grafici senza «+»").isGreaterThan(row.indexOf("last-session-charts\""));
+                .contains("Carica foto o file .FIT");
         // Il nome resta il collegamento al dettaglio, e alla stessa pagina.
         assertThat(element(row, "a", "record-open"))
                 .contains("href=\"/activities/" + id + "\"")

@@ -1317,6 +1317,10 @@ informativo senza vendor lock-in.
   > coach lo valuti con i numeri veri. Il file si unisce a lui quando è letto, anche se l'ora o lo sport non tornano; lo screenshot va in
   > chat, dove il coach lo legge e propone di scriverlo su quella riga. `docs/DECISIONI.md`, 2026-10-13 (9).
   >
+  > **[v4.268] (2026-10-24)** In coda alla riga **condividi, i grafici e la X**, alla stessa distanza (colonne da 36,
+  > tessere da 27); il caricamento è **«Carica foto o file .FIT»**, tratteggiato sotto alle caselle di ogni allenamento, e
+  > apre lo stesso foglio. Sostituisce i grafici con il «+» e la X nell'angolo del [v4.219]. `docs/DECISIONI.md`, 2026-10-24 (15).
+  >
   > **[v4.222] (2026-10-14)** Più screenshot dal «+» partono **una foto per richiesta**, e la pagina dice quale sta partendo
   > («Sto inviando le foto… 3 di 10»); il server le tiene in memoria finché arriva l'ultima e le legge insieme. Una foto
   > ferma si rimanda una volta, poi la frase dice quale non è arrivata. Dieci in una richiesta sola si fermavano al 28%.
@@ -1873,6 +1877,8 @@ informativo senza vendor lock-in.
 > misura**: tessera da 28 (sulla home era 22, nello storico 32), con le icone di prima (`docs/DECISIONI.md`, 2026-10-24 (11)).
 > **[v4.267] (2026-10-24)** **Tutti i bottoni a icona hanno la stessa tessera, da 27, con il segno da 17**: sostituisce il
 > 28 del [v4.266] e il 32 di prima (`docs/DECISIONI.md`, 2026-10-24 (12)).
+> **[v4.268] (2026-10-24)** **«Ultima sessione»: condividi, grafici e la X nella riga; «Carica foto o file .FIT» sotto
+> alle caselle**, al posto dei grafici con il «+» e della X nell'angolo della carta (`docs/DECISIONI.md`, 2026-10-24 (15)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

@@ -57,9 +57,8 @@
             <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
         </th:block>
     </th:block>
-    <!--/* cardFirst: il primo blocco sotto all'occhiello, la cui X sta nell'angolo della carta, sopra all'occhiello (13/10). */-->
-    <th:block th:each="done, at : ${latest.sessions()}">
-        <th:block th:with="block=${done}, withDate=false, cardFirst=${at.first and #lists.isEmpty(latest.races())}">
+    <th:block th:each="done : ${latest.sessions()}">
+        <th:block th:with="block=${done}, withDate=false">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
@@ -146,14 +145,14 @@
   inside the fold - and two copies of a block carrying a delete form is two blocks that will
   disagree. `withDate` says which of the two: inside the fold the row says the day too.
 */-->
-<div th:fragment="sessionBlock" class="last-session-block" th:classappend="${cardFirst == true} ? 'is-card-first' : ''">
+<div th:fragment="sessionBlock" class="last-session-block">
 
     <!--/*
       ---------- la riga dell'allenamento (27/09) ----------
 
       «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
       grafici, x» (Luca, 27/09). Una riga come quelle dello storico allenamenti: la sagoma della
-      disciplina, il nome, sotto la riga piccola con l'ora e l'origine, e in coda i comandi (dal 13/10 il «+» per primo), in
+      disciplina, il nome, sotto la riga piccola con l'ora e l'origine, e in coda i comandi - condividi, grafici, X - in
       quest'ordine, in una colonna SORELLA del collegamento - un modulo dentro a un'ancora non e'
       markup valido, e un collegamento steso sotto ai comandi sarebbe un velo.
 
@@ -204,37 +203,29 @@
             </span>
         </a>
 
+        <!--/*
+          Condividi, i grafici e la X (24/10, mock A di Luca: la X scende dall'angolo al posto dei grafici con il «+», e il
+          caricamento va sotto alle caselle). Alla stessa distanza fra loro, come Luca le ha volute il 13/10 («il bottone
+          elimina è troppo staccato dagli altri»): fra un tocco sbagliato e un allenamento cancellato c'e' la conferma.
+
+          L'eliminazione di prima, con la conferma che nomina la cosa. "back" dice su quale pagina tornare, e il controller
+          lo confronta con due nomi invece di andarci - vedi ActivityController.returnTo. data-send-once: un doppio tocco
+          sulla conferma manda la richiesta una volta sola. Un modulo dentro a un <div>, fratello del collegamento: mai
+          dentro a un'ancora.
+        */-->
         <div class="last-session-tools">
-            <!--/* Condividi, i grafici, e i grafici con il «+» che apre il caricamento (13/10): sotto, in shareAndCharts. */-->
-            <th:block th:with="dataSheet=true">
-                <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
-            </th:block>
+            <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
+            <form class="session-delete" method="post"
+                  th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+                  th:attr="data-confirm=#{lastSession.deleteConfirm}" data-send-once>
+                <input type="hidden" name="back" value="/dashboard">
+                <button class="rbtn delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{lastSession.delete}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </form>
         </div>
     </div>
-
-    <!--/*
-      ---------- la X, in alto a destra, sopra ai grafici (Luca, 13/10) ----------
-
-      «Sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X», e fra i due mock
-      quello con la X sulla riga di «Ultima sessione», alzata nell'angolo come Luca l'ha disegnata. Per il primo allenamento
-      della carta e' l'angolo sopra all'occhiello; per
-      gli altri - un secondo allenamento nello stesso giorno, quelli del giorno prima - la riga vuota sopra alla loro riga,
-      che il foglio di stile lascia apposta. La posizione e' nel foglio di stile (.last-session-block > .session-delete):
-      qui la X e' sorella della riga, non dentro alla colonna dei comandi.
-
-      L'eliminazione di prima, con la conferma che nomina la cosa. "back" dice su quale pagina tornare, e il controller lo
-      confronta con due nomi invece di andarci - vedi ActivityController.returnTo. data-send-once: un doppio tocco sulla
-      conferma manda la richiesta una volta sola.
-    */-->
-    <form class="session-delete" method="post"
-          th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-          th:attr="data-confirm=#{lastSession.deleteConfirm}" data-send-once>
-        <input type="hidden" name="back" value="/dashboard">
-        <button class="rbtn delete-x orb-x" type="submit"
-                th:attr="aria-label=#{lastSession.delete}">
-            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-        </button>
-    </form>
 
     <!--/* La risposta a un file caricato dal «+», sotto la riga del suo allenamento: in cima alla pagina non la vedeva
          nessuno, e la pagina torna su «Attività recenti» (ImportController.uploadOnto). Lo screenshot risponde in chat. */-->
@@ -353,6 +344,19 @@
             <span class="metric-value metric-missing" th:text="#{lastSession.effectiveness.later}">After a few sessions</span>
         </li>
     </ul>
+
+    <!--/*
+      «Carica foto o file .FIT» sotto alle caselle (24/10, mock A di Luca): era l'icona dei grafici con il «+», l'ultima
+      della riga, attaccata al bordo. Tratteggiato come «+ Aggiungi una scheda a un giorno», a tutta larghezza: apre il
+      foglio del caricamento (addDataSheet); senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla
+      riga di una gara non c'e': la corsa collegata ha gia' i suoi dati.
+    */-->
+    <a class="last-session-load" th:with="sheet=${'carica-' + block.activity().id()}"
+       th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
+       th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.addData}">
+        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+        <span th:text="#{lastSession.load}">Upload a photo or a .FIT file</span>
+    </a>
 </div>
 
 
@@ -391,25 +395,13 @@
                 <span th:replace="~{fragments/icons :: icon('bars')}"></span>
             </a>
 
-            <!--/* E sulla riga di un allenamento (dataSheet), l'ultima a destra, le stesse barre con un piccolo «+», che
-                 aprono il foglio del caricamento - Luca, 13/10: «Le icone grafici devono essere due, una senza + che porta
-                 direttamente alla schermata dei grafici, una con + che apre opzioni di caricamento». Sopra di lei, in
-                 colonna, la X. Senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla riga di una
-                 gara non c'e': la corsa collegata ha gia' i suoi dati. */-->
-            <a class="orb-x last-session-charts has-data-plus" th:if="${dataSheet == true}"
-               th:with="sheet=${'carica-' + block.activity().id()}"
-               th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
-               th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.addData}">
-                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
-                <span class="data-plus" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('plus')}"></span></span>
-            </a>
 </th:block>
 
 
 <!--/*
   ---------- il foglio del caricamento: «Carica i dati dell'allenamento» (Luca, 13/10) ----------
 
-  Lo apre l'icona dei grafici con il «+» (quella senza porta dritta alla pagina dei grafici): «metti due opzione "carica
+  Lo apre «Carica foto o file .FIT» sotto alle caselle (dal 24/10; era l'icona dei grafici con il «+»): «metti due opzione "carica
   file fit" e "carica screenshot dei dati" con una spiegazione breve e concisa che spiega che serve a caricare file fit o
   screen dell'orologio associandoli a quell'allenamento così che coach possa valutarli». Il foglio della casa, con le
   righe della scelta di «Aggiungi attività»: la testata dice quale allenamento, una riga di spiegazione, le due righe. Ogni riga e' l'etichetta del suo campo file, e scelto il file il modulo parte da solo

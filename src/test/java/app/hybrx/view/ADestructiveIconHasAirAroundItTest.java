@@ -38,10 +38,11 @@ class ADestructiveIconHasAirAroundItTest {
     }
 
     /**
-     * <b>Sulla carta «Ultima sessione» la X e' equidistante dal 13/10</b>: col «+» i comandi sono quattro, e Luca, sulla
-     * prima versione, <i>«metti la X equidistante dalle altre icone»</i> e poi <i>«il bottone elimina è troppo staccato dagli
-     * altri»</i>. I dieci punti del 29/09 se ne vanno da li', e quello che resta fra un tocco sbagliato e un allenamento
-     * cancellato e' la conferma che nomina la cosa: il modulo la porta, e la porta il frammento della carta.
+     * <b>Sulla carta «Ultima sessione» la X e' equidistante dal 13/10</b>: Luca, sulla prima versione, <i>«metti la X
+     * equidistante dalle altre icone»</i> e poi <i>«il bottone elimina è troppo staccato dagli altri»</i>; dal 24/10 (mock A)
+     * e' di nuovo nella riga, l'ultima dopo condividi e i grafici, alla stessa distanza. I dieci punti del 29/09 se ne vanno
+     * da li', e quello che resta fra un tocco sbagliato e un allenamento cancellato e' la conferma che nomina la cosa: il
+     * modulo la porta, e la porta il frammento della carta.
      */
     @Test
     @DisplayName("ultima sessione: la X accanto agli altri, e cancellare chiede prima")

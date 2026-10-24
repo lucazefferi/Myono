@@ -99,7 +99,7 @@ class AWorkoutTakesItsWatchDataTest {
     }
 
     @Test
-    @DisplayName("ogni allenamento ha i grafici con il «+» e il suo foglio, fuori dalla piega, con le due strade verso il suo id")
+    @DisplayName("ogni allenamento ha «Carica foto o file .FIT» e il suo foglio, fuori dalla piega, con le due strade verso il suo id")
     void everyWorkoutHasItsPlusAndItsSheet() {
         UUID today = UUID.randomUUID();
         UUID before = UUID.randomUUID();
@@ -109,7 +109,7 @@ class AWorkoutTakesItsWatchDataTest {
         int foldEnd = html.indexOf("</details>", fold);
         for (UUID id : List.of(today, before)) {
             assertThat(html)
-                    .as("i grafici con il «+»: un collegamento a ?dati, che con lo script apre il foglio")
+                    .as("«Carica foto o file .FIT»: un collegamento a ?dati, che con lo script apre il foglio")
                     .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
                     .contains("data-sheet-open=\"carica-" + id + "\"");
             int sheet = html.indexOf("id=\"carica-" + id + "\"");
@@ -127,13 +127,14 @@ class AWorkoutTakesItsWatchDataTest {
                     .as("chiuso, se il server non l'ha scelto").doesNotContain(" open=\"open\"");
             assertThat(one.split("data-send-on-choose", -1)).as("tutti e due partono alla scelta").hasSize(3);
         }
-        int plus = html.indexOf("has-data-plus");
-        assertThat(plus).as("i grafici con il «+», ultimi, dopo condividi e i grafici")
-                .isGreaterThan(html.indexOf("last-session-charts\""));
-        assertThat(html).as("una X per allenamento, fuori dalla colonna dei comandi")
+        // Dal 24/10 (mock A di Luca) il caricamento e' sotto alle caselle, e la X e' l'ultima della colonna dei comandi.
+        assertThat(html).as("niente piu' grafici con il «+»").doesNotContain("has-data-plus")
                 .doesNotContain("session-add-data");
-        assertThat(html.indexOf("<form class=\"session-delete\"")).as("la X dopo la riga, sua sorella")
-                .isGreaterThan(html.indexOf("last-session-tools"));
+        assertThat(html.indexOf("class=\"last-session-load\"")).as("il caricamento sotto alle caselle")
+                .isGreaterThan(html.indexOf("class=\"metric-grid\""));
+        int tools = html.indexOf("last-session-tools");
+        assertThat(html.indexOf("<form class=\"session-delete\"")).as("la X nella colonna dei comandi, dopo i grafici")
+                .isGreaterThan(html.indexOf("last-session-charts", tools)).isLessThan(html.indexOf("class=\"metric-grid\""));
     }
 
     @Test
