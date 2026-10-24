@@ -24,12 +24,12 @@ import app.hybrx.repository.WorkoutSessionRepository;
 import app.hybrx.util.IdGenerator;
 
 /**
- * <b>«Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio non si tocca più.</b>
+ * <b>L'ultima spunta conclude l'esercizio, e un esercizio concluso non si tocca più.</b>
  *
- * <p>Luca, 21/10, con la cattura dell'esecuzione di una scheda: un bottone sotto ogni esercizio, e sulle regole
- * <i>«solo le serie spuntate a destra contano come fatte, quelle non spuntate contano come non eseguite»</i>, poi
- * <i>«apre il successivo e tutti i valori dell'esercizio chiuso diventano non modificabili»</i>. Non modificabili per
- * il server, non solo per la pagina: una pagina rimasta aperta in un'altra scheda manda ancora i suoi campi.
+ * <p>Luca, 21/10: <i>«apre il successivo e tutti i valori dell'esercizio chiuso diventano non modificabili»</i>, allora con
+ * un bottone, «Concludi e salva esercizio». Il 24/10: <i>«è superfluo, l'esercizio è considerato terminato quando ha
+ * spuntato tutte le serie»</i>. Non modificabili per il server, non solo per la pagina: una pagina rimasta aperta in
+ * un'altra scheda manda ancora i suoi campi.
  */
 class AConcludedExerciseIsReadOnlyTest {
 
@@ -61,31 +61,59 @@ class AConcludedExerciseIsReadOnlyTest {
         return exercise;
     }
 
-    @Test
-    @DisplayName("una serie non spuntata resta non fatta, anche con i numeri scritti")
-    void onlyTheTickedSetsCount() {
-        WorkoutExerciseLog squat = planned("Squat", 3);
-        squat.getSets().get(0).toggle();
+    /** Spunta una serie dalla pagina, come la spunta del tracker. */
+    private WorkoutSessionService.ExerciseSave tick(WorkoutExerciseLog exercise, int set) {
+        return service.saveExercise(athlete, sessionId, exercise.getId(), Map.of(),
+                exercise.getSets().get(set).getId(), null, null);
+    }
 
-        service.concludeExercise(athlete, sessionId, squat.getId());
-
-        assertThat(squat.isConcluded()).isTrue();
-        assertThat(squat.getSets()).extracting(WorkoutSetLog::isCompleted).containsExactly(true, false, false);
-        assertThat(squat.getSets()).as("le serie della scheda restano, non fatte: il coach legge cosa è saltato")
-                .hasSize(3);
+    /** Tutte le serie spuntate, una dopo l'altra: l'ultima conclude. */
+    private void tickAll(WorkoutExerciseLog exercise) {
+        for (int i = 0; i < exercise.getSets().size(); i++) {
+            tick(exercise, i);
+        }
     }
 
     @Test
-    @DisplayName("la successiva da fare è quella dopo, e dopo l'ultima non ce n'è")
+    @DisplayName("finché manca una spunta l'esercizio resta aperto; l'ultima lo conclude")
+    void theLastTickConcludes() {
+        WorkoutExerciseLog squat = planned("Squat", 3);
+
+        assertThat(tick(squat, 0)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(tick(squat, 2)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(squat.isConcluded()).isFalse();
+        assertThat(tick(squat, 1)).as("l'ultima che mancava").isEqualTo(WorkoutSessionService.ExerciseSave.CONCLUDED);
+        assertThat(squat.isConcluded()).isTrue();
+        assertThat(squat.getSets()).extracting(WorkoutSetLog::isCompleted).containsExactly(true, true, true);
+    }
+
+    @Test
+    @DisplayName("togliere una spunta non conclude, e i numeri scritti senza spunta nemmeno")
+    void untickingOrTypingDoesNotConclude() {
+        WorkoutExerciseLog squat = planned("Squat", 1);
+        WorkoutSetLog only = squat.getSets().get(0);
+        only.toggle();
+        assertThat(tick(squat, 0)).as("la spunta tolta").isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(service.saveExercise(athlete, sessionId, squat.getId(), Map.of("weight-" + only.getId(), "50"), null,
+                null, null)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(squat.isConcluded()).isFalse();
+    }
+
+    @Test
+    @DisplayName("la successiva da aprire è quella dopo, e dopo l'ultima non ce n'è")
     void theNextOneIsTheOneAfter() {
         WorkoutExerciseLog squat = planned("Squat", 1);
         WorkoutExerciseLog bench = planned("Panca", 1);
         WorkoutExerciseLog row = planned("Rematore", 1);
 
-        assertThat(service.concludeExercise(athlete, sessionId, bench.getId())).contains(row.getId());
-        assertThat(service.concludeExercise(athlete, sessionId, row.getId()))
+        tickAll(bench);
+        assertThat(service.nextToOpen(athlete, sessionId, bench.getId())).contains(row.getId());
+        tickAll(row);
+        assertThat(service.nextToOpen(athlete, sessionId, row.getId()))
                 .as("dopo l'ultima si torna alla prima ancora aperta").contains(squat.getId());
-        assertThat(service.concludeExercise(athlete, sessionId, squat.getId())).isEmpty();
+        tickAll(squat);
+        assertThat(service.nextToOpen(athlete, sessionId, squat.getId())).isEmpty();
+        assertThat(service.nextToOpen(UUID.randomUUID(), sessionId, squat.getId())).as("una seduta d'altri").isEmpty();
     }
 
     @Test
@@ -93,13 +121,13 @@ class AConcludedExerciseIsReadOnlyTest {
     void nothingIsWrittenAfterwards() {
         WorkoutExerciseLog squat = planned("Squat", 2);
         WorkoutSetLog first = squat.getSets().get(0);
-        service.concludeExercise(athlete, sessionId, squat.getId());
+        tickAll(squat);
 
         assertThat(service.saveExercise(athlete, sessionId, squat.getId(),
                 Map.of("weight-" + first.getId(), "100"), first.getId(), null, null))
                 .isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         assertThat(first.getWeightKg()).isEqualByComparingTo("40");
-        assertThat(first.isCompleted()).isFalse();
+        assertThat(first.isCompleted()).as("la spunta non si toglie").isTrue();
         assertThat(service.addSet(athlete, sessionId, squat.getId())).isFalse();
         service.updateExerciseNote(athlete, sessionId, squat.getId(), "riscritta");
         assertThat(squat.getNote()).isNull();
@@ -107,38 +135,28 @@ class AConcludedExerciseIsReadOnlyTest {
     }
 
     @Test
-    @DisplayName("un esercizio aggiunto perde le righe rimaste vuote, e tiene la prima se non ha scritto niente")
-    void anAddedExerciseLeavesItsBlankRows() {
-        WorkoutExerciseLog added = session.addExercise(UUID.randomUUID(), null, "Curl");
+    @DisplayName("una riga aggiunta vuota e spuntata e' fatta, e resta; concluso non si toglie")
+    void aTickedBlankRowStays() {
+        WorkoutExerciseLog added = session.addExercise(UUID.randomUUID(), null, "Trazioni");
         added.addEmptySet(UUID.randomUUID());
         added.addEmptySet(UUID.randomUUID());
-        added.getSets().get(0).update("12", new BigDecimal("14"), null);
+        tickAll(added);
 
-        service.concludeExercise(athlete, sessionId, added.getId());
-
-        assertThat(added.getSets()).hasSize(1);
-        assertThat(added.getSets().get(0).isCompleted()).as("scritta ma non spuntata: non fatta").isFalse();
-
-        WorkoutExerciseLog empty = session.addExercise(UUID.randomUUID(), null, "Nuovo esercizio");
-        empty.addEmptySet(UUID.randomUUID());
-        empty.addEmptySet(UUID.randomUUID());
-        service.concludeExercise(athlete, sessionId, empty.getId());
-        assertThat(empty.getSets()).hasSize(1);
+        assertThat(added.isConcluded()).isTrue();
+        assertThat(added.getSets()).as("un corpo libero senza numeri: fatto").hasSize(2)
+                .allMatch(WorkoutSetLog::isCompleted);
+        assertThat(service.removeAddedExercise(athlete, sessionId, added.getId())).isFalse();
     }
 
     @Test
-    @DisplayName("concluso non si toglie, e su una seduta d'altri o chiusa non si conclude niente")
-    void notRemovedNotSomebodyElses() {
-        WorkoutExerciseLog added = session.addExercise(UUID.randomUUID(), null, "Curl");
-        added.addEmptySet(UUID.randomUUID());
-        service.concludeExercise(athlete, sessionId, added.getId());
-        assertThat(service.removeAddedExercise(athlete, sessionId, added.getId())).isFalse();
-
+    @DisplayName("su una seduta d'altri o chiusa la spunta non conclude niente")
+    void notSomebodyElses() {
         WorkoutExerciseLog squat = planned("Squat", 1);
-        service.concludeExercise(UUID.randomUUID(), sessionId, squat.getId());
+        assertThat(service.saveExercise(UUID.randomUUID(), sessionId, squat.getId(), Map.of(),
+                squat.getSets().get(0).getId(), null, null)).isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         assertThat(squat.isConcluded()).isFalse();
         session.finish();
-        service.concludeExercise(athlete, sessionId, squat.getId());
+        assertThat(tick(squat, 0)).isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         assertThat(squat.isConcluded()).isFalse();
     }
 }

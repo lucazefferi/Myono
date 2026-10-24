@@ -22,7 +22,7 @@ import app.hybrx.view.TemplatePages;
  * <p>29/09, con la fotografia di «Nuovo esercizio» fermo alla sua riga: <i>«non c'è la possibilità
  * di inserire nuove serie»</i>, e lo stesso giorno su tutti gli esercizi. Il bottone è un invio del modulo
  * dell'esercizio: quello che era scritto parte con lui. «Termina esercizio» è diventato «Concludi e salva
- * esercizio», sotto ogni esercizio (21/10, {@link ConcludeAnExerciseTest}).
+ * esercizio» (21/10), e dal 24/10 l'esercizio si conclude con la spunta dell'ultima serie ({@link ConcludeAnExerciseTest}).
  */
 class AnAddedExerciseGetsMoreSetsTest {
 
@@ -102,7 +102,7 @@ class AnAddedExerciseGetsMoreSetsTest {
         verify(pages.sessions).saveExercise(TrackerPages.ATHLETE, workout.id(), added.id(),
                 Map.of("addSet", "1"), null, null, null);
         verify(pages.sessions).addSet(TrackerPages.ATHLETE, workout.id(), added.id());
-        verify(pages.sessions, never()).concludeExercise(TrackerPages.ATHLETE, workout.id(), added.id());
+        verify(pages.sessions, never()).nextToOpen(TrackerPages.ATHLETE, workout.id(), added.id());
         assertThat(answer.view()).isEqualTo("fragments/workout-tracker :: exerciseCard");
         assertThat(answer.html()).contains("open=\"open\"");
         assertThat(answer.model()).as("«Esercizio salvato» e' la risposta del Salva, non di questo")

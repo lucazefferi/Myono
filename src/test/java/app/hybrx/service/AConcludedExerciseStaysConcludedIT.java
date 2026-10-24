@@ -18,8 +18,9 @@ import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 
 /**
- * <b>«Concludi e salva esercizio» sul database vero</b> (V169, 21/10): la colonna si scrive, la seduta riletta lo dice,
- * e un salvataggio che arriva dopo - da una pagina rimasta aperta - non scrive niente sulla riga di una serie.
+ * <b>Un esercizio concluso, sul database vero</b> (V169, 21/10; dal 24/10 dalla spunta dell'ultima serie): la colonna si
+ * scrive nella transazione della spunta, la seduta riletta lo dice, e un salvataggio che arriva dopo - da una pagina
+ * rimasta aperta - non scrive niente sulla riga di una serie.
  */
 @SpringBootTest
 @RequiresDocker
@@ -44,7 +45,9 @@ class AConcludedExerciseStaysConcludedIT extends DatabaseIntegrationTestBase {
 
         assertThat(workouts.saveExercise(athlete, session, bench, Map.of("weight-" + set, "62,5"), null, null, null))
                 .isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
-        assertThat(workouts.concludeExercise(athlete, session, bench)).contains(exercises.get(1).id());
+        assertThat(workouts.saveExercise(athlete, session, bench, Map.of(), set, null, null))
+                .as("la spunta dell'unica serie conclude").isEqualTo(WorkoutSessionService.ExerciseSave.CONCLUDED);
+        assertThat(workouts.nextToOpen(athlete, session, bench)).contains(exercises.get(1).id());
 
         assertThat(jdbc.queryForObject("SELECT concluded_at IS NOT NULL FROM workout_exercise_notes WHERE id = ?",
                 Boolean.class, bench)).isTrue();
@@ -54,6 +57,6 @@ class AConcludedExerciseStaysConcludedIT extends DatabaseIntegrationTestBase {
                 .isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         Map<String, Object> row = jdbc.queryForMap("SELECT weight_kg, completed FROM workout_set_logs WHERE id = ?", set);
         assertThat((java.math.BigDecimal) row.get("weight_kg")).isEqualByComparingTo("62.5");
-        assertThat(row.get("completed")).as("scritta e non spuntata: non fatta").isEqualTo(false);
+        assertThat(row.get("completed")).as("la spunta che ha concluso resta: quella dopo non arriva").isEqualTo(true);
     }
 }

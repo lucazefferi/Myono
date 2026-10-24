@@ -150,7 +150,7 @@ public class WorkoutExerciseLog {
     private boolean keepInPlan;
 
     /**
-     * Quando l'atleta l'ha concluso con «Concludi e salva esercizio» (V169, 21/10), o null. Da lì l'esercizio si legge e
+     * Quando l'esercizio si è concluso (V169, 21/10; dal 24/10 con la spunta dell'ultima serie), o null. Da lì si legge e
      * non si scrive: il servizio non lo trova più fra quelli aperti ({@code WorkoutSessionService.openExercise}).
      */
     @Column(name = "concluded_at")
@@ -263,20 +263,19 @@ public class WorkoutExerciseLog {
     }
 
     /**
-     * «Concludi e salva esercizio» (Luca, 21/10): da qui l'esercizio non si modifica più.
-     *
-     * <p><b>Contano le serie spuntate, e nient'altro</b>: <i>«solo le serie spuntate a destra contano come fatte, quelle
-     * non spuntate contano come non eseguite»</i>. Una serie con i numeri scritti e non spuntata resta non fatta - era
-     * il contrario di «Termina esercizio», che c'era fino al 21/10 solo sotto un esercizio aggiunto e la spuntava. Una
-     * serie della scheda resta anche vuota: «prevista e non fatta» è quello che il coach legge. Una riga aggiunta in
-     * seduta e lasciata vuota se ne va, perché nello storico sarebbe una riga di niente; se l'esercizio non ha niente
-     * di scritto ne resta la prima.
+     * Concluso: da qui l'esercizio non si modifica più (Luca, 21/10: <i>«tutti i valori dell'esercizio chiuso diventano non
+     * modificabili»</i>). Dal 24/10 succede quando si spunta l'ultima serie ({@link #everySetTicked}): <i>«Concludi e salva
+     * esercizio è superfluo, l'esercizio è considerato terminato quando ha spuntato tutte le serie»</i>. Il bottone non
+     * c'è più, e con lui la pulizia delle righe aggiunte rimaste vuote: con tutte le serie spuntate non ce n'è nessuna, e
+     * una riga vuota ma spuntata - un corpo libero senza numeri - è fatta, e resta.
      */
     public void conclude(java.time.Instant at) {
-        WorkoutSetLog first = sets.isEmpty() ? null : sets.get(0);
-        boolean nothingWritten = sets.stream().allMatch(WorkoutExerciseLog::isBlank);
-        sets.removeIf(set -> set.isAddedDuringSession() && isBlank(set) && !(nothingWritten && set == first));
         this.concludedAt = at;
+    }
+
+    /** Tutte le serie spuntate: l'esercizio è terminato (24/10). Un esercizio senza serie no. */
+    public boolean everySetTicked() {
+        return !sets.isEmpty() && sets.stream().allMatch(WorkoutSetLog::isCompleted);
     }
 
     /** Concluso: si legge e non si scrive. */
@@ -302,11 +301,6 @@ public class WorkoutExerciseLog {
 
     public boolean isKeptInPlan() {
         return keepInPlan;
-    }
-
-    private static boolean isBlank(WorkoutSetLog set) {
-        return !set.isCompleted() && set.getReps() == null && set.getWeightKg() == null
-                && set.getRestSeconds() == null;
     }
 
     private short nextPosition() {

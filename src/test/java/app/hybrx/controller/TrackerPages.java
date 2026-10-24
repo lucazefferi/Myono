@@ -120,13 +120,13 @@ final class TrackerPages {
     /** Il salvataggio di un esercizio: la spunta ({@code toggle}) o l'uscita da un campo. */
     Answer save(UUID sessionId, UUID exerciseId, UUID toggle, Map<String, String> fields, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, toggle,
-                null, null, null, null, null, null, fields, htmx ? "true" : null, model, flash, response));
+                null, null, null, null, null, fields, htmx ? "true" : null, model, flash, response));
     }
 
     /** «+ Aggiungi serie»: lo stesso modulo, con {@code addSet}. */
     Answer addSet(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
-                null, null, "1", null, null, null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
+                null, null, "1", null, null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
     }
 
     /** Una risposta alla sostituzione dell'ultima volta ({@code take}, {@code no}, {@code today}, {@code forever}). */
@@ -138,14 +138,7 @@ final class TrackerPages {
     /** «Memorizza per prossime sedute», spuntata o tolta: il modulo la manda con {@code keepAsked}. */
     Answer keep(UUID sessionId, UUID exerciseId, boolean keep, boolean asked) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
-                null, null, null, null, keep ? "1" : null, asked ? "1" : null, Map.of(), "true", model, flash,
-                response));
-    }
-
-    /** «Concludi e salva esercizio»: lo stesso modulo, con {@code conclude}. */
-    Answer concludeExercise(UUID sessionId, UUID exerciseId, boolean htmx) {
-        return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
-                null, null, null, "1", null, null, Map.of("conclude", "1"), htmx ? "true" : null, model, flash,
+                null, null, null, keep ? "1" : null, asked ? "1" : null, Map.of(), "true", model, flash,
                 response));
     }
 
@@ -269,7 +262,7 @@ final class TrackerPages {
         return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, rows);
     }
 
-    /** Concluso con «Concludi e salva esercizio»: le stesse serie, che non si toccano più. */
+    /** Concluso dalla spunta dell'ultima serie (24/10; era «Concludi e salva esercizio»): le serie non si toccano più. */
     static WorkoutExerciseLogView concluso(WorkoutExerciseLogView open) {
         return new WorkoutExerciseLogView(open.id(), open.exerciseName(), open.note(), open.aiFeedback(),
                 open.addedDuringSession(), open.coachRaiseStepKg(), open.coachRaisePending(), open.sets(), open.leftOut(),

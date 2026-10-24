@@ -238,11 +238,11 @@ public class WorkoutSessionController {
      * the sentence, under the sets of its card: the top of the card left it 600 points down, out of
      * the first screen at 360 (measured).
      *
-     * <p>Due bottoni in piu' passano da qui: «+ Aggiungi serie» ({@code addSet}, 29/09, <i>«non c'è la possibilità
-     * di inserire nuove serie»</i>) e «Concludi e salva esercizio» ({@code conclude}, 21/10). Da qui e non da un
-     * indirizzo loro perche' sono invii dello stesso modulo: quello che era scritto nei campi e non ancora salvato
-     * arriva con loro, e si salva prima. La carta torna con la serie nuova; dopo «Concludi» torna il tracker intero,
-     * con la carta conclusa chiusa e la successiva aperta ({@link #concluded}).
+     * <p>«+ Aggiungi serie» ({@code addSet}, 29/09, <i>«non c'è la possibilità di inserire nuove serie»</i>) passa da qui:
+     * e' un invio dello stesso modulo, quindi quello che era scritto nei campi e non ancora salvato arriva con lui, e si
+     * salva prima. La carta torna con la serie nuova. E la spunta dell'ultima serie conclude l'esercizio (24/10, al posto
+     * di «Concludi e salva esercizio», che c'era dal 21/10): torna il tracker intero, con la carta conclusa chiusa e la
+     * successiva aperta ({@link #concluded}).
      *
      * @param toggle the set to flip, sent by the tick button; absent when "Salva" was pressed
      * <p>E la spunta «Memorizza per prossime sedute» ({@code keep}), che viaggia con ogni invio del
@@ -252,7 +252,6 @@ public class WorkoutSessionController {
      *
      * @param addSet present when «+ Aggiungi serie» was pressed; {@code removeSet} in {@code fields} (the «×» in place of the
      *               number of a set added by mistake, 08/10) carries the set's id
-     * @param conclude present when «Concludi e salva esercizio» was pressed
      * @param fields every field of the form, including the CSRF token and the toggle, which
      *               {@code SetFields} ignores because they do not match its prefixes
      */
@@ -262,7 +261,6 @@ public class WorkoutSessionController {
             @RequestParam(name = "name", required = false) String name,
             @RequestParam(name = "catalogId", required = false) String catalogId,
             @RequestParam(name = "addSet", required = false) String addSet,
-            @RequestParam(name = "conclude", required = false) String conclude,
             @RequestParam(name = "keep", required = false) String keep,
             @RequestParam(name = "keepAsked", required = false) String keepAsked,
             @RequestParam Map<String, String> fields,
@@ -270,6 +268,11 @@ public class WorkoutSessionController {
             RedirectAttributes redirect, HttpServletResponse response) {
 
         UUID userId = currentUser.get().id();
+        // «Memorizza per prossime sedute» prima del resto: la spunta dell'ultima serie conclude l'esercizio (24/10), e
+        // dopo non si scrive piu' niente, nemmeno la casella che viaggiava con lei.
+        if (keepAsked != null) {
+            sessions.keepInPlan(userId, sessionId, exerciseId, keep != null);
+        }
         WorkoutSessionService.ExerciseSave saved =
                 sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name, catalogId);
         if (saved == WorkoutSessionService.ExerciseSave.REFUSED) {
@@ -289,9 +292,6 @@ public class WorkoutSessionController {
         // there. Carried by exercise id rather than as a bare flag because on a page rendered whole
         // - no scripting, so a redirect - the card is repeated once per exercise and a flag would
         // put the message under all of them.
-        if (keepAsked != null) {
-            sessions.keepInPlan(userId, sessionId, exerciseId, keep != null);
-        }
         if (addSet != null) {
             sessions.addSet(userId, sessionId, exerciseId);
             return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
@@ -301,8 +301,8 @@ public class WorkoutSessionController {
             sessions.removeSet(userId, sessionId, exerciseId, removeSet);
             return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
         }
-        if (conclude != null) {
-            return concluded(sessionId, exerciseId, sessions.concludeExercise(userId, sessionId, exerciseId).orElse(null),
+        if (saved == WorkoutSessionService.ExerciseSave.CONCLUDED) {
+            return concluded(sessionId, exerciseId, sessions.nextToOpen(userId, sessionId, exerciseId).orElse(null),
                     htmx, model, redirect, response);
         }
         if (toggle == null) {
@@ -313,8 +313,9 @@ public class WorkoutSessionController {
     }
 
     /**
-     * La risposta a «Concludi e salva esercizio»: <i>«apre il successivo»</i> (Luca, 21/10). Cambiano due carte - quella
-     * conclusa si chiude e non si scrive più, la successiva si apre - e la barra in cima, quindi con lo script il tracker
+     * La risposta all'ultima spunta, che conclude l'esercizio (24/10; era «Concludi e salva esercizio», 21/10): <i>«apre il
+     * successivo»</i>. Cambiano due carte - quella conclusa si chiude e non si scrive più, la successiva si apre - e la
+     * barra in cima, quindi con lo script il tracker
      * intero, ritargato ({@link #onTheTracker}), con la successiva segnata perché app.js la porti in vista
      * ({@code nextExerciseId}). Senza script il redirect porta alla successiva, aperta, o alla conclusa quando dopo non
      * c'è niente.

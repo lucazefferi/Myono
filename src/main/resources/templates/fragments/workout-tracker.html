@@ -803,7 +803,7 @@
 
      Lo dice la CARTA e non il titolo, perche' quello che si abbassa di tono e' tutta la testata
      chiusa, e il filo d'accento sul fianco sta sul bordo della carta. */-->
-<!--/* is-concluded: «Concludi e salva esercizio» (21/10). Si spegne come quella fatta e torna sempre chiusa, anche
+<!--/* is-concluded: concluso (21/10), dal 24/10 dalla spunta dell'ultima serie. Si spegne come quella fatta e torna sempre chiusa, anche
      nella risposta a una carta sola: si riapre toccandola, per leggerla. data-next-exercise e' la carta che la
      conclusione ha aperto, e app.js la porta in vista dopo lo scambio del tracker. */-->
 <!--/* locked: concluso, o la seduta e' finita (21/10: a seduta finita la pagina mostra queste carte, chiuse). Si leggono
@@ -1447,24 +1447,9 @@
                 </label>
             </th:block>
 
-            <!--/*
-              ---------- concludi e salva esercizio ----------
-
-              Luca, 21/10, con la cattura dell'esecuzione e il posto cerchiato fra «+ Aggiungi serie» e «Trend carichi»
-              (sotto «Memorizza per prossime sedute» quando c'e': si decide prima di concludere):
-              un bottone per ogni esercizio. Il nome e il colore li ha scelti sul mock: «Concludi e salva esercizio», nero.
-              Contano le serie spuntate, le altre sono non eseguite; l'esercizio si chiude, si apre il successivo, e i suoi
-              valori non si modificano piu' (WorkoutSessionService.concludeExercise, e il server che non lo trova piu' fra
-              quelli aperti).
-
-              Un invio di questo modulo, come «+ Aggiungi serie»: quello che era scritto e non ancora salvato parte con
-              lui e si salva prima. Prende il posto di «Termina esercizio», che c'era solo sotto un esercizio aggiunto
-              (29/09) e spuntava le serie scritte.
-            */-->
-            <button class="btn session-conclude" type="submit" name="conclude" value="1"
-                    th:unless="${locked}"
-                    th:text="#{session.exercise.conclude}">Finish and save the exercise</button>
-
+            <!--/* «Concludi e salva esercizio» stava qui dal 21/10: tolto il 24/10 (Luca: «è superfluo, l'esercizio è
+                 considerato terminato quando ha spuntato tutte le serie»). La spunta dell'ultima serie conclude
+                 (WorkoutSessionService.saveExercise). */-->
             <!--/*
               ---------- il salva, che con lo script non si vede ----------
 

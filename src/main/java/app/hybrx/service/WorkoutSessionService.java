@@ -479,17 +479,23 @@ public class WorkoutSessionService {
                         set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
         if (toggle != null) {
             exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
+            // L'ultima spunta conclude (Luca, 24/10: «l'esercizio è considerato terminato quando ha spuntato tutte le
+            // serie»), nella stessa transazione della spunta: fra le due non passa un'altra richiesta.
+            if (exercise.everySetTicked()) {
+                exercise.conclude(java.time.Instant.now());
+                return ExerciseSave.CONCLUDED;
+            }
         }
         return ExerciseSave.SAVED;
     }
 
     /**
-     * How a save of the tracker went. Three and not a boolean, because the page answers each
-     * differently: a refusal keeps what was typed and says so; a workout that is not open any more
-     * shows what it is now (the recap, or the library) - and a 422 for a closed workout would have
-     * hidden that it was closed.
+     * How a save of the tracker went. Not a boolean, because the page answers each differently: a refusal keeps what
+     * was typed and says so; a workout that is not open any more shows what it is now (the recap, or the library) - and
+     * a 422 for a closed workout would have hidden that it was closed; and the tick of the last set concluded the
+     * exercise (24/10), and the next one opens.
      */
-    public enum ExerciseSave { SAVED, REFUSED, NOT_OPEN }
+    public enum ExerciseSave { SAVED, CONCLUDED, REFUSED, NOT_OPEN }
 
     /** Al piu' tanti blocchi in una seduta: i venti della scheda e altrettanti aggiunti (chk_workout_blocks_position). */
     static final int MOST_BLOCKS = 40;
@@ -671,22 +677,20 @@ public class WorkoutSessionService {
     }
 
     /**
-     * «Concludi e salva esercizio» sotto ogni esercizio (Luca, 21/10): contano le serie spuntate, l'esercizio non si
-     * modifica più ({@link WorkoutExerciseLog#conclude}), e la pagina apre quello che viene dopo.
+     * L'esercizio da aprire dopo uno concluso dall'ultima spunta (Luca, 21/10: <i>«apre il successivo»</i>; dal 24/10 senza
+     * bottone, {@link #saveExercise}): il primo non concluso dopo questo, o se non ce n'è il primo non concluso prima.
      *
-     * <p>Quello che era scritto nei campi lo salva prima il controller, con il resto del modulo: questo metodo chiude e
-     * basta. Da qui {@link #openExercise} non trova più l'esercizio, quindi ogni scrittura - un numero, una spunta, una
-     * serie in più, la nota, una sostituzione - non ha niente su cui scrivere, anche da una pagina rimasta aperta.
-     *
-     * @return l'esercizio da aprire: il primo non concluso dopo questo, o se non ce n'è il primo non concluso prima;
-     *         vuoto quando sono conclusi tutti, o quando non c'era niente da concludere (seduta chiusa, d'altri, sparita)
+     * @return vuoto quando sono conclusi tutti, o quando la seduta non c'è o è d'altri
      */
-    @Transactional
-    public Optional<UUID> concludeExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        return openExercise(userId, sessionId, exerciseLogId).flatMap(exercise -> {
-            exercise.conclude(java.time.Instant.now());
-            List<WorkoutExerciseLog> all = exercise.getSession().getExercises();
-            int at = all.indexOf(exercise);
+    @Transactional(readOnly = true)
+    public Optional<UUID> nextToOpen(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return sessions.findByIdAndUserId(sessionId, userId).flatMap(session -> {
+            List<WorkoutExerciseLog> all = session.getExercises();
+            int at = java.util.stream.IntStream.range(0, all.size())
+                    .filter(i -> all.get(i).getId().equals(exerciseLogId)).findFirst().orElse(-1);
+            if (at < 0) {
+                return Optional.empty();
+            }
             return java.util.stream.Stream.concat(all.subList(at + 1, all.size()).stream(), all.subList(0, at).stream())
                     .filter(other -> !other.isConcluded())
                     .map(WorkoutExerciseLog::getId)

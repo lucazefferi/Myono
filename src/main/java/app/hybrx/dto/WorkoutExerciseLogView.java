@@ -18,7 +18,7 @@ import java.util.UUID;
  * @param keepInPlan  quella spunta, messa
  * @param catalogId   l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome di
  *                   un esercizio aggiunto in palestra
- * @param concluded   concluso con «Concludi e salva esercizio» (21/10): la carta si legge e non si scrive
+ * @param concluded   concluso (21/10; dal 24/10 dalla spunta dell'ultima serie): la carta si legge e non si scrive
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
         boolean addedDuringSession,

@@ -1,6 +1,7 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -13,15 +14,16 @@ import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionView;
+import app.hybrx.service.WorkoutSessionService;
 import app.hybrx.view.TemplatePages;
 
 /**
- * <b>«Concludi e salva esercizio» sotto ogni esercizio, nero, fra «+ Aggiungi serie» e «Trend carichi».</b>
+ * <b>L'esercizio è concluso quando ha tutte le serie spuntate.</b>
  *
- * <p>Luca, 21/10, con la cattura dell'esecuzione e il posto cerchiato: il nome e il colore li ha scelti sul mock. Premuto,
- * l'esercizio si chiude, si apre il successivo, e i valori di quello chiuso non si modificano più. Prende il posto di
- * «Termina esercizio», che c'era solo sotto un esercizio aggiunto e spuntava le serie scritte: ora contano solo le
- * spuntate, per tutti.
+ * <p>Luca, 21/10: un bottone «Concludi e salva esercizio» sotto ogni esercizio, che lo chiudeva, apriva il successivo, e
+ * da lì i valori non si modificavano più. Il 24/10: <i>«Concludi e salva esercizio è superfluo, l'esercizio è considerato
+ * terminato quando ha spuntato tutte le serie»</i>. Il bottone non c'è più, e la spunta dell'ultima serie fa quello che
+ * faceva lui: il tracker torna con la carta chiusa e la successiva aperta.
  */
 class ConcludeAnExerciseTest {
 
@@ -41,41 +43,54 @@ class ConcludeAnExerciseTest {
     }
 
     @Test
-    @DisplayName("ogni esercizio ha il bottone nel suo modulo, dopo «+ Aggiungi serie»; «Termina esercizio» non c'è più")
-    void everyExerciseHasIt() {
+    @DisplayName("nessun esercizio ha «Concludi e salva esercizio», ne' «Termina esercizio»")
+    void theButtonIsGone() {
         String page = pages.with(workout).open(workout.id()).page();
 
         for (WorkoutExerciseLogView exercise : List.of(squat, bench, added)) {
             String form = TemplatePages.element(card(page, exercise), "id=\"exercise-form-" + exercise.id() + "\"");
-            assertThat(form).contains("name=\"conclude\"").contains("Concludi e salva esercizio");
-            assertThat(form.indexOf("name=\"conclude\"")).isGreaterThan(form.indexOf("name=\"addSet\""));
+            assertThat(form).contains("name=\"addSet\"").doesNotContain("name=\"conclude\"")
+                    .doesNotContain("Concludi e salva esercizio");
         }
         assertThat(page).doesNotContain("name=\"finish\"").doesNotContain("Termina esercizio");
     }
 
     @Test
-    @DisplayName("premuto, salva quello scritto, conclude, e risponde il tracker con la successiva aperta")
-    void itAnswersWithTheNextOneOpen() {
-        when(pages.sessions.concludeExercise(TrackerPages.ATHLETE, workout.id(), squat.id()))
-                .thenReturn(Optional.of(bench.id()));
+    @DisplayName("la spunta dell'ultima serie conclude, e risponde il tracker con la successiva aperta")
+    void theLastTickAnswersWithTheNextOneOpen() {
+        UUID last = squat.sets().get(2).id();
+        when(pages.sessions.saveExercise(TrackerPages.ATHLETE, workout.id(), squat.id(), java.util.Map.of(), last, null,
+                null)).thenReturn(WorkoutSessionService.ExerciseSave.CONCLUDED);
+        when(pages.sessions.nextToOpen(TrackerPages.ATHLETE, workout.id(), squat.id())).thenReturn(Optional.of(bench.id()));
         WorkoutSessionView after = new WorkoutSessionView(workout.id(), workout.planName(), workout.startedAt(), null,
                 null, null, List.of(TrackerPages.concluso(squat), bench, added), null);
-        TrackerPages.Answer answer = pages.with(after).concludeExercise(workout.id(), squat.id(), true);
+        TrackerPages.Answer answer = pages.with(after).save(workout.id(), squat.id(), last, java.util.Map.of(), true);
 
-        verify(pages.sessions).saveExercise(TrackerPages.ATHLETE, workout.id(), squat.id(),
-                java.util.Map.of("conclude", "1"), null, null, null);
-        verify(pages.sessions).concludeExercise(TrackerPages.ATHLETE, workout.id(), squat.id());
         assertThat(answer.header("HX-Retarget")).isEqualTo("#workout-tracker");
         String html = answer.html();
         assertThat(head(card(html, squat))).doesNotContain("open=\"open\"");
         assertThat(head(card(html, bench))).contains("open=\"open\"").contains("data-next-exercise");
 
         TrackerPages withoutScript = new TrackerPages().with(after);
-        when(withoutScript.sessions.concludeExercise(TrackerPages.ATHLETE, workout.id(), squat.id()))
+        when(withoutScript.sessions.saveExercise(TrackerPages.ATHLETE, workout.id(), squat.id(), java.util.Map.of(),
+                last, null, null)).thenReturn(WorkoutSessionService.ExerciseSave.CONCLUDED);
+        when(withoutScript.sessions.nextToOpen(TrackerPages.ATHLETE, workout.id(), squat.id()))
                 .thenReturn(Optional.of(bench.id()));
-        TrackerPages.Answer redirect = withoutScript.concludeExercise(workout.id(), squat.id(), false);
+        TrackerPages.Answer redirect = withoutScript.save(workout.id(), squat.id(), last, java.util.Map.of(), false);
         assertThat(redirect.view()).isEqualTo("redirect:/sessions/" + workout.id() + "#session-exercise-" + bench.id());
         assertThat(redirect.flash()).containsEntry("openExerciseId", bench.id());
+    }
+
+    @Test
+    @DisplayName("una spunta che non e' l'ultima risponde con la carta sola, e non cerca la successiva")
+    void anotherTickAnswersWithTheCard() {
+        UUID first = squat.sets().get(0).id();
+        when(pages.sessions.saveExercise(TrackerPages.ATHLETE, workout.id(), squat.id(), java.util.Map.of(), first, null,
+                null)).thenReturn(WorkoutSessionService.ExerciseSave.SAVED);
+        TrackerPages.Answer answer = pages.with(workout).save(workout.id(), squat.id(), first, java.util.Map.of(), true);
+
+        assertThat(answer.header("HX-Retarget")).isNull();
+        verify(pages.sessions, never()).nextToOpen(TrackerPages.ATHLETE, workout.id(), squat.id());
     }
 
     @Test
@@ -87,7 +102,7 @@ class ConcludeAnExerciseTest {
 
         assertThat(head(card)).doesNotContain("open=\"open\"").contains("is-concluded");
         assertThat(card).contains("Concluso")
-                .doesNotContain("name=\"conclude\"").doesNotContain("name=\"addSet\"")
+                .doesNotContain("name=\"addSet\"")
                 .doesNotContain("session-swap-open");
         String form = TemplatePages.element(card, "id=\"exercise-form-" + squat.id() + "\"");
         assertThat(form.split("class=\"session-box\"", -1)).hasSize(10);

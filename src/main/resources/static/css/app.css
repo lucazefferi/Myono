@@ -12704,7 +12704,7 @@ h3.session-exercise-name {
 
 /* «+ Aggiungi serie», sotto le serie di un esercizio aggiunto in palestra (29/09). Trasparente:
    «come bottone trasparente cioè solo bordi e font non accentato». Niente faccia metallica e niente
-   accento, perche' non e' il comando della carta - quello e' «Concludi e salva esercizio» sotto - e una
+   accento, perche' non e' il comando della carta - sono le spunte, e l'ultima conclude l'esercizio (24/10) - e una
    seconda cosa verde fra le spunte verdi si confonderebbe con una serie fatta. Il selettore e' piu'
    specifico di button[class], che da' a ogni bottone la sua faccia: senza, la faccia vinceva. Alto 48,
    il bersaglio di un dito. Dal 05/10 lo stesso sulla carta della scheda, che si disegna come quella
@@ -12736,22 +12736,6 @@ h3.session-exercise-name {
 .plan-line button.session-add-set > span[aria-hidden],
 .plan-block-fields button.session-add-set > span[aria-hidden],
 .plan-create-set-block button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
-
-/* «Concludi e salva esercizio» (Luca, 21/10, sul mock: «fallo nero»): sotto «+ Aggiungi serie», largo come la carta.
-   Nero pieno con la scritta di casa, senza bagliore, un filo per staccarlo dalla carta scura: il comando della carta,
-   ma non il colore principale della pagina, che e' di «Termina allenamento» in cima. Il fianco e il taglio restano
-   quelli di ogni bottone, calcolati dal nero (--solid). Il selettore pesa piu' di button[class] e della sua pressione. */
-.session-exercise-form button.btn.session-conclude,
-.session-exercise-form button.btn.session-conclude:active {
-  --solid: #000;
-  --button-glow: none;
-  display: block;
-  width: 100%;
-  margin: 16px 0 0;
-  background: #000;
-  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
-  color: var(--ink);
-}
 
 .session-exercise > summary::-webkit-details-marker { display: none; }
 .session-exercise > summary::marker { content: ""; }

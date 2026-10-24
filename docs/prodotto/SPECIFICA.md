@@ -1531,12 +1531,12 @@ informativo senza vendor lock-in.
   pagina, e lo spostamento con esse. Il commento del coach arriva in fondo alla seduta, dopo che la
   scheda ha imparato i carichi veri e dopo che l'allenamento è entrato nello storico, ed è
   subordinato ai tetti giornalieri (§9.9): se non c'è budget la seduta si chiude lo stesso.
-- **[v4.244] (2026-10-21) «Concludi e salva esercizio» sotto ogni esercizio in esecuzione**, nero, fra «+ Aggiungi
-  serie» e «Trend carichi» (sotto «Memorizza per prossime sedute» quando c'è). Salva quello che è scritto e chiude
-  l'esercizio: **contano come fatte solo le serie spuntate**, le altre restano non eseguite anche con i numeri scritti;
-  si apre l'esercizio dopo, e quello concluso **non si modifica più** - numeri, spunte, serie in più, nota, sostituzione:
-  lo rifiuta il server, non solo la pagina. Si riapre toccandolo, per leggerlo, con il segno «Concluso». Sostituisce
-  «Termina esercizio», che c'era solo sotto un esercizio aggiunto e spuntava le serie scritte (`docs/DECISIONI.md`,
+- **[v4.257] (2026-10-24) Un esercizio in esecuzione si conclude con la spunta dell'ultima serie**: tutte le serie
+  spuntate, l'esercizio è terminato. Si apre l'esercizio dopo, e quello concluso **non si modifica più** - numeri, spunte,
+  serie in più, nota, sostituzione: lo rifiuta il server, non solo la pagina. Si riapre toccandolo, per leggerlo, con il
+  segno «Concluso». Le serie non spuntate di un esercizio lasciato a metà restano non eseguite, anche con i numeri
+  scritti. ~~[v4.244] (2026-10-21) «Concludi e salva esercizio» sotto ogni esercizio, nero, che chiudeva l'esercizio
+  contando come fatte solo le serie spuntate~~ - tolto: *«è superfluo»* (`docs/DECISIONI.md`, 2026-10-24 (2); era
   2026-10-21 (3)).
 - Storico delle sedute svolte, con deduplica rispetto a ciò che arriva dalle sincronizzazioni.
 

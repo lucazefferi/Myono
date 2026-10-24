@@ -6404,7 +6404,8 @@ window.hybrxSchermoAcceso = (function () {
  * carta lascia quello di prima, e la sua frase vecchia non deve riportare in cima chi sta spuntando
  * piu' giu'.
  *
- * E la carta che «Concludi e salva esercizio» ha aperto (data-next-exercise, 21/10: «apre il
+ * E la carta che la conclusione di un esercizio ha aperto - dal 24/10 la spunta dell'ultima serie, prima «Concludi e
+ * salva esercizio» (data-next-exercise, 21/10: «apre il
  * successivo»): la sua testata sotto la barra in alto E sotto la carta del tempo, che mentre corre sta
  * ferma in cima (.session-top.is-running) e con lo scarto delle ancore copriva il nome. Senza, il
  * tracker nuovo lasciava sullo schermo la coda della carta appena chiusa. Una frase vince.

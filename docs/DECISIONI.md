@@ -372,6 +372,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-21 (4) — «Termina allenamento» passa subito al riepilogo: le carte chiuse, il totale dei kg, il trend di oggi
 - 2026-10-23 (15) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
 - 2026-10-24 (1) — Nel menu «Le mie schede» apre «Scegli la scheda», con la penna su ogni scheda, INIZIA fermo sul fondo, e una disciplina senza schede è una carta che dice come crearne una
+- 2026-10-24 (2) — Un esercizio è concluso quando ha tutte le serie spuntate: via «Concludi e salva esercizio»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36520,3 +36521,36 @@ Inizia un allenamento» resta: porta alla stessa pagina di «Le mie schede».
 Prove: `TheStartPageTest` (la carta vuota, INIZIA nascosto, la penna), `TheDrawerHasTheMockGroupsTest` e `SideMenuTest`
 (la voce, il gruppo, la porta),
 `TheLibraryRowsTest` (la libreria vuota dice ancora cosa fare, senza l'ancora).
+
+## 2026-10-24 (2) — Un esercizio è concluso quando ha tutte le serie spuntate: via «Concludi e salva esercizio»
+
+Luca, con la cattura di uno stacco rumeno con tre serie spuntate e sotto il bottone nero: *«Concludi e salva esercizio è
+superfluo, l'esercizio è considerato terminato quando ha spuntato tutte le serie»*. Sostituisce il bottone del
+2026-10-21 (3), e ne tiene le regole.
+
+**Cosa fa adesso.** La spunta dell'ultima serie che mancava conclude l'esercizio, nella stessa transazione della spunta
+(`WorkoutSessionService.saveExercise` risponde `CONCLUDED`; `WorkoutExerciseLog.everySetTicked`): fra le due non passa
+un'altra richiesta. La risposta è quella che dava il bottone - il tracker intero, con la carta chiusa, spenta, col segno
+«Concluso», e la successiva aperta (`nextToOpen`) - e da lì l'esercizio non si modifica più, per il server e per la pagina
+(21/10: *«tutti i valori dell'esercizio chiuso diventano non modificabili»*). Togliere una spunta o scrivere un numero non
+conclude niente.
+
+**«Memorizza per prossime sedute» si scrive prima della spunta**, nella stessa richiesta: la casella viaggia con ogni
+invio del modulo, e dopo la conclusione l'esercizio non si scrive più, quindi scritta dopo non sarebbe arrivata.
+
+**Tolti, con il bottone:** il parametro `conclude` del salvataggio, `WorkoutSessionService.concludeExercise` (ne resta la
+ricerca della successiva, `nextToOpen`), la regola del nero, la frase. E la pulizia delle righe aggiunte rimaste vuote:
+serviva al bottone, premuto con righe non spuntate; con tutte le serie spuntate non ce n'è nessuna, e una riga vuota ma
+spuntata - un corpo libero senza numeri - è fatta, e resta.
+
+**Non fatto, di proposito.**
+- *Riaprire un esercizio concluso.* Una spunta toccata per sbaglio sull'ultima serie lo chiude, e i numeri non si
+  correggono più: è la regola del 21/10 (*non modificabili*), che con la chiusura automatica pesa di più. Riaprirlo è
+  una decisione di Luca, chiesta nella risposta.
+- *Un esercizio lasciato a metà* resta aperto fino a «Termina allenamento», che conta le spuntate come prima.
+- *Le sedute aperte prima del rilascio*, con tutte le serie già spuntate e il bottone non premuto, si concludono alla
+  prossima spunta, o restano aperte fino a «Termina allenamento».
+
+Prove: `AConcludedExerciseIsReadOnlyTest` (l'ultima spunta conclude, le altre no, la successiva, niente scritto dopo, la
+riga vuota spuntata resta; vista rossa senza la regola), `ConcludeAnExerciseTest` (la risposta del tracker con e senza
+script, il bottone che non c'è), `AConcludedExerciseStaysConcludedIT` (sul database).
