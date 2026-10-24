@@ -94,7 +94,7 @@ class ConcludeAnExerciseTest {
     }
 
     @Test
-    @DisplayName("una carta conclusa si legge e non si scrive: campi in sola lettura, spunte e comandi spenti")
+    @DisplayName("una carta conclusa si legge e non si scrive: campi in sola lettura e comandi spenti, le spunte accese per riaprirla")
     void aConcludedCardIsReadOnly() {
         WorkoutSessionView after = new WorkoutSessionView(workout.id(), workout.planName(), workout.startedAt(), null,
                 null, null, List.of(TrackerPages.concluso(squat), bench), null);
@@ -108,6 +108,9 @@ class ConcludeAnExerciseTest {
         assertThat(form.split("class=\"session-box\"", -1)).hasSize(10);
         assertThat(form.split("readonly=\"readonly\"", -1)).as("le nove scatole, tutte").hasSize(10);
         assertThat(form.split("class=\"plan-tick\"", -1)).hasSize(4);
-        assertThat(form.split("disabled=\"disabled\"", -1)).as("le tre spunte").hasSizeGreaterThanOrEqualTo(4);
+        // Luca, 24/10: «Se tolgo una spunta si riapre». Le spunte restano accese.
+        for (String tick : form.split("class=\"plan-tick\"", -1)) {
+            assertThat(tick.substring(0, Math.min(tick.length(), tick.indexOf('>') + 1))).doesNotContain("disabled");
+        }
     }
 }

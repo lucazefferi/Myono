@@ -78,8 +78,8 @@ public class WorkoutSessionController {
     /** La carta di un blocco di una seduta a blocchi, con il contatore fuori banda (09/10). */
     private static final String BLOCK_CARD = "fragments/workout-blocks :: blockCard";
 
-    /** Where a workout that is not there any more sends the athlete: the library. */
-    private static final String LIBRARY = "/plans";
+    /** Where a workout that is not there any more sends the athlete: «Scegli la scheda» (the library until 24/10). */
+    private static final String START_CHOICE = "/allenamento";
 
     /**
      * What an action on a card says when the workout closed under the page: another tab pressed
@@ -222,7 +222,7 @@ public class WorkoutSessionController {
                     watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
                     return "session/index";
                 })
-                .orElse("redirect:/plans");
+                .orElse("redirect:" + START_CHOICE);
     }
 
     /**
@@ -1031,12 +1031,12 @@ public class WorkoutSessionController {
 
     /**
      * A workout that is not the athlete's any more - deleted in another tab, or by the sweep after
-     * two hours with nothing ticked. HTMX is told to go to the library ({@code HX-Redirect}, with a
+     * two hours with nothing ticked. HTMX is told to go to «Scegli la scheda» ({@code HX-Redirect}, with a
      * 204, as {@code OnboardingGate} does): a {@code redirect:} is followed by the XHR, and the whole
      * library page, scripts included, landed inside the card (26/09, P8).
      */
     private static String gone(HttpServletResponse response) {
-        response.setHeader("HX-Redirect", LIBRARY);
+        response.setHeader("HX-Redirect", START_CHOICE);
         response.setStatus(HttpServletResponse.SC_NO_CONTENT);
         return null;
     }

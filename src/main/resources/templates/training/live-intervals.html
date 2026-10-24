@@ -27,7 +27,7 @@
   passo e il recupero. Ogni testo che lo script scrive sta nell'elenco dei testi, e lo script lo mette con textContent.
 */-->
 <main class="app-shell live-shell live-run live-iv" data-iv data-iv-state="ready"
-      th:with="leave=${leaveUrl != null ? leaveUrl : '/plans'},
+      th:with="leave=${leaveUrl != null ? leaveUrl : '/allenamento'},
                sportKey=${'live.sport.' + intervals.sport().name().toLowerCase()}"
       th:attr="data-sport=${intervals.sport().name()}, data-plan-id=${intervals.planId()},
                data-plan-print=${intervals.steps().print()}, data-work-count=${intervals.steps().workCount()},

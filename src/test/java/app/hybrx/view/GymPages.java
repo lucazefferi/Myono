@@ -86,14 +86,6 @@ public final class GymPages {
                     photoLimit, intake, builder, templates);
         }
 
-        /** {@code /plans} con queste schede: il modello che il controller ha scritto. */
-        public Map<String, Object> list(List<TrainingPlanView> library) {
-            when(plans.library(ATHLETE)).thenReturn(library);
-            ExtendedModelMap model = new ExtendedModelMap();
-            controller.list(null, model);
-            return new HashMap<>(model);
-        }
-
         /**
          * Il passo «Come» della palestra, {@code /plans/new?sport=STRENGTH}, con o senza {@code &strada=}: la creazione
          * guidata. Dal 24/10 {@code /plans/new} da solo porta a «Scegli la scheda» ({@link #withoutSport}).
@@ -265,10 +257,6 @@ public final class GymPages {
         TrainingPlanView plan = daLeggere();
         return new TrainingPlanView(plan.id(), plan.name(), "Spinta e gambe, per la base dell'Hyrox.",
                 plan.exercises(), plan.totalSets());
-    }
-
-    public static String listPage(Map<String, Object> model) {
-        return TemplatePages.main("plan/list", model);
     }
 
     public static String newPage(Map<String, Object> model) {

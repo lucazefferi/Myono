@@ -157,7 +157,7 @@ class AStaleTrackerSaysSoTest {
 
         for (TrackerPages.Answer answer : answers) {
             assertThat(answer.view()).as("niente da rendere, niente redirect: da seguire").isNull();
-            assertThat(answer.header("HX-Redirect")).isEqualTo("/plans");
+            assertThat(answer.header("HX-Redirect")).isEqualTo("/allenamento");
             assertThat(answer.response().getStatus()).isEqualTo(204);
         }
     }

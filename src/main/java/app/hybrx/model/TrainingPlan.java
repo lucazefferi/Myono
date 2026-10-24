@@ -77,6 +77,9 @@ public class TrainingPlan {
      * <p>Zero for a schedule that has never been placed, which sorts it above the numbered ones and
      * leaves {@code updatedAt} to break the tie — so a brand new schedule still arrives at the top,
      * where it was before, and stays there until somebody moves something.
+     *
+     * <p>Since 24/10 nobody moves anything: the library and its grip are gone (Luca: «Toglierla, senza riordino»). The
+     * order an athlete set before stays, and decides the order «Scegli la scheda» starts from; a new schedule is zero.
      */
     @Column(name = "position", nullable = false)
     private short position;
@@ -326,14 +329,6 @@ public class TrainingPlan {
 
     public void setSummary(String summary) {
         this.summary = summary;
-    }
-
-    public short getPosition() {
-        return position;
-    }
-
-    public void setPosition(short position) {
-        this.position = position;
     }
 
     /**

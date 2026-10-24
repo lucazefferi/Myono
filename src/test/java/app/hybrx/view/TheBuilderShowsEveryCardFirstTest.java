@@ -198,7 +198,7 @@ class TheBuilderShowsEveryCardFirstTest {
         GymBriefForm calendar = new GymBriefForm();
         calendar.setGymCalendar(true);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createProposed(calendar, session, redirect)).isEqualTo("redirect:/plans");
+        assertThat(server.controller.createProposed(calendar, session, redirect)).isEqualTo("redirect:/allenamento");
 
         verify(server.builder).createAll(eq(GymPages.ATHLETE),
                 eq(List.of(card("Spinta"), card("Trazione"))), any(GymBrief.class), eq(true));

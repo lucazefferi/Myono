@@ -34,8 +34,9 @@ import app.hybrx.view.Cascade.Winner;
  */
 class TheHistoryTakesAFingerTest {
 
+    // Dal 24/10 la carta sta dentro alla regione che la X ridisegna, sotto alle pastiglie: la catena e' quella vera.
     private static final List<El> LIST = Cascade.chain("html", "body", "main.app-shell",
-            "div#workout-history", "ul.record-list");
+            "div#workout-history", "div.card", "ul.record-list");
 
     /** I quattro tipi di riga, per quello che il server disegna nella colonna dei comandi. */
     private enum Row {
@@ -231,6 +232,23 @@ class TheHistoryTakesAFingerTest {
         for (Row row : List.of(Row.SHARE_AND_X, Row.SHARE_ONLY)) {
             assertThat(drawn(css, row.shareButton(), Context.PHONE_WITHOUT_SCRIPT)).as("%s", row).isFalse();
             assertThat(drawn(css, row.shareButton(), Context.PHONE)).as("%s", row).isTrue();
+        }
+    }
+
+    /**
+     * <b>Una seduta aperta dice «In corso» al posto della cifra, e non si prende il nome</b> (Luca, 24/10, «Sì,
+     * adesso»): «ANCORA APERTO» non aveva un tetto, e a 360 il nome era «B…» e la data «23/1».
+     */
+    @Test
+    @DisplayName("lo stato di una seduta aperta ha un tetto, e «In corso» ci sta intero")
+    void anOpenWorkoutKeepsToTheFigureColumn() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> state = new ArrayList<>(Row.X_ONLY.tile());
+        state.add(El.of("a.record-open"));
+        state.add(El.of("span.record-state.history-open"));
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            assertThat(px(css, state, "max-width", context)).as("«IN CORSO» chiede 68 punti: il tetto e' 70").isEqualTo(70);
+            assertThat(css.winner(state, "text-overflow", context).value()).isEqualTo("ellipsis");
         }
     }
 

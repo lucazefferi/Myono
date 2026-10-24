@@ -39,8 +39,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * The gym schedules: the library, the three ways to create one, the builder, and every edit to a
- * template.
+ * The gym schedules: the three ways to create one, the builder, and every edit to a template. The library that listed
+ * them is gone since 24/10: they are listed, chosen and opened in «Scegli la scheda» ({@code LiveWorkoutController}).
  *
  * <p>Every edit answers in two ways, and the reason is the athlete's place on the page. A plain
  * form post replies with a redirect, which reloads the whole page and jumps back to the top —
@@ -172,39 +172,23 @@ public class TrainingPlanController {
     }
 
     /**
-     * The library: one card per discipline, with its schedules and «Nuovo …» of that discipline.
+     * La libreria non c'e' piu' (24/10, Luca: «Toglierla, senza riordino»): «Le mie schede» del menu apre «Scegli la
+     * scheda», dove ogni scheda si sceglie, si apre con la penna accanto a INIZIA e se ne crea una nuova; e la libreria si
+     * apriva ormai solo dall'«Indietro» di una scheda. Un indirizzo di prima - un segnalibro, una pagina aperta prima del
+     * rilascio - porta li'.
      *
-     * <p>The photo is not read from here any more: it is the third way of {@code /plans/new}, and
-     * this page has no row for it (decisions of 26/09, D3: the mock does not have one, and at 360
-     * points it did not fit).
-     *
-     * @param sport il filtro di uno sport, che non c'e' piu' (23/10): «Le tue schede» di uno sport era una pagina di
-     *              passaggio di «Che allenamento fai?», e le schede di uno sport adesso si scelgono in «Scegli la scheda».
-     *              Un indirizzo di prima - una pagina aperta prima del rilascio, un segnalibro - porta li', su quello sport
-     *              se e' uno degli sport delle schede; mai un valore ricopiato cosi' com'e'
+     * @param sport il filtro di uno sport (fino al 23/10): porta a «Scegli la scheda» su quello sport se e' uno degli sport
+     *              delle schede; mai un valore ricopiato cosi' com'e'
      */
     @GetMapping("/plans")
-    public String list(@RequestParam(name = "sport", required = false) String sport, Model model) {
-        if (sport != null) {
-            return SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport)).findFirst()
-                    .map(choice -> "redirect:/allenamento?sport=" + choice.id()).orElse("redirect:/allenamento");
-        }
-        List<app.hybrx.dto.TrainingPlanView> library = plans.library(currentUser.get().id());
-        model.addAttribute("plans", library);
-        model.addAttribute("groups", groupsOf(library));
-        return "plan/list";
+    public String list(@RequestParam(name = "sport", required = false) String sport) {
+        return toTheChoice(sport == null ? null
+                : SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport)).findFirst().orElse(null));
     }
 
-    /**
-     * Una carta per disciplina, con i suoi allenamenti e «Nuovo …» di quella disciplina (Luca, 12/10: «crea card con tutte
-     * le discipline - palestra, corsa, Hyrox e poi tutte le altre sotto - e in ognuna metti le schede fatte per ogni
-     * disciplina, e aggiungi la voce crea un nuovo allenamento per ogni disciplina»). Tutte le discipline delle schede,
-     * anche quelle che non ne hanno ancora una: la carta vuota e' il posto dove si crea la prima.
-     */
-    static List<PlanGroup> groupsOf(List<app.hybrx.dto.TrainingPlanView> library) {
-        return LIBRARY_ORDER.stream()
-                .map(sport -> new PlanGroup(sport, library.stream().filter(plan -> plan.sport() == sport).toList()))
-                .toList();
+    /** «Scegli la scheda», aperta su uno sport quando lo si sa (dove la libreria portava, prima del 24/10). */
+    static String toTheChoice(SportType sport) {
+        return sport == null ? "redirect:/allenamento" : "redirect:/allenamento?sport=" + sport.id();
     }
 
     /** Palestra, corsa e Hyrox in cima (12/10), poi le altre nell'ordine di «Nuovo allenamento» ({@link SportType#forSchedules}). */
@@ -215,10 +199,6 @@ public class TrainingPlanController {
         List<SportType> order = new java.util.ArrayList<>(first);
         SportType.forSchedules().stream().filter(sport -> !first.contains(sport)).forEach(order::add);
         return List.copyOf(order);
-    }
-
-    /** Una disciplina della libreria e i suoi allenamenti, nell'ordine della libreria. */
-    public record PlanGroup(SportType sport, List<app.hybrx.dto.TrainingPlanView> plans) {
     }
 
     /**
@@ -255,7 +235,7 @@ public class TrainingPlanController {
                     builderReads(userId, plan, model);
                     return "plan/index";
                 })
-                .orElse("redirect:/plans");
+                .orElse("redirect:/allenamento");
     }
 
     /**
@@ -270,7 +250,7 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/new")
     public String newPlan(@RequestParam(required = false) String strada, Model model) {
-        // Una strada chiesta e' della palestra: «Me la scrive Hybrx» dalla libreria, il ritorno di una foto respinta.
+        // Una strada chiesta e' della palestra: il ritorno a «Me la scrive Hybrx» o di una foto respinta.
         if (strada != null && !strada.isBlank()) {
             return newPlan(strada, SportType.STRENGTH.id(), null, model);
         }
@@ -646,7 +626,7 @@ public class TrainingPlanController {
         }
         session.removeAttribute(BUILDER_PROPOSAL);
         redirect.addFlashAttribute("savedKey", created.sessions() > 0 ? "saved.plans.calendar" : "saved.plans");
-        return "redirect:/plans";
+        return "redirect:/allenamento";
     }
 
     /**
@@ -669,14 +649,14 @@ public class TrainingPlanController {
                     redirect.addFlashAttribute("savedKey", sessions > 0 ? "saved.plan.calendar" : "saved.plan");
                     return "redirect:/plans/" + id;
                 })
-                .orElse("redirect:/plans");
+                .orElse("redirect:/allenamento");
     }
 
     @PostMapping("/plans")
     public String create(@RequestParam(required = false) String name) {
         return plans.create(currentUser.get().id(), name, SportType.STRENGTH)
                 .map(id -> "redirect:/plans/" + id)
-                .orElse("redirect:/plans");
+                .orElse("redirect:/allenamento");
     }
 
     /**
@@ -708,7 +688,7 @@ public class TrainingPlanController {
             }
             Optional<app.hybrx.dto.TrainingPlanView> saved = plans.find(userId, planId);
             if (saved.isEmpty()) {
-                response.setHeader("HX-Redirect", "/plans");
+                response.setHeader("HX-Redirect", "/allenamento");
                 response.setStatus(HttpServletResponse.SC_NO_CONTENT);
                 return null;
             }
@@ -743,7 +723,7 @@ public class TrainingPlanController {
             return "redirect:/plans/new?sport=" + scheduleSport(form.getSport()).id() + "#blocchi";
         }
         if (created.planId() == null) {
-            return "redirect:/plans";
+            return "redirect:/allenamento";
         }
         if (command == null || command.isBlank()) {
             redirect.addFlashAttribute("blocksSaved", true);
@@ -866,7 +846,7 @@ public class TrainingPlanController {
             response.setHeader("HX-Retarget", "#exercise-" + exerciseId);
             response.setHeader("HX-Reswap", "outerHTML");
             return CARD_ANSWER;
-        }).orElseGet(() -> goneToTheLibrary(response));
+        }).orElseGet(() -> goneToTheChoice(response));
     }
 
     /** La serie della X premuta, o null: un comando che non lo e', o un id storto, non toglie niente. */
@@ -976,11 +956,14 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/delete")
     public String delete(@PathVariable UUID planId, RedirectAttributes redirect) {
-        if (!plans.delete(currentUser.get().id(), planId)) {
+        UUID userId = currentUser.get().id();
+        // Lo sport prima di cancellare: «Scegli la scheda» si riapre su quello (24/10), dove la scheda non c'e' piu'.
+        SportType sport = plans.find(userId, planId).map(app.hybrx.dto.TrainingPlanView::sport).orElse(null);
+        if (!plans.delete(userId, planId)) {
             redirect.addFlashAttribute(BUILDER_ERROR, "plan.error.inAPlan");
             return "redirect:/plans/" + planId;
         }
-        return "redirect:/plans";
+        return toTheChoice(sport);
     }
 
     /**
@@ -1190,57 +1173,6 @@ public class TrainingPlanController {
                 .orElse("fragments/load-trend :: nothing");
     }
 
-    /**
-     * Saves a whole rearrangement of the library at once.
-     *
-     * <p>What the grip posts, and the same wire shape as the week's: one {@code place-<id>} field per
-     * schedule, renumbered by the drag from the order they ended up in on the page. One post carries
-     * the lot, so dragging three schedules is one save rather than three page loads.
-     */
-    @PostMapping("/plans/order")
-    public String reorder(@RequestParam java.util.Map<String, String> fields) {
-        plans.reorder(currentUser.get().id(), placesIn(fields));
-        return "redirect:/plans";
-    }
-
-    /**
-     * The place each schedule was dragged to, read out of the form.
-     *
-     * <p>A field that is not a schedule and a place that is not a number are both skipped rather than
-     * refused: the schedule then keeps the place it has, and losing the athlete's whole rearrangement
-     * because one field was malformed would be the wrong trade.
-     */
-    private static java.util.Map<UUID, Integer> placesIn(java.util.Map<String, String> fields) {
-        java.util.Map<UUID, Integer> places = new java.util.HashMap<>();
-        fields.forEach((name, value) -> {
-            if (!name.startsWith("place-")) {
-                return;
-            }
-            try {
-                places.put(UUID.fromString(name.substring(6)), Integer.parseInt(value.strip()));
-            } catch (RuntimeException unreadable) {
-                // Not an id, or not a number. Nothing to do: the place it has stands.
-            }
-        });
-        return places;
-    }
-
-    /**
-     * Moves a whole schedule one place up or down the library.
-     *
-     * <p><i>"Metti tasto per spostare le schede anche qua, mi urta avere ordine sballato delle
-     * lettere."</i> The list was ordered by the last edit, so A-Forza, B-Metabolico and C-Ipertrofia
-     * came out C, A, B.
-     *
-     * <p>A plain post and a redirect rather than a swap: the library is the whole page, so there is
-     * no fragment smaller than it to put back, and this way it works with scripts blocked.
-     */
-    @PostMapping("/plans/{planId}/move")
-    public String movePlan(@PathVariable UUID planId, @RequestParam String direction) {
-        plans.movePlan(currentUser.get().id(), planId, "up".equals(direction));
-        return "redirect:/plans";
-    }
-
     /** La X di un esercizio, dopo la conferma: torna la scheda, perche' i numeri delle carte dopo cambiano. */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
@@ -1320,8 +1252,8 @@ public class TrainingPlanController {
      * <p>Always a full navigation, even from HTMX: this one leaves the builder for a different
      * page, which is a redirect's job and not a swap's.
      *
-     * <p>A schedule that is not the caller's sends the athlete back to the library - or to «Scegli la scheda», when it
-     * was pressed there ({@link #FROM_THE_CHOICE}) - rather than into a broken tracker page. One without exercises goes back to itself, saying so: «Esegui» is off
+     * <p>A schedule that is not the caller's sends the athlete back to «Scegli la scheda» rather than into a broken
+     * tracker page. One without exercises goes back to itself, saying so: «Esegui» is off
      * there, and only a page opened before it was emptied, or a request by hand, gets here (26/09).
      *
      * <p>One workout at a time. Pressing "Esegui" with one already open is refused and says so, by
@@ -1356,20 +1288,20 @@ public class TrainingPlanController {
             redirect.addFlashAttribute(BUILDER_ERROR, "plan.run.empty");
             return "redirect:/plans/" + planId;
         }
-        // Il rifiuto torna dove si e' premuto: la libreria, o «Scegli la scheda», che dice anche lei quale allenamento e'
-        // aperto e porta dentro.
-        return FROM_THE_CHOICE.equals(da) ? "redirect:/allenamento" : "redirect:/plans";
+        // Il rifiuto torna a «Scegli la scheda», che dice quale allenamento e' aperto e porta dentro (la libreria, dove
+        // tornava «Esegui» premuto li', non c'e' piu' dal 24/10).
+        return "redirect:/allenamento";
     }
 
     /**
      * Il {@code da} di «Scegli la scheda» ({@code LiveWorkoutController.start}, che inoltra qui la scheda scelta): i rifiuti
-     * e le ripetute dal vivo tornano a quella pagina, non alla libreria.
+     * e le ripetute dal vivo tornano a quella pagina, non alla scheda.
      */
     static final String FROM_THE_CHOICE = "allenamento";
 
     /**
      * The builder in place for HTMX, a redirect for everyone else - and for HTMX on a plan that is not
-     * there any more, {@code HX-Redirect} to the library, never a {@code redirect:}.
+     * there any more, {@code HX-Redirect} to «Scegli la scheda», never a {@code redirect:}.
      *
      * <p>For the commands that change the whole page: an exercise added or removed, an exercise moved.
      * The commands of a single card answer with the card alone ({@link #save}).
@@ -1384,7 +1316,7 @@ public class TrainingPlanController {
             HttpServletResponse response) {
         if (htmx != null) {
             // A plan that has just been deleted - in another tab, or on the phone - or was never the
-            // caller's has no fragment to render. The browser is told to go to the library with
+            // caller's has no fragment to render. The browser is told to go to «Scegli la scheda» with
             // HX-Redirect and a 204: a redirect: was followed by the XHR, and the whole library, bar
             // and scripts included, landed inside #plan-builder (scan S-257).
             return plans.find(currentUser.get().id(), planId).map(plan -> {
@@ -1392,7 +1324,7 @@ public class TrainingPlanController {
                 model.addAttribute(BUILDER_ERROR, errorKey);
                 builderReads(currentUser.get().id(), plan, model);
                 return BUILDER;
-            }).orElseGet(() -> goneToTheLibrary(response));
+            }).orElseGet(() -> goneToTheChoice(response));
         }
         return "redirect:/plans/" + planId + (exerciseId == null ? "#plan-read" : "#exercise-" + exerciseId);
     }
@@ -1409,9 +1341,9 @@ public class TrainingPlanController {
                 .orElse(null));
     }
 
-    /** Una scheda che non c'e' piu', a una richiesta HTMX: alla libreria con HX-Redirect, mai un redirect:. */
-    private static String goneToTheLibrary(HttpServletResponse response) {
-        response.setHeader("HX-Redirect", "/plans");
+    /** Una scheda che non c'e' piu', a una richiesta HTMX: a «Scegli la scheda» con HX-Redirect, mai un redirect:. */
+    private static String goneToTheChoice(HttpServletResponse response) {
+        response.setHeader("HX-Redirect", "/allenamento");
         response.setStatus(HttpServletResponse.SC_NO_CONTENT);
         return null;
     }

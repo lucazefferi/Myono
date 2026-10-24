@@ -142,7 +142,7 @@ class TheDayCardIsTheSessionPanelTest {
         String top = TemplatePages.element(home(Map.of()), "class=\"week-today\"");
 
         String tiles = TemplatePages.element(top, "class=\"next-commands plan-doors\"");
-        assertThat(tiles).contains("href=\"/plans\"").contains(">Le altre schede<")
+        assertThat(tiles).contains("href=\"/allenamento\"").contains(">Le altre schede<")
                 .contains("href=\"/sessions\"").contains(">Storico<");
         assertThat(top).doesNotContain("plan-today").doesNotContain("plan-list").doesNotContain("Schede palestra");
     }

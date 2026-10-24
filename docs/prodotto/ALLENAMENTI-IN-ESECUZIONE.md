@@ -46,8 +46,8 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
     schede né GPS è una carta (dal 24/10): la sua sagoma, «Ancora nessuna scheda», le tre strade per crearne una e il
     comando pieno «+ Nuova scheda di …», e INIZIA non c'è;
   - **già scelta**: la scheda della seduta di oggi (segno «Oggi»); se no, in una disciplina col GPS, l'attività libera;
-    se no **quella che tocca a lei**, la fatta meno di recente - mai fatta prima di tutte, a pari merito la prima della
-    libreria, mai una scheda vuota - col segno «Tocca a lei» quando le schede sono almeno due;
+    se no **quella che tocca a lei**, la fatta meno di recente - mai fatta prima di tutte, a pari merito la prima
+    nell'ordine delle schede (quello lasciato nella libreria, tolta il 24/10), mai una scheda vuota - col segno «Tocca a lei» quando le schede sono almeno due;
   - **INIZIA**, verde e fermo sul bordo dello schermo (dal 24/10 non sale né scende col numero di schede), dice cosa parte («Inizia · Gambe») e sotto i suoi conti; spento se non c'è niente
     da far partire. Una scheda la esegue «Esegui» (`POST /allenamento` la inoltra a `/plans/{id}/execute`): il tracker,
     o le ripetute dal vivo per un'attività di corsa o di trail; un allenamento già aperto torna qui con «Hai già … in
@@ -193,8 +193,9 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   ed «Elimina» tornano alla home, anche quando sul telefono c'era una corsa non salvata di un altro sport e «Inizia» ha
   riaperto quella.
 - **Il menu**: «I miei piani › Le mie schede» apre «Scegli la scheda» (dal 24/10; era «I tuoi allenamenti», la libreria,
-  che dal menu non si apre più e resta il posto dove le schede si riordinano). «Azioni rapide › Inizia un allenamento» porta a «Scegli la scheda», come il foglio della home (portava
-  alle schede; dal 10/10 al 23/10 a «Che allenamento fai?»).
+  tolta lo stesso giorno con il riordino delle schede: `/plans` porta qui, e «Indietro» da una scheda torna qui sul suo
+  sport). È la sola voce: «Azioni rapide › Inizia un allenamento», che apriva la stessa pagina, è andata il 24/10 (Luca:
+  «Solo «Le mie schede»»); dalla home il bottone resta.
 - **I km del tapis roulant, dei rulli o della cyclette** nel riepilogo, «Km fatti», quando il GPS non ha misurato una
   corsa: zero metri, o il tremolio di un telefono al chiuso (sotto i 3 km/h di media; non nel trail, dove sotto i 3 km/h
   c'e' una salita ripida e i metri sono del GPS). Si scrivono con la virgola o il punto; titolo e passo medio si aggiornano;

@@ -6,7 +6,8 @@
 </head>
 <body>
 <main class="app-shell" th:with="noun=${plan.sport().planNoun()}">
-    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+    <!--/* «Indietro» a «Scegli la scheda» sul suo sport: la libreria, dove tornava, non c'e' piu' dal 24/10. */-->
+    <div th:replace="~{fragments/back-link :: back(@{/allenamento(sport=${plan.sport().id()})})}">Back.</div>
 
     <!--/*
       Una scheda a blocchi gia' salvata - corsa, nuoto, Hyrox e ogni sport che non e' la palestra (V149, DA-FARE §37 L1).

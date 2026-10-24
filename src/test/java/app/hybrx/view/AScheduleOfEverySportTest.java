@@ -162,58 +162,45 @@ class AScheduleOfEverySportTest {
         assertThat(page).contains("blocks[0].station").containsPattern("value=\"SLED_PUSH\"\\s+selected");
     }
 
-    @Test
-    @DisplayName("la libreria: una carta per disciplina, palestra, corsa e Hyrox in cima, «Nuova …» in ognuna, «Esegui» su ogni scheda")
-    void theLibraryFiltersBySport() {
-        GymPages.Server server = new GymPages.Server();
-        TrainingPlanView gym = GymPages.forzaA();
-        List<TrainingPlanView> library = List.of(gym, intervals());
-
-        String all = TemplatePages.main("plan/list", server.list(library));
-        // Luca, 12/10: «crea card con tutte le discipline (palestra, corsa, Hyrox e poi tutte le altre sotto)», ognuna con le
-        // sue schede e la voce per crearne una nuova, come quando si avvia un'attivita' non programmata. Il filtro non c'e' piu'.
-        assertThat(all).doesNotContain("plan-filter");
-        int gymCard = all.indexOf("id=\"sport-STRENGTH\""), runCard = all.indexOf("id=\"sport-RUNNING\""),
-                hyroxCard = all.indexOf("id=\"sport-HYROX\""), swimCard = all.indexOf("id=\"sport-SWIMMING\"");
-        assertThat(gymCard).isPositive().isLessThan(runCard);
-        assertThat(runCard).isLessThan(hyroxCard);
-        assertThat(hyroxCard).as("il nuoto dopo Hyrox, con le altre").isLessThan(swimCard);
-        String gymSection = TemplatePages.element(all, "id=\"sport-STRENGTH\"");
-        String runSection = TemplatePages.element(all, "id=\"sport-RUNNING\"");
-        String swimSection = TemplatePages.element(all, "id=\"sport-SWIMMING\"");
-        assertThat(gymSection).contains(">Palestra<").contains(gym.name()).doesNotContain("Ripetute 6×1000")
-                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Aggiungi scheda").contains("1 scheda");
-        assertThat(runSection).contains(">Corsa<").contains("Ripetute 6×1000").doesNotContain(gym.name())
-                .contains("href=\"/plans/new?sport=RUNNING\"").contains("Aggiungi attività").contains("1 attività");
-        assertThat(swimSection).as("una disciplina senza schede ha la sua carta, con la voce per crearne una")
-                .contains(">Nuoto<").contains("href=\"/plans/new?sport=SWIMMING\"").doesNotContain("plan-card-row");
-        assertThat(TemplatePages.element(all, "id=\"sport-HYROX\"")).contains("Aggiungi circuito");
-        assertThat(all).contains("Corsa · 8 km · ~57 min").contains("Palestra · 5 esercizi");
-        assertThat(all).contains("/plans/" + gym.id() + "/execute")
-                .as("«Esegui» su ogni riga, dal 09/10 anche su una scheda a blocchi: il tracker suo (V154)")
-                .contains("/plans/" + RUN + "/execute")
-                .doesNotContainPattern("class=\"btn btn-primary plan-row-go\" href=");
-        assertThat(all).contains("record-ico plan-sport-ico plan-grip");
-    }
-
     /**
      * Le schede di uno sport ({@code /plans?sport=}) erano un passaggio di «Che allenamento fai?», ed e' andato con lei il
      * 23/10 (Luca: «le pagine intermedie [...] devono sparire»): si scelgono in «Scegli la scheda». Un indirizzo di prima - una
      * pagina aperta prima del rilascio, un segnalibro - porta li', sullo sport se e' uno degli sport delle schede; un valore
-     * qualunque non viene ricopiato nell'indirizzo. Senza, la libreria.
+     * qualunque non viene ricopiato nell'indirizzo. E dal 24/10 nemmeno la libreria e' una pagina (Luca: «Toglierla, senza
+     * riordino»): {@code /plans} da solo porta a «Scegli la scheda».
      */
     @Test
-    @DisplayName("le schede di uno sport non sono piu' una pagina: «Scegli la scheda» su quello sport, mai un valore ricopiato")
+    @DisplayName("/plans non e' piu' una pagina: «Scegli la scheda», sullo sport se ce n'e' uno, mai un valore ricopiato")
     void theScheduleOfASportIsTheChoice() {
         GymPages.Server server = new GymPages.Server();
-        when(server.plans.library(GymPages.ATHLETE)).thenReturn(List.of(GymPages.forzaA()));
 
-        assertThat(server.controller.list("HYROX", new ExtendedModelMap())).isEqualTo("redirect:/allenamento?sport=HYROX");
-        assertThat(server.controller.list("STRENGTH", new ExtendedModelMap()))
-                .isEqualTo("redirect:/allenamento?sport=STRENGTH");
-        assertThat(server.controller.list("FOO&x=https://evil.example", new ExtendedModelMap()))
-                .isEqualTo("redirect:/allenamento");
-        assertThat(server.controller.list(null, new ExtendedModelMap())).isEqualTo("plan/list");
+        assertThat(server.controller.list("HYROX")).isEqualTo("redirect:/allenamento?sport=HYROX");
+        assertThat(server.controller.list("STRENGTH")).isEqualTo("redirect:/allenamento?sport=STRENGTH");
+        assertThat(server.controller.list("FOO&x=https://evil.example")).isEqualTo("redirect:/allenamento");
+        assertThat(server.controller.list(null)).as("la libreria, che non c'e' piu'").isEqualTo("redirect:/allenamento");
+    }
+
+    /**
+     * Senza la libreria (24/10, Luca: «Toglierla, senza riordino») una scheda torna a «Scegli la scheda» sul suo sport:
+     * «Indietro» dalla scheda di palestra e da quella a blocchi, e la scheda appena cancellata.
+     */
+    @Test
+    @DisplayName("una scheda torna a «Scegli la scheda» sul suo sport: «Indietro», e dopo averla cancellata")
+    void aScheduleGoesBackToTheChoice() {
+        GymPages.Server server = new GymPages.Server();
+        assertThat(GymPages.planPage(server.open(GymPages.forzaA(), null)))
+                .contains("class=\"back-link\" href=\"/allenamento?sport=STRENGTH\"");
+        assertThat(blocksPage(server, intervals(), Map.of()))
+                .contains("class=\"back-link\" href=\"/allenamento?sport=RUNNING\"");
+
+        when(server.plans.find(GymPages.ATHLETE, RUN)).thenReturn(java.util.Optional.of(intervals()));
+        when(server.plans.delete(GymPages.ATHLETE, RUN)).thenReturn(true);
+        assertThat(server.controller.delete(RUN, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/allenamento?sport=RUNNING");
+        UUID gone = UUID.randomUUID();
+        when(server.plans.delete(GymPages.ATHLETE, gone)).thenReturn(true);
+        assertThat(server.controller.delete(gone, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
+                .as("senza lo sport, la scelta e basta").isEqualTo("redirect:/allenamento");
     }
 
     /**

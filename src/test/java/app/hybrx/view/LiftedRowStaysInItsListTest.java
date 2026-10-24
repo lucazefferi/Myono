@@ -10,10 +10,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Le due liste che si riordinano trascinando si comportano allo stesso modo.
+ * Le liste che si riordinano trascinando si comportano allo stesso modo.
  *
- * <p>Sono due: le schede nella libreria e gli esercizi dentro a una scheda (la terza, le sedute della
- * settimana proposta, e' andata il 09/10 con L7). Gli esercizi si trascinano dal 05/10 in «Riordina», una vista di righe corte,
+ * <p>Erano due: le schede nella libreria e gli esercizi dentro a una scheda (la terza, le sedute della
+ * settimana proposta, e' andata il 09/10 con L7; la libreria il 24/10). Resta «Riordina», e l'aiutante comune per la
+ * prossima. Gli esercizi si trascinano dal 05/10 in «Riordina», una vista di righe corte,
  * perche' una carta piena di campi non si trascina con un dito che intanto scorre la pagina - e con la
  * presa di sempre: <i>«il riordina non mi piace deve avere il solito simbolo per trascinare»</i>. Per
  * mesi le prime due hanno fatto due
@@ -49,10 +50,9 @@ class LiftedRowStaysInItsListTest {
                 .as("una sola definizione")
                 .isEqualTo(1);
         assertThat(js.split("window\\.hybrxLift\\(", -1).length - 1)
-                .as("la libreria e «Riordina» della scheda: due liste, due chiamate (la terza, la settimana"
-                        + " proposta, e' andata il 09/10). E' un pavimento, non un numero: una lista nuova che si"
-                        + " riordina trascinando deve chiamarlo anche lei")
-                .isGreaterThanOrEqualTo(2);
+                .as("«Riordina» della scheda (la libreria, l'altra, e' andata il 24/10). E' un pavimento, non un"
+                        + " numero: una lista nuova che si riordina trascinando deve chiamarlo anche lei")
+                .isGreaterThanOrEqualTo(1);
         // Tolto il corpo dell'aiutante, che la trasformazione la scrive per mestiere: una verifica
         // di assenza va ristretta a cio' di cui parla, e qui parla dei due che lo chiamano.
         int lift = js.indexOf("window.hybrxLift = function");

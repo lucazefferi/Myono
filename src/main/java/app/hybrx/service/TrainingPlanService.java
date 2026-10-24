@@ -890,87 +890,6 @@ public class TrainingPlanService {
                 });
     }
 
-    /**
-     * Moves a whole schedule one place up or down the library.
-     *
-     * <p>The order of the exercises, one level out, and asked for in the same breath:
-     * <i>"metti tasto per spostare le schede anche qua, mi urta avere ordine sballato delle
-     * lettere"</i>. The list was ordered by the last edit, so three schedules named A, B and C came
-     * out C, A, B - and the letters are in those names because the sequence means something.
-     *
-     * <p>Swaps the two positions rather than renumbering the library. It is the smallest write that
-     * says the truth and it cannot renumber anything it was not asked about. Both rows are the
-     * athlete's own or nothing happens: the neighbour comes from their own ordered list, so an id
-     * belonging to somebody else is simply not in it.
-     *
-     * <p>Positions are written out for the whole library the first time anything moves, because until
-     * then they can all be zero - a schedule created after V68 has never been placed. Swapping two
-     * zeroes would be a move that changes nothing, which is worse than an error: the athlete presses
-     * the arrow and the page comes back identical.
-     *
-     * <p>The neighbour is the next schedule <b>of the same sport</b> (12/10): the library is one card per discipline, and the
-     * arrows move a row inside its card.
-     *
-     * <p>At the end of the library in the direction asked for, nothing happens. Deliberately not an
-     * error: pressing "up" on the first schedule is a normal thing to do with a thumb.
-     */
-    @Transactional
-    public void movePlan(UUID userId, UUID planId, boolean up) {
-        List<TrainingPlan> library = plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId);
-        int here = -1;
-        for (int at = 0; at < library.size(); at++) {
-            if (library.get(at).getId().equals(planId)) {
-                here = at;
-            }
-            // Numerate in the order they are already being read, so the first move preserves what the
-            // athlete was looking at instead of shuffling it.
-            library.get(at).setPosition((short) (at + 1));
-        }
-        if (here < 0) {
-            return;
-        }
-        // Il vicino della stessa disciplina (12/10): la libreria e' una carta per disciplina, e una freccia che scambiasse con
-        // una scheda di un'altra carta non muoverebbe niente sotto agli occhi di chi l'ha premuta.
-        int there = up ? here - 1 : here + 1;
-        while (there >= 0 && there < library.size() && library.get(there).getSport() != library.get(here).getSport()) {
-            there = up ? there - 1 : there + 1;
-        }
-        if (there < 0 || there >= library.size()) {
-            return;
-        }
-        TrainingPlan moving = library.get(here);
-        TrainingPlan other = library.get(there);
-        short was = moving.getPosition();
-        moving.setPosition(other.getPosition());
-        other.setPosition(was);
-    }
-
-    /**
-     * A whole rearrangement of the library, applied in one go.
-     *
-     * <p>What the grip produces: the athlete drags two or three schedules into the order they want
-     * and presses save once, exactly as the week does. The arrows above are the same operation one
-     * step at a time, for a page with no script to drag with.
-     *
-     * <p>Every schedule of the library arrives, not only the moved ones - the page renumbers all of
-     * them from their place in the document, because it cannot know which ones the athlete touched
-     * and has no business tracking it. A place for an id that is not this athlete's is not found in
-     * their library and changes nothing.
-     *
-     * @param places the place each schedule should end up in, keyed by schedule
-     */
-    @Transactional
-    public void reorder(UUID userId, Map<UUID, Integer> places) {
-        for (TrainingPlan plan : plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId)) {
-            Integer place = places.get(plan.getId());
-            if (place != null) {
-                // Numbered from one, so a schedule created later - position zero, never placed - still
-                // arrives above the placed ones rather than in the middle of them.
-                plan.setPosition((short) Math.max(1, Math.min(Short.MAX_VALUE, place + 1)));
-            }
-        }
-    }
-
     @Transactional
     public void removeExercise(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.removeExercise(exerciseId));
@@ -1006,8 +925,8 @@ public class TrainingPlanService {
      * Sposta un esercizio di un posto, su o giù: le frecce della vista «Riordina», per chi non ha lo script e quindi
      * non trascina (05/10). Con lo script si trascina la presa, e l'ordine arriva intero ({@link #orderExercises}).
      *
-     * <p>Come {@link #movePlan}: lo scambio con il vicino, nell'elenco dell'atleta - un id che non è della sua
-     * scheda non c'è - e al bordo dell'elenco non succede niente.
+     * <p>Lo scambio con il vicino, nell'elenco della scheda - un id che non è suo non c'è - e al bordo dell'elenco non
+     * succede niente.
      */
     @Transactional
     public void moveExercise(UUID userId, UUID planId, UUID exerciseId, boolean up) {

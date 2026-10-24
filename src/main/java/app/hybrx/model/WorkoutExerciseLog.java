@@ -273,6 +273,15 @@ public class WorkoutExerciseLog {
         this.concludedAt = at;
     }
 
+    /**
+     * Di nuovo aperto: una spunta tolta su un esercizio concluso lo riapre (Luca, 24/10: «Se tolgo una spunta si
+     * riapre»). Con la chiusura alla spunta dell'ultima serie, una spunta sbagliata chiudeva l'esercizio con i numeri da
+     * correggere; la spunta di nuovo su tutte lo richiude.
+     */
+    public void reopen() {
+        this.concludedAt = null;
+    }
+
     /** Tutte le serie spuntate: l'esercizio è terminato (24/10). Un esercizio senza serie no. */
     public boolean everySetTicked() {
         return !sets.isEmpty() && sets.stream().allMatch(WorkoutSetLog::isCompleted);

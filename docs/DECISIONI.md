@@ -376,6 +376,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (3) — Via il passo «Che sport è?»: una scheda nuova si crea da «Scegli la scheda»
 - 2026-10-24 (4) — Lo storico allenamenti filtra per disciplina, con le pastiglie di «Scegli la scheda»
 - 2026-10-24 (5) — «Scegli la scheda»: la penna accanto a INIZIA, non su ogni carta
+- 2026-10-24 (6) — Via la libreria delle schede e il suo riordino; nel menu solo «Le mie schede»
+- 2026-10-24 (7) — Una spunta tolta riapre un esercizio concluso
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36548,8 +36550,8 @@ spuntata - un corpo libero senza numeri - è fatta, e resta.
 
 **Non fatto, di proposito.**
 - *Riaprire un esercizio concluso.* Una spunta toccata per sbaglio sull'ultima serie lo chiude, e i numeri non si
-  correggono più: è la regola del 21/10 (*non modificabili*), che con la chiusura automatica pesa di più. Riaprirlo è
-  una decisione di Luca, chiesta nella risposta.
+  correggono più: è la regola del 21/10 (*non modificabili*), che con la chiusura automatica pesa di più. Deciso da
+  Luca lo stesso giorno: la spunta tolta lo riapre (2026-10-24 (7)).
 - *Un esercizio lasciato a metà* resta aperto fino a «Termina allenamento», che conta le spuntate come prima.
 - *Le sedute aperte prima del rilascio*, con tutte le serie già spuntate e il bottone non premuto, si concludono alla
   prossima spunta, o restano aperte fino a «Termina allenamento».
@@ -36623,6 +36625,11 @@ e «Altro» (`HistoryFilter`). La scelta è piena nell'accento come là.
 - *Il filtro senza ricaricare la pagina* (HTMX): un tocco su una pastiglia è un caricamento intero, come il pager.
 - *I totali della settimana del mock 09* restano fuori, come dal 26/09.
 
+**E la riga di una seduta ancora aperta** (domanda dello stesso giro, *«Sì, adesso»*): «ANCORA APERTO» non aveva un
+tetto, e a 360 punti il nome diventava «B…» e la data «23/1». Ora dice «In corso» al posto della cifra, con un tetto di 70
+punti: la parola ne chiede 68 (misurato a 360; nei 62 della colonna della cifra usciva «IN COR…»), e il nome ne tiene
+75 (`TheHistoryTakesAFingerTest.anOpenWorkoutKeepsToTheFigureColumn`, vista rossa senza il tetto).
+
 Prove: `HistoryFilterTest` (quali pastiglie, l'ordine, la scelta, «Tutti» per una disciplina sconosciuta),
 `TheHistoryFiltersByDisciplineTest` (la pagina resa dal controller vero: le pastiglie, la scelta accesa, il pager e la X con
 `sport=`), `TheHistoryFiltersByDisciplineIT` (su PostgreSQL: una pagina di corse ha le corse più vecchie, i conti senza le
@@ -36643,3 +36650,52 @@ nient'altro, e la proprietà la guarda `/plans/{id}` nella sua query. Sull'attiv
 
 Prove: `TheRunStartsFromTodaysCardTest.editOpensTheChosenPlan` (vista rossa senza il ramo), `TheStartPageTest` (il
 bottone dopo INIZIA, spento sull'attività libera, nessuna penna sulle carte).
+
+## 2026-10-24 (6) — Via la libreria delle schede e il suo riordino; nel menu solo «Le mie schede»
+
+Le risposte di Luca alle domande del 24/10, dopo il giro su «Scegli la scheda». La libreria («I tuoi allenamenti»,
+`/plans`) si apriva ormai solo dall'«Indietro» di una scheda, e aveva una cosa sola che «Scegli la scheda» non ha: il
+riordino. Domanda: toglierla, toglierla senza riordino, lasciarla? *«Toglierla, senza riordino»*. E il menu, con «Inizia
+un allenamento» (Azioni rapide) e «Le mie schede» (I miei piani) sulla stessa pagina: *«Solo «Le mie schede»»*.
+
+**Cosa fa adesso.**
+- `GET /plans` porta a `/allenamento` (con `?sport=` uno sport delle schede, come dal 23/10). Ogni rimando che andava
+  alla libreria va a «Scegli la scheda»: una scheda che non c'è, una richiesta HTMX su una scheda o una seduta cancellata
+  altrove (`HX-Redirect: /allenamento`), «Esegui» rifiutato, le schede create da Hybrx. **Sul suo sport** dove lo si sa:
+  «Indietro» dalla scheda di palestra e da quella a blocchi, e la scheda appena cancellata.
+- Il collegamento al coach «Schede» (`AppSection.GYM_PLANS`), «Le tue schede» della carta della palestra di oggi, «Vai
+  alle schede» della home vuota, «Le tue schede» di «Cosa sa Hybrx» portano a «Scegli la scheda».
+- Le Azioni rapide del menu sono il check-up e basta. Dalla home il bottone «Inizia un allenamento» resta.
+- **L'ordine lasciato resta**: la colonna `training_plans.position` non si scrive più, e decide da dove parte «Scegli la
+  scheda» a pari merito («tocca a lei»). Nessuna migrazione.
+
+**Tolti:** `plan/list.html` (l'avviso «Hai già un allenamento in corso» che «Scegli la scheda» includeva da lì vive in
+`fragments/running-blocked.html`), `POST /plans/order` e `POST /plans/{id}/move` con `movePlan` e `reorder` del servizio e
+gli accessori della posizione, il trascinamento della libreria in `app.js`, le regole delle carte delle discipline,
+di «Esegui» sulla riga e di «+ Nuovo allenamento», l'ancora `#schede`, quattordici chiavi, «Inizia un allenamento» del
+menu. **Restano** le righe di «Riordina» dentro a una scheda (`.plan-row`, la presa, le frecce, `hybrxLift`), che erano
+nate con la libreria: le loro prove sono in `ThePlanRowsTest` (era `TheLibraryRowsTest`).
+
+**Non fatto, di proposito.** *Le Azioni rapide con una voce sola* restano un gruppo: spostare il check-up è un'altra
+domanda.
+
+Prove: `AScheduleOfEverySportTest.aScheduleGoesBackToTheChoice` («Indietro» e la cancellazione sullo sport; vista rossa
+con `/plans`), `theScheduleOfASportIsTheChoice` (`/plans` da solo), `PlanLibraryOrderTest.nobodyReordersTheLibraryAnyMore`,
+`TheDrawerHasTheMockGroupsTest` (le Azioni rapide), e le prove dei rimandi (`APlanGoneElsewhereIsNotAPageInsideAPageTest`,
+`AStaleTrackerSaysSoTest`, `AnEmptyScheduleIsNotRunTest`, `ThePlanIsEditedWhereItIsReadTest`).
+
+## 2026-10-24 (7) — Una spunta tolta riapre un esercizio concluso
+
+Il caso lasciato aperto dal 2026-10-24 (2): con la chiusura alla spunta dell'ultima serie, una spunta sbagliata chiudeva
+l'esercizio con i numeri ancora da correggere. Domanda a Luca: un «Riapri», la spunta tolta che riapre, lasciare così?
+*«Se tolgo una spunta si riapre»*.
+
+**Cosa fa adesso.** Sulla carta conclusa i campi restano in sola lettura, ma le spunte sono accese (spente solo a
+seduta finita). Togliere una spunta riapre l'esercizio (`WorkoutExerciseLog.reopen`), nella stessa transazione: la carta
+torna aperta e modificabile, e spuntata di nuovo l'ultima serie si richiude. Il server su un esercizio concluso accetta
+**solo** questo: una spunta tolta da una serie spuntata (`WorkoutSessionService.reopenedByAnUntick`); i numeri che i
+campi in sola lettura mandano col modulo non si scrivono, e ogni altro salvataggio resta rifiutato (`NOT_OPEN`).
+
+Prove: `AConcludedExerciseIsReadOnlyTest.anUntickReopens` (vista rossa senza la riapertura), `ConcludeAnExerciseTest`
+(le spunte accese sulla carta conclusa), `AConcludedExerciseStaysConcludedIT` (sul database: la spunta tolta, la
+conclusione azzerata, i numeri invariati).

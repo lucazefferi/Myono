@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 class PlanImportPlacementTest {
 
-    private static final Path LIST = Path.of("src/main/resources/templates/plan/list.html");
     private static final Path NEW = Path.of("src/main/resources/templates/plan/new.html");
     private static final Path BUILDER =
             Path.of("src/main/resources/templates/fragments/plan-builder.html");
@@ -46,7 +45,6 @@ class PlanImportPlacementTest {
         assertThat(wizard.indexOf("th:action=\"${blocks} ? @{/plans/import/blocks} : @{/plans/import}\""))
                 .as("dopo la fine del modulo della creazione, non dentro")
                 .isGreaterThan(wizard.indexOf("</form>"));
-        assertThat(read(LIST)).doesNotContain("/plans/import");
         assertThat(read(BUILDER)).doesNotContain("id=\"magic-fill\"");
     }
 

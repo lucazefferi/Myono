@@ -51,7 +51,7 @@ class TheGymCardOpensOntoTheSchedulesTest {
         String fold = TemplatePages.element(html, "<details class=\"next-planned-more\"");
 
         // Dal 06/10 una tessera, «Le tue schede» (oggi la seduta non ne ha una), e non l'elenco: TheDayCardIsTheSessionPanelTest.
-        assertThat(fold).contains("class=\"plan-links\"").contains(">Le tue schede<").contains("href=\"/plans\"")
+        assertThat(fold).contains("class=\"plan-links\"").contains(">Le tue schede<").contains("href=\"/allenamento\"")
                 .doesNotContain(">Spinta<");
     }
 

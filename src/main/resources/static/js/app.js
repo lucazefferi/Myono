@@ -485,9 +485,10 @@ window.hybrxSchermoAcceso = (function () {
  * quella corrente: durante il trascinamento la riga e' gia' spostata dalla trasformazione, e
  * misurarla di nuovo vorrebbe dire inseguire se stessa.
  *
- * Sta qui in cima, in un modulo suo, perche' i due trascinamenti vivono in due moduli lontani e
- * questa e' la parte che deve restare uguale; LiftedRowStaysInItsListTest controlla che la chiamino
- * tutti e due.
+ * Sta qui in cima, in un modulo suo, perche' i due trascinamenti vivevano in due moduli lontani e
+ * questa e' la parte che deve restare uguale. Dal 24/10 il chiamante e' uno, «Riordina» della scheda: la
+ * libreria, l'altro, non c'e' piu'. Una lista nuova che si riordina trascinando chiama questo
+ * (LiftedRowStaysInItsListTest).
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -3719,138 +3720,6 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Dragging a schedule up or down the library.
- *
- * "La sezione schede deve avere icona per spostare le schede uguale a quella
- * nella programmazione settimanale" - the grip of the week Hybrx proposed, gone
- * since 09/10 (L7). Same gesture, same bargain as the agenda: the drop
- * rearranges the list and nothing is sent until the save bar is pressed.
- *
- * One difference from the week, and it is what this module is: there the target
- * is a day, a box you drop into. Here the list is the target and what matters is
- * which side of a neighbour you let go on - above its middle it goes before,
- * below it goes after. Sorting by hand, not filing.
- *
- * The two arrow buttons stay in the markup and are hidden here rather than in the
- * stylesheet: with no script there is no drag either, and hiding them in CSS would
- * leave nothing at all.
- *
- * Pointer Events, as everywhere else here: the native drag API does not fire on
- * touch, and this application is used on a phone.
- * ------------------------------------------------------------------------- */
-(function () {
-  var library = document.querySelector('.plan-cards');
-  if (!library || !library.querySelector('.plan-grip')) {
-    return;
-  }
-
-  var dragging = null;
-  var pointerId = null;
-  var startBox = null;
-  var listBox = null;
-
-  /* Solo una riga della stessa carta (12/10, una carta per disciplina): una scheda di palestra lasciata fra le corse
-     finirebbe in una disciplina che non e' la sua. */
-  function rowUnder(x, y) {
-    var element = document.elementFromPoint(x, y);
-    var row = element ? element.closest('.plan-card-row') : null;
-    return row && dragging && row.parentNode !== dragging.parentNode ? null : row;
-  }
-
-  function highlight(row) {
-    library.querySelectorAll('.plan-card-row.is-target').forEach(function (other) {
-      if (other !== row) {
-        other.classList.remove('is-target');
-      }
-    });
-    if (row) {
-      row.classList.add('is-target');
-    }
-  }
-
-  function reset() {
-    if (dragging) {
-      dragging.classList.remove('is-dragging');
-      dragging.style.transform = '';
-    }
-    highlight(null);
-    document.body.classList.remove('is-dragging-session');
-    dragging = null;
-    pointerId = null;
-  }
-
-  /* Renumbers every row from its place in the document, then says so once: the fields are what the
-     save posts, and one event is all the save bar needs to know there is something to post. */
-  function renumber() {
-    var fields = library.querySelectorAll('.plan-place-field');
-    fields.forEach(function (field, place) {
-      field.value = String(place);
-    });
-    if (fields.length) {
-      fields[0].dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  }
-
-  library.addEventListener('pointerdown', function (event) {
-    var grip = event.target.closest ? event.target.closest('.plan-grip') : null;
-    if (!grip) {
-      return;
-    }
-    dragging = grip.closest('.plan-card-row');
-    if (!dragging) {
-      return;
-    }
-    pointerId = event.pointerId;
-    dragging.classList.add('is-dragging');
-    dragging.dataset.startY = String(event.clientY);
-    // Misurate ADESSO: durante il trascinamento la riga e' gia' spostata dalla trasformazione.
-    startBox = dragging.getBoundingClientRect();
-    listBox = dragging.parentNode.getBoundingClientRect();
-    document.body.classList.add('is-dragging-session');
-    var selection = window.getSelection();
-    if (selection) {
-      selection.removeAllRanges();
-    }
-    event.preventDefault();
-  });
-
-  document.addEventListener('pointermove', function (event) {
-    if (!dragging || event.pointerId !== pointerId) {
-      return;
-    }
-    window.hybrxLift(dragging, event.clientY - Number(dragging.dataset.startY || 0),
-        listBox, startBox);
-    highlight(rowUnder(event.clientX, event.clientY));
-  });
-
-  document.addEventListener('pointerup', function (event) {
-    if (!dragging || event.pointerId !== pointerId) {
-      return;
-    }
-    var over = rowUnder(event.clientX, event.clientY);
-    var moving = dragging;
-    reset();
-
-    if (!over || over === moving) {
-      return;
-    }
-    // Which side of the neighbour the finger let go on: above its middle the row goes before it,
-    // below it goes after. Without this the last row could never be reached.
-    var box = over.getBoundingClientRect();
-    var before = event.clientY < box.top + box.height / 2;
-    over.parentNode.insertBefore(moving, before ? over : over.nextSibling);
-    renumber();
-  });
-
-  document.addEventListener('pointercancel', reset);
-
-  // With the drag live, the arrows are a second way to do the same thing and a slower one.
-  library.querySelectorAll('.plan-move').forEach(function (arrows) {
-    arrows.hidden = true;
-  });
-})();
-
-/* ---------------------------------------------------------------------------
  * Un testo lungo in una scatola stretta scende di misura, invece di tagliarsi.
  *
  * Luca, 05/10: «30-45″» nella scatola delle ripetizioni, a 360 punti, si leggeva «30-45'» - nella
@@ -3918,8 +3787,8 @@ window.hybrxSchermoAcceso = (function () {
  * fuori dall'elenco, per attributo form). I campi nascosti stanno nelle righe e le seguono nel
  * documento: il salva li manda nell'ordine nuovo, e «Annulla» ricarica la pagina com'era.
  *
- * Diverso dal modulo della libreria per un motivo solo: quello si aggancia alla lista una volta, al
- * caricamento, e qui la lista e' dentro alla scheda, che gli scambi HTMX ridisegnano. Quindi delegato
+ * Diverso dal modulo della libreria (tolto il 24/10) per un motivo solo: quello si agganciava alla lista una volta,
+ * al caricamento, e qui la lista e' dentro alla scheda, che gli scambi HTMX ridisegnano. Quindi delegato
  * sul documento. Le frecce di chi non ha lo script si nascondono qui, come in libreria.
  * ------------------------------------------------------------------------- */
 (function () {

@@ -31,7 +31,7 @@ class AConcludedExerciseStaysConcludedIT extends DatabaseIntegrationTestBase {
     @Autowired private WorkoutSessionService workouts;
 
     @Test
-    @DisplayName("concluso resta concluso, e i numeri scritti dopo non entrano")
+    @DisplayName("concluso resta concluso, i numeri scritti dopo non entrano, e la spunta tolta lo riapre")
     void concludedStaysConcluded() {
         UUID athlete = app.hybrx.ItUsers.insert(jdbc, "concluded");
         UUID card = plans.createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spinta", null,
@@ -53,10 +53,22 @@ class AConcludedExerciseStaysConcludedIT extends DatabaseIntegrationTestBase {
                 Boolean.class, bench)).isTrue();
         assertThat(workouts.find(athlete, session).orElseThrow().exercises().get(0).concluded()).isTrue();
 
-        assertThat(workouts.saveExercise(athlete, session, bench, Map.of("weight-" + set, "100"), set, null, null))
+        assertThat(workouts.saveExercise(athlete, session, bench, Map.of("weight-" + set, "100"), null, null, null))
                 .isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         Map<String, Object> row = jdbc.queryForMap("SELECT weight_kg, completed FROM workout_set_logs WHERE id = ?", set);
         assertThat((java.math.BigDecimal) row.get("weight_kg")).isEqualByComparingTo("62.5");
-        assertThat(row.get("completed")).as("la spunta che ha concluso resta: quella dopo non arriva").isEqualTo(true);
+        assertThat(row.get("completed")).isEqualTo(true);
+
+        // Luca, 24/10: «Se tolgo una spunta si riapre». Sul database: la spunta tolta e la conclusione, nient'altro.
+        assertThat(workouts.saveExercise(athlete, session, bench, Map.of("weight-" + set, "100"), set, null, null))
+                .isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        Map<String, Object> reopened = jdbc.queryForMap("""
+                SELECT l.weight_kg, l.completed, n.concluded_at IS NULL AS open
+                  FROM workout_set_logs l JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
+                 WHERE l.id = ?""", set);
+        assertThat(reopened.get("completed")).isEqualTo(false);
+        assertThat(reopened.get("open")).as("l'esercizio di nuovo aperto").isEqualTo(true);
+        assertThat((java.math.BigDecimal) reopened.get("weight_kg")).as("i numeri della carta chiusa non entrano")
+                .isEqualByComparingTo("62.5");
     }
 }

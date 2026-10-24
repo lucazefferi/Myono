@@ -117,21 +117,45 @@ class AConcludedExerciseIsReadOnlyTest {
     }
 
     @Test
-    @DisplayName("concluso, il server non scrive più niente: numeri, spunte, serie in più, note")
+    @DisplayName("concluso, il server non scrive più niente: numeri, serie in più, note")
     void nothingIsWrittenAfterwards() {
         WorkoutExerciseLog squat = planned("Squat", 2);
         WorkoutSetLog first = squat.getSets().get(0);
         tickAll(squat);
 
         assertThat(service.saveExercise(athlete, sessionId, squat.getId(),
-                Map.of("weight-" + first.getId(), "100"), first.getId(), null, null))
+                Map.of("weight-" + first.getId(), "100"), null, null, null))
                 .isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
         assertThat(first.getWeightKg()).isEqualByComparingTo("40");
-        assertThat(first.isCompleted()).as("la spunta non si toglie").isTrue();
+        assertThat(first.isCompleted()).isTrue();
         assertThat(service.addSet(athlete, sessionId, squat.getId())).isFalse();
         service.updateExerciseNote(athlete, sessionId, squat.getId(), "riscritta");
         assertThat(squat.getNote()).isNull();
         assertThat(squat.getSets()).hasSize(2);
+    }
+
+    /** Luca, 24/10: <i>«Se tolgo una spunta si riapre»</i>. */
+    @Test
+    @DisplayName("una spunta tolta riapre l'esercizio concluso, senza scrivere i numeri; spuntata di nuovo, lo richiude")
+    void anUntickReopens() {
+        WorkoutExerciseLog squat = planned("Squat", 2);
+        WorkoutSetLog first = squat.getSets().get(0);
+        tickAll(squat);
+        assertThat(squat.isConcluded()).isTrue();
+
+        assertThat(service.saveExercise(athlete, sessionId, squat.getId(),
+                Map.of("weight-" + first.getId(), "100"), first.getId(), null, null))
+                .isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(first.isCompleted()).as("la spunta tolta").isFalse();
+        assertThat(squat.isConcluded()).as("e l'esercizio di nuovo aperto").isFalse();
+        assertThat(first.getWeightKg()).as("i numeri della carta chiusa non si scrivono").isEqualByComparingTo("40");
+
+        assertThat(service.saveExercise(athlete, sessionId, squat.getId(), Map.of(), first.getId(), null, null))
+                .isEqualTo(WorkoutSessionService.ExerciseSave.CONCLUDED);
+        assertThat(squat.isConcluded()).isTrue();
+        assertThat(service.saveExercise(UUID.randomUUID(), sessionId, squat.getId(), Map.of(), first.getId(), null, null))
+                .as("non da un altro atleta").isEqualTo(WorkoutSessionService.ExerciseSave.NOT_OPEN);
+        assertThat(first.isCompleted()).isTrue();
     }
 
     @Test

@@ -6,7 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
-    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+    <!--/* «Indietro» a «Scegli la scheda» sul suo sport: la libreria, dove tornava, non c'e' piu' dal 24/10. */-->
+    <div th:replace="~{fragments/back-link :: back(@{/allenamento(sport=${plan.sport().id()})})}">Back.</div>
 
     <!--/*
       Everything below is in a fragment, because every edit on this page answers twice: a swapped

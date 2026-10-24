@@ -46,13 +46,13 @@ class AnEmptyScheduleIsNotRunTest {
     }
 
     @Test
-    @DisplayName("una scheda che non c'è torna alla libreria, come prima")
-    void aMissingScheduleGoesToTheLibrary() {
+    @DisplayName("una scheda che non c'è torna a «Scegli la scheda» (era la libreria, fino al 24/10)")
+    void aMissingScheduleGoesToTheChoice() {
         GymPages.Server server = new GymPages.Server();
         UUID gone = UUID.randomUUID();
         when(server.sessions.start(GymPages.ATHLETE, gone)).thenReturn(WorkoutStart.noSuchPlan());
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        assertThat(server.controller.execute(gone, null, null, flash)).isEqualTo("redirect:/plans");
+        assertThat(server.controller.execute(gone, null, null, flash)).isEqualTo("redirect:/allenamento");
         assertThat(flash.getFlashAttributes()).isEmpty();
     }
 }

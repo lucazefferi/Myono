@@ -106,17 +106,6 @@ class APlanIsCalledByItsSportTest {
     }
 
     @Test
-    @DisplayName("la libreria e' «I tuoi allenamenti», con «+ Nuovo allenamento»")
-    void theLibraryIsYourWorkouts() {
-        GymPages.Server server = new GymPages.Server();
-        List<TrainingPlanView> library = List.of(GymPages.forzaA(), of(SportType.RUNNING), of(SportType.CROSSFIT));
-
-        String all = TemplatePages.main("plan/list", server.list(library));
-        assertThat(all).contains(">I tuoi allenamenti<").contains(">+ Nuovo allenamento<")
-                .as("e porta a «Scegli la scheda», dove si sceglie la disciplina (24/10)").contains("href=\"/allenamento\"");
-    }
-
-    @Test
     @DisplayName("il modulo nuovo di uno sport a blocchi dice il suo nome; la palestra resta scheda")
     void theNewFormSaysItsNoun() {
         Map<String, Object> hyrox = new HashMap<>();

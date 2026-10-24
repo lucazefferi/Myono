@@ -445,12 +445,22 @@ public class WorkoutSessionService {
      * @param name the name of an exercise added at the gym, or null where the form has no name field
      * @param catalogId the catalogue entry picked from the list for that name, or null; {@link CatalogLink}
      *                  decides whether it holds
+     * <p><b>A concluded exercise takes one thing: a tick taken off</b>, which opens it again (24/10, Luca: «Se tolgo una
+     * spunta si riapre»). Nothing else is written - not the figures its read-only fields still send.
+     *
      * @return what happened: written, refused for what was typed, or nothing to write to - a workout
      *         already closed, somebody else's, or gone
      */
     @Transactional
     public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
             Map<String, String> fields, UUID toggle, String name, String catalogId) {
+        Optional<WorkoutExerciseLog> concluded = sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .flatMap(session -> session.exercise(exerciseLogId))
+                .filter(WorkoutExerciseLog::isConcluded);
+        if (concluded.isPresent()) {
+            return reopenedByAnUntick(concluded.get(), toggle) ? ExerciseSave.SAVED : ExerciseSave.NOT_OPEN;
+        }
         Optional<WorkoutExerciseLog> open = openExercise(userId, sessionId, exerciseLogId);
         if (open.isEmpty()) {
             return ExerciseSave.NOT_OPEN;
@@ -487,6 +497,17 @@ public class WorkoutSessionService {
             }
         }
         return ExerciseSave.SAVED;
+    }
+
+    /** La spunta tolta da una serie di un esercizio concluso: lo riapre (24/10). Una serie non spuntata non lo fa. */
+    private static boolean reopenedByAnUntick(WorkoutExerciseLog exercise, UUID toggle) {
+        Optional<WorkoutSetLog> ticked = toggle == null ? Optional.empty()
+                : exercise.set(toggle).filter(WorkoutSetLog::isCompleted);
+        ticked.ifPresent(set -> {
+            set.toggle();
+            exercise.reopen();
+        });
+        return ticked.isPresent();
     }
 
     /**

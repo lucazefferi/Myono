@@ -111,7 +111,7 @@ class TheHistoryRowsTest {
             assertThat(open.contains("history-no-x")).as("%s: la riga dice se ha la X", row.label())
                     .isEqualTo(!row.isGym());
             if (row.inProgress()) {
-                assertThat(link).contains("record-state history-open").contains("Ancora aperto");
+                assertThat(link).contains("record-state history-open").contains("In corso");
             }
         }
     }

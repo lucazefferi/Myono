@@ -20,9 +20,9 @@ import org.junit.jupiter.api.Test;
  * <p>La lezione dei tagli 2 e 3, misurata con {@code elementFromPoint}: il margine interno sta sul
  * collegamento e non sulla tessera, o i dodici punti sopra e sotto non aprono niente (collegamento
  * alto 41 su una riga di 67); e ogni comando piccolo arriva a 44. Qui le dichiarazioni che lo fanno
- * vero - «Esegui» sulla riga, le frecce di chi non ha lo script, la riga di «Me la scrive Hybrx»,
- * «Come si esegue» e «Trend carichi» sotto un esercizio - e la guardia che nessun'altra regola
- * rimetta «Esegui» sotto i 44. La misura vera la prende il controllo nel browser, a 360 punti.
+ * vero - le frecce di chi non ha lo script, «Come si esegue» e «Trend carichi» sotto un esercizio. La libreria, con
+ * «Esegui» sulla riga e «+ Nuovo allenamento» in fondo, non c'e' piu' dal 24/10: restano le righe di «Riordina». La
+ * misura vera la prende il controllo nel browser, a 360 punti.
  */
 class TheLibraryTakesAFingerTest {
 
@@ -33,55 +33,13 @@ class TheLibraryTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("le righe della libreria: il margine sul collegamento, non sulla tessera")
+    @DisplayName("le righe di «Riordina»: il margine sul collegamento, non sulla tessera")
     void theLinkFillsTheRow() throws IOException {
         String css = read();
         String zero = selectorsOf(css, "padding: 0; gap: 0;");
         // Con i confini: un nome dentro a uno piu' lungo (.record-tile.plan-row-x) non vale.
         assertThat(zero).containsPattern("\\.record-tile\\.plan-row(?![\\w-])");
         assertThat(body(css, ".record-tile.plan-row > .record-open")).contains("padding:").contains("align-self: stretch");
-    }
-
-    @Test
-    @DisplayName("«Esegui» sulla riga: alto 44, largo quanto la sua parola")
-    void theRunButtonTakesAFinger() throws IOException {
-        String run = body(read(), ".plan-row > .plan-row-run > .plan-row-go");
-        assertThat(run).contains("flex: 0 0 auto")
-                // «width: auto» con il confine: «min-width: auto» lo conteneva, e «Esegui» tornava
-                // largo quanto la riga restando verde (V38).
-                .containsPattern("(?<![-\\w])width:\\s*auto");
-        // Una sola altezza minima nella regola, 44: una seconda sotto, nella stessa regola, vince (V28).
-        assertThat(Pattern.compile("(?<![-\\w])min-height:\\s*([^;]+);").matcher(run).results()
-                .map(m -> m.group(1).strip()).toList()).containsExactly("44px");
-    }
-
-    /**
-     * <b>«+ Nuova scheda» è un bottone pieno, alto 54</b> (verifiche del taglio 4a, 26/09): la richiesta era <i>«rendi più
-     * evidente il comando per creare una nuova scheda e ingrandiscilo»</i>, e il ridisegno lo aveva lasciato piatto e
-     * sceso a 51. Dal 09/10 sta in fondo all'elenco (mock A dell'08/10) ed è un {@code .btn.btn-primary}: la faccia e il
-     * pieno sono quelli di tutti i bottoni, e qui si guarda l'altezza.
-     */
-    @Test
-    @DisplayName("«+ Nuova scheda» è alto almeno 54, e nessun'altra regola lo abbassa")
-    void theCreateCommandIsATileOf54() throws IOException {
-        String css = read();
-        String link = body(css, ".plan-new-bottom");
-        Matcher min = Pattern.compile("(?<![-\\w])min-height:\\s*(\\d+)px").matcher(link);
-        assertThat(min.find()).isTrue();
-        assertThat(Integer.parseInt(min.group(1))).isGreaterThanOrEqualTo(54);
-        List<String> others = new ArrayList<>();
-        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
-        while (rule.find()) {
-            for (String one : rule.group(1).split(",")) {
-                String part = one.strip();
-                if (part.matches(".*\\.plan-new-bottom(?:[.:][\\w-]+)*$")
-                        && !part.equals(".plan-new-bottom")
-                        && rule.group(2).matches("(?s).*(?:^|[;\\s])(?:height|min-height|max-height)\\s*:.*")) {
-                    others.add(part);
-                }
-            }
-        }
-        assertThat(others).as("regole che rimettono l'altezza del comando").isEmpty();
     }
 
     @Test
@@ -97,28 +55,6 @@ class TheLibraryTakesAFingerTest {
         String css = read();
         assertThat(body(css, ".plan-read-how > summary")).contains("min-height: 44px");
         assertThat(body(css, ".plan-read-item button.plan-read-trend")).contains("min-height: 44px");
-    }
-
-    /**
-     * <b>Una regola scritta dopo, più specifica, rimetteva la misura</b>: è successo alle frecce
-     * dell'agenda (verifica delle prove, 26/09). Solo la regola che fa il bersaglio dice l'altezza di
-     * «Esegui».
-     */
-    @Test
-    @DisplayName("nessun'altra regola rimette l'altezza di «Esegui»")
-    void noOtherRuleTakesTheHeightBack() throws IOException {
-        assertThat(heights(read())).containsExactly(".plan-row > .plan-row-run > .plan-row-go");
-    }
-
-    @Test
-    @DisplayName("la guardia vede una regola scritta dopo")
-    void theGuardSeesALaterRule() {
-        String sheet = String.join("\n",
-                ".plan-row > .plan-row-run > .plan-row-go { min-height: 44px; width: auto; }",
-                ".plan-cards .plan-row-go { min-height: 36px; }",
-                ".plan-row-go:hover { color: var(--ink); }",
-                "@media (max-width: 390px) { .plan-row .plan-row-go { height: 36px } }");
-        assertThat(heights(sheet)).hasSize(3);
     }
 
     /**
@@ -175,22 +111,6 @@ class TheLibraryTakesAFingerTest {
         }
         assertThat(found).as("uno z-index per " + selector).hasSize(1);
         return found.get(0);
-    }
-
-    private static List<String> heights(String css) {
-        List<String> found = new ArrayList<>();
-        Pattern size = Pattern.compile("(?:^|[;\\s{])(?:height|min-height|max-height|padding|padding-block)\\s*:");
-        Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
-        while (rule.find()) {
-            String selector = rule.group(1).strip();
-            for (String one : selector.split(",")) {
-                if (one.strip().matches(".*\\.plan-row-go(?:[.:][\\w-]+)*$") && size.matcher(rule.group(2)).find()) {
-                    found.add(selector.replaceAll("^@media[^{]*", "").strip());
-                    break;
-                }
-            }
-        }
-        return found;
     }
 
     /** Il corpo della regola il cui selettore è esattamente questo; una e una sola. */

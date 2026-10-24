@@ -39,7 +39,7 @@
     </header>
 
     <!--/* «Hai gia' un allenamento in corso»: INIZIA su una scheda e' «Esegui», e il suo rifiuto torna qui. */-->
-    <th:block th:replace="~{plan/list :: runningBlocked}"></th:block>
+    <th:block th:replace="~{fragments/running-blocked :: runningBlocked}"></th:block>
 
     <!--/* La corsa non salvata: la mostra run.js quando sul telefono c'e' una copia di questo atleta. Nasce nascosta, e
          senza script resta cosi': senza script non c'e' nemmeno una corsa da riprendere. */-->

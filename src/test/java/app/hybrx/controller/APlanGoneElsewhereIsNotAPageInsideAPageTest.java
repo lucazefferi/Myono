@@ -32,7 +32,8 @@ import app.hybrx.service.WorkoutSessionService;
  * seguiva e la libreria intera - testata, avvisi, barra e script - prendeva il posto di {@code #plan-builder}
  * (visto in Chromium nello scan: due {@code <main>}, sette barre). La regola di
  * {@code src/main/resources/templates/CLAUDE.md}: una richiesta htmx non riceve mai un {@code redirect:}, riceve {@code HX-Redirect}
- * con un 204. Tutti i comandi del costruttore passano dallo stesso ramo, quindi la prova li prova tutti.
+ * con un 204. Tutti i comandi del costruttore passano dallo stesso ramo, quindi la prova li prova tutti. Dal 24/10 la
+ * libreria non c'e' piu', e l'{@code HX-Redirect} porta a «Scegli la scheda».
  */
 class APlanGoneElsewhereIsNotAPageInsideAPageTest {
 
@@ -65,20 +66,20 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
             "/plans/{plan}/save",
             "/plans/{plan}/exercises",
             "/plans/{plan}/exercises/{exercise}/delete"})
-    void withHtmxTheBrowserIsToldToGoToTheLibrary(String path) throws Exception {
+    void withHtmxTheBrowserIsToldToGoToTheChoice(String path) throws Exception {
         String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString());
 
         mvc.perform(post(url).header("HX-Request", "true").param("name", "Forza A")
                         .param("exercises[0].id", EXERCISE.toString()).param("exercises[0].name", "Squat")
                         .param("command", "addSet"))
                 .andExpect(status().isNoContent())
-                .andExpect(header().string("HX-Redirect", "/plans"));
+                .andExpect(header().string("HX-Redirect", "/allenamento"));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"/plans/{plan}/exercises", "/plans/{plan}/save",
-            // «Riordina» e' una pagina intera, come la libreria: il salva e le frecce sono invii veri, e un redirect
-            // a una scheda che non c'e' piu' porta alla libreria da se'.
+            // «Riordina» e' una pagina intera: il salva e le frecce sono invii veri, e un redirect a una scheda che non
+            // c'e' piu' porta a «Scegli la scheda» da se'.
             "/plans/{plan}/exercises/order", "/plans/{plan}/exercises/{exercise}/move"})
     void withoutHtmxItIsStillARedirect(String path) throws Exception {
         String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString());

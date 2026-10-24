@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 class PlanCreateWizardTest {
 
-    private static final Path LIST = Path.of("src/main/resources/templates/plan/list.html");
     private static final Path WIZARD = Path.of("src/main/resources/templates/plan/new.html");
     /* I due passi che possono arrivare gia' compilati vivono in un frammento: la pagina li include
        vuoti, una proposta di Hybrx li rimpiazza pieni. Vedi PlanFromHybrxTest. */
@@ -39,14 +38,6 @@ class PlanCreateWizardTest {
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
-    }
-
-    @Test
-    @DisplayName("«+ Nuovo allenamento» porta alla scelta della disciplina")
-    void libraryStartsTheWizard() throws IOException {
-        assertThat(read(LIST))
-                .contains("class=\"btn btn-primary plan-new-bottom\"")
-                .as("dal 24/10 la creazione parte da «Scegli la scheda», con la disciplina").contains("th:href=\"@{/allenamento}\"");
     }
 
     /**

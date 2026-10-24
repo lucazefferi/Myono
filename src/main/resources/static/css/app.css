@@ -2248,20 +2248,13 @@ input[type="file"] {
 /* A button that owns its line, for a screen with exactly one thing to do next. */
 .btn-block { display: block; width: 100%; text-align: center; }
 
-/* ---------- la libreria delle schede: una carta di righe (mock 06, taglio 4a del 26/09) ----------
+/* ---------- le righe di una scheda in «Riordina» (nate con la libreria, mock 06, taglio 4a del 26/09) ----------
 
-   Una riga per scheda, come le righe della home e dell'agenda (.record-tile, piu' giu'): la presa a
-   sinistra, il collegamento con il nome e la riga piccola, «Esegui» in coda. Era una carta per
-   scheda - la faccia metallica, una griglia alta 92 con overflow: hidden, il collegamento esteso
-   da un velo (::after, inset: 0) e il bottone e la presa sopra con uno z-index - e sotto i 520
-   punti si impilava. Tutte quelle regole se ne sono andate con lei: .plan-card-row resta nel markup
-   solo come gancio dello script del trascinamento, e nessuna regola le da' piu' una forma.
+   Una riga per voce, come le righe della home e dell'agenda (.record-tile, piu' giu'): la presa a sinistra, il
+   collegamento con il nome e la riga piccola. La libreria delle schede, che le aveva per prima, non c'e' piu' dal 24/10.
 
-   IL MARGINE STA SUL COLLEGAMENTO, non sulla tessera (lezione del 26/09: collegamento alto 41 su
-   una riga di 67), e a sinistra e' di due punti soli: la presa gli sta accanto, e ogni punto
-   tolto al margine e' un punto dato al nome. Misurato a 360 punti: «Forza A — spinta» e «5 ESERCIZI
-   · 15 SERIE» ci stanno interi; un nome di ventidue lettere si taglia con i puntini, e si puo'
-   perche' toccando si apre la scheda con il nome intero nel titolo (decisioni del 26/09). */
+   IL MARGINE STA SUL COLLEGAMENTO, non sulla tessera (lezione del 26/09: collegamento alto 41 su una riga di 67), e a
+   sinistra e' di due punti soli: la presa gli sta accanto, e ogni punto tolto al margine e' un punto dato al nome. */
 .record-tile.plan-row > .record-open {
   align-self: stretch;
   padding: 12px 8px 12px 2px;
@@ -2269,26 +2262,6 @@ input[type="file"] {
 /* La presa alta quanto la riga: il dito la trova su tutta l'altezza, non su una fascia da 44 in
    mezzo. Nessun order: e' la prima nel markup, quindi sta a sinistra da se'. */
 .plan-row > .plan-grip { align-self: stretch; }
-/* «Esegui» in coda, largo quanto la sua parola e alto 44: la parola corta, perche' «Esegui scheda»
-   a 360 punti si prendeva il nome. `.btn` lo vuole largo quanto la riga e staccato di 14 sopra:
-   qui no. Un antenato nel selettore, perche' .btn e la regola dei bottoni pesano quanto una classe. */
-.plan-row > .plan-row-run {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  margin: 0 10px 0 0;
-}
-.plan-row > .plan-row-run > .plan-row-go {
-  flex: 0 0 auto;
-  width: auto;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 14px;
-  font-size: 14px;
-}
-/* Su una scheda vuota «Esegui» e' spento, e si deve vedere: nessuna regola disegnava un bottone
-   spento, e il pieno nell'accento diceva «premi» proprio dove non succede niente. */
-.plan-row > .plan-row-run > .plan-row-go:disabled { opacity: .42; box-shadow: none; cursor: default; }
 /* Le due frecce di chi non ha JavaScript: al posto della presa, a sinistra, in colonna - affiancate
    raddoppierebbero la larghezza che tolgono al nome - e 44 per 44 (erano 38). app.js le nasconde
    quando il trascinamento c'e', e allora la presa torna. Sei punti sopra e sotto, o i cerchi
@@ -2315,8 +2288,6 @@ input[type="file"] {
 }
 /* Il vicino su cui si sta per lasciarla. */
 .plan-row.is-target { border-color: var(--accent); }
-/* Il comando per crearne una sta fra la testata e la carta; la frase del vuoto sotto di lui. */
-.plan-empty { margin: 14px 0 0; }
 
 /* ---------- La domanda mandata dalla home, mentre il coach scrive ----------
    Arriva qui gia' inviata: la bolla con le proprie parole e, sotto, "sta scrivendo". Vive dentro a
@@ -2466,9 +2437,7 @@ input[type="file"] {
    per creare una nuova scheda e ingrandiscilo" - quindi pieno, largo quanto la pagina e sotto il
    titolo invece che accanto, cioe' l'ultima cosa che si legge prima della lista.
 
-   .plan-new e' il disegno dei bottoni «+» delle carte, alto quanto il suo margine e la sua riga (51). Il
-   comando della libreria, dal 09/10, e' un .btn pieno in fondo all'elenco (.plan-new-bottom, in fondo al
-   foglio), e tiene i 54 che la richiesta chiedeva. */
+   .plan-new e' il disegno dei bottoni «+» delle carte, alto quanto il suo margine e la sua riga (51). */
 .plan-new {
   display: flex;
   width: 100%;
@@ -5118,9 +5087,8 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 /* ---------- hamburger menu ---------- */
 /* Smooth scrolling for the in-page anchors, with room for the sticky bar. */
 html { scroll-behavior: smooth; }
-/* Sotto la barra appiccicata, che adesso e' dieci pixel piu' alta. E l'ancora del menu su /plans,
-   che dal 26/09 non sta piu' su una <section> (verifiche del taglio 4a; #nuova, l'altra, e' uscita il
-   12/10 con il suo collegamento). E ogni foglio con un id: senza
+/* Sotto la barra appiccicata, che adesso e' dieci pixel piu' alta. (L'ancora del menu su /plans, #schede, e' uscita
+   il 24/10 con la libreria.) E ogni foglio con un id: senza
    script un foglio aperto dal server e' un pannello nel flusso, e l'indirizzo porta alla sua ancora -
    l'occhiello, il titolo e la X finivano dietro la barra, 16 casi su 16 col dito a 360 e 390 (verifica
    del browser del taglio 6, D1, 26/09). E le frasi dove un rifiuto senza script riporta (taglio 7): quella
@@ -5129,7 +5097,6 @@ html { scroll-behavior: smooth; }
 section[id],
 dialog[id],
 details#pasto,
-#schede,
 #checkin-errore,
 #chat-errore,
 #chat-ultimo,
@@ -15251,6 +15218,10 @@ button.plan-create-remove-exercise.badge-delete {
 .history-tile > .record-open > .record-time,
 .history-tile > .record-open > .history-open,
 .history-tile > .history-tools { translate: -8px 0; }
+/* Lo stato di una seduta aperta ha un tetto (24/10): «ANCORA APERTO» non ne aveva, e a 360 il nome era «B…» e la data
+   «23/1». La parola e' corta, «In corso», e chiede 68 punti in condensato maiuscolo (misurato a 360): 70, due in piu'
+   della colonna della cifra (62), e il nome tiene i suoi. */
+.record-tile.history-tile > .record-open > .history-open { max-width: 70px; }
 /* E il collegamento stringe i suoi spazi, per la riga piccola: sei punti fra il segno, il nome e la
    cifra invece di otto, dieci a sinistra invece di dodici. */
 .record-tile.history-tile > .record-open { gap: 6px; padding-left: 10px; }
@@ -17891,8 +17862,6 @@ h2.home-heading {
 .plan-row > .plan-sport-ico { align-self: center; margin-left: 10px; }
 .plan-row > .plan-sport-ico.plan-grip { min-height: 40px; }
 .plan-row > .plan-sport-ico.plan-grip::before { content: none; }
-.plan-row > .plan-row-run > a.plan-row-go { display: inline-flex; align-items: center; text-decoration: none; }
-.plan-new-bottom { min-height: 54px; margin-top: 16px; }
 
 .plan-blocks-label {
   margin: 18px 0 10px;
@@ -18143,48 +18112,6 @@ h2.home-heading {
 .schedule-plan-switch:has(input:checked) i { transform: translateX(20px); background: #fff; }
 .schedule-plan-switch:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .schedule-plan-switch i { transition: none; } }
-
-/* ---------- «I tuoi allenamenti», una carta per disciplina (12/10) ----------
-   Luca: «crea card con tutte le discipline [...] e in ognuna metti le schede fatte per ogni disciplina [...] metti icone delle
-   discipline». La carta di casa; dentro, le righe di sempre a sei punti dal bordo come le carte dello storico (le tessere
-   dentro a una carta hanno un filo), e in fondo la riga del nuovo allenamento di quella disciplina, nel colore dell'accento. */
-.plan-disciplines { display: flex; flex-direction: column; gap: 14px; }
-.plan-discipline { padding: 14px 6px 6px; }
-.plan-discipline-head { display: flex; align-items: center; gap: 10px; padding: 0 10px 10px; }
-/* Chiusa di base, con la V a destra (19/10): la testa e' il sommario della piega, alta almeno 44 come ogni cosa che si
-   preme; il nome e sotto il conto («3 schede») in una colonna che cede. */
-.plan-discipline-fold > summary { list-style: none; cursor: pointer; min-height: 44px; }
-.plan-discipline-fold > summary::-webkit-details-marker { display: none; }
-.plan-discipline-fold > summary .session-detail-mark { margin: 0 6px 0 auto; }
-.plan-discipline-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
-.plan-discipline-title { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
-.plan-discipline-ico { display: inline-flex; color: var(--accent-text); }
-.plan-discipline-ico .ico { --ico-tint: var(--accent-text); width: 26px; height: 26px; }
-.plan-discipline-name { margin: 0; font-size: 18px; line-height: 1.2; flex: 1 1 auto; min-width: 0; }
-.plan-discipline-count {
-  font-family: var(--cond);
-  font-size: 13px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.plan-discipline-list { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.plan-discipline-list .record-tile { margin: 0; }
-.plan-discipline-new {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 12px;
-  margin-top: 6px;
-  border: 1px dashed var(--line-soft);
-  border-radius: 12px;
-  color: var(--accent-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-.plan-discipline-new:hover { text-decoration: none; border-color: var(--accent-line); }
-.plan-discipline-plus { font-size: 22px; line-height: 1; width: 40px; text-align: center; }
 
 /* ---------- tirare giu' per aggiornare ----------
 

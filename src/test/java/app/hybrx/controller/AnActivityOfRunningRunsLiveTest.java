@@ -90,7 +90,7 @@ class AnActivityOfRunningRunsLiveTest {
         assertThat(server.controller.execute(gym, null, "allenamento", refused)).isEqualTo("redirect:/allenamento");
         assertThat(refused.getFlashAttributes()).containsKey("workoutAlreadyRunning");
         assertThat(server.controller.execute(gym, null, null, new RedirectAttributesModelMap()))
-                .as("dalla libreria, alla libreria").isEqualTo("redirect:/plans");
+                .as("dalla scheda, anche: la libreria non c'e' piu' (24/10)").isEqualTo("redirect:/allenamento");
 
         LiveWorkoutController controller = controller();
         when(plans.liveIntervals(ATHLETE, planId)).thenReturn(Optional.of(intervals(planId)));

@@ -807,7 +807,8 @@
      nella risposta a una carta sola: si riapre toccandola, per leggerla. data-next-exercise e' la carta che la
      conclusione ha aperto, e app.js la porta in vista dopo lo scambio del tracker. */-->
 <!--/* locked: concluso, o la seduta e' finita (21/10: a seduta finita la pagina mostra queste carte, chiuse). Si leggono
-     e non si scrivono, e lo dice anche il server (WorkoutSessionService.openExercise). */-->
+     e non si scrivono, e lo dice anche il server (WorkoutSessionService.openExercise). Tranne la spunta, su un esercizio
+     concluso di una seduta aperta: tolta, lo riapre (24/10, Luca: «Se tolgo una spunta si riapre»). */-->
 <details class="card session-exercise"
          th:with="locked=${workout.isFinished() or exercise.concluded()}"
          th:classappend="${(exercise.allSetsDone() ? 'is-done' : '') + (exercise.leftOut() ? ' is-left-out' : '')
@@ -1366,7 +1367,7 @@
                     <!--/* data-set-n e' per la pillola del recupero, che scrive "serie 2" nel
                          suo occhiello: il numero ce l'ha solo la riga, e l'aria-label non si legge
                          con un'espressione regolare per ricavarlo. */-->
-                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${locked}"
+                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${workout.isFinished()}"
                             th:attr="aria-pressed=${set.completed()},
                                      data-set-n=${setStat.count},
                                      aria-label=#{plan.set.toggle(${setStat.count})}">

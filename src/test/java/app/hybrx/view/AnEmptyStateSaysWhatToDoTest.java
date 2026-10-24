@@ -118,15 +118,16 @@ class AnEmptyStateSaysWhatToDoTest {
 
         assertThat(emptyDashboard)
                 .as("la dashboard vuota porta alle tre vie d'ingresso invece di nominarne una")
-                .contains("@{/plans}", "@{/import}", "@{/connections}");
+                .contains("@{/allenamento}", "@{/import}", "@{/connections}");
 
         String planDoors = region(
                 Path.of("src/main/resources/templates/fragments/plan-card.html"),
                 "<div class=\"next-commands plan-doors\">.*?</div>");
 
         assertThat(planDoors)
-                .as("la palestra di oggi porta sempre alla libreria, che senza schede dice di crearne una")
-                .contains("th:href=\"@{/plans}\"").doesNotContain("th:if");
+                .as("la palestra di oggi porta sempre a «Scegli la scheda», che senza schede dice di crearne una (era la "
+                        + "libreria, fino al 24/10)")
+                .contains("th:href=\"@{/allenamento}\"").doesNotContain("th:if");
     }
 
     private static boolean isEmptyState(String key) {

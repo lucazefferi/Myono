@@ -222,12 +222,11 @@ mandare a capo.
   destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» (la riga tolta il
   09/10) chiedeva 220 punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
   gare: in una colonna a destra si prendeva il nome («Forza…», 26/09).
-- **La libreria delle schede e' allineata dal 26/09** (`.record-tile.plan-row`): la presa a sinistra e
+- **Le righe di «Riordina» in una scheda sono allineate dal 26/09** (`.record-tile.plan-row`, nate con la libreria delle
+  schede, tolta il 24/10): la presa a sinistra e
   prima nel markup (nessun `order`: `.plan-grip` non ne ha piu'), il collegamento con il nome e la riga
-  piccola, e **«Esegui» in coda, fratello del collegamento**. E' l'eccezione al comando in coda alla
-  riga piccola: «Esegui» e' un modulo con un'altra azione, e un `<form>` dentro a un `<a>` non e'
-  markup valido. Il margine del collegamento e' di due punti dal lato della presa, e un nome lungo si
-  taglia con i puntini (la pagina della scheda ha il nome intero nel titolo). **La presa e'
+  piccola. Il margine del collegamento e' di due punti dal lato della presa, e un nome lungo si
+  taglia con i puntini. **La presa e'
   l'eccezione scritta ai 44 punti**: larga 32 e alta quanto la riga (65), cioe' un bersaglio piu'
   grande di un 44 per 44, e a 44 di larghezza toglierebbe dodici punti al nome a 360. Senza script
   le due frecce prendono il suo posto, 44 per 44, con sei punti sopra e sotto, e la riga con due

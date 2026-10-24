@@ -10,7 +10,7 @@ public enum AppSection {
     // dal coach non c'e' piu'. Portava a /programmazione#propose; il nome resta, perche' i collegamenti gia'
     // salvati nei messaggi della chat (chat_messages.links) lo nominano e devono continuare a portare da qualche parte.
     AI_PLAN("/piani/nuovo", "chat.link.aiPlan"),
-    GYM_PLANS("/plans", "chat.link.gym"),
+    GYM_PLANS("/allenamento", "chat.link.gym"),
     HISTORY("/sessions", "chat.link.history"),
     DIET("/diet", "chat.link.diet"),
     WEIGHT("/weight", "chat.link.weight"),

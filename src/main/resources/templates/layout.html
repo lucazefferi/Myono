@@ -467,19 +467,16 @@
            th:text="#{menu.lifestyle}">Lifestyle and hours</a>
     </details>
 
-    <!--/* Le cose che si fanno adesso, e non si consultano: iniziare (e creare una scheda), il check-up. */-->
+    <!--/* Le cose che si fanno adesso, e non si consultano: il check-up. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/check-up'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <span class="menu-label" th:text="#{menu.group.quick}">Quick actions</span>
         </summary>
-        <!--/* «Scegli la scheda» (dal 23/10; era «Che allenamento fai?»), come la riga del foglio «Aggiungi attività» della home
-             (lotto 1b, 10/10): portava alle schede, e la stessa parola apriva due posti. Un collegamento normale: la scelta e la
-             corsa si aprono intere. */-->
-        <a th:href="@{/allenamento}" th:text="#{menu.plan.start}">Start a workout</a>
-        <!--/* «Crea un allenamento» non c'e' piu' (24/10): apriva il passo «Che sport è?», tolto, e una scheda nuova si crea da
-             «Scegli la scheda», con la «+ Nuova scheda» della sua disciplina - la voce qui sopra. */-->
+        <!--/* «Inizia un allenamento» e «Crea un allenamento» non ci sono piu' (24/10): aprivano «Scegli la scheda», la pagina
+             di «Le mie schede» qui sopra, e il passo «Che sport è?», tolto. Luca: «Solo «Le mie schede»». Dalla home il
+             bottone resta. */-->
         <a th:href="@{/check-up}"
            th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
            th:text="#{menu.checkIn}">Daily check-up</a>
