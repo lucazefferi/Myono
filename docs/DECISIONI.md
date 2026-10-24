@@ -639,6 +639,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-22 (3) — L'icona è l'anello: la favicon del sito, la schermata Home, l'app su iPhone e su Android
 - 2026-10-23 — Il microfono porta alla chat e ci detta, lo schermo resta acceso mentre si parla, e la domanda arriva a 4.000 caratteri
 - 2026-10-23 (3) — Tenute premute, le icone della barra non aprono il menu dei collegamenti di iPhone
+- 2026-10-24 (18) — Il nome vecchio anche in maiuscolo: il disclaimer di «Obiettivi» diceva KORÆI
 
 ### Mobile e integrazioni
 
@@ -36933,7 +36934,7 @@ Luca, con le due catture: *«Vorrei cambiare questa schermata per renderlo più 
 
 **Il peso di «Obiettivi».**
 - Le quattro direzioni sono **tessere due per due**, alte uguale, con la sagoma sopra e il nome sotto: le frecce giù e su,
-  la spunta del mantenere, la freccia del rialzo per la ricomposizione (`AthleteGoal.iconName`). Il peso «non aveva icona,
+  la spunta del mantenere, le due frecce della ricomposizione (`AthleteGoal.iconName`). Il peso «non aveva icona,
   di proposito» (una bilancia direbbe «pesati»): il mock approvato le ha, e sono la direzione, non una bilancia. Le stesse
   sagome compaiono nella configurazione guidata, che usa le stesse righe.
 - **Uno solo, come prima**: alla domanda Luca ha scelto *«Uno solo»*, ed è già la regola - dimagrire, prendere peso e
@@ -36944,9 +36945,23 @@ Luca, con le due catture: *«Vorrei cambiare questa schermata per renderlo più 
   niente. Accendono la barra «Salva». Senza script non ci sono.
 - **«Salva obiettivi» fuori da una carta sua**, a tutta larghezza.
 
-**Da guardare.** La ricomposizione e «Prendere peso» hanno due frecce in su quasi uguali, come nel mock: se si leggono
-come la stessa cosa, la ricomposizione prende un'altra sagoma.
+**La ricomposizione ha una sagoma sua.** Nel mock aveva la freccia del rialzo, che è lo stesso disegno della freccia su di
+«Prendere peso» con un altro nome; chiesto a Luca dopo il deploy, *«Si falle diverse»*: ora sono **due frecce affiancate,
+una giù e una su** (`recomp`) - meno grasso, più muscolo, il peso fermo. `TheGoalsPageTest.everyTileHasItsOwnDrawing`
+confronta i disegni resi delle quattro tessere, non i nomi: con i nomi la prova passava anche prima.
 
 Prove: `TheEventSheetFitsAPhoneTest`, `TheGoalsPageTest.theWeightReadsLikeTheMock` e `theTilesAreTwoByTwo`, ognuna vista
 rossa senza il pezzo che prova; nel browser a 360 e 412 il foglio (un tocco sceglie il tipo), a 360 «Obiettivi» (tre tocchi
 sulle tessere ne lasciano accesa una direzione, 72 → 72,5 → 73 → 72,5 con + e −).
+
+## 2026-10-24 (18) — Il nome vecchio anche in maiuscolo: il disclaimer di «Obiettivi» diceva KORÆI
+
+Luca, sulla frase in fondo a «Obiettivi»: *«KORÆI non offre consigli sanitari […] Sistema questo refuso»*. Era il nome di
+prima, scritto `KOR\u00c6I` nel dizionario italiano: la Æ **maiuscola**, che è un altro carattere (`\u00C6`) rispetto alla
+æ che `ProductNameTest` cercava (`\u00E6`, dal 2026-09-11 (3)). La prova confrontava lettera per lettera, e il nome tutto
+maiuscolo le passava davanti. In inglese la stessa frase diceva «HYBRX», l'unico punto dei due dizionari col marchio in
+maiuscolo: ora tutte e due dicono «Hybrx».
+
+La guardia ora guarda senza maiuscole, cerca anche la forma con `\u00C6`, e ha la sua prova del pattern
+(`theGuardSeesEverySpelling`: sette grafie del nome vecchio viste, «Hybrx» lasciato passare). Vista rossa sul dizionario
+prima della correzione.

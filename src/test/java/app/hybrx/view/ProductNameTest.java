@@ -24,6 +24,10 @@ import org.junit.jupiter.api.Test;
  * <p>Da qui un controllo meccanico invece di un'altra ricerca a mano: cerca la sequenza di escape,
  * che e' la forma in cui il nome si nascondeva, oltre alle due scritture in chiaro.
  *
+ * <p><b>E senza guardare le maiuscole</b> (24/10, Luca: <i>«Sistema questo refuso»</i>, sul disclaimer di «Obiettivi»):
+ * {@code KORÆI}, tutto maiuscolo e con l'escape in minuscolo, e' passato davanti a questa prova, che confrontava le
+ * tre forme lettera per lettera.
+ *
  * <p>Le migrazioni sono escluse apposta e non per dimenticanza. Due commenti di {@code V44} e
  * {@code V51} nominano il prodotto come si chiamava quando sono state scritte, ed e' corretto che
  * restino: una migrazione applicata e' immutabile, commenti compresi — cambiarne uno cambia il
@@ -31,8 +35,11 @@ import org.junit.jupiter.api.Test;
  */
 class ProductNameTest {
 
-    /** Le tre forme in cui il nome vecchio puo' presentarsi: due in chiaro e quella nascosta. */
-    private static final List<String> GONE = List.of("Koraei", "Koræi", "Kor\\u00E6i");
+    /**
+     * Le forme in cui il nome vecchio puo' presentarsi: due in chiaro e due nascoste - la seconda e' la Æ maiuscola, che e' un
+     * altro carattere ({@code Æ} e non {@code æ}): KORÆI nel disclaimer di «Obiettivi», fino al 24/10.
+     */
+    private static final List<String> GONE = List.of("Koraei", "Koræi", "Kor\\u00E6i", "Kor\\u00C6i");
 
     /** Dove una persona legge davvero: dizionari, pagine, script e fogli di stile. */
     private static final List<Path> ROOTS = List.of(
@@ -66,11 +73,9 @@ class ProductNameTest {
     void theOldNameIsGone() throws IOException {
         List<String> offenders = new ArrayList<>();
         for (Path file : readable()) {
-            String content = Files.readString(file, StandardCharsets.UTF_8);
-            for (String old : GONE) {
-                if (content.contains(old)) {
-                    offenders.add(file + " -> " + old);
-                }
+            String old = oldNameIn(Files.readString(file, StandardCharsets.UTF_8));
+            if (old != null) {
+                offenders.add(file + " -> " + old);
             }
         }
 
@@ -78,6 +83,21 @@ class ProductNameTest {
                 .as("nei .properties si nasconde come sequenza di escape, che nessuna ricerca del"
                         + " nome in chiaro trova")
                 .isEmpty();
+    }
+
+    /** La forma del nome vecchio trovata nel testo, o {@code null}: senza guardare le maiuscole, ne' del nome ne' dell'escape. */
+    static String oldNameIn(String content) {
+        String lower = content.toLowerCase(java.util.Locale.ROOT);
+        return GONE.stream().filter(old -> lower.contains(old.toLowerCase(java.util.Locale.ROOT))).findFirst().orElse(null);
+    }
+
+    @Test
+    @DisplayName("la guardia vede ogni grafia del nome vecchio, e lascia passare il nome nuovo")
+    void theGuardSeesEverySpelling() {
+        for (String spelling : List.of("Koraei", "KORAEI", "Koræi", "KORÆI", "Kor\\u00E6i", "KOR\\u00c6I", "kor\\u00e6i")) {
+            assertThat(oldNameIn("x=" + spelling + " non offre")).as(spelling).isNotNull();
+        }
+        assertThat(oldNameIn("x=Hybrx non offre consigli")).isNull();
     }
 
     @Test

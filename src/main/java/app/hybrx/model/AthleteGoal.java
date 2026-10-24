@@ -200,7 +200,8 @@ public enum AthleteGoal {
      * <p>Il peso non aveva icona, di proposito: perdere o prendere peso non e' un attrezzo ne' un gesto, e l'unica sagoma
      * disponibile - una bilancia - direbbe "pesati". Dal 24/10 ne ha, nel mock A di «Obiettivi» che Luca ha scelto
      * («più mobile friendly»): non una bilancia ma la direzione - la freccia giu', quella su, la spunta del restare dove
-     * si e', e la ricomposizione con la freccia del rialzo.
+     * si e'. La ricomposizione aveva la freccia del rialzo, lo stesso disegno della freccia su accanto a
+     * «Prendere peso»; dal 24/10 (<i>«Si falle diverse»</i>) ha le due frecce affiancate, una giu' e una su.
      */
     public String iconName() {
         // CrossFit ha la sua dal 28/09: la persona alla sbarra delle trazioni, disegnata da Luca.
@@ -234,7 +235,7 @@ public enum AthleteGoal {
                 case WEIGHT_LOSS -> "trend-down";
                 case WEIGHT_GAIN -> "trend-up";
                 case WEIGHT_MAINTENANCE -> "check";
-                default -> "raise";
+                default -> "recomp";
             };
         };
     }

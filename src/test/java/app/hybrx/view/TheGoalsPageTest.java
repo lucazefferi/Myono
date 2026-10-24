@@ -75,6 +75,26 @@ class TheGoalsPageTest {
                 .doesNotContain("class=\"card\"");
     }
 
+    /**
+     * Quattro tessere, quattro disegni (24/10, Luca: <i>«Si falle diverse»</i>). La ricomposizione aveva la freccia del
+     * rialzo, che e' lo stesso disegno della freccia su di «Prendere peso» con un altro nome: si confronta quello che si
+     * vede, non il nome. Ora ha le due frecce affiancate, una giu' e una su.
+     */
+    @Test
+    @DisplayName("le quattro tessere del peso hanno quattro disegni diversi")
+    void everyTileHasItsOwnDrawing() {
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
+        List<String> drawings = new java.util.ArrayList<>();
+        for (String goal : List.of("weight_loss", "weight_gain", "weight_maintenance", "body_recomposition")) {
+            String tile = TemplatePages.element(page, "id=\"goal-" + goal + "\"");
+            assertThat(tile).as(goal).isNotEmpty();
+            String svg = TemplatePages.element(tile, "<svg");
+            assertThat(svg).as(goal + " ha la sua sagoma").isNotEmpty();
+            drawings.add(svg.replaceAll("\\s+", " "));
+        }
+        assertThat(drawings).doesNotHaveDuplicates();
+    }
+
     /** Le tessere due per due e alte uguale, la casella nascosta dentro alla sua tessera, il − e il + spariti senza script. */
     @Test
     @DisplayName("due per due, righe alte uguale, la casella nella tessera, i bottoni solo con lo script")
