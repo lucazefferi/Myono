@@ -15232,6 +15232,9 @@ button.plan-create-remove-exercise.badge-delete {
    «23/1». La parola e' corta, «In corso», e chiede 68 punti in condensato maiuscolo (misurato a 360): 70, due in piu'
    della colonna della cifra (62), e il nome tiene i suoi. */
 .record-tile.history-tile > .record-open > .history-open { max-width: 70px; }
+/* La cifra piu' piccola (24/10, Luca: «Fai più piccoli i testi del riepilogo attività tipo 8km, 10/19 di fianco elimina e
+   condividi nello storico»): 15 e non i 19 delle cifre delle righe, che accanto a due tessere da 27 pesavano piu' del nome. */
+.record-tile.history-tile > .record-open > .record-time { font-size: 15px; }
 /* E il collegamento stringe i suoi spazi, per la riga piccola: sei punti fra il segno, il nome e la
    cifra invece di otto, dieci a sinistra invece di dodici. */
 .record-tile.history-tile > .record-open { gap: 6px; padding-left: 10px; }

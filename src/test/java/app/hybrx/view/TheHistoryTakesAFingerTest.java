@@ -340,4 +340,18 @@ class TheHistoryTakesAFingerTest {
                     .isIn(null, "none");
         }
     }
+
+    /**
+     * La cifra della riga e' da 15 (24/10, Luca: <i>«Fai più piccoli i testi del riepilogo attività tipo 8km, 10/19 di
+     * fianco elimina e condividi nello storico»</i>): erano i 19 delle cifre di tutte le righe, piu' grandi del nome.
+     */
+    @Test
+    @DisplayName("la cifra accanto a condividi e alla X e' da 15, piu' piccola del nome")
+    void theFigureIsSmall() throws IOException {
+        Cascade css = Cascade.app();
+        for (Row row : Row.values()) {
+            assertThat(value(css, with(row.link(), El.of("span.record-time")), "font-size", Context.PHONE))
+                    .as("%s", row).isEqualTo("15px");
+        }
+    }
 }

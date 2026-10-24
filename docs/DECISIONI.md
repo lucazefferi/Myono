@@ -384,6 +384,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (11) — I comandi di «Ultima sessione» e dello storico allenamenti: le stesse icone, tessera da 28 su tutte e due
 - 2026-10-24 (12) — Tutti i bottoni a icona hanno la tessera da 27 e il segno da 17
 - 2026-10-24 (13) — Condividi a nove punti dalla X nello storico; i comandi di «Ultima sessione» più lontani dal bordo
+- 2026-10-24 (14) — Nello storico allenamenti la cifra della riga è da 15
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36842,3 +36843,16 @@ due tessere 17 punti (due colonne da 44 con tessere da 27), sulla carta «Ultima
 
 Prove: `TheHistoryTakesAFingerTest.shareSitsNextToTheX`, `TheLastSessionTakesAFingerTest.theCommandsKeepAwayFromTheEdge`,
 viste rosse senza lo spostamento.
+
+## 2026-10-24 (14) — Nello storico allenamenti la cifra della riga è da 15
+
+Luca: *«Fai più piccoli i testi del riepilogo attività tipo 8km, 10/19 di fianco elimina e condividi nello storico»*. La
+cifra di una riga dello storico allenamenti (i km, le serie fatte su quelle della scheda, i minuti) era da 19, la misura
+delle cifre di tutte le righe di elenco, più grande del nome (17); accanto a condividi e alla X pesava più di tutto il
+resto. Ora è da 15, solo nello storico allenamenti: la colonna resta larga almeno 62 e allineata a destra, quindi le
+cifre restano incolonnate.
+
+**Non fatto, apposta.** Le cifre delle altre righe (pasti, record, infortuni) restano da 19: la richiesta era per lo
+storico.
+
+Prova: `TheHistoryTakesAFingerTest.theFigureIsSmall` (15 per i quattro tipi di riga), vista rossa senza la regola.
