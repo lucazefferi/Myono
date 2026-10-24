@@ -48,7 +48,8 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   - **già scelta**: la scheda della seduta di oggi (segno «Oggi»); se no, in una disciplina col GPS, l'attività libera;
     se no **quella che tocca a lei**, la fatta meno di recente - mai fatta prima di tutte, a pari merito la prima
     nell'ordine delle schede (quello lasciato nella libreria, tolta il 24/10), mai una scheda vuota - col segno «Tocca a lei» quando le schede sono almeno due;
-  - **INIZIA**, verde e fermo sul bordo dello schermo (dal 24/10 non sale né scende col numero di schede), dice cosa parte («Inizia · Gambe») e sotto i suoi conti; spento se non c'è niente
+  - **INIZIA**, verde, in fondo (24/10): sul bordo dello schermo quando le schede sono tante, subito sopra al piè di
+    pagina quando sono poche - mai sopra al piè di pagina e mai a metà fra le carte; accanto la penna. Dice cosa parte («Inizia · Gambe») e sotto i suoi conti; spento se non c'è niente
     da far partire. Una scheda la esegue «Esegui» (`POST /allenamento` la inoltra a `/plans/{id}/execute`): il tracker,
     o le ripetute dal vivo per un'attività di corsa o di trail; un allenamento già aperto torna qui con «Hai già … in
     corso · Aprilo». L'attività libera apre la corsa dal vivo di quella disciplina, con la seduta di oggi se è quella che

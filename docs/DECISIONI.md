@@ -378,6 +378,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (5) — «Scegli la scheda»: la penna accanto a INIZIA, non su ogni carta
 - 2026-10-24 (6) — Via la libreria delle schede e il suo riordino; nel menu solo «Le mie schede»
 - 2026-10-24 (7) — Una spunta tolta riapre un esercizio concluso
+- 2026-10-24 (8) — INIZIA non copre il piè di pagina: in fondo allo schermo, o subito sopra al piè di pagina
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36699,3 +36700,26 @@ campi in sola lettura mandano col modulo non si scrivono, e ogni altro salvatagg
 Prove: `AConcludedExerciseIsReadOnlyTest.anUntickReopens` (vista rossa senza la riapertura), `ConcludeAnExerciseTest`
 (le spunte accese sulla carta conclusa), `AConcludedExerciseStaysConcludedIT` (sul database: la spunta tolta, la
 conclusione azzerata, i numeri invariati).
+
+## 2026-10-24 (8) — INIZIA non copre il piè di pagina: in fondo allo schermo, o subito sopra al piè di pagina
+
+Luca, con la cattura di «Scegli la scheda» su Camminata (una scheda) e INIZIA disegnato sopra al piè di pagina: *«Deve
+stare sopra al footer se non ci sono schede, se ci sono schede deve stare in fondo»*. Corregge il 2026-10-24 (1), che
+l'aveva reso fisso sul bordo dello schermo (*«deve rimanere sempre in basso»*): fisso, con poche schede la pagina finiva
+prima dello schermo e INIZIA copriva il piè di pagina.
+
+**Cosa fa adesso.** INIZIA è **appiccicato** al fondo (`position: sticky`) e sta in fondo alla pagina, che prende tutto
+lo spazio sopra al piè di pagina: il corpo è una colonna, la pagina e il modulo crescono (`flex: 1 0 auto`), INIZIA ha
+`margin-top: auto`. Con tante schede resta sul bordo dello schermo, e in fondo si ferma sopra al piè di pagina; con poche
+sta subito sopra al piè di pagina, sempre nello stesso punto per lo stesso telefono. Misurato a 360×740 e 412×915, con 1 e
+con 7 schede: mai sopra al piè di pagina, niente scorrimento orizzontale.
+
+**E il piè di pagina delle pagine a schermo intero** (`fullScreen`) non tiene più il posto della barra in basso, che lì
+non c'è (`.site-footer.is-bare`): sotto a «Scegli la scheda» restavano 70 punti vuoti.
+
+**Non fatto, di proposito.** Con il piè di pagina alto 254 punti, con poche schede INIZIA sta a metà dello schermo dei
+telefoni piccoli: è quello che la richiesta chiede (sopra al piè di pagina). Accorciare il piè di pagina su questa pagina
+è un'altra domanda.
+
+Prove: `TheStartPageTest.startStaysAboveTheFooter` (la cascata di `app.css` e `live.css`: appiccicato, in fondo, la
+pagina che cresce, il piè di pagina senza la barra; vista rossa con `position: fixed`).

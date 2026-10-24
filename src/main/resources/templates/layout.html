@@ -647,7 +647,9 @@
   information, and saying plainly where it lives - and that it is theirs to take
   or delete - is part of earning that (spec §7.12).
 */-->
-<footer class="site-footer">
+<!--/* Nelle pagine a schermo intero (fullScreen) non c'e' la barra in basso, e il pie' di pagina non le tiene il posto
+     (is-bare, 24/10: sotto a «Scegli la scheda» restavano cento punti vuoti). */-->
+<footer class="site-footer" th:classappend="${fullScreen != null} ? 'is-bare'">
     <div class="footer-inner">
         <div class="footer-brand">
             <!--/*

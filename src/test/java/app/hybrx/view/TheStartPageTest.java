@@ -205,4 +205,35 @@ class TheStartPageTest {
                 .contains("start-card");
         assertThat(section).as("solo testo, dalla pagina").doesNotContain("innerHTML");
     }
+
+    /**
+     * Luca, 24/10, con INIZIA fisso sopra al pie' di pagina: <i>«Deve stare sopra al footer se non ci sono schede, se ci
+     * sono schede deve stare in fondo»</i>. Appiccicato al fondo, in fondo a una pagina che prende tutto lo spazio sopra
+     * al pie' di pagina; fisso, copriva il pie' di pagina. Chiesto alla cascata dei due fogli, nell'ordine della pagina.
+     */
+    @Test
+    @DisplayName("INIZIA e' appiccicato al fondo di una pagina alta quanto lo schermo, e non copre il pie' di pagina")
+    void startStaysAboveTheFooter() throws java.io.IOException {
+        StringBuilder sheets = new StringBuilder();
+        for (String sheet : List.of("app.css", "live.css")) {
+            sheets.append(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css", sheet),
+                    java.nio.charset.StandardCharsets.UTF_8));
+        }
+        Cascade css = Cascade.ofText(sheets.toString());
+        List<Cascade.El> page = Cascade.chain("html", "body", "main.app-shell.live-shell.start");
+        List<Cascade.El> form = new java.util.ArrayList<>(page);
+        form.add(Cascade.El.of("form.start-form"));
+        List<Cascade.El> foot = new java.util.ArrayList<>(form);
+        foot.add(Cascade.El.of("div.live-foot"));
+        Cascade.Context phone = Cascade.Context.PHONE;
+        assertThat(css.winner(foot, "position", phone).value()).as("appiccicato, non fisso").isEqualTo("sticky");
+        assertThat(css.winner(foot, "bottom", phone).value()).isEqualTo("0");
+        assertThat(css.winner(foot, "margin", phone).value()).as("in fondo alla pagina").startsWith("auto");
+        assertThat(css.winner(page, "display", phone).value()).isEqualTo("flex");
+        assertThat(css.winner(page, "flex", phone).value()).as("la pagina prende lo spazio sopra al pie' di pagina")
+                .isEqualTo("1 0 auto");
+        assertThat(css.winner(form, "flex", phone).value()).isEqualTo("1 0 auto");
+        assertThat(css.winner(Cascade.chain("html", "body", "footer.site-footer.is-bare"), "padding-bottom", phone).value())
+                .as("senza la barra in basso, il pie' di pagina non le tiene il posto").doesNotContain("--bar-h");
+    }
 }

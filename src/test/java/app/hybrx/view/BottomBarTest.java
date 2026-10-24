@@ -218,7 +218,9 @@ class BottomBarTest {
         // Il pie' e' nel guscio comune e senza condizioni: e' quello che rende sicuro togliere la
         // riserva al contenuto. Se un giorno diventasse facoltativo, questa riga cadrebbe.
         String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
-        assertThat(layout).contains("<footer class=\"site-footer\">");
+        // Dal 24/10 porta is-bare nelle pagine a schermo intero, dove la barra non c'e': c'e' lo stesso, senza th:if.
+        String footer = layout.substring(layout.indexOf("<footer class=\"site-footer\""));
+        assertThat(footer.substring(0, footer.indexOf('>'))).doesNotContain("th:if").doesNotContain("th:unless");
         assertThat(layout.split("<footer", -1).length - 1)
                 .as("one footer, unconditional: every page ends with it")
                 .isEqualTo(1);
