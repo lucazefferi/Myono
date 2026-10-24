@@ -291,4 +291,31 @@ class TheHistoryTakesAFingerTest {
                     .as("%s: alto quanto la riga piccola", piece).isEqualTo("1.4em");
         }
     }
+
+    /**
+     * Condividi e la X hanno la tessera di «Ultima sessione» (24/10, Luca: <i>«Stessa cosa anche qui, mock e stessa
+     * grandezza che sceglierei per la IMG precedente»</i>; scelta la 28). Era la 32 di ogni segno, e sulla home 22: lo
+     * stesso comando di due misure a due schermate di distanza. Il bersaglio resta 44.
+     */
+    @Test
+    @DisplayName("condividi e la X con la tessera da 28 e il segno da 18, come sulla carta della home")
+    void theCommandsHaveTheHomeTile() throws IOException {
+        Cascade css = Cascade.app();
+        for (Row row : List.of(Row.SHARE_AND_X, Row.SHARE_ONLY, Row.X_ONLY)) {
+            List<List<El>> commands = new ArrayList<>();
+            if (row.share) {
+                commands.add(row.shareButton());
+            }
+            if (row.x) {
+                commands.add(row.xButton());
+            }
+            for (List<El> command : commands) {
+                assertThat(Cascade.px(css.winner(command, "width", Context.PHONE, "::before")))
+                        .as("%s %s: la tessera", row, command.get(command.size() - 1)).isEqualTo(28);
+                assertThat(px(css, with(command, El.of("svg.ico")), "width", Context.PHONE))
+                        .as("%s: il segno", row).isEqualTo(18);
+                assertThat(px(css, command, "min-width", Context.PHONE)).as("il bersaglio").isGreaterThanOrEqualTo(44);
+            }
+        }
+    }
 }

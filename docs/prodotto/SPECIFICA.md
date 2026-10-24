@@ -1869,6 +1869,8 @@ informativo senza vendor lock-in.
 > scheda», e i giorni in maiuscolo, LUN MAR (`docs/DECISIONI.md`, 2026-10-24 (9)).
 > **[v4.265] (2026-10-24)** **«Scegli la scheda» ha «Indietro» in alto a sinistra**, verso la home, al posto della X in
 > alto a destra del [v4.256] (`docs/DECISIONI.md`, 2026-10-24 (10)).
+> **[v4.266] (2026-10-24)** **I comandi delle righe di «Ultima sessione» e dello storico allenamenti hanno la stessa
+> misura**: tessera da 28 (sulla home era 22, nello storico 32), con le icone di prima (`docs/DECISIONI.md`, 2026-10-24 (11)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

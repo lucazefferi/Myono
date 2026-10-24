@@ -381,6 +381,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (8) — «Scegli la scheda» con la barra in alto e il menu, senza piè di pagina, e INIZIA sempre in fondo
 - 2026-10-24 (9) — «Nuovo piano» senza gare ha «+ Segna una gara o un test», e si torna al piano con la gara scelta; il foglio delle schede ha le discipline e i giorni in maiuscolo
 - 2026-10-24 (10) — «Scegli la scheda» ha «Indietro» in alto a sinistra, non la X
+- 2026-10-24 (11) — I comandi di «Ultima sessione» e dello storico allenamenti: le stesse icone, tessera da 28 su tutte e due
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36782,3 +36783,24 @@ indietro di tutte le pagine, sopra all'occhiello, e porta dove portava la X: la 
 regola `.live-close` sono andate con lei. La corsa dal vivo, a schermo intero, tiene la sua X.
 
 Prova: `TheStartPageTest.theChoiceAsInTheMock` («Indietro» verso la home prima del titolo, niente X; vista rossa senza).
+
+## 2026-10-24 (11) — I comandi di «Ultima sessione» e dello storico allenamenti: le stesse icone, tessera da 28 su tutte e due
+
+Luca, cerchiando condividi, i grafici e i grafici con il «+» sulla carta «Ultima sessione»: *«Fammi un mock per migliorare
+questi 3 bottoni, sia icona che leggermente più grandi»*; e su condividi e la X dello storico allenamenti: *«Stessa cosa
+anche qui, mock e stessa grandezza che sceglierei per la IMG precedente»*. I mock, sulle pagine vere a 360: le icone di oggi
+o nuove (condividi a tratto pieno, i grafici come una linea, il caricamento come una foto con il «+»), con la tessera da 28
+o da 32. Scelte: **le stesse icone**, **la tessera da 28**, subito.
+
+**Cosa fa adesso.**
+- **Sulla home** la tessera passa da 22 a 28, il segno da 13 a 16, la colonna di ogni comando da 30 a 36; il pallino «+»
+  segue l'angolo della tessera. Al nome restano 196 punti a 360 invece di 214. La X sopra ai grafici si è spostata di tre
+  punti per restare in colonna con loro (misurati: 307 e 307).
+- **Nello storico** condividi e la X scendono dalla tessera da 32, quella di ogni segno, alla 28, con il segno da 18. Il
+  bersaglio resta 44.
+
+**Non fatto, apposta.** Le icone nuove: Luca ha tenuto quelle di oggi. Le altre tessere dei segni (le X dei fogli, il «+»
+delle testate) restano da 32: la scelta era per questi comandi delle righe.
+
+Prove: `TheLastSessionTakesAFingerTest` (la tessera da 28, la X uguale ai comandi), `TheHistoryTakesAFingerTest.theCommandsHaveTheHomeTile`
+(28 e il segno da 18 per i tre tipi di riga con comandi), viste rosse con le misure di prima.

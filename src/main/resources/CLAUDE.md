@@ -289,10 +289,11 @@ mandare a capo.
   che aprono il caricamento, **e la X sta sopra all'ultimo**, in colonna con lui: nell'angolo della carta, appena sopra l'occhiello, per il primo allenamento della carta
   (`.is-card-first`, dal template), nella riga vuota sopra alla propria per gli altri (lo stacco fra i blocchi è di 40).
   Luca: *«sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X»*, dopo un
-  giro a quattro comandi in fila che non andava. Colonne da 30 alte almeno 65 (più di un 44 per 44, come la presa della
-  libreria), tessere da 22 - *«i bottoni sono ancora troppo grossi»* sulle 26 -: è l'eccezione scritta ai 44 di larghezza,
-  e vale solo qui. La X tiene i 44 e il ritaglio di ogni X. **I comandi a 360 costano al nome**: gli restano 176 punti
-  («Altro allenamento» nel corpo 15 ne chiede 119,7). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il
+  giro a quattro comandi in fila che non andava. Colonne da 36 alte almeno 65 (più di un 44 per 44, come la presa della
+  libreria), tessere da 28 dal 24/10 (erano 22, *«i bottoni sono ancora troppo grossi»* sulle 26; poi *«leggermente più
+  grandi»*), le stesse di condividi e della X nello storico: è l'eccezione scritta ai 44 di larghezza, e vale solo qui. La X
+  tiene i 44 e il ritaglio di ogni X, e in colonna con i grafici. **I comandi a 360 costano al nome**: gli restano 196
+  punti sulla home («Altro allenamento» nel corpo 15 ne chiede 119,7). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il
   conto (`TheLastSessionTakesAFingerTest`).
 - **Due pezzi che vanno a capo senza lasciare il punto appeso** (la riga-piega del giorno prima, 27/09): la riga
   sta 1,2em a sinistra della sua colonna, ogni pezzo ha 1,2em di margine, il punto lo scrive `::before` in quel

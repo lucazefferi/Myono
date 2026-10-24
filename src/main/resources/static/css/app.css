@@ -15240,6 +15240,10 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 44px;
   margin: 0;
 }
+/* La tessera e il glifo come quelli di «Ultima sessione» (24/10, Luca: «Stessa cosa anche qui, [...] stessa grandezza»; dai
+   mock la tessera da 28): era la 32 di ogni segno, e sulla carta della home 22. Il bersaglio resta 44. */
+.record-tile.history-tile .history-tools .orb-x::before { width: 28px; height: 28px; border-radius: 9px; }
+.record-tile.history-tile .history-tools .orb-x .ico { width: 18px; height: 18px; }
 /* Senza la X, condividi prende anche il suo posto, con il segno dove sta sulle altre righe. */
 .record-tile.history-tile.history-no-x .history-tools .history-share { flex-basis: 88px; width: 88px; padding-right: 44px; }
 /* E la sua tessera (la materia dei segni) sta sotto al segno, nei primi 44: centrata negli 88 era una
@@ -15351,20 +15355,24 @@ button.plan-create-remove-exercise.badge-delete {
      44 per 44, come la presa della libreria;
    - la tessera e' da 22, il glifo da 13;
    - sette punti verso l'interno: i grafici restano dentro al bordo della riga.
-   Il conto del nome e' in TheLastSessionTakesAFingerTest. */
+   Il conto del nome e' in TheLastSessionTakesAFingerTest.
+
+   LEGGERMENTE PIU' GRANDI DAL 24/10 (Luca: «migliorare questi 3 bottoni, sia icona che leggermente più grandi», e dai
+   mock «le stesse di oggi», tessera da 28, la stessa dello storico): la tessera da 22 a 28, il glifo da 13 a 16, la
+   colonna da 30 a 36. Al nome restano 196 punti a 360 invece di 214 (misurati sulla home). */
 .last-session-tools .orb-x { translate: -7px 0; }
 .record-tile.last-session-row .last-session-tools .orb-x {
-  width: 30px;
+  width: 36px;
   height: auto;
-  min-width: 30px;
+  min-width: 36px;
   min-height: 65px;
-  flex: 0 0 30px;
+  flex: 0 0 36px;
   margin: 0;
 }
 .last-session-tools .orb-x::before,
-.last-session-block > .session-delete .orb-x::before { width: 22px; height: 22px; border-radius: 7px; }
+.last-session-block > .session-delete .orb-x::before { width: 28px; height: 28px; border-radius: 9px; }
 .last-session-tools .orb-x .ico,
-.last-session-block > .session-delete .orb-x .ico { width: 13px; height: 13px; }
+.last-session-block > .session-delete .orb-x .ico { width: 16px; height: 16px; }
 /* IL «+» DEI GRAFICI: un disco pieno nell'accento sull'angolo in alto a destra della tessera, col segno nel colore che
    si legge sull'accento. Fuori dal flusso, quindi la tessera e il bersaglio restano quelli. */
 .last-session-charts.has-data-plus .data-plus {
@@ -15373,7 +15381,7 @@ button.plan-create-remove-exercise.badge-delete {
   right: 0;
   width: 12px;
   height: 12px;
-  margin-top: -16px;
+  margin-top: -19px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -15395,7 +15403,8 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-block > .session-delete {
   position: absolute;
   top: var(--last-session-x-top);
-  right: -5px;
+  /* -2 e non -5 dal 24/10: con la colonna da 36 il centro dei grafici si e' spostato di tre punti verso l'interno. */
+  right: -2px;
   margin: 0;
   display: block;
   z-index: 1;
@@ -15416,7 +15425,7 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session { --last-session-x-top: -40px; }
 .last-session > .card-eyebrow { padding-right: 38px; }
 .last-session-block.is-card-first { position: static; }
-.last-session-block.is-card-first > .session-delete { top: -23px; right: -1px; }
+.last-session-block.is-card-first > .session-delete { top: -23px; right: 2px; }
 /* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,
