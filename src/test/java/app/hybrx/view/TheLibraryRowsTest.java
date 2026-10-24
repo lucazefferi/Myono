@@ -73,16 +73,12 @@ class TheLibraryRowsTest {
     }
 
     /**
-     * La voce del menu che porta qui ({@code /plans#schede}) trova la sua ancora anche quando le schede
-     * sono zero: stava sulla carta dell'elenco (critiche P 13 e S E14). L'altra, {@code #nuova}, e' uscita
-     * il 12/10: «Crea un allenamento» apre {@code /plans/new} direttamente.
+     * La libreria vuota dice cosa fare in ogni carta. La voce del menu che portava qui ({@code /plans#schede}, con la sua
+     * ancora) e' andata il 24/10: «Le mie schede» apre «Scegli la scheda».
      */
     @Test
-    @DisplayName("l'ancora del menu c'è sempre, anche senza schede")
-    void theMenuAnchorsAreAlwaysThere() {
-        for (String page : List.of(page(new GymPages.Server()), page(new GymPages.Server(), GymPages.forzaA()))) {
-            assertThat(page).contains("id=\"schede\"");
-        }
+    @DisplayName("senza schede, ogni disciplina della libreria dice come crearne una")
+    void anEmptyLibrarySaysWhatToDo() {
         // Dal 12/10 il vuoto sono le carte delle discipline, ognuna con la sua voce per creare (Luca: «aggiungi voce crea un
         // nuovo allenamento per ogni disciplina»): la pagina dice cosa fare in ogni carta.
         assertThat(page(new GymPages.Server())).as("senza schede, ogni disciplina dice come crearne una")

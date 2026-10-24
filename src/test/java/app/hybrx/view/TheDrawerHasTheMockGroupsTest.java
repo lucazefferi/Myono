@@ -68,12 +68,13 @@ class TheDrawerHasTheMockGroupsTest {
                 "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-6");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
         assertThat(groups.get("I miei piani")).as("Luca, 03/10: «Piani di allenamento» e' la prima voce")
-                .containsExactly("/piani", "/programma", "/goals", "/plans#schede");
+                .as("«Le mie schede» apre «Scegli la scheda», come il bottone della home (Luca, 24/10)")
+                .containsExactly("/piani", "/programma", "/goals", "/allenamento");
         assertThat(groups.get("Programmazione"))
                 .as("Luca, 30/09 sera: il calendario, gli orari, la settimana; la settimana e' andata il 09/10 (L7)")
                 .containsExactly("/planned", "/orari");
         assertThat(groups.get("Azioni rapide"))
-                .as("«Inizia un allenamento» porta a «Che allenamento fai?» come il foglio della home (lotto 1b, 10/10): "
+                .as("«Inizia un allenamento» porta a «Scegli la scheda» come il foglio della home (lotto 1b, 10/10): "
                         + "portava alle schede, e la stessa parola apriva due posti")
                 .as("«Crea un allenamento» apre la creazione, con le discipline al primo passo (12/10)")
                 .containsExactly("/allenamento", "/plans/new", "/check-up");
@@ -103,7 +104,8 @@ class TheDrawerHasTheMockGroupsTest {
     @Test
     @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che hanno la porta dentro a un'altra")
     void theGroupOpensOnItsPages() {
-        assertThat(openGroup(drawer("/plans"))).isEqualTo("I miei piani");
+        assertThat(openGroup(drawer("/plans"))).as("la libreria non e' piu' una voce del menu (24/10): nessun gruppo si apre")
+                .isNull();
         assertThat(openGroup(drawer("/sessions"))).as("lo storico si apre dal calendario").isEqualTo("Programmazione");
         assertThat(openGroup(drawer("/orari"))).isEqualTo("Programmazione");
         assertThat(openGroup(drawer("/check-up"))).isEqualTo("Azioni rapide");

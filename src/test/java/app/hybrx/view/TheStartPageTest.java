@@ -94,6 +94,9 @@ class TheStartPageTest {
                 .contains(">Tocca a lei<").contains("Ultima volta").contains(">8 giorni fa<").contains(">ieri<")
                 .contains("5 esercizi · 15 serie").as("la riga non ripete lo sport").doesNotContain("Palestra · 5")
                 .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda di palestra");
+        assertThat(gym).as("la penna apre la scheda (24/10): la libreria non ha piu' la voce del menu")
+                .contains("class=\"orb-x start-card-open\" href=\"/plans/" + legs.id() + "\"")
+                .contains("aria-label=\"Apri la scheda Gambe\"");
         assertThat(gym).as("la palestra non si fa col GPS").doesNotContain("gps:");
 
         String foot = TemplatePages.element(page, "class=\"live-foot\"");
@@ -120,7 +123,14 @@ class TheStartPageTest {
         assertThat(TemplatePages.element(page, "data-start-panel=\"CYCLING\"")).contains(">Bici libera<")
                 .contains("Tempo, distanza e velocità").doesNotContain("/plans/new");
         String swim = TemplatePages.element(page, "data-start-panel=\"SWIMMING\"");
-        assertThat(swim).contains("Non hai ancora schede di questa disciplina: creane una qui sotto.").contains("href=\"/plans/new?sport=SWIMMING\"")
+        // Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»: una carta con la sagoma, il titolo, le tre
+        // strade e il comando pieno, al posto della riga grigia e del tratteggio.
+        String empty = TemplatePages.element(swim, "class=\"card start-empty\"");
+        assertThat(empty).contains(">Ancora nessuna scheda<").contains("la scrivi tu, te la scrive Hybrx o la fotografi")
+                .contains("class=\"btn btn-primary start-empty-go\"").contains("Nuova scheda di nuoto")
+                .contains("start-empty-ico");
+        assertThat(swim).as("niente tratteggio sotto: il comando e' nella carta").doesNotContain("class=\"start-new\"")
+                .contains("href=\"/plans/new?sport=SWIMMING\"")
                 .doesNotContain("name=\"scelta\"");
     }
 
@@ -148,6 +158,7 @@ class TheStartPageTest {
                 new RunningWorkout(open, "Gambe", Instant.parse("2026-10-23T16:00:00Z"), true)));
 
         assertThat(TemplatePages.element(page, "data-start-go")).contains("disabled");
+        assertThat(page).as("e non si vede: is-idle, solo con lo script").contains("class=\"live-foot is-idle\"");
         assertThat(TemplatePages.element(page, "class=\"alert alert-error running-blocked\""))
                 .contains("href=\"/sessions/" + open + "\"").contains("Gambe").contains("data-arrive-here");
     }

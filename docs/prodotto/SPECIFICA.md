@@ -1830,6 +1830,11 @@ informativo senza vendor lock-in.
 > e «Inizia l'attività» su una seduta senza scheda apre «Scegli la scheda» sul suo sport. In questa pagina ogni allenamento
 > salvato si chiama **scheda**, di ogni sport («Nuova scheda di corsa»): il nome per sport del [v4.202] resta altrove
 > (`docs/DECISIONI.md`, 2026-10-23 (15)).
+> **[v4.256] (2026-10-24)** **Nel menu «Le mie schede» apre «Scegli la scheda»**, al posto di «I tuoi allenamenti» (la
+> libreria, `/plans#schede`), che dal menu non si apre più: la penna su ogni scheda di «Scegli la scheda» la apre, e da lì
+> «Indietro» porta alla libreria. INIZIA è fermo sul bordo dello schermo. Una disciplina senza schede né GPS è una
+> carta con la sua sagoma, «Ancora nessuna scheda», le tre strade e «+ Nuova scheda di …»; INIZIA, senza niente da far
+> partire, non c'è (`docs/DECISIONI.md`, 2026-10-24 (1)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

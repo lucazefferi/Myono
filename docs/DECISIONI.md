@@ -371,6 +371,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-21 (3) — «Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio concluso non si tocca più
 - 2026-10-21 (4) — «Termina allenamento» passa subito al riepilogo: le carte chiuse, il totale dei kg, il trend di oggi
 - 2026-10-23 (15) — «Inizia un allenamento» apre «Scegli la scheda»: una pagina sola, le schede al centro, e via le pagine di passaggio
+- 2026-10-24 (1) — Nel menu «Le mie schede» apre «Scegli la scheda», con la penna su ogni scheda, INIZIA fermo sul fondo, e una disciplina senza schede è una carta che dice come crearne una
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36484,3 +36485,38 @@ legame con `run.js`), `TheLastTimeIsPerPlanIT` (la query, su PostgreSQL), e le p
 sulla pagina nuova. Viste fallire: la IT senza il filtro delle sedute finite, `StartChoiceTest` con le mai fatte in fondo e
 senza l'attività libera. Guardata a 360 punti col dito vero (CDP) sull'app avviata contro PostgreSQL: scelta, cambio di
 disciplina, INIZIA che apre il tracker, il rifiuto che torna con l'avviso, e senza script.
+
+## 2026-10-24 (1) — Nel menu «Le mie schede» apre «Scegli la scheda», con la penna su ogni scheda, INIZIA fermo sul fondo, e una disciplina senza schede è una carta che dice come crearne una
+
+Luca, con la cattura di Hyrox senza schede: *«Migliora la schermata quando non ci sono ancora schede, inoltre nel menù
+laterale la pagina "i miei allenamenti" deve sparire e deve diventare le mie schede mostrando la pagina che si apre quando
+clicchi il bottone in home»*.
+
+**La disciplina senza schede.** Era una riga grigia, il tratteggio «+ Nuova scheda di Hyrox» e sotto INIZIA spento, quasi
+invisibile, che si leggeva come un bottone rotto. Ora è una carta (`.card.start-empty`): la sagoma della disciplina in un
+disco nell'accento, «Ancora nessuna scheda», le tre strade per crearne una (la scrivi tu, te la scrive Hybrx, la fotografi
+da un foglio: sono i tre modi di `/plans/new`) e il comando pieno «+ Nuova scheda di Hyrox». INIZIA, quando non c'è
+niente da far partire, non c'è (`is-idle`, messo dal server all'arrivo e da `run.js` cambiando disciplina): il comando
+della pagina è quello della carta. Senza script INIZIA resta, perché si vedono tutte le discipline e si sceglie altrove.
+
+**Il menu.** «I miei piani › I tuoi allenamenti» (`/plans#schede`, la libreria) diventa «Le mie schede» e apre
+`/allenamento`, come il bottone della home e «Azioni rapide › Inizia un allenamento». L'ancora `#schede` della libreria,
+che serviva solo alla voce, è andata con lei, e il gruppo «I miei piani» non si apre più su `/plans`.
+
+**La penna su ogni scheda.** Togliendo la voce, la libreria restava senza porta (`SideMenuTest` l'ha detto: è il difetto
+che ha già perso `/import` due volte), e in «Scegli la scheda» un tocco sceglie una scheda, non la apre: non ci sarebbe
+stato più un modo di leggere o modificare una scheda. Quindi ogni carta ha la penna, un segno della casa (`.orb-x`,
+nell'accento come ogni penna), che apre `/plans/{id}`; e da lì «Indietro» porta alla libreria, dove le schede si
+riordinano. Un collegamento dentro all'etichetta: il tocco sulla penna apre, quello sul resto della carta sceglie.
+
+**INIZIA fermo sul fondo** (Luca, con la cattura della corsa: *«Il bottone inizia a seconda del numero di schede quando
+cambio categoria sale o scende, deve rimanere sempre in basso»*). Era `sticky`: in fondo allo schermo solo quando le carte
+erano più lunghe dello schermo, e con due schede stava subito sotto alla seconda. Ora è `fixed` sul bordo, largo quanto
+la colonna dell'app, e la pagina tiene sotto di sé il suo posto, o l'ultima carta finirebbe sotto al bottone.
+
+*Non fatto, di proposito.* La libreria (`/plans`) resta, raggiungibile da «Indietro» di una scheda. «Azioni rapide ›
+Inizia un allenamento» resta: porta alla stessa pagina di «Le mie schede».
+
+Prove: `TheStartPageTest` (la carta vuota, INIZIA nascosto, la penna), `TheDrawerHasTheMockGroupsTest` e `SideMenuTest`
+(la voce, il gruppo, la porta),
+`TheLibraryRowsTest` (la libreria vuota dice ancora cosa fare, senza l'ancora).

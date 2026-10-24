@@ -55,6 +55,8 @@ class AnEmptyStateSaysWhatToDoTest {
             // Il titolo sopra alla frase, non la frase: l'azione la nomina plan.exercise.emptyBody,
             // venti pixel piu' sotto.
             "plan.exercise.emptyTitle", "e' l'intestazione, il corpo e' emptyBody",
+            // Lo stesso in «Scegli la scheda» (24/10): sotto, live.choice.empty dice come crearne una.
+            "live.choice.emptyTitle", "e' l'intestazione, il corpo e' live.choice.empty",
             // "File vuoto": il rifiuto di un caricamento, non una schermata senza contenuti.
             "import.upload.empty", "e' l'errore su un file caricato vuoto");
 

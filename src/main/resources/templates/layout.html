@@ -422,7 +422,7 @@
       che scrive Hybrx sono nel gruppo sotto, «Programmazione» (Luca, 30/09 sera).
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/programma' or currentPath == '/goals' or currentPath == '/plans'
+             th:attr="open=${currentPath == '/programma' or currentPath == '/goals'
                              or (currentPath != null and #strings.startsWith(currentPath, '/piani'))} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('compass')}"></span>
@@ -440,7 +440,10 @@
         <a th:href="@{/goals}"
            th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
            th:text="#{menu.goals}">Disciplines</a>
-        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
+        <!--/* «Le mie schede» apre «Scegli la scheda», la pagina del bottone della home (Luca, 24/10: «nel menù laterale la
+             pagina "i miei allenamenti" deve sparire e deve diventare le mie schede mostrando la pagina che si apre quando
+             clicchi il bottone in home»). Era «I tuoi allenamenti», la libreria (/plans#schede). */-->
+        <a th:href="@{/allenamento}" th:text="#{menu.plan.mine}">My schedules</a>
     </details>
 
     <!--/*

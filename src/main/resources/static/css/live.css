@@ -167,6 +167,7 @@ button.live-stop-line {
 .start-panel-name { display: none; margin: 18px 4px 0; font-size: 18px; }
 @media (scripting: enabled) {
   .start-panel:not(.is-open) { display: none; }
+  .live-foot.is-idle { display: none; }
 }
 @media (scripting: none) {
   .start-chips { display: none; }
@@ -230,6 +231,8 @@ button.live-stop-line {
 .start-card-last .ico { display: block; flex: 0 0 auto; width: 14px; height: 14px; color: var(--mut2); }
 .start-card-last b { font-weight: inherit; }
 .start-card-last b.is-due { color: var(--accent-text); font-weight: 650; }
+/* La penna che apre la scheda: un segno della casa (.orb-x, la tessera sotto il glifo), nell'accento come ogni penna. */
+.start-card a.orb-x.start-card-open { color: var(--accent-text); }
 .start-radio {
   flex: 0 0 auto;
   display: grid;
@@ -247,7 +250,32 @@ button.live-stop-line {
   color: var(--on-accent);
 }
 
-.start-empty { margin: 4px 4px 0; }
+/* La disciplina senza schede (24/10): una carta centrata, la sagoma in un disco nell'accento, il titolo, le tre strade e
+   il comando pieno. */
+.card.start-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 26px 20px 20px;
+  text-align: center;
+}
+.start-empty-ico {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.start-empty-ico .ico { display: block; width: 32px; height: 32px; }
+.start-empty-title { margin: 0; font-size: 20px; line-height: 1.2; }
+.start-empty-copy { margin: 0 0 8px; max-width: 30ch; color: var(--mut); font-size: 14px; line-height: 1.45; }
+.start-empty .btn.start-empty-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; }
+.start-empty-go .ico { display: block; width: 18px; height: 18px; }
 .start-new {
   display: flex;
   align-items: center;
@@ -263,14 +291,22 @@ button.live-stop-line {
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
 .start-new .ico { display: block; width: 18px; height: 18px; }
 
-/* INIZIA in fondo, fermo sopra il bordo dello schermo, come nel mock: dice cosa parte, e sotto i suoi conti. */
+/* INIZIA in fondo, fermo sul bordo dello schermo, come nel mock: dice cosa parte, e sotto i suoi conti. FISSO, non
+   appiccicato (Luca, 24/10: «Il bottone inizia a seconda del numero di schede quando cambio categoria sale o scende, deve
+   rimanere sempre in basso»): `sticky` lo teneva in fondo solo quando le carte erano piu' lunghe dello schermo, e con due
+   schede stava subito sotto alla seconda. Largo quanto la colonna dell'app (520), e la pagina tiene sotto di se' il suo
+   posto (`.start` qui sotto), o l'ultima carta finirebbe sotto al bottone. */
 .live-foot {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
-  margin-top: 18px;
-  padding: 26px 0 calc(14px + env(safe-area-inset-bottom));
+  z-index: 5;
+  margin: 0;
+  padding: 26px max(16px, calc((100vw - 520px) / 2 + 16px)) calc(14px + env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--bg) 34%);
 }
+.app-shell.start { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 .start-go-name { font-family: var(--sans); font-style: normal; font-weight: 750; letter-spacing: .4px; text-transform: none; }
 .start-foot-sub { margin: 9px 0 0; color: var(--mut); font-size: 13px; text-align: center; }
 
