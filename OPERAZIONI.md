@@ -1016,8 +1016,9 @@ prima restano non concluse, come sono. Un rilascio solo: il codice di prima non 
 un'immagine di prima la ignora, e un esercizio concluso torna modificabile finché non si ripubblica. Niente da fare su
 Railway.
 
-**V170: le note dette due volte** (22/10, DECISIONI 2026-10-22 (2)). *Il lavoro che la usava è tolto il 23/10, e la
-tabella si toglie nel rilascio dopo (DA-FARE §42); fino ad allora resta, e il reset e l'export la nominano ancora.*
+**V170: le note dette due volte** (22/10, DECISIONI 2026-10-22 (2)). *Il lavoro che la usava è tolto il 23/10, e il
+24/10 il reset ha smesso di svuotarla; la tabella si toglie nel rilascio dopo (DA-FARE §42), e fino ad allora l'export la
+nomina ancora.*
 Crea `notes_tidied`, vuota: una riga per atleta
 le cui note di prima del 22/10 sono state riunite dal lavoro delle 03:40 (`app.ai.notes-tidy-cron`). Nessuna riga
 riletta. Se ne va con l'atleta e con il reset, insieme alle note, ed esce nell'export (`scripts/export-athlete.sql`).

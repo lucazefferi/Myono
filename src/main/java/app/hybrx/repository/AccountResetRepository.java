@@ -112,9 +112,6 @@ public class AccountResetRepository {
         "chat_messages",
         "chat_conversations",
         "ai_memory",
-        // Chi ha gia' avuto le note di prima del 22/10 riunite (V170): con le note se ne va il segno, e le note nuove si
-        // riuniscono da se'; una notte in piu' guarda un atleta senza niente di vecchio e non scrive niente.
-        "notes_tidied",
         "dashboard_comments",
         // I bersagli congelati delle settimane passate. Cancellati e non tenuti: sono una
         // fotografia di allenamenti che con il reset non esistono piu', e tenerli farebbe giudicare
