@@ -4532,6 +4532,35 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /*
+  Il peso target con − e + (24/10, mock A di «Obiettivi»: «più mobile friendly»).
+
+  Mezzo chilo per tocco, sul campo di testo che resta quello di prima: si puo' sempre scrivere il numero, e il server lo
+  legge con la sua forma (BodyWeightField). Un campo vuoto parte dal peso di adesso (data-step-from, scritto dal server
+  come si legge), e senza nemmeno quello i bottoni non fanno niente: inventare un numero sarebbe un obiettivo che
+  l'atleta non ha dato. Il numero si riscrive con il separatore della pagina - la virgola in italiano - e l'evento
+  «input» accende la barra «Salva» come se l'avesse scritto.
+*/
+(function () {
+  'use strict';
+
+  document.addEventListener('click', function (event) {
+    var bottone = event.target.closest && event.target.closest('[data-goal-step]');
+    if (!bottone) return;
+    var fila = bottone.closest('.goal-stepper');
+    var campo = fila && fila.querySelector('input');
+    if (!campo) return;
+    var scritto = (campo.value || fila.getAttribute('data-step-from') || '').replace(',', '.');
+    var peso = parseFloat(scritto);
+    if (isNaN(peso)) return;
+    peso = Math.max(0, Math.round((peso + parseFloat(bottone.getAttribute('data-goal-step'))) * 2) / 2);
+    var virgola = (document.documentElement.lang || '').indexOf('it') === 0;
+    var testo = peso % 1 === 0 ? String(peso) : peso.toFixed(1);
+    campo.value = virgola ? testo.replace('.', ',') : testo;
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+})();
+
+/*
   La casella della chat cresce fino a due righe, e poi basta.
 
   Chiesto cosi': "il box si estende massimo a due righe se si va a capo per qualsiasi motivo". Una

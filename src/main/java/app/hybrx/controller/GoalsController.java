@@ -148,6 +148,11 @@ public class GoalsController {
         // current weight - which was every statement the page issued.
         var profile = athlete.profile().orElseGet(() -> users.getProfile(userId));
         model.addAttribute("minimumSafeWeightKg", guardrail.minimumSafeWeightKg(profile.heightCm()));
+        // Da dove partono il − e il + del peso target quando il campo e' vuoto (24/10): il peso di adesso, scritto come si
+        // legge («72,5»), o niente, e allora i due bottoni non fanno niente finche' non c'e' un numero.
+        model.addAttribute("targetStepFrom", profile.weightKg() == null ? null
+                : app.hybrx.dto.BodyWeightField.forInput(profile.weightKg(),
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // Drives the discreet reminder: the goals only mean something next to these three.
         model.addAttribute("profileIncomplete", profile.heightCm() == null
                 || profile.weightKg() == null || profile.birthDate() == null);

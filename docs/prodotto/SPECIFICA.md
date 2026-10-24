@@ -1882,6 +1882,9 @@ informativo senza vendor lock-in.
 > **[v4.269] (2026-10-24)** **«Carica foto o file .FIT» anche nella pagina dell'allenamento** (quella di un'attività e
 > quella di una seduta di palestra finita): lo stesso foglio, e il .FIT torna alla pagina. Nello storico la cifra di una
 > riga sta in una colonna da 52 (`docs/DECISIONI.md`, 2026-10-24 (16)).
+> **[v4.270] (2026-10-24)** **Il foglio «Fissa una gara o un evento» ha i cinque tipi in tessere con la sagoma**, senza
+> «La data che fissi» (il giorno resta il primo); **il peso di «Obiettivi» è in tessere due per due**, con il peso target fra
+> − e + di mezzo chilo e «Salva obiettivi» fuori dalla carta (`docs/DECISIONI.md`, 2026-10-24 (17)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

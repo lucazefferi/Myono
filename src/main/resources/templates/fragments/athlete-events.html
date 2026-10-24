@@ -209,11 +209,14 @@
                      i giorni prima di una gara si scaricano, quelli prima di un intervento no - e
                      un intervento no. Per questo e' la prima domanda.
                      Pastiglie e non un menu: cinque voci si leggono senza aprire niente. */-->
-                <fieldset class="programme-kinds">
+                <!--/* Cinque tessere in una fila (24/10, mock B di Luca, «più mobile friendly»): la sagoma sopra e la
+                     parola sotto, tutte in vista a 360 senza scorrere; erano tre pastiglie e due sotto. */-->
+                <fieldset class="programme-kinds event-kinds">
                     <legend th:text="#{event.field.kind}">What is it</legend>
                     <label class="programme-pill" th:each="k : ${T(app.hybrx.model.EventKind).values()}">
                         <input type="radio" name="kind" required data-event-kind th:value="${k.name()}"
                                th:checked="${k.name() == 'RACE'}">
+                        <span th:replace="~{fragments/icons :: icon(${k.icon()})}"></span>
                         <span th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</span>
                     </label>
                 </fieldset>
@@ -233,14 +236,22 @@
                   saprebbe quale. Non di soli spazi (pattern): required li lascia partire,
                   e il server li rifiutava con una frase sul giorno e sul nome (taglio 8, D1).
                 */-->
+                <!--/* Senza il titolo «La data che fissi» dal 24/10 (mock B): le due etichette bastano, e il titolo era una
+                     riga in piu' a 360. Il giorno resta il primo (Luca, alla domanda: «Il giorno, come avevi deciso»), e
+                     ogni campo porta la sua sagoma, il calendario e la bandiera. */-->
                 <fieldset class="programme-when">
-                    <legend th:text="#{programme.setup.when}">The date you are marking</legend>
                     <label for="event-day" th:text="#{event.field.day}">The day</label>
-                    <input id="event-day" name="eventOn" type="date" required>
+                    <span class="event-field">
+                        <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+                        <input id="event-day" name="eventOn" type="date" required>
+                    </span>
                     <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
-                    <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
-                           th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
-                           autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
+                    <span class="event-field">
+                        <span th:replace="~{fragments/icons :: icon('race-flag')}"></span>
+                        <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
+                               th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+                               autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
+                    </span>
                 </fieldset>
 
                 <!--/*

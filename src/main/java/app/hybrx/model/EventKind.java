@@ -89,6 +89,21 @@ public enum EventKind {
         return java.util.Arrays.stream(values()).filter(EventKind::canHaveAResult).toList();
     }
 
+    /**
+     * La sagoma del tipo, sulla sua tessera nel foglio «Fissa una gara o un evento» (24/10, mock B di Luca): la bandiera
+     * della gara, l'orologio del test, la freccia del rientro, lo scudo dell'intervento, la stella di tutto il resto. Un
+     * nome di {@code fragments/icons}, qui e non nel template, come {@link #messageSuffix()}.
+     */
+    public String icon() {
+        return switch (this) {
+            case RACE -> "race-flag";
+            case TEST -> "clock";
+            case RETURN -> "trend-up";
+            case SURGERY -> "shield";
+            case OTHER -> "star";
+        };
+    }
+
     /** Il suffisso della chiave nei messaggi, così nessun template scrive un tipo di suo. */
     public String messageSuffix() {
         return name().toLowerCase(java.util.Locale.ROOT);

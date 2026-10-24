@@ -186,7 +186,10 @@
         <div class="card" id="goals-weight">
             <h3 th:text="#{'goals.category.weight'}">Weight</h3>
 
-            <ul class="goal-list">
+            <!--/* Quattro tessere, due per due, con la loro sagoma (24/10, mock A di Luca: «più mobile friendly»): erano
+                 quattro righe con la casella. Restano caselle: le tre direzioni si escludono (lo script delle
+                 DIREZIONI, e il server), la ricomposizione sta con una qualsiasi o da sola. */-->
+            <ul class="goal-list goal-tiles">
                 <th:block th:each="row, i : *{goals}"
                           th:if="${row.category == 'weight'}">
                     <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
@@ -212,6 +215,15 @@
                      (BodyWeightField): in un campo numerico «60,5» diventava 605. Il nome scritto a
                      mano e non th:field, per scrivere il valore come si legge («60,5», non «60.50»);
                      dopo un rifiuto torna quello che era stato scritto. */-->
+                <!--/* Il numero grande in mezzo, con − e + di mezzo chilo (24/10, mock A): il campo resta di testo e si
+                     scrive come prima; i due bottoni lo cambiano con lo script (app.js, «Il peso target con − e +»),
+                     partendo dal peso di adesso se e' vuoto, e senza script non ci sono. */-->
+                <span class="goal-stepper" th:attr="data-step-from=${targetStepFrom}">
+                <button class="btn btn-secondary goal-step" type="button" data-goal-step="-0.5"
+                        th:attr="aria-label=#{goals.targetWeight.less}">
+                    <span th:replace="~{fragments/icons :: icon('minus')}"></span>
+                </button>
+                <span class="goal-step-value">
                 <input type="text" id="targetWeightKg" name="targetWeightKg" inputmode="decimal"
                        autocomplete="off"
                        th:pattern="${T(app.hybrx.dto.BodyWeightField).PATTERN}"
@@ -222,6 +234,12 @@
                                  : T(app.hybrx.dto.BodyWeightField).forInput(form.targetWeightKg, #locale)}"
                        th:attr="placeholder=#{goals.targetWeight.placeholder}">
                 <span class="goal-unit">kg</span>
+                </span>
+                <button class="btn btn-secondary goal-step" type="button" data-goal-step="0.5"
+                        th:attr="aria-label=#{goals.targetWeight.more}">
+                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                </button>
+                </span>
                 <!--/* The floor, stated up front. A guardrail the athlete can see coming is
                      one they can work with; one that only speaks when refusing is not. */-->
                 <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
@@ -260,8 +278,10 @@
             </p>
         </div>
 
-        <div class="card">
-            <button class="btn btn-primary mt-24" type="submit" th:text="#{goals.save}">Save</button>
+        <!--/* Fuori da una carta sua (24/10, mock A): una carta che contiene solo un bottone e' una scatola vuota intorno al
+             comando. */-->
+        <div class="goals-save">
+            <button class="btn btn-primary" type="submit" th:text="#{goals.save}">Save</button>
         </div>
     </form>
     <div th:replace="~{fragments/save-bar :: floating('goals-form')}"></div>

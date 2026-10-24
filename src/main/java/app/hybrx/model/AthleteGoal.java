@@ -197,8 +197,10 @@ public enum AthleteGoal {
      * palestra, ma dare loro il bilanciere le confonderebbe con la palestra e basta. CrossFit ha la
      * sua icona (la sbarra delle trazioni, 28/09), e Hyrox la sua (il kettlebell con il manubrio).
      *
-     * <p>Il peso non ha icona, di proposito. Perdere o prendere peso non e' un attrezzo ne' un gesto,
-     * e l'unica sagoma disponibile - una bilancia - direbbe "pesati", che e' un'altra cosa.
+     * <p>Il peso non aveva icona, di proposito: perdere o prendere peso non e' un attrezzo ne' un gesto, e l'unica sagoma
+     * disponibile - una bilancia - direbbe "pesati". Dal 24/10 ne ha, nel mock A di «Obiettivi» che Luca ha scelto
+     * («più mobile friendly»): non una bilancia ma la direzione - la freccia giu', quella su, la spunta del restare dove
+     * si e', e la ricomposizione con la freccia del rialzo.
      */
     public String iconName() {
         // CrossFit ha la sua dal 28/09: la persona alla sbarra delle trazioni, disegnata da Luca.
@@ -228,7 +230,12 @@ public enum AthleteGoal {
             case RUNNING -> "sport-running";
             case GYM -> "sport-strength";
             case HYROX -> "sport-hyrox";
-            case WEIGHT -> null;
+            case WEIGHT -> switch (this) {
+                case WEIGHT_LOSS -> "trend-down";
+                case WEIGHT_GAIN -> "trend-up";
+                case WEIGHT_MAINTENANCE -> "check";
+                default -> "raise";
+            };
         };
     }
 

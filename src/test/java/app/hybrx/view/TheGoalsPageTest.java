@@ -28,7 +28,7 @@ class TheGoalsPageTest {
         assertThat(page).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Obiettivi</h1>"
                 + "\\s*<p class=\"muted\">Per cosa ti alleni: il coach li legge sempre.</p>");
         TheWeightPageReadsLikeTheMockTest.assertInOrder(page, "class=\"page-top\"", "id=\"disciplines\"",
-                "id=\"goals-weight\"", "class=\"btn btn-primary mt-24\" type=\"submit\"", "class=\"card disclaimer\"");
+                "id=\"goals-weight\"", "class=\"goals-save\"", "class=\"card disclaimer\"");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
                 .as("chi ha già risposto la trova piegata").doesNotContain("open");
         assertThat(TemplatePages.element(page, "id=\"disciplines\"")).contains("class=\"goal-fold\"");
@@ -44,5 +44,57 @@ class TheGoalsPageTest {
 
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
                 .contains("open");
+    }
+
+    /**
+     * Il peso piu' adatto al telefono (24/10, Luca: <i>«Anche questo piu mobile friendly fai mock»</i>, e dai mock la A): le
+     * quattro direzioni in tessere due per due con la loro sagoma - restano caselle, e lo script delle direzioni le tiene
+     * una sola, come il server -, il peso target con − e + di mezzo chilo che partono dal peso di adesso, e «Salva
+     * obiettivi» fuori da una carta sua.
+     */
+    @Test
+    @DisplayName("il peso in tessere con la sagoma, il peso target con − e +, il salva fuori dalla carta")
+    void theWeightReadsLikeTheMock() {
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
+        String weight = TemplatePages.element(page, "id=\"goals-weight\"");
+
+        String tiles = TemplatePages.element(weight, "class=\"goal-list goal-tiles\"");
+        for (String goal : List.of("weight_loss", "weight_gain", "weight_maintenance", "body_recomposition")) {
+            assertThat(tiles).as(goal).contains("id=\"goal-" + goal + "\"");
+        }
+        assertThat(tiles.split("<svg", -1)).as("una sagoma per tessera").hasSize(5);
+        assertThat(tiles.split("type=\"checkbox\"", -1)).as("ancora caselle").hasSize(5);
+
+        String stepper = TemplatePages.element(weight, "class=\"goal-stepper\"");
+        assertThat(stepper).contains("data-goal-step=\"-0.5\"").contains("data-goal-step=\"0.5\"")
+                .contains("aria-label=\"Mezzo chilo in meno\"").contains("aria-label=\"Mezzo chilo in più\"")
+                .contains("id=\"targetWeightKg\"");
+        assertThat(stepper.indexOf("data-goal-step=\"-0.5\"")).as("il meno a sinistra del campo")
+                .isLessThan(stepper.indexOf("id=\"targetWeightKg\""));
+        assertThat(TemplatePages.element(page, "class=\"goals-save\"")).contains("Salva obiettivi")
+                .doesNotContain("class=\"card\"");
+    }
+
+    /** Le tessere due per due e alte uguale, la casella nascosta dentro alla sua tessera, il − e il + spariti senza script. */
+    @Test
+    @DisplayName("due per due, righe alte uguale, la casella nella tessera, i bottoni solo con lo script")
+    void theTilesAreTwoByTwo() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> list = Cascade.chain("html", "body", "main.app-shell", "form", "div#goals-weight.card",
+                "ul.goal-list.goal-tiles");
+        List<Cascade.El> pick = new java.util.ArrayList<>(list);
+        pick.add(Cascade.El.of("li.goal"));
+        pick.add(Cascade.El.of("label.goal-pick"));
+        List<Cascade.El> box = new java.util.ArrayList<>(pick);
+        box.add(Cascade.El.of("input"));
+        List<Cascade.El> step = Cascade.chain("html", "body", "main.app-shell", "form", "div#goals-weight.card",
+                "span.goal-target.goal-target-weight", "span.goal-stepper", "button.btn.btn-secondary.goal-step");
+        Cascade.Context phone = Cascade.Context.PHONE;
+        assertThat(css.winner(list, "grid-template-columns", phone).value()).isEqualTo("repeat(2, minmax(0, 1fr))");
+        assertThat(css.winner(list, "grid-auto-rows", phone).value()).isEqualTo("1fr");
+        assertThat(css.winner(pick, "position", phone).value()).isEqualTo("relative");
+        assertThat(css.winner(box, "opacity", phone).value()).isEqualTo("0");
+        assertThat(css.winner(step, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT).value()).isEqualTo("none");
+        assertThat(css.winner(step, "display", phone).value()).isEqualTo("grid");
     }
 }

@@ -19,8 +19,8 @@
 
 <li th:fragment="row(row, index)" class="goal" th:id="'goal-' + ${row.messageSuffix}">
     <!--/* L'icona dell'obiettivo, quando ne ha una: la scarpa per le distanze di corsa, il
-         bilanciere per la palestra, il kettlebell per CrossFit e Hyrox. Il peso non ne ha - perdere
-         o prendere peso non e' un attrezzo ne' un gesto - e il th:if sta su un th:block attorno al
+         bilanciere per la palestra, il kettlebell per CrossFit e Hyrox, e dal 24/10 la direzione per il
+         peso (le frecce, la spunta: AthleteGoal.iconName). Il th:if sta su un th:block attorno al
          tag e non sul tag stesso: th:replace ha precedenza 100 e th:if 300, quindi sulla stessa
          etichetta l'inclusione avverrebbe comunque e la condizione non deciderebbe niente. */-->
     <label class="goal-pick">

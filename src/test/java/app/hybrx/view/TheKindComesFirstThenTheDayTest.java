@@ -26,7 +26,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>Dal 25/09 il tipo viene prima del giorno</b>, ed e' la scelta della pagina C del mock: il tipo
  * cambia cosa se ne fa il coach. Il giorno resta la prima cosa da SCRIVERE, subito sotto. Dal 03/10 il
- * foglio e' un passo solo: le domande del programma stanno in «Nuovo piano», e qui non tornano.
+ * foglio e' un passo solo: le domande del programma stanno in «Nuovo piano», e qui non tornano. Dal 24/10 i tipi sono
+ * cinque tessere con la loro sagoma, su una riga («Vorrei cambiare questa schermata per renderlo più mobile friendly»).
  */
 class TheKindComesFirstThenTheDayTest {
 
@@ -52,12 +53,13 @@ class TheKindComesFirstThenTheDayTest {
     void theKindComesFirstThenTheDay() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
 
-        int kinds = page.indexOf("<fieldset class=\"programme-kinds\">");
+        // Dal 24/10 il fieldset ha anche event-kinds (le cinque tessere): si cerca la prima classe.
+        int kinds = page.indexOf("<fieldset class=\"programme-kinds ");
         int when = page.indexOf("<fieldset class=\"programme-when\">");
         int day = page.indexOf("id=\"event-day\"");
         int name = page.indexOf("id=\"event-title\"");
 
-        assertThat(kinds).as("il tipo, a pastiglie").isGreaterThan(0);
+        assertThat(kinds).as("il tipo, a tessere").isGreaterThan(0);
         assertThat(when).as("poi il riquadro della data").isGreaterThan(kinds);
         assertThat(day).as("la data e' il primo campo del riquadro").isGreaterThan(when);
         assertThat(name).as("e il nome viene dopo la data").isGreaterThan(day);

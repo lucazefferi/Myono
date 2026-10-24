@@ -387,6 +387,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (14) — Nello storico allenamenti la cifra della riga è da 15
 - 2026-10-24 (15) — «Ultima sessione»: la X torna nella riga, e «Carica foto o file .FIT» è un comando sotto alle caselle
 - 2026-10-24 (16) — «Carica foto o file .FIT» anche nella pagina dell'allenamento; la cifra dello storico in una colonna da 52; INIZIA taglia il nome; il menu laterale in lista
+- 2026-10-24 (17) — Più adatti al telefono: il foglio «Fissa una gara o un evento» con cinque tessere, e il peso di «Obiettivi» in tessere con − e +
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36914,3 +36915,38 @@ il menu va ripensato intero con i mock davanti (`docs/lavoro/DA-FARE.md` §45).
 Prove: `TheWorkoutPageUploadsItsDataTest`, `AWorkoutTakesItsWatchDataTest.theFileGoesBackWhereItCameFrom`,
 `ASessionFindsItsActivityIT`, `TheHistoryTakesAFingerTest.theFigureIsSmall`, `TheStartPageTest.aLongNameIsCut`, ognuna
 vista rossa senza il pezzo che prova.
+
+## 2026-10-24 (17) — Più adatti al telefono: il foglio «Fissa una gara o un evento» con cinque tessere, e il peso di «Obiettivi» in tessere con − e +
+
+Luca, con le due catture: *«Vorrei cambiare questa schermata per renderlo più mobile friendly»* (il foglio della gara) e
+*«Anche questo piu mobile friendly fai mock»* (il peso di «Obiettivi»). Due mock ciascuno sulle pagine vere a 360; scelti
+**B** per il foglio e **A** per «Obiettivi», subito.
+
+**Il foglio «Fissa una gara o un evento».**
+- I cinque tipi sono **tessere in una fila**, la sagoma sopra e la parola sotto, in minuscolo (`EventKind.icon`: la
+  bandiera, l'orologio, la freccia del rientro, lo scudo dell'intervento, la stella); erano tre pastiglie maiuscole e
+  spaziate e due sotto. A 360 cinque tessere da 59 per 64, «Intervento» intero. La scelta è piena nell'accento; l'anello del
+  fuoco solo dalla tastiera, e il radio nascosto sta nella sua tessera.
+- Via il titolo «La data che fissi»: le due etichette bastano. Il giorno e il nome hanno la loro sagoma nel campo.
+- **Il giorno resta il primo.** Il mock metteva il nome prima; alla domanda, Luca: *«Il giorno, come avevi deciso»* (era
+  *«Giorno della gara deve essere prima informazione da inserire»*).
+
+**Il peso di «Obiettivi».**
+- Le quattro direzioni sono **tessere due per due**, alte uguale, con la sagoma sopra e il nome sotto: le frecce giù e su,
+  la spunta del mantenere, la freccia del rialzo per la ricomposizione (`AthleteGoal.iconName`). Il peso «non aveva icona,
+  di proposito» (una bilancia direbbe «pesati»): il mock approvato le ha, e sono la direzione, non una bilancia. Le stesse
+  sagome compaiono nella configurazione guidata, che usa le stesse righe.
+- **Uno solo, come prima**: alla domanda Luca ha scelto *«Uno solo»*, ed è già la regola - dimagrire, prendere peso e
+  mantenere si escludono, con lo script e sul server (`goals.error.weightBothWays`). La ricomposizione resta combinabile
+  con una delle tre: è cosa fa il corpo a parità di peso, ed è una regola di nutrizione (di Davide), non toccata qui.
+- **Il peso target** grande in mezzo, con **−** e **+** di mezzo chilo ai lati: il campo resta di testo e si scrive come
+  prima; i bottoni partono dal peso di adesso se il campo è vuoto (`targetStepFrom`), e senza nemmeno quello non fanno
+  niente. Accendono la barra «Salva». Senza script non ci sono.
+- **«Salva obiettivi» fuori da una carta sua**, a tutta larghezza.
+
+**Da guardare.** La ricomposizione e «Prendere peso» hanno due frecce in su quasi uguali, come nel mock: se si leggono
+come la stessa cosa, la ricomposizione prende un'altra sagoma.
+
+Prove: `TheEventSheetFitsAPhoneTest`, `TheGoalsPageTest.theWeightReadsLikeTheMock` e `theTilesAreTwoByTwo`, ognuna vista
+rossa senza il pezzo che prova; nel browser a 360 e 412 il foglio (un tocco sceglie il tipo), a 360 «Obiettivi» (tre tocchi
+sulle tessere ne lasciano accesa una direzione, 72 → 72,5 → 73 → 72,5 con + e −).
