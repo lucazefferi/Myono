@@ -1871,6 +1871,8 @@ informativo senza vendor lock-in.
 > alto a destra del [v4.256] (`docs/DECISIONI.md`, 2026-10-24 (10)).
 > **[v4.266] (2026-10-24)** **I comandi delle righe di «Ultima sessione» e dello storico allenamenti hanno la stessa
 > misura**: tessera da 28 (sulla home era 22, nello storico 32), con le icone di prima (`docs/DECISIONI.md`, 2026-10-24 (11)).
+> **[v4.267] (2026-10-24)** **Tutti i bottoni a icona hanno la stessa tessera, da 27, con il segno da 17**: sostituisce il
+> 28 del [v4.266] e il 32 di prima (`docs/DECISIONI.md`, 2026-10-24 (12)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >

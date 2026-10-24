@@ -382,6 +382,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (9) — «Nuovo piano» senza gare ha «+ Segna una gara o un test», e si torna al piano con la gara scelta; il foglio delle schede ha le discipline e i giorni in maiuscolo
 - 2026-10-24 (10) — «Scegli la scheda» ha «Indietro» in alto a sinistra, non la X
 - 2026-10-24 (11) — I comandi di «Ultima sessione» e dello storico allenamenti: le stesse icone, tessera da 28 su tutte e due
+- 2026-10-24 (12) — Tutti i bottoni a icona hanno la tessera da 27 e il segno da 17
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36804,3 +36805,22 @@ delle testate) restano da 32: la scelta era per questi comandi delle righe.
 
 Prove: `TheLastSessionTakesAFingerTest` (la tessera da 28, la X uguale ai comandi), `TheHistoryTakesAFingerTest.theCommandsHaveTheHomeTile`
 (28 e il segno da 18 per i tre tipi di riga con comandi), viste rosse con le misure di prima.
+
+## 2026-10-24 (12) — Tutti i bottoni a icona hanno la tessera da 27 e il segno da 17
+
+Subito dopo il 2026-10-24 (11), Luca: *«I bottoni tutti da 27 px»*, e alla domanda se tutti i bottoni a icona o solo
+quelli delle righe: *«Un valore che vada bene per tutti»*. Le tessere dei segni erano da 32 quasi ovunque (dal 27/09),
+da 28 su «Ultima sessione» e nello storico (dal giro prima), e i segni da 13, 16, 18 o 20 secondo la pagina.
+
+**Cosa fa adesso.** Una regola sola: la tessera di ogni `.orb-x` e `.page-top-sign` - le X dei fogli e delle righe, il «+»
+delle testate, condividi, i grafici, la X del menu - e della penna di «Modifica» accanto alla X di una riga è da 27, con
+il raggio 9; il segno è da 17. Le regole che davano un'altra misura su «Ultima sessione», nello storico e su ogni
+`.record-tile` sono uscite. Il bersaglio non cambia: 44, o la colonna da 36 della carta «Ultima sessione». Misurato a
+360 su home, storico allenamenti, «Gare, eventi e obiettivi», note, storico gare, peso e un foglio aperto: ogni tessera
+27/17, nessuna pagina che scorre di lato.
+
+**Non toccato, apposta.** La X accanto alla gara sulla home (`.next-workout`), che è una pastiglia grande quanto il suo
+bottone sotto la penna (decisa il 29/09, *«omologa questi due bottoni»*): non è una tessera dei segni.
+
+Prova: `OrbXStyleTest.everyTileIsTwentySeven` (otto segni con la catena vera e la penna: 27 e 17), vista rossa con il 32
+della testata e con il 20 delle righe rimessi; `TheLastSessionTakesAFingerTest` e `TheHistoryTakesAFingerTest` chiedono 27.

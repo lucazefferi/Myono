@@ -7793,7 +7793,7 @@ input, select, textarea { color-scheme: inherit; }
    esattamente quanto `button.orb-x` - e quella arriva seimila righe piu' giu' e vince a parita'.
    L'icona usciva nell'inchiostro della pagina. Adesso lo decide una regola sola, dopo l'orb-x:
    cerca «l'icona condividi e' sempre colorata». */
-.history-share .ico { display: block; width: 20px; height: 20px; }
+.history-share .ico { display: block; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -11703,7 +11703,7 @@ body.is-dragging-session * {
    fianco la X deve diventare una nuova tessera con sfondo come la x, icona modifica di colore accento […] lo
    spazio tra le tessere deve essere coerente uguale a quella che c'è nelle tessere sotto»). Solo CSS: la
    parola resta nel collegamento per chi legge con lo schermo, a corpo zero; la tessera e' quella delle icone
-   (32 su un bersaglio da 44, ::before), la penna una maschera nell'accento da leggere (::after, 17 come le
+   (27 su un bersaglio da 44 dal 24/10, ::before), la penna una maschera nell'accento da leggere (::after, 17 come le
    altre icone). Fuori dalla riga piccola, che e' alta una riga e taglia: sta nel collegamento, a destra,
    centrata sulla sua altezza, subito prima del bersaglio della X - come condividi, grafici e X della carta
    «Ultima sessione». Tutta la riga resta il collegamento che apre la correzione. */
@@ -11723,10 +11723,10 @@ body.is-dragging-session * {
   content: "";
   position: absolute;
   inset: 0;
-  width: 32px;
-  height: 32px;
+  width: 27px;
+  height: 27px;
   margin: auto;
-  border-radius: 10px;
+  border-radius: 9px;
   --solid: var(--surface-2);
   background: var(--button-face);
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
@@ -13790,7 +13790,9 @@ a.orb-x {
    Era il glifo della tipografia: cambiava forma con il carattere e a diciotto pixel veniva una
    crocetta sottile. Adesso e' `icon('remove')`, due segmenti a capo tondo - la sagoma della
    fotografia con cui e' stato chiesto. `transform: none` resta: dice che questo segno non gira. */
-.orb-x .ico {
+/* E un segno solo, 17, su ogni tessera da 27 (24/10): erano 13, 16, 18 e 20 secondo la pagina. */
+.orb-x .ico,
+.page-top-sign .ico {
   display: block;
   width: 17px;
   height: 17px;
@@ -13844,14 +13846,16 @@ a.orb-x::before,
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* 32 dal 27/09 sera, per tutte le icone: «Tutti i bottoni x si devono allineare alla nuova grandezza» (Luca). */
+  /* 32 dal 27/09 sera, per tutte le icone: «Tutti i bottoni x si devono allineare alla nuova grandezza» (Luca). 27 dal
+     24/10, per tutte: «I bottoni tutti da 27 px», «un valore che vada bene per tutti» - le X dei fogli, il «+» delle
+     testate, condividi, i grafici, le X delle righe, la penna di «Modifica»; «Ultima sessione» aveva 22 e poi 28. */
   /* Fissa, e non piu' «al massimo 32»: dove il bersaglio era stretto (le righe vecchie da 34 per 30) la
      tessera usciva piu' piccola, e Luca: «stessa grandezza dello sfondo di tutti i bottoni a icona singola e
      di tutte le x» (27/09). Centrata sul bersaglio, anche se lo supera di qualche punto. */
-  width: 32px;
-  height: 32px;
+  width: 27px;
+  height: 27px;
   margin: auto;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--button-face);
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
   pointer-events: none;
@@ -15116,7 +15120,6 @@ button.plan-create-remove-exercise.badge-delete {
   min-height: 30px;
   flex: 0 0 34px;
 }
-.record-tile .orb-x .ico { width: 20px; height: 20px; }
 
 /* ---------- le righe dell'agenda (taglio 3, mock 03, 26/09) ----------
 
@@ -15240,10 +15243,6 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 44px;
   margin: 0;
 }
-/* La tessera e il glifo come quelli di «Ultima sessione» (24/10, Luca: «Stessa cosa anche qui, [...] stessa grandezza»; dai
-   mock la tessera da 28): era la 32 di ogni segno, e sulla carta della home 22. Il bersaglio resta 44. */
-.record-tile.history-tile .history-tools .orb-x::before { width: 28px; height: 28px; border-radius: 9px; }
-.record-tile.history-tile .history-tools .orb-x .ico { width: 18px; height: 18px; }
 /* Senza la X, condividi prende anche il suo posto, con il segno dove sta sulle altre righe. */
 .record-tile.history-tile.history-no-x .history-tools .history-share { flex-basis: 88px; width: 88px; padding-right: 44px; }
 /* E la sua tessera (la materia dei segni) sta sotto al segno, nei primi 44: centrata negli 88 era una
@@ -15358,8 +15357,8 @@ button.plan-create-remove-exercise.badge-delete {
    Il conto del nome e' in TheLastSessionTakesAFingerTest.
 
    LEGGERMENTE PIU' GRANDI DAL 24/10 (Luca: «migliorare questi 3 bottoni, sia icona che leggermente più grandi», e dai
-   mock «le stesse di oggi», tessera da 28, la stessa dello storico): la tessera da 22 a 28, il glifo da 13 a 16, la
-   colonna da 30 a 36. Al nome restano 196 punti a 360 invece di 214 (misurati sulla home). */
+   mock «le stesse di oggi»): la colonna da 30 a 36, e la tessera e il segno quelli di ogni bottone a icona, 27 e 17
+   (erano 22 e 13). Al nome restano 196 punti a 360 invece di 214 (misurati sulla home). */
 .last-session-tools .orb-x { translate: -7px 0; }
 .record-tile.last-session-row .last-session-tools .orb-x {
   width: 36px;
@@ -15369,10 +15368,6 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 36px;
   margin: 0;
 }
-.last-session-tools .orb-x::before,
-.last-session-block > .session-delete .orb-x::before { width: 28px; height: 28px; border-radius: 9px; }
-.last-session-tools .orb-x .ico,
-.last-session-block > .session-delete .orb-x .ico { width: 16px; height: 16px; }
 /* IL «+» DEI GRAFICI: un disco pieno nell'accento sull'angolo in alto a destra della tessera, col segno nel colore che
    si legge sull'accento. Fuori dal flusso, quindi la tessera e il bersaglio restano quelli. */
 .last-session-charts.has-data-plus .data-plus {
@@ -15381,7 +15376,7 @@ button.plan-create-remove-exercise.badge-delete {
   right: 0;
   width: 12px;
   height: 12px;
-  margin-top: -19px;
+  margin-top: -18px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -17408,7 +17403,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 
 /* LA X, UN PO' PIU' DIFFICILE DA PRENDERE (Luca, 29/09: «la X ovunque, diminuisci leggermente i px di clic per evitare clic
    indesiderati»). Il bersaglio da 44 di layout resta - le righe non cambiano misura e le prove che le contano non si muovono -
-   e il dito ne prende 38: `clip-path` ritaglia anche il punto in cui il tocco cade, non solo il disegno, e la tessera da 32 sta
+   e il dito ne prende 38: `clip-path` ritaglia anche il punto in cui il tocco cade, non solo il disegno, e la tessera da 27 sta
    dentro con la sua ombra. Vale per la X che cancella (`.delete-x`, quella delle date, dei pasti e delle sedute) e per quella che
    chiude un foglio. */
 .delete-x,

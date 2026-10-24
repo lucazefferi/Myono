@@ -132,11 +132,11 @@ class TheLastSessionTakesAFingerTest {
      * troppo grossi»</i> - e la sera Luca li ha ridisegnati: <i>«sposta la X [...] in alto a dx della card [...] ultima
      * icona a dx allineata orizzontalmente alla X»</i>. Delle misure di quel giro restano le colonne: larghe 30 e alte
      * quanto la riga, almeno 65 (30 per 65 e' un bersaglio piu' grande di un 44 per 44, come la presa della libreria), con
-     * la tessera da 22, che dal 24/10 e' da 28 e la colonna da 36 (Luca: <i>«migliorare questi 3 bottoni, sia icona che
+     * la tessera da 22, che dal 24/10 e' da 27 come ogni bottone a icona e la colonna da 36 (Luca: <i>«migliorare questi 3 bottoni, sia icona che
      * leggermente più grandi»</i>; dai mock «le stesse di oggi», tessera da 28, la stessa dello storico).
      */
     @Test
-    @DisplayName("condividi, i grafici e i grafici con il «+»: colonne uguali, alte quanto la riga, piu' di un 44 per 44, tessere da 28")
+    @DisplayName("condividi, i grafici e i grafici con il «+»: colonne uguali, alte quanto la riga, piu' di un 44 per 44, tessere da 27")
     void theCommandsTakeTheWholeHeightAndTheSameArea() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
@@ -164,9 +164,9 @@ class TheLastSessionTakesAFingerTest {
                     width = wide;
                     assertThat(value(css, command, "height", context))
                             .as("%s: alto quanto la riga, non una misura", name).isEqualTo("auto");
-                    // Da 22 a 28 il 24/10, «leggermente più grandi»: non la 32 di ogni segno, che Luca non ha scelto.
+                    // Da 22 a 28 il 24/10, «leggermente più grandi», e poi 27 come ogni bottone a icona («I bottoni tutti da 27 px»).
                     Integer tile = Cascade.px(css.winner(command, "width", context, "::before"));
-                    assertThat(tile).as("%s: la tessera", name).isNotNull().isEqualTo(28);
+                    assertThat(tile).as("%s: la tessera", name).isNotNull().isEqualTo(27);
                     for (String most : List.of("max-width", "max-height")) {
                         Integer cap = Cascade.px(css.winner(command, most, context));
                         assertThat(cap == null || cap >= wide).as("%s: %s %s", name, most, cap).isTrue();

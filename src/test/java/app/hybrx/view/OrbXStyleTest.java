@@ -99,7 +99,7 @@ class OrbXStyleTest {
         String rules = rulesMentioning(css, "orb-x");
 
         assertThat(rules)
-                .contains(".orb-x .ico {")
+                .contains(".orb-x .ico")
                 .contains("transform: none;")
                 .contains("button.orb-x:active {")
                 .contains("background: transparent;")
@@ -169,6 +169,35 @@ class OrbXStyleTest {
                         .isEqualTo("transparent");
             }
         }
+    }
+
+    /**
+     * <b>Una misura sola, 27, e un segno solo, 17</b> (24/10, Luca: <i>«I bottoni tutti da 27 px»</i>, e alla domanda quali:
+     * <i>«Un valore che vada bene per tutti»</i>). Erano 32 quasi ovunque, 22 e poi 28 sulla carta «Ultima sessione» e 28
+     * nello storico; i segni 13, 16, 18 e 20 secondo la pagina. Anche la penna di «Modifica» accanto alla X di una riga,
+     * che e' una tessera disegnata da {@code .event-row-edit}, non un {@code .orb-x}.
+     */
+    @Test
+    @DisplayName("ogni tessera dei segni e' da 27, con il segno da 17, e la penna di «Modifica» anche")
+    void everyTileIsTwentySeven() throws IOException {
+        Cascade sheet = Cascade.app();
+        for (List<Cascade.El> segno : SEGNI) {
+            String dove = String.valueOf(segno.get(segno.size() - 1));
+            for (String side : List.of("width", "height")) {
+                assertThat(Cascade.px(sheet.winner(segno, side, Cascade.Context.PHONE, "::before")))
+                        .as("la tessera di %s, %s", dove, side).isEqualTo(27);
+            }
+            List<Cascade.El> glyph = new java.util.ArrayList<>(segno);
+            glyph.add(Cascade.El.of("svg.ico"));
+            assertThat(Cascade.px(sheet.winner(glyph, "width", Cascade.Context.PHONE))).as("il segno di %s", dove)
+                    .isEqualTo(17);
+        }
+        List<Cascade.El> pen = Cascade.chain("html", "body", "main.app-shell", "ul.record-list",
+                "li.record-tile.event-row", "a.record-open", "span.event-row-edit");
+        assertThat(Cascade.px(sheet.winner(pen, "width", Cascade.Context.PHONE, "::before"))).as("la penna")
+                .isEqualTo(27);
+        assertThat(Cascade.px(sheet.winner(pen, "width", Cascade.Context.PHONE, "::after"))).as("il suo segno")
+                .isEqualTo(17);
     }
 
     /** Due gradini fino a {@code 2px 2px}, del colore della tessera; dal 28/09 spessi quanto il fianco dei bottoni. */

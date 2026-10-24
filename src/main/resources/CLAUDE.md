@@ -140,11 +140,12 @@ e bombatura, ombre luci e bordi)»*. Fino ad allora i segni (`+`, `×`, condivid
 glifo. Adesso `.orb-x` e `.page-top-sign` hanno sotto al glifo una tessera: `--button-face`,
 `--button-bevel`, `--sign-edge` (due gradini, la curva dei bottoni a meta' dei passi) e `--shadow-tile`.
 **La tessera e' il `::before`, non l'elemento**: il bersaglio resta 44 per 44 (34 per 30 nelle righe di
-prima) e non disegna niente, la tessera e' al massimo 36 e centrata, con l'aria dove cadono fianco e
+prima) e non disegna niente, la tessera e' **da 27 per tutti, con il segno da 17** (24/10, Luca: *«I bottoni tutti da 27
+px»*, *«un valore che vada bene per tutti»*; era 32, e 22 e 28 su qualche riga) e centrata, con l'aria dove cadono fianco e
 ombra - cosi' nessuna riga cambia misura («Altro allenamento» resta intero a 360, 127,7 punti su 130).
 Il glifo tiene il suo colore. Un segno con un bersaglio allargato da un `padding` sposta la tessera con
 un `right` sul `::before` (condividi nello storico senza la X). `OrbXStyleTest` chiede la tessera alla
-cascata. *Restano fuori, confermato da Luca*: il «?» delle testate (`.page-top-explain > summary`,
+cascata, e che sia 27 con il segno da 17 ovunque, la penna di «Modifica» compresa. *Restano fuori, confermato da Luca*: il «?» delle testate (`.page-top-explain > summary`,
 disegna gia' un suo cerchio) e le frecce delle settimane - *«? e frecce senza tessera»* (27/09).
 
 `DominoTileStyleTest`, `ButtonDominoStyleTest` e `OrbXStyleTest` tengono i numeri — due gradini fino a
@@ -290,8 +291,8 @@ mandare a capo.
   (`.is-card-first`, dal template), nella riga vuota sopra alla propria per gli altri (lo stacco fra i blocchi è di 40).
   Luca: *«sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X»*, dopo un
   giro a quattro comandi in fila che non andava. Colonne da 36 alte almeno 65 (più di un 44 per 44, come la presa della
-  libreria), tessere da 28 dal 24/10 (erano 22, *«i bottoni sono ancora troppo grossi»* sulle 26; poi *«leggermente più
-  grandi»*), le stesse di condividi e della X nello storico: è l'eccezione scritta ai 44 di larghezza, e vale solo qui. La X
+  libreria), con la tessera da 27 di ogni bottone a icona dal 24/10 (era 22, *«i bottoni sono ancora troppo grossi»* sulle
+  26; poi *«leggermente più grandi»*): la colonna stretta è l'eccezione scritta ai 44 di larghezza, e vale solo qui. La X
   tiene i 44 e il ritaglio di ogni X, e in colonna con i grafici. **I comandi a 360 costano al nome**: gli restano 196
   punti sulla home («Altro allenamento» nel corpo 15 ne chiede 119,7). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il
   conto (`TheLastSessionTakesAFingerTest`).
