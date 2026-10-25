@@ -122,6 +122,36 @@ public class HealthConsentService {
     }
 
     /**
+     * Il primo consenso, dato accendendo una lettura in «I tuoi consensi» (25/10, Luca: «L'interruttore deve essere
+     * sempre attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»). Il pop-up è
+     * quello di Sincronizzazioni, che nomina tutte le letture, e il sì le concede tutte, come «Sincronizza»
+     * ({@link #grantAll}); accesa resta la lettura toccata, con quella di cui ha bisogno (le calorie con i passi), e le
+     * altre mai concesse prima restano spente: si accendono una per una, senza un altro pop-up.
+     *
+     * @return falso, e niente scritto, con il pilota spento o per una lettura senza consenso di Hybrx (il GPS)
+     */
+    @Transactional
+    public boolean grantFrom(UUID userId, PhoneRead read, Instant when) {
+        if (!enabled || read.consentScope() == null) {
+            return false;
+        }
+        Map<String, Instant> granted = consents.grantedAt(userId);
+        List<PhoneRead> neverGiven = java.util.Arrays.stream(PhoneRead.values())
+                .filter(other -> other.consentScope() != null && granted.get(other.consentScope()) == null).toList();
+        grantAll(userId, when);
+        for (PhoneRead other : neverGiven) {
+            if (other != read && other != read.needs()) {
+                consents.switchTo(userId, other, false, when);
+            }
+        }
+        consents.switchTo(userId, read, true, when);
+        if (read.needs() != null) {
+            consents.switchTo(userId, read.needs(), true, when);
+        }
+        return true;
+    }
+
+    /**
      * The athlete said yes, to every reading, in the dialogue that names them all.
      *
      * <p>Written at the moment of the answer rather than at the first upload. An agreement that is

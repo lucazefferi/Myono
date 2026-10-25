@@ -43,7 +43,7 @@
                                           : #{consents.sub.granted(${when.format(row.since(), 'dd/MM/yyyy')})}">Given on</th:block>
                                 <th:block th:case="'OFF'" th:text="#{consents.sub.off(${when.format(row.since(), 'dd/MM/yyyy')})}">Off since</th:block>
                                 <th:block th:case="'WAITS'" th:text="#{consents.sub.waits}">Read with the steps</th:block>
-                                <th:block th:case="*" th:text="#{consents.sub.notGiven}">Not given</th:block>
+                                <th:block th:case="*" th:text="#{consents.sub.notGiven}">Not given yet</th:block>
                             </span>
                         </span>
                     </div>
@@ -57,12 +57,33 @@
                         <button type="submit" class="consent-switch" role="switch" data-consent-switch
                                 th:attr="aria-checked=${row.on()},aria-label=${name}"><i></i></button>
                     </form>
-                    <span th:if="${row.locked()}" class="consent-switch is-locked" aria-hidden="true"><i></i></span>
+                    <!--/* Mai concesso: un interruttore come gli altri (25/10, Luca: «L'interruttore deve essere sempre attivabile
+                         e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»). Il tocco apre il
+                         pop-up del consenso, sotto la carta, e il sì lo manda a /consensi/{lettura}/consenso. Senza script e'
+                         un collegamento alla carta «Salute» di Sincronizzazioni, dove lo stesso pop-up si apre con «Sincronizza». */-->
+                    <a th:if="${row.state().name() == 'NOT_GIVEN'}" class="consent-switch" role="switch" aria-checked="false"
+                       th:href="@{/connections} + '#salute'" data-consent-first
+                       th:attr="data-consent-action=@{'/consensi/' + ${row.read().slug()} + '/consenso'},aria-label=${name}"><i></i></a>
+                    <span th:if="${row.state().name() == 'WAITS'}" class="consent-switch is-locked" aria-hidden="true"><i></i></span>
                 </li>
             </ul>
         </div>
         <p class="muted consent-note" th:text="#{consents.note}">Switched off, that reading stops.</p>
     </section>
+
+    <!--/* Il pop-up del primo consenso (25/10): lo stesso testo di Sincronizzazioni, che nomina tutte le letture. Fuori dalla
+         carta, che htmx sostituisce a ogni tocco. Lo apre lo script dei consensi, che scrive nel modulo la lettura toccata;
+         «Annulla» lo chiude e l'interruttore resta com'era. */-->
+    <dialog class="confirm-dialog" data-consent-first-dialog>
+        <form method="post" class="confirm-form" th:action="@{/consensi}" data-consent-first-form>
+            <p class="confirm-question" th:text="#{health.consent.both}">Read steps and workouts?</p>
+            <div class="confirm-actions">
+                <button class="btn btn-secondary" type="button" data-consent-first-cancel
+                        th:text="#{confirm.cancel}">Cancel</button>
+                <button class="btn btn-primary" type="submit" th:text="#{confirm.ok}">Confirm</button>
+            </div>
+        </form>
+    </dialog>
 
     <!--/* Il permesso del telefono è del telefono: la riga apre le sue impostazioni, solo dentro all'app e solo se il
          ponte sa farlo (lo script la mostra). Da un browser non c'è niente da aprire. */-->

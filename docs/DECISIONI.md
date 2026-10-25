@@ -686,6 +686,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
 - 2026-10-21 (1) — I passi della home ripartono da zero alle 04:00
 - 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
+- 2026-10-25 (2) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
 
 ### Sicurezza, dati e produzione
 
@@ -36441,7 +36442,8 @@ consensi» sotto la carta Salute di Sincronizzazioni, e solo da lì: Indietro to
 - **«Ricomincia da zero» tiene lo spento**: è una scelta su cosa leggere, non un dato registrato, come le discipline
   (`AccountResetTest.DELIBERATELY_KEPT`). Lo cancella l'account.
 - Una lettura mai concessa non si accende da qui: la riga dice «Non concesso: si dà da Sincronizzazioni», dove c'è il
-  consenso e il popup del telefono.
+  consenso e il popup del telefono. **Superata il 25/10**: l'interruttore apre lo stesso pop-up del consenso sulla
+  pagina (2026-10-25 (2)).
 
 **Informativa 1.23**: il §3 dice che si può spegnere una lettura alla volta, e che il GPS spento fa correre a tempo.
 Aggiunge un modo di ritirare, non chiede niente di nuovo: chi aveva accettato la 1.22 non risponde di nuovo.
@@ -37131,3 +37133,34 @@ vecchi sono tolte; le voci rinominate hanno cambiato valore, non chiave.
 Prove: `TheDrawerHasTheMockGroupsTest` (i gruppi e le voci in ordine, una pagina una volta sola, il gruppo che si apre
 sulle sue pagine), vista rossa con il menu di prima; `TheDrawerRendersTest` conta sette voci di primo livello. Nel
 browser a 360: su `/sessions` si apre «Allenamento» con «Storico allenamenti» accesa.
+
+## 2026-10-25 (2) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
+
+Luca, con la cattura della pagina dal telefono: *«Non mi permette di attaccare gli switch perché?»*. Passi, calorie,
+sonno e allenamenti erano fermi (2026-10-23 (14): «una lettura mai concessa non si accende da qui»), con la riga «NON
+CONCESSO: SI DÀ DA SINCRONIZ…» tagliata proprio sulla risposta. Proposte due correzioni che mandavano a Sincronizzazioni;
+Luca, dopo: *«L'interruttore deve essere sempre attivabile e disattivabile. Se uno lo sta attivando per la prima volta,
+gli mostri il pop-up […] Se uno lo sta disattivando, basta, non mostri nulla. Sincronizza, se l'interruttore è già
+attivo, non gli mostri nulla. Se non è attivo, gli mostri il pop-up»*. **Superata la regola del 23/10.**
+
+**Ora**:
+- L'interruttore di una lettura mai concessa si tocca come gli altri, e **apre il pop-up del consenso** sulla pagina:
+  lo stesso testo di Sincronizzazioni (`health.consent.both`), che nomina tutte le letture. «Annulla» lo chiude e non
+  cambia niente; «Conferma» manda `POST /consensi/{lettura}/consenso`.
+- Il sì **concede tutte le letture**, come «Sincronizza» (il consenso è uno, `grantAll`), ma **accesa resta quella
+  toccata**, con quella di cui ha bisogno (le calorie con i passi): le altre mai concesse restano spente, e si accendono
+  dopo una per una **senza un altro pop-up** (`HealthConsentService.grantFrom`).
+- Spegnere non chiede niente, come prima. Quella che aspetta i passi resta ferma: si accende riaccendendo i passi.
+- **«Sincronizza» faceva già così**: il pop-up del consenso compare solo se il consenso non è stato dato (`consented` in
+  `health-sync.js`), e quello del telefono lo mostra Android solo se il permesso manca. Non cambiato.
+- **Il permesso del telefono** (Health Connect, Salute) si chiede alla prima lettura, con «Sincronizza» o con la
+  sincronizzazione all'apertura dell'app: dalla pagina dei consensi il ponte non ha un comando che chieda i permessi
+  senza leggere, tranne quello degli allenamenti.
+- Senza script l'interruttore è un collegamento alla carta «Salute» di Sincronizzazioni, dove lo stesso pop-up si apre
+  con «Sincronizza»: un consenso non si scrive senza che il testo sia stato mostrato.
+- La riga piccola dice «Non ancora concesso: tocca per accenderlo», e va a capo invece di tagliarsi.
+
+Prove: `TheFirstConsentIsGivenFromTheSwitchIT` (su PostgreSQL: il sonno acceso la prima volta concede tutto e spegne le
+altre tre; le calorie portano i passi; il GPS è un 404), vista rossa senza lo spegnimento delle altre;
+`TheConsentsPageTest.aNeverGivenSwitchAsksForTheConsent` e `TheConsentRowSaysItWholeTest`. Nel browser a 360, come l'app
+e con il pilota acceso: il pop-up, «Annulla», «Conferma», e i passi accesi dopo senza pop-up.

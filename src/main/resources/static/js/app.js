@@ -4532,6 +4532,34 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /*
+  Il primo consenso, dall'interruttore di «I tuoi consensi» (25/10, Luca: «Se uno lo sta attivando per la prima volta, gli
+  mostri il pop-up. Se uno lo sta disattivando, basta, non mostri nulla»). L'interruttore di una lettura mai concessa e'
+  un collegamento a Sincronizzazioni (senza script); qui il tocco apre invece il pop-up del consenso, con l'indirizzo della
+  lettura toccata nel modulo. Il si' manda il modulo (il server concede e accende, e torna alla pagina); «Annulla» chiude e
+  l'interruttore resta spento. Gli interruttori gia' concessi non passano di qui: spegnere e accendere non chiede niente.
+*/
+(function () {
+  'use strict';
+
+  document.addEventListener('click', function (event) {
+    var annulla = event.target.closest && event.target.closest('[data-consent-first-cancel]');
+    if (annulla) {
+      var aperto = annulla.closest('dialog');
+      if (aperto) aperto.close();
+      return;
+    }
+    var interruttore = event.target.closest && event.target.closest('a[data-consent-first]');
+    if (!interruttore) return;
+    var dialogo = document.querySelector('[data-consent-first-dialog]');
+    var modulo = dialogo && dialogo.querySelector('[data-consent-first-form]');
+    if (!modulo || typeof dialogo.showModal !== 'function') return;
+    event.preventDefault();
+    modulo.setAttribute('action', interruttore.getAttribute('data-consent-action'));
+    dialogo.showModal();
+  });
+})();
+
+/*
   «I tuoi obiettivi» di «Cosa alleni?» dice quelli scelti, a destra nella riga della piega - e da quando li si spunta, non
   dal salva in poi (25/10, Luca, alla domanda: «Sì, subito»). Il server scrive quelli salvati; qui, a ogni casella
   toccata dentro alla piega, la riga si riscrive con i nomi delle caselle spuntate, o con la frase di data-none. Il testo

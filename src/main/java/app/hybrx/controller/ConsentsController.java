@@ -79,4 +79,21 @@ public class ConsentsController {
         model.addAttribute("changed", read);
         return "user/consents :: phone";
     }
+
+    /**
+     * Il sì del pop-up che si apre accendendo una lettura mai concessa (25/10): il consenso a tutte le letture, e accesa
+     * quella toccata ({@link HealthConsentService#grantFrom}). Si torna alla pagina, con la riga che dice «Acceso ora ✓».
+     * Il GPS, che un consenso di Hybrx non ce l'ha, e il pilota spento sono un 404.
+     */
+    @PostMapping("/consensi/{read}/consenso")
+    public String grantFrom(@PathVariable("read") String slug, RedirectAttributes redirect) {
+        // NotFoundException e non ResponseStatusException: il gestore degli errori della pagina fa un 404 della prima, e
+        // un 500 della seconda.
+        PhoneRead read = PhoneRead.ofSlug(slug).orElseThrow(() -> new app.hybrx.exception.NotFoundException("lettura"));
+        if (!consents.grantFrom(currentUser.get().id(), read, Instant.now())) {
+            throw new app.hybrx.exception.NotFoundException("lettura senza consenso");
+        }
+        redirect.addFlashAttribute("changed", read);
+        return "redirect:/consensi";
+    }
 }

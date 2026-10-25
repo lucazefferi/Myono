@@ -18465,6 +18465,12 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 }
 /* «Spento ora ✓»: la conferma, nel colore del testo d'accento. */
 .consent-row .record-sub.consent-now { color: var(--accent-text); }
+/* La riga piccola va a capo, non si taglia (25/10): «NON CONCESSO: SI DÀ DA SINCRONIZ…» era la risposta alla domanda
+   «perche' non si accende?», tagliata. */
+.consent-row .record-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+/* L'interruttore di una lettura mai concessa (25/10) e' un collegamento che lo script trasforma nel pop-up del consenso:
+   accanto alla riga come i moduli degli altri. */
+.consent-row > a.consent-switch { margin: 0 6px 0 0; }
 .consent-note { font-size: 13px; line-height: 1.5; margin: 6px 4px 14px; }
 /* Il bottone sotto la carta Salute di Sincronizzazioni: largo quanto la carta, l'icona accanto alla parola. */
 .consents-manage { display: flex; width: 100%; justify-content: center; align-items: center; gap: 10px; margin: 14px 0 6px; }

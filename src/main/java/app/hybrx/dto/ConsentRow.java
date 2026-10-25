@@ -30,7 +30,7 @@ public record ConsentRow(PhoneRead read, State state, Instant since) {
 
     /**
      * L'interruttore fermo: non c'è niente da accendere da qui. Disegnato spento e senza modulo, con la riga che dice
-     * perché.
+     * perché; mai concesso, la riga e l'interruttore portano alla carta «Salute» di Sincronizzazioni (25/10).
      */
     public boolean locked() {
         return state == State.NOT_GIVEN || state == State.WAITS;

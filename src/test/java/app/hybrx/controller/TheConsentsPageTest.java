@@ -86,7 +86,7 @@ class TheConsentsPageTest {
                 .contains("I tuoi consensi").contains("Dal telefono")
                 .contains("Spento il 22/10/2026")
                 .contains("Si leggono con i passi, che sono spenti")
-                .contains("Non concesso: si dà da Sincronizzazioni")
+                .contains("Non ancora concesso: tocca per accenderlo")
                 .contains("Concesso il 17/10/2026")
                 .contains("La posizione resta sul telefono")
                 .as("spento: il modulo chiede di riaccendere")
@@ -103,6 +103,32 @@ class TheConsentsPageTest {
                 .contains("href=\"/privacy\"");
         assertThat(html.split("data-consent-switch", -1)).as("tre interruttori veri, per le tre righe che si comandano")
                 .hasSize(4);
+    }
+
+    /**
+     * L'interruttore di una lettura mai concessa si tocca come gli altri (25/10, Luca: <i>«L'interruttore deve essere sempre
+     * attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»</i>): e' un collegamento
+     * a Sincronizzazioni, che lo script trasforma nel pop-up del consenso con l'indirizzo della lettura; il pop-up sta sulla
+     * pagina, con il testo di Sincronizzazioni. Prima era fermo, con «NON CONCESSO: SI DÀ DA SINCRONIZ…» tagliato. Quello
+     * che aspetta i passi resta fermo: si accende riaccendendo i passi.
+     */
+    @Test
+    @DisplayName("una lettura mai concessa: l'interruttore apre il pop-up del consenso; quella che aspetta i passi resta ferma")
+    void aNeverGivenSwitchAsksForTheConsent() {
+        String html = page(Set.of("main"), model -> { });
+        String sleep = html.substring(html.indexOf("id=\"consenso-sonno\""));
+        sleep = sleep.substring(0, sleep.indexOf("</li>"));
+        assertThat(sleep).containsPattern("<a class=\"consent-switch\"\\s+role=\"switch\"\\s+aria-checked=\"false\"\\s+"
+                + "href=\"/connections#salute\"\\s+data-consent-first\\s+data-consent-action=\"/consensi/sonno/consenso\"\\s+"
+                + "aria-label=\"Sonno\"").doesNotContain("is-locked");
+        String energy = html.substring(html.indexOf("id=\"consenso-calorie\""));
+        energy = energy.substring(0, energy.indexOf("</li>"));
+        assertThat(energy).as("aspetta i passi: fermo").contains("<span class=\"consent-switch is-locked\"")
+                .doesNotContain("data-consent-first");
+        String dialog = html.substring(html.indexOf("data-consent-first-dialog"));
+        assertThat(dialog).contains("Leggere da questo telefono i tuoi passi").contains("data-consent-first-form")
+                .contains("data-consent-first-cancel");
+        // Che la frase vada a capo lo chiede alla cascata app.hybrx.view.TheConsentRowSaysItWholeTest.
     }
 
     @Test
