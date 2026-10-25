@@ -18688,7 +18688,14 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .labs-page .record-tile.body-row .record-sub { white-space: normal; overflow: visible; text-overflow: clip; }
 /* «Sulla curva: 12,52 nmol/L»: l'unità come la scrive il laboratorio, perché in maiuscolo «µmol/L» si legge «ΜMOL/L». */
 .labs-page .record-tile.body-row .record-sub.lab-converted { text-transform: none; letter-spacing: .2px; font-size: 12.5px; }
+/* Il numero sopra, allineato a destra, e l'unità sotto, grigia (25/10, Luca: «Tutte le cifre allineate così e le unità
+   di misura in grigio sotto. Stesse misure dei font»): accanto, l'unità spostava il numero di quanto era lunga, e
+   «15,7 g/dl» e «4,95 x10^6/ul» non finivano nello stesso punto. Le misure sono quelle di prima, 17 e 12. */
 .record-tile.body-row .record-state.lab-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
   font-family: var(--cond);
   font-size: 17px;
   letter-spacing: .5px;
@@ -18696,9 +18703,10 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   white-space: nowrap;
 }
 .record-tile.body-row .record-state.lab-value small {
+  margin-top: 2px;
   font-size: 12px;
   color: var(--mut2);
-  margin-left: 3px;
+  margin-left: 0;
   /* L'unità come la scrive il laboratorio: in maiuscolo «µmol/L» diventava «ΜMOL/L», che si legge millimoli. */
   text-transform: none;
   letter-spacing: 0;

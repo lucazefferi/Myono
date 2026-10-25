@@ -37651,6 +37651,11 @@ aperte prima: senza data e laboratorio nel modulo, restano com'erano.
 
 **Il menu**: «Analisi» è una voce sola con la goccia, dopo «Corpo e nutrizione».
 
+**Le cifre in colonna** (Luca, con la cattura della voce: *«Tutte le cifre allineate così e le unità di misura in grigio
+sotto. Stesse misure dei font»*): il numero sopra, allineato a destra, l'unità sotto in grigio, 17 e 12 come prima. Accanto,
+l'unità spostava il numero di quanto era lunga, e «15,7 g/dl» e «4,95 x10^6/ul» non finivano nello stesso punto; a
+sinistra resta più spazio, e «Min · Max · giudizio» sta su una riga (`ALabValueStandsInItsColumnTest`).
+
 **L'attesa**: il foglio che scrive (l'animazione di «sta scrivendo» della chat) al posto della padella. Durante l'invio
 la percentuale vera («Sto inviando le foto… 64%»); durante la lettura una stima a tempo («Sto leggendo il referto… 40%»),
 dieci secondi per foto più otto, che sale fino al 95 e lì si ferma finché la risposta non arriva: il modello risponde in
