@@ -36990,7 +36990,12 @@ obiettivi» con **quelli scelti a destra** («Mezza maratona», o «Nessuno scel
   arriva a 25 senza venticinque tocchi, e i km si scrivono spesso con la virgola. Subito dopo **anche le sedute**
   (*«Togli più e meno anche nelle sedute»*, *«Il campo è int»*): un campo numerico intero, come i km. E la carta scelta **senza il bordo
   dell'accento** e con il **bagliore in alto a sinistra**, dov'è l'icona (*«Le card devono avere il bagliore in alto a
-  sinistra dove c'è l'icona e togli il bordo verde esterno»*): la ricetta di `.card`, sul fondo della riga.
+  sinistra dove c'è l'icona e togli il bordo verde esterno»*): la ricetta di `.card`, sul fondo della riga. Poi
+  *«Rimetti il bordo alla card, stesso spessore del bordo che c'è sulle card delle schede»* e *«Rendi le card […] più
+  simili alle card delle schede»* (dai mock la **A**): la carta di «Scegli la scheda» - faccia metallica con il rilievo,
+  angolo piccolo, nome a 17, cerchio da 28 con il bordo da 2; scelta, il bordo da **un pixel** nell'accento, l'alone da 3
+  fuori e il bagliore in alto a sinistra. La B aggiungeva sotto il nome una riga «3 SEDUTE · 25 KM», che ripeteva i
+  riquadri: non fatta.
 - **Le sedute a settimana arrivano a 18** (*«Valore massimo 18»*; era 21, tre al giorno). Era un 21 scritto a mano in tre
   posti - il modulo di «Obiettivi», la configurazione guidata, il coach - più il `max` del campo e la frase del rifiuto:
   ora è `DisciplineChoice.MAX_WEEKLY_SESSIONS`, e `TheSessionCapIsOneNumberTest` tiene la frase allineata. **Il database

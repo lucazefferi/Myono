@@ -8503,12 +8503,17 @@ input, select, textarea { color-scheme: inherit; }
    ha un riquadro solo, largo meta': lo stesso posto che avrebbe accanto ai km. Senza script la casella resta la casella, e
    la carta si apre lo stesso (:has). */
 .discipline-list.discipline-rows { display: grid; gap: 8px; margin: 14px 0 0; }
+/* LA CARTA DI «SCEGLI LA SCHEDA» (25/10, Luca: «Rendi le card […] più simili alle card delle schede», dai mock la A): la
+   faccia metallica con il rilievo delle carte, l'angolo piccolo, il nome a 17, il cerchio da 28 con il bordo da 2; scelta, il
+   bordo da un pixel nell'accento e l'alone da 3 fuori, come la scheda scelta (live.css, .start-card). */
 .discipline-rows > .discipline {
   display: block;
   padding: 0;
   border: 1px solid var(--line-soft);
-  border-radius: 16px;
-  background: var(--plain-face);
+  border-radius: var(--r-sm);
+  --solid: var(--field);
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
   overflow: hidden;
 }
 .discipline-rows > .discipline:last-child { border-bottom: 1px solid var(--line-soft); }
@@ -8516,18 +8521,22 @@ input, select, textarea { color-scheme: inherit; }
    resta quello di tutte (25/10, Luca: «Le card devono avere il bagliore in alto a sinistra dove c'è l'icona e togli il
    bordo verde esterno»; era il bordo dell'accento, raddoppiato da un anello dentro). */
 .discipline-rows > .discipline:has(.discipline-pick input:checked) {
+  /* E il bordo torna, da un pixel come quello delle carte di «Scegli la scheda» (25/10, «Rimetti il bordo alla card, stesso
+     spessore del bordo che c'e' sulle card delle schede»): era il doppio, il bordo e un anello dentro. */
+  border-color: var(--accent);
   background:
     radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-    var(--plain-face);
+    var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), 0 0 0 3px var(--accent-soft);
 }
 .discipline-rows .discipline-pick {
   position: relative;
   gap: 12px;
-  min-height: 54px;
-  padding: 0 14px;
+  min-height: 64px;
+  padding: 0 14px 0 16px;
   font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 17px;
+  font-weight: 750;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -8539,10 +8548,10 @@ input, select, textarea { color-scheme: inherit; }
 .discipline-rows .discipline-pick input:focus-visible ~ .discipline-pick-tick { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .discipline-rows .discipline-pick .ico { width: 22px; height: 22px; }
 .discipline-rows .discipline-pick-name { flex: 1 1 0; min-width: 0; }
-.discipline-rows .discipline-pick-tick { flex: 0 0 24px; width: 24px; height: 24px; border: 1.5px solid var(--line); border-radius: 50%; }
+.discipline-rows .discipline-pick-tick { flex: 0 0 28px; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 50%; }
 .discipline-rows .discipline-pick:has(input:checked) .discipline-pick-tick {
-  border: 0;
-  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / 14px no-repeat;
+  border-color: var(--accent);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 .discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
 .discipline-rows .discipline-body { padding: 0 14px 14px; }

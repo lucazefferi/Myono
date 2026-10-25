@@ -175,7 +175,8 @@ class TheGoalsPageTest {
         String chosen = css.substring(css.indexOf(".discipline-rows > .discipline:has(.discipline-pick input:checked) {"));
         chosen = chosen.substring(0, chosen.indexOf('}'));
         assertThat(chosen).contains("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent)")
-                .doesNotContain("border-color").doesNotContain("box-shadow");
+                .contains("border-color: var(--accent);").as("un pixel e l'alone fuori, come le carte delle schede (mock A): niente anello dentro")
+                .contains("0 0 0 3px var(--accent-soft)").doesNotContain("inset");
         assertThat(css)
                 .contains(".discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }");
         // Nessun anello sulla testa della carta dopo un tocco («La linea che indico non ci deve essere», 25/10): il fuoco
@@ -208,5 +209,28 @@ class TheGoalsPageTest {
         List<Cascade.El> mark = Cascade.chain("html", "body", "main.app-shell", "form",
                 "details#disciplines.card.card-fold.discipline-card", "summary", "span.session-detail-mark");
         assertThat(css.winner(mark, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("auto");
+    }
+
+    /** La carta di una disciplina come quella di «Scegli la scheda» (25/10, dai mock la A): chiesto alla cascata. */
+    @Test
+    @DisplayName("la carta della disciplina ha la faccia, l'angolo, il nome e il cerchio delle carte delle schede")
+    void theCardIsLikeTheScheduleCard() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell", "form",
+                "details#disciplines.card.card-fold.discipline-card", "ul.discipline-list.discipline-rows", "li.discipline");
+        Cascade.Context phone = Cascade.Context.PHONE;
+        // La carta stessa sul foglio: la regola della carta scelta e' un :has, che la cascata non sa valutare sul <li>.
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        String face = sheet.substring(sheet.indexOf(".discipline-rows > .discipline {"));
+        face = face.substring(0, face.indexOf('}'));
+        assertThat(face).contains("border-radius: var(--r-sm);").contains("background: var(--metal-face);")
+                .contains("box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);");
+        List<Cascade.El> pick = new java.util.ArrayList<>(card);
+        pick.add(Cascade.El.of("label.discipline-pick"));
+        assertThat(Cascade.px(css.winner(pick, "font-size", phone))).isEqualTo(17);
+        List<Cascade.El> tick = new java.util.ArrayList<>(pick);
+        tick.add(Cascade.El.of("span.discipline-pick-tick"));
+        assertThat(Cascade.px(css.winner(tick, "width", phone))).isEqualTo(28);
     }
 }
