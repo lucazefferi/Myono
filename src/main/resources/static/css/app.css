@@ -13111,6 +13111,75 @@ h3.session-exercise-name {
 /* Nel foglio che corregge (24/10, mock B) «Togli» sta in fondo, al centro, sotto ai campi e a «Com'e' andata?». */
 .event-edit-sheet .event-drop { margin-top: 18px; text-align: center; }
 .event-edit-sheet .record-sheet-body > .result-entry { margin-top: 18px; border-top: 1px solid var(--line); }
+/* «Altri dettagli», «Com'e' andata?» ed «Elimina la gara» come tessere a forma di riga (25/10, mock A di Luca: «Fai la prima»):
+   il segno da 40, il nome, la riga piccola e la freccia, come le righe dell'account, una sotto l'altra; toccate, si aprono
+   sotto con i loro campi. Erano scritte nell'accento in maiuscolo - una a sinistra, una a destra, la terza in mezzo - con il
+   vuoto fra loro. «Altri dettagli» e' la stessa anche nel foglio che fissa una data: e' lo stesso frammento.
+   Un antenato nei selettori: `.card-fold > summary` e `button[class]` pesano quanto una classe sola. */
+.event-sheet-form > .event-more.event-fold,
+.event-step > .event-more.event-fold,
+.event-edit-sheet .record-sheet-body > .result-entry.event-fold,
+.event-edit-sheet .record-sheet-body > .event-drop {
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+}
+.event-sheet-form > .event-more.event-fold,
+.event-step > .event-more.event-fold { margin-top: 26px; }
+.event-fold[open] { padding-bottom: 14px; }
+/* Aperta, la tessera tiene il suo bordo: il binario delle pieghe aperte (`details.card-fold:not(.card)[open]`, piu' su)
+   dentro a un bordo era un doppio filo a sinistra, e spostava la riga di un punto rispetto alle altre due. */
+details.card-fold.event-fold:not(.card)[open] { padding-left: 12px; border-left: 1px solid var(--line-soft); }
+details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; padding-left: 12px; }
+.event-sheet-form > .event-more.event-fold > summary,
+.event-step > .event-more.event-fold > summary,
+.event-fold > summary {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 66px;
+  margin: 0 -12px;
+  padding: 12px;
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  text-align: left;
+}
+.event-fold > summary:hover { color: var(--ink); }
+.event-fold > summary .session-detail-mark { flex: none; margin: 0 6px 0 4px; }
+.event-fold[open] > summary { margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
+.event-fold .record-what,
+.event-drop-row .record-what {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event-edit-sheet .event-drop > button.event-drop-row,
+.event-edit-sheet .event-drop > button.event-drop-row:active {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 24px);
+  min-height: 66px;
+  margin: 0 -12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  text-align: left;
+}
+.event-drop-row .record-what,
+.event-drop-row .record-ico { color: var(--danger-ink); }
+.event-drop-row .record-ico .ico { --ico-tint: var(--danger-ink); }
 
 /* ---------- il programma di preparazione ----------
 

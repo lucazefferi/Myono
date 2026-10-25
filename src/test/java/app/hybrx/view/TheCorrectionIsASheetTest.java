@@ -42,7 +42,12 @@ class TheCorrectionIsASheetTest {
                 .contains("form=\"event-edit-form-" + MILANO.id() + "\"");
         assertThat(TemplatePages.element(page, "id=\"event-sheet\"")).doesNotContain(" open=\"open\"");
         // «Elimina la gara», rosso, e non «Togli» (25/10, Luca: «"Togli" non mi piace»; dai tre proposti, quello del mock B).
-        assertThat(TemplatePages.element(sheet, "class=\"event-drop\"")).contains(">Elimina la gara<").doesNotContain("Togli");
+        assertThat(TemplatePages.element(sheet, "class=\"event-drop\"")).contains(">Elimina la gara<").doesNotContain("Togli")
+                // e dal mock A dello stesso giorno una riga rossa, con «Non si può annullare»
+                .contains("event-drop-row").contains(">Non si può annullare<");
+        // «Altri dettagli» e «Com'e' andata?» sono tessere a forma di riga: il segno, il nome e la riga piccola (25/10, mock A).
+        assertThat(TemplatePages.element(sheet, "data-event-more")).contains("class=\"record-ico\"")
+                .contains(">Altri dettagli<").contains(">Disciplina, ora, durata, nota<");
         assertThat(page).as("niente piu' piega della correzione dentro alla riga")
                 .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])");
     }
@@ -71,16 +76,28 @@ class TheCorrectionIsASheetTest {
                 .doesNotContain("Servono il giorno e il nome");
     }
 
-    /** Il comando che cancella e' una scritta rossa, non la pastiglia grigia in maiuscolo: chiesto alla cascata. */
+    /**
+     * Il comando che cancella non ha la faccia dei bottoni: chiesto alla cascata. Nel foglio e' una riga con il nome rosso
+     * (25/10, mock A); nella piega della correzione dello storico resta la scritta rossa.
+     */
     @Test
-    @DisplayName("«Elimina la gara» e' una scritta rossa, senza la faccia dei bottoni")
+    @DisplayName("«Elimina la gara»: nel foglio una riga col nome rosso, nello storico una scritta rossa, mai la faccia dei bottoni")
     void theDropIsRedText() throws java.io.IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> drop = Cascade.chain("html", "body", "main.app-shell", "section#gare.card", "ul.record-list",
+        List<Cascade.El> row = Cascade.chain("html", "body", "main.app-shell", "section#gare.card", "ul.record-list",
                 "li.record-tile.event-row", "dialog.checkin-dialog.event-edit-sheet", "div.checkin-form",
-                "div.record-sheet-body", "form.event-drop", "button.event-drop-button");
-        assertThat(css.winner(drop, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--danger)");
-        assertThat(css.winner(drop, "background", Cascade.Context.PHONE).value()).isEqualTo("none");
-        assertThat(css.winner(drop, "text-transform", Cascade.Context.PHONE).value()).isEqualTo("none");
+                "div.record-sheet-body", "form.event-drop", "button.event-drop-button.event-drop-row");
+        assertThat(css.winner(row, "background", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(css.winner(row, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(css.winner(row, "min-height", Cascade.Context.PHONE).value()).isEqualTo("66px");
+        List<Cascade.El> name = new java.util.ArrayList<>(row);
+        name.addAll(Cascade.chain("span.record-head", "span.record-what"));
+        assertThat(css.winner(name, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--danger-ink)");
+
+        List<Cascade.El> text = Cascade.chain("html", "body", "main.app-shell", "section.card", "ul.record-list",
+                "li.record-tile.event-row", "details.event-edit.card-fold", "form.event-drop", "button.event-drop-button");
+        assertThat(css.winner(text, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--danger)");
+        assertThat(css.winner(text, "background", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(css.winner(text, "text-transform", Cascade.Context.PHONE).value()).isEqualTo("none");
     }
 }

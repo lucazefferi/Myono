@@ -297,9 +297,16 @@
       chiusa con dentro un campo rifiutato bloccherebbe l'invio senza dire niente. Con lo
       script la validazione e' sua, e apre la piega che contiene il campo sbagliato.
     */-->
-    <details class="card-fold event-more" open data-event-more>
+    <!--/* Una tessera a forma di riga (25/10, mock A di Luca, «Fai la prima»): il segno, il nome e sotto cosa c'e' dentro, e la
+         freccia; toccata si apre sotto con i suoi campi. Era una scritta nell'accento con la freccia in fondo alla riga,
+         staccata da tutto. Dentro al modulo, perche' i campi sono suoi. */-->
+    <details class="card-fold event-more event-fold" open data-event-more>
         <summary>
-            <span th:text="#{event.more}">More details</span>
+            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('clock')}"></span></span>
+            <span class="record-head">
+                <span class="record-what" th:text="#{event.more}">More details</span>
+                <span class="record-sub" th:text="#{event.more.sub}">Discipline, time, duration, note</span>
+            </span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
 
@@ -495,9 +502,19 @@
     <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
     <!--/* «Elimina la gara», rosso e per esteso, con il tipo della data (25/10, Luca: «"Togli" non mi piace», e dai tre
          proposti quello del mock B): era «Togli», una pastiglia grigia in maiuscolo. */-->
-    <button class="event-drop-button" type="submit"
+    <button class="event-drop-button" type="submit" th:unless="${asRow == true}"
             th:with="kindWord=${event.kind() != null ? event.kind().messageSuffix() : 'other'}"
             th:text="#{'event.drop.' + ${kindWord}}">Delete the race</button>
+    <!--/* Nel foglio che corregge, una riga rossa come «Elimina l'account» (25/10, mock A): il segno, il nome e «Non si può
+         annullare». Chiede prima, come sempre (data-confirm sul modulo). */-->
+    <button class="event-drop-button event-drop-row" type="submit" th:if="${asRow == true}"
+            th:with="kindWord=${event.kind() != null ? event.kind().messageSuffix() : 'other'}">
+        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('remove')}"></span></span>
+        <span class="record-head">
+            <span class="record-what" th:text="#{'event.drop.' + ${kindWord}}">Delete the race</span>
+            <span class="record-sub" th:text="#{event.drop.sub}">It cannot be undone</span>
+        </span>
+    </button>
 </form>
 
 <!--/*
@@ -544,10 +561,14 @@
                 <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
                 <th:block th:replace="~{fragments/athlete-events :: eventFields('edit-' + ${event.id()} + '-', ${event})}"></th:block>
             </form>
-            <th:block th:if="${withResult}">
-                <th:block th:replace="~{fragments/athlete-events :: resultForm(${event}, ${done}, ${from})}"></th:block>
+            <!--/* Il risultato e l'eliminazione come tessere a forma di riga (asRow, 25/10, mock A); sulla riga della gara e
+                 nella piega dello storico restano come sono. */-->
+            <th:block th:with="asRow=true">
+                <th:block th:if="${withResult}">
+                    <th:block th:replace="~{fragments/athlete-events :: resultForm(${event}, ${done}, ${from})}"></th:block>
+                </th:block>
+                <th:block th:replace="~{fragments/athlete-events :: eventDrop(${event}, ${from})}"></th:block>
             </th:block>
-            <th:block th:replace="~{fragments/athlete-events :: eventDrop(${event}, ${from})}"></th:block>
         </div>
 
         <div class="checkin-save-row event-sheet-foot">
@@ -589,14 +610,27 @@
      elenco, e una tessera dentro a una carta non ha una faccia sua - ha la stessa piega della
      correzione accanto. */-->
 <details th:fragment="resultForm(event, result, from)" class="card-fold result-entry"
+         th:classappend="${asRow == true} ? 'event-fold'"
          th:attr="open=${resultOpen != null and resultOpen.toString() == event.id().toString()}
                   ? 'open' : null">
     <!--/* La parola cambia con lo stato: la prima volta e' una domanda a cui rispondere, dopo e'
          una correzione. "O permettermi di inserirlo" - dirlo e' meta' del permetterlo. */-->
-    <summary>
+    <summary th:unless="${asRow == true}">
         <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
         <span th:text="${result != null and result.saysAnything()}
                        ? #{result.fix} : #{result.open}">How did it go?</span>
+        <span class="session-detail-mark" aria-hidden="true"></span>
+    </summary>
+    <!--/* Nel foglio che corregge la data, la stessa tessera a forma di riga di «Altri dettagli» (25/10, mock A): sotto il
+         nome il risultato scritto, o cosa si chiede. */-->
+    <summary th:if="${asRow == true}">
+        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+        <span class="record-head">
+            <span class="record-what" th:text="${result != null and result.saysAnything()}
+                                               ? #{result.fix} : #{result.open}">How did it go?</span>
+            <span class="record-sub" th:text="${result != null and result.durationAsWritten() != null}
+                                              ? ${result.durationAsWritten()} : #{result.open.sub}">Time, distance, heart rate</span>
+        </span>
         <span class="session-detail-mark" aria-hidden="true"></span>
     </summary>
 

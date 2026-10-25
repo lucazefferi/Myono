@@ -648,6 +648,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (18) — Il nome vecchio anche in maiuscolo: il disclaimer di «Obiettivi» diceva KORÆI
 - 2026-10-25 — Il menu laterale: la home e sei gruppi, per quello che si fa
 - 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
+- 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
 
 ### Mobile e integrazioni
 
@@ -37441,3 +37442,33 @@ sul thread che salva (una proprietà del suo contesto). Con una lettura in mezzo
 
 **Non fatto**: la CI di GitHub resta spenta (Luca, alla domanda: «Lasciala spenta»); la suite gira qui prima di ogni push,
 con il controllo di Docker e delle IT della skill `rilascio`.
+
+## 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
+
+Luca, con la cattura del foglio che corregge la Mezza, cerchiando la parte sotto ai campi: *«Fai mock per migliorare quello
+cerchiato»*. Lì c'erano tre cose disegnate in tre modi: «ALTRI DETTAGLI» a sinistra, in maiuscolo nell'accento con la freccia
+in fondo alla riga; un filo; «COM'È ANDATA?» a destra con la penna; e «Elimina la gara» in mezzo, rossa, fra due vuoti. Tre
+mock: A, righe come quelle dell'account; B, tutto aperto a sezioni con un salva solo; C, due schede in cima («La gara»,
+«Com'è andata?»). Luca: *«Fai la prima»*.
+
+**Ora** (nel foglio che corregge una data, su «Gare, eventi e obiettivi»):
+- **«Altri dettagli»** è una tessera a forma di riga: il segno da 40 (l'orologio), il nome, sotto «Disciplina, ora, durata,
+  nota», e la freccia; toccata si apre sotto con i suoi campi, dentro la stessa tessera. È lo stesso frammento del foglio
+  «Fissa una gara o un evento», quindi anche lì.
+- **«Com'è andata?»**, sulle gare finite, la stessa tessera con la penna: sotto il tempo scritto, o «Tempo, distanza,
+  frequenza» quando non c'è ancora. Sulla riga della gara della home resta la piega di prima (`asRow`, solo nel foglio).
+- **«Elimina la gara»** è una riga rossa, come «Elimina l'account»: la X, il nome nel colore del pericolo, «Non si può
+  annullare»; chiede prima, come sempre. Nella piega della correzione dello storico resta la scritta rossa.
+- Le tre tessere sono larghe e alte uguale (316 per 66 a 360, misurato), e aperte tengono il loro bordo: il binario delle
+  pieghe aperte, dentro a un bordo, faceva un doppio filo a sinistra e spostava la riga di un punto.
+
+**Scostamenti dal mock**, detti: la riga piccola di «Com'è andata?» è «Tempo, distanza, frequenza» e non «Il tempo, la
+distanza, la frequenza», che a 360 finiva nei puntini; e le tre tessere sono tre e non due carte, perché i campi di «Altri
+dettagli» stanno nel modulo della data e il risultato e l'eliminazione hanno moduli loro - a schermo è lo stesso disegno.
+
+**Non fatto**: il risultato ha ancora il suo «Salva com'è andata» dentro alla tessera, accanto a «Salva le modifiche» in
+fondo: due moduli, due salva. Unirli (il mock B lo faceva) vuol dire un indirizzo che salva data e risultato insieme.
+
+Prove: `TheCorrectionIsASheetTest` (le tessere nel foglio reso; dalla cascata la riga di «Elimina» senza la faccia dei bottoni
+e con il nome rosso, e la scritta rossa nello storico), vista rossa con il codice di prima. Nel browser a 360 come l'app:
+chiuse, aperte una per volta, la conferma dell'eliminazione, e il foglio «Fissa una gara o un evento».

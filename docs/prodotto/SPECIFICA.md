@@ -1904,6 +1904,10 @@ informativo senza vendor lock-in.
 > le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori e «Elimina la
 > gara» in rosso (era «Togli»), e un rifiuto torna lì; **la penna di una riga di data sta a nove punti dalla X** (`docs/DECISIONI.md`, 2026-10-24 (19)).
 >
+> **[v4.280] (2026-10-25)** **Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina la gara» sono tessere a
+> forma di riga**: il segno, il nome, la riga piccola e la freccia, e toccate si aprono sotto; «Elimina» è una riga rossa con
+> «Non si può annullare». «Altri dettagli» è così anche in «Fissa una gara o un evento» (`docs/DECISIONI.md`, 2026-10-25 (10)).
+>
 > **[v4.270] (2026-10-24)** **Il foglio «Fissa una gara o un evento» ha i cinque tipi in tessere con la sagoma**, senza
 > «La data che fissi» (il giorno resta il primo); **il peso di «Obiettivi» è in tessere due per due**, con il peso target fra
 > − e + di mezzo chilo e «Salva obiettivi» fuori dalla carta (`docs/DECISIONI.md`, 2026-10-24 (17)).
