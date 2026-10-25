@@ -77,7 +77,9 @@ class TheDrawerHasTheMockGroupsTest {
                 .as("«Inizia un allenamento» e «Crea un allenamento» non ci sono piu' (24/10): «Scegli la scheda» la apre "
                         + "«Le mie schede», una voce sola (Luca)")
                 .containsExactly("/check-up");
-        assertThat(groups.get("Biometria e nutrizione")).containsExactly("/diet", "/weight", "/storico/infortuni");
+        assertThat(groups.get("Biometria e nutrizione"))
+                .as("«Piano alimentare» sotto «Pasti e nutrizione», dritto alla scheda (Luca, 25/10: «Raggiungi voce qua»)")
+                .containsExactly("/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni");
         assertThat(groups.get("Analisi e prestazioni")).containsExactly("/storico/gare", "/storico/record");
         // «Osservazioni AI» ha la sua voce dal 03/10 (Luca: «metti una sezione ad hoc per raggiungerle»).
         assertThat(groups.get("Hybrx AI")).containsExactly("/coach", "/memory", "/chat");

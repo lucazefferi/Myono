@@ -73,7 +73,10 @@
           What stays is the half that was always sound: read the plan a professional wrote, and hold it
           where the athlete can use it.
         */-->
-        <section class="card diet-professional">
+        <!--/* «Piano alimentare» del menu arriva a #scheda-alimentare: la scheda quando c'è, e qui, dove si carica,
+             quando non c'è (25/10). Un id solo nella pagina, in uno dei due posti. */-->
+        <section class="card diet-professional"
+                 th:attr="id=${diet == null or !diet.exists()} ? 'scheda-alimentare' : null">
             <div class="card-head">
                 <div class="card-title-row">
                     <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
@@ -140,7 +143,7 @@
 
     <!--/* ---------- the plan ---------- */-->
     <th:block th:if="${diet != null and diet.exists()}">
-        <section class="card diet-plan">
+        <section class="card diet-plan" id="scheda-alimentare">
             <div class="card-head">
                 <span class="card-eyebrow" th:text="#{diet.plan.eyebrow}">Your plan</span>
                 <div class="card-title-row">

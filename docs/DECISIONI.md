@@ -428,7 +428,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
 - 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
-- 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse: il nome del giorno e quanti pasti, e si aprono toccandole
+- 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse e si aprono toccandole, e il menu ha «Piano alimentare»
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37016,7 +37016,7 @@ le prove che cercavano la piega nella riga (`TheDatesTheyMarkedTest`, `TheKindCo
 360: le sedute 2 → 3, il + fermo a 21, i km 12,5 → 13,5, la barra «Salva» accesa; il tocco sulla riga apre il foglio
 compilato, il salva cambia il nome, un nome vuoto torna nel foglio con la frase.
 
-## 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse: il nome del giorno e quanti pasti, e si aprono toccandole
+## 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse e si aprono toccandole, e il menu ha «Piano alimentare»
 
 Luca, 25/10, con quattro catture di una settimana scritta dalla nutrizionista: *«I piani alimentari devono essere caricati
 di default con le giornate compresse, espandendole si vede il contenuto. Più mobile friendly»*. Le sette giornate erano
@@ -37040,6 +37040,15 @@ nasce aperta, con il rifiuto e il testo scritto dentro come prima.
 - **Aprire una giornata non chiude le altre**: chi confronta due giorni li tiene aperti tutti e due.
 - **Niente binario** sulla giornata aperta: dentro ci sono le pieghe «In alternativa», che il binario ce l'hanno.
 
+**E il menu ci arriva** (Luca, la stessa mattina, con la cattura del menu e una riga sotto «Pasti e nutrizione»:
+*«Raggiungi voce qua "piano alimentare"»*). Nel gruppo «Biometria e nutrizione», subito sotto «Pasti e nutrizione», la
+voce «Piano alimentare» porta a `/diet#scheda-alimentare`: la carta della scheda, con le giornate chiuse. Puntata alla
+sezione (`#piano`) si arrivava sopra all'avviso «Chi scrive un piano» e a «Oggi mangi», con la scheda sotto lo schermo.
+Senza una scheda l'ancora sta sulla carta da cui si carica. La voce non si accende mai: la pagina è quella di «Pasti e
+nutrizione», che resta accesa su `/diet`.
+
 `TheEatingPlanDaysAreFoldedTest` (le giornate chiuse con quanti pasti, quella del pasto toccato aperta, la scheda di un
-giorno non piegata), vista rossa prima. Guardata a 360 e 390 con il dito.
+giorno non piegata, l'ancora sulla scheda o sulla carta del caricamento) e `TheDrawerHasTheMockGroupsTest` (la voce nel
+suo posto), viste rosse prima. Guardata a 360 e 390 con il dito, il menu da `/weight` e da `/diet`: si chiude e la
+scheda arriva sotto la barra in alto.
 

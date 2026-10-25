@@ -80,4 +80,23 @@ class TheEatingPlanDaysAreFoldedTest {
 
         assertThat(page).contains("Yogurt").doesNotContain("<details class=\"diet-plan-day\"");
     }
+
+    /**
+     * «Piano alimentare» del menu (25/10, Luca: «Raggiungi voce qua») porta a {@code #scheda-alimentare}: la scheda, se
+     * c'è; se non c'è, la carta da cui si carica. Puntava alla sezione, e si arrivava sopra all'avviso e a «Oggi mangi»,
+     * con la scheda sotto lo schermo.
+     */
+    @Test
+    @DisplayName("il menu arriva sulla scheda, o dove si carica quando non c'è")
+    void theMenuLandsOnThePlan() {
+        BodyPages.Diet withPlan = new BodyPages.Diet();
+        when(withPlan.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+        assertThat(BodyPages.render("diet/index", withPlan.get(Map.of()).model()))
+                .containsPattern("<section class=\"card diet-plan\" id=\"scheda-alimentare\"");
+
+        BodyPages.Diet none = new BodyPages.Diet();
+        String empty = BodyPages.render("diet/index", none.get(Map.of()).model());
+        assertThat(empty).containsPattern("<section class=\"card diet-professional\" id=\"scheda-alimentare\"");
+        assertThat(empty.split("id=\"scheda-alimentare\"", -1)).as("una volta sola").hasSize(2);
+    }
 }
