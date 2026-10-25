@@ -6910,7 +6910,12 @@ window.hybrxSchermoAcceso = (function () {
 
   function paint(cell, value) {
     var select = cell.querySelector('select');
-    select.value = value;
+    if (select.value !== value) {
+      select.value = value;
+      // Il dito cambia il menu da qui, e un valore scritto da uno script non manda eventi: senza, la barra «Salva orari» in
+      // basso (save-bar :: floating, 25/10) non saprebbe che c'e' qualcosa da salvare.
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     cell.classList.toggle('is-train', value === 'A');
     cell.classList.toggle('is-work', value === 'L');
   }

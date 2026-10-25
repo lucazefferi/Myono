@@ -48,8 +48,9 @@
     */-->
     <button class="btn btn-secondary btn-small" type="button" data-discard
             th:text="#{save.discard}">Discard</button>
+    <!--/* La parola del salva la puo' dare la pagina (saveLabel, con th:with intorno): «Salva orari» (25/10). */-->
     <button class="btn btn-primary btn-small" type="submit" th:attr="form=${formId}"
-            th:text="#{save.changes}">Save changes</button>
+            th:text="${saveLabel != null} ? ${saveLabel} : #{save.changes}">Save changes</button>
 </div>
 </body>
 </html>

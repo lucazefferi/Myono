@@ -1904,6 +1904,10 @@ informativo senza vendor lock-in.
 > le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori e «Elimina la
 > gara» in rosso (era «Togli»), e un rifiuto torna lì; **la penna di una riga di data sta a nove punti dalla X** (`docs/DECISIONI.md`, 2026-10-24 (19)).
 >
+> **[v4.281] (2026-10-25)** **«Stile di vita e orari»: le ore e il pennello sono due selettori a due voci** («Che ore guardi»,
+> «Cosa colori»), e **«Salva orari» è la barra fluttuante in basso** con «Annulla», che compare dopo una modifica; non c'è più
+> il salva fermo in cima (`docs/DECISIONI.md`, 2026-10-25 (11)).
+>
 > **[v4.280] (2026-10-25)** **Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina la gara» sono tessere a
 > forma di riga**: il segno, il nome, la riga piccola e la freccia, e toccate si aprono sotto; «Elimina» è una riga rossa con
 > «Non si può annullare». «Altri dettagli» è così anche in «Fissa una gara o un evento», e arriva chiuso in tutti e due i

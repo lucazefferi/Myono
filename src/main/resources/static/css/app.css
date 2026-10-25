@@ -17855,26 +17855,30 @@ h2.home-heading {
 .lifestyle .ls-sub { color: var(--mut); margin: 0 0 16px; font-size: 15px; }
 .lifestyle .ls-note { color: var(--mut); font-size: 14px; margin: 0 0 12px; }
 
-.lifestyle .ls-daynight { display: grid; grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr); align-items: center; gap: 6px; margin-bottom: 10px; }
-.lifestyle .ls-dn { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; border-radius: 999px;
-  white-space: nowrap; border: 1px solid var(--line-soft); color: var(--mut); font-family: var(--cond); font-size: 11px; letter-spacing: .3px;
-  text-transform: uppercase; opacity: .55; transition: opacity .2s, box-shadow .2s, border-color .2s, color .2s; }
-.lifestyle .ls-dn svg { width: 15px; height: 15px; flex: none; }
-@media (max-width: 374px) { .lifestyle .ls-dn { font-size: 10.5px; letter-spacing: 0; } }
-.lifestyle:has(#ls-night:not(:checked)) .ls-dn-day,
-.lifestyle:has(#ls-night:checked) .ls-dn-night { opacity: 1; color: #fff; border-color: #fff; background: rgba(255, 255, 255, .08);
-  box-shadow: 0 0 14px rgba(255, 255, 255, .35), inset 0 0 10px rgba(255, 255, 255, .08); text-shadow: 0 0 8px rgba(255, 255, 255, .5); }
-.lifestyle .ls-switch { position: relative; display: block; width: 50px; height: 30px; border-radius: 999px; border: 2px solid #fff; box-sizing: border-box;
-  background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent); cursor: pointer; }
-.lifestyle .ls-switch::after { content: ""; position: absolute; inset: -9px -2px; }
-.lifestyle .ls-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.lifestyle .ls-switch i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transition: transform .22s cubic-bezier(.3, .7, .3, 1); pointer-events: none; }
-.lifestyle .ls-switch:has(input:checked) i { transform: translateX(20px); }
-.lifestyle .ls-switch:has(input:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+/* Due selettori a due voci, uguali (25/10, mock A di Luca): «Ore diurne | Ore notturne» e «Allenamento | Lavoro», ognuno con la sua
+   domanda sopra. La voce scelta e' piena nell'accento, il Lavoro nel blu dei suoi blocchi; il radio sta sopra a tutta la voce, cosi'
+   la voce intera prende il dito, e il fuoco della tastiera si vede sulla voce. Era un interruttore fra due scritte che si accendevano,
+   e sotto due pastiglie. */
+.lifestyle .ls-pick-q { margin: 4px 4px 6px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--mut); }
+.lifestyle .ls-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--line-soft); }
+.lifestyle label.ls-seg-opt { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px;
+  margin: 0; padding: 0 6px; border-radius: 999px; white-space: nowrap; font-family: var(--cond); font-size: 12px; letter-spacing: .8px;
+  text-transform: uppercase; color: var(--mut); cursor: pointer; transition: background .2s, color .2s; }
+.lifestyle .ls-seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lifestyle .ls-seg-opt svg { width: 15px; height: 15px; flex: none; }
+.lifestyle .ls-seg-opt:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 700;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
+.lifestyle .ls-seg-opt.is-work-opt:has(input:checked) { background: var(--accent-2); color: #fff;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 45%, transparent); }
+/* Sulla voce piena il quadratino del suo colore sparirebbe: prende il colore della scritta. */
+.lifestyle .ls-seg-opt:has(input:checked) .ls-dot { background: currentColor; }
+.lifestyle .ls-seg-opt:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (max-width: 374px) { .lifestyle label.ls-seg-opt { font-size: 11px; letter-spacing: .3px; gap: 5px; } }
 
-.lifestyle .ls-brush, .lifestyle .ls-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.lifestyle .ls-brush label, .lifestyle .ls-modes label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+.lifestyle .ls-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.lifestyle .ls-modes label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
   white-space: nowrap; letter-spacing: .8px; padding-inline: 6px; }
 .lifestyle .ls-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
 .lifestyle .ls-dot.is-train { background: var(--accent); }
@@ -17911,7 +17915,7 @@ h2.home-heading {
   border: 1px solid var(--line-soft); color: #000; }
 /* Le caselle e l'interruttore sono <label> (senza script il <select> e la casella ci stanno dentro): la regola delle etichette dei moduli
    dava loro 16 punti sopra e 8 sotto, e le righe della griglia erano alte 68 invece di 44 (misurato a 390, 30/09). */
-.lifestyle label.ls-cell, .lifestyle label.ls-switch { margin: 0; text-transform: none; letter-spacing: normal; }
+.lifestyle label.ls-cell { margin: 0; text-transform: none; letter-spacing: normal; }
 .lifestyle .ls-cell select { width: 100%; min-height: 44px; font-size: 16px; background: transparent; color: var(--ink); border: 0; }
 .lifestyle .ls-cell.is-train { background: var(--accent); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
 .lifestyle .ls-cell.is-work { background: var(--accent-2); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 40%, transparent); }
@@ -17958,6 +17962,9 @@ h2.home-heading {
 .lifestyle .ls-save-bar { position: sticky; top: calc(69px + var(--safe-top)); z-index: 20; margin: 0 -16px 12px; padding: 10px 16px;
   background: color-mix(in srgb, var(--bg) 94%, transparent); }
 .lifestyle .ls-save { width: 100%; }
+/* Con lo script il salva e' la barra fluttuante in basso, come nelle altre pagine (25/10, Luca: «sparire da alto»): questo resta per chi
+   non ha lo script. */
+@media (scripting: enabled) { .lifestyle .ls-save-bar { display: none; } }
 
 /* ---------- «Piani di allenamento» (03/10): l'elenco, il nuovo piano, il piano ----------
 

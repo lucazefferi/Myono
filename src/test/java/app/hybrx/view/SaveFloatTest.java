@@ -92,7 +92,8 @@ class SaveFloatTest {
         String bar = withoutMarkupComments(read(Path.of(
                 "src/main/resources/templates/fragments/save-bar.html")));
         assertThat(bar).contains("class=\"save-float\" hidden");
-        assertThat(bar).contains("th:text=\"#{save.changes}\"");
+        // «Salva modifiche» dove la pagina non da' la sua parola (saveLabel: «Salva orari», 25/10).
+        assertThat(bar).contains("th:text=\"${saveLabel != null} ? ${saveLabel} : #{save.changes}\"");
         assertThat(bar)
                 .as("e accanto l'avviso, perche' finche' la barra e' li' lo schermo e il salvato"
                         + " non dicono la stessa cosa")

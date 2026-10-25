@@ -649,6 +649,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 — Il menu laterale: la home e sei gruppi, per quello che si fa
 - 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
+- 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 
 ### Mobile e integrazioni
 
@@ -37482,3 +37483,29 @@ fondo: due moduli, due salva. Unirli (il mock B lo faceva) vuol dire un indirizz
 Prove: `TheCorrectionIsASheetTest` (le tessere nel foglio reso; dalla cascata la riga di «Elimina» senza la faccia dei bottoni
 e con il nome rosso, e la scritta rossa nello storico), vista rossa con il codice di prima. Nel browser a 360 come l'app:
 chiuse, aperte una per volta, la conferma dell'eliminazione, e il foglio «Fissa una gara o un evento».
+
+## 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
+
+Luca, con la cattura della pagina cerchiando il salva in cima e i bottoni sotto al titolo: *«Fammi un mock per rivedere il
+disegno di questi bottoni, salva orari deve diventare fluttuante dal basso come gli altri salva, e sparire da alto»*. Tre
+mock (A due selettori a due voci, B schede Giorno/Notte con il pennello sotto, C una fila sola con sole e luna), scelta la
+**A**; il salva come gli altri, che compare dopo una modifica; subito.
+
+Prima: «Salva orari» era una barra ferma in cima sotto la testata (30/09: *«salva orari bloccalo in sovraimpressione in
+alto»*), l'unica pagina con il salva in alto; e le scelte erano tre forme per due domande - un interruttore fra due scritte
+che si accendevano («Ore diurne», «Ore notturne») e sotto due pastiglie per il pennello.
+
+**Ora**:
+- **Due selettori a due voci, uguali**, ognuno con la sua domanda sopra: «Che ore guardi» (Ore diurne | Ore notturne) e «Cosa
+  colori» (Allenamento | Lavoro). La voce scelta è piena nell'accento, il Lavoro nel blu dei suoi blocchi. Le ore sono due
+  radio, `fascia` vuota o «n» (il server legge solo «n»); `#ls-night` resta l'id che il foglio di stile e lo script guardano.
+- **«Salva orari» è la barra fluttuante di casa** (`save-bar :: floating`, che ora prende la sua parola da `saveLabel`): compare
+  al primo tocco sulla griglia, sulle ore o su «Ripeti», con «Non salvato» e «Annulla», che ricarica la pagina com'era. Il dito
+  che colora cambia i menu da script, e un valore scritto da uno script non manda eventi: `paint` ora manda un `change`, o la
+  barra non avrebbe saputo niente.
+- **Senza script** il salva resta in cima, primo bottone d'invio del modulo (Invio); con lo script lo nasconde il foglio di
+  stile (`@media (scripting: enabled)`).
+
+Prove: `TheLifestylePageRendersTest` (la barra con «Salva orari» sul modulo giusto, i due radio delle ore, e dalla cascata il
+salva in cima spento con lo script e acceso senza), vista rossa con il codice di prima. Nel browser a 360 come l'app: niente
+salva in cima, la barra dopo il primo tocco, il pennello Lavoro e la notte, «Annulla» che toglie la barra e il colore.
