@@ -13,11 +13,18 @@ import java.util.List;
  *
  * @param takenOn la data del prelievo scritta sul referto, o nulla quando il foglio non la dice
  * @param lab il laboratorio, o nullo
+ * @param leftOut quanti esami il server ha lasciato fuori perché non si tengono (le sostanze, le infezioni, la
+ *     gravidanza: {@code LabAnalyte.isLeftOut}), per la frase del foglio
  */
-public record LabDraft(LocalDate takenOn, String lab, List<LabLine> lines) implements Serializable {
+public record LabDraft(LocalDate takenOn, String lab, List<LabLine> lines, int leftOut) implements Serializable {
 
     public LabDraft {
         lines = lines == null ? List.of() : List.copyOf(lines);
+    }
+
+    /** Una lettura senza esami lasciati fuori. */
+    public LabDraft(LocalDate takenOn, String lab, List<LabLine> lines) {
+        this(takenOn, lab, lines, 0);
     }
 
     public boolean isEmpty() {

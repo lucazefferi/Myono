@@ -1,0 +1,54 @@
+# Gli esami che Hybrx non tiene (25/10, Luca: «Se le analisi caricate mostrano dati sensibili, o cose sensibili come
+# droghe, malattie sessualmente trasmissibili ecc deve ignorarle e non metterle a storico»).
+#
+# Un nome per riga, come lo scrive un laboratorio. La prova (NothingSensitiveIsKeptTest) chiede che ognuno sia lasciato
+# fuori, e che nessun nome di nomi-dei-laboratori.txt lo sia: un esame comune scartato per sbaglio è un valore perso.
+
+# Le sostanze: il pannello tossicologico di un referto vero, e i nomi che usano gli altri laboratori.
+Amfetamina
+Cannabinoidi - THC
+Cocaina
+Ecstasy - MDMA
+Metadone
+Oppiacei
+ALCOL ETILICO
+ESAME TOSSICOLOGICO D.Lgs 81/08
+Metanfetamina
+Benzodiazepine
+Buprenorfina
+Ketamina
+Etilglucuronide (EtG)
+CDT - Transferrina carboidrato carente
+Morfina urine
+
+# Le infezioni a trasmissione sessuale e quelle del sangue.
+HIV 1-2 Ab/Ag
+Anti-HIV
+TPHA
+VDRL
+RPR
+Treponema pallidum anticorpi
+Sifilide
+Chlamydia trachomatis DNA
+Neisseria gonorrhoeae
+HPV DNA
+Herpes simplex 2 IgG
+HBsAg
+Anti-HBc
+Anti-HCV
+HCV RNA
+Epatite C anticorpi
+Trichomonas vaginalis
+
+# La gravidanza.
+Beta-HCG
+Gonadotropina corionica
+Test di gravidanza
+
+# Le analisi genetiche e il livello di un farmaco, che dice quale farmaco si prende.
+Analisi genetica BRCA1
+Cariotipo
+Litiemia
+Acido valproico
+Carbamazepina
+Digossina

@@ -436,6 +436,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (7) — Le analisi in un'altra unità si convertono e stanno sulla stessa curva; quelle che non si sanno convertire restano nell'elenco
 - 2026-10-25 (12) — «+ Integra referto»: una voce si completa con altre foto o a mano, e un esame che c'era è sostituito
 - 2026-10-25 (13) — Le analisi, il terzo giro: l'esame si riconosce dal nome, dal campione e dalla percentuale, la curva sta nell'unità dei più e non disegna un valore che non torna, la lettura tiene «< 1» e la data del referto
+- 2026-10-25 (14) — Le analisi non tengono gli esami sensibili: sostanze, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica, farmaci
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37673,4 +37674,37 @@ Prove, tutte viste rosse prima del codice: `TheRealNamesFindTheirKeyTest` (57 no
 `ALabReportIsTranscribedTest`, `TheLabPagesRenderTest` (la data non letta, le tre carte, la penna, il cestino),
 `TheDrawerHasTheMockGroupsTest`, `WhatTheAthleteConfirmsIsSavedTest` (Modifica, il valore), `TheLabResultsIT` (il segno, la
 modifica e un valore di un altro atleta, e la V176 sulle chiavi di prima: rossa senza le sue istruzioni).
+
+## 2026-10-25 (14) — Le analisi non tengono gli esami sensibili: sostanze, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica, farmaci
+
+Luca: *«Se le analisi caricate mostrano dati sensibili, o cose sensibili come droghe, malattie sessualmente trasmissibili
+ecc deve ignorarle e non metterle a storico»*. Il referto aziendale del giro prima aveva una pagina tossicologica
+(amfetamine, cannabinoidi, cocaina, oppiacei, alcol): i risultati erano parole e non si salvavano, ma per caso, non per
+regola.
+
+**Ora**, due difese, come per ogni regola che deve reggere:
+- **La lettura non li trascrive**: le istruzioni (regola 10) chiedono di lasciare fuori, nome e risultato, le sostanze,
+  l'alcol e la tossicologia; HIV, epatiti B e C, sifilide e ogni infezione a trasmissione sessuale; la gravidanza (hCG);
+  la genetica; il livello di un farmaco nel sangue.
+- **Il server non li salva comunque** (`LabAnalyte.isLeftOut`, un elenco di parole e codici, a parole intere): quello che
+  il modello trascrive lo stesso non arriva al foglio, e il foglio dice quanti esami sono stati lasciati fuori, senza
+  nominarli; scritto a mano, in «+ Integra referto» o con la penna di un valore, si rifiuta con la frase. Una lettura che
+  aveva solo esami così lo dice, invece di «non ho trovato valori».
+
+I nomi stanno in `src/test/resources/lab-names/esami-che-non-si-tengono.txt`, e la prova chiede anche il contrario: che
+nessuno dei nomi comuni dei referti veri sia lasciato fuori per sbaglio (la transferrina non è la «transferrina
+carboidrato carente»).
+
+**Il livello di un farmaco** (litio, valproato, digossina…) è nell'elenco perché dice quale farmaco si prende: è la stessa
+regola per cui il modello non legge mai il nome di un farmaco scritto dall'atleta.
+
+**Deliberatamente non fatto:**
+- **La foto passa lo stesso dal modello**, una volta, per essere letta: non si può lasciare fuori una riga senza che
+  qualcuno la veda. Non si conserva, come prima.
+- **Gli esami già salvati non si toccano**: cancellare dei dati è una decisione di Luca. Con le regole di prima un esame
+  sensibile si salvava solo con un numero e con il sì nel foglio di controllo.
+- **Un elenco di parole non vede un nome che non conosce**: un esame nuovo si aggiunge al file prima della regola.
+
+Prove: `NothingSensitiveIsKeptTest` (vista rossa con il controllo spento), `ALabReportIsTranscribedTest.aSensitiveTestIsLeftOut`,
+`WhatTheAthleteConfirmsIsSavedTest.aSensitiveTestIsNotSaved`, `TheLabPagesRenderTest` (la frase del foglio).
 

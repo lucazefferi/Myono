@@ -111,6 +111,7 @@ class TheLabPagesRenderTest {
         String html = page("controlla", model -> {
             model.setVariable("labSheet", sheet);
             model.setVariable("labSaveError", "labs.save.error.value");
+            model.setVariable("labLeftOut", 7);
         });
         String dialog = html.substring(html.indexOf("id=\"controlla\""));
         assertThat(dialog).contains("open=\"open\"").contains("Letti dalla foto · 2 valori")
@@ -120,6 +121,8 @@ class TheLabPagesRenderTest {
                 .contains("value=\"Analisi Verona\"")
                 .contains("name=\"value\" inputmode=\"decimal\" value=\"14,2\"")
                 .containsPattern("name=\"drop\" value=\"1\"[^>]*checked")
+                .as("gli esami sensibili lasciati fuori, contati e non nominati")
+                .contains("7 esami li ho lasciati fuori: sostanze, infezioni, gravidanza, genetica e farmaci Hybrx non li tiene.")
                 .as("la ferritina sotto al riferimento lo dice").contains("Fuori dal riferimento")
                 .contains("Salva le analisi").contains("action=\"/analisi\"");
     }

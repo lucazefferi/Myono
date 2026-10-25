@@ -60,6 +60,23 @@ class ALabReportIsTranscribedTest {
     }
 
     @Test
+    @DisplayName("un esame sensibile che il modello trascrive lo stesso non arriva al foglio, e si conta")
+    void aSensitiveTestIsLeftOut() {
+        // La pagina tossicologica del referto vero (25/10): i risultati erano parole, ma il creatinina delle urine e un
+        // valore numerico di una sostanza sarebbero arrivati. Il server li toglie, qualunque cosa faccia il modello.
+        LabDraft draft = LabVisionService.parse(TestJson.mapper(), """
+                {"values":[
+                  {"name":"Ferritina","value":28,"unit":"ng/mL"},
+                  {"name":"Cannabinoidi - THC","value":12,"unit":"ng/ml"},
+                  {"name":"Anti-HCV","value":0.1},
+                  {"name":"Beta-HCG","value":2,"unit":"mUI/ml"}
+                ]}""");
+        assertThat(draft.lines()).extracting(LabLine::name).containsExactly("Ferritina");
+        assertThat(draft.leftOut()).isEqualTo(3);
+        assertThat(LabVisionService.INSTRUCTIONS).contains("LEAVE OUT ENTIRELY");
+    }
+
+    @Test
     @DisplayName("le istruzioni chiedono il campione, il segno, la data del referto e la fascia giusta")
     void theInstructionsAskForWhatWasMissing() {
         assertThat(LabVisionService.INSTRUCTIONS).contains("\"specimen\"").contains("\"qualifier\"")

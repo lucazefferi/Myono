@@ -218,6 +218,20 @@ class WhatTheAthleteConfirmsIsSavedTest {
     }
 
     @Test
+    @DisplayName("un esame sensibile scritto a mano non si salva: torna nel foglio con la frase")
+    void aSensitiveTestIsNotSaved() {
+        java.util.UUID report = java.util.UUID.randomUUID();
+        assertThat(service.add(ATHLETE, report, List.of(
+                new LabService.Row("", "", "Ferritina", "28", "ng/mL", "", "", false),
+                new LabService.Row("", "", "HIV 1-2 Ab/Ag", "0,2", "", "", "", false)), Instant.now()).errorKey())
+                .isEqualTo("labs.save.error.leftOut");
+        verify(labs, never()).append(any(), any(), anyList(), anyList());
+        assertThat(service.add(ATHLETE, report, List.of(
+                new LabService.Row("", "", "HIV 1-2 Ab/Ag", "0,2", "", "", "", true)), Instant.now()).errorKey())
+                .as("tolta con la X, non conta").isEqualTo("labs.save.error.none");
+    }
+
+    @Test
     @DisplayName("troppi valori per un referto: si rifiuta, invece di tagliare in silenzio")
     void tooManyValuesAreRefused() {
         List<LabService.Row> many = java.util.stream.IntStream.range(0, LabService.MAX_VALUES + 1)

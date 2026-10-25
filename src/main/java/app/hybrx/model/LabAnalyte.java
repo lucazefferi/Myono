@@ -147,6 +147,29 @@ public enum LabAnalyte {
     private static final List<String> URINE_WORDS = List.of("urine", "urina", "urinaria", "urinario", "urinarie",
             "urinary");
 
+    /**
+     * Le parole degli esami che non si tengono ({@link #isLeftOut}), nella forma ridotta dei nomi. Un nome nuovo va prima
+     * in {@code src/test/resources/lab-names/esami-che-non-si-tengono.txt}.
+     */
+    private static final List<String> LEFT_OUT = List.of(
+            // le sostanze e l'alcol
+            "tossicologico", "tossicologia", "droghe", "amfetamina", "amfetamine", "anfetamina", "anfetamine",
+            "metanfetamina", "cannabinoidi", "cannabis", "thc", "cocaina", "benzoilecgonina", "ecstasy", "mdma",
+            "metadone", "oppiacei", "oppioidi", "morfina", "eroina", "buprenorfina", "benzodiazepine", "barbiturici",
+            "ketamina", "lsd", "alcol etilico", "etanolo", "etilglucuronide", "etg", "cdt", "carboidrato carente",
+            // le infezioni a trasmissione sessuale e del sangue
+            "hiv", "aids", "sifilide", "tpha", "tppa", "vdrl", "rpr", "treponema", "chlamydia", "clamidia", "gonorrea",
+            "gonorrhoeae", "gonococco", "hpv", "papilloma", "papillomavirus", "herpes", "hsv", "epatite b", "epatite c",
+            "hbsag", "hbeag", "anti hbs", "anti hbe", "anti hbc", "hbc", "hcv", "hbv", "trichomonas",
+            "mycoplasma genitalium",
+            // la gravidanza
+            "hcg", "corionica", "gravidanza",
+            // la genetica
+            "genetica", "genetico", "genetiche", "brca1", "brca2", "cariotipo",
+            // il livello di un farmaco
+            "litio", "litiemia", "valproico", "valproato", "carbamazepina", "fenitoina", "digossina", "ciclosporina",
+            "tacrolimus", "everolimus", "metotrexato");
+
     /** La formula leucocitaria: il conteggio, e la stessa cellula in percentuale. */
     private static final Map<LabAnalyte, LabAnalyte> PERCENT_OF = Map.of(
             NEUTROPHILS, NEUTROPHILS_PERCENT, LYMPHOCYTES, LYMPHOCYTES_PERCENT, MONOCYTES, MONOCYTES_PERCENT,
@@ -228,6 +251,19 @@ public enum LabAnalyte {
     private static boolean namesUrine(String name) {
         List<String> words = List.of(reduce(name).split(" "));
         return URINE_WORDS.stream().anyMatch(words::contains);
+    }
+
+    /**
+     * Se un esame è di quelli che Hybrx non tiene (25/10, Luca: <i>«Se le analisi caricate mostrano dati sensibili, o
+     * cose sensibili come droghe, malattie sessualmente trasmissibili ecc deve ignorarle e non metterle a storico»</i>):
+     * le sostanze e l'alcol, le infezioni a trasmissione sessuale e del sangue, la gravidanza, la genetica, il livello di
+     * un farmaco (che dice quale farmaco si prende). Una parola o un codice di {@link #LEFT_OUT} dentro al nome, a parole
+     * intere. La lettura non li trascrive, e il server non li salva comunque: le istruzioni del modello sono una
+     * richiesta, questo è il confine.
+     */
+    public static boolean isLeftOut(String name) {
+        String words = " " + reduce(name) + " ";
+        return !words.isBlank() && LEFT_OUT.stream().anyMatch(term -> words.contains(" " + term + " "));
     }
 
     /** L'esame di questo nome, dal sinonimo più lungo che ci sta dentro a parole intere; niente se non c'è. */

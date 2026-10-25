@@ -44,6 +44,10 @@
                     A value is not a number.</p>
                 <p class="muted lab-check-intro" th:text="${adds} ? #{labs.check.addingIntro} : #{labs.check.intro}">
                     Correct what is wrong.</p>
+                <!--/* Gli esami che non si tengono (25/10: le sostanze, le infezioni, la gravidanza...): lasciati fuori, e lo
+                     si dice, senza nominarli. */-->
+                <p class="lab-review-date" th:if="${labLeftOut != null and labLeftOut > 0}"
+                   th:text="#{labs.check.leftOut(${labLeftOut})}">2 tests left out.</p>
                 <!--/* Il nome della voce: proposto («Analisi del» e la data), e l'atleta lo cambia se vuole. */-->
                 <th:block th:unless="${adds}">
                 <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>

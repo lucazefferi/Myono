@@ -288,6 +288,10 @@ public class LabService {
             if (test == null || test.isBlank()) {
                 return new Lines(null, "labs.save.error.name");
             }
+            // Le sostanze, le infezioni, la gravidanza, la genetica, i farmaci: non si tengono, anche scritti a mano.
+            if (LabAnalyte.isLeftOut(test)) {
+                return new Lines(null, "labs.save.error.leftOut");
+            }
             BigDecimal value = LabLine.parse(row.value());
             if (value == null) {
                 return new Lines(null, "labs.save.error.value");

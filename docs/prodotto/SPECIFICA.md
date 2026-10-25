@@ -2200,6 +2200,9 @@ informativo senza vendor lock-in.
 > in testata, e ogni valore la sua penna, che lo corregge o lo elimina. «Analisi» è una voce sola del menu, con la goccia.
 > L'attesa della lettura è l'animazione che scrive, con la percentuale dell'invio e poi una stima a tempo
 > (`docs/DECISIONI.md`, 2026-10-25 (13)).
+> **[v4.285] (2026-10-25)** **Gli esami sensibili non si tengono**: sostanze e alcol, infezioni a trasmissione sessuale e
+> del sangue, gravidanza, genetica, il livello di un farmaco. La lettura non li trascrive, il server non li salva (nemmeno
+> scritti a mano), e il foglio dice quanti ne ha lasciati fuori (`docs/DECISIONI.md`, 2026-10-25 (14)).
 
 ### RF-18 — Discipline e obiettivi
 

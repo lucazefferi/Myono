@@ -171,6 +171,7 @@ public class LabController {
             } else {
                 redirect.addFlashAttribute("labSheet",
                         LabService.Sheet.adding(read.draft(), reportId, LocaleContextHolder.getLocale()));
+                redirect.addFlashAttribute("labLeftOut", read.draft().leftOut());
                 view = "redirect:" + back + "?controlla#controlla";
             }
         }
@@ -324,6 +325,7 @@ public class LabController {
                         LocaleContextHolder.getLocale());
         redirect.addFlashAttribute("labSheet",
                 LabService.Sheet.of(read.draft(), proposed, LocaleContextHolder.getLocale()));
+        redirect.addFlashAttribute("labLeftOut", read.draft().leftOut());
         return "redirect:/analisi?controlla#controlla";
     }
 
