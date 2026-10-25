@@ -37466,6 +37466,16 @@ mock: A, righe come quelle dell'account; B, tutto aperto a sezioni con un salva 
 distanza, la frequenza», che a 360 finiva nei puntini; e le tre tessere sono tre e non due carte, perché i campi di «Altri
 dettagli» stanno nel modulo della data e il risultato e l'eliminazione hanno moduli loro - a schermo è lo stesso disegno.
 
+**E lo stesso giorno, dopo il rilascio**: *«Altri dettagli della gara default deve essere chiuso»* e *«Allontana un po'
+"che cosa è"»*. La piega nasce aperta nel markup, per chi non ha lo script, e la chiudeva solo il foglio a passi («Fissa una
+gara o un evento»); il foglio che corregge è un modulo senza passi, e restava aperta. Ora la chiude anche lui, tranne dopo un
+rifiuto del server, che la lascia com'è arrivata. E siccome dentro ci sono l'ora e la durata, la **validazione di casa apre le
+pieghe chiuse attorno a un campo sbagliato** prima di scriverne la frase (`app.js`, «Form validation shown in the page»): vale
+per ogni modulo, e chiude la trappola di `templates/CLAUDE.md` per chi ha lo script - un campo invalido in una piega chiusa
+fermava l'invio senza una parola (provato nel browser: un'ora scritta «xx», «Salva le modifiche» apre la piega, porta il
+fuoco sul campo e scrive la frase). «Che cos'è» ha 12 punti sotto, nei due fogli (`TheEventSheetFitsAPhoneTest`, dalla
+cascata, vista rossa senza la regola).
+
 **Non fatto**: il risultato ha ancora il suo «Salva com'è andata» dentro alla tessera, accanto a «Salva le modifiche» in
 fondo: due moduli, due salva. Unirli (il mock B lo faceva) vuol dire un indirizzo che salva data e risultato insieme.
 

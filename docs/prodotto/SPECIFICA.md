@@ -1906,7 +1906,8 @@ informativo senza vendor lock-in.
 >
 > **[v4.280] (2026-10-25)** **Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina la gara» sono tessere a
 > forma di riga**: il segno, il nome, la riga piccola e la freccia, e toccate si aprono sotto; «Elimina» è una riga rossa con
-> «Non si può annullare». «Altri dettagli» è così anche in «Fissa una gara o un evento» (`docs/DECISIONI.md`, 2026-10-25 (10)).
+> «Non si può annullare». «Altri dettagli» è così anche in «Fissa una gara o un evento», e arriva chiuso in tutti e due i
+> fogli; un campo sbagliato dentro lo riapre al salvataggio (`docs/DECISIONI.md`, 2026-10-25 (10)).
 >
 > **[v4.270] (2026-10-24)** **Il foglio «Fissa una gara o un evento» ha i cinque tipi in tessere con la sagoma**, senza
 > «La data che fissi» (il giorno resta il primo); **il peso di «Obiettivi» è in tessere due per due**, con il peso target fra

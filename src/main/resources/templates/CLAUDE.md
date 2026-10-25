@@ -21,6 +21,9 @@ server does the validating, which it does anyway: `PlanSaveForm` takes every num
 and a value that is unreadable or out of bounds refuses the whole save - nothing written, the card
 handed back as it was typed with the sentence (`TrainingPlanService.refusalOf`, `TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
 set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
+**Con lo script la piega si apre da sola** (25/10): la validazione di casa (`app.js`, «Form validation shown in the page»)
+apre le pieghe chiuse attorno a ogni campo sbagliato prima di scriverne la frase, in ogni modulo che valida lei. La regola
+qui sopra resta per chi non ha lo script, e per i moduli che il browser valida da sé.
 **E un `type="date"` è un vincolo anche senza vincoli**: scritto a metà è `badInput`, e dentro una piega chiusa
 ferma «Avanti» come un `required` (la nascita nella piega del nome della configurazione, visto in Chromium il 03/10,
 con lo script e senza). Una data in una piega è di testo, «14/05/1994», e la legge il server

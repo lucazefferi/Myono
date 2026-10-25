@@ -1666,6 +1666,13 @@ window.hybrxSchermoAcceso = (function () {
       if (field instanceof HTMLFieldSetElement) {
         return; // a fieldset reports invalid when a child is; the child is the point
       }
+      // A closed fold around the field opens first: its sentence would be drawn where nobody sees it, and the focus
+      // would go nowhere - the trap in src/main/resources/templates/CLAUDE.md, «a hidden one refuses it silently». «Altri dettagli» of a
+      // date is closed when its sheet opens (25/10), with a time and a duration inside.
+      for (var fold = field.closest('details:not([open])'); fold; fold = fold.parentElement
+          && fold.parentElement.closest('details:not([open])')) {
+        fold.open = true;
+      }
       show(field, messageFor(field));
       if (!first) {
         first = field;
@@ -5031,6 +5038,14 @@ window.hybrxSchermoAcceso = (function () {
         if (event.target.matches && event.target.matches('[data-event-kind]')) aggiorna(modulo);
       });
       aggiorna(modulo);
+      // «Altri dettagli» nasce aperto per chi non ha lo script, e qui si chiude anche nel foglio che corregge una data
+      // (25/10, Luca: «Altri dettagli della gara default deve essere chiuso»): lo chiudeva solo il foglio a passi. Se
+      // un campo dentro e' sbagliato, la validazione di casa riapre la piega («Form validation shown in the page», piu' su). Dopo un rifiuto
+      // del server resta com'e' arrivato: la frase e' in cima, e il campo da correggere puo' essere li' dentro.
+      var foglio = modulo.closest('dialog');
+      if (!foglio || !foglio.querySelector('[data-arrive-here]')) {
+        modulo.querySelectorAll('[data-event-more]').forEach(function (piega) { piega.open = false; });
+      }
     });
   }
 

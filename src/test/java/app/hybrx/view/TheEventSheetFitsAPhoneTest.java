@@ -53,4 +53,20 @@ class TheEventSheetFitsAPhoneTest {
         assertThat(css.winner(tile, "flex-direction", phone).value()).isEqualTo("column");
         assertThat(css.winner(tile, "position", phone).value()).as("il radio sta nella tessera").isEqualTo("relative");
     }
+
+    /** «Che cos'e'» staccato dalle tessere (25/10, Luca: «Allontana un po' "che cosa è"»), nei due fogli: quello che fissa e quello che corregge. */
+    @Test
+    @DisplayName("la legenda «Che cos'è» ha aria sotto, nel foglio che fissa e in quello che corregge")
+    void theQuestionStandsApartFromTheTiles() throws IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> adding = Cascade.chain("html", "body", "main.app-shell", "dialog.checkin-dialog",
+                "div.checkin-form", "div.record-sheet-body", "form.programme-setup.event-sheet-form",
+                "fieldset.event-step", "fieldset.programme-kinds.event-kinds", "legend");
+        List<Cascade.El> fixing = Cascade.chain("html", "body", "main.app-shell", "section#gare.card", "ul.record-list",
+                "li.record-tile.event-row", "dialog.checkin-dialog.event-edit-sheet", "div.checkin-form",
+                "div.record-sheet-body", "form.programme-setup.event-sheet-form", "fieldset.programme-kinds.event-kinds",
+                "legend");
+        assertThat(css.winner(adding, "margin-bottom", Cascade.Context.PHONE).value()).isEqualTo("12px");
+        assertThat(css.winner(fixing, "margin-bottom", Cascade.Context.PHONE).value()).isEqualTo("12px");
+    }
 }

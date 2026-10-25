@@ -13265,6 +13265,9 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
    tessere alte 64 con la sagoma sopra e la parola sotto, in minuscolo; erano tre pastiglie maiuscole e spaziate e due
    sotto. La scelta e' piena nell'accento, come le pastiglie delle discipline. «Intervento» a 360 ci sta in 62 punti. */
 .programme-kinds.event-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+/* «Che cos'e'» staccato dalle tessere (25/10, Luca: «Allontana un po' "che cosa è"»): la legenda stava a pochi punti dalle
+   tessere, piu' vicina di quanto le altre etichette del foglio stanno dal loro campo. */
+.programme-setup .event-kinds > legend { margin-bottom: 12px; }
 .event-kinds > .programme-pill {
   flex-direction: column;
   justify-content: center;
