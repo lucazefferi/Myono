@@ -37001,6 +37001,11 @@ obiettivi» con **quelli scelti a destra** («Mezza maratona», o «Nessuno scel
   ora è `DisciplineChoice.MAX_WEEKLY_SESSIONS`, e `TheSessionCapIsOneNumberTest` tiene la frase allineata. **Il database
   resta a 21** (`chk_user_disciplines_*`, V8) di proposito: una riga vecchia da 19 a 21 resta leggibile, e la pagina la
   ferma al primo salva con il messaggio del browser; una migrazione che la stringe dovrebbe prima cambiare quelle righe.
+  Chiesto a Luca il 25/10 (migrazione a 18, lasciare, in lista): *«Lascia così»*.
+- **«I tuoi obiettivi» si riscrive mentre si spunta** (25/10, alla domanda: *«Sì, subito»*): il server scrive quelli
+  salvati, e lo script, a ogni casella toccata nella piega, rimette i nomi di quelle spuntate o «Nessuno scelto»
+  (`data-none`). Alla stessa tornata, sul foglio che corregge una data (etichette in maiuscolo, «Altri dettagli» aperta):
+  *«Va bene così»*.
 - **Senza la penna** in alto a destra (*«Togli icona modifica in alto a destra»*): la piega ha già la sua freccia, che
   torna in fondo al titolo. Via le sue regole e la chiave «tocca per modificare».
 - **I − e + da 27**, come le X (*«tendini bottoni - + più piccola 27 px come i bottoni x»*), e alla domanda **anche quelli

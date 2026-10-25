@@ -172,7 +172,9 @@
                                  th:with="chosen=${form.goals.?[discipline == '__${row.sport}__' and selected]}">
                             <summary>
                                 <span th:text="#{goals.yourGoals}">Your goals</span>
-                                <span class="goal-fold-chosen">
+                                <!--/* E si riscrive mentre si spunta (25/10, Luca: «Sì, subito»): lo script dei «tuoi obiettivi»
+                                     in app.js, con la frase di quando non ce n'e' nessuno in data-none. */-->
+                                <span class="goal-fold-chosen" th:attr="data-none=#{goals.yourGoals.none}">
                                     <span th:each="g : ${chosen}" th:text="#{'goals.goal.' + ${g.messageSuffix}}">Mezza maratona</span>
                                     <span th:if="${chosen.isEmpty()}" th:text="#{goals.yourGoals.none}">None chosen</span>
                                 </span>

@@ -162,6 +162,8 @@ class TheGoalsPageTest {
         String chosen = TemplatePages.element(TemplatePages.element(section, "class=\"goal-fold\""), "class=\"goal-fold-chosen\"");
         assertThat(chosen).as("la piega chiusa dice quali sono scelti, o che non ce n'e'").isNotEmpty()
                 .containsPattern("<span>[^<]+</span>");
+        // E la frase di quando non ce n'e' nessuno sta sulla riga, per lo script che la riscrive mentre si spunta (25/10).
+        assertThat(chosen).contains("data-none=\"Nessuno scelto\"");
     }
 
     /** La carta scelta ha il bagliore in alto a sinistra, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */

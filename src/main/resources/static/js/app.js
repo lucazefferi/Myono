@@ -4532,6 +4532,37 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /*
+  «I tuoi obiettivi» di «Cosa alleni?» dice quelli scelti, a destra nella riga della piega - e da quando li si spunta, non
+  dal salva in poi (25/10, Luca, alla domanda: «Sì, subito»). Il server scrive quelli salvati; qui, a ogni casella
+  toccata dentro alla piega, la riga si riscrive con i nomi delle caselle spuntate, o con la frase di data-none. Il testo
+  delle etichette e' gia' sulla pagina: si copia con textContent, niente HTML.
+*/
+(function () {
+  'use strict';
+
+  document.addEventListener('change', function (event) {
+    var casella = event.target;
+    if (!casella.matches || !casella.matches('.goal-fold .goal-pick input[type="checkbox"]')) return;
+    var piega = casella.closest('.goal-fold');
+    var riga = piega && piega.querySelector('.goal-fold-chosen');
+    if (!riga) return;
+    var nomi = [];
+    piega.querySelectorAll('.goal-pick').forEach(function (etichetta) {
+      var spunta = etichetta.querySelector('input[type="checkbox"]');
+      var nome = etichetta.querySelector(':scope > span:last-of-type');
+      if (spunta && spunta.checked && nome) nomi.push(nome.textContent.trim());
+    });
+    if (!nomi.length) nomi.push(riga.getAttribute('data-none') || '');
+    riga.textContent = '';
+    nomi.forEach(function (nome) {
+      var pezzo = document.createElement('span');
+      pezzo.textContent = nome;
+      riga.appendChild(pezzo);
+    });
+  });
+})();
+
+/*
   I − e + del peso target di «Obiettivi» (24/10, mock A: «più mobile friendly»). Per una sera li hanno avuti anche le
   sedute e i km di «Cosa alleni?»; dal 25/10 sono campi soli («Togli più e meno anche nelle sedute»).
 
