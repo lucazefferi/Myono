@@ -1,0 +1,220 @@
+package app.hybrx.repository;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import app.hybrx.dto.LabLine;
+import app.hybrx.dto.LabReading;
+import app.hybrx.dto.LabReportRow;
+
+/**
+ * Le analisi dell'atleta: il consenso, i referti e i loro valori (V174, 25/10).
+ *
+ * <p><b>Il consenso è il cancello del salvataggio</b>, come quello del telefono ({@link HealthConsentRepository}): un
+ * salvataggio comincia aggiornando la riga del consenso ({@link #saveUnderConsent}), e chi ritira o ricomincia da zero
+ * la cancella per prima ({@link #withdraw}, {@code AccountResetRepository.takeTheGates}). Un salvataggio a metà
+ * finisce prima e se ne va con il resto; uno che arriva dopo non trova niente da aggiornare e non scrive niente.
+ *
+ * <p>Ogni query nomina l'atleta, anche quella che cerca un referto per id: un id che il browser manda e non è suo non
+ * trova niente.
+ */
+@Repository
+public class LabRepository {
+
+    /**
+     * La versione del testo a cui l'atleta dice sì: la casella del foglio di caricamento ({@code labs.consent.ask}) e
+     * il §3 dell'informativa. Si alza quando cambia cosa l'atleta accetta, come {@link HealthConsentRepository#TEXT_VERSION}.
+     */
+    public static final int TEXT_VERSION = 1;
+
+    /** Quanti referti al più nell'elenco della pagina: una difesa, non una finestra (sono pochi l'anno). */
+    static final int MOST_REPORTS = 200;
+
+    /** Quanti prelievi al più nello storico di un esame: anni di referti, e un grafico che resta leggibile. */
+    public static final int MOST_READINGS = 60;
+
+    /** Il consenso dato, e se i valori arrivano al coach. */
+    public record Consent(Instant grantedAt, Instant coachOffAt) {
+
+        public boolean toTheCoach() {
+            return coachOffAt == null;
+        }
+    }
+
+    private final JdbcTemplate jdbc;
+
+    public LabRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Il consenso di questo atleta a un testo che vale, o niente. */
+    public Optional<Consent> consent(UUID userId) {
+        return jdbc.query("""
+                SELECT granted_at, coach_off_at FROM lab_consents WHERE user_id = ? AND text_version >= ?
+                """, (row, n) -> new Consent(row.getTimestamp("granted_at").toInstant(),
+                        instant(row.getTimestamp("coach_off_at"))), userId, TEXT_VERSION)
+                .stream().findFirst();
+    }
+
+    /**
+     * Il sì, scritto quando è dato: alla prima lettura, con la casella del foglio. Un secondo sì tiene il primo, che è
+     * quello da poter mostrare; un sì a un testo nuovo lo aggiorna.
+     */
+    public void grant(UUID userId, Instant when) {
+        jdbc.update("""
+                INSERT INTO lab_consents (user_id, granted_at, text_version) VALUES (?, ?, ?)
+                ON CONFLICT (user_id) DO UPDATE SET text_version = EXCLUDED.text_version
+                WHERE lab_consents.text_version < EXCLUDED.text_version
+                """, userId, Timestamp.from(when), TEXT_VERSION);
+    }
+
+    /** Accende o spegne «Analisi al coach». Senza consenso non c'è riga, e non succede niente. */
+    public void coach(UUID userId, boolean on, Instant when) {
+        jdbc.update("UPDATE lab_consents SET coach_off_at = ? WHERE user_id = ?",
+                on ? null : Timestamp.from(when), userId);
+    }
+
+    /**
+     * Il cancello: il primo passo della transazione che salva un referto. Prende la riga del consenso, così un ritiro
+     * che arriva a metà aspetta, e uno arrivato prima lascia niente da aggiornare.
+     *
+     * @return falso senza consenso a un testo che vale: non si scrive niente
+     */
+    public boolean saveUnderConsent(UUID userId, Instant when) {
+        return jdbc.update("UPDATE lab_consents SET last_saved_at = ? WHERE user_id = ? AND text_version >= ?",
+                Timestamp.from(when), userId, TEXT_VERSION) > 0;
+    }
+
+    /** Un referto e i suoi valori: due istruzioni, quale che sia il numero dei valori. */
+    public void insert(UUID reportId, UUID userId, java.time.LocalDate takenOn, String lab, List<UUID> ids,
+            List<LabLine> lines) {
+        jdbc.update("INSERT INTO lab_reports (id, user_id, taken_on, lab) VALUES (?, ?, ?, ?)",
+                reportId, userId, Date.valueOf(takenOn), lab);
+        jdbc.update(con -> {
+            var statement = con.prepareStatement("""
+                    INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high)
+                    SELECT v.id, ?, ?, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                      FROM unnest(?::uuid[], ?::varchar[], ?::varchar[], ?::numeric[], ?::varchar[], ?::numeric[],
+                                  ?::numeric[]) AS v(id, analyte, name, value, unit, ref_low, ref_high)
+                    """);
+            statement.setObject(1, reportId);
+            statement.setObject(2, userId);
+            statement.setArray(3, con.createArrayOf("uuid", ids.toArray()));
+            statement.setArray(4, con.createArrayOf("varchar", lines.stream().map(LabLine::key).toArray()));
+            statement.setArray(5, con.createArrayOf("varchar", lines.stream().map(LabLine::name).toArray()));
+            statement.setArray(6, con.createArrayOf("numeric", lines.stream().map(LabLine::value).toArray()));
+            statement.setArray(7, con.createArrayOf("varchar", lines.stream().map(LabLine::unit).toArray()));
+            statement.setArray(8, con.createArrayOf("numeric", lines.stream().map(LabLine::refLow).toArray()));
+            statement.setArray(9, con.createArrayOf("numeric", lines.stream().map(LabLine::refHigh).toArray()));
+            return statement;
+        });
+    }
+
+    /**
+     * L'ultimo valore di ogni esame: le righe della pagina. Una query, con {@code DISTINCT ON}; a pari data vince il
+     * referto caricato dopo.
+     */
+    public List<LabReading> latestPerAnalyte(UUID userId) {
+        return jdbc.query("""
+                SELECT DISTINCT ON (v.analyte) r.id AS report_id, r.taken_on, r.lab,
+                       v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                  FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
+                 WHERE v.user_id = ?
+                 ORDER BY v.analyte, r.taken_on DESC, r.id DESC, v.id DESC
+                """, LabRepository::reading, userId);
+    }
+
+    /**
+     * Lo stesso, solo quando l'atleta li manda al coach: il blocco del prompt ({@code LabFacts}). Una query, con il
+     * consenso nella condizione: spento l'interruttore, o ritirato il consenso, non esce niente.
+     */
+    public List<LabReading> latestForTheCoach(UUID userId) {
+        return jdbc.query("""
+                SELECT DISTINCT ON (v.analyte) r.id AS report_id, r.taken_on, r.lab,
+                       v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                  FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
+                  JOIN lab_consents c ON c.user_id = v.user_id AND c.coach_off_at IS NULL AND c.text_version >= ?
+                 WHERE v.user_id = ?
+                 ORDER BY v.analyte, r.taken_on DESC, r.id DESC, v.id DESC
+                """, LabRepository::reading, TEXT_VERSION, userId);
+    }
+
+    /** I referti, dal più recente, con quanti valori ha ciascuno. */
+    public List<LabReportRow> reports(UUID userId) {
+        return jdbc.query("""
+                SELECT r.id, r.taken_on, r.lab, COUNT(v.id) AS how_many
+                  FROM lab_reports r LEFT JOIN lab_values v ON v.report_id = r.id
+                 WHERE r.user_id = ?
+                 GROUP BY r.id, r.taken_on, r.lab
+                 ORDER BY r.taken_on DESC, r.id DESC
+                 LIMIT ?
+                """, (row, n) -> new LabReportRow(row.getObject("id", UUID.class),
+                        row.getDate("taken_on").toLocalDate(), row.getString("lab"), row.getInt("how_many")),
+                userId, MOST_REPORTS);
+    }
+
+    /** I valori di un esame, dal prelievo più recente: il grafico e le righe sotto. */
+    public List<LabReading> history(UUID userId, String analyte) {
+        return jdbc.query("""
+                SELECT r.id AS report_id, r.taken_on, r.lab, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                  FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
+                 WHERE v.user_id = ? AND v.analyte = ?
+                 ORDER BY r.taken_on DESC, r.id DESC
+                 LIMIT ?
+                """, LabRepository::reading, userId, analyte, MOST_READINGS);
+    }
+
+    /** I valori di un referto di questo atleta, nell'ordine in cui sono stati salvati. Vuoto per un id non suo. */
+    public List<LabReading> ofReport(UUID userId, UUID reportId) {
+        return jdbc.query("""
+                SELECT r.id AS report_id, r.taken_on, r.lab, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                  FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
+                 WHERE r.user_id = ? AND r.id = ?
+                 ORDER BY v.id
+                """, LabRepository::reading, userId, reportId);
+    }
+
+    /** Toglie un referto di questo atleta, con i suoi valori per cascata. Falso per un id non suo o già tolto. */
+    public boolean deleteReport(UUID userId, UUID reportId) {
+        return jdbc.update("DELETE FROM lab_reports WHERE user_id = ? AND id = ?", userId, reportId) > 0;
+    }
+
+    /**
+     * Il ritiro del consenso, da «I tuoi consensi»: il consenso per primo (è il cancello, vedi la testa della classe),
+     * poi i valori e i referti. Ritirare vuol dire che Hybrx non tiene più niente di quello che aveva letto.
+     *
+     * @return quante righe se ne sono andate
+     */
+    public int withdraw(UUID userId) {
+        int removed = jdbc.update("DELETE FROM lab_consents WHERE user_id = ?", userId);
+        removed += jdbc.update("DELETE FROM lab_values WHERE user_id = ?", userId);
+        removed += jdbc.update("DELETE FROM lab_reports WHERE user_id = ?", userId);
+        return removed;
+    }
+
+    private static LabReading reading(ResultSet row, int n) throws SQLException {
+        LabLine line = new LabLine(row.getString("analyte"), row.getString("name"), decimal(row, "value"),
+                row.getString("unit"), decimal(row, "ref_low"), decimal(row, "ref_high"));
+        return new LabReading(row.getObject("report_id", UUID.class), row.getDate("taken_on").toLocalDate(),
+                row.getString("lab"), line);
+    }
+
+    /** {@code NUMERIC} si legge con {@code getBigDecimal} (src/main/java/app/hybrx/repository/CLAUDE.md). */
+    private static BigDecimal decimal(ResultSet row, String column) throws SQLException {
+        return row.getBigDecimal(column);
+    }
+
+    private static Instant instant(Timestamp at) {
+        return at == null ? null : at.toInstant();
+    }
+}

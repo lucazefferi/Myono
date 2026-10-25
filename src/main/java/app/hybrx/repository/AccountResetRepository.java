@@ -37,10 +37,10 @@ import org.springframework.stereotype.Repository;
 public class AccountResetRepository {
 
     /**
-     * The two gates, cleared first by both erasures: the rows a job in flight holds from its first step.
+     * The gates, cleared first by both erasures: the rows a job in flight holds from its first step.
      *
-     * <p>Per primi i due cancelli (taglio 9, 27/09). Un caricamento dal telefono aggiorna il suo consenso prima
-     * di scrivere (HealthConsentRepository.readUnderConsent), un'importazione .FIT prende la riga del suo lavoro
+     * <p>Per primi i cancelli (taglio 9, 27/09; dal 25/10 anche quello delle analisi). Un caricamento dal telefono
+     * aggiorna il suo consenso prima di scrivere (HealthConsentRepository.readUnderConsent), un'importazione .FIT prende la riga del suo lavoro
      * (ImportJobRepository.holdForImport): chi cancella li aspetta qui, senza tenere niente, e le cancellazioni
      * che seguono vedono quello che hanno scritto. Dopo, come erano prima nel reset, i passi di un caricamento a
      * meta' restavano sotto un consenso ritirato (critica al piano, E1), e le sedute cancellate prima dei lavori
@@ -53,6 +53,9 @@ public class AccountResetRepository {
     private static final String[] GATES = {
         "health_consents",
         "import_jobs",
+        // Il consenso alle analisi (V174, 25/10): il salvataggio di un referto lo aggiorna per primo
+        // (LabRepository.saveUnderConsent), come un caricamento dal telefono il suo.
+        "lab_consents",
     };
 
     /**
@@ -104,6 +107,9 @@ public class AccountResetRepository {
         "nutrition_entries",
         "weight_entries",
         "daily_check_ins",
+        // Le analisi (V174): cose successe, come le pesate. I valori prima dei referti, che li portano per CASCADE.
+        "lab_values",
+        "lab_reports",
         "health_daily_steps",
         "health_sleep_nights",
         // Il contesto di una risposta (V136): se ne andrebbe con chat_messages per CASCADE, ma l'elenco
@@ -182,7 +188,7 @@ public class AccountResetRepository {
     }
 
     /**
-     * Clears the two {@link #GATES} of this athlete, waiting for a job in flight that holds one: the first
+     * Clears the {@link #GATES} of this athlete, waiting for a job in flight that holds one: the first
      * thing of the reset and of the deletion of the account, in the caller's transaction.
      *
      * @return how many rows went

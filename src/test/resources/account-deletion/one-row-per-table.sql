@@ -84,3 +84,7 @@ INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{
 INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));
 INSERT INTO phone_reads_off (user_id, what, off_at) VALUES ('{A}', 'location', now());
 INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES ('{A}', date_trunc('week', now())::date, repeat('L', 84));
+INSERT INTO lab_consents (user_id, granted_at, text_version) VALUES ('{A}', now(), 1);
+INSERT INTO lab_reports (id, user_id, taken_on, lab) VALUES ('{ID20}', '{A}', current_date, '{MARK} laboratorio');
+INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high) VALUES
+ (gen_random_uuid(), '{ID20}', '{A}', 'ferritin', '{MARK} ferritina', 28, 'ng/mL', 30, 400);

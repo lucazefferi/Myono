@@ -48,7 +48,7 @@ class ALongDictatedQuestionFitsTest {
                 new OpenInjuries(mock(HistoryAndRecordsService.class),
                         mock(app.hybrx.repository.PainReportRepository.class)),
                 SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class),
-                mock(LookedAt.class), ChatTurnContexts.off());
+                mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)));
     }
 
     /** Una frase vera di dolori e di palestra, ripetuta fino alla lunghezza chiesta. */

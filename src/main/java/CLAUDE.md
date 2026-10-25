@@ -29,6 +29,11 @@ altre»*. Quindi:
 `NullPointerException` rather than returning `false`. Any optional request parameter checked against
 one is a 500.
 
+**Un campo ripetuto letto come `List<String>` si spezza sulla virgola quando arriva una volta sola.** Con un valore solo
+Spring converte la stringa in elenco dividendola alle virgole: «14,2» diventa «14» e «2», due righe (25/10, il foglio delle
+analisi, visto con `TheLabPagesRenderTest.theFormArrivesAsWritten`). Un modulo con campi ripetuti che possono portare una
+virgola - un numero italiano, un testo - si legge con `@RequestParam MultiValueMap<String, String>` (`LabController.save`).
+
 **Per dire che un metodo Java e' morto servono tre ricerche, non una.** La chiamata `nome(`,
 l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **riferimento a metodo**
 `::nome`, che non ha parentesi. Un setaccio che cerca le parentesi dichiara morti quattro metodi vivi

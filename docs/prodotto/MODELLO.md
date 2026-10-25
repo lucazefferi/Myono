@@ -20,6 +20,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | ~~**Foto di un documento**~~ | ~~cosa dice un referto o un foglio, da ricordare~~ - tolta il 23/10: non aveva più chiamanti da quando le foto della chat viaggiano con la domanda (DECISIONI 2026-10-23 (1)) | — |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
+| **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero, unità, riferimento del laboratorio, data e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori» (`docs/DECISIONI.md` 2026-10-25 (3)) | `LabVisionService` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
 | **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7) | `NoteMerger` |
 
@@ -38,6 +39,15 @@ che torna lo pulisce Java (`BlocksJson`: tipi che non ci sono, misure fuori scal
 fuori da Hyrox, al più 20 blocchi) e **riempie il passo «Scheda» senza salvarlo**: la scheda nasce con «Crea scheda»,
 con gli stessi controlli di una scritta a mano. «Me la scrive Hybrx» per questi sport è «A breve»: il modello non scrive
 ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi.
+
+**Dal 25/10 il coach legge le analisi** (`LabFacts`, nella chat e in `AthletePortrait`, non nei riquadri della home): l'ultimo
+valore di ogni esame **del catalogo**, per chiave (`ferritin`, non il nome scritto), con i giorni dal prelievo contati da
+Java e «sotto» o «sopra il riferimento» detto da Java, dal riferimento del laboratorio. Solo con «Analisi al coach» acceso
+in «I tuoi consensi»: spento, la query non restituisce niente. Gli esami fuori catalogo arrivano solo contati, perché il
+blocco sta nel messaggio di sistema e il nome scritto può essere un farmaco. L'istruzione del blocco: non è una diagnosi,
+mai un integratore, una dose di ferro o vitamine o un farmaco; un valore fuori che conta per l'allenamento si dice, si
+rimanda al medico, e si lega solo al carico, al recupero e a come l'atleta sta. «Basso» e «alto» non li decide mai il
+modello: la trascrizione li lascia fuori, e la pagina li calcola dal riferimento del referto.
 
 **Il modello è uno per tutte**, `spring.ai.openai.chat.options.model` in `application.properties` (fino al 23/10 la
 variabile `APP_AI_CHAT_MODEL` su Railway): dal 05/10 `gpt-6-luna`, **senza ragionamento** (`none`). Risponde

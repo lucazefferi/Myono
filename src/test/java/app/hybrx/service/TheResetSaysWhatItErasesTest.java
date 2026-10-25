@@ -56,6 +56,10 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("nutrition_entries", List.of("pasti", "meals"));
         GOES.put("weight_entries", List.of("pesate", "weigh-ins"));
         GOES.put("daily_check_ins", List.of("check-up", "check-ups"));
+        // Le analisi (V174): i referti, i loro valori e il consenso, con una parola sola.
+        GOES.put("lab_consents", List.of("le analisi, con il loro consenso", "lab results, with their consent"));
+        GOES.put("lab_reports", List.of("analisi", "lab results"));
+        GOES.put("lab_values", List.of("analisi", "lab results"));
         GOES.put("health_daily_steps", List.of("passi", "steps"));
         GOES.put("health_sleep_nights", List.of("notti", "nights"));
         GOES.put("chat_messages", List.of("chat", "chat"));

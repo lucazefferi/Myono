@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<!--
+  «Le tue analisi» (25/10): il mock approvato, con le risposte di Luca - la voce nel menu sotto «Corpo e nutrizione»,
+  i valori al coach con l'interruttore in «I tuoi consensi», il consenso chiesto alla prima lettura.
+
+  In cima il bottone che carica, poi l'ultimo valore di ogni esame nel suo gruppo, poi i referti. Ogni riga di un
+  esame apre il suo andamento (/analisi/{chiave}); ogni referto il suo foglio, con «Elimina il referto».
+
+  Tre fogli, ognuno con il suo indirizzo: ?carica (le foto, e la casella del consenso la prima volta), ?controlla
+  (quello che è stato letto, campo per campo: arriva dal flash e non si apre da un indirizzo scritto a mano), ?referto=id.
+  Il server ne apre uno solo (LabController.sheetToOpen).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{labs.title}">Your lab results</title>
+</head>
+<body>
+<main class="app-shell labs-page">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{labs.title}">Your lab results</h1>
+        <p class="muted" th:text="#{labs.intro}">Photograph the report: Hybrx reads the values, you check them.</p>
+    </header>
+
+    <div class="alert alert-success" role="status" th:if="${labSaved}" data-arrive-here
+         th:text="#{labs.saved(${labSaved})}">Saved: 8 values.</div>
+    <div class="alert alert-success" role="status" th:if="${labDeleted}" th:text="#{labs.report.deleted}">
+        Report deleted.</div>
+
+    <!--/* Un collegamento a ?carica, che apre il foglio anche senza script. Senza la lettura delle foto, la frase. */-->
+    <a class="btn btn-primary lab-load" th:if="${labScanAvailable}"
+       th:href="@{/analisi(carica=true)} + '#carica'" data-sheet-open="carica">
+        <span th:replace="~{fragments/icons :: icon('camera')}"></span><span th:text="#{labs.load}">Upload results</span>
+    </a>
+    <p class="muted" th:unless="${labScanAvailable}" th:text="#{labs.error.unavailable}">
+        Reading photos is not available on this installation.</p>
+    <p class="muted lab-note" th:text="#{labs.note}">The photos are read and thrown away. This is not a diagnosis.</p>
+
+    <p class="muted lab-empty" th:if="${overview.isEmpty()}" th:text="#{labs.empty}">No results yet.</p>
+
+    <th:block th:each="group : ${overview.groups()}">
+        <h2 class="lab-group" th:text="#{${'labs.category.' + group.category().id()}}">Iron</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="reading : ${group.readings()}"
+                    th:with="line=${reading.line()}, flag=${line.flag()}">
+                    <a class="record-open" th:href="@{'/analisi/' + ${line.key()}}">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${line.name()}">Ferritin</span>
+                            <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
+                                  th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')} + ' · ' + #{${'labs.flag.' + flag.id()}}">21/10/2026 · low</span>
+                        </span>
+                        <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
+                              th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
+                              th:text="${line.unit()}">ng/mL</small></span>
+                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </th:block>
+
+    <th:block th:unless="${overview.reports().isEmpty()}">
+        <h2 class="lab-group" th:text="#{labs.reports}">Uploaded reports</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="report : ${overview.reports()}">
+                    <a class="record-open" th:href="@{/analisi(referto=${report.id()})} + '#referto'">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what"
+                                  th:text="#{labs.report.title(${when.formatDate(report.takenOn(), 'dd/MM/yyyy')})}">Sample of 21/10/2026</span>
+                            <span class="record-sub" th:text="${report.lab() == null} ? #{labs.report.values(${report.values()})}
+                                  : #{labs.report.values(${report.values()})} + ' · ' + ${report.lab()}">8 values</span>
+                        </span>
+                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </th:block>
+
+    <!--/*
+      ---------- carica ----------
+
+      Come la scheda della nutrizionista: le foto (multiple, fino a sei), il costo, l'attesa, la riga sulla privacy. La
+      prima volta, prima della lettura, la casella del consenso: è un dato sanitario che va al fornitore del modello, e
+      il sì si scrive con il suo momento (LabService.consentToRead). La casella è obbligatoria per il browser, e il
+      server la ricontrolla: senza, non legge.
+    */-->
+    <dialog class="checkin-dialog" id="carica" th:if="${labScanAvailable}"
+            th:with="apre=${openSheet == 'carica'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{labs.load}">
+        <form class="checkin-form" th:action="@{/analisi/leggi}" method="post" enctype="multipart/form-data"
+              th:hx-post="@{/analisi/leggi}" hx-encoding="multipart/form-data" hx-swap="none"
+              hx-indicator="#lab-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{labs.title}">Your lab results</p>
+                    <h2 th:text="#{labs.load}">Upload results</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/analisi}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <div id="carica-error" data-photo-lost-here></div>
+                <th:block th:if="${labScanError}">
+                    <p class="alert alert-error" data-arrive-here th:text="#{${labScanError}}">That did not work.</p>
+                    <p class="alert alert-error" th:text="#{labs.scan.photoAgain}">Choose the photos again.</p>
+                </th:block>
+                <p class="muted diet-lead" th:text="#{labs.scan.lead(${labMaxPages})}">Photograph the report.</p>
+                <label class="btn btn-secondary" for="lab-photo" th:text="#{labs.scan.choose}">Choose the photos</label>
+                <input type="file" id="lab-photo" name="photo" accept="image/*" multiple hidden>
+                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
+                <p class="magic-fill-status waiting-wrap htmx-indicator" id="lab-wait">
+                    <th:block th:replace="~{fragments/waiting :: wait('wok', #{labs.scan.waiting})}"></th:block>
+                </p>
+                <div class="checkbox-row lab-consent" th:if="${overview.consent().isEmpty()}">
+                    <input type="checkbox" id="lab-consent" name="consenso" value="true" required>
+                    <label for="lab-consent">
+                        <th:block th:text="#{labs.consent.ask}">I agree that Hybrx reads my lab reports.</th:block>
+                        <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
+                    </label>
+                </div>
+                <p class="muted diet-scan-privacy" th:text="#{labs.scan.privacy}">
+                    The photos are processed once and are not stored.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.scan.action}">Read them</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/*
+      ---------- controlla ----------
+
+      Quello che il modello ha letto, campo per campo. La X di una riga è una casella (drop, con l'indice della riga):
+      spuntata, la riga si spegne e il server non la salva - senza script, e tornando indietro con un tocco. Nascosti,
+      la chiave che il modello ha scelto e il nome che aveva letto: il server tiene la chiave solo se il nome è ancora
+      quello (LabService.save). I campi numerici sono testo con la tastiera dei numeri: «14,2» e «14.2» valgono tutti e due.
+    */-->
+    <dialog class="checkin-dialog" id="controlla" th:if="${labSheet}"
+            th:with="apre=${openSheet == 'controlla'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'controlla' : null, aria-label=#{labs.check.title}">
+        <form class="checkin-form" th:action="@{/analisi}" method="post">
+            <input type="hidden" name="letti" th:value="${labSheet.read()}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{labs.check.eyebrow(${labSheet.read()})}">Read from the photo · 8 values</p>
+                    <h2 th:text="#{labs.check.title}">Check the values</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/analisi}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" data-arrive-here th:if="${labSaveError}" th:text="#{${labSaveError}}">
+                    A value is not a number.</p>
+                <p class="muted lab-check-intro" th:text="#{labs.check.intro}">Correct what is wrong.</p>
+                <div class="lab-review-meta">
+                    <label><span th:text="#{labs.check.date}">Date of the sample</span>
+                        <input type="date" name="takenOn" required th:value="${labSheet.takenOn()}" th:max="${labToday}"></label>
+                    <label><span th:text="#{labs.check.lab}">Laboratory</span>
+                        <input type="text" name="lab" th:value="${labSheet.lab()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
+                </div>
+                <div class="lab-review-row" th:each="row, at : ${labSheet.rows()}"
+                     th:with="line=${row.asLine()}, flag=${line.flag()}">
+                    <input type="hidden" name="key" th:value="${row.key()}">
+                    <input type="hidden" name="read" th:value="${row.read()}">
+                    <label class="lab-review-name"><span th:text="#{labs.check.name}">Test</span>
+                        <input type="text" name="name" th:value="${row.name()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NAME}"></label>
+                    <label><span th:text="#{labs.check.value}">Value</span>
+                        <input type="text" name="value" inputmode="decimal" th:value="${row.value()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <label><span th:text="#{labs.check.unit}">Unit</span>
+                        <input type="text" name="unit" th:value="${row.unit()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_UNIT}"></label>
+                    <label class="orb-x lab-drop" th:title="#{labs.check.drop}">
+                        <input type="checkbox" name="drop" th:value="${at.index}" th:checked="${row.dropped()}"
+                               th:attr="aria-label=#{labs.check.drop}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </label>
+                    <!--/* Il riferimento in due campi, come lo scrive il referto: tutti e due, uno solo («< 200»), o nessuno. */-->
+                    <label class="lab-review-range"><span th:text="#{labs.check.low}">Range from</span>
+                        <input type="text" name="low" inputmode="decimal" th:value="${row.low()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <label class="lab-review-range"><span th:text="#{labs.check.high}">to</span>
+                        <input type="text" name="high" inputmode="decimal" th:value="${row.high()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <p class="lab-review-ref" th:if="${flag.out()}" th:text="#{labs.check.out}">Outside the range</p>
+                </div>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.check.save}">Save the results</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* ---------- un referto ----------: i suoi valori, e «Elimina il referto», con la conferma. */-->
+    <dialog class="checkin-dialog" id="referto" th:if="${labReport}"
+            th:with="apre=${openSheet == 'referto'}, first=${labReport[0]}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'referto' : null,
+                     aria-label=#{labs.report.title(${when.formatDate(first.takenOn(), 'dd/MM/yyyy')})}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${first.lab() != null} ? ${first.lab()} : #{labs.title}">Laboratory</p>
+                    <h2 th:text="#{labs.report.title(${when.formatDate(first.takenOn(), 'dd/MM/yyyy')})}">Sample of 21/10/2026</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/analisi}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <ul class="record-list">
+                    <li class="record-tile body-row" th:each="reading : ${labReport}"
+                        th:with="line=${reading.line()}, flag=${line.flag()}">
+                        <a class="record-open" th:href="@{'/analisi/' + ${line.key()}}">
+                            <span class="record-head">
+                                <span class="record-what" th:text="${line.name()}">Ferritin</span>
+                                <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
+                                      th:text="${line.rangeLabel(#locale).isEmpty()} ? #{${'labs.flag.' + flag.id()}}
+                                               : #{labs.range(${line.rangeLabel(#locale)})} + ' · ' + #{${'labs.flag.' + flag.id()}}">Range 30–400 · low</span>
+                            </span>
+                            <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
+                                  th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
+                                  th:text="${line.unit()}">ng/mL</small></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <form class="checkin-save-row" method="post"
+                  th:action="@{'/analisi/referto/' + ${first.reportId()} + '/elimina'}">
+                <button class="btn btn-secondary checkin-submit" type="submit"
+                        th:attr="data-confirm=#{labs.report.delete.confirm},
+                                 data-confirm-yes=#{labs.report.delete},
+                                 data-confirm-no=#{confirm.cancel}"
+                        th:text="#{labs.report.delete}">Delete the report</button>
+            </form>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>

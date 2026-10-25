@@ -26,6 +26,7 @@ corsie separate.
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande: nelle 25; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 400` |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 5 | 10 | come sopra |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 5 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
+| Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto: nelle 5 | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |
 | Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 5 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
 | Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 5 | 10 | come sopra |
 | Scheda scritta dal coach | Nuova scheda | `gym-plan` | domande: nelle 25 | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |

@@ -143,6 +143,7 @@ public class ChatService {
     private final SixMonths sixMonths;
     private final LookedAt lookedAt;
     private final ChatTurnContexts turnContexts;
+    private final LabFacts labFacts;
     private final SecondCheck secondCheck;
     private final SafeRewrite safeRewrite;
     private final PlannedSessionService planned;
@@ -171,6 +172,13 @@ public class ChatService {
         StringBuilder text = new StringBuilder();
         RecoveryFacts.appendTo(text, sleepReadings.forThePrompt(userId),
                 stepReadings.forThePrompt(userId), today);
+        return text.toString();
+    }
+
+    /** Le analisi dell'atleta, quando le manda al coach: lo stesso blocco di chi scrive un piano ({@link LabFacts}). */
+    private String labResults(java.util.UUID userId, java.time.LocalDate today) {
+        StringBuilder text = new StringBuilder();
+        labFacts.appendTo(text, userId, today);
         return text.toString();
     }
 
@@ -234,10 +242,12 @@ public class ChatService {
             LifestyleHours hours,
             SixMonths sixMonths,
             LookedAt lookedAt,
-            ChatTurnContexts turnContexts) {
+            ChatTurnContexts turnContexts,
+            LabFacts labFacts) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.lookedAt = lookedAt;
         this.turnContexts = turnContexts;
+        this.labFacts = labFacts;
         this.injuries = injuries;
         this.hours = hours;
         this.sixMonths = sixMonths;
@@ -864,7 +874,8 @@ public class ChatService {
         var speaks = language.of(userId);
         String speak = language.instructionFor(speaks);
         String rulesAndTone = prompt.systemPrompt(users.getCoachTones(userId));
-        String athleteFacts = weightTrend(userId) + measuredRecovery(userId, now.today()) + energyBalance(userId);
+        String athleteFacts = weightTrend(userId) + measuredRecovery(userId, now.today()) + energyBalance(userId)
+                + labResults(userId, now.today());
         logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
         String system = rulesAndTone + speak + language.registerFor(speaks) + athleteFacts + speak;
         if (turnContexts.shownTo(userId)) {

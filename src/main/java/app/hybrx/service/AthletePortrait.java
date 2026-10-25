@@ -88,13 +88,14 @@ public class AthletePortrait {
     private final LifestyleHours hours;
     /** Sei mesi mese per mese, ogni disciplina, infortuni e record del periodo (03/10). */
     private final SixMonths sixMonths;
+    private final LabFacts labs;
 
     public AthletePortrait(UserService users, CoachPrompt prompt, AthleteNotes notes, OpenInjuries injuries,
             HistoryAndRecordsService history, AthleteEventService events, TrainingHistoryService training,
             DashboardService dashboard, WeightLogService weights, HealthSleepService sleep,
             HealthStepsService steps, DailyCheckInService checkIns, TrainingPlanService plans,
             ObjectProvider<WorkoutSessionService> workouts, LifestyleHours hours,
-            SixMonths sixMonths) {
+            SixMonths sixMonths, LabFacts labs) {
         this.users = users;
         this.prompt = prompt;
         this.notes = notes;
@@ -111,6 +112,7 @@ public class AthletePortrait {
         this.workouts = workouts;
         this.hours = hours;
         this.sixMonths = sixMonths;
+        this.labs = labs;
     }
 
     /**
@@ -155,6 +157,8 @@ public class AthletePortrait {
         WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
         RecoveryFacts.appendTo(text, sleep.forThePrompt(userId), steps.forThePrompt(userId), today);
         appendCheckUps(text, userId);
+        // Le analisi, quando l'atleta le manda al coach (25/10): una ferritina bassa cambia il carico di un piano.
+        labs.appendTo(text, userId, today);
 
         // 8. Records.
         appendRecords(text, userId, zone);

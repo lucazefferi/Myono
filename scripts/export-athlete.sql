@@ -82,6 +82,12 @@ SELECT jsonb_build_object('table', 'health_request_limits', 'row', to_jsonb(t)):
 UNION ALL
 SELECT jsonb_build_object('table', 'health_sleep_nights', 'row', to_jsonb(t))::text FROM health_sleep_nights t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'lab_consents', 'row', to_jsonb(t))::text FROM lab_consents t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'lab_reports', 'row', to_jsonb(t))::text FROM lab_reports t JOIN me ON t.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'lab_values', 'row', to_jsonb(t))::text FROM lab_values t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'macro_cycle_days', 'row', to_jsonb(t))::text FROM macro_cycle_days t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'macro_cycles', 'row', to_jsonb(t))::text FROM macro_cycles t JOIN me ON t.user_id = me.id

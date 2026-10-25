@@ -146,7 +146,7 @@ class TheConsentsPageTest {
         var current = mock(CurrentUserProvider.class);
         UUID athlete = UUID.randomUUID();
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", app.hybrx.model.Role.USER));
-        var controller = new ConsentsController(consents, mock(UserService.class), current);
+        var controller = new ConsentsController(consents, mock(UserService.class), current, mock(app.hybrx.service.LabService.class));
 
         assertThatThrownBy(() -> controller.switchTo("pressione", "false", new MockHttpServletRequest(),
                 new ExtendedModelMap(), new RedirectAttributesModelMap())).isInstanceOf(ResponseStatusException.class);
@@ -186,7 +186,8 @@ class TheConsentsPageTest {
         })).contains("href=\"/consensi\"").contains("Gestisci i tuoi consensi");
     }
 
-    private static String render(String template, Set<String> selectors, Consumer<WebContext> model) {
+    /** La pagina resa con i messaggi veri, in italiano; la usa anche {@link TheLabPagesRenderTest}. */
+    static String render(String template, Set<String> selectors, Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");

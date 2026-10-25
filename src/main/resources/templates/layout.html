@@ -474,10 +474,10 @@
            th:text="#{menu.history.records}">Personal records</a>
     </details>
 
-    <!--/* Il corpo: come sta oggi, quello che mangia, quanto pesa, dove fa male. */-->
+    <!--/* Il corpo: come sta oggi, quello che mangia, quanto pesa, dove fa male, le analisi. */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/check-up' or currentPath == '/diet' or currentPath == '/weight'
-                      or currentPath == '/storico/infortuni'} ? 'open' : null">
+                      or currentPath == '/storico/infortuni' or #strings.startsWith(currentPath ?: '', '/analisi')} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
             <span class="menu-label" th:text="#{menu.group.body}">Body and nutrition</span>
@@ -498,6 +498,11 @@
         <a th:href="@{/storico/infortuni}"
            th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
            th:text="#{menu.history.injuries}">Injuries</a>
+        <!--/* Le analisi (25/10, Luca: «Aggiungi voce analisi nel menu laterale sotto corpo e nutrizione»): accesa anche
+             sulla pagina di un esame, che sta sotto /analisi. */-->
+        <a th:href="@{/analisi}"
+           th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/analisi')} ? 'page' : null"
+           th:text="#{menu.labs}">Lab results</a>
     </details>
 
     <!--/* Il coach: parlargli, cosa ha capito, come parla. */-->

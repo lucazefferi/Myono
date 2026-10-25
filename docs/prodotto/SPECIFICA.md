@@ -2138,6 +2138,19 @@ informativo senza vendor lock-in.
   > (`/diet#scheda-alimentare`), o alla carta da cui si carica quando non c'è (`docs/DECISIONI.md`, 2026-10-25 (1)). La
   > modifica di un pasto si apre con la penna in alto a destra del pasto, al posto della riga «Modifica» (2026-10-25 (2)).
 
+### RF-17b — Le analisi
+
+> **[v4.275] (2026-10-25)** Requisito nuovo, «Le tue analisi» (`/analisi`, nel menu in «Corpo e nutrizione»). L'atleta
+> fotografa o carica fino a sei foto o screenshot di un referto; il modello trascrive esame, valore, unità, riferimento
+> del laboratorio, data del prelievo e laboratorio, e le foto si buttano. Quello che è stato letto torna in un foglio,
+> «Controlla i valori», dove l'atleta corregge e toglie: si salva solo quello che conferma. Lo stesso esame scritto in
+> modi diversi ha una chiave sola (il catalogo `LabAnalyte`, poi il modello, poi il nome), e la pagina mostra l'ultimo
+> valore di ogni esame per gruppo, con «basso», «alto» o «nei limiti» dal riferimento del laboratorio, e i referti; ogni
+> esame apre il suo andamento, un punto per prelievo nell'unità dell'ultimo, con la fascia del riferimento. Un referto
+> si elimina dal suo foglio. Il consenso (art. 9) si chiede alla prima lettura con una casella, e in «I tuoi consensi»
+> «Analisi al coach» decide se l'ultimo valore di ogni esame del catalogo arriva al coach della chat e a chi scrive un
+> piano o una scheda; «Ritira il consenso» cancella tutto (`docs/DECISIONI.md`, 2026-10-25 (3)).
+
 ### RF-18 — Discipline e obiettivi
 
 - «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.89]), ognuna con le sedute a settimana e — dove un totale

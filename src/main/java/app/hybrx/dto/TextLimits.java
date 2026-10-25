@@ -90,6 +90,20 @@ public final class TextLimits {
     /** L'alternativa a un pasto. */
     public static final int DIET_ALTERNATIVE = 200;
 
+    // ---------- analisi ----------
+
+    /** Il nome di un esame; {@code lab_values.name VARCHAR(80)}. */
+    public static final int LAB_NAME = 80;
+    /** Il laboratorio di un referto; {@code lab_reports.lab VARCHAR(80)}. */
+    public static final int LAB_PLACE = 80;
+    /** L'unità di un valore («ng/mL»); {@code lab_values.unit VARCHAR(24)}. */
+    public static final int LAB_UNIT = 24;
+    /**
+     * Un valore o un estremo del riferimento, come si scrive: «1.234,5». {@code NUMERIC(12, 4)} tiene otto cifre prima
+     * della virgola e quattro dopo, e dodici caratteri ci stanno con i separatori.
+     */
+    public static final int LAB_NUMBER = 12;
+
     // ---------- date segnate ----------
 
     /** Il nome di una data segnata. */

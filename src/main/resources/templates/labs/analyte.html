@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+  L'andamento di un esame (25/10): il mock «Ferritina». In cima il nome e il riferimento del laboratorio dell'ultimo
+  referto; poi la curva, un punto per prelievo sul tempo vero, con la fascia del riferimento e i punti fuori nel colore
+  dell'avviso; poi i prelievi uno per uno. La geometria la calcola LabTrendView, come per il trend dei carichi.
+
+  Il grafico tiene i prelievi nell'unità dell'ultimo: quelli in un'altra unità restano nelle righe, e una frase lo dice.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${trend.latest().line().name()}">Ferritin</title>
+</head>
+<body>
+<main class="app-shell labs-page" th:with="latest=${trend.latest().line()}">
+    <div th:replace="~{fragments/back-link :: back(@{/analisi})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="${latest.name()}">Ferritin</h1>
+        <p class="muted" th:unless="${latest.rangeLabel(#locale).isEmpty()}"
+           th:text="#{labs.analyte.range(${latest.rangeLabel(#locale)}, ${latest.unit() == null ? '' : latest.unit()})}">
+            Laboratory range: 30–400 ng/mL.</p>
+    </header>
+
+    <section class="card phone-trend lab-trend" id="andamento">
+        <div class="card-head"><h2 class="card-h" th:text="#{labs.analyte.trend}">The trend</h2></div>
+        <p class="trend-head">
+            <span class="trend-now" th:text="${latest.valueLabel(#locale)}">28</span>
+            <span class="trend-delta" th:if="${trend.isUp()}" th:text="${trend.deltaLabel(#locale)}">+4</span>
+            <span class="trend-delta is-down" th:if="${trend.isDown()}" th:text="${trend.deltaLabel(#locale)}">-17</span>
+            <span class="trend-since" th:if="${trend.hasTrend()}"
+                  th:text="${latest.unit() == null} ? #{labs.analyte.since} : ${latest.unit()} + ', ' + #{labs.analyte.since}">ng/mL, on the sample before</span>
+            <span class="trend-since" th:unless="${trend.hasTrend()} or ${latest.unit() == null}" th:text="${latest.unit()}">ng/mL</span>
+        </p>
+
+        <th:block th:if="${trend.hasTrend()}">
+        <!--/* Si disegna da sinistra quando la pagina si apre, come gli altri andamenti (data-when-seen). */-->
+        <svg class="trend-chart lab-chart" viewBox="0 0 320 108" role="img" data-when-seen
+             th:attr="aria-label=#{labs.analyte.chartLabel(${latest.name()})}">
+            <rect class="lab-band" x="36" width="264" th:if="${trend.bandHeight() != null}"
+                  th:attr="y=${trend.bandTop()}, height=${trend.bandHeight()}"/>
+            <g th:each="rule : ${trend.grid(#locale)}">
+                <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
+                      th:attr="y=${rule.y()}" th:text="${rule.label()}">40</text>
+            </g>
+            <line class="lab-band-edge" x1="36" x2="300" th:if="${trend.lowEdgeY() != null}"
+                  th:attr="y1=${trend.lowEdgeY()}, y2=${trend.lowEdgeY()}"/>
+            <line class="lab-band-edge" x1="36" x2="300" th:if="${trend.highEdgeY() != null}"
+                  th:attr="y1=${trend.highEdgeY()}, y2=${trend.highEdgeY()}"/>
+            <path class="trend-line" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                  th:attr="d=${trend.path()}"/>
+            <circle class="trend-dot" r="4" th:each="dot : ${trend.dots()}" th:classappend="${dot.out()} ? 'is-out'"
+                    th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+            <circle class="trend-dot is-last" r="4" th:with="last=${trend.lastDot()}"
+                    th:classappend="${last.out()} ? 'is-out'" th:attr="cx=${last.x()}, cy=${last.y()}"/>
+        </svg>
+        <p class="trend-span">
+            <span th:text="${trend.fromLabel(#locale)}">15 Mar 26</span>
+            <span th:text="${trend.toLabel(#locale)}">21 Oct 26</span>
+        </p>
+        </th:block>
+        <p class="muted trend-empty" th:unless="${trend.hasTrend()}" th:text="#{labs.analyte.onePoint}">
+            One sample so far: the curve starts from the next.</p>
+        <p class="muted trend-what" th:text="#{labs.analyte.what}">One point per sample.</p>
+        <p class="muted trend-what" th:if="${trend.others() > 0}"
+           th:text="#{labs.analyte.otherUnits(${trend.others()})}">2 samples in another unit are not on the curve.</p>
+    </section>
+
+    <h2 class="lab-group" th:text="#{labs.analyte.samples}">The samples</h2>
+    <div class="card profile-rows">
+        <ul class="record-list">
+            <li class="record-tile body-row" th:each="reading : ${trend.newestFirst()}"
+                th:with="line=${reading.line()}, flag=${line.flag()}">
+                <a class="record-open" th:href="@{/analisi(referto=${reading.reportId()})} + '#referto'">
+                    <span class="record-head">
+                        <span class="record-what" th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')}">21/10/2026</span>
+                        <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
+                              th:text="${reading.lab() == null} ? #{${'labs.flag.' + flag.id()}}
+                                       : #{${'labs.flag.' + flag.id()}} + ' · ' + ${reading.lab()}">low · Laboratory</span>
+                    </span>
+                    <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
+                          th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
+                          th:text="${line.unit()}">ng/mL</small></span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>

@@ -19,6 +19,7 @@ import app.hybrx.model.PhoneRead;
 import app.hybrx.model.UserAccount;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.HealthConsentService;
+import app.hybrx.service.LabService;
 import app.hybrx.service.UserService;
 
 /**
@@ -36,8 +37,11 @@ public class ConsentsController {
     private final HealthConsentService consents;
     private final UserService users;
     private final CurrentUserProvider currentUser;
+    private final LabService labs;
 
-    public ConsentsController(HealthConsentService consents, UserService users, CurrentUserProvider currentUser) {
+    public ConsentsController(HealthConsentService consents, UserService users, CurrentUserProvider currentUser,
+            LabService labs) {
+        this.labs = labs;
         this.consents = consents;
         this.users = users;
         this.currentUser = currentUser;
@@ -51,6 +55,8 @@ public class ConsentsController {
         model.addAttribute("rows", consents.phoneRows(userId));
         model.addAttribute("account", users.accountConsentOf(userId).orElse(null));
         model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);
+        // Le analisi (25/10): «Analisi al coach» e il ritiro, con il consenso dato alla prima lettura.
+        model.addAttribute("labConsent", labs.consent(userId).orElse(null));
         return "user/consents";
     }
 

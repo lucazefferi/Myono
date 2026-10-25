@@ -430,6 +430,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
 - 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse e si aprono toccandole, e il menu ha «Piano alimentare»
 - 2026-10-25 (2) — «Modifica» di un pasto della scheda è la penna, sulla riga del nome
+- 2026-10-25 (3) — Le analisi: si fotografano, si controllano e si salvano solo i valori confermati; ogni esame ha il suo andamento, e va al coach con un interruttore
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37164,3 +37165,80 @@ Prove: `TheFirstConsentIsGivenFromTheSwitchIT` (su PostgreSQL: il sonno acceso l
 altre tre; le calorie portano i passi; il GPS è un 404), vista rossa senza lo spegnimento delle altre;
 `TheConsentsPageTest.aNeverGivenSwitchAsksForTheConsent` e `TheConsentRowSaysItWholeTest`. Nel browser a 360, come l'app
 e con il pilota acceso: il pop-up, «Annulla», «Conferma», e i passi accesi dopo senza pop-up.
+
+## 2026-10-25 (3) — Le analisi: si fotografano, si controllano e si salvano solo i valori confermati; ogni esame ha il suo andamento, e va al coach con un interruttore
+
+Luca: *«Dobbiamo aggiungere una sezione sotto salute relativa alle analisi. L'utente deve poter caricare o scattare foto
+o screenshot delle analisi, dei risultati delle analisi. L'applicazione deve capire i valori, memorizzarli. Dopodiché,
+alle successivi caricamenti, deve creare uno storico per ogni singolo valore analizzato e metterlo a grafico.»* Dopo il
+mock, le risposte: la voce nel menu in «Corpo e nutrizione»; *«Mandalo al coach e aggiungi switch nei consensi se
+serve»*; il consenso chiesto alla prima lettura, con l'informativa.
+
+**Il giro, in tre passi, e solo l'ultimo scrive.**
+- **Carica** (`/analisi?carica`): fino a sei foto o screenshot, nella corsia delle foto (`photo:labs-scan`, nelle 5 del
+  giorno). Il modello **trascrive** - esame, numero, unità, riferimento del laboratorio, data del prelievo, laboratorio
+  - e non giudica (`LabVisionService`, con `HEALTH_BOUNDARY` e il controllo delle trascrizioni). Le foto si buttano
+  con la richiesta, come quelle dei pasti e delle schede.
+- **Controlla** (`?controlla`): quello che è stato letto torna in un foglio, campo per campo; l'atleta corregge, toglie
+  con la X (una casella: spuntata, la riga si spegne e non si salva, anche senza script) e sceglie la data.
+- **Salva**: solo quello che è stato confermato. Un valore letto male e salvato senza che nessuno lo guardasse sarebbe
+  un punto falso in un grafico per anni: per questo niente si salva al primo passo.
+
+**Lo stesso esame, una chiave sola.** «Ferritina», «FERRITINA SIERICA», «S-Ferritina» e «Ferritin» sono `ferritin`:
+la chiave la trova **Java** dalle parole del nome (`LabAnalyte.recognise`, un catalogo di 48 esami in 11 gruppi, vince
+il sinonimo più lungo a parole intere: «colesterolo HDL» non è il totale, «bilirubina diretta» non è la totale). Il
+modello entra solo quando Java non trova niente, scegliendo dallo stesso elenco; una chiave fuori elenco non vale. Un
+esame che nessuno dei due riconosce ha la chiave del suo nome (`x-omocisteina`), e il grafico c'è lo stesso. È la regola
+del 04/10: prima Java, poi il modello. La chiave nascosta nel foglio vale solo se il nome è ancora quello letto.
+
+**«Basso» e «alto» li dice il riferimento del laboratorio**, scritto sul referto, e li calcola Java (`LabLine.flag`).
+Hybrx non ha soglie sue e non dice niente di un valore senza riferimento. La pagina dice: *«Non è una diagnosi: per
+leggerli c'è il tuo medico»*.
+
+**Il grafico ha un'unità sola**: la glicemia è 88 mg/dL in un laboratorio e 4,9 mmol/L in un altro, e due numeri sulla
+stessa curva sarebbero un crollo che non c'è. Si tengono i prelievi nell'unità dell'ultimo; gli altri restano nelle righe,
+e una frase lo dice. **Non si converte**: il fattore dipende dall'esame, e uno sbagliato è un valore falso detto con
+sicurezza. I punti cadono sul tempo vero (prelievi a mesi irregolari), la fascia è il riferimento dell'ultimo referto, e un
+estremo lontano dai valori (la ferritina fino a 400 con i valori sotto 70) non schiaccia la curva (`LabTrendView`).
+
+**Il consenso** (articolo 9): una casella nel foglio di caricamento, la prima volta, **prima** della lettura - la foto va
+al fornitore del modello. Si scrive con il suo momento in `lab_consents` (V174), ed è anche il **cancello** del
+salvataggio, come quello del telefono: il salvataggio aggiorna prima la sua riga, e chi ritira o ricomincia da zero la
+cancella per prima (`AccountResetRepository`, un terzo cancello). Senza consenso, `labs.consent.missing` e niente scritto.
+
+**Al coach, con un interruttore.** `LabFacts`, una classe per la chat e per chi scrive un piano o una scheda
+(`AthletePortrait`): l'ultimo valore di ogni esame **del catalogo, per chiave**, con i giorni contati da Java e «sotto/sopra
+il riferimento» detto da Java, e l'istruzione: niente diagnosi, mai un integratore, una dose di ferro o vitamine o un
+farmaco; un valore fuori che conta per l'allenamento si dice, si rimanda al medico, e si lega solo all'allenamento. In «I
+tuoi consensi» la sezione «Le analisi»: **«Analisi al coach»**, acceso dal primo consenso (spento, la query non restituisce
+niente: `latestForTheCoach`), e **«Ritira il consenso»**, che cancella tutte le analisi.
+
+**Deliberatamente non fatto:**
+- **I riquadri della home non le hanno.** Le analisi cambiano a mesi, il tetto delle query della home è pieno
+  (`TheHomeCountsItsQueriesIT`), e una ferritina bassa si discute in chat, non si ripete in cinque riquadri ogni mattina.
+- **Gli esami che il catalogo non ha arrivano al coach solo contati**: il blocco sta nel messaggio di sistema, che non si
+  riscrive (`UnnamedMedicines`), e il nome scritto dall'atleta può essere il dosaggio di un farmaco («digossinemia»).
+- **I risultati che sono parole** («negativo», «assente») **o «< 0,5»** non si leggono: il modello li lascia fuori. Un
+  grafico di parole non c'è, e «< 0,5» non è un numero da mettere su una curva.
+- **Nessuna descrizione dell'esame** sulla sua pagina (il mock aveva «Le riserve di ferro»): 48 frasi in due lingue da
+  tenere giuste, per un'informazione che il medico dà meglio. In lista se serve.
+- **Non si conserva niente del referto** oltre ai valori confermati: né l'immagine né il testo.
+
+**Il modulo del foglio si legge come mappa di elenchi** (`@RequestParam MultiValueMap`): letto come `List<String>`, un
+campo ripetuto con **un valore solo** Spring lo spezza sulla virgola, e «14,2» diventava due righe, «14» e «2»
+(`TheLabPagesRenderTest.theFormArrivesAsWritten`, vista rossa con la lettura come elenco). La regola è in
+`src/main/java/CLAUDE.md`.
+
+Informativa **1.24** (§3 «Le analisi, facoltative», §5, §7). Tabelle `lab_consents`, `lab_reports`, `lab_values` (V174):
+restano finché l'atleta non elimina un referto, ritira il consenso, ricomincia da zero o cancella l'account; il reset le
+svuota (le analisi sono cose successe, come le pesate), l'esportazione le porta.
+
+Prove: `TheSameTestHasOneKeyTest` (il catalogo), `ALabValueIsReadAsWrittenTest` (numeri e giudizio),
+`WhatTheAthleteConfirmsIsSavedTest` (il foglio ricontrollato dal server, il cancello: vista rossa senza),
+`ALabReportIsTranscribedTest` (la risposta del modello), `TheCoachReadsTheLabResultsTest`, `ALabTrendHasOneUnitTest`,
+`TheLabPagesRenderTest` (le due pagine, i tre fogli, «I tuoi consensi», il modulo con la virgola), e `TheLabResultsIT` su
+PostgreSQL (l'ultimo valore con `DISTINCT ON`, lo storico, il coach solo con l'interruttore - vista rossa senza la
+condizione -, il cancello e il ritiro, il reset, un referto di un altro atleta che non si apre né si toglie, il foglio che
+salva con la virgola). Nel browser a 360 e 390: la pagina, l'andamento della ferritina, il referto, il caricamento con
+la casella del consenso, il foglio di controllo con una riga tolta, «I tuoi consensi» e il menu.
+

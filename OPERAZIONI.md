@@ -979,6 +979,15 @@ tabella che cresce con ogni esercizio di ogni seduta, quindi il controllo è la 
 misure di oggi. **Annullare**: un'immagine di prima ignora la colonna; le sedute aperte in quel momento rifarebbero la domanda
 alla versione dopo, niente si rompe. Niente da fare su Railway.
 
+**V174: le analisi** (25/10, DECISIONI 2026-10-25 (3)). Crea tre tabelle vuote: `lab_consents` (il consenso alle analisi,
+una riga per atleta, ed è anche il cancello del salvataggio), `lab_reports` (un prelievo) e `lab_values` (i suoi valori),
+con gli indici che cominciano dall'atleta. Niente si riscrive, quindi parte in un attimo. Restano finché l'atleta non
+elimina un referto, ritira il consenso da «I tuoi consensi», ricomincia da zero o cancella l'account: nessun lavoro
+notturno le pota, e crescono di qualche referto l'anno per atleta, al più ottanta valori l'uno. **Annullare**: un'immagine
+di prima ignora le tre tabelle, niente si rompe; le analisi salvate nel frattempo restano lì e tornano con la versione
+dopo. La lettura delle foto va nella corsia delle foto (`photo:labs-scan`, `docs/prodotto/LIMITI.md`). Niente da fare su
+Railway.
+
 **V173: il segno della riunione delle note se ne va** (24/10, DECISIONI 2026-10-23 (13)). `DROP TABLE notes_tidied` (V170),
 in un rilascio suo dopo quello in cui il reset ha smesso di svuotarla (`a94aa374`, `SUCCESS` il 24/10): il lavoro che la
 scriveva era già tolto il 23/10. Nessuna entità la mappava, quindi un rollback del codice oltre questo punto parte lo

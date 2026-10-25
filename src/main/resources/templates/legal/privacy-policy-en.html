@@ -43,7 +43,7 @@
             long we keep it and what you can ask us for at any time. It is written to be read, not to be
             ticked.
         </p>
-        <p class="lp-legal__updated">Last updated: 23 October 2026 · version 1.23</p>
+        <p class="lp-legal__updated">Last updated: 25 October 2026 · version 1.24</p>
 
         <section>
             <h2>1. Who handles your data</h2>
@@ -145,6 +145,22 @@
                 at a time - steps, calories, sleep, workouts - from “Your consents”, in Connections:
                 switched off, it is no longer read, not even when you open the application, and what already arrived
                 stays until you delete it. Calories are read with the steps: with the steps off they are not read either.
+            </p>
+
+            <h3>Lab results, optional</h3>
+            <p>
+                Since version 1.24 you can upload photographs or screenshots of your lab reports, in “Your lab
+                results”. On the first reading we ask for your explicit consent, with a box to tick, and keep the
+                moment you gave it. The photographs go to the model provider of section 5, which reads the tests,
+                values, units, laboratory ranges, the date of the sample and the name of the laboratory, and are then
+                <strong>discarded</strong>: they reach neither the disk nor the database. What was read is shown to
+                you to check, and <strong>only what you confirm is saved</strong>: for each value the test, the
+                number, the unit and the range, with the date of the sample and the laboratory. Low and high are
+                computed by the application from the range written on the report: it is not a diagnosis.
+                The latest value of each recognised test reaches the AI coach, and so the summary of section 5, for as
+                long as you leave “Lab results to the coach” on in “Your consents”; tests the application does not
+                recognise reach it only as a count. They stay until you delete a report, withdraw the consent from
+                “Your consents” (which deletes them all), reset your data or delete the account.
             </p>
 
             <h3>Your training</h3>
@@ -264,8 +280,8 @@
             <p>
                 Hybrx does not reason on its own: to write an answer, a plan or an estimate it sends a
                 language-model provider the text of your question with the conversation you ask it in,
-                a summary of where you are, and photographs of meals or schedules when it is you who
-                sends one.
+                a summary of where you are, and photographs of meals, schedules or lab reports when it is you
+                who sends one.
             </p>
             <p>
                 The summary holds, when you have them: age, sex, weight and target weight, height,
@@ -276,7 +292,9 @@
                 food; the dates you mark in the calendar — races, tests, surgery, returns — with
                 the notes you write on them; the notes
                 the coach keeps about you; and, if you consented to reading from the phone in section
-                3, the steps and sleep of the last week.
+                3, the steps and sleep of the last week; and, if you consented to lab results and leave “Lab results
+                to the coach” on, the latest value of each recognised test, with the laboratory range and how many
+                days ago the sample was taken.
             </p>
             <p>
                 That provider is <strong>OpenAI</strong>, which handles this data as our processor and
@@ -339,7 +357,7 @@
                     expires after thirty days and is invalidated when you sign out.</li>
                 <li><strong>On account deletion: immediately.</strong> The account and all your data
                     are deleted: activities and telemetry, workouts and schedules, meals, weigh-ins and
-                    check-ups, steps, nights and workouts from the phone with their consents, races,
+                    check-ups, steps, nights and workouts from the phone with their consents, lab results with their consent, races,
                     injuries and reported pains, records, conversations, the coach's memory and your profile photo. It cannot be
                     undone and there is no bin to recover them from. They remain only in the database
                     backups made before the deletion, until those are deleted too.</li>

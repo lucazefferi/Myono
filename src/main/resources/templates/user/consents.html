@@ -2,9 +2,10 @@
 <!--
   I tuoi consensi (23/10): il mock approvato il 20/10, poi perso al «Push su main» e rifatto da quello.
 
-  Due parti. «Dal telefono»: cinque letture, ognuna con il suo interruttore, che vale subito - spenta, quella lettura
+  Tre parti. «Dal telefono»: cinque letture, ognuna con il suo interruttore, che vale subito - spenta, quella lettura
   si ferma e quello che è arrivato resta (Luca: «Ferma solo la lettura»). «Il tuo account»: quello che si è accettato
-  iscrivendosi, senza interruttore, perché senza non c'è l'account; si ritira cancellandolo.
+  iscrivendosi, senza interruttore, perché senza non c'è l'account; si ritira cancellandolo. In mezzo, dal 25/10, «Le analisi»:
+  «Analisi al coach», e il ritiro del consenso con i valori salvati.
 
   Ogni interruttore è un modulo vero: senza script si invia e la pagina torna con la riga che dice «Spento ora ✓»;
   con lo script la risposta è la carta intera (le calorie dipendono dai passi, e la loro riga cambia con loro). Una
@@ -101,6 +102,53 @@
             </li>
         </ul>
     </div>
+
+    <!--/* Le analisi (25/10): il consenso si dà alla prima lettura, nel foglio di «Le tue analisi», e qui si spegne «Analisi
+         al coach» o si ritira tutto. Un modulo vero, senza htmx: la pagina torna con la riga che dice cosa è cambiato. Senza
+         consenso l'interruttore è fermo, e la frase dice dove si dà. */-->
+    <section id="consensi-analisi" th:with="lab=${labConsent}">
+        <h2 class="page-section-h consents-h" th:text="#{consents.labs}">Lab results</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row consent-row">
+                    <div class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('drop')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{consents.labs.coach}">Lab results to the coach</span>
+                            <span class="record-sub consent-now" th:if="${labCoachChanged != null and lab != null}"
+                                  th:text="${lab.toTheCoach()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                            <span class="record-sub" th:if="${labCoachChanged == null and lab != null}"
+                                  th:text="${lab.toTheCoach()} ? #{consents.sub.granted(${when.format(lab.grantedAt(), 'dd/MM/yyyy')})}
+                                           : #{consents.sub.off(${when.format(lab.coachOffAt(), 'dd/MM/yyyy')})}">Given on</span>
+                            <span class="record-sub" th:if="${lab == null}"
+                                  th:text="${labWithdrawn} ? #{consents.labs.withdrawn} : #{consents.labs.notGiven}">Asked on the first upload</span>
+                        </span>
+                    </div>
+                    <form th:if="${lab != null}" class="consent-form" method="post" th:action="@{/analisi/coach}">
+                        <input type="hidden" name="acceso" th:value="${!lab.toTheCoach()}">
+                        <button type="submit" class="consent-switch" role="switch"
+                                th:attr="aria-checked=${lab.toTheCoach()},aria-label=#{consents.labs.coach}"><i></i></button>
+                    </form>
+                    <span th:if="${lab == null}" class="consent-switch is-locked" aria-hidden="true"><i></i></span>
+                </li>
+                <li class="record-tile body-row" th:if="${lab != null}">
+                    <form class="consent-withdraw" method="post" th:action="@{/analisi/ritira}">
+                        <button type="submit" class="record-open"
+                                th:attr="data-confirm=#{consents.labs.withdraw.confirm},
+                                         data-confirm-yes=#{consents.labs.withdraw.yes},
+                                         data-confirm-no=#{confirm.cancel}">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('trash')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{consents.labs.withdraw}">Withdraw and delete</span>
+                                <span class="record-sub" th:text="#{consents.labs.withdraw.sub}">The values saved go too</span>
+                            </span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+        <p class="muted consent-note" th:text="#{consents.labs.note}">The values reach the coach only with this on.</p>
+    </section>
 
     <h2 class="page-section-h consents-h" th:text="#{consents.account}">Your account</h2>
     <div class="card profile-rows">
