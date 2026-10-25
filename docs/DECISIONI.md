@@ -643,6 +643,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 — Il microfono porta alla chat e ci detta, lo schermo resta acceso mentre si parla, e la domanda arriva a 4.000 caratteri
 - 2026-10-23 (3) — Tenute premute, le icone della barra non aprono il menu dei collegamenti di iPhone
 - 2026-10-24 (18) — Il nome vecchio anche in maiuscolo: il disclaimer di «Obiettivi» diceva KORÆI
+- 2026-10-25 — Il menu laterale: la home e sei gruppi, per quello che si fa
 
 ### Mobile e integrazioni
 
@@ -37100,3 +37101,33 @@ modulo.
 freccina tolta), vista rossa prima. Guardata a 360 e 390 con il dito: la penna è centrata sul nome e il tocco apre il
 modulo.
 
+## 2026-10-25 — Il menu laterale: la home e sei gruppi, per quello che si fa
+
+DA-FARE §45, in lista dal 24/10 (*«Menù laterale da rivedere in da fare»*). Luca il 25/10: *«Fai una mappatura delle
+funzioni per ridisegnare il menù laterale»*, poi *«Fai i mock A e B»*; scelta la **B**, «gruppi piegati».
+
+**Cosa non tornava**, dalla mappatura: «Azioni rapide» con una voce sola (il check-up); «Discipline» nel menu e
+«Obiettivi» sulla pagina; le gare in due gruppi («Gare, eventi e obiettivi» in «I miei piani», «Storico gare e test» in
+«Analisi e prestazioni»); «Stile di vita e orari» in «Programmazione», ma è un'impostazione dell'atleta; **lo storico
+allenamenti non era nel menu** (si apriva solo dal calendario e dalla home); tre voci piccole in fondo,
+sincronizzazioni, profilo e .FIT.
+
+**Ora**: la home e sei gruppi, piegati, che si aprono da soli sulle loro pagine.
+- **Allenamento**: Inizia un allenamento (`/allenamento`, era «Le mie schede»: la parola del mock), Calendario attività,
+  **Storico allenamenti**, Piani di allenamento. Si apre anche sulla libreria delle schede e su un'attività.
+- **Obiettivi e gare**: Obiettivi (`/goals`, il nome della pagina), Gare ed eventi (`/programma`), Storico gare e test,
+  Record personali.
+- **Corpo e nutrizione**: Check-up giornaliero, Pasti e nutrizione, Piano alimentare, Peso e composizione, Dolori e
+  infortuni.
+- **Coach**: Parla con Hybrx, Osservazioni AI, Impostazioni coach.
+- **Dispositivi**: Sincronizzazioni, Carica file .FIT (che resta l'unica porta di `/import`).
+- **Account**: Profilo e i tuoi dati (accesa anche su `/privacy`), Stile di vita e orari.
+
+**Calendario e chat restano anche nel menu**, oltre che nella barra in basso: il menu è l'indice completo (alla domanda,
+*«Sì, tienili»*). **Le tre voci piccole di sistema non ci sono più**: il mock B le mostrava ancora in fondo, ma
+sarebbero state doppioni di «Dispositivi» e «Account»; via anche le loro regole (`.menu-system`). Le chiavi dei gruppi
+vecchi sono tolte; le voci rinominate hanno cambiato valore, non chiave.
+
+Prove: `TheDrawerHasTheMockGroupsTest` (i gruppi e le voci in ordine, una pagina una volta sola, il gruppo che si apre
+sulle sue pagine), vista rossa con il menu di prima; `TheDrawerRendersTest` conta sette voci di primo livello. Nel
+browser a 360: su `/sessions` si apre «Allenamento» con «Storico allenamenti» accesa.

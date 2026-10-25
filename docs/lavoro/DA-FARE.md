@@ -3152,7 +3152,9 @@ connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti
 `APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED` (rilette dal connettore: non ci sono più). Andavano tolte davvero, e non solo per
 ordine: le quattro `APP_*` hanno il nome di una proprietà, e Spring le avrebbe lette ancora al posto dei file.
 
-## 45. Il menu laterale da rivedere — *in lista (24/10)*
+## 45. Il menu laterale da rivedere — *fatta (25/10)*
+
+**Fatta il 25/10**: la home e sei gruppi, dai mock la B (`docs/DECISIONI.md`, 2026-10-25). Sotto, la voce com'era.
 
 **Cos'è.** Nel menu, le Azioni rapide hanno solo il check-up: il 24/10 ne è uscito «Inizia un allenamento», che apre la
 stessa pagina di «Le mie schede» (`docs/DECISIONI.md` 2026-10-24 (6)). Alla domanda se tenerle, toglierle o aggiungerne,

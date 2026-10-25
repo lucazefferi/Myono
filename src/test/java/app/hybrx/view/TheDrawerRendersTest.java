@@ -113,9 +113,9 @@ class TheDrawerRendersTest {
                 html.indexOf("</aside>", html.indexOf("<aside class=\"menu-panel\"")));
         int voci = cassetto.split("class=\"menu-top\"", -1).length - 1;
         int icone = cassetto.split("<svg[^>]*class=\"ico", -1).length - 1;
-        // Nove dal 30/09: la home, i cinque gruppi di Luca e le tre voci di sistema in fondo
-        // (TheDrawerHasTheMockGroupsTest); erano undici dal taglio 9. Un pavimento: una voce in piu' non fa rosso.
-        assertThat(voci).isGreaterThanOrEqualTo(9);
+        // Sette dal 25/10: la home e i sei gruppi (TheDrawerHasTheMockGroupsTest); erano nove dal 30/09 (la home, cinque
+        // gruppi e tre voci di sistema), undici dal taglio 9. Un pavimento: una voce in piu' non fa rosso.
+        assertThat(voci).isGreaterThanOrEqualTo(7);
         assertThat(icone).as("una per voce, piu' la X che chiude").isEqualTo(voci + 1);
     }
 

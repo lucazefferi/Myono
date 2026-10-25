@@ -194,10 +194,10 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   qualita' o una gara, la corsa libera dopo non ha «Inizia» finche' la prima non e' fatta o saltata. La X (prima di START)
   ed «Elimina» tornano alla home, anche quando sul telefono c'era una corsa non salvata di un altro sport e «Inizia» ha
   riaperto quella.
-- **Il menu**: «I miei piani › Le mie schede» apre «Scegli la scheda» (dal 24/10; era «I tuoi allenamenti», la libreria,
-  tolta lo stesso giorno con il riordino delle schede: `/plans` porta qui, e «Indietro» da una scheda torna qui sul suo
-  sport). È la sola voce: «Azioni rapide › Inizia un allenamento», che apriva la stessa pagina, è andata il 24/10 (Luca:
-  «Solo «Le mie schede»»); dalla home il bottone resta.
+- **Il menu**: «Allenamento › Inizia un allenamento» apre «Scegli la scheda» (dal 25/10, con il menu nuovo, dal mock B:
+  `docs/DECISIONI.md` 2026-10-25). Dal 24/10 era «I miei piani › Le mie schede», al posto di «I tuoi allenamenti», la
+  libreria, tolta lo stesso giorno con il riordino delle schede: `/plans` porta qui, e «Indietro» da una scheda torna qui
+  sul suo sport. È la sola voce che ci porta; dalla home il bottone resta.
 - **I km del tapis roulant, dei rulli o della cyclette** nel riepilogo, «Km fatti», quando il GPS non ha misurato una
   corsa: zero metri, o il tremolio di un telefono al chiuso (sotto i 3 km/h di media; non nel trail, dove sotto i 3 km/h
   c'e' una salita ripida e i metri sono del GPS). Si scrivono con la virgola o il punto; titolo e passo medio si aggiornano;

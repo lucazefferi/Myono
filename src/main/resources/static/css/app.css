@@ -5404,16 +5404,6 @@ nav.top button.rbtn:active {
 }
 
 .menu-sep { display: block; height: 1px; margin: 10px 4px; background: var(--line-soft); }
-/*
-  Le voci di sistema, in fondo e piu' piccole (Luca, 30/09): sincronizzazioni, profilo, .FIT. Si
-  impostano una volta, e sotto ai cinque gruppi non devono pesare quanto loro: corpo 12 e icona 16
-  (spaziatura 0,4: «Sincronizzazioni e dispositivi» ne chiedeva 234 su 215),
-  un filo sopra che le separa dai gruppi. Il dito resta di 44 punti: piu' piccola e' la scritta, non
-  il bersaglio.
-*/
-.menu-panel .menu-system { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
-.menu-panel .menu-system > a.menu-top { min-height: 44px; padding-block: 8px; font-size: 12px; letter-spacing: 0.4px; }
-.menu-panel .menu-system > a.menu-top > .ico { width: 16px; height: 16px; flex-basis: 16px; }
 .menu-langs { display: flex; gap: 4px; }
 .menu-langs a {
   width: auto;

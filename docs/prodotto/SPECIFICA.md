@@ -1882,6 +1882,10 @@ informativo senza vendor lock-in.
 > **[v4.269] (2026-10-24)** **«Carica foto o file .FIT» anche nella pagina dell'allenamento** (quella di un'attività e
 > quella di una seduta di palestra finita): lo stesso foglio, e il .FIT torna alla pagina. Nello storico la cifra di una
 > riga sta in una colonna da 52 (`docs/DECISIONI.md`, 2026-10-24 (16)).
+> **[v4.272] (2026-10-25)** **Il menu laterale è la home e sei gruppi**: Allenamento (con lo storico allenamenti), Obiettivi
+> e gare, Corpo e nutrizione, Coach, Dispositivi, Account; non ci sono più «Azioni rapide» né le voci piccole in fondo
+> (`docs/DECISIONI.md`, 2026-10-25).
+>
 > **[v4.271] (2026-10-24)** **«Cosa alleni?» a righe-carta**, come le carte di «Scegli la scheda»: la disciplina scelta si apre sulle sedute (al massimo 18) e sui km, due campi soli,
 > e «I tuoi obiettivi» dice quelli scelti; senza la penna nel titolo. **I − e + del peso target sono tessere da 27**, come
 > le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori e «Elimina la

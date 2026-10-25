@@ -14,7 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il cassetto ha i cinque gruppi di Luca (30/09), con i nomi scritti da lui, e le voci di sistema in fondo.
+ * Il cassetto ha la home e sei gruppi (25/10, DA-FARE §45: dalla mappatura delle funzioni e dai mock, la B). Fino ad
+ * allora i cinque gruppi di Luca (30/09), con i nomi scritti da lui, e le voci di sistema in fondo.
  *
  * <p><b>Prima</b> (taglio 9, 27/09, il mock 00): tre voci singole in cima, «Allenamenti», «Corpo e cibo», «Il tuo
  * coach» con le note, «Storico e record» con lo storico degli allenamenti, quattro voci dell'account. <b>Ora</b>: la
@@ -60,60 +61,57 @@ class TheDrawerHasTheMockGroupsTest {
     }
 
     @Test
-    @DisplayName("le voci per gruppo, nell'ordine di Luca")
+    @DisplayName("le voci per gruppo, nell'ordine del 25/10")
     void theGroups() {
         Map<String, List<String>> groups = groups(drawer("/dashboard"));
 
-        assertThat(groups.keySet()).containsExactly("singole-0", "I miei piani", "Programmazione", "Azioni rapide",
-                "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-6");
+        // La home e sei gruppi (25/10, DA-FARE §45, dai mock la B): quello che si fa, in ordine.
+        assertThat(groups.keySet()).containsExactly("singole-0", "Allenamento", "Obiettivi e gare", "Corpo e nutrizione",
+                "Coach", "Dispositivi", "Account");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        assertThat(groups.get("I miei piani")).as("Luca, 03/10: «Piani di allenamento» e' la prima voce")
-                .as("«Le mie schede» apre «Scegli la scheda», come il bottone della home (Luca, 24/10)")
-                .containsExactly("/piani", "/programma", "/goals", "/allenamento");
-        assertThat(groups.get("Programmazione"))
-                .as("Luca, 30/09 sera: il calendario, gli orari, la settimana; la settimana e' andata il 09/10 (L7)")
-                .containsExactly("/planned", "/orari");
-        assertThat(groups.get("Azioni rapide"))
-                .as("«Inizia un allenamento» e «Crea un allenamento» non ci sono piu' (24/10): «Scegli la scheda» la apre "
-                        + "«Le mie schede», una voce sola (Luca)")
-                .containsExactly("/check-up");
-        assertThat(groups.get("Biometria e nutrizione"))
-                .as("«Piano alimentare» sotto «Pasti e nutrizione», dritto alla scheda (Luca, 25/10: «Raggiungi voce qua»)")
-                .containsExactly("/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni");
-        assertThat(groups.get("Analisi e prestazioni")).containsExactly("/storico/gare", "/storico/record");
-        // «Osservazioni AI» ha la sua voce dal 03/10 (Luca: «metti una sezione ad hoc per raggiungerle»).
-        assertThat(groups.get("Hybrx AI")).containsExactly("/coach", "/memory", "/chat");
-        assertThat(groups.get("singole-6")).as("le voci di sistema, in fondo")
-                .containsExactly("/connections", "/profile", "/import");
+        assertThat(groups.get("Allenamento")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
+                .containsExactly("/allenamento", "/planned", "/sessions", "/piani");
+        assertThat(groups.get("Obiettivi e gare")).as("le gare in un gruppo solo: erano in «I miei piani» e in «Analisi»")
+                .containsExactly("/goals", "/programma", "/storico/gare", "/storico/record");
+        assertThat(groups.get("Corpo e nutrizione"))
+                .as("il check-up qui («Azioni rapide» aveva una voce sola); «Piano alimentare» dritto alla scheda (25/10)")
+                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni");
+        assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
+                .containsExactly("/chat", "/memory", "/coach");
+        assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
+        assertThat(groups.get("Account")).as("gli orari sono dell'atleta, come il profilo")
+                .containsExactly("/profile", "/orari");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
     }
 
     @Test
-    @DisplayName("le voci di sistema stanno in fondo, in un contenitore loro che il foglio rimpicciolisce")
-    void theSystemEntriesAreSmaller() throws Exception {
+    @DisplayName("le voci di sistema sono diventate «Dispositivi» e «Account»: niente doppioni in fondo")
+    void theSystemEntriesAreGroupsNow() {
         String drawer = drawer("/dashboard");
-        String system = drawer.substring(drawer.indexOf("<div class=\"menu-system\">"), drawer.indexOf("menu-sep"));
-        assertThat(system).contains("href=\"/connections\"").contains("href=\"/profile\"").contains("href=\"/import\"");
-        Cascade css = Cascade.app();
-        var entry = Cascade.chain("html", "body", "aside.menu-panel", "div.menu-system", "a.menu-top");
-        assertThat(css.winner(entry, "font-size", Cascade.Context.PHONE).value()).isEqualTo("12px");
-        assertThat(css.winner(entry, "min-height", Cascade.Context.PHONE).value()).as("piu' piccola la scritta, non il dito")
-                .isEqualTo("44px");
+        assertThat(drawer).doesNotContain("menu-system");
+        String entries = drawer.substring(0, drawer.indexOf("menu-sep"));
+        for (String page : List.of("/connections", "/profile", "/import")) {
+            assertThat(entries.split("href=\"" + java.util.regex.Pattern.quote(page) + "\"", -1).length - 1)
+                    .as("%s, una volta sola", page).isEqualTo(1);
+        }
     }
 
     @Test
-    @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che hanno la porta dentro a un'altra")
+    @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che si raggiungono da dentro")
     void theGroupOpensOnItsPages() {
-        assertThat(openGroup(drawer("/plans"))).as("la libreria non e' piu' una voce del menu (24/10): nessun gruppo si apre")
-                .isNull();
-        assertThat(openGroup(drawer("/sessions"))).as("lo storico si apre dal calendario").isEqualTo("Programmazione");
-        assertThat(openGroup(drawer("/orari"))).isEqualTo("Programmazione");
-        assertThat(openGroup(drawer("/check-up"))).isEqualTo("Azioni rapide");
-        assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Biometria e nutrizione");
-        assertThat(openGroup(drawer("/storico/record"))).isEqualTo("Analisi e prestazioni");
-        assertThat(openGroup(drawer("/memory"))).as("le note si aprono dalle impostazioni del coach").isEqualTo("Hybrx AI");
-        assertThat(openGroup(drawer("/connections"))).as("una voce di sistema non apre niente").isNull();
+        assertThat(openGroup(drawer("/plans"))).as("la libreria delle schede si apre da «Inizia un allenamento»")
+                .isEqualTo("Allenamento");
+        assertThat(openGroup(drawer("/sessions"))).isEqualTo("Allenamento");
+        assertThat(openGroup(drawer("/piani/nuovo"))).isEqualTo("Allenamento");
+        assertThat(openGroup(drawer("/storico/gare"))).isEqualTo("Obiettivi e gare");
+        assertThat(openGroup(drawer("/check-up"))).isEqualTo("Corpo e nutrizione");
+        assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Corpo e nutrizione");
+        assertThat(openGroup(drawer("/memory"))).isEqualTo("Coach");
+        assertThat(openGroup(drawer("/import"))).isEqualTo("Dispositivi");
+        assertThat(openGroup(drawer("/orari"))).isEqualTo("Account");
+        assertThat(openGroup(drawer("/privacy"))).as("i tuoi dati sono fusi nel profilo").isEqualTo("Account");
+        assertThat(openGroup(drawer("/dashboard"))).as("sulla home nessuno").isNull();
     }
 
     /**
