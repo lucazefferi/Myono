@@ -8496,13 +8496,119 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .goal-tiles > .goal > .goal-pick:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* «COSA ALLENI?», LA RIGA E' UNA CARTA (24/10, mock B di Luca, e poi «Deve essere uguale a questo»). In testa l'icona, il
+   nome e il cerchio della spunta - l'etichetta intera, la casella fuori dalla vista e non dalla tastiera; scelta, la carta
+   prende il bordo dell'accento e si apre: le sedute e i km in due riquadri affiancati, il nome sopra e in minuscolo, il
+   numero fra − e +; sotto, dopo un filo, «I tuoi obiettivi» con quelli scelti a destra. Una disciplina con le sole sedute
+   ha un riquadro solo, largo meta': lo stesso posto che avrebbe accanto ai km. Senza script la casella resta la casella, e
+   la carta si apre lo stesso (:has). */
+.discipline-list.discipline-rows { display: grid; gap: 8px; margin: 14px 0 0; }
+.discipline-rows > .discipline {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--plain-face);
+  overflow: hidden;
+}
+.discipline-rows > .discipline:last-child { border-bottom: 1px solid var(--line-soft); }
+.discipline-rows > .discipline:has(.discipline-pick input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.discipline-rows .discipline-pick {
+  position: relative;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 14px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.discipline-rows .discipline-pick input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.discipline-rows .discipline-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: -2px; border-radius: 16px; }
+.discipline-rows .discipline-pick .ico { width: 22px; height: 22px; }
+.discipline-rows .discipline-pick-name { flex: 1 1 0; min-width: 0; }
+.discipline-rows .discipline-pick-tick { flex: 0 0 24px; width: 24px; height: 24px; border: 1.5px solid var(--line); border-radius: 50%; }
+.discipline-rows .discipline-pick:has(input:checked) .discipline-pick-tick {
+  border: 0;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+.discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
+.discipline-rows .discipline-body { padding: 0 14px 14px; }
+.discipline-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#disciplines .discipline-target {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 2px 2px;
+  border-radius: 14px;
+  background: var(--field);
+}
+#disciplines .discipline-target > .discipline-unit {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  color: var(--ink-2);
+}
+/* Le colonne dei bottoni da 34 e i bersagli da 44 che ne escono di cinque per lato, nel margine del riquadro: con due 44
+   pieni a 360 al numero restavano 36 punti, e «13,5» si tagliava. */
+#disciplines .discipline-target .goal-stepper { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 0; }
+#disciplines .discipline-target .goal-stepper > .goal-step { margin: 0 -5px; }
+/* Il numero in mezzo, senza scatola: la scatola e' il riquadro. Si scrive anche a mano, come prima. */
+#disciplines .discipline-target .goal-stepper > input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 750;
+  -moz-appearance: textfield;
+}
+#disciplines .discipline-target .goal-stepper > input::-webkit-inner-spin-button,
+#disciplines .discipline-target .goal-stepper > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* «I tuoi obiettivi» dopo un filo, in minuscolo, e a destra quelli scelti: la piega chiusa dice cosa c'e' dentro. */
+.discipline-rows .goal-fold { margin-top: 12px; border-top: 1px solid var(--line-soft); }
+.discipline-rows .goal-fold > summary {
+  justify-content: flex-start;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.goal-fold-chosen {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mut);
+}
+.goal-fold-chosen > span + span::before { content: ", "; }
 /* Il peso target sotto le tessere, a tutta larghezza e non rientrato sotto il testo di una casella che non c'e' piu'. */
 #goals-weight .goal-target-weight { margin-left: 0; }
 /* Il numero grande in mezzo, con − e + di mezzo chilo ai lati (mock A). Senza script i due bottoni non fanno niente, e
    non si disegnano: resta il campo, largo quanto la fila. */
-.goal-stepper { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; gap: 10px; }
-.goal-stepper > .btn.goal-step { display: grid; place-items: center; width: 52px; min-width: 52px; height: 52px; min-height: 52px; margin: 0; padding: 0; border-radius: 16px; color: var(--accent-text); }
-.goal-step .ico { display: block; width: 20px; height: 20px; }
+/* I due bottoni sono tessere da 27 su un bersaglio da 44, come le X (24/10 sera, Luca: «tendini bottoni - + più piccola 27
+   px come i bottoni x»): erano bottoni da 52. Il segno nell'accento, come condividi: portano il numero, non cancellano. */
+.goal-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; }
 .goal-step-value { position: relative; display: block; }
 .goal-step-value > input[type="text"] {
   width: 100%;
@@ -8514,8 +8620,9 @@ input, select, textarea { color-scheme: inherit; }
 }
 .goal-step-value > .goal-unit { position: absolute; right: 16px; top: 50%; translate: 0 -50%; margin: 0; pointer-events: none; }
 @media (scripting: none) {
-  .goal-stepper { grid-template-columns: minmax(0, 1fr); }
-  .goal-stepper > .btn.goal-step { display: none; }
+  .goal-stepper,
+  #disciplines .discipline-target .goal-stepper { grid-template-columns: minmax(0, 1fr); }
+  .goal-stepper > .goal-step { display: none; }
 }
 /* «Salva obiettivi» fuori da una carta sua (mock A): il bottone a tutta larghezza, sotto la carta del peso. */
 .goals-save { margin: 16px 0 0; }
@@ -10791,8 +10898,8 @@ body.is-dragging-session * {
   non va bene qui, dove l'etichetta e' il titolo. Veniva fuori "TOCCA PER MODIFICARE ^ Cosa
   alleni?": la riga letta al contrario, ammucchiata a destra e addosso al paragrafo sotto.
 
-  Qui l'ordine e' quello di una intestazione - titolo a sinistra, suggerimento e freccia all'altro
-  capo - ed e' dichiarato invece che lasciato al markup, perche' nel markup la freccia viene per
+  Qui l'ordine e' quello di una intestazione - titolo a sinistra, la freccia all'altro capo (c'era anche il
+  suggerimento, poi la penna: dal 24/10 nessuno dei due) - ed e' dichiarato invece che lasciato al markup, perche' nel markup la freccia viene per
   prima, dove serve a tutte le altre pieghe.
 
   Valeva anche per la piega «Importa una scheda» della libreria, che il 26/09 e' diventata la terza
@@ -10808,18 +10915,10 @@ body.is-dragging-session * {
   font-weight: 700;
   color: var(--ink);
 }
+/* La freccia in coda al titolo, a destra: dal 24/10 non c'e' piu' la penna a spingerla. */
 .discipline-card > summary .session-detail-mark {
   order: 2;
-}
-.discipline-card > summary .card-fold-count {
-  order: 1;
   margin-left: auto;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
 }
 
 /* ---------- the week, as seven columns ----------
@@ -11705,11 +11804,10 @@ body.is-dragging-session * {
    deve essere uguale allo spazio che separa i tre bottoni che vedi sotto» (Luca, 27/09). */
 .record-tile.event-row > .record-open { position: relative; padding-right: calc(62px + var(--destructive-gap)); }
 
-/* La riga si apre sotto se stessa - la correzione, "com'e' andata" - a tutta larghezza: e' la riga
-   che si apre, non una seconda tessera accanto. Il margine che la tessera non ha piu' lo portano
-   loro. */
+/* La riga si apre sotto se stessa - "com'e' andata", da «Com'e' andata?» sulla home - a tutta larghezza: e' la
+   riga che si apre, non una seconda tessera accanto. Il margine che la tessera non ha piu' lo porta lui. La correzione
+   non si apre piu' qui dal 24/10: e' il foglio dal basso (athlete-events :: eventEditSheet). */
 .event-row { flex-wrap: wrap; }
-.event-row > .event-edit,
 .event-row > .result-entry { flex: 1 0 calc(100% - 24px); margin: 0 12px 12px; }
 
 /* Una data gia' passata resta, spenta: quello che e' successo non sparisce - una gara di domenica
@@ -11771,8 +11869,7 @@ body.is-dragging-session * {
   font-size: 0;
 }
 .event-row-edit::before,
-.memory-row-edit::before,
-.discipline-edit::before {
+.memory-row-edit::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -11785,8 +11882,7 @@ body.is-dragging-session * {
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
 }
 .event-row-edit::after,
-.memory-row-edit::after,
-.discipline-edit::after {
+.memory-row-edit::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -11797,6 +11893,12 @@ body.is-dragging-session * {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13v5.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2H11'/%3E%3Cpath d='M18.4 3.2 20.8 5.6 11.5 14.9 8.6 15.4 9.1 12.5Z'/%3E%3Cpath d='M9.1 12.5 11.5 14.9'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13v5.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2H11'/%3E%3Cpath d='M18.4 3.2 20.8 5.6 11.5 14.9 8.6 15.4 9.1 12.5Z'/%3E%3Cpath d='M9.1 12.5 11.5 14.9'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* LA PENNA A NOVE PUNTI DALLA X (24/10, Luca: «avvicina i bottoni modifica e elimina come fatto per lo storico», mock A):
+   fra le due tessere passavano 27 punti, i dieci di --destructive-gap fra i bersagli e i diciassette attorno alle tessere.
+   Tessera e segno si spostano di diciotto verso la X; il bersaglio resta dov'e', dentro al collegamento che e' tutta la
+   riga. La gara della home ha le sue due pastiglie e non si sposta (sotto, .next-workout). */
+.record-tile.event-row .event-row-edit::before,
+.record-tile.event-row .event-row-edit::after { translate: 18px 0; }
 .event-row-time { color: var(--ink); font-weight: 700; }
 /* SULLO STORICO DELLE GARE il tipo viene per primo e sempre (*"tag sopra gara o test in piccolo"*: li'
    si mescolano), e quanto e' passato dopo: il punto passa su quel pezzo, che e' quello che cede per
@@ -12938,7 +13040,8 @@ h3.session-exercise-name {
    filo sopra che dice dove finisce il risultato e comincia la gara. Nella riga di una gara la piega
    va a capo sotto la riga, a tutta larghezza (.event-row, piu' su). */
 .record-sheet-body > .event-edit,
-.event-step > .event-more {
+.event-step > .event-more,
+.event-sheet-form > .event-more {
   justify-self: stretch;
   margin-top: 18px;
   border-top: 1px solid var(--line);
@@ -12947,13 +13050,18 @@ h3.session-exercise-name {
    una voce in un angolo di carta e sbagliato per il titolo di una sezione. Vale anche per «Altri
    dettagli» nel foglio delle date, che e' la stessa cosa: una sezione del foglio che si apre. */
 .record-sheet-body > .event-edit > summary,
-.event-step > .event-more > summary {
+.event-step > .event-more > summary,
+.event-sheet-form > .event-more > summary {
   justify-content: space-between;
   text-align: left;
 }
 .event-edit[open] { margin-top: 6px; }
 .event-drop { margin-top: 6px; }
 .event-drop .link-button { font-size: 12px; }
+/* Nel foglio che corregge (24/10, mock B) «Togli» sta in fondo, al centro, sotto ai campi e a «Com'e' andata?». */
+.event-edit-sheet .event-drop { margin-top: 18px; text-align: center; }
+.event-edit-sheet .event-drop .link-button { font-size: 14px; }
+.event-edit-sheet .record-sheet-body > .result-entry { margin-top: 18px; border-top: 1px solid var(--line); }
 
 /* ---------- il programma di preparazione ----------
 
@@ -13991,8 +14099,10 @@ a.orb-x::before,
 */
 button.orb-x.history-share,
 button.orb-x.session-share,
+button.orb-x.goal-step,
 button.orb-x.history-share:hover,
-button.orb-x.session-share:hover {
+button.orb-x.session-share:hover,
+button.orb-x.goal-step:hover {
   color: var(--accent-text);
 }
 
@@ -16695,17 +16805,6 @@ label.error-page-menu {
    quasi quadrata. Era uno scatto di corsa, come la tessera accanto. */
 .tile-burn::before { background-image: url('/img/home/condizione-bicipiti.webp'); }
 
-/* «Cosa alleni?»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
-   «Modifica» sulle date - disegno e pittura sono nelle regole di .event-row-edit::before/::after. Qui
-   solo il posto: 44 di bersaglio in coda al titolo, prima della freccia della piega. */
-.discipline-card > summary .discipline-edit {
-  position: relative;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  font-size: 0;
-  letter-spacing: 0;
-}
 
 /* «di cui 232 attive» sotto le calorie totali della carta dell'ultima sessione (28/09): piccola e grigia,
    come la riga sotto un numero di una casella - e' una precisazione del numero, non un secondo numero. */
@@ -17411,8 +17510,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   width: 100%;
   height: 100%;
   border-radius: 14px;
+  translate: none;
 }
-.next-workout .record-tile.event-row .event-row-edit::after { width: 18px; height: 18px; }
+.next-workout .record-tile.event-row .event-row-edit::after { width: 18px; height: 18px; translate: none; }
 
 /* I due comandi in fondo: due tessere, il segno in un quadrato, la piccola etichetta e la frase. */
 .next-commands > div.manual-entry { margin: 0; border: 0; background: none; }
@@ -17731,7 +17831,8 @@ h2.home-heading {
    Pezzi di casa e poche regole loro: le righe sono .record-tile, le scelte .programme-pill e .programme-goal, i fogli
    .checkin-dialog. Qui solo come stanno insieme. Il mock e' «Hybrx, eventi e piani». */
 .plans-page .programme-add { display: block; width: 100%; margin: 0 0 14px; text-align: center; }
-.programme-to-plans { display: block; margin: 0 0 14px; text-align: center; }
+/* Sedici punti sopra (24/10, mock A): toccava la carta delle gare, zero punti fra le due. */
+.programme-to-plans { display: block; margin: 16px 0 14px; text-align: center; }
 .plans-cap { margin: -6px 0 14px; }
 
 /* Il modulo: una colonna, le parti che lo script nasconde spariscono davvero (una parte flex con

@@ -108,13 +108,79 @@ class TheGoalsPageTest {
         List<Cascade.El> box = new java.util.ArrayList<>(pick);
         box.add(Cascade.El.of("input"));
         List<Cascade.El> step = Cascade.chain("html", "body", "main.app-shell", "form", "div#goals-weight.card",
-                "span.goal-target.goal-target-weight", "span.goal-stepper", "button.btn.btn-secondary.goal-step");
+                "span.goal-target.goal-target-weight", "span.goal-stepper", "button.orb-x.goal-step");
         Cascade.Context phone = Cascade.Context.PHONE;
         assertThat(css.winner(list, "grid-template-columns", phone).value()).isEqualTo("repeat(2, minmax(0, 1fr))");
         assertThat(css.winner(list, "grid-auto-rows", phone).value()).isEqualTo("1fr");
         assertThat(css.winner(pick, "position", phone).value()).isEqualTo("relative");
         assertThat(css.winner(box, "opacity", phone).value()).isEqualTo("0");
         assertThat(css.winner(step, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT).value()).isEqualTo("none");
-        assertThat(css.winner(step, "display", phone).value()).isEqualTo("grid");
+        assertThat(css.winner(step, "display", phone).value()).isEqualTo("inline-grid");
+    }
+
+    /**
+     * «Cosa alleni?» a tessere (24/10, Luca: <i>«Fammi mock per migliorare cosa alleni»</i>, dai mock la B, e sopra:
+     * <i>«Togli icona modifica in alto a destra e tendini bottoni - + più piccola 27 px come i bottoni x»</i>, e sulla prima
+     * versione, che aveva la tessera della configurazione guidata: <i>«Deve essere uguale a questo»</i>). La riga e' una
+     * carta: l'icona, il nome e il cerchio della spunta; aperta, le sedute e i km fra − e +, e «I tuoi obiettivi» con
+     * quelli scelti a destra.
+     */
+    @Test
+    @DisplayName("«Cosa alleni?»: righe-carta con la spunta, − e +, gli obiettivi scelti nella piega chiusa, nessuna penna")
+    void theDisciplinesAreTiles() {
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
+        String section = TemplatePages.element(page, "id=\"disciplines\"");
+
+        assertThat(section).contains("class=\"discipline-list discipline-rows\"");
+        assertThat(TemplatePages.element(section, "<summary")).as("la penna non c'e' piu'")
+                .doesNotContain("discipline-edit").doesNotContain("card-fold-count");
+        java.util.regex.Matcher row = java.util.regex.Pattern.compile("(?s)<li class=\"discipline\">(.*?)</li>\\s*(?=<li class=\"discipline\">|</ul>\\s*</details>)").matcher(section);
+        int rows = 0;
+        while (row.find()) {
+            rows++;
+            String li = row.group(1);
+            assertThat(TemplatePages.element(li, "class=\"discipline-pick\"")).contains("type=\"checkbox\"")
+                    .contains("class=\"discipline-pick-name\"").contains("class=\"discipline-pick-tick\"");
+            String body = TemplatePages.element(li, "class=\"discipline-body\"");
+            String sessions = TemplatePages.element(body, "class=\"goal-stepper\"");
+            assertThat(sessions).as("le sedute fra − e +").contains("data-goal-step=\"-1\"").contains("data-goal-step=\"1\"")
+                    .contains("weeklySessions").contains("aria-label=\"Una seduta in meno\"");
+        }
+        assertThat(rows).as("le discipline ci sono").isGreaterThanOrEqualTo(5);
+        assertThat(section.split("aria-label=\"Un chilometro in più\"", -1).length - 1).as("i km dove li chiede: corsa, trail e le altre")
+                .isGreaterThanOrEqualTo(2);
+        String chosen = TemplatePages.element(TemplatePages.element(section, "class=\"goal-fold\""), "class=\"goal-fold-chosen\"");
+        assertThat(chosen).as("la piega chiusa dice quali sono scelti, o che non ce n'e'").isNotEmpty()
+                .containsPattern("<span>[^<]+</span>");
+    }
+
+    /** La carta scelta ha il bordo dell'accento, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */
+    @Test
+    @DisplayName("scelta, la carta ha il bordo dell'accento; spenta, i campi non si vedono")
+    void theChosenCardIsAccented() throws java.io.IOException {
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).containsPattern("\\.discipline-rows > \\.discipline:has\\(\\.discipline-pick input:checked\\) \\{\\s*border-color: var\\(--accent\\);")
+                .contains(".discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }");
+    }
+
+    /** I − e + sono tessere da 27, il segno nell'accento; e la freccia della piega torna in fondo al titolo. */
+    @Test
+    @DisplayName("i − e + da 27 nell'accento, e la freccia di «Cosa alleni?» a destra")
+    void theStepsAreTwentySeven() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> weight = Cascade.chain("html", "body", "main.app-shell", "form", "div#goals-weight.card",
+                "span.goal-target.goal-target-weight", "span.goal-stepper", "button.orb-x.goal-step");
+        List<Cascade.El> sessions = Cascade.chain("html", "body", "main.app-shell", "form",
+                "details#disciplines.card.card-fold.discipline-card", "ul.discipline-list.discipline-rows", "li.discipline",
+                "div.discipline-body", "div.discipline-steps", "span.discipline-target", "span.goal-stepper", "button.orb-x.goal-step");
+        for (List<Cascade.El> step : List.of(weight, sessions)) {
+            assertThat(Cascade.px(css.winner(step, "width", Cascade.Context.PHONE, "::before"))).isEqualTo(27);
+            assertThat(Cascade.px(css.winner(step, "width", Cascade.Context.PHONE))).as("il bersaglio").isEqualTo(44);
+            assertThat(css.winner(step, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
+        }
+        List<Cascade.El> mark = Cascade.chain("html", "body", "main.app-shell", "form",
+                "details#disciplines.card.card-fold.discipline-card", "summary", "span.session-detail-mark");
+        assertThat(css.winner(mark, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("auto");
     }
 }

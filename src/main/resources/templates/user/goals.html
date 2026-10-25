@@ -63,14 +63,8 @@
             <summary>
                 <span class="session-detail-mark" aria-hidden="true"></span>
                 <span th:text="#{field.disciplines}">What do you train?</span>
-                <!--/* What is inside, on the closed row. A fold whose closed state says only its own
-                     name is a fold nobody opens: this is the line that reminds the athlete the
-                     answer is theirs to change. */-->
-                <!--/* Dal 28/09 e' la tessera con la penna, come «Modifica» sulle date e sulle note (Luca:
-                     «la scritta tocca per modificare deve essere correttamente sostituita con
-                     l'apposita icona e il bottone con le sue logiche di spessore, gradiente,
-                     bombature»). La parola resta, a corpo zero, per chi legge con lo schermo. */-->
-                <span class="card-fold-count discipline-edit" th:text="#{goals.disciplines.summary}">edit</span>
+                <!--/* Senza la penna dal 24/10 (Luca, cerchiandola: «Togli icona modifica in alto a destra»): la piega
+                     ha gia' la sua freccia, e la penna era un secondo comando che faceva la stessa cosa. */-->
             </summary>
 
             <p class="muted" th:text="#{goals.disciplinesHint}">
@@ -86,7 +80,7 @@
                 <span class="field-req" aria-hidden="true">*</span>
                 <span th:text="#{goals.disciplines.required}">Pick at least one.</span>
             </p>
-            <ul class="discipline-list">
+            <ul class="discipline-list discipline-rows">
                 <!--/*
                   Le discipline: corsa, palestra, camminata, trail, nuoto, e dal 03/10 Hyrox, OCR e CrossFit con il
                   loro obiettivo nella tendina (prima erano righe a parte). Ognuna con quante
@@ -98,74 +92,115 @@
                          sezione di selezione delle attivita' che utente allena e obiettivi". Cinque
                          righe di testo si scorrono leggendole; con le sagome accanto si trova quella
                          che si cerca senza leggere. */-->
+                    <!--/* LA RIGA E' UNA CARTA (24/10, mock B di Luca, «Anche questo piu mobile friendly», e dopo:
+                         «Deve essere uguale a questo»): in testa l'icona, il nome e il cerchio della spunta, che e'
+                         l'etichetta intera; scelta, la carta prende il bordo dell'accento e si apre sulle sedute, i
+                         km e i suoi obiettivi. Una non scelta e' una riga sola: prima ogni disciplina portava i suoi
+                         campi vuoti anche spenta, nove discipline per 1.669 punti a 360. Non e' la tessera della
+                         configurazione guidata, che ha la carta staccata sotto e la spunta senza cerchio. */-->
                     <label class="discipline-pick">
                         <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
                         <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
                         <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>
-                        <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                        <span class="discipline-pick-name" th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                        <span class="discipline-pick-tick" aria-hidden="true"></span>
                     </label>
 
-                    <!--/*
-                      Sessions for every sport, kilometres only where they mean something.
+                    <div class="discipline-body">
+                        <!--/*
+                          Sessions for every sport, kilometres only where they mean something.
 
-                      It used to be one or the other: kilometres for the distance sports, sessions
-                      for the rest. Which meant a runner who had written "15 km a week" had declared
-                      no sessions at all, and the dashboard's percentage - which counts sessions -
-                      silently left their running out of both the numerator and the denominator. An
-                      athlete training six times a week saw "0% of the 3 sessions you set yourself"
-                      and was counted as doing nothing.
+                          It used to be one or the other: kilometres for the distance sports, sessions
+                          for the rest. Which meant a runner who had written "15 km a week" had declared
+                          no sessions at all, and the dashboard's percentage - which counts sessions -
+                          silently left their running out of both the numerator and the denominator. An
+                          athlete training six times a week saw "0% of the 3 sessions you set yourself"
+                          and was counted as doing nothing.
 
-                      So sessions are asked of everyone, because a week is a number of sessions
-                      whatever the sport, and distance is the extra a runner or a trail runner adds.
-                    */-->
-                    <span class="discipline-target">
-                        <input type="number" step="1" min="0" max="21"
-                               th:field="*{disciplines[__${i.index}__].weeklySessions}"
-                               th:attr="aria-label=#{field.weeklySessions}">
-                        <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
-                    </span>
-                    <!--/* I chilometri solo su corsa e trail: nessuno si da' un totale settimanale
-                         di camminata. */-->
-                    <!--/* Di testo, con la virgola (26/09, taglio 6): era type="number", e in
-                         Chromium italiano «12,5» diventava 125, valido, salvato in silenzio. Senza
-                         pattern di proposito: sta dentro una piega chiusa, dove un campo che il
-                         browser rifiuta non si puo' nemmeno segnalare. Lo rifiuta il server
-                         (DisciplineChoice.unreadableKm), che riapre la piega con il testo scritto. Il
-                         nome e l'id scritti a mano e non th:field: th:field scrive il valore con il
-                         punto e gli zeri («12.50»). */-->
-                    <span class="discipline-target" th:if="${row.weeklyKmAsked}">
-                        <input type="text" inputmode="decimal" autocomplete="off"
-                               th:name="|disciplines[${i.index}].weeklyKm|"
-                               th:id="|disciplines${i.index}.weeklyKm|"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).WEEKLY_KM}"
-                               th:value="${goalsTyped != null and goalsTyped.containsKey(row.sport)
-                                         ? goalsTyped.get(row.sport)
-                                         : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
-                               th:attr="aria-label=#{field.weeklyKm}">
-                        <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
-                    </span>
+                          So sessions are asked of everyone, because a week is a number of sessions
+                          whatever the sport, and distance is the extra a runner or a trail runner adds.
+                        */-->
+                        <div class="discipline-steps">
+                        <!--/* Con − e + (24/10, mock B): tessere da 27 come le X (Luca: «più piccola 27 px come i bottoni
+                             x»), e il campo resta quello di prima, che si scrive anche a mano. Senza script non ci sono. */-->
+                        <span class="discipline-target">
+                            <span class="discipline-unit" th:text="#{field.weeklySessions}">Sessions a week</span>
+                            <span class="goal-stepper" data-step-round="1" data-step-from="0">
+                            <button class="orb-x goal-step" type="button" data-goal-step="-1"
+                                    th:attr="aria-label=#{goals.discipline.sessions.less}">
+                                <span th:replace="~{fragments/icons :: icon('minus')}"></span>
+                            </button>
+                            <input type="number" step="1" min="0" max="21"
+                                   th:field="*{disciplines[__${i.index}__].weeklySessions}"
+                                   th:attr="aria-label=#{field.weeklySessions}">
+                            <button class="orb-x goal-step" type="button" data-goal-step="1"
+                                    th:attr="aria-label=#{goals.discipline.sessions.more}">
+                                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                            </button>
+                            </span>
+                        </span>
+                        <!--/* I chilometri solo su corsa e trail: nessuno si da' un totale settimanale
+                             di camminata. */-->
+                        <!--/* Di testo, con la virgola (26/09, taglio 6): era type="number", e in
+                             Chromium italiano «12,5» diventava 125, valido, salvato in silenzio. Senza
+                             pattern di proposito: sta dentro una piega chiusa, dove un campo che il
+                             browser rifiuta non si puo' nemmeno segnalare. Lo rifiuta il server
+                             (DisciplineChoice.unreadableKm), che riapre la piega con il testo scritto. Il
+                             nome e l'id scritti a mano e non th:field: th:field scrive il valore con il
+                             punto e gli zeri («12.50»). */-->
+                        <span class="discipline-target" th:if="${row.weeklyKmAsked}">
+                            <span class="discipline-unit" th:text="#{goals.discipline.km}">Km a week</span>
+                            <span class="goal-stepper" data-step-round="0.5" data-step-from="0">
+                            <button class="orb-x goal-step" type="button" data-goal-step="-1"
+                                    th:attr="aria-label=#{goals.discipline.km.less}">
+                                <span th:replace="~{fragments/icons :: icon('minus')}"></span>
+                            </button>
+                            <input type="text" inputmode="decimal" autocomplete="off"
+                                   th:name="|disciplines[${i.index}].weeklyKm|"
+                                   th:id="|disciplines${i.index}.weeklyKm|"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).WEEKLY_KM}"
+                                   th:value="${goalsTyped != null and goalsTyped.containsKey(row.sport)
+                                             ? goalsTyped.get(row.sport)
+                                             : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
+                                   th:attr="aria-label=#{field.weeklyKm}">
+                            <button class="orb-x goal-step" type="button" data-goal-step="1"
+                                    th:attr="aria-label=#{goals.discipline.km.more}">
+                                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                            </button>
+                            </span>
+                        </span>
 
-                    <!--/*
-                      "I tuoi obiettivi": la tendina della disciplina, con dentro esattamente le
-                      caselle che prima erano una carta a se' piu' in basso. Chiesto cosi' - "lascia
-                      visualizzazione esattamente così come è ora, semplicemente ingloba le sue
-                      sezioni" - e le sezioni sono infatti le stesse, spostate e non riscritte.
+                        </div>
+                        <!--/*
+                          "I tuoi obiettivi": la tendina della disciplina, con dentro esattamente le
+                          caselle che prima erano una carta a se' piu' in basso. Chiesto cosi' - "lascia
+                          visualizzazione esattamente così come è ora, semplicemente ingloba le sue
+                          sezioni" - e le sezioni sono infatti le stesse, spostate e non riscritte.
 
-                      Solo dove ce ne sono: la camminata e il trail non hanno un obiettivo oltre a
-                      farli, e una tendina vuota sotto una casella promette qualcosa che non c'e'.
-                    */-->
-                    <details class="goal-fold" th:if="${row.hasGoals}">
-                        <summary>
-                            <span th:text="#{goals.yourGoals}">Your goals</span>
-                            <span class="session-detail-mark" aria-hidden="true"></span>
-                        </summary>
-                        <ul class="goal-list">
-                            <th:block th:each="goal, g : *{goals}"
-                                      th:if="${goal.discipline == row.sport}">
-                                <th:block th:replace="~{fragments/goal-row :: row(${goal}, ${g.index})}"></th:block>
-                            </th:block>
-                        </ul>
-                    </details>
+                          Solo dove ce ne sono: la camminata e il trail non hanno un obiettivo oltre a
+                          farli, e una tendina vuota sotto una casella promette qualcosa che non c'e'.
+                        */-->
+                        <!--/* In testa, a destra, quelli scelti (mock B): la piega chiusa dice cosa c'e' dentro, e
+                             senza aprirla si sa se c'e' qualcosa da guardare. Quelli salvati: la riga non segue le
+                             caselle mentre si spuntano. */-->
+                        <details class="goal-fold" th:if="${row.hasGoals}"
+                                 th:with="chosen=${form.goals.?[discipline == '__${row.sport}__' and selected]}">
+                            <summary>
+                                <span th:text="#{goals.yourGoals}">Your goals</span>
+                                <span class="goal-fold-chosen">
+                                    <span th:each="g : ${chosen}" th:text="#{'goals.goal.' + ${g.messageSuffix}}">Mezza maratona</span>
+                                    <span th:if="${chosen.isEmpty()}" th:text="#{goals.yourGoals.none}">None chosen</span>
+                                </span>
+                                <span class="session-detail-mark" aria-hidden="true"></span>
+                            </summary>
+                            <ul class="goal-list">
+                                <th:block th:each="goal, g : *{goals}"
+                                          th:if="${goal.discipline == row.sport}">
+                                    <th:block th:replace="~{fragments/goal-row :: row(${goal}, ${g.index})}"></th:block>
+                                </th:block>
+                            </ul>
+                        </details>
+                    </div>
                 </li>
 
             </ul>
@@ -217,9 +252,10 @@
                      dopo un rifiuto torna quello che era stato scritto. */-->
                 <!--/* Il numero grande in mezzo, con − e + di mezzo chilo (24/10, mock A): il campo resta di testo e si
                      scrive come prima; i due bottoni lo cambiano con lo script (app.js, «Il peso target con − e +»),
-                     partendo dal peso di adesso se e' vuoto, e senza script non ci sono. */-->
-                <span class="goal-stepper" th:attr="data-step-from=${targetStepFrom}">
-                <button class="btn btn-secondary goal-step" type="button" data-goal-step="-0.5"
+                     partendo dal peso di adesso se e' vuoto, e senza script non ci sono. Tessere da 27 come le X dal
+                     24/10 sera (Luca: «tendini bottoni - + più piccola 27 px»): erano bottoni da 52. */-->
+                <span class="goal-stepper" data-step-round="0.5" th:attr="data-step-from=${targetStepFrom}">
+                <button class="orb-x goal-step" type="button" data-goal-step="-0.5"
                         th:attr="aria-label=#{goals.targetWeight.less}">
                     <span th:replace="~{fragments/icons :: icon('minus')}"></span>
                 </button>
@@ -235,7 +271,7 @@
                        th:attr="placeholder=#{goals.targetWeight.placeholder}">
                 <span class="goal-unit">kg</span>
                 </span>
-                <button class="btn btn-secondary goal-step" type="button" data-goal-step="0.5"
+                <button class="orb-x goal-step" type="button" data-goal-step="0.5"
                         th:attr="aria-label=#{goals.targetWeight.more}">
                     <span th:replace="~{fragments/icons :: icon('plus')}"></span>
                 </button>

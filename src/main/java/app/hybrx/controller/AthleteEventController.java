@@ -174,8 +174,8 @@ public class AthleteEventController {
      *
      * <p><b>Un rifiuto dallo storico torna nel foglio di quella gara</b>, con la piega della correzione
      * aperta e la frase dentro ({@code raceError}): apriva il foglio d'aggiunta con una frase che non
-     * parlava di lui (taglio 8, D1). Da «Gare, eventi e obiettivi» cade ancora nel foglio d'aggiunta:
-     * è la voce di DA-FARE §23. Una gara che non c'è più lo dice sotto la testata ({@link #gone}).
+     * parlava di lui (taglio 8, D1). Da «Gare, eventi e obiettivi», dal 24/10, nel foglio che corregge
+     * quella data. Una gara che non c'è più lo dice sotto la testata ({@link #gone}).
      */
     @PostMapping("/events/{eventId}")
     public String edit(@PathVariable UUID eventId,
@@ -210,18 +210,19 @@ public class AthleteEventController {
 
     /**
      * Una correzione respinta. Dallo storico riapre il foglio di quella gara con la piega della
-     * correzione e la frase; da «Gare, eventi e obiettivi» la frase va nel foglio d'aggiunta, come prima
-     * (la voce di DA-FARE §23: la piega della riga non ha ancora un posto per lei).
+     * correzione e la frase; da «Gare, eventi e obiettivi», dal 24/10, il foglio che corregge quella data
+     * (athlete-events :: eventEditSheet), con la frase in cima. Prima la frase andava nel foglio
+     * d'aggiunta, che non parlava di quella gara: la piega della riga non aveva un posto per lei.
      */
     private static String editRefused(UUID eventId, String why, String from, int page,
             RedirectAttributes redirect) {
+        redirect.addFlashAttribute("raceError", why);
+        redirect.addFlashAttribute("eventEditing", eventId);
         if ("storico".equals(from)) {
-            redirect.addFlashAttribute("raceError", why);
-            redirect.addFlashAttribute("eventEditing", eventId);
             return "redirect:" + raceSheet(eventId, page);
         }
-        redirect.addFlashAttribute("eventError", why);
-        return backTo(from, page);
+        // La home non ha il foglio che corregge: il rifiuto torna dove il foglio c'e'.
+        return backTo("dashboard".equals(from) ? "programma" : from, page);
     }
 
     /**

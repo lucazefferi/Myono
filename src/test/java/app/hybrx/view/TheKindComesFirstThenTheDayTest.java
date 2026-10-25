@@ -27,7 +27,8 @@ import org.junit.jupiter.api.Test;
  * <p><b>Dal 25/09 il tipo viene prima del giorno</b>, ed e' la scelta della pagina C del mock: il tipo
  * cambia cosa se ne fa il coach. Il giorno resta la prima cosa da SCRIVERE, subito sotto. Dal 03/10 il
  * foglio e' un passo solo: le domande del programma stanno in «Nuovo piano», e qui non tornano. Dal 24/10 i tipi sono
- * cinque tessere con la loro sagoma, su una riga («Vorrei cambiare questa schermata per renderlo più mobile friendly»).
+ * cinque tessere con la loro sagoma, su una riga («Vorrei cambiare questa schermata per renderlo più mobile friendly»),
+ * e i campi stanno in un frammento (eventFields) che il foglio che corregge una data usa uguale: gli id li fa idPrefix.
  */
 class TheKindComesFirstThenTheDayTest {
 
@@ -56,8 +57,8 @@ class TheKindComesFirstThenTheDayTest {
         // Dal 24/10 il fieldset ha anche event-kinds (le cinque tessere): si cerca la prima classe.
         int kinds = page.indexOf("<fieldset class=\"programme-kinds ");
         int when = page.indexOf("<fieldset class=\"programme-when\">");
-        int day = page.indexOf("id=\"event-day\"");
-        int name = page.indexOf("id=\"event-title\"");
+        int day = page.indexOf("th:id=\"${idPrefix} + 'day'\"");
+        int name = page.indexOf("th:id=\"${idPrefix} + 'title'\"");
 
         assertThat(kinds).as("il tipo, a tessere").isGreaterThan(0);
         assertThat(when).as("poi il riquadro della data").isGreaterThan(kinds);
@@ -101,7 +102,7 @@ class TheKindComesFirstThenTheDayTest {
 
         assertThat(page)
                 .as("il campo c'è, ed è obbligatorio come la data")
-                .contains("id=\"event-title\" name=\"title\"")
+                .contains("th:id=\"${idPrefix} + 'title'\" name=\"title\"")
                 .contains("th:maxlength=\"${T(app.hybrx.dto.TextLimits).EVENT_TITLE}\" required")
                 .doesNotContain("fromEvent");
     }

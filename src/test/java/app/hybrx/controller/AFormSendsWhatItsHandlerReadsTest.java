@@ -81,6 +81,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                         AthleteEventController.class, "edit"),
                 new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
                         AthleteEventController.class, "add"),
+                // 24/10: la correzione su «Gare, eventi e obiettivi» e' il foglio dal basso, con i campi del foglio d'aggiunta.
+                new Pair("fragments/athlete-events.html", "th:id=\"${formId}\"",
+                        AthleteEventController.class, "edit"),
                 new Pair("training/plan-new.html", "id=\"plan-form\"", PlanBookController.class, "save"),
                 new Pair("training/plan.html", "th:action=\"@{'/piani/' + ${plan.id()} + '/collega'}\"",
                         PlanBookController.class, "link"),
@@ -235,12 +238,22 @@ class AFormSendsWhatItsHandlerReadsTest {
     }
 
     /** Dal {@code <form} che contiene il pezzo al primo {@code </form>}: i moduli non si annidano. */
+    /**
+     * Il modulo con quel pezzo di tag, e dentro i campi del frammento comune che include: dal 24/10 il tipo, il giorno,
+     * il nome e «Altri dettagli» dei due fogli delle date stanno in {@code athlete-events :: eventFields}, e senza
+     * seguirlo questa prova non vedeva piu' nessun campo del foglio d'aggiunta.
+     */
     private static String formAround(String template, String formTag) {
         int at = template.indexOf(formTag);
         assertThat(at).as("il modulo con %s", formTag).isNotNegative();
         int start = template.lastIndexOf("<form", at);
         int end = template.indexOf("</form>", at);
-        return template.substring(start, end);
+        String form = template.substring(start, end);
+        int fields = template.indexOf("th:fragment=\"eventFields(");
+        if (form.contains(":: eventFields(") && fields >= 0) {
+            form += template.substring(fields, template.indexOf("\n</th:block>", fields));
+        }
+        return form;
     }
 
     /** I nomi dei {@code @RequestParam}: quelli dati per esteso, o il nome del parametro. */

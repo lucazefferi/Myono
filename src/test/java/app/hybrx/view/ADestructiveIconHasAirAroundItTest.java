@@ -60,7 +60,7 @@ class ADestructiveIconHasAirAroundItTest {
     @DisplayName("toccata la penna di una gara si stringe la penna, non tutta la riga")
     void thePenIsAnIconOfItsOwn() throws IOException {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
-        assertThat(js).contains(".event-row-edit, .memory-row-edit, .discipline-edit");
+        assertThat(js).contains(".event-row-edit, .memory-row-edit");
     }
 
     @Test
@@ -74,7 +74,7 @@ class ADestructiveIconHasAirAroundItTest {
     @DisplayName("tutte le penne si stringono da sole: quelle a maschera e quelle disegnate come segno")
     void everyPenIsAnIconOfItsOwn() throws IOException {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
-        assertThat(js).contains(".event-row-edit, .memory-row-edit, .discipline-edit")
+        assertThat(js).contains(".event-row-edit, .memory-row-edit")
                 .as("le penne che sono un segno (`icon('edit')`, un svg) sono coperte da `svg`, e quelle sul segno di una riga da `.record-ico`")
                 .contains("var ICON = 'svg, .ico,").contains(".record-ico");
     }

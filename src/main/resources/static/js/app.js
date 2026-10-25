@@ -4532,13 +4532,17 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /*
-  Il peso target con − e + (24/10, mock A di «Obiettivi»: «più mobile friendly»).
+  I − e + di «Obiettivi»: il peso target (24/10, mock A: «più mobile friendly»), e dalla sera le sedute e i km di ogni
+  disciplina (mock B di «Cosa alleni?»).
 
-  Mezzo chilo per tocco, sul campo di testo che resta quello di prima: si puo' sempre scrivere il numero, e il server lo
-  legge con la sua forma (BodyWeightField). Un campo vuoto parte dal peso di adesso (data-step-from, scritto dal server
-  come si legge), e senza nemmeno quello i bottoni non fanno niente: inventare un numero sarebbe un obiettivo che
-  l'atleta non ha dato. Il numero si riscrive con il separatore della pagina - la virgola in italiano - e l'evento
-  «input» accende la barra «Salva» come se l'avesse scritto.
+  Quanto per tocco lo dice il bottone (data-goal-step: mezzo chilo, una seduta, un chilometro), e a quanto si arrotonda
+  la fila (data-step-round: mezzo chilo sul peso e sui km, l'unita' sulle sedute). Il campo resta quello di prima: si
+  puo' sempre scrivere il numero, e il server lo legge con la sua forma. Un campo vuoto parte da data-step-from: zero
+  per le sedute e i km, il peso di adesso per il peso target, scritto dal server come si legge. Senza un peso la fila
+  non lo dice, e allora i bottoni non fanno niente: inventare un peso sarebbe un obiettivo che l'atleta non ha dato. Non scende
+  sotto zero e non passa il max del campo (21 sedute). Il numero si riscrive con il separatore della pagina - la
+  virgola in italiano, ma non in un campo numerico, che la virgola la butta - e l'evento «input» accende la barra
+  «Salva» come se l'avesse scritto.
 */
 (function () {
   'use strict';
@@ -4550,11 +4554,13 @@ window.hybrxSchermoAcceso = (function () {
     var campo = fila && fila.querySelector('input');
     if (!campo) return;
     var scritto = (campo.value || fila.getAttribute('data-step-from') || '').replace(',', '.');
-    var peso = parseFloat(scritto);
-    if (isNaN(peso)) return;
-    peso = Math.max(0, Math.round((peso + parseFloat(bottone.getAttribute('data-goal-step'))) * 2) / 2);
-    var virgola = (document.documentElement.lang || '').indexOf('it') === 0;
-    var testo = peso % 1 === 0 ? String(peso) : peso.toFixed(1);
+    var valore = parseFloat(scritto);
+    if (isNaN(valore)) return;
+    var passo = parseFloat(fila.getAttribute('data-step-round')) || 1;
+    valore = Math.max(0, Math.round((valore + parseFloat(bottone.getAttribute('data-goal-step'))) / passo) * passo);
+    if (campo.max !== '' && !isNaN(parseFloat(campo.max))) valore = Math.min(valore, parseFloat(campo.max));
+    var virgola = campo.type !== 'number' && (document.documentElement.lang || '').indexOf('it') === 0;
+    var testo = valore % 1 === 0 ? String(valore) : valore.toFixed(1);
     campo.value = virgola ? testo.replace('.', ',') : testo;
     campo.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -6655,7 +6661,7 @@ window.hybrxSchermoAcceso = (function () {
   var NEVER_MOVES = '.menu-panel';
   var CLASSES = ['is-tapped', 'is-tapped-icon'];
   var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
-      + '.event-row-edit, .memory-row-edit, .discipline-edit';
+      + '.event-row-edit, .memory-row-edit';
   var ICON_MAX = 64;
   var SAFETY_MS = 800;
   var MIN_GAP_MS = 60;

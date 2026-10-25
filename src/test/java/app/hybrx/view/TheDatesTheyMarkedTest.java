@@ -456,11 +456,16 @@ class TheDatesTheyMarkedTest {
         // trattino e la "e" un confine di parola c'e', quindi \bevent-edit\b si accende dentro a
         // week-next-event-edit esattamente come il contains secco. Il confine giusto e' "niente
         // che faccia parte di un nome di classe", trattino compreso.
+        // Dal 24/10 il modulo e' il foglio dal basso (eventEditSheet, mock B di Luca), aperto dal server e con i valori
+        // della gara: il giorno, il nome, il tipo scelto fra le tessere.
         assertThat(conCorrezione)
-                .as("il modulo c'e', ed e' aperto sulla gara che si sta correggendo")
-                .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
+                .as("il foglio c'e', ed e' aperto sulla gara che si sta correggendo")
+                .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit-sheet(?![-\\w])")
+                .contains(" open=\"open\"").contains("data-sheet-autoopen=\"1\"")
                 .contains("data-event-form")
-                .contains("type=\"date\"");
+                .contains("type=\"date\"").contains("value=\"" + race.eventOn() + "\"")
+                .contains("value=\"Mezza di Verona\"")
+                .containsPattern("value=\"RACE\"[^>]*checked=\"checked\"");
 
         String senza = render("fragments/week-strip", "eventRow", context -> {
             context.setVariable("event", race);
@@ -474,7 +479,7 @@ class TheDatesTheyMarkedTest {
                 // Lo stesso confine di parola del controllo qui sopra, e qui pesa il doppio: un
                 // controllo di ASSENZA scritto sull'attributo intero sarebbe verde il giorno che
                 // la piega prende una seconda classe - cioe' verde su un difetto.
-                .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
+                .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit-sheet(?![-\\w])")
                 .doesNotContain("data-event-form");
     }
 
@@ -569,7 +574,7 @@ class TheDatesTheyMarkedTest {
             context.setVariable("today", TODAY);
         });
         assertThat(conCorrezione)
-                .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
+                .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit-sheet(?![-\\w])")
                 .contains("data-event-form");
     }
 

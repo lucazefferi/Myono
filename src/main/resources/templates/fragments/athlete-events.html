@@ -195,8 +195,7 @@
              POST /events non cerca doppioni, e due tocchi erano due gare uguali (taglio 8, critica al
              piano R8). Senza script il doppio tocco resta: DA-FARE §23. */-->
         <form id="event-sheet-form" th:action="@{/events}" method="post" data-send-once
-              class="programme-setup event-sheet-form" data-event-form data-event-steps
-              th:with="idPrefix='event-', chosenSport=null">
+              class="programme-setup event-sheet-form" data-event-form data-event-steps>
 
             <!--/* Da quale pagina si parte, dove non e' «Gare, eventi e obiettivi»: lo storico. Un valore
                  noto e non un indirizzo - il server traduce (taglio 8, D2). */-->
@@ -205,130 +204,9 @@
             <fieldset class="event-step" data-event-step="1" th:attr="data-step-title=#{event.steps.what}">
                 <legend th:text="#{event.steps.what}">What and when</legend>
 
-                <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach -
-                     i giorni prima di una gara si scaricano, quelli prima di un intervento no - e
-                     un intervento no. Per questo e' la prima domanda.
-                     Pastiglie e non un menu: cinque voci si leggono senza aprire niente. */-->
-                <!--/* Cinque tessere in una fila (24/10, mock B di Luca, «più mobile friendly»): la sagoma sopra e la
-                     parola sotto, tutte in vista a 360 senza scorrere; erano tre pastiglie e due sotto. */-->
-                <fieldset class="programme-kinds event-kinds">
-                    <legend th:text="#{event.field.kind}">What is it</legend>
-                    <label class="programme-pill" th:each="k : ${T(app.hybrx.model.EventKind).values()}">
-                        <input type="radio" name="kind" required data-event-kind th:value="${k.name()}"
-                               th:checked="${k.name() == 'RACE'}">
-                        <span th:replace="~{fragments/icons :: icon(${k.icon()})}"></span>
-                        <span th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</span>
-                    </label>
-                </fieldset>
-
-                <!--/*
-                  ---------- il giorno e il nome, in una scatola sua ----------
-
-                  "Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po'
-                  di piu' altrimenti rischiamo che uno non la inserisca." Il bordo dell'accento dice
-                  "questa parte conta": e' l'unico valore da cui esce tutto il resto, e sbagliarlo non
-                  da' errore, da' una data sbagliata.
-
-                  Il calendario del telefono, non un campo da riempire: <input type="date"> apre il
-                  selettore nativo e manda sempre una data ISO.
-
-                  E IL NOME, obbligatorio: senza, la riga direbbe "GARA" e basta, e fra un mese non si
-                  saprebbe quale. Non di soli spazi (pattern): required li lascia partire,
-                  e il server li rifiutava con una frase sul giorno e sul nome (taglio 8, D1).
-                */-->
-                <!--/* Senza il titolo «La data che fissi» dal 24/10 (mock B): le due etichette bastano, e il titolo era una
-                     riga in piu' a 360. Il giorno resta il primo (Luca, alla domanda: «Il giorno, come avevi deciso»), e
-                     ogni campo porta la sua sagoma, il calendario e la bandiera. */-->
-                <fieldset class="programme-when">
-                    <label for="event-day" th:text="#{event.field.day}">The day</label>
-                    <span class="event-field">
-                        <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
-                        <input id="event-day" name="eventOn" type="date" required>
-                    </span>
-                    <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
-                    <span class="event-field">
-                        <span th:replace="~{fragments/icons :: icon('race-flag')}"></span>
-                        <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
-                               th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
-                               autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
-                    </span>
-                </fieldset>
-
-                <!--/*
-                  ---------- «Altri dettagli» ----------
-
-                  Tutti facoltativi, ed e' la ragione per cui possono stare in una piega. APERTA NEL
-                  MARKUP e la chiude lo script: la durata ha un tetto, e senza script una piega
-                  chiusa con dentro un campo rifiutato bloccherebbe l'invio senza dire niente. Con lo
-                  script la validazione e' sua, e apre la piega che contiene il campo sbagliato.
-                */-->
-                <details class="card-fold event-more" open data-event-more>
-                    <summary>
-                        <span th:text="#{event.more}">More details</span>
-                        <span class="session-detail-mark" aria-hidden="true"></span>
-                    </summary>
-
-                    <!--/*
-                      LA DISCIPLINA, e solo dove il tipo ne ha una. "Aggiungi un menu solo per gara test
-                      e rientro per selezionare la disciplina cosi' che appaia l'icona nella settimana
-                      rapida": e' il "solo" la parte che conta - obbligare una disciplina su
-                      un'operazione al menisco vorrebbe dire inventarne una, e quella finirebbe
-                      disegnata nella striscia come se ci fosse da allenarsi.
-
-                      SEMPRE NEL MARKUP, mai creata da uno script. app.js la nasconde quando il tipo
-                      scelto non ne ha una, ma senza script resta visibile e funziona: il server ignora
-                      la disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo'
-                      salvarsi.
-                    */-->
-                    <div data-event-sport>
-                        <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
-                        <select name="sport" th:id="${idPrefix} + 'sport'">
-                            <option value="" th:text="#{event.sport.none}">Not one in particular</option>
-                            <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
-                                    th:value="${s.name()}"
-                                    th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
-                                    th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
-                        </select>
-                    </div>
-
-                    <!--/*
-                      L'ORA E LA DURATA, e solo dove il tipo ne ha una: una gara e un test finiscono con
-                      un numero, un intervento no. Stesso "solo" della disciplina: lo script le nasconde
-                      (data-event-timing), e senza script restano visibili e il server non le salva su
-                      un tipo che non le prevede (AthleteEvent.planTiming).
-
-                      SERVONO A SAPERE QUANDO E' FINITA, non quando comincia: e' l'unico modo di
-                      chiedere "com'e' andata" dopo l'arrivo e non mentre si corre. Facoltative tutte e
-                      due, perche' chi segna una gara a sei mesi non sa ancora a che ora parte.
-
-                      UNA DURATA E NON UN'ORA DI ARRIVO: e' quello che l'atleta sa stimare, e non va
-                      corretta se la partenza slitta. Ore e minuti, non "quanti minuti": per una
-                      maratona bisognava fare una moltiplicazione a mente. I secondi no - questa e' una
-                      STIMA, e la colonna che la tiene sono minuti interi.
-
-                      CASELLE DI TESTO con la forma del server (EventDuration): in una numerica «1.0»
-                      nelle ore passava il browser e il server rispondeva con la pagina non trovata
-                      (taglio 8, D11). I minuti fino a 1440, come prima: stringerli a 59 sarebbe un
-                      rifiuto nuovo che nessuno ha deciso.
-                    */-->
-                    <div data-event-timing>
-                        <label for="event-start" th:text="#{event.field.startsAt}">Start time</label>
-                        <input id="event-start" name="startsAt" type="time">
-
-                        <label for="event-minutes" th:text="#{event.field.expectedMinutes}">How long</label>
-                        <div class="record-hms" th:with="hoursMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
-                                minutesMax=${T(app.hybrx.dto.TextLimits).EVENT_MINUTES},
-                                hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
-                                minutesForm=${T(app.hybrx.dto.EventDuration).MINUTES_PATTERN},
-                                boxSays=#{event.duration.boxes}">
-                            <span th:replace="~{fragments/time-box :: formBox('expectedHours', 'event-hours', #{unit.hours}, null, #{records.field.hours}, ${hoursMax}, ${hoursForm}, ${boxSays})}"></span>
-                            <span th:replace="~{fragments/time-box :: formBox('expectedMinutes', 'event-minutes', #{unit.minutes}, null, #{records.field.minutes}, ${minutesMax}, ${minutesForm}, ${boxSays})}"></span>
-                        </div>
-                    </div>
-
-                    <label for="event-note" th:text="#{event.field.note}">Anything to add? Optional.</label>
-                    <textarea id="event-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"></textarea>
-                </details>
+                <!--/* Il tipo, il giorno, il nome e «Altri dettagli»: lo stesso frammento del foglio che corregge una data
+                     (eventFields, qui sotto), vuoto e con la gara scelta. */-->
+                <th:block th:replace="~{fragments/athlete-events :: eventFields('event-', null)}"></th:block>
 
             </fieldset>
         </form>
@@ -349,11 +227,153 @@
 
 
 <!--/*
+  ---------- il tipo, il giorno, il nome e «Altri dettagli» ----------
+
+  Un frammento per due fogli: quello che fissa una data (eventSheet, vuoto, la gara gia' scelta) e, dal 24/10, quello
+  che la corregge su «Gare, eventi e obiettivi» (eventEditSheet, con i valori della data: mock B di Luca, «il foglio dal
+  basso»). Le stesse tessere e gli stessi campi, cosi' correggere una gara si fa nello stesso posto in cui la si e'
+  fissata. idPrefix tiene distinti gli id dei campi quando sulla pagina ci sono tutti e due.
+
+  FUORI DA OGNI <main>, come gli altri frammenti con parametri di questo file.
+*/-->
+<th:block th:fragment="eventFields(idPrefix, event)"
+          th:with="chosenSport=${event != null ? event.sport() : null},
+                   hoursPart=${event != null ? event.expectedHoursPart() : null},
+                   minutesPart=${event != null ? event.expectedMinutesPart() : null}">
+    <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach -
+         i giorni prima di una gara si scaricano, quelli prima di un intervento no - e
+         un intervento no. Per questo e' la prima domanda.
+         Pastiglie e non un menu: cinque voci si leggono senza aprire niente. */-->
+    <!--/* Cinque tessere in una fila (24/10, mock B di Luca, «più mobile friendly»): la sagoma sopra e la
+         parola sotto, tutte in vista a 360 senza scorrere; erano tre pastiglie e due sotto. */-->
+    <fieldset class="programme-kinds event-kinds">
+        <legend th:text="#{event.field.kind}">What is it</legend>
+        <label class="programme-pill" th:each="k : ${T(app.hybrx.model.EventKind).values()}">
+            <input type="radio" name="kind" required data-event-kind th:value="${k.name()}"
+                   th:checked="${event != null ? (event.kind() != null and event.kind().name() == k.name()) : k.name() == 'RACE'}">
+            <span th:replace="~{fragments/icons :: icon(${k.icon()})}"></span>
+            <span th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</span>
+        </label>
+    </fieldset>
+
+    <!--/*
+      ---------- il giorno e il nome, in una scatola sua ----------
+
+      "Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po'
+      di piu' altrimenti rischiamo che uno non la inserisca." Il bordo dell'accento dice
+      "questa parte conta": e' l'unico valore da cui esce tutto il resto, e sbagliarlo non
+      da' errore, da' una data sbagliata.
+
+      Il calendario del telefono, non un campo da riempire: <input type="date"> apre il
+      selettore nativo e manda sempre una data ISO.
+
+      E IL NOME, obbligatorio: senza, la riga direbbe "GARA" e basta, e fra un mese non si
+      saprebbe quale. Non di soli spazi (pattern): required li lascia partire,
+      e il server li rifiutava con una frase sul giorno e sul nome (taglio 8, D1).
+    */-->
+    <!--/* Senza il titolo «La data che fissi» dal 24/10 (mock B): le due etichette bastano, e il titolo era una
+         riga in piu' a 360. Il giorno resta il primo (Luca, alla domanda: «Il giorno, come avevi deciso»), e
+         ogni campo porta la sua sagoma, il calendario e la bandiera. */-->
+    <fieldset class="programme-when">
+        <label th:for="${idPrefix} + 'day'" th:text="#{event.field.day}">The day</label>
+        <span class="event-field">
+            <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+            <input th:id="${idPrefix} + 'day'" name="eventOn" type="date" required th:value="${event != null ? event.eventOn() : null}">
+        </span>
+        <label th:for="${idPrefix} + 'title'" th:text="#{event.field.title}">What do you call it</label>
+        <span class="event-field">
+            <span th:replace="~{fragments/icons :: icon('race-flag')}"></span>
+            <input th:id="${idPrefix} + 'title'" name="title" th:value="${event != null ? event.title() : null}" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
+                   th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+                   autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
+        </span>
+    </fieldset>
+
+    <!--/*
+      ---------- «Altri dettagli» ----------
+
+      Tutti facoltativi, ed e' la ragione per cui possono stare in una piega. APERTA NEL
+      MARKUP e la chiude lo script: la durata ha un tetto, e senza script una piega
+      chiusa con dentro un campo rifiutato bloccherebbe l'invio senza dire niente. Con lo
+      script la validazione e' sua, e apre la piega che contiene il campo sbagliato.
+    */-->
+    <details class="card-fold event-more" open data-event-more>
+        <summary>
+            <span th:text="#{event.more}">More details</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+
+        <!--/*
+          LA DISCIPLINA, e solo dove il tipo ne ha una. "Aggiungi un menu solo per gara test
+          e rientro per selezionare la disciplina cosi' che appaia l'icona nella settimana
+          rapida": e' il "solo" la parte che conta - obbligare una disciplina su
+          un'operazione al menisco vorrebbe dire inventarne una, e quella finirebbe
+          disegnata nella striscia come se ci fosse da allenarsi.
+
+          SEMPRE NEL MARKUP, mai creata da uno script. app.js la nasconde quando il tipo
+          scelto non ne ha una, ma senza script resta visibile e funziona: il server ignora
+          la disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo'
+          salvarsi.
+        */-->
+        <div data-event-sport>
+            <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
+            <select name="sport" th:id="${idPrefix} + 'sport'">
+                <option value="" th:text="#{event.sport.none}">Not one in particular</option>
+                <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
+                        th:value="${s.name()}"
+                        th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
+                        th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
+            </select>
+        </div>
+
+        <!--/*
+          L'ORA E LA DURATA, e solo dove il tipo ne ha una: una gara e un test finiscono con
+          un numero, un intervento no. Stesso "solo" della disciplina: lo script le nasconde
+          (data-event-timing), e senza script restano visibili e il server non le salva su
+          un tipo che non le prevede (AthleteEvent.planTiming).
+
+          SERVONO A SAPERE QUANDO E' FINITA, non quando comincia: e' l'unico modo di
+          chiedere "com'e' andata" dopo l'arrivo e non mentre si corre. Facoltative tutte e
+          due, perche' chi segna una gara a sei mesi non sa ancora a che ora parte.
+
+          UNA DURATA E NON UN'ORA DI ARRIVO: e' quello che l'atleta sa stimare, e non va
+          corretta se la partenza slitta. Ore e minuti, non "quanti minuti": per una
+          maratona bisognava fare una moltiplicazione a mente. I secondi no - questa e' una
+          STIMA, e la colonna che la tiene sono minuti interi.
+
+          CASELLE DI TESTO con la forma del server (EventDuration): in una numerica «1.0»
+          nelle ore passava il browser e il server rispondeva con la pagina non trovata
+          (taglio 8, D11). I minuti fino a 1440, come prima: stringerli a 59 sarebbe un
+          rifiuto nuovo che nessuno ha deciso.
+        */-->
+        <div data-event-timing>
+            <label th:for="${idPrefix} + 'start'" th:text="#{event.field.startsAt}">Start time</label>
+            <input th:id="${idPrefix} + 'start'" name="startsAt" type="time" th:value="${event != null ? event.startsAt() : null}">
+
+            <label th:for="${idPrefix} + 'minutes'" th:text="#{event.field.expectedMinutes}">How long</label>
+            <div class="record-hms" th:with="hoursMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
+                    minutesMax=${T(app.hybrx.dto.TextLimits).EVENT_MINUTES},
+                    hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
+                    minutesForm=${T(app.hybrx.dto.EventDuration).MINUTES_PATTERN},
+                    boxSays=#{event.duration.boxes}">
+                <span th:replace="~{fragments/time-box :: formBox('expectedHours', ${idPrefix} + 'hours', #{unit.hours}, ${hoursPart}, #{records.field.hours}, ${hoursMax}, ${hoursForm}, ${boxSays})}"></span>
+                <span th:replace="~{fragments/time-box :: formBox('expectedMinutes', ${idPrefix} + 'minutes', #{unit.minutes}, ${minutesPart}, #{records.field.minutes}, ${minutesMax}, ${minutesForm}, ${boxSays})}"></span>
+            </div>
+        </div>
+
+        <label th:for="${idPrefix} + 'note'" th:text="#{event.field.note}">Anything to add? Optional.</label>
+        <textarea th:id="${idPrefix} + 'note'" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"
+      th:text="${event != null ? event.note() : null}"></textarea>
+    </details>
+</th:block>
+
+
+<!--/*
   ---------- il modulo che corregge una data segnata ----------
 
-  Un frammento e non due copie: lo apre la riga della gara (fragments/week-strip :: eventRow) su
-  "Gare, eventi e obiettivi" - anche quando la si tocca sulla home, dal 26/09 - e il foglio di una
-  gara sullo storico: "il box deve essere identico", ed e' identico perche' e' lo stesso.
+  Lo apre il foglio di una gara sullo storico, piegato sotto al risultato. Fino al 24/10 lo apriva
+  anche la riga della gara su «Gare, eventi e obiettivi», dentro alla riga: da allora li' c'e' il
+  foglio dal basso (eventEditSheet, sotto), con gli stessi campi del foglio che fissa una data.
 
   FUORI DA OGNI <main>: un th:fragment con parametri dentro al <main> che una pagina consegna al
   layout viene reso li' dov'e' con i parametri nudi, e la pagina si tronca con stato 200. Qui
@@ -460,20 +480,82 @@
                                 th:text="#{event.save}">Save</button>
                     </form>
 
-                    <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data
-                         tolta per sbaglio si riscrive a mano, ma la si riscrive dopo essersi
-                         accorti, e di una riga sparita da un elenco ci si accorge tardi. */-->
-                    <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
-                          th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
-                          class="event-drop">
-                        <input type="hidden" name="from" th:value="${from}">
-                        <!--/* Sullo storico anche la pagina, come la X della riga: da pagina 2 si tornava
-                             alla prima (verifica col dito del taglio 8, 27/09; E5). */-->
-                        <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
-                        <button class="link-button" type="submit"
-                                th:text="#{event.remove}">Remove</button>
-                    </form>
+                    <th:block th:replace="~{fragments/athlete-events :: eventDrop(${event}, ${from})}"></th:block>
                 </details>
+
+<!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data tolta per sbaglio si riscrive a mano, ma
+     la si riscrive dopo essersi accorti, e di una riga sparita da un elenco ci si accorge tardi. Un frammento: lo
+     portano la piega della correzione (storico) e il foglio che corregge (dal 24/10). */-->
+<form th:fragment="eventDrop(event, from)" th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
+      th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
+      class="event-drop">
+    <input type="hidden" name="from" th:value="${from}">
+    <!--/* Sullo storico anche la pagina, come la X della riga: da pagina 2 si tornava
+         alla prima (verifica col dito del taglio 8, 27/09; E5). */-->
+    <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
+    <button class="link-button" type="submit"
+            th:text="#{event.remove}">Remove</button>
+</form>
+
+<!--/*
+  ---------- il foglio che corregge una data, su «Gare, eventi e obiettivi» ----------
+
+  Dal 24/10 (Luca, sul modulo aperto dentro alla riga: «Fammi mock anche per questo», e dai mock la B): la correzione non
+  si apre piu' dentro alla riga, in una colonna di campi in maiuscolo larga quanto la riga meno il binario, ma nel foglio
+  dal basso di «Fissa una gara o un evento», con le stesse tessere e gli stessi campi (eventFields) e i valori della
+  data. Sotto, «Com'e' andata?» sulle gare e sui test finiti - il posto dove trovarlo un mese dopo e' ancora toccare la
+  riga - e «Togli».
+
+  APERTO DAL SERVER: ci si arriva da «Modifica» (GET /events?edit=..., eventEditing), e il dialogo arriva con open e
+  data-sheet-autoopen, come il foglio d'aggiunta con ?aggiungi. Senza script e' un pannello nel flusso, e la X e' un
+  collegamento alla pagina. Il comando che salva manda il modulo per attributo, dalla barra in fondo al foglio.
+
+  Lo storico delle gare ha il suo foglio, con il risultato aperto e la correzione piegata (history/races.html): la
+  domanda che si fa li' e' «com'e' andata», non «quando e'».
+*/-->
+<dialog th:fragment="eventEditSheet(event, from, done, withResult)" class="checkin-dialog event-edit-sheet"
+        th:id="'event-edit-' + ${event.id()}" open="open" data-sheet-autoopen="1"
+        th:attr="aria-label=${event.title()}"
+        th:with="formId='event-edit-form-' + ${event.id()}">
+    <div class="checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="#{event.edit}">Change</p>
+                <h2 th:text="${event.title()}">Mezza di Verona</h2>
+            </div>
+            <a class="orb-x" data-sheet-close th:href="@{/programma} + '#gare'"
+               th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+
+        <div class="record-sheet-body">
+            <!--/* Una correzione respinta: la frase in cima, e il foglio di nuovo aperto su questa data. */-->
+            <p class="alert alert-error" role="alert" data-arrive-here th:if="${raceError != null}"
+               th:text="#{${raceError}}">Something needs changing.</p>
+            <form th:id="${formId}" th:action="@{'/events/' + ${event.id()}}" method="post" data-send-once
+                  class="programme-setup event-sheet-form" data-event-form>
+                <input type="hidden" name="from" th:value="${from}">
+                <!--/* La pagina, come la piega della correzione: oggi il foglio si apre solo su «Gare, eventi e
+                     obiettivi», ma da qualunque elenco a pagine si deve tornare alla stessa pagina (E5). */-->
+                <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
+                <th:block th:replace="~{fragments/athlete-events :: eventFields('edit-' + ${event.id()} + '-', ${event})}"></th:block>
+            </form>
+            <th:block th:if="${withResult}">
+                <th:block th:replace="~{fragments/athlete-events :: resultForm(${event}, ${done}, ${from})}"></th:block>
+            </th:block>
+            <th:block th:replace="~{fragments/athlete-events :: eventDrop(${event}, ${from})}"></th:block>
+        </div>
+
+        <div class="checkin-save-row event-sheet-foot">
+            <button class="btn btn-primary checkin-submit" type="submit"
+                    data-sheet-save th:attr="form=${formId}, data-saving-label=#{records.saving}">
+                <span data-sheet-save-label th:text="#{event.save}">Save</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </div>
+    </div>
+</dialog>
 </body>
 </html>
 

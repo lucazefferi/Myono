@@ -1164,15 +1164,15 @@ ora rilegge dalla riga. Il perché in `docs/DECISIONI.md`, 2026-09-25 (28).
 - **I dettagli su una riga riusata.** «Costruisci» passa da `markOnce`, che una gara con lo stesso
   giorno e lo stesso nome la riusa com'è: disciplina, ora, durata e nota scritte nella piega non
   arrivano. *Se non si fa:* si correggono dalla penna della riga, a mano.
-- **Gli errori di correzione e di risultato aprono il foglio d'aggiunta.** `eventError` lo usano
+- ~~**Gli errori di correzione e di risultato aprono il foglio d'aggiunta.**~~ **Chiusa il 24/10** (sotto). `eventError` lo usano
   anche la correzione di una gara e il risultato (solo in casi rari: un nome di soli spazi, una gara
   che non c'è più), e riapre il foglio «Fissa una gara» al passo 1 con quella frase. *Se non si fa:*
   in quei due casi la frase giusta compare nel foglio sbagliato; toccarli cambia anche la home.
   **Chiusa a metà il 27/09 (taglio 8, D1):** il risultato respinto torna nel foglio di quella gara sullo
   storico e nella sua piega su `/programma`, con i valori; la correzione respinta dallo storico nel foglio della
-  gara; una gara che non c'è più lo dice sotto la testata, sulle due pagine. **Resta la correzione respinta su
-  `/programma`** (un nome di soli spazi scritto a mano, una durata oltre un giorno): cade ancora nel foglio
-  d'aggiunta, con la sua frase.
+  gara; una gara che non c'è più lo dice sotto la testata, sulle due pagine. **Il 24/10 anche la correzione respinta
+  su `/programma`**: la correzione ora è un foglio dal basso, e il rifiuto torna lì con la frase (`docs/DECISIONI.md`,
+  2026-10-24 (19)). Resta che i campi tornano con i valori salvati, non con quelli scritti, come sullo storico.
 - **«Preparala» con un blocco aperto.** L'offerta compare anche a chi ha già un programma in corso, e
   porta a una pagina dove il foglio non ha i passi del programma. *Se non si fa:* un tocco che non
   porta dove promette.

@@ -388,6 +388,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (15) — «Ultima sessione»: la X torna nella riga, e «Carica foto o file .FIT» è un comando sotto alle caselle
 - 2026-10-24 (16) — «Carica foto o file .FIT» anche nella pagina dell'allenamento; la cifra dello storico in una colonna da 52; INIZIA taglia il nome; il menu laterale in lista
 - 2026-10-24 (17) — Più adatti al telefono: il foglio «Fissa una gara o un evento» con cinque tessere, e il peso di «Obiettivi» in tessere con − e +
+- 2026-10-24 (19) — «Cosa alleni?» a righe-carta con − e +, i − e + da 27, la correzione di una data nel foglio dal basso, la penna a nove punti dalla X
 
 ### Nutrizione, peso, check-up e salute
 
@@ -36965,3 +36966,51 @@ maiuscolo: ora tutte e due dicono «Hybrx».
 La guardia ora guarda senza maiuscole, cerca anche la forma con `\u00C6`, e ha la sua prova del pattern
 (`theGuardSeesEverySpelling`: sette grafie del nome vecchio viste, «Hybrx» lasciato passare). Vista rossa sul dizionario
 prima della correzione.
+
+## 2026-10-24 (19) — «Cosa alleni?» a righe-carta con − e +, i − e + da 27, la correzione di una data nel foglio dal basso, la penna a nove punti dalla X
+
+Quattro richieste di Luca la sera del 24/10, con le catture, e un mock per ciascuna.
+
+**«Cosa alleni?» di «Obiettivi»** (*«Fammi mock per migliorare cosa alleni»*; dai mock la **B**). Ogni disciplina portava i
+suoi campi vuoti anche spenta - nove discipline per 1.669 punti a 360, sedute e km in maiuscolo spaziato. Ora la **riga è
+una carta**: l'icona, il nome e un cerchio; toccata, il cerchio si riempie con la spunta, la carta prende il bordo
+dell'accento e si apre sulle sedute e i km, due riquadri affiancati con il numero fra **−** e **+**, e sotto «I tuoi
+obiettivi» con **quelli scelti a destra** («Mezza maratona», o «Nessuno scelto»). Una spenta è una riga sola.
+- **Uguale al mock.** La prima versione riusava la tessera della configurazione guidata (la carta staccata sotto, la
+  spunta senza cerchio, «I TUOI OBIETTIVI» in maiuscolo); Luca, con la cattura del mock: *«Deve essere uguale a questo,
+  quello che stai realizzando è diverso!»*. Rifatta con le regole sue (`.discipline-rows`); la configurazione è com'era.
+- **Senza la penna** in alto a destra (*«Togli icona modifica in alto a destra»*): la piega ha già la sua freccia, che
+  torna in fondo al titolo. Via le sue regole e la chiave «tocca per modificare».
+- **I − e + da 27**, come le X (*«tendini bottoni - + più piccola 27 px come i bottoni x»*), e alla domanda **anche quelli
+  del peso target** («tutti da 27»): `button.orb-x.goal-step`, la tessera dei segni sul bersaglio da 44, il segno
+  nell'accento come condividi. Lo script è uno: quanto per tocco lo dice il bottone (mezzo chilo, una seduta, un km), a
+  quanto si arrotonda la fila (`data-step-round`), da dove parte un campo vuoto `data-step-from` (zero, o il peso di
+  adesso); non scende sotto zero e non passa il max del campo (21 sedute).
+- **Non fatto, di proposito:** il campo delle sedute resta numerico, con min e max, e la carta spenta lo nasconde. Chi
+  scrive 25, poi spegne la disciplina, ha un campo nascosto non valido e il salva fermo senza una parola - la trappola che
+  la configurazione evita con un campo di testo. Qui il + si ferma a 21, e scriverlo a mano poi spegnere è un caso raro;
+  portare le sedute a testo vuol dire un rifiuto nuovo nel server di «Obiettivi». Da rifare se succede.
+
+**La pagina «Gare, eventi e obiettivi»** (*«sicuramente avvicina i bottoni modifica e elimina come fatto per lo
+storico»*; dai mock la **A**, «solo vicini»). Fra le tessere della penna e della X passavano 27 punti: ora **nove**, come
+condividi nello storico - tessera e segno della penna si spostano di diciotto dentro al collegamento, i bersagli restano
+dov'erano. Vale per ogni riga di data; la gara della home ha le sue due pastiglie e non si sposta. E «Piani di
+allenamento» **toccava la carta** delle gare, zero punti: ora sedici.
+
+**La correzione di una data** (*«Fammi mock anche per questo»*, sul modulo aperto dentro alla riga; dai mock la **B**, il
+foglio dal basso). Era una colonna di sette campi in maiuscolo dentro alla riga, con un binario a sinistra. Ora «Modifica»
+apre **lo stesso foglio di «Fissa una gara o un evento»**, con i valori della data: le cinque tessere, il giorno e il nome
+con la sagoma, «Altri dettagli», «Salva le modifiche» in fondo e «Togli» sotto; sulle gare finite anche «Com'è andata?».
+Un frammento solo per i campi dei due fogli (`athlete-events :: eventFields`), e uno per «Togli» (`eventDrop`).
+- **Una correzione respinta torna nel suo foglio**, con la frase: prima finiva nel foglio d'aggiunta, che non parlava di
+  quella gara (DA-FARE §23, la voce rimasta del taglio 8). I campi tornano con i valori salvati, come sullo storico.
+- **«Altri dettagli» aperta**, nel foglio che corregge: lo script la chiude e ne valida i campi solo nel foglio a passi, e
+  una piega chiusa con dentro una durata rifiutata fermerebbe il salva senza dire niente.
+- **Lo storico delle gare resta com'è**: il suo foglio ha il risultato aperto e la correzione piegata, perché lì la
+  domanda è «com'è andata».
+
+Prove: `TheGoalsPageTest` (`theDisciplinesAreTiles`, `theChosenCardIsAccented`, `theStepsAreTwentySeven`),
+`ThePenSitsNextToTheXTest`, `TheCorrectionIsASheetTest`, ognuna vista rossa senza il pezzo che prova; spostate sul foglio
+le prove che cercavano la piega nella riga (`TheDatesTheyMarkedTest`, `TheKindComesFirstThenTheDayTest`). Nel browser a
+360: le sedute 2 → 3, il + fermo a 21, i km 12,5 → 13,5, la barra «Salva» accesa; il tocco sulla riga apre il foglio
+compilato, il salva cambia il nome, un nome vuoto torna nel foglio con la frase.
