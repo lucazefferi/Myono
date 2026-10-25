@@ -41,6 +41,8 @@ class TheCorrectionIsASheetTest {
                 .contains("action=\"/events/" + MILANO.id() + "/delete\"")
                 .contains("form=\"event-edit-form-" + MILANO.id() + "\"");
         assertThat(TemplatePages.element(page, "id=\"event-sheet\"")).doesNotContain(" open=\"open\"");
+        // «Elimina la gara», rosso, e non «Togli» (25/10, Luca: «"Togli" non mi piace»; dai tre proposti, quello del mock B).
+        assertThat(TemplatePages.element(sheet, "class=\"event-drop\"")).contains(">Elimina la gara<").doesNotContain("Togli");
         assertThat(page).as("niente piu' piega della correzione dentro alla riga")
                 .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])");
     }
@@ -67,5 +69,18 @@ class TheCorrectionIsASheetTest {
                 .contains(" open=\"open\"").contains("Servono il giorno e il nome");
         assertThat(TemplatePages.element(page, "id=\"event-sheet\"")).doesNotContain(" open=\"open\"")
                 .doesNotContain("Servono il giorno e il nome");
+    }
+
+    /** Il comando che cancella e' una scritta rossa, non la pastiglia grigia in maiuscolo: chiesto alla cascata. */
+    @Test
+    @DisplayName("«Elimina la gara» e' una scritta rossa, senza la faccia dei bottoni")
+    void theDropIsRedText() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> drop = Cascade.chain("html", "body", "main.app-shell", "section#gare.card", "ul.record-list",
+                "li.record-tile.event-row", "dialog.checkin-dialog.event-edit-sheet", "div.checkin-form",
+                "div.record-sheet-body", "form.event-drop", "button.event-drop-button");
+        assertThat(css.winner(drop, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--danger)");
+        assertThat(css.winner(drop, "background", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(css.winner(drop, "text-transform", Cascade.Context.PHONE).value()).isEqualTo("none");
     }
 }

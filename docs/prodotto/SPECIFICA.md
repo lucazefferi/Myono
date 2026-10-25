@@ -1884,8 +1884,8 @@ informativo senza vendor lock-in.
 > riga sta in una colonna da 52 (`docs/DECISIONI.md`, 2026-10-24 (16)).
 > **[v4.271] (2026-10-24)** **«Cosa alleni?» a righe-carta**: la disciplina scelta si apre sulle sedute (al massimo 18) e sui km, due campi soli,
 > e «I tuoi obiettivi» dice quelli scelti; senza la penna nel titolo. **I − e + del peso target sono tessere da 27**, come
-> le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori, e un rifiuto
-> torna lì; **la penna di una riga di data sta a nove punti dalla X** (`docs/DECISIONI.md`, 2026-10-24 (19)).
+> le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori e «Elimina la
+> gara» in rosso (era «Togli»), e un rifiuto torna lì; **la penna di una riga di data sta a nove punti dalla X** (`docs/DECISIONI.md`, 2026-10-24 (19)).
 >
 > **[v4.270] (2026-10-24)** **Il foglio «Fissa una gara o un evento» ha i cinque tipi in tessere con la sagoma**, senza
 > «La data che fissi» (il giorno resta il primo); **il peso di «Obiettivi» è in tessere due per due**, con il peso target fra

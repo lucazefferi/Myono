@@ -13093,10 +13093,24 @@ h3.session-exercise-name {
 }
 .event-edit[open] { margin-top: 6px; }
 .event-drop { margin-top: 6px; }
-.event-drop .link-button { font-size: 12px; }
+/* «Elimina la gara» (25/10): una scritta rossa, per esteso e in minuscolo, sul bersaglio da 44 - non la faccia dei bottoni
+   che ogni button[class] prende da solo. Chiede prima di cancellare (data-confirm sul modulo). */
+.event-drop > button.event-drop-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--danger);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
 /* Nel foglio che corregge (24/10, mock B) «Togli» sta in fondo, al centro, sotto ai campi e a «Com'e' andata?». */
 .event-edit-sheet .event-drop { margin-top: 18px; text-align: center; }
-.event-edit-sheet .event-drop .link-button { font-size: 14px; }
 .event-edit-sheet .record-sheet-body > .result-entry { margin-top: 18px; border-top: 1px solid var(--line); }
 
 /* ---------- il programma di preparazione ----------

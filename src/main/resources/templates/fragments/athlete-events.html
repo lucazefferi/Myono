@@ -493,8 +493,11 @@
     <!--/* Sullo storico anche la pagina, come la X della riga: da pagina 2 si tornava
          alla prima (verifica col dito del taglio 8, 27/09; E5). */-->
     <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
-    <button class="link-button" type="submit"
-            th:text="#{event.remove}">Remove</button>
+    <!--/* «Elimina la gara», rosso e per esteso, con il tipo della data (25/10, Luca: «"Togli" non mi piace», e dai tre
+         proposti quello del mock B): era «Togli», una pastiglia grigia in maiuscolo. */-->
+    <button class="event-drop-button" type="submit"
+            th:with="kindWord=${event.kind() != null ? event.kind().messageSuffix() : 'other'}"
+            th:text="#{'event.drop.' + ${kindWord}}">Delete the race</button>
 </form>
 
 <!--/*

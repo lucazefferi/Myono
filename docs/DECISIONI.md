@@ -37015,8 +37015,13 @@ allenamento» **toccava la carta** delle gare, zero punti: ora sedici.
 **La correzione di una data** (*«Fammi mock anche per questo»*, sul modulo aperto dentro alla riga; dai mock la **B**, il
 foglio dal basso). Era una colonna di sette campi in maiuscolo dentro alla riga, con un binario a sinistra. Ora «Modifica»
 apre **lo stesso foglio di «Fissa una gara o un evento»**, con i valori della data: le cinque tessere, il giorno e il nome
-con la sagoma, «Altri dettagli», «Salva le modifiche» in fondo e «Togli» sotto; sulle gare finite anche «Com'è andata?».
-Un frammento solo per i campi dei due fogli (`athlete-events :: eventFields`), e uno per «Togli» (`eventDrop`).
+con la sagoma, «Altri dettagli», «Salva le modifiche» in fondo e **«Elimina la gara»** sotto; sulle gare finite anche
+«Com'è andata?». Un frammento solo per i campi dei due fogli (`athlete-events :: eventFields`), e uno per il comando che
+cancella (`eventDrop`).
+- **«Elimina la gara», non «Togli»** (25/10, Luca: *«"Togli" non mi piace»*; dai tre proposti, quello del mock B, e
+  *«Sì, ovunque»*): una scritta rossa, centrata, per esteso e con il tipo della data - «Elimina il test», «Elimina
+  l'intervento» - anche nella piega della correzione dello storico. Era «TOGLI», una pastiglia grigia in maiuscolo. Chiede
+  prima, come prima; l'etichetta per lo schermo della X dice «Elimina».
 - **Una correzione respinta torna nel suo foglio**, con la frase: prima finiva nel foglio d'aggiunta, che non parlava di
   quella gara (DA-FARE §23, la voce rimasta del taglio 8). I campi tornano con i valori salvati, come sullo storico.
 - **«Altri dettagli» aperta**, nel foglio che corregge: lo script la chiude e ne valida i campi solo nel foglio a passi, e
