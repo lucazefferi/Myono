@@ -12259,6 +12259,32 @@ details.meal-log[open] > summary {
   text-transform: uppercase;
   color: var(--accent-text);
 }
+/* Le giornate piegate (25/10, Luca: «di default con le giornate compresse [...] Più mobile friendly»): una riga per
+   giorno, alta un dito, con il nome nell'accento, quanti pasti a destra e la freccina delle altre pieghe. Una riga
+   sotto l'altra, divise da un filo: sette righe da 52 stanno in una schermata. Niente binario da aperta: dentro ci sono
+   le pieghe «In alternativa», che il binario ce l'hanno, e due binari annidati si leggono come un errore. */
+details.diet-plan-day + details.diet-plan-day { margin-top: 0; }
+details.diet-plan-day { border-top: 1px solid var(--line-soft); }
+details.diet-plan-day:first-of-type { border-top: none; }
+details.diet-plan-day > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  cursor: pointer;
+  list-style: none;
+}
+details.diet-plan-day > summary::-webkit-details-marker { display: none; }
+details.diet-plan-day > summary .diet-plan-day-label { flex: 1 1 0; min-width: 0; margin: 0; }
+.diet-plan-day-count {
+  flex: none;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+details.diet-plan-day[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 
 /* ---------- editable imported eating plan ---------- */
 .diet-replace-warning {

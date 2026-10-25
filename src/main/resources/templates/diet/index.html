@@ -177,88 +177,31 @@
               because that is how somebody reads a plan in a kitchen: down the left for the food,
               across for how much.
             */-->
-            <section class="diet-plan-day" th:each="planDay : ${diet.days()}">
-                <h3 class="diet-plan-day-label" th:if="${planDay.hasWeekday()}"
-                    th:text="#{${planDay.messageKey()}}">Monday</h3>
-                <!--/* L'ancora del pasto, che il redirect di una modifica usa: il giorno (o «ogni» per la
-                     scheda di un giorno) e la posizione, come DietPlanController.anchorOf. Un rifiuto
-                     torna qui, con la piega aperta e quello che era stato scritto (dietMealTyped). */-->
-                <div class="diet-meal" th:each="meal, mealStat : ${planDay.meals()}"
-                     th:with="at=${(planDay.day() == null ? 'ogni' : planDay.day().name()) + '-' + mealStat.index},
-                              typed=${dietMealTyped != null and dietMealTyped.at() == at ? dietMealTyped : null}"
-                     th:id="'pasto-' + ${at}">
-                    <div class="diet-meal-head">
-                        <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
-                        <span class="diet-meal-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">07:30</span>
-                        <span class="diet-meal-kcal" th:if="${meal.hasKcal()}"
-                              th:text="${meal.kcal()} + ' kcal'">620 kcal</span>
-                    </div>
-                    <ul class="diet-dishes">
-                        <li th:each="dish : ${meal.dishes()}">
-                            <span class="diet-food" th:text="${dish.food()}">Fiocchi d'avena</span>
-                            <span class="diet-amount" th:if="${dish.hasAmount()}"
-                                  th:text="${dish.amount()}">80 g</span>
-                        </li>
-                    </ul>
-
-                    <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
-                    <details class="diet-alt" th:if="${meal.hasAlternative()}">
-                        <summary>
-                            <span th:text="#{diet.plan.alternative}">In alternativa</span>
-                            <span class="session-detail-mark" aria-hidden="true"></span>
-                        </summary>
-                        <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
-                    </details>
-
-                    <!--/* Each meal edits as one bounded unit: its name and every existing dish row.
-                         The server resolves the day/ordinal only inside the authenticated athlete's
-                         current plan and rewrites the normalized JSON atomically. */-->
-                    <details class="diet-edit" th:attr="open=${typed != null} ? 'open' : null">
-                        <summary>
-                            <span th:text="#{diet.edit.action}">Edit</span>
-                            <span class="session-detail-mark" aria-hidden="true"></span>
-                        </summary>
-                        <form class="diet-edit-form" th:action="@{/diet/meal}" method="post">
-                            <!--/* Quando e' stata scritta la scheda che questa pagina mostra, a piena
-                                 precisione: il servizio rifiuta la modifica se nel frattempo la scheda
-                                 e' un'altra (D7c). Una versione, non un'identita'. */-->
-                            <input type="hidden" name="writtenAt"
-                                   th:value="${diet.writtenAt() == null ? '' : diet.writtenAt().toString()}">
-                            <input type="hidden" name="day"
-                                   th:value="${planDay.day() == null ? '' : planDay.day().name()}">
-                            <input type="hidden" name="mealIndex" th:value="${mealStat.index}">
-                            <label class="diet-edit-meal-name">
-                                <span th:text="#{diet.edit.meal}">Meal name</span>
-                                <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_MEAL_NAME}" required
-                                       th:value="${typed != null ? typed.name() : meal.name()}">
-                            </label>
-                            <div class="diet-edit-dish" th:each="dish, dishStat : ${meal.dishes()}">
-                                <label>
-                                    <span th:text="#{diet.edit.food}">Food</span>
-                                    <input type="text" name="food" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_FOOD}" required
-                                           th:value="${typed != null ? typed.food(dishStat.index) : dish.food()}">
-                                </label>
-                                <label>
-                                    <span th:text="#{diet.edit.amount}">Portion</span>
-                                    <input type="text" name="amount" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_AMOUNT}"
-                                           th:value="${typed != null ? typed.amount(dishStat.index) : dish.amount()}">
-                                </label>
-                            </div>
-                            <label class="diet-edit-alternative">
-                                <span th:text="#{diet.edit.alternative}">Alternative</span>
-                                <textarea name="alternative" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_ALTERNATIVE}" rows="3"
-                                          th:text="${typed != null ? typed.alternative() : meal.alternative()}"></textarea>
-                            </label>
-                            <!--/* Il rifiuto sopra al salva, e la pagina arriva qui: stava in cima alla
-                                 pagina, sopra a una piega chiusa. */-->
-                            <p class="alert alert-error" data-arrive-here th:if="${typed != null}"
-                               th:text="#{${dietMealError}}">That could not be saved.</p>
-                            <button class="btn btn-secondary diet-edit-save" type="submit"
-                                    th:text="#{diet.edit.save}">Save changes</button>
-                        </form>
-                    </details>
-                </div>
-            </section>
+            <!--/*
+              Le giornate arrivano chiuse, e si aprono toccandole (25/10, Luca: «I piani alimentari devono essere
+              caricati di default con le giornate compresse, espandendole si vede il contenuto. Più mobile
+              friendly»): sette giorni aperti erano sette schermate di pasti. Si apre da sola solo la giornata
+              dove l'atleta ha appena lavorato - il pasto modificato, o respinto con la frase - perché il
+              redirect porta lì. Una scheda di un giorno solo non ha niente da piegare.
+            */-->
+            <th:block th:each="planDay : ${diet.days()}"
+                      th:with="dayKey=${planDay.day() == null ? 'ogni' : planDay.day().name()},
+                               touched=${(dietMealAt != null and #strings.startsWith(dietMealAt, dayKey + '-'))
+                                         or (dietMealTyped != null and #strings.startsWith(dietMealTyped.at(), dayKey + '-'))}">
+                <details class="diet-plan-day" th:if="${planDay.hasWeekday()}"
+                         th:attr="open=${touched} ? 'open' : null">
+                    <summary>
+                        <h3 class="diet-plan-day-label" th:text="#{${planDay.messageKey()}}">Monday</h3>
+                        <span class="diet-plan-day-count"
+                              th:text="#{diet.plan.meals(${planDay.meals().size()})}">5 meals</span>
+                        <span class="session-detail-mark" aria-hidden="true"></span>
+                    </summary>
+                    <div th:replace="~{diet/index :: planDayMeals(${planDay})}"></div>
+                </details>
+                <section class="diet-plan-day" th:unless="${planDay.hasWeekday()}">
+                    <div th:replace="~{diet/index :: planDayMeals(${planDay})}"></div>
+                </section>
+            </th:block>
 
             <p class="diet-notes" th:if="${diet.hasNote()}" th:text="${diet.note()}">
                 How to use the plan.
@@ -346,5 +289,87 @@
         </form>
     </dialog>
 </main>
+
+<!--/* I pasti di una giornata della scheda, in ordine: fuori dal <main> perché ha un parametro (src/main/resources/templates/CLAUDE.md). */-->
+<th:block th:fragment="planDayMeals(planDay)">
+    <!--/* L'ancora del pasto, che il redirect di una modifica usa: il giorno (o «ogni» per la
+         scheda di un giorno) e la posizione, come DietPlanController.anchorOf. Un rifiuto
+         torna qui, con la piega aperta e quello che era stato scritto (dietMealTyped). */-->
+    <div class="diet-meal" th:each="meal, mealStat : ${planDay.meals()}"
+         th:with="at=${(planDay.day() == null ? 'ogni' : planDay.day().name()) + '-' + mealStat.index},
+                  typed=${dietMealTyped != null and dietMealTyped.at() == at ? dietMealTyped : null}"
+         th:id="'pasto-' + ${at}">
+        <div class="diet-meal-head">
+            <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
+            <span class="diet-meal-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">07:30</span>
+            <span class="diet-meal-kcal" th:if="${meal.hasKcal()}"
+                  th:text="${meal.kcal()} + ' kcal'">620 kcal</span>
+        </div>
+        <ul class="diet-dishes">
+            <li th:each="dish : ${meal.dishes()}">
+                <span class="diet-food" th:text="${dish.food()}">Fiocchi d'avena</span>
+                <span class="diet-amount" th:if="${dish.hasAmount()}"
+                      th:text="${dish.amount()}">80 g</span>
+            </li>
+        </ul>
+
+        <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
+        <details class="diet-alt" th:if="${meal.hasAlternative()}">
+            <summary>
+                <span th:text="#{diet.plan.alternative}">In alternativa</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+            <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
+        </details>
+
+        <!--/* Each meal edits as one bounded unit: its name and every existing dish row.
+             The server resolves the day/ordinal only inside the authenticated athlete's
+             current plan and rewrites the normalized JSON atomically. */-->
+        <details class="diet-edit" th:attr="open=${typed != null} ? 'open' : null">
+            <summary>
+                <span th:text="#{diet.edit.action}">Edit</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+            <form class="diet-edit-form" th:action="@{/diet/meal}" method="post">
+                <!--/* Quando e' stata scritta la scheda che questa pagina mostra, a piena
+                     precisione: il servizio rifiuta la modifica se nel frattempo la scheda
+                     e' un'altra (D7c). Una versione, non un'identita'. */-->
+                <input type="hidden" name="writtenAt"
+                       th:value="${diet.writtenAt() == null ? '' : diet.writtenAt().toString()}">
+                <input type="hidden" name="day"
+                       th:value="${planDay.day() == null ? '' : planDay.day().name()}">
+                <input type="hidden" name="mealIndex" th:value="${mealStat.index}">
+                <label class="diet-edit-meal-name">
+                    <span th:text="#{diet.edit.meal}">Meal name</span>
+                    <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_MEAL_NAME}" required
+                           th:value="${typed != null ? typed.name() : meal.name()}">
+                </label>
+                <div class="diet-edit-dish" th:each="dish, dishStat : ${meal.dishes()}">
+                    <label>
+                        <span th:text="#{diet.edit.food}">Food</span>
+                        <input type="text" name="food" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_FOOD}" required
+                               th:value="${typed != null ? typed.food(dishStat.index) : dish.food()}">
+                    </label>
+                    <label>
+                        <span th:text="#{diet.edit.amount}">Portion</span>
+                        <input type="text" name="amount" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_AMOUNT}"
+                               th:value="${typed != null ? typed.amount(dishStat.index) : dish.amount()}">
+                    </label>
+                </div>
+                <label class="diet-edit-alternative">
+                    <span th:text="#{diet.edit.alternative}">Alternative</span>
+                    <textarea name="alternative" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_ALTERNATIVE}" rows="3"
+                              th:text="${typed != null ? typed.alternative() : meal.alternative()}"></textarea>
+                </label>
+                <!--/* Il rifiuto sopra al salva, e la pagina arriva qui: stava in cima alla
+                     pagina, sopra a una piega chiusa. */-->
+                <p class="alert alert-error" data-arrive-here th:if="${typed != null}"
+                   th:text="#{${dietMealError}}">That could not be saved.</p>
+                <button class="btn btn-secondary diet-edit-save" type="submit"
+                        th:text="#{diet.edit.save}">Save changes</button>
+            </form>
+        </details>
+    </div>
+</th:block>
 </body>
 </html>

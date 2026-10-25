@@ -2125,6 +2125,9 @@ informativo senza vendor lock-in.
   > (RF-13); il piano del nutrizionista sta sotto, «Il piano del nutrizionista», con il messaggio di
   > Davide e il comando della scansione, che apre il suo foglio (`?scheda`). Una scansione respinta torna
   > nel foglio aperto con la frase, e dice che le foto vanno scelte di nuovo.
+  > **[v4.272] (2026-10-25)** Le giornate di una scheda settimanale arrivano **chiuse**: il nome del giorno e quanti
+  > pasti, e si aprono toccandole. Si apre da sola la giornata del pasto appena modificato o respinto; una scheda di un
+  > giorno solo non si piega (`docs/DECISIONI.md`, 2026-10-25 (1)).
 
 ### RF-18 — Discipline e obiettivi
 

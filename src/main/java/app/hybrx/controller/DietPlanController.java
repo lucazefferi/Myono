@@ -178,6 +178,8 @@ public class DietPlanController {
         String errorKey = store.updateMeal(currentUser.get().id(), writtenAt, day, mealIndex, name,
                 alternative, foods, amounts);
         String at = anchorOf(day, mealIndex);
+        // La giornata del pasto si riapre, rifiuto o no: le giornate arrivano chiuse (25/10), e il redirect porta qui.
+        redirect.addFlashAttribute("dietMealAt", at);
         if (errorKey != null) {
             redirect.addFlashAttribute("dietMealError", errorKey);
             redirect.addFlashAttribute("dietMealTyped",

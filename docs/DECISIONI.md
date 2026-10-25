@@ -428,6 +428,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
 - 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
+- 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse: il nome del giorno e quanti pasti, e si aprono toccandole
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37014,3 +37015,31 @@ Prove: `TheGoalsPageTest` (`theDisciplinesAreTiles`, `theChosenCardIsAccented`, 
 le prove che cercavano la piega nella riga (`TheDatesTheyMarkedTest`, `TheKindComesFirstThenTheDayTest`). Nel browser a
 360: le sedute 2 → 3, il + fermo a 21, i km 12,5 → 13,5, la barra «Salva» accesa; il tocco sulla riga apre il foglio
 compilato, il salva cambia il nome, un nome vuoto torna nel foglio con la frase.
+
+## 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse: il nome del giorno e quanti pasti, e si aprono toccandole
+
+Luca, 25/10, con quattro catture di una settimana scritta dalla nutrizionista: *«I piani alimentari devono essere caricati
+di default con le giornate compresse, espandendole si vede il contenuto. Più mobile friendly»*. Le sette giornate erano
+aperte una sotto l'altra, cinque pasti ciascuna con «In alternativa» e «Modifica»: per arrivare alla domenica si
+scorrevano sette schermate di pasti.
+
+**Cosa fa.** Ogni giornata di una scheda settimanale è una piega chiusa: una riga alta 52 punti con il nome del giorno
+nell'accento, quanti pasti ha a destra («5 pasti», con il singolare per uno) e la freccina delle altre pieghe. Le sette
+righe stanno in una schermata a 360. Toccandola si apre e mostra i pasti come prima. Senza script è un `<details>` e si
+apre lo stesso.
+
+**Si apre da sola solo dove l'atleta ha appena lavorato.** Dopo una modifica di un pasto il redirect porta all'ancora del
+pasto (`#pasto-MONDAY-1`): con la giornata chiusa l'ancora sarebbe dentro una piega e la modifica fatta non si vedrebbe.
+Il controller mette nel flash il pasto toccato (`dietMealAt`), anche quando la modifica è respinta, e la sua giornata
+nasce aperta, con il rifiuto e il testo scritto dentro come prima.
+
+**Cosa non si fa, di proposito.**
+- **Una scheda di un giorno solo** («ogni giorno») non si piega: non c'è niente da comprimere, e una piega sola
+  sarebbe un tocco in più.
+- **Il giorno di oggi non si apre da solo**: i pasti di oggi li dice già «Oggi mangi», sopra la scheda.
+- **Aprire una giornata non chiude le altre**: chi confronta due giorni li tiene aperti tutti e due.
+- **Niente binario** sulla giornata aperta: dentro ci sono le pieghe «In alternativa», che il binario ce l'hanno.
+
+`TheEatingPlanDaysAreFoldedTest` (le giornate chiuse con quanti pasti, quella del pasto toccato aperta, la scheda di un
+giorno non piegata), vista rossa prima. Guardata a 360 e 390 con il dito.
+

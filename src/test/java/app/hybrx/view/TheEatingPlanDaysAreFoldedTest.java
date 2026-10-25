@@ -1,0 +1,83 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+/**
+ * Le giornate della scheda alimentare arrivano chiuse, e si aprono toccandole (25/10). Luca, con quattro catture di una
+ * settimana scritta dalla nutrizionista: <i>«I piani alimentari devono essere caricati di default con le giornate
+ * compresse, espandendole si vede il contenuto. Più mobile friendly»</i>. Sette giorni aperti erano sette schermate di
+ * pasti prima di arrivare in fondo alla pagina.
+ *
+ * <p>Una giornata si apre da sola solo dove l'atleta ha appena lavorato: il pasto che ha modificato, o quello respinto
+ * con la frase. Una scheda di un giorno solo non ha niente da piegare.
+ */
+class TheEatingPlanDaysAreFoldedTest {
+
+    private static String day(String page, String label) {
+        int at = page.indexOf(">" + label + "<");
+        assertThat(at).as("la giornata %s c'è", label).isGreaterThan(-1);
+        return page.substring(page.lastIndexOf("<details class=\"diet-plan-day\"", at), at);
+    }
+
+    @Test
+    @DisplayName("le giornate nascono chiuse, con il nome del giorno e quanti pasti ha")
+    void theDaysAreClosed() {
+        BodyPages.Diet diet = new BodyPages.Diet();
+        when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+
+        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+
+        assertThat(day(page, "Lunedì")).as("chiusa").doesNotContain(" open");
+        assertThat(day(page, "Sabato")).doesNotContain(" open");
+        assertThat(page).containsPattern(">Lunedì</h3>\\s*<span class=\"diet-plan-day-count\">2 pasti</span>")
+                .containsPattern(">Sabato</h3>\\s*<span class=\"diet-plan-day-count\">1 pasto</span>")
+                .as("i pasti sono dentro la piega, non accanto").contains("id=\"pasto-MONDAY-0\"");
+    }
+
+    @Test
+    @DisplayName("si apre la giornata del pasto appena modificato, o respinto, e nessun'altra")
+    void theDayJustTouchedIsOpen() throws Exception {
+        for (String refused : new String[] {null, "diet.edit.error"}) {
+            BodyPages.Diet diet = new BodyPages.Diet();
+            when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+            when(diet.store.updateMeal(eq(BodyPages.ATHLETE), anyString(), anyString(), anyInt(), anyString(),
+                    anyString(), any(), any())).thenReturn(refused);
+
+            var answer = BodyPages.perform(diet.mvc, MockMvcRequestBuilders.post("/diet/meal")
+                    .param("writtenAt", BodyPages.Diet.WRITTEN.toString())
+                    .param("day", "MONDAY").param("mealIndex", "1").param("name", "Pranzo")
+                    .param("food", "Riso", "Tonno").param("amount", "100 g", "120 g"));
+            String page = BodyPages.render("diet/index", diet.get(answer.flash()).model());
+
+            assertThat(day(page, "Lunedì")).as("respinto: %s", refused).contains(" open");
+            assertThat(day(page, "Sabato")).doesNotContain(" open");
+        }
+    }
+
+    @Test
+    @DisplayName("una scheda di un giorno solo non si piega")
+    void aOneDayPlanIsNotFolded() {
+        BodyPages.Diet diet = new BodyPages.Diet();
+        var oneDay = new app.hybrx.dto.WrittenDiet(BodyPages.Diet.WRITTEN, 2100, (short) 120, (short) 260, (short) 60,
+                List.of(new app.hybrx.dto.WrittenDiet.Meal(null, "Colazione", "07:30",
+                        List.of(new app.hybrx.dto.WrittenDiet.Dish("Yogurt", "200 g")), 300, null)),
+                null, app.hybrx.model.DietPlanSource.SCANNED);
+        when(diet.store.current(BodyPages.ATHLETE)).thenReturn(oneDay);
+
+        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+
+        assertThat(page).contains("Yogurt").doesNotContain("<details class=\"diet-plan-day\"");
+    }
+}
