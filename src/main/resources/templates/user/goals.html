@@ -121,23 +121,15 @@
                           whatever the sport, and distance is the extra a runner or a trail runner adds.
                         */-->
                         <div class="discipline-steps">
-                        <!--/* Con − e + (24/10, mock B): tessere da 27 come le X (Luca: «più piccola 27 px come i bottoni
-                             x»), e il campo resta quello di prima, che si scrive anche a mano. Senza script non ci sono. */-->
+                        <!--/* Un campo solo, intero, senza − e + (25/10, Luca: «Togli più e meno anche nelle sedute», «Il
+                             campo è int», «Valore massimo 18»): il tetto e' DisciplineChoice.MAX_WEEKLY_SESSIONS, lo
+                             stesso del server, della configurazione e del coach. Il 24/10 erano − e + da 27. */-->
                         <span class="discipline-target">
                             <span class="discipline-unit" th:text="#{field.weeklySessions}">Sessions a week</span>
-                            <span class="goal-stepper" data-step-round="1" data-step-from="0">
-                            <button class="orb-x goal-step" type="button" data-goal-step="-1"
-                                    th:attr="aria-label=#{goals.discipline.sessions.less}">
-                                <span th:replace="~{fragments/icons :: icon('minus')}"></span>
-                            </button>
-                            <input type="number" step="1" min="0" max="21"
+                            <input type="number" step="1" min="0" inputmode="numeric"
+                                   th:max="${T(app.hybrx.dto.DisciplineChoice).MAX_WEEKLY_SESSIONS}"
                                    th:field="*{disciplines[__${i.index}__].weeklySessions}"
                                    th:attr="aria-label=#{field.weeklySessions}">
-                            <button class="orb-x goal-step" type="button" data-goal-step="1"
-                                    th:attr="aria-label=#{goals.discipline.sessions.more}">
-                                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                            </button>
-                            </span>
                         </span>
                         <!--/* I chilometri solo su corsa e trail: nessuno si da' un totale settimanale
                              di camminata. */-->
@@ -148,13 +140,11 @@
                              (DisciplineChoice.unreadableKm), che riapre la piega con il testo scritto. Il
                              nome e l'id scritti a mano e non th:field: th:field scrive il valore con il
                              punto e gli zeri («12.50»). */-->
+                        <!--/* Un campo solo, senza − e + (25/10, Luca, sul campo dei km: «Togli + e - diventa solo una
+                             input»): i km si scrivono, spesso con la virgola, e un chilometro per tocco non arriva a
+                             25 senza venticinque tocchi. */-->
                         <span class="discipline-target" th:if="${row.weeklyKmAsked}">
                             <span class="discipline-unit" th:text="#{goals.discipline.km}">Km a week</span>
-                            <span class="goal-stepper" data-step-round="0.5" data-step-from="0">
-                            <button class="orb-x goal-step" type="button" data-goal-step="-1"
-                                    th:attr="aria-label=#{goals.discipline.km.less}">
-                                <span th:replace="~{fragments/icons :: icon('minus')}"></span>
-                            </button>
                             <input type="text" inputmode="decimal" autocomplete="off"
                                    th:name="|disciplines[${i.index}].weeklyKm|"
                                    th:id="|disciplines${i.index}.weeklyKm|"
@@ -163,11 +153,6 @@
                                              ? goalsTyped.get(row.sport)
                                              : T(app.hybrx.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
                                    th:attr="aria-label=#{field.weeklyKm}">
-                            <button class="orb-x goal-step" type="button" data-goal-step="1"
-                                    th:attr="aria-label=#{goals.discipline.km.more}">
-                                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                            </button>
-                            </span>
                         </span>
 
                         </div>

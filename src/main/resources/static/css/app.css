@@ -8498,8 +8498,8 @@ input, select, textarea { color-scheme: inherit; }
 .goal-tiles > .goal > .goal-pick:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* «COSA ALLENI?», LA RIGA E' UNA CARTA (24/10, mock B di Luca, e poi «Deve essere uguale a questo»). In testa l'icona, il
    nome e il cerchio della spunta - l'etichetta intera, la casella fuori dalla vista e non dalla tastiera; scelta, la carta
-   prende il bordo dell'accento e si apre: le sedute e i km in due riquadri affiancati, il nome sopra e in minuscolo, il
-   numero fra − e +; sotto, dopo un filo, «I tuoi obiettivi» con quelli scelti a destra. Una disciplina con le sole sedute
+   prende il bordo dell'accento e si apre: le sedute e i km in due riquadri affiancati, il nome sopra e in minuscolo, le
+   sedute e i km un campo solo (25/10, erano fra − e +); sotto, dopo un filo, «I tuoi obiettivi» con quelli scelti a destra. Una disciplina con le sole sedute
    ha un riquadro solo, largo meta': lo stesso posto che avrebbe accanto ai km. Senza script la casella resta la casella, e
    la carta si apre lo stesso (:has). */
 .discipline-list.discipline-rows { display: grid; gap: 8px; margin: 14px 0 0; }
@@ -8529,7 +8529,10 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--ink);
 }
 .discipline-rows .discipline-pick input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.discipline-rows .discipline-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: -2px; border-radius: 16px; }
+/* L'anello del fuoco attorno al cerchio, e solo dalla tastiera (25/10, Luca, sulla riga toccata: «La linea che indico non
+   ci deve essere»): con :focus-within sull'etichetta, dopo un tocco la casella restava col fuoco e la testa della carta si
+   disegnava un bordo suo. */
+.discipline-rows .discipline-pick input:focus-visible ~ .discipline-pick-tick { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .discipline-rows .discipline-pick .ico { width: 22px; height: 22px; }
 .discipline-rows .discipline-pick-name { flex: 1 1 0; min-width: 0; }
 .discipline-rows .discipline-pick-tick { flex: 0 0 24px; width: 24px; height: 24px; border: 1.5px solid var(--line); border-radius: 50%; }
@@ -8548,7 +8551,9 @@ input, select, textarea { color-scheme: inherit; }
   margin: 0;
   padding: 10px 2px 2px;
   border-radius: 14px;
-  background: var(--field);
+  /* La superficie scura, come nel mock (25/10, Luca: «È più scuro»): --field, il fondo dei campi, sulla carta verde
+     usciva un velo chiaro. */
+  background: var(--surface-2);
 }
 #disciplines .discipline-target > .discipline-unit {
   font-family: var(--sans);
@@ -8558,12 +8563,8 @@ input, select, textarea { color-scheme: inherit; }
   text-align: center;
   color: var(--ink-2);
 }
-/* Le colonne dei bottoni da 34 e i bersagli da 44 che ne escono di cinque per lato, nel margine del riquadro: con due 44
-   pieni a 360 al numero restavano 36 punti, e «13,5» si tagliava. */
-#disciplines .discipline-target .goal-stepper { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 0; }
-#disciplines .discipline-target .goal-stepper > .goal-step { margin: 0 -5px; }
 /* Il numero in mezzo, senza scatola: la scatola e' il riquadro. Si scrive anche a mano, come prima. */
-#disciplines .discipline-target .goal-stepper > input {
+#disciplines .discipline-target > input {
   width: 100%;
   min-width: 0;
   height: 44px;
@@ -8577,8 +8578,13 @@ input, select, textarea { color-scheme: inherit; }
   font-weight: 750;
   -moz-appearance: textfield;
 }
-#disciplines .discipline-target .goal-stepper > input::-webkit-inner-spin-button,
-#disciplines .discipline-target .goal-stepper > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Le sedute e i km sono un campo solo (25/10, «Togli + e - diventa solo una input», «anche nelle sedute»): largo quanto
+   il riquadro, e il fuoco e' il bordo del riquadro, non un ovale piu' largo di lui. */
+#disciplines .discipline-target > input:focus,
+#disciplines .discipline-target > input:focus-visible { outline: none; }
+#disciplines .discipline-target:has(> input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
+#disciplines .discipline-target > input::-webkit-inner-spin-button,
+#disciplines .discipline-target > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* «I tuoi obiettivi» dopo un filo, in minuscolo, e a destra quelli scelti: la piega chiusa dice cosa c'e' dentro. */
 .discipline-rows .goal-fold { margin-top: 12px; border-top: 1px solid var(--line-soft); }
 .discipline-rows .goal-fold > summary {
@@ -8620,8 +8626,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 .goal-step-value > .goal-unit { position: absolute; right: 16px; top: 50%; translate: 0 -50%; margin: 0; pointer-events: none; }
 @media (scripting: none) {
-  .goal-stepper,
-  #disciplines .discipline-target .goal-stepper { grid-template-columns: minmax(0, 1fr); }
+  .goal-stepper { grid-template-columns: minmax(0, 1fr); }
   .goal-stepper > .goal-step { display: none; }
 }
 /* «Salva obiettivi» fuori da una carta sua (mock A): il bottone a tutta larghezza, sotto la carta del peso. */

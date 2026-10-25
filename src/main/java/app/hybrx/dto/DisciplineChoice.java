@@ -25,6 +25,14 @@ public class DisciplineChoice {
 
     private Integer weeklySessions;
 
+    /**
+     * Le sedute a settimana, al massimo: 18 (25/10, Luca: «Valore massimo 18»; era 21, tre al giorno). Un numero solo per
+     * «Obiettivi», la configurazione guidata e il coach - prima erano tre 21 scritti a mano. Il database ne lascia 21
+     * ({@code chk_user_disciplines_*}, V8): una riga vecchia da 19 a 21 resta leggibile, e la pagina la ferma al primo
+     * salva.
+     */
+    public static final int MAX_WEEKLY_SESSIONS = 18;
+
     /*
      * Quello che l'atleta dichiara del proprio livello. Tutto facoltativo, e tutto STRINGA tranne
      * gli anni: "leggibile" e' gia' la validazione - un passo battuto a meta' ("5:") o un
@@ -80,7 +88,7 @@ public class DisciplineChoice {
         // is no distance to drop.
         return new AthleteDiscipline(type,
                 type.isDistanceBased() ? within(weeklyKm, MAX_WEEKLY_KM) : null,
-                within(weeklySessions, 21), level(type));
+                within(weeklySessions, MAX_WEEKLY_SESSIONS), level(type));
     }
 
     /**

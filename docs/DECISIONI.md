@@ -36981,17 +36981,28 @@ obiettivi» con **quelli scelti a destra** («Mezza maratona», o «Nessuno scel
 - **Uguale al mock.** La prima versione riusava la tessera della configurazione guidata (la carta staccata sotto, la
   spunta senza cerchio, «I TUOI OBIETTIVI» in maiuscolo); Luca, con la cattura del mock: *«Deve essere uguale a questo,
   quello che stai realizzando è diverso!»*. Rifatta con le regole sue (`.discipline-rows`); la configurazione è com'era.
+- **Dopo il primo deploy, il 25/10**, due correzioni con le catture del telefono: i riquadri delle sedute e dei km sul
+  fondo `--surface-2`, come nel mock (*«nel mock era più scuro»*, *«È più scuro»*: con `--field` sulla carta verde
+  usciva un velo chiaro); e niente bordo sulla testa della carta dopo un tocco (*«La linea che indico non ci deve
+  essere»*): era l'anello del fuoco su `:focus-within`, ora sta attorno al cerchio e solo dalla tastiera. E i **km
+  senza − e +** (*«Togli + e - diventa solo una input»*, sul campo dei km toccato, con l'ovale del fuoco più largo del
+  riquadro): un campo solo largo quanto il riquadro, e il fuoco è il bordo del riquadro. Un chilometro per tocco non
+  arriva a 25 senza venticinque tocchi, e i km si scrivono spesso con la virgola. Subito dopo **anche le sedute**
+  (*«Togli più e meno anche nelle sedute»*, *«Il campo è int»*): un campo numerico intero, come i km.
+- **Le sedute a settimana arrivano a 18** (*«Valore massimo 18»*; era 21, tre al giorno). Era un 21 scritto a mano in tre
+  posti - il modulo di «Obiettivi», la configurazione guidata, il coach - più il `max` del campo e la frase del rifiuto:
+  ora è `DisciplineChoice.MAX_WEEKLY_SESSIONS`, e `TheSessionCapIsOneNumberTest` tiene la frase allineata. **Il database
+  resta a 21** (`chk_user_disciplines_*`, V8) di proposito: una riga vecchia da 19 a 21 resta leggibile, e la pagina la
+  ferma al primo salva con il messaggio del browser; una migrazione che la stringe dovrebbe prima cambiare quelle righe.
 - **Senza la penna** in alto a destra (*«Togli icona modifica in alto a destra»*): la piega ha già la sua freccia, che
   torna in fondo al titolo. Via le sue regole e la chiave «tocca per modificare».
 - **I − e + da 27**, come le X (*«tendini bottoni - + più piccola 27 px come i bottoni x»*), e alla domanda **anche quelli
   del peso target** («tutti da 27»): `button.orb-x.goal-step`, la tessera dei segni sul bersaglio da 44, il segno
-  nell'accento come condividi. Lo script è uno: quanto per tocco lo dice il bottone (mezzo chilo, una seduta, un km), a
-  quanto si arrotonda la fila (`data-step-round`), da dove parte un campo vuoto `data-step-from` (zero, o il peso di
-  adesso); non scende sotto zero e non passa il max del campo (21 sedute).
+  nell'accento come condividi. Dal 25/10 restano solo sul peso target (le sedute e i km sono campi soli, sopra).
 - **Non fatto, di proposito:** il campo delle sedute resta numerico, con min e max, e la carta spenta lo nasconde. Chi
   scrive 25, poi spegne la disciplina, ha un campo nascosto non valido e il salva fermo senza una parola - la trappola che
-  la configurazione evita con un campo di testo. Qui il + si ferma a 21, e scriverlo a mano poi spegnere è un caso raro;
-  portare le sedute a testo vuol dire un rifiuto nuovo nel server di «Obiettivi». Da rifare se succede.
+  la configurazione evita con un campo di testo. Scriverlo e poi spegnere è un caso raro; portare le sedute a testo vuol
+  dire un rifiuto nuovo nel server di «Obiettivi». Da rifare se succede.
 
 **La pagina «Gare, eventi e obiettivi»** (*«sicuramente avvicina i bottoni modifica e elimina come fatto per lo
 storico»*; dai mock la **A**, «solo vicini»). Fra le tessere della penna e della X passavano 27 punti: ora **nove**, come

@@ -142,13 +142,23 @@ class TheGoalsPageTest {
             assertThat(TemplatePages.element(li, "class=\"discipline-pick\"")).contains("type=\"checkbox\"")
                     .contains("class=\"discipline-pick-name\"").contains("class=\"discipline-pick-tick\"");
             String body = TemplatePages.element(li, "class=\"discipline-body\"");
-            String sessions = TemplatePages.element(body, "class=\"goal-stepper\"");
-            assertThat(sessions).as("le sedute fra − e +").contains("data-goal-step=\"-1\"").contains("data-goal-step=\"1\"")
-                    .contains("weeklySessions").contains("aria-label=\"Una seduta in meno\"");
+            // Un campo solo, intero, con il tetto di tutta l'app (25/10: «Togli più e meno anche nelle sedute», «Il campo
+            // è int», «Valore massimo 18»).
+            java.util.regex.Matcher field = java.util.regex.Pattern.compile("<input[^>]*weeklySessions[^>]*>").matcher(body);
+            assertThat(field.find()).as("le sedute").isTrue();
+            assertThat(field.group()).contains("type=\"number\"").contains("step=\"1\"").contains("min=\"0\"")
+                    .contains("max=\"" + app.hybrx.dto.DisciplineChoice.MAX_WEEKLY_SESSIONS + "\"");
+            assertThat(body).doesNotContain("goal-step");
         }
         assertThat(rows).as("le discipline ci sono").isGreaterThanOrEqualTo(5);
-        assertThat(section.split("aria-label=\"Un chilometro in più\"", -1).length - 1).as("i km dove li chiede: corsa, trail e le altre")
-                .isGreaterThanOrEqualTo(2);
+        // I km un campo solo, senza − e + (25/10, «Togli + e - diventa solo una input»): il riquadro ha il campo e basta.
+        java.util.regex.Matcher km = java.util.regex.Pattern.compile("(?s)<span class=\"discipline-target\">\\s*<span class=\"discipline-unit\">Km a settimana</span>(.*?)</span>").matcher(section);
+        int kms = 0;
+        while (km.find()) {
+            kms++;
+            assertThat(km.group(1)).contains("weeklyKm").doesNotContain("goal-step").doesNotContain("goal-stepper");
+        }
+        assertThat(kms).as("i km dove li chiede: corsa, trail e le altre").isGreaterThanOrEqualTo(2);
         String chosen = TemplatePages.element(TemplatePages.element(section, "class=\"goal-fold\""), "class=\"goal-fold-chosen\"");
         assertThat(chosen).as("la piega chiusa dice quali sono scelti, o che non ce n'e'").isNotEmpty()
                 .containsPattern("<span>[^<]+</span>");
@@ -162,23 +172,33 @@ class TheGoalsPageTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css).containsPattern("\\.discipline-rows > \\.discipline:has\\(\\.discipline-pick input:checked\\) \\{\\s*border-color: var\\(--accent\\);")
                 .contains(".discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }");
+        // Nessun anello sulla testa della carta dopo un tocco («La linea che indico non ci deve essere», 25/10): il fuoco
+        // della tastiera sta attorno al cerchio.
+        assertThat(css).doesNotContainPattern("\\.discipline-rows \\.discipline-pick:focus-within")
+                .contains(".discipline-rows .discipline-pick input:focus-visible ~ .discipline-pick-tick {");
     }
 
-    /** I − e + sono tessere da 27, il segno nell'accento; e la freccia della piega torna in fondo al titolo. */
+    /**
+     * I − e + del peso target sono tessere da 27, il segno nell'accento (le sedute e i km non li hanno piu' dal 25/10); il
+     * riquadro delle sedute sta sul fondo scuro; e la freccia della piega torna in fondo al titolo.
+     */
     @Test
     @DisplayName("i − e + da 27 nell'accento, e la freccia di «Cosa alleni?» a destra")
     void theStepsAreTwentySeven() throws java.io.IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> weight = Cascade.chain("html", "body", "main.app-shell", "form", "div#goals-weight.card",
                 "span.goal-target.goal-target-weight", "span.goal-stepper", "button.orb-x.goal-step");
-        List<Cascade.El> sessions = Cascade.chain("html", "body", "main.app-shell", "form",
+        List<Cascade.El> target = Cascade.chain("html", "body", "main.app-shell", "form",
                 "details#disciplines.card.card-fold.discipline-card", "ul.discipline-list.discipline-rows", "li.discipline",
-                "div.discipline-body", "div.discipline-steps", "span.discipline-target", "span.goal-stepper", "button.orb-x.goal-step");
-        for (List<Cascade.El> step : List.of(weight, sessions)) {
+                "div.discipline-body", "div.discipline-steps", "span.discipline-target");
+        for (List<Cascade.El> step : List.of(weight)) {
             assertThat(Cascade.px(css.winner(step, "width", Cascade.Context.PHONE, "::before"))).isEqualTo(27);
             assertThat(Cascade.px(css.winner(step, "width", Cascade.Context.PHONE))).as("il bersaglio").isEqualTo(44);
             assertThat(css.winner(step, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
         }
+        // Il riquadro sulla superficie scura, come nel mock (25/10, «È più scuro»): con --field usciva un velo chiaro.
+        assertThat(css.winner(target, "background", Cascade.Context.PHONE).value())
+                .isEqualTo("var(--surface-2)");
         List<Cascade.El> mark = Cascade.chain("html", "body", "main.app-shell", "form",
                 "details#disciplines.card.card-fold.discipline-card", "summary", "span.session-detail-mark");
         assertThat(css.winner(mark, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("auto");

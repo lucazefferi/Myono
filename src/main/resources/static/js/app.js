@@ -4532,17 +4532,15 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /*
-  I − e + di «Obiettivi»: il peso target (24/10, mock A: «più mobile friendly»), e dalla sera le sedute e i km di ogni
-  disciplina (mock B di «Cosa alleni?»).
+  I − e + del peso target di «Obiettivi» (24/10, mock A: «più mobile friendly»). Per una sera li hanno avuti anche le
+  sedute e i km di «Cosa alleni?»; dal 25/10 sono campi soli («Togli più e meno anche nelle sedute»).
 
-  Quanto per tocco lo dice il bottone (data-goal-step: mezzo chilo, una seduta, un chilometro), e a quanto si arrotonda
-  la fila (data-step-round: mezzo chilo sul peso e sui km, l'unita' sulle sedute). Il campo resta quello di prima: si
-  puo' sempre scrivere il numero, e il server lo legge con la sua forma. Un campo vuoto parte da data-step-from: zero
-  per le sedute e i km, il peso di adesso per il peso target, scritto dal server come si legge. Senza un peso la fila
-  non lo dice, e allora i bottoni non fanno niente: inventare un peso sarebbe un obiettivo che l'atleta non ha dato. Non scende
-  sotto zero e non passa il max del campo (21 sedute). Il numero si riscrive con il separatore della pagina - la
-  virgola in italiano, ma non in un campo numerico, che la virgola la butta - e l'evento «input» accende la barra
-  «Salva» come se l'avesse scritto.
+  Quanto per tocco lo dice il bottone (data-goal-step: mezzo chilo), e a quanto si arrotonda la fila (data-step-round). Il campo resta quello di prima: si
+  puo' sempre scrivere il numero, e il server lo legge con la sua forma. Un campo vuoto parte da data-step-from, il
+  peso di adesso, scritto dal server come si legge. Senza un peso la fila non lo dice, e allora i bottoni non fanno
+  niente: inventare un peso sarebbe un obiettivo che l'atleta non ha dato. Non scende sotto zero. Il numero si
+  riscrive con il separatore della pagina - la virgola in italiano - e l'evento «input» accende la barra «Salva» come
+  se l'avesse scritto.
 */
 (function () {
   'use strict';
@@ -4558,8 +4556,7 @@ window.hybrxSchermoAcceso = (function () {
     if (isNaN(valore)) return;
     var passo = parseFloat(fila.getAttribute('data-step-round')) || 1;
     valore = Math.max(0, Math.round((valore + parseFloat(bottone.getAttribute('data-goal-step'))) / passo) * passo);
-    if (campo.max !== '' && !isNaN(parseFloat(campo.max))) valore = Math.min(valore, parseFloat(campo.max));
-    var virgola = campo.type !== 'number' && (document.documentElement.lang || '').indexOf('it') === 0;
+    var virgola = (document.documentElement.lang || '').indexOf('it') === 0;
     var testo = valore % 1 === 0 ? String(valore) : valore.toFixed(1);
     campo.value = virgola ? testo.replace('.', ',') : testo;
     campo.dispatchEvent(new Event('input', { bubbles: true }));

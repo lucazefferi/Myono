@@ -110,7 +110,7 @@ public class CoachOperations {
             "cancel", "do not proceed", "don't proceed", "no thanks");
 
     private static final BigDecimal MAX_WEEKLY_KM = new BigDecimal("2000");
-    private static final int MAX_WEEKLY_SESSIONS = 21;
+    private static final int MAX_WEEKLY_SESSIONS = app.hybrx.dto.DisciplineChoice.MAX_WEEKLY_SESSIONS;
 
     private final ChatRepository conversations;
     private final CoachPendingActions pending;

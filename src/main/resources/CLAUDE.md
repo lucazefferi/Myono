@@ -145,7 +145,7 @@ px»*, *«un valore che vada bene per tutti»*; era 32, e 22 e 28 su qualche rig
 ombra - cosi' nessuna riga cambia misura («Altro allenamento» resta intero a 360, 127,7 punti su 130).
 Il glifo tiene il suo colore. Un segno con un bersaglio allargato da un `padding` sposta la tessera con
 un `right` sul `::before` (condividi nello storico senza la X). `OrbXStyleTest` chiede la tessera alla
-cascata, e che sia 27 con il segno da 17 ovunque, la penna di «Modifica» compresa. **Anche i − e +** di «Obiettivi»
+cascata, e che sia 27 con il segno da 17 ovunque, la penna di «Modifica» compresa. **Anche i − e +** del peso target di «Obiettivi»
 (24/10 sera, *«più piccola 27 px come i bottoni x»*): sono `.orb-x.goal-step`, con il segno nell'accento come condividi
 (`TheGoalsPageTest.theStepsAreTwentySeven`). Un comando nuovo a sola icona e' un `.orb-x`, non un `.btn` piccolo. *Restano fuori, confermato da Luca*: il «?» delle testate (`.page-top-explain > summary`,
 disegna gia' un suo cerchio) e le frecce delle settimane - *«? e frecce senza tessera»* (27/09).

@@ -630,7 +630,8 @@ public class OnboardingController {
             read.add(name);
             String field = number.group(2);
             String key = switch (field) {
-                case "weeklySessions" -> wholeUpTo(value, 21) ? null : "onboarding.sports.error.sessions";
+                case "weeklySessions" -> wholeUpTo(value, app.hybrx.dto.DisciplineChoice.MAX_WEEKLY_SESSIONS)
+                        ? null : "onboarding.sports.error.sessions";
                 case "yearsTraining" -> wholeUpTo(value, 80) ? null : "onboarding.sports.error.years";
                 default -> app.hybrx.dto.DisciplineChoice.unreadableKm(value) ? "goals.error.kmInvalid" : null;
             };
@@ -656,7 +657,7 @@ public class OnboardingController {
         return null;
     }
 
-    /** Empty (not said), or a whole number from 0 to {@code most}, as typed: «3», not «3,5» nor «22» for 21. */
+    /** Empty (not said), or a whole number from 0 to {@code most}, as typed: «3», not «3,5» nor «19» for 18. */
     private static boolean wholeUpTo(String typed, int most) {
         if (typed == null || typed.isBlank()) {
             return true;
