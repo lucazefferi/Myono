@@ -69,27 +69,45 @@ public class LabService {
      * Il foglio «Controlla i valori»: quello che il modello ha letto, o quello che l'atleta aveva scritto quando il
      * server l'ha rifiutato. Testo, perché torna nei campi com'era.
      *
+     * @param name il nome della voce: quello proposto («Analisi del» e la data), o quello scritto
      * @param read quanti valori il modello aveva letto, per la riga sopra al titolo
      */
-    public record Sheet(String takenOn, String lab, List<Row> rows, int read) implements java.io.Serializable {
+    public record Sheet(String name, String takenOn, String lab, List<Row> rows, int read)
+            implements java.io.Serializable {
 
-        /** Il foglio di una lettura: la data del referto, o oggi se il foglio non la dice. */
-        public static Sheet of(app.hybrx.dto.LabDraft draft, LocalDate today, java.util.Locale locale) {
-            return new Sheet((draft.takenOn() == null ? today : draft.takenOn()).toString(),
+        /**
+         * Il foglio di una lettura: la data del referto, o oggi se il foglio non la dice, e il nome proposto, che
+         * l'atleta cambia se vuole (25/10, «Proposto, si cambia»).
+         */
+        public static Sheet of(app.hybrx.dto.LabDraft draft, String proposedName, LocalDate today,
+                java.util.Locale locale) {
+            return new Sheet(proposedName, (draft.takenOn() == null ? today : draft.takenOn()).toString(),
                     draft.lab() == null ? "" : draft.lab(),
                     draft.lines().stream().map(line -> Row.of(line, locale)).toList(), draft.lines().size());
         }
     }
 
-    /** Un gruppo della pagina: il suo nome e gli ultimi valori dei suoi esami. */
+    /** Un gruppo della pagina di un referto: il suo nome e i valori dei suoi esami. */
     public record Group(LabAnalyte.Category category, List<LabReading> readings) {
     }
 
-    /** La pagina «Le tue analisi»: i gruppi, i referti e il consenso. */
-    public record Overview(List<Group> groups, List<LabReportRow> reports, Optional<LabRepository.Consent> consent) {
+    /** La pagina «Le tue analisi»: le voci e il consenso. */
+    public record Overview(List<LabReportRow> reports, Optional<LabRepository.Consent> consent) {
 
         public boolean isEmpty() {
-            return groups.isEmpty();
+            return reports.isEmpty();
+        }
+    }
+
+    /** La pagina di un referto: la sua testata e i suoi valori per gruppo. */
+    public record Report(LabReportRow head, List<Group> groups) {
+    }
+
+    /** Un salvataggio: il referto nuovo, o la chiave del messaggio che dice cosa correggere. */
+    public record Saved(UUID reportId, String errorKey) {
+
+        static Saved refused(String errorKey) {
+            return new Saved(null, errorKey);
         }
     }
 
@@ -146,66 +164,98 @@ public class LabService {
     /**
      * Salva quello che l'atleta ha confermato.
      *
+     * @param name il nome della voce, che il foglio propone e l'atleta può cambiare: vuoto non si salva
      * @param takenOn la data del prelievo come la manda il campo, in ISO
-     * @return nullo quando è salvato, o la chiave del messaggio che dice cosa correggere
      */
     @Transactional
-    public String save(UUID userId, String takenOn, String lab, List<Row> rows, LocalDate today, Instant when) {
-        LocalDate day = day(takenOn);
-        if (day == null || day.getYear() < 1900 || day.isAfter(today)) {
-            return "labs.save.error.date";
+    public Saved save(UUID userId, String name, String takenOn, String lab, List<Row> rows, LocalDate today,
+            Instant when) {
+        String errorKey = check(name, takenOn, today);
+        if (errorKey != null) {
+            return Saved.refused(errorKey);
         }
         List<LabLine> lines = new ArrayList<>();
         for (Row row : rows == null ? List.<Row>of() : rows) {
             if (row.dropped()) {
                 continue;
             }
-            String name = TextLimits.clip(TextLimits.oneLine(row.name()), TextLimits.LAB_NAME);
-            if (name == null || name.isBlank()) {
-                return "labs.save.error.name";
+            String test = TextLimits.clip(TextLimits.oneLine(row.name()), TextLimits.LAB_NAME);
+            if (test == null || test.isBlank()) {
+                return Saved.refused("labs.save.error.name");
             }
             BigDecimal value = LabLine.parse(row.value());
             if (value == null) {
-                return "labs.save.error.value";
+                return Saved.refused("labs.save.error.value");
             }
             BigDecimal low = LabLine.parse(row.low());
             BigDecimal high = LabLine.parse(row.high());
             if ((low == null && !blank(row.low())) || (high == null && !blank(row.high()))
                     || (low != null && high != null && low.compareTo(high) > 0)) {
-                return "labs.save.error.range";
+                return Saved.refused("labs.save.error.range");
             }
             String read = row.read() == null ? "" : row.read().strip();
-            String key = keyOf(name, read.equals(name) ? row.key() : "");
+            String key = keyOf(test, read.equals(test) ? row.key() : "");
             if (key.isEmpty()) {
-                return "labs.save.error.name";
+                return Saved.refused("labs.save.error.name");
             }
             String unit = TextLimits.clip(TextLimits.oneLine(row.unit()), TextLimits.LAB_UNIT);
-            lines.add(new LabLine(key, name, value, blank(unit) ? null : unit, low, high));
+            lines.add(new LabLine(key, test, value, blank(unit) ? null : unit, low, high));
         }
         if (lines.isEmpty()) {
-            return "labs.save.error.none";
+            return Saved.refused("labs.save.error.none");
         }
         if (lines.size() > MAX_VALUES) {
-            return "labs.save.error.tooMany";
+            return Saved.refused("labs.save.error.tooMany");
         }
         if (!labs.saveUnderConsent(userId, when)) {
-            return "labs.consent.missing";
+            return Saved.refused("labs.consent.missing");
         }
         String place = TextLimits.clip(TextLimits.oneLine(lab), TextLimits.LAB_PLACE);
-        labs.insert(ids.newId(), userId, day, blank(place) ? null : place,
+        UUID reportId = ids.newId();
+        labs.insert(reportId, userId, nameOf(name), day(takenOn), blank(place) ? null : place,
                 lines.stream().map(line -> ids.newId()).toList(), lines);
         log.info("Saved {} lab value(s) for user {}", lines.size(), userId);
+        return new Saved(reportId, null);
+    }
+
+    /** Il nome e la data del referto, prima dei valori: un nome vuoto, una data nel futuro o che non si legge no. */
+    private static String check(String name, String takenOn, LocalDate today) {
+        if (nameOf(name) == null) {
+            return "labs.save.error.reportName";
+        }
+        LocalDate day = day(takenOn);
+        if (day == null || day.getYear() < 1900 || day.isAfter(today)) {
+            return "labs.save.error.date";
+        }
         return null;
     }
 
-    /**
-     * La pagina: l'ultimo valore di ogni esame nel suo gruppo, i gruppi nell'ordine del catalogo e gli esami nell'ordine
-     * delle voci, quelli che il catalogo non ha in fondo, per nome. Due query, quale che sia il numero degli esami.
-     */
+    /** Il nome di una voce come si salva: su una riga, tagliato alla colonna; nullo se vuoto. */
+    private static String nameOf(String typed) {
+        String name = TextLimits.clip(TextLimits.oneLine(typed), TextLimits.LAB_REPORT_NAME);
+        return blank(name) ? null : name;
+    }
+
+
+
+    /** La pagina: le voci, dalla più recente, e il consenso. Due query. */
     @Transactional(readOnly = true)
     public Overview overview(UUID userId) {
+        return new Overview(labs.reports(userId), labs.consent(userId));
+    }
+
+    /**
+     * La pagina di un referto: la testata e i valori nel loro gruppo, i gruppi nell'ordine del catalogo e gli esami
+     * nell'ordine delle voci, quelli che il catalogo non ha in fondo, per nome. Niente per un id non suo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Report> report(UUID userId, UUID reportId) {
+        Optional<LabReportRow> head = labs.report(userId, reportId);
+        if (head.isEmpty()) {
+            return Optional.empty();
+        }
         Map<LabAnalyte.Category, List<LabReading>> grouped = new EnumMap<>(LabAnalyte.Category.class);
-        for (LabReading reading : labs.latestPerAnalyte(userId)) {
+        for (LabReading reading : labs.ofReport(userId, reportId)) {
             grouped.computeIfAbsent(LabAnalyte.categoryOf(reading.line().key()), category -> new ArrayList<>())
                     .add(reading);
         }
@@ -216,7 +266,7 @@ public class LabService {
                     .thenComparing(reading -> reading.line().name().toLowerCase(java.util.Locale.ROOT)));
             groups.add(new Group(category, List.copyOf(readings)));
         });
-        return new Overview(List.copyOf(groups), labs.reports(userId), labs.consent(userId));
+        return Optional.of(new Report(head.get(), List.copyOf(groups)));
     }
 
     /** L'andamento di un esame; vuoto per una chiave che questo atleta non ha. */
@@ -225,10 +275,19 @@ public class LabService {
         return LabTrendView.of(isKey(key) ? labs.history(userId, key) : List.of());
     }
 
-    /** I valori di un referto di questo atleta; vuoto per un id non suo. */
-    @Transactional(readOnly = true)
-    public List<LabReading> report(UUID userId, UUID reportId) {
-        return labs.ofReport(userId, reportId);
+    /**
+     * Il nome nuovo di una voce, dalla sua pagina.
+     *
+     * @return nullo quando è cambiato (o l'id non è suo: non c'è niente da dire), o la chiave del messaggio
+     */
+    @Transactional
+    public String rename(UUID userId, UUID reportId, String name) {
+        String clean = nameOf(name);
+        if (clean == null) {
+            return "labs.save.error.reportName";
+        }
+        labs.rename(userId, reportId, clean);
+        return null;
     }
 
     @Transactional

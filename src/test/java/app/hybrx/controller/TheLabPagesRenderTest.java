@@ -39,8 +39,9 @@ import app.hybrx.service.LabService;
 import app.hybrx.service.LabVisionService;
 
 /**
- * «Le tue analisi» (25/10): le due pagine si rendono intere con i messaggi veri, i tre fogli si aprono dal server, e il
- * modulo del foglio arriva al servizio com'è stato scritto - «14,2» compreso.
+ * «Le tue analisi» (25/10): le tre pagine - le voci, una voce, un esame - si rendono intere con i messaggi veri, i fogli si
+ * aprono dal server, ogni valore porta minimo e massimo, e il modulo del foglio arriva al servizio com'è stato scritto -
+ * «14,2» compreso.
  *
  * <p>Rese e non lette: un'espressione sbagliata ferma Thymeleaf a metà pagina con uno stato 200
  * (src/main/resources/templates/CLAUDE.md).
@@ -58,11 +59,8 @@ class TheLabPagesRenderTest {
 
     private static LabService.Overview overview(boolean consented) {
         return new LabService.Overview(List.of(
-                new LabService.Group(LabAnalyte.Category.IRON,
-                        List.of(reading("ferritin", "Ferritina", "28", "ng/mL", "30", "400", DAY))),
-                new LabService.Group(LabAnalyte.Category.BLOOD_COUNT,
-                        List.of(reading("hemoglobin", "Emoglobina", "14.2", "g/dL", "13.5", "17.5", DAY)))),
-                List.of(new LabReportRow(REPORT, DAY, "Analisi Verona", 2)),
+                new LabReportRow(REPORT, "Check-up autunno", DAY, "Analisi Verona", 9, 3),
+                new LabReportRow(UUID.randomUUID(), "Ferro dopo la maratona", LocalDate.of(2026, 6, 12), null, 3, 0)),
                 consented ? Optional.of(new LabRepository.Consent(Instant.parse("2026-10-21T08:00:00Z"), null))
                         : Optional.empty());
     }
@@ -80,22 +78,20 @@ class TheLabPagesRenderTest {
     }
 
     @Test
-    @DisplayName("la pagina: i gruppi, il valore fuori nel colore dell'avviso, i referti, e il foglio di caricamento")
+    @DisplayName("la pagina: le voci con nome, data, valori e quanti fuori, e il foglio di caricamento")
     void thePageRenders() {
         String html = page(null, model -> { });
         assertThat(html.strip()).endsWith("</main>");
         assertThat(html).contains("Le tue analisi").contains("Carica le analisi")
                 .contains("href=\"/analisi?carica=true#carica\"")
-                .contains(">Ferro<").contains(">Emocromo<")
-                .contains("href=\"/analisi/ferritin\"")
-                .containsPattern("lab-flag\">21/10/2026 · basso<")
-                .containsPattern("lab-value is-out\">28<small>ng/mL</small>")
-                .contains("21/10/2026 · nei limiti").contains(">14,2<")
-                .contains("Prelievo del 21/10/2026").contains("2 valori · Analisi Verona")
+                .contains("href=\"/analisi/referto/" + REPORT + "\"")
+                .contains(">Check-up autunno<").containsPattern("lab-flag\">21/10/2026 · 9 valori · 3 fuori<")
+                .contains(">Ferro dopo la maratona<").contains(">12/06/2026 · 3 valori<")
+                .as("i valori stanno nella pagina della voce, non qui").doesNotContain("href=\"/analisi/ferritin\"")
                 .as("la prima volta, la casella del consenso è nel foglio, e obbligatoria")
                 .containsPattern("name=\"consenso\" value=\"true\" required")
                 .contains("action=\"/analisi/leggi\"").contains("data-photo-watch")
-                .doesNotContain("id=\"controlla\"").doesNotContain("id=\"referto\"");
+                .doesNotContain("id=\"controlla\"");
     }
 
     @Test
@@ -108,7 +104,7 @@ class TheLabPagesRenderTest {
     @Test
     @DisplayName("il foglio «Controlla i valori»: aperto, ogni riga con i suoi campi, la X che toglie, il riferimento")
     void theCheckSheetRenders() {
-        var sheet = new LabService.Sheet("2026-10-21", "Analisi Verona", List.of(
+        var sheet = new LabService.Sheet("Analisi del 21/10/2026", "2026-10-21", "Analisi Verona", List.of(
                 new LabService.Row("ferritin", "Ferritina", "Ferritina", "28", "ng/mL", "30", "400", false),
                 new LabService.Row("", "Emoglobina", "Emoglobina", "14,2", "g/dL", "13,5", "17,5", true)), 2);
         String html = page("controlla", model -> {
@@ -118,6 +114,7 @@ class TheLabPagesRenderTest {
         String dialog = html.substring(html.indexOf("id=\"controlla\""));
         assertThat(dialog).contains("open=\"open\"").contains("Letti dalla foto · 2 valori")
                 .contains("Controlla i valori").contains("Un valore non è un numero")
+                .contains("name=\"reportName\" required value=\"Analisi del 21/10/2026\"")
                 .contains("type=\"date\" name=\"takenOn\" required value=\"2026-10-21\" max=\"2026-10-25\"")
                 .contains("value=\"Analisi Verona\"")
                 .contains("name=\"value\" inputmode=\"decimal\" value=\"14,2\"")
@@ -127,14 +124,35 @@ class TheLabPagesRenderTest {
     }
 
     @Test
-    @DisplayName("il foglio di un referto: i valori con il riferimento, e «Elimina il referto» con la conferma")
-    void theReportSheetRenders() {
-        String html = page("referto", model -> model.setVariable("labReport", List.of(
-                reading("ferritin", "Ferritina", "28", "ng/mL", "30", "400", DAY))));
-        String dialog = html.substring(html.indexOf("id=\"referto\""));
-        assertThat(dialog).contains("open=\"open\"").contains("Prelievo del 21/10/2026")
-                .contains("Rif. 30–400 · basso")
+    @DisplayName("la pagina di una voce: il nome con la penna, i valori per gruppo con minimo e massimo, e «Elimina»")
+    void theReportPageRenders() {
+        var report = new LabService.Report(new LabReportRow(REPORT, "Check-up autunno", DAY, "Analisi Verona", 3, 2),
+                List.of(new LabService.Group(LabAnalyte.Category.IRON,
+                                List.of(reading("ferritin", "Ferritina", "28", "ng/mL", "30", "400", DAY))),
+                        new LabService.Group(LabAnalyte.Category.LIPIDS,
+                                List.of(reading("cholesterol", "Colesterolo totale", "212", "mg/dL", null, "200", DAY))),
+                        new LabService.Group(LabAnalyte.Category.OTHER,
+                                List.of(reading("x-omocisteina", "Omocisteina", "11.2", "µmol/L", null, null, DAY)))));
+        String html = TheConsentsPageTest.render("labs/report", Set.of("main"), model -> {
+            model.setVariable("report", report);
+            model.setVariable("openSheet", "rinomina");
+            model.setVariable("labSaved", 3L);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+        assertThat(html.strip()).endsWith("</main>");
+        assertThat(html).contains(">Check-up autunno<").contains("21/10/2026 · Analisi Verona")
+                .contains("href=\"/analisi/referto/" + REPORT + "?rinomina=true#rinomina\"")
+                .contains("Salvati: 3 valori.")
+                .contains(">Ferro<").contains(">Grassi nel sangue<").contains(">Altri esami<")
+                .as("minimo e massimo, o quello che c'è, prima del giudizio")
+                .containsPattern("lab-flag\">Min 30 · Max 400 · basso<")
+                .containsPattern("lab-flag\">Max 200 · alto<")
+                .contains(">senza riferimento<")
+                .contains("href=\"/analisi/ferritin\"")
                 .contains("action=\"/analisi/referto/" + REPORT + "/elimina\"").contains("data-confirm=");
+        String rename = html.substring(html.indexOf("id=\"rinomina\""));
+        assertThat(rename).contains("open=\"open\"").contains("action=\"/analisi/referto/" + REPORT + "/nome\"")
+                .contains("name=\"name\" required value=\"Check-up autunno\"");
     }
 
     @Test
@@ -152,7 +170,8 @@ class TheLabPagesRenderTest {
         assertThat(html).contains("Ferritina").contains("Riferimento del laboratorio: 30–400 ng/mL")
                 .contains("class=\"lab-band\"").contains("class=\"lab-band-edge\"")
                 .contains("trend-dot is-last is-out").contains("−17").contains("ng/mL, sul prelievo prima")
-                .contains("href=\"/analisi?referto=" + REPORT + "#referto\"");
+                .contains("Min 30 · Max 400 · basso")
+                .contains("href=\"/analisi/referto/" + REPORT + "\"");
     }
 
     @Test
@@ -193,17 +212,20 @@ class TheLabPagesRenderTest {
         when(now.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), LocalDate.of(2026, 10, 25),
                 java.time.LocalTime.of(10, 0)));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new LabController(labs, mock(LabVisionService.class),
-                mock(PhotoUploadLimit.class), mock(PhotoIntake.class), current, now)).build();
+                mock(PhotoUploadLimit.class), mock(PhotoIntake.class), current, now,
+                mock(org.springframework.context.MessageSource.class))).build();
+        when(labs.save(any(), any(), any(), any(), any(), any(), any())).thenReturn(new LabService.Saved(REPORT, null));
 
-        mvc.perform(post("/analisi").param("takenOn", "2026-10-21").param("lab", "Analisi, Verona")
+        mvc.perform(post("/analisi").param("reportName", "Check-up, autunno").param("takenOn", "2026-10-21")
+                        .param("lab", "Analisi, Verona")
                         .param("key", "").param("read", "Emoglobina").param("name", "Emoglobina")
                         .param("value", "14,2").param("unit", "g/dL").param("low", "13,5").param("high", "17,5"))
-                .andExpect(redirectedUrl("/analisi"));
+                .andExpect(redirectedUrl("/analisi/referto/" + REPORT));
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<LabService.Row>> rows = ArgumentCaptor.forClass(List.class);
-        verify(labs).save(eq(athlete), eq("2026-10-21"), eq("Analisi, Verona"), rows.capture(), eq(LocalDate.of(2026, 10, 25)),
-                any());
+        verify(labs).save(eq(athlete), eq("Check-up, autunno"), eq("2026-10-21"), eq("Analisi, Verona"), rows.capture(),
+                eq(LocalDate.of(2026, 10, 25)), any());
         assertThat(rows.getValue()).containsExactly(
                 new LabService.Row("", "Emoglobina", "Emoglobina", "14,2", "g/dL", "13,5", "17,5", false));
     }

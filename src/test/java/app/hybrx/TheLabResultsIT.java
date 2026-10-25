@@ -32,9 +32,10 @@ import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserPrincipal;
 
 /**
- * Le analisi su PostgreSQL (V174, 25/10): i valori si scrivono in due istruzioni, l'ultimo di ogni esame esce con
- * {@code DISTINCT ON}, lo storico dal più recente, il coach li vede solo con l'interruttore acceso, un referto di un
- * altro atleta non si apre né si toglie, e ritirare il consenso porta via tutto.
+ * Le analisi su PostgreSQL (V174, 25/10): i valori si scrivono in due istruzioni, le voci contano i loro valori e quelli
+ * fuori dal riferimento, l'ultimo di ogni esame esce con {@code DISTINCT ON}, lo storico dal più recente, il coach li
+ * vede solo con l'interruttore acceso, una voce di un altro atleta non si apre, non si rinomina e non si toglie, e
+ * ritirare il consenso porta via tutto.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -70,20 +71,21 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
 
     private UUID report(UUID who, LocalDate on, LabLine... lines) {
         UUID id = UUID.randomUUID();
-        labs.insert(id, who, on, "Analisi Verona",
+        labs.insert(id, who, "Analisi del " + on, on, "Analisi Verona",
                 java.util.Arrays.stream(lines).map(l -> UUID.randomUUID()).toList(), List.of(lines));
         return id;
     }
 
     @Test
-    @DisplayName("l'ultimo valore di ogni esame, lo storico dal più recente, e i NUMERIC letti come decimali")
+    @DisplayName("le voci con i loro conti, l'ultimo valore di ogni esame, lo storico dal più recente, i NUMERIC decimali")
     void theLatestAndTheHistory() {
         report(athlete, LocalDate.of(2026, 3, 15), line("ferritin", "Ferritina", "62", "30", "400"));
-        report(athlete, LocalDate.of(2026, 10, 21), line("ferritin", "Ferritina", "28", "30", "400"),
+        UUID october = report(athlete, LocalDate.of(2026, 10, 21), line("ferritin", "Ferritina", "28", "30", "400"),
                 line("hemoglobin", "Emoglobina", "14.2", "13.5", "17.5"), line("x-omocisteina", "Omocisteina", "11", null, null));
         report(stranger, LocalDate.of(2026, 10, 24), line("ferritin", "Ferritina", "300", "30", "400"));
+        labs.grant(athlete, NOW);
 
-        List<LabReading> latest = labs.latestPerAnalyte(athlete);
+        List<LabReading> latest = labs.latestForTheCoach(athlete);
         assertThat(latest).extracting(r -> r.line().key())
                 .containsExactlyInAnyOrder("ferritin", "hemoglobin", "x-omocisteina");
         LabReading ferritin = latest.stream().filter(r -> r.line().key().equals("ferritin")).findFirst().orElseThrow();
@@ -96,6 +98,12 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
         assertThat(labs.history(athlete, "ferritin")).extracting(r -> r.line().value().stripTrailingZeros().toPlainString())
                 .as("dal più recente, e solo i suoi").containsExactly("28", "62");
         assertThat(labs.reports(athlete)).extracting(r -> r.values()).containsExactly(3, 1);
+        assertThat(labs.reports(athlete)).extracting(r -> r.outside()).as("la ferritina a 28 è sotto 30")
+                .containsExactly(1, 0);
+        assertThat(labs.report(athlete, october)).get().extracting(r -> r.name()).isEqualTo("Analisi del 2026-10-21");
+        assertThat(labs.rename(athlete, october, "Check-up autunno")).isTrue();
+        assertThat(labs.reports(athlete).get(0).name()).isEqualTo("Check-up autunno");
+        assertThat(labs.ofReport(athlete, october)).hasSize(3);
     }
 
     @Test
@@ -126,8 +134,8 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
 
         assertThat(labs.withdraw(athlete)).isEqualTo(3);
         assertThat(labs.saveUnderConsent(athlete, NOW)).isFalse();
-        assertThat(labs.latestPerAnalyte(athlete)).isEmpty();
-        assertThat(labs.latestPerAnalyte(stranger)).as("l'altro atleta non si tocca").hasSize(1);
+        assertThat(labs.reports(athlete)).isEmpty();
+        assertThat(labs.reports(stranger)).as("l'altro atleta non si tocca").hasSize(1);
     }
 
     @Test
@@ -143,18 +151,23 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("un referto di un altro atleta: il suo id non apre il foglio, non si toglie, e la pagina si rende")
+    @DisplayName("una voce di un altro atleta: non si apre, non si rinomina, non si toglie; le pagine si rendono")
     void anotherAthletesReportStaysTheirs() throws Exception {
         UUID theirs = report(stranger, LocalDate.of(2026, 10, 21), line("ferritin", "Ferritina", "300", "30", "400"));
-        report(athlete, LocalDate.of(2026, 10, 20), line("ferritin", "Ferritina", "28", "30", "400"));
+        UUID mine = report(athlete, LocalDate.of(2026, 10, 20), line("ferritin", "Ferritina", "28", "30", "400"));
 
-        String page = mvc.perform(get("/analisi").param("referto", theirs.toString()).with(user(who)))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(page).contains("Le tue analisi").doesNotContain("id=\"referto\"").doesNotContain(">300<");
+        mvc.perform(get("/analisi").with(user(who))).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Analisi del 2026-10-20")));
+        mvc.perform(get("/analisi/referto/" + mine).with(user(who))).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Min 30 · Max 400 · basso")));
+        mvc.perform(get("/analisi/referto/" + theirs).with(user(who))).andExpect(status().isNotFound());
+        mvc.perform(get("/analisi/referto/non-un-id").with(user(who))).andExpect(status().isNotFound());
 
+        mvc.perform(post("/analisi/referto/" + theirs + "/nome").param("name", "Mio").with(user(who)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
         mvc.perform(post("/analisi/referto/" + theirs + "/elimina").with(user(who)).with(csrf()))
                 .andExpect(status().is3xxRedirection());
-        assertThat(labs.reports(stranger)).hasSize(1);
+        assertThat(labs.reports(stranger)).singleElement().extracting(r -> r.name()).isEqualTo("Analisi del 2026-10-21");
 
         mvc.perform(get("/analisi/ferritin").with(user(who))).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Riferimento del laboratorio")));
@@ -166,11 +179,12 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
     void theSheetSaves() throws Exception {
         labs.grant(athlete, NOW);
         mvc.perform(post("/analisi").with(user(who)).with(csrf())
-                        .param("takenOn", "2026-10-21").param("lab", "Analisi Verona")
+                        .param("reportName", "Check-up autunno").param("takenOn", "2026-10-21").param("lab", "Analisi Verona")
                         .param("key", "").param("read", "Emoglobina").param("name", "Emoglobina")
                         .param("value", "14,2").param("unit", "g/dL").param("low", "13,5").param("high", "17,5"))
                 .andExpect(status().is3xxRedirection());
-        assertThat(labs.latestPerAnalyte(athlete)).singleElement()
+        assertThat(labs.reports(athlete)).singleElement().extracting(r -> r.name()).isEqualTo("Check-up autunno");
+        assertThat(labs.latestForTheCoach(athlete)).singleElement()
                 .satisfies(r -> assertThat(r.line().value()).isEqualByComparingTo("14.2"))
                 .satisfies(r -> assertThat(r.line().key()).isEqualTo("hemoglobin"));
     }

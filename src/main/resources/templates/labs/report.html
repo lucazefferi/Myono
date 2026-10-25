@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  Una voce delle analisi, a pagina intera (25/10, Luca: «se clicca aprire pagina a parte con le analisi registrate, non
+  aprirle nel foglio lì sotto»). In cima il nome scelto, con la penna che lo cambia (?rinomina), e la data con il
+  laboratorio; poi i valori nei loro gruppi, ognuno con minimo e massimo sotto al nome («Le voci devono riportare anche i
+  limiti massimo e minimo») e il giudizio del riferimento. Un valore apre l'andamento del suo esame. In fondo «Elimina
+  il referto», con la conferma.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${report.head().name()}">Autumn check-up</title>
+</head>
+<body>
+<main class="app-shell labs-page" th:with="head=${report.head()}">
+    <div th:replace="~{fragments/back-link :: back(@{/analisi})}">Back.</div>
+
+    <header class="page-top has-sign">
+        <h1 class="page-title" th:text="${head.name()}">Autumn check-up</h1>
+        <p class="muted" th:text="${head.lab() == null} ? ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}
+                                  : ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')} + ' · ' + ${head.lab()}">21/10/2026 · Laboratory</p>
+        <div class="page-top-signs">
+            <a class="page-top-sign" th:href="@{/analisi/referto/{id}(id=${head.id()},rinomina=true)} + '#rinomina'"
+               data-sheet-open="rinomina" th:attr="aria-label=#{labs.report.rename}" th:title="#{labs.report.rename}">
+                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+            </a>
+        </div>
+    </header>
+
+    <div class="alert alert-success" role="status" th:if="${labSaved}" data-arrive-here
+         th:text="#{labs.saved(${labSaved})}">Saved: 8 values.</div>
+    <div class="alert alert-success" role="status" th:if="${labRenamed}" th:text="#{labs.report.renamed}">Renamed.</div>
+
+    <th:block th:each="group : ${report.groups()}">
+        <h2 class="lab-group" th:text="#{${'labs.category.' + group.category().id()}}">Iron</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="reading : ${group.readings()}"
+                    th:with="line=${reading.line()}, flag=${line.flag()}, judged=#{${'labs.flag.' + flag.id()}}">
+                    <a class="record-open" th:href="@{'/analisi/' + ${line.key()}}">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${line.name()}">Ferritin</span>
+                            <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
+                                  th:text="${line.limitsKey() == null} ? ${judged}
+                                           : #{${line.limitsKey()}(${line.lowLabel(#locale)}, ${line.highLabel(#locale)})} + ' · ' + ${judged}">Min 30 · Max 400 · low</span>
+                        </span>
+                        <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
+                              th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
+                              th:text="${line.unit()}">ng/mL</small></span>
+                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </th:block>
+
+    <form class="lab-delete" method="post" th:action="@{'/analisi/referto/' + ${head.id()} + '/elimina'}">
+        <button class="btn btn-secondary" type="submit"
+                th:attr="data-confirm=#{labs.report.delete.confirm},
+                         data-confirm-yes=#{labs.report.delete},
+                         data-confirm-no=#{confirm.cancel}"
+                th:text="#{labs.report.delete}">Delete the report</button>
+    </form>
+
+    <!--/* Il nome della voce, nel suo foglio: vuoto torna qui con la frase (LabController.rename). */-->
+    <dialog class="checkin-dialog" id="rinomina"
+            th:with="apre=${openSheet == 'rinomina'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'rinomina' : null, aria-label=#{labs.report.rename}">
+        <form class="checkin-form" method="post" th:action="@{'/analisi/referto/' + ${head.id()} + '/nome'}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}">21/10/2026</p>
+                    <h2 th:text="#{labs.report.rename}">Rename</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{'/analisi/referto/' + ${head.id()}}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" data-arrive-here th:if="${labRenameError}" th:text="#{${labRenameError}}">
+                    Write a name.</p>
+                <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>
+                    <input type="text" name="name" required th:value="${head.name()}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_REPORT_NAME}"></label>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.report.rename.save}">Save</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

@@ -71,13 +71,14 @@
     <div class="card profile-rows">
         <ul class="record-list">
             <li class="record-tile body-row" th:each="reading : ${trend.newestFirst()}"
-                th:with="line=${reading.line()}, flag=${line.flag()}">
-                <a class="record-open" th:href="@{/analisi(referto=${reading.reportId()})} + '#referto'">
+                th:with="line=${reading.line()}, flag=${line.flag()}, judged=#{${'labs.flag.' + flag.id()}}">
+                <a class="record-open" th:href="@{'/analisi/referto/' + ${reading.reportId()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')}">21/10/2026</span>
+                        <!--/* Minimo e massimo del suo referto, come nella pagina della voce: due laboratori possono averne di diversi. */-->
                         <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
-                              th:text="${reading.lab() == null} ? #{${'labs.flag.' + flag.id()}}
-                                       : #{${'labs.flag.' + flag.id()}} + ' · ' + ${reading.lab()}">low · Laboratory</span>
+                              th:text="${line.limitsKey() == null} ? ${judged}
+                                       : #{${line.limitsKey()}(${line.lowLabel(#locale)}, ${line.highLabel(#locale)})} + ' · ' + ${judged}">Min 30 · Max 400 · low</span>
                     </span>
                     <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
                           th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"

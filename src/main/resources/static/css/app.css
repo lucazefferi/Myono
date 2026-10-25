@@ -18485,6 +18485,9 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
  * hanno l'occhiello dei titoli piccoli.
  * ------------------------------------------------------------------------- */
 .lab-flag { color: var(--warn); }
+/* Minimo, massimo e giudizio stanno su una riga piccola che a 360 non ci sta («Min 13,5 · Max 17,5 · nei limiti»): va a
+   capo invece di tagliare proprio il giudizio, come le righe dei consensi. */
+.labs-page .record-tile.body-row .record-sub { white-space: normal; overflow: visible; text-overflow: clip; }
 .record-tile.body-row .record-state.lab-value {
   font-family: var(--cond);
   font-size: 17px;
@@ -18528,9 +18531,14 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 /* Il foglio «Controlla i valori»: per riga l'esame su tutta la larghezza, poi valore, unità e la X, poi il riferimento.
    minmax(0, 1fr), o una parola lunga allarga la colonna oltre il foglio (src/main/resources/static/CLAUDE.md). */
 .lab-check-intro { margin: 0 0 10px; }
+.lab-review-title { margin-bottom: 10px; }
+/* «Elimina il referto», in fondo alla pagina della voce: largo come le carte, staccato dall'ultima. */
+.lab-delete { margin: 22px 0 0; }
+.lab-delete .btn { width: 100%; }
 .lab-review-meta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 8px; }
 /* Non la X, che e' anche lei un <label>: con display flex il glifo saliva sopra alla sua tessera. */
 .lab-review-meta label,
+.lab-review-title,
 .lab-review-row > label:not(.lab-drop) { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 11px; }
 .lab-review-row {
   display: grid;

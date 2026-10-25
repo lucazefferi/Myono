@@ -431,6 +431,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse e si aprono toccandole, e il menu ha «Piano alimentare»
 - 2026-10-25 (2) — «Modifica» di un pasto della scheda è la penna, sulla riga del nome
 - 2026-10-25 (3) — Le analisi: si fotografano, si controllano e si salvano solo i valori confermati; ogni esame ha il suo andamento, e va al coach con un interruttore
+- 2026-10-25 (4) — Le analisi sono voci con un nome scelto e la data; una voce si apre a pagina intera, e ogni valore dice minimo e massimo
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37241,4 +37242,38 @@ PostgreSQL (l'ultimo valore con `DISTINCT ON`, lo storico, il coach solo con l'i
 condizione -, il cancello e il ritiro, il reset, un referto di un altro atleta che non si apre né si toglie, il foglio che
 salva con la virgola). Nel browser a 360 e 390: la pagina, l'andamento della ferritina, il referto, il caricamento con
 la casella del consenso, il foglio di controllo con una riga tolta, «I tuoi consensi» e il menu.
+
+## 2026-10-25 (4) — Le analisi sono voci con un nome scelto e la data; una voce si apre a pagina intera, e ogni valore dice minimo e massimo
+
+Luca, sulle catture del giro di prima: *«Ogni analisi deve diventare una voce con data e nome scelto da utente, se clicca
+aprire pagina a parte con le analisi registrate, non aprirle nel foglio lì sotto. Le voci devono riportare anche i limiti
+massimo e minimo»*. Alle tre domande: la pagina mostra **solo le voci**; il nome è **proposto e si cambia**; minimo e
+massimo stanno **nella riga sotto al nome**.
+
+**Ora**:
+- **«Le tue analisi» è l'elenco delle voci**: per ognuna il nome scelto, la data del prelievo, quanti valori e quanti
+  fuori dal riferimento («21/10/2026 · 9 valori · 4 fuori», nel colore dell'avviso quando ce n'è uno). Non c'è più
+  l'ultimo valore di ogni esame per gruppo, superato quello del 2026-10-25 (3); con lui se ne va
+  `LabRepository.latestPerAnalyte`, che nessuno leggeva più (il coach ha la sua query, `latestForTheCoach`).
+- **Una voce si apre a pagina intera**, `/analisi/referto/{id}`, e non più in un foglio (`?referto`, tolto): il nome con
+  la penna in testata, la data e il laboratorio, i valori nei loro gruppi (Ferro, Emocromo…), e in fondo «Elimina il
+  referto». Un id che non è dell'atleta è un 404. Un valore apre l'andamento del suo esame, e una riga dell'andamento
+  riporta alla sua voce.
+- **Il nome**: il foglio «Controlla i valori» ha il campo «Nome», già scritto con «Analisi del» e la data letta dal
+  referto; l'atleta lo cambia lì, o dopo con la penna (`?rinomina`, `POST /analisi/referto/{id}/nome`). Vuoto non si
+  salva, né al primo salvataggio né dopo. Salvato, si arriva sulla voce nuova, con «Salvati: N valori».
+- **Ogni valore riporta minimo e massimo** del suo referto prima del giudizio: «Min 30 · Max 400 · basso», «Max 200 ·
+  alto» quando il laboratorio scrive solo «< 200», e solo il giudizio quando il referto non ha riferimento
+  (`LabLine.limitsKey`). Lo stesso nelle righe dell'andamento di un esame, perché due laboratori possono avere limiti
+  diversi. A 360 la riga va a capo invece di tagliare il giudizio.
+
+La colonna del nome (`lab_reports.name`, obbligatoria) è nella V174 stessa: la migrazione non è mai arrivata in
+produzione (il ramo `analisi` aspetta il via), quindi si è cambiata lei con la sua riga nel registro delle impronte,
+invece di aggiungerne una seconda.
+
+Prove: `TheLabPagesRenderTest` (l'elenco delle voci, la pagina di una voce con minimo e massimo - vista rossa con la riga
+senza limiti -, il foglio del nome, il campo «Nome» nel foglio di controllo, il salvataggio che porta alla voce),
+`WhatTheAthleteConfirmsIsSavedTest` (il nome vuoto rifiutato al salvataggio e al cambio), `TheLabResultsIT` su
+PostgreSQL (i conti delle voci, la testata, il cambio del nome, una voce di un altro atleta che non si apre - 404 -, non si
+rinomina e non si toglie). Nel browser a 360 e 390: l'elenco, la voce, il foglio del nome e il foglio di controllo.
 

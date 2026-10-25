@@ -31,10 +31,12 @@ CREATE TABLE lab_consents (
 CREATE TRIGGER trg_lab_consents_updated_at BEFORE UPDATE ON lab_consents
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- Un referto: il prelievo di un giorno, con il laboratorio quando il foglio lo dice.
+-- Un referto: il prelievo di un giorno, con il nome che l'atleta gli ha dato («Check-up autunno»; il foglio propone
+-- «Analisi del» e la data) e il laboratorio quando il foglio lo dice. È la voce della pagina «Le tue analisi».
 CREATE TABLE lab_reports (
     id         UUID PRIMARY KEY,
     user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       VARCHAR(80) NOT NULL,
     taken_on   DATE NOT NULL,
     lab        VARCHAR(80),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

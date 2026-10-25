@@ -3,12 +3,12 @@
   «Le tue analisi» (25/10): il mock approvato, con le risposte di Luca - la voce nel menu sotto «Corpo e nutrizione»,
   i valori al coach con l'interruttore in «I tuoi consensi», il consenso chiesto alla prima lettura.
 
-  In cima il bottone che carica, poi l'ultimo valore di ogni esame nel suo gruppo, poi i referti. Ogni riga di un
-  esame apre il suo andamento (/analisi/{chiave}); ogni referto il suo foglio, con «Elimina il referto».
+  In cima il bottone che carica, poi le voci: ogni referto con il nome scelto e la data (25/10, il secondo giro). Una voce
+  apre la sua pagina (labs/report.html), con i valori, minimo e massimo; un valore apre il suo andamento (labs/analyte.html).
 
-  Tre fogli, ognuno con il suo indirizzo: ?carica (le foto, e la casella del consenso la prima volta), ?controlla
-  (quello che è stato letto, campo per campo: arriva dal flash e non si apre da un indirizzo scritto a mano), ?referto=id.
-  Il server ne apre uno solo (LabController.sheetToOpen).
+  Due fogli, ognuno con il suo indirizzo: ?carica (le foto, e la casella del consenso la prima volta) e ?controlla
+  (quello che è stato letto, campo per campo, con il nome proposto: arriva dal flash e non si apre da un indirizzo scritto
+  a mano). Il server ne apre uno solo (LabController.sheetToOpen).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -24,8 +24,6 @@
         <p class="muted" th:text="#{labs.intro}">Photograph the report: Hybrx reads the values, you check them.</p>
     </header>
 
-    <div class="alert alert-success" role="status" th:if="${labSaved}" data-arrive-here
-         th:text="#{labs.saved(${labSaved})}">Saved: 8 values.</div>
     <div class="alert alert-success" role="status" th:if="${labDeleted}" th:text="#{labs.report.deleted}">
         Report deleted.</div>
 
@@ -40,47 +38,25 @@
 
     <p class="muted lab-empty" th:if="${overview.isEmpty()}" th:text="#{labs.empty}">No results yet.</p>
 
-    <th:block th:each="group : ${overview.groups()}">
-        <h2 class="lab-group" th:text="#{${'labs.category.' + group.category().id()}}">Iron</h2>
-        <div class="card profile-rows">
-            <ul class="record-list">
-                <li class="record-tile body-row" th:each="reading : ${group.readings()}"
-                    th:with="line=${reading.line()}, flag=${line.flag()}">
-                    <a class="record-open" th:href="@{'/analisi/' + ${line.key()}}">
-                        <span class="record-head">
-                            <span class="record-what" th:text="${line.name()}">Ferritin</span>
-                            <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
-                                  th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')} + ' · ' + #{${'labs.flag.' + flag.id()}}">21/10/2026 · low</span>
-                        </span>
-                        <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
-                              th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
-                              th:text="${line.unit()}">ng/mL</small></span>
-                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </th:block>
-
-    <th:block th:unless="${overview.reports().isEmpty()}">
-        <h2 class="lab-group" th:text="#{labs.reports}">Uploaded reports</h2>
-        <div class="card profile-rows">
-            <ul class="record-list">
-                <li class="record-tile body-row" th:each="report : ${overview.reports()}">
-                    <a class="record-open" th:href="@{/analisi(referto=${report.id()})} + '#referto'">
-                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
-                        <span class="record-head">
-                            <span class="record-what"
-                                  th:text="#{labs.report.title(${when.formatDate(report.takenOn(), 'dd/MM/yyyy')})}">Sample of 21/10/2026</span>
-                            <span class="record-sub" th:text="${report.lab() == null} ? #{labs.report.values(${report.values()})}
-                                  : #{labs.report.values(${report.values()})} + ' · ' + ${report.lab()}">8 values</span>
-                        </span>
-                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </th:block>
+    <!--/* Le voci (25/10, Luca: «Ogni analisi deve diventare una voce con data e nome scelto da utente, se clicca aprire
+         pagina a parte»): il nome scelto, la data, quanti valori e quanti fuori dal riferimento. La voce apre la sua
+         pagina, /analisi/referto/{id}. */-->
+    <div class="card profile-rows" th:unless="${overview.isEmpty()}">
+        <ul class="record-list">
+            <li class="record-tile body-row" th:each="report : ${overview.reports()}">
+                <a class="record-open" th:href="@{'/analisi/referto/' + ${report.id()}}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('drop')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="${report.name()}">Autumn check-up</span>
+                        <span class="record-sub" th:classappend="${report.outside() > 0} ? 'lab-flag'"
+                              th:text="${when.formatDate(report.takenOn(), 'dd/MM/yyyy')} + ' · ' + #{labs.report.values(${report.values()})}
+                                       + (${report.outside() > 0} ? ' · ' + #{labs.report.outside(${report.outside()})} : '')">21/10/2026 · 9 values · 3 outside</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
 
     <!--/*
       ---------- carica ----------
@@ -164,6 +140,10 @@
                 <p class="alert alert-error" data-arrive-here th:if="${labSaveError}" th:text="#{${labSaveError}}">
                     A value is not a number.</p>
                 <p class="muted lab-check-intro" th:text="#{labs.check.intro}">Correct what is wrong.</p>
+                <!--/* Il nome della voce: proposto («Analisi del» e la data), e l'atleta lo cambia se vuole. */-->
+                <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>
+                    <input type="text" name="reportName" required th:value="${labSheet.name()}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_REPORT_NAME}"></label>
                 <div class="lab-review-meta">
                     <label><span th:text="#{labs.check.date}">Date of the sample</span>
                         <input type="date" name="takenOn" required th:value="${labSheet.takenOn()}" th:max="${labToday}"></label>
@@ -205,50 +185,6 @@
         </form>
     </dialog>
 
-    <!--/* ---------- un referto ----------: i suoi valori, e «Elimina il referto», con la conferma. */-->
-    <dialog class="checkin-dialog" id="referto" th:if="${labReport}"
-            th:with="apre=${openSheet == 'referto'}, first=${labReport[0]}"
-            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'referto' : null,
-                     aria-label=#{labs.report.title(${when.formatDate(first.takenOn(), 'dd/MM/yyyy')})}">
-        <div class="checkin-form">
-            <header class="checkin-dialog-head">
-                <div>
-                    <p class="eyebrow" th:text="${first.lab() != null} ? ${first.lab()} : #{labs.title}">Laboratory</p>
-                    <h2 th:text="#{labs.report.title(${when.formatDate(first.takenOn(), 'dd/MM/yyyy')})}">Sample of 21/10/2026</h2>
-                </div>
-                <a class="orb-x" data-sheet-close th:href="@{/analisi}" th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </a>
-            </header>
-            <div class="record-sheet-body">
-                <ul class="record-list">
-                    <li class="record-tile body-row" th:each="reading : ${labReport}"
-                        th:with="line=${reading.line()}, flag=${line.flag()}">
-                        <a class="record-open" th:href="@{'/analisi/' + ${line.key()}}">
-                            <span class="record-head">
-                                <span class="record-what" th:text="${line.name()}">Ferritin</span>
-                                <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
-                                      th:text="${line.rangeLabel(#locale).isEmpty()} ? #{${'labs.flag.' + flag.id()}}
-                                               : #{labs.range(${line.rangeLabel(#locale)})} + ' · ' + #{${'labs.flag.' + flag.id()}}">Range 30–400 · low</span>
-                            </span>
-                            <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
-                                  th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
-                                  th:text="${line.unit()}">ng/mL</small></span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <form class="checkin-save-row" method="post"
-                  th:action="@{'/analisi/referto/' + ${first.reportId()} + '/elimina'}">
-                <button class="btn btn-secondary checkin-submit" type="submit"
-                        th:attr="data-confirm=#{labs.report.delete.confirm},
-                                 data-confirm-yes=#{labs.report.delete},
-                                 data-confirm-no=#{confirm.cancel}"
-                        th:text="#{labs.report.delete}">Delete the report</button>
-            </form>
-        </div>
-    </dialog>
 </main>
 </body>
 </html>

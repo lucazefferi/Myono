@@ -94,6 +94,8 @@ public final class TextLimits {
 
     /** Il nome di un esame; {@code lab_values.name VARCHAR(80)}. */
     public static final int LAB_NAME = 80;
+    /** Il nome che l'atleta dà a una voce delle analisi; {@code lab_reports.name VARCHAR(80)}. */
+    public static final int LAB_REPORT_NAME = 80;
     /** Il laboratorio di un referto; {@code lab_reports.lab VARCHAR(80)}. */
     public static final int LAB_PLACE = 80;
     /** L'unità di un valore («ng/mL»); {@code lab_values.unit VARCHAR(24)}. */

@@ -96,10 +96,10 @@ public class LabRepository {
     }
 
     /** Un referto e i suoi valori: due istruzioni, quale che sia il numero dei valori. */
-    public void insert(UUID reportId, UUID userId, java.time.LocalDate takenOn, String lab, List<UUID> ids,
-            List<LabLine> lines) {
-        jdbc.update("INSERT INTO lab_reports (id, user_id, taken_on, lab) VALUES (?, ?, ?, ?)",
-                reportId, userId, Date.valueOf(takenOn), lab);
+    public void insert(UUID reportId, UUID userId, String name, java.time.LocalDate takenOn, String lab,
+            List<UUID> ids, List<LabLine> lines) {
+        jdbc.update("INSERT INTO lab_reports (id, user_id, name, taken_on, lab) VALUES (?, ?, ?, ?, ?)",
+                reportId, userId, name, Date.valueOf(takenOn), lab);
         jdbc.update(con -> {
             var statement = con.prepareStatement("""
                     INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high)
@@ -121,22 +121,9 @@ public class LabRepository {
     }
 
     /**
-     * L'ultimo valore di ogni esame: le righe della pagina. Una query, con {@code DISTINCT ON}; a pari data vince il
-     * referto caricato dopo.
-     */
-    public List<LabReading> latestPerAnalyte(UUID userId) {
-        return jdbc.query("""
-                SELECT DISTINCT ON (v.analyte) r.id AS report_id, r.taken_on, r.lab,
-                       v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
-                  FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
-                 WHERE v.user_id = ?
-                 ORDER BY v.analyte, r.taken_on DESC, r.id DESC, v.id DESC
-                """, LabRepository::reading, userId);
-    }
-
-    /**
-     * Lo stesso, solo quando l'atleta li manda al coach: il blocco del prompt ({@code LabFacts}). Una query, con il
-     * consenso nella condizione: spento l'interruttore, o ritirato il consenso, non esce niente.
+     * L'ultimo valore di ogni esame, quando l'atleta li manda al coach: il blocco del prompt ({@code LabFacts}). Una
+     * query, con {@code DISTINCT ON} (a pari data vince il referto caricato dopo) e il consenso nella condizione: spento
+     * l'interruttore, o ritirato il consenso, non esce niente.
      */
     public List<LabReading> latestForTheCoach(UUID userId) {
         return jdbc.query("""
@@ -149,18 +136,43 @@ public class LabRepository {
                 """, LabRepository::reading, TEXT_VERSION, userId);
     }
 
-    /** I referti, dal più recente, con quanti valori ha ciascuno. */
+    /**
+     * Le voci della pagina: i referti, dal più recente, con quanti valori ha ciascuno e quanti cadono fuori dal
+     * riferimento del laboratorio. Una query.
+     */
     public List<LabReportRow> reports(UUID userId) {
-        return jdbc.query("""
-                SELECT r.id, r.taken_on, r.lab, COUNT(v.id) AS how_many
-                  FROM lab_reports r LEFT JOIN lab_values v ON v.report_id = r.id
+        return jdbc.query(REPORTS + """
                  WHERE r.user_id = ?
-                 GROUP BY r.id, r.taken_on, r.lab
+                 GROUP BY r.id, r.name, r.taken_on, r.lab
                  ORDER BY r.taken_on DESC, r.id DESC
                  LIMIT ?
-                """, (row, n) -> new LabReportRow(row.getObject("id", UUID.class),
-                        row.getDate("taken_on").toLocalDate(), row.getString("lab"), row.getInt("how_many")),
-                userId, MOST_REPORTS);
+                """, LabRepository::report, userId, MOST_REPORTS);
+    }
+
+    /** La testata di un referto di questo atleta, o niente per un id non suo. */
+    public Optional<LabReportRow> report(UUID userId, UUID reportId) {
+        return jdbc.query(REPORTS + """
+                 WHERE r.user_id = ? AND r.id = ?
+                 GROUP BY r.id, r.name, r.taken_on, r.lab
+                """, LabRepository::report, userId, reportId).stream().findFirst();
+    }
+
+    /** Il nome nuovo di un referto di questo atleta. Falso per un id non suo. */
+    public boolean rename(UUID userId, UUID reportId, String name) {
+        return jdbc.update("UPDATE lab_reports SET name = ? WHERE user_id = ? AND id = ?", name, userId, reportId) > 0;
+    }
+
+    /** Un referto con i suoi conti, per le voci e per la testata della sua pagina. */
+    private static final String REPORTS = """
+            SELECT r.id, r.name, r.taken_on, r.lab, COUNT(v.id) AS how_many,
+                   COUNT(v.id) FILTER (WHERE v.value < v.ref_low OR v.value > v.ref_high) AS outside
+              FROM lab_reports r LEFT JOIN lab_values v ON v.report_id = r.id
+            """;
+
+    private static LabReportRow report(ResultSet row, int n) throws SQLException {
+        return new LabReportRow(row.getObject("id", UUID.class), row.getString("name"),
+                row.getDate("taken_on").toLocalDate(), row.getString("lab"), row.getInt("how_many"),
+                row.getInt("outside"));
     }
 
     /** I valori di un esame, dal prelievo più recente: il grafico e le righe sotto. */

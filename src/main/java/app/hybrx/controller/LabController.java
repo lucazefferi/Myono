@@ -11,6 +11,7 @@ import java.util.UUID;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.hybrx.dto.LabReading;
 import app.hybrx.dto.LabTrendView;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.security.CurrentUserProvider;
@@ -30,7 +30,13 @@ import app.hybrx.service.LabService;
 import app.hybrx.service.LabVisionService;
 
 /**
- * «Le tue analisi» (25/10): i valori dei referti che l'atleta ha fotografato, l'andamento di ognuno, e i referti.
+ * «Le tue analisi» (25/10): le voci - ogni referto con il nome che l'atleta gli ha dato e la data -, la pagina di una
+ * voce con i suoi valori, e l'andamento di ogni esame.
+ *
+ * <p><b>Ogni referto è una voce</b> (25/10, Luca: <i>«Ogni analisi deve diventare una voce con data e nome scelto da
+ * utente, se clicca aprire pagina a parte con le analisi registrate»</i>): la pagina è l'elenco delle voci, e una voce si
+ * apre a pagina intera ({@code /analisi/referto/{id}}), non in un foglio. Il nome lo propone il foglio di controllo
+ * («Analisi del» e la data) e l'atleta lo cambia lì o dopo, dalla pagina della voce ({@code ?rinomina}).
  *
  * <p>Il giro è in tre passi, e solo l'ultimo scrive. <b>Carica</b> ({@code ?carica}): le foto vanno al modello, con il
  * consenso chiesto alla prima volta; <b>controlla</b> ({@code ?controlla}): quello che è stato letto torna in un foglio,
@@ -53,9 +59,11 @@ public class LabController {
     private final PhotoIntake intake;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
+    private final MessageSource messages;
 
     public LabController(LabService labs, LabVisionService reader, PhotoUploadLimit photoLimit, PhotoIntake intake,
-            CurrentUserProvider currentUser, CurrentAthlete athlete) {
+            CurrentUserProvider currentUser, CurrentAthlete athlete, MessageSource messages) {
+        this.messages = messages;
         this.labs = labs;
         this.reader = reader;
         this.photoLimit = photoLimit;
@@ -72,31 +80,51 @@ public class LabController {
         model.addAttribute("labScanAvailable", reader.isAvailable());
         model.addAttribute("labToday", athlete.now().today().toString());
         model.addAttribute("labMaxPages", LabVisionService.MAX_PAGES);
-
-        // Il referto da aprire, solo fra quelli di questo atleta: un id che non è suo, o non è un id, non apre niente.
-        String report = asked.get("referto");
-        if (report != null) {
-            List<LabReading> values = reportOf(userId, report);
-            if (!values.isEmpty()) {
-                model.addAttribute("labReport", values);
-            }
-        }
         model.addAttribute("openSheet", sheetToOpen(model, asked));
         return "labs/index";
     }
 
     /**
-     * Quale foglio arriva aperto: un rifiuto per primo (quello del salvataggio, poi quello della lettura), poi quello che
-     * è stato letto, poi l'indirizzo. Uno solo.
+     * Quale foglio arriva aperto: quello che è stato letto o rifiutato al salvataggio, poi un rifiuto della lettura o
+     * l'indirizzo. Uno solo.
      */
     private static String sheetToOpen(Model model, Map<String, String> asked) {
         if (model.getAttribute("labSheet") != null) {
             return "controlla";
         }
-        if (model.getAttribute("labScanError") != null || asked.containsKey("carica")) {
-            return "carica";
+        return model.getAttribute("labScanError") != null || asked.containsKey("carica") ? "carica" : null;
+    }
+
+    /**
+     * La pagina di una voce: il nome, la data, il laboratorio e i valori per gruppo, ognuno con minimo e massimo. Un id
+     * che non è di questo atleta, o non è un id, è un 404. {@code ?rinomina} apre il foglio del nome.
+     */
+    @GetMapping("/analisi/referto/{id}")
+    public String report(@PathVariable("id") String id, @RequestParam Map<String, String> asked, Model model) {
+        UUID reportId = idOf(id);
+        LabService.Report report = (reportId == null ? java.util.Optional.<LabService.Report>empty()
+                : labs.report(currentUser.get().id(), reportId)).orElseThrow(() -> new NotFoundException("referto"));
+        model.addAttribute("report", report);
+        model.addAttribute("openSheet",
+                model.getAttribute("labRenameError") != null || asked.containsKey("rinomina") ? "rinomina" : null);
+        return "labs/report";
+    }
+
+    /** Il nome nuovo di una voce. Vuoto torna nel foglio con la frase; un id non suo non cambia niente. */
+    @PostMapping("/analisi/referto/{id}/nome")
+    public String rename(@PathVariable("id") String id, @RequestParam(value = "name", required = false) String name,
+            RedirectAttributes redirect) {
+        UUID reportId = idOf(id);
+        if (reportId == null) {
+            throw new NotFoundException("referto");
         }
-        return model.getAttribute("labReport") != null ? "referto" : null;
+        String errorKey = labs.rename(currentUser.get().id(), reportId, name);
+        if (errorKey != null) {
+            redirect.addFlashAttribute("labRenameError", errorKey);
+            return "redirect:/analisi/referto/" + reportId + "?rinomina#rinomina";
+        }
+        redirect.addFlashAttribute("labRenamed", true);
+        return "redirect:/analisi/referto/" + reportId;
     }
 
     /**
@@ -128,8 +156,13 @@ public class LabController {
         if (read.errorKey() != null) {
             return refusedScan(read.errorKey(), redirect);
         }
+        LocalDate today = athlete.now().today();
+        LocalDate day = read.draft().takenOn() == null ? today : read.draft().takenOn();
+        String proposed = messages.getMessage("labs.report.defaultName",
+                new Object[] {day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))},
+                LocaleContextHolder.getLocale());
         redirect.addFlashAttribute("labSheet",
-                LabService.Sheet.of(read.draft(), athlete.now().today(), LocaleContextHolder.getLocale()));
+                LabService.Sheet.of(read.draft(), proposed, today, LocaleContextHolder.getLocale()));
         return "redirect:/analisi?controlla#controlla";
     }
 
@@ -140,18 +173,20 @@ public class LabController {
     @PostMapping("/analisi")
     public String save(@RequestParam MultiValueMap<String, String> form, RedirectAttributes redirect) {
         List<LabService.Row> rows = rowsOf(form);
+        String name = form.getFirst("reportName");
         String takenOn = form.getFirst("takenOn");
         String lab = form.getFirst("lab");
         LocalDate today = athlete.now().today();
-        String errorKey = labs.save(currentUser.get().id(), takenOn, lab, rows, today, Instant.now());
-        if (errorKey != null) {
-            redirect.addFlashAttribute("labSaveError", errorKey);
-            redirect.addFlashAttribute("labSheet", new LabService.Sheet(takenOn == null ? "" : takenOn,
-                    lab == null ? "" : lab, rows, readCount(form)));
+        LabService.Saved saved = labs.save(currentUser.get().id(), name, takenOn, lab, rows, today, Instant.now());
+        if (saved.errorKey() != null) {
+            redirect.addFlashAttribute("labSaveError", saved.errorKey());
+            redirect.addFlashAttribute("labSheet", new LabService.Sheet(name == null ? "" : name,
+                    takenOn == null ? "" : takenOn, lab == null ? "" : lab, rows, readCount(form)));
             return "redirect:/analisi?controlla#controlla";
         }
+        // Si arriva sulla voce appena nata: è lì che si vede quello che è stato salvato.
         redirect.addFlashAttribute("labSaved", rows.stream().filter(row -> !row.dropped()).count());
-        return "redirect:/analisi";
+        return "redirect:/analisi/referto/" + saved.reportId();
     }
 
     /** L'andamento di un esame. Una chiave che questo atleta non ha è un 404, come un indirizzo scritto male. */
@@ -221,11 +256,6 @@ public class LabController {
         } catch (NumberFormatException notANumber) {
             return 0;
         }
-    }
-
-    private List<LabReading> reportOf(UUID userId, String id) {
-        UUID reportId = idOf(id);
-        return reportId == null ? List.of() : labs.report(userId, reportId);
     }
 
     private static UUID idOf(String id) {

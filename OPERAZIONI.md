@@ -980,7 +980,7 @@ misure di oggi. **Annullare**: un'immagine di prima ignora la colonna; le sedute
 alla versione dopo, niente si rompe. Niente da fare su Railway.
 
 **V174: le analisi** (25/10, DECISIONI 2026-10-25 (3)). Crea tre tabelle vuote: `lab_consents` (il consenso alle analisi,
-una riga per atleta, ed è anche il cancello del salvataggio), `lab_reports` (un prelievo) e `lab_values` (i suoi valori),
+una riga per atleta, ed è anche il cancello del salvataggio), `lab_reports` (un prelievo, con il nome che l'atleta gli dà) e `lab_values` (i suoi valori),
 con gli indici che cominciano dall'atleta. Niente si riscrive, quindi parte in un attimo. Restano finché l'atleta non
 elimina un referto, ritira il consenso da «I tuoi consensi», ricomincia da zero o cancella l'account: nessun lavoro
 notturno le pota, e crescono di qualche referto l'anno per atleta, al più ottanta valori l'uno. **Annullare**: un'immagine

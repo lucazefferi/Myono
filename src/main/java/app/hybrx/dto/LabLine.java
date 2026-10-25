@@ -73,6 +73,29 @@ public record LabLine(String key, String name, BigDecimal value, String unit, Bi
         return "";
     }
 
+    /**
+     * Quale riga dice minimo e massimo sotto al nome dell'esame (25/10, Luca: <i>«Le voci devono riportare anche i limiti
+     * massimo e minimo»</i>): «Min 30 · Max 400», «Max 200», «Min 40», o nullo senza riferimento. Il messaggio prende il
+     * minimo in {0} e il massimo in {1}: {@link #lowLabel} e {@link #highLabel}.
+     */
+    public String limitsKey() {
+        if (refLow != null && refHigh != null) {
+            return "labs.limits.both";
+        }
+        if (refHigh != null) {
+            return "labs.limits.max";
+        }
+        return refLow != null ? "labs.limits.min" : null;
+    }
+
+    public String lowLabel(Locale locale) {
+        return label(refLow, locale);
+    }
+
+    public String highLabel(Locale locale) {
+        return label(refHigh, locale);
+    }
+
     /** Il numero con la virgola della lingua e senza zeri in fondo: «14,2», non «14.2000». Vuoto per nullo. */
     public static String label(BigDecimal number, Locale locale) {
         if (number == null) {

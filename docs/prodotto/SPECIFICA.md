@@ -2144,12 +2144,17 @@ informativo senza vendor lock-in.
 > fotografa o carica fino a sei foto o screenshot di un referto; il modello trascrive esame, valore, unità, riferimento
 > del laboratorio, data del prelievo e laboratorio, e le foto si buttano. Quello che è stato letto torna in un foglio,
 > «Controlla i valori», dove l'atleta corregge e toglie: si salva solo quello che conferma. Lo stesso esame scritto in
-> modi diversi ha una chiave sola (il catalogo `LabAnalyte`, poi il modello, poi il nome), e la pagina mostra l'ultimo
-> valore di ogni esame per gruppo, con «basso», «alto» o «nei limiti» dal riferimento del laboratorio, e i referti; ogni
+> modi diversi ha una chiave sola (il catalogo `LabAnalyte`, poi il modello, poi il nome), e la pagina mostra i referti
+> come voci (vedi [v4.276]), ogni valore con «basso», «alto» o «nei limiti» dal riferimento del laboratorio; ogni
 > esame apre il suo andamento, un punto per prelievo nell'unità dell'ultimo, con la fascia del riferimento. Un referto
-> si elimina dal suo foglio. Il consenso (art. 9) si chiede alla prima lettura con una casella, e in «I tuoi consensi»
+> si elimina dalla sua pagina. Il consenso (art. 9) si chiede alla prima lettura con una casella, e in «I tuoi consensi»
 > «Analisi al coach» decide se l'ultimo valore di ogni esame del catalogo arriva al coach della chat e a chi scrive un
 > piano o una scheda; «Ritira il consenso» cancella tutto (`docs/DECISIONI.md`, 2026-10-25 (3)).
+> **[v4.276] (2026-10-25)** **Ogni referto è una voce** con un nome scelto dall'atleta (proposto «Analisi del» e la data,
+> si cambia nel foglio di controllo o dopo con la penna) e la data: «Le tue analisi» è l'elenco delle voci, con quanti
+> valori e quanti fuori, al posto dell'ultimo valore di ogni esame per gruppo. Una voce si apre a pagina intera
+> (`/analisi/referto/{id}`), non in un foglio, con i valori per gruppo; **ogni valore riporta minimo e massimo** del
+> referto («Min 30 · Max 400 · basso»), anche nelle righe dell'andamento (`docs/DECISIONI.md`, 2026-10-25 (4)).
 
 ### RF-18 — Discipline e obiettivi
 

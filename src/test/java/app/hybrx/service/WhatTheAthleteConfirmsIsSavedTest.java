@@ -44,8 +44,8 @@ class WhatTheAthleteConfirmsIsSavedTest {
     @SuppressWarnings("unchecked")
     private List<LabLine> saved() {
         ArgumentCaptor<List<LabLine>> lines = ArgumentCaptor.forClass(List.class);
-        verify(labs).insert(any(), eq(ATHLETE), eq(LocalDate.of(2026, 10, 21)), eq("Analisi Verona"), anyList(),
-                lines.capture());
+        verify(labs).insert(any(), eq(ATHLETE), eq("Check-up autunno"), eq(LocalDate.of(2026, 10, 21)),
+                eq("Analisi Verona"), anyList(), lines.capture());
         return lines.getValue();
     }
 
@@ -53,12 +53,13 @@ class WhatTheAthleteConfirmsIsSavedTest {
     @DisplayName("si salva quello che è tenuto, con i numeri riletti, e una riga tolta non si guarda nemmeno")
     void whatIsKeptIsSaved() {
         when(labs.saveUnderConsent(ATHLETE, NOW)).thenReturn(true);
-        String refused = service.save(ATHLETE, "2026-10-21", " Analisi Verona ", List.of(
+        LabService.Saved saved = service.save(ATHLETE, "Check-up autunno", "2026-10-21", " Analisi Verona ", List.of(
                 row("ferritin", "Ferritina", "Ferritina", "28", "30", "400", false),
                 row("", "Emoglobina", "Emoglobina", "14,2", "13,5", "17,5", false),
                 row("", "Bilirubina", "Bilirubina", "non leggibile", "", "", true)), TODAY, NOW);
 
-        assertThat(refused).isNull();
+        assertThat(saved.errorKey()).isNull();
+        assertThat(saved.reportId()).isNotNull();
         assertThat(saved()).extracting(LabLine::key).containsExactly("ferritin", "hemoglobin");
         assertThat(saved().get(1).value()).isEqualByComparingTo("14.2");
         assertThat(saved().get(1).refLow()).isEqualByComparingTo("13.5");
@@ -68,7 +69,7 @@ class WhatTheAthleteConfirmsIsSavedTest {
     @DisplayName("la chiave nascosta vale solo se il nome è ancora quello letto, e solo se è del catalogo")
     void theHiddenKeyIsTheServersToJudge() {
         when(labs.saveUnderConsent(ATHLETE, NOW)).thenReturn(true);
-        service.save(ATHLETE, "2026-10-21", "Analisi Verona", List.of(
+        service.save(ATHLETE, "Check-up autunno", "2026-10-21", "Analisi Verona", List.of(
                 // Un nome che Java non riconosce e il modello sì, e l'atleta non l'ha cambiato: vale la chiave del modello,
                 // che è del catalogo.
                 row("ferritin", "Ferritinemia", "Ferritinemia", "28", "", "", false),
@@ -84,36 +85,38 @@ class WhatTheAthleteConfirmsIsSavedTest {
     @DisplayName("una data nel futuro, un valore che non è un numero, un riferimento rovesciato: niente si scrive")
     void whatIsWrongIsRefused() {
         var ferritin = row("", "Ferritina", "Ferritina", "28", "30", "400", false);
-        assertThat(service.save(ATHLETE, "2026-10-26", "", List.of(ferritin), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-26", "", List.of(ferritin), TODAY, NOW).errorKey())
                 .isEqualTo("labs.save.error.date");
-        assertThat(service.save(ATHLETE, "21/10/2026", "", List.of(ferritin), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "21/10/2026", "", List.of(ferritin), TODAY, NOW).errorKey())
                 .isEqualTo("labs.save.error.date");
-        assertThat(service.save(ATHLETE, "2026-10-21", "",
-                List.of(row("", "Ferritina", "Ferritina", "ventotto", "", "", false)), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "",
+                List.of(row("", "Ferritina", "Ferritina", "ventotto", "", "", false)), TODAY, NOW).errorKey())
                 .isEqualTo("labs.save.error.value");
-        assertThat(service.save(ATHLETE, "2026-10-21", "",
-                List.of(row("", "Ferritina", "Ferritina", "28", "400", "30", false)), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "",
+                List.of(row("", "Ferritina", "Ferritina", "28", "400", "30", false)), TODAY, NOW).errorKey())
                 .isEqualTo("labs.save.error.range");
-        assertThat(service.save(ATHLETE, "2026-10-21", "",
-                List.of(row("", "Ferritina", "Ferritina", "28", "trenta", "", false)), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "",
+                List.of(row("", "Ferritina", "Ferritina", "28", "trenta", "", false)), TODAY, NOW).errorKey())
                 .isEqualTo("labs.save.error.range");
-        assertThat(service.save(ATHLETE, "2026-10-21", "",
-                List.of(row("", "", "  ", "28", "", "", false)), TODAY, NOW)).isEqualTo("labs.save.error.name");
-        assertThat(service.save(ATHLETE, "2026-10-21", "",
-                List.of(row("", "Ferritina", "Ferritina", "28", "", "", true)), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "",
+                List.of(row("", "", "  ", "28", "", "", false)), TODAY, NOW).errorKey()).isEqualTo("labs.save.error.name");
+        assertThat(service.save(ATHLETE, "   ", "2026-10-21", "", List.of(ferritin), TODAY, NOW).errorKey())
+                .as("il nome della voce si propone, ma vuoto non si salva").isEqualTo("labs.save.error.reportName");
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "",
+                List.of(row("", "Ferritina", "Ferritina", "28", "", "", true)), TODAY, NOW).errorKey())
                 .isEqualTo("labs.save.error.none");
         verify(labs, never()).saveUnderConsent(any(), any());
-        verify(labs, never()).insert(any(), any(), any(), any(), anyList(), anyList());
+        verify(labs, never()).insert(any(), any(), any(), any(), any(), anyList(), anyList());
     }
 
     @Test
     @DisplayName("senza il consenso il salvataggio si ferma al cancello, e non scrive niente")
     void withoutTheConsentNothingIsWritten() {
         when(labs.saveUnderConsent(ATHLETE, NOW)).thenReturn(false);
-        assertThat(service.save(ATHLETE, "2026-10-21", "",
-                List.of(row("", "Ferritina", "Ferritina", "28", "", "", false)), TODAY, NOW))
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "",
+                List.of(row("", "Ferritina", "Ferritina", "28", "", "", false)), TODAY, NOW).errorKey())
                 .isEqualTo("labs.consent.missing");
-        verify(labs, never()).insert(any(), any(), any(), any(), anyList(), anyList());
+        verify(labs, never()).insert(any(), any(), any(), any(), any(), anyList(), anyList());
     }
 
     @Test
@@ -130,10 +133,21 @@ class WhatTheAthleteConfirmsIsSavedTest {
     }
 
     @Test
+    @DisplayName("il nome di una voce si cambia dalla sua pagina; vuoto no")
+    void aNameIsChanged() {
+        java.util.UUID report = java.util.UUID.randomUUID();
+        assertThat(service.rename(ATHLETE, report, "  Ferro dopo la maratona ")).isNull();
+        verify(labs).rename(ATHLETE, report, "Ferro dopo la maratona");
+        assertThat(service.rename(ATHLETE, report, " ")).isEqualTo("labs.save.error.reportName");
+        verify(labs, never()).rename(ATHLETE, report, " ");
+    }
+
+    @Test
     @DisplayName("troppi valori per un referto: si rifiuta, invece di tagliare in silenzio")
     void tooManyValuesAreRefused() {
         List<LabService.Row> many = java.util.stream.IntStream.range(0, LabService.MAX_VALUES + 1)
                 .mapToObj(i -> row("", "Esame " + i, "Esame " + i, "1", "", "", false)).toList();
-        assertThat(service.save(ATHLETE, "2026-10-21", "", many, TODAY, NOW)).isEqualTo("labs.save.error.tooMany");
+        assertThat(service.save(ATHLETE, "Check-up autunno", "2026-10-21", "", many, TODAY, NOW).errorKey())
+                .isEqualTo("labs.save.error.tooMany");
     }
 }
