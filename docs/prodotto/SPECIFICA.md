@@ -2151,7 +2151,7 @@ informativo senza vendor lock-in.
 > «Controlla i valori», dove l'atleta corregge e toglie: si salva solo quello che conferma. Lo stesso esame scritto in
 > modi diversi ha una chiave sola (il catalogo `LabAnalyte`, poi il modello, poi il nome), e la pagina mostra i referti
 > come voci (vedi [v4.276]), ogni valore con «basso», «alto» o «nei limiti» dal riferimento del laboratorio; ogni
-> esame apre il suo andamento, un punto per prelievo nell'unità dell'ultimo, con la fascia del riferimento. Un referto
+> esame apre il suo andamento, un punto per prelievo nell'unità dell'ultimo (vedi [v4.278]), con la fascia del riferimento. Un referto
 > si elimina dalla sua pagina. Il consenso (art. 9) si chiede alla prima lettura con una casella, e in «I tuoi consensi»
 > «Analisi al coach» decide se l'ultimo valore di ogni esame del catalogo arriva al coach della chat e a chi scrive un
 > piano o una scheda; «Ritira il consenso» cancella tutto (`docs/DECISIONI.md`, 2026-10-25 (3)).
@@ -2160,6 +2160,10 @@ informativo senza vendor lock-in.
 > valori e quanti fuori, al posto dell'ultimo valore di ogni esame per gruppo. Una voce si apre a pagina intera
 > (`/analisi/referto/{id}`), non in un foglio, con i valori per gruppo; **ogni valore riporta minimo e massimo** del
 > referto («Min 30 · Max 400 · basso»), anche nelle righe dell'andamento (`docs/DECISIONI.md`, 2026-10-25 (4)).
+> **[v4.278] (2026-10-25)** **L'andamento di un esame converte le unità**: i prelievi scritti in un'altra unità (il
+> testosterone in ng/mL e in nmol/L, la glicemia in mg/dL e in mmol/L) stanno sulla stessa curva, nell'unità dell'ultimo,
+> e la riga del prelievo dice il numero del referto e quello convertito. Quelli che non si sanno convertire restano
+> nell'elenco sotto la curva, che ora ha tutti i prelievi (`docs/DECISIONI.md`, 2026-10-25 (7)).
 
 ### RF-18 — Discipline e obiettivi
 

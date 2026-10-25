@@ -432,6 +432,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (2) — «Modifica» di un pasto della scheda è la penna, sulla riga del nome
 - 2026-10-25 (3) — Le analisi: si fotografano, si controllano e si salvano solo i valori confermati; ogni esame ha il suo andamento, e va al coach con un interruttore
 - 2026-10-25 (4) — Le analisi sono voci con un nome scelto e la data; una voce si apre a pagina intera, e ogni valore dice minimo e massimo
+- 2026-10-25 (7) — Le analisi in un'altra unità si convertono e stanno sulla stessa curva; quelle che non si sanno convertire restano nell'elenco
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37334,3 +37335,40 @@ calorie senza consenso non si scrivono, vista rossa senza la correzione; `readab
 lettura mai concessa, quello aperto dal server), `ThePolicySaysWhereStepsAndSleepGoTest` (ogni pop-up nomina coach e
 fornitore), `protocol.test.mjs` (`readsOn` con l'elenco del server, vista rossa con lo script di prima). Nel browser a 360
 come l'app, con il ponte finto: i quattro pop-up, «Annulla», il bottone spento, l'elenco «Passi, Sonno».
+
+## 2026-10-25 (7) — Le analisi in un'altra unità si convertono e stanno sulla stessa curva; quelle che non si sanno convertire restano nell'elenco
+
+Luca, con la cattura dal telefono: *«Toccando testosterone di giugno mi apre quello di settembre e non li mette assieme in
+un grafico, perché?»*. Il perché: a giugno il laboratorio scriveva **3,61 ng/mL**, a settembre **14,11 nmol/L**, e la curva
+teneva solo i prelievi nell'unità dell'ultimo (2026-10-25 (3): «Hybrx non converte»). In più un difetto: l'elenco sotto la
+curva teneva anche lui solo quei prelievi, e la frase «1 prelievo in un'altra unità non è sulla curva: lo trovi qui
+sotto» diceva il falso - giugno non c'era da nessuna parte. Alla domanda «convertire adesso, o solo il difetto?»:
+*«Convertire, adesso»*. **Superato «Hybrx non converte».**
+
+**Ora** (`LabUnits`, in Java):
+- **Un'unità si legge in tre pezzi**: il prefisso e la quantità sopra (g, mol, U), il prefisso del litro sotto. Fra due
+  unità della stessa quantità il fattore lo danno i prefissi: ng/mL e µg/L sono la stessa cosa, g/dL è dieci volte g/L,
+  µU/mL è mU/L - per ogni esame, anche fuori catalogo.
+- **Fra massa e moli** serve la massa molare dell'esame, scritta per gli esami del catalogo che i laboratori danno in
+  tutti e due i modi: testosterone (288,42 g/mol: 1 ng/mL = 3,467 nmol/L), cortisolo, glicemia, colesterolo totale, HDL e
+  LDL, trigliceridi, creatinina, acido urico, vitamina D, B12, folati, ferro, calcio, magnesio, sodio, potassio, FT4, FT3,
+  emoglobina (il monomero, per le mmol/L). L'**emoglobina glicata** passa per la retta dell'IFCC, % ↔ mmol/mol.
+- **La stessa unità scritta in un altro modo è la stessa**: «UI/L» e «U/L», «mcg/dL» e «µg/dL», «μ» e «µ».
+- **Sulla curva** tutti i prelievi che si sanno portare nell'unità dell'ultimo, con il valore convertito a quattro cifre
+  significative; la differenza con il prelievo prima si conta sui valori convertiti. Una frase sotto la curva dice che i
+  prelievi in un'altra unità sono convertiti.
+- **Nell'elenco sotto la curva ci sono tutti i prelievi**, con il numero com'era sul referto e il suo minimo e massimo; un
+  prelievo convertito dice anche «Sulla curva: 12,52 nmol/L», uno che non si sa convertire «Unità che non so convertire:
+  fuori dalla curva».
+
+**Deliberatamente non fatto:** non si convertono le unità che non sono una concentrazione - le cellule per microlitro
+(10^3/µL e 10^9/L sono la stessa cosa, ma il lettore non le riconosce ancora), il %, i mEq - né un esame senza massa
+molare: restano fuori dalla curva e nell'elenco. **Il riferimento non si converte**: la fascia è quella dell'ultimo referto,
+nella sua unità, come prima. **Il coach** legge l'ultimo valore di ogni esame com'è sul referto, con il suo riferimento:
+non confronta prelievi, quindi non gli serve la conversione.
+
+Prove: `ALabUnitBecomesAnotherTest` (ogni massa molare con un valore noto delle tabelle di conversione, i prefissi, la
+retta della glicata, le grafie della stessa unità, e quello che non si converte), `ALabTrendHasOneUnitTest` (la curva con
+il prelievo convertito, l'elenco intero, il conto di quelli fuori), `TheLabPagesRenderTest.anotherUnitIsOnTheCurveAndInTheList`
+(il testosterone di giugno e settembre): viste rosse con la conversione spenta.
+

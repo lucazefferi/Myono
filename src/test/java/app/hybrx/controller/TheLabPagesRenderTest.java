@@ -171,7 +171,31 @@ class TheLabPagesRenderTest {
                 .contains("class=\"lab-band\"").contains("class=\"lab-band-edge\"")
                 .contains("trend-dot is-last is-out").contains("−17").contains("ng/mL, sul prelievo prima")
                 .contains("Min 30 · Max 400 · basso")
-                .contains("href=\"/analisi/referto/" + REPORT + "\"");
+                .contains("href=\"/analisi/referto/" + REPORT + "\"")
+                .doesNotContain("convertiti").doesNotContain("Sulla curva");
+    }
+
+    /**
+     * Il testosterone di giugno in ng/mL e quello di settembre in nmol/L (25/10, Luca: «non li mette assieme in un
+     * grafico, perché?»): giugno si converte e va sulla curva, e la sua riga dice il numero del referto e quello
+     * convertito. Uno che non si sa convertire resta nell'elenco, con la frase che dice che sta lì.
+     */
+    @Test
+    @DisplayName("due unità: il prelievo convertito sta sulla curva e nell'elenco; quello che non si converte è nell'elenco")
+    void anotherUnitIsOnTheCurveAndInTheList() {
+        LabTrendView trend = LabTrendView.of(List.of(
+                reading("testosterone", "Testosterone", "14.11", "nmol/L", "1.63", "34", LocalDate.of(2026, 9, 29)),
+                reading("testosterone", "Testosterone", "3.61", "ng/mL", "2.8", "8", LocalDate.of(2026, 6, 10)),
+                reading("testosterone", "Testosterone", "12", "U", null, null, LocalDate.of(2026, 1, 10))));
+        String html = TheConsentsPageTest.render("labs/analyte", Set.of("main"), model -> {
+            model.setVariable("trend", trend);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+        assertThat(html).as("due punti: la curva c'è").contains("class=\"trend-line\"")
+                .contains("convertiti in nmol/L")
+                .contains(">10/06/2026<").contains(">3,61<").contains("Sulla curva: 12,52 nmol/L")
+                .contains(">10/01/2026<").contains("Unità che non so convertire: fuori dalla curva")
+                .contains("1 prelievo in un’unità che non so convertire non è sulla curva: lo trovi qui sotto.");
     }
 
     @Test

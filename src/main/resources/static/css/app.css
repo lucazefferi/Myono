@@ -18488,6 +18488,8 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 /* Minimo, massimo e giudizio stanno su una riga piccola che a 360 non ci sta («Min 13,5 · Max 17,5 · nei limiti»): va a
    capo invece di tagliare proprio il giudizio, come le righe dei consensi. */
 .labs-page .record-tile.body-row .record-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+/* «Sulla curva: 12,52 nmol/L»: l'unità come la scrive il laboratorio, perché in maiuscolo «µmol/L» si legge «ΜMOL/L». */
+.labs-page .record-tile.body-row .record-sub.lab-converted { text-transform: none; letter-spacing: .2px; font-size: 12.5px; }
 .record-tile.body-row .record-state.lab-value {
   font-family: var(--cond);
   font-size: 17px;

@@ -1,6 +1,7 @@
 package app.hybrx.dto;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -9,8 +10,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
+import java.util.Optional;
 
+import app.hybrx.model.LabUnits;
 import app.hybrx.util.SmoothPath;
 
 /**
@@ -18,19 +20,22 @@ import app.hybrx.util.SmoothPath;
  * riferimento del laboratorio. La geometria si calcola qui e non nel template, come per i carichi
  * ({@link BlockTrendView}).
  *
- * <p><b>Una unità sola.</b> La stessa glicemia è 88 mg/dL in un laboratorio e 4,9 mmol/L in un altro: due numeri sulla
- * stessa curva sarebbero un crollo che non c'è. Il grafico tiene i prelievi nell'unità dell'ultimo, e gli altri restano
- * nelle righe sotto, con la loro. Hybrx non converte: la conversione dipende dall'esame, e un fattore sbagliato è un
- * valore falso detto con sicurezza.
+ * <p><b>Una unità sola sulla curva, quella dell'ultimo prelievo.</b> La stessa glicemia è 88 mg/dL in un laboratorio e
+ * 4,9 mmol/L in un altro: due numeri sulla stessa curva sarebbero un crollo che non c'è. Dal 25/10 i prelievi in un'altra
+ * unità si convertono ({@link app.hybrx.model.LabUnits}: il testosterone di giugno in ng/mL e quello di settembre in
+ * nmol/L stanno sulla stessa curva) e la riga del prelievo dice il numero del referto e quello convertito; quello che non
+ * si sa convertire resta fuori dalla curva, e nell'elenco sotto con il suo numero. Fino al 25/10 l'elenco teneva solo i
+ * prelievi della curva, e la frase «lo trovi qui sotto» diceva il falso.
  *
  * <p><b>Il tempo vero sull'asse.</b> I prelievi arrivano a mesi irregolari: due a marzo e uno a ottobre non sono tre
  * punti equidistanti. La fascia è il riferimento dell'ultimo referto, e si disegna solo per la parte che cade nel
  * grafico; un estremo lontano dai valori (la ferritina va fino a 400, i valori stanno sotto 70) non schiaccia la curva.
  *
- * @param readings i prelievi di questo esame, dal più vecchio, tutti nell'unità dell'ultimo
- * @param others quanti prelievi in un'altra unità restano fuori dal grafico
+ * @param points i prelievi sulla curva, dal più vecchio, con il valore nell'unità dell'ultimo
+ * @param rows tutti i prelievi, dal più recente: quelli sulla curva e quelli che non si sono potuti convertire
+ * @param others quanti prelievi restano fuori dalla curva, perché la loro unità non si sa convertire
  */
-public record LabTrendView(List<LabReading> readings, int others) {
+public record LabTrendView(List<Point> points, List<Row> rows, int others) {
 
     private static final double LEFT = 36;
     private static final double RIGHT = 300;
@@ -45,30 +50,63 @@ public record LabTrendView(List<LabReading> readings, int others) {
     public record Dot(double x, double y, boolean out) {
     }
 
+    /** Un prelievo sulla curva: il suo valore nell'unità della curva. */
+    public record Point(LabReading reading, BigDecimal value) {
+    }
+
+    /**
+     * Una riga dell'elenco sotto la curva.
+     *
+     * @param converted il valore nell'unità della curva, quando il referto ne usava un'altra; nullo nella stessa unità
+     * @param onCurve falso per un'unità che non si sa convertire
+     */
+    public record Row(LabReading reading, BigDecimal converted, boolean onCurve) {
+
+        /** Il valore convertito con la virgola della lingua; vuoto quando non c'è. */
+        public String convertedLabel(Locale locale) {
+            return LabLine.label(converted, locale);
+        }
+    }
+
+    /** Le cifre di un valore convertito: quattro significative, quante ne scrive un laboratorio. */
+    private static final MathContext SHOWN = new MathContext(4);
+
     /** L'andamento dallo storico del database, che arriva dal prelievo più recente. */
     public static LabTrendView of(List<LabReading> newestFirst) {
         if (newestFirst.isEmpty()) {
-            return new LabTrendView(List.of(), 0);
+            return new LabTrendView(List.of(), List.of(), 0);
         }
-        String unit = unitOf(newestFirst.get(0));
-        List<LabReading> same = new ArrayList<>(newestFirst.stream()
-                .filter(reading -> Objects.equals(unitOf(reading), unit)).toList());
-        Collections.reverse(same);
-        return new LabTrendView(List.copyOf(same), newestFirst.size() - same.size());
+        LabLine latest = newestFirst.get(0).line();
+        List<Point> points = new ArrayList<>();
+        List<Row> rows = new ArrayList<>();
+        for (LabReading reading : newestFirst) {
+            LabLine line = reading.line();
+            if (LabUnits.same(line.unit(), latest.unit())) {
+                points.add(new Point(reading, line.value()));
+                rows.add(new Row(reading, null, true));
+                continue;
+            }
+            Optional<BigDecimal> converted = LabUnits.convert(line.key(), line.value(), line.unit(), latest.unit())
+                    .map(value -> value.round(SHOWN).stripTrailingZeros());
+            converted.ifPresent(value -> points.add(new Point(reading, value)));
+            rows.add(new Row(reading, converted.orElse(null), converted.isPresent()));
+        }
+        Collections.reverse(points);
+        return new LabTrendView(List.copyOf(points), List.copyOf(rows), newestFirst.size() - points.size());
     }
 
-    private static String unitOf(LabReading reading) {
-        String unit = reading.line().unit();
-        return unit == null ? "" : unit.strip().toLowerCase(Locale.ROOT).replace('μ', 'µ');
+    /** Se almeno un prelievo sulla curva viene da un'altra unità: la frase sotto la curva lo dice. */
+    public boolean anyConverted() {
+        return rows.stream().anyMatch(row -> row.converted() != null);
     }
 
     /** Sotto due prelievi non c'è un andamento da disegnare. */
     public boolean hasTrend() {
-        return readings.size() >= 2;
+        return points.size() >= 2;
     }
 
     public LabReading latest() {
-        return readings.get(readings.size() - 1);
+        return points.get(points.size() - 1).reading();
     }
 
     /** La differenza con il prelievo prima, con il segno: «−17», «+0,4». */
@@ -87,7 +125,7 @@ public record LabTrendView(List<LabReading> readings, int others) {
     }
 
     private BigDecimal delta() {
-        return latest().line().value().subtract(readings.get(readings.size() - 2).line().value());
+        return points.get(points.size() - 1).value().subtract(points.get(points.size() - 2).value());
     }
 
     /** Le tre righe dell'asse: il valore più basso del grafico, il più alto e la metà. */
@@ -100,15 +138,15 @@ public record LabTrendView(List<LabReading> readings, int others) {
     }
 
     public List<Dot> dots() {
-        List<Dot> out = new ArrayList<>(readings.size());
-        LocalDate first = readings.get(0).takenOn();
+        List<Dot> out = new ArrayList<>(points.size());
+        LocalDate first = points.get(0).reading().takenOn();
         long days = ChronoUnit.DAYS.between(first, latest().takenOn());
-        for (int i = 0; i < readings.size(); i++) {
-            LabReading reading = readings.get(i);
-            double share = days == 0 ? (readings.size() == 1 ? 0.5 : i / (readings.size() - 1.0))
-                    : ChronoUnit.DAYS.between(first, reading.takenOn()) / (double) days;
-            out.add(new Dot(LEFT + (RIGHT - LEFT) * share, y(reading.line().value().doubleValue()),
-                    reading.line().flag().out()));
+        for (int i = 0; i < points.size(); i++) {
+            Point point = points.get(i);
+            double share = days == 0 ? (points.size() == 1 ? 0.5 : i / (points.size() - 1.0))
+                    : ChronoUnit.DAYS.between(first, point.reading().takenOn()) / (double) days;
+            out.add(new Dot(LEFT + (RIGHT - LEFT) * share, y(point.value().doubleValue()),
+                    point.reading().line().flag().out()));
         }
         return out;
     }
@@ -157,18 +195,11 @@ public record LabTrendView(List<LabReading> readings, int others) {
 
     /** «15 mar»: la data del primo e dell'ultimo prelievo sotto al grafico. */
     public String fromLabel(Locale locale) {
-        return DateTimeFormatter.ofPattern("d MMM yy", locale).format(readings.get(0).takenOn());
+        return DateTimeFormatter.ofPattern("d MMM yy", locale).format(points.get(0).reading().takenOn());
     }
 
     public String toLabel(Locale locale) {
         return DateTimeFormatter.ofPattern("d MMM yy", locale).format(latest().takenOn());
-    }
-
-    /** I prelievi dal più recente, per le righe sotto al grafico. */
-    public List<LabReading> newestFirst() {
-        List<LabReading> reversed = new ArrayList<>(readings);
-        Collections.reverse(reversed);
-        return reversed;
     }
 
     private double y(double value) {
@@ -203,11 +234,11 @@ public record LabTrendView(List<LabReading> readings, int others) {
     }
 
     private double min() {
-        return readings.stream().mapToDouble(reading -> reading.line().value().doubleValue()).min().orElse(0);
+        return points.stream().mapToDouble(point -> point.value().doubleValue()).min().orElse(0);
     }
 
     private double max() {
-        return readings.stream().mapToDouble(reading -> reading.line().value().doubleValue()).max().orElse(0);
+        return points.stream().mapToDouble(point -> point.value().doubleValue()).max().orElse(0);
     }
 
     /** Un'etichetta dell'asse: due cifre significative bastano a leggere una curva. */

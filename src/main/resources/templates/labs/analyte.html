@@ -63,6 +63,8 @@
         <p class="muted trend-empty" th:unless="${trend.hasTrend()}" th:text="#{labs.analyte.onePoint}">
             One sample so far: the curve starts from the next.</p>
         <p class="muted trend-what" th:text="#{labs.analyte.what}">One point per sample.</p>
+        <p class="muted trend-what" th:if="${trend.anyConverted()}"
+           th:text="#{labs.analyte.convertedNote(${latest.unit()})}">Samples in another unit are converted to ng/mL.</p>
         <p class="muted trend-what" th:if="${trend.others() > 0}"
            th:text="#{labs.analyte.otherUnits(${trend.others()})}">2 samples in another unit are not on the curve.</p>
     </section>
@@ -70,8 +72,12 @@
     <h2 class="lab-group" th:text="#{labs.analyte.samples}">The samples</h2>
     <div class="card profile-rows">
         <ul class="record-list">
-            <li class="record-tile body-row" th:each="reading : ${trend.newestFirst()}"
-                th:with="line=${reading.line()}, flag=${line.flag()}, judged=#{${'labs.flag.' + flag.id()}}">
+            <!--/* Tutti i prelievi, anche quelli fuori dalla curva (25/10: l'elenco teneva solo quelli della curva, e la frase
+                 «lo trovi qui sotto» diceva il falso). Il numero è quello del referto; sotto, quello convertito nell'unità
+                 della curva, o che non si è potuto convertire. */-->
+            <li class="record-tile body-row" th:each="row : ${trend.rows()}"
+                th:with="reading=${row.reading()}, line=${reading.line()}, flag=${line.flag()},
+                         judged=#{${'labs.flag.' + flag.id()}}">
                 <a class="record-open" th:href="@{'/analisi/referto/' + ${reading.reportId()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')}">21/10/2026</span>
@@ -79,6 +85,10 @@
                         <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
                               th:text="${line.limitsKey() == null} ? ${judged}
                                        : #{${line.limitsKey()}(${line.lowLabel(#locale)}, ${line.highLabel(#locale)})} + ' · ' + ${judged}">Min 30 · Max 400 · low</span>
+                        <span class="record-sub lab-converted" th:if="${row.converted() != null}"
+                              th:text="#{labs.analyte.convertedRow(${row.convertedLabel(#locale)}, ${latest.unit()})}">On the curve: 12.52 nmol/L</span>
+                        <span class="record-sub lab-converted" th:unless="${row.onCurve()}"
+                              th:text="#{labs.analyte.offCurve}">Another unit: not on the curve</span>
                     </span>
                     <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
                           th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"

@@ -23,16 +23,23 @@ class ALabTrendHasOneUnitTest {
     }
 
     @Test
-    @DisplayName("un prelievo in un'altra unità resta fuori dalla curva, e si conta")
-    void anotherUnitStaysOffTheCurve() {
+    @DisplayName("un prelievo in un'altra unità si converte e va sulla curva; uno che non si sa convertire resta nell'elenco")
+    void anotherUnitIsConvertedOrListed() {
         LabTrendView trend = LabTrendView.of(List.of(
                 reading("92", "mg/dL", LocalDate.of(2026, 10, 21)),
                 reading("4.9", "mmol/L", LocalDate.of(2026, 6, 12)),
-                reading("88", "MG/DL ", LocalDate.of(2026, 3, 15))));
-        assertThat(trend.readings()).extracting(r -> r.line().value().toPlainString()).containsExactly("88", "92");
+                reading("88", "MG/DL ", LocalDate.of(2026, 3, 15)),
+                reading("5", "%", LocalDate.of(2026, 1, 10))));
+        assertThat(trend.points()).extracting(p -> p.value().stripTrailingZeros().toPlainString())
+                .as("4,9 mmol/L sono 88,28 mg/dL").containsExactly("88", "88.28", "92");
+        assertThat(trend.anyConverted()).isTrue();
         assertThat(trend.others()).isEqualTo(1);
+        assertThat(trend.rows()).as("tutti i prelievi nell'elenco, dal più recente").hasSize(4);
+        assertThat(trend.rows().get(1).convertedLabel(Locale.ITALIAN)).isEqualTo("88,28");
+        assertThat(trend.rows().get(3).onCurve()).isFalse();
+        assertThat(trend.rows().get(3).converted()).isNull();
         assertThat(trend.isUp()).isTrue();
-        assertThat(trend.deltaLabel(Locale.ITALIAN)).isEqualTo("+4");
+        assertThat(trend.deltaLabel(Locale.ITALIAN)).isEqualTo("+3,72");
     }
 
     @Test

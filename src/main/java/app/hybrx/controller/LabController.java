@@ -193,7 +193,7 @@ public class LabController {
     @GetMapping("/analisi/{key}")
     public String analyte(@PathVariable("key") String key, Model model) {
         LabTrendView trend = labs.trend(currentUser.get().id(), key);
-        if (trend.readings().isEmpty()) {
+        if (trend.rows().isEmpty()) {
             throw new NotFoundException("esame");
         }
         model.addAttribute("trend", trend);
