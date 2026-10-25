@@ -4,6 +4,7 @@ import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -20,7 +21,15 @@ import java.util.Optional;
  * <p><b>Come si riconosce.</b> Il nome si riduce (minuscole, niente accenti, solo lettere e cifre) e vince il sinonimo
  * più lungo che ci sta dentro a parole intere: «colesterolo hdl» contiene «colesterolo» e «colesterolo hdl», e vince il
  * secondo. Un sinonimo che comincia con {@code =} vale solo per il nome intero: «bilirubina» è la totale, ma
- * «bilirubina diretta» non lo è; «k» è il potassio, ma non dentro «vitamina k».
+ * «bilirubina diretta» non lo è; «k» è il potassio, ma non dentro «vitamina k». Uno che comincia con {@code !} è il
+ * codice del laboratorio («PDW», «MPV», «RDW-SD»), e vince su ogni parola: «PDW-Distribuzione Piastrine» non sono le
+ * piastrine (25/10, l'emocromo di un referto vero).
+ *
+ * <p><b>La chiave non è solo il nome</b> ({@link #keyOf}): lo stesso nome nelle urine è un altro esame (la sua chiave
+ * comincia con {@link #URINE_PREFIX}, e il suo gruppo è {@link Category#URINE}), e la formula leucocitaria in
+ * percentuale è un altro esame del conteggio («Neutrofili %» e «Neutrofili #»). Senza, l'emoglobina delle urine
+ * (0,06 mg/dl) finiva sulla curva dell'emoglobina del sangue, convertita in 15700 mg/dl (25/10). I nomi dei referti
+ * veri, con la chiave che devono avere, sono in {@code src/test/resources/lab-names/nomi-dei-laboratori.txt}.
  *
  * <p>L'id è la colonna {@code lab_values.analyte}: non si rinomina, o lo storico di prima si stacca da quello di dopo.
  * Una voce nuova si aggiunge in fondo al suo gruppo, con il suo id per sempre.
@@ -38,16 +47,29 @@ public enum LabAnalyte {
     RED_CELLS("red-cells", Category.BLOOD_COUNT, "globuli rossi", "eritrociti", "=rbc", "red blood cells", "red cells"),
     WHITE_CELLS("white-cells", Category.BLOOD_COUNT, "globuli bianchi", "leucociti", "=wbc", "white blood cells", "white cells"),
     PLATELETS("platelets", Category.BLOOD_COUNT, "piastrine", "=plt", "platelets"),
-    MCV("mcv", Category.BLOOD_COUNT, "mcv", "volume corpuscolare medio"),
-    MCH("mch", Category.BLOOD_COUNT, "mch", "contenuto emoglobinico medio", "emoglobina corpuscolare media"),
-    MCHC("mchc", Category.BLOOD_COUNT, "mchc", "concentrazione emoglobinica corpuscolare media"),
-    RDW("rdw", Category.BLOOD_COUNT, "rdw"),
+    MCV("mcv", Category.BLOOD_COUNT, "!mcv", "volume corpuscolare medio"),
+    MCH("mch", Category.BLOOD_COUNT, "!mch", "contenuto emoglobinico medio", "emoglobina corpuscolare media"),
+    MCHC("mchc", Category.BLOOD_COUNT, "!mchc", "concentrazione emoglobinica corpuscolare media"),
+    RDW("rdw", Category.BLOOD_COUNT, "!rdw", "!rdw cv"),
     NEUTROPHILS("neutrophils", Category.BLOOD_COUNT, "neutrofili", "neutrophils"),
     LYMPHOCYTES("lymphocytes", Category.BLOOD_COUNT, "linfociti", "lymphocytes"),
     RETICULOCYTES("reticulocytes", Category.BLOOD_COUNT, "reticolociti", "reticulocytes"),
+    RDW_SD("rdw-sd", Category.BLOOD_COUNT, "!rdw sd"),
+    PDW("pdw", Category.BLOOD_COUNT, "!pdw"),
+    MPV("mpv", Category.BLOOD_COUNT, "!mpv", "volume piastrinico medio"),
+    P_LCR("p-lcr", Category.BLOOD_COUNT, "!p lcr"),
+    MONOCYTES("monocytes", Category.BLOOD_COUNT, "monociti", "monocytes"),
+    EOSINOPHILS("eosinophils", Category.BLOOD_COUNT, "eosinofili", "eosinophils"),
+    BASOPHILS("basophils", Category.BLOOD_COUNT, "basofili", "basophils"),
+    NEUTROPHILS_PERCENT("neutrophils-pct", Category.BLOOD_COUNT),
+    LYMPHOCYTES_PERCENT("lymphocytes-pct", Category.BLOOD_COUNT),
+    MONOCYTES_PERCENT("monocytes-pct", Category.BLOOD_COUNT),
+    EOSINOPHILS_PERCENT("eosinophils-pct", Category.BLOOD_COUNT),
+    BASOPHILS_PERCENT("basophils-pct", Category.BLOOD_COUNT),
 
     GLUCOSE("glucose", Category.METABOLISM, "glicemia", "glucosio", "glucose"),
-    HBA1C("hba1c", Category.METABOLISM, "emoglobina glicata", "hba1c", "glycated hemoglobin"),
+    HBA1C("hba1c", Category.METABOLISM, "emoglobina glicata", "emoglobina glicosilata", "hb glicata",
+            "hb glicosilata", "hba1c", "glycated hemoglobin"),
     INSULIN("insulin", Category.METABOLISM, "insulina", "insulin"),
     URIC_ACID("uric-acid", Category.METABOLISM, "acido urico", "uricemia", "uric acid"),
 
@@ -72,8 +94,8 @@ public enum LabAnalyte {
             "creatine kinase"),
     LDH("ldh", Category.MUSCLE, "ldh", "lattato deidrogenasi", "lactate dehydrogenase"),
 
-    VITAMIN_D("vitamin-d", Category.VITAMINS, "vitamina d", "25 oh vitamina d", "25 idrossi vitamina d",
-            "vitamin d"),
+    VITAMIN_D("vitamin-d", Category.VITAMINS, "vitamina d", "vitamina d3", "25 oh vitamina d", "25 oh",
+            "25 idrossi vitamina d", "vitamin d"),
     VITAMIN_B12("vitamin-b12", Category.VITAMINS, "vitamina b12", "cobalamina", "vitamin b12"),
     FOLATE("folate", Category.VITAMINS, "folati", "acido folico", "folato", "folate"),
     MAGNESIUM("magnesium", Category.VITAMINS, "magnesio", "magnesemia", "magnesium"),
@@ -87,6 +109,10 @@ public enum LabAnalyte {
     FT3("ft3", Category.HORMONES, "ft3", "triiodotironina libera", "free t3"),
     TESTOSTERONE("testosterone", Category.HORMONES, "=testosterone", "testosterone totale", "total testosterone"),
     CORTISOL("cortisol", Category.HORMONES, "cortisolo", "cortisolemia", "cortisol"),
+    LH("lh", Category.HORMONES, "luteotropina", "ormone luteinizzante", "=lh", "luteinizing hormone"),
+    FSH("fsh", Category.HORMONES, "follitropina", "ormone follicolo stimolante", "=fsh",
+            "follicle stimulating hormone"),
+    PROLACTIN("prolactin", Category.HORMONES, "prolattina", "=prl", "prolactin"),
 
     CRP("crp", Category.INFLAMMATION, "=pcr", "proteina c reattiva", "=crp", "c reactive protein"),
     ESR("esr", Category.INFLAMMATION, "=ves", "velocita di eritrosedimentazione", "=esr");
@@ -97,7 +123,7 @@ public enum LabAnalyte {
      */
     public enum Category {
         IRON, BLOOD_COUNT, METABOLISM, LIPIDS, LIVER, KIDNEY, MUSCLE, VITAMINS, ELECTROLYTES, HORMONES,
-        INFLAMMATION, OTHER;
+        INFLAMMATION, URINE, OTHER;
 
         /** Il pezzo della chiave del messaggio: {@code labs.category.blood-count}. */
         public String id() {
@@ -110,6 +136,21 @@ public enum LabAnalyte {
 
     /** Il prefisso delle chiavi che non vengono dal catalogo: non può mai essere l'id di una voce. */
     public static final String OWN_KEY_PREFIX = "x-";
+
+    /** Il prefisso degli esami delle urine, davanti alla chiave dello stesso esame nel sangue. */
+    public static final String URINE_PREFIX = "urine-";
+
+    /** Il suffisso di un esame in percentuale che il catalogo non ha («Granulociti immaturi %»). */
+    private static final String PERCENT_SUFFIX = "-pct";
+
+    /** Le parole che dicono «nelle urine» dentro al nome di un esame. */
+    private static final List<String> URINE_WORDS = List.of("urine", "urina", "urinaria", "urinario", "urinarie",
+            "urinary");
+
+    /** La formula leucocitaria: il conteggio, e la stessa cellula in percentuale. */
+    private static final Map<LabAnalyte, LabAnalyte> PERCENT_OF = Map.of(
+            NEUTROPHILS, NEUTROPHILS_PERCENT, LYMPHOCYTES, LYMPHOCYTES_PERCENT, MONOCYTES, MONOCYTES_PERCENT,
+            EOSINOPHILS, EOSINOPHILS_PERCENT, BASOPHILS, BASOPHILS_PERCENT);
 
     private final String id;
     private final Category category;
@@ -134,9 +175,59 @@ public enum LabAnalyte {
         return Arrays.stream(values()).filter(analyte -> analyte.id.equals(id)).findFirst();
     }
 
-    /** Il gruppo di una chiave salvata: quello della voce, o {@link Category#OTHER}. */
+    /** Il gruppo di una chiave salvata: le urine, quello della voce, o {@link Category#OTHER}. */
     public static Category categoryOf(String key) {
+        if (key != null && key.startsWith(URINE_PREFIX)) {
+            return Category.URINE;
+        }
         return ofId(key).map(LabAnalyte::category).orElse(Category.OTHER);
+    }
+
+    /**
+     * La voce del catalogo di una chiave salvata, nel sangue o nelle urine: «urine-creatinine» è la creatinina, e si
+     * converte come lei. Niente per una chiave che il catalogo non ha.
+     */
+    public static Optional<LabAnalyte> ofKey(String key) {
+        if (key == null) {
+            return Optional.empty();
+        }
+        return ofId(key.startsWith(URINE_PREFIX) ? key.substring(URINE_PREFIX.length()) : key);
+    }
+
+    /**
+     * La chiave di un esame: il nome riconosciuto da Java, o la chiave scelta dal modello se è del catalogo, o quella
+     * del nome ({@link #ownKey}); poi la percentuale (la cellula in %, un altro esame del conteggio) e il campione (le
+     * urine, dal modello, dal nome o da una chiave che già lo dice). Vuota per un nome senza lettere né cifre.
+     *
+     * @param modelKey la chiave che ha scelto il modello, o quella già salvata; vale solo se è del catalogo
+     */
+    public static String keyOf(String name, String unit, boolean urine, String modelKey) {
+        String given = modelKey == null ? "" : modelKey.strip();
+        boolean inUrine = urine || given.startsWith(URINE_PREFIX) || namesUrine(name);
+        String chosen = given.startsWith(URINE_PREFIX) ? given.substring(URINE_PREFIX.length()) : given;
+        boolean percent = "%".equals(LabUnits.normal(unit)) || (name != null && name.contains("%"));
+        String key = recognise(name).or(() -> ofId(chosen)).map(analyte -> analyte.inPercent(percent))
+                .map(LabAnalyte::id).orElseGet(() -> ownKey(name, percent));
+        if (key.isEmpty() || !inUrine) {
+            return key;
+        }
+        String inTheUrine = URINE_PREFIX + key;
+        return inTheUrine.length() > KEY_LENGTH ? inTheUrine.substring(0, KEY_LENGTH) : inTheUrine;
+    }
+
+    /** Questa voce in percentuale o in conteggio; le voci senza la gemella restano come sono. */
+    private LabAnalyte inPercent(boolean percent) {
+        if (percent) {
+            return PERCENT_OF.getOrDefault(this, this);
+        }
+        return PERCENT_OF.entrySet().stream().filter(twin -> twin.getValue() == this).map(Map.Entry::getKey)
+                .findFirst().orElse(this);
+    }
+
+    /** Se il nome dice che il campione sono le urine: «Creatinina urinaria», «Glucosio nelle urine». */
+    private static boolean namesUrine(String name) {
+        List<String> words = List.of(reduce(name).split(" "));
+        return URINE_WORDS.stream().anyMatch(words::contains);
     }
 
     /** L'esame di questo nome, dal sinonimo più lungo che ci sta dentro a parole intere; niente se non c'è. */
@@ -147,14 +238,19 @@ public enum LabAnalyte {
         }
         LabAnalyte best = null;
         int longest = 0;
+        boolean bestIsCode = false;
         for (LabAnalyte analyte : values()) {
             for (String synonym : analyte.synonyms) {
                 boolean whole = synonym.startsWith("=");
-                String term = whole ? synonym.substring(1) : synonym;
+                boolean code = synonym.startsWith("!");
+                String term = whole || code ? synonym.substring(1) : synonym;
                 boolean fits = whole ? words.equals(" " + term + " ") : words.contains(" " + term + " ");
-                if (fits && term.length() > longest) {
+                // Un codice vince su ogni parola; fra due dello stesso tipo, il più lungo.
+                boolean better = code != bestIsCode ? code : term.length() > longest;
+                if (fits && better) {
                     best = analyte;
                     longest = term.length();
+                    bestIsCode = code;
                 }
             }
         }
@@ -167,12 +263,19 @@ public enum LabAnalyte {
      * cifre.
      */
     public static String ownKey(String name) {
+        return ownKey(name, false);
+    }
+
+    /** La chiave del nome, e per un esame in percentuale {@code -pct} in fondo: «Granulociti immaturi %» e «#». */
+    private static String ownKey(String name, boolean percent) {
         String reduced = reduce(name).replace(' ', '-');
         if (reduced.isEmpty()) {
             return "";
         }
+        String suffix = percent ? PERCENT_SUFFIX : "";
         String key = OWN_KEY_PREFIX + reduced;
-        return key.length() > KEY_LENGTH ? key.substring(0, KEY_LENGTH) : key;
+        int room = KEY_LENGTH - suffix.length();
+        return (key.length() > room ? key.substring(0, room) : key) + suffix;
     }
 
     /** Minuscole, senza accenti, solo lettere e cifre separate da uno spazio. */

@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -133,10 +134,12 @@ public class LabRepository {
     private void insertValues(UUID reportId, UUID userId, List<UUID> ids, List<LabLine> lines) {
         jdbc.update(con -> {
             var statement = con.prepareStatement("""
-                    INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high)
-                    SELECT v.id, ?, ?, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                    INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high,
+                                            qualifier)
+                    SELECT v.id, ?, ?, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high, v.qualifier
                       FROM unnest(?::uuid[], ?::varchar[], ?::varchar[], ?::numeric[], ?::varchar[], ?::numeric[],
-                                  ?::numeric[]) AS v(id, analyte, name, value, unit, ref_low, ref_high)
+                                  ?::numeric[], ?::varchar[])
+                           AS v(id, analyte, name, value, unit, ref_low, ref_high, qualifier)
                     """);
             statement.setObject(1, reportId);
             statement.setObject(2, userId);
@@ -147,6 +150,7 @@ public class LabRepository {
             statement.setArray(7, con.createArrayOf("varchar", lines.stream().map(LabLine::unit).toArray()));
             statement.setArray(8, con.createArrayOf("numeric", lines.stream().map(LabLine::refLow).toArray()));
             statement.setArray(9, con.createArrayOf("numeric", lines.stream().map(LabLine::refHigh).toArray()));
+            statement.setArray(10, con.createArrayOf("varchar", lines.stream().map(LabLine::qualifier).toArray()));
             return statement;
         });
     }
@@ -158,8 +162,8 @@ public class LabRepository {
      */
     public List<LabReading> latestForTheCoach(UUID userId) {
         return jdbc.query("""
-                SELECT DISTINCT ON (v.analyte) r.id AS report_id, r.taken_on, r.lab,
-                       v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                SELECT DISTINCT ON (v.analyte) r.id AS report_id, r.taken_on, r.lab, v.id AS value_id,
+                       v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high, v.qualifier
                   FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
                   JOIN lab_consents c ON c.user_id = v.user_id AND c.coach_off_at IS NULL AND c.text_version >= ?
                  WHERE v.user_id = ?
@@ -188,9 +192,32 @@ public class LabRepository {
                 """, LabRepository::report, userId, reportId).stream().findFirst();
     }
 
-    /** Il nome nuovo di un referto di questo atleta. Falso per un id non suo. */
-    public boolean rename(UUID userId, UUID reportId, String name) {
-        return jdbc.update("UPDATE lab_reports SET name = ? WHERE user_id = ? AND id = ?", name, userId, reportId) > 0;
+    /**
+     * Nome, data e laboratorio di un referto di questo atleta («Modifica», 25/10: la data letta male si corregge dal
+     * calendario, e la voce torna al suo posto nell'elenco). Una data nulla resta com'era, e il laboratorio cambia solo
+     * quando il modulo lo manda. Falso per un id non suo.
+     */
+    public boolean edit(UUID userId, UUID reportId, String name, LocalDate takenOn, boolean labSent, String lab) {
+        return jdbc.update("""
+                UPDATE lab_reports SET name = ?, taken_on = COALESCE(CAST(? AS date), taken_on),
+                       lab = CASE WHEN CAST(? AS boolean) THEN CAST(? AS varchar) ELSE lab END
+                 WHERE user_id = ? AND id = ?
+                """, name, takenOn == null ? null : Date.valueOf(takenOn), labSent, lab, userId, reportId) > 0;
+    }
+
+    /** Un valore corretto a mano, dalla sua penna. Falso per un valore che non è di questo atleta e di questa voce. */
+    public boolean updateValue(UUID userId, UUID reportId, UUID valueId, LabLine line) {
+        return jdbc.update("""
+                UPDATE lab_values SET analyte = ?, name = ?, value = ?, unit = ?, ref_low = ?, ref_high = ?, qualifier = ?
+                 WHERE user_id = ? AND report_id = ? AND id = ?
+                """, line.key(), line.name(), line.value(), line.unit(), line.refLow(), line.refHigh(), line.qualifier(),
+                userId, reportId, valueId) > 0;
+    }
+
+    /** Toglie un valore solo da una voce di questo atleta. Falso per un valore non suo o già tolto. */
+    public boolean deleteValue(UUID userId, UUID reportId, UUID valueId) {
+        return jdbc.update("DELETE FROM lab_values WHERE user_id = ? AND report_id = ? AND id = ?", userId, reportId,
+                valueId) > 0;
     }
 
     /** Un referto con i suoi conti, per le voci e per la testata della sua pagina. */
@@ -209,7 +236,7 @@ public class LabRepository {
     /** I valori di un esame, dal prelievo più recente: il grafico e le righe sotto. */
     public List<LabReading> history(UUID userId, String analyte) {
         return jdbc.query("""
-                SELECT r.id AS report_id, r.taken_on, r.lab, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                SELECT r.id AS report_id, r.taken_on, r.lab, v.id AS value_id, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high, v.qualifier
                   FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
                  WHERE v.user_id = ? AND v.analyte = ?
                  ORDER BY r.taken_on DESC, r.id DESC
@@ -220,7 +247,7 @@ public class LabRepository {
     /** I valori di un referto di questo atleta, nell'ordine in cui sono stati salvati. Vuoto per un id non suo. */
     public List<LabReading> ofReport(UUID userId, UUID reportId) {
         return jdbc.query("""
-                SELECT r.id AS report_id, r.taken_on, r.lab, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high
+                SELECT r.id AS report_id, r.taken_on, r.lab, v.id AS value_id, v.analyte, v.name, v.value, v.unit, v.ref_low, v.ref_high, v.qualifier
                   FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
                  WHERE r.user_id = ? AND r.id = ?
                  ORDER BY v.id
@@ -247,9 +274,9 @@ public class LabRepository {
 
     private static LabReading reading(ResultSet row, int n) throws SQLException {
         LabLine line = new LabLine(row.getString("analyte"), row.getString("name"), decimal(row, "value"),
-                row.getString("unit"), decimal(row, "ref_low"), decimal(row, "ref_high"));
+                row.getString("unit"), decimal(row, "ref_low"), decimal(row, "ref_high"), row.getString("qualifier"));
         return new LabReading(row.getObject("report_id", UUID.class), row.getDate("taken_on").toLocalDate(),
-                row.getString("lab"), line);
+                row.getString("lab"), line, row.getObject("value_id", UUID.class));
     }
 
     /** {@code NUMERIC} si legge con {@code getBigDecimal} (src/main/java/app/hybrx/repository/CLAUDE.md). */

@@ -209,6 +209,13 @@ niente valori impossibili, una serie sola per allenamento (vince la prima arriva
 lucchetto), e solo la dinamica dell'allenamento, mai la posizione. Chiamare `TelemetryBatchWriter`
 da un'altra parte è saltare le regole: `EverySeriesComesThroughTheIntakeTest` lo rifiuta.
 
+**Un esame di laboratorio ha una chiave fatta di tre cose, e un nome nuovo si prova prima di cambiare il catalogo**
+(25/10). Il nome (il codice del laboratorio prima delle parole), il campione (le urine sono `urine-`) e la percentuale
+(«-pct»): una chiave sola, `LabAnalyte.keyOf`, per la lettura, il foglio, la penna e la V176. Con il nome soltanto,
+l'emoglobina delle urine andava sulla curva del sangue, convertita in 15700 mg/dl. Un nome che un laboratorio scrive in un
+modo nuovo va prima in `src/test/resources/lab-names/nomi-dei-laboratori.txt` (`TheRealNamesFindTheirKeyTest`); e la curva
+(`LabTrendView`) tiene comunque fuori un valore che non torna, perché la prossima chiave sbagliata non si vede prima.
+
 **Una settimana la calcola Java, e si cambia tutta insieme.** Quando più di una seduta si muove -
 un giorno che salta, una seduta chiesta su un giorno occupato - il coach non concatena mosse
 singole: passa a `WeekRearranger` cosa è successo, e il calendario esce da lì, con le regole dello

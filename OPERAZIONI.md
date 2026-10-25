@@ -1073,6 +1073,17 @@ pagina aperta da prima riceve un 404 per qualche minuto). Quanti consensi per le
 
 **Annullare**: un'immagine di prima ignora le righe `energy` e torna al consenso unico. Niente da fare su Railway.
 
+**V176: le analisi tengono il segno, e le chiavi di prima si rimettono a posto** (25/10, DECISIONI 2026-10-25 (13)). Aggiunge
+a `lab_values` la colonna `qualifier` («<» o «>», nulla per un numero esatto) e riscrive con `UPDATE` le chiavi `analyte`
+salvate con le regole di prima (la glicata, l'emoglobina delle urine, la formula leucocitaria, gli indici delle piastrine,
+RDW-SD, LH, FSH, prolattina, vitamina D3, gli esami fuori catalogo in %). Nessun dato personale nel file, solo chiavi; la
+tabella ha qualche decina di righe, quindi parte in un attimo. Quante righe per chiave dopo, in sola lettura:
+
+      SELECT analyte, count(*) FROM lab_values GROUP BY analyte ORDER BY analyte;
+
+**Annullare**: un'immagine di prima ignora la colonna, e legge le chiavi nuove come esami fuori catalogo (le pagine
+funzionano, i gruppi cambiano); le chiavi non tornano indietro da sole. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

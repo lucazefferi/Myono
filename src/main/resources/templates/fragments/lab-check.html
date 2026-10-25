@@ -56,6 +56,11 @@
                         <input type="text" name="lab" th:value="${labSheet.lab()}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
                 </div>
+                <!--/* Da dove viene la data (25/10): letta, si controlla; non letta, si sceglie - mai oggi di nascosto. */-->
+                <p class="lab-review-date" th:classappend="${labSheet.takenOn().isEmpty()} ? 'is-missing'"
+                   th:if="${labSheet.read() > 0}"
+                   th:text="${labSheet.takenOn().isEmpty()} ? #{labs.check.dateMissing} : #{labs.check.dateRead}">
+                    Read from the report.</p>
                 </th:block>
                 <div class="lab-review-row" th:each="row, at : ${labSheet.rows()}"
                      th:with="line=${row.asLine()}, flag=${line.flag()}">

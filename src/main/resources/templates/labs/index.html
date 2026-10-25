@@ -72,7 +72,7 @@
                      data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{labs.load}">
         <form class="checkin-form" th:action="@{/analisi/leggi}" method="post" enctype="multipart/form-data"
               th:hx-post="@{/analisi/leggi}" hx-encoding="multipart/form-data" hx-swap="none"
-              hx-indicator="#lab-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              hx-indicator="#lab-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
               th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <header class="checkin-dialog-head">
                 <div>
@@ -95,7 +95,7 @@
                 <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
                 <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
                 <p class="magic-fill-status waiting-wrap htmx-indicator" id="lab-wait">
-                    <th:block th:replace="~{fragments/waiting :: wait('wok', #{labs.scan.waiting})}"></th:block>
+                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{labs.scan.waiting})}"></th:block>
                 </p>
                 <div class="checkbox-row lab-consent" th:if="${overview.consent().isEmpty()}">
                     <input type="checkbox" id="lab-consent" name="consenso" value="true" required>

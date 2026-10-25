@@ -66,17 +66,18 @@ class TheDrawerHasTheMockGroupsTest {
         Map<String, List<String>> groups = groups(drawer("/dashboard"));
 
         // La home e sei gruppi (25/10, DA-FARE §45, dai mock la B): quello che si fa, in ordine.
+        // Le analisi una voce sola con la goccia, dopo il corpo (25/10: «crea una voce a parte nel menu laterale»).
         assertThat(groups.keySet()).containsExactly("singole-0", "Allenamento", "Obiettivi e gare", "Corpo e nutrizione",
-                "Coach", "Dispositivi", "Account");
+                "singole-3", "Coach", "Dispositivi", "Account");
+        assertThat(groups.get("singole-3")).containsExactly("/analisi");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
         assertThat(groups.get("Allenamento")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
                 .containsExactly("/allenamento", "/planned", "/sessions", "/piani");
         assertThat(groups.get("Obiettivi e gare")).as("le gare in un gruppo solo: erano in «I miei piani» e in «Analisi»")
                 .containsExactly("/goals", "/programma", "/storico/gare", "/storico/record");
         assertThat(groups.get("Corpo e nutrizione"))
-                .as("il check-up qui («Azioni rapide» aveva una voce sola); «Piano alimentare» dritto alla scheda e le analisi"
-                        + " in fondo (25/10)")
-                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni", "/analisi");
+                .as("il check-up qui («Azioni rapide» aveva una voce sola); «Piano alimentare» dritto alla scheda (25/10)")
+                .containsExactly("/check-up", "/diet", "/diet#scheda-alimentare", "/weight", "/storico/infortuni");
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
@@ -113,6 +114,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(openGroup(drawer("/orari"))).isEqualTo("Account");
         assertThat(openGroup(drawer("/privacy"))).as("i tuoi dati sono fusi nel profilo").isEqualTo("Account");
         assertThat(openGroup(drawer("/dashboard"))).as("sulla home nessuno").isNull();
+        assertThat(openGroup(drawer("/analisi/referto/1"))).as("le analisi sono una voce sola").isNull();
+        assertThat(drawer("/analisi/ferritin")).containsPattern("class=\"menu-top\" href=\"/analisi\"\\s+aria-current=\"page\"");
     }
 
     /**

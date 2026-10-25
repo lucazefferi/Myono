@@ -18746,9 +18746,31 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   /* L'unità come la scrive il laboratorio: in maiuscolo «µmol/L» si legge «ΜMOL/L». */
   color: var(--accent-text);
 }
-/* «Elimina il referto», in fondo alla pagina della voce: largo come le carte, staccato dall'ultima. */
-.lab-delete { margin: 22px 0 0; }
-.lab-delete .btn { width: 100%; }
+/* La testata della voce: la penna di «Modifica» e il cestino (25/10, «Anche icona per eliminare»: era un bottone in
+   fondo). Il cestino e' un bottone nel suo modulo: il modulo non fa scatola, e il bottone e' un segno come la X, con la
+   sua tessera da 27 e grigio come chi toglie; la penna resta nell'accento. */
+.page-top-signs > .page-top-sign-form { display: contents; }
+/* La penna di un valore, sorella della riga: alta quanto la riga e larga 44, nell'accento come ogni penna. */
+.record-tile.lab-row > a.lab-edit {
+  align-self: stretch;
+  width: 44px;
+  min-width: 44px;
+  height: auto;
+  flex: 0 0 44px;
+  color: var(--accent-text);
+}
+.record-tile.lab-row > .record-open { padding-right: 4px; }
+/* La data del foglio di controllo: da dove viene (letta) o che manca (da scegliere, nel colore dell'avviso). */
+.lab-review-date { margin: -2px 0 10px; font-size: 12.5px; color: var(--mut2); }
+.lab-review-date.is-missing { color: var(--warn); font-weight: 600; }
+/* I convertiti in una carta sola: la riga che dice cosa sono, sopra alle righe. */
+.lab-card-lead { margin: 10px 12px 4px; font-size: 12.5px; line-height: 1.45; }
+/* I fogli di «Modifica» e del valore: la nota sotto ai campi, e «Elimina questo valore» largo come il foglio. */
+.lab-edit-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; }
+/* Con la riga del foglio di controllo davanti: .lab-review-row sta più giù e, a parità di peso, vincerebbe. */
+.lab-review-row.lab-value-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: none; }
+.lab-value-erase { display: flex; width: 100%; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
+.lab-value-erase .ico { width: 18px; height: 18px; }
 .lab-review-meta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 8px; }
 /* Non la X, che e' anche lei un <label>: con display flex il glifo saliva sopra alla sua tessera. */
 .lab-review-meta label,

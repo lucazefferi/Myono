@@ -111,7 +111,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
     private static final Map<String, String> LITERALS = Map.of(
             "health_daily_steps.provider", "il @Pattern di HealthStepsUpload",
             "health_sleep_nights.provider", "il @Pattern di HealthSleepUpload",
-            "user_photos.content_type", "ProfilePhotoService.STORED_TYPE");
+            "user_photos.content_type", "ProfilePhotoService.STORED_TYPE",
+            "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse");
 
     @Autowired
     private JdbcTemplate jdbc;

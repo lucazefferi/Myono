@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import app.hybrx.dto.LabLine;
+import app.hybrx.dto.LabReading;
 import app.hybrx.repository.LabRepository;
 import app.hybrx.util.IdGenerator;
 
@@ -180,13 +182,39 @@ class WhatTheAthleteConfirmsIsSavedTest {
     }
 
     @Test
-    @DisplayName("il nome di una voce si cambia dalla sua pagina; vuoto no")
-    void aNameIsChanged() {
+    @DisplayName("«Modifica» di una voce: nome, data dal calendario e laboratorio; vuoto o nel futuro no, e nullo resta")
+    void anEntryIsEdited() {
         java.util.UUID report = java.util.UUID.randomUUID();
-        assertThat(service.rename(ATHLETE, report, "  Ferro dopo la maratona ")).isNull();
-        verify(labs).rename(ATHLETE, report, "Ferro dopo la maratona");
-        assertThat(service.rename(ATHLETE, report, " ")).isEqualTo("labs.save.error.reportName");
-        verify(labs, never()).rename(ATHLETE, report, " ");
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 10, 25);
+        assertThat(service.edit(ATHLETE, report, "  Ferro dopo la maratona ", "2025-05-26", " Lab ", today)).isNull();
+        verify(labs).edit(ATHLETE, report, "Ferro dopo la maratona", java.time.LocalDate.of(2025, 5, 26), true, "Lab");
+        assertThat(service.edit(ATHLETE, report, "Check-up", null, null, today)).as("il modulo di prima: solo il nome")
+                .isNull();
+        verify(labs).edit(ATHLETE, report, "Check-up", null, false, null);
+        assertThat(service.edit(ATHLETE, report, " ", "2025-05-26", "", today)).isEqualTo("labs.save.error.reportName");
+        assertThat(service.edit(ATHLETE, report, "Check-up", "2026-10-26", "", today)).isEqualTo("labs.save.error.date");
+        assertThat(service.edit(ATHLETE, report, "Check-up", "", "", today)).isEqualTo("labs.save.error.date");
+        verify(labs, never()).edit(ATHLETE, report, " ", java.time.LocalDate.of(2025, 5, 26), true, null);
+    }
+
+    @Test
+    @DisplayName("un valore si corregge dalla sua penna: la chiave resta finché il nome resta, e un numero storto no")
+    void aValueIsEdited() {
+        java.util.UUID report = java.util.UUID.randomUUID();
+        java.util.UUID value = java.util.UUID.randomUUID();
+        LabReading saved = new LabReading(report, java.time.LocalDate.of(2026, 9, 29), null, new LabLine("vitamin-d",
+                "Vitamina D3 (25 OH)", new BigDecimal("14.4"), "ng/mL", null, new BigDecimal("20")), value);
+        when(labs.updateValue(eq(ATHLETE), eq(report), eq(value), any())).thenReturn(true);
+        assertThat(service.editValue(ATHLETE, report, saved,
+                new LabService.Row("", "", "Vitamina D3 (25 OH)", "14,4", "ng/mL", "30", "100", false))).isNull();
+        org.mockito.ArgumentCaptor<LabLine> line = org.mockito.ArgumentCaptor.forClass(LabLine.class);
+        verify(labs).updateValue(eq(ATHLETE), eq(report), eq(value), line.capture());
+        assertThat(line.getValue().key()).isEqualTo("vitamin-d");
+        assertThat(line.getValue().refLow()).isEqualByComparingTo("30");
+        assertThat(line.getValue().flag()).as("con la fascia giusta è bassa").isEqualTo(LabLine.Flag.LOW);
+        assertThat(service.editValue(ATHLETE, report, saved,
+                new LabService.Row("", "", "Vitamina D3 (25 OH)", "quattordici", "ng/mL", "", "", false)))
+                .isEqualTo("labs.save.error.value");
     }
 
     @Test

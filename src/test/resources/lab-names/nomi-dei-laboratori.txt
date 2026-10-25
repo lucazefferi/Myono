@@ -1,0 +1,76 @@
+# I nomi degli esami come li scrivono i laboratori veri, e la chiave che devono avere (25/10).
+#
+# Ogni riga: nome | unità | campione (sangue o urine) | chiave attesa. Solo nomi di esami e unità, copiati dai referti:
+# niente di chi li ha fatti. Un nome nuovo che un laboratorio scrive in un modo diverso si aggiunge qui PRIMA di toccare
+# il catalogo (LabAnalyte), e la prova (TheRealNamesFindTheirKeyTest) dice cosa cambia.
+
+# Un referto di un laboratorio aziendale, pagina 1: siero.
+GLUCOSIO | mg/dL | sangue | glucose
+UREA | mg/dL | sangue | urea
+CREATININA | mg/dL | sangue | creatinine
+TRANSAMINASI GOT/AST | U/L | sangue | ast
+TRANSAMINASI GPT/ALT | U/L | sangue | alt
+GAMMA GT | U/L | sangue | ggt
+Bilirubina Diretta | mg/dL | sangue | x-bilirubina-diretta
+Bilirubina Indiretta | mg/dL | sangue | x-bilirubina-indiretta
+Bilirubina Totale | mg/dL | sangue | bilirubin
+TRIGLICERIDI | mg/dL | sangue | triglycerides
+COLESTEROLO TOTALE | mg/dL | sangue | cholesterol
+PROTEINE TOTALI | g/dl | sangue | x-proteine-totali
+VES | mm/h | sangue | esr
+
+# Pagina 2: l'emocromo. Il codice prima del trattino è del laboratorio, e vale più delle parole dopo: «PDW-Distribuzione
+# Piastrine» non sono le piastrine.
+WBC-Leucociti | x10^3/ul | sangue | white-cells
+RBC-Eritrociti | x10^6/ul | sangue | red-cells
+HGB-Emoglobina | g/dl | sangue | hemoglobin
+HCT-Ematocrito | % | sangue | hematocrit
+MCV-Volume corpuscolare medio | fl | sangue | mcv
+MCH-Contenuto Hb medio | pg | sangue | mch
+MCHC-Concentrazione Hb corp. media | g/dl | sangue | mchc
+RDW-SD Distribuzione Volume Eritrocitario | fl | sangue | rdw-sd
+RDW-CV Distribuzione Volume Eritrocitario(%) | % | sangue | rdw
+PIASTRINE | X10^3/ul | sangue | platelets
+PDW-Distribuzione Piastrine | fl | sangue | pdw
+MPV-Volume medio Piastrine | fl | sangue | mpv
+P-LCR Distribuzione delle piastrine | % | sangue | p-lcr
+
+# La formula leucocitaria: la percentuale e il conteggio sono due esami, con due grafici.
+Neutrofili % | % | sangue | neutrophils-pct
+Linfociti % | % | sangue | lymphocytes-pct
+Monociti % | % | sangue | monocytes-pct
+Eosinofili % | % | sangue | eosinophils-pct
+Basofili % | % | sangue | basophils-pct
+Neutrofili # | x10^3/ul | sangue | neutrophils
+Linfociti # | x10^3/ul | sangue | lymphocytes
+Monociti # | x10^3/ul | sangue | monocytes
+Eosinofili # | x10^3/ul | sangue | eosinophils
+Basofili # | x10^3/ul | sangue | basophils
+Monociti | % | sangue | monocytes-pct
+Granulociti immaturi % | % | sangue | x-granulociti-immaturi-pct
+Granulociti immaturi # | x10^3/ul | sangue | x-granulociti-immaturi
+
+# Pagine 3 e 4: le urine. Lo stesso nome del sangue, un altro esame: l'emoglobina delle urine non va sulla curva
+# dell'emoglobina (25/10, «Emoglobina 15700 mg/dl»).
+CREATININA | mg/dL | urine | urine-creatinine
+pH | | urine | urine-x-ph
+Peso Specifico | | urine | urine-x-peso-specifico
+Proteine | mg/dl | urine | urine-x-proteine
+Urobilinogeno | mg/dl | urine | urine-x-urobilinogeno
+Emoglobina | mg/dl | urine | urine-hemoglobin
+Creatinina urinaria | mg/dL | sangue | urine-creatinine
+Glucosio nelle urine | mg/dl | sangue | urine-glucose
+
+# Un altro laboratorio, gli ormoni.
+LUTEOTROPINA (LH) | mUI/ml | sangue | lh
+FOLLITROPINA (FSH) | mUI/ml | sangue | fsh
+PROLATTINA (PRL) | ng/ml | sangue | prolactin
+TESTOSTERONE | nmol/L | sangue | testosterone
+CORTISOLO | ug/dl | sangue | cortisol
+
+# La glicata in tutti e due i modi (era finita sull'emoglobina), e la vitamina D con il suo «D3».
+Emoglobina glicosilata | % | sangue | hba1c
+Emoglobina glicosilata | mmol/mol | sangue | hba1c
+Hb glicata | % | sangue | hba1c
+Vitamina D3 (25 OH) | ng/mL | sangue | vitamin-d
+25-OH Vitamina D | ng/mL | sangue | vitamin-d

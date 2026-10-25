@@ -101,7 +101,7 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
         assertThat(labs.reports(athlete)).extracting(r -> r.outside()).as("la ferritina a 28 è sotto 30")
                 .containsExactly(1, 0);
         assertThat(labs.report(athlete, october)).get().extracting(r -> r.name()).isEqualTo("Analisi del 2026-10-21");
-        assertThat(labs.rename(athlete, october, "Check-up autunno")).isTrue();
+        assertThat(labs.edit(athlete, october, "Check-up autunno", null, false, null)).isTrue();
         assertThat(labs.reports(athlete).get(0).name()).isEqualTo("Check-up autunno");
         assertThat(labs.ofReport(athlete, october)).hasSize(3);
     }
@@ -229,5 +229,128 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
         mvc.perform(get("/analisi/referto/" + mine).param("amano", "true").with(user(who)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("+ Un altro esame")));
+    }
+
+    @Test
+    @DisplayName("un «< 1,0» si salva con il suo segno e torna com'era")
+    void aSignIsKept() throws Exception {
+        labs.grant(athlete, NOW);
+        UUID mine = report(athlete, LocalDate.of(2026, 9, 29), line("ferritin", "Ferritina", "28", "30", "400"));
+        mvc.perform(post("/analisi/referto/" + mine + "/integra").with(user(who)).with(csrf())
+                        .param("key", "cortisol").param("read", "CORTISOLO").param("name", "CORTISOLO")
+                        .param("value", "< 1,0").param("unit", "ug/dl").param("low", "3,7").param("high", "19,4"))
+                .andExpect(status().is3xxRedirection());
+        LabLine cortisol = labs.ofReport(athlete, mine).stream().map(LabReading::line)
+                .filter(l -> l.key().equals("cortisol")).findFirst().orElseThrow();
+        assertThat(cortisol.qualifier()).isEqualTo("<");
+        assertThat(cortisol.value()).isEqualByComparingTo("1");
+        assertThat(cortisol.valueLabel(java.util.Locale.ITALIAN)).isEqualTo("< 1");
+    }
+
+    /**
+     * Le chiavi salvate con le regole di prima (25/10): la V176 le rimette con quelle di oggi. Le stesse istruzioni del
+     * file, eseguite di nuovo su righe scritte come le aveva scritte il codice di prima.
+     */
+    @Test
+    @DisplayName("la V176 rimette a posto le chiavi salvate prima: glicata, urine, percentuali, piastrine, ormoni")
+    void theOldKeysAreMended() throws Exception {
+        UUID old = report(athlete, LocalDate.of(2025, 5, 26),
+                keyed("hemoglobin", "HGB-Emoglobina", "15.7", "g/dl"),
+                keyed("hemoglobin", "Emoglobina glicosilata", "4.8", "%"),
+                keyed("hemoglobin", "Emoglobina glicosilata", "29", "mmol/mol"),
+                keyed("hemoglobin", "Emoglobina", "0.06", "mg/dl"),
+                keyed("neutrophils", "Neutrofili %", "56.4", "%"),
+                keyed("neutrophils", "Neutrofili #", "3.35", "x10^3/ul"),
+                keyed("x-monociti", "Monociti %", "13.9", "%"),
+                keyed("x-monociti", "Monociti #", "0.83", "x10^3/ul"),
+                keyed("platelets", "PIASTRINE", "230", "X10^3/ul"),
+                keyed("platelets", "PDW-Distribuzione Piastrine", "13.4", "fl"),
+                keyed("platelets", "MPV-Volume medio Piastrine", "10.8", "fl"),
+                keyed("platelets", "P-LCR Distribuzione delle piastrine", "31.7", "%"),
+                keyed("rdw", "RDW-SD Distribuzione Volume Eritrocitario", "41.4", "fl"),
+                keyed("rdw", "RDW-CV Distribuzione Volume Eritrocitario(%)", "12", "%"),
+                keyed("x-luteotropina-lh", "LUTEOTROPINA (LH)", "1.57", "mUI/ml"),
+                keyed("x-granulociti-immaturi", "Granulociti immaturi %", "0.2", "%"));
+        String migration = new String(getClass().getResourceAsStream(
+                "/db/migration/V176__lab_values_keep_their_sign_and_key.sql").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        for (String statement : migration.replaceAll("(?m)^\\s*--.*$", "").split(";")) {
+            if (statement.strip().startsWith("UPDATE")) {
+                jdbc.update(statement);
+            }
+        }
+        assertThat(labs.ofReport(athlete, old)).extracting(r -> r.line().name() + "=" + r.line().key())
+                .containsExactlyInAnyOrder("HGB-Emoglobina=hemoglobin", "Emoglobina glicosilata=hba1c",
+                        "Emoglobina glicosilata=hba1c", "Emoglobina=urine-hemoglobin", "Neutrofili %=neutrophils-pct",
+                        "Neutrofili #=neutrophils", "Monociti %=monocytes-pct", "Monociti #=monocytes",
+                        "PIASTRINE=platelets", "PDW-Distribuzione Piastrine=pdw", "MPV-Volume medio Piastrine=mpv",
+                        "P-LCR Distribuzione delle piastrine=p-lcr",
+                        "RDW-SD Distribuzione Volume Eritrocitario=rdw-sd",
+                        "RDW-CV Distribuzione Volume Eritrocitario(%)=rdw", "LUTEOTROPINA (LH)=lh",
+                        "Granulociti immaturi %=x-granulociti-immaturi-pct");
+        // E ogni chiave rimessa è quella che il codice di oggi darebbe allo stesso nome.
+        for (LabReading reading : labs.ofReport(athlete, old)) {
+            LabLine l = reading.line();
+            assertThat(app.hybrx.model.LabAnalyte.keyOf(l.name(), l.unit(), l.key().startsWith("urine-"), ""))
+                    .as(l.name()).isEqualTo(l.key());
+        }
+    }
+
+    @Test
+    @DisplayName("«Modifica» e la penna di un valore: la data dal calendario, un valore corretto ed eliminato; di un altro atleta no")
+    void anEntryAndAValueAreEdited() throws Exception {
+        labs.grant(athlete, NOW);
+        UUID mine = report(athlete, LocalDate.of(2026, 10, 25), line("vitamin-d", "Vitamina D3 (25 OH)", "14.4", null, "20"),
+                line("ferritin", "Ferritina", "28", "30", "400"));
+        UUID theirs = report(stranger, LocalDate.of(2026, 10, 1), line("ferritin", "Ferritina", "300", "30", "400"));
+        UUID vitamin = labs.ofReport(athlete, mine).stream().filter(r -> r.line().key().equals("vitamin-d")).findFirst()
+                .orElseThrow().id();
+        UUID ferritin = labs.ofReport(athlete, mine).stream().filter(r -> r.line().key().equals("ferritin")).findFirst()
+                .orElseThrow().id();
+        UUID strangers = labs.ofReport(stranger, theirs).get(0).id();
+
+        mvc.perform(post("/analisi/referto/" + mine + "/modifica").with(user(who)).with(csrf())
+                        .param("name", "Check-up").param("takenOn", "2025-05-26").param("lab", ""))
+                .andExpect(status().is3xxRedirection());
+        assertThat(labs.report(athlete, mine)).get().satisfies(r -> {
+            assertThat(r.takenOn()).isEqualTo(LocalDate.of(2025, 5, 26));
+            assertThat(r.lab()).as("vuoto si toglie").isNull();
+        });
+        mvc.perform(post("/analisi/referto/" + mine + "/nome").with(user(who)).with(csrf()).param("name", "Solo il nome"))
+                .andExpect(status().is3xxRedirection());
+        assertThat(labs.report(athlete, mine)).get().satisfies(r -> {
+            assertThat(r.name()).isEqualTo("Solo il nome");
+            assertThat(r.takenOn()).as("il modulo di prima non la manda: resta").isEqualTo(LocalDate.of(2025, 5, 26));
+        });
+
+        mvc.perform(post("/analisi/referto/" + mine + "/valore/" + vitamin).with(user(who)).with(csrf())
+                        .param("name", "Vitamina D3 (25 OH)").param("value", "14,4").param("unit", "ng/mL")
+                        .param("low", "30").param("high", "100"))
+                .andExpect(status().is3xxRedirection());
+        LabLine fixed = labs.ofReport(athlete, mine).stream().map(LabReading::line)
+                .filter(l -> l.key().equals("vitamin-d")).findFirst().orElseThrow();
+        assertThat(fixed.refLow()).isEqualByComparingTo("30");
+        assertThat(fixed.flag()).isEqualTo(LabLine.Flag.LOW);
+
+        mvc.perform(post("/analisi/referto/" + mine + "/valore/" + ferritin + "/elimina").with(user(who)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(labs.ofReport(athlete, mine)).extracting(r -> r.line().key()).containsExactly("vitamin-d");
+
+        mvc.perform(post("/analisi/referto/" + mine + "/valore/" + strangers).with(user(who)).with(csrf())
+                        .param("name", "Ferritina").param("value", "1"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/analisi/referto/" + theirs + "/valore/" + strangers + "/elimina").with(user(who)).with(csrf()))
+                .andExpect(status().isNotFound());
+        assertThat(labs.updateValue(athlete, theirs, strangers, line("ferritin", "Ferritina", "1", null, null))).isFalse();
+        assertThat(labs.deleteValue(athlete, theirs, strangers)).isFalse();
+        assertThat(labs.ofReport(stranger, theirs)).singleElement()
+                .satisfies(r -> assertThat(r.line().value()).isEqualByComparingTo("300"));
+        mvc.perform(get("/analisi/referto/" + mine).param("valore", vitamin.toString()).with(user(who)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Elimina questo valore")));
+    }
+
+    private static LabLine keyed(String key, String name, String value, String unit) {
+        return new LabLine(key, name, new BigDecimal(value), unit, null, null);
     }
 }

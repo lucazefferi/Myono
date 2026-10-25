@@ -32,14 +32,56 @@ class ALabTrendHasOneUnitTest {
                 reading("5", "%", LocalDate.of(2026, 1, 10))));
         assertThat(trend.points()).extracting(p -> p.value().stripTrailingZeros().toPlainString())
                 .as("4,9 mmol/L sono 88,28 mg/dL").containsExactly("88", "88.28", "92");
-        assertThat(trend.anyConverted()).isTrue();
-        assertThat(trend.others()).isEqualTo(1);
-        assertThat(trend.rows()).as("tutti i prelievi nell'elenco, dal più recente").hasSize(4);
-        assertThat(trend.rows().get(1).convertedLabel(Locale.ITALIAN)).isEqualTo("88,28");
-        assertThat(trend.rows().get(3).onCurve()).isFalse();
-        assertThat(trend.rows().get(3).converted()).isNull();
+        assertThat(trend.samples()).as("nella stessa unità, dal più recente").hasSize(2);
+        assertThat(trend.converted()).as("convertiti, in una scheda sola").hasSize(1);
+        assertThat(trend.converted().get(0).convertedLabel(Locale.ITALIAN)).isEqualTo("88,28");
+        assertThat(trend.apart()).as("a parte, con il suo numero").hasSize(1);
+        assertThat(trend.apart().get(0).kind()).isEqualTo(LabTrendView.Kind.OTHER_UNIT);
+        assertThat(trend.apart().get(0).converted()).isNull();
         assertThat(trend.isUp()).isTrue();
         assertThat(trend.deltaLabel(Locale.ITALIAN)).isEqualTo("+3,72");
+    }
+
+    private static LabReading hemoglobin(String value, String unit, LocalDate on, String low, String high) {
+        return new LabReading(UUID.randomUUID(), on, null, new LabLine("hemoglobin", "Emoglobina", new BigDecimal(value),
+                unit, low == null ? null : new BigDecimal(low), high == null ? null : new BigDecimal(high)));
+    }
+
+    @Test
+    @DisplayName("l'emoglobina delle urine sulla curva del sangue: niente 15700 mg/dl, il valore che non torna va a parte")
+    void aValueThatDoesNotFitStaysApart() {
+        // Il caso visto il 25/10: l'ultimo prelievo era l'emoglobina delle urine (0,06 mg/dl), e la curva convertiva
+        // nella sua unità tutte quelle del sangue - 15,7 g/dl diventava 15700, e la differenza «−15699,94».
+        LabTrendView trend = LabTrendView.of(List.of(
+                hemoglobin("0.06", "mg/dl", LocalDate.of(2026, 10, 25), null, null),
+                hemoglobin("15.2", "g/dl", LocalDate.of(2026, 9, 29), "13", "17"),
+                hemoglobin("15.7", "g/dl", LocalDate.of(2025, 5, 26), "13", "17")));
+        assertThat(trend.unit()).as("l'unità dei più, non dell'ultimo").isEqualTo("g/dl");
+        assertThat(trend.points()).extracting(p -> p.value().stripTrailingZeros().toPlainString())
+                .containsExactly("15.7", "15.2");
+        assertThat(trend.apart()).hasSize(1);
+        assertThat(trend.apart().get(0).kind()).isEqualTo(LabTrendView.Kind.DOES_NOT_FIT);
+        assertThat(trend.deltaLabel(Locale.ITALIAN)).isEqualTo("−0,5");
+        assertThat(trend.reference().value()).isEqualByComparingTo("15.2");
+    }
+
+    @Test
+    @DisplayName("la curva sta nell'unità dei più, e la fascia è quella di un referto in quell'unità")
+    void theCurveTakesTheUnitOfMost() {
+        LabTrendView trend = LabTrendView.of(List.of(
+                new LabReading(UUID.randomUUID(), LocalDate.of(2026, 9, 29), null, new LabLine("testosterone",
+                        "Testosterone", new BigDecimal("14.11"), "nmol/L", new BigDecimal("1.63"), new BigDecimal("34"))),
+                new LabReading(UUID.randomUUID(), LocalDate.of(2026, 6, 1), null, new LabLine("testosterone",
+                        "Testosterone", new BigDecimal("3.61"), "ng/mL", new BigDecimal("2.8"), new BigDecimal("8"))),
+                new LabReading(UUID.randomUUID(), LocalDate.of(2026, 1, 10), null, new LabLine("testosterone",
+                        "Testosterone", new BigDecimal("4.2"), "ng/mL", new BigDecimal("2.8"), new BigDecimal("8")))));
+        assertThat(trend.unit()).isEqualTo("ng/mL");
+        assertThat(trend.samples()).hasSize(2);
+        assertThat(trend.converted()).hasSize(1);
+        assertThat(trend.converted().get(0).convertedLabel(Locale.ITALIAN)).isEqualTo("4,07");
+        assertThat(trend.reference().refHigh()).as("la fascia in ng/mL, non quella in nmol/L")
+                .isEqualByComparingTo("8");
+        assertThat(trend.nowLabel(Locale.ITALIAN)).isEqualTo("4,07");
     }
 
     @Test

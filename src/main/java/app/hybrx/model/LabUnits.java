@@ -20,8 +20,12 @@ import java.util.regex.Pattern;
  * catalogo: il testosterone pesa 288,42 g/mol, quindi 1 ng/mL sono 3,467 nmol/L. L'emoglobina glicata è l'unico caso
  * che non è un fattore: % e mmol/mol passano per la formula dell'IFCC.
  *
- * <p><b>Quello che non si sa convertire non si converte.</b> Un'unità che il lettore non riconosce (le cellule per
- * microlitro, il %, i mEq), o un esame senza massa molare, resta fuori dalla curva e resta nell'elenco con il suo numero:
+ * <p><b>I conteggi delle cellule</b> (dal 25/10, i globuli rossi «x10^6/ul» di un referto e «10^6/µL» di un altro su
+ * due righe che non si univano): «x10^6/µl», «10^12/L», «/mm3» sono tutti cellule per un volume, e si leggono come
+ * 10 alla N per litro. Fra due conteggi il fattore è una potenza di dieci, per ogni esame.
+ *
+ * <p><b>Quello che non si sa convertire non si converte.</b> Un'unità che il lettore non riconosce (il %, i mEq), o un
+ * esame senza massa molare, resta fuori dalla curva e resta nell'elenco con il suo numero:
  * un fattore sbagliato è un valore falso detto con sicurezza. I fattori vengono dalle masse molari standard; chi ne
  * aggiunge una la prova in {@code ALabUnitBecomesAnotherTest} con un valore di riferimento noto.
  */
@@ -29,6 +33,15 @@ public final class LabUnits {
 
     /** Prefisso, quantità (g, mol, U), prefisso del litro: «ng/ml», «mmol/l», «u/l», «g/dl». */
     private static final Pattern UNIT = Pattern.compile("([pnµmcd]?)(g|mol|u)/([µmcd]?)l");
+
+    /**
+     * Un conteggio come lo scrivono i laboratori: «x10^6/ul», «X10^3/µl», «10*9/L», «/µl», con o senza la «x»; il
+     * millimetro cubo è già diventato microlitro.
+     */
+    private static final Pattern COUNT = Pattern.compile("x?(?:10[\\^*]?(\\d{1,2}))?/([µmcd]?)l");
+
+    /** Un conteggio nella forma che si confronta: 10 alla N per litro. */
+    private static final Pattern COUNT_PER_LITRE = Pattern.compile("10\\^(\\d{1,2})/l");
 
     private static final MathContext PRECISION = MathContext.DECIMAL64;
 
@@ -76,7 +89,16 @@ public final class LabUnits {
         if (source.equals(target)) {
             return Optional.of(value);
         }
-        Optional<LabAnalyte> analyte = LabAnalyte.ofId(key);
+        Matcher countA = COUNT_PER_LITRE.matcher(source);
+        Matcher countB = COUNT_PER_LITRE.matcher(target);
+        if (countA.matches() || countB.matches()) {
+            if (!countA.matches() || !countB.matches()) {
+                return Optional.empty();
+            }
+            int power = Integer.parseInt(countA.group(1)) - Integer.parseInt(countB.group(1));
+            return Optional.of(value.scaleByPowerOfTen(power).round(PRECISION));
+        }
+        Optional<LabAnalyte> analyte = LabAnalyte.ofKey(key);
         if (analyte.filter(LabAnalyte.HBA1C::equals).isPresent()) {
             return glycated(value, source, target);
         }
@@ -122,15 +144,21 @@ public final class LabUnits {
 
     /**
      * Un'unità nella forma che si confronta: minuscole, senza spazi, il micro in un modo solo («µ», «μ», «u», «mc»),
-     * le unità enzimatiche in un modo solo («UI», «IU», «U»).
+     * le unità enzimatiche in un modo solo («UI», «IU», «U»), un conteggio come 10 alla N per litro («x10^6/ul» è
+     * «10^12/l»).
      */
-    static String normal(String unit) {
+    public static String normal(String unit) {
         if (unit == null) {
             return "";
         }
         String u = unit.strip().toLowerCase(Locale.ROOT).replace(" ", "").replace('μ', 'µ');
         u = u.replaceFirst("^(mcg|ug)/", "µg/").replaceFirst("^umol/", "µmol/").replaceFirst("^(ui|iu)/", "u/")
                 .replaceFirst("^(µui|µiu|uui|uiu|µu)/", "µu/").replaceFirst("^mui/", "mu/");
+        Matcher count = COUNT.matcher(u.replaceFirst("/(mm3|mm\\^3|mmc)$", "/µl").replaceFirst("/ul$", "/µl"));
+        if (count.matches()) {
+            int power = count.group(1) == null ? 0 : Integer.parseInt(count.group(1));
+            return "10^" + (power - (int) Math.round(Math.log10(scale(count.group(2))))) + "/l";
+        }
         return u;
     }
 

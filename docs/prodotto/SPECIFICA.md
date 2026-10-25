@@ -2190,6 +2190,16 @@ informativo senza vendor lock-in.
 > **[v4.283] (2026-10-25)** **«+ Integra referto»** sulla pagina di una voce: altri valori dello stesso prelievo, dalle
 > foto o scritti a mano, nello stesso «Controlla i valori»; un esame che la voce ha già è sostituito, e la riga lo dice
 > (`docs/DECISIONI.md`, 2026-10-25 (12)).
+> **[v4.284] (2026-10-25)** **Un esame si riconosce dal nome, dal campione e dalla percentuale**: le urine hanno le loro
+> chiavi e il loro gruppo, «Neutrofili %» e «Neutrofili #» sono due esami, il codice del laboratorio («PDW», «RDW-SD»)
+> vince sulle parole. **La curva sta nell'unità dei più** (non in quella dell'ultimo, vedi [v4.278]) e **un valore oltre
+> venti volte fuori dalla fascia non ci va**; sotto, tre carte: i prelievi, i convertiti, le misure diverse. I conteggi
+> delle cellule si convertono. **La lettura** tiene i risultati «< 1,0» con il segno, prende la data del referto quando
+> manca quella del prelievo e non mette più oggi (il campo arriva vuoto, da scegliere dal calendario), e sceglie la fascia
+> del sesso dell'atleta, del mattino, della sufficienza. **La voce** ha «Modifica» (nome, data, laboratorio) e il cestino
+> in testata, e ogni valore la sua penna, che lo corregge o lo elimina. «Analisi» è una voce sola del menu, con la goccia.
+> L'attesa della lettura è l'animazione che scrive, con la percentuale dell'invio e poi una stima a tempo
+> (`docs/DECISIONI.md`, 2026-10-25 (13)).
 
 ### RF-18 — Discipline e obiettivi
 

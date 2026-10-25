@@ -42,6 +42,34 @@ class ALabReportIsTranscribedTest {
     }
 
     @Test
+    @DisplayName("il referto vero del 25/10: le urine con la loro chiave, il cortisolo «< 1,0» con il suo segno")
+    void theUrineAndTheSignArrive() {
+        LabDraft draft = LabVisionService.parse(TestJson.mapper(), """
+                {"takenOn":"2025-05-26","values":[
+                  {"name":"HGB-Emoglobina","key":"hemoglobin","specimen":"blood","value":15.7,"unit":"g/dl","refLow":13,"refHigh":17},
+                  {"name":"Emoglobina","key":"hemoglobin","specimen":"urine","value":0.06,"unit":"mg/dl"},
+                  {"name":"CREATININA","key":"creatinine","specimen":"URINE","value":337,"unit":"mg/dL","refLow":20},
+                  {"name":"CORTISOLO","key":"cortisol","value":1.0,"qualifier":"<","unit":"ug/dl","refLow":3.7,"refHigh":19.4},
+                  {"name":"Peso Specifico","specimen":"urine","value":1.03,"qualifier":"≥"}
+                ]}""");
+        assertThat(draft.lines()).extracting(LabLine::key).containsExactly("hemoglobin", "urine-hemoglobin",
+                "urine-creatinine", "cortisol", "urine-x-peso-specifico");
+        assertThat(draft.lines().get(3).qualifier()).isEqualTo("<");
+        assertThat(draft.lines().get(3).flag()).isEqualTo(LabLine.Flag.LOW);
+        assertThat(draft.lines().get(4).qualifier()).as("un segno che non è < o > non vale").isNull();
+    }
+
+    @Test
+    @DisplayName("le istruzioni chiedono il campione, il segno, la data del referto e la fascia giusta")
+    void theInstructionsAskForWhatWasMissing() {
+        assertThat(LabVisionService.INSTRUCTIONS).contains("\"specimen\"").contains("\"qualifier\"")
+                .contains("date of the report").contains("sufficiency").contains("morning")
+                .doesNotContain("written as \"< 0,5\" or \"> 90\" without a number of its own");
+        assertThat(LabVisionService.athleteLine(app.hybrx.model.Sex.MALE)).contains("ATHLETE'S SEX: male");
+        assertThat(LabVisionService.athleteLine(null)).contains("not given");
+    }
+
+    @Test
     @DisplayName("un foglio che non è un referto, una risposta rotta, una data nel futuro: niente, senza sollevare")
     void whatCannotBeReadIsNothing() {
         assertThat(LabVisionService.parse(TestJson.mapper(), "{\"values\":[]}").isEmpty()).isTrue();

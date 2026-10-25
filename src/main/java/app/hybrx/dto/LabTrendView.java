@@ -9,7 +9,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import app.hybrx.model.LabUnits;
@@ -20,22 +22,33 @@ import app.hybrx.util.SmoothPath;
  * riferimento del laboratorio. La geometria si calcola qui e non nel template, come per i carichi
  * ({@link BlockTrendView}).
  *
- * <p><b>Una unità sola sulla curva, quella dell'ultimo prelievo.</b> La stessa glicemia è 88 mg/dL in un laboratorio e
- * 4,9 mmol/L in un altro: due numeri sulla stessa curva sarebbero un crollo che non c'è. Dal 25/10 i prelievi in un'altra
- * unità si convertono ({@link app.hybrx.model.LabUnits}: il testosterone di giugno in ng/mL e quello di settembre in
- * nmol/L stanno sulla stessa curva) e la riga del prelievo dice il numero del referto e quello convertito; quello che non
- * si sa convertire resta fuori dalla curva, e nell'elenco sotto con il suo numero. Fino al 25/10 l'elenco teneva solo i
- * prelievi della curva, e la frase «lo trovi qui sotto» diceva il falso.
+ * <p><b>Una unità sola sulla curva, quella dei più.</b> La stessa glicemia è 88 mg/dL in un laboratorio e 4,9 mmol/L in
+ * un altro: i prelievi in un'altra unità si convertono ({@link app.hybrx.model.LabUnits}) e vanno sulla curva. L'unità
+ * della curva è quella della maggior parte dei prelievi (a pari merito, quella del più recente), e la fascia viene dal
+ * referto più recente scritto in quell'unità. Fino al 25/10 era l'unità dell'ultimo prelievo, qualunque fosse: l'ultimo
+ * era l'emoglobina delle urine in mg/dl, e la curva ha convertito l'emoglobina del sangue in 15700 mg/dl.
+ *
+ * <p><b>Un valore che non torna non va sulla curva.</b> Anche se due esami diversi avessero un giorno la stessa chiave,
+ * un valore che - nell'unità della curva - sta più di {@value #DOES_NOT_FIT} volte fuori dalla fascia (o dalla mediana,
+ * senza fascia) va fra le «Misure diverse», con il suo numero: il crollo da 15,7 a 0,06 non si disegna. È la terza
+ * difesa, dopo il campione nella chiave e la percentuale separata dal conteggio ({@link app.hybrx.model.LabAnalyte}).
+ *
+ * <p><b>Tre elenchi sotto la curva</b> (Luca, 25/10: <i>«separa i valori differenti tra loro e raggruppa in unica scheda
+ * le conversioni»</i>): i prelievi nell'unità della curva, quelli convertiti (il numero del referto e quello sulla
+ * curva), e le misure diverse, fuori dal grafico.
  *
  * <p><b>Il tempo vero sull'asse.</b> I prelievi arrivano a mesi irregolari: due a marzo e uno a ottobre non sono tre
- * punti equidistanti. La fascia è il riferimento dell'ultimo referto, e si disegna solo per la parte che cade nel
- * grafico; un estremo lontano dai valori (la ferritina va fino a 400, i valori stanno sotto 70) non schiaccia la curva.
+ * punti equidistanti. Un estremo della fascia lontano dai valori (la ferritina va fino a 400, i valori stanno sotto 70)
+ * non schiaccia la curva.
  *
- * @param points i prelievi sulla curva, dal più vecchio, con il valore nell'unità dell'ultimo
- * @param rows tutti i prelievi, dal più recente: quelli sulla curva e quelli che non si sono potuti convertire
- * @param others quanti prelievi restano fuori dalla curva, perché la loro unità non si sa convertire
+ * @param unit l'unità della curva, scritta come la scrive il referto più recente in quell'unità
+ * @param points i prelievi sulla curva, dal più vecchio, con il valore nell'unità della curva
+ * @param rows tutti i prelievi, dal più recente, ognuno con il suo posto
  */
-public record LabTrendView(List<Point> points, List<Row> rows, int others) {
+public record LabTrendView(String unit, List<Point> points, List<Row> rows) {
+
+    /** Quante volte fuori dalla fascia (o dalla mediana) un valore smette di essere lo stesso esame. */
+    public static final int DOES_NOT_FIT = 20;
 
     private static final double LEFT = 36;
     private static final double RIGHT = 300;
@@ -54,17 +67,29 @@ public record LabTrendView(List<Point> points, List<Row> rows, int others) {
     public record Point(LabReading reading, BigDecimal value) {
     }
 
+    /** Dove sta un prelievo: sulla curva nella sua unità, sulla curva convertito, o a parte e perché. */
+    public enum Kind {
+        SAME, CONVERTED, OTHER_UNIT, DOES_NOT_FIT;
+
+        public boolean onCurve() {
+            return this == SAME || this == CONVERTED;
+        }
+    }
+
     /**
      * Una riga dell'elenco sotto la curva.
      *
-     * @param converted il valore nell'unità della curva, quando il referto ne usava un'altra; nullo nella stessa unità
-     * @param onCurve falso per un'unità che non si sa convertire
+     * @param converted il valore nell'unità della curva, per un prelievo convertito; nullo altrimenti
      */
-    public record Row(LabReading reading, BigDecimal converted, boolean onCurve) {
+    public record Row(LabReading reading, BigDecimal converted, Kind kind) {
 
         /** Il valore convertito con la virgola della lingua; vuoto quando non c'è. */
         public String convertedLabel(Locale locale) {
             return LabLine.label(converted, locale);
+        }
+
+        public boolean onCurve() {
+            return kind.onCurve();
         }
     }
 
@@ -74,30 +99,102 @@ public record LabTrendView(List<Point> points, List<Row> rows, int others) {
     /** L'andamento dallo storico del database, che arriva dal prelievo più recente. */
     public static LabTrendView of(List<LabReading> newestFirst) {
         if (newestFirst.isEmpty()) {
-            return new LabTrendView(List.of(), List.of(), 0);
+            return new LabTrendView("", List.of(), List.of());
         }
-        LabLine latest = newestFirst.get(0).line();
+        String unit = unitOfMost(newestFirst);
+        LabLine reference = newestFirst.stream().map(LabReading::line)
+                .filter(line -> LabUnits.same(line.unit(), unit)).findFirst().orElseThrow();
+        double[] fits = fitting(newestFirst, unit, reference);
         List<Point> points = new ArrayList<>();
         List<Row> rows = new ArrayList<>();
         for (LabReading reading : newestFirst) {
             LabLine line = reading.line();
-            if (LabUnits.same(line.unit(), latest.unit())) {
-                points.add(new Point(reading, line.value()));
-                rows.add(new Row(reading, null, true));
+            boolean same = LabUnits.same(line.unit(), unit);
+            Optional<BigDecimal> value = same ? Optional.of(line.value())
+                    : LabUnits.convert(line.key(), line.value(), line.unit(), unit)
+                            .map(converted -> converted.round(SHOWN).stripTrailingZeros());
+            if (value.isEmpty()) {
+                rows.add(new Row(reading, null, Kind.OTHER_UNIT));
                 continue;
             }
-            Optional<BigDecimal> converted = LabUnits.convert(line.key(), line.value(), line.unit(), latest.unit())
-                    .map(value -> value.round(SHOWN).stripTrailingZeros());
-            converted.ifPresent(value -> points.add(new Point(reading, value)));
-            rows.add(new Row(reading, converted.orElse(null), converted.isPresent()));
+            double v = value.get().doubleValue();
+            if (v < fits[0] || v > fits[1]) {
+                rows.add(new Row(reading, null, Kind.DOES_NOT_FIT));
+                continue;
+            }
+            points.add(new Point(reading, value.get()));
+            rows.add(same ? new Row(reading, null, Kind.SAME) : new Row(reading, value.get(), Kind.CONVERTED));
         }
         Collections.reverse(points);
-        return new LabTrendView(List.copyOf(points), List.copyOf(rows), newestFirst.size() - points.size());
+        String shown = reference.unit() == null ? "" : reference.unit();
+        return new LabTrendView(shown, List.copyOf(points), List.copyOf(rows));
     }
 
-    /** Se almeno un prelievo sulla curva viene da un'altra unità: la frase sotto la curva lo dice. */
-    public boolean anyConverted() {
-        return rows.stream().anyMatch(row -> row.converted() != null);
+    /** L'unità della maggior parte dei prelievi, nella forma che si confronta; a pari merito quella del più recente. */
+    private static String unitOfMost(List<LabReading> newestFirst) {
+        Map<String, Integer> count = new LinkedHashMap<>();
+        for (LabReading reading : newestFirst) {
+            count.merge(LabUnits.normal(reading.line().unit()), 1, Integer::sum);
+        }
+        // La mappa tiene l'ordine del primo incontro, cioè dal più recente: a pari merito vince il primo.
+        String most = null;
+        for (Map.Entry<String, Integer> entry : count.entrySet()) {
+            if (most == null || entry.getValue() > count.get(most)) {
+                most = entry.getKey();
+            }
+        }
+        return most;
+    }
+
+    /**
+     * Fin dove un valore è lo stesso esame, nell'unità della curva: {@value #DOES_NOT_FIT} volte la fascia del
+     * riferimento, o la mediana dei prelievi in quell'unità quando il referto non ha la fascia.
+     */
+    private static double[] fitting(List<LabReading> newestFirst, String unit, LabLine reference) {
+        double low = reference.refLow() == null ? 0 : reference.refLow().doubleValue();
+        double high = reference.refHigh() == null ? 0 : reference.refHigh().doubleValue();
+        if (high <= 0 && low <= 0) {
+            double[] same = newestFirst.stream().map(LabReading::line).filter(line -> LabUnits.same(line.unit(), unit))
+                    .mapToDouble(line -> line.value().doubleValue()).sorted().toArray();
+            double median = same[same.length / 2];
+            low = median;
+            high = median;
+        }
+        double floor = low > 0 ? low / DOES_NOT_FIT : 0;
+        double ceiling = high > 0 ? high * DOES_NOT_FIT : Double.MAX_VALUE;
+        return new double[] {floor, ceiling};
+    }
+
+    /** I prelievi nell'unità della curva, dal più recente. */
+    public List<Row> samples() {
+        return rows.stream().filter(row -> row.kind() == Kind.SAME).toList();
+    }
+
+    /** I prelievi convertiti, in una scheda sola: il numero del referto e quello sulla curva. */
+    public List<Row> converted() {
+        return rows.stream().filter(row -> row.kind() == Kind.CONVERTED).toList();
+    }
+
+    /** Le misure diverse, fuori dal grafico: un'unità che non si sa convertire, o un valore che non torna. */
+    public List<Row> apart() {
+        return rows.stream().filter(row -> !row.onCurve()).toList();
+    }
+
+    /**
+     * Il referto più recente scritto nell'unità della curva: il suo nome, la sua fascia, il suo riferimento in testa
+     * alla pagina. Non l'ultimo prelievo: quello può essere in un'altra unità.
+     */
+    public LabLine reference() {
+        return rows.stream().filter(row -> row.kind() == Kind.SAME).findFirst().map(row -> row.reading().line())
+                .orElseGet(() -> latest().line());
+    }
+
+    /** L'ultimo valore sulla curva, nell'unità della curva: «4,069», anche quando il referto diceva 14,11 nmol/L. */
+    public String nowLabel(Locale locale) {
+        Point last = points.get(points.size() - 1);
+        LabLine line = last.reading().line();
+        String shown = LabLine.label(last.value(), locale);
+        return line.qualifier() == null ? shown : line.qualifier() + " " + shown;
     }
 
     /** Sotto due prelievi non c'è un andamento da disegnare. */
@@ -160,10 +257,10 @@ public record LabTrendView(List<Point> points, List<Row> rows, int others) {
         return SmoothPath.through(dots().stream().map(dot -> new SmoothPath.Point(dot.x(), dot.y())).toList());
     }
 
-    /** La fascia del riferimento dell'ultimo referto: dove comincia in alto, o nullo senza riferimento. */
+    /** La fascia del riferimento ({@link #reference}): dove comincia in alto, o nullo senza riferimento. */
     public Double bandTop() {
-        BigDecimal high = latest().line().refHigh();
-        BigDecimal low = latest().line().refLow();
+        BigDecimal high = reference().refHigh();
+        BigDecimal low = reference().refLow();
         if (high == null && low == null) {
             return null;
         }
@@ -176,20 +273,20 @@ public record LabTrendView(List<Point> points, List<Row> rows, int others) {
         if (top == null) {
             return null;
         }
-        BigDecimal low = latest().line().refLow();
+        BigDecimal low = reference().refLow();
         double bottom = y(low == null ? low() : Math.max(low.doubleValue(), low()));
         return bottom > top ? bottom - top : null;
     }
 
     /** La riga tratteggiata dell'estremo basso del riferimento, se cade nel grafico. */
     public Double lowEdgeY() {
-        BigDecimal low = latest().line().refLow();
+        BigDecimal low = reference().refLow();
         return low == null || low.doubleValue() < low() || low.doubleValue() > high() ? null : y(low.doubleValue());
     }
 
     /** La riga tratteggiata dell'estremo alto del riferimento, se cade nel grafico. */
     public Double highEdgeY() {
-        BigDecimal high = latest().line().refHigh();
+        BigDecimal high = reference().refHigh();
         return high == null || high.doubleValue() < low() || high.doubleValue() > high() ? null : y(high.doubleValue());
     }
 
@@ -214,7 +311,7 @@ public record LabTrendView(List<Point> points, List<Row> rows, int others) {
     private double low() {
         double min = min();
         double span = span();
-        BigDecimal ref = latest().line().refLow();
+        BigDecimal ref = reference().refLow();
         double low = ref != null && ref.doubleValue() < min && min - ref.doubleValue() <= span ? ref.doubleValue() : min;
         return Math.max(0, low - span / 8);
     }
@@ -222,7 +319,7 @@ public record LabTrendView(List<Point> points, List<Row> rows, int others) {
     private double high() {
         double max = max();
         double span = span();
-        BigDecimal ref = latest().line().refHigh();
+        BigDecimal ref = reference().refHigh();
         double high = ref != null && ref.doubleValue() > max && ref.doubleValue() - max <= span ? ref.doubleValue() : max;
         return high + span / 8;
     }

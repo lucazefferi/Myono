@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -17,9 +18,17 @@ import java.util.regex.Pattern;
  * @param key la chiave che tiene insieme lo stesso esame fra i referti ({@code app.hybrx.model.LabAnalyte})
  * @param name il nome come l'atleta l'ha confermato
  * @param refLow il riferimento più basso, o nullo («&lt; 200» ha solo l'alto)
+ * @param qualifier «&lt;» o «&gt;» per un risultato scritto come «&lt; 1,0» (sotto la soglia che lo strumento misura), o
+ *     nullo per un numero esatto. Fino al 25/10 un risultato così non si leggeva affatto, e il cortisolo «&lt; 1,0»
+ *     spariva dal referto.
  */
-public record LabLine(String key, String name, BigDecimal value, String unit, BigDecimal refLow, BigDecimal refHigh)
-        implements Serializable {
+public record LabLine(String key, String name, BigDecimal value, String unit, BigDecimal refLow, BigDecimal refHigh,
+        String qualifier) implements Serializable {
+
+    /** Un numero esatto, senza «&lt;» né «&gt;». */
+    public LabLine(String key, String name, BigDecimal value, String unit, BigDecimal refLow, BigDecimal refHigh) {
+        this(key, name, value, unit, refLow, refHigh, null);
+    }
 
     /** Dove cade il valore rispetto al riferimento del laboratorio. */
     public enum Flag {
@@ -42,6 +51,9 @@ public record LabLine(String key, String name, BigDecimal value, String unit, Bi
      */
     private static final Pattern NUMBER = Pattern.compile("\\d{1,8}(\\.\\d{1,4})?");
 
+    /** Il segno davanti a un risultato fuori dalla scala dello strumento: «&lt; 1,0», «&gt;90», «≤ 0,5». */
+    private static final Pattern QUALIFIED = Pattern.compile("^\\s*([<>≤≥])\\s*(.*)$");
+
     public Flag flag() {
         if (value == null || (refLow == null && refHigh == null)) {
             return Flag.NO_RANGE;
@@ -55,8 +67,9 @@ public record LabLine(String key, String name, BigDecimal value, String unit, Bi
         return Flag.IN_RANGE;
     }
 
+    /** Il risultato come sul referto: «14,2», o «&lt; 1» con il suo segno. */
     public String valueLabel(Locale locale) {
-        return label(value, locale);
+        return qualifier == null ? label(value, locale) : qualifier + " " + label(value, locale);
     }
 
     /** «30–400», «&lt; 200», «&gt; 40», o vuoto senza riferimento. */
@@ -107,7 +120,26 @@ public record LabLine(String key, String name, BigDecimal value, String unit, Bi
     }
 
     /**
-     * Il numero scritto nel modulo, o nullo quando non è un numero. La virgola e il punto valgono tutti e due come
+     * Il segno davanti a un risultato scritto («&lt; 1,0» dà «&lt;», «≥ 90» dà «&gt;»), o nullo per un numero esatto.
+     * Il numero lo legge {@link #parse}, che il segno lo salta.
+     */
+    public static String qualifierOf(String typed) {
+        if (typed == null) {
+            return null;
+        }
+        Matcher qualified = QUALIFIED.matcher(typed);
+        if (!qualified.matches()) {
+            return null;
+        }
+        return switch (qualified.group(1)) {
+            case "<", "≤" -> "<";
+            default -> ">";
+        };
+    }
+
+    /**
+     * Il numero scritto nel modulo, o nullo quando non è un numero. Un segno davanti («&lt; 1,0») si salta: lo legge
+     * {@link #qualifierOf}. La virgola e il punto valgono tutti e due come
      * decimali; con tutti e due, il punto è delle migliaia. Si chiede prima {@link TextLimits#fits}, che chiude la
      * strada a un testo lungo.
      */
@@ -115,7 +147,8 @@ public record LabLine(String key, String name, BigDecimal value, String unit, Bi
         if (typed == null || typed.isBlank() || !TextLimits.fits(typed, TextLimits.LAB_NUMBER)) {
             return null;
         }
-        String clean = typed.strip().replace(" ", "");
+        Matcher qualified = QUALIFIED.matcher(typed);
+        String clean = (qualified.matches() ? qualified.group(2) : typed).strip().replace(" ", "");
         if (clean.contains(",") && clean.contains(".")) {
             clean = clean.replace(".", "");
         }

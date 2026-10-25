@@ -55,9 +55,26 @@ class EveryFormHasADoorTest {
         return posted.group(1) != null ? posted.group(1) : posted.group(2);
     }
 
-    /** {@code @PostMapping("…")}, {@code @GetMapping("…")} e il {@code @RequestMapping} nudo. */
+    /**
+     * {@code @PostMapping("…")}, {@code @GetMapping("…")} e il {@code @RequestMapping} nudo; e un elenco di indirizzi,
+     * {@code @PostMapping({"…", "…"})}, che la prima stesura non vedeva (25/10, «Modifica» delle analisi con l'indirizzo
+     * di prima accanto).
+     */
     private static final Pattern MAPPED = Pattern.compile(
-            "@(?:Post|Get|Put|Delete|Request)Mapping\\(\\s*(?:value\\s*=\\s*)?\"([^\"]+)\"");
+            "@(?:Post|Get|Put|Delete|Request)Mapping\\(\\s*(?:value\\s*=\\s*)?(?:\"([^\"]+)\"|\\{\\s*((?:\"[^\"]*\"\\s*,?\\s*)+)\\})");
+
+    /** Gli indirizzi di una mappatura, uno o un elenco. */
+    private static List<String> mappedUrls(Matcher mapping) {
+        if (mapping.group(1) != null) {
+            return List.of(mapping.group(1));
+        }
+        List<String> urls = new java.util.ArrayList<>();
+        Matcher quoted = Pattern.compile("\"([^\"]+)\"").matcher(mapping.group(2));
+        while (quoted.find()) {
+            urls.add(quoted.group(1));
+        }
+        return urls;
+    }
 
     /** Un pezzo di indirizzo scritto dal template: {@code ' + ${x.id()} + '}. */
     private static final Pattern GLUED = Pattern.compile("'\\s*\\+\\s*\\$\\{[^}]*\\}\\s*\\+\\s*'");
@@ -111,7 +128,7 @@ class EveryFormHasADoorTest {
         for (Path controller : filesUnder(CONTROLLERS, ".java")) {
             Matcher mapping = MAPPED.matcher(read(controller));
             while (mapping.find()) {
-                doors.add(shape(mapping.group(1)));
+                mappedUrls(mapping).forEach(url -> doors.add(shape(url)));
             }
         }
         // Il controller REST delle attività ha il prefisso sulla classe; qui interessano le pagine.
@@ -159,6 +176,12 @@ class EveryFormHasADoorTest {
             assertThat(posted.find()).as(markup).isTrue();
             assertThat(shape(urlOf(posted))).as(markup).isEqualTo("/programma/elimina");
         }
+        Matcher both = MAPPED.matcher("@PostMapping({\"/a/{id}/modifica\", \"/a/{id}/nome\"})");
+        assertThat(both.find()).isTrue();
+        assertThat(mappedUrls(both)).as("un elenco di indirizzi").containsExactly("/a/{id}/modifica", "/a/{id}/nome");
+        Matcher one = MAPPED.matcher("@PostMapping(value = \"/a\")");
+        assertThat(one.find()).isTrue();
+        assertThat(mappedUrls(one)).containsExactly("/a");
         assertThat(POSTED.matcher("<button data-formaction=@{/x}>").find())
                 .as("un data- che finisce per formaction non e' una porta")
                 .isFalse();

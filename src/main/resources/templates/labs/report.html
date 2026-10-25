@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <!--
   Una voce delle analisi, a pagina intera (25/10, Luca: «se clicca aprire pagina a parte con le analisi registrate, non
-  aprirle nel foglio lì sotto»). In cima il nome scelto, con la penna che lo cambia (?rinomina), e la data con il
-  laboratorio; poi i valori nei loro gruppi, ognuno con minimo e massimo sotto al nome («Le voci devono riportare anche i
-  limiti massimo e minimo») e il giudizio del riferimento. Un valore apre l'andamento del suo esame. In fondo «Elimina
-  il referto», con la conferma.
+  aprirle nel foglio lì sotto»). In cima il nome scelto e la data con il laboratorio, e due segni: la penna apre
+  «Modifica» (nome, data dal calendario, laboratorio: ?modifica) e il cestino elimina la voce, con la conferma (25/10:
+  «Anche icona per eliminare»; era un bottone in fondo). Poi i valori nei loro gruppi, ognuno con minimo e massimo sotto
+  al nome («Le voci devono riportare anche i limiti massimo e minimo») e il giudizio del riferimento: la riga apre
+  l'andamento del suo esame, la penna accanto il foglio del valore (?valore=id), che lo corregge o lo elimina.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -15,21 +16,31 @@
 <main class="app-shell labs-page" th:with="head=${report.head()}">
     <div th:replace="~{fragments/back-link :: back(@{/analisi})}">Back.</div>
 
-    <header class="page-top has-sign">
+    <header class="page-top has-two-signs">
         <h1 class="page-title" th:text="${head.name()}">Autumn check-up</h1>
         <p class="muted" th:text="${head.lab() == null} ? ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}
                                   : ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')} + ' · ' + ${head.lab()}">21/10/2026 · Laboratory</p>
         <div class="page-top-signs">
-            <a class="page-top-sign" th:href="@{/analisi/referto/{id}(id=${head.id()},rinomina=true)} + '#rinomina'"
-               data-sheet-open="rinomina" th:attr="aria-label=#{labs.report.rename}" th:title="#{labs.report.rename}">
+            <a class="page-top-sign" th:href="@{/analisi/referto/{id}(id=${head.id()},modifica=true)} + '#modifica'"
+               data-sheet-open="modifica" th:attr="aria-label=#{labs.report.edit}" th:title="#{labs.report.edit}">
                 <span th:replace="~{fragments/icons :: icon('edit')}"></span>
             </a>
+            <form class="page-top-sign-form" method="post" th:action="@{'/analisi/referto/' + ${head.id()} + '/elimina'}">
+                <button class="orb-x lab-erase" type="submit"
+                        th:attr="aria-label=#{labs.report.delete}, data-confirm=#{labs.report.delete.confirm},
+                                 data-confirm-yes=#{labs.report.delete}, data-confirm-no=#{confirm.cancel}"
+                        th:title="#{labs.report.delete}">
+                    <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                </button>
+            </form>
         </div>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${labSaved}" data-arrive-here
          th:text="#{labs.saved(${labSaved})}">Saved: 8 values.</div>
-    <div class="alert alert-success" role="status" th:if="${labRenamed}" th:text="#{labs.report.renamed}">Renamed.</div>
+    <div class="alert alert-success" role="status" th:if="${labEdited}" th:text="#{labs.report.edited}">Saved.</div>
+    <div class="alert alert-success" role="status" th:if="${labValueSaved}" th:text="#{labs.value.saved}">Value saved.</div>
+    <div class="alert alert-success" role="status" th:if="${labValueDeleted}" th:text="#{labs.value.deleted}">Value deleted.</div>
     <div class="alert alert-success" role="status" th:if="${labAdded != null}" data-arrive-here
          th:text="#{labs.report.added(${labAdded})}">Added: 3 values.</div>
 
@@ -45,7 +56,7 @@
         <h2 class="lab-group" th:text="#{${'labs.category.' + group.category().id()}}">Iron</h2>
         <div class="card profile-rows">
             <ul class="record-list">
-                <li class="record-tile body-row" th:each="reading : ${group.readings()}"
+                <li class="record-tile body-row lab-row" th:each="reading : ${group.readings()}"
                     th:with="line=${reading.line()}, flag=${line.flag()}, judged=#{${'labs.flag.' + flag.id()}}">
                     <a class="record-open" th:href="@{'/analisi/' + ${line.key()}}">
                         <span class="record-head">
@@ -57,20 +68,18 @@
                         <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
                               th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
                               th:text="${line.unit()}">ng/mL</small></span>
-                        <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                    </a>
+                    <!--/* La penna del valore, sorella della riga: un collegamento dentro a un collegamento non è markup. Al
+                         posto della freccia, che a 360 si prendeva il nome («TESTOSTERO…»): la riga apre lo stesso. */-->
+                    <a class="orb-x lab-edit" th:if="${reading.id() != null}"
+                       th:href="@{/analisi/referto/{id}(id=${head.id()},valore=${reading.id()})} + '#valore'"
+                       th:attr="aria-label=#{labs.value.edit(${line.name()})}" th:title="#{labs.value.edit(${line.name()})}">
+                        <span th:replace="~{fragments/icons :: icon('edit')}"></span>
                     </a>
                 </li>
             </ul>
         </div>
     </th:block>
-
-    <form class="lab-delete" method="post" th:action="@{'/analisi/referto/' + ${head.id()} + '/elimina'}">
-        <button class="btn btn-secondary" type="submit"
-                th:attr="data-confirm=#{labs.report.delete.confirm},
-                         data-confirm-yes=#{labs.report.delete},
-                         data-confirm-no=#{confirm.cancel}"
-                th:text="#{labs.report.delete}">Delete the report</button>
-    </form>
 
     <!--/*
       «Integra il referto»: le due strade. Le foto si leggono come al primo caricamento (LabController.readMore), e quello
@@ -84,7 +93,7 @@
         <form class="checkin-form" method="post" enctype="multipart/form-data"
               th:action="@{'/analisi/referto/' + ${head.id()} + '/leggi'}"
               th:hx-post="@{'/analisi/referto/' + ${head.id()} + '/leggi'}" hx-encoding="multipart/form-data" hx-swap="none"
-              hx-indicator="#integra-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              hx-indicator="#integra-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
               th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <header class="checkin-dialog-head">
                 <div>
@@ -109,7 +118,7 @@
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
                     <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
                     <p class="magic-fill-status waiting-wrap htmx-indicator" id="integra-wait">
-                        <th:block th:replace="~{fragments/waiting :: wait('wok', #{labs.scan.waiting})}"></th:block>
+                        <th:block th:replace="~{fragments/waiting :: wait('sheet', #{labs.scan.waiting})}"></th:block>
                     </p>
                     <button class="btn btn-primary lab-add-read" type="submit" th:text="#{labs.report.add.photo}">Read the photos</button>
                     <p class="muted lab-add-or" th:text="#{labs.report.add.or}">or</p>
@@ -126,16 +135,21 @@
     <!--/* «Controlla i valori» per i valori da aggiungere: fragments/lab-check.html. */-->
     <th:block th:replace="~{fragments/lab-check :: sheet}"></th:block>
 
-    <!--/* Il nome della voce, nel suo foglio: vuoto torna qui con la frase (LabController.rename). */-->
-    <dialog class="checkin-dialog" id="rinomina"
-            th:with="apre=${openSheet == 'rinomina'}"
+    <!--/*
+      «Modifica» della voce (25/10, Luca: «Aggiungi un'opzione [...] per scegliere dal calendario la data effettiva e anche
+      dopo per modificarla a posteriori»): il nome, la data dal calendario, il laboratorio. Un rifiuto torna qui con quello
+      che era scritto (labEditTyped) e la frase.
+    */-->
+    <dialog class="checkin-dialog" id="modifica"
+            th:with="apre=${openSheet == 'modifica'}, typed=${labEditTyped},
+                     day=${typed != null} ? ${typed[1]} : ${head.takenOn().toString()}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'rinomina' : null, aria-label=#{labs.report.rename}">
-        <form class="checkin-form" method="post" th:action="@{'/analisi/referto/' + ${head.id()} + '/nome'}">
+                     data-sheet-autoopen-drop=${apre} ? 'modifica' : null, aria-label=#{labs.report.edit}">
+        <form class="checkin-form" method="post" th:action="@{'/analisi/referto/' + ${head.id()} + '/modifica'}">
             <header class="checkin-dialog-head">
                 <div>
-                    <p class="eyebrow" th:text="${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}">21/10/2026</p>
-                    <h2 th:text="#{labs.report.rename}">Rename</h2>
+                    <p class="eyebrow" th:text="${head.name()}">Autumn check-up</p>
+                    <h2 th:text="#{labs.report.edit.title}">Edit the entry</h2>
                 </div>
                 <a class="orb-x" data-sheet-close th:href="@{'/analisi/referto/' + ${head.id()}}"
                    th:attr="aria-label=#{records.edit.close}">
@@ -143,17 +157,83 @@
                 </a>
             </header>
             <div class="record-sheet-body">
-                <p class="alert alert-error" data-arrive-here th:if="${labRenameError}" th:text="#{${labRenameError}}">
+                <p class="alert alert-error" data-arrive-here th:if="${labEditError}" th:text="#{${labEditError}}">
                     Write a name.</p>
                 <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>
-                    <input type="text" name="name" required th:value="${head.name()}"
+                    <input type="text" name="name" required th:value="${typed != null} ? ${typed[0]} : ${head.name()}"
                            th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_REPORT_NAME}"></label>
+                <div class="lab-review-meta">
+                    <label><span th:text="#{labs.check.date}">Date of the sample</span>
+                        <input type="date" name="takenOn" required th:value="${day}" th:max="${labToday}"></label>
+                    <label><span th:text="#{labs.check.lab}">Laboratory</span>
+                        <input type="text" name="lab" th:value="${typed != null} ? ${typed[2]} : ${head.lab()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
+                </div>
+                <p class="muted lab-edit-note" th:text="#{labs.report.edit.note}">The list is ordered by date.</p>
             </div>
             <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.report.rename.save}">Save</button>
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.report.edit.save}">Save</button>
             </div>
         </form>
     </dialog>
+
+    <!--/*
+      La penna di un valore (25/10, Luca: «Fai anche questi», la vitamina D con la fascia sbagliata): l'esame, il
+      risultato («< 1» con il suo segno), l'unità e il riferimento. «Elimina questo valore» è un secondo modulo, fratello:
+      il bottone dentro al foglio lo manda per attributo (form=), con la conferma.
+    */-->
+    <th:block th:if="${labValue != null}">
+    <dialog class="checkin-dialog" id="valore"
+            th:with="apre=${openSheet == 'valore'}, row=${labValueRow}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'valore' : null, aria-label=#{labs.value.title}">
+        <form class="checkin-form" id="valore-form" method="post"
+              th:action="@{'/analisi/referto/' + ${head.id()} + '/valore/' + ${labValue.id()}}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${head.name()}">Autumn check-up</p>
+                    <h2 th:text="#{labs.value.title}">Edit the value</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{'/analisi/referto/' + ${head.id()}}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" data-arrive-here th:if="${labValueError}" th:text="#{${labValueError}}">
+                    A value is not a number.</p>
+                <div class="lab-review-row lab-value-sheet">
+                    <label class="lab-review-name"><span th:text="#{labs.check.name}">Test</span>
+                        <input type="text" name="name" required th:value="${row.name()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NAME}"></label>
+                    <label><span th:text="#{labs.check.value}">Value</span>
+                        <input type="text" name="value" inputmode="decimal" required th:value="${row.value()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <label><span th:text="#{labs.check.unit}">Unit</span>
+                        <input type="text" name="unit" th:value="${row.unit()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_UNIT}"></label>
+                    <label class="lab-review-range"><span th:text="#{labs.check.low}">Range from</span>
+                        <input type="text" name="low" inputmode="decimal" th:value="${row.low()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <label class="lab-review-range"><span th:text="#{labs.check.high}">to</span>
+                        <input type="text" name="high" inputmode="decimal" th:value="${row.high()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                </div>
+                <p class="muted lab-edit-note" th:text="#{labs.value.note}">A result below the scale: write it with the sign.</p>
+                <button class="btn btn-secondary lab-value-erase" type="submit" form="valore-elimina"
+                        th:attr="data-confirm=#{labs.value.delete.confirm}, data-confirm-yes=#{labs.value.delete},
+                                 data-confirm-no=#{confirm.cancel}">
+                    <span th:replace="~{fragments/icons :: icon('trash')}"></span><span th:text="#{labs.value.delete}">Delete this value</span>
+                </button>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.value.save}">Save the value</button>
+            </div>
+        </form>
+        <form id="valore-elimina" method="post" hidden
+              th:action="@{'/analisi/referto/' + ${head.id()} + '/valore/' + ${labValue.id()} + '/elimina'}"></form>
+    </dialog>
+    </th:block>
 </main>
 </body>
 </html>

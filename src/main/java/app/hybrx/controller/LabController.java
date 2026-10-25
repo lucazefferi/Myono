@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.LabReading;
 import app.hybrx.dto.LabTrendView;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.security.CurrentUserProvider;
@@ -101,7 +102,8 @@ public class LabController {
      *
      * <p>I fogli, uno alla volta: quello dei valori da aggiungere (letti o rifiutati, dal flash), poi {@code ?amano}
      * (lo stesso foglio con tre righe vuote), poi «+ Integra referto» ({@code ?integra}, o una lettura rifiutata), poi
-     * {@code ?rinomina}.
+     * «Modifica» ({@code ?modifica}, e {@code ?rinomina} dei collegamenti di prima), poi la penna di un valore
+     * ({@code ?valore=id}).
      */
     @GetMapping("/analisi/referto/{id}")
     public String report(@PathVariable("id") String id, @RequestParam Map<String, String> asked, Model model) {
@@ -124,9 +126,21 @@ public class LabController {
             open = "controlla";
         } else if (model.getAttribute("labScanError") != null || asked.containsKey("integra")) {
             open = "integra";
-        } else if (model.getAttribute("labRenameError") != null || asked.containsKey("rinomina")) {
-            open = "rinomina";
+        } else if (model.getAttribute("labEditError") != null || asked.containsKey("modifica")
+                || asked.containsKey("rinomina")) {
+            open = "modifica";
+        } else if (report.value(idOf(asked.get("valore"))) != null) {
+            // La penna di un valore: il foglio di quel valore, solo se è di questa voce; dopo un rifiuto, com'era scritto.
+            LabReading value = report.value(idOf(asked.get("valore")));
+            model.addAttribute("labValue", value);
+            if (model.getAttribute("labValueTyped") == null) {
+                model.addAttribute("labValueRow", LabService.Row.of(value.line(), LocaleContextHolder.getLocale()));
+            } else {
+                model.addAttribute("labValueRow", model.getAttribute("labValueTyped"));
+            }
+            open = "valore";
         }
+        model.addAttribute("labToday", athlete.now().today().toString());
         model.addAttribute("openSheet", open);
         return "labs/report";
     }
@@ -208,21 +222,68 @@ public class LabController {
         return "redirect:" + back + "?integra#integra";
     }
 
-    /** Il nome nuovo di una voce. Vuoto torna nel foglio con la frase; un id non suo non cambia niente. */
-    @PostMapping("/analisi/referto/{id}/nome")
-    public String rename(@PathVariable("id") String id, @RequestParam(value = "name", required = false) String name,
-            RedirectAttributes redirect) {
+    /**
+     * «Modifica» di una voce: il nome, la data dal calendario e il laboratorio (25/10). Un rifiuto torna nel foglio con
+     * quello che era scritto e la frase; un id non suo non cambia niente. Risponde anche all'indirizzo di prima
+     * ({@code /nome}), che una pagina aperta prima del rilascio manda ancora con il solo nome: la data e il laboratorio
+     * che il modulo non manda arrivano nulli, e restano com'erano.
+     */
+    @PostMapping({"/analisi/referto/{id}/modifica", "/analisi/referto/{id}/nome"})
+    public String edit(@PathVariable("id") String id, @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "takenOn", required = false) String takenOn,
+            @RequestParam(value = "lab", required = false) String lab, RedirectAttributes redirect) {
         UUID reportId = idOf(id);
         if (reportId == null) {
             throw new NotFoundException("referto");
         }
-        String errorKey = labs.rename(currentUser.get().id(), reportId, name);
+        String errorKey = labs.edit(currentUser.get().id(), reportId, name, takenOn, lab, athlete.now().today());
         if (errorKey != null) {
-            redirect.addFlashAttribute("labRenameError", errorKey);
-            return "redirect:/analisi/referto/" + reportId + "?rinomina#rinomina";
+            redirect.addFlashAttribute("labEditError", errorKey);
+            redirect.addFlashAttribute("labEditTyped", new String[] {name, takenOn, lab});
+            return "redirect:/analisi/referto/" + reportId + "?modifica#modifica";
         }
-        redirect.addFlashAttribute("labRenamed", true);
+        redirect.addFlashAttribute("labEdited", true);
         return "redirect:/analisi/referto/" + reportId;
+    }
+
+    /**
+     * Un valore corretto dalla sua penna (25/10). La chiave e il nome letti la prima volta vengono dal database, non dal
+     * modulo; un valore che non è di questa voce e di questo atleta è un 404.
+     */
+    @PostMapping("/analisi/referto/{id}/valore/{value}")
+    public String editValue(@PathVariable("id") String id, @PathVariable("value") String value,
+            @RequestParam MultiValueMap<String, String> form, RedirectAttributes redirect) {
+        UUID reportId = mineOrNotFound(id);
+        LabReading saved = valueOrNotFound(reportId, value);
+        LabService.Row typed = new LabService.Row("", "", form.getFirst("name"), form.getFirst("value"),
+                form.getFirst("unit"), form.getFirst("low"), form.getFirst("high"), false);
+        String errorKey = labs.editValue(currentUser.get().id(), reportId, saved, typed);
+        if (errorKey != null) {
+            redirect.addFlashAttribute("labValueError", errorKey);
+            redirect.addFlashAttribute("labValueTyped", typed);
+            return "redirect:/analisi/referto/" + reportId + "?valore=" + saved.id() + "#valore";
+        }
+        redirect.addFlashAttribute("labValueSaved", true);
+        return "redirect:/analisi/referto/" + reportId;
+    }
+
+    /** Toglie un valore solo dalla voce, dal suo foglio, con la conferma. */
+    @PostMapping("/analisi/referto/{id}/valore/{value}/elimina")
+    public String deleteValue(@PathVariable("id") String id, @PathVariable("value") String value,
+            RedirectAttributes redirect) {
+        UUID reportId = mineOrNotFound(id);
+        LabReading saved = valueOrNotFound(reportId, value);
+        if (labs.deleteValue(currentUser.get().id(), reportId, saved.id())) {
+            redirect.addFlashAttribute("labValueDeleted", true);
+        }
+        return "redirect:/analisi/referto/" + reportId;
+    }
+
+    /** Un valore di questa voce, o un 404: la penna di un'altra voce, o di un altro atleta, non apre niente. */
+    private LabReading valueOrNotFound(UUID reportId, String value) {
+        UUID valueId = idOf(value);
+        return labs.report(currentUser.get().id(), reportId).map(report -> report.value(valueId))
+                .orElseThrow(() -> new NotFoundException("valore"));
     }
 
     /**
@@ -254,13 +315,15 @@ public class LabController {
         if (read.errorKey() != null) {
             return refusedScan(read.errorKey(), redirect);
         }
-        LocalDate today = athlete.now().today();
-        LocalDate day = read.draft().takenOn() == null ? today : read.draft().takenOn();
-        String proposed = messages.getMessage("labs.report.defaultName",
-                new Object[] {day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))},
-                LocaleContextHolder.getLocale());
+        // Il nome proposto porta la data letta; senza, un nome senza data, e la data la sceglie l'atleta.
+        LocalDate day = read.draft().takenOn();
+        String proposed = day == null
+                ? messages.getMessage("labs.report.defaultNameUndated", null, LocaleContextHolder.getLocale())
+                : messages.getMessage("labs.report.defaultName",
+                        new Object[] {day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))},
+                        LocaleContextHolder.getLocale());
         redirect.addFlashAttribute("labSheet",
-                LabService.Sheet.of(read.draft(), proposed, today, LocaleContextHolder.getLocale()));
+                LabService.Sheet.of(read.draft(), proposed, LocaleContextHolder.getLocale()));
         return "redirect:/analisi?controlla#controlla";
     }
 
@@ -357,6 +420,9 @@ public class LabController {
     }
 
     private static UUID idOf(String id) {
+        if (id == null) {
+            return null;
+        }
         try {
             return UUID.fromString(id);
         } catch (IllegalArgumentException notAnId) {

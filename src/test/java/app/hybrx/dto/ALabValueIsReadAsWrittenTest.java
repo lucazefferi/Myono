@@ -28,13 +28,27 @@ class ALabValueIsReadAsWrittenTest {
     void whatIsNotAValueIsNull() {
         assertThat(LabLine.parse("-3")).isNull();
         assertThat(LabLine.parse("negativo")).isNull();
-        assertThat(LabLine.parse("< 0,5")).isNull();
         assertThat(LabLine.parse("1e9")).isNull();
         assertThat(LabLine.parse("123456789")).as("nove cifre non stanno in NUMERIC(12, 4)").isNull();
         assertThat(LabLine.parse("1,23456")).as("cinque decimali nemmeno").isNull();
         assertThat(LabLine.parse("1".repeat(40))).isNull();
         assertThat(LabLine.parse("")).isNull();
         assertThat(LabLine.parse(null)).isNull();
+    }
+
+    @Test
+    @DisplayName("un risultato «< 1,0» si legge con il suo segno, e si giudica sul suo numero")
+    void aResultBelowTheScaleKeepsItsSign() {
+        // Il cortisolo «< 1.0 ug/dl» di un referto del 29/09 (25/10): la lettura lo lasciava fuori, e spariva.
+        assertThat(LabLine.parse("< 1,0")).isEqualByComparingTo("1");
+        assertThat(LabLine.qualifierOf("< 1,0")).isEqualTo("<");
+        assertThat(LabLine.qualifierOf(">90")).isEqualTo(">");
+        assertThat(LabLine.qualifierOf("≤ 0,5")).isEqualTo("<");
+        assertThat(LabLine.qualifierOf("14,2")).isNull();
+        LabLine cortisol = new LabLine("cortisol", "Cortisolo", new BigDecimal("1.0"), "ug/dl", new BigDecimal("3.7"),
+                new BigDecimal("19.4"), "<");
+        assertThat(cortisol.valueLabel(Locale.ITALIAN)).isEqualTo("< 1");
+        assertThat(cortisol.flag()).isEqualTo(LabLine.Flag.LOW);
     }
 
     @Test

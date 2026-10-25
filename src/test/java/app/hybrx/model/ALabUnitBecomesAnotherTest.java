@@ -64,12 +64,26 @@ class ALabUnitBecomesAnotherTest {
     }
 
     @Test
+    @DisplayName("i conteggi delle cellule: x10^6/µl e 10^12/L sono la stessa cosa, scritti in tutti i modi dei referti")
+    void cellCountsAreScale() {
+        assertThat(LabUnits.same("x10^6/ul", "10^6/µL")).as("i globuli rossi di due referti").isTrue();
+        assertThat(LabUnits.same("X10^3/ul", "x 10^3/µl")).isTrue();
+        assertThat(LabUnits.same("10*3/uL", "10^3/µL")).isTrue();
+        assertThat(LabUnits.same("x10^3/mm3", "10^3/µL")).as("il millimetro cubo è il microlitro").isTrue();
+        assertThat(to("red-cells", "4.95", "x10^6/ul", "10^12/L")).isCloseTo(4.95, within(1e-9));
+        assertThat(to("platelets", "230", "X10^3/ul", "x10^9/L")).isCloseTo(230, within(1e-9));
+        assertThat(to("white-cells", "5950", "/µl", "x10^3/ul")).isCloseTo(5.95, within(1e-9));
+        assertThat(to("white-cells", "5.95", "10^3/µl", "/mm3")).isCloseTo(5950, within(1e-6));
+        assertThat(LabUnits.convert("platelets", BigDecimal.ONE, "10^3/µL", "g/L")).as("un conteggio non è una massa")
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("quello che non si sa convertire non si converte")
     void whatCannotBeConvertedIsNot() {
         assertThat(LabUnits.convert("x-omocisteina", BigDecimal.ONE, "mg/L", "µmol/L"))
                 .as("fuori catalogo non c'è la massa molare").isEmpty();
         assertThat(LabUnits.convert("ck", BigDecimal.ONE, "U/L", "µg/L")).as("un'attività non è una massa").isEmpty();
-        assertThat(LabUnits.convert("platelets", BigDecimal.ONE, "10^3/µL", "x10^9/L")).isEmpty();
         assertThat(LabUnits.convert("hematocrit", BigDecimal.ONE, "%", "L/L")).isEmpty();
         assertThat(LabUnits.convert("ferritin", null, "ng/mL", "µg/L")).isEmpty();
     }

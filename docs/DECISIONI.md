@@ -435,6 +435,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (4) — Le analisi sono voci con un nome scelto e la data; una voce si apre a pagina intera, e ogni valore dice minimo e massimo
 - 2026-10-25 (7) — Le analisi in un'altra unità si convertono e stanno sulla stessa curva; quelle che non si sanno convertire restano nell'elenco
 - 2026-10-25 (12) — «+ Integra referto»: una voce si completa con altre foto o a mano, e un esame che c'era è sostituito
+- 2026-10-25 (13) — Le analisi, il terzo giro: l'esame si riconosce dal nome, dal campione e dalla percentuale, la curva sta nell'unità dei più e non disegna un valore che non torna, la lettura tiene «< 1» e la data del referto
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37583,4 +37584,93 @@ dice altri - una voce è un prelievo; un prelievo di un altro giorno è una voce
 Prove: `WhatTheAthleteConfirmsIsSavedTest` (le righe vuote, la sostituzione, il rifiuto), `TheLabPagesRenderTest` (le due
 strade, il foglio senza nome e data, la riga che sostituisce), `TheLabResultsIT.anEntryIsAddedTo` (la sostituzione e
 l'atleta nella query, su PostgreSQL): viste rosse prima del codice.
+
+## 2026-10-25 (13) — Le analisi, il terzo giro: l'esame si riconosce dal nome, dal campione e dalla percentuale, la curva sta nell'unità dei più e non disegna un valore che non torna, la lettura tiene «< 1» e la data del referto
+
+Luca, con le catture dal telefono e i quattro originali di un referto aziendale: *«Come vedi mancano dei valori (ad esempio
+cortisolo) che non ha letto e inserito, indaga la causa»*, *«Perché non riesce a leggerla??»* (i globuli rossi in
+«x10^6/ul»), *«Ha sbagliato a leggere la data, e anche se modifico il nome io la mette male in ordine cronologico»*,
+*«Indaga perché questi difetti di conversione e implementa una logica per cui non si possano ripetere più in futuro»*,
+*«Le conversioni vanno indicate specificatamente in app, separa i valori differenti tra loro e raggruppa in unica scheda le
+conversioni»*; e *«Per analisi crea una voce a parte nel menu laterale con l'icona della goccia»*, *«Fai anche questi»* (la
+vitamina D con la fascia sbagliata, correggere un valore), *«Metti percentuale dinamica di processo di upload. Cambia icona
+la padella non va bene, metti icona come "sta scrivendo"»*, *«Anche icona per eliminare»*. Il piano con le quattro scelte
+(sistemare da sola le chiavi salvate, la percentuale a tempo, il cestino in testata, il gruppo «Urine»): *«Si a tutto»*.
+
+**Cosa era sbagliato, e perché.**
+- **«Emoglobina 15700 mg/dl», e la curva che crollava a 0,06.** La pagina delle urine del referto ha una riga «Emoglobina
+  0,06 mg/dl»: il riconoscimento guardava solo il nome, quindi era l'emoglobina del sangue. La data sbagliata (sotto) ne
+  faceva il prelievo più recente, e la curva stava nell'unità dell'ultimo: le emoglobine del sangue convertite in mg/dl.
+  La conversione era giusta; sbagliato era mettere insieme due esami, e prendere l'unità dall'ultimo prelievo.
+- **«Emoglobina glicosilata» sull'emoglobina**: il catalogo conosceva «glicata». **«PDW», «MPV» e «P-LCR» sulle piastrine**,
+  perché il nome contiene «piastrine»; **«RDW-SD» e «RDW-CV» sulla stessa chiave**; **la formula leucocitaria in % e in
+  conteggio sulla stessa chiave** («Monociti» due volte nella voce).
+- **I globuli rossi «x10^6/ul» che «non so convertire»**: il lettore delle unità non conosceva i conteggi.
+- **Il cortisolo «< 1,0» mai letto**: una regola delle istruzioni diceva di lasciare fuori i risultati con il segno.
+- **La data**: il referto scrive «Numero pratica: L 22 Del: 26/05/2025», non «prelievo»; le istruzioni chiedevano la data
+  del prelievo, il modello a volte rispondeva che non c'era, e il foglio metteva oggi senza dirlo. La voce finiva in cima
+  all'elenco, che è in ordine di data.
+- **La vitamina D «Max 20 · nei limiti» a 14,4**: il referto dà le fasce (carenza, insufficienza, sufficienza), e la
+  lettura ne prendeva una a caso; così LH, FSH e prolattina («Uomini», «Donne») e il cortisolo (mattino, pomeriggio).
+
+**Ora, tre difese indipendenti perché non si ripeta** (`LabAnalyte.keyOf`, `LabTrendView`):
+1. **La chiave non è solo il nome.** Il campione entra nella chiave: un esame delle urine (il modello dice `specimen`, e
+   Java lo legge anche dal nome, «urinaria») è `urine-` e la chiave del sangue, nel gruppo «Urine». La percentuale è un
+   altro esame del conteggio («neutrophils-pct»). Il codice del laboratorio prima del trattino vince sulle parole («!pdw»
+   nel catalogo). Nuovi nel catalogo: monociti, eosinofili, basofili e le cinque percentuali, RDW-SD, PDW, MPV, P-LCR,
+   LH, FSH, prolattina; e «glicosilata», «Hb glicata», «Vitamina D3», «25 OH».
+2. **La curva sta nell'unità dei più** (a pari merito, del più recente), e la fascia viene dal referto più recente in
+   quell'unità, non da uno convertito.
+3. **Un valore che non torna non va sulla curva**: oltre venti volte fuori dalla fascia (o dalla mediana, senza fascia),
+   anche convertito, va fra le «Misure diverse». Anche se un giorno due esami avessero di nuovo la stessa chiave, il
+   crollo non si disegna.
+
+E **i nomi dei referti veri stanno in un file** (`src/test/resources/lab-names/nomi-dei-laboratori.txt`, solo nomi di esami
+e unità): un nome nuovo si aggiunge lì prima di toccare il catalogo, come i casi del coach.
+
+**La pagina di un esame** ha tre carte sotto la curva: «I prelievi» nell'unità della curva, «Convertiti in …» con una riga
+per prelievo («3,61 ng/mL → 12,52 nmol/L»), e «Misure diverse, fuori dal grafico» con il perché (un'unità che non so
+convertire, o un valore che non torna con gli altri). Al posto delle righe «Sulla curva: …» dentro all'elenco.
+
+**I conteggi delle cellule** si leggono come 10 alla N per litro: «x10^6/ul», «10^6/µL», «10^12/L», «/mm3».
+
+**La lettura**: un risultato «< 1,0» si legge e si salva con il segno (colonna `qualifier`, V176), la pagina scrive «< 1»,
+il giudizio usa il numero (il cortisolo «< 1» con 3,7–19,4 è basso), e il coach lo legge così. La data è quella del
+prelievo, o quella del referto quando il prelievo non c'è; senza nessuna data il campo arriva **vuoto**, il foglio dice
+«Non ho trovato la data sul referto: sceglila dal calendario», e il nome proposto non porta una data. Una data letta dice
+«Letta dal referto: controlla che sia il giorno del prelievo». Le fasce: quella del sesso dell'atleta (dal profilo, l'unico
+dato dell'atleta che va al modello in questa lettura), quella del mattino, quella normale o della sufficienza, mai una
+soglia di carenza o di rischio; per fase del ciclo, nessuna.
+
+**La voce**: la penna in testata apre «Modifica» (nome, data dal calendario, laboratorio): la data letta male si corregge e
+la voce torna al suo posto. Il cestino accanto elimina la voce, con la conferma (era «Elimina il referto» in fondo). Ogni
+valore ha la sua penna, al posto della freccia (a 360 la freccia e la penna insieme tagliavano il nome a «TESTOSTERO…»; la riga apre l'andamento lo stesso): il foglio lo corregge (il risultato con il suo segno, l'unità, il riferimento) ed elimina il valore
+solo. La chiave e il nome letti la prima volta vengono dal database, non dal modulo. `/nome` risponde ancora, per le pagine
+aperte prima: senza data e laboratorio nel modulo, restano com'erano.
+
+**Il menu**: «Analisi» è una voce sola con la goccia, dopo «Corpo e nutrizione».
+
+**L'attesa**: il foglio che scrive (l'animazione di «sta scrivendo» della chat) al posto della padella. Durante l'invio
+la percentuale vera («Sto inviando le foto… 64%»); durante la lettura una stima a tempo («Sto leggendo il referto… 40%»),
+dieci secondi per foto più otto, che sale fino al 95 e lì si ferma finché la risposta non arriva: il modello risponde in
+una chiamata sola, e una percentuale vera della lettura non esiste.
+
+**Le chiavi già salvate** le rimette a posto la V176, con le regole di oggi e nessun dato personale: la glicata, l'emoglobina
+in mg/dl (le urine), la formula leucocitaria, PDW, MPV, P-LCR, RDW-SD, LH, FSH, prolattina, vitamina D3, gli esami fuori
+catalogo in %.
+
+**Deliberatamente non fatto:**
+- **La creatinina delle urine salvata prima non si riconosce**: ha nome e unità del sangue. La curva la tiene fra le «Misure
+  diverse» (337 contro una fascia di 0,8–1,4), e si corregge o si elimina con la sua penna.
+- **Il riferimento non si converte**, come prima: la fascia è quella del referto più recente nell'unità della curva.
+- **Un «< 5» con il riferimento da 3 si giudica «nei limiti»**, sul suo numero: il valore vero può essere sotto, e
+  nessuno lo sa.
+- **La stima a tempo non sa quanto ci metterà davvero il modello**: si ferma al 95, non arriva a 100 da sola.
+
+Prove, tutte viste rosse prima del codice: `TheRealNamesFindTheirKeyTest` (57 nomi veri, 29 sbagliati prima),
+`ALabUnitBecomesAnotherTest.cellCountsAreScale`, `ALabTrendHasOneUnitTest.aValueThatDoesNotFitStaysApart` e
+`theCurveTakesTheUnitOfMost` (rosse con l'unità dell'ultimo e senza la guardia), `ALabValueIsReadAsWrittenTest`,
+`ALabReportIsTranscribedTest`, `TheLabPagesRenderTest` (la data non letta, le tre carte, la penna, il cestino),
+`TheDrawerHasTheMockGroupsTest`, `WhatTheAthleteConfirmsIsSavedTest` (Modifica, il valore), `TheLabResultsIT` (il segno, la
+modifica e un valore di un altro atleta, e la V176 sulle chiavi di prima: rossa senza le sue istruzioni).
 

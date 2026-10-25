@@ -2261,6 +2261,10 @@ window.hybrxSchermoAcceso = (function () {
  *    che non avanza per FERMA_MS si chiude, e la frase data-photo-lost arriva nel posto dell'errore del
  *    modulo (data-photo-lost-here) con htmx.swap: e' il posto dei rifiuti del server, quindi il salva
  *    torna a riposo dal codice che gia' lo fa per loro (htmx:afterSettle, nel blocco qui sotto).
+ *  - E LA LETTURA SI STIMA, dove il modulo lo chiede (25/10, le analisi: Luca, «Metti percentuale dinamica di processo di
+ *    upload»). Dopo l'invio il modello legge in una chiamata sola, che non dice a che punto e': data-read-seconds e' quanto
+ *    ci mette per foto, e la frase di sempre porta una percentuale a tempo che sale fino al 95 e li' si ferma finche' la
+ *    risposta non arriva. E' una stima, e dice di esserlo fermandosi: non arriva a 100 da sola.
  *
  * La CSP e' "img-src 'self' data:", quindi la foto si legge come data: e non come blob:, come in
  * story.js: un'immagine bloccata dalla CSP non da' errore, semplicemente non arriva. E il verso: un
@@ -2278,6 +2282,8 @@ window.hybrxSchermoAcceso = (function () {
   var GIA_PICCOLA = 1024 * 1024;
   /** Quanto puo' restare fermo un invio, senza un byte in piu', prima di dire che la foto non arriva. */
   var FERMA_MS = 30000;
+  /** La parte della lettura che non dipende dalle foto, nella stima a tempo (data-read-seconds e' quella per foto). */
+  var LETTURA_BASE_S = 8;
 
   var inCorso = new WeakMap();   // modulo -> la promessa delle sue foto che si stanno ridisegnando
   var giaFatte = new WeakSet();  // le foto uscite da qui: rimesse nel campo (la chat), non si rifanno
@@ -2551,12 +2557,26 @@ window.hybrxSchermoAcceso = (function () {
       scrivi(e.lengthComputable && e.total ? Math.floor(e.loaded * 100 / e.total) : null);
       arma();
     });
+    var stima = null;
     xhr.upload.addEventListener('load', function () {
       clearTimeout(ferma);
       if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
+      var perFoto = Number(form.getAttribute('data-read-seconds'));
+      if (etichetta && diSempre !== null && perFoto > 0) {
+        var dati = detail.requestConfig && detail.requestConfig.formData;
+        var foto = dati && dati.getAll ? dati.getAll('photo').filter(function (f) { return f && f.size; }).length : 1;
+        var durata = (LETTURA_BASE_S + perFoto * Math.max(1, foto)) * 1000;
+        var inizio = Date.now();
+        etichetta.textContent = diSempre + ' 0%';
+        stima = setInterval(function () {
+          var fatto = Math.min(95, Math.floor(95 * (Date.now() - inizio) / durata));
+          etichetta.textContent = diSempre + ' ' + fatto + '%';
+        }, 400);
+      }
     });
     xhr.addEventListener('loadend', function () {
       clearTimeout(ferma);
+      clearInterval(stima);
       if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
       var frase = form.getAttribute('data-photo-lost');
       if (persa && posto && frase && window.htmx) {

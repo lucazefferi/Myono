@@ -54,7 +54,8 @@ class TheLabPagesRenderTest {
     private static LabReading reading(String key, String name, String value, String unit, String low, String high,
             LocalDate on) {
         return new LabReading(REPORT, on, "Analisi Verona", new LabLine(key, name, new BigDecimal(value), unit,
-                low == null ? null : new BigDecimal(low), high == null ? null : new BigDecimal(high)));
+                low == null ? null : new BigDecimal(low), high == null ? null : new BigDecimal(high)),
+                UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     private static LabService.Overview overview(boolean consented) {
@@ -123,6 +124,31 @@ class TheLabPagesRenderTest {
                 .contains("Salva le analisi").contains("action=\"/analisi\"");
     }
 
+    /**
+     * La data che il referto non dice (25/10, Luca: «Ha sbagliato a leggere la data»): il foglio metteva oggi senza
+     * dirlo, e la voce finiva in cima all'elenco. Ora il campo arriva vuoto, la frase dice di sceglierla dal calendario,
+     * e una data letta dice da dove viene.
+     */
+    @Test
+    @DisplayName("la data non letta arriva vuota con la frase del calendario; quella letta dice che viene dal referto")
+    void theDateThatWasNotReadIsAsked() {
+        var draft = new app.hybrx.dto.LabDraft(null, null, List.of(new app.hybrx.dto.LabLine("cortisol", "Cortisolo",
+                new java.math.BigDecimal("1.0"), "ug/dl", new java.math.BigDecimal("3.7"),
+                new java.math.BigDecimal("19.4"), "<")));
+        var sheet = LabService.Sheet.of(draft, "Le mie analisi", Locale.ITALIAN);
+        assertThat(sheet.takenOn()).as("niente oggi di nascosto").isEmpty();
+        String missing = page("controlla", model -> model.setVariable("labSheet", sheet));
+        assertThat(missing.substring(missing.indexOf("id=\"controlla\"")))
+                .contains("type=\"date\" name=\"takenOn\" required value=\"\"")
+                .contains("Non ho trovato la data sul referto: sceglila dal calendario.")
+                .as("il cortisolo con il suo segno").contains("name=\"value\" inputmode=\"decimal\" value=\"&lt; 1\"");
+        var read = LabService.Sheet.of(new app.hybrx.dto.LabDraft(DAY, null, draft.lines()), "Analisi del 21/10/2026",
+                Locale.ITALIAN);
+        String found = page("controlla", model -> model.setVariable("labSheet", read));
+        assertThat(found).contains("Letta dal referto: controlla che sia il giorno del prelievo.")
+                .doesNotContain("sceglila dal calendario");
+    }
+
     @Test
     @DisplayName("la pagina di una voce: il nome con la penna, i valori per gruppo con minimo e massimo, e «Elimina»")
     void theReportPageRenders() {
@@ -135,13 +161,14 @@ class TheLabPagesRenderTest {
                                 List.of(reading("x-omocisteina", "Omocisteina", "11.2", "µmol/L", null, null, DAY)))));
         String html = TheConsentsPageTest.render("labs/report", Set.of("main"), model -> {
             model.setVariable("report", report);
-            model.setVariable("openSheet", "rinomina");
+            model.setVariable("openSheet", "modifica");
             model.setVariable("labSaved", 3L);
+            model.setVariable("labToday", "2026-10-25");
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
         assertThat(html.strip()).endsWith("</main>");
         assertThat(html).contains(">Check-up autunno<").contains("21/10/2026 · Analisi Verona")
-                .contains("href=\"/analisi/referto/" + REPORT + "?rinomina=true#rinomina\"")
+                .contains("href=\"/analisi/referto/" + REPORT + "?modifica=true#modifica\"")
                 .contains("Salvati: 3 valori.")
                 .contains(">Ferro<").contains(">Grassi nel sangue<").contains(">Altri esami<")
                 .as("minimo e massimo, o quello che c'è, prima del giudizio")
@@ -149,10 +176,42 @@ class TheLabPagesRenderTest {
                 .containsPattern("lab-flag\">Max 200 · alto<")
                 .contains(">senza riferimento<")
                 .contains("href=\"/analisi/ferritin\"")
-                .contains("action=\"/analisi/referto/" + REPORT + "/elimina\"").contains("data-confirm=");
-        String rename = html.substring(html.indexOf("id=\"rinomina\""));
-        assertThat(rename).contains("open=\"open\"").contains("action=\"/analisi/referto/" + REPORT + "/nome\"")
-                .contains("name=\"name\" required value=\"Check-up autunno\"");
+                .as("il cestino in testata, con la conferma; niente bottone in fondo")
+                .containsPattern("action=\"/analisi/referto/" + REPORT + "/elimina\">\\s*<button class=\"orb-x lab-erase\"")
+                .contains("data-confirm=").doesNotContain("class=\"lab-delete\"")
+                .as("la penna di ogni valore").contains("valore=" + UUID.nameUUIDFromBytes(
+                        "Ferritina".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + "#valore");
+        String edit = html.substring(html.indexOf("id=\"modifica\""));
+        assertThat(edit).contains("open=\"open\"").contains("action=\"/analisi/referto/" + REPORT + "/modifica\"")
+                .contains("name=\"name\" required value=\"Check-up autunno\"")
+                .as("la data dal calendario").contains("type=\"date\" name=\"takenOn\" required value=\"2026-10-21\" max=\"2026-10-25\"")
+                .contains("value=\"Analisi Verona\"");
+    }
+
+    @Test
+    @DisplayName("la penna di un valore: il foglio con il risultato e il suo segno, il riferimento, ed «Elimina questo valore»")
+    void aValueOpensItsSheet() {
+        LabReading vitamin = new LabReading(REPORT, DAY, null, new LabLine("cortisol", "CORTISOLO", new BigDecimal("1"),
+                "ug/dl", new BigDecimal("3.7"), new BigDecimal("19.4"), "<"), UUID.randomUUID());
+        var report = new LabService.Report(new LabReportRow(REPORT, "Check-up autunno", DAY, null, 1, 1),
+                List.of(new LabService.Group(LabAnalyte.Category.HORMONES, List.of(vitamin))));
+        String html = TheConsentsPageTest.render("labs/report", Set.of("main"), model -> {
+            model.setVariable("report", report);
+            model.setVariable("openSheet", "valore");
+            model.setVariable("labValue", vitamin);
+            model.setVariable("labValueRow", LabService.Row.of(vitamin.line(), Locale.ITALIAN));
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+        assertThat(html.strip()).endsWith("</main>");
+        String sheet = html.substring(html.indexOf("id=\"valore\""));
+        assertThat(sheet).contains("open=\"open\"")
+                .contains("action=\"/analisi/referto/" + REPORT + "/valore/" + vitamin.id() + "\"")
+                .contains("name=\"value\" inputmode=\"decimal\" required value=\"&lt; 1\"")
+                .contains("value=\"3,7\"").contains("value=\"19,4\"")
+                .contains("form=\"valore-elimina\"").contains("Elimina questo valore")
+                .contains("id=\"valore-elimina\" method=\"post\" hidden")
+                .contains("action=\"/analisi/referto/" + REPORT + "/valore/" + vitamin.id() + "/elimina\"");
+        assertThat(html).as("il cortisolo con il suo segno, basso").contains("&lt; 1");
     }
 
     @Test
@@ -217,7 +276,9 @@ class TheLabPagesRenderTest {
             model.setVariable("labScanAvailable", true);
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
+        // Il foglio solo, fino alla sua chiusura: dopo c'è «Modifica», che il nome e la data li ha.
         String check = html.substring(html.indexOf("id=\"controlla\""));
+        check = check.substring(0, check.indexOf("</dialog>"));
         assertThat(check).contains("open=\"open\"").contains("Aggiungi a «Check-up autunno»")
                 .contains("action=\"/analisi/referto/" + REPORT + "/integra\"")
                 .contains("Un esame che c’è già viene sostituito")
@@ -229,8 +290,8 @@ class TheLabPagesRenderTest {
 
     /**
      * Il testosterone di giugno in ng/mL e quello di settembre in nmol/L (25/10, Luca: «non li mette assieme in un
-     * grafico, perché?»): giugno si converte e va sulla curva, e la sua riga dice il numero del referto e quello
-     * convertito. Uno che non si sa convertire resta nell'elenco, con la frase che dice che sta lì.
+     * grafico, perché?»): giugno si converte e va sulla curva, e la carta dei convertiti dice il numero del referto e
+     * quello sulla curva. Uno che non si sa convertire va fra le misure diverse, con la frase che dice che sta lì.
      */
     @Test
     @DisplayName("due unità: il prelievo convertito sta sulla curva e nell'elenco; quello che non si converte è nell'elenco")
@@ -244,10 +305,11 @@ class TheLabPagesRenderTest {
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
         assertThat(html).as("due punti: la curva c'è").contains("class=\"trend-line\"")
-                .contains("convertiti in nmol/L")
-                .contains(">10/06/2026<").contains(">3,61<").contains("Sulla curva: 12,52 nmol/L")
-                .contains(">10/01/2026<").contains("Unità che non so convertire: fuori dalla curva")
-                .contains("1 prelievo in un’unità che non so convertire non è sulla curva: lo trovi qui sotto.");
+                .contains("Convertiti in nmol/L")
+                .contains(">10/06/2026<").contains("3,61 ng/mL → 12,52 nmol/L")
+                .contains(">10/01/2026<").contains("Misure diverse, fuori dal grafico")
+                .contains("Un’unità che non so convertire")
+                .contains("1 misura diversa non è sulla curva: la trovi in fondo.");
     }
 
     @Test

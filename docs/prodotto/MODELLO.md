@@ -20,7 +20,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | ~~**Foto di un documento**~~ | ~~cosa dice un referto o un foglio, da ricordare~~ - tolta il 23/10: non aveva più chiamanti da quando le foto della chat viaggiano con la domanda (DECISIONI 2026-10-23 (1)) | — |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
-| **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero, unità, riferimento del laboratorio, data e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori» (`docs/DECISIONI.md` 2026-10-25 (3)) | `LabVisionService` |
+| **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero con il suo segno («< 1,0»), unità, riferimento del laboratorio, campione (sangue o urine), data del prelievo o del referto, e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori». Fra più fasce prende quella del sesso dell'atleta (il sesso del profilo è l'unico suo dato che va al modello qui), del mattino, della sufficienza (`docs/DECISIONI.md` 2026-10-25 (3) e (13)) | `LabVisionService` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
 | **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7) | `NoteMerger` |
 

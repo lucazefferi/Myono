@@ -66,7 +66,8 @@ public class LabService {
 
         /** La riga come numeri, perché il foglio dica il riferimento e se il valore ci cade fuori. */
         public LabLine asLine() {
-            return new LabLine(key, name, LabLine.parse(value), unit, LabLine.parse(low), LabLine.parse(high));
+            return new LabLine(key, name, LabLine.parse(value), unit, LabLine.parse(low), LabLine.parse(high),
+                    LabLine.qualifierOf(value));
         }
 
         /**
@@ -74,8 +75,19 @@ public class LabService {
          * voce sostituisce; vuota per una riga senza nome.
          */
         public String resolvedKey() {
+            return keyOf(name == null ? "" : name.strip(), unit, givenKey());
+        }
+
+        /**
+         * La chiave che la riga porta, per {@link #keyOf}: intera finché il nome è quello letto, e del campione soltanto
+         * quando l'atleta l'ha cambiato - le urine restano urine anche con un nome corretto a mano.
+         */
+        String givenKey() {
             String clean = name == null ? "" : name.strip();
-            return keyOf(clean, clean.equals(read == null ? "" : read.strip()) ? key : "");
+            if (clean.equals(read == null ? "" : read.strip())) {
+                return key;
+            }
+            return key != null && key.startsWith(LabAnalyte.URINE_PREFIX) ? LabAnalyte.URINE_PREFIX : "";
         }
 
         /** Una riga che l'atleta non ha toccato: tutta vuota. Non si salva e non si rifiuta. */
@@ -124,12 +136,12 @@ public class LabService {
         }
 
         /**
-         * Il foglio di una lettura: la data del referto, o oggi se il foglio non la dice, e il nome proposto, che
-         * l'atleta cambia se vuole (25/10, «Proposto, si cambia»).
+         * Il foglio di una lettura: la data del referto, o vuota se il referto non la dice - la sceglie l'atleta dal
+         * calendario, e il foglio lo chiede - e il nome proposto, che l'atleta cambia se vuole (25/10, «Proposto, si
+         * cambia»). Fino al 25/10 una data non letta diventava oggi, senza dirlo, e la voce finiva in cima all'elenco.
          */
-        public static Sheet of(app.hybrx.dto.LabDraft draft, String proposedName, LocalDate today,
-                java.util.Locale locale) {
-            return new Sheet(proposedName, (draft.takenOn() == null ? today : draft.takenOn()).toString(),
+        public static Sheet of(app.hybrx.dto.LabDraft draft, String proposedName, java.util.Locale locale) {
+            return new Sheet(proposedName, draft.takenOn() == null ? "" : draft.takenOn().toString(),
                     draft.lab() == null ? "" : draft.lab(),
                     draft.lines().stream().map(line -> Row.of(line, locale)).toList(), draft.lines().size(), null);
         }
@@ -167,6 +179,12 @@ public class LabService {
             return groups.stream().flatMap(group -> group.readings().stream())
                     .filter(reading -> key.equals(reading.line().key())).findFirst().orElse(null);
         }
+
+        /** Un valore di questa voce per il suo id, o nullo: la penna di un valore apre solo i valori della voce. */
+        public LabReading value(UUID id) {
+            return id == null ? null : groups.stream().flatMap(group -> group.readings().stream())
+                    .filter(reading -> id.equals(reading.id())).findFirst().orElse(null);
+        }
     }
 
     /** Un salvataggio: il referto nuovo, o la chiave del messaggio che dice cosa correggere. */
@@ -187,15 +205,11 @@ public class LabService {
 
     /**
      * La chiave di un esame: quella che Java riconosce dal nome, o quella che ha scelto il modello se è del catalogo, o
-     * quella del nome stesso ({@link LabAnalyte#ownKey}). Vuota per un nome senza lettere né cifre.
+     * quella del nome stesso, con il campione e la percentuale ({@link LabAnalyte#keyOf}). Vuota per un nome senza
+     * lettere né cifre.
      */
-    public static String keyOf(String name, String modelKey) {
-        Optional<LabAnalyte> known = LabAnalyte.recognise(name);
-        if (known.isPresent()) {
-            return known.get().id();
-        }
-        Optional<LabAnalyte> chosen = LabAnalyte.ofId(modelKey == null ? "" : modelKey.strip());
-        return chosen.map(LabAnalyte::id).orElseGet(() -> LabAnalyte.ownKey(name));
+    public static String keyOf(String name, String unit, String modelKey) {
+        return LabAnalyte.keyOf(name, unit, false, modelKey);
     }
 
     /** Se l'indirizzo nomina una chiave possibile: le altre non arrivano al database. */
@@ -284,13 +298,12 @@ public class LabService {
                     || (low != null && high != null && low.compareTo(high) > 0)) {
                 return new Lines(null, "labs.save.error.range");
             }
-            String read = row.read() == null ? "" : row.read().strip();
-            String key = keyOf(test, read.equals(test) ? row.key() : "");
+            String key = keyOf(test, row.unit(), row.givenKey());
             if (key.isEmpty()) {
                 return new Lines(null, "labs.save.error.name");
             }
             String unit = TextLimits.clip(TextLimits.oneLine(row.unit()), TextLimits.LAB_UNIT);
-            lines.add(new LabLine(key, test, value, blank(unit) ? null : unit, low, high));
+            lines.add(new LabLine(key, test, value, blank(unit) ? null : unit, low, high, LabLine.qualifierOf(row.value())));
         }
         if (lines.isEmpty()) {
             return new Lines(null, "labs.save.error.none");
@@ -381,18 +394,55 @@ public class LabService {
     }
 
     /**
-     * Il nome nuovo di una voce, dalla sua pagina.
+     * «Modifica» di una voce, dalla sua pagina: il nome, la data del prelievo e il laboratorio (25/10, Luca: «aggiungi
+     * un'opzione [...] per modificarla a posteriori»). Una data o un laboratorio nulli - un modulo che non li manda -
+     * restano com'erano; un laboratorio vuoto si toglie.
      *
-     * @return nullo quando è cambiato (o l'id non è suo: non c'è niente da dire), o la chiave del messaggio
+     * @return nullo quando è cambiata (o l'id non è suo: non c'è niente da dire), o la chiave del messaggio
      */
     @Transactional
-    public String rename(UUID userId, UUID reportId, String name) {
+    public String edit(UUID userId, UUID reportId, String name, String takenOn, String lab, LocalDate today) {
         String clean = nameOf(name);
         if (clean == null) {
             return "labs.save.error.reportName";
         }
-        labs.rename(userId, reportId, clean);
+        LocalDate day = null;
+        if (takenOn != null) {
+            day = day(takenOn);
+            if (day == null || day.getYear() < 1900 || day.isAfter(today)) {
+                return "labs.save.error.date";
+            }
+        }
+        String place = lab == null ? null : TextLimits.clip(TextLimits.oneLine(lab), TextLimits.LAB_PLACE);
+        labs.edit(userId, reportId, clean, day, lab != null, blank(place) ? null : place);
         return null;
+    }
+
+    /**
+     * Un valore corretto dalla sua penna (25/10, la vitamina D con la fascia sbagliata): ricontrollato come al
+     * salvataggio, con la chiave che il server decide - quella salvata, finché il nome non cambia.
+     *
+     * @param saved il valore com'è salvato, letto dal server: la chiave e il nome non vengono dal modulo
+     * @return nullo quando è cambiato, o la chiave del messaggio
+     */
+    @Transactional
+    public String editValue(UUID userId, UUID reportId, LabReading saved, Row typed) {
+        Row row = new Row(saved.line().key(), saved.line().name(), typed.name(), typed.value(), typed.unit(),
+                typed.low(), typed.high(), false);
+        if (row.untouched()) {
+            return "labs.save.error.name";
+        }
+        Lines checked = linesOf(List.of(row));
+        if (checked.errorKey() != null) {
+            return checked.errorKey();
+        }
+        return labs.updateValue(userId, reportId, saved.id(), checked.lines().get(0)) ? null : "labs.report.missing";
+    }
+
+    /** Toglie un valore solo da una voce. */
+    @Transactional
+    public boolean deleteValue(UUID userId, UUID reportId, UUID valueId) {
+        return labs.deleteValue(userId, reportId, valueId);
     }
 
     @Transactional

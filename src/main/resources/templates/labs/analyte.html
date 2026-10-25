@@ -4,15 +4,17 @@
   referto; poi la curva, un punto per prelievo sul tempo vero, con la fascia del riferimento e i punti fuori nel colore
   dell'avviso; poi i prelievi uno per uno. La geometria la calcola LabTrendView, come per il trend dei carichi.
 
-  Il grafico tiene i prelievi nell'unità dell'ultimo: quelli in un'altra unità restano nelle righe, e una frase lo dice.
+  La curva sta nell'unità dei più (LabTrendView). Sotto, tre carte (25/10, Luca: «separa i valori differenti tra loro e
+  raggruppa in unica scheda le conversioni»): i prelievi in quell'unità, i convertiti con il numero del referto e quello
+  sulla curva, e le misure diverse, fuori dal grafico, ognuna con il perché.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="${trend.latest().line().name()}">Ferritin</title>
+    <title th:text="${trend.reference().name()}">Ferritin</title>
 </head>
 <body>
-<main class="app-shell labs-page" th:with="latest=${trend.latest().line()}">
+<main class="app-shell labs-page" th:with="latest=${trend.reference()}">
     <div th:replace="~{fragments/back-link :: back(@{/analisi})}">Back.</div>
 
     <header class="page-top">
@@ -25,12 +27,12 @@
     <section class="card phone-trend lab-trend" id="andamento">
         <div class="card-head"><h2 class="card-h" th:text="#{labs.analyte.trend}">The trend</h2></div>
         <p class="trend-head">
-            <span class="trend-now" th:text="${latest.valueLabel(#locale)}">28</span>
+            <span class="trend-now" th:text="${trend.nowLabel(#locale)}">28</span>
             <span class="trend-delta" th:if="${trend.isUp()}" th:text="${trend.deltaLabel(#locale)}">+4</span>
             <span class="trend-delta is-down" th:if="${trend.isDown()}" th:text="${trend.deltaLabel(#locale)}">-17</span>
             <span class="trend-since" th:if="${trend.hasTrend()}"
-                  th:text="${latest.unit() == null} ? #{labs.analyte.since} : ${latest.unit()} + ', ' + #{labs.analyte.since}">ng/mL, on the sample before</span>
-            <span class="trend-since" th:unless="${trend.hasTrend()} or ${latest.unit() == null}" th:text="${latest.unit()}">ng/mL</span>
+                  th:text="${trend.unit().isEmpty()} ? #{labs.analyte.since} : ${trend.unit()} + ', ' + #{labs.analyte.since}">ng/mL, on the sample before</span>
+            <span class="trend-since" th:unless="${trend.hasTrend()} or ${trend.unit().isEmpty()}" th:text="${trend.unit()}">ng/mL</span>
         </p>
 
         <th:block th:if="${trend.hasTrend()}">
@@ -63,32 +65,25 @@
         <p class="muted trend-empty" th:unless="${trend.hasTrend()}" th:text="#{labs.analyte.onePoint}">
             One sample so far: the curve starts from the next.</p>
         <p class="muted trend-what" th:text="#{labs.analyte.what}">One point per sample.</p>
-        <p class="muted trend-what" th:if="${trend.anyConverted()}"
-           th:text="#{labs.analyte.convertedNote(${latest.unit()})}">Samples in another unit are converted to ng/mL.</p>
-        <p class="muted trend-what" th:if="${trend.others() > 0}"
-           th:text="#{labs.analyte.otherUnits(${trend.others()})}">2 samples in another unit are not on the curve.</p>
+        <p class="muted trend-what" th:unless="${trend.apart().isEmpty()}"
+           th:text="#{labs.analyte.apartNote(${trend.apart().size()})}">1 different measure is not on the curve.</p>
     </section>
 
+    <!--/* I prelievi nell'unità della curva: il numero del referto, con minimo e massimo del suo referto (due laboratori
+         possono averne di diversi). */-->
+    <th:block th:unless="${trend.samples().isEmpty()}">
     <h2 class="lab-group" th:text="#{labs.analyte.samples}">The samples</h2>
     <div class="card profile-rows">
         <ul class="record-list">
-            <!--/* Tutti i prelievi, anche quelli fuori dalla curva (25/10: l'elenco teneva solo quelli della curva, e la frase
-                 «lo trovi qui sotto» diceva il falso). Il numero è quello del referto; sotto, quello convertito nell'unità
-                 della curva, o che non si è potuto convertire. */-->
-            <li class="record-tile body-row" th:each="row : ${trend.rows()}"
+            <li class="record-tile body-row" th:each="row : ${trend.samples()}"
                 th:with="reading=${row.reading()}, line=${reading.line()}, flag=${line.flag()},
                          judged=#{${'labs.flag.' + flag.id()}}">
                 <a class="record-open" th:href="@{'/analisi/referto/' + ${reading.reportId()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')}">21/10/2026</span>
-                        <!--/* Minimo e massimo del suo referto, come nella pagina della voce: due laboratori possono averne di diversi. */-->
                         <span class="record-sub" th:classappend="${flag.out()} ? 'lab-flag'"
                               th:text="${line.limitsKey() == null} ? ${judged}
                                        : #{${line.limitsKey()}(${line.lowLabel(#locale)}, ${line.highLabel(#locale)})} + ' · ' + ${judged}">Min 30 · Max 400 · low</span>
-                        <span class="record-sub lab-converted" th:if="${row.converted() != null}"
-                              th:text="#{labs.analyte.convertedRow(${row.convertedLabel(#locale)}, ${latest.unit()})}">On the curve: 12.52 nmol/L</span>
-                        <span class="record-sub lab-converted" th:unless="${row.onCurve()}"
-                              th:text="#{labs.analyte.offCurve}">Another unit: not on the curve</span>
                     </span>
                     <span class="record-state lab-value" th:classappend="${flag.out()} ? 'is-out'"><th:block
                           th:text="${line.valueLabel(#locale)}">28</th:block><small th:if="${line.unit() != null}"
@@ -98,6 +93,53 @@
             </li>
         </ul>
     </div>
+    </th:block>
+
+    <!--/* I convertiti, in una carta sola: il numero com'era sul referto, la freccia, quello sulla curva. */-->
+    <th:block th:unless="${trend.converted().isEmpty()}">
+    <h2 class="lab-group" th:text="#{labs.analyte.converted(${trend.unit()})}">Converted to ng/mL</h2>
+    <div class="card profile-rows lab-converted-card">
+        <p class="muted lab-card-lead" th:text="#{labs.analyte.convertedLead}">Written in another unit on the report.</p>
+        <ul class="record-list">
+            <li class="record-tile body-row" th:each="row : ${trend.converted()}"
+                th:with="reading=${row.reading()}, line=${reading.line()}">
+                <a class="record-open" th:href="@{'/analisi/referto/' + ${reading.reportId()}}">
+                    <span class="record-head">
+                        <span class="record-what" th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')}">01/06/2026</span>
+                        <span class="record-sub lab-converted"
+                              th:text="#{labs.analyte.convertedRow(${line.valueLabel(#locale)}, ${line.unit() ?: ''}, ${row.convertedLabel(#locale)}, ${trend.unit()})}">3,61 ng/mL → 12,52 nmol/L</span>
+                    </span>
+                    <span class="record-state lab-value"><th:block th:text="${row.convertedLabel(#locale)}">12,52</th:block><small
+                          th:text="${trend.unit()}">nmol/L</small></span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    </th:block>
+
+    <!--/* Le misure diverse: fuori dal grafico, con il loro numero e il perché - un'unità che non so convertire, o un
+         valore che non torna con gli altri prelievi (l'emoglobina delle urine fra quelle del sangue, 25/10). */-->
+    <th:block th:unless="${trend.apart().isEmpty()}">
+    <h2 class="lab-group" th:text="#{labs.analyte.apart}">Different measures, off the chart</h2>
+    <div class="card profile-rows">
+        <ul class="record-list">
+            <li class="record-tile body-row" th:each="row : ${trend.apart()}"
+                th:with="reading=${row.reading()}, line=${reading.line()}">
+                <a class="record-open" th:href="@{'/analisi/referto/' + ${reading.reportId()}}">
+                    <span class="record-head">
+                        <span class="record-what" th:text="${when.formatDate(reading.takenOn(), 'dd/MM/yyyy')}">25/10/2026</span>
+                        <span class="record-sub lab-converted"
+                              th:text="${row.kind().name() == 'OTHER_UNIT'} ? #{labs.analyte.apart.otherUnit} : #{labs.analyte.apart.doesNotFit}">A unit I cannot convert</span>
+                    </span>
+                    <span class="record-state lab-value"><th:block th:text="${line.valueLabel(#locale)}">0,06</th:block><small
+                          th:if="${line.unit() != null}" th:text="${line.unit()}">mg/dl</small></span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    </th:block>
 </main>
 </body>
 </html>

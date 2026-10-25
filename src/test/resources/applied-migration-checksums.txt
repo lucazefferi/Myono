@@ -176,3 +176,4 @@ V172__a_reading_switched_off.sql -31272427
 V173__notes_tidied_leaves.sql -1925764090
 V174__lab_results.sql 1775400202
 V175__the_calories_have_their_own_consent.sql -2145536733
+V176__lab_values_keep_their_sign_and_key.sql 2000705303
