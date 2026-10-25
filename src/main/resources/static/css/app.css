@@ -8498,7 +8498,7 @@ input, select, textarea { color-scheme: inherit; }
 .goal-tiles > .goal > .goal-pick:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* «COSA ALLENI?», LA RIGA E' UNA CARTA (24/10, mock B di Luca, e poi «Deve essere uguale a questo»). In testa l'icona, il
    nome e il cerchio della spunta - l'etichetta intera, la casella fuori dalla vista e non dalla tastiera; scelta, la carta
-   prende il bordo dell'accento e si apre: le sedute e i km in due riquadri affiancati, il nome sopra e in minuscolo, le
+   prende il bagliore dell'accento in alto a sinistra e si apre: le sedute e i km in due riquadri affiancati, il nome sopra e in minuscolo, le
    sedute e i km un campo solo (25/10, erano fra − e +); sotto, dopo un filo, «I tuoi obiettivi» con quelli scelti a destra. Una disciplina con le sole sedute
    ha un riquadro solo, largo meta': lo stesso posto che avrebbe accanto ai km. Senza script la casella resta la casella, e
    la carta si apre lo stesso (:has). */
@@ -8512,9 +8512,13 @@ input, select, textarea { color-scheme: inherit; }
   overflow: hidden;
 }
 .discipline-rows > .discipline:last-child { border-bottom: 1px solid var(--line-soft); }
+/* Scelta, la carta prende il bagliore dell'accento in alto a sinistra, dove sta l'icona - la ricetta di .card - e il filo
+   resta quello di tutte (25/10, Luca: «Le card devono avere il bagliore in alto a sinistra dove c'è l'icona e togli il
+   bordo verde esterno»; era il bordo dell'accento, raddoppiato da un anello dentro). */
 .discipline-rows > .discipline:has(.discipline-pick input:checked) {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--plain-face);
 }
 .discipline-rows .discipline-pick {
   position: relative;

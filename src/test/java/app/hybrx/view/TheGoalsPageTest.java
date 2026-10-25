@@ -164,13 +164,19 @@ class TheGoalsPageTest {
                 .containsPattern("<span>[^<]+</span>");
     }
 
-    /** La carta scelta ha il bordo dell'accento, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */
+    /** La carta scelta ha il bagliore in alto a sinistra, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */
     @Test
-    @DisplayName("scelta, la carta ha il bordo dell'accento; spenta, i campi non si vedono")
+    @DisplayName("scelta, la carta ha il bagliore in alto a sinistra e nessun bordo nell'accento; spenta, i campi non si vedono")
     void theChosenCardIsAccented() throws java.io.IOException {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).containsPattern("\\.discipline-rows > \\.discipline:has\\(\\.discipline-pick input:checked\\) \\{\\s*border-color: var\\(--accent\\);")
+        // Il bagliore in alto a sinistra e nessun bordo dell'accento (25/10: «Le card devono avere il bagliore in alto a
+        // sinistra dove c'è l'icona e togli il bordo verde esterno»).
+        String chosen = css.substring(css.indexOf(".discipline-rows > .discipline:has(.discipline-pick input:checked) {"));
+        chosen = chosen.substring(0, chosen.indexOf('}'));
+        assertThat(chosen).contains("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent)")
+                .doesNotContain("border-color").doesNotContain("box-shadow");
+        assertThat(css)
                 .contains(".discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }");
         // Nessun anello sulla testa della carta dopo un tocco («La linea che indico non ci deve essere», 25/10): il fuoco
         // della tastiera sta attorno al cerchio.
