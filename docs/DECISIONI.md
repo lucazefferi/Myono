@@ -740,6 +740,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 - 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
 - 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
+- 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
+
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
 - 1. Deliberate deviations
@@ -37120,7 +37122,8 @@ allenamenti non era nel menu** (si apriva solo dal calendario e dalla home); tre
 sincronizzazioni, profilo e .FIT.
 
 **Ora**: la home e sei gruppi, piegati, che si aprono da soli sulle loro pagine.
-- **Allenamento**: Inizia un allenamento (`/allenamento`, era «Le mie schede»: la parola del mock), Calendario attività,
+- **Allenamento**: Inizia un allenamento (`/allenamento`, era «Le mie schede»: la parola del mock; il 24/10 Luca aveva
+  chiesto «Le mie schede», e alla domanda del 25/10 ha scelto di tenere «Inizia un allenamento»), Calendario attività,
   **Storico allenamenti**, Piani di allenamento. Si apre anche sulla libreria delle schede e su un'attività.
 - **Obiettivi e gare**: Obiettivi (`/goals`, il nome della pagina), Gare ed eventi (`/programma`), Storico gare e test,
   Record personali.
@@ -37322,7 +37325,8 @@ quello dell'interruttore (5) era lo stesso testo. Un consenso a una lettura che 
 - Senza script l'interruttore porta a `/consensi?consenso=sonno`, che disegna aperto il pop-up di quella lettura; «Annulla»
   è un collegamento alla pagina.
 
-**Non fatto, di proposito**: il permesso del telefono resta chiesto alla lettura (`native.readX`), non dall'interruttore:
+**Non fatto, di proposito**: il permesso del telefono resta chiesto alla lettura (`native.readX`), non dall'interruttore
+(Luca, alla domanda: «Va bene così»):
 il ponte non ha un comando che chieda un permesso senza leggere, tranne quello degli allenamenti. E la riga del dettaglio
 non si ridisegna dopo un cambio in «I tuoi consensi» fatto in un'altra scheda: la carta si rilegge ricaricando.
 
@@ -37410,3 +37414,30 @@ Prove: `StepsOnTheHomeDoNotNeedTrainingTest.everyCardIsAlwaysThere` (le quattro 
 tre motivi e i loro collegamenti, e niente passi e sonno con il pilota spento), vista rossa con la home di prima; le prove
 della griglia aggiornate (la sezione c'è sempre, le gemelle sono sempre due). Nel browser a 360, come l'app: un account
 senza niente, uno come quello di Luca, e uno con allenamenti, tutte le carte dentro al bordo.
+
+## 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
+
+Dalle domande del 25/10 sera: *«Il 500 dei consensi»* e *«Le prove instabili»*, da correggere subito.
+
+**Un rifiuto con il suo stato.** Tre pagine rifiutano con `ResponseStatusException`: «I tuoi consensi» e l'andamento del
+telefono (`/salute/{lettura}`) per una lettura che non c'è, la spesa del modello per chi non è amministratore. Il gestore
+degli errori delle pagine non lo conosceva, e finiva nel ramo di `Exception`: **500 con una riga ERROR e lo stack trace**,
+dove il controller aveva scritto 404 o 400 - chiunque poteva alzare il tasso dei 5xx con un indirizzo sbagliato, come per lo
+scan S-016. Ora `GlobalMvcExceptionHandler.handleStatus`: un 4xx è del cliente, con il suo stato, la pagina «non trovato» (o
+quella del 403) e una riga a livello info; un 5xx resta un guasto nostro, con il suo stato e la riga ERROR. Il rimedio è
+nel gestore e non nei tre controller: vale anche per il prossimo che lo usa. `AClientMistakeIsNotOurErrorTest`, vista rossa.
+
+**`HealthSyncIT`, il tetto delle richieste.** Il contatore della salute conta in minuti di orologio
+(`date_trunc('minute', now())`): la prova mandava dodici richieste e aspettava il 429 alla tredicesima, e se il minuto
+cambiava a metà il conto ripartiva e arrivava un 409. Su una suite carica il giro dura qualche secondo: cadeva ogni tanto.
+Ora la prova fa cambiare il minuto da sé dopo sei richieste (sposta indietro la finestra nel database), va avanti fino al
+primo 429, e guarda che prima ci siano solo 409 e che il minuto del rifiuto ne abbia contati dodici. Un cambio di minuto
+vero aggiunge solo dei 409. La forma di prima, con il cambio di minuto simulato, cade sempre.
+
+**`ANewSessionIsNotReadBeforeItIsWrittenIT`, le istruzioni contate.** Contava con le statistiche di Hibernate, che sono di
+tutta l'applicazione: `ImportJobPoller` legge la coda degli import ogni cinque secondi su un altro thread, e quando il giro
+cadeva dentro la transazione della prova le istruzioni erano due. Ora le conta un `StatementInspector` della prova, solo
+sul thread che salva (una proprietà del suo contesto). Con una lettura in mezzo è rossa.
+
+**Non fatto**: la CI di GitHub resta spenta (Luca, alla domanda: «Lasciala spenta»); la suite gira qui prima di ogni push,
+con il controllo di Docker e delle IT della skill `rilascio`.

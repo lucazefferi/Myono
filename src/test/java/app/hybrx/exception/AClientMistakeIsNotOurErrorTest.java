@@ -55,6 +55,10 @@ import ch.qos.logback.core.read.ListAppender;
  * una lista, che lancia {@code InvalidPropertyException} fuori dal {@code BindingResult}), e un id che
  * non è un UUID sull'API della telemetria. Sette richieste, sette 500 con la traccia ERROR. Qui con i
  * moduli veri, e senza nessuna riga ERROR nel registro.
+ *
+ * <p><b>E un rifiuto con il suo stato</b> (25/10): {@code ResponseStatusException} da una pagina - una lettura che non
+ * c'è in «I tuoi consensi» o nell'andamento del telefono, la spesa del modello per chi non è amministratore - finiva nel
+ * gestore di {@code Exception}: 500 con la traccia ERROR, dove il controller voleva dire 404 o 400.
  */
 class AClientMistakeIsNotOurErrorTest {
 
@@ -107,6 +111,17 @@ class AClientMistakeIsNotOurErrorTest {
         @ResponseBody
         String goals(@ModelAttribute("form") GoalsForm form, BindingResult binding) {
             return "ok";
+        }
+
+        /**
+         * Like «I tuoi consensi» ({@code POST /consensi/{lettura}}), the phone's history ({@code /salute/{lettura}}) and the
+         * model's spend for whoever is not an admin: a page that refuses with the status it means.
+         */
+        @PostMapping("/page/status/{code}")
+        @ResponseBody
+        String refuse(@PathVariable int code) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatusCode.valueOf(code));
         }
 
         /** The plan builder: {@code /plans/new} and {@code /plans/{id}/save}. */
@@ -184,6 +199,21 @@ class AClientMistakeIsNotOurErrorTest {
     @DisplayName("un indice sotto il tetto passa ancora")
     void anIndexUnderTheCeilingStillBinds() throws Exception {
         mvc.perform(post("/page/plan").param("exercises[3].sets[2].reps", "8")).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"404", "400"})
+    @DisplayName("una pagina che rifiuta con il suo stato: quello stato, la pagina «non trovato», e nessuna traccia ERROR")
+    void aPageRefusalKeepsItsStatus(int code) throws Exception {
+        mvc.perform(post("/page/status/" + code)).andExpect(status().is(code));
+        assertThat(logged.list).noneMatch(event -> event.getLevel() == Level.ERROR);
+    }
+
+    @Test
+    @DisplayName("un rifiuto 5xx resta un guasto nostro: il suo stato, e la riga ERROR")
+    void aServerRefusalIsStillOurs() throws Exception {
+        mvc.perform(post("/page/status/503")).andExpect(status().isServiceUnavailable());
+        assertThat(logged.list).anyMatch(event -> event.getLevel() == Level.ERROR);
     }
 
     @Test

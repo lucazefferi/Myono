@@ -111,8 +111,6 @@ public class ConsentsController {
      */
     @PostMapping("/consensi/{read}/consenso")
     public String grantFrom(@PathVariable("read") String slug, RedirectAttributes redirect) {
-        // NotFoundException e non ResponseStatusException: il gestore degli errori della pagina fa un 404 della prima, e
-        // un 500 della seconda.
         PhoneRead read = PhoneRead.ofSlug(slug).orElseThrow(() -> new app.hybrx.exception.NotFoundException("lettura"));
         if (!consents.grantFrom(currentUser.get().id(), read, Instant.now())) {
             throw new app.hybrx.exception.NotFoundException("lettura senza consenso");

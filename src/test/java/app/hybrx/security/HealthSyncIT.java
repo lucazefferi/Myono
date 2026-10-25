@@ -337,14 +337,40 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isConflict());
     }
 
+    /**
+     * Dodici richieste al minuto, e la tredicesima si ferma prima del database.
+     *
+     * <p>Il minuto è quello dell'orologio ({@code date_trunc('minute', now())}): la prova mandava dodici richieste e
+     * aspettava il 429 alla tredicesima, e quando il minuto cambiava a metà il conto ripartiva e la tredicesima era un
+     * 409 - una volta ogni tanto, nella suite completa (25/10). Ora il cambio di minuto la prova lo fa da sé, spostando
+     * indietro la finestra dopo sei richieste, e va avanti fino al primo 429: prima ci sono solo 409, almeno i sei del
+     * minuto di prima e i dodici di quello nuovo, e il minuto del 429 ne ha contati dodici - il rifiuto non si conta. Un
+     * cambio di minuto vero in mezzo aggiunge 409, e non cambia niente di quello che si guarda.
+     */
     @Test
     void excessiveRequestsStopBeforeDatabaseWork() throws Exception {
-        for (int i = 0; i < 12; i++) {
-            mvc.perform(post("/api/health/context").with(user(first)).with(csrf()))
-                    .andExpect(status().isConflict());
+        int conflicts = 0;
+        org.springframework.test.web.servlet.MvcResult refused = null;
+        for (int i = 0; i < 40 && refused == null; i++) {
+            if (i == 6) {
+                jdbc.update("UPDATE health_request_limits SET window_start = window_start - interval '1 minute' "
+                        + "WHERE user_id = ?", first.userId());
+            }
+            var answer = mvc.perform(post("/api/health/context").with(user(first)).with(csrf())).andReturn();
+            if (answer.getResponse().getStatus() == 429) {
+                refused = answer;
+            } else {
+                assertThat(answer.getResponse().getStatus()).as("prima del tetto, il consenso che manca").isEqualTo(409);
+                conflicts++;
+            }
         }
-        mvc.perform(post("/api/health/context").with(user(first)).with(csrf()))
-                .andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "60"));
+        assertThat(refused).as("il tetto arriva").isNotNull();
+        assertThat(refused.getResponse().getHeader("Retry-After")).isEqualTo("60");
+        assertThat(conflicts).as("il minuto di prima e dodici di quello nuovo").isGreaterThanOrEqualTo(18);
+        assertThat(jdbc.queryForObject("""
+                SELECT request_count FROM health_request_limits WHERE user_id = ? AND scope = 'health'
+                 ORDER BY window_start DESC LIMIT 1""", Integer.class, first.userId()))
+                .as("il minuto del rifiuto ne ha contati dodici").isEqualTo(12);
     }
 
     /**

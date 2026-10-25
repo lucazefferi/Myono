@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.server.ResponseStatusException;
 
 
 /**
@@ -157,6 +158,27 @@ public class GlobalMvcExceptionHandler {
         return page("error/404", ex instanceof HttpMediaTypeNotSupportedException
                 ? HttpStatus.UNSUPPORTED_MEDIA_TYPE
                 : HttpStatus.BAD_REQUEST, request);
+    }
+
+    /**
+     * A page that refuses with the status it means: «I tuoi consensi» and the phone's history for a reading that is not
+     * one, the model's spend for whoever is not an admin.
+     *
+     * <p>It reached the {@code Exception} branch below, so a 404 the controller had written was a 500 with an ERROR and
+     * the stack trace (25/10, {@code POST /consensi/pressione}) - the same shape as the client mistakes above, one
+     * exception further on. A 4xx is the client's: its status, the page that says «not here», a line at info. A 5xx is
+     * still ours, and goes the way of every fault, with its own status.
+     */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ModelAndView handleStatus(ResponseStatusException ex, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null || status.is5xxServerError()) {
+            ModelAndView fault = handleGeneric(ex, request);
+            fault.setStatus(ex.getStatusCode());
+            return fault;
+        }
+        log.info("Refused with {}", status.value());
+        return page(status == HttpStatus.FORBIDDEN ? "error/403" : "error/404", status, request);
     }
 
     /**
