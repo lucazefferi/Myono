@@ -382,14 +382,20 @@
   spiega la casella del carico, quindi c'e' quando c'e' lei; con i soli passi o il solo sonno il
   titolo resta senza, invece di spiegare un numero che non si vede.
 
+  SEMPRE TUTTE E QUATTRO (25/10, Luca, sulla home di un account senza allenamenti, con passi e sonno allungati fino in fondo
+  all'anello: «Perché si vede male a destra?», e poi «Che ne dici di mostrare sempre tutte le card?»). La griglia cambiava
+  forma con i dati, e la combinazione «solo passi e sonno» nessuno l'aveva disegnata. Ora la forma è una: «Questa
+  settimana» e «Bruciate oggi» in alto, passi e sonno sotto. Una carta che non ha ancora niente dice «—» e cosa la riempie,
+  e il tocco porta dove si risolve. Passi e sonno mancano solo con il pilota salute spento: lì la lettura non esiste, e una
+  carta che la promette sarebbe una funzione presentata come disponibile.
+
   UNA GRIGLIA SOLA. C'era una seconda griglia, con i soli passi e il sonno, per chi non aveva
   ancora allenamenti: la griglia del carico compariva solo con summary.hasData(), e chi importava i
   passi dal telefono senza avere niente di allenamento non vedeva nessuna casella - "in home non
   vedo i passi". Adesso la sezione c'e' quando c'e' almeno un numero, e ogni casella porta la sua
   condizione: il difetto resta chiuso, e il markup dei passi e' incluso una volta.
 */-->
-<div th:fragment="numbers" class="condition-numbers" id="numeri"
-     th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
+<div th:fragment="numbers" class="condition-numbers" id="numeri">
     <!--/*
       ---------- one figure, in a unit people already own ----------
 
@@ -411,12 +417,11 @@
     <!--/*
       LE DUE SCHEDE GRANDI HANNO UNA FOTO, e passi e sonno no (Luca, 28/09). Bianco e nero morbido e
       appena visibile, scritto dal foglio di stile e non qui: «devono essere meno visibili, altrimenti
-      non fungono piu' da sfondo ma catturano l'attenzione». Quando ci sono passi o sonno le due
-      schede si abbassano e sotto si apre la fila (tiles-with-pair); quando non ci sono, la fila non
-      c'e' affatto - ogni casella porta la sua condizione.
+      non fungono piu' da sfondo ma catturano l'attenzione». Con passi e sonno le due schede si
+      abbassano e sotto si apre la fila (tiles-with-pair): dal 25/10 sempre, tranne con il pilota salute spento.
     */-->
-    <div class="tiles" th:classappend="${(todaySteps != null or lastNight != null) ? 'tiles-with-pair' : ''} + ${(summary.hasData() and summary.weekPercent() != null) ? ' tiles-twin' : ''}">
-        <th:block th:if="${summary.hasData()}">
+    <div class="tiles tiles-twin" th:classappend="${healthEnabled == true} ? 'tiles-with-pair'">
+        <th:block th:if="${summary.hasData() and summary.weekPercent() != null}">
             <!--/* La festa della settimana completata: il programma della settimana fatto tutto, una volta per settimana. */-->
             <th:block th:if="${summary.weekPercent() != null and summary.isAgainstPlan() and summary.weekPercent() >= 100}">
                 <span th:replace="~{fragments/fest :: mark('settimana', 'settimana-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}, null, null)}"></span>
@@ -493,6 +498,21 @@
                     </th:block>
                 </span>
             </div>
+
+        </th:block>
+        <!--/* «Questa settimana» senza ancora una settimana da misurare (25/10): «—», non «0%», perché una percentuale senza
+             una settimana tipo o un programma non dice niente; e il tocco porta a cominciare. */-->
+        <div class="tile tile-wide tile-photo tile-week is-empty" th:unless="${summary.hasData() and summary.weekPercent() != null}">
+            <span class="tile-label">
+                <span th:replace="~{fragments/icons :: icon('volume')}"></span>
+                <span th:text="#{dashboard.load.thisWeek}">This week</span>
+            </span>
+            <span class="tile-value"><b>—</b></span>
+            <span class="tile-foot">
+                <span class="tile-hint" th:text="#{dashboard.load.thisWeekEmpty}">fills up with your first session</span>
+            </span>
+            <a class="tile-open" th:href="@{/allenamento}" th:attr="aria-label=#{dashboard.load.thisWeekEmpty.go}"></a>
+        </div>
 
             <!--/*
               The burned tile: what training cost today, and nothing else.
@@ -607,7 +627,6 @@
                 <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
                    th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
             </div>
-        </th:block>
 
         <!--/* `th:replace` pesa 100 e `th:if` 300: sullo stesso tag la condizione non deciderebbe
              niente, quindi ogni casella porta la sua condizione dentro al frammento. */-->
@@ -642,7 +661,7 @@
 */-->
 <th:block th:fragment="stepsTile">
     <!--/*
-      I passi, quando il telefono ne ha portati.
+      I passi, quando il telefono ne ha portati; e dal 25/10, quando non ne ha portati, la stessa casella vuota (sotto).
 
       Una casella e non una carta: e' un numero, e i numeri di questa pagina stanno qui, accanto a
       quello che l'allenamento e' costato. Non entra in quel conto e non entra nella prontezza, e la
@@ -676,6 +695,22 @@
         <!--/* Toccata porta all'andamento (23/10), come le calorie: in fondo, perche' la casella comincia con la sua etichetta. */-->
         <a class="tile-open" th:href="@{/salute/passi}"
            th:with="opens=#{phone.history.steps.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
+    </div>
+    <!--/* Ancora niente (25/10, Luca: «mostrare sempre tutte le card»): «—» e il motivo, e il tocco porta dove si risolve -
+         senza il consenso, o spenti, a «I tuoi consensi»; concessi e mai letti, alla carta Salute, che sincronizza. Il
+         motivo lo dicono il consenso e le letture spente che la home legge già (healthConsent, phoneReadsOff): nessuna
+         query in più. */-->
+    <div class="tile tile-small is-empty" th:if="${todaySteps == null and healthEnabled == true}"
+         th:with="why=${healthConsent == null or !healthConsent.granted().contains('steps')} ? 'noConsent'
+                      : (${#strings.contains(' ' + phoneReadsOff + ' ', ' steps ')} ? 'off' : 'sync'),
+                  said=#{${'dashboard.steps.empty.' + why}}">
+        <span class="tile-label">
+            <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
+            <span th:text="#{dashboard.steps}">Steps</span>
+        </span>
+        <span class="tile-value"><b>—</b></span>
+        <span class="tile-foot"><span class="tile-hint" th:text="${said}">switch the consent on</span></span>
+        <a class="tile-open" th:href="@{${why == 'sync' ? '/connections#salute' : '/consensi'}}" th:attr="aria-label=${said}"></a>
     </div>
 </th:block>
 
@@ -711,6 +746,19 @@
         </span>
         <a class="tile-open" th:href="@{/salute/sonno}"
            th:with="opens=#{phone.history.sleep.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
+    </div>
+    <!--/* Ancora nessuna notte: come i passi (25/10). */-->
+    <div class="tile tile-small is-empty" th:if="${todaySteps == null and healthEnabled == true}"
+         th:with="why=${healthConsent == null or !healthConsent.granted().contains('sleep')} ? 'noConsent'
+                      : (${#strings.contains(' ' + phoneReadsOff + ' ', ' sleep ')} ? 'off' : 'sync'),
+                  said=#{${'dashboard.sleep.empty.' + why}}">
+        <span class="tile-label">
+            <span th:replace="~{fragments/icons :: icon('moon')}"></span>
+            <span th:text="#{dashboard.sleep}">Sleep</span>
+        </span>
+        <span class="tile-value"><b>—</b></span>
+        <span class="tile-foot"><span class="tile-hint" th:text="${said}">switch the consent on</span></span>
+        <a class="tile-open" th:href="@{${why == 'sync' ? '/connections#salute' : '/consensi'}}" th:attr="aria-label=${said}"></a>
     </div>
 </th:block>
 

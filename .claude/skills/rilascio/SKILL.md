@@ -7,6 +7,10 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
 
 1. **La suite, da pulito**: `mvn -o -q clean test`. Verde, o non si committa. L'hook prima del commit
    lancia solo le prove veloci: la suite intera è questo passo.
+   **E verde vuol dire anche che le IT sono girate**: senza Docker si saltano da sole e la suite esce verde lo
+   stesso. Il 25/10 il demone era morto con il riavvio della sessione, la suite dopo il rebase è uscita verde senza IT,
+   e un'IT rossa è arrivata su `main` (`1b81aa7`, il conto dei consensi). Prima di `clean verify`, `docker info`; dopo,
+   il conto delle IT in `target/failsafe-reports` (nessuna `Skipped` che non lo era già).
 2. **I documenti nello stesso commit**, con la tabella «dove va cosa» del `CLAUDE.md` in radice. Se
    una voce dello scan cambia stato, skill `scan-voce`.
 3. **Il commit**: un lotto per commit. Messaggio in italiano: la prima riga dice cosa cambia, il resto

@@ -67,6 +67,6 @@ class ThePhoneErasureIsOneTransactionIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
                 Integer.class, athlete)).as("i passi, non cancellati a metà").isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
-                Integer.class, athlete)).as("e i tre consensi, non ritirati a metà").isEqualTo(3);
+                Integer.class, athlete)).as("e i quattro consensi, uno per lettura dal 25/10, non ritirati a metà").isEqualTo(4);
     }
 }

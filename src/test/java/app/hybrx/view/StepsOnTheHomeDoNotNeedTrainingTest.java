@@ -59,7 +59,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     }
 
     @Test
-    @DisplayName("senza passi importati non c'è nessuna casella, invece di una casella vuota")
+    @DisplayName("senza passi importati e con il pilota salute spento non c'è nessuna casella")
     void noStepsNoTile() {
         assertThat(render(null, LocalDate.of(2026, 9, 21))).doesNotContain("tile-value");
     }
@@ -93,8 +93,8 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                 .isEqualTo(1);
         assertThat(trained).doesNotContain("??");
         assertThat(renderNumbers(null, false))
-                .as("senza nessun numero la sezione non c'e', invece di un titolo sopra il vuoto")
-                .doesNotContain("id=\"numeri\"");
+                .as("dal 25/10 la sezione c'e' sempre, con tutte le sue carte: senza numeri dicono cosa le riempie")
+                .contains("id=\"numeri\"").contains("si riempie con la prima seduta");
     }
 
     /**
@@ -161,8 +161,53 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         });
         assertThat(both).contains("tile-week").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
 
-        String caloriesOnly = renderNumbers(null, true);
-        assertThat(caloriesOnly).doesNotContain("tile-week").doesNotContain("tiles-twin");
+        String noWeekYet = renderNumbers(null, true);
+        assertThat(noWeekYet).as("senza una settimana da misurare la carta c'e' lo stesso, vuota, e le gemelle restano due")
+                .contains("tile-week is-empty").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
+    }
+
+    /**
+     * <b>Sempre tutte e quattro le carte</b> (25/10, Luca, sulla home di un account senza allenamenti, con passi e sonno
+     * allungati fino in fondo all'anello: <i>«Perché si vede male a destra?»</i>, e poi <i>«Che ne dici di mostrare sempre
+     * tutte le card?»</i>). La combinazione «solo passi e sonno» nessuno l'aveva disegnata: ora la griglia ha una forma sola.
+     * Una carta vuota dice «—» e cosa la riempie, e il tocco porta dove si risolve; passi e sonno solo con il pilota acceso.
+     */
+    @Test
+    @DisplayName("senza allenamenti e senza letture le quattro carte ci sono, e ognuna dice cosa la riempie")
+    void everyCardIsAlwaysThere() {
+        var noConsent = app.hybrx.repository.HealthConsentRepository.State.NONE;
+        String empty = render("numbers", context -> {
+            context.setVariable("today", LocalDate.of(2026, 10, 25));
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(), List.of(), List.of(),
+                    DashboardSummary.PlannedWeek.none()));
+            context.setVariable("energy", new DailyEnergy(0, false));
+            context.setVariable("healthEnabled", true);
+            context.setVariable("healthConsent", noConsent);
+            context.setVariable("phoneReadsOff", "");
+        });
+        assertThat(empty).containsPattern("class=\"tiles tiles-twin tiles-with-pair\"")
+                .contains("tile-week is-empty").contains("tile-burn")
+                .contains(">si riempie con la prima seduta<").contains("href=\"/allenamento\"");
+        assertThat(empty.split("tile tile-small is-empty", -1)).as("passi e sonno, vuoti").hasSize(3);
+        assertThat(empty).contains(">attiva il consenso<").contains("href=\"/consensi\"");
+
+        var given = new app.hybrx.repository.HealthConsentRepository.State(
+                java.util.Set.of("steps", "sleep"), java.util.Map.of());
+        String waiting = render("numbers", context -> {
+            context.setVariable("today", LocalDate.of(2026, 10, 25));
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(), List.of(), List.of(),
+                    DashboardSummary.PlannedWeek.none()));
+            context.setVariable("energy", new DailyEnergy(0, false));
+            context.setVariable("healthEnabled", true);
+            context.setVariable("healthConsent", given);
+            context.setVariable("phoneReadsOff", "sleep");
+        });
+        assertThat(waiting).as("i passi concessi e mai letti: si sincronizza dalla carta Salute")
+                .contains(">sincronizza dal telefono<").contains("href=\"/connections#salute\"")
+                .as("il sonno spento: si riaccende da «I tuoi consensi»").contains(">spento<");
+
+        assertThat(renderNumbers(null, false)).as("con il pilota spento passi e sonno non ci sono, e la fila nemmeno")
+                .doesNotContain("tile-small").doesNotContain("tiles-with-pair");
     }
 
     /**

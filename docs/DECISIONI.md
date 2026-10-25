@@ -647,6 +647,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (3) — Tenute premute, le icone della barra non aprono il menu dei collegamenti di iPhone
 - 2026-10-24 (18) — Il nome vecchio anche in maiuscolo: il disclaimer di «Obiettivi» diceva KORÆI
 - 2026-10-25 — Il menu laterale: la home e sei gruppi, per quello che si fa
+- 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
 
 ### Mobile e integrazioni
 
@@ -37372,3 +37373,40 @@ retta della glicata, le grafie della stessa unità, e quello che non si converte
 il prelievo convertito, l'elenco intero, il conto di quelli fuori), `TheLabPagesRenderTest.anotherUnitIsOnTheCurveAndInTheList`
 (il testosterone di giugno e settembre): viste rosse con la conversione spenta.
 
+**Una IT rossa su `main`, corretta nel commit dopo**: `ThePhoneErasureIsOneTransactionIT` contava ancora tre consensi, e con
+quelli separati sono quattro (il codice era giusto). La suite lanciata dopo il rebase era uscita verde perché il demone
+Docker era morto con il riavvio della sessione, e senza Docker le IT si saltano da sole. Da qui la skill `rilascio` chiede
+`docker info` prima della suite e il conto delle IT dopo.
+
+## 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
+
+Luca, con la cattura della home del suo account (nessun allenamento registrato, passi e sonno dal telefono): *«Perché si
+vede male a destra?»*. Passi e sonno erano due colonne alte quanto l'anello, con il numero a metà e il vuoto sopra e sotto.
+La colonna a destra dell'anello è fatta per tre carte: in alto «Questa settimana» e «Bruciate oggi», sotto la fila di passi
+e sonno. Le due carte grandi comparivano solo con allenamenti registrati (`summary.hasData()`), e il foglio di stile dà alla
+griglia tutta l'altezza dell'anello in una riga sola: con le sole schedine, le schedine si allungavano. Nessuno aveva
+disegnato quella combinazione. Proposte tre forme («Bruciate oggi» sempre, uno sopra l'altro, affiancati in alto), scelta la
+prima; poi Luca: *«Che ne dici di mostrare sempre tutte le card?»*, e alla proposta con i testi: sì, tutte e quattro, testi
+come proposti.
+
+**Ora**:
+- La griglia c'è sempre, e ha **sempre la stessa forma**: «Questa settimana» e «Bruciate oggi» in alto, passi e sonno sotto.
+- **Una carta che non ha ancora niente dice «—» e cosa la riempie, e il tocco porta dove si risolve**:
+  - «Questa settimana» senza una settimana da misurare: «si riempie con la prima seduta», verso `/allenamento`. «—» e non
+    «0%»: una percentuale senza settimana tipo né programma non dice niente.
+  - «Bruciate oggi» com'era senza allenamenti: «0 kcal», «non hai ancora registrato nulla»; con le calorie del telefono,
+    quelle del giorno.
+  - Passi e sonno: senza il consenso «attiva il consenso», spenti «spenti» / «spento», e tutti e due portano a «I tuoi
+    consensi»; concessi e mai letti «sincronizza dal telefono», verso la carta Salute. Il motivo viene dal consenso e dalle
+    letture spente che la home legge già: **nessuna query in più** (il tetto della home è pieno, `TheHomeCountsItsQueriesIT`).
+- **Passi e sonno mancano solo con il pilota salute spento**: lì la lettura non esiste per quell'installazione, e una carta
+  che la promette sarebbe una funzione presentata come disponibile (la regola degli abbonamenti). Allora restano le due carte
+  grandi, che riempiono la colonna da sole.
+- Il motivo nelle schedine vuote è alla misura della riga sotto le carte grandi, e la schedina non si allarga per una
+  parola: alla misura di «del giorno», «sincronizza» allargava la colonna e a 360 le carte uscivano di 14 punti dal bordo di
+  «Oggi» (misurato nel browser).
+
+Prove: `StepsOnTheHomeDoNotNeedTrainingTest.everyCardIsAlwaysThere` (le quattro carte senza allenamenti e senza letture, i
+tre motivi e i loro collegamenti, e niente passi e sonno con il pilota spento), vista rossa con la home di prima; le prove
+della griglia aggiornate (la sezione c'è sempre, le gemelle sono sempre due). Nel browser a 360, come l'app: un account
+senza niente, uno come quello di Luca, e uno con allenamenti, tutte le carte dentro al bordo.
