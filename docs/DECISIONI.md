@@ -434,6 +434,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (3) — Le analisi: si fotografano, si controllano e si salvano solo i valori confermati; ogni esame ha il suo andamento, e va al coach con un interruttore
 - 2026-10-25 (4) — Le analisi sono voci con un nome scelto e la data; una voce si apre a pagina intera, e ogni valore dice minimo e massimo
 - 2026-10-25 (7) — Le analisi in un'altra unità si convertono e stanno sulla stessa curva; quelle che non si sanno convertire restano nell'elenco
+- 2026-10-25 (12) — «+ Integra referto»: una voce si completa con altre foto o a mano, e un esame che c'era è sostituito
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37560,3 +37561,26 @@ disco a «Esercizio N» e alla miniatura che torna fuori banda (`TheLoadTrendOpe
 miniatura dai disegni del trend che non devono stare sulla riga del nome); viste rosse senza i template nuovi. Nel browser a 360: la miniatura nelle tre carte,
 il manubrio senza foto, il foglio aperto dalla scheda, dalla seduta (la carta resta chiusa) e da «Sostituisci» (il
 radio resta dov'era).
+## 2026-10-25 (12) — «+ Integra referto»: una voce si completa con altre foto o a mano, e un esame che c'era è sostituito
+
+Luca, sulla pagina di una voce: *«Aggiungere un comando qua "+ integra referto" che permette di inserire a mano o con
+immagine nuovi referti afferenti allo stesso referto generale»*. Le due domande: un foglio con due strade o due comandi
+(*«Un foglio, due strade»*), e un esame che la voce ha già (*«Sostituisce»*).
+
+**Ora**: sotto la data della voce, «+ Integra referto» apre un foglio con «Scegli le foto» (la lettura di sempre, con il
+suo costo) e «Scrivi a mano». Tutte e due finiscono nello stesso «Controlla i valori» del primo caricamento
+(`fragments/lab-check.html`, un frammento solo per le due pagine), senza nome, data e laboratorio, che restano quelli della
+voce. A mano il foglio ha tre righe vuote e «+ Un altro esame» (un bottone del modulo: senza script funziona, e non salva
+niente); una riga lasciata tutta vuota non si salva e non si rifiuta. Una riga che nomina un esame che la voce ha già dice
+quale valore sostituisce, e salvando il valore vecchio se ne va: un referto ha un valore per esame, e il grafico non riceve
+due punti nello stesso giorno (`LabRepository.append`: la voce sotto lucchetto, poi via gli stessi esami, poi i nuovi, e
+ogni istruzione nomina l'atleta). I valori si ricontrollano come al primo salvataggio (`LabService.linesOf`, una regola
+sola per le due strade), e il consenso è quello tenuto dal server, letto nella stessa transazione.
+
+**Deliberatamente non fatto:** la lettura aggiunta non cambia la data né il laboratorio della voce, anche se la foto ne
+dice altri - una voce è un prelievo; un prelievo di un altro giorno è una voce nuova.
+
+Prove: `WhatTheAthleteConfirmsIsSavedTest` (le righe vuote, la sostituzione, il rifiuto), `TheLabPagesRenderTest` (le due
+strade, il foglio senza nome e data, la riga che sostituisce), `TheLabResultsIT.anEntryIsAddedTo` (la sostituzione e
+l'atleta nella query, su PostgreSQL): viste rosse prima del codice.
+

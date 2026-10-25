@@ -188,4 +188,46 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
                 .satisfies(r -> assertThat(r.line().value()).isEqualByComparingTo("14.2"))
                 .satisfies(r -> assertThat(r.line().key()).isEqualTo("hemoglobin"));
     }
+
+    /**
+     * «+ Integra referto» (25/10): i valori nuovi si aggiungono alla voce, un esame che c'era è sostituito, e una voce di
+     * un altro atleta non si integra - né dal repository né dalla pagina.
+     */
+    @Test
+    @DisplayName("integrare una voce: si aggiunge, lo stesso esame si sostituisce, quella di un altro atleta no")
+    void anEntryIsAddedTo() throws Exception {
+        labs.grant(athlete, NOW);
+        UUID mine = report(athlete, LocalDate.of(2026, 9, 29), line("ferritin", "Ferritina", "28", "30", "400"),
+                line("hemoglobin", "Emoglobina", "17", "14", "18"));
+        UUID theirs = report(stranger, LocalDate.of(2026, 9, 29), line("ferritin", "Ferritina", "300", "30", "400"));
+
+        mvc.perform(post("/analisi/referto/" + mine + "/integra").with(user(who)).with(csrf())
+                        .param("key", "").param("read", "").param("name", "Ferritina sierica")
+                        .param("value", "31").param("unit", "ng/mL").param("low", "30").param("high", "400")
+                        .param("key", "").param("read", "").param("name", "Testosterone")
+                        .param("value", "14,11").param("unit", "nmol/L").param("low", "8,64").param("high", "29")
+                        .param("key", "").param("read", "").param("name", "")
+                        .param("value", "").param("unit", "").param("low", "").param("high", ""))
+                .andExpect(status().is3xxRedirection());
+        assertThat(labs.ofReport(athlete, mine)).extracting(r -> r.line().key() + "=" + r.line().value().stripTrailingZeros()
+                        .toPlainString())
+                .as("la ferritina sostituita, il testosterone aggiunto, l'emoglobina com'era, la riga vuota no")
+                .containsExactlyInAnyOrder("hemoglobin=17", "ferritin=31", "testosterone=14.11");
+        assertThat(labs.reports(athlete).get(0).values()).isEqualTo(3);
+
+        assertThat(labs.append(theirs, athlete, List.of(UUID.randomUUID()),
+                List.of(line("ferritin", "Ferritina", "1", null, null)))).isFalse();
+        mvc.perform(post("/analisi/referto/" + theirs + "/integra").with(user(who)).with(csrf())
+                        .param("key", "").param("read", "").param("name", "Ferritina").param("value", "1")
+                        .param("unit", "").param("low", "").param("high", ""))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/analisi/referto/" + theirs + "/riga").with(user(who)).with(csrf()))
+                .andExpect(status().isNotFound());
+        assertThat(labs.ofReport(stranger, theirs)).singleElement()
+                .satisfies(r -> assertThat(r.line().value()).isEqualByComparingTo("300"));
+
+        mvc.perform(get("/analisi/referto/" + mine).param("amano", "true").with(user(who)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("+ Un altro esame")));
+    }
 }

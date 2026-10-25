@@ -2187,6 +2187,9 @@ informativo senza vendor lock-in.
 > testosterone in ng/mL e in nmol/L, la glicemia in mg/dL e in mmol/L) stanno sulla stessa curva, nell'unità dell'ultimo,
 > e la riga del prelievo dice il numero del referto e quello convertito. Quelli che non si sanno convertire restano
 > nell'elenco sotto la curva, che ora ha tutti i prelievi (`docs/DECISIONI.md`, 2026-10-25 (7)).
+> **[v4.283] (2026-10-25)** **«+ Integra referto»** sulla pagina di una voce: altri valori dello stesso prelievo, dalle
+> foto o scritti a mano, nello stesso «Controlla i valori»; un esame che la voce ha già è sostituito, e la riga lo dice
+> (`docs/DECISIONI.md`, 2026-10-25 (12)).
 
 ### RF-18 — Discipline e obiettivi
 

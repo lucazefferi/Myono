@@ -132,6 +132,53 @@ class WhatTheAthleteConfirmsIsSavedTest {
         assertThat(service.consentToRead(ATHLETE, false, NOW)).as("dato una volta, vale").isTrue();
     }
 
+    /**
+     * «+ Integra referto» (25/10): i valori si aggiungono alla voce che c'è, ricontrollati come al primo salvataggio; le
+     * righe mai toccate del foglio scritto a mano non contano, e senza consenso o con una voce non sua non si scrive.
+     */
+    @Test
+    @DisplayName("aggiungere a una voce: le righe vuote non contano, il cancello e la voce dell'atleta decidono")
+    @SuppressWarnings("unchecked")
+    void valuesAreAddedToAnEntry() {
+        java.util.UUID report = java.util.UUID.randomUUID();
+        when(labs.saveUnderConsent(ATHLETE, NOW)).thenReturn(true);
+        when(labs.append(eq(report), eq(ATHLETE), anyList(), anyList())).thenReturn(true);
+        LabService.Saved saved = service.add(ATHLETE, report, List.of(
+                row("", "", "Ferritina", "31", "30", "400", false),
+                LabService.Row.empty(), LabService.Row.empty()), NOW);
+        assertThat(saved.errorKey()).isNull();
+        ArgumentCaptor<List<LabLine>> lines = ArgumentCaptor.forClass(List.class);
+        verify(labs).append(eq(report), eq(ATHLETE), anyList(), lines.capture());
+        assertThat(lines.getValue()).extracting(LabLine::key).containsExactly("ferritin");
+
+        assertThat(service.add(ATHLETE, report, List.of(LabService.Row.empty()), NOW).errorKey())
+                .as("tutte vuote: niente da aggiungere").isEqualTo("labs.save.error.none");
+
+        java.util.UUID theirs = java.util.UUID.randomUUID();
+        when(labs.append(eq(theirs), eq(ATHLETE), anyList(), anyList())).thenReturn(false);
+        assertThat(service.add(ATHLETE, theirs, List.of(row("", "", "Ferritina", "31", "", "", false)), NOW)
+                .errorKey()).isEqualTo("labs.report.missing");
+
+        when(labs.saveUnderConsent(ATHLETE, NOW)).thenReturn(false);
+        assertThat(service.add(ATHLETE, report, List.of(row("", "", "Ferritina", "31", "", "", false)), NOW)
+                .errorKey()).isEqualTo("labs.consent.missing");
+    }
+
+    @Test
+    @DisplayName("il foglio scritto a mano: tre righe vuote, una in più a ogni tocco, fino al tetto")
+    void theHandWrittenSheetGrows() {
+        java.util.UUID report = java.util.UUID.randomUUID();
+        LabService.Sheet sheet = LabService.Sheet.blank(report);
+        assertThat(sheet.rows()).hasSize(3).allMatch(LabService.Row::untouched);
+        assertThat(sheet.adds()).isTrue();
+        assertThat(sheet.withOneMoreRow().rows()).hasSize(4);
+        LabService.Sheet full = new LabService.Sheet("", "", "", java.util.Collections.nCopies(
+                LabService.Sheet.MOST_ROWS, LabService.Row.empty()), 0, report);
+        assertThat(full.withOneMoreRow().rows()).hasSize(LabService.Sheet.MOST_ROWS);
+        assertThat(new LabService.Row("", "", "Ferritina sierica", "", "", "", "", false).resolvedKey())
+                .isEqualTo("ferritin");
+    }
+
     @Test
     @DisplayName("il nome di una voce si cambia dalla sua pagina; vuoto no")
     void aNameIsChanged() {

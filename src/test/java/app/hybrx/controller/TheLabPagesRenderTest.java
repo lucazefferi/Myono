@@ -106,7 +106,7 @@ class TheLabPagesRenderTest {
     void theCheckSheetRenders() {
         var sheet = new LabService.Sheet("Analisi del 21/10/2026", "2026-10-21", "Analisi Verona", List.of(
                 new LabService.Row("ferritin", "Ferritina", "Ferritina", "28", "ng/mL", "30", "400", false),
-                new LabService.Row("", "Emoglobina", "Emoglobina", "14,2", "g/dL", "13,5", "17,5", true)), 2);
+                new LabService.Row("", "Emoglobina", "Emoglobina", "14,2", "g/dL", "13,5", "17,5", true)), 2, null);
         String html = page("controlla", model -> {
             model.setVariable("labSheet", sheet);
             model.setVariable("labSaveError", "labs.save.error.value");
@@ -173,6 +173,58 @@ class TheLabPagesRenderTest {
                 .contains("Min 30 · Max 400 · basso")
                 .contains("href=\"/analisi/referto/" + REPORT + "\"")
                 .doesNotContain("convertiti").doesNotContain("Sulla curva");
+    }
+
+    private static LabService.Report autumn() {
+        return new LabService.Report(new LabReportRow(REPORT, "Check-up autunno", DAY, "Analisi Verona", 1, 1),
+                List.of(new LabService.Group(LabAnalyte.Category.IRON,
+                        List.of(reading("ferritin", "Ferritina", "28", "ng/mL", "30", "400", DAY)))));
+    }
+
+    /**
+     * «+ Integra referto» (25/10, Luca: «inserire a mano o con immagine nuovi referti afferenti allo stesso referto
+     * generale»): il comando sotto la data, e il foglio con le due strade.
+     */
+    @Test
+    @DisplayName("la voce ha «+ Integra referto», e il suo foglio legge le foto o porta a scrivere a mano")
+    void anEntryCanBeAddedTo() {
+        String html = TheConsentsPageTest.render("labs/report", Set.of("main"), model -> {
+            model.setVariable("report", autumn());
+            model.setVariable("openSheet", "integra");
+            model.setVariable("labScanAvailable", true);
+            model.setVariable("labMaxPages", LabVisionService.MAX_PAGES);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+        assertThat(html).contains("href=\"/analisi/referto/" + REPORT + "?integra=true#integra\"")
+                .contains(">Integra referto<");
+        String sheet = html.substring(html.indexOf("id=\"integra\""));
+        assertThat(sheet).contains("open=\"open\"").contains("Integra il referto")
+                .contains("action=\"/analisi/referto/" + REPORT + "/leggi\"").contains("name=\"photo\"")
+                .contains("data-photo-watch").contains("Leggi le foto")
+                .contains("href=\"/analisi/referto/" + REPORT + "?amano=true#controlla\"").contains("Scrivi a mano");
+    }
+
+    @Test
+    @DisplayName("il foglio per aggiungere: niente nome né data, dice cosa sostituisce, e a mano ha «+ Un altro esame»")
+    void theAddingSheetRenders() {
+        var sheet = new LabService.Sheet("", "", "", List.of(
+                new LabService.Row("", "", "Ferritina", "31", "ng/mL", "30", "400", false),
+                LabService.Row.empty()), 0, REPORT);
+        String html = TheConsentsPageTest.render("labs/report", Set.of("main"), model -> {
+            model.setVariable("report", autumn());
+            model.setVariable("openSheet", "controlla");
+            model.setVariable("labSheet", sheet);
+            model.setVariable("labScanAvailable", true);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+        String check = html.substring(html.indexOf("id=\"controlla\""));
+        assertThat(check).contains("open=\"open\"").contains("Aggiungi a «Check-up autunno»")
+                .contains("action=\"/analisi/referto/" + REPORT + "/integra\"")
+                .contains("Un esame che c’è già viene sostituito")
+                .as("la ferritina c'è già nella voce").contains("Sostituisce 28 ng/mL")
+                .doesNotContain("name=\"reportName\"").doesNotContain("name=\"takenOn\"")
+                .contains("formaction=\"/analisi/referto/" + REPORT + "/riga\"").contains("+ Un altro esame");
+        assertThat(check.split("name=\"value\"", -1)).as("due righe").hasSize(3);
     }
 
     /**

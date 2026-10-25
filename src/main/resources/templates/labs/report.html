@@ -30,6 +30,16 @@
     <div class="alert alert-success" role="status" th:if="${labSaved}" data-arrive-here
          th:text="#{labs.saved(${labSaved})}">Saved: 8 values.</div>
     <div class="alert alert-success" role="status" th:if="${labRenamed}" th:text="#{labs.report.renamed}">Renamed.</div>
+    <div class="alert alert-success" role="status" th:if="${labAdded != null}" data-arrive-here
+         th:text="#{labs.report.added(${labAdded})}">Added: 3 values.</div>
+
+    <!--/* «+ Integra referto» (25/10, Luca, sotto alla data: «permette di inserire a mano o con immagine nuovi referti
+         afferenti allo stesso referto generale»): apre il foglio con le due strade. Un collegamento a ?integra, che lo
+         apre anche senza script. */-->
+    <a class="btn btn-secondary lab-add" th:href="@{/analisi/referto/{id}(id=${head.id()},integra=true)} + '#integra'"
+       data-sheet-open="integra">
+        <span th:replace="~{fragments/icons :: icon('plus')}"></span><span th:text="#{labs.report.add}">Add to the report</span>
+    </a>
 
     <th:block th:each="group : ${report.groups()}">
         <h2 class="lab-group" th:text="#{${'labs.category.' + group.category().id()}}">Iron</h2>
@@ -61,6 +71,60 @@
                          data-confirm-no=#{confirm.cancel}"
                 th:text="#{labs.report.delete}">Delete the report</button>
     </form>
+
+    <!--/*
+      «Integra il referto»: le due strade. Le foto si leggono come al primo caricamento (LabController.readMore), e quello
+      che è stato letto torna in «Controlla i valori» di questa voce; «Scrivi a mano» apre lo stesso foglio con tre righe
+      vuote (?amano). Senza la lettura delle foto, resta solo la seconda.
+    */-->
+    <dialog class="checkin-dialog" id="integra"
+            th:with="apre=${openSheet == 'integra'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'integra' : null, aria-label=#{labs.report.add.title}">
+        <form class="checkin-form" method="post" enctype="multipart/form-data"
+              th:action="@{'/analisi/referto/' + ${head.id()} + '/leggi'}"
+              th:hx-post="@{'/analisi/referto/' + ${head.id()} + '/leggi'}" hx-encoding="multipart/form-data" hx-swap="none"
+              hx-indicator="#integra-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${head.name()}">Autumn check-up</p>
+                    <h2 th:text="#{labs.report.add.title}">Add to the report</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{'/analisi/referto/' + ${head.id()}}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <div id="integra-error" data-photo-lost-here></div>
+                <th:block th:if="${labScanError}">
+                    <p class="alert alert-error" data-arrive-here th:text="#{${labScanError}}">That did not work.</p>
+                    <p class="alert alert-error" th:text="#{labs.scan.photoAgain}">Choose the photos again.</p>
+                </th:block>
+                <p class="muted diet-lead" th:text="#{labs.report.add.lead}">Add the missing values to this entry.</p>
+                <th:block th:if="${labScanAvailable}">
+                    <label class="btn btn-secondary" for="integra-photo" th:text="#{labs.scan.choose}">Choose the photos</label>
+                    <input type="file" id="integra-photo" name="photo" accept="image/*" multiple hidden>
+                    <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                    <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
+                    <p class="magic-fill-status waiting-wrap htmx-indicator" id="integra-wait">
+                        <th:block th:replace="~{fragments/waiting :: wait('wok', #{labs.scan.waiting})}"></th:block>
+                    </p>
+                    <button class="btn btn-primary lab-add-read" type="submit" th:text="#{labs.report.add.photo}">Read the photos</button>
+                    <p class="muted lab-add-or" th:text="#{labs.report.add.or}">or</p>
+                </th:block>
+                <a class="btn btn-secondary lab-add-manual"
+                   th:href="@{/analisi/referto/{id}(id=${head.id()},amano=true)} + '#controlla'"
+                   th:text="#{labs.report.add.manual}">Type them in</a>
+                <p class="muted diet-scan-privacy" th:if="${labScanAvailable}" th:text="#{labs.scan.privacy}">
+                    The photos are read once and are not kept.</p>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* «Controlla i valori» per i valori da aggiungere: fragments/lab-check.html. */-->
+    <th:block th:replace="~{fragments/lab-check :: sheet}"></th:block>
 
     <!--/* Il nome della voce, nel suo foglio: vuoto torna qui con la frase (LabController.rename). */-->
     <dialog class="checkin-dialog" id="rinomina"

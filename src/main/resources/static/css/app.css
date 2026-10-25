@@ -18732,6 +18732,20 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
    minmax(0, 1fr), o una parola lunga allarga la colonna oltre il foglio (src/main/resources/static/CLAUDE.md). */
 .lab-check-intro { margin: 0 0 10px; }
 .lab-review-title { margin-bottom: 10px; }
+/* «+ Integra referto» sotto alla data della voce, e il suo foglio: le due strade una sotto l'altra, larghe come il foglio. */
+.lab-add { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 6px; }
+.lab-add .ico { width: 18px; height: 18px; }
+.lab-add-read,
+.lab-add-manual { width: 100%; margin-top: 10px; }
+.lab-add-or { margin: 12px 0 0; text-align: center; }
+.lab-one-more { width: 100%; margin-top: 12px; }
+.lab-review-replaces {
+  grid-column: 1 / -1;
+  margin: -2px 0 0;
+  font-size: 12.5px;
+  /* L'unità come la scrive il laboratorio: in maiuscolo «µmol/L» si legge «ΜMOL/L». */
+  color: var(--accent-text);
+}
 /* «Elimina il referto», in fondo alla pagina della voce: largo come le carte, staccato dall'ultima. */
 .lab-delete { margin: 22px 0 0; }
 .lab-delete .btn { width: 100%; }

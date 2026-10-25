@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--
+  Il foglio «Controlla i valori» delle analisi (25/10), un frammento solo per le due pagine che lo aprono: «Le tue analisi»
+  (una voce nuova) e la pagina di una voce («+ Integra referto»). Senza parametri: legge labSheet, labSaveError, labToday e,
+  sulla pagina di una voce, report.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="sheet">
+    <!--/*
+      ---------- controlla ----------
+
+      Quello che il modello ha letto, o le righe vuote da scrivere a mano, campo per campo. La X di una riga è una casella
+      (drop, con l'indice della riga):
+      spuntata, la riga si spegne e il server non la salva - senza script, e tornando indietro con un tocco. Nascosti,
+      la chiave che il modello ha scelto e il nome che aveva letto: il server tiene la chiave solo se il nome è ancora
+      quello (LabService.save). I campi numerici sono testo con la tastiera dei numeri: «14,2» e «14.2» valgono tutti e due.
+
+      Due usi (25/10): per una voce nuova (la pagina «Le tue analisi»: nome, data e laboratorio in cima, si salva su
+      /analisi), e per «+ Integra referto» (la pagina della voce, labSheet.adds(): niente nome né data, che restano quelli
+      della voce; si salva su /analisi/referto/{id}/integra, e una riga dice quale valore della voce sostituisce). Scritto a
+      mano (letti zero), il foglio ha «+ Un altro esame», un bottone del modulo che torna con una riga vuota in più.
+    */-->
+    <dialog class="checkin-dialog" id="controlla" th:if="${labSheet}"
+            th:with="apre=${openSheet == 'controlla'}, adds=${labSheet.adds()},
+                     back=${labSheet.adds()} ? '/analisi/referto/' + ${labSheet.reportId()} : '/analisi'"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'controlla' : null, aria-label=#{labs.check.title}">
+        <form class="checkin-form" method="post"
+              th:action="${adds} ? @{'/analisi/referto/' + ${labSheet.reportId()} + '/integra'} : @{/analisi}">
+            <input type="hidden" name="letti" th:value="${labSheet.read()}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${adds} ? #{labs.check.addingTo(${report.head().name()})}
+                                                : #{labs.check.eyebrow(${labSheet.read()})}">Read from the photo · 8 values</p>
+                    <h2 th:text="#{labs.check.title}">Check the values</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{${back}}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alert alert-error" data-arrive-here th:if="${labSaveError}" th:text="#{${labSaveError}}">
+                    A value is not a number.</p>
+                <p class="muted lab-check-intro" th:text="${adds} ? #{labs.check.addingIntro} : #{labs.check.intro}">
+                    Correct what is wrong.</p>
+                <!--/* Il nome della voce: proposto («Analisi del» e la data), e l'atleta lo cambia se vuole. */-->
+                <th:block th:unless="${adds}">
+                <label class="lab-review-title"><span th:text="#{labs.check.reportName}">Name</span>
+                    <input type="text" name="reportName" required th:value="${labSheet.name()}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_REPORT_NAME}"></label>
+                <div class="lab-review-meta">
+                    <label><span th:text="#{labs.check.date}">Date of the sample</span>
+                        <input type="date" name="takenOn" required th:value="${labSheet.takenOn()}" th:max="${labToday}"></label>
+                    <label><span th:text="#{labs.check.lab}">Laboratory</span>
+                        <input type="text" name="lab" th:value="${labSheet.lab()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
+                </div>
+                </th:block>
+                <div class="lab-review-row" th:each="row, at : ${labSheet.rows()}"
+                     th:with="line=${row.asLine()}, flag=${line.flag()}">
+                    <input type="hidden" name="key" th:value="${row.key()}">
+                    <input type="hidden" name="read" th:value="${row.read()}">
+                    <label class="lab-review-name"><span th:text="#{labs.check.name}">Test</span>
+                        <input type="text" name="name" th:value="${row.name()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NAME}"></label>
+                    <label><span th:text="#{labs.check.value}">Value</span>
+                        <input type="text" name="value" inputmode="decimal" th:value="${row.value()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <label><span th:text="#{labs.check.unit}">Unit</span>
+                        <input type="text" name="unit" th:value="${row.unit()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_UNIT}"></label>
+                    <label class="orb-x lab-drop" th:title="#{labs.check.drop}">
+                        <input type="checkbox" name="drop" th:value="${at.index}" th:checked="${row.dropped()}"
+                               th:attr="aria-label=#{labs.check.drop}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </label>
+                    <!--/* Il riferimento in due campi, come lo scrive il referto: tutti e due, uno solo («< 200»), o nessuno. */-->
+                    <label class="lab-review-range"><span th:text="#{labs.check.low}">Range from</span>
+                        <input type="text" name="low" inputmode="decimal" th:value="${row.low()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <label class="lab-review-range"><span th:text="#{labs.check.high}">to</span>
+                        <input type="text" name="high" inputmode="decimal" th:value="${row.high()}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NUMBER}"></label>
+                    <p class="lab-review-ref" th:if="${flag.out()}" th:text="#{labs.check.out}">Outside the range</p>
+                    <!--/* th:if prima di th:with sullo stesso elemento: la voce si guarda solo quando c'è. */-->
+                    <th:block th:if="${adds}" th:with="was=${report.existing(row.resolvedKey())}">
+                        <p class="lab-review-replaces" th:if="${was != null}"
+                           th:text="#{labs.check.replaces(${was.line().valueLabel(#locale)}, ${was.line().unit() ?: ''})}">Replaces 28 ng/mL</p>
+                    </th:block>
+                </div>
+                <!--/* Scritto a mano: una riga in più, con quello già scritto. Un bottone del modulo, senza script. */-->
+                <button class="btn btn-secondary lab-one-more" type="submit" formnovalidate
+                        th:if="${adds and labSheet.read() == 0}"
+                        th:formaction="@{'/analisi/referto/' + ${labSheet.reportId()} + '/riga'}"
+                        th:text="#{labs.check.oneMore}">+ One more test</button>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.check.save}">Save the results</button>
+            </div>
+        </form>
+    </dialog>
+</th:block>
+</body>
+</html>

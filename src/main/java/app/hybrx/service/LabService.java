@@ -59,9 +59,28 @@ public class LabService {
                     LabLine.label(line.refHigh(), locale), false);
         }
 
+        /** Una riga vuota, da scrivere a mano («+ Integra referto», «Scrivi a mano»). */
+        public static Row empty() {
+            return new Row("", "", "", "", "", "", "", false);
+        }
+
         /** La riga come numeri, perché il foglio dica il riferimento e se il valore ci cade fuori. */
         public LabLine asLine() {
             return new LabLine(key, name, LabLine.parse(value), unit, LabLine.parse(low), LabLine.parse(high));
+        }
+
+        /**
+         * La chiave che il server darà a questa riga ({@link LabService#keyOf}), perché il foglio dica quale valore della
+         * voce sostituisce; vuota per una riga senza nome.
+         */
+        public String resolvedKey() {
+            String clean = name == null ? "" : name.strip();
+            return keyOf(clean, clean.equals(read == null ? "" : read.strip()) ? key : "");
+        }
+
+        /** Una riga che l'atleta non ha toccato: tutta vuota. Non si salva e non si rifiuta. */
+        public boolean untouched() {
+            return blank(name) && blank(value) && blank(unit) && blank(low) && blank(high);
         }
     }
 
@@ -70,10 +89,39 @@ public class LabService {
      * server l'ha rifiutato. Testo, perché torna nei campi com'era.
      *
      * @param name il nome della voce: quello proposto («Analisi del» e la data), o quello scritto
-     * @param read quanti valori il modello aveva letto, per la riga sopra al titolo
+     * @param read quanti valori il modello aveva letto, per la riga sopra al titolo; zero per un foglio scritto a mano
+     * @param reportId la voce a cui si aggiungono i valori («+ Integra referto»); nullo per una voce nuova
      */
-    public record Sheet(String name, String takenOn, String lab, List<Row> rows, int read)
+    public record Sheet(String name, String takenOn, String lab, List<Row> rows, int read, UUID reportId)
             implements java.io.Serializable {
+
+        /** Quante righe al più nel foglio scritto a mano: quante ne tiene un referto. */
+        public static final int MOST_ROWS = MAX_VALUES;
+
+        /** Il foglio scritto a mano per una voce che c'è: tre righe vuote, e «+ Un altro esame» ne aggiunge. */
+        public static Sheet blank(UUID reportId) {
+            return new Sheet("", "", "", List.of(Row.empty(), Row.empty(), Row.empty()), 0, reportId);
+        }
+
+        /** Lo stesso foglio con una riga vuota in più in fondo, fino al tetto. */
+        public Sheet withOneMoreRow() {
+            if (rows.size() >= MOST_ROWS) {
+                return this;
+            }
+            List<Row> more = new ArrayList<>(rows);
+            more.add(Row.empty());
+            return new Sheet(name, takenOn, lab, List.copyOf(more), read, reportId);
+        }
+
+        /** Quante righe si salverebbero: quelle non tolte e non vuote, per «Salvati: N valori». */
+        public long kept() {
+            return rows.stream().filter(row -> !row.dropped() && !row.untouched()).count();
+        }
+
+        /** Se il foglio aggiunge valori a una voce che c'è, invece di crearne una. */
+        public boolean adds() {
+            return reportId != null;
+        }
 
         /**
          * Il foglio di una lettura: la data del referto, o oggi se il foglio non la dice, e il nome proposto, che
@@ -83,7 +131,13 @@ public class LabService {
                 java.util.Locale locale) {
             return new Sheet(proposedName, (draft.takenOn() == null ? today : draft.takenOn()).toString(),
                     draft.lab() == null ? "" : draft.lab(),
-                    draft.lines().stream().map(line -> Row.of(line, locale)).toList(), draft.lines().size());
+                    draft.lines().stream().map(line -> Row.of(line, locale)).toList(), draft.lines().size(), null);
+        }
+
+        /** Il foglio di una lettura che si aggiunge a una voce: nome, data e laboratorio restano quelli della voce. */
+        public static Sheet adding(app.hybrx.dto.LabDraft draft, UUID reportId, java.util.Locale locale) {
+            return new Sheet("", "", "", draft.lines().stream().map(line -> Row.of(line, locale)).toList(),
+                    draft.lines().size(), reportId);
         }
     }
 
@@ -101,6 +155,18 @@ public class LabService {
 
     /** La pagina di un referto: la sua testata e i suoi valori per gruppo. */
     public record Report(LabReportRow head, List<Group> groups) {
+
+        /**
+         * Il valore che la voce ha già per questo esame, o nullo: il foglio di «+ Integra referto» dice sulla riga quale
+         * valore sostituisce.
+         */
+        public LabReading existing(String key) {
+            if (key == null || key.isEmpty()) {
+                return null;
+            }
+            return groups.stream().flatMap(group -> group.readings().stream())
+                    .filter(reading -> key.equals(reading.line().key())).findFirst().orElse(null);
+        }
     }
 
     /** Un salvataggio: il referto nuovo, o la chiave del messaggio che dice cosa correggere. */
@@ -174,39 +240,11 @@ public class LabService {
         if (errorKey != null) {
             return Saved.refused(errorKey);
         }
-        List<LabLine> lines = new ArrayList<>();
-        for (Row row : rows == null ? List.<Row>of() : rows) {
-            if (row.dropped()) {
-                continue;
-            }
-            String test = TextLimits.clip(TextLimits.oneLine(row.name()), TextLimits.LAB_NAME);
-            if (test == null || test.isBlank()) {
-                return Saved.refused("labs.save.error.name");
-            }
-            BigDecimal value = LabLine.parse(row.value());
-            if (value == null) {
-                return Saved.refused("labs.save.error.value");
-            }
-            BigDecimal low = LabLine.parse(row.low());
-            BigDecimal high = LabLine.parse(row.high());
-            if ((low == null && !blank(row.low())) || (high == null && !blank(row.high()))
-                    || (low != null && high != null && low.compareTo(high) > 0)) {
-                return Saved.refused("labs.save.error.range");
-            }
-            String read = row.read() == null ? "" : row.read().strip();
-            String key = keyOf(test, read.equals(test) ? row.key() : "");
-            if (key.isEmpty()) {
-                return Saved.refused("labs.save.error.name");
-            }
-            String unit = TextLimits.clip(TextLimits.oneLine(row.unit()), TextLimits.LAB_UNIT);
-            lines.add(new LabLine(key, test, value, blank(unit) ? null : unit, low, high));
+        Lines checked = linesOf(rows);
+        if (checked.errorKey() != null) {
+            return Saved.refused(checked.errorKey());
         }
-        if (lines.isEmpty()) {
-            return Saved.refused("labs.save.error.none");
-        }
-        if (lines.size() > MAX_VALUES) {
-            return Saved.refused("labs.save.error.tooMany");
-        }
+        List<LabLine> lines = checked.lines();
         if (!labs.saveUnderConsent(userId, when)) {
             return Saved.refused("labs.consent.missing");
         }
@@ -215,6 +253,73 @@ public class LabService {
         labs.insert(reportId, userId, nameOf(name), day(takenOn), blank(place) ? null : place,
                 lines.stream().map(line -> ids.newId()).toList(), lines);
         log.info("Saved {} lab value(s) for user {}", lines.size(), userId);
+        return new Saved(reportId, null);
+    }
+
+    /** Le righe del foglio come valori, o la chiave del messaggio che dice cosa correggere. */
+    private record Lines(List<LabLine> lines, String errorKey) {
+    }
+
+    /**
+     * Le righe del foglio, ricontrollate: quelle tolte con la X e quelle mai toccate (tutte vuote) non contano, ogni
+     * numero si rilegge, la chiave la decide il server. Al più {@link #MAX_VALUES}.
+     */
+    private static Lines linesOf(List<Row> rows) {
+        List<LabLine> lines = new ArrayList<>();
+        for (Row row : rows == null ? List.<Row>of() : rows) {
+            if (row.dropped() || row.untouched()) {
+                continue;
+            }
+            String test = TextLimits.clip(TextLimits.oneLine(row.name()), TextLimits.LAB_NAME);
+            if (test == null || test.isBlank()) {
+                return new Lines(null, "labs.save.error.name");
+            }
+            BigDecimal value = LabLine.parse(row.value());
+            if (value == null) {
+                return new Lines(null, "labs.save.error.value");
+            }
+            BigDecimal low = LabLine.parse(row.low());
+            BigDecimal high = LabLine.parse(row.high());
+            if ((low == null && !blank(row.low())) || (high == null && !blank(row.high()))
+                    || (low != null && high != null && low.compareTo(high) > 0)) {
+                return new Lines(null, "labs.save.error.range");
+            }
+            String read = row.read() == null ? "" : row.read().strip();
+            String key = keyOf(test, read.equals(test) ? row.key() : "");
+            if (key.isEmpty()) {
+                return new Lines(null, "labs.save.error.name");
+            }
+            String unit = TextLimits.clip(TextLimits.oneLine(row.unit()), TextLimits.LAB_UNIT);
+            lines.add(new LabLine(key, test, value, blank(unit) ? null : unit, low, high));
+        }
+        if (lines.isEmpty()) {
+            return new Lines(null, "labs.save.error.none");
+        }
+        if (lines.size() > MAX_VALUES) {
+            return new Lines(null, "labs.save.error.tooMany");
+        }
+        return new Lines(lines, null);
+    }
+
+    /**
+     * Aggiunge valori a una voce che c'è («+ Integra referto», 25/10): letti da una foto o scritti a mano, ricontrollati
+     * come al primo salvataggio. Un esame che la voce ha già è sostituito ({@link LabRepository#append}); nome, data e
+     * laboratorio restano quelli della voce.
+     */
+    @Transactional
+    public Saved add(UUID userId, UUID reportId, List<Row> rows, Instant when) {
+        Lines checked = linesOf(rows);
+        if (checked.errorKey() != null) {
+            return Saved.refused(checked.errorKey());
+        }
+        if (!labs.saveUnderConsent(userId, when)) {
+            return Saved.refused("labs.consent.missing");
+        }
+        List<LabLine> lines = checked.lines();
+        if (!labs.append(reportId, userId, lines.stream().map(line -> ids.newId()).toList(), lines)) {
+            return Saved.refused("labs.report.missing");
+        }
+        log.info("Added {} lab value(s) to a report of user {}", lines.size(), userId);
         return new Saved(reportId, null);
     }
 

@@ -97,7 +97,11 @@ public class LabController {
 
     /**
      * La pagina di una voce: il nome, la data, il laboratorio e i valori per gruppo, ognuno con minimo e massimo. Un id
-     * che non è di questo atleta, o non è un id, è un 404. {@code ?rinomina} apre il foglio del nome.
+     * che non è di questo atleta, o non è un id, è un 404.
+     *
+     * <p>I fogli, uno alla volta: quello dei valori da aggiungere (letti o rifiutati, dal flash), poi {@code ?amano}
+     * (lo stesso foglio con tre righe vuote), poi «+ Integra referto» ({@code ?integra}, o una lettura rifiutata), poi
+     * {@code ?rinomina}.
      */
     @GetMapping("/analisi/referto/{id}")
     public String report(@PathVariable("id") String id, @RequestParam Map<String, String> asked, Model model) {
@@ -105,9 +109,103 @@ public class LabController {
         LabService.Report report = (reportId == null ? java.util.Optional.<LabService.Report>empty()
                 : labs.report(currentUser.get().id(), reportId)).orElseThrow(() -> new NotFoundException("referto"));
         model.addAttribute("report", report);
-        model.addAttribute("openSheet",
-                model.getAttribute("labRenameError") != null || asked.containsKey("rinomina") ? "rinomina" : null);
+        model.addAttribute("labScanAvailable", reader.isAvailable());
+        model.addAttribute("labMaxPages", LabVisionService.MAX_PAGES);
+        // Un foglio arrivato dal flash è di questa voce solo se lo dice: uno di un'altra pagina non si apre qui.
+        Object sheet = model.getAttribute("labSheet");
+        if (sheet instanceof LabService.Sheet carried && !reportId.equals(carried.reportId())) {
+            model.addAttribute("labSheet", null);
+        }
+        if (model.getAttribute("labSheet") == null && asked.containsKey("amano")) {
+            model.addAttribute("labSheet", LabService.Sheet.blank(reportId));
+        }
+        String open = null;
+        if (model.getAttribute("labSheet") != null) {
+            open = "controlla";
+        } else if (model.getAttribute("labScanError") != null || asked.containsKey("integra")) {
+            open = "integra";
+        } else if (model.getAttribute("labRenameError") != null || asked.containsKey("rinomina")) {
+            open = "rinomina";
+        }
+        model.addAttribute("openSheet", open);
         return "labs/report";
+    }
+
+    /**
+     * «+ Integra referto» con le foto (25/10): la lettura di sempre, e quello che ha letto torna nel foglio di controllo
+     * di questa voce. La voce c'è, quindi il consenso c'è (ritirarlo cancella le voci): senza, non si legge.
+     */
+    @PostMapping("/analisi/referto/{id}/leggi")
+    public String readMore(@PathVariable("id") String id,
+            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
+        UUID reportId = mineOrNotFound(id);
+        String back = "/analisi/referto/" + reportId;
+        UUID userId = currentUser.get().id();
+        String view;
+        if (!labs.consentToRead(userId, false, Instant.now())) {
+            view = refusedMore("labs.consent.missing", back, redirect);
+        } else if (photoLimit.blocks(userId, photos)) {
+            view = refusedMore("photo.error.tooMany", back, redirect);
+        } else {
+            PhotoIntake.Taken taken = intake.from(photos);
+            LabVisionService.Read read = taken.refused() ? null : reader.read(userId, taken.images());
+            if (taken.refused()) {
+                view = refusedMore(taken.errorKey(), back, redirect);
+            } else if (read.errorKey() != null) {
+                view = refusedMore(read.errorKey(), back, redirect);
+            } else {
+                redirect.addFlashAttribute("labSheet",
+                        LabService.Sheet.adding(read.draft(), reportId, LocaleContextHolder.getLocale()));
+                view = "redirect:" + back + "?controlla#controlla";
+            }
+        }
+        return HtmxRedirect.answer(view, redirect, request, response);
+    }
+
+    /** Aggiunge alla voce i valori confermati, letti o scritti a mano; un esame che c'era è sostituito. */
+    @PostMapping("/analisi/referto/{id}/integra")
+    public String add(@PathVariable("id") String id, @RequestParam MultiValueMap<String, String> form,
+            RedirectAttributes redirect) {
+        UUID reportId = mineOrNotFound(id);
+        List<LabService.Row> rows = rowsOf(form);
+        LabService.Sheet sheet = new LabService.Sheet("", "", "", rows, readCount(form), reportId);
+        LabService.Saved saved = labs.add(currentUser.get().id(), reportId, rows, Instant.now());
+        if (saved.errorKey() != null) {
+            redirect.addFlashAttribute("labSaveError", saved.errorKey());
+            redirect.addFlashAttribute("labSheet", sheet);
+            return "redirect:/analisi/referto/" + reportId + "?controlla#controlla";
+        }
+        redirect.addFlashAttribute("labAdded", sheet.kept());
+        return "redirect:/analisi/referto/" + reportId;
+    }
+
+    /**
+     * «+ Un altro esame» nel foglio scritto a mano: il foglio torna con quello che era stato scritto e una riga vuota in
+     * più. Senza script: è un bottone del modulo stesso, e niente si salva.
+     */
+    @PostMapping("/analisi/referto/{id}/riga")
+    public String oneMoreRow(@PathVariable("id") String id, @RequestParam MultiValueMap<String, String> form,
+            RedirectAttributes redirect) {
+        UUID reportId = mineOrNotFound(id);
+        redirect.addFlashAttribute("labSheet",
+                new LabService.Sheet("", "", "", rowsOf(form), readCount(form), reportId).withOneMoreRow());
+        return "redirect:/analisi/referto/" + reportId + "?controlla#controlla";
+    }
+
+    /** Una voce di questo atleta, o un 404: un id non suo non apre, non legge e non scrive niente. */
+    private UUID mineOrNotFound(String id) {
+        UUID reportId = idOf(id);
+        if (reportId == null || labs.report(currentUser.get().id(), reportId).isEmpty()) {
+            throw new NotFoundException("referto");
+        }
+        return reportId;
+    }
+
+    /** Una lettura per «+ Integra referto» che non è andata: torna nel suo foglio, con la frase. */
+    private static String refusedMore(String errorKey, String back, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("labScanError", errorKey);
+        return "redirect:" + back + "?integra#integra";
     }
 
     /** Il nome nuovo di una voce. Vuoto torna nel foglio con la frase; un id non suo non cambia niente. */
@@ -181,11 +279,11 @@ public class LabController {
         if (saved.errorKey() != null) {
             redirect.addFlashAttribute("labSaveError", saved.errorKey());
             redirect.addFlashAttribute("labSheet", new LabService.Sheet(name == null ? "" : name,
-                    takenOn == null ? "" : takenOn, lab == null ? "" : lab, rows, readCount(form)));
+                    takenOn == null ? "" : takenOn, lab == null ? "" : lab, rows, readCount(form), null));
             return "redirect:/analisi?controlla#controlla";
         }
         // Si arriva sulla voce appena nata: è lì che si vede quello che è stato salvato.
-        redirect.addFlashAttribute("labSaved", rows.stream().filter(row -> !row.dropped()).count());
+        redirect.addFlashAttribute("labSaved", rows.stream().filter(row -> !row.dropped() && !row.untouched()).count());
         return "redirect:/analisi/referto/" + saved.reportId();
     }
 

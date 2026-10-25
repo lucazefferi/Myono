@@ -100,6 +100,37 @@ public class LabRepository {
             List<UUID> ids, List<LabLine> lines) {
         jdbc.update("INSERT INTO lab_reports (id, user_id, name, taken_on, lab) VALUES (?, ?, ?, ?, ?)",
                 reportId, userId, name, Date.valueOf(takenOn), lab);
+        insertValues(reportId, userId, ids, lines);
+    }
+
+    /**
+     * Valori nuovi in una voce che c'è già (25/10, «+ Integra referto»): un esame che la voce ha già è sostituito da
+     * quello nuovo - un referto ha un valore per esame, e il grafico non riceve due punti nello stesso giorno. Tre
+     * istruzioni, quale che sia il numero dei valori, e ognuna nomina l'atleta.
+     *
+     * @return falso per una voce che non è di questo atleta: non si scrive niente
+     */
+    public boolean append(UUID reportId, UUID userId, List<UUID> ids, List<LabLine> lines) {
+        // La riga della voce sotto lucchetto: un «Elimina il referto» nello stesso istante aspetta, o è già passato.
+        boolean mine = !jdbc.queryForList("SELECT id FROM lab_reports WHERE user_id = ? AND id = ? FOR UPDATE",
+                UUID.class, userId, reportId).isEmpty();
+        if (!mine) {
+            return false;
+        }
+        jdbc.update(con -> {
+            var statement = con.prepareStatement(
+                    "DELETE FROM lab_values WHERE user_id = ? AND report_id = ? AND analyte = ANY(?::varchar[])");
+            statement.setObject(1, userId);
+            statement.setObject(2, reportId);
+            statement.setArray(3, con.createArrayOf("varchar", lines.stream().map(LabLine::key).toArray()));
+            return statement;
+        });
+        insertValues(reportId, userId, ids, lines);
+        return true;
+    }
+
+    /** I valori di una voce, in un'istruzione sola con gli array. */
+    private void insertValues(UUID reportId, UUID userId, List<UUID> ids, List<LabLine> lines) {
         jdbc.update(con -> {
             var statement = con.prepareStatement("""
                     INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high)
