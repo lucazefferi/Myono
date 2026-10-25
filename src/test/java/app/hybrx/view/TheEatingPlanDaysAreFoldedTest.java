@@ -99,4 +99,28 @@ class TheEatingPlanDaysAreFoldedTest {
         assertThat(empty).containsPattern("<section class=\"card diet-professional\" id=\"scheda-alimentare\"");
         assertThat(empty.split("id=\"scheda-alimentare\"", -1)).as("una volta sola").hasSize(2);
     }
+
+    /**
+     * «Modifica» di un pasto è la penna (25/10, Luca, con la cattura: <i>«Togli scritta modifica e metti icona penna»</i>):
+     * la tessera da 27 con il segno da 17 di ogni penna, in alto a destra del pasto, sulla riga del nome. La parola resta
+     * nel sommario a corpo zero, per chi legge con lo schermo; la freccina della piega non c'è più.
+     */
+    @Test
+    @DisplayName("«Modifica» è una penna da 27 in alto a destra del pasto, senza parola a vista")
+    void theEditIsAPen() throws java.io.IOException {
+        BodyPages.Diet diet = new BodyPages.Diet();
+        when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
+        String fold = TemplatePages.element(page, "<details class=\"diet-edit\"");
+        String summary = fold.substring(fold.indexOf("<summary"), fold.indexOf("</summary>"));
+        assertThat(summary).contains("class=\"diet-edit-pen\"").contains("Modifica").doesNotContain("session-detail-mark");
+
+        Cascade sheet = Cascade.app();
+        List<Cascade.El> pen = Cascade.chain("html", "body", "main.app-shell", "section.card.diet-plan",
+                "details.diet-plan-day", "div.diet-meal", "details.diet-edit", "summary.diet-edit-pen");
+        assertThat(Cascade.px(sheet.winner(pen, "width", Cascade.Context.PHONE, "::before"))).as("la tessera").isEqualTo(27);
+        assertThat(Cascade.px(sheet.winner(pen, "width", Cascade.Context.PHONE, "::after"))).as("il segno").isEqualTo(17);
+        assertThat(sheet.winner(pen, "font-size", Cascade.Context.PHONE).value()).as("la parola a corpo zero").isEqualTo("0");
+        assertThat(sheet.winner(pen, "position", Cascade.Context.PHONE).value()).as("sulla riga del nome").isEqualTo("absolute");
+    }
 }

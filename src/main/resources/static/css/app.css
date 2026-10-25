@@ -9294,9 +9294,9 @@ body.is-dragging-session * {
 }
 .diet-today-meal.is-next .diet-today-name { color: var(--accent-text); }
 
-.diet-meal { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.diet-meal { position: relative; padding: 12px 0; border-top: 1px solid var(--line-soft); }
 .diet-meal:first-of-type { border-top: none; }
-.diet-meal-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.diet-meal-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; padding-right: 44px; }
 .diet-meal-name { font-size: 16px; font-weight: 600; }
 .diet-meal-at { font-family: var(--cond); font-size: 12px; color: var(--mut); }
 .diet-meal-kcal {
@@ -11869,7 +11869,8 @@ body.is-dragging-session * {
   font-size: 0;
 }
 .event-row-edit::before,
-.memory-row-edit::before {
+.memory-row-edit::before,
+.diet-edit-pen::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -11882,7 +11883,8 @@ body.is-dragging-session * {
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
 }
 .event-row-edit::after,
-.memory-row-edit::after {
+.memory-row-edit::after,
+.diet-edit-pen::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -12298,24 +12300,23 @@ details.diet-plan-day[open] > summary .session-detail-mark { transform: rotate(-
   line-height: 1.5;
 }
 .diet-scan-privacy { margin-top: 6px; }
-.diet-edit { margin-top: 4px; border-top: 1px dashed var(--line-soft); }
-.diet-edit > summary {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
+/* «Modifica» di un pasto e' la penna (25/10, Luca: «Togli scritta modifica e metti icona penna»): la tessera da 27 con il
+   segno da 17 di ogni penna (il gruppo di .memory-row-edit, piu' giu'), su un bersaglio da 44, in alto a destra del pasto
+   sulla riga del nome. Il sommario esce dal flusso: la piega chiusa non occupa niente, e aperta mette il modulo sotto ai
+   piatti, dov'era. La parola resta, a corpo zero, per chi legge con lo schermo. La testa del pasto lascia i 44 punti alla
+   penna, o le calorie ci finiscono sotto (position e padding-right nelle regole di .diet-meal e .diet-meal-head). */
+.diet-edit > summary.diet-edit-pen {
+  position: absolute;
+  top: 2px;
+  right: -9px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
   list-style: none;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  font-size: 0;
   color: var(--accent-text);
 }
 .diet-edit > summary::-webkit-details-marker { display: none; }
-.diet-edit[open] > summary .session-detail-mark {
-  transform: rotate(-135deg) translateY(3px);
-}
 .diet-edit-form {
   margin: 0 0 10px;
   padding: 12px;

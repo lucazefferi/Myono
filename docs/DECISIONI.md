@@ -429,6 +429,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
 - 2026-10-25 (1) — Le giornate della scheda alimentare arrivano chiuse e si aprono toccandole, e il menu ha «Piano alimentare»
+- 2026-10-25 (2) — «Modifica» di un pasto della scheda è la penna, sulla riga del nome
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37051,4 +37052,23 @@ nutrizione», che resta accesa su `/diet`.
 giorno non piegata, l'ancora sulla scheda o sulla carta del caricamento) e `TheDrawerHasTheMockGroupsTest` (la voce nel
 suo posto), viste rosse prima. Guardata a 360 e 390 con il dito, il menu da `/weight` e da `/diet`: si chiude e la
 scheda arriva sotto la barra in alto.
+
+## 2026-10-25 (2) — «Modifica» di un pasto della scheda è la penna, sulla riga del nome
+
+Luca, 25/10, con la cattura di una giornata aperta: *«Togli scritta modifica e metti icona penna»*. Ogni pasto aveva
+sotto ai piatti la riga «MODIFICA ⌄», separata da un tratteggio: cinque righe di testo uguali per giornata, che
+allungavano la pagina senza dire niente di nuovo.
+
+**Cosa fa.** La piega «Modifica» si apre con la penna: la tessera da 27 con il segno da 17 di ogni penna (lo stesso
+disegno di quella delle note e delle date), su un bersaglio da 44, in alto a destra del pasto, sulla riga del nome, a
+10 punti dal bordo della carta come gli altri comandi. Il sommario esce dal flusso: chiusa, la piega non occupa niente;
+aperta, il modulo sta sotto ai piatti, dov'era. La parola «Modifica» resta nel sommario a corpo zero, per chi legge con
+lo schermo. La testa del pasto lascia i 44 punti alla penna, o le calorie del pasto ci finirebbero sotto.
+
+**Non cambia**: un rifiuto torna con la piega aperta e quello che era stato scritto, e il salva resta in fondo al
+modulo.
+
+`TheEatingPlanDaysAreFoldedTest.theEditIsAPen` (la tessera e il segno chiesti alla cascata, la parola a corpo zero, la
+freccina tolta), vista rossa prima. Guardata a 360 e 390 con il dito: la penna è centrata sul nome e il tocco apre il
+modulo.
 

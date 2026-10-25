@@ -2128,7 +2128,8 @@ informativo senza vendor lock-in.
   > **[v4.272] (2026-10-25)** Le giornate di una scheda settimanale arrivano **chiuse**: il nome del giorno e quanti
   > pasti, e si aprono toccandole. Si apre da sola la giornata del pasto appena modificato o respinto; una scheda di un
   > giorno solo non si piega. Nel menu, sotto «Pasti e nutrizione», «Piano alimentare» porta alla scheda
-  > (`/diet#scheda-alimentare`), o alla carta da cui si carica quando non c'è (`docs/DECISIONI.md`, 2026-10-25 (1)).
+  > (`/diet#scheda-alimentare`), o alla carta da cui si carica quando non c'è (`docs/DECISIONI.md`, 2026-10-25 (1)). La
+  > modifica di un pasto si apre con la penna in alto a destra del pasto, al posto della riga «Modifica» (2026-10-25 (2)).
 
 ### RF-18 — Discipline e obiettivi
 

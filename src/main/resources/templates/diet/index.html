@@ -327,11 +327,12 @@
 
         <!--/* Each meal edits as one bounded unit: its name and every existing dish row.
              The server resolves the day/ordinal only inside the authenticated athlete's
-             current plan and rewrites the normalized JSON atomically. */-->
+             current plan and rewrites the normalized JSON atomically. Si apre con la penna in alto a destra del
+         pasto, sulla riga del nome (25/10, Luca: «Togli scritta modifica e metti icona penna»): la parola resta nel
+         sommario, a corpo zero, per chi legge con lo schermo. */-->
         <details class="diet-edit" th:attr="open=${typed != null} ? 'open' : null">
-            <summary>
+            <summary class="diet-edit-pen">
                 <span th:text="#{diet.edit.action}">Edit</span>
-                <span class="session-detail-mark" aria-hidden="true"></span>
             </summary>
             <form class="diet-edit-form" th:action="@{/diet/meal}" method="post">
                 <!--/* Quando e' stata scritta la scheda che questa pagina mostra, a piena
