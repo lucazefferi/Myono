@@ -270,3 +270,16 @@ test('a reading switched off in the consents page is not asked of the phone', ()
   assert.equal(readsOn('steps sleep workouts').any, false, 'everything off: no read starts');
   assert.equal(readsOn('location').any, true, 'the GPS is not a reading of this script');
 });
+
+// Un consenso per lettura (25/10): si legge solo quello che il server dice concesso e acceso.
+test('only what the server says is consented and on is asked of the phone', () => {
+  const sleepOnly = readsOn('', ['sleep']);
+  assert.deepEqual([sleepOnly.steps, sleepOnly.energy, sleepOnly.sleep, sleepOnly.workouts, sleepOnly.any],
+    [false, false, true, false, true]);
+  const stepsNoEnergy = readsOn('', ['steps', 'workouts']);
+  assert.equal(stepsNoEnergy.steps, true);
+  assert.equal(stepsNoEnergy.energy, false, 'calories without their consent are not asked');
+  assert.equal(readsOn('', ['energy']).energy, false, 'calories ride the steps');
+  assert.equal(readsOn('', []).any, false, 'nothing consented: no read starts');
+  assert.equal(readsOn('sleep', ['sleep', 'steps']).sleep, false, 'switched off on this page wins over a stale list');
+});

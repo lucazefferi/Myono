@@ -342,6 +342,12 @@ when data arrives: the first tap opens a confirmation that names both, and `POST
 writes `health_consents` for both scopes without reading anything. A checkbox that only enables a button
 is evidence of nothing, and article 7(1) asks the controller to be able to demonstrate consent.
 
+> **[25/10/2026]** Superseded: there is one consent per reading now (steps, calories, sleep, workouts), each given from its
+> switch in «I tuoi consensi» with its own dialogue (`POST /consensi/{lettura}/consenso`); the calories have their own
+> scope (V175) and their yes also covers the steps. `POST /api/health/consent` is gone, «Sincronizza» asks nothing and
+> reads only what is consented and switched on - `POST /api/health/context` lists it in `reads`, and answers
+> `409 CONSENT` when there is nothing. DECISIONI 2026-10-25 (6).
+
 **The kept consent is the gate of every read** (taglio 9, D6, 27/09/2026). The uploads still assert
 `consent: true` in the body, and that assertion is no longer believed: `POST /api/health/context`
 answers `409 {"code":"CONSENT"}` unless the three consents are there, to the text of today, and each

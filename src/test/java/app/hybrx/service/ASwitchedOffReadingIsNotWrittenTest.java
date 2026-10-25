@@ -86,6 +86,29 @@ class ASwitchedOffReadingIsNotWrittenTest {
     }
 
     @Test
+    @DisplayName("le calorie senza il loro consenso (25/10, V175): i passi si scrivono, le calorie no; con il consenso sì")
+    @SuppressWarnings("unchecked")
+    void caloriesWithoutTheirConsentKeepTheSteps() {
+        var repository = mock(HealthStepsRepository.class);
+        var consents = mock(HealthConsentRepository.class);
+        when(consents.switchedOff(ATHLETE)).thenReturn(off());
+        when(consents.readUnderConsent(eq(ATHLETE), eq(HealthConsentRepository.STEPS), any())).thenReturn(true);
+        when(consents.grantedAt(ATHLETE)).thenReturn(Map.of(HealthConsentRepository.STEPS, NOW));
+        var service = new HealthStepsService(repository, consents, true);
+        service.save(ATHLETE, stepsWithCalories(), "Europe/Rome", NOW, HealthReadPlan.windows(ZoneId.of("Europe/Rome"), NOW));
+        ArgumentCaptor<List<HealthStepsUpload.Day>> days = ArgumentCaptor.forClass(List.class);
+        verify(repository).save(eq(ATHLETE), eq("HEALTHKIT"), eq("Europe/Rome"), eq(NOW), days.capture());
+        assertThat(days.getValue()).containsExactly(new HealthStepsUpload.Day(TODAY, 4200, null, null));
+
+        when(consents.grantedAt(ATHLETE)).thenReturn(Map.of(HealthConsentRepository.STEPS, NOW,
+                HealthConsentRepository.ENERGY, NOW));
+        service.save(ATHLETE, stepsWithCalories(), "Europe/Rome", NOW, HealthReadPlan.windows(ZoneId.of("Europe/Rome"), NOW));
+        verify(repository, org.mockito.Mockito.times(2)).save(eq(ATHLETE), eq("HEALTHKIT"), eq("Europe/Rome"), eq(NOW),
+                days.capture());
+        assertThat(days.getValue()).as("con il consenso le calorie arrivano").isEqualTo(stepsWithCalories().days());
+    }
+
+    @Test
     @DisplayName("il sonno spento non si scrive")
     void sleepOffWritesNothing() {
         var repository = mock(HealthSleepRepository.class);
@@ -125,13 +148,24 @@ class ASwitchedOffReadingIsNotWrittenTest {
         var consents = mock(HealthConsentRepository.class);
         Instant given = Instant.parse("2026-10-17T09:00:00Z");
         when(consents.grantedAt(ATHLETE)).thenReturn(Map.of(HealthConsentRepository.STEPS, given,
-                HealthConsentRepository.WORKOUTS, given));
+                HealthConsentRepository.ENERGY, given, HealthConsentRepository.WORKOUTS, given));
         when(consents.switchedOff(ATHLETE)).thenReturn(off(PhoneRead.STEPS, PhoneRead.LOCATION));
         List<ConsentRow> rows = new HealthConsentService(consents, true).phoneRows(ATHLETE);
         assertThat(rows).extracting(ConsentRow::read).containsExactly(PhoneRead.values());
         assertThat(rows).extracting(ConsentRow::state).containsExactly(ConsentRow.State.OFF, ConsentRow.State.WAITS,
                 ConsentRow.State.NOT_GIVEN, ConsentRow.State.ON, ConsentRow.State.OFF);
         assertThat(rows.get(3).since()).isEqualTo(given);
+
+        // Un consenso per lettura (25/10, V175): i passi concessi e le calorie no, le calorie chiedono il loro; e
+        // «Sincronizza» legge solo quello che è concesso e acceso.
+        when(consents.grantedAt(ATHLETE)).thenReturn(Map.of(HealthConsentRepository.STEPS, given,
+                HealthConsentRepository.SLEEP, given));
+        when(consents.switchedOff(ATHLETE)).thenReturn(off(PhoneRead.SLEEP));
+        var service = new HealthConsentService(consents, true);
+        assertThat(service.phoneRows(ATHLETE)).extracting(ConsentRow::state).containsExactly(ConsentRow.State.ON,
+                ConsentRow.State.NOT_GIVEN, ConsentRow.State.OFF, ConsentRow.State.NOT_GIVEN, ConsentRow.State.ON);
+        assertThat(service.readable(ATHLETE)).as("i passi soli: il sonno è spento, il resto non concesso, il GPS non è suo")
+                .containsExactly(PhoneRead.STEPS);
 
         when(consents.switchedOff(ATHLETE)).thenReturn(off());
         assertThat(new HealthConsentService(consents, false).phoneRows(ATHLETE))

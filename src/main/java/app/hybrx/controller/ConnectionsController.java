@@ -81,6 +81,9 @@ public class ConnectionsController {
         model.addAttribute("healthConsent", healthConsent.state(userId));
         // Le letture spente da «I tuoi consensi» (23/10), che la lettura salta.
         model.addAttribute("phoneReadsOff", healthConsent.switchedOffIds(userId));
+        // Cosa legge «Sincronizza», elencato sotto il bottone (25/10): le letture concesse e accese. Nessuna, il bottone è
+        // spento e la riga manda a «I tuoi consensi»; non tutte, la riga dice dove si accende il resto.
+        model.addAttribute("phoneSyncs", healthConsent.readable(userId));
         return "connections/index";
     }
 

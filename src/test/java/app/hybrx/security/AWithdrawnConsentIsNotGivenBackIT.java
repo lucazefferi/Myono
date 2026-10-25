@@ -226,10 +226,12 @@ class AWithdrawnConsentIsNotGivenBackIT extends DatabaseIntegrationTestBase {
     private record Read(MockHttpSession session, JsonNode context) {
     }
 
-    /** Il sì alla conferma della carta: i tre consensi, al testo di oggi. */
+    /** Il sì ai pop-up di «I tuoi consensi», uno per lettura dal 25/10: i quattro consensi, al testo di oggi. */
     private void agree() throws Exception {
-        mvc.perform(post("/api/health/consent").with(user(who)).with(csrf()))
-                .andExpect(status().isNoContent());
+        for (String read : java.util.List.of("passi", "calorie", "sonno", "allenamenti")) {
+            mvc.perform(post("/consensi/" + read + "/consenso").with(user(who)).with(csrf()))
+                    .andExpect(status().is3xxRedirection());
+        }
     }
 
     private Read context() throws Exception {

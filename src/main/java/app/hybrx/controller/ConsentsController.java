@@ -47,12 +47,19 @@ public class ConsentsController {
         this.currentUser = currentUser;
     }
 
-    /** La pagina. Indietro torna alla carta Salute di Sincronizzazioni, l'unico posto da cui si apre. */
+    /**
+     * La pagina. Indietro torna alla carta Salute di Sincronizzazioni, l'unico posto da cui si apre.
+     *
+     * <p>{@code ?consenso=passi} la disegna con il pop-up di quella lettura aperto: è dove porta l'interruttore di una
+     * lettura mai concessa senza script (25/10); con lo script il tocco lo apre sulla pagina. Una parola che non è una
+     * lettura mai concessa non apre niente.
+     */
     @GetMapping("/consensi")
-    public String page(Model model) {
+    public String page(@RequestParam(value = "consenso", required = false) String asking, Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("back", "/connections#salute");
-        model.addAttribute("rows", consents.phoneRows(userId));
+        putRows(userId, model);
+        model.addAttribute("asking", asking);
         model.addAttribute("account", users.accountConsentOf(userId).orElse(null));
         model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);
         // Le analisi (25/10): «Analisi al coach» e il ritiro, con il consenso dato alla prima lettura.
@@ -81,15 +88,26 @@ public class ConsentsController {
             redirect.addFlashAttribute("changed", read);
             return "redirect:/consensi";
         }
-        model.addAttribute("rows", consents.phoneRows(userId));
+        putRows(userId, model);
         model.addAttribute("changed", read);
         return "user/consents :: phone";
     }
 
     /**
-     * Il sì del pop-up che si apre accendendo una lettura mai concessa (25/10): il consenso a tutte le letture, e accesa
-     * quella toccata ({@link HealthConsentService#grantFrom}). Si torna alla pagina, con la riga che dice «Acceso ora ✓».
-     * Il GPS, che un consenso di Hybrx non ce l'ha, e il pilota spento sono un 404.
+     * Le righe di «Dal telefono», e se i passi sono ancora da concedere: allora il pop-up delle calorie chiede anche loro,
+     * perché viaggiano insieme ({@code consents.ask.energyWithSteps}).
+     */
+    private void putRows(UUID userId, Model model) {
+        var rows = consents.phoneRows(userId);
+        model.addAttribute("rows", rows);
+        model.addAttribute("stepsNotGiven", rows.stream().anyMatch(row -> row.read() == PhoneRead.STEPS
+                && row.state() == app.hybrx.dto.ConsentRow.State.NOT_GIVEN));
+    }
+
+    /**
+     * Il sì del pop-up che si apre accendendo una lettura mai concessa (25/10): il consenso a quella lettura sola, e
+     * accesa ({@link HealthConsentService#grantFrom}); per le calorie anche i passi. Si torna alla pagina, con la riga che
+     * dice «Acceso ora ✓». Il GPS, che un consenso di Hybrx non ce l'ha, e il pilota spento sono un 404.
      */
     @PostMapping("/consensi/{read}/consenso")
     public String grantFrom(@PathVariable("read") String slug, RedirectAttributes redirect) {

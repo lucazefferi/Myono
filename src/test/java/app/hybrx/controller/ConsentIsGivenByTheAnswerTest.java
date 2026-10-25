@@ -1,17 +1,16 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -20,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import app.hybrx.model.PhoneRead;
 import app.hybrx.model.Role;
 import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.security.CurrentUser;
@@ -41,6 +41,9 @@ import app.hybrx.service.HealthWorkoutService;
  * arrivato qualcosa?», quindi un telefono senza allenamenti si sentiva richiedere la conferma a
  * ogni visita — e la sincronizzazione all'apertura, che sulla home non ha nessuna conferma da
  * mostrare, non sarebbe mai partita.
+ *
+ * <p>Dal 25/10 la risposta è una per lettura, all'interruttore che la accende (Luca: <i>«Ogni interruttore deve chiedere
+ * permesso solo di quello che riguarda se stesso»</i>), e la conferma unica di «Sincronizza» non c'è più.
  */
 class ConsentIsGivenByTheAnswerTest {
 
@@ -49,16 +52,31 @@ class ConsentIsGivenByTheAnswerTest {
     private final HealthConsentRepository consents = mock(HealthConsentRepository.class);
 
     @Test
-    @DisplayName("un sì solo registra tutti gli ambiti, nello stesso momento")
-    void oneAnswerGrantsBoth() {
+    @DisplayName("un sì concede e accende la sua lettura, e nient'altro")
+    void oneAnswerGrantsItsOwnReading() {
         var service = new HealthConsentService(consents, true);
-        Instant when = Instant.parse("2026-09-21T09:30:00Z");
+        Instant when = Instant.parse("2026-10-25T09:30:00Z");
 
-        service.grantAll(USER, when);
+        assertThat(service.grantFrom(USER, PhoneRead.SLEEP, when)).isTrue();
 
-        verify(consents).grant(USER, HealthConsentRepository.STEPS, when);
-        verify(consents).grant(USER, HealthConsentRepository.WORKOUTS, when);
         verify(consents).grant(USER, HealthConsentRepository.SLEEP, when);
+        verify(consents).switchTo(USER, PhoneRead.SLEEP, true, when);
+        verifyNoMoreInteractions(consents);
+    }
+
+    @Test
+    @DisplayName("il sì alle calorie vale anche per i passi, con cui viaggiano")
+    void theCaloriesBringTheSteps() {
+        var service = new HealthConsentService(consents, true);
+        Instant when = Instant.parse("2026-10-25T09:30:00Z");
+
+        service.grantFrom(USER, PhoneRead.ENERGY, when);
+
+        verify(consents).grant(USER, HealthConsentRepository.ENERGY, when);
+        verify(consents).grant(USER, HealthConsentRepository.STEPS, when);
+        verify(consents).switchTo(USER, PhoneRead.ENERGY, true, when);
+        verify(consents).switchTo(USER, PhoneRead.STEPS, true, when);
+        verifyNoMoreInteractions(consents);
     }
 
     @Test
@@ -71,19 +89,12 @@ class ConsentIsGivenByTheAnswerTest {
     }
 
     @Test
-    @DisplayName("la carta torna a chiedere finché uno dei due ambiti manca")
-    void aHalfConsentIsNotAConsent() {
-        var both = new HealthConsentRepository.State(
-                Set.of(HealthConsentRepository.STEPS, HealthConsentRepository.WORKOUTS,
-                        HealthConsentRepository.SLEEP), Map.of());
-        var half = new HealthConsentRepository.State(
-                Set.of(HealthConsentRepository.WORKOUTS), Map.of());
+    @DisplayName("basta una lettura concessa perché ci sia qualcosa da leggere")
+    void oneReadingIsEnough() {
+        var one = new HealthConsentRepository.State(Set.of(HealthConsentRepository.WORKOUTS), Map.of());
 
-        assertThat(both.complete()).isTrue();
-        assertThat(half.complete())
-                .as("cancellare i passi ne ritira il consenso: la prossima lettura torna a chiedere")
-                .isFalse();
-        assertThat(HealthConsentRepository.State.NONE.complete()).isFalse();
+        assertThat(one.any()).as("un consenso per lettura: si legge quello che c'è").isTrue();
+        assertThat(HealthConsentRepository.State.NONE.any()).isFalse();
     }
 
     @Test
@@ -105,30 +116,24 @@ class ConsentIsGivenByTheAnswerTest {
     }
 
     @Test
-    @DisplayName("l'endpoint concede e non legge; con il pilota spento non esiste")
-    void theEndpointOnlyRecords() throws Exception {
+    @DisplayName("la conferma unica non c'è più, e senza letture concesse il contesto risponde CONSENT")
+    void theSyncAsksNothing() throws Exception {
         var consent = mock(HealthConsentService.class);
         var steps = mock(HealthStepsService.class);
         var workouts = mock(HealthWorkoutService.class);
         var currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(USER, "a@b.c", "Athlete", Role.USER));
 
-        MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
+        when(consent.readable(USER)).thenReturn(List.of());
+        var mvc = MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
                         mock(CurrentAthlete.class), steps, workouts,
                         mock(HealthSleepService.class), consent, true))
-                .build()
-                .perform(post("/api/health/consent"))
-                .andExpect(status().isNoContent());
-        verify(consent).grantAll(eq(USER), any());
-        verifyNoInteractions(steps, workouts);
+                .build();
 
-        MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
-                        mock(CurrentAthlete.class), steps, workouts,
-                        mock(HealthSleepService.class), consent, false))
-                .build()
-                .perform(post("/api/health/consent"))
-                .andExpect(status().isNotFound());
-        // Sempre la sola concessione di prima: il 404 non ne ha aggiunta un'altra.
-        verify(consent, times(1)).grantAll(eq(USER), any());
+        mvc.perform(post("/api/health/consent")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/health/context")).andExpect(status().isConflict());
+        verify(consent).readable(USER);
+        verifyNoMoreInteractions(consent);
+        verifyNoInteractions(steps, workouts);
     }
 }

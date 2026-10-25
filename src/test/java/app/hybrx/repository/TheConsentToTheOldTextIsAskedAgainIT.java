@@ -65,7 +65,7 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
                 VALUES (?, 'HEALTH_CONNECT', ?, 'Europe/Rome', 9000, ?)""",
                 athlete, day, Timestamp.from(first));
 
-        assertThat(consents.state(athlete).complete())
+        assertThat(consents.state(athlete).any())
                 .as("la scheda chiede di nuovo il consenso")
                 .isFalse();
         assertThat(nights.forTheCoach(athlete)).as("il sonno non va al coach").isEmpty();
@@ -85,7 +85,7 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
             consents.grant(athlete, scope, again);
         }
 
-        assertThat(consents.state(athlete).complete()).isTrue();
+        assertThat(consents.state(athlete).any()).isTrue();
         assertThat(nights.forTheCoach(athlete)).hasSize(1);
         assertThat(days.forTheCoach(athlete)).hasSize(1);
         assertThat(jdbc.queryForList(
@@ -118,7 +118,7 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
                 VALUES (?, 'HEALTHKIT', ?, 'Europe/Rome', 9000, ?)""",
                 athlete, day, Timestamp.from(first));
 
-        assertThat(consents.state(athlete).complete()).as("la scheda non lo chiede di nuovo").isTrue();
+        assertThat(consents.state(athlete).any()).as("la scheda non lo chiede di nuovo").isTrue();
         assertThat(consents.state(athlete).asksAgain()).isFalse();
         assertThat(days.forTheCoach(athlete)).as("i passi vanno al coach").hasSize(1);
         for (String scope : SCOPES) {
@@ -143,7 +143,7 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
                 VALUES (?, 'HEALTHKIT', DATE '2026-09-24', 'Europe/Rome', 400, ?)""",
                 athlete, Timestamp.from(now));
 
-        assertThat(consents.state(athlete).complete()).isTrue();
+        assertThat(consents.state(athlete).any()).isTrue();
         assertThat(nights.forTheCoach(athlete)).hasSize(1);
         assertThat(nights.forTheCoach(other)).isEmpty();
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);

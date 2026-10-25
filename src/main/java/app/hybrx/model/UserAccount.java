@@ -157,7 +157,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.24";
+    public static final String POLICY_VERSION = "1.25";
 
     /**
      * La versione dell'informativa accettata alla registrazione, con il consenso di

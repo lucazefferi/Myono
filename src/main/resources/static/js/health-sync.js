@@ -227,15 +227,19 @@
   }
 
   /**
-   * Cosa leggere, dalle letture spente in «I tuoi consensi» (23/10): l'attributo data-off, gli id separati da spazi.
+   * Cosa leggere, dalle letture spente in «I tuoi consensi» (23/10): l'attributo data-off, gli id separati da spazi; e
+   * dal 25/10, quando c'e', dall'elenco del server (`reads` del contesto): un consenso per lettura, e si legge solo quello
+   * concesso e acceso.
    *
    * Le calorie viaggiano dentro ai giorni dei passi (withEnergy), quindi con i passi spenti non si leggono nemmeno loro.
-   * Funzione a parte perche' e' una decisione, e va provata eseguendola. Il server non scrive comunque niente di spento:
-   * questo evita di chiederlo al telefono.
+   * Funzione a parte perche' e' una decisione, e va provata eseguendola. Il server non scrive comunque niente di spento
+   * o senza consenso: questo evita di chiederlo al telefono.
    */
-  function readsOn(off) {
+  function readsOn(off, allowed) {
     var gone = String(off || '').split(/\s+/);
-    function on(what) { return gone.indexOf(what) < 0; }
+    function on(what) {
+      return gone.indexOf(what) < 0 && (!Array.isArray(allowed) || allowed.indexOf(what) >= 0);
+    }
     var reads = { steps: on('steps'), energy: on('steps') && on('energy'), sleep: on('sleep'),
       workouts: on('workouts') };
     reads.any = reads.steps || reads.sleep || reads.workouts;
@@ -274,7 +278,8 @@
   card.dataset.initialised = 'true';
   var status = card.querySelector('[data-health-status]');
   var sync = card.querySelector('[data-health-sync]');
-  var consentDialog = card.querySelector('[data-health-consent-dialog]');
+  // Spento dal server quando non c'e' niente di concesso e acceso da leggere (25/10): resta spento anche dopo una lettura.
+  var nothingToSync = !!(sync && sync.getAttribute('data-health-nothing') === 'true');
   var whenLine = card.querySelector('[data-health-when]');
   var state = card.querySelector('[data-health-state]');
   var stateText = card.querySelector('[data-health-state-text]');
@@ -300,9 +305,11 @@
   var native = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.HybrxHealth;
   var provider;
   var busy = false;
-  // Il consenso e' quello registrato sul server, non una casella qui: il primo tocco apre la
-  // conferma, i successivi no. Cancellare una sorgente lo ritira, e allora la conferma torna.
+  // Il consenso e' quello registrato sul server, uno per lettura, dato dagli interruttori di «I tuoi consensi» (25/10):
+  // qui si sa solo se ce n'e' almeno uno. Cancellare una sorgente li ritira tutti.
   var consented = card.dataset.consented === 'true';
+  // Le letture che l'ultima lettura ha potuto chiedere, dal server: per dire «senza consenso» dove non c'era.
+  var allowed = null;
   var lastRead = Number(card.dataset.lastRead);
   // Quando e' stata *tentata* l'ultima lettura automatica, che non e' quando ne e' riuscita una.
   // Senza, un permesso negato o un provider assente farebbero ripartire la lettura a ogni ritorno
@@ -315,7 +322,7 @@
   }
   function setBusy(value) {
     busy = value;
-    if (sync) sync.disabled = value;
+    if (sync) sync.disabled = value || nothingToSync;
     card.setAttribute('aria-busy', String(value));
   }
 
@@ -361,12 +368,12 @@
     return code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
       code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' :
-      code === 'CONSENT' ? 'consentAgain' : 'error';
+      code === 'CONSENT' ? 'noConsent' : 'error';
   }
   function failure(error) {
     var code = codeOf(error);
-    // Il consenso non c'e' piu' sul server: la pagina smette di crederci, il prossimo tocco apre la
-    // conferma e la lettura all'apertura non riparte da sola (dueForAutoSync lo guarda).
+    // Nessun consenso concesso e acceso sul server: la pagina smette di crederci, la frase manda a «I tuoi consensi» e la
+    // lettura all'apertura non riparte da sola (dueForAutoSync lo guarda).
     if (code === 'CONSENT') consented = false;
     message(messageKey(code));
     // Il permesso negato e' il caso in cui i collegamenti rapidi servono di piu': la frase dice
@@ -389,15 +396,19 @@
    */
   function detail(stepDays, nights, workoutCount, workoutCode, unfinished) {
     if (!detailLine) return;
-    // Una lettura spenta in «I tuoi consensi» dice «spento», non zero: zero e' una risposta del telefono (23/10).
-    var wanted = readsOn(card.dataset.off);
-    var off = card.dataset.labelOff;
-    var said = !wanted.workouts ? off : workoutCode
+    // Una lettura spenta in «I tuoi consensi» dice «spento», non zero: zero e' una risposta del telefono (23/10). E una
+    // senza consenso dice «senza consenso» (25/10).
+    var wanted = readsOn(card.dataset.off, allowed);
+    var gone = String(card.dataset.off || '').split(/\s+/);
+    function off(what) {
+      return gone.indexOf(what) >= 0 || !card.dataset.labelNotGiven ? card.dataset.labelOff : card.dataset.labelNotGiven;
+    }
+    var said = !wanted.workouts ? off('workouts') : workoutCode
       ? card.dataset.labelUnread + ' (' + workoutCode + bridge(workoutCode) + ')'
       : String(workoutCount) +
         (unfinished ? ' (' + card.dataset.labelUnfinished + ': ' + unfinished + ')' : '');
-    detailLine.textContent = card.dataset.labelSteps + ': ' + (wanted.steps ? stepDays : off) + ' \u00b7 ' +
-      card.dataset.labelSleep + ': ' + (wanted.sleep ? nights : off) + ' \u00b7 ' +
+    detailLine.textContent = card.dataset.labelSteps + ': ' + (wanted.steps ? stepDays : off('steps')) + ' \u00b7 ' +
+      card.dataset.labelSleep + ': ' + (wanted.sleep ? nights : off('sleep')) + ' \u00b7 ' +
       card.dataset.labelWorkouts + ': ' + said;
   }
 
@@ -488,6 +499,13 @@
     try {
       var context = await api('context', 'POST', {});
       if (context.version !== 1) throw new Error('INVALID');
+      // Solo quello che il server dice concesso e acceso (25/10): un consenso per lettura. Un server di prima non lo manda,
+      // e allora restano le letture accese.
+      if (Array.isArray(context.reads)) {
+        allowed = context.reads.filter(function (one) { return /^[a-z]{1,16}$/.test(one); });
+        wanted = readsOn(card.dataset.off, allowed);
+        if (!wanted.any) throw new Error('CONSENT');
+      }
       var days = wanted.steps ? validateResult(
         await withTimeout(native.readSteps({ windows: context.windows }), 130000),
         provider, context.windows) : [];
@@ -592,31 +610,22 @@
     if (busy || !provider) return;
     try {
       var answer = await withTimeout(native.requestWorkoutAccess(), 180000);
-      // Dopo il permesso del telefono la lettura parte - ma solo sotto il consenso di Hybrx: senza,
-      // prima la conferma. Qui partiva senza guardare, e il server scriveva un consenso che nessuno
-      // aveva dato (critica al piano, E3); ora il server rifiuterebbe, e la pagina chiede.
+      // Dopo il permesso del telefono la lettura parte - ma solo sotto il consenso di Hybrx: senza, la frase manda a «I
+      // tuoi consensi», dove ogni lettura ha il suo (25/10). Qui partiva senza guardare, e il server scriveva un consenso
+      // che nessuno aveva dato (critica al piano, E3); ora il server rifiuterebbe.
       if (answer && answer.granted === true) {
-        message('grantDone');
-        if (!consented && consentDialog) consentDialog.showModal();
-        else run(false);
+        if (!consented) message('noConsent');
+        else { message('grantDone'); run(false); }
       }
       else message('grantRefused');
     } catch (error) { failure(error); }
   });
 
+  // Nessun pop-up qui dal 25/10: il consenso si da' lettura per lettura dagli interruttori di «I tuoi consensi», e
+  // «Sincronizza» legge quello che e' concesso e acceso - l'elenco sotto il bottone lo dice (Luca: «fa Sync solo di quello
+  // cui hai dato i permessi»). Senza niente da leggere il bottone e' spento.
   if (sync) sync.addEventListener('click', function () {
-    if (busy || !provider) return;
-    if (!consented && consentDialog) { consentDialog.showModal(); return; }
-    run(false);
-  });
-
-  // Il si' e' il consenso, e viene scritto qui e non quando arrivano i dati: l'atleta il cui
-  // telefono non restituisce niente ha acconsentito lo stesso, e la lettura e' avvenuta comunque.
-  if (consentDialog) consentDialog.addEventListener('close', async function () {
-    if (consentDialog.returnValue !== 'ok' || busy || !provider) return;
-    try { await api('consent', 'POST', {}); }
-    catch (error) { failure(error); return; }
-    consented = true;
+    if (busy || !provider || nothingToSync) return;
     run(false);
   });
 

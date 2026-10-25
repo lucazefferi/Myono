@@ -102,7 +102,7 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("pain_reports.area", ids(app.hybrx.model.BodyArea.values(), app.hybrx.model.BodyArea::name)),
             Map.entry("pain_reports.side", ids(app.hybrx.model.BodyArea.Side.values(),
                     app.hybrx.model.BodyArea.Side::name)),
-            Map.entry("health_consents.scope", List.of(HealthConsentRepository.STEPS,
+            Map.entry("health_consents.scope", List.of(HealthConsentRepository.STEPS, HealthConsentRepository.ENERGY,
                     HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)),
             // Da JDBC, con id() (HealthConsentRepository.switchTo, V172).
             Map.entry("phone_reads_off.what", ids(app.hybrx.model.PhoneRead.values(), app.hybrx.model.PhoneRead::id)));

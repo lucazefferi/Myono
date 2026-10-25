@@ -107,28 +107,52 @@ class TheConsentsPageTest {
 
     /**
      * L'interruttore di una lettura mai concessa si tocca come gli altri (25/10, Luca: <i>«L'interruttore deve essere sempre
-     * attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»</i>): e' un collegamento
-     * a Sincronizzazioni, che lo script trasforma nel pop-up del consenso con l'indirizzo della lettura; il pop-up sta sulla
-     * pagina, con il testo di Sincronizzazioni. Prima era fermo, con «NON CONCESSO: SI DÀ DA SINCRONIZ…» tagliato. Quello
-     * che aspetta i passi resta fermo: si accende riaccendendo i passi.
+     * attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»</i>), e il pop-up chiede
+     * quella lettura sola (<i>«Ogni interruttore deve chiedere permesso solo di quello che riguarda se stesso»</i>). Con lo
+     * script il tocco lo apre sulla pagina; senza, l'indirizzo lo fa disegnare aperto dal server. Quello che aspetta i passi
+     * resta fermo: si accende riaccendendo i passi.
      */
     @Test
-    @DisplayName("una lettura mai concessa: l'interruttore apre il pop-up del consenso; quella che aspetta i passi resta ferma")
-    void aNeverGivenSwitchAsksForTheConsent() {
+    @DisplayName("una lettura mai concessa: l'interruttore apre il suo pop-up, che chiede solo lei")
+    void aNeverGivenSwitchAsksForItsOwnConsent() {
         String html = page(Set.of("main"), model -> { });
         String sleep = html.substring(html.indexOf("id=\"consenso-sonno\""));
         sleep = sleep.substring(0, sleep.indexOf("</li>"));
         assertThat(sleep).containsPattern("<a class=\"consent-switch\"\\s+role=\"switch\"\\s+aria-checked=\"false\"\\s+"
-                + "href=\"/connections#salute\"\\s+data-consent-first\\s+data-consent-action=\"/consensi/sonno/consenso\"\\s+"
-                + "aria-label=\"Sonno\"").doesNotContain("is-locked");
+                + "href=\"/consensi\\?consenso=sonno#consenso-chiedi-sonno\"\\s+data-consent-first\\s+"
+                + "data-consent-dialog=\"consenso-chiedi-sonno\"\\s+aria-label=\"Sonno\"").doesNotContain("is-locked");
         String energy = html.substring(html.indexOf("id=\"consenso-calorie\""));
         energy = energy.substring(0, energy.indexOf("</li>"));
         assertThat(energy).as("aspetta i passi: fermo").contains("<span class=\"consent-switch is-locked\"")
                 .doesNotContain("data-consent-first");
-        String dialog = html.substring(html.indexOf("data-consent-first-dialog"));
-        assertThat(dialog).contains("Leggere da questo telefono i tuoi passi").contains("data-consent-first-form")
-                .contains("data-consent-first-cancel");
+
+        String dialog = html.substring(html.indexOf("id=\"consenso-chiedi-sonno\""));
+        dialog = dialog.substring(0, dialog.indexOf("</dialog>"));
+        assertThat(dialog).contains("quanto hai dormito").doesNotContain("passi").doesNotContain("allenamenti")
+                .contains("action=\"/consensi/sonno/consenso\"").contains("data-consent-first-cancel")
+                .as("chiuso finché non lo si tocca").doesNotContain("open=");
+        assertThat(html).as("un pop-up solo, per l'unica lettura mai concessa").containsOnlyOnce("class=\"confirm-dialog\"")
+                .doesNotContain("id=\"consenso-chiedi-passi\"");
         // Che la frase vada a capo lo chiede alla cascata app.hybrx.view.TheConsentRowSaysItWholeTest.
+    }
+
+    @Test
+    @DisplayName("senza script il pop-up arriva aperto dal server; quello delle calorie chiede anche i passi, se mancano")
+    void theServerOpensTheAskedOne() {
+        List<ConsentRow> nothingYet = List.of(new ConsentRow(PhoneRead.STEPS, ConsentRow.State.NOT_GIVEN, null),
+                new ConsentRow(PhoneRead.ENERGY, ConsentRow.State.NOT_GIVEN, null),
+                new ConsentRow(PhoneRead.LOCATION, ConsentRow.State.ON, null));
+        String html = page(Set.of("main"), model -> {
+            model.setVariable("rows", nothingYet);
+            model.setVariable("stepsNotGiven", true);
+            model.setVariable("asking", "calorie");
+        });
+        String energy = html.substring(html.indexOf("id=\"consenso-chiedi-calorie\""));
+        energy = energy.substring(0, energy.indexOf("</dialog>"));
+        assertThat(energy).contains("open=\"open\"").contains("i tuoi passi giornalieri").contains("calorie attive e a riposo");
+        String steps = html.substring(html.indexOf("id=\"consenso-chiedi-passi\""));
+        steps = steps.substring(0, steps.indexOf("</dialog>"));
+        assertThat(steps).doesNotContain("open=").doesNotContain("calorie");
     }
 
     @Test

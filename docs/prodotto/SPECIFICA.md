@@ -1882,8 +1882,13 @@ informativo senza vendor lock-in.
 > **[v4.269] (2026-10-24)** **«Carica foto o file .FIT» anche nella pagina dell'allenamento** (quella di un'attività e
 > quella di una seduta di palestra finita): lo stesso foglio, e il .FIT torna alla pagina. Nello storico la cifra di una
 > riga sta in una colonna da 52 (`docs/DECISIONI.md`, 2026-10-24 (16)).
+> **[v4.277] (2026-10-25)** **Un consenso per lettura**: ogni interruttore di «I tuoi consensi» ha il suo pop-up e concede
+> solo la sua lettura (le calorie hanno un consenso loro, V175, e portano i passi); «Sincronizza» non chiede niente, legge
+> solo quello concesso e acceso e lo elenca sotto il bottone, spento quando non c'è niente (`docs/DECISIONI.md`,
+> 2026-10-25 (6)). Sostituisce il pop-up unico di Sincronizzazioni e quello della [v4.274].
+>
 > **[v4.274] (2026-10-25)** **In «I tuoi consensi» l'interruttore di una lettura mai concessa si accende**: il tocco apre
-> il pop-up del consenso di Sincronizzazioni, e il sì accende quella lettura (`docs/DECISIONI.md`, 2026-10-25 (2)).
+> il pop-up del consenso di Sincronizzazioni, e il sì accende quella lettura (`docs/DECISIONI.md`, 2026-10-25 (5)).
 >
 > **[v4.273] (2026-10-25)** **Il menu laterale è la home e sei gruppi**: Allenamento (con lo storico allenamenti), Obiettivi
 > e gare, Corpo e nutrizione, Coach, Dispositivi, Account; non ci sono più «Azioni rapide» né le voci piccole in fondo

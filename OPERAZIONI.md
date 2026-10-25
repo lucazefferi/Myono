@@ -1063,6 +1063,16 @@ lettura:
 **Annullare**: un'immagine di prima ignora la tabella, e chi aveva spento qualcosa torna a leggerlo tutto finché non si
 ripubblica. Niente da fare su Railway.
 
+**V175: le calorie hanno il loro consenso** (25/10, DECISIONI 2026-10-25 (6)). Allarga `chk_health_consent_scope` a
+`energy` e dà a ogni atleta con il consenso dei passi quello delle calorie, con la stessa data e lo stesso testo: una riga
+per atleta, copiata da quelle che ci sono (`INSERT … SELECT`, niente scritto a mano). Da qui un consenso per lettura,
+dato dall'interruttore in «I tuoi consensi»; `POST /api/health/consent`, il sì unico di «Sincronizza», non c'è più (una
+pagina aperta da prima riceve un 404 per qualche minuto). Quanti consensi per lettura, in sola lettura:
+
+      SELECT scope, count(*) FROM health_consents GROUP BY scope;
+
+**Annullare**: un'immagine di prima ignora le righe `energy` e torna al consenso unico. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

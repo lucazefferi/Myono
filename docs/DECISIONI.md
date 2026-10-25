@@ -688,7 +688,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
 - 2026-10-21 (1) — I passi della home ripartono da zero alle 04:00
 - 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
-- 2026-10-25 (2) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
+- 2026-10-25 (5) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
+- 2026-10-25 (6) — Un consenso per lettura, e «Sincronizza» legge solo quello concesso e acceso, con l'elenco sotto il bottone
 
 ### Sicurezza, dati e produzione
 
@@ -36445,7 +36446,7 @@ consensi» sotto la carta Salute di Sincronizzazioni, e solo da lì: Indietro to
   (`AccountResetTest.DELIBERATELY_KEPT`). Lo cancella l'account.
 - Una lettura mai concessa non si accende da qui: la riga dice «Non concesso: si dà da Sincronizzazioni», dove c'è il
   consenso e il popup del telefono. **Superata il 25/10**: l'interruttore apre lo stesso pop-up del consenso sulla
-  pagina (2026-10-25 (2)).
+  pagina (2026-10-25 (5)), e dal 2026-10-25 (6) il pop-up chiede solo quella lettura.
 
 **Informativa 1.23**: il §3 dice che si può spegnere una lettura alla volta, e che il GPS spento fa correre a tempo.
 Aggiunge un modo di ritirare, non chiede niente di nuovo: chi aveva accettato la 1.22 non risponde di nuovo.
@@ -37136,7 +37137,7 @@ Prove: `TheDrawerHasTheMockGroupsTest` (i gruppi e le voci in ordine, una pagina
 sulle sue pagine), vista rossa con il menu di prima; `TheDrawerRendersTest` conta sette voci di primo livello. Nel
 browser a 360: su `/sessions` si apre «Allenamento» con «Storico allenamenti» accesa.
 
-## 2026-10-25 (2) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
+## 2026-10-25 (5) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
 
 Luca, con la cattura della pagina dal telefono: *«Non mi permette di attaccare gli switch perché?»*. Passi, calorie,
 sonno e allenamenti erano fermi (2026-10-23 (14): «una lettura mai concessa non si accende da qui»), con la riga «NON
@@ -37149,7 +37150,8 @@ attivo, non gli mostri nulla. Se non è attivo, gli mostri il pop-up»*. **Super
 - L'interruttore di una lettura mai concessa si tocca come gli altri, e **apre il pop-up del consenso** sulla pagina:
   lo stesso testo di Sincronizzazioni (`health.consent.both`), che nomina tutte le letture. «Annulla» lo chiude e non
   cambia niente; «Conferma» manda `POST /consensi/{lettura}/consenso`.
-- Il sì **concede tutte le letture**, come «Sincronizza» (il consenso è uno, `grantAll`), ma **accesa resta quella
+- Il sì **concede tutte le letture**, come «Sincronizza» (il consenso è uno, `grantAll`) - **superato lo stesso giorno**:
+  dal 2026-10-25 (6) un consenso per lettura, e il pop-up chiede solo la sua -, ma **accesa resta quella
   toccata**, con quella di cui ha bisogno (le calorie con i passi): le altre mai concesse restano spente, e si accendono
   dopo una per una **senza un altro pop-up** (`HealthConsentService.grantFrom`).
 - Spegnere non chiede niente, come prima. Quella che aspetta i passi resta ferma: si accende riaccendendo i passi.
@@ -37277,3 +37279,58 @@ senza limiti -, il foglio del nome, il campo «Nome» nel foglio di controllo, i
 PostgreSQL (i conti delle voci, la testata, il cambio del nome, una voce di un altro atleta che non si apre - 404 -, non si
 rinomina e non si toglie). Nel browser a 360 e 390: l'elenco, la voce, il foglio del nome e il foglio di controllo.
 
+## 2026-10-25 (6) — Un consenso per lettura, e «Sincronizza» legge solo quello concesso e acceso, con l'elenco sotto il bottone
+
+Luca, subito dopo (5): *«Ogni interruttore deve chiedere permesso solo di quello che riguarda se stesso, il Sync invece
+chiede tutto? O fa Sync solo di quello che hai dato consenso? […] Forse meglio che fa Sync solo di quello cui hai dato i
+permessi, se non hai dato nessun permesso ti dice "dai il consenso qui" e ti rimanda agli switch, se invece hai dato
+qualche permesso ti dice sto sincronizzando XYZ, se vuoi sincronizzare altro attiva i permessi qui»*. Alle domande:
+pop-up **separati** (le calorie con un consenso loro), Sincronizza **così**, i consensi già dati **validi com'erano**,
+**subito**. E poi, mentre lo facevo: *«Sotto il bottone sincronizza ci deve essere premendo il bottone sincronizzerai e
+poi l'elenco dei vari consensi che hai dato. Se non hai dato nessun consenso il bottone sincronizza deve essere
+disattivato con scritto il perché attiva i tuoi consensi qui»*.
+
+Prima un sì solo concedeva tutto: il pop-up di «Sincronizza» nominava passi, calorie, sonno e allenamenti insieme, e
+quello dell'interruttore (5) era lo stesso testo. Un consenso a una lettura che il pop-up chiamava insieme ad altre tre non
+è un consenso a quella lettura.
+
+**Ora**:
+- **Un consenso per lettura**, dato dal suo interruttore in «I tuoi consensi», con **il suo pop-up**
+  (`consents.ask.steps`, `.energy`, `.sleep`, `.workouts`): ognuno dice cosa legge, che il coach AI lo usa e che arriva al
+  fornitore del modello (OpenAI), e come si spegne e si cancella. Il sì concede e accende quella lettura e nient'altro
+  (`HealthConsentService.grantFrom`).
+- **Le calorie hanno il loro consenso** (V175, l'ambito `energy`): viaggiano dentro ai giorni dei passi, quindi il loro sì
+  **vale anche per i passi** se non c'erano ancora, e allora il pop-up lo dice (`consents.ask.energyWithSteps`). Un
+  caricamento dei passi senza il consenso delle calorie scrive i passi e toglie le calorie, come quando sono spente
+  (`HealthStepsService.save`). Il coach le legge per il bilancio con i pasti: il pop-up lo dice, e ora anche l'informativa.
+- **I consensi già dati restano validi**: V175 dà a chi aveva il consenso dei passi quello delle calorie, con la stessa
+  data e lo stesso testo (le calorie erano nel testo 3, nello stesso sì). `TEXT_VERSION` resta 3: i quattro pop-up dicono
+  per pezzi quello che diceva il testo 3 tutto insieme, e non si chiede niente a nessuno di nuovo.
+- **«Sincronizza» non chiede più niente**: legge le letture concesse e accese (`HealthConsentService.readable`), e il
+  contesto le manda allo script (`reads`), che chiede al telefono solo quelle. Sotto il bottone: «Premendo il bottone
+  sincronizzerai:» e le letture con la loro sagoma, e «Per sincronizzare altro, attiva i consensi **qui**» quando non sono
+  tutte. **Nessun consenso: il bottone è spento**, e sotto «Nessun consenso dato: attiva i tuoi consensi **qui**»;
+  consensi dati ma tutto spento, «Le letture sono tutte spente: riaccendile **qui**». «Qui» porta a «I tuoi consensi».
+- Il dettaglio dopo una lettura dice «senza consenso» accanto a una lettura non concessa, e «spento» accanto a una spenta.
+- **`POST /api/health/consent` non c'è più**: era il sì unico. Una pagina aperta da prima del rilascio che lo chiama riceve
+  un 404, e la carta dice di riprovare; il contesto risponde 409 `CONSENT` senza letture da leggere, e la frase manda a «I
+  tuoi consensi».
+- La home legge all'apertura con almeno un consenso (`State.any()`, era `complete()`, tutti e tre), e la riga «Salute
+  collegata» lo stesso.
+- Senza script l'interruttore porta a `/consensi?consenso=sonno`, che disegna aperto il pop-up di quella lettura; «Annulla»
+  è un collegamento alla pagina.
+
+**Non fatto, di proposito**: il permesso del telefono resta chiesto alla lettura (`native.readX`), non dall'interruttore:
+il ponte non ha un comando che chieda un permesso senza leggere, tranne quello degli allenamenti. E la riga del dettaglio
+non si ridisegna dopo un cambio in «I tuoi consensi» fatto in un'altra scheda: la carta si rilegge ricaricando.
+
+**Informativa 1.25**: il §3 dice un consenso per lettura dai suoi interruttori, che i consensi dati prima restano validi,
+che la lettura prende solo quello concesso e acceso, e che il coach usa le calorie per il bilancio con i pasti.
+
+Prove: `TheFirstConsentIsGivenFromTheSwitchIT` (PostgreSQL: il sonno concede il sonno e basta e il contesto dice
+`["sleep"]`; le calorie portano i passi; senza consenso 409 e il bottone spento con la frase), `ConsentIsGivenByTheAnswerTest`
+(il sì tocca solo la sua lettura, vista rossa con la concessione di prima), `ASwitchedOffReadingIsNotWrittenTest` (le
+calorie senza consenso non si scrivono, vista rossa senza la correzione; `readable`), `TheConsentsPageTest` (un pop-up per
+lettura mai concessa, quello aperto dal server), `ThePolicySaysWhereStepsAndSleepGoTest` (ogni pop-up nomina coach e
+fornitore), `protocol.test.mjs` (`readsOn` con l'elenco del server, vista rossa con lo script di prima). Nel browser a 360
+come l'app, con il ponte finto: i quattro pop-up, «Annulla», il bottone spento, l'elenco «Passi, Sonno».

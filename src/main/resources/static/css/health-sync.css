@@ -47,6 +47,25 @@
 .health-actions button.health-sync-btn .ico { display: block; width: 16px; height: 16px; }
 .health-actions button.health-sync-btn:disabled { opacity: .5; cursor: default; }
 
+/* Sotto il bottone, cosa legge (25/10, Luca: «premendo il bottone sincronizzerai e poi l'elenco dei vari consensi che
+   hai dato»): la frase, le letture concesse e accese con la loro sagoma, e dove si accende il resto. Senza niente da
+   leggere, il bottone è spento e resta la riga che dice perché. Testo, non tessere: è la didascalia del comando. */
+.health-syncs-h,
+.health-syncs-more { margin: 0; color: var(--mut); font-size: 13.5px; line-height: 1.45; }
+.health-syncs-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.health-syncs-list li { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; color: var(--ink); }
+.health-syncs-list .ico { display: block; width: 16px; height: 16px; color: var(--accent); flex: none; }
+.health-syncs-more { margin-top: 10px; }
+.health-syncs-none { margin-top: 0; }
+.health-syncs-more a { color: var(--accent-text); font-weight: 600; }
+
 /* Cos'e' arrivato, una lettura per riga di testo: sotto allo stato, piu' piccolo, perche' e' il
    dettaglio di quella frase e non una seconda frase. Vuoto finche' non c'e' niente da dire. */
 .health-detail {

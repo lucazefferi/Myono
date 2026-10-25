@@ -59,8 +59,8 @@ class TheConsentSwitchesIT extends DatabaseIntegrationTestBase {
         String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
         who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x",
                 app.hybrx.model.AccountStatus.ACTIVE);
-        for (String scope : List.of(HealthConsentRepository.STEPS, HealthConsentRepository.WORKOUTS,
-                HealthConsentRepository.SLEEP)) {
+        for (String scope : List.of(HealthConsentRepository.STEPS, HealthConsentRepository.ENERGY,
+                HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)) {
             consents.grant(athlete, scope, NOW.minusSeconds(86_400));
         }
     }
@@ -79,7 +79,7 @@ class TheConsentSwitchesIT extends DatabaseIntegrationTestBase {
         assertThat(consents.isOff(athlete, PhoneRead.STEPS)).isFalse();
         assertThat(consents.isOff(athlete, PhoneRead.SLEEP)).isTrue();
         assertThat(consents.grantedAt(athlete)).containsOnlyKeys(HealthConsentRepository.STEPS,
-                HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP);
+                HealthConsentRepository.ENERGY, HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP);
     }
 
     @Test

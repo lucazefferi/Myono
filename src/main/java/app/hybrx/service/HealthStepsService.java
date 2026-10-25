@@ -46,12 +46,15 @@ public class HealthStepsService {
         }
         // Spenti dalla pagina «I tuoi consensi» (23/10): i passi non si scrivono, e le calorie da sole tolte dai giorni. Una
         // pagina aperta da prima dello spegnimento li manda ancora; senza errore, perché non ha sbagliato niente. Le calorie
-        // tolte lasciano quelle di prima (il COALESCE del repository): «quello che è arrivato resta».
+        // tolte lasciano quelle di prima (il COALESCE del repository): «quello che è arrivato resta». E dal 25/10 le calorie
+        // hanno un consenso loro (V175): senza, si tolgono come spente - i passi non hanno sbagliato niente.
         var off = consents.switchedOff(userId).keySet();
         if (off.contains(PhoneRead.STEPS)) {
             return;
         }
-        List<HealthStepsUpload.Day> days = off.contains(PhoneRead.ENERGY)
+        boolean energyOff = off.contains(PhoneRead.ENERGY)
+                || !consents.grantedAt(userId).containsKey(HealthConsentRepository.ENERGY);
+        List<HealthStepsUpload.Day> days = energyOff
                 ? upload.days().stream().map(day -> new HealthStepsUpload.Day(day.date(), day.steps())).toList()
                 : upload.days();
         // The consent is the gate, and the first thing written: no consent to the text of today, nothing

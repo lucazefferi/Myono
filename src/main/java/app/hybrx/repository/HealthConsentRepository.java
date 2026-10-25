@@ -37,8 +37,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class HealthConsentRepository {
 
-    /** The kinds of reading an athlete can agree to, separately. */
+    /**
+     * The kinds of reading an athlete can agree to, separately: one consent each, given from its switch on «I tuoi
+     * consensi» (25/10). The calories had none of their own until V175 - they travelled under the steps' one.
+     */
     public static final String STEPS = "steps";
+    public static final String ENERGY = "energy";
     public static final String WORKOUTS = "workouts";
     public static final String SLEEP = "sleep";
 
@@ -93,17 +97,20 @@ public class HealthConsentRepository {
         }
 
         /**
-         * Agreed once, to an older text, and not yet to this one: the reading on opening is stopped until the athlete
-         * answers. The card on Sincronizzazioni says so, inside the app (20/10: after text 3 the steps stood still for an
-         * hour without a word). Not the home: Luca, «Deve sparire il messaggio».
+         * Agreed once, to an older text, and not yet to this one: that reading is stopped until the athlete answers from
+         * its switch. The card on Sincronizzazioni says so, inside the app (20/10: after text 3 the steps stood still for
+         * an hour without a word). Not the home: Luca, «Deve sparire il messaggio».
          */
         public boolean asksAgain() {
-            return !complete() && !outdated.isEmpty();
+            return !outdated.isEmpty();
         }
 
-        /** Every reading agreed to, which is what the one button on the card asks for. */
-        public boolean complete() {
-            return granted.contains(STEPS) && granted.contains(WORKOUTS) && granted.contains(SLEEP);
+        /**
+         * At least one reading agreed to: «Sincronizza» has something to read, and the home may read on opening. One
+         * consent per reading since 25/10, so «every reading» is no longer the question - a read takes what was agreed to.
+         */
+        public boolean any() {
+            return !granted.isEmpty();
         }
 
         /** The most recent of them, because the line speaks for the whole reading. Null: never. */
@@ -283,7 +290,7 @@ public class HealthConsentRepository {
     }
 
     private static String scope(String raw) {
-        if (!STEPS.equals(raw) && !WORKOUTS.equals(raw) && !SLEEP.equals(raw)) {
+        if (!STEPS.equals(raw) && !ENERGY.equals(raw) && !WORKOUTS.equals(raw) && !SLEEP.equals(raw)) {
             throw new IllegalArgumentException("Unknown health consent scope");
         }
         return raw;

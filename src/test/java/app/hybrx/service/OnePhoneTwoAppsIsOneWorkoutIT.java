@@ -53,15 +53,15 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
     @Autowired
     private ApplicationEvents events;
     @Autowired
-    private HealthConsentService consents;
+    private app.hybrx.repository.HealthConsentRepository consents;
 
     /**
-     * L'atleta che ha detto sì alla conferma: dal taglio 9 (27/09, D6) il consenso tenuto dal server è il
+     * L'atleta che ha detto sì alla conferma degli allenamenti: dal taglio 9 (27/09, D6) il consenso tenuto dal server è il
      * cancello di ogni caricamento, e prima il caricamento lo scriveva da sé.
      */
     private UUID agreed(String tag) {
         UUID athlete = ItUsers.insert(jdbc, tag);
-        consents.grantAll(athlete, NOW);
+        consents.grant(athlete, app.hybrx.repository.HealthConsentRepository.WORKOUTS, NOW);
         return athlete;
     }
 

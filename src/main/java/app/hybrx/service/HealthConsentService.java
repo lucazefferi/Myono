@@ -13,12 +13,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The consent the one button on the card asks for, which covers both readings at once.
+ * The consents to read the phone, one per reading, and the switches that stop a reading.
  *
- * <p>Its own class because it belongs to neither of the two services that read: steps and workouts
- * each record and withdraw their own scope, but *agreeing* is a single act by the athlete — one
- * dialogue naming both readings, answered once. Hanging it off whichever service happened to be
- * nearby is how a rule ends up in two places, and there is a note in {@code CLAUDE.md} about that.
+ * <p>Its own class because it belongs to none of the services that read: steps, sleep and workouts each record their
+ * own scope, but what may be read is one question, asked by the card, the home, the page «I tuoi consensi» and the
+ * start of every read. Until 25/10 agreeing was a single act - one dialogue naming every reading, behind «Sincronizza» -
+ * and since then each switch asks for its own (Luca: «Ogni interruttore deve chiedere permesso solo di quello che
+ * riguarda se stesso»), and «Sincronizza» reads only what was agreed to and is switched on.
  *
  * <p>The pilot flag is read here, not by the callers: two pages draw this state and a switch
  * consulted in two places is a switch that ends up meaning two things. With the pilot off the
@@ -48,13 +49,18 @@ public class HealthConsentService {
     }
 
     /**
-     * Whether the phone may be read now: every reading agreed to, to a text still valid. Asked by the
-     * start of a read ({@code POST /api/health/context}), which a page drawn before a withdrawal on
-     * another device can still call (taglio 9, D6).
+     * What a read takes now: the readings agreed to, to a text still valid, and switched on - the calories only with the
+     * steps on. The rows of «Dal telefono» that are on, in their order, without the GPS (which is not read by
+     * «Sincronizza»). Asked by the start of a read ({@code POST /api/health/context}), which a page drawn before a
+     * withdrawal on another device can still call (taglio 9, D6), and by the card, which lists them under the button
+     * (25/10, Luca: «Sotto il bottone sincronizza ci deve essere premendo il bottone sincronizzerai e poi l'elenco»).
+     * Empty with the pilot off.
      */
     @Transactional(readOnly = true)
-    public boolean mayRead(UUID userId) {
-        return state(userId).complete();
+    public List<PhoneRead> readable(UUID userId) {
+        return phoneRows(userId).stream()
+                .filter(row -> row.on() && row.read().consentScope() != null)
+                .map(ConsentRow::read).toList();
     }
 
     /**
@@ -122,11 +128,10 @@ public class HealthConsentService {
     }
 
     /**
-     * Il primo consenso, dato accendendo una lettura in «I tuoi consensi» (25/10, Luca: «L'interruttore deve essere
-     * sempre attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»). Il pop-up è
-     * quello di Sincronizzazioni, che nomina tutte le letture, e il sì le concede tutte, come «Sincronizza»
-     * ({@link #grantAll}); accesa resta la lettura toccata, con quella di cui ha bisogno (le calorie con i passi), e le
-     * altre mai concesse prima restano spente: si accendono una per una, senza un altro pop-up.
+     * Il consenso di una lettura, dato dal suo interruttore in «I tuoi consensi», con il suo pop-up (25/10, Luca: «Ogni
+     * interruttore deve chiedere permesso solo di quello che riguarda se stesso»). Concede quella lettura e la accende; le
+     * calorie viaggiano dentro ai giorni dei passi ({@link PhoneRead#needs}), e il loro sì vale anche per i passi, se non
+     * c'era ancora: il pop-up delle calorie lo dice ({@code consents.ask.energyWithSteps}). Le altre letture non le tocca.
      *
      * @return falso, e niente scritto, con il pilota spento o per una lettura senza consenso di Hybrx (il GPS)
      */
@@ -135,33 +140,12 @@ public class HealthConsentService {
         if (!enabled || read.consentScope() == null) {
             return false;
         }
-        Map<String, Instant> granted = consents.grantedAt(userId);
-        List<PhoneRead> neverGiven = java.util.Arrays.stream(PhoneRead.values())
-                .filter(other -> other.consentScope() != null && granted.get(other.consentScope()) == null).toList();
-        grantAll(userId, when);
-        for (PhoneRead other : neverGiven) {
-            if (other != read && other != read.needs()) {
-                consents.switchTo(userId, other, false, when);
-            }
-        }
+        consents.grant(userId, read.consentScope(), when);
         consents.switchTo(userId, read, true, when);
         if (read.needs() != null) {
+            consents.grant(userId, read.needs().consentScope(), when);
             consents.switchTo(userId, read.needs(), true, when);
         }
         return true;
-    }
-
-    /**
-     * The athlete said yes, to every reading, in the dialogue that names them all.
-     *
-     * <p>Written at the moment of the answer rather than at the first upload. An agreement that is
-     * only recorded when data happens to arrive is an agreement that cannot be produced for the
-     * athlete whose phone returned nothing — and the reading happened all the same.
-     */
-    @Transactional
-    public void grantAll(UUID userId, Instant when) {
-        consents.grant(userId, HealthConsentRepository.STEPS, when);
-        consents.grant(userId, HealthConsentRepository.WORKOUTS, when);
-        consents.grant(userId, HealthConsentRepository.SLEEP, when);
     }
 }

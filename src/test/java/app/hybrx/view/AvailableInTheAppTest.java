@@ -144,8 +144,8 @@ class AvailableInTheAppTest {
             context.setVariable("healthConsent", old);
         });
 
-        // La riga dello stato, non la pagina: la stessa frase sta anche in data-consent-again, per lo script.
-        assertThat(statusLine(inTheApp)).contains("Serve di nuovo il tuo consenso");
+        // La riga dello stato, non la pagina.
+        assertThat(statusLine(inTheApp)).contains("Un consenso era stato dato a un testo che non vale più");
         assertThat(statusLine(inTheBrowser)).isEmpty();
     }
 

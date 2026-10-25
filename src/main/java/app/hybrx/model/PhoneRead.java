@@ -7,18 +7,25 @@ import java.util.Optional;
  * Le cinque cose che Hybrx prende dal telefono, ognuna con il suo interruttore sulla pagina «I tuoi consensi» (23/10).
  *
  * <p>Spenta, quella lettura si ferma, e quello che è già arrivato resta (Luca: «Ferma solo la lettura»). Lo spento sta in
- * {@code phone_reads_off} (V172), una riga per lettura; il consenso resta in {@code health_consents}, con la sua data. Le
- * calorie non hanno un consenso loro: viaggiano con i passi (V168), il testo 3 le nomina nello stesso sì, e per questo
- * si leggono solo con i passi accesi ({@link #needs}). Il GPS non ha un consenso di Hybrx: lo chiede il telefono sulla
- * pagina della corsa, e la posizione non lascia il telefono.
+ * {@code phone_reads_off} (V172), una riga per lettura; il consenso resta in {@code health_consents}, con la sua data, e
+ * dal 25/10 ce n'è uno per lettura, dato dal suo interruttore (V175 ha dato alle calorie il loro). Le calorie viaggiano
+ * dentro ai giorni dei passi (V168), e per questo si leggono solo con i passi accesi ({@link #needs}). Il GPS non ha un
+ * consenso di Hybrx: lo chiede il telefono sulla pagina della corsa, e la posizione non lascia il telefono.
  */
 public enum PhoneRead {
 
     STEPS("steps", "passi", "steps", "steps"),
-    ENERGY("energy", "calorie", "steps", "flame"),
+    ENERGY("energy", "calorie", "energy", "flame"),
     SLEEP("sleep", "sonno", "sleep", "moon"),
     WORKOUTS("workouts", "allenamenti", "workouts", "pulse"),
     LOCATION("location", "gps", null, "pin");
+
+    /**
+     * Le letture con un consenso di Hybrx, cioè quelle che «Sincronizza» può leggere: tutte tranne il GPS. La carta di
+     * Sincronizzazioni le confronta con quelle accese per dire «Per sincronizzare altro…» (25/10).
+     */
+    public static final java.util.List<PhoneRead> CONSENTED =
+            Arrays.stream(values()).filter(read -> read.consentScope != null).toList();
 
     private final String id;
     private final String slug;

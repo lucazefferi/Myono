@@ -52,8 +52,10 @@ class ThePhoneErasureIsOneTransactionIT extends DatabaseIntegrationTestBase {
         jdbc.update("UPDATE users SET onboarding_done_at = now() WHERE id = ?", athlete);
         String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
         var who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x", app.hybrx.model.AccountStatus.ACTIVE);
-        mvc.perform(post("/api/health/consent").with(user(who)).with(csrf()))
-                .andExpect(status().isNoContent());
+        for (String read : java.util.List.of("passi", "calorie", "sonno", "allenamenti")) {
+            mvc.perform(post("/consensi/" + read + "/consenso").with(user(who)).with(csrf()))
+                    .andExpect(status().is3xxRedirection());
+        }
         jdbc.update("""
                 INSERT INTO health_daily_steps (user_id, provider, day, time_zone, steps, observed_at)
                 VALUES (?, 'HEALTH_CONNECT', current_date, 'Europe/Rome', 6200, now())

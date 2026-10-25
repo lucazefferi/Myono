@@ -65,33 +65,22 @@ public class HealthSyncController {
     }
 
     /**
-     * The athlete answered the dialogue that names both readings. Nothing is read by this call.
-     *
-     * <p>Separate from the uploads because consent is given by the answer, not by the arrival of
-     * data: the athlete whose phone returns no workouts agreed to the reading just the same, and
-     * before this existed the application had no record of it. It is also what lets the card stop
-     * asking — "have they agreed" had been answered with "did anything ever arrive", so an empty
-     * phone was asked again at every visit.
-     */
-    @PostMapping("/consent")
-    public ResponseEntity<Void> consent() {
-        if (!enabled) return ResponseEntity.notFound().build();
-        consent.grantAll(currentUser.get().id(), Instant.now());
-        return ResponseEntity.noContent().build();
-    }
-
-    /**
      * A fresh context invalidates an older tab's read rather than importing into a changed account.
      *
      * <p>And none without a consent to the text of today (taglio 9, D6): the page that asks may have
      * been drawn before a withdrawal on another device, and the phone is not read on its word. The 409
-     * {@code CONSENT} is what the script reads as «ask again».
+     * {@code CONSENT} is what the script reads as «give your consent in "I tuoi consensi"».
+     *
+     * <p>With one consent per reading (25/10) the answer also says which readings this read takes ({@code reads}: the ids
+     * agreed to and switched on, {@link HealthConsentService#readable}), and the script asks the phone for those only. Each
+     * upload checks its own consent anyway ({@code readUnderConsent}): this list saves the phone the question.
      */
     @PostMapping("/context")
     public ResponseEntity<?> context(HttpSession session) {
         if (!enabled) return ResponseEntity.notFound().build();
         var user = currentUser.get();
-        if (!consent.mayRead(user.id())) {
+        var readable = consent.readable(user.id());
+        if (readable.isEmpty()) {
             return consentMissing();
         }
         var zone = athlete.now().zone();
@@ -108,6 +97,7 @@ public class HealthSyncController {
         response.put("windows", ticket.windows());
         response.put("sleepWindows", ticket.sleepWindows());
         response.put("workoutWindow", workoutWindow);
+        response.put("reads", readable.stream().map(app.hybrx.model.PhoneRead::id).toList());
         return ResponseEntity.ok(response);
     }
 

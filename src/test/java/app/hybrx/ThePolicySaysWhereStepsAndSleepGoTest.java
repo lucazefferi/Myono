@@ -44,12 +44,14 @@ class ThePolicySaysWhereStepsAndSleepGoTest {
         return policy.substring(from, to);
     }
 
-    private static String consentQuestion(String bundle) throws IOException {
+    /** Le domande del consenso, una per lettura dal 25/10: i pop-up degli interruttori di «I tuoi consensi». */
+    private static java.util.List<String> consentQuestions(String bundle) throws IOException {
         Properties messages = new Properties();
         try (var in = Files.newBufferedReader(Path.of(bundle), StandardCharsets.UTF_8)) {
             messages.load(in);
         }
-        return messages.getProperty("health.consent.both");
+        return messages.stringPropertyNames().stream().filter(key -> key.startsWith("consents.ask."))
+                .map(messages::getProperty).toList();
     }
 
     @Test
@@ -67,14 +69,14 @@ class ThePolicySaysWhereStepsAndSleepGoTest {
     }
 
     @Test
-    @DisplayName("la domanda del consenso nomina il coach e il fornitore, in tutte e due le lingue")
+    @DisplayName("ogni domanda del consenso nomina il coach e il fornitore, in tutte e due le lingue")
     void theConsentQuestionNamesTheProvider() throws IOException {
         if (!theCoachReadsStepsAndSleep()) {
             return;
         }
-        assertThat(consentQuestion("src/main/resources/messages_it.properties"))
-                .contains("coach AI").contains("OpenAI");
-        assertThat(consentQuestion("src/main/resources/messages.properties"))
-                .contains("AI coach").contains("OpenAI");
+        assertThat(consentQuestions("src/main/resources/messages_it.properties")).hasSize(5)
+                .allSatisfy(question -> assertThat(question).contains("coach AI").contains("OpenAI"));
+        assertThat(consentQuestions("src/main/resources/messages.properties")).hasSize(5)
+                .allSatisfy(question -> assertThat(question).contains("AI coach").contains("OpenAI"));
     }
 }

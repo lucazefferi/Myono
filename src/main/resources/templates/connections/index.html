@@ -40,7 +40,7 @@
                  th:attr="data-error=#{health.error},data-session=#{health.session},data-rate-limit=#{health.rateLimit},
                           data-permission=#{health.permission},data-unavailable=#{health.unavailable},
                           data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},data-steps-only=#{health.stepsOnly},data-grant-done=#{health.grantDone},data-grant-refused=#{health.grantRefused},
-                          data-consent-again=#{health.consentAgain},data-update=#{health.update},data-ready=#{health.ready},
+                          data-update=#{health.update},data-ready=#{health.ready},
                           data-auto-sync=#{health.autoSync},
                           data-workout-reading=#{health.workout.reading},
                           data-stored-limit=#{health.storedLimit},
@@ -61,7 +61,7 @@
                           data-open-label-hk=#{health.openSettings.ios},
                           data-unavailable-hc=#{health.unavailable},
                           data-unavailable-hk=#{health.unavailable.ios},
-                          data-consented=${healthConsent.complete()} ? 'true' : null,
+                          data-consented=${healthConsent.any()} ? 'true' : null,data-no-consent=#{health.syncs.noConsent},data-label-not-given=#{health.label.notGiven},
                           data-off=${phoneReadsOff},
                           data-all-off=#{health.allOff},data-partial=#{health.partial},
                           data-label-off=#{health.label.off},
@@ -159,28 +159,39 @@
                                    ? #{health.row.last(${when.format(healthConsent.lastRead(), 'dd/MM HH:mm')})}
                                    : #{health.row.never}">never read</span>
                 </p>
-                <div class="health-actions">
+                <!--/* Il comando e, sotto, cosa legge (25/10, Luca: «Sotto il bottone sincronizza ci deve essere premendo il
+                     bottone sincronizzerai e poi l'elenco dei vari consensi che hai dato. Se non hai dato nessun consenso il
+                     bottone sincronizza deve essere disattivato con scritto il perché attiva i tuoi consensi qui»). Il consenso
+                     non si chiede più qui: ognuno ha il suo interruttore in «I tuoi consensi», e «Sincronizza» legge le letture
+                     concesse e accese. Nascono chiusi insieme, e li apre il ponte: da un browser non c'è niente da leggere. */-->
+                <div class="health-actions" data-health-controls hidden
+                     th:with="syncs=${phoneSyncs != null and !phoneSyncs.isEmpty()}">
                     <!--/* Un bottone pieno, non un bordo vuoto: e' il comando di tutti i giorni. Con il suo simbolo accanto, che dice cosa fa anche senza
-                         leggere la parola. */-->
-                    <button type="button" class="btn btn-primary health-sync-btn"
-                            data-health-controls data-health-sync hidden>
+                         leggere la parola. Spento dal server quando non c'e' niente da leggere, e lo script lo lascia spento. */-->
+                    <button type="button" class="btn btn-primary health-sync-btn" data-health-sync
+                            th:attr="disabled=${syncs} ? null : 'disabled',data-health-nothing=${syncs} ? null : 'true'">
                         <span th:replace="~{fragments/icons :: icon('sync')}"></span>
                         <span th:text="#{health.sync}">Sync</span>
                     </button>
+                    <div class="health-syncs" th:if="${syncs}">
+                        <p class="health-syncs-h" th:text="#{health.syncs.lead}">Tapping the button you will sync:</p>
+                        <ul class="health-syncs-list">
+                            <li th:each="read : ${phoneSyncs}">
+                                <span th:replace="~{fragments/icons :: icon(${read.icon()})}"></span>
+                                <span th:text="#{${read.messageKey()}}">Steps</span>
+                            </li>
+                        </ul>
+                        <p class="health-syncs-more" th:if="${phoneSyncs.size() < T(app.hybrx.model.PhoneRead).CONSENTED.size()}">
+                            <span th:text="#{health.syncs.more}">To sync something else, switch its consent on</span>
+                            <a th:href="@{/consensi}" th:text="#{health.syncs.here}">here</a>
+                        </p>
+                    </div>
+                    <p class="health-syncs-more health-syncs-none" th:unless="${syncs}">
+                        <span th:text="${healthConsent.any()} ? #{health.syncs.allOff} : #{health.syncs.none}">No consent given yet: switch your consents on</span>
+                        <a th:href="@{/consensi}" th:text="#{health.syncs.here}">here</a>
+                    </p>
                 </div>
             </div>
-
-            <!--/* La conferma che vale per consenso: nomina tutte e due le letture, e il primo
-                 tocco è quello che la fa comparire. Dopo, il bottone è solo un bottone. */-->
-            <dialog class="confirm-dialog" data-health-consent-dialog>
-                <form method="dialog" class="confirm-form">
-                    <p class="confirm-question" th:text="#{health.consent.both}">Read steps and workouts?</p>
-                    <div class="confirm-actions">
-                        <button class="btn btn-secondary" value="cancel" th:text="#{confirm.cancel}">Cancel</button>
-                        <button class="btn btn-primary" value="ok" th:text="#{confirm.ok}">Confirm</button>
-                    </div>
-                </form>
-            </dialog>
 
             <!--/*
               Cosa fare quando Health Connect non ha allenamenti da dare.

@@ -64,13 +64,16 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     private record Read(MockHttpSession session, JsonNode context) {}
 
     /**
-     * Il sì alla conferma, poi il biglietto. Il sì prima: dal taglio 9 (27/09, D6) il consenso è il
+     * Il sì alle quattro conferme, poi il biglietto. Il sì prima: dal taglio 9 (27/09, D6) il consenso è il
      * cancello della lettura, e senza il contesto risponde 409 {@code CONSENT} - prima un caricamento
-     * scriveva da sé il consenso che mancava, e queste prove non lo davano mai.
+     * scriveva da sé il consenso che mancava, e queste prove non lo davano mai. Dal 25/10 un consenso per
+     * lettura, dato dal suo interruttore in «I tuoi consensi».
      */
     private Read context(CurrentUserPrincipal who) throws Exception {
-        mvc.perform(post("/api/health/consent").with(user(who)).with(csrf()))
-                .andExpect(status().isNoContent());
+        for (String read : List.of("passi", "calorie", "sonno", "allenamenti")) {
+            mvc.perform(post("/consensi/" + read + "/consenso").with(user(who)).with(csrf()))
+                    .andExpect(status().is3xxRedirection());
+        }
         var result = mvc.perform(post("/api/health/context")
                         .with(user(who)).with(csrf()))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
@@ -131,13 +134,13 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     void connectionsRendersTheOptInCardWithExternalCspCompatibleAssets() throws Exception {
         var response = mvc.perform(get("/connections").with(user(first)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        // Gli attributi della carta di oggi: una lettura sola, una conferma sola, un comando per
+        // Gli attributi della carta di oggi: una lettura sola, un comando per
         // cancellare tutto. La carta di prima (un consenso e un bottone per ambito) non c'e' piu'
         // dal 21/09, e questa prova la cercava ancora: la CI era rossa per questo (S-002).
         // Dal taglio 9 (27/09, D5) la cancellazione non e' piu' una conferma della carta ma un modulo
         // vero in un foglio, fuori dalla carta: data-health-confirm non c'e' piu'.
         assertThat(response).contains("data-health-card", "data-health-sync-root",
-                "data-health-sync", "data-health-consent-dialog",
+                "data-health-sync",
                 "href=\"/css/health-sync-", "src=\"/js/health-sync-");
         assertThat(response).doesNotContain("??health.");
     }
@@ -177,7 +180,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         // persona), e una prova che guardava solo i passi restava verde con un ritiro di tutte le atlete
         // (verifiche del taglio 9, M19).
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
-                Integer.class, first.userId())).as("i consensi della prima, dopo l'invio della seconda").isEqualTo(3);
+                Integer.class, first.userId())).as("i consensi della prima, dopo l'invio della seconda").isEqualTo(4);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
                 Integer.class, second.userId())).as("e quelli della seconda, ritirati").isZero();
 
@@ -365,6 +368,6 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
                 Integer.class, first.userId())).as("e niente cancellato").isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_consents WHERE user_id = ?",
-                Integer.class, first.userId())).isEqualTo(3);
+                Integer.class, first.userId())).isEqualTo(4);
     }
 }

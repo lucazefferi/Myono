@@ -4534,8 +4534,8 @@ window.hybrxSchermoAcceso = (function () {
 /*
   Il primo consenso, dall'interruttore di «I tuoi consensi» (25/10, Luca: «Se uno lo sta attivando per la prima volta, gli
   mostri il pop-up. Se uno lo sta disattivando, basta, non mostri nulla»). L'interruttore di una lettura mai concessa e'
-  un collegamento a Sincronizzazioni (senza script); qui il tocco apre invece il pop-up del consenso, con l'indirizzo della
-  lettura toccata nel modulo. Il si' manda il modulo (il server concede e accende, e torna alla pagina); «Annulla» chiude e
+  un collegamento alla pagina con il suo pop-up aperto (senza script); qui il tocco apre invece quel pop-up, che chiede solo
+  la sua lettura. Il si' manda il modulo (il server concede e accende, e torna alla pagina); «Annulla» chiude e
   l'interruttore resta spento. Gli interruttori gia' concessi non passano di qui: spegnere e accendere non chiede niente.
 */
 (function () {
@@ -4545,16 +4545,18 @@ window.hybrxSchermoAcceso = (function () {
     var annulla = event.target.closest && event.target.closest('[data-consent-first-cancel]');
     if (annulla) {
       var aperto = annulla.closest('dialog');
-      if (aperto) aperto.close();
+      if (aperto) {
+        event.preventDefault();
+        aperto.close();
+      }
       return;
     }
     var interruttore = event.target.closest && event.target.closest('a[data-consent-first]');
     if (!interruttore) return;
-    var dialogo = document.querySelector('[data-consent-first-dialog]');
-    var modulo = dialogo && dialogo.querySelector('[data-consent-first-form]');
-    if (!modulo || typeof dialogo.showModal !== 'function') return;
+    var dialogo = document.getElementById(interruttore.getAttribute('data-consent-dialog'));
+    if (!dialogo || typeof dialogo.showModal !== 'function') return;
     event.preventDefault();
-    modulo.setAttribute('action', interruttore.getAttribute('data-consent-action'));
+    if (dialogo.open) dialogo.close();
     dialogo.showModal();
   });
 })();
