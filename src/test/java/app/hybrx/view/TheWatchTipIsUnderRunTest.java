@@ -29,14 +29,18 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  */
 class TheWatchTipIsUnderRunTest {
 
-    private static final String TIP = "class=\"alert alert-notice plan-watch-tip\"";
+    /** Dal 26/10 una riga sola con il «?» (la parte alta della scheda compattata, mock A); la spiegazione nel fumetto. */
+    private static final String TIP = "class=\"plan-watch-tip\"";
     private static final String WORDS = "Usi un orologio o una fascia cardio?";
+    private static final String SHORT = "Con l&#39;orologio: avvialo con «Esegui», fermalo con «Termina»";
 
     @Test
     @DisplayName("sulla scheda di palestra, sotto «Esegui scheda»; non su una scheda vuota")
     void underRunOnTheGymSchedule() {
         String page = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
-        assertThat(page).contains(TIP).contains(WORDS);
+        assertThat(page).contains(TIP).contains(WORDS).contains(SHORT);
+        assertThat(TemplatePages.element(page, TIP)).as("la frase intera nel «?»")
+                .contains("class=\"explain-body\"").contains(WORDS);
         assertThat(page.indexOf(TIP)).isGreaterThan(page.indexOf("/execute\""));
 
         assertThat(GymPages.planPage(new GymPages.Server().open(GymPages.vuota(), null))).doesNotContain(TIP);

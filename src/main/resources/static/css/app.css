@@ -2347,6 +2347,9 @@ input[type="file"] {
   letter-spacing: .2px;
   text-transform: uppercase;
 }
+/* Il titolo e il suo «?» insieme a sinistra, «Riordina» a destra (26/10: il «?» porta la riga «Tocca un nome…»). */
+.plan-exercise-list-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.plan-exercise-list-title > .explain { flex: 0 0 auto; }
 /* Il manubrio prende il suo colore - quello dell'allenamento, non l'accento - e la parola resta
    nell'inchiostro della pagina: un'intestazione tutta colorata e' un'intestazione che grida. */
 .plan-exercise-list-head h2 > .ico {
@@ -6680,9 +6683,55 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
 .plan-read-how > summary > .ico { width: 13px; height: 13px; }
 .plan-read-how > summary::-webkit-details-marker { display: none; }
 .plan-read-how > summary::marker { content: ""; }
-/* La stessa piega nell'esecuzione (12/10): al centro della carta come «Sostituisci per oggi», e il testo della scheda
-   da leggere, con i suoi a capo. */
-.session-exercise > .session-how > summary { justify-content: center; }
+/* «Come si esegue» e «Sostituisci per oggi» nell'esecuzione, due comandi in una riga sotto la testa della carta (26/10,
+   Luca: «Sposta come si esegue sotto il nome e compatta la sezione cerchiata», dai mock la B). Erano due scritte nell'accento
+   centrate una sopra l'altra, con il loro vuoto. Due pastiglie con il filo e non la faccia dei bottoni - sono scelte di
+   una carta, come le tessere-riga di un foglio. La piega di «Come si esegue» prende tutta la riga, con il suo comando
+   nella meta' sinistra: aperta, il testo della scheda va sotto i due, a tutta larghezza. «Sostituisci per oggi» sta
+   nella meta' destra della stessa riga, in cima; da solo (nessun testo da leggere), a sinistra. Il selettore porta
+   l'antenato e anche :active: button[class] da' a ogni bottone con una classe la faccia metallica, e pesa quanto
+   button.session-tool. */
+.session-exercise > .session-tools {
+  display: grid;
+  /* Nove a undici: «Sostituisci per oggi» e' piu' lungo di «Come si esegue», e a 360 in due meta' uguali si tagliava. */
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  gap: 10px;
+  margin: 2px 0 14px;
+}
+.session-tools > .session-how { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+.session-tools > .session-how > summary { width: calc((100% - 10px) * 9 / 20); list-style: none; }
+.session-tools > .session-how > summary::-webkit-details-marker { display: none; }
+.session-tools > .session-how > summary::marker { content: ""; }
+.session-tools > .session-swap-open { grid-column: 2; grid-row: 1; align-self: start; }
+.session-tools > .session-swap-open:only-child { grid-column: 1; }
+.session-exercise > .session-tools .session-tool,
+.session-exercise > .session-tools button.session-tool,
+.session-exercise > .session-tools button.session-tool:active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.session-tools .session-tool > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.session-tools .session-tool > .ico { flex: none; width: 15px; height: 15px; }
+.session-tools > .session-how > .session-how-text { margin: 12px 2px 2px; }
 .session-how-text {
   margin: 0 0 8px;
   font-size: 15px;
@@ -12776,38 +12825,6 @@ h3.session-exercise-name {
 .replace-dialog .replace-custom .checkin-save-row { margin-bottom: 16px; }
 .replace-dialog .replace-undo .btn { width: 100%; }
 
-/* «Sostituisci per oggi con un altro esercizio» e il suo «?», sotto il titolo di ogni esercizio in esecuzione (08/10): una
-   scritta piccola nell'accento, non un bottone. Il selettore porta l'antenato e anche :active: button[class] da' a ogni
-   bottone con una classe la faccia metallica e vale quanto button.session-swap-open, e a parita' vince quella piu' in
-   fondo. Il «?» non si allarga: .explain ha
-   flex 1 1 auto, scritto per le righe, e qui il testo e il cerchio stanno vicini. */
-.session-exercise > .session-swap {
-  display: flex;
-  align-items: center;
-  /* Al centro della carta (Luca, 08/10, sulla cattura: «centrato»): scritta e «?» insieme. */
-  justify-content: center;
-  gap: 8px;
-  margin: 2px 0 0;
-}
-.session-exercise > .session-swap > button.session-swap-open,
-.session-exercise > .session-swap > button.session-swap-open:active {
-  flex: 0 1 auto;
-  min-width: 0;
-  min-height: 36px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--accent-text);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-  cursor: pointer;
-}
-.session-exercise > .session-swap > .explain { flex: 0 0 auto; }
 
 /* Il corpo del foglio prende i sedici pixel di lato che nel check-up ogni pezzo si mette da se':
    li' l'intestazione e la barra di avanzamento hanno la loro regola, e cio' che non ce l'ha resta
@@ -13917,14 +13934,21 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   line-height: 1.5;
 }
 
-/* L'orologio insieme alla scheda (10/10), sotto «Esegui»: un avviso stretto come quello qui sopra, perche' sta fra il
-   comando e quello che la pagina viene a mostrare, non fra due sezioni. Il colore lo porta .alert-notice. */
+/* L'orologio insieme alla scheda (10/10), sotto «Esegui»: dal 26/10 una riga sola, senza cornice (dai mock della parte alta
+   della scheda, la A) - l'orologio nell'accento del testo, la frase corta e spenta, e il «?» con la spiegazione intera in
+   fondo alla riga. Era un avviso incorniciato di quattro righe fra il comando e gli esercizi. */
 .plan-watch-tip {
-  margin: 12px 0 0;
-  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 2px 0;
+  color: var(--mut);
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.4;
 }
+.plan-watch-tip > .ico { flex: 0 0 auto; width: 18px; height: 18px; color: var(--accent-text); }
+.plan-watch-tip-text { min-width: 0; }
+.plan-watch-tip > .explain { flex: 0 0 auto; margin-left: auto; }
 
 /* ---------- il cassetto, in gruppi ----------
 
@@ -15245,7 +15269,8 @@ button.plan-create-remove-exercise.badge-delete {
 /* Sulla pagina della scheda il perche' e' una riga-piega nella sua carta, come nel mock 08: il segno
    del modello a sinistra, la frase «Perche' questa scheda», la freccia in fondo. Non piu' la fascia
    dell'accento, che resta al modulo di creazione: li' e' il testo da leggere adesso. */
-.plan-why-card { padding: 10px 14px; }
+/* Piu' bassa dal 26/10 (la parte alta della scheda compattata, mock A): la riga e' alta quanto il suo bersaglio. */
+.plan-why-card { padding: 4px 14px; }
 .plan-why-card > .plan-why {
   margin: 0;
   padding: 0;

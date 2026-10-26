@@ -1917,6 +1917,14 @@ informativo senza vendor lock-in.
 > le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori e «Elimina la
 > gara» in rosso (era «Togli»), e un rifiuto torna lì; **la penna di una riga di data sta a nove punti dalla X** (`docs/DECISIONI.md`, 2026-10-24 (19)).
 >
+> **[v4.292] (2026-10-26)** **Più compatte la carta di un esercizio in esecuzione e la parte alta della scheda.** Nella
+> seduta «Come si esegue» e «Sostituisci per oggi» sono due comandi affiancati subito sotto la testa della carta, con la
+> loro icona; aperto, il testo della scheda va sotto i due, e «Sostituisci per oggi» non ha più il «?» (lo dice il suo
+> foglio, in cima). Sulla scheda l'avviso dell'orologio sotto «Esegui» è una riga sola con il «?» che ha la spiegazione
+> intera (anche sulla scheda a blocchi e sulla seduta di oggi della Home), «Perché questa scheda» è più bassa, e
+> «Tocca un nome o un numero per cambiarlo», con il consiglio del nome dalla lista, sta nel «?» accanto a «Esercizi»
+> (`docs/DECISIONI.md`, 2026-10-26 (8)).
+>
 > **[v4.291] (2026-10-26)** **Il foglio di una gara già fatta ha un salva solo**: «Com'è andata?» è una piega dentro al
 > modulo della data, senza un bottone suo, e **«Salva» in fondo salva la data e com'è andata insieme**. Il risultato si
 > scrive solo se la sua piega è stata aperta (i campi arrivano precompilati, anche con la corsa dell'orologio); un numero

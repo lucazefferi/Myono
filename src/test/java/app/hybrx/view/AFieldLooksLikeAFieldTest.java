@@ -87,7 +87,10 @@ class AFieldLooksLikeAFieldTest {
     @DisplayName("che il nome si tocca lo dice la riga in cima, e il nome prende la riga")
     void theHintSaysItAndTheNameTakesTheRow() throws IOException {
         String page = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
-        assertThat(page.split("class=\"plan-edit-hint\"", -1)).as("la riga, una volta").hasSize(2);
+        // Dal 26/10 lo dice il «?» accanto a «Esercizi», una volta per la pagina (la parte alta della scheda, mock A).
+        assertThat(TemplatePages.element(page, "class=\"plan-exercise-list-title\""))
+                .contains("Tocca un nome o un numero per cambiarlo");
+        assertThat(page.split("Tocca un nome o un numero per cambiarlo", -1)).as("una volta").hasSize(2);
         assertThat(page).as("nessuna matita accanto ai nomi").doesNotContain("plan-line-pen");
 
         List<Cascade.El> name = inTheCard("form.plan-line", "div.plan-read-top", "div.plan-line-name",

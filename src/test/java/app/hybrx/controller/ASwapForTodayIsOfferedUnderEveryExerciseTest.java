@@ -55,7 +55,7 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
     }
 
     @Test
-    @DisplayName("ogni carta aperta lo offre sotto il titolo, con il «?» che spiega a cosa serve")
+    @DisplayName("ogni carta aperta lo offre sotto il titolo, e il foglio dice a cosa serve")
     void everyOpenCardOffersItWithItsQuestionMark() {
         WorkoutSessionView workout = TrackerPages.inCorso();
         TrackerPages pages = new TrackerPages().with(workout);
@@ -63,20 +63,18 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         String page = pages.open(workout.id()).page();
 
         // Tre esercizi, l'ultimo tolto per oggi: due comandi, uno per carta che c'è da sostituire.
-        assertThat(page.split("class=\"session-swap-open\"", -1)).as("squat e rematore, non gli affondi tolti")
+        assertThat(page.split("class=\"session-tool session-swap-open\"", -1)).as("squat e rematore, non gli affondi tolti")
                 .hasSize(3);
         for (var exercise : workout.exercises().subList(0, 2)) {
             assertThat(page).contains("hx-get=\"/sessions/" + workout.id() + "/exercises/" + exercise.id()
                     + "/similar\"");
         }
-        assertThat(page).contains("hx-target=\"#trend-slot\"")
-                .contains("Sostituisci per oggi con un altro esercizio")
-                .contains("carichi e profili di resistenza diversi ma lo stesso bersaglio muscolare")
-                .contains("solo per questa volta");
-        // Il «?» è la piega di sempre (app.js la fa fumetto) e sta fuori dal summary della carta.
-        String card = page.substring(page.indexOf("class=\"session-swap\""));
-        card = card.substring(0, card.indexOf("</details>"));
-        assertThat(card).contains("<details class=\"explain\">").contains("explain-mark").contains("explain-body");
+        // Dal 26/10 «Sostituisci per oggi», con la sua icona, accanto a «Come si esegue» in una riga sotto la testa della
+        // carta (Luca: «compatta la sezione cerchiata», dai mock la B), e senza il «?»: a cosa serve lo dice il foglio, in
+        // cima (theSheetWritesOnTheWorkoutNotOnThePlan).
+        assertThat(page).contains("hx-target=\"#trend-slot\"").contains(">Sostituisci per oggi</span>");
+        String tools = TemplatePages.element(page, "class=\"session-tools\"");
+        assertThat(tools).contains("session-swap-open").doesNotContain("explain");
         String head = page.substring(page.indexOf("<summary class=\"card-top session-exercise-head\">"),
                 page.indexOf("</summary>"));
         assertThat(head).doesNotContain("session-swap");

@@ -83,7 +83,9 @@ class ANameFieldOffersTheCatalogueTest {
                 .containsPattern("<input type=\"hidden\" name=\"exercises\\[0\\]\\.catalogId\" data-catalog-id\\s+"
                         + "value=\"" + BENCH + "\">")
                 .contains("data-catalog-field");
-        assertThat(page).as("il consiglio, una volta per la pagina").contains("class=\"explain catalog-hint\"");
+        // Dal 26/10 il consiglio sta nel «?» accanto a «Esercizi», con la frase di cosa si tocca: una volta per la pagina.
+        assertThat(TemplatePages.element(page, "class=\"plan-exercise-list-title\""))
+                .as("il consiglio, una volta per la pagina").contains("Un esercizio scelto dalla lista");
     }
 
     /** Un «5000 kg» rifiutato rimanda il foglio com'era scritto: anche la scelta dalla lista (TypedSheet). */

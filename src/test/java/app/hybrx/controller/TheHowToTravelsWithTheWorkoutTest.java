@@ -35,10 +35,16 @@ class TheHowToTravelsWithTheWorkoutTest {
 
         String page = pages.open(workout.id()).page();
         String squatCard = card(page, squat.id().toString());
-        assertThat(squatCard).contains("class=\"plan-read-how session-how\"").contains("Come si esegue")
+        assertThat(squatCard).contains("class=\"session-how\"").contains("Come si esegue")
                 .contains(HOW);
-        assertThat(squatCard.indexOf("Come si esegue")).as("sotto il titolo, prima di «Sostituisci per oggi»")
-                .isLessThan(squatCard.indexOf("Sostituisci per oggi"));
+        // Dal 26/10 i due comandi stanno nella stessa riga sotto la testa della carta (dai mock la B): «Come si esegue»
+        // per primo, a sinistra.
+        String tools = app.hybrx.view.TemplatePages.element(squatCard, "class=\"session-tools\"");
+        assertThat(tools).contains("Come si esegue").contains("Sostituisci per oggi");
+        assertThat(tools.indexOf("Come si esegue")).as("a sinistra di «Sostituisci per oggi»")
+                .isLessThan(tools.indexOf("Sostituisci per oggi"));
+        assertThat(squatCard.indexOf("session-tools")).as("subito sotto la testa della carta")
+                .isGreaterThan(squatCard.indexOf("</summary>")).isLessThan(squatCard.indexOf("session-grid"));
         assertThat(card(page, rower.id().toString())).as("senza spiegazione nella scheda, niente piega")
                 .doesNotContain("session-how");
         assertThat(card(page, leftOut.id().toString())).as("tolto per oggi: non si esegue")

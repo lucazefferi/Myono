@@ -657,6 +657,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (5) — Quello che di oggi non è arrivato dal telefono si dice, e la notte di ieri non passa per quella di stanotte
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
 - 2026-10-26 (7) — Il foglio di una gara già fatta ha un salva solo: «Com'è andata?» entra nel modulo della data
+- 2026-10-26 (8) — La carta in esecuzione e la parte alta della scheda, più compatte
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
 - 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
@@ -37924,3 +37925,35 @@ la data; app.js che spegne e riaccende il segno), vista rossa senza il codice; `
 modulo del risultato al suo segno; `AFormSendsWhatItsHandlerReadsTest` segue i campi del risultato nel foglio, e sa che
 senza `withResult` (la piega della correzione nello storico) non partono e non servono. Nel browser a 360: la piega arriva chiusa con il segno spento, aperta lo riaccende,
 1:39:12 e «Salva» lo scrive sulla riga della gara.
+
+## 2026-10-26 (8) — La carta in esecuzione e la parte alta della scheda, più compatte
+
+Luca, il 26/10, con due catture. Sulla carta di un esercizio in esecuzione, cerchiando «Come si esegue» e sotto
+«Sostituisci per oggi con un altro esercizio ?», due scritte centrate con il loro vuoto: *«Sposta come si esegue sotto il
+nome e compatta la sezione cerchiata»*. Sulla scheda, cerchiando da «Esegui scheda» a «Tocca un nome o un numero per
+cambiarlo»: *«Anche qui fammi mock per compattare e rendere più ordinato»*. Due mock per ognuna; scelte la **B** per la
+seduta (due comandi in una riga) e la **A** per la scheda (l'orologio in una riga, il suggerimento nel «?»), subito.
+
+**Ora**:
+- **Nella seduta** `fragments/workout-tracker :: exerciseCard` ha sotto la testa della carta una riga sola
+  (`.session-tools`) con due comandi a pastiglia, con la loro icona: «Come si esegue» (la piega del testo della scheda,
+  che aperta va sotto i due a tutta larghezza) e «Sostituisci per oggi» (il foglio di sempre). Nove a undici, perché a
+  360 in due metà uguali la seconda si tagliava. Il «?» di «Sostituisci per oggi» non c'è più: la sua spiegazione diceva
+  quello che il foglio dice in cima («Solo per oggi: la scheda non cambia»), e le due chiavi sono tolte. Su un esercizio
+  tolto per oggi nessuno dei due; su uno concluso solo «Come si esegue».
+- **Sulla scheda** l'avviso dell'orologio (10/10, *«metti un avviso sotto esegui»*) è una riga sola senza cornice:
+  l'orologio, «Con l'orologio: avvialo con «Esegui», fermalo con «Termina»» e il «?» con la frase intera. È un frammento
+  solo per la scheda di palestra e quella a blocchi (`watchTip`), e la sua forma con «Inizia l'attività» per la seduta
+  di oggi della Home (`watchTipStart`) è uguale: due forme dello stesso avviso sarebbero due posti da cambiare.
+  «Perché questa scheda» è più bassa. «Tocca un nome o un numero per cambiarlo» (05/10) e il consiglio del nome dalla
+  lista (04/10) stanno in un «?» accanto a «Esercizi», in un fumetto; la riga con la matita c'è ancora sulla scheda a
+  blocchi, dove non è stato chiesto.
+
+**Non fatto, di proposito**: la riga di «Riordina» e lo spazio fra le carte, che non erano nel cerchio; la scheda a
+blocchi oltre all'avviso dell'orologio.
+
+Prove: `ASwapForTodayIsOfferedUnderEveryExerciseTest`, `TheHowToTravelsWithTheWorkoutTest`, `TheWatchTipIsUnderRunTest`,
+`AFieldLooksLikeAFieldTest` e `ANameFieldOffersTheCatalogueTest` spostate sulla forma nuova (la riga dei due comandi
+subito sotto la testa, senza il «?»; l'avviso in una riga con la frase intera nel «?»; il suggerimento nel «?» di
+«Esercizi», una volta per la pagina), viste rosse con i template di prima. Nel browser a 360: niente tagliato nei due
+comandi, «Come si esegue» apre il testo sotto senza chiudere la carta, «Sostituisci per oggi» apre il suo foglio.

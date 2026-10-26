@@ -932,50 +932,46 @@
         </summary>
 
         <!--/*
-          ---------- «Come si esegue» (12/10) ----------
+          ---------- «Come si esegue» e «Sostituisci per oggi», due comandi in una riga (26/10) ----------
 
-          Luca: «durante la creazione di una scheda di allenamento c'è la spiegazione di come eseguire l'allenamento.
-          Inserisci un comando rapido per ottenere la stessa identica spiegazione anche nella sezione per l'esecuzione».
-          La stessa piega della scheda (plan-read-how: l'icona, «Come si esegue», chiusa), con il testo della scheda da
-          leggere e non da scrivere. La porta il server (howTo, WorkoutSessionService.howTo) solo per un esercizio della
-          scheda che oggi e' ancora lui; non su uno tolto per oggi. Fuori dal summary, come «Sostituisci».
+          Luca, cerchiando sotto il nome le due scritte centrate una sopra l'altra: «Sposta come si esegue sotto il nome e
+          compatta la sezione cerchiata», e dai mock la B. Erano «Come si esegue» (12/10: «inserisci un comando rapido per
+          ottenere la stessa identica spiegazione anche nella sezione per l'esecuzione») e sotto «Sostituisci per oggi con un
+          altro esercizio» con il suo «?» (08/10). Ora due comandi affiancati subito sotto la testa della carta, con la loro
+          icona.
+
+          «Come si esegue» e' la piega del testo della scheda, da leggere: la porta il server (howTo,
+          WorkoutSessionService.howTo) solo per un esercizio della scheda che oggi e' ancora lui. Aperta, il testo va sotto i
+          due comandi, a tutta larghezza: la piega prende tutta la riga e il comando e' la meta' sinistra (app.css).
+          «Sostituisci per oggi» cambia l'esercizio solo per questa volta, con le alternative che calcola Java (le stesse di
+          «Sostituisci» sulla scheda): il foglio arriva in #trend-slot, come il trend, e scrive sulla riga della seduta. Il
+          «?» non c'e' piu': lo dice il foglio, in cima («Solo per oggi: la scheda non cambia»). Tutti e due fuori dal
+          summary, o il tocco aprirebbe e chiuderebbe la carta. Su un esercizio tolto per oggi nessuno dei due (rimetterlo e'
+          il suo comando), e su uno concluso solo «Come si esegue»: cambiarlo non si puo' piu' (21/10).
         */-->
-        <th:block th:with="how=${howTo?.get(exercise.id())}">
-        <details class="plan-read-how session-how" th:if="${how != null and !exercise.leftOut()}">
-            <summary>
-                <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
-                <span th:text="#{plan.read.how}">Come si esegue</span>
-            </summary>
-            <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
-        </details>
+        <th:block th:with="how=${howTo?.get(exercise.id())},
+                           showHow=${how != null and !exercise.leftOut()},
+                           showSwap=${!locked and !exercise.leftOut()}">
+        <div class="session-tools" th:if="${showHow or showSwap}">
+            <details class="session-how" th:if="${showHow}">
+                <summary class="session-tool">
+                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                    <span th:text="#{plan.read.how}">Come si esegue</span>
+                </summary>
+                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
+            </details>
+            <button class="session-tool session-swap-open" type="button" th:if="${showSwap}"
+                    th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                    hx-target="#trend-slot" hx-swap="innerHTML">
+                <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
+                <span th:text="#{session.swap.open}">Sostituisci per oggi</span>
+            </button>
+        </div>
         </th:block>
 
         <!--/* Su un esercizio concluso nessuna delle domande e dei comandi qui sotto: cambierebbero quello che non si
              modifica piu' (21/10). */-->
         <th:block th:unless="${locked}">
-        <!--/*
-          ---------- «Sostituisci per oggi con un altro esercizio» + «?» ----------
-
-          Luca, 08/10, sotto il titolo di ogni esercizio in esecuzione: una scritta piccola, nell'accento, e un «?» che dice
-          a cosa serve: cambiare l'esercizio solo per questa volta con un'altra macchina o un altro esercizio, con carichi e
-          profili di resistenza diversi ma lo stesso bersaglio muscolare. Le alternative le calcola Java (le stesse di
-          «Sostituisci» sulla scheda) e la scheda non cambia: il foglio arriva in #trend-slot, come il trend, e scrive sulla
-          riga della seduta. Fuori dal summary, o il tocco aprirebbe e chiuderebbe la carta. Non su un esercizio tolto per
-          oggi: non c'e' niente da fare, e rimetterlo e' il suo comando.
-        */-->
-        <div class="session-swap" th:unless="${exercise.leftOut()}">
-            <button class="session-swap-open" type="button"
-                    th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
-                    hx-target="#trend-slot" hx-swap="innerHTML" th:text="#{session.swap.open}">
-                Sostituisci per oggi con un altro esercizio</button>
-            <details class="explain">
-                <summary>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                    <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
-                </summary>
-                <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
-            </details>
-        </div>
 
         <!--/*
           ---------- la sostituzione dell'ultima volta (19/10) ----------

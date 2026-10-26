@@ -164,15 +164,28 @@
       del tracker): una carta per esercizio direttamente sulla pagina, e non carte dentro a una carta;
       il cerchio, il nome, le intestazioni RIP · KG · SEC, le scatole e «+ AGGIUNGI SERIE» sono quelli
       della carta del tracker, con le sue classi - un disegno, non una copia. Al posto della spunta, la
-      X della serie. Sopra, fuori dalle carte, «Esercizi» con «Riordina», e la riga che dice cosa si
-      tocca.
+      X della serie. Sopra, fuori dalle carte, «Esercizi» con il suo «?», che dice cosa si tocca, e «Riordina».
     */-->
     <section class="plan-read" id="plan-read">
         <div class="plan-exercise-list-head">
-            <h2>
-                <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
-                <span th:text="#{plan.exercises.heading}">Esercizi</span>
-            </h2>
+            <!--/* «Metti ovviamente un piccolo testo in alto che dice clicca quello che ti interessa modificare» (Luca, 05/10),
+                 con il consiglio del nome dalla lista (04/10). Era una riga sua sotto «Esercizi», con la matita e il «?»; dal
+                 26/10 (dai mock della parte alta della scheda, la A) sta nel «?» accanto a «Esercizi»: la frase e il perche'
+                 del nome dalla lista, in un fumetto. Un <div> intorno e non dentro al titolo: un <details> in un <h2> non e'
+                 markup valido. */-->
+            <div class="plan-exercise-list-title">
+                <h2>
+                    <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
+                    <span th:text="#{plan.exercises.heading}">Esercizi</span>
+                </h2>
+                <details class="explain" th:unless="${plan.exercises().isEmpty() or reordering == true}">
+                    <summary>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                        <span class="sr-only" th:text="#{plan.edit.explain}">How to change it</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{plan.edit.hint} + '. ' + #{exercise.catalog.why}">Tap a name or a number.</p>
+                </details>
+            </div>
             <!--/* L'ordine si cambia da una vista sua, di righe corte con la presa: una carta piena di campi
                  alta trecento punti non si trascina con un dito che intanto scorre la pagina - "due gesti
                  su un dito" (critica dell'architetto, 05/10). Un collegamento: funziona senza script. */-->
@@ -183,22 +196,6 @@
                th:href="@{'/plans/' + ${plan.id()}} + '#plan-read'" th:text="#{plan.reorder.done}">Done</a>
         </div>
 
-        <!--/* «Metti ovviamente un piccolo testo in alto che dice clicca quello che ti interessa
-             modificare» (Luca, 05/10). Con il «?» del nome dalla lista: «mettere un consiglio sotto
-             alla input di preferire il nome che trova nella lista» (04/10) - una volta per la pagina,
-             e non sotto ognuno dei nomi. Un <div> e non un <p>: un <details> dentro a un paragrafo lo
-             chiude, e il «?» finiva su una riga sua. */-->
-        <div class="plan-edit-hint" th:unless="${plan.exercises().isEmpty() or reordering == true}">
-            <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
-            <span class="plan-edit-hint-text" th:text="#{plan.edit.hint}">Tap a name or a number to change it</span>
-            <details class="explain catalog-hint">
-                <summary>
-                    <span class="sr-only" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                </summary>
-                <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
-            </details>
-        </div>
 
         <div class="card plan-exercise-empty" th:if="${plan.exercises().isEmpty()}">
             <span class="plan-exercise-empty-icon" aria-hidden="true">
@@ -568,13 +565,32 @@
                    ${builderErrorWhere.written()})}"></th:block>
 
 <!--/* L'avviso dell'orologio sotto «Esegui» (10/10): vedi sopra, nel costruttore. Senza parametri, quindi va bene anche
-     dentro al <main> di una pagina. */-->
-<p th:fragment="watchTip" class="alert alert-notice plan-watch-tip" th:text="#{plan.watchTip}">
-    Using a watch or a heart-rate strap? Start it with Run and stop it with Finish.
-</p>
-<!--/* Lo stesso avviso sotto «Inizia l'attivita'» della carta di oggi (11/10): li' il bottone non si chiama «Esegui». */-->
-<p th:fragment="watchTipStart" class="alert alert-notice plan-watch-tip" th:text="#{plan.watchTipStart}">
-    Using a watch or a heart-rate strap? Start it with Start the activity and stop it with Finish.
-</p>
+     dentro al <main> di una pagina. Dal 26/10 una riga sola (Luca, sulla parte alta della scheda: «fammi mock per compattare
+     e rendere più ordinato», dai mock la A): l'orologio, la frase corta, e il «?» con la spiegazione intera. Era un avviso
+     incorniciato di quattro righe, ogni volta che si apre la scheda per allenarsi. */-->
+<div th:fragment="watchTip" class="plan-watch-tip">
+    <th:block th:replace="~{fragments/icons :: icon('watch')}"></th:block>
+    <span class="plan-watch-tip-text" th:text="#{plan.watchTip.short}">With a watch: start it with Run, stop it with Finish</span>
+    <details class="explain">
+        <summary>
+            <span class="explain-mark" aria-hidden="true">?</span>
+            <span class="sr-only" th:text="#{plan.watchTip.explain}">Why start the watch with Run</span>
+        </summary>
+        <p class="explain-body" th:text="#{plan.watchTip}">Using a watch or a heart-rate strap? Start it with Run and stop it with Finish.</p>
+    </details>
+</div>
+<!--/* Lo stesso avviso sotto «Inizia l'attivita'» della carta di oggi (11/10): li' il bottone non si chiama «Esegui». Dal 26/10
+     una riga sola anche qui, con la stessa regola: due forme dello stesso avviso sarebbero due posti da cambiare. */-->
+<div th:fragment="watchTipStart" class="plan-watch-tip">
+    <th:block th:replace="~{fragments/icons :: icon('watch')}"></th:block>
+    <span class="plan-watch-tip-text" th:text="#{plan.watchTipStart.short}">With a watch: start it with Start, stop it with Finish</span>
+    <details class="explain">
+        <summary>
+            <span class="explain-mark" aria-hidden="true">?</span>
+            <span class="sr-only" th:text="#{plan.watchTipStart.explain}">Why start the watch with Start</span>
+        </summary>
+        <p class="explain-body" th:text="#{plan.watchTipStart}">Using a watch or a heart-rate strap? Start it with Start the activity and stop it with Finish.</p>
+    </details>
+</div>
 </body>
 </html>
