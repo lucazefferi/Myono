@@ -38122,4 +38122,8 @@ Ora **con la giornata del telefono la frase non c'è**: la stima la dice già «
 la frase, e il collegamento è **«I tuoi consensi»** (`/consensi`), dove si accende la lettura di Apple Salute o Health
 Connect, al posto di «Collega un account» verso `/connections`. Tolta `dashboard.load.spendEstimated.link`. Prova:
 `TheHomeSaysWhatHasNotArrivedTest.theConnectNoteOnlyWithoutThePhonesDay`, vista rossa due volte (la frase con il
-telefono, poi l'account).
+telefono, poi l'account). **E la frase è riscritta** (Luca: *«non è corretto in italiano»*): «Solo allenamento: [...] non ci
+sono visibili, e questo numero è ricavato [...] I tuoi consensi» era un'etichetta, una frase e un collegamento appeso.
+Ora è una frase che finisce sul collegamento: «Qui ci sono solo gli allenamenti, stimati da sport, durata e peso: il
+metabolismo basale e il movimento della giornata mancano. Per contarli, accendi le calorie del telefono in I tuoi
+consensi.»

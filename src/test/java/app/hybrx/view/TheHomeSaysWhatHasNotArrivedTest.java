@@ -123,6 +123,8 @@ class TheHomeSaysWhatHasNotArrivedTest {
         String trainingOnly = hero(steps(4200), night(TODAY), new DailyEnergy(232, false, 353));
         // «Ma porco dio non colleghiamo nessun account», «Al massimo parla di consensi»: la porta e' «I tuoi consensi».
         assertThat(TemplatePages.element(trainingOnly, "class=\"muted load-estimate-note\""))
-                .contains("href=\"/consensi\"").contains(">I tuoi consensi<").doesNotContain("account");
+                .contains("href=\"/consensi\"").contains(">I tuoi consensi<").doesNotContain("account")
+                // «non è corretto in italiano» (Luca, 26/10): una frase che finisce sul collegamento.
+                .contains("Per contarli, accendi le calorie del telefono in").doesNotContain("Solo allenamento:");
     }
 }
