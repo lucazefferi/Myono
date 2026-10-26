@@ -176,6 +176,14 @@ public class AthleteEventController {
      * aperta e la frase dentro ({@code raceError}): apriva il foglio d'aggiunta con una frase che non
      * parlava di lui (taglio 8, D1). Da «Gare, eventi e obiettivi», dal 24/10, nel foglio che corregge
      * quella data. Una gara che non c'è più lo dice sotto la testata ({@link #gone}).
+     *
+     * <p><b>E nel foglio di una gara già fatta salva anche com'è andata</b> (26/10, Luca, «Fai a»): un salva solo, in
+     * fondo. Erano due moduli con due bottoni, e il tempo scritto con il salva in fondo non si salvava. I campi del
+     * risultato arrivano con {@code withResult} solo se la loro piega è stata aperta (athlete-events ::
+     * resultInTheSheet): precompilati com'erano, cambiare il nome della gara avrebbe scritto come risultato la corsa
+     * dell'orologio che l'atleta non ha guardato. La nota del risultato si chiama {@code resultNote}, perché la data
+     * ha la sua {@code note}. <b>Un risultato illeggibile non scrive niente</b>, nemmeno la data: si guarda prima, e il
+     * foglio torna aperto con la piega, la frase e i valori come scritti.
      */
     @PostMapping("/events/{eventId}")
     public String edit(@PathVariable UUID eventId,
@@ -191,6 +199,15 @@ public class AthleteEventController {
             @RequestParam(required = false) String expectedHours,
             @RequestParam(required = false) String from,
             @RequestParam(required = false) String p,
+            @RequestParam(required = false) String withResult,
+            @RequestParam(required = false) String hours,
+            @RequestParam(required = false) String minutes,
+            @RequestParam(required = false) String seconds,
+            @RequestParam(required = false) String distanceKm,
+            @RequestParam(required = false) String heartRate,
+            @RequestParam(required = false) String elevation,
+            @RequestParam(required = false) String resultNote,
+            @RequestParam(required = false) String run,
             RedirectAttributes redirect) {
 
         int page = Pages.read(p);
@@ -198,8 +215,25 @@ public class AthleteEventController {
         if (!duration.readable()) {
             return editRefused(eventId, "event.error.duration", from, page, redirect);
         }
-        var changed = events.change(currentUser.get().id(), eventId, eventOn,
+        RaceResultForm result = "1".equals(withResult)
+                ? new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate, elevation, resultNote)
+                : null;
+        if (result != null && !result.readable()) {
+            redirect.addFlashAttribute("resultTyped",
+                    new RaceResultForm.Refused(eventId, "result.error.shape", result.forTheFlash()));
+            redirect.addFlashAttribute("eventEditing", eventId);
+            return backTo("dashboard".equals(from) ? "programma" : from, page);
+        }
+        UUID userId = currentUser.get().id();
+        var changed = events.change(userId, eventId, eventOn,
                 EventKind.from(kind), title, note, discipline(sport), startsAt, duration.inMinutes());
+        // Il risultato dopo la data, con il tipo appena salvato: una gara diventata «Intervento» non ne chiede uno, e il
+        // servizio lo lascia (NOT_FOUND). La corsa dell'orologio scelta, come in recordResult, solo con il risultato scritto.
+        if (changed == app.hybrx.service.AthleteEventService.Change.CHANGED && result != null
+                && results.record(userId, eventId, result) == app.hybrx.service.AthleteResultService.Outcome.WRITTEN
+                && run != null) {
+            raceRuns.choose(userId, eventId, run);
+        }
 
         return switch (changed) {
             case CHANGED -> backTo(from, page);

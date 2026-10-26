@@ -13223,15 +13223,15 @@ h3.session-exercise-name {
 }
 /* Nel foglio che corregge (24/10, mock B) «Togli» sta in fondo, al centro, sotto ai campi e a «Com'e' andata?». */
 .event-edit-sheet .event-drop { margin-top: 18px; text-align: center; }
-.event-edit-sheet .record-sheet-body > .result-entry { margin-top: 18px; border-top: 1px solid var(--line); }
 /* «Altri dettagli», «Com'e' andata?» ed «Elimina la gara» come tessere a forma di riga (25/10, mock A di Luca: «Fai la prima»):
    il segno da 40, il nome, la riga piccola e la freccia, come le righe dell'account, una sotto l'altra; toccate, si aprono
    sotto con i loro campi. Erano scritte nell'accento in maiuscolo - una a sinistra, una a destra, la terza in mezzo - con il
-   vuoto fra loro. «Altri dettagli» e' la stessa anche nel foglio che fissa una data: e' lo stesso frammento.
+   vuoto fra loro. «Altri dettagli» e' la stessa anche nel foglio che fissa una data: e' lo stesso frammento. «Com'e'
+   andata?» sta dentro al modulo della data dal 26/10 (un salva solo), accanto ad «Altri dettagli».
    Un antenato nei selettori: `.card-fold > summary` e `button[class]` pesano quanto una classe sola. */
 .event-sheet-form > .event-more.event-fold,
 .event-step > .event-more.event-fold,
-.event-edit-sheet .record-sheet-body > .result-entry.event-fold,
+.event-sheet-form > .result-entry.event-fold,
 .event-edit-sheet .record-sheet-body > .event-drop {
   margin-top: 12px;
   padding: 0 12px;

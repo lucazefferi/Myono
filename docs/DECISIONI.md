@@ -656,6 +656,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
 - 2026-10-26 (5) — Quello che di oggi non è arrivato dal telefono si dice, e la notte di ieri non passa per quella di stanotte
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
+- 2026-10-26 (7) — Il foglio di una gara già fatta ha un salva solo: «Com'è andata?» entra nel modulo della data
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
 - 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
@@ -37886,3 +37887,40 @@ nel colore dell'avviso.
 
 Prova: `EachPhoneFigureHasItsLineColourTest.anExamIsDrawnInTheDetailColour`, chiesta alla cascata (vista rossa con
 l'accento).
+
+## 2026-10-26 (7) — Il foglio di una gara già fatta ha un salva solo: «Com'è andata?» entra nel modulo della data
+
+Luca, il 25/10: chiesto «adesso o in lista?» sui due «Salva» del foglio di una gara finita, il 26/10 *«Manda foto di
+com'è ora e di come lo vuoi fare»*. Le catture: aperto «Com'è andata?», due bottoni verdi uno sotto l'altro - «Salva
+com'è andata» dentro alla piega, che mandava solo il risultato a `/events/{id}/result`, e «Salva le modifiche» in fondo,
+che mandava solo la data a `/events/{id}`. Scritto il tempo e premuto quello in fondo, il tempo non si salvava, e niente
+lo diceva. Due mock: A un salva solo, B il risultato in un foglio suo. *«Fai a»*.
+
+**Ora**:
+- **I campi del risultato stanno nel modulo della data** (`athlete-events :: resultInTheSheet`), nella stessa tessera a
+  forma di riga, e il salva in fondo dice «Salva» e manda tutto. `AthleteEventController.edit` legge anche il risultato
+  e, dopo la data, lo scrive con `AthleteResultService.record`, come faceva `/result`, compresa la corsa dell'orologio
+  scelta. La nota del risultato si chiama `resultNote`: la data ha già la sua `note`, e due campi dello stesso modulo
+  non hanno mai lo stesso nome (`resultFields` prende il nome della nota).
+- **Il risultato si scrive solo se la sua piega è stata aperta**: lo dice il campo `withResult`, che app.js spegne con
+  la piega chiusa e riaccende quando si apre, e che resta acceso anche se la si richiude. I campi arrivano
+  precompilati, con il risultato di prima o con la corsa dell'orologio, e cambiare il nome della gara non deve
+  trasformare in risultato una corsa che l'atleta non ha guardato. Senza script la piega nasce aperta, come «Altri
+  dettagli» (i campi hanno la loro forma, e in una piega chiusa il browser non la potrebbe dire), quindi il risultato
+  visto si salva.
+- **Un risultato che non si legge non scrive niente, nemmeno la data**: si guarda prima di scrivere, e il foglio torna
+  aperto con la piega, la frase e i valori come scritti (`resultTyped`). Prima, con due moduli, ognuno rispondeva per sé.
+- Una gara diventata, nello stesso salvataggio, un tipo che non chiede un risultato (un «Intervento») non lo scrive: il
+  servizio lo lascia.
+
+**Non fatto, di proposito**: il foglio di una gara nello storico (`/storico/gare`), che ha il risultato aperto in cima
+con il suo salva e la correzione piegata sotto, con il suo: la domanda che si fa lì è «com'è andata», e non è stato
+chiesto; e i valori della data come scritti dopo un rifiuto della data (un nome vuoto): tornano quelli salvati, come prima.
+`/events/{id}/result` resta per la piega «Com'è andata?» sulla riga della gara e per lo storico.
+
+Prove: `ARaceThatIsOverHasOneSaveTest` (il foglio con un bottone solo e i campi nel modulo; data e risultato scritti
+insieme dal controller vero; con la piega chiusa il risultato non si tocca; un tempo «5.0» non scrive né il risultato né
+la data; app.js che spegne e riaccende il segno), vista rossa senza il codice; `TheDatesTheyMarkedTest` spostata dal
+modulo del risultato al suo segno; `AFormSendsWhatItsHandlerReadsTest` segue i campi del risultato nel foglio, e sa che
+senza `withResult` (la piega della correzione nello storico) non partono e non servono. Nel browser a 360: la piega arriva chiusa con il segno spento, aperta lo riaccende,
+1:39:12 e «Salva» lo scrive sulla riga della gara.

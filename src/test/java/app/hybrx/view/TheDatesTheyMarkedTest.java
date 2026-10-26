@@ -623,9 +623,10 @@ class TheDatesTheyMarkedTest {
 
         String toccata = riga.apply(context -> context.setVariable("eventEditing", passata.id()));
         assertThat(toccata)
-                .as("toccando la riga: la correzione aperta, e sotto il risultato da scrivere")
+                .as("toccando la riga: la correzione aperta, e sotto il risultato da scrivere - dal 26/10 dentro al suo modulo,"
+                        + " con un salva solo")
                 .contains("data-event-form")
-                .contains("data-result-form");
+                .contains("data-result-asked");
     }
 
     /**
@@ -675,7 +676,7 @@ class TheDatesTheyMarkedTest {
         assertThat(toccata)
                 .as("toccata su /programma: la correzione e sotto il risultato, come su una passata")
                 .contains("data-event-form")
-                .contains("data-result-form");
+                .contains("data-result-asked");
 
         String prima = riga.apply(context -> context.setVariable("resultOpen", oggi.id()));
         assertThat(prima)

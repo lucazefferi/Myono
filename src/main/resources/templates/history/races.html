@@ -180,7 +180,7 @@
                                 <input type="hidden" name="from" value="storico">
                                 <input type="hidden" name="p" th:value="${page}">
                                 <th:block th:replace="~{fragments/athlete-events :: resultFields(
-                                        ${race}, ${done})}"></th:block>
+                                        ${race}, ${done}, 'note')}"></th:block>
                             </form>
 
                             <th:block th:replace="~{fragments/athlete-events :: eventEdit(

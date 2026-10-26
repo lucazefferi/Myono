@@ -1,0 +1,122 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.model.AthleteEvent;
+import app.hybrx.model.AthleteResult;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
+
+/**
+ * Il foglio di una gara già fatta ha un salva solo (26/10). Luca, sul foglio con due bottoni verdi uno sotto l'altro -
+ * «Salva com'è andata» dentro alla piega e «Salva le modifiche» in fondo - e dai mock la A: «Fai a». Il tempo scritto
+ * con il salva in fondo non si salvava, senza una parola. Ora i campi del risultato stanno nel modulo della data, e il
+ * salva in fondo manda tutto: dal controller vero, con la gara e il risultato di prima.
+ */
+class ARaceThatIsOverHasOneSaveTest {
+
+    private static String[] edit(AthleteEvent race, String title, boolean withResult, String hours) {
+        List<String> form = new java.util.ArrayList<>(List.of("eventOn", race.getEventOn().toString(), "kind", "RACE",
+                "title", title, "note", "partenza alle 9", "from", "programma",
+                "hours", hours, "minutes", "48", "seconds", "00", "distanceKm", "21,1", "heartRate", "150",
+                "elevation", "", "resultNote", " caldo "));
+        if (withResult) {
+            form.addAll(List.of("withResult", "1"));
+        }
+        return form.toArray(String[]::new);
+    }
+
+    @Test
+    @DisplayName("il foglio: i campi del risultato dentro al modulo della data, un bottone solo, «Salva»")
+    void theSheetHasOneSave() {
+        AthleteEventView verona = new AthleteEventView(UUID.randomUUID(), HistoryPages.TODAY.minusDays(2),
+                EventKind.RACE, "Mezza di Verona", "partenza alle 9", SportType.RUNNING, -2, null, null, null, false);
+        String page = TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(verona),
+                "eventEditing", verona.id()));
+        String sheet = TemplatePages.element(page, "id=\"event-edit-" + verona.id() + "\"");
+        String form = TemplatePages.element(sheet, "id=\"event-edit-form-" + verona.id() + "\"");
+
+        assertThat(sheet.split("type=\"submit\"", -1).length - 1)
+                .as("il salva in fondo e «Elimina la gara», nessun altro").isEqualTo(2);
+        assertThat(sheet).doesNotContain("Salva com&#39;è andata").doesNotContain("/result\"");
+        assertThat(TemplatePages.element(sheet, "data-sheet-save")).contains(">Salva<");
+        assertThat(form).contains("name=\"hours\"").contains("name=\"distanceKm\"").contains("name=\"resultNote\"")
+                .contains("name=\"withResult\" value=\"1\" data-result-asked");
+        assertThat(form.split("name=\"note\"", -1).length - 1).as("una nota sola per nome: quella della data")
+                .isEqualTo(1);
+        assertThat(TemplatePages.element(form, "class=\"card-fold result-entry event-fold\""))
+                .as("aperta per chi non ha lo script, come «Altri dettagli»: la chiude app.js").contains("data-event-more")
+                .contains("open=\"open\"").contains(">Com&#39;è andata?<");
+    }
+
+    @Test
+    @DisplayName("con la piega aperta, il salva in fondo scrive la data e com'è andata")
+    void oneSaveWritesBoth() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        AthleteResult before = storico.resultOf(verona, 6420, new BigDecimal("21100.0"));
+
+        BodyPages.Answer sent = storico.post("/events/" + verona.getId(), edit(verona, "Mezza di Verona 2026", true, "1"));
+
+        assertThat(verona.getTitle()).isEqualTo("Mezza di Verona 2026");
+        verify(before).record(6480, new BigDecimal("21100.0"), (short) 150, null, "caldo");
+        assertThat(sent.redirect()).isEqualTo("/programma#gare");
+    }
+
+    @Test
+    @DisplayName("senza aprire «Com'è andata?» si salva la data, e il risultato non si tocca")
+    void aClosedFoldLeavesTheResult() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        AthleteResult before = storico.resultOf(verona, 6420, new BigDecimal("21100.0"));
+
+        storico.post("/events/" + verona.getId(), edit(verona, "Mezza di Verona 2026", false, "1"));
+
+        assertThat(verona.getTitle()).isEqualTo("Mezza di Verona 2026");
+        verify(before, never()).record(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("un tempo che non si legge: niente scritto, nemmeno la data, e il foglio torna con la piega e i valori")
+    void anUnreadableResultWritesNothing() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        AthleteResult before = storico.resultOf(verona, 6420, new BigDecimal("21100.0"));
+
+        BodyPages.Answer sent = storico.post("/events/" + verona.getId(), edit(verona, "Mezza di Verona 2026", true, "5.0"));
+
+        assertThat(verona.getTitle()).isEqualTo("Mezza di Verona");
+        verify(before, never()).record(any(), any(), any(), any(), any());
+        verify(storico.resultRows, never()).save(any());
+        assertThat(sent.redirect()).isEqualTo("/programma#gare");
+        assertThat(sent.flash()).containsKey("resultTyped").containsEntry("eventEditing", verona.getId());
+    }
+
+    @Test
+    @DisplayName("app.js spegne il segno del risultato con la piega chiusa, e lo riaccende quando si apre")
+    void theMarkFollowsTheFold() throws java.io.IOException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        int at = js.indexOf("modulo.querySelectorAll('[data-result-asked]')");
+        assertThat(at).isNotNegative();
+        assertThat(js.substring(at, at + 200)).contains("if (piega && !piega.open) segno.disabled = true;");
+        int toggle = js.indexOf("document.addEventListener('toggle', function (event) {", at);
+        assertThat(toggle).isNotNegative();
+        assertThat(js.substring(toggle, js.indexOf("}, true);", toggle)))
+                .contains("[data-result-asked]").contains("segno.disabled = false;");
+    }
+}

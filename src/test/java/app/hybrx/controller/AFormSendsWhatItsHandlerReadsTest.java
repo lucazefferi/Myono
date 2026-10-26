@@ -124,10 +124,21 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .map(found -> found.group(1))
                 .collect(Collectors.toSet());
 
-        assertThat(readBy(pair.controller(), pair.handler()))
+        Set<String> read = new java.util.HashSet<>(readBy(pair.controller(), pair.handler()));
+        // I campi del risultato li legge la correzione di una data solo con «withResult» (26/10, un salva solo nel
+        // foglio di una gara gia' fatta): un modulo che non lo manda - la piega della correzione nello storico - non li
+        // manda nemmeno, e la sua assenza vuol dire «il risultato non si tocca».
+        if (!sent.contains("withResult")) {
+            read.removeAll(RESULT_IN_THE_EDIT);
+        }
+        assertThat(read)
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)
                 .isSubsetOf(sent);
     }
+
+    /** I parametri del risultato che {@code AthleteEventController.edit} legge, con il segno che li chiede. */
+    private static final Set<String> RESULT_IN_THE_EDIT = Set.of("withResult", "hours", "minutes", "seconds",
+            "distanceKm", "heartRate", "elevation", "resultNote", "run");
 
     /**
      * Il verso opposto: ogni campo che il foglio delle date e il modulo «Nuovo piano» mandano lo legge
@@ -252,6 +263,19 @@ class AFormSendsWhatItsHandlerReadsTest {
         int fields = template.indexOf("th:fragment=\"eventFields(");
         if (form.contains(":: eventFields(") && fields >= 0) {
             form += template.substring(fields, template.indexOf("\n</th:block>", fields));
+        }
+        // Dal 26/10 il foglio che corregge una data porta anche com'e' andata (resultInTheSheet), con i campi del risultato
+        // (resultFields) e la nota con il nome che le da' (la nota della data si chiama gia' «note»).
+        int result = template.indexOf("th:fragment=\"resultInTheSheet(");
+        if (form.contains(":: resultInTheSheet(") && result >= 0) {
+            String inTheSheet = template.substring(result, template.indexOf("\n</details>", result));
+            form += inTheSheet;
+            int resultFields = template.indexOf("th:fragment=\"resultFields(");
+            form += template.substring(resultFields, template.indexOf("\n</th:block>\n</th:block>\n</th:block>", resultFields));
+            Matcher note = Pattern.compile(":: resultFields\\([^)]*'([^']+)'\\)").matcher(inTheSheet);
+            if (note.find()) {
+                form += " name=\"" + note.group(1) + "\"";
+            }
         }
         return form;
     }

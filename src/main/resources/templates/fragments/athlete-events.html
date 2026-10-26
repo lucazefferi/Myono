@@ -560,13 +560,13 @@
                      obiettivi», ma da qualunque elenco a pagine si deve tornare alla stessa pagina (E5). */-->
                 <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
                 <th:block th:replace="~{fragments/athlete-events :: eventFields('edit-' + ${event.id()} + '-', ${event})}"></th:block>
-            </form>
-            <!--/* Il risultato e l'eliminazione come tessere a forma di riga (asRow, 25/10, mock A); sulla riga della gara e
-                 nella piega dello storico restano come sono. */-->
-            <th:block th:with="asRow=true">
                 <th:block th:if="${withResult}">
-                    <th:block th:replace="~{fragments/athlete-events :: resultForm(${event}, ${done}, ${from})}"></th:block>
+                    <th:block th:replace="~{fragments/athlete-events :: resultInTheSheet(${event}, ${done})}"></th:block>
                 </th:block>
+            </form>
+            <!--/* L'eliminazione come tessera a forma di riga (asRow, 25/10, mock A); sulla riga della gara e nella piega
+                 dello storico resta com'e'. */-->
+            <th:block th:with="asRow=true">
                 <th:block th:replace="~{fragments/athlete-events :: eventDrop(${event}, ${from})}"></th:block>
             </th:block>
         </div>
@@ -574,7 +574,7 @@
         <div class="checkin-save-row event-sheet-foot">
             <button class="btn btn-primary checkin-submit" type="submit"
                     data-sheet-save th:attr="form=${formId}, data-saving-label=#{records.saving}">
-                <span data-sheet-save-label th:text="#{event.save}">Save</span>
+                <span data-sheet-save-label th:text="${withResult} ? #{event.save.all} : #{event.save}">Save</span>
                 <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
             </button>
         </div>
@@ -582,6 +582,42 @@
 </dialog>
 </body>
 </html>
+
+<!--/*
+  ---------- com'e' andata, nel foglio che corregge una data: dentro al suo modulo ----------
+
+  Un salva solo (26/10, Luca, sul foglio di una gara gia' fatta con due bottoni verdi uno sotto l'altro: dai mock la A,
+  «Fai a»). Fino ad allora «Com'e' andata?» era un modulo suo, con «Salva com'e' andata» dentro alla piega, e «Salva
+  le modifiche» in fondo mandava solo la data: il tempo scritto e il salva in fondo, e il tempo non si salvava, senza
+  una parola. Ora i campi del risultato stanno nel modulo della data, e il salva in fondo manda tutto
+  (AthleteEventController.edit).
+
+  Il risultato si scrive solo se la piega e' stata aperta: il segno «withResult» parte solo allora. I campi
+  arrivano precompilati - il risultato di prima, o la corsa dell'orologio - e cambiare il nome della gara non deve
+  trasformare in risultato la corsa che l'atleta non ha guardato. Senza script la piega nasce aperta, come «Altri
+  dettagli» (i campi hanno la loro forma, e in una piega chiusa il browser non la potrebbe dire), quindi il segno
+  parte e i campi visti si salvano; con lo script app.js chiude la piega e spegne il segno, e lo riaccende quando
+  la piega si apre. Dopo un rifiuto del risultato torna aperta, con la frase e i valori come erano scritti.
+*/-->
+<details th:fragment="resultInTheSheet(event, result)" class="card-fold result-entry event-fold" data-event-more
+         open="open">
+    <!--/* La stessa tessera a forma di riga di «Altri dettagli» (25/10, mock A): sotto il nome il risultato scritto, o cosa
+         si chiede. */-->
+    <summary>
+        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+        <span class="record-head">
+            <span class="record-what" th:text="${result != null and result.saysAnything()}
+                                               ? #{result.fix} : #{result.open}">How did it go?</span>
+            <span class="record-sub" th:text="${result != null and result.durationAsWritten() != null}
+                                              ? ${result.durationAsWritten()} : #{result.open.sub}">Time, distance, heart rate</span>
+        </span>
+        <span class="session-detail-mark" aria-hidden="true"></span>
+    </summary>
+    <div class="manual-entry-form">
+        <input type="hidden" name="withResult" value="1" data-result-asked>
+        <th:block th:replace="~{fragments/athlete-events :: resultFields(${event}, ${result}, 'resultNote')}"></th:block>
+    </div>
+</details>
 
 <!--/*
   ---------- com'e' andata: il modulo del risultato ----------
@@ -610,27 +646,14 @@
      elenco, e una tessera dentro a una carta non ha una faccia sua - ha la stessa piega della
      correzione accanto. */-->
 <details th:fragment="resultForm(event, result, from)" class="card-fold result-entry"
-         th:classappend="${asRow == true} ? 'event-fold'"
          th:attr="open=${resultOpen != null and resultOpen.toString() == event.id().toString()}
                   ? 'open' : null">
     <!--/* La parola cambia con lo stato: la prima volta e' una domanda a cui rispondere, dopo e'
          una correzione. "O permettermi di inserirlo" - dirlo e' meta' del permetterlo. */-->
-    <summary th:unless="${asRow == true}">
+    <summary>
         <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
         <span th:text="${result != null and result.saysAnything()}
                        ? #{result.fix} : #{result.open}">How did it go?</span>
-        <span class="session-detail-mark" aria-hidden="true"></span>
-    </summary>
-    <!--/* Nel foglio che corregge la data, la stessa tessera a forma di riga di «Altri dettagli» (25/10, mock A): sotto il
-         nome il risultato scritto, o cosa si chiede. */-->
-    <summary th:if="${asRow == true}">
-        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
-        <span class="record-head">
-            <span class="record-what" th:text="${result != null and result.saysAnything()}
-                                               ? #{result.fix} : #{result.open}">How did it go?</span>
-            <span class="record-sub" th:text="${result != null and result.durationAsWritten() != null}
-                                              ? ${result.durationAsWritten()} : #{result.open.sub}">Time, distance, heart rate</span>
-        </span>
         <span class="session-detail-mark" aria-hidden="true"></span>
     </summary>
 
@@ -647,7 +670,7 @@
              che arriva dal modulo e' un redirect aperto. */-->
         <input type="hidden" name="from" th:value="${from}">
 
-        <th:block th:replace="~{fragments/athlete-events :: resultFields(${event}, ${result})}">
+        <th:block th:replace="~{fragments/athlete-events :: resultFields(${event}, ${result}, 'note')}">
         </th:block>
 
         <button class="btn btn-primary mt-24" type="submit"
@@ -664,9 +687,11 @@
   il tempo in tre caselle era arrivato solo in uno dei due moduli.
 
   Senza <form> e senza bottone: chi li usa decide dove manda e dove sta il salva. Il modulo del
-  foglio ha il suo in fondo, nella barra ferma del check-up.
+  foglio ha il suo in fondo, nella barra ferma del check-up. noteName e' il nome della nota: «note» dove i campi
+  hanno un modulo loro, «resultNote» nel foglio che corregge una data, dove stanno nel modulo della data, che ha
+  gia' una «note» sua (due campi dello stesso modulo non hanno mai lo stesso nome).
 */-->
-<th:block th:fragment="resultFields(event, result)">
+<th:block th:fragment="resultFields(event, result, noteName)">
 <!--/* Il rifiuto di QUESTA gara, e di nessun'altra: sullo storico ogni foglio della pagina rende questi
      campi, e senza la chiave i numeri scritti per una gara finivano precompilati in tutte (taglio 8,
      critica al piano E3). Con lui la frase in cima e i valori com'erano scritti. */-->
@@ -744,7 +769,7 @@
          3.1 non lascia usare T(...). */-->
     <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).RESULT_NOTE}">
         <div th:replace="~{fragments/your-take :: take(
-                'note', ${typed != null} ? ${typed.note()} : (${shown != null} ? ${shown.note()} : null), ${takeMost},
+                ${noteName}, ${typed != null} ? ${typed.note()} : (${shown != null} ? ${shown.note()} : null), ${takeMost},
                 'res-note-' + ${event.id()})}">Your take.</div>
     </th:block>
 </th:block>

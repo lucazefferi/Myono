@@ -5128,8 +5128,24 @@ window.hybrxSchermoAcceso = (function () {
       if (!foglio || !foglio.querySelector('[data-arrive-here]')) {
         modulo.querySelectorAll('[data-event-more]').forEach(function (piega) { piega.open = false; });
       }
+      // «Com'e' andata?» nel foglio che corregge una data (26/10, un salva solo): il risultato parte solo se la sua
+      // piega e' stata aperta, perche' i campi arrivano precompilati - anche con la corsa dell'orologio - e cambiare il
+      // nome della gara non deve scriverla come risultato. Aperta una volta, resta: richiusa dopo aver scritto il
+      // tempo, il tempo si salva lo stesso.
+      modulo.querySelectorAll('[data-result-asked]').forEach(function (segno) {
+        var piega = segno.closest('details');
+        if (piega && !piega.open) segno.disabled = true;
+      });
     });
   }
+
+  // toggle non risale: si ascolta in cattura.
+  document.addEventListener('toggle', function (event) {
+    var piega = event.target;
+    if (!piega.open || !piega.querySelector) return;
+    var segno = piega.querySelector(':scope > * > [data-result-asked]');
+    if (segno) segno.disabled = false;
+  }, true);
 
   document.addEventListener('DOMContentLoaded', prepara);
   document.body.addEventListener('htmx:afterSwap', prepara);

@@ -1917,6 +1917,13 @@ informativo senza vendor lock-in.
 > le X. **La correzione di una data è il foglio dal basso** di «Fissa una gara o un evento», con i valori e «Elimina la
 > gara» in rosso (era «Togli»), e un rifiuto torna lì; **la penna di una riga di data sta a nove punti dalla X** (`docs/DECISIONI.md`, 2026-10-24 (19)).
 >
+> **[v4.291] (2026-10-26)** **Il foglio di una gara già fatta ha un salva solo**: «Com'è andata?» è una piega dentro al
+> modulo della data, senza un bottone suo, e **«Salva» in fondo salva la data e com'è andata insieme**. Il risultato si
+> scrive solo se la sua piega è stata aperta (i campi arrivano precompilati, anche con la corsa dell'orologio); un numero
+> del risultato che non si legge non salva niente, e il foglio torna con la piega aperta, la frase e i valori come
+> scritti. Prima i bottoni erano due, e il tempo scritto con quello in fondo non si salvava (`docs/DECISIONI.md`,
+> 2026-10-26 (7)).
+>
 > **[v4.281] (2026-10-25)** **«Stile di vita e orari»: le ore e il pennello sono due selettori a due voci** («Che ore guardi»,
 > «Cosa colori»), e **«Salva orari» è la barra fluttuante in basso** con «Annulla», che compare dopo una modifica; non c'è più
 > il salva fermo in cima (`docs/DECISIONI.md`, 2026-10-25 (11)).
