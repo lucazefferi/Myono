@@ -39,13 +39,13 @@ import org.junit.jupiter.api.Test;
 class ANewSessionIsASheetTest {
 
     @Test
-    @DisplayName("sull'agenda la riga «Programma una seduta» apre il foglio, e senza script ci porta con ?nuova")
+    @DisplayName("sull'agenda «Programma una seduta» apre il foglio, e senza script ci porta con ?nuova")
     void theRowOpensTheSheet() {
         String page = AgendaPages.planned(model -> model.put("agendaWeek",
                 AgendaPages.settimana(AgendaPages.corsa(OGGI.plusDays(1)))));
 
-        String row = AgendaPages.element(page, "id=\"nuova-seduta\"");
-        String command = AgendaPages.element(row, "class=\"record-open\"");
+        // Dal 26/10 il comando pieno sotto i giorni (mock A), non piu' una riga della carta sotto.
+        String command = AgendaPages.element(page, "class=\"btn btn-primary agenda-new\"");
         assertThat(command).startsWith("<a").contains("data-sheet-open=\"new-session\"")
                 .as("senza script ricarica l'agenda alla stessa settimana e allo stesso mese, col foglio aperto")
                 .contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")

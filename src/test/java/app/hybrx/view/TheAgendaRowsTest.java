@@ -225,58 +225,27 @@ class TheAgendaRowsTest {
     }
 
     @Test
-    @DisplayName("«Come organizzi la settimana» è una riga che dice da dove viene la regola, e apre il foglio")
-    void theHabitsAreARowThatSaysWhereTheRuleComesFrom() {
-        java.util.Map<String, String> said = java.util.Map.of(
-                "statedApart", "Diversi · scelto da te",
-                "statedTogether", "Insieme · scelto da te",
-                "learnedApart", "Diversi · dal tuo storico",
-                "learnedTogether", "Insieme · dal tuo storico",
-                "unknown", "Non ancora scelto");
-        for (String apart : said.keySet()) {
-            String page = AgendaPages.planned(model -> model.put("habitsApart", apart));
-            String row = AgendaPages.element(page, "id=\"abitudini\"");
-            assertThat(row).as(apart).contains("Come organizzi la settimana")
-                    .contains("data-sheet-open=\"week-habits\"")
-                    .as(apart + ": senza script ricarica l'agenda con il foglio aperto, e senza"
-                            + " ancora - la pagina che torna dov'era non la vuole (ThePageComesBackWhereItWasTest)")
-                    .containsPattern("href=\"/planned\\?abitudini=[^\"#]*\"");
-            assertThat(row)
-                    .as(apart + ": la riga piccola dice la SUA frase - una regola scelta dall'atleta che"
-                            + " si legge «dal tuo storico» passava, con una frase qualunque delle tre")
-                    .containsPattern("record-sub[^>]*>\\s*" + java.util.regex.Pattern.quote(said.get(apart))
-                            + "\\s*<");
-        }
-    }
-
-    @Test
     @DisplayName("i piani si sommano: la riga c'è da due in su, e porta all'elenco dei piani")
     void thePlansRowFromTwoUp() {
         assertThat(AgendaPages.planned(model -> model.put("plansInAgenda", 1L)))
                 .doesNotContain("href=\"/piani\"");
         String page = AgendaPages.planned(model -> model.put("plansInAgenda", 2L));
-        String row = AgendaPages.whole(page, page.lastIndexOf("<li", page.indexOf("href=\"/piani\"")));
-        assertThat(row).contains("Gestisci i piani").contains("2 piani si sommano");
+        // Dal 26/10 un collegamento sotto i comandi della settimana (mock A), non piu' una riga.
+        String link = AgendaPages.element(page, "class=\"agenda-plans\"");
+        assertThat(link).contains("href=\"/piani\"").contains("Gestisci i piani · 2 piani si sommano");
     }
 
     @Test
-    @DisplayName("la schermata vuota dice cosa fare e apre il foglio «Nuova seduta»")
+    @DisplayName("la settimana vuota dice cosa fare: il + di ogni giorno e «Programma una seduta», con «Come organizzi»")
     void anEmptyWeekSaysWhatToDo() {
+        // Dal 26/10 (mock A) la frase «Non hai ancora niente in programma» non c'e' piu': la settimana vuota ha un + su ogni
+        // giorno e, sotto, il comando pieno, sempre.
         String empty = AgendaPages.planned(model -> { });
-        assertThat(empty).contains("Non hai ancora niente in programma");
-        String row = AgendaPages.whole(empty, empty.lastIndexOf("<li", empty.indexOf("data-sheet-open=\"new-session\"")));
-        assertThat(row).contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")
-                .contains("Programma una seduta").contains("Scegli giorno e disciplina");
-        assertThat(empty.indexOf("Non hai ancora niente in programma")).as("sotto la frase che dice cosa fare")
-                .isLessThan(empty.indexOf("data-sheet-open=\"new-session\""));
-
-        String full = AgendaPages.planned(model -> model.put("agendaWeek",
-                AgendaPages.settimana(AgendaPages.corsa(OGGI.plusDays(1)))));
-        assertThat(full).as("con una seduta in settimana non si dice che non c'è niente")
-                .doesNotContain("Non hai ancora niente in programma");
-        String outside = AgendaPages.planned(model -> model.put("planned",
-                List.of(AgendaPages.corsa(LocalDate.of(2026, 10, 20)))));
-        assertThat(outside).doesNotContain("Non hai ancora niente in programma");
+        String commands = AgendaPages.element(empty, "class=\"agenda-commands\"");
+        assertThat(commands).contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")
+                .contains("Programma una seduta").contains("data-sheet-open=\"week-habits\"")
+                .containsPattern("href=\"/planned\\?abitudini=[^\"#]*\"");
+        assertThat(empty).doesNotContain("Non hai ancora niente in programma");
     }
 
     @Test

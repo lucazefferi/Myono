@@ -9639,23 +9639,30 @@ body.is-dragging-session * {
 }
 .agenda-week-range { font-size: 12px; color: var(--mut2); }
 
-/* La piega della carta: il titolo a sinistra e il segno all'estremo destro, come in ogni altra
-   piega di questa applicazione. La riga del titolo si prende lo spazio (flex: 1), altrimenti
-   justify-content: space-between spinge il titolo verso il centro e la carta sembra intitolata
-   di sbieco. */
-.agenda-week-fold > summary {
+/* La riga del titolo della settimana (26/10, sempre aperta): il titolo e il «?» con la frase su come spostare. Sotto i
+   giorni i comandi: «+ Programma una seduta» pieno, e in una riga «Come organizzi» e «Storico», pastiglie con il fianco
+   dei riquadri (le scelte, non il comando della pagina); sotto ancora, con due piani, la porta all'elenco. */
+.agenda-week-fold > .card-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.agenda-commands { display: grid; gap: 10px; margin-top: 18px; }
+.agenda-commands > .btn.agenda-new { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; }
+.agenda-new .ico { display: block; width: 18px; height: 18px; }
+.agenda-command-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.agenda-command {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  list-style: none;
-  cursor: pointer;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
 }
-.agenda-week-fold > summary > .card-title-row { flex: 1 1 auto; min-width: 0; }
-.agenda-week-fold > summary .session-detail-mark { flex: 0 0 auto; }
-.agenda-week-fold > summary::-webkit-details-marker { display: none; }
-
-.agenda-hint { margin: 0 0 22px; font-size: 14px; line-height: 1.55; }
+.agenda-command:hover { text-decoration: none; }
+.agenda-command .ico { display: block; width: 18px; height: 18px; color: var(--accent-text); }
+.agenda-plans { justify-self: center; color: var(--accent-text); font-size: 13.5px; }
 
 /* ---------- gli allenamenti gia' fatti, sotto la griglia ----------
 
@@ -15604,7 +15611,6 @@ button.plan-create-remove-exercise.badge-delete {
    carta al nome restavano 186 punti con la freccia, e «Chiedi una settimana a Hybrx» ne chiede 220 a
    17 - una richiesta scritta ("il bottone deve rimanere cosi'") tagliata con i puntini. Senza la
    freccia e a 16 ne chiede 207 su 218. La riga e' la tessera intera, e si tocca tutta. */
-.agenda-links .record-what { font-size: 16px; }
 /* La sagoma di una riga nell'accento del testo, come la home: anche quella di un allenamento
    generico, che per conto suo prende la tinta del secondo accento (.ico-training) - con volt nel
    chiaro, quasi bianco su bianco. Una regola per l'agenda, lo storico (un'attivita' «Altro» ha il
@@ -15639,7 +15645,6 @@ button.plan-create-remove-exercise.badge-delete {
 /* La X del pannello sotto la settimana e' un segno da 44, come quella del foglio. */
 .agenda-sheet-head > .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; }
 
-.agenda-empty { margin: 0 0 12px; }
 /* Le tre frasi su da dove viene la regola, in cima al foglio delle abitudini: sopra ai campi che la
    cambiano. */
 .agenda-habits-now { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }

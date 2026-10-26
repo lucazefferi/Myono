@@ -318,9 +318,6 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         assertThat(model.getAttribute("openSheet")).as("e il foglio del campo sbagliato")
                 .isEqualTo("allenamento-" + session);
         assertThat(model.getAttribute("plannedError")).as("il pannello c'e': la frase sta li'").isNull();
-        assertThat(model.getAttribute("openSessionInWeek"))
-                .as("la piega della settimana arriva aperta, anche se l'atleta l'aveva chiusa")
-                .isEqualTo(true);
     }
 
     @Test
@@ -336,7 +333,6 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         assertThat(model.getAttribute("plannedError"))
                 .as("la seduta non c'e' piu': senza questa riga la frase non si leggeva da nessuna parte")
                 .isEqualTo("planned.error.gone");
-        assertThat(model.getAttribute("openSessionInWeek")).isEqualTo(false);
 
         UUID yesterday = UUID.randomUUID();
         when(planned.week(ATHLETE, 0)).thenReturn(weekWith(yesterday, MONDAY.plusDays(1)));
@@ -360,7 +356,6 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         assertThat(listed.getAttribute("plannedError"))
                 .as("una seduta fuori settimana ha il pannello nella sua riga")
                 .isNull();
-        assertThat(listed.getAttribute("openSessionInWeek")).isEqualTo(false);
     }
 
     /**

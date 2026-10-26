@@ -377,35 +377,26 @@
     */-->
     <section class="card agenda-week-card" id="settimana">
     <!--/*
-      ---------- richiudibile ----------
+      ---------- sempre aperta, con i suoi comandi ----------
 
-      "Rendila richiudibile con apposita icona."
-
-      Un <details> come ogni piega di questa applicazione: nessuno script, funziona con la nostra
-      Content-Security-Policy e si apre a un tocco anche se il foglio di stile non arriva. Il segno
-      e' quello che tutte le altre carte usano gia' - .session-detail-mark - perche' due disegni per
-      la stessa azione sono due cose da imparare.
-
-      data-remember: chiusa resta chiusa anche tornandoci, come le schede
-      della home. E' una preferenza di questo browser, quindi sta in localStorage e non in una
-      colonna: vedi app.js.
-
-      NASCE APERTA. Questa e' la carta per cui la pagina si apre; una piega chiusa al primo
-      ingresso sarebbe una pagina che non mostra quello che si e' venuti a fare.
-
-      E RESTA APERTA QUANDO ARRIVA CON UN PANNELLO SCELTO DENTRO (data-remember-open-now, dal
-      controller): dalla home con ?seduta=, o dopo un rifiuto. Chi l'aveva chiusa una volta trovava
-      la piega chiusa sopra alla seduta che aveva chiesto (verifiche del 26/09). Solo per questa
-      visita: il ricordo resta quello che l'atleta ha scelto.
+      Dal 26/10 (Luca: «Fai mock per migliorare questo», con la carta chiusa e vuota in cima e tre righe sotto; dai mock
+      la A) la settimana non si richiude piu': e' la carta per cui si apre la pagina, e chiusa - lo restava, ricordato
+      dal browser - era una carta grande con un titolo e basta. La frase su come spostare sta nel «?» accanto al titolo;
+      sotto i giorni il comando pieno «+ Programma una seduta» e, in una riga, «Come organizzi» e «Storico»: erano le
+      righe della carta sotto (agenda-links), che non c'e' piu'. Fino ad allora era un <details> con data-remember, e
+      il controller lo riapriva quando arrivava con una seduta aperta dentro.
     */-->
-    <details class="card-fold agenda-week-fold" data-remember="agenda-week" open
-             th:attr="data-remember-open-now=${openSessionInWeek == true} ? '1' : null">
-        <summary>
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{planned.week.heading}">Your week</h2>
-            </div>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
+    <div class="agenda-week-fold">
+        <div class="card-title-row">
+            <h2 class="card-h" th:text="#{planned.week.heading}">Your week</h2>
+            <details class="explain">
+                <summary>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="#{planned.week.heading}">Your week</span>
+                </summary>
+                <p class="explain-body" th:text="#{planned.week.hint}">Touch and drag the icons.</p>
+            </details>
+        </div>
         <!--/*
           ---------- rimosso: il collegamento a "prepara una gara" ----------
 
@@ -475,9 +466,6 @@
           leggono senza pensarci; "fra tre settimane" e' un conto da rifare ogni volta, quindi da li'
           in poi parlano le date - che non si sbagliano. Stessa divisione della striscia della home.
         */-->
-        <p class="muted agenda-hint" th:text="#{planned.week.hint}">
-            Touch and drag the icons to move a session to another day.
-        </p>
 
         <!--/*
           ---------- la settimana come sette blocchi, non come sette righe ----------
@@ -918,127 +906,36 @@
         </ul>
         </th:block>
 
+        <!--/* I comandi della settimana (26/10, mock A): «Programma una seduta» apre il foglio «Nuova seduta» (senza script
+             ?nuova, e il server lo manda aperto), «Come organizzi» il foglio delle abitudini (?abitudini), «Storico» lo
+             storico degli allenamenti, l'altra meta' del calendario. Con due piani o piu' che si sommano, sotto, la porta
+             all'elenco dei piani: e' qui che il calendario pieno si spiega. */-->
+        <div class="agenda-commands">
+            <a class="btn btn-primary agenda-new" data-sheet-open="new-session"
+               th:href="@{/planned(nuova='',settimana=${agendaWeekOffset},mese=${monthOffset})} + '#new-session'">
+                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                <span th:text="#{planned.new.open}">Plan a session</span>
+            </a>
+            <div class="agenda-command-row">
+                <a class="agenda-command" id="abitudini" data-sheet-open="week-habits"
+                   th:href="@{/planned(abitudini='',settimana=${agendaWeekOffset},mese=${monthOffset})}">
+                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                    <span th:text="#{planned.habits.pill}">How you organise</span>
+                </a>
+                <a class="agenda-command" id="storico" th:href="@{/sessions}">
+                    <span th:replace="~{fragments/icons :: icon('record')}"></span>
+                    <span th:text="#{planned.history.pill}">History</span>
+                </a>
+            </div>
+            <a class="agenda-plans" th:if="${plansInAgenda != null and plansInAgenda > 1}" th:href="@{/piani}"
+               th:text="#{planned.plans.manage} + ' · ' + #{planned.plans.count(${plansInAgenda})}">Manage your plans · 2 plans add up</a>
+        </div>
+
         <form id="agenda-moves" th:action="@{/planned/move}" method="post"></form>
         <div th:replace="~{fragments/save-bar :: floating('agenda-moves')}"></div>
-    </details>
+    </div>
     </section>
 
-    <!--/*
-      ---------- le righe sotto la settimana ----------
-
-      Quello che si fa sulla settimana ma non e' la settimana, come righe (mock 03): i piani che si
-      sommano, come organizzi la settimana, programmare una seduta. Ognuna porta dove la cosa si fa
-      davvero - l'elenco dei piani, il foglio delle abitudini, il foglio «Nuova seduta» - invece di
-      ripeterla qui. Fino al 09/10 c'era anche «Chiedi una settimana a Hybrx», andata con la settimana
-      proposta (L7): al suo posto «Programma una seduta».
-
-      LA SCHERMATA VUOTA sta in cima, ed e' la prima cosa che vede chi non ha ancora niente in
-      programma: la frase che dice cosa fare e la riga che apre il foglio «Nuova seduta». Solo quando
-      non c'e' niente ne' in settimana ne' fuori, e non sulla settimana scorsa, dove un + da toccare
-      non c'e' (prima diceva "non hai ancora programmato nulla" anche con la settimana piena, perche'
-      guardava solo l'elenco qui sotto).
-    */-->
-    <section class="card agenda-links"
-             th:with="vuota=${agendaWeekOffset >= 0 and #lists.isEmpty(planned)
-                             and #lists.isEmpty(agendaWeek.?[!sessions().isEmpty()])}">
-        <p class="muted agenda-empty" th:if="${vuota}" th:text="#{planned.empty}">
-            Nothing planned yet.
-        </p>
-        <ul class="record-list agenda-list">
-            <li class="record-tile agenda-row" th:if="${vuota}">
-                <a class="record-open" data-sheet-open="new-session"
-                   th:href="@{/planned(nuova='',settimana=${agendaWeekOffset},mese=${monthOffset})} + '#new-session'">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{planned.new.open}">Plan a session</span>
-                        <span class="record-sub" th:text="#{planned.new.short}">Pick the day and the discipline</span>
-                    </span>
-                </a>
-            </li>
-
-            <!--/*
-              ---------- da quanti piani vengono questi allenamenti ----------
-
-              "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
-
-              E' QUESTA la pagina in cui il difetto si vede - un allenamento al giorno per un mese
-              intero - e senza questa riga era anche l'unica pagina che non lo poteva spiegare: un
-              piano abbandonato non compare da nessuna parte, quindi il calendario pieno sembrava una
-              cosa che l'atleta aveva fatto lui. La riga piccola dice che si SOMMANO, che e' la
-              ragione della richiesta.
-
-              DA DUE IN SU. Con un piano solo non c'e' niente da spiegare, e una riga che compare
-              sempre smette di essere letta proprio nel caso in cui serve. Non elimina niente da qui:
-              porta all'elenco dei piani, che e' l'unico posto in cui si elimina - due punti per la
-              stessa cosa distruttiva sono due modi di sbagliarsi.
-            */-->
-            <li class="record-tile agenda-row" th:if="${plansInAgenda != null and plansInAgenda > 1}">
-                <a class="record-open" th:href="@{/piani}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{planned.plans.manage}">Manage your plans</span>
-                        <span class="record-sub" th:text="#{planned.plans.count(${plansInAgenda})}">2 plans add up</span>
-                    </span>
-                </a>
-            </li>
-
-            <!--/*
-              ---------- come organizzi la settimana: la riga ----------
-
-              Era un paragrafo di tre frasi e un bottone che senza script non faceva niente. Adesso
-              e' una riga: la riga piccola dice in corto da dove viene la regola - "dal tuo storico"
-              o "scelto da te", la meta' che conta, e per questo le chiavi sono corte: a 360 punti i
-              puntini non la mangiano - e le tre frasi intere stanno in cima al foglio. Con lo script
-              apre il foglio (data-sheet-open); senza, ricarica l'agenda con ?abitudini, e il server
-              lo manda aperto. Niente ancora: il collegamento ricarica la pagina su cui si e' gia'.
-            */-->
-            <li class="record-tile agenda-row" id="abitudini">
-                <a class="record-open" data-sheet-open="week-habits"
-                   th:href="@{/planned(abitudini='',settimana=${agendaWeekOffset},mese=${monthOffset})}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{planned.habits.open}">How you organise your week</span>
-                        <span class="record-sub" th:text="#{'planned.habits.short.' + ${habitsApart}}">Different days · from your history</span>
-                    </span>
-                </a>
-            </li>
-
-            <!--/*
-              ---------- programmare una seduta: la riga ----------
-
-              Il comando che apre il foglio «Nuova seduta», sempre, e non solo dal + di un giorno: chi
-              vuole una seduta fra tre settimane non deve sfogliare fin li'. Con lo script apre il foglio
-              (data-sheet-open); senza, ricarica l'agenda con ?nuova e il server lo manda aperto, alla
-              stessa settimana e allo stesso mese. A settimana vuota no: la stessa riga sta gia' in cima,
-              sotto la frase della schermata vuota, e due comandi uguali nella stessa carta sono uno di
-              troppo.
-            */-->
-            <li class="record-tile agenda-row" id="nuova-seduta" th:unless="${vuota}">
-                <a class="record-open" data-sheet-open="new-session"
-                   th:href="@{/planned(nuova='',settimana=${agendaWeekOffset},mese=${monthOffset})} + '#new-session'">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{planned.new.open}">Plan a session</span>
-                        <span class="record-sub" th:text="#{planned.new.short}">Pick the day and the discipline</span>
-                    </span>
-                </a>
-            </li>
-
-            <!--/* Lo storico degli allenamenti ha la sua porta qui dal 30/09: il cassetto porta a questa
-                 pagina come «Calendario attività» e non ha piu' una voce per lo storico (Luca: «calendario
-                 attività in "i miei piani", con storico collegamento dentro»). Sempre, anche a settimana
-                 vuota: e' l'altra meta' del calendario, quello che e' gia' successo. */-->
-            <li class="record-tile agenda-row" id="storico">
-                <a class="record-open" th:href="@{/sessions}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('record')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{menu.history}">Workout history</span>
-                        <span class="record-sub" th:text="#{planned.history.short}">Everything you have done</span>
-                    </span>
-                </a>
-            </li>
-        </ul>
-    </section>
     <!--/*
       ---------- la settimana sta SOPRA al calendario del mese ----------
 

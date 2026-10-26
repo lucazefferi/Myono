@@ -347,17 +347,10 @@ public class PlannedSessionController {
      * Dove sta il pannello della seduta che arriva aperta, e cosa fare se non c'e'.
      *
      * <p>I pannelli sono quelli delle sedute dei giorni non passati della griglia e quelli delle
-     * righe fuori settimana: nessun altro. Due cose dipendono da dove sta quello chiesto:
-     * <ul>
-     *   <li><b>la piega della settimana</b> arriva aperta quando il pannello e' li' dentro
-     *       ({@code openSessionInWeek}), anche se l'atleta l'aveva chiusa: <i>«deve aprirmi "la tua
-     *       settimana" con l'attivita' di corsa giovedi' aperta e modificabile»</i>, e una piega
-     *       chiusa sopra al pannello chiesto non mostra niente (verifica delle regole, 26/09);</li>
-     *   <li><b>un rifiuto senza il suo pannello</b> va in cima ({@code plannedError}): la seduta
-     *       eliminata da un'altra scheda, un giorno diventato passato. La frase si leggeva solo dentro
-     *       al pannello, e la pagina tornava quieta con la modifica non salvata (verifica del server,
-     *       26/09, D1).</li>
-     * </ul>
+     * righe fuori settimana: nessun altro. <b>Un rifiuto senza il suo pannello</b> va in cima ({@code plannedError}):
+     * la seduta eliminata da un'altra scheda, un giorno diventato passato. La frase si leggeva solo dentro al pannello, e
+     * la pagina tornava quieta con la modifica non salvata (verifica del server, 26/09, D1). Fino al 26/10 decideva anche
+     * se riaprire la piega della settimana ({@code openSessionInWeek}); la settimana non si richiude piu'.
      *
      * <p>L'oggi e' quello che {@code ThemeAdvice} mette in ogni pagina, lo stesso che il template
      * confronta: una seconda lettura dell'orologio qui sarebbe una seconda risposta.
@@ -372,7 +365,6 @@ public class PlannedSessionController {
                 .anyMatch(session -> open.equals(session.id()));
         boolean inARow = open != null && outside.stream()
                 .anyMatch(session -> open.equals(session.id()));
-        model.addAttribute("openSessionInWeek", inWeek);
         Object refused = model.getAttribute("sessionError");
         if (refused != null && !inWeek && !inARow) {
             model.addAttribute("plannedError", refused);

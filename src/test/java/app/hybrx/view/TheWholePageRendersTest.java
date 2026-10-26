@@ -160,10 +160,6 @@ class TheWholePageRendersTest {
         assertThat(foglio).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
                 .contains("Mai di lunedì.")
                 .contains("Salti spesso di mercoledì");
-        String fuori = main.substring(0, sheet) + main.substring(main.indexOf("</dialog>", sheet));
-        assertThat(fuori)
-                .as("e fuori dal foglio la riga dice in corto da dove viene")
-                .contains("Diversi · dal tuo storico");
         assertThat(main).as("lunedì nasce spuntato")
                 .containsPattern("value=\"MONDAY\"\\s+checked");
         assertThat(main).as("martedì no")

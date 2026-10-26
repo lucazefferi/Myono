@@ -289,21 +289,6 @@ class TheAgendaWeekIsBrowsableTest {
                 .contains("settimana != null ? null");
     }
 
-    /** La carta si richiude, e chiusa resta chiusa. */
-    @Test
-    @DisplayName("la settimana e' una piega che si ricorda")
-    void theCardFolds() throws IOException {
-        String source = Files.readString(PAGE, StandardCharsets.UTF_8);
-
-        assertThat(source)
-                .as("una piega vera e non uno script: la nostra CSP non ammette il secondo")
-                .contains("<details class=\"card-fold agenda-week-fold\"")
-                .as("che si ricorda com'e' stata lasciata")
-                .contains("data-remember=\"agenda-week\"")
-                .as("e che nasce aperta, perche' e' la carta per cui la pagina si apre")
-                .contains("data-remember=\"agenda-week\" open");
-    }
-
     /**
      * Rende la carta della settimana con un modello minimo.
      *

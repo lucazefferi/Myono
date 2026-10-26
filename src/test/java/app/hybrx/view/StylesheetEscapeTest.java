@@ -59,18 +59,4 @@ class StylesheetEscapeTest {
                 .isEmpty();
     }
 
-    /**
-     * E la regola che ne era stata mangiata, come prova del nove.
-     *
-     * <p>Non e' una duplicazione del controllo sopra: quello dice che il file non ha piu' quelle
-     * sequenze, questo dice che la riga sotto l'agenda ha di nuovo il suo margine - i ventidue pixel
-     * chiesti - e che sono davvero suoi e non di un selettore storpiato.
-     */
-    @Test
-    @DisplayName("la riga sotto l'agenda ha il suo stacco, e il selettore e' il suo")
-    void theAgendaHintKeepsItsOwnRule() throws IOException {
-        String css = Files.readString(CSS, StandardCharsets.UTF_8);
-
-        assertThat(css).contains("\n.agenda-hint { margin: 0 0 22px;");
-    }
 }

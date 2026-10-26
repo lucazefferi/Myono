@@ -235,22 +235,6 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
     }
 
     @Test
-    @DisplayName("un pannello che arriva aperto nella settimana apre anche la piega, per questa visita")
-    void theWeekFoldArrivesOpenWithItsPanel() {
-        String page = AgendaPages.planned(model -> {
-            model.put("agendaWeek", AgendaPages.settimana(GIOVEDI));
-            model.put("openSession", GIOVEDI.id());
-            model.put("openSessionInWeek", true);
-        });
-        String fold = AgendaPages.element(page, "data-remember=\"agenda-week\"");
-        assertThat(fold.substring(0, fold.indexOf('>'))).contains("data-remember-open-now");
-
-        String plain = AgendaPages.planned(model -> model.put("openSessionInWeek", false));
-        String quiet = AgendaPages.element(plain, "data-remember=\"agenda-week\"");
-        assertThat(quiet.substring(0, quiet.indexOf('>'))).doesNotContain("data-remember-open-now");
-    }
-
-    @Test
     @DisplayName("un avviso in cima si porta in vista anche lui")
     void anErrorOnTopIsBroughtIntoView() {
         String page = AgendaPages.planned(model -> model.put("plannedError", "planned.error.gone"));

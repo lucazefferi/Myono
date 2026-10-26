@@ -391,6 +391,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (19) — «Cosa alleni?» a righe-carta con − e +, i − e + da 27, la correzione di una data nel foglio dal basso, la penna a nove punti dalla X
 - 2026-10-26 (1) — Le foto degli esercizi: una miniatura nella scheda, nell'allenamento e in «Sostituisci», che si apre grande
 - 2026-10-26 (9) — Il blocco Recupero non si sceglie più: il recupero è la colonna «Rec» del lavoro, con il suo modo anche in Hyrox e CrossFit; i blocchi si spuntano e si duplicano, e hanno il colore del loro tipo
+- 2026-10-26 (14) — «Attività programmate»: la settimana sempre aperta, con i suoi tre comandi sotto i giorni
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38127,3 +38128,23 @@ sono visibili, e questo numero è ricavato [...] I tuoi consensi» era un'etiche
 Ora è una frase che finisce sul collegamento: «Qui ci sono solo gli allenamenti, stimati da sport, durata e peso: il
 metabolismo basale e il movimento della giornata mancano. Per contarli, accendi le calorie del telefono in I tuoi
 consensi.»
+
+## 2026-10-26 (14) — «Attività programmate»: la settimana sempre aperta, con i suoi tre comandi sotto i giorni
+
+Luca, con la pagina sul telefono - «La tua settimana» chiusa in una carta grande e vuota, sotto una carta con tre righe,
+poi il mese: *«Fai mock per migliorare questo»*; dai mock la A, *«Fai A»*.
+
+Ora **la settimana non si richiude**: era un `<details>` con `data-remember`, e chiusa una volta restava chiusa, una
+carta con un titolo e basta in cima alla pagina che si apre per lei. La frase su come spostare gli allenamenti è nel
+**«?» accanto al titolo**. **Sotto i giorni i comandi**: «+ Programma una seduta» pieno, e in una riga «Come organizzi» e
+«Storico»; con due piani o più che si sommano, sotto, «Gestisci i piani · N piani si sommano». **La carta delle righe
+non c'è più**, e con lei la frase della settimana vuota («Non hai ancora niente in programma»: la dicono il + di ogni
+giorno e il comando sempre in vista) e la riga piccola di «Come organizzi» che diceva da dove viene la regola (la dice
+il foglio). Il controller non mette più `openSessionInWeek`, che riapriva la piega. Tolte otto chiavi.
+
+**Scartata la B** (Settimana | Mese con un interruttore): il mese sotto la settimana fa vedere cosa arriva e cosa è
+fatto senza toccare niente. Prove: `TheWeekCarriesItsCommandsTest`, vista rossa con la pagina di prima; spostate sul
+comando nuovo `ANewSessionIsASheetTest`, `AgendaGripSideTest`, `TheAgendaRowsTest`; tolte quelle della piega
+(`TheAgendaWeekIsBrowsableTest.theCardFolds`, `TheSheetArrivesOpenWhereItWasAskedTest.theWeekFoldArrivesOpenWithItsPanel`,
+`StylesheetEscapeTest.theAgendaHintKeepsItsOwnRule`). Nel browser a 360: niente tagliato, «Programma una seduta» apre il
+foglio.

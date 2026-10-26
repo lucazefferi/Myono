@@ -153,7 +153,8 @@ class AgendaGripSideTest {
     @DisplayName("la pagina dice che le icone si trascinano")
     void thePageSaysTheIconsCanBeDragged() throws IOException {
         assertThat(withoutMarkupComments(read(PAGE)))
-                .contains("class=\"muted agenda-hint\" th:text=\"#{planned.week.hint}\"");
+                .as("nel «?» accanto al titolo dal 26/10 (mock A), non piu' una frase sotto")
+                .contains("class=\"explain-body\" th:text=\"#{planned.week.hint}\"");
         assertThat(Files.readString(
                         Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8))
                 .as("l'avviso deve nominare TUTTI E DUE i gesti: il dito sposta un allenamento,"

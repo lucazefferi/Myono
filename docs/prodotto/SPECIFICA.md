@@ -1968,6 +1968,9 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.296] (2026-10-26)** **«Attività programmate»: la settimana non si richiude**, la frase su come spostare è nel «?»
+> accanto al titolo, e sotto i giorni ci sono «+ Programma una seduta», «Come organizzi» e «Storico»; la carta delle righe
+> sotto la settimana non c'è più (`docs/DECISIONI.md`, 2026-10-26 (14)).
 > **[v4.295] (2026-10-26)** **Dolori e infortuni sono una lista sola**, con l'etichetta (Dolore, Infortunio) in testa alla
 > riga piccola e la data; la parola dello stato è nel foglio. Un comando solo, «Aggiungi dolore o infortunio», apre dal
 > basso «Cosa vuoi segnare?» con le due strade, che portano ai fogli di sempre (`docs/DECISIONI.md`, 2026-10-26 (12)).
