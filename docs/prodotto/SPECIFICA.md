@@ -2203,6 +2203,9 @@ informativo senza vendor lock-in.
 > **[v4.285] (2026-10-25)** **Gli esami sensibili non si tengono**: sostanze e alcol, infezioni a trasmissione sessuale e
 > del sangue, gravidanza, genetica, il livello di un farmaco. La lettura non li trascrive, il server non li salva (nemmeno
 > scritti a mano), e il foglio dice quanti ne ha lasciati fuori (`docs/DECISIONI.md`, 2026-10-25 (14)).
+> **[v4.286] (2026-10-26)** **La pagina di un esame scorre**: di lato si passa all'esame dopo o a quello prima, nell'ordine
+> della voce, e in alto «‹ esame prima» ed «esame dopo ›» con i nomi. Scorrere non è un passo per «Indietro», che torna
+> alla voce (`docs/DECISIONI.md`, 2026-10-26 (3)).
 
 ### RF-18 — Discipline e obiettivi
 

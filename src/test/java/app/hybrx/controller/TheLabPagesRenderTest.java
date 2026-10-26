@@ -226,8 +226,15 @@ class TheLabPagesRenderTest {
                 reading("ferritin", "Ferritina", "62", "ng/mL", "30", "400", LocalDate.of(2026, 3, 15))));
         String html = TheConsentsPageTest.render("labs/analyte", Set.of("main"), model -> {
             model.setVariable("trend", trend);
+            model.setVariable("labSteps", new LabService.Steps(new LabService.Step("ferritin", "Ferritina sierica"),
+                    new LabService.Step("hematocrit", "Ematocrito (HCT)")));
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
+        assertThat(html).as("l'esame prima e quello dopo, in alto, con il gesto e senza passo per «Indietro»")
+                .containsPattern("class=\"lab-step is-prev\" data-lab-step=\"prev\" data-back-replaces\\s+href=\"/analisi/ferritin\"")
+                .contains(">Ferritina sierica<")
+                .containsPattern("class=\"lab-step is-next\" data-lab-step=\"next\" data-back-replaces\\s+href=\"/analisi/hematocrit\"")
+                .contains(">Ematocrito (HCT)<");
         assertThat(html.strip()).endsWith("</main>");
         assertThat(html).contains("Ferritina").contains("Riferimento del laboratorio: 30–400 ng/mL")
                 .contains("class=\"lab-band\"").contains("class=\"lab-band-edge\"")

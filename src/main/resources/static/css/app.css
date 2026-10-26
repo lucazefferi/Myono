@@ -18736,6 +18736,23 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .lab-chart .trend-dot.is-out { fill: var(--warn); }
 .lab-band { fill: var(--accent-text); opacity: .10; }
 .lab-band-edge { stroke: var(--accent-text); stroke-opacity: .35; stroke-dasharray: 3 4; }
+/* L'esame prima e quello dopo, in alto: piccoli, ai due lati, con il nome che cede con i puntini. Il bersaglio è alto 44
+   come ogni comando, e largo al più metà riga. */
+.lab-steps { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 -6px; }
+.lab-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: calc(50% - 6px);
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--mut);
+  text-decoration: none;
+}
+.lab-step.is-next { margin-left: auto; }
+.lab-step-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-step-mark { flex: 0 0 auto; font-size: 20px; line-height: 1; color: var(--accent-text); }
 /* Il foglio «Controlla i valori»: per riga l'esame su tutta la larghezza, poi valore, unità e la X, poi il riferimento.
    minmax(0, 1fr), o una parola lunga allarga la colonna oltre il foglio (src/main/resources/static/CLAUDE.md). */
 .lab-check-intro { margin: 0 0 10px; }

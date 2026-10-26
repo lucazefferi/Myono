@@ -231,6 +231,35 @@ class WhatTheAthleteConfirmsIsSavedTest {
                 .as("tolta con la X, non conta").isEqualTo("labs.save.error.none");
     }
 
+    /**
+     * Scorrendo la pagina di un esame si passa al prossimo e al precedente (26/10, Luca: «scorrendo la pagina a dx e sx si
+     * passa da un valore al successivo/precedente»), nell'ordine della pagina di una voce: i gruppi, poi il catalogo, poi
+     * il nome.
+     */
+    @Test
+    @DisplayName("l'esame prima e quello dopo, nell'ordine della voce: gruppi, catalogo, nome")
+    void anAnalyteHasItsNeighbours() {
+        java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
+        names.put("urine-hemoglobin", "Emoglobina");
+        names.put("x-omocisteina", "Omocisteina");
+        names.put("hematocrit", "Ematocrito (HCT)");
+        names.put("ferritin", "Ferritina");
+        names.put("hemoglobin", "Emoglobina (Hb)");
+        names.put("glucose", "Glucosio");
+        when(labs.latestNames(ATHLETE)).thenReturn(names);
+
+        LabService.Steps hb = service.steps(ATHLETE, "hemoglobin");
+        assertThat(hb.previous().key()).as("il ferro viene prima dell'emocromo").isEqualTo("ferritin");
+        assertThat(hb.next().key()).isEqualTo("hematocrit");
+        assertThat(hb.next().name()).isEqualTo("Ematocrito (HCT)");
+        assertThat(service.steps(ATHLETE, "ferritin").previous()).as("il primo non ha un prima").isNull();
+        assertThat(service.steps(ATHLETE, "urine-hemoglobin").next().key())
+                .as("come nella voce: le urine, poi gli esami che il catalogo non ha").isEqualTo("x-omocisteina");
+        assertThat(service.steps(ATHLETE, "x-omocisteina").next()).isNull();
+        assertThat(service.steps(ATHLETE, "assente").previous()).isNull();
+        assertThat(service.steps(ATHLETE, "assente").next()).isNull();
+    }
+
     @Test
     @DisplayName("troppi valori per un referto: si rifiuta, invece di tagliare in silenzio")
     void tooManyValuesAreRefused() {

@@ -53,3 +53,30 @@ test('the pile has a ceiling: an afternoon of browsing does not grow it without 
   assert.equal(pila.length, indietro.TETTO);
   assert.equal(pila[pila.length - 1], '/p99');
 });
+
+/*
+ * Lo scorrimento fra gli esami (26/10, Luca: «scorrendo la pagina a dx e sx si passa da un valore al
+ * successivo/precedente»): il gesto, e la pila che non ne fa un passo.
+ */
+
+test('a horizontal swipe goes to the next test leftwards and to the previous one rightwards', () => {
+  assert.equal(indietro.gesto(-120, 10, 200, 390), 'next');
+  assert.equal(indietro.gesto(120, -15, 200, 390), 'prev');
+});
+
+test('a short, slanted or edge swipe is the page scrolling or the phone going back, not a step', () => {
+  assert.equal(indietro.gesto(-40, 0, 200, 390), null, 'too short');
+  assert.equal(indietro.gesto(-90, 80, 200, 390), null, 'more down than across: scrolling');
+  assert.equal(indietro.gesto(120, 0, 10, 390), null, 'from the left edge: the phone goes back');
+  assert.equal(indietro.gesto(-120, 0, 382, 390), null, 'from the right edge');
+});
+
+test('swiping replaces the page in the pile: after ten tests, back goes to the entry', () => {
+  let pila = ['/analisi', '/analisi/referto/r1', '/analisi/ferritin'];
+  for (const esame of ['/analisi/hemoglobin', '/analisi/hematocrit', '/analisi/red-cells']) {
+    pila = indietro.arriva(indietro.sostituisci(pila, pila[pila.length - 1]), esame);
+  }
+  assert.deepEqual(pila, ['/analisi', '/analisi/referto/r1', '/analisi/red-cells']);
+  assert.equal(indietro.precedente(pila, '/analisi/red-cells'), '/analisi/referto/r1');
+  assert.deepEqual(indietro.sostituisci(['/a', '/b'], '/c'), ['/a', '/b'], 'a page not on top is not removed');
+});

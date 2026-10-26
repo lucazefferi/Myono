@@ -360,6 +360,7 @@ public class LabController {
             throw new NotFoundException("esame");
         }
         model.addAttribute("trend", trend);
+        model.addAttribute("labSteps", labs.steps(currentUser.get().id(), key));
         return "labs/analyte";
     }
 

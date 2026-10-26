@@ -299,7 +299,9 @@ niente e `gps.off` dice di scrivere `noGps.off` invece di «questo browser non l
 **«Indietro» porta alla pagina di prima, e il collegamento e' solo la riserva** (26/10, `indietro.js`): la pila delle
 pagine della scheda in `sessionStorage`. Una pagina nuova con «Indietro» usa `fragments/back-link :: back(padre)` e non
 scrive un suo `history.back()`; un foglio che si apre da un parametro porta `data-sheet-autoopen-drop`, o tornando si
-riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esame tornava all'elenco e non alla voce.
+riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esame tornava all'elenco e non alla voce. Un
+collegamento che scorre fra pagine sorelle (l'esame prima e quello dopo) porta `data-back-replaces`: sostituisce la pagina,
+nella pila e nella storia, e «Indietro» torna al padre comune.
 
 **Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):
 `data-countup="thousands"` («2.134», rimette il separatore che trova) o `data-countup="hm"` («5h 24m»). Senza la forma

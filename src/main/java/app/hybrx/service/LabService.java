@@ -165,6 +165,23 @@ public class LabService {
         }
     }
 
+    /** Un esame per nome, per i passi della pagina di un esame. */
+    public record Step(String key, String name) {
+    }
+
+    /** L'esame prima e quello dopo; nullo a un capo. */
+    public record Steps(Step previous, Step next) {
+    }
+
+    /**
+     * L'ordine della pagina di una voce, uno solo per la voce e per i passi fra gli esami: il gruppo, poi la voce del
+     * catalogo, poi il nome (gli esami che il catalogo non ha).
+     */
+    static final Comparator<Step> IN_PLACE = Comparator
+            .comparingInt((Step step) -> LabAnalyte.categoryOf(step.key()).ordinal())
+            .thenComparingInt(step -> LabAnalyte.ofId(step.key()).map(Enum::ordinal).orElse(Integer.MAX_VALUE))
+            .thenComparing(step -> step.name() == null ? "" : step.name().toLowerCase(java.util.Locale.ROOT));
+
     /** La pagina di un referto: la sua testata e i suoi valori per gruppo. */
     public record Report(LabReportRow head, List<Group> groups) {
 
@@ -383,12 +400,31 @@ public class LabService {
         }
         List<Group> groups = new ArrayList<>();
         grouped.forEach((category, readings) -> {
-            readings.sort(Comparator.comparingInt((LabReading reading) -> LabAnalyte.ofId(reading.line().key())
-                    .map(Enum::ordinal).orElse(Integer.MAX_VALUE))
-                    .thenComparing(reading -> reading.line().name().toLowerCase(java.util.Locale.ROOT)));
+            readings.sort(Comparator.comparing((LabReading reading) -> new Step(reading.line().key(),
+                    reading.line().name()), IN_PLACE));
             groups.add(new Group(category, List.copyOf(readings)));
         });
         return Optional.of(new Report(head.get(), List.copyOf(groups)));
+    }
+
+    /**
+     * L'esame prima e quello dopo di questo, per scorrere la pagina di un esame (26/10, Luca: «scorrendo la pagina a dx e
+     * sx si passa da un valore al successivo/precedente»): fra tutti gli esami dell'atleta, nell'ordine della pagina di una
+     * voce ({@link #IN_PLACE}). Una query; nulli ai due capi, e per una chiave che l'atleta non ha.
+     */
+    @Transactional(readOnly = true)
+    public Steps steps(UUID userId, String key) {
+        if (!isKey(key)) {
+            return new Steps(null, null);
+        }
+        List<Step> all = labs.latestNames(userId).entrySet().stream()
+                .map(entry -> new Step(entry.getKey(), entry.getValue())).sorted(IN_PLACE).toList();
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).key().equals(key)) {
+                return new Steps(i > 0 ? all.get(i - 1) : null, i + 1 < all.size() ? all.get(i + 1) : null);
+            }
+        }
+        return new Steps(null, null);
     }
 
     /** L'andamento di un esame; vuoto per una chiave che questo atleta non ha. */

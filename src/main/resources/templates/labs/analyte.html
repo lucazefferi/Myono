@@ -17,6 +17,24 @@
 <main class="app-shell labs-page" th:with="latest=${trend.reference()}">
     <div th:replace="~{fragments/back-link :: back(@{/analisi})}">Back.</div>
 
+    <!--/* L'esame prima e quello dopo (26/10, Luca: «scorrendo la pagina a dx e sx si passa da un valore al
+         successivo/precedente», e «piccole < > in alto a dx e sx vicino ai nomi»): nell'ordine della voce
+         (LabService.steps). Il dito che scorre la pagina li tocca (indietro.js, data-lab-step); data-back-replaces dice
+         a «Indietro» che scorrere non è un passo, e dopo dieci esami si torna alla voce. */-->
+    <nav class="lab-steps" th:if="${labSteps != null and (labSteps.previous() != null or labSteps.next() != null)}"
+         th:attr="aria-label=#{labs.analyte.steps}">
+        <a class="lab-step is-prev" th:if="${labSteps.previous() != null}" data-lab-step="prev" data-back-replaces
+           th:href="@{'/analisi/' + ${labSteps.previous().key()}}">
+            <span class="lab-step-mark" aria-hidden="true">&#8249;</span><span class="lab-step-name"
+                  th:text="${labSteps.previous().name()}">Ferritin</span>
+        </a>
+        <a class="lab-step is-next" th:if="${labSteps.next() != null}" data-lab-step="next" data-back-replaces
+           th:href="@{'/analisi/' + ${labSteps.next().key()}}">
+            <span class="lab-step-name" th:text="${labSteps.next().name()}">Hematocrit</span><span class="lab-step-mark"
+                  aria-hidden="true">&#8250;</span>
+        </a>
+    </nav>
+
     <header class="page-top">
         <h1 class="page-title" th:text="${latest.name()}">Ferritin</h1>
         <p class="muted" th:unless="${latest.rangeLabel(#locale).isEmpty()}"

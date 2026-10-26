@@ -350,6 +350,17 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Elimina questo valore")));
     }
 
+    @Test
+    @DisplayName("ogni esame dell'atleta con il nome del prelievo più recente, e niente di un altro")
+    void everyAnalyteWithItsLatestName() {
+        report(athlete, LocalDate.of(2026, 3, 15), line("ferritin", "FERRITINA", "62", "30", "400"));
+        report(athlete, LocalDate.of(2026, 10, 21), line("ferritin", "Ferritina sierica", "28", "30", "400"),
+                line("hemoglobin", "Emoglobina (Hb)", "14.2", "13", "17"));
+        report(stranger, LocalDate.of(2026, 10, 24), line("cortisol", "Cortisolo", "10", null, null));
+        assertThat(labs.latestNames(athlete)).containsExactlyInAnyOrderEntriesOf(java.util.Map.of(
+                "ferritin", "Ferritina sierica", "hemoglobin", "Emoglobina (Hb)"));
+    }
+
     private static LabLine keyed(String key, String name, String value, String unit) {
         return new LabLine(key, name, new BigDecimal(value), unit, null, null);
     }

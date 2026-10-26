@@ -233,6 +233,23 @@ public class LabRepository {
                 row.getInt("outside"));
     }
 
+    /**
+     * Ogni esame di questo atleta con il nome del prelievo più recente: i passi fra gli esami. Una query, con
+     * {@code DISTINCT ON}; un atleta ha qualche decina di esami.
+     */
+    public java.util.Map<String, String> latestNames(UUID userId) {
+        java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
+        jdbc.query("""
+                SELECT DISTINCT ON (v.analyte) v.analyte, v.name
+                  FROM lab_values v JOIN lab_reports r ON r.id = v.report_id
+                 WHERE v.user_id = ?
+                 ORDER BY v.analyte, r.taken_on DESC, r.id DESC, v.id DESC
+                """, row -> {
+            names.put(row.getString("analyte"), row.getString("name"));
+        }, userId);
+        return names;
+    }
+
     /** I valori di un esame, dal prelievo più recente: il grafico e le righe sotto. */
     public List<LabReading> history(UUID userId, String analyte) {
         return jdbc.query("""

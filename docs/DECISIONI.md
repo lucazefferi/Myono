@@ -655,6 +655,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
+- 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
 
 ### Mobile e integrazioni
 
@@ -37744,3 +37745,28 @@ dell'iscrizione tengono il loro indietro, che torna al passo prima nel server.
 Prove: `mobile/tests/indietro.test.mjs` (la pila: vista rossa prima dello script), e nel browser vero il giro elenco → voce
 → esame → «Indietro» → voce → «Indietro» → elenco, il salvataggio di «Modifica» che non conta, Calendario → Peso →
 «Indietro» → Calendario, e una scheda nuova che segue il padre.
+
+## 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
+
+Luca: *«È possibile mettere che scorrendo la pagina a dx e sx si passa da un valore al successivo/precedente?»*; alla
+proposta: *«Ok implementa soluzione gesti che hai suggerito, inoltre sfoggino piccole <> in alto a dx e sx vicino ai nomi
+dei valori successivi/precedenti»*.
+
+**Ora**: in cima alla pagina di un esame, sotto «Indietro», «‹ Globuli rossi» a sinistra e «PDW-Distribuzione Piastrine ›»
+a destra, piccoli, con il nome che cede con i puntini. Il dito che scorre la pagina di lato va all'esame dopo (verso
+sinistra) o a quello prima (verso destra), e la pagina nuova entra dal suo lato, con l'animazione delle pagine della barra.
+- **L'ordine è quello della pagina di una voce** (`LabService.IN_PLACE`, uno solo per la voce e per i passi): i gruppi,
+  poi il catalogo, poi il nome; fra tutti gli esami dell'atleta, con una query (`LabRepository.latestNames`).
+- **Il gesto** (`indietro.js`): almeno 60 punti di lato e più di lato che in giù, così lo scorrimento della pagina resta
+  com'è; non dai bordi, dove il telefono ha il suo «indietro». Sulla pagina niente si trascina e niente scorre di lato, quindi
+  non litiga con un altro gesto (`src/main/resources/static/CLAUDE.md`, «Due gesti su un dito solo»).
+- **Scorrere non è un passo** (`data-back-replaces`): l'esame lascia il posto al prossimo, nella pila di «Indietro» e nella
+  storia del browser; dopo dieci esami, «Indietro» e il gesto indietro del telefono tornano alla voce.
+
+**Deliberatamente non fatto:** non si gira in tondo - dall'ultimo esame non si passa al primo; e i passi non sono nella pagina
+di una voce, dove scorrere fra le voci non è stato chiesto.
+
+Prove: `WhatTheAthleteConfirmsIsSavedTest.anAnalyteHasItsNeighbours` (l'ordine), `TheLabPagesRenderTest` (i due collegamenti),
+`TheLabResultsIT.everyAnalyteWithItsLatestName` (la query, su PostgreSQL), `mobile/tests/indietro.test.mjs` (il gesto e la
+sostituzione, visti rossi), e nel browser con un dito vero (CDP): due a sinistra, uno a destra, uno in giù che non cambia
+esame, e il gesto indietro del telefono e «Indietro» che tornano alla voce.
