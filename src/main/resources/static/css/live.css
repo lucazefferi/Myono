@@ -237,6 +237,13 @@ button.live-stop-line {
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
 .start-new .ico { display: block; width: 18px; height: 18px; }
 
+/* Senza il pie' di pagina (Luca, 24/10: «Il footer non si deve vedere») e senza INIZIA (26/10) sotto all'ultima carta non
+   c'era niente: «+ Nuova scheda» finiva 24 punti sotto alla barra in basso. La pagina lascia lo spazio della barra, 30 punti
+   sopra di lei come gli altri comandi, quello che prima si prendeva INIZIA. */
+main.app-shell.start {
+  padding-bottom: calc(var(--bar-h) + 30px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+}
+
 /* ---------- la corsa ---------- */
 
 .live-run {

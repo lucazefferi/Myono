@@ -172,4 +172,21 @@ class TheRunStartsFromTodaysCardTest {
         assertThat(second.get("leaveUrl")).as("mai un indirizzo dal parametro: torna a «Scegli la scheda»")
                 .isEqualTo("/allenamento");
     }
+
+    /**
+     * Una «Scegli la scheda» aperta prima del 26/10 ha ancora INIZIA e la penna, che mandano il modulo a {@code POST
+     * /allenamento}: senza un gestore era un errore. Torna alla pagina com'e' adesso, dove la carta apre la scheda.
+     */
+    @Test
+    @DisplayName("INIZIA o la penna da una pagina di prima del 26/10 tornano a «Scegli la scheda», non a un errore")
+    void anOldStartComesBackToTheChoice() throws NoSuchMethodException {
+        LiveWorkoutController controller = new LiveWorkoutController(mock(CurrentUserProvider.class),
+                mock(CurrentAthlete.class), mock(PlannedSessionService.class), mock(LiveWorkoutService.class),
+                mock(app.hybrx.service.TrainingPlanService.class), mock(app.hybrx.service.WorkoutSessionService.class),
+                mock(RateLimiter.class), mock(app.hybrx.service.HealthConsentService.class));
+        assertThat(controller.startFromAPageOfBefore()).isEqualTo("redirect:/allenamento");
+        assertThat(LiveWorkoutController.class.getMethod("startFromAPageOfBefore")
+                .getAnnotation(org.springframework.web.bind.annotation.PostMapping.class).value())
+                .containsExactly("/allenamento");
+    }
 }

@@ -169,6 +169,16 @@ public class LiveWorkoutController {
     }
 
     /**
+     * INIZIA, o la penna accanto, da una «Scegli la scheda» aperta prima del 26/10: il modulo che li mandava non c'e' piu'
+     * (la carta apre la scheda), e senza un gestore il tocco era un errore. Torna alla pagina com'e' adesso, senza leggere
+     * niente di quello che il modulo porta. Si toglie quando una pagina di prima non puo' piu' essere aperta.
+     */
+    @PostMapping("/allenamento")
+    public String startFromAPageOfBefore() {
+        return "redirect:/allenamento";
+    }
+
+    /**
      * Le sedute di oggi che «Inizia» apre dalla carta della home (lotto 1b, Luca 10/10), con il loro indirizzo: per ogni
      * sport della corsa quella di {@link PlannedSessionService#closedByALiveRun}, se e' una corsa libera - non di qualita',
      * che senza una scheda non ha le serie da correre (con la scheda la apre il modulo della carta, che porta alle ripetute

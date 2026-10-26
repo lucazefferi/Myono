@@ -206,9 +206,9 @@ class TheStartPageTest {
     }
 
     /**
-     * Luca, 24/10: <i>«Il footer non si deve vedere»</i>. Senza INIZIA (26/10) le carte arrivano fino in fondo: sopra alla
-     * barra in basso resta il margine di ogni pagina, che INIZIA si prendeva (padding-bottom 0) perche' lui stava sopra
-     * alla barra. Chiesto alla cascata dei due fogli, nell'ordine della pagina.
+     * Luca, 24/10: <i>«Il footer non si deve vedere»</i>. Senza INIZIA (26/10) le carte arrivano fino in fondo, e senza il
+     * pie' di pagina sotto l'ultima - «+ Nuova scheda» - finiva 24 punti sotto alla barra in basso (misurato a 360): la
+     * pagina lascia sotto lo spazio della barra, come lo lasciava INIZIA. Chiesto alla cascata dei due fogli.
      */
     @Test
     @DisplayName("il pie' di pagina non si vede, e l'ultima carta non finisce sotto alla barra in basso")
@@ -220,11 +220,9 @@ class TheStartPageTest {
         }
         Cascade css = Cascade.ofText(sheets.toString());
         Cascade.Context phone = Cascade.Context.PHONE;
-        List<Cascade.El> page = Cascade.chain("html", "body.fills-the-screen", "main.app-shell.live-shell.start");
-        List<Cascade.El> plain = Cascade.chain("html", "body", "main.app-shell");
-        assertThat(css.winner(page, "padding-bottom", phone).value())
-                .as("lo stesso margine sotto di ogni pagina, sopra alla barra")
-                .isEqualTo(css.winner(plain, "padding-bottom", phone).value());
+        List<Cascade.El> page = Cascade.chain("html", "body", "main.app-shell.live-shell.start");
+        assertThat(css.winner(page, "padding-bottom", phone).value()).as("lo spazio della barra in basso, sotto all'ultima")
+                .contains("var(--bar-h)").contains("safe-area-inset-bottom");
         assertThat(css.winner(Cascade.chain("html", "body", "footer.site-footer.is-bare"), "display", phone).value())
                 .as("il pie' di pagina non si vede").isEqualTo("none");
     }
@@ -239,7 +237,7 @@ class TheStartPageTest {
                     java.nio.charset.StandardCharsets.UTF_8));
         }
         Cascade css = Cascade.ofText(sheets.toString());
-        List<Cascade.El> card = Cascade.chain("html", "body.fills-the-screen", "main.app-shell.live-shell.start",
+        List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell.live-shell.start",
                 "div.start-form", "div.start-panels", "section.start-panel.is-open",
                 "a.plan-create-choice-card.start-card");
         assertThat(css.winner(card, "text-decoration", Cascade.Context.PHONE).value()).isEqualTo("none");

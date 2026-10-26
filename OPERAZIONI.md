@@ -2298,6 +2298,11 @@ with a bounded/asynchronous architecture.
 
 These are intentionally explicit so they are treated as work rather than surprises:
 
+- **Un gestore per le pagine di prima, da togliere** (26/10, DECISIONI 2026-10-26 (10)): `POST /allenamento`
+  (`LiveWorkoutController.startFromAPageOfBefore`) riporta a «Scegli la scheda» INIZIA e la penna di una pagina aperta
+  prima che le carte aprissero la scheda. Niente da fare su Railway. Si toglie, con la sua prova
+  `anOldStartComesBackToTheChoice`, quando una pagina di prima non può più essere aperta: dopo qualche giorno, e quando
+  nel registro di accesso non compaiono più `POST /allenamento`.
 - **Backups are deployment responsibility.** Configure an off-platform database backup and prove a
   restore before relying on it. There are no stored files to back up.
 - **Single application instance is the safe default.** Scheduled jobs are not currently protected by
