@@ -654,6 +654,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (18) — Il nome vecchio anche in maiuscolo: il disclaimer di «Obiettivi» diceva KORÆI
 - 2026-10-25 — Il menu laterale: la home e sei gruppi, per quello che si fa
 - 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
+- 2026-10-26 (5) — Quello che di oggi non è arrivato dal telefono si dice, e la notte di ieri non passa per quella di stanotte
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
@@ -5139,6 +5140,10 @@ sovrapporle un secondo indicatore sarebbe rumore.
 `${boxAdvice.isLong()} ? ' advice-fold' : ''`, e la ternaria è finita dentro le graffe per affiancare
 la classe nuova. Ripuntato su un pattern: quello che difende è che sia la lunghezza a decidere la
 piega, non dove stiano le parentesi.
+
+> **Superata in parte il 2026-10-26 (5).** La seconda frase, *"sta rifacendo questa lettura, qui sotto c'è quella di
+> prima"*, non c'è più: Luca l'ha cerchiata sulla home, *«Sostituisci questo testo»*. Il segno resta, ed è il testo vecchio
+> attenuato; la riga d'attesa c'è solo quando sotto non c'è niente.
 
 ---
 
@@ -37813,3 +37818,47 @@ nel colore dell'avviso.
 
 Prova: `EachPhoneFigureHasItsLineColourTest.anExamIsDrawnInTheDetailColour`, chiesta alla cascata (vista rossa con
 l'accento).
+
+## 2026-10-26 (5) — Quello che di oggi non è arrivato dal telefono si dice, e la notte di ieri non passa per quella di stanotte
+
+Chiesto da Luca il 26/10 alle 07:08, con la home e la riga sotto alle caselle cerchiata: *«Sostituisci questo testo con
+un testo color dettaglio che dice "Se passi, sonno e calorie non sono aggiornati, apri e refresha le app collegate" (o
+trova un copy migliore) quando rileviamo che qualcuno dei dati precedenti non è aggiornato. (Io ora devo aprire Garmin
+Connect e così che Salute si aggiorni col sonno della notte passata e a quel punto lo vedo su Hybrx, sennò rimane
+bloccato all'ultimo sonno registrato.) All'orario di aggiornamento dei valori in app deve tornare a zero il sonno e
+mostrare "refresha le app" nel relativo box.»*
+
+**Cosa non andava.** Garmin Connect, come le app degli altri orologi, passa i dati al telefono solo quando si apre:
+finché non lo fa, Hybrx legge quello che c'è. I passi ripartivano già da zero alle 04:00 (2026-10-21 (1)) e le calorie
+dicevano già «in arrivo dal telefono»; il sonno no: la casella mostrava l'ultima notte arrivata, di qualunque giorno
+fosse, e la notte di ieri si leggeva come quella di stanotte. E niente diceva cosa fare.
+
+- **Cosa manca** lo decide `PhoneBehind`, dai valori che la home legge già (nessuna query in più), sul giorno alimentare
+  che comincia alle 04:00:
+  - i passi, quando sono lo zero messo dalla home (di oggi non è arrivato niente);
+  - il sonno, quando l'ultima notte arrivata ha il risveglio prima di oggi;
+  - le calorie, quando il telefono le manda e quelle di oggi non ci sono (`DailyEnergy.waiting`).
+
+  Una lettura spenta da «I tuoi consensi» non manca: nessuno la legge più.
+- **La casella del sonno** in quel caso dice «0h 00m» e «aggiorna le app», e toccata porta alla carta Salute, che
+  sincronizza. Quando la notte arriva, torna com'era: la durata e «notte del» con la data.
+- **La riga sotto alle caselle**, nell'accento, nomina quello che manca e dice cosa fare: *«Il sonno di stanotte e le
+  calorie di oggi non sono ancora arrivati: apri l'app del tuo orologio, così li passa al telefono, e torna qui.»* Una
+  frase per combinazione (sette), perché l'italiano accorda verbo e pronome con quello che manca.
+- **La riga che c'era**, *«Hybrx sta rifacendo questa lettura. Qui sotto c'è quella di prima, che può essere superata»*,
+  non c'è più, su nessuna delle carte con il parere: il parere vecchio resta attenuato finché il nuovo non arriva, ed è
+  il segno che conta (2026-09-12 (9), superata in parte). La riga «Hybrx sta guardando…» resta quando sotto non c'è
+  niente.
+- **Un difetto trovato lì accanto**: la casella vuota del sonno («—» e il motivo) guardava i passi. Con i passi e senza
+  notti non c'era; con le notti e senza passi c'erano due caselle del sonno. Ora guarda la notte.
+
+**Deliberatamente non fatto:**
+- **I passi non si dicono «vecchi» quando sono pochi.** Dieci passi alle sette possono essere veri, e da qui non si
+  distingue un orologio che non ha ancora passato i dati da una mattina ferma: manca solo lo zero.
+- **La casella dei passi non cambia**: dice già «del giorno» e la data, e lo zero di oggi. La riga sotto basta.
+- **Niente nome dell'app** (Garmin Connect, Polar Flow…): Hybrx non sa quale orologio passa i dati al telefono, sa solo
+  che arrivano da Salute o da Health Connect. «L'app del tuo orologio» vale per tutti.
+
+Prove: `PhoneBehindTest` (vista rossa togliendo il controllo sul giorno della notte), `TheHomeSaysWhatHasNotArrivedTest`
+(la carta «Oggi» resa: tre prove su quattro rosse con il template di prima), `SupersededCommentTest` (spostata: chiede
+che l'attesa si scriva solo senza una lettura sotto).

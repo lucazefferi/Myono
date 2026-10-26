@@ -285,6 +285,12 @@
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
+    <!--/* Cosa di oggi non è ancora arrivato dal telefono, sotto alle caselle e nell'accento (26/10, Luca: «un testo color
+         dettaglio che dice "Se passi, sonno e calorie non sono aggiornati, apri e refresha le app collegate" [...] quando
+         rileviamo che qualcuno dei dati precedenti non è aggiornato»). Una frase per combinazione, che nomina quello che
+         manca: l'italiano accorda verbo e pronome (PhoneBehind.key). */-->
+    <p class="phone-behind" th:if="${phoneBehind != null and phoneBehind.any()}"
+       th:text="#{'dashboard.phone.behind.' + ${phoneBehind.key()}}">Last night's sleep has not arrived yet.</p>
     <!--/* La nota della stima e l'avviso del carico, a tutta larghezza sotto l'anello e i numeri: stavano
          in fondo a «I tuoi numeri», e dal 28/09 quella e' la colonna stretta accanto all'anello, dove una
          frase lunga andava su dieci righe (visto a schermo). Le condizioni sono quelle di prima. */-->
@@ -727,7 +733,14 @@
   che le sommasse non saprebbe piu' dire quale delle due sta riportando.
 */-->
 <th:block th:fragment="sleepTile">
-    <div class="tile tile-small has-history" th:if="${lastNight != null}">
+    <!--/* La notte di stanotte, quella del risveglio di oggi (dalle 04:00, come i passi). Quando l'ultima arrivata è più
+         vecchia, la casella torna a zero e dice di aggiornare le app (26/10, Luca: «all'orario di aggiornamento dei valori
+         in app deve tornare a zero il sonno e mostrare "refresha le app" nel relativo box»): Garmin Connect passa la notte
+         al telefono solo quando si apre, e fino ad allora la casella mostrava la notte prima come se fosse questa. Il
+         tocco porta alla carta Salute, che sincronizza. PhoneBehind decide. */-->
+    <div class="tile tile-small has-history" th:if="${lastNight != null}"
+         th:with="behind=${phoneBehind != null and phoneBehind.sleep()}"
+         th:classappend="${behind} ? 'is-behind'">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('moon')}"></span>
             <span th:text="#{dashboard.sleep}">Sleep</span>
@@ -736,19 +749,22 @@
             <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
                  lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il
                  punteggio si muovono con la giornata, e quelli contano. */-->
-            <b th:text="${lastNight.asHoursAndMinutes()}">7h 20m</b>
+            <b th:text="${behind} ? ${T(app.hybrx.dto.HealthSleepView).NOT_YET} : ${lastNight.asHoursAndMinutes()}">7h 20m</b>
         </span>
         <span class="tile-foot">
-            <span class="tile-hint">
+            <span class="tile-hint" th:if="${behind}" th:text="#{dashboard.sleep.behind}">refresh your apps</span>
+            <span class="tile-hint" th:unless="${behind}">
                 <span class="tile-hint-line" th:text="#{dashboard.sleep.night}">night of</span>
                 <span class="tile-hint-line" th:text="${lastNight.dayLabel()}">20/09</span>
             </span>
         </span>
-        <a class="tile-open" th:href="@{/salute/sonno}"
+        <a class="tile-open" th:if="${behind}" th:href="@{/connections#salute}" th:attr="aria-label=#{dashboard.sleep.behind}"></a>
+        <a class="tile-open" th:unless="${behind}" th:href="@{/salute/sonno}"
            th:with="opens=#{phone.history.sleep.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
-    <!--/* Ancora nessuna notte: come i passi (25/10). */-->
-    <div class="tile tile-small is-empty" th:if="${todaySteps == null and healthEnabled == true}"
+    <!--/* Ancora nessuna notte: come i passi (25/10). Guardava `todaySteps` (fino al 26/10): con i passi e senza notti la
+         casella del sonno non c'era, e con le notti e senza passi c'erano tutte e due. */-->
+    <div class="tile tile-small is-empty" th:if="${lastNight == null and healthEnabled == true}"
          th:with="why=${healthConsent == null or !healthConsent.granted().contains('sleep')} ? 'noConsent'
                       : (${#strings.contains(' ' + phoneReadsOff + ' ', ' sleep ')} ? 'off' : 'sync'),
                   said=#{${'dashboard.sleep.empty.' + why}}">

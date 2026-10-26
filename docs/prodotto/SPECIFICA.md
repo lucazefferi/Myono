@@ -2296,6 +2296,11 @@ informativo senza vendor lock-in.
   >
   > Un giorno conta una volta; un giorno senza lettura non entra. Passi e calorie di oggi non entrano nelle medie. Lo
   > storico di prima della prima sincronizzazione non c'è (`docs/DECISIONI.md`, 2026-10-23 (4)).
+  > **[v4.288] (2026-10-26)** **La casella del sonno mostra la notte di stanotte**: quando l'ultima arrivata ha il
+  > risveglio prima di oggi (dalle 04:00), dice «0h 00m» e «aggiorna le app», e porta alla carta Salute. Sotto alle
+  > caselle una riga nell'accento nomina quello che di oggi non è ancora arrivato dal telefono (passi, sonno, calorie) e
+  > dice di aprire l'app dell'orologio. Al suo posto c'era «Hybrx sta rifacendo questa lettura», che non c'è più: il
+  > parere superato resta attenuato (`docs/DECISIONI.md`, 2026-10-26 (5)).
   > **[v4.250] (2026-10-23)** Sostituisce l'ordine e la curva della [v4.249]. Oggi, poi l'andamento con un selettore
   > sopra la curva:
   > - S: gli ultimi 7 giorni, un punto per giorno, ed è quello che si apre;

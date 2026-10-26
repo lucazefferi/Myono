@@ -17143,6 +17143,8 @@ label.error-page-menu {
 .condition-card > .load-estimate-note,
 .condition-card > .readiness-note { margin: 12px 4px 0; }
 .condition-card > .running-workout { margin-top: 12px; }
+/* Cosa di oggi manca ancora dal telefono (26/10): nell'accento, «color dettaglio», alla misura della nota sulla stima. */
+.condition-card > .phone-behind { margin: 12px 4px 0; font-size: 13px; line-height: 1.45; color: var(--accent-text); }
 .condition-card > .box-comment { margin-top: 12px; padding-top: 0; border-top: 0; }
 /* «Bruciate in allenamento» su una riga (Luca, 28/09: «rimane uguale su una riga»): nella colonna dei
    numeri a 390 la scheda e' larga 168, e la voce alla misura di sempre ne chiedeva 164 piu' i margini.

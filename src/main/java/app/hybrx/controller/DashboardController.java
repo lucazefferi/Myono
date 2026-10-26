@@ -2,6 +2,7 @@ package app.hybrx.controller;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.EnumSet;
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.WeekAtAGlance;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import app.hybrx.dto.DailyCheckInForm;
 import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.DashboardSummary;
+import app.hybrx.dto.HealthSleepView;
+import app.hybrx.dto.HealthStepsView;
+import app.hybrx.dto.PhoneBehind;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.security.CurrentUser;
@@ -419,15 +423,21 @@ public class DashboardController {
         // non si distingue piu' da lui. Vuoto quando il pilota e' spento o quando non ne sono stati
         // importati - e allora la casella non c'e', invece di esserci vuota.
         // I passi del giorno che comincia alle 04:00, zero finché di oggi non arriva niente (Luca, 21/10).
-        model.addAttribute("todaySteps", healthSteps.forTheHome(user.id(),
-                app.hybrx.service.AthleteClock.dayOfEatingAt(athlete.now().moment())).orElse(null));
+        LocalDate eatingDay = app.hybrx.service.AthleteClock.dayOfEatingAt(athlete.now().moment());
+        HealthStepsView todaySteps = healthSteps.forTheHome(user.id(), eatingDay).orElse(null);
+        model.addAttribute("todaySteps", todaySteps);
         // L'ultima notte importata, accanto ai passi e con la stessa regola: mostrata e basta.
-        model.addAttribute("lastNight", healthSleep.latest(user.id()).orElse(null));
+        HealthSleepView lastNight = healthSleep.latest(user.id()).orElse(null);
+        model.addAttribute("lastNight", lastNight);
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));
         // Le letture spente da «I tuoi consensi» (23/10), che la lettura all'apertura salta.
-        model.addAttribute("phoneReadsOff", healthConsent.switchedOffIds(user.id()));
+        String readsOff = healthConsent.switchedOffIds(user.id());
+        model.addAttribute("phoneReadsOff", readsOff);
+        // Cosa di oggi non è ancora arrivato dal telefono (26/10): la notte di ieri non si mostra più come quella di
+        // stanotte, e una riga sotto alle caselle dice di aprire l'app dell'orologio. Dai valori già letti: nessuna query.
+        model.addAttribute("phoneBehind", PhoneBehind.of(todaySteps, lastNight, energy, readsOff, eatingDay));
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
         // Today's advice under each box. Read only: a box with nothing written for today renders a

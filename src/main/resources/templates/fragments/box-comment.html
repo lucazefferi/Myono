@@ -102,11 +102,14 @@
 
       Non si nasconde, si segna. Se la chiamata fallisce, una lettura vecchia e dichiarata tale e'
       meglio di uno spazio vuoto.
+
+      DAL 26/10 LA SECONDA FRASE NON C'E' PIU' (Luca, con la home e la frase cerchiata: «Sostituisci questo testo»):
+      «Hybrx sta rifacendo questa lettura. Qui sotto c'e' quella di prima» compariva a ogni apertura in cui il parere
+      si rifaceva, ed era rumore sopra alla lettura. Il segno resta, ed e' quello che vale: la lettura vecchia
+      attenuata (is-superseded) finche' la nuova non arriva. Questa riga c'e' solo quando sotto non c'e' niente.
     */-->
-    <p class="muted box-comment-wait" th:if="${boxCommentPending}"
-       th:text="${boxAdvice != null}
-                ? #{dashboard.comment.thinking.again}
-                : #{dashboard.comment.thinking}">Hybrx is looking at this…</p>
+    <p class="muted box-comment-wait" th:if="${boxCommentPending and boxAdvice == null}"
+       th:text="#{dashboard.comment.thinking}">Hybrx is looking at this…</p>
 
     <!--/* th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags

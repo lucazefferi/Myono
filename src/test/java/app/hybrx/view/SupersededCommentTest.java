@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Properties;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,19 +38,18 @@ class SupersededCommentTest {
     }
 
     /**
-     * Due frasi, non una, perché i due casi non sono lo stesso.
-     *
-     * <p>Senza niente sotto, la riga dice cosa comparirà. Con una lettura sotto, deve dire che
-     * quella lettura sta per essere sostituita — altrimenti è un'etichetta che non distingue i due
-     * stati che esiste per distinguere.
+     * Due casi, una frase sola (dal 26/10). Senza niente sotto, la riga dice cosa comparirà. Con una lettura sotto, la
+     * riga non c'è: «Hybrx sta rifacendo questa lettura. Qui sotto c'è quella di prima» compariva a ogni apertura in cui
+     * il parere si rifaceva, e Luca l'ha cerchiata sulla home: «Sostituisci questo testo». Il segno che resta è la
+     * lettura attenuata (la prova sotto).
      */
     @Test
-    @DisplayName("con una lettura sotto, l'attesa dice che la sta sostituendo")
-    void theWaitingLineSaysWhichCaseItIs() throws IOException {
+    @DisplayName("l'attesa si scrive solo quando sotto non c'è una lettura")
+    void theWaitingLineIsOnlyForAnEmptyBox() throws IOException {
         assertThat(fragment())
-                .contains("${boxAdvice != null}")
-                .contains("#{dashboard.comment.thinking.again}")
-                .contains("#{dashboard.comment.thinking}");
+                .contains("th:if=\"${boxCommentPending and boxAdvice == null}\"")
+                .contains("#{dashboard.comment.thinking}")
+                .doesNotContain("#{dashboard.comment.thinking.again}");
     }
 
     /** E il testo vecchio si vede che è vecchio, senza sparire. */
@@ -98,21 +96,5 @@ class SupersededCommentTest {
                 .isNotNull()
                 .extracting(w -> Double.parseDouble(w.value()))
                 .matches(o -> o < 1, "meno di 1");
-    }
-
-    /** La frase nuova esiste in tutte e due le lingue, o Thymeleaf stampa la chiave. */
-    @Test
-    @DisplayName("la frase c'è in italiano e in inglese")
-    void bothBundlesHaveIt() throws IOException {
-        for (String bundle : new String[] {"/messages.properties", "/messages_it.properties"}) {
-            Properties loaded = new Properties();
-            try (var in = SupersededCommentTest.class.getResourceAsStream(bundle)) {
-                loaded.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
-            }
-            assertThat(loaded.getProperty("dashboard.comment.thinking.again"))
-                    .as("%s", bundle)
-                    .isNotNull()
-                    .isNotBlank();
-        }
     }
 }

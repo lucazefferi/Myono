@@ -22,6 +22,16 @@ public record HealthSleepView(String provider, LocalDate date, String timeZone, 
      * la data la formatta questa classe e non {@code #temporals}.
      */
     public String asHoursAndMinutes() {
+        return asHoursAndMinutes(minutes);
+    }
+
+    /**
+     * Lo zero della casella quando la notte di stanotte non è ancora arrivata (26/10, Luca: «deve tornare a zero il
+     * sonno»), scritto come ogni altra notte.
+     */
+    public static final String NOT_YET = asHoursAndMinutes(0);
+
+    private static String asHoursAndMinutes(int minutes) {
         return (minutes / 60) + "h " + String.format(Locale.ROOT, "%02d", minutes % 60) + "m";
     }
 }
