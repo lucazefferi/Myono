@@ -37842,7 +37842,7 @@ fosse, e la notte di ieri si leggeva come quella di stanotte. E niente diceva co
   Una lettura spenta da «I tuoi consensi» non manca: nessuno la legge più.
 - **La casella del sonno** in quel caso dice «0h 00m» e «aggiorna le app», e toccata porta alla carta Salute, che
   sincronizza. Quando la notte arriva, torna com'era: la durata e «notte del» con la data.
-- **La riga sotto alle caselle**, nell'accento, nomina quello che manca e dice cosa fare: *«Il sonno di stanotte e le
+- **La riga sotto alle caselle**, nel colore di dettaglio della tavolozza (`--accent-2-text`), nomina quello che manca e dice cosa fare: *«Il sonno di stanotte e le
   calorie di oggi non sono ancora arrivati: apri l'app del tuo orologio, così li passa al telefono, e torna qui.»* Una
   frase per combinazione (sette), perché l'italiano accorda verbo e pronome con quello che manca.
 - **La riga che c'era**, *«Hybrx sta rifacendo questa lettura. Qui sotto c'è quella di prima, che può essere superata»*,

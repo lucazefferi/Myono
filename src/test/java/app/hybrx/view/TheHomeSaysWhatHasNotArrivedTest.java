@@ -98,4 +98,14 @@ class TheHomeSaysWhatHasNotArrivedTest {
         String noSteps = hero(null, night(TODAY), new DailyEnergy(232, false, 353));
         assertThat(noSteps.split(">Sonno<", -1)).as("una casella del sonno sola").hasSize(2);
     }
+
+    /** La riga nel colore di dettaglio della tavolozza, come chiesto («un testo color dettaglio»), non nell'accento. */
+    @Test
+    @DisplayName("la riga è nel colore di dettaglio")
+    void theLineIsInTheDetailColour() throws java.io.IOException {
+        Cascade.Winner colour = Cascade.app().winner(Cascade.chain("html", "body", "main.app-shell",
+                "section.condition-card", "p.phone-behind"), "color", Cascade.Context.PHONE);
+        assertThat(colour).isNotNull();
+        assertThat(colour.value()).isEqualTo("var(--accent-2-text)");
+    }
 }
