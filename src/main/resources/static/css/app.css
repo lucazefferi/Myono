@@ -16297,32 +16297,50 @@ button.plan-create-remove-exercise.badge-delete {
 .card.history-rows { padding: 6px; }
 .history-rows > .history-pager { margin: 10px 12px 6px; }
 
-/* La riga piccola di un infortunio in due pezzi: le date, che cedono, e in coda lo stato, che non cede
-   - «ancora aperto» e' quello che il coach guarda. */
-.injury-sub { display: flex; align-items: baseline; gap: .8em; }
+/* La riga piccola di un dolore o di un infortunio (26/10, una lista sola): in testa l'etichetta di cos'e', che non cede,
+   e la data, che cede. La parola dello stato non c'e' piu' (con l'etichetta a 360 non ci stava): la fascia la dice la
+   cifra, «aperto» lo dice «da 13 SET». L'etichetta nei colori dell'avviso: un dolore ambra, un infortunio rosso, un
+   infortunio guarito quieto, come la sua riga. */
+.injury-sub { display: flex; align-items: center; gap: .7em; }
 .injury-when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.injury-state { flex: none; margin-left: auto; }
-.injury-healed .injury-state { color: var(--mut2); }
+.injury-tag {
+  flex: none;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .8px;
+  line-height: 1.3;
+}
+.injury-tag.is-pain { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.injury-tag.is-injury { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+.injury-tag.is-injury.is-healed { background: color-mix(in srgb, var(--mut) 18%, transparent); color: var(--mut); }
 /* La cifra: i giorni di un aperto nel colore dell'avviso, quelli di un guarito quieti. */
 .injury-open-row .injury-days { color: var(--warn); }
 .injury-healed .injury-days { color: var(--mut); }
-/* I dolori aperti sopra gli infortuni (06/10): due titoli come quelli della home, la frase sotto «Dolori», e la fascia
-   nel colore dell'avviso che dice: lieve muto, medio ambra come «ancora aperto», forte rosso. La cifra prende lo stesso
-   colore da medio in su; la riga e' quella dell'infortunio (injury-row). */
-.pain-heading { margin: 22px 6px 6px; }
-.pain-lead { margin: 0 6px 10px; font-size: 14px; }
-.pain-mild .pain-band { color: var(--mut2); }
-.pain-moderate .pain-band, .pain-moderate .pain-number { color: var(--warn); }
-.pain-severe .pain-band, .pain-severe .pain-number { color: var(--danger); }
+/* I dolori aperti sopra gli infortuni, nella stessa lista (26/10; erano due sezioni con i loro titoli dal 06/10). La
+   cifra nel colore della fascia da medio in su, e la fascia scritta nel foglio; la riga e' quella dell'infortunio
+   (injury-row). */
+.pain-moderate .pain-number { color: var(--warn); }
+.pain-severe .pain-number { color: var(--danger); }
 .pain-moderate .record-declared.pain-band { color: var(--warn); }
+/* «Cosa vuoi segnare?» (26/10, mock A): due carte di scelta, il segno nel colore della sua etichetta. */
+.hurt-choices { display: grid; gap: 12px; }
+.hurt-choice { color: inherit; text-decoration: none; }
+.hurt-choice:hover { text-decoration: none; }
+.hurt-choice-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.hurt-choice-ico .ico { display: block; width: 20px; height: 20px; }
+.hurt-choice-ico.is-pain { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.hurt-choice-ico.is-injury { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+.hurt-choice-text { display: grid; gap: 3px; min-width: 0; }
+.hurt-choice-title { color: var(--ink); font-size: 17px; font-weight: 700; }
+.hurt-choice-sub { color: var(--mut); font-size: 13.5px; line-height: 1.4; }
 .pain-sheet-lead { margin: 4px 0 12px; }
 .pain-sheet-choices.chat-action-choices.pain-choices { width: 100%; }
 .pain-sheet-injury { margin: 16px 0 8px; }
 .pain-sheet-wide { width: 100%; }
-/* Le due sezioni della pagina hanno ciascuna il suo «+» sotto la frase (06/10, Luca: «sistema layout»): «Aggiungi un
-   infortunio» stava sotto la testata, sopra i dolori. Il primo titolo dopo la carta di Hybrx ha meno aria. */
-.hybrx-says + .pain-section > .pain-heading { margin-top: 18px; }
-.pain-section > .history-commands { margin: 0 0 12px; }
+/* Il «+» sotto la carta di Hybrx, sopra la lista (dal 26/10 uno solo: erano due, uno per sezione). */
+.pain-section > .history-commands { margin: 18px 0 12px; }
 .pain-add-form select { width: 100%; }
 /* Hybrx che parla in prima persona (06/10): una carta come le altre, con le stelle a sinistra nel colore dell'accento
    e la frase accanto, il nome in grassetto davanti. Le stelle brillano a turno - ognuna si accende e si spegne,

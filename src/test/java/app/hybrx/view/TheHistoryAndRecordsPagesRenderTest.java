@@ -364,11 +364,9 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .contains("<li class=\"record-tile injury-row")
                 .contains("class=\"record-open\"")
                 .contains("class=\"record-erase\"")
-                .as("lo stato in coda alla riga piccola, e a destra la cifra dei giorni (taglio 8)")
-                .contains("injury-state")
+                .as("l'etichetta in testa alla riga piccola (26/10), e a destra la cifra dei giorni (taglio 8)")
+                .contains("injury-tag is-injury")
                 .contains("injury-days")
-                .contains("ancora aperto")
-                .contains(">guarito<")
                 .as("e ogni tessera ha il suo foglio, con dentro i dati di QUELLA riga")
                 .contains("checkin-dialog")
                 .contains("aria-label=\"Soleo destro\"")
@@ -380,10 +378,10 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .doesNotContain("injury-fold");
 
         // Un foglio per riga, e nessuno di piu': con due infortuni sono due, piu' quello vuoto che
-        // ne aggiunge uno, e dal 06/10 quello vuoto che aggiunge un dolore.
+        // ne aggiunge uno, dal 06/10 quello vuoto che aggiunge un dolore, e dal 26/10 «Cosa vuoi segnare?».
         assertThat(main.split("<dialog", -1).length - 1)
                 .as("i fogli resi")
-                .isEqualTo(4);
+                .isEqualTo(5);
         // La nota sta DENTRO al foglio: in elenco faceva una tessera piu' alta delle altre.
         String tessere = main.substring(main.indexOf("<li class=\"record-tile"),
                 main.indexOf("<dialog"));

@@ -279,7 +279,9 @@ mandare a capo.
   **alta quanto la riga**, la cifra (i giorni, il valore) a destra nello stesso punto su ogni riga. Le carte
   di gare e infortuni hanno sei punti di margine (`.card.history-rows`): a 360 con dodici le date di un
   infortunio finivano nei puntini. L'infortunio dice le date e lo stato nella riga piccola, l'anno una volta
-  sola, e mai «risolto» su un aperto. `TheStoricoTakesAFingerTest` fa i conti dalla cascata, con e senza script.
+  sola, e mai «risolto» su un aperto. **Dal 26/10 dolori e infortuni sono una lista sola** (Luca, mock A): la riga piccola
+  ha in testa l'etichetta di cos'e' (`injury-tag`: Dolore, Infortunio, Infortunio guarito) e la data, «da 13 SET» o «→ 17
+  LUG», e la parola dello stato non c'e' piu': con l'etichetta a 360 non ci stava, e la dice gia' la data o la cifra. `TheStoricoTakesAFingerTest` fa i conti dalla cascata, con e senza script.
   **Un foglio scritto dentro alla sua riga prende le regole della riga**: `.record-tile .orb-x` (34 per 30) teneva
   a 34 la X della testa del foglio di un infortunio e di un record, che senza script è l'unico modo di chiuderlo -
   la X della testa vuole una regola sua (verifiche del taglio 8, 27/09).

@@ -39,24 +39,31 @@ class ThePainsAreOnTheInjuriesPageTest {
     }
 
     @Test
-    @DisplayName("dal più forte: il ginocchio a 5 «medio» prima della zona lombare a 2 «lieve», sopra gli infortuni")
+    @DisplayName("una lista sola: i dolori dal più forte, poi gli infortuni, ognuno con la sua etichetta")
     void thePainsComeFirstFromTheStrongest() {
         HistoryPages.Storico storico = withPains();
 
         String page = storico.render(storico.get("/storico/infortuni"));
 
-        assertThat(page).contains(">Dolori e infortuni</h1>").contains(">Dolori</h2>").contains(">Infortuni</h2>");
-        int knee = page.indexOf(">Ginocchio, lato destro<");
-        int back = page.indexOf(">Zona lombare<");
-        int injuries = page.indexOf(">Infortuni</h2>");
+        // Luca, 26/10: «Unirei dolori e infortuni, e li riconoscerei con un tag», dai mock la A.
+        assertThat(page).contains(">Dolori e infortuni</h1>").doesNotContain(">Dolori</h2>").doesNotContain(">Infortuni</h2>");
+        String list = TemplatePages.element(page, "class=\"card history-rows\"");
+        int knee = list.indexOf(">Ginocchio, lato destro<");
+        int back = list.indexOf(">Zona lombare<");
+        int tendon = list.indexOf("Tendinite achillea destra");
         assertThat(knee).isPositive().isLessThan(back);
-        assertThat(back).isLessThan(injuries).isLessThan(page.indexOf("Tendinite achillea destra"));
-        String kneeRow = page.substring(page.lastIndexOf("<li", knee), page.indexOf("<dialog", knee));
-        assertThat(kneeRow).contains("pain-moderate").contains(">medio<").contains(">5<small>su 10</small>")
+        assertThat(back).as("nella stessa lista, sopra gli infortuni").isLessThan(tendon);
+        String kneeRow = page.substring(page.lastIndexOf("<li", page.indexOf(">Ginocchio, lato destro<")),
+                page.indexOf("<dialog", page.indexOf(">Ginocchio, lato destro<")));
+        assertThat(kneeRow).contains("class=\"injury-tag is-pain\">Dolore<").as("«medio» lo dice il 5 su 10")
+                .doesNotContain(">medio<").contains("pain-moderate").contains(">5<small>su 10</small>")
                 .contains("action=\"/storico/dolori/delete\"").contains("name=\"area\" value=\"KNEE\"")
                 .contains("name=\"side\" value=\"RIGHT\"")
                 .contains("data-confirm=\"Vuoi togliere “Ginocchio, lato destro” dai dolori?\"");
-        assertThat(page.substring(back, injuries)).contains(">lieve<").contains("pain-mild");
+        assertThat(list.substring(back, tendon)).contains("pain-mild");
+        String tendonRow = list.substring(list.lastIndexOf("<li", tendon), list.indexOf("</a>", tendon));
+        assertThat(tendonRow).contains("class=\"injury-tag is-injury\">Infortunio<")
+                .as("«ancora aperto» lo dice «da 13 …»").doesNotContain("ancora aperto");
     }
 
     @Test
@@ -81,27 +88,30 @@ class ThePainsAreOnTheInjuriesPageTest {
      * ha bisogno della sua. In cima Hybrx dice, in prima persona, che li segna lui.
      */
     @Test
-    @DisplayName("Hybrx in cima, poi «Dolori» con «Aggiungi un dolore», poi «Infortuni» con «Aggiungi un infortunio»")
-    void eachSectionHasItsCommand() {
+    @DisplayName("Hybrx in cima, poi un comando solo, che apre dal basso «Cosa vuoi segnare?» con le due strade")
+    void oneCommandOpensTheChoice() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
         storico.injury("Tendinite achillea destra", 13, null);
 
         String page = storico.render(storico.get("/storico/infortuni"));
 
         int says = page.indexOf("class=\"card hybrx-says\"");
-        int pains = page.indexOf(">Dolori</h2>");
-        int addPain = page.indexOf(">Aggiungi un dolore<");
-        int injuries = page.indexOf(">Infortuni</h2>");
-        int addInjury = page.indexOf(">Aggiungi un infortunio<");
-        assertThat(says).isPositive().isLessThan(pains);
-        assertThat(pains).isLessThan(addPain);
-        assertThat(addPain).isLessThan(injuries);
-        assertThat(injuries).isLessThan(addInjury);
-        assertThat(addInjury).isLessThan(page.indexOf("Tendinite achillea destra"));
-        assertThat(page.substring(says, pains)).contains("ico-magic")
+        int add = page.indexOf(">Aggiungi dolore o infortunio<");
+        assertThat(says).isPositive().isLessThan(add);
+        assertThat(add).isLessThan(page.indexOf("Tendinite achillea destra"));
+        assertThat(page.substring(says, add)).contains("ico-magic")
                 .contains("Lo sai? Se in chat mi parli di un dolore o di un infortunio, li segno io qui");
-        assertThat(page.substring(pains, injuries)).as("nessun dolore: il comando, senza righe")
-                .doesNotContain("pain-row");
+        assertThat(page).doesNotContain(">Aggiungi un dolore</span>\n            </a>").contains("data-sheet-open=\"hurt-add\"")
+                .contains("href=\"/storico/infortuni?scegli=true#hurt-add\"");
+        String choice = TemplatePages.element(page, "id=\"hurt-add\"");
+        assertThat(choice).contains(">Cosa vuoi segnare?<")
+                .contains("data-sheet-open=\"pain-add\" data-sheet-replaces").contains(">Un dolore<")
+                .contains("data-sheet-open=\"inj-add\" data-sheet-replaces").contains(">Un infortunio<")
+                .as("senza script le due strade sono collegamenti ai fogli che il server manda aperti")
+                .contains("href=\"/storico/infortuni?nuovo-dolore=true#pain-add\"")
+                .contains("href=\"/storico/infortuni?aggiungi=true#inj-add\"");
+        assertThat(TemplatePages.element(storico.render(storico.get("/storico/infortuni", "scegli", "true")),
+                "id=\"hurt-add\"")).as("?scegli lo manda aperto").contains("open=\"open\"");
     }
 
     /**

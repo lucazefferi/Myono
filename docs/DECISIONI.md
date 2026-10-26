@@ -444,6 +444,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
 - 2026-10-23 (7) — Le medie portano al loro grafico, le caselle della home che si toccano battono, e numeri e curve crescono ogni volta
+- 2026-10-26 (12) — Dolori e infortuni in una lista sola, con l'etichetta, e «Cosa vuoi segnare?» dal basso
 
 ### Interfaccia e marchio
 
@@ -38082,3 +38083,27 @@ telefono), come le righe scritte a mano: lì non c'è una scelta dell'atleta a d
 salvati restano: chi li vede toglie la «Corsa» di Salute con la X, e il telefono, che rilegge gli ultimi sette giorni, o
 non la rimanda o la rimanda e si unisce al trail. Prove: `DuplicateWorkoutMergeTest.aLiveTrailAndThePhonesRunAreOne`
 (nei due ordini), vista rossa sul codice di prima; `twoDevicesStayAtTheSameSport`.
+
+## 2026-10-26 (12) — Dolori e infortuni in una lista sola, con l'etichetta, e «Cosa vuoi segnare?» dal basso
+
+Luca, con la pagina vuota: *«Unirei dolori e infortuni, e li riconoscerei con un tag, aggiungi dolore o infortunio, dal
+basso si apre una modale con aggiungi infortunio o dolore, fammi mock»*; dai mock la A, *«Fai a»*. Erano due sezioni,
+«Dolori» e «Infortuni», ognuna con il suo titolo, la sua frase e il suo «+».
+
+Ora **un comando solo**, «+ Aggiungi dolore o infortunio», che apre dal basso **«Cosa vuoi segnare?»** con due carte, «Un
+dolore» e «Un infortunio», ognuna con la differenza in una riga (il dolore il coach lo alleggerisce per 7 giorni,
+l'infortunio finché è aperto): chi non la sa non la deve indovinare. Il tocco chiude la scelta e apre il foglio di
+sempre (`data-sheet-replaces`); senza script sono collegamenti, e la scelta arriva aperta da `?scegli`. **Una carta
+sola**: prima i dolori aperti dal più forte, poi gli infortuni dal più recente, ognuno con **l'etichetta** in testa
+alla riga piccola, Dolore ambra, Infortunio rosso, guarito quieto. La parola dello stato è tolta dalla riga: con
+l'etichetta, a 360 non ci stava («DA 3 O…» nel mock), e la dice già la data o la cifra («medio» il 5 su 10, «ancora
+aperto» il «da 13 SET»); un guarito dice «→ 17 LUG», quanto è durato lo dice la cifra. Nel foglio della riga stato e
+fascia restano.
+
+**Scartata la B** (l'interruttore «Dolore | Infortunio» in cima a un foglio solo): due moduli diversi in un foglio,
+e la differenza da indovinare. **Non toccato**: il pager conta gli infortuni, i dolori aperti sono tutti in cima alla
+prima pagina come prima. Tolte `injuries.pains.lead`, `injuries.healed` e `injuries.span`, e le regole del titolo e della
+fascia sulla riga. Prove: `ThePainsAreOnTheInjuriesPageTest` (la lista e la scelta, viste rosse con le due sezioni);
+`TheStoricoRowsTest`, `TheStoricoOpensWithoutAScriptTest` e `TheHistoryAndRecordsPagesRenderTest` spostate
+sull'etichetta e sul comando nuovo. Nel browser a 360: «+», «Un infortunio», nome e data, «Salva», e la riga
+«INFORTUNIO · DA 13 SET · 43 giorni».

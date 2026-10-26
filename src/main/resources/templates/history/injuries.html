@@ -63,22 +63,27 @@
       foglio ha la barra del numero di adesso e «E' passato», che vanno in chat come da «Come va?», e da 3 in su
       «Segnalo fra gli infortuni». Senza dolori aperti la pagina e' quella di prima, senza i due titoli.
     */-->
+    <!--/*
+      UNA LISTA SOLA (26/10, Luca: «Unirei dolori e infortuni, e li riconoscerei con un tag, aggiungi dolore o infortunio,
+      dal basso si apre una modale con aggiungi infortunio o dolore», dai mock la A). Erano due sezioni, «Dolori» e
+      «Infortuni», ognuna con il suo «+». Ora un comando solo, che apre dal basso «Cosa vuoi segnare?» (hurt-add) con le
+      due strade, e una carta sola: prima i dolori aperti, dal piu' forte, poi gli infortuni, dal piu' recente. Ogni riga
+      dice cos'e' con l'etichetta in testa alla riga piccola (injury-tag); la parola dello stato non c'e' piu', perche'
+      a 360 con l'etichetta non ci stava: «medio» lo dice il 5 su 10, «ancora aperto» lo dice «da 13 SET».
+    */-->
     <section class="pain-section" id="dolori">
-        <h2 class="home-heading pain-heading" th:text="#{injuries.pains.heading}">Pains</h2>
-        <p class="muted pain-lead" th:text="#{injuries.pains.lead}">What you told the coach.</p>
-        <!--/* Ogni sezione ha il suo «+» (06/10, Luca: «sistema layout»): «Aggiungi un infortunio» stava sotto la
-             testata, sopra i dolori, e si leggeva come il comando dei dolori. Un collegamento a ?nuovo-dolore: senza
-             script il server manda il foglio aperto. */-->
         <div class="history-commands">
             <div class="manual-entry">
-                <a class="manual-entry-open" th:href="@{/storico/infortuni(nuovo-dolore=true)} + '#pain-add'"
-                   data-sheet-open="pain-add">
+                <a class="manual-entry-open" th:href="@{/storico/infortuni(scegli=true)} + '#hurt-add'"
+                   data-sheet-open="hurt-add">
                     <span class="manual-entry-plus" aria-hidden="true">+</span>
-                    <span th:text="#{injuries.pains.add.open}">Add a pain</span>
+                    <span th:text="#{injuries.add.any}">Add a pain or an injury</span>
                 </a>
             </div>
         </div>
-        <div class="card history-rows" th:if="${!#lists.isEmpty(pains)}">
+
+        <!--/* La carta tiene le righe a 6 punti dal bordo, come i pasti di /diet. */-->
+        <div class="card history-rows" id="elenco" th:if="${!#lists.isEmpty(pains) or !#lists.isEmpty(injuries)}">
             <ul class="record-list">
                 <li class="record-tile injury-row pain-row" th:each="pain : ${pains}"
                     th:classappend="'pain-' + ${pain.band()}"
@@ -88,10 +93,9 @@
                         <span class="record-head">
                             <span class="record-what" th:text="${pain.where()}">Ginocchio, lato destro</span>
                             <span class="record-sub injury-sub">
+                                <span class="injury-tag is-pain" th:text="#{injuries.tag.pain}">Pain</span>
                                 <span class="injury-when"
                                       th:text="#{injuries.since(${T(app.hybrx.dto.Days).shortLabel(pain.startedOn(), today, #locale)})}">da 3 OTT</span>
-                                <span class="injury-state pain-band"
-                                      th:text="#{'pain.band.' + ${pain.band()}}">medio</span>
                             </span>
                         </span>
                         <span class="record-time pain-number"><th:block th:text="${pain.intensity()}">5</th:block><small
@@ -155,29 +159,6 @@
                         </div>
                     </dialog>
                 </li>
-            </ul>
-        </div>
-    </section>
-
-    <section class="pain-section" id="infortuni">
-    <h2 class="home-heading pain-heading" th:text="#{injuries.list.heading}">Injuries</h2>
-    <!--/* «Aggiungi un infortunio» sotto il suo titolo, nel flusso e in minuscolo, come il comando dello storico
-         allenamenti. Un collegamento a ?aggiungi: senza script il server manda il foglio aperto (D3). */-->
-    <div class="history-commands">
-        <div class="manual-entry">
-            <a class="manual-entry-open" th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'"
-               data-sheet-open="inj-add">
-                <span class="manual-entry-plus" aria-hidden="true">+</span>
-                <span th:text="#{injuries.add.open}">Add an injury</span>
-            </a>
-        </div>
-    </div>
-
-    <!--/* La carta tiene le righe a 6 punti dal bordo, come i pasti di /diet: a 360 la riga piccola di un
-         infortunio guarito, «28 MAG → 17 LUG» e «guarito», chiede 181 punti, e con il rientro di 18 ne
-         aveva 162 - le date finivano coi puntini. */-->
-    <div class="card history-rows" id="elenco" th:if="${!#lists.isEmpty(injuries)}">
-        <ul class="record-list">
             <!--/* Il foglio si chiama con l'id dell'infortunio: un rifiuto torna al foglio di QUELLO
                  (?infortunio=<id>), e l'ancora dell'indirizzo lo nomina. */-->
             <li class="record-tile injury-row" th:each="hurt : ${injuries}"
@@ -199,18 +180,15 @@
                              (l'anno solo quando non e' quest'anno). Sulla riga di un aperto la parola
                              «risolto» non c'e' mai: *"quel risolto scritto li' non ha senso"*. */-->
                         <span class="record-sub injury-sub">
+                            <span class="injury-tag is-injury" th:classappend="${hurt.isResolved()} ? 'is-healed'"
+                                  th:text="#{injuries.tag.injury}">Injury</span>
                             <span class="injury-when" th:unless="${hurt.isResolved()}"
                                   th:text="#{injuries.since(${dal})}">da 13 SET</span>
-                            <!--/* Il primo giorno senza l'anno quando e' quello del secondo: «28 MAG → 17 LUG
-                                 2025», non l'anno due volte. */-->
+                            <!--/* Un guarito dice il giorno in cui e' guarito, «→ 17 LUG» (26/10): con l'etichetta, «28 MAG → 17 LUG» a 360
+                                 finiva nei puntini, e quanto e' durato lo dice la cifra a destra. */-->
                             <span class="injury-when" th:if="${hurt.isResolved()}"
-                                  th:with="da=${T(app.hybrx.dto.Days).shortLabel(hurt.getStartedOn(), hurt.getResolvedOn(), #locale)},
-                                           al=${T(app.hybrx.dto.Days).shortLabel(hurt.getResolvedOn(), today, #locale)}"
-                                  th:text="#{injuries.span(${da}, ${al})}">28 MAG → 17 LUG</span>
-                            <span class="injury-state injury-open" th:unless="${hurt.isResolved()}"
-                                  th:text="#{injuries.stillOpen}">still open</span>
-                            <span class="injury-state" th:if="${hurt.isResolved()}"
-                                  th:text="#{injuries.healed}">healed</span>
+                                  th:with="al=${T(app.hybrx.dto.Days).shortLabel(hurt.getResolvedOn(), today, #locale)}"
+                                  th:text="#{injuries.until(${al})}">→ 17 LUG</span>
                         </span>
                     </span>
                     <!--/* La cifra: da quanti giorni (aperto) o quanto e' durato (guarito), contata in
@@ -322,9 +300,50 @@
     </div>
 
     <!--/* Vuoto: la cosa da fare e' il comando qui sopra, che apre il foglio. */-->
-    <p class="card muted" th:if="${#lists.isEmpty(injuries)}"
+    <p class="card muted" th:if="${#lists.isEmpty(pains) and #lists.isEmpty(injuries)}"
        th:text="#{injuries.empty}">Nothing here yet.</p>
     </section>
+
+    <!--/* «Cosa vuoi segnare?» (26/10, mock A): le due strade, con la differenza in una riga, perche' chi non la sa non
+         la deve indovinare. Il tocco chiude questo foglio e apre quello scelto (data-sheet-replaces), i due di sempre;
+         senza script sono collegamenti alla pagina con quel foglio aperto, e questo arriva aperto da ?scegli. */-->
+    <dialog class="checkin-dialog" id="hurt-add" th:with="apre=${openSheet == 'hurt-add'}"
+            th:attr="aria-label=#{injuries.add.any}, open=${apre} ? 'open' : null,
+                     data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'scegli' : null">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{injuries.add.eyebrow}">Add</p>
+                    <h2 th:text="#{injuries.add.what}">What do you want to note?</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/storico/infortuni} + '#dolori'"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body hurt-choices">
+                <a class="plan-create-choice-card hurt-choice" data-sheet-open="pain-add" data-sheet-replaces
+                   th:href="@{/storico/infortuni(nuovo-dolore=true)} + '#pain-add'">
+                    <span class="hurt-choice-ico is-pain" aria-hidden="true"><span
+                          th:replace="~{fragments/icons :: icon('flame')}"></span></span>
+                    <span class="hurt-choice-text">
+                        <span class="hurt-choice-title" th:text="#{injuries.add.pain}">A pain</span>
+                        <span class="hurt-choice-sub" th:text="#{injuries.add.pain.sub}">It hurts now.</span>
+                    </span>
+                </a>
+                <a class="plan-create-choice-card hurt-choice" data-sheet-open="inj-add" data-sheet-replaces
+                   th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'">
+                    <span class="hurt-choice-ico is-injury" aria-hidden="true"><span
+                          th:replace="~{fragments/icons :: icon('plus')}"></span></span>
+                    <span class="hurt-choice-text">
+                        <span class="hurt-choice-title" th:text="#{injuries.add.injury}">An injury</span>
+                        <span class="hurt-choice-sub" th:text="#{injuries.add.injury.sub}">An injury or trauma.</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </dialog>
 
     <!--/* Aggiungere un dolore (06/10, Luca: «fai possibilità di inserire anche dolore»): dove e il lato, da elenchi
          chiusi, e la barra del numero senza «È passato» - un dolore nuovo non è passato. Il tocco su un gradino è

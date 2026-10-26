@@ -57,7 +57,7 @@ class TheStoricoRowsTest {
     }
 
     @Test
-    @DisplayName("gli infortuni: le date e lo stato nella riga piccola, i giorni a destra, mai «risolto» su un aperto")
+    @DisplayName("gli infortuni: l'etichetta e la data nella riga piccola, i giorni a destra, mai «risolto» su un aperto")
     void theInjuries() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
         AthleteInjury knee = storico.injury("Fastidio al ginocchio destro", 13, null);
@@ -66,21 +66,22 @@ class TheStoricoRowsTest {
         String page = storico.render(storico.get("/storico/infortuni"));
 
         assertThat(page).contains("<header class=\"page-top\">")
-                .containsPattern("(?s)<div class=\"history-commands\">.*Aggiungi un infortunio.*id=\"elenco\"");
+                .containsPattern("(?s)<div class=\"history-commands\">.*Aggiungi dolore o infortunio.*id=\"elenco\"");
         String open = rowOf(page, "Fastidio al ginocchio destro");
         assertThat(open).contains("injury-open-row")
                 .containsPattern("injury-when[^>]*>da 13 SET<")
-                .containsPattern("injury-state injury-open[^>]*>ancora aperto<")
+                .as("l'etichetta al posto di «ancora aperto», che dice gia' «da 13 SET» (26/10)")
+                .containsPattern("injury-tag is-injury\"[^>]*>Infortunio<")
                 .containsPattern("injury-days[^>]*>\\s*13<small>giorni</small>");
         assertThat(TemplatePages.element(open, "class=\"record-open\""))
                 .as("la riga, non il foglio: *«quel risolto scritto li' non ha senso»*")
-                .doesNotContain("risolt").doesNotContain("guarit");
+                .doesNotContain("risolt").doesNotContain("guarit").doesNotContain("ancora aperto");
         assertThat(rowOf(page, "Fascite plantare sinistra")).contains("injury-healed")
-                .containsPattern("injury-when[^>]*>28 MAG → 17 LUG<")
-                .containsPattern("injury-state[^>]*>guarito<")
+                .as("il guarito: l'etichetta quieta e il giorno in cui e' guarito; quanto e' durato lo dice la cifra")
+                .contains("injury-tag is-injury is-healed").containsPattern("injury-when[^>]*>→ 17 LUG<")
                 .containsPattern(">\\s*50<small>giorni</small>");
         assertThat(rowOf(page, "Spalla")).as("un altro anno: l'anno una volta sola")
-                .containsPattern("injury-when[^>]*>14 MAG → 2 AGO 2025<");
+                .containsPattern("injury-when[^>]*>→ 2 AGO 2025<");
         assertThat(page).as("la X chiede con le sue parole")
                 .contains("data-confirm-yes=\"Sì, toglilo\"").contains("data-confirm-no=\"No, tienilo\"");
         assertThat(knee.days(HistoryPages.TODAY)).isEqualTo(13);

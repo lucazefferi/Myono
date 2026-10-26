@@ -80,7 +80,9 @@ class TheStoricoOpensWithoutAScriptTest {
         assertThat(opened(closed)).isZero();
         assertThat(closed).containsPattern("<a class=\"record-open\"[^>]*href=\"/storico/infortuni\\?infortunio="
                         + knee.getId() + "&amp;p=0#inj-" + knee.getId() + "\"")
-                .containsPattern("<a class=\"manual-entry-open\" href=\"/storico/infortuni\\?aggiungi=true#inj-add\"");
+                .as("il «+» apre la scelta (26/10), e la scelta porta al foglio dell'infortunio")
+                .containsPattern("<a class=\"manual-entry-open\" href=\"/storico/infortuni\\?scegli=true#hurt-add\"")
+                .contains("href=\"/storico/infortuni?aggiungi=true#inj-add\"");
 
         String open = storico.render(storico.get("/storico/infortuni", "infortunio", knee.getId().toString()));
         assertThat(opened(open)).isEqualTo(1);
