@@ -2350,6 +2350,24 @@ alle sedute già in calendario quando una settimana tipo nuova le contraddice.
 **Se non si fa.** Il calendario resta scritto a mano o dal coach giorno per giorno, senza sapere quando l'atleta lavora: una seduta
 proposta durante un turno di notte continua a essere possibile, e nessuno lo dice.
 
+**La settimana adattiva (26/10, Luca).** Luca ha portato un documento: «Il coach propone, tu decidi», con i dati del telefono, il
+check-up, il testo libero e un ricalcolo che propone la settimana con una carta da approvare al mattino. È questa voce vista
+dall'atleta. Alla domanda «È molto complesso?» Claude ha diviso il lavoro così, e Luca ha chiesto la voce breve. I requisiti
+funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive Claude quando Luca lo chiede.
+- **C'è già**: gare e obiettivi; il check-up con il testo libero, che va nel prompt; il dolore che toglie carico per 7 giorni
+  (`PainAdaptation`, in Java); la proposta da confermare della settimana (`WeekRearrangementService`, ma solo in chat); i dati
+  del telefono all'apertura dell'app; `/orari` come contesto del modello.
+- **Primo blocco, in quest'ordine**:
+  1. i minuti per giorno, come limite che Java fa rispettare a ogni proposta;
+  2. la carta con «Approva», fuori dalla chat (§3.3);
+  3. il ricalcolo all'apertura dell'app al mattino, invece che di notte. Di notte sarebbe una chiamata per atleta: con mille
+     atleti, metà del tetto della piattaforma (2000 al giorno).
+- **Secondo blocco**: l'HRV e la frequenza a riposo nel plugin del telefono, e le notifiche push. Tutte e due chiedono una nuova
+  versione dell'app negli store, e le notifiche anche l'informativa. Intervals.icu (CTL, ATL, TSB) viene per ultimo.
+- **Cambiato rispetto al documento**: il testo libero **propone**, non azzera da solo. Decide Java, il modello racconta, e nel
+  calendario niente cambia senza il tocco dell'atleta.
+- **Aspetta**: le soglie di Davide (sonno, HRV, stress: quanto carico togliere); Luca su ogni notte o all'apertura dell'app.
+
 ## 27. L'impronta del contenuto anche per le immagini
 
 **Cos'è.** CSS e JavaScript arrivano con l'impronta del contenuto nell'indirizzo, le immagini di `/img` no, e tutto si tiene in cache un
