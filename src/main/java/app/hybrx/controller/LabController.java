@@ -232,15 +232,16 @@ public class LabController {
     @PostMapping({"/analisi/referto/{id}/modifica", "/analisi/referto/{id}/nome"})
     public String edit(@PathVariable("id") String id, @RequestParam(value = "name", required = false) String name,
             @RequestParam(value = "takenOn", required = false) String takenOn,
-            @RequestParam(value = "lab", required = false) String lab, RedirectAttributes redirect) {
+            @RequestParam(value = "lab", required = false) String lab,
+            @RequestParam(value = "notes", required = false) String notes, RedirectAttributes redirect) {
         UUID reportId = idOf(id);
         if (reportId == null) {
             throw new NotFoundException("referto");
         }
-        String errorKey = labs.edit(currentUser.get().id(), reportId, name, takenOn, lab, athlete.now().today());
+        String errorKey = labs.edit(currentUser.get().id(), reportId, name, takenOn, lab, notes, athlete.now().today());
         if (errorKey != null) {
             redirect.addFlashAttribute("labEditError", errorKey);
-            redirect.addFlashAttribute("labEditTyped", new String[] {name, takenOn, lab});
+            redirect.addFlashAttribute("labEditTyped", new String[] {name, takenOn, lab, notes});
             return "redirect:/analisi/referto/" + reportId + "?modifica#modifica";
         }
         redirect.addFlashAttribute("labEdited", true);

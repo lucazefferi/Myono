@@ -18753,6 +18753,22 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .lab-step.is-next { margin-left: auto; }
 .lab-step-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lab-step-mark { flex: 0 0 auto; font-size: 20px; line-height: 1; color: var(--accent-text); }
+/* Gli appunti di una voce: una carta sotto alla data, con gli a capo dell'atleta; nel foglio, la casella a tutta
+   larghezza. */
+.lab-notes { margin: 10px 0 12px; padding: 14px 16px; }
+/* L'etichetta della carta come le altre della pagina (EMOCROMO): maiuscola, stretta, in grigio. */
+.lab-notes .eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.lab-notes-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
+.lab-review-title.lab-notes-field { margin-top: 14px; }
+.lab-notes-field textarea { width: 100%; resize: vertical; }
 /* Il foglio «Controlla i valori»: per riga l'esame su tutta la larghezza, poi valore, unità e la X, poi il riferimento.
    minmax(0, 1fr), o una parola lunga allarga la colonna oltre il foglio (src/main/resources/static/CLAUDE.md). */
 .lab-check-intro { margin: 0 0 10px; }

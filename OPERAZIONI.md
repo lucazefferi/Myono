@@ -1084,6 +1084,15 @@ tabella ha qualche decina di righe, quindi parte in un attimo. Quante righe per 
 **Annullare**: un'immagine di prima ignora la colonna, e legge le chiavi nuove come esami fuori catalogo (le pagine
 funzionano, i gruppi cambiano); le chiavi non tornano indietro da sole. Niente da fare su Railway.
 
+**V177: gli appunti di una voce delle analisi** (26/10, DECISIONI 2026-10-26 (4)). Aggiunge a `lab_reports` la colonna
+`notes` (`VARCHAR(2000)`, nulla), senza valore di default: niente da riscrivere, parte in un attimo anche su una tabella
+piena. Quante voci hanno appunti, in sola lettura (il testo non si guarda: sono parole dell'atleta sulla sua salute):
+
+      SELECT count(*) FILTER (WHERE notes IS NOT NULL) AS con_appunti, count(*) FROM lab_reports;
+
+**Annullare**: un'immagine di prima ignora la colonna; gli appunti scritti intanto restano nel database e tornano con
+l'immagine nuova. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

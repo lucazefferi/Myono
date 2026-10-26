@@ -437,6 +437,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (12) — «+ Integra referto»: una voce si completa con altre foto o a mano, e un esame che c'era è sostituito
 - 2026-10-25 (13) — Le analisi, il terzo giro: l'esame si riconosce dal nome, dal campione e dalla percentuale, la curva sta nell'unità dei più e non disegna un valore che non torna, la lettura tiene «< 1» e la data del referto
 - 2026-10-25 (14) — Le analisi non tengono gli esami sensibili: sostanze, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica, farmaci
+- 2026-10-26 (4) — Una voce delle analisi ha i suoi appunti, che restano dell'atleta e non vanno al coach
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37770,3 +37771,30 @@ Prove: `WhatTheAthleteConfirmsIsSavedTest.anAnalyteHasItsNeighbours` (l'ordine),
 `TheLabResultsIT.everyAnalyteWithItsLatestName` (la query, su PostgreSQL), `mobile/tests/indietro.test.mjs` (il gesto e la
 sostituzione, visti rossi), e nel browser con un dito vero (CDP): due a sinistra, uno a destra, uno in giù che non cambia
 esame, e il gesto indietro del telefono e «Indietro» che tornano alla voce.
+
+## 2026-10-26 (4) — Una voce delle analisi ha i suoi appunti, che restano dell'atleta e non vanno al coach
+
+Chiesto da Luca il 26/10, sul foglio «Modifica la voce», con la freccia sotto la riga della data e del laboratorio:
+*«Aggiungi box testuale qua per inserire considerazioni e appunti»*. Un referto si legge mesi dopo, e quello che lo
+spiega (il carico della settimana, una notte storta, il digiuno saltato) non stava da nessuna parte.
+
+- **Dove si scrivono**: un campo «Appunti» nel foglio «Modifica la voce», sotto la data e il laboratorio, che va a capo.
+  La frase sull'ordine delle voci resta sotto la data, a cui si riferisce.
+- **Dove si leggono**: una carta «Appunti» in cima alla pagina della voce, sotto la data e prima di «+ Integra referto»,
+  con gli a capo dell'atleta. Senza appunti la carta non c'è.
+- **Il server**: la colonna `lab_reports.notes` (V177, `VARCHAR(2000)`, `TextLimits.LAB_NOTES`); il testo si accorcia al
+  tetto, e un campo vuoto toglie gli appunti. Un modulo che non manda il campo (quello di prima, in una pagina aperta
+  durante il deploy) li lascia come sono: `LabRepository.edit` li scrive solo se il campo c'era.
+- **Se ne vanno con la voce**, con «Ritira il consenso» e con l'account: stanno sulla riga della voce, che queste tre
+  cancellano già.
+
+**Deliberatamente non fatto:**
+- **Non vanno al coach**: il coach riceve l'ultimo valore degli esami (`LabFacts`), non le voci. Sono parole libere,
+  possono dire cose di salute che l'atleta non ha deciso di dare al modello, e il consenso «Analisi al coach» parla dei
+  valori. Se servirà, sarà una scelta dell'atleta, con la sua frase nel consenso.
+- **Non si scrivono nel foglio «Controlla i valori»** della prima lettura: lì si controlla quello che è stato letto, e
+  la voce appena salvata ha già la sua penna.
+
+Prove: `WhatTheAthleteConfirmsIsSavedTest.anEntryIsEdited` (gli appunti, il taglio al tetto, il vuoto che li toglie),
+`TheLabPagesRenderTest.theReportPageRenders` (il campo e la carta), `TheLabResultsIT.anEntryAndAValueAreEdited` (andata e
+ritorno sul database, e il modulo senza il campo che li lascia stare).

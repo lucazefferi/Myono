@@ -434,14 +434,16 @@ public class LabService {
     }
 
     /**
-     * «Modifica» di una voce, dalla sua pagina: il nome, la data del prelievo e il laboratorio (25/10, Luca: «aggiungi
-     * un'opzione [...] per modificarla a posteriori»). Una data o un laboratorio nulli - un modulo che non li manda -
-     * restano com'erano; un laboratorio vuoto si toglie.
+     * «Modifica» di una voce, dalla sua pagina: il nome, la data del prelievo, il laboratorio (25/10, Luca: «aggiungi
+     * un'opzione [...] per modificarla a posteriori») e gli appunti (26/10: «Aggiungi box testuale qua per inserire
+     * considerazioni e appunti»). Una data, un laboratorio o degli appunti nulli - un modulo che non li manda - restano
+     * com'erano; vuoti si tolgono. Gli appunti vanno a capo, e si tagliano alla loro colonna.
      *
      * @return nullo quando è cambiata (o l'id non è suo: non c'è niente da dire), o la chiave del messaggio
      */
     @Transactional
-    public String edit(UUID userId, UUID reportId, String name, String takenOn, String lab, LocalDate today) {
+    public String edit(UUID userId, UUID reportId, String name, String takenOn, String lab, String notes,
+            LocalDate today) {
         String clean = nameOf(name);
         if (clean == null) {
             return "labs.save.error.reportName";
@@ -454,7 +456,9 @@ public class LabService {
             }
         }
         String place = lab == null ? null : TextLimits.clip(TextLimits.oneLine(lab), TextLimits.LAB_PLACE);
-        labs.edit(userId, reportId, clean, day, lab != null, blank(place) ? null : place);
+        String kept = notes == null ? null : TextLimits.clip(notes.strip(), TextLimits.LAB_NOTES);
+        labs.edit(userId, reportId, clean, day, lab != null, blank(place) ? null : place, notes != null,
+                kept);
         return null;
     }
 

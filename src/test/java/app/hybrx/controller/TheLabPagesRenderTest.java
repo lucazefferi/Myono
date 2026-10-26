@@ -155,7 +155,8 @@ class TheLabPagesRenderTest {
     @Test
     @DisplayName("la pagina di una voce: il nome con la penna, i valori per gruppo con minimo e massimo, e «Elimina»")
     void theReportPageRenders() {
-        var report = new LabService.Report(new LabReportRow(REPORT, "Check-up autunno", DAY, "Analisi Verona", 3, 2),
+        var report = new LabService.Report(new LabReportRow(REPORT, "Check-up autunno", DAY, "Analisi Verona", 3, 2,
+                "Dopo la maratona.\nStanco."),
                 List.of(new LabService.Group(LabAnalyte.Category.IRON,
                                 List.of(reading("ferritin", "Ferritina", "28", "ng/mL", "30", "400", DAY))),
                         new LabService.Group(LabAnalyte.Category.LIPIDS,
@@ -188,7 +189,11 @@ class TheLabPagesRenderTest {
         assertThat(edit).contains("open=\"open\"").contains("action=\"/analisi/referto/" + REPORT + "/modifica\"")
                 .contains("name=\"name\" required value=\"Check-up autunno\"")
                 .as("la data dal calendario").contains("type=\"date\" name=\"takenOn\" required value=\"2026-10-21\" max=\"2026-10-25\"")
-                .contains("value=\"Analisi Verona\"");
+                .contains("value=\"Analisi Verona\"")
+                .as("gli appunti nel foglio, con il loro limite").containsPattern("<textarea name=\"notes\" rows=\"4\"[^>]*"
+                        + "maxlength=\"" + app.hybrx.dto.TextLimits.LAB_NOTES + "\">Dopo la maratona.\nStanco.</textarea>");
+        assertThat(html).as("e nella pagina, sotto alla data").contains("class=\"card lab-notes\"")
+                .contains(">Dopo la maratona.\nStanco.<");
     }
 
     @Test

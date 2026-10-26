@@ -182,19 +182,26 @@ class WhatTheAthleteConfirmsIsSavedTest {
     }
 
     @Test
-    @DisplayName("«Modifica» di una voce: nome, data dal calendario e laboratorio; vuoto o nel futuro no, e nullo resta")
+    @DisplayName("«Modifica» di una voce: nome, data, laboratorio e appunti; vuoto o nel futuro no, e nullo resta")
     void anEntryIsEdited() {
         java.util.UUID report = java.util.UUID.randomUUID();
         java.time.LocalDate today = java.time.LocalDate.of(2026, 10, 25);
-        assertThat(service.edit(ATHLETE, report, "  Ferro dopo la maratona ", "2025-05-26", " Lab ", today)).isNull();
-        verify(labs).edit(ATHLETE, report, "Ferro dopo la maratona", java.time.LocalDate.of(2025, 5, 26), true, "Lab");
-        assertThat(service.edit(ATHLETE, report, "Check-up", null, null, today)).as("il modulo di prima: solo il nome")
+        assertThat(service.edit(ATHLETE, report, "  Ferro dopo la maratona ", "2025-05-26", " Lab ",
+                "  Dopo la maratona.\nStanco. ", today)).isNull();
+        verify(labs).edit(ATHLETE, report, "Ferro dopo la maratona", java.time.LocalDate.of(2025, 5, 26), true, "Lab", true,
+                "Dopo la maratona.\nStanco.");
+        assertThat(service.edit(ATHLETE, report, "Check-up", null, null, null, today)).as("il modulo di prima: solo il nome")
                 .isNull();
-        verify(labs).edit(ATHLETE, report, "Check-up", null, false, null);
-        assertThat(service.edit(ATHLETE, report, " ", "2025-05-26", "", today)).isEqualTo("labs.save.error.reportName");
-        assertThat(service.edit(ATHLETE, report, "Check-up", "2026-10-26", "", today)).isEqualTo("labs.save.error.date");
-        assertThat(service.edit(ATHLETE, report, "Check-up", "", "", today)).isEqualTo("labs.save.error.date");
-        verify(labs, never()).edit(ATHLETE, report, " ", java.time.LocalDate.of(2025, 5, 26), true, null);
+        verify(labs).edit(ATHLETE, report, "Check-up", null, false, null, false, null);
+        assertThat(service.edit(ATHLETE, report, " ", "2025-05-26", "", "", today)).isEqualTo("labs.save.error.reportName");
+        assertThat(service.edit(ATHLETE, report, "Check-up", "2026-10-26", "", "", today)).isEqualTo("labs.save.error.date");
+        assertThat(service.edit(ATHLETE, report, "Check-up", "", "", "", today)).isEqualTo("labs.save.error.date");
+        verify(labs, never()).edit(ATHLETE, report, " ", java.time.LocalDate.of(2025, 5, 26), true, null, true, null);
+        assertThat(service.edit(ATHLETE, report, "Lunghi", null, null, "a".repeat(5000), today)).isNull();
+        verify(labs).edit(ATHLETE, report, "Lunghi", null, false, null, true, "a".repeat(app.hybrx.dto.TextLimits.LAB_NOTES));
+        assertThat(service.edit(ATHLETE, report, "Svuotati", null, null, " \n ", today)).as("un campo svuotato li toglie")
+                .isNull();
+        verify(labs).edit(ATHLETE, report, "Svuotati", null, false, null, true, null);
     }
 
     @Test

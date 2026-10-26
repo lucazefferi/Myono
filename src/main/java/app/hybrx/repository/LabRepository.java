@@ -178,7 +178,7 @@ public class LabRepository {
     public List<LabReportRow> reports(UUID userId) {
         return jdbc.query(REPORTS + """
                  WHERE r.user_id = ?
-                 GROUP BY r.id, r.name, r.taken_on, r.lab
+                 GROUP BY r.id, r.name, r.taken_on, r.lab, r.notes
                  ORDER BY r.taken_on DESC, r.id DESC
                  LIMIT ?
                 """, LabRepository::report, userId, MOST_REPORTS);
@@ -188,21 +188,24 @@ public class LabRepository {
     public Optional<LabReportRow> report(UUID userId, UUID reportId) {
         return jdbc.query(REPORTS + """
                  WHERE r.user_id = ? AND r.id = ?
-                 GROUP BY r.id, r.name, r.taken_on, r.lab
+                 GROUP BY r.id, r.name, r.taken_on, r.lab, r.notes
                 """, LabRepository::report, userId, reportId).stream().findFirst();
     }
 
     /**
-     * Nome, data e laboratorio di un referto di questo atleta («Modifica», 25/10: la data letta male si corregge dal
-     * calendario, e la voce torna al suo posto nell'elenco). Una data nulla resta com'era, e il laboratorio cambia solo
-     * quando il modulo lo manda. Falso per un id non suo.
+     * Nome, data, laboratorio e appunti di un referto di questo atleta («Modifica», 25/10: la data letta male si
+     * corregge dal calendario, e la voce torna al suo posto nell'elenco; 26/10, gli appunti). Una data nulla resta
+     * com'era, e il laboratorio e gli appunti cambiano solo quando il modulo li manda. Falso per un id non suo.
      */
-    public boolean edit(UUID userId, UUID reportId, String name, LocalDate takenOn, boolean labSent, String lab) {
+    public boolean edit(UUID userId, UUID reportId, String name, LocalDate takenOn, boolean labSent, String lab,
+            boolean notesSent, String notes) {
         return jdbc.update("""
                 UPDATE lab_reports SET name = ?, taken_on = COALESCE(CAST(? AS date), taken_on),
-                       lab = CASE WHEN CAST(? AS boolean) THEN CAST(? AS varchar) ELSE lab END
+                       lab = CASE WHEN CAST(? AS boolean) THEN CAST(? AS varchar) ELSE lab END,
+                       notes = CASE WHEN CAST(? AS boolean) THEN CAST(? AS varchar) ELSE notes END
                  WHERE user_id = ? AND id = ?
-                """, name, takenOn == null ? null : Date.valueOf(takenOn), labSent, lab, userId, reportId) > 0;
+                """, name, takenOn == null ? null : Date.valueOf(takenOn), labSent, lab, notesSent, notes, userId,
+                reportId) > 0;
     }
 
     /** Un valore corretto a mano, dalla sua penna. Falso per un valore che non è di questo atleta e di questa voce. */
@@ -222,7 +225,7 @@ public class LabRepository {
 
     /** Un referto con i suoi conti, per le voci e per la testata della sua pagina. */
     private static final String REPORTS = """
-            SELECT r.id, r.name, r.taken_on, r.lab, COUNT(v.id) AS how_many,
+            SELECT r.id, r.name, r.taken_on, r.lab, r.notes, COUNT(v.id) AS how_many,
                    COUNT(v.id) FILTER (WHERE v.value < v.ref_low OR v.value > v.ref_high) AS outside
               FROM lab_reports r LEFT JOIN lab_values v ON v.report_id = r.id
             """;
@@ -230,7 +233,7 @@ public class LabRepository {
     private static LabReportRow report(ResultSet row, int n) throws SQLException {
         return new LabReportRow(row.getObject("id", UUID.class), row.getString("name"),
                 row.getDate("taken_on").toLocalDate(), row.getString("lab"), row.getInt("how_many"),
-                row.getInt("outside"));
+                row.getInt("outside"), row.getString("notes"));
     }
 
     /**

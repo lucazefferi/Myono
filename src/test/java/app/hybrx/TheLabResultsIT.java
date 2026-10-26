@@ -101,7 +101,7 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
         assertThat(labs.reports(athlete)).extracting(r -> r.outside()).as("la ferritina a 28 è sotto 30")
                 .containsExactly(1, 0);
         assertThat(labs.report(athlete, october)).get().extracting(r -> r.name()).isEqualTo("Analisi del 2026-10-21");
-        assertThat(labs.edit(athlete, october, "Check-up autunno", null, false, null)).isTrue();
+        assertThat(labs.edit(athlete, october, "Check-up autunno", null, false, null, false, null)).isTrue();
         assertThat(labs.reports(athlete).get(0).name()).isEqualTo("Check-up autunno");
         assertThat(labs.ofReport(athlete, october)).hasSize(3);
     }
@@ -316,11 +316,17 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
             assertThat(r.takenOn()).isEqualTo(LocalDate.of(2025, 5, 26));
             assertThat(r.lab()).as("vuoto si toglie").isNull();
         });
+        mvc.perform(post("/analisi/referto/" + mine + "/modifica").with(user(who)).with(csrf())
+                        .param("name", "Check-up").param("takenOn", "2025-05-26").param("lab", "")
+                        .param("notes", "Dopo la maratona.\nStanco."))
+                .andExpect(status().is3xxRedirection());
+        assertThat(labs.report(athlete, mine)).get().extracting(r -> r.notes()).isEqualTo("Dopo la maratona.\nStanco.");
         mvc.perform(post("/analisi/referto/" + mine + "/nome").with(user(who)).with(csrf()).param("name", "Solo il nome"))
                 .andExpect(status().is3xxRedirection());
         assertThat(labs.report(athlete, mine)).get().satisfies(r -> {
             assertThat(r.name()).isEqualTo("Solo il nome");
             assertThat(r.takenOn()).as("il modulo di prima non la manda: resta").isEqualTo(LocalDate.of(2025, 5, 26));
+            assertThat(r.notes()).as("e nemmeno gli appunti: restano").isEqualTo("Dopo la maratona.\nStanco.");
         });
 
         mvc.perform(post("/analisi/referto/" + mine + "/valore/" + vitamin).with(user(who)).with(csrf())

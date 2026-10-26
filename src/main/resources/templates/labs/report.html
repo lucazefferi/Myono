@@ -36,6 +36,12 @@
         </div>
     </header>
 
+    <!--/* Gli appunti della voce, come l'atleta li ha scritti in «Modifica», con i suoi a capo. */-->
+    <section class="card lab-notes" th:if="${head.notes() != null}">
+        <p class="eyebrow" th:text="#{labs.report.notes}">Notes</p>
+        <p class="lab-notes-text" th:text="${head.notes()}">After the marathon, tired.</p>
+    </section>
+
     <div class="alert alert-success" role="status" th:if="${labSaved}" data-arrive-here
          th:text="#{labs.saved(${labSaved})}">Saved: 8 values.</div>
     <div class="alert alert-success" role="status" th:if="${labEdited}" th:text="#{labs.report.edited}">Saved.</div>
@@ -170,6 +176,12 @@
                                th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_PLACE}"></label>
                 </div>
                 <p class="muted lab-edit-note" th:text="#{labs.report.edit.note}">The list is ordered by date.</p>
+                <!--/* Gli appunti (26/10, Luca: «Aggiungi box testuale qua per inserire considerazioni e appunti»): vanno a
+                     capo, si leggono nella pagina sotto alla data, e non vanno al coach. */-->
+                <label class="lab-review-title lab-notes-field"><span th:text="#{labs.report.notes}">Notes</span>
+                    <textarea name="notes" rows="4" th:placeholder="#{labs.report.notes.placeholder}"
+                              th:maxlength="${T(app.hybrx.dto.TextLimits).LAB_NOTES}"
+                              th:text="${typed != null} ? ${typed[3]} : ${head.notes()}">After the marathon.</textarea></label>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.report.edit.save}">Save</button>

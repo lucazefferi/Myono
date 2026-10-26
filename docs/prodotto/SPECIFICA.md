@@ -2206,6 +2206,9 @@ informativo senza vendor lock-in.
 > **[v4.286] (2026-10-26)** **La pagina di un esame scorre**: di lato si passa all'esame dopo o a quello prima, nell'ordine
 > della voce, e in alto «‹ esame prima» ed «esame dopo ›» con i nomi. Scorrere non è un passo per «Indietro», che torna
 > alla voce (`docs/DECISIONI.md`, 2026-10-26 (3)).
+> **[v4.287] (2026-10-26)** **Una voce ha i suoi appunti**: un campo «Appunti» nel foglio «Modifica la voce», sotto la
+> data e il laboratorio, e una carta «Appunti» in cima alla pagina della voce quando ci sono. Restano dell'atleta: non
+> vanno al coach, e se ne vanno con la voce, il consenso e l'account (`docs/DECISIONI.md`, 2026-10-26 (4)).
 
 ### RF-18 — Discipline e obiettivi
 

@@ -98,6 +98,8 @@ public final class TextLimits {
     public static final int LAB_REPORT_NAME = 80;
     /** Il laboratorio di un referto; {@code lab_reports.lab VARCHAR(80)}. */
     public static final int LAB_PLACE = 80;
+    /** Gli appunti dell'atleta su una voce delle analisi; {@code lab_reports.notes VARCHAR(2000)}. */
+    public static final int LAB_NOTES = 2_000;
     /** L'unità di un valore («ng/mL»); {@code lab_values.unit VARCHAR(24)}. */
     public static final int LAB_UNIT = 24;
     /**
