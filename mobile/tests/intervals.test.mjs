@@ -73,6 +73,27 @@ test('the recovery counts how long it really lasted, past its time too', () => {
   assert.equal(s.index, 2);
 });
 
+// Luca, 26/10: «Il recupero mettilo in una riga a parte del blocco, così si può scegliere se a secondi o a distanza come
+// per le attività» (V179). Un recupero di 200 m conta i metri del GPS dalla fine della serie, e si salva in secondi.
+test('a recovery by distance counts the metres from the end of the repeat, and saves how long it lasted', () => {
+  const metres = [{ kind: 'WORK', work: 1, distanceM: 400, durationS: null, recoveryS: null, recoveryM: 200 },
+    { kind: 'WORK', work: 2, distanceM: 400, durationS: null, recoveryS: null, recoveryM: null }];
+  const s = started();
+  s.meters = 402;
+  iv.endStep(s, metres, T0 + 90000);
+  assert.equal(s.phase, 'recovery', 'un recupero a distanza e\' un recupero');
+  assert.equal(s.recStartM, 402);
+  s.meters = 580;
+  assert.equal(iv.recoveryLeftM(s, metres[0]), 22, 'il bip-bip sotto i venticinque metri');
+  assert.ok(iv.recoveryLeftM(s, metres[0]) <= iv.WARN_BEFORE_M);
+  s.meters = 612;
+  assert.equal(iv.recoveryLeftM(s, metres[0]), -10, 'oltre, quanti metri in piu\'');
+  iv.next(s, metres, T0 + 90000 + 75000);
+  assert.equal(s.results[0].r, 75, 'si salva quanto e\' durato');
+  assert.equal(s.stepStartM, 612);
+  assert.ok(iv.DRAFT_KEYS.includes('recStartM'), 'la copia sul telefono tiene da dove contare');
+});
+
 test('STOP keeps the set it stopped, and the X of the summary goes back to it', () => {
   const s = started();
   s.meters = 800;

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import app.hybrx.dto.PlanBlockView;
 import app.hybrx.dto.PlanBlocksForm;
 import app.hybrx.model.HyroxStation;
 import app.hybrx.model.SportType;
@@ -60,6 +61,18 @@ class ABlockScheduleIsSavedWholeTest {
         set.setTarget(target);
         set.setRecovery(recovery);
         return set;
+    }
+
+    /** Una serie con la sua riga di recupero intera: il valore e come si fa (V179). */
+    private static PlanBlocksForm.SetRow set(String amount, String target, String recovery, String mode) {
+        PlanBlocksForm.SetRow set = set(amount, target, recovery);
+        set.setRecoveryMode(mode);
+        return set;
+    }
+
+    /** I modi dei recuperi delle serie di un blocco, in ordine. */
+    private static List<TrainingPlanBlock.Recovery> modes(TrainingPlanBlock block) {
+        return plans(block).stream().map(TrainingPlanBlock.SetPlan::recoveryMode).toList();
     }
 
     private static PlanBlocksForm.BlockRow row(UUID id, String kind, String measure, String station,
@@ -183,46 +196,79 @@ class ABlockScheduleIsSavedWholeTest {
     }
 
     /**
-     * Luca, 12/10: <i>«Nei riposi deve dire se sono camminati, fermi o jogging»</i> (V165); e il 26/10 <i>«Il recupero si
-     * deve sempre poter selezionare se camminata jogging o fermo per le attività di corsa/hyrox/crossfit»</i>.
+     * Luca, 12/10: <i>«Nei riposi deve dire se sono camminati, fermi o jogging»</i> (V165); il 26/10 <i>«Il recupero si
+     * deve sempre poter selezionare se camminata jogging o fermo per le attività di corsa/hyrox/crossfit»</i>; e dalla V179
+     * il modo e' di ogni serie, nella sua riga di recupero.
      */
     @Test
-    @DisplayName("come si recupera si scrive su corsa, trail, Hyrox e CrossFit, e non sul nuoto; fuori elenco e' «non detto»")
+    @DisplayName("come si recupera si scrive serie per serie su corsa, trail, Hyrox e CrossFit, e non sul nuoto; fuori elenco e' «non detto»")
     void theRecoveryModeIsKeptForRunning() {
-        PlanBlocksForm.BlockRow walking = row(work.getId(), "WORK", "DISTANCE", null, set("1000", "4:30", "1:30"));
-        walking.setRecovery("WALKING");
-        service.saveBlocks(ATHLETE, PLAN, form(null, walking), null);
-        assertThat(work.getRecoveryMode()).isEqualTo(TrainingPlanBlock.Recovery.WALKING);
-        assertThat(service.find(ATHLETE, PLAN).orElseThrow().blocks().get(1).recovery())
-                .as("la scheda lo rilegge").isEqualTo(TrainingPlanBlock.Recovery.WALKING);
+        PlanBlocksForm.BlockRow running = row(work.getId(), "WORK", "DISTANCE", null, set("1000", "4:30", "1:30", "WALKING"),
+                set("1000", "4:30", "2:00", "JOGGING"), set("1000", "4:30", "", ""));
+        service.saveBlocks(ATHLETE, PLAN, form(null, running), null);
+        assertThat(modes(work)).containsExactly(TrainingPlanBlock.Recovery.WALKING, TrainingPlanBlock.Recovery.JOGGING,
+                null);
+        assertThat(service.find(ATHLETE, PLAN).orElseThrow().blocks().get(1).sets())
+                .as("la scheda lo rilegge, serie per serie").extracting(PlanBlockView.SetView::recoveryMode)
+                .containsExactly(TrainingPlanBlock.Recovery.WALKING, TrainingPlanBlock.Recovery.JOGGING, null);
 
-        walking.setRecovery("SWIMMING");
-        service.saveBlocks(ATHLETE, PLAN, form(null, walking), null);
-        assertThat(work.getRecoveryMode()).isNull();
+        running.getSets().get(0).setRecoveryMode("SWIMMING");
+        service.saveBlocks(ATHLETE, PLAN, form(null, running), null);
+        assertThat(modes(work).get(0)).isNull();
 
         TrainingPlan hyrox = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Stazioni", SportType.HYROX);
         TrainingPlanBlock sled = hyrox.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
         when(repository.findByIdAndUserId(hyrox.getId(), ATHLETE)).thenReturn(Optional.of(hyrox));
-        PlanBlocksForm.BlockRow jogging = row(sled.getId(), "WORK", "DISTANCE", "SLED_PUSH", set("50", "", "60"));
-        jogging.setRecovery("JOGGING");
-        service.saveBlocks(ATHLETE, hyrox.getId(), form(null, jogging), null);
-        assertThat(sled.getRecoveryMode()).as("Hyrox dal 26/10").isEqualTo(TrainingPlanBlock.Recovery.JOGGING);
+        service.saveBlocks(ATHLETE, hyrox.getId(), form(null, row(sled.getId(), "WORK", "DISTANCE", "SLED_PUSH",
+                set("50", "", "60", "JOGGING"))), null);
+        assertThat(modes(sled)).as("Hyrox dal 26/10").containsExactly(TrainingPlanBlock.Recovery.JOGGING);
 
         TrainingPlan crossfit = new TrainingPlan(UUID.randomUUID(), ATHLETE, "WOD", SportType.CROSSFIT);
         TrainingPlanBlock wod = crossfit.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
         when(repository.findByIdAndUserId(crossfit.getId(), ATHLETE)).thenReturn(Optional.of(crossfit));
-        PlanBlocksForm.BlockRow standing = row(wod.getId(), "WORK", "TIME", null, set("1:00", "", "1:00"));
-        standing.setRecovery("STANDING");
-        service.saveBlocks(ATHLETE, crossfit.getId(), form(null, standing), null);
-        assertThat(wod.getRecoveryMode()).as("CrossFit dal 26/10").isEqualTo(TrainingPlanBlock.Recovery.STANDING);
+        service.saveBlocks(ATHLETE, crossfit.getId(), form(null, row(wod.getId(), "WORK", "TIME", null,
+                set("1:00", "", "1:00", "STANDING"))), null);
+        assertThat(modes(wod)).as("CrossFit dal 26/10").containsExactly(TrainingPlanBlock.Recovery.STANDING);
 
         TrainingPlan swim = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Vasche", SportType.SWIMMING);
         TrainingPlanBlock lengths = swim.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
         when(repository.findByIdAndUserId(swim.getId(), ATHLETE)).thenReturn(Optional.of(swim));
-        PlanBlocksForm.BlockRow floating = row(lengths.getId(), "WORK", "DISTANCE", null, set("100", "", "0:20"));
-        floating.setRecovery("WALKING");
-        service.saveBlocks(ATHLETE, swim.getId(), form(null, floating), null);
-        assertThat(lengths.getRecoveryMode()).as("il nuoto no").isNull();
+        service.saveBlocks(ATHLETE, swim.getId(), form(null, row(lengths.getId(), "WORK", "DISTANCE", null,
+                set("100", "", "0:20", "WALKING"))), null);
+        assertThat(modes(lengths)).as("il nuoto no").containsExactly((TrainingPlanBlock.Recovery) null);
+    }
+
+    /**
+     * Luca, 26/10: <i>«Il recupero mettilo in una riga a parte del blocco, così si può scegliere se a secondi o a distanza
+     * come per le attività»</i> (mock B). Le pastiglie del recupero decidono come si legge la riga: in metri «200» sono
+     * duecento metri e niente secondi; un tempo scritto dove si chiedono metri si rifiuta, con la serie e quello che c'era.
+     */
+    @Test
+    @DisplayName("il recupero si scrive a secondi o a distanza, secondo le pastiglie del blocco")
+    void theRecoveryIsTimeOrDistance() {
+        PlanBlocksForm.BlockRow metres = row(work.getId(), "WORK", "DISTANCE", null, set("400", "4:00", "200", "JOGGING"),
+                set("400", "4:00", "200 m", "WALKING"));
+        metres.setRecoveryMeasure("DISTANCE");
+        assertThat(service.saveBlocks(ATHLETE, PLAN, form(null, metres), null)).isEmpty();
+        assertThat(work.getRecoveryMeasure()).isEqualTo(TrainingPlanBlock.Measure.DISTANCE);
+        assertThat(plans(work)).containsExactly(
+                new TrainingPlanBlock.SetPlan(400, null, "4:00", null, 200, TrainingPlanBlock.Recovery.JOGGING),
+                new TrainingPlanBlock.SetPlan(400, null, "4:00", null, 200, TrainingPlanBlock.Recovery.WALKING));
+        PlanBlockView reread = service.find(ATHLETE, PLAN).orElseThrow().blocks().get(1);
+        assertThat(reread.recoveryMeasure()).isEqualTo(TrainingPlanBlock.Measure.DISTANCE);
+        assertThat(reread.sets()).extracting(PlanBlockView.SetView::recoveryForInput).as("si riscrive com'era")
+                .containsExactly("200", "200");
+
+        metres.getSets().get(1).setRecovery("1:30");
+        assertThat(service.saveBlocks(ATHLETE, PLAN, form(null, metres), null))
+                .contains("plan.blocks.error.recoveryMetres");
+        assertThat(plans(work).get(1).recoveryM()).as("un rifiuto non scrive niente").isEqualTo(200);
+
+        metres.setRecoveryMeasure("TIME");
+        assertThat(service.saveBlocks(ATHLETE, PLAN, form(null, metres), null)).isEmpty();
+        assertThat(work.getRecoveryMeasure()).isEqualTo(TrainingPlanBlock.Measure.TIME);
+        assertThat(plans(work)).extracting(TrainingPlanBlock.SetPlan::recoveryS).containsExactly(200, 90);
+        assertThat(plans(work)).extracting(TrainingPlanBlock.SetPlan::recoveryM).containsOnlyNulls();
     }
 
     /**
@@ -262,9 +308,9 @@ class ABlockScheduleIsSavedWholeTest {
     @Test
     @DisplayName("«Duplica» copia in fondo i blocchi spuntati, nell'ordine della scheda; oltre il tetto rifiuta tutto")
     void theTickedBlocksAreDuplicated() {
-        PlanBlocksForm.BlockRow repeats = row(work.getId(), "WORK", "DISTANCE", null, set("800", "4:00", "1:30"),
-                set("800", "4:00", "1:30"));
-        repeats.setRecovery("WALKING");
+        PlanBlocksForm.BlockRow repeats = row(work.getId(), "WORK", "DISTANCE", null, set("800", "4:00", "200", "WALKING"),
+                set("800", "4:00", "200", "WALKING"));
+        repeats.setRecoveryMeasure("DISTANCE");
         PlanBlocksForm typed = form(null, row(warmup.getId(), "WARMUP", "DISTANCE", null, set("2000", "facile", "")),
                 repeats);
         typed.setPicked(new java.util.ArrayList<>(List.of(work.getId(), warmup.getId())));
@@ -272,9 +318,10 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(plan.getBlocks()).extracting(TrainingPlanBlock::getKind).containsExactly(TrainingPlanBlock.Kind.WARMUP,
                 TrainingPlanBlock.Kind.WORK, TrainingPlanBlock.Kind.WARMUP, TrainingPlanBlock.Kind.WORK);
         TrainingPlanBlock copy = plan.getBlocks().get(3);
-        assertThat(plans(copy)).as("la copia ha quello appena scritto, il recupero compreso").containsExactly(
-                new TrainingPlanBlock.SetPlan(800, null, "4:00", 90), new TrainingPlanBlock.SetPlan(800, null, "4:00", 90));
-        assertThat(copy.getRecoveryMode()).isEqualTo(TrainingPlanBlock.Recovery.WALKING);
+        assertThat(plans(copy)).as("la copia ha quello appena scritto, il recupero e il suo modo compresi").containsExactly(
+                new TrainingPlanBlock.SetPlan(800, null, "4:00", null, 200, TrainingPlanBlock.Recovery.WALKING),
+                new TrainingPlanBlock.SetPlan(800, null, "4:00", null, 200, TrainingPlanBlock.Recovery.WALKING));
+        assertThat(copy.getRecoveryMeasure()).isEqualTo(TrainingPlanBlock.Measure.DISTANCE);
         assertThat(copy.getId()).isNotEqualTo(work.getId());
 
         PlanBlocksForm plain = form(null);

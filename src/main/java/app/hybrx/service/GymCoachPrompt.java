@@ -99,6 +99,8 @@ public class GymCoachPrompt {
         }
         if (block.uniform() && block.recoveryS() != null) {
             context.append(", recovery between repeats ").append(app.hybrx.dto.BlockFields.clock(block.recoveryS()));
+        } else if (block.uniform() && block.recoveryM() != null) {
+            context.append(", recovery between repeats ").append(block.recoveryM()).append(" m");
         }
         context.append('\n');
         int done = 0;

@@ -487,11 +487,11 @@ public class TrainingPlanService {
 
     /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
     private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
-            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Recovery recovery) {
+            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure) {
 
         void writeOn(TrainingPlanBlock block, IdGenerator ids) {
             block.update(kind, measure, station, sets, ids::newId);
-            block.recoverBy(recovery);
+            block.measureRecoveryIn(recoveryMeasure);
         }
     }
 
@@ -513,8 +513,9 @@ public class TrainingPlanService {
 
     /**
      * Un blocco dai suoi campi (V157): il tipo, la misura delle serie, la stazione e una serie per riga. I metri o il
-     * tempo si leggono secondo la pastiglia scelta; una riga senza niente scritto non e' una serie, ma un blocco ne tiene
-     * sempre almeno una, vuota, perche' a «Esegui» diventi almeno una ripetuta.
+     * tempo si leggono secondo la pastiglia scelta, e cosi' il recupero di ogni serie, secondo la sua (V179: secondi o
+     * metri); una riga senza niente scritto non e' una serie, ma un blocco ne tiene sempre almeno una, vuota, perche' a
+     * «Esegui» diventi almeno una ripetuta.
      *
      * @param skipping la serie da non leggere, da uno (la X della serie); zero per nessuna
      */
@@ -522,6 +523,11 @@ public class TrainingPlanService {
         TrainingPlanBlock.Kind kind = kindOf(row.getKind());
         TrainingPlanBlock.Measure measure = row.byTime() ? TrainingPlanBlock.Measure.TIME
                 : TrainingPlanBlock.Measure.DISTANCE;
+        TrainingPlanBlock.Measure recoveryMeasure = row.recoversByDistance() ? TrainingPlanBlock.Measure.DISTANCE
+                : TrainingPlanBlock.Measure.TIME;
+        // Come si recupera (V165, di ogni serie dalla V179): corsa, trail, Hyrox e CrossFit (dal 26/10); un valore fuori
+        // dall'elenco e' «non detto», come una stazione che non c'e'.
+        boolean saysHow = TrainingPlanBlock.Recovery.SAID_IN.contains(sport);
         List<TrainingPlanBlock.SetPlan> sets = new ArrayList<>();
         List<PlanBlocksForm.SetRow> rows = row.getSets() == null ? List.of() : row.getSets();
         for (int i = 0; i < rows.size() && sets.size() < TrainingPlanBlock.MOST_SETS; i++) {
@@ -534,10 +540,14 @@ public class TrainingPlanService {
                 if (longerThan(set.getTarget(), TextLimits.BLOCK_TARGET)) {
                     throw new BlockFields.Unreadable("plan.refused.tooLong");
                 }
+                boolean byMetres = recoveryMeasure == TrainingPlanBlock.Measure.DISTANCE;
                 plan = new TrainingPlanBlock.SetPlan(
                         measure == TrainingPlanBlock.Measure.DISTANCE ? BlockFields.metres(set.getAmount(), "m") : null,
                         measure == TrainingPlanBlock.Measure.TIME ? BlockFields.duration(set.getAmount()) : null,
-                        clean(set.getTarget(), null, TextLimits.BLOCK_TARGET), BlockFields.recovery(set.getRecovery()));
+                        clean(set.getTarget(), null, TextLimits.BLOCK_TARGET),
+                        byMetres ? null : BlockFields.recovery(set.getRecovery()),
+                        byMetres ? BlockFields.recoveryMetres(set.getRecovery()) : null,
+                        saysHow ? recoveryOf(set.getRecoveryMode()) : null);
             } catch (BlockFields.Unreadable unreadable) {
                 // La sessione e quello che c'era scritto (19/10): «il recupero si scrive in secondi» sopra a quattro 90 non
                 // diceva quale campo, e quello sbagliato poteva essere in un altro blocco.
@@ -552,17 +562,13 @@ public class TrainingPlanService {
         }
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        // Come si recupera (V165): corsa, trail, Hyrox e CrossFit (dal 26/10); un valore fuori dall'elenco e' «non detto»,
-        // come una stazione che non c'e'.
-        TrainingPlanBlock.Recovery recovery = TrainingPlanBlock.Recovery.SAID_IN.contains(sport)
-                ? recoveryOf(row.getRecovery()) : null;
-        return new ParsedBlock(kind, measure, station, sets, recovery);
+        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure);
     }
 
     /** Il campo che una chiave di rifiuto riguarda, com'era scritto. */
     private static String writtenFor(String key, PlanBlocksForm.SetRow set) {
         return switch (key) {
-            case "plan.blocks.error.recovery" -> set.getRecovery();
+            case "plan.blocks.error.recovery", "plan.blocks.error.recoveryMetres" -> set.getRecovery();
             case "plan.refused.tooLong" -> set.getTarget();
             default -> set.getAmount();
         };
@@ -1324,7 +1330,8 @@ public class TrainingPlanService {
                 plan.getBlocks().stream().map(block -> new PlanBlockView(block.getId(), block.getKind(),
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
-                                        set.getTarget(), set.getRecoveryS())).toList(), block.getRecoveryMode())).toList());
+                                        set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
+                                .toList(), block.getRecoveryMeasure())).toList());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {

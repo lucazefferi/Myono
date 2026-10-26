@@ -2182,7 +2182,7 @@ public class WorkoutSessionService {
                         rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
                         rep.isAddedDuringSession(), rep.getFromLap() == null ? null : rep.getFromLap().intValue(),
                         rep.getPlan()))
-                        .toList(), block.getAiFeedback(), block.getRecoveryMode());
+                        .toList(), block.getAiFeedback(), block.getRecoveryMode(), block.getRecoveryM());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {

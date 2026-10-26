@@ -74,6 +74,10 @@ public class WorkoutBlockLog {
     @Column(name = "recovery_mode", length = 8, updatable = false)
     private TrainingPlanBlock.Recovery recoveryMode;
 
+    /** I metri del recupero, quando la scheda lo misura a distanza (V179): «recupero 200 m · corsa lenta». */
+    @Column(name = "recovery_m", updatable = false)
+    private Integer recoveryM;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "station", length = 17, updatable = false)
     private HyroxStation station;
@@ -111,13 +115,21 @@ public class WorkoutBlockLog {
         this.addedDuringSession = addedDuringSession;
     }
 
-    /** Come si recupera, dalla scheda: si scrive alla nascita del blocco e non cambia, come il resto del piano. */
-    void recoverBy(TrainingPlanBlock.Recovery mode) {
+    /**
+     * Il recupero a distanza e come si fa, dalla scheda: si scrivono alla nascita del blocco e non cambiano, come il resto
+     * del piano.
+     */
+    void recoverBy(Integer metres, TrainingPlanBlock.Recovery mode) {
+        this.recoveryM = metres;
         this.recoveryMode = mode;
     }
 
     public TrainingPlanBlock.Recovery getRecoveryMode() {
         return recoveryMode;
+    }
+
+    public Integer getRecoveryM() {
+        return recoveryM;
     }
 
     /** Una ripetuta in piu', in fondo: della scheda all'inizio, o aggiunta in seduta. */

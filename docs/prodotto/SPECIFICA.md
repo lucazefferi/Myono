@@ -1988,6 +1988,10 @@ informativo senza vendor lock-in.
 > defaticamento verde (`docs/DECISIONI.md`, 2026-10-26 (9)).
 > **[v4.297] (2026-10-28)** **«Elimina i blocchi spuntati»** accanto a «Duplica», nella creazione e nella scheda salvata
 > (lì con la conferma); un blocco resta sempre (`docs/DECISIONI.md`, 2026-10-28 (2)).
+> **[v4.298] (2026-10-26)** **Il recupero ha una riga sua sotto ogni sessione**, e sostituisce la colonna «Rec» del
+> [v4.293]: il valore, a tempo o a distanza secondo le pastiglie «Il recupero si misura a» del blocco (metri interi, fino a
+> 5000), e come si fa, che ora è di ogni sessione. Dal vivo un recupero a distanza conta i metri del GPS; il tracker scrive
+> «recupero 200 m · corsa lenta» (V179, `docs/DECISIONI.md`, 2026-10-26 (15)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine

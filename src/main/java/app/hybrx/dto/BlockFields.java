@@ -31,6 +31,9 @@ public final class BlockFields {
     public static final int MOST_SECONDS = 36_000;
     public static final int MOST_RECOVERY = 3_600;
 
+    /** Il recupero a distanza piu' lungo (V179, {@code chk_training_plan_block_sets_recovery_m}): oltre, e' un blocco di corsa. */
+    public static final int MOST_RECOVERY_METRES = 5_000;
+
     private BlockFields() {
     }
 
@@ -139,6 +142,26 @@ public final class BlockFields {
             throw new Unreadable("plan.blocks.error.recovery");
         }
         return seconds;
+    }
+
+    /**
+     * Il recupero a distanza (V179): metri interi, «200», fino a {@link #MOST_RECOVERY_METRES}. Si accetta la «m» scritta
+     * in coda («200 m»), come la si dice.
+     */
+    public static Integer recoveryMetres(String value) {
+        String text = blankToNull(value);
+        if (text == null) {
+            return null;
+        }
+        String number = text.toLowerCase(java.util.Locale.ROOT).replaceFirst("\\s*m$", "");
+        if (text.length() > TextLimits.BLOCK_RECOVERY || !number.matches("\\d{1,4}")) {
+            throw new Unreadable("plan.blocks.error.recoveryMetres");
+        }
+        int metres = Integer.parseInt(number);
+        if (metres < 1 || metres > MOST_RECOVERY_METRES) {
+            throw new Unreadable("plan.blocks.error.recoveryMetres");
+        }
+        return metres;
     }
 
     /**

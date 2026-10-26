@@ -93,9 +93,15 @@ class AScheduleOfEverySportTest {
                 .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].sets[0].amount\"")
                 .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
                 .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
-                .contains(">Passo<").contains("session-grid session-grid-kg plan-set-grid").contains("session-add-set")
-                .as("come si recupera (V165), nell'ordine di Luca (26/10: «Camminata, corsa lenta, da fermo»)")
-                .contains("name=\"blocks[1].recovery\"").containsSubsequence(">Camminata<", ">Corsa lenta<", ">Da fermo<")
+                .contains(">Passo<").contains("session-grid session-grid-two plan-set-grid").contains("session-add-set")
+                .as("il recupero in una riga sotto ogni serie (V179, mock B): la sua misura, il valore e come si fa")
+                .contains("name=\"blocks[1].recoveryMeasure\"").contains(">Il recupero si misura a<")
+                .containsSubsequence("name=\"blocks[1].sets[0].target\"", "class=\"plan-rec-n\"",
+                        "name=\"blocks[1].sets[0].recovery\"", "name=\"blocks[1].sets[0].recoveryMode\"",
+                        "name=\"blocks[1].sets[1].amount\"")
+                .doesNotContain("name=\"blocks[1].recovery\"")
+                .as("come si recupera, nell'ordine di Luca (26/10: «Camminata, corsa lenta, da fermo»)")
+                .containsSubsequence(">Camminata<", ">Corsa lenta<", ">Da fermo<")
                 .as("il tipo sulla carta, per il colore (26/10)").contains("data-block-kind=\"WORK\"")
                 .as("la spunta di «Duplica»").contains("name=\"picked\" data-block-pick")
                 .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
@@ -296,7 +302,11 @@ class AScheduleOfEverySportTest {
         assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
                 .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[")
-                .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"");
+                .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"")
+                .as("con la riga di recupero sotto la serie e le pastiglie della sua misura (V179)")
+                .containsSubsequence("data-set-field=\"target\"", "class=\"plan-rec-n\"", "data-set-field=\"recovery\"",
+                        "data-set-field=\"recoveryMode\"")
+                .contains("data-block-field=\"recoveryMeasure\"");
         // Le spunte e «Duplica» (26/10): la spunta e' nel sommario della carta, senza nome (nella creazione copia lo
         // script); «Duplica» e la frase del tetto ci sono, e il foglio di stile li mostra.
         assertThat(step).containsPattern("<summary class=\"plan-create-exercise-summary\">[\\s\\S]*?"

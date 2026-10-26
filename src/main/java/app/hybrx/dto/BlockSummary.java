@@ -11,7 +11,8 @@ import java.util.List;
  * <p>I minuti si dicono solo quando si sanno per <b>ogni</b> serie di ogni blocco (V157): una serie a tempo si conta, una
  * a distanza si conta se il suo passo e' un passo («4:38/km», «1:45/100m», o «4:38» da solo, {@link BlockFields#pace}), e il suo recupero si aggiunge. Una serie a
  * distanza senza passo, o una stazione senza tempo, e i minuti non si dicono: un totale fatto di quello che si sa
- * sembrerebbe la seduta intera e non lo e'.
+ * sembrerebbe la seduta intera e non lo e'. Lo stesso un recupero a distanza (V179): i suoi metri si contano nei
+ * chilometri, ma quanto dura una camminata da 200 metri la scheda non lo dice, e i minuti non si dicono.
  *
  * @param blocks  quanti blocchi
  * @param metres  i metri di tutte le serie; zero se nessuna ha una distanza
@@ -28,8 +29,11 @@ public record BlockSummary(int blocks, int metres, Integer seconds) {
                 if (set.distanceM() != null) {
                     metres += set.distanceM();
                 }
+                if (set.recoveryM() != null) {
+                    metres += set.recoveryM();
+                }
                 Integer one = secondsOf(set, bareMetres(block, sport));
-                if (one == null || seconds == null) {
+                if (one == null || seconds == null || set.recoveryM() != null) {
                     seconds = null;
                     continue;
                 }

@@ -265,7 +265,9 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
   chiude da sola: al bersaglio lo dice, e il bottone grande è STOP.
 - **Il recupero** (mock 2c): il fondo diventa blu, l'anello arancione si svuota, sotto «Ripetuta 2 · 1.000 m in 4:34» e
   «Prossima · 3 di 4». A cinque secondi dalla fine bip-bip e due vibrazioni; la ripetuta dopo parte con START verde («Start ·
-  3»), anche prima della fine. Il recupero si salva quanto è durato davvero, anche oltre.
+  3»), anche prima della fine. Il recupero si salva quanto è durato davvero, anche oltre. **Un recupero a distanza**
+  (V179, 26/10): l'anello si svuota con i metri del GPS contati dalla fine della serie, la cifra dice quanti ne mancano, e
+  il bip-bip arriva a venticinque metri; si salva in secondi come gli altri.
 - **Fra due serie senza recupero** (mock 2a): la carta bianca «Riscaldamento fatto · Quando sei pronto, parte la ripetuta 1»
   e START RIPETUTA 1.
 - **Il riepilogo** (mock 2f): le serie una per riga, con il tempo, il passo e il recupero; il totale; «Salva allenamento» o

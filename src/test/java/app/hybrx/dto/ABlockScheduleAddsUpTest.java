@@ -79,6 +79,29 @@ class ABlockScheduleAddsUpTest {
         assertThat(block(Kind.WORK, 6, 1000, null, "4:30/km", 90).measure()).isEqualTo("6 × 1000 m");
     }
 
+    /**
+     * Un recupero a distanza (V179): i suoi metri sono strada fatta e si contano, ma quanto dura una camminata da 200 metri
+     * la scheda non lo dice, quindi i minuti no - come una serie a distanza senza passo.
+     */
+    @Test
+    @DisplayName("un recupero a distanza conta nei chilometri, e i minuti non si dicono; i suoi metri si leggono interi")
+    void aRecoveryByDistanceCountsItsMetres() {
+        PlanBlockView repeats = new PlanBlockView(UUID.randomUUID(), Kind.WORK, TrainingPlanBlock.Measure.DISTANCE, null,
+                List.of(new PlanBlockView.SetView(400, null, "4:00", null, 200, TrainingPlanBlock.Recovery.JOGGING),
+                        new PlanBlockView.SetView(400, null, "4:00", null, null, null)),
+                TrainingPlanBlock.Measure.DISTANCE);
+        BlockSummary sum = BlockSummary.of(List.of(repeats), SportType.RUNNING);
+        assertThat(sum.metres()).isEqualTo(1000);
+        assertThat(sum.seconds()).isNull();
+        assertThat(BlockFields.recoveryMetres("200")).isEqualTo(200);
+        assertThat(BlockFields.recoveryMetres("200 m")).isEqualTo(200);
+        assertThat(BlockFields.recoveryMetres(" ")).isNull();
+        for (String wrong : new String[] {"1:30", "0", "5001", "2,5", "-200"}) {
+            assertThatThrownBy(() -> BlockFields.recoveryMetres(wrong)).as(wrong)
+                    .isInstanceOf(BlockFields.Unreadable.class);
+        }
+    }
+
     @Test
     @DisplayName("distanza, tempo e recupero si leggono come si scrivono, e quello che non si legge si rifiuta")
     void theFieldsReadAsWritten() {

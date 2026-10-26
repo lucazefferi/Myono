@@ -223,7 +223,9 @@ public class WorkoutSession {
      * misurato: per questo sta qui e non in uno dei due servizi.
      *
      * <p>Il blocco tiene il piano della prima serie che ne ha uno: la misura del blocco (metri o tempo) decide le caselle,
-     * e il trend e i giri dell'orologio confrontano le ripetute con la distanza della loro serie.
+     * e il trend e i giri dell'orologio confrontano le ripetute con la distanza della loro serie. Il suo recupero - i
+     * secondi o i metri, e come si fa (V179: di ogni serie) - e' quello della prima serie che ne ha uno: il tracker lo dice
+     * una volta, accanto al piano del blocco.
      */
     public void copyBlocksFrom(TrainingPlan plan, java.util.function.Supplier<UUID> ids) {
         plan.getBlocks().forEach(planned -> {
@@ -231,9 +233,11 @@ public class WorkoutSession {
             TrainingPlanBlock.SetPlan first = sets.stream()
                     .filter(set -> set.distanceM() != null || set.durationS() != null).findFirst()
                     .orElse(sets.isEmpty() ? new TrainingPlanBlock.SetPlan(null, null, null, null) : sets.get(0));
+            TrainingPlanBlock.SetPlan rest = sets.stream().filter(TrainingPlanBlock.SetPlan::recovers).findFirst()
+                    .orElse(first);
             WorkoutBlockLog block = addBlock(ids.get(), planned.getKind(), first.distanceM(),
-                    first.durationS(), first.target(), first.recoveryS(), planned.getStation(), true);
-            block.recoverBy(planned.getRecoveryMode());
+                    first.durationS(), first.target(), rest.recoveryS(), planned.getStation(), true);
+            block.recoverBy(rest.recoveryM(), rest.recoveryMode());
             for (TrainingPlanBlock.SetPlan set : sets) {
                 block.addRep(ids.get(), set);
             }

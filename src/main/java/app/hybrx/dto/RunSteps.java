@@ -50,10 +50,23 @@ public record RunSteps(List<Step> steps, String print) {
      * @param durationS i secondi della serie, o null; con nessuno dei due la serie finisce quando lo dice l'atleta
      * @param target    il passo o la zona scritti, o null
      * @param recoveryS il recupero dopo la serie, in secondi, o null
-     * @param recovery  come si recupera, dal blocco (V165), o null quando la scheda non lo dice
+     * @param recovery  come si recupera, dalla serie (V165, della serie dalla V179), o null quando la scheda non lo dice
+     * @param recoveryM il recupero dopo la serie, in metri (V179), o null: la pagina li conta con il GPS come una serie a
+     *                  distanza
      */
     public record Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
-            Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery) {
+            Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery, Integer recoveryM) {
+
+        /** Un passo con il recupero a tempo: le prove di prima della V179. */
+        public Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
+                Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery) {
+            this(kind, block, set, sets, work, distanceM, durationS, target, recoveryS, recovery, null);
+        }
+
+        /** Se dopo la serie c'e' un recupero, a tempo o a distanza. */
+        public boolean recovers() {
+            return recoveryS != null || recoveryM != null;
+        }
     }
 
     /** Quante sono le ripetute di lavoro: «2 di 4». */
@@ -79,7 +92,8 @@ public record RunSteps(List<Step> steps, String print) {
                 TrainingPlanBlock.SetPlan set = sets.get(index).plan();
                 boolean isWork = planned.getKind() == TrainingPlanBlock.Kind.WORK;
                 steps.add(new Step(planned.getKind(), block, index + 1, sets.size(), isWork ? ++work : 0,
-                        set.distanceM(), set.durationS(), set.target(), set.recoveryS(), planned.getRecoveryMode()));
+                        set.distanceM(), set.durationS(), set.target(), set.recoveryS(), set.recoveryMode(),
+                        set.recoveryM()));
             }
         }
         if (steps.isEmpty() || steps.size() > MOST_STEPS) {
@@ -90,14 +104,19 @@ public record RunSteps(List<Step> steps, String print) {
 
     /**
      * L'impronta: SHA-256 dei passi scritti uno per riga, tagliato a 64 bit. Solo quello che decide come si corre e dove va un
-     * numero - tipo, misura, recupero -; il passo scritto e il nome no, perche' cambiarli non sposta niente.
+     * numero - tipo, misura, recupero -; il passo scritto e il nome no, perche' cambiarli non sposta niente. I metri del
+     * recupero (V179) entrano solo quando ci sono: le impronte delle schede di prima restano quelle, e una corsa partita
+     * prima del rilascio si salva con le sue serie.
      */
     static String printOf(List<Step> steps) {
         StringBuilder text = new StringBuilder();
         for (Step step : steps) {
             text.append(step.kind()).append('|').append(step.block()).append('|').append(step.set()).append('|')
-                    .append(step.distanceM()).append('|').append(step.durationS()).append('|').append(step.recoveryS())
-                    .append('\n');
+                    .append(step.distanceM()).append('|').append(step.durationS()).append('|').append(step.recoveryS());
+            if (step.recoveryM() != null) {
+                text.append("|m").append(step.recoveryM());
+            }
+            text.append('\n');
         }
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.toString().getBytes(StandardCharsets.UTF_8));

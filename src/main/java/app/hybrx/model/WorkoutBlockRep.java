@@ -79,6 +79,10 @@ public class WorkoutBlockRep {
     @Column(name = "plan_recovery_s", updatable = false)
     private Integer planRecoveryS;
 
+    /** I metri del recupero della sua serie, quando la scheda lo misura a distanza (V179). */
+    @Column(name = "plan_recovery_m", updatable = false)
+    private Integer planRecoveryM;
+
     protected WorkoutBlockRep() {
         // for JPA
     }
@@ -96,12 +100,13 @@ public class WorkoutBlockRep {
         this.planDurationS = plan.durationS();
         this.planTarget = plan.target();
         this.planRecoveryS = plan.recoveryS();
+        this.planRecoveryM = plan.recoveryM();
     }
 
     /** Il piano della sua serie, o null quando non ne ha uno suo (prima di V157, o aggiunta in seduta). */
     public TrainingPlanBlock.SetPlan getPlan() {
         TrainingPlanBlock.SetPlan plan = new TrainingPlanBlock.SetPlan(planDistanceM, planDurationS, planTarget,
-                planRecoveryS);
+                planRecoveryS, planRecoveryM, null);
         return plan.isEmpty() ? null : plan;
     }
 

@@ -78,15 +78,16 @@ public class PlanBlocksForm {
     }
 
     /**
-     * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox e le
-     * serie, una riga per serie (V157).
+     * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox, la
+     * misura dei recuperi («Il recupero si misura a», V179) e le serie, una riga per serie (V157) con la sua riga di
+     * recupero sotto.
      */
     public static class BlockRow {
         private UUID id;
         private String kind;
         private String measure;
         private String station;
-        private String recovery;
+        private String recoveryMeasure;
         private List<SetRow> sets = new ArrayList<>();
 
         /**
@@ -144,13 +145,21 @@ public class PlanBlocksForm {
             return "TIME".equals(measure);
         }
 
-        /** Come si recupera (V165): STANDING, WALKING, JOGGING, o vuoto per «non detto». */
-        public String getRecovery() {
-            return recovery;
+        /**
+         * In cosa si misurano i recuperi delle serie (V179): {@code DISTANCE} o {@code TIME}, la pastiglia scelta; un altro
+         * valore, o nessuno, e' il tempo, come i recuperi di prima.
+         */
+        public String getRecoveryMeasure() {
+            return recoveryMeasure;
         }
 
-        public void setRecovery(String recovery) {
-            this.recovery = recovery;
+        public void setRecoveryMeasure(String recoveryMeasure) {
+            this.recoveryMeasure = recoveryMeasure;
+        }
+
+        /** Se i recuperi si misurano a distanza: la riga «REC» dice metri e non tempo. */
+        public boolean recoversByDistance() {
+            return "DISTANCE".equals(recoveryMeasure);
         }
 
         public String getStation() {
@@ -187,11 +196,15 @@ public class PlanBlocksForm {
         }
     }
 
-    /** Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, il recupero. */
+    /**
+     * Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, e nella riga sotto il recupero
+     * (secondi o metri, secondo il blocco) e come si fa (V179: STANDING, WALKING, JOGGING, o vuoto per «non detto»).
+     */
     public static class SetRow {
         private String amount;
         private String target;
         private String recovery;
+        private String recoveryMode;
 
         public String getAmount() {
             return amount;
@@ -217,7 +230,15 @@ public class PlanBlocksForm {
             this.recovery = recovery;
         }
 
-        /** Una riga senza niente scritto. */
+        public String getRecoveryMode() {
+            return recoveryMode;
+        }
+
+        public void setRecoveryMode(String recoveryMode) {
+            this.recoveryMode = recoveryMode;
+        }
+
+        /** Una riga senza niente scritto: il modo da solo non conta, senza un recupero non dice niente. */
         public boolean isEmpty() {
             return (amount == null || amount.isBlank()) && (target == null || target.isBlank())
                     && (recovery == null || recovery.isBlank());

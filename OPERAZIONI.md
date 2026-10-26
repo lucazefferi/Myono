@@ -1104,6 +1104,22 @@ potevano riportare: a distanza, di più serie, primi della scheda), in sola lett
 **Annullare**: un'immagine di prima ignora la colonna e legge le schede com'è: i recuperi riportati nella serie restano
 lì (la pagina di prima li mostra nella colonna «Rec»), i blocchi tolti non tornano. Niente da fare su Railway.
 
+**V179: il recupero ha una riga sua** (26/10, DECISIONI 2026-10-26 (15)). Solo colonne nuove, senza riscrivere tabelle:
+`training_plan_blocks.recovery_measure` (`NOT NULL DEFAULT 'TIME'`, un default costante), `training_plan_block_sets.recovery_m`
+e `.recovery_mode`, `workout_blocks.recovery_m`, `workout_block_reps.plan_recovery_m`, ognuna con il suo `CHECK`. Poi un
+`UPDATE` copia il modo del blocco sulle sue sessioni che hanno un recupero: poche righe. Quanti recuperi a distanza ci
+sono, in sola lettura:
+
+      SELECT count(*) FILTER (WHERE recovery_m IS NOT NULL) AS a_distanza, count(*) FILTER (WHERE recovery_mode IS NOT NULL) AS con_modo
+        FROM training_plan_block_sets;
+
+**Da fare nel rilascio dopo**: `training_plan_blocks.recovery_mode` non la legge più nessuno, ma il codice di prima sì,
+durante il minuto del rilascio; si toglie con una migrazione sua quando questo è `SUCCESS` (con il suo `CHECK`, e la riga
+in `EveryStoredEnumFitsItsCheckIT.LITERALS`).
+
+**Annullare**: un'immagine di prima ignora le colonne nuove e legge il modo dal blocco, che resta com'era alla V179; i
+recuperi a distanza scritti intanto per lei non ci sono (la colonna «Rec» resta vuota). Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

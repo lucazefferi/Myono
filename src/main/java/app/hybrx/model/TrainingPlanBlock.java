@@ -48,8 +48,9 @@ public class TrainingPlanBlock {
     /**
      * Cosa fa il blocco nella seduta: decide il nome che la pagina gli da', non i numeri. {@link #RECOVERY} non si sceglie
      * piu' dal 26/10 (Luca: «Forse è meglio eliminare totalmente il blocco recupero e lasciare l'importazione del recupero
-     * nel blocco dei lavori»): il recupero e' la colonna «Rec» delle serie. Resta nell'elenco per i blocchi Recupero che una
-     * scheda aveva e la V178 non ha potuto riportare nel blocco prima (uno a distanza, o il primo della scheda).
+     * nel blocco dei lavori»): il recupero e' la riga «REC» sotto ogni serie (V179). Resta nell'elenco per i blocchi
+     * Recupero che una scheda aveva e la V178 non ha potuto riportare nel blocco prima (uno a distanza, o il primo della
+     * scheda).
      */
     public enum Kind {
         WARMUP, WORK, RECOVERY, COOLDOWN;
@@ -67,11 +68,11 @@ public class TrainingPlanBlock {
     }
 
     /**
-     * Come si fa il recupero del blocco (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): da
-     * camminata, corsa lenta, da fermo. Null quando la scheda non lo dice. Dal 26/10 su corsa, trail, Hyrox e CrossFit
-     * (Luca: «Il recupero si deve sempre poter selezionare se camminata jogging o fermo per le attività di
-     * corsa/hyrox/crossfit»): era di corsa e trail, le due delle ripetute dal vivo. L'ordine e' quello della tendina, e
-     * i nomi i suoi (26/10: «Camminata, corsa lenta, da fermo»); si salva il nome, non la posizione.
+     * Come si fa un recupero (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): camminata,
+     * corsa lenta, da fermo. Null quando la scheda non lo dice. Dal 26/10 su corsa, trail, Hyrox e CrossFit (Luca: «Il
+     * recupero si deve sempre poter selezionare se camminata jogging o fermo per le attività di corsa/hyrox/crossfit»), e
+     * dalla V179 di ogni serie, nella sua riga di recupero (DA-FARE §46: era uno per blocco). L'ordine e' quello della
+     * tendina, e i nomi i suoi (26/10: «Camminata, corsa lenta, da fermo»); si salva il nome, non la posizione.
      */
     public enum Recovery {
         WALKING, JOGGING, STANDING;
@@ -82,14 +83,30 @@ public class TrainingPlanBlock {
     }
 
     /**
-     * Una serie come piano: i metri o i secondi (uno solo, secondo la misura del blocco), il passo, il recupero dopo. La
-     * seduta la copia a «Esegui» su una ripetuta; il servizio la legge dal modulo ({@code TrainingPlanService}).
+     * Una serie come piano: i metri o i secondi (uno solo, secondo la misura del blocco), il passo, e il recupero dopo -
+     * i secondi o i metri, uno solo secondo la misura del recupero del blocco (V179, DA-FARE §46: Luca, 26/10, «così si
+     * può scegliere se a secondi o a distanza come per le attività»), e come si fa. La seduta la copia a «Esegui» su una
+     * ripetuta; il servizio la legge dal modulo ({@code TrainingPlanService}).
      */
-    public record SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
+    public record SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS, Integer recoveryM,
+            Recovery recoveryMode) {
 
-        /** Una serie senza niente scritto: una riga svuotata, che il servizio non tiene. */
+        /** Una serie con il recupero a tempo e senza il modo: le letture e le prove di prima della V179. */
+        public SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
+            this(distanceM, durationS, target, recoveryS, null, null);
+        }
+
+        /**
+         * Una serie senza niente scritto: una riga svuotata, che il servizio non tiene. Il modo da solo non la tiene: senza
+         * un recupero non dice niente.
+         */
         public boolean isEmpty() {
-            return distanceM == null && durationS == null && target == null && recoveryS == null;
+            return distanceM == null && durationS == null && target == null && recoveryS == null && recoveryM == null;
+        }
+
+        /** Se dopo la serie c'e' un recupero, a tempo o a distanza. */
+        public boolean recovers() {
+            return recoveryS != null || recoveryM != null;
         }
     }
 
@@ -119,9 +136,14 @@ public class TrainingPlanBlock {
     @Column(name = "station", length = 17)
     private HyroxStation station;
 
+    /**
+     * La misura dei recuperi delle serie (V179): le due pastiglie «Il recupero si misura a». Il modo, che fino alla V178
+     * era qui ({@code recovery_mode}), e' di ogni serie: la colonna resta nella tabella fino alla migrazione che la toglie,
+     * e qui non si legge ne' si scrive.
+     */
     @Enumerated(EnumType.STRING)
-    @Column(name = "recovery_mode", length = 8)
-    private Recovery recoveryMode;
+    @Column(name = "recovery_measure", nullable = false, length = 8)
+    private Measure recoveryMeasure = Measure.TIME;
 
     @OneToMany(mappedBy = "block", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
@@ -209,13 +231,13 @@ public class TrainingPlanBlock {
         return measure;
     }
 
-    /** Come si fa il recupero: lo scrive il salvataggio del blocco, con i suoi campi. */
-    public void recoverBy(Recovery mode) {
-        this.recoveryMode = mode;
+    /** In cosa si misurano i recuperi delle serie: lo scrive il salvataggio del blocco, con i suoi campi. */
+    public void measureRecoveryIn(Measure measure) {
+        this.recoveryMeasure = measure == null ? Measure.TIME : measure;
     }
 
-    public Recovery getRecoveryMode() {
-        return recoveryMode;
+    public Measure getRecoveryMeasure() {
+        return recoveryMeasure;
     }
 
     public HyroxStation getStation() {

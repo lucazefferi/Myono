@@ -40,6 +40,15 @@ public final class UniformBlocks {
                                 set.recoveryS())).toList());
     }
 
+    /** Il modo del recupero su ogni serie del blocco che ne ha uno (V179: il modo e' della serie). */
+    public static void recoverBy(TrainingPlanBlock block, TrainingPlanBlock.Recovery mode) {
+        block.update(block.getKind(), block.getMeasure(), block.getStation(), block.getSets().stream()
+                .map(app.hybrx.model.TrainingPlanBlockSet::plan)
+                .map(set -> new TrainingPlanBlock.SetPlan(set.distanceM(), set.durationS(), set.target(), set.recoveryS(),
+                        set.recoveryM(), set.recovers() ? mode : null))
+                .toList(), UUID::randomUUID);
+    }
+
     /** Scrive un blocco uguale su un blocco di una scheda. */
     public static void write(TrainingPlanBlock block, TrainingPlanBlock.Kind kind, int repeats, Integer distanceM,
             Integer durationS, String target, Integer recoveryS, HyroxStation station) {

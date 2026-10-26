@@ -44,9 +44,17 @@
 
 <!--/*
   I campi di un blocco (09/10; le serie dal V157, mock approvato da Luca: «ogni blocco deve essere suddiviso in serie come
-  succede per palestra»): le pastiglie «Distanza | Tempo», poi la griglia delle serie come quella della palestra - il
-  numero, i metri o il tempo, il passo, il recupero e la X - e «+ Aggiungi serie»; sotto, come si recupera (corsa e trail,
-  V165) e la stazione di Hyrox. Due pagine
+  succede per palestra»): le pastiglie «Distanza | Tempo», poi quelle «Il recupero si misura a» (V179), poi la griglia
+  delle serie come quella della palestra - il numero, i metri o il tempo, il passo e la X - con sotto ogni serie la sua
+  riga di recupero, e «+ Aggiungi serie»; sotto, la stazione di Hyrox.
+
+  LA RIGA DEL RECUPERO (26/10, DA-FARE §46, mock B scelto da Luca: «Il recupero mettilo in una riga a parte del blocco, così
+  si può scegliere se a secondi o a distanza come per le attività»): «REC», il valore - secondi o metri secondo le
+  pastiglie del recupero - e come si fa (camminata, corsa lenta, da fermo), che il foglio di stile mostra a corsa, trail,
+  Hyrox e CrossFit (V165, dal 26/10 anche Hyrox e CrossFit). C'e' anche sotto l'ultima serie: e' il recupero prima del
+  blocco dopo, quello in cui la V178 ha riportato i blocchi Recupero. Le sue celle stanno nella griglia dopo la X della
+  serie, cosi' lo script la conta con la serie (una serie va da un data-set-n al successivo) e la copia e la toglie con
+  lei. Due pagine
   li scrivono, la scheda salvata (plan/blocks) e il passo «Scheda» della creazione guidata (plan/new), e sono lo stesso
   markup: una copia si aggiorna solo dove qualcuno si ricorda che esiste.
 
@@ -65,6 +73,7 @@
      th:with="base=${index == null} ? null : ${'blocks[' + index + '].'},
               byTime=${row != null and row.byTime()},
               saved=${row != null and row.id != null},
+              recByMetres=${row != null and row.recoversByDistance()},
               sets=${row == null or row.sets.isEmpty()} ? ${ {null} } : ${row.sets}">
     <fieldset class="plan-filter plan-block-measure">
         <legend class="sr-only" th:text="#{plan.blocks.field.measure}">Measure</legend>
@@ -79,13 +88,26 @@
             <span th:text="#{plan.blocks.measure.time}">Time</span>
         </label>
     </fieldset>
-    <div class="session-grid session-grid-kg plan-set-grid" data-block-set-list data-invalid-below>
+    <fieldset class="plan-filter plan-block-measure plan-rec-measure"
+              th:attr="data-distance-placeholder=#{plan.blocks.rec.metres}, data-time-placeholder=#{plan.blocks.rec.time}">
+        <legend class="plan-rec-legend" th:text="#{plan.blocks.field.recoveryMeasure}">Recovery measured in</legend>
+        <label class="programme-pill">
+            <input type="radio" value="DISTANCE" data-block-field="recoveryMeasure"
+                   th:attr="name=${base == null} ? null : ${base + 'recoveryMeasure'}" th:checked="${recByMetres}">
+            <span th:text="#{plan.blocks.measure.distance}">Distance</span>
+        </label>
+        <label class="programme-pill">
+            <input type="radio" value="TIME" data-block-field="recoveryMeasure"
+                   th:attr="name=${base == null} ? null : ${base + 'recoveryMeasure'}" th:checked="${!recByMetres}">
+            <span th:text="#{plan.blocks.measure.time}">Time</span>
+        </label>
+    </fieldset>
+    <div class="session-grid session-grid-two plan-set-grid" data-block-set-list data-invalid-below>
         <span class="session-grid-h" aria-hidden="true"></span>
         <span class="session-grid-h" data-set-amount-head
               th:attr="data-distance-label=#{plan.blocks.col.metres}, data-time-label=#{plan.blocks.col.time}"
               th:text="${byTime} ? #{plan.blocks.col.time} : #{plan.blocks.col.metres}">Metres</span>
         <span class="session-grid-h" th:text="#{plan.blocks.col.pace}">Pace</span>
-        <span class="session-grid-h" th:text="#{plan.blocks.col.recovery}">Rec</span>
         <span class="session-grid-h" aria-hidden="true"></span>
         <th:block th:each="set, setIt : ${sets}"
                   th:with="setBase=${base == null} ? null : ${base + 'sets[' + setIt.index + '].'}">
@@ -99,10 +121,6 @@
                    th:attr="name=${setBase == null} ? null : ${setBase + 'target'}, aria-label=#{plan.blocks.col.pace}"
                    th:value="${set == null} ? null : ${set.target}"
                    th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_TARGET}">
-            <input class="session-box" type="text" inputmode="numeric" autocomplete="off" data-set-field="recovery"
-                   th:attr="name=${setBase == null} ? null : ${setBase + 'recovery'}, aria-label=#{plan.blocks.col.recoveryLong}"
-                   th:value="${set == null} ? null : ${set.recovery}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}">
             <button class="orb-x plan-set-x" th:if="${saved}" type="submit" name="command" formnovalidate
                     th:value="'removeSet:' + ${row.id} + ':' + ${setIt.count}" th:disabled="${setIt.size == 1}"
                     th:attr="aria-label=#{plan.blocks.removeSet(${setIt.count})}">
@@ -113,6 +131,22 @@
                     th:attr="aria-label=#{plan.blocks.removeSet(${setIt.count})}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </button>
+            <span class="plan-rec-n" aria-hidden="true" th:text="#{plan.blocks.col.recovery}">Rec</span>
+            <input class="session-box plan-rec-box" type="text" inputmode="numeric" autocomplete="off"
+                   data-set-field="recovery"
+                   th:attr="name=${setBase == null} ? null : ${setBase + 'recovery'},
+                            aria-label=#{plan.blocks.col.recoveryLong},
+                            placeholder=${recByMetres} ? #{plan.blocks.rec.metres} : #{plan.blocks.rec.time}"
+                   th:value="${set == null} ? null : ${set.recovery}"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}">
+            <select class="plan-rec-mode plan-block-recovery" data-set-field="recoveryMode"
+                    th:attr="name=${setBase == null} ? null : ${setBase + 'recoveryMode'},
+                             aria-label=#{plan.blocks.field.recovery}">
+                <option value="" th:text="#{plan.blocks.recovery.none}">Not said</option>
+                <option th:each="mode : ${T(app.hybrx.model.TrainingPlanBlock.Recovery).values()}" th:value="${mode.name()}"
+                        th:selected="${set != null and mode.name() == set.recoveryMode}"
+                        th:text="#{'plan.blocks.recovery.' + ${mode.name()}}">Walking</option>
+            </select>
         </th:block>
     </div>
     <button class="session-add-set" th:if="${saved and sets.size() < mostSets}" type="submit" name="command"
@@ -123,20 +157,6 @@
             th:attr="data-most=${mostSets}">
         <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
     </button>
-    <!--/* Come si recupera (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): uno per blocco, per
-         corsa e trail e dal 26/10 per Hyrox e CrossFit («Il recupero si deve sempre poter selezionare se camminata jogging
-         o fermo per le attività di corsa/hyrox/crossfit») - il foglio di stile lo mostra a loro, come la stazione a Hyrox -;
-         le ripetute dal vivo lo dicono grande nel recupero dopo ogni serie. */-->
-    <span class="planned-field plan-block-target plan-block-recovery">
-        <label th:attr="for=${index == null} ? null : ${'recovery-' + index}" th:text="#{plan.blocks.field.recovery}">Recovery</label>
-        <select data-block-field="recovery"
-                th:attr="id=${index == null} ? null : ${'recovery-' + index}, name=${base == null} ? null : ${base + 'recovery'}">
-            <option value="" th:text="#{plan.blocks.recovery.none}">Not said</option>
-            <option th:each="mode : ${T(app.hybrx.model.TrainingPlanBlock.Recovery).values()}" th:value="${mode.name()}"
-                    th:selected="${row != null and mode.name() == row.recovery}"
-                    th:text="#{'plan.blocks.recovery.' + ${mode.name()}}">Walking</option>
-        </select>
-    </span>
     <span class="planned-field plan-block-target plan-block-station">
         <label th:attr="for=${index == null} ? null : ${'station-' + index}" th:text="#{plan.blocks.field.station}">Station</label>
         <select data-block-field="station"

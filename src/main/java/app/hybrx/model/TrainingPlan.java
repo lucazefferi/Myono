@@ -201,7 +201,7 @@ public class TrainingPlan {
 
     /**
      * «Duplica» (26/10, Luca: «seleziono i primi blocchi lavoro+recupero e duplico 3 volte»): una copia di ogni blocco
-     * scelto - il tipo, la misura, la stazione, come si recupera e le serie - in fondo e nello stesso ordine della scheda, non
+     * scelto - il tipo, la misura, la stazione, la misura del recupero e le serie con i loro recuperi - in fondo e nello stesso ordine della scheda, non
      * in quello in cui sono stati spuntati. Un id che la scheda non ha non si copia.
      *
      * @return quanti blocchi sono stati copiati
@@ -213,7 +213,7 @@ public class TrainingPlan {
             TrainingPlanBlock copy = addBlock(ids.get(), source.getKind());
             copy.update(source.getKind(), source.getMeasure(), source.getStation(),
                     source.getSets().stream().map(TrainingPlanBlockSet::plan).toList(), ids);
-            copy.recoverBy(source.getRecoveryMode());
+            copy.measureRecoveryIn(source.getRecoveryMeasure());
         }
         return chosen.size();
     }

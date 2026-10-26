@@ -394,6 +394,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (9) — Il blocco Recupero non si sceglie più: il recupero è la colonna «Rec» del lavoro, con il suo modo anche in Hyrox e CrossFit; i blocchi si spuntano e si duplicano, e hanno il colore del loro tipo
 - 2026-10-28 (2) — «Elimina i blocchi spuntati» accanto a «Duplica», nella creazione e nella scheda salvata; un blocco resta sempre
 - 2026-10-26 (14) — «Attività programmate»: la settimana sempre aperta, con i suoi tre comandi sotto i giorni
+- 2026-10-26 (15) — Il recupero ha una riga sua sotto ogni sessione, a tempo o a distanza, con il suo modo; dal vivo un recupero a distanza conta i metri
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38009,6 +38010,9 @@ camminata jogging o fermo per le attività di corsa/hyrox/crossfit»*.
 - **Il tipo di un blocco è Riscaldamento, Lavoro o Defaticamento** (`TrainingPlanBlock.Kind.CHOSEN`). Il recupero è la
   colonna «Rec» delle serie, come prima: «4 × 1000, rec 1:30» è un blocco solo. `RECOVERY` resta nell'enum e nel `CHECK`
   per le schede che lo hanno ancora (sotto), e la tendina lo mostra solo su quel blocco.
+
+  > **Superata in parte il 2026-10-26 (15).** La colonna «Rec» è diventata una riga sotto ogni sessione, a tempo o a
+  > distanza, e il modo è di ogni sessione, non più del blocco.
 - **Dal vivo il lavoro e il recupero restano separati**: `RunSteps` già fa di ogni serie con un recupero due parti, la
   serie e poi «RECUPERO» con il conto alla rovescia e il modo; non è cambiato.
 - **Come si recupera** (camminata, corsa lenta, da fermo) si sceglie su ogni blocco di corsa, trail, **Hyrox e CrossFit**
@@ -38218,3 +38222,50 @@ Prove: `ABlockScheduleIsSavedWholeTest.theTickedBlocksAreDeleted` e `AScheduleOf
 pagine, la conferma, la frase), viste rosse sul codice di prima; nel browser a 360 le due pagine, con «Elimina» premuto
 davvero (3 carte diventano 1; tutte spuntate resta una con la frase; sulla scheda salvata la conferma, poi 7 blocchi
 diventano 6).
+
+## 2026-10-26 (15) — Il recupero ha una riga sua sotto ogni sessione, a tempo o a distanza, con il suo modo; dal vivo un recupero a distanza conta i metri
+
+**Cosa non andava.** Luca, 26/10, sulla scheda appena uscita con la colonna «Rec»: *«Il recupero mettilo in una riga a
+parte del blocco, così si può scegliere se a secondi o a distanza come per le attività. Fai mock»*. Il recupero era una
+colonna stretta accanto al passo, solo in secondi, e il modo (camminata, corsa lenta, da fermo) uno per blocco: «6 × 400,
+recupero 200 m di corsa lenta» non si poteva scrivere. Due mock sulla pagina vera: A una riga sola «Recupero dopo ogni
+sessione» per il blocco, B una riga di recupero sotto ogni sessione. *«B»*, e poi *«Fai punti b recupero in riga»*
+(`docs/lavoro/DA-FARE.md` §46, dove era stata messa a fine sessione).
+
+**Cosa si fa adesso.**
+
+- **La griglia delle sessioni ha due colonne, metri o tempo e passo**, e sotto ogni sessione la riga «REC» tratteggiata:
+  il valore del recupero e, su corsa, trail, Hyrox e CrossFit, come si fa. La riga c'è anche sotto l'ultima sessione: è il
+  recupero prima del blocco dopo, quello in cui la V178 ha riportato i blocchi Recupero. Sugli altri sport la tendina del
+  modo non c'è e la griglia resta allineata (il numero e «REC» aprono sempre una riga).
+- **«Il recupero si misura a»**: due pastiglie Distanza | Tempo per blocco, in un riquadro col filo bianco, come quelle
+  della sessione. A tempo si scrive come prima («90», «1:30», «1'30"»); a distanza in metri interi, «200» o «200 m», fino a
+  5000 (`BlockFields.recoveryMetres`). Cambiare pastiglia svuota i recuperi scritti, come per la misura delle sessioni, e
+  la casella vuota dice «secondi» o «metri».
+- **Il modo è di ogni sessione** (`training_plan_block_sets.recovery_mode`): «1:30 camminata» dopo la prima, «2:00 corsa
+  lenta» dopo la seconda. La V179 copia il modo che il blocco aveva su ogni sua sessione con un recupero.
+- **Dal vivo** un recupero a distanza svuota l'anello con i metri del GPS contati dalla fine della serie, la cifra è quanti
+  ne mancano («120 m», poi «+10»), il bip-bip arriva a venticinque metri, e la serie dopo parte con START come sempre. Si
+  salva in secondi, quanto è durato: è quello che si misura. L'impronta della scheda contiene i metri solo quando ci sono,
+  così le corse partite prima del rilascio si salvano con le loro serie.
+- **Il tracker** di Hyrox e CrossFit scrive «recupero 200 m · corsa lenta», e sopra la casella del recupero di ogni riga
+  «200 m». I giri dell'orologio riconoscono il giro del recupero a distanza dai suoi metri (`WatchLaps.isRecovery`).
+- **«Duplica» e «+ Aggiungi sessione»** copiano anche la riga del recupero: è nella griglia dopo la X della sua sessione, e
+  lo script la conta con lei.
+- **Le parole per il coach** dicono «200 m recovery jogging»; il riassunto conta i metri del recupero nei chilometri.
+
+**Cosa non si fa, apposta.**
+
+- **I minuti del riassunto non si dicono** quando una scheda ha un recupero a distanza: quanto dura una camminata da 200
+  metri la scheda non lo sa, ed è la stessa regola di una serie a distanza senza passo.
+- **Il modo nel tracker resta uno per blocco**, quello della prima sessione con un recupero: il tracker scrive il piano del
+  blocco una volta, sopra alle righe.
+- **La colonna `training_plan_blocks.recovery_mode` resta**, non letta: il codice di prima la legge ancora durante il
+  rilascio. Si toglie con una migrazione nel rilascio dopo (`OPERAZIONI.md`, V179).
+- **La foto di una scheda e i modelli di Hybrx** scrivono il recupero in secondi e senza modo, come prima.
+
+Prove: `ABlockScheduleIsSavedWholeTest` (`theRecoveryIsTimeOrDistance`, `theRecoveryModeIsKeptForRunning` serie per serie,
+«Duplica» con i metri e il modo), `ABlockScheduleAddsUpTest.aRecoveryByDistanceCountsItsMetres` (vista rossa sul
+riassunto di prima), `RunStepsTest.aRecoveryByDistanceTravels`, `AScheduleOfEverySportTest` (la riga sotto ogni sessione
+nelle due pagine), `mobile/tests/intervals.test.mjs` (il recupero a distanza conta i metri, visto rosso sullo script di
+prima); le `*IT` sul banco con la V179, e le catture a 360 di corsa, Hyrox, nuoto e scheda salvata.

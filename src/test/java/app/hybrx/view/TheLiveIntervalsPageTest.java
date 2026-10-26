@@ -23,7 +23,7 @@ class TheLiveIntervalsPageTest {
 
     private static String page() {
         TrainingPlan plan = UniformBlocks.fourByThousand(UUID.randomUUID(), SportType.RUNNING);
-        plan.getBlocks().get(1).recoverBy(app.hybrx.model.TrainingPlanBlock.Recovery.WALKING);
+        app.hybrx.dto.UniformBlocks.recoverBy(plan.getBlocks().get(1), app.hybrx.model.TrainingPlanBlock.Recovery.WALKING);
         RunSteps steps = RunSteps.of(plan).orElseThrow();
         Map<String, Object> model = new HashMap<>();
         model.put("intervals", new LiveIntervals(plan.getId(), plan.getName(), SportType.RUNNING, steps));

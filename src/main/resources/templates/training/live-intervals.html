@@ -153,6 +153,7 @@
             th:attr="data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
                      data-sets=${step.sets()}, data-work=${step.work()}, data-distance=${step.distanceM()},
                      data-duration=${step.durationS()}, data-recovery=${step.recoveryS()},
+                     data-recovery-m=${step.recoveryM()},
                      data-recovery-mode=${step.recovery() == null} ? null : ${step.recovery().name()}"
             th:text="${step.target()}"></li>
     </ol>

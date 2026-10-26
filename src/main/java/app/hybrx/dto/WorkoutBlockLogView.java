@@ -32,13 +32,15 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  */
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-        List<WorkoutBlockRepView> reps, String aiFeedback, app.hybrx.model.TrainingPlanBlock.Recovery recovery) {
+        List<WorkoutBlockRepView> reps, String aiFeedback, app.hybrx.model.TrainingPlanBlock.Recovery recovery,
+        Integer recoveryM) {
 
     /** Senza il commento del coach: le viste costruite prima di «Chiedi al coach» sul blocco, nelle prove. */
     public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
             Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
             List<WorkoutBlockRepView> reps) {
-        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null, null);
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null, null,
+                null);
     }
 
     /** Senza il modo del recupero (V178): un blocco di prima, o di una scheda che non lo dice. */
@@ -46,7 +48,15 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
             Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
             List<WorkoutBlockRepView> reps, String aiFeedback) {
         this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, aiFeedback,
-                null);
+                null, null);
+    }
+
+    /** Con il modo ma senza i metri del recupero (V179): un recupero a tempo. */
+    public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
+            Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
+            List<WorkoutBlockRepView> reps, String aiFeedback, app.hybrx.model.TrainingPlanBlock.Recovery recovery) {
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, aiFeedback,
+                recovery, null);
     }
 
     /** Una casella della riga: cosa misura, e se si scrive o si calcola. */
@@ -191,7 +201,8 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
             return null;
         }
         boolean last = !reps.isEmpty() && reps.get(reps.size() - 1).equals(rep);
-        return new TrainingPlanBlock.SetPlan(distanceM, durationS, target, last ? null : recoveryS);
+        return new TrainingPlanBlock.SetPlan(distanceM, durationS, target, last ? null : recoveryS,
+                last ? null : recoveryM, null);
     }
 
     /**
@@ -299,6 +310,17 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
                 .stripTrailingZeros().toPlainString().replace('.', ',');
     }
 
+    /**
+     * Il recupero della serie sopra la casella: «1:30», o i metri di un recupero a distanza (V179), «200 m». La casella
+     * resta il tempo che il recupero e' durato: e' quello che si misura.
+     */
+    static String plannedRecovery(TrainingPlanBlock.SetPlan plan) {
+        if (plan == null) {
+            return "";
+        }
+        return plan.recoveryM() != null ? plan.recoveryM() + " m" : BlockFields.clock(plan.recoveryS());
+    }
+
     /** Le righe da disegnare, una per ripetuta, con le caselle e il piano della sua serie. */
     public List<Row> rows() {
         List<Column> columns = columns();
@@ -313,8 +335,7 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
                     case TIME -> new Cell(column, plannedTime(rep), BlockFields.clock(rep.timeS()));
                     case PACE -> new Cell(column, pace == null ? "" : BlockFields.clock(pace), paceOf(rep));
                     case DISTANCE -> new Cell(column, "", distanceForInput(rep.distanceM()));
-                    case RECOVERY -> new Cell(column, plan == null ? "" : BlockFields.clock(plan.recoveryS()),
-                            BlockFields.clock(rep.recoveryS()));
+                    case RECOVERY -> new Cell(column, plannedRecovery(plan), BlockFields.clock(rep.recoveryS()));
                 });
             }
             boolean other = !uniform && plan != null && (!Objects.equals(plan.distanceM(), distanceM)

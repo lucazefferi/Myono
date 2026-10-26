@@ -37,16 +37,38 @@ class RunStepsTest {
     }
 
     @Test
-    @DisplayName("ogni serie porta come si recupera nel suo blocco (V165), e l'impronta non cambia")
+    @DisplayName("ogni serie porta come si recupera dopo di lei (V165, della serie dalla V179), e l'impronta non cambia")
     void theRecoveryModeTravels() {
         TrainingPlan plan = UniformBlocks.fourByThousand(ATHLETE, SportType.RUNNING);
         String before = RunSteps.of(plan).orElseThrow().print();
-        plan.getBlocks().get(1).recoverBy(TrainingPlanBlock.Recovery.JOGGING);
+        UniformBlocks.recoverBy(plan.getBlocks().get(1), TrainingPlanBlock.Recovery.JOGGING);
         RunSteps steps = RunSteps.of(plan).orElseThrow();
         assertThat(steps.steps()).extracting(RunSteps.Step::recovery).containsExactly(null,
                 TrainingPlanBlock.Recovery.JOGGING, TrainingPlanBlock.Recovery.JOGGING, TrainingPlanBlock.Recovery.JOGGING,
-                TrainingPlanBlock.Recovery.JOGGING, null);
+                null, null);
         assertThat(steps.print()).as("non sposta dove va un numero").isEqualTo(before);
+    }
+
+    /**
+     * Luca, 26/10: <i>«Il recupero mettilo in una riga a parte del blocco, così si può scegliere se a secondi o a distanza
+     * come per le attività»</i>. I metri del recupero arrivano al passo, e cambiano l'impronta: decidono quando finisce.
+     */
+    @Test
+    @DisplayName("un recupero a distanza arriva al passo con i suoi metri, e l'impronta cambia")
+    void aRecoveryByDistanceTravels() {
+        TrainingPlan plan = UniformBlocks.fourByThousand(ATHLETE, SportType.RUNNING);
+        String before = RunSteps.of(plan).orElseThrow().print();
+        TrainingPlanBlock work = plan.getBlocks().get(1);
+        work.update(work.getKind(), work.getMeasure(), null, java.util.List.of(
+                new TrainingPlanBlock.SetPlan(1000, null, "4:38/km", null, 200, TrainingPlanBlock.Recovery.JOGGING),
+                new TrainingPlanBlock.SetPlan(1000, null, "4:38/km", null, 200, TrainingPlanBlock.Recovery.JOGGING),
+                new TrainingPlanBlock.SetPlan(1000, null, "4:38/km", null, 200, TrainingPlanBlock.Recovery.JOGGING),
+                new TrainingPlanBlock.SetPlan(1000, null, "4:38/km", null, null, null)), UUID::randomUUID);
+        RunSteps steps = RunSteps.of(plan).orElseThrow();
+        assertThat(steps.steps()).extracting(RunSteps.Step::recoveryM).containsExactly(null, 200, 200, 200, null, null);
+        assertThat(steps.steps()).extracting(RunSteps.Step::recoveryS).containsOnlyNulls();
+        assertThat(steps.steps().get(1).recovers()).isTrue();
+        assertThat(steps.print()).as("i metri decidono quando finisce il recupero").isNotEqualTo(before);
     }
 
     @Test

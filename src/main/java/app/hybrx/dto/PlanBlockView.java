@@ -9,33 +9,42 @@ import app.hybrx.model.TrainingPlanBlock;
 
 /**
  * Un blocco di una scheda a blocchi, come la pagina lo legge e lo riscrive nei campi (V149, DA-FARE §37 L1): il tipo, il
- * modo delle serie ({@code mode}, le pastiglie «Distanza | Tempo»), la stazione di Hyrox, le serie (V157) e come si fa il
- * recupero (V165).
+ * modo delle serie ({@code mode}, le pastiglie «Distanza | Tempo»), la stazione di Hyrox, le serie (V157), ognuna con il
+ * suo recupero e come si fa, e la misura dei recuperi ({@code recoveryMeasure}, «Il recupero si misura a», V179).
  *
  * <p>I numeri come sono salvati - metri e secondi - e le forme per i campi accanto, scritte come si leggono («1000»,
  * «45:00», «1:30»), perche' salvare senza toccare niente non cambi niente: la regola del carico con la virgola, sui
  * blocchi.
  */
 public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode,
-        HyroxStation station, List<SetView> sets, TrainingPlanBlock.Recovery recovery) {
+        HyroxStation station, List<SetView> sets, TrainingPlanBlock.Measure recoveryMeasure) {
 
-    /** Un blocco senza il modo del recupero (V165): ogni sport tranne corsa e trail, e le schede di prima. */
+    /** Un blocco con i recuperi a tempo: le schede di prima della V179, e le prove. */
     public PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode, HyroxStation station,
             List<SetView> sets) {
-        this(id, kind, mode, station, sets, null);
+        this(id, kind, mode, station, sets, TrainingPlanBlock.Measure.TIME);
     }
 
-    /** Una serie del blocco: i metri o i secondi, il passo, il recupero dopo. */
-    public record SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
+    /**
+     * Una serie del blocco: i metri o i secondi, il passo, e il recupero dopo - i secondi o i metri (V179) - con come si
+     * fa.
+     */
+    public record SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS, Integer recoveryM,
+            TrainingPlanBlock.Recovery recoveryMode) {
+
+        /** Una serie con il recupero a tempo e senza il modo. */
+        public SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
+            this(distanceM, durationS, target, recoveryS, null, null);
+        }
 
         /** La misura come si scrive nella sua colonna: «1000» metri, «3:00». */
         public String amountForInput() {
             return distanceM != null ? String.valueOf(distanceM) : BlockFields.clock(durationS);
         }
 
-        /** Il recupero come si scrive: «1:30», «0:45». */
+        /** Il recupero come si scrive nella sua riga: «1:30», «0:45», o i metri, «200». */
         public String recoveryForInput() {
-            return BlockFields.clock(recoveryS);
+            return recoveryM != null ? String.valueOf(recoveryM) : BlockFields.clock(recoveryS);
         }
     }
 

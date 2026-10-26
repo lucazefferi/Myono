@@ -18362,8 +18362,9 @@ h2.home-heading {
   font-size: 20px;
   font-weight: 700;
 }
-/* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», la griglia delle serie della palestra
-   - il numero, tre scatole e la X nella colonna da 44 - e «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
+/* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
+   serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
+   «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
 .plan-block-fields { margin-top: 6px; }
 .plan-block-fields .plan-block-measure { margin: 2px 0 12px; padding: 0; border: 0; }
 /* Le pastiglie sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate. */
@@ -18381,11 +18382,67 @@ h2.home-heading {
    righe sotto non scivolano di un posto nella griglia. */
 .plan-block-fields .plan-set-x:disabled { visibility: hidden; }
 .plan-block-target { display: block; margin-top: 12px; }
+/* Il recupero in una riga sua sotto ogni serie (26/10, DA-FARE §46, mock B scelto da Luca): le pastiglie «Il recupero si
+   misura a» in un riquadro col filo bianco, e nella griglia la riga «REC» tratteggiata, piu' bassa delle scatole della
+   serie: il valore nella colonna dei metri, come si recupera nelle due colonne dopo. Il bianco e' quello del Recupero, il
+   tono dei blocchi che lo erano (fisso in ogni tavolozza); il filo e il fondo leggero lo prendono dal testo, che nel tema
+   chiaro e' scuro. */
+.plan-block-fields .plan-rec-measure {
+  margin: 0 0 4px;
+  padding: 10px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.plan-rec-legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* Il numero della serie e «REC» aprono sempre una riga: senza la tendina del modo (gli sport che non lo dicono) il numero
+   della serie dopo finirebbe nella colonna lasciata vuota. */
+.plan-block-fields .plan-set-grid .session-row-n,
+.plan-block-fields .plan-set-grid .plan-rec-n { grid-column: 1; }
+.plan-block-fields .plan-rec-n {
+  align-self: center;
+  font-family: var(--cond);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink);
+  opacity: .75;
+}
+.plan-block-fields .plan-set-grid input.session-box.plan-rec-box {
+  min-height: 40px;
+  height: 40px;
+  font-size: 18px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.plan-block-fields .plan-set-grid input.session-box.plan-rec-box::placeholder { opacity: .55; }
+.plan-block-fields .plan-set-grid select.plan-rec-mode {
+  grid-column: span 2;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 10px;
+  font-size: 16px;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+}
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station,
 .plan-block-recovery { display: none; }
-/* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox. */
+/* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox;
+   dalla V179 e' la tendina della riga di recupero di ogni serie. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,
 .plan-blocks[data-sport="TRAIL"] .plan-block-recovery,
 .plan-blocks[data-sport="HYROX"] .plan-block-recovery,

@@ -164,7 +164,7 @@ public class WatchLaps {
                 ActivityLap lap = laps.get(found);
                 next = found + 1;
                 Integer recovery = null;
-                if (plan.recoveryS() != null && next < laps.size() && isRecovery(block, reps.get(r), laps.get(next))) {
+                if (plan.recovers() && next < laps.size() && isRecovery(block, reps.get(r), laps.get(next))) {
                     recovery = seconds(laps.get(next));
                     next++;
                 }
@@ -205,12 +205,21 @@ public class WatchLaps {
 
     /**
      * Il giro dopo una ripetuta e' il recupero quando non e' un'altra ripetuta, o quando dura quanto il recupero della
-     * serie: nel fartlek tratti e recuperi durano due minuti tutti e due, e li separa il passo.
+     * serie: nel fartlek tratti e recuperi durano due minuti tutti e due, e li separa il passo. Un recupero a distanza
+     * (V179) si confronta con i metri del giro.
      */
     private static boolean isRecovery(WorkoutBlockLogView block, WorkoutBlockRepView rep, ActivityLap lap) {
-        int planned = block.planOf(rep).recoveryS();
+        TrainingPlanBlock.SetPlan plan = block.planOf(rep);
+        if (!fits(block, rep, lap)) {
+            return true;
+        }
+        if (plan.recoveryS() == null) {
+            return lap.distanceMeters() != null
+                    && Math.abs(lap.distanceMeters() - plan.recoveryM()) <= plan.recoveryM() * DISTANCE_TOLERANCE;
+        }
+        int planned = plan.recoveryS();
         double tolerance = Math.max(DURATION_TOLERANCE_LEAST_S, planned * DURATION_TOLERANCE);
-        return !fits(block, rep, lap) || Math.abs(lap.elapsedSeconds() - planned) <= tolerance;
+        return Math.abs(lap.elapsedSeconds() - planned) <= tolerance;
     }
 
     private static int seconds(ActivityLap lap) {

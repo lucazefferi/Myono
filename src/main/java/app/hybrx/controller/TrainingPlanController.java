@@ -757,12 +757,13 @@ public class TrainingPlanController {
                 row.setKind(block.kind().name());
                 row.setMeasure(block.mode().name());
                 row.setStation(block.station() == null ? null : block.station().name());
-                row.setRecovery(block.recovery() == null ? null : block.recovery().name());
+                row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
                 for (app.hybrx.dto.PlanBlockView.SetView set : block.sets()) {
                     app.hybrx.dto.PlanBlocksForm.SetRow typedSet = new app.hybrx.dto.PlanBlocksForm.SetRow();
                     typedSet.setAmount(set.amountForInput());
                     typedSet.setTarget(set.target());
                     typedSet.setRecovery(set.recoveryForInput());
+                    typedSet.setRecoveryMode(set.recoveryMode() == null ? null : set.recoveryMode().name());
                     row.getSets().add(typedSet);
                 }
                 typed.getBlocks().add(row);

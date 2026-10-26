@@ -5964,7 +5964,10 @@ window.hybrxSchermoAcceso = (function () {
  *
  * E su tutte e due le pagine, la scheda salvata compresa: le pastiglie «Distanza | Tempo» cambiano l'intestazione della
  * prima colonna e svuotano le misure scritte - «1000» metri come tempo sarebbero mille minuti. Si ascolta in cattura, cosi'
- * la scheda salvata, che si salva da sola al cambio, manda le caselle gia' vuote.
+ * la scheda salvata, che si salva da sola al cambio, manda le caselle gia' vuote. Lo stesso le pastiglie «Il recupero si
+ * misura a» (V179) con le righe di recupero: svuotate, e la parola dentro alla casella vuota dice «secondi» o «metri».
+ * La riga di recupero sta nella griglia dopo la X della sua serie: per lo script e' parte della serie, e si copia e si
+ * toglie con lei.
  *
  * Dal 26/10 (Luca: «seleziono i primi blocchi lavoro+recupero e duplico 3 volte»), sempre su tutte e due: il tipo scelto
  * passa alla carta (data-block-kind), che ne prende il colore; la spunta di un blocco non salva niente - sulla scheda
@@ -6016,7 +6019,7 @@ window.hybrxSchermoAcceso = (function () {
       row.querySelectorAll('[data-block-field]').forEach(function (field) {
         var name = field.getAttribute('data-block-field');
         field.name = base + name;
-        if (name === 'kind' || name === 'measure') return;
+        if (name === 'kind' || name === 'measure' || name === 'recoveryMeasure') return;
         var label = field.closest('.planned-field') && field.closest('.planned-field').querySelector('label');
         field.id = name + '-' + index;
         if (label) label.htmlFor = field.id;
@@ -6098,6 +6101,21 @@ window.hybrxSchermoAcceso = (function () {
     fields.querySelectorAll('[data-set-field="amount"]').forEach(function (box) {
       box.value = '';
       box.setAttribute('aria-label', label);
+    });
+  }, true);
+
+  // «Il recupero si misura a»: i recuperi scritti se ne vanno - «90» secondi come metri sarebbero un'altra cosa -, e la
+  // parola nella casella vuota dice l'unita'.
+  document.addEventListener('change', function (event) {
+    var pill = event.target;
+    if (!pill.matches || !pill.matches('[data-block-field="recoveryMeasure"]') || !pill.checked) return;
+    var fields = pill.closest('.plan-block-fields');
+    var pills = pill.closest('.plan-rec-measure');
+    if (!fields || !pills) return;
+    var word = pills.getAttribute(pill.value === 'DISTANCE' ? 'data-distance-placeholder' : 'data-time-placeholder');
+    fields.querySelectorAll('[data-set-field="recovery"]').forEach(function (box) {
+      box.value = '';
+      box.placeholder = word || '';
     });
   }, true);
 

@@ -112,7 +112,10 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "health_daily_steps.provider", "il @Pattern di HealthStepsUpload",
             "health_sleep_nights.provider", "il @Pattern di HealthSleepUpload",
             "user_photos.content_type", "ProfilePhotoService.STORED_TYPE",
-            "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse");
+            "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse",
+            // V179: il modo del recupero e' di ogni serie (training_plan_block_sets.recovery_mode), e questa colonna non la
+            // scrive piu' nessuno; resta per il codice di prima durante il rilascio, e si toglie con la migrazione dopo.
+            "training_plan_blocks.recovery_mode", "nessuno dalla V179: si toglie nel rilascio dopo");
 
     @Autowired
     private JdbcTemplate jdbc;

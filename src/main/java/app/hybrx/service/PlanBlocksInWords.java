@@ -94,14 +94,21 @@ final class PlanBlocksInWords {
         return set.durationS() != null ? BlockFields.clock(set.durationS()) : "";
     }
 
-    /** Il passo e il recupero di una serie, quando contano: « at 4:30/km, 90 s recovery». */
+    /**
+     * Il passo e il recupero di una serie, quando contano: « at 4:30/km, 90 s recovery», o a distanza e con il modo
+     * (V179): «, 200 m recovery jogging».
+     */
     private static String tail(PlanBlockView.SetView set, boolean withRecovery) {
         StringBuilder words = new StringBuilder();
         if (set.target() != null && !set.target().isBlank()) {
             words.append(" at ").append(set.target().strip());
         }
-        if (withRecovery && set.recoveryS() != null) {
-            words.append(", ").append(set.recoveryS()).append(" s recovery");
+        if (withRecovery && (set.recoveryS() != null || set.recoveryM() != null)) {
+            words.append(", ").append(set.recoveryS() != null ? set.recoveryS() + " s" : set.recoveryM() + " m")
+                    .append(" recovery");
+            if (set.recoveryMode() != null) {
+                words.append(' ').append(set.recoveryMode().name().toLowerCase(Locale.ROOT));
+            }
         }
         return words.toString();
     }

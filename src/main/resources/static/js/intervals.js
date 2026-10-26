@@ -9,6 +9,11 @@
  * ('between'); finite ('done'). Una serie finisce da sola al suo bersaglio - i metri del GPS o il tempo - o con FINE; la
  * serie dopo parte con START (Luca, 12/10: «Come i mock»). L'ultima serie non finisce da sola: la chiude STOP.
  *
+ * IL RECUPERO A TEMPO O A DISTANZA (V179, DA-FARE §46; Luca, 26/10: «così si può scegliere se a secondi o a distanza come
+ * per le attività»): a tempo l'anello si svuota con i secondi, a distanza con i metri del GPS contati dalla fine della
+ * serie (recStartM). Tutti e due finiscono con START, e il bip-bip arriva poco prima: cinque secondi, o venticinque metri.
+ * Il recupero si salva sempre in secondi, quanto e' durato davvero: e' quello che si misura.
+ *
  * LA POSIZIONE NON LASCIA IL TELEFONO (Luca, 10/10): le coordinate stanno nel nucleo finche' servono al tratto dopo. Nella
  * copia sul telefono e nel salvataggio solo numeri: i metri, i tempi, i recuperi.
  *
@@ -30,8 +35,8 @@
 
   /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione. */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'planId', 'planPrint', 'sport', 'phase', 'index', 'startedAt',
-    'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'lastSeen', 'results', 'undo', 'phoneSeq',
-    'phoneGps'];
+    'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'recStartM', 'lastSeen', 'results', 'undo',
+    'phoneSeq', 'phoneGps'];
 
   /** Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.IntervalsBody). */
   var SAVE_KEYS = ['key', 'planId', 'planPrint', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters',
@@ -43,6 +48,9 @@
   /** Cinque secondi prima della fine del recupero, il bip-bip (mock 2c: «A -5 s bip-bip»). */
   var WARN_BEFORE_MS = 5000;
 
+  /** Venticinque metri prima della fine di un recupero a distanza: i cinque secondi di una corsa lenta, o poco piu'. */
+  var WARN_BEFORE_M = 25;
+
   /** I limiti delle colonne di una ripetuta (V154): i secondi di una serie, e del recupero. */
   var LONGEST_STEP_S = 36000;
   var LONGEST_RECOVERY_S = 3600;
@@ -51,7 +59,7 @@
   function fresh(owner, plan) {
     return { v: 1, owner: owner, tab: null, key: null, planId: plan.planId, planPrint: plan.planPrint,
       sport: plan.sport, phase: 'ready', index: 0, startedAt: 0, stoppedAt: 0, meters: 0, stepStartMs: 0, stepStartM: 0,
-      recStartMs: 0, lastSeen: 0, results: [], undo: null };
+      recStartMs: 0, recStartM: 0, lastSeen: 0, results: [], undo: null };
   }
 
   /** Se la serie in corso e' l'ultima: non finisce da sola, la chiude STOP (mock 2e). */
@@ -114,8 +122,9 @@
     // gira, e una 3:00 riaccesa a 3:40 valeva 3:40, con il recupero partito da li' (scan del lotto 2).
     var end = step.durationS > 0 ? Math.min(now, s.stepStartMs + step.durationS * 1000) : now;
     s.results[s.index] = resultOf(s, step, end) || { t: 1, m: null, r: null };
-    s.phase = step.recoveryS > 0 ? 'recovery' : 'between';
+    s.phase = step.recoveryS > 0 || step.recoveryM > 0 ? 'recovery' : 'between';
     s.recStartMs = end;
+    s.recStartM = s.meters;
   }
 
   /** START dopo il recupero o l'attesa: il recupero quanto e' durato davvero, e la serie dopo. */
@@ -130,6 +139,11 @@
   /** Quanto manca alla fine del recupero, in millisecondi; sotto zero, quanto e' andato oltre. */
   function recoveryLeftMs(s, step, now) {
     return (step.recoveryS || 0) * 1000 - (now - s.recStartMs);
+  }
+
+  /** Quanti metri mancano alla fine di un recupero a distanza; sotto zero, quanti in piu'. */
+  function recoveryLeftM(s, step) {
+    return (step.recoveryM || 0) - Math.max(0, s.meters - (s.recStartM || 0));
   }
 
   /**
@@ -287,9 +301,10 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { fresh: fresh, progress: progress, elapsedMs: elapsedMs, begin: begin, endStep: endStep,
-      next: next, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs, saveBody: saveBody,
-      draftOf: draftOf, readDraft: readDraft, resume: resume, measureText: measureText, shortClock: shortClock,
-      DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, WARN_BEFORE_MS: WARN_BEFORE_MS };
+      next: next, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
+      recoveryLeftM: recoveryLeftM, saveBody: saveBody, draftOf: draftOf, readDraft: readDraft, resume: resume,
+      measureText: measureText, shortClock: shortClock, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS,
+      WARN_BEFORE_MS: WARN_BEFORE_MS, WARN_BEFORE_M: WARN_BEFORE_M };
     return;
   }
 
@@ -338,7 +353,7 @@
       set: number(item.getAttribute('data-set')), sets: number(item.getAttribute('data-sets')),
       work: number(item.getAttribute('data-work')) || 0, distanceM: number(item.getAttribute('data-distance')),
       durationS: number(item.getAttribute('data-duration')), recoveryS: number(item.getAttribute('data-recovery')),
-      recoveryMode: item.getAttribute('data-recovery-mode'),
+      recoveryM: number(item.getAttribute('data-recovery-m')), recoveryMode: item.getAttribute('data-recovery-mode'),
       target: item.textContent.trim() || null };
   });
   var workCount = steps.filter(function (step) { return step.work > 0; }).length;
@@ -990,12 +1005,21 @@
 
     var paceText;
     if (s.phase === 'recovery') {
-      // Il recupero (mock 2c): l'anello arancione che si svuota, la ripetuta appena fatta e la prossima.
-      var left = recoveryLeftMs(s, step, now);
-      ui.value.textContent = left >= 0 ? shortClock(left + 999) : '+' + shortClock(-left);
-      ui.unit.textContent = '';
-      ui.label.textContent = say('recoveryOf', [shortClock(step.recoveryS * 1000)]);
-      ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - Math.max(0, left) / (step.recoveryS * 1000))));
+      // Il recupero (mock 2c): l'anello arancione che si svuota, la ripetuta appena fatta e la prossima. A distanza
+      // (V179) si svuota con i metri, e la cifra e' quanti ne mancano.
+      var byMetres = !(step.recoveryS > 0) && step.recoveryM > 0;
+      var left = byMetres ? recoveryLeftM(s, step) : recoveryLeftMs(s, step, now);
+      if (byMetres) {
+        ui.value.textContent = (left >= 0 ? '' : '+') + String(Math.round(Math.abs(left)));
+        ui.unit.textContent = 'm';
+        ui.label.textContent = say('recoveryOf', [step.recoveryM + ' m']);
+        ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - Math.max(0, left) / step.recoveryM)));
+      } else {
+        ui.value.textContent = left >= 0 ? shortClock(left + 999) : '+' + shortClock(-left);
+        ui.unit.textContent = '';
+        ui.label.textContent = say('recoveryOf', [shortClock(step.recoveryS * 1000)]);
+        ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - Math.max(0, left) / (step.recoveryS * 1000))));
+      }
       var result = s.results[s.index];
       ui.recLast.textContent = !result ? '' : (step.work > 0 && step.distanceM > 0
         ? say('recLast', [String(step.work), measureText(step, language), shortClock(result.t * 1000)])
@@ -1004,7 +1028,7 @@
       ui.recNext.textContent = !upcoming ? '' : (upcoming.work > 0
         ? say('recNext', [String(upcoming.work), String(workCount)])
         : (upcoming.kind === 'COOLDOWN' ? t.recNextCooldown : t.recNextBlock) || '');
-      if (left <= WARN_BEFORE_MS && left > 0 && warnedFor !== s.index) {
+      if (left <= (byMetres ? WARN_BEFORE_M : WARN_BEFORE_MS) && left > 0 && warnedFor !== s.index) {
         warnedFor = s.index;
         signal(2);
       }
