@@ -133,14 +133,15 @@
                 <!--/*
                   Il foglio: com'e' andata, e - piegata sotto - la gara stessa.
 
-                  DUE MODULI FRATELLI e non annidati: un <form> dentro a un altro <form> il browser
-                  lo butta via, e quello che ci sta dentro finisce attaccato a quello che resta.
-                  Sono anche due domande diverse - il risultato si scrive spesso, la data si
-                  corregge quasi mai - quindi una e' aperta e l'altra e' una piega.
+                  UN MODULO SOLO E UN SALVA SOLO dal 26/10 (Luca: «Fallo», come il foglio di «Gare, eventi
+                  e obiettivi», dai mock la A): il risultato aperto, perche' qui e' la domanda, e la data
+                  nella piega, perche' si corregge quasi mai; il modulo va alla correzione della gara con
+                  withResult, che scrive la data e poi il risultato. Erano due moduli con due salva, e quello
+                  della piega stava sotto al salva del risultato. «Elimina la gara» e' un modulo suo, fratello
+                  e non dentro: un <form> dentro a un altro <form> il browser lo butta via.
 
-                  IL SALVA IN FONDO manda il modulo del risultato PER ATTRIBUTO, dalla barra ferma
-                  del check-up: e' fuori dal modulo perche' la barra sta sotto al corpo che scorre,
-                  ed e' la stessa forma con cui il check-up manda il suo.
+                  IL SALVA IN FONDO manda il modulo PER ATTRIBUTO, dalla barra ferma del check-up: e' fuori
+                  dal modulo perche' la barra sta sotto al corpo che scorre.
                 */-->
                 <!--/* Aperto dal server quando l'indirizzo lo chiede (openSheet): senza script e' un
                      pannello sotto la riga, la X e' un collegamento alla pagina senza ?risultato, e lo
@@ -172,19 +173,20 @@
                                th:text="#{${raceError}}">Something needs changing.</p>
                             <form th:id="${foglio} + '-res'" method="post"
                                   class="manual-entry-form"
-                                  th:action="@{'/events/' + ${race.id()} + '/result'}"
-                                  data-result-form>
+                                  th:action="@{'/events/' + ${race.id()}}"
+                                  data-result-form data-event-form>
                                 <!--/* Da quale pagina si sta scrivendo: si torna qui. Un valore
                                      noto e non un indirizzo - il server traduce - perche' un
                                      indirizzo che arriva dal modulo e' un redirect aperto. */-->
                                 <input type="hidden" name="from" value="storico">
                                 <input type="hidden" name="p" th:value="${page}">
+                                <input type="hidden" name="withResult" value="1">
                                 <th:block th:replace="~{fragments/athlete-events :: resultFields(
-                                        ${race}, ${done}, 'note')}"></th:block>
+                                        ${race}, ${done}, 'resultNote')}"></th:block>
+                                <th:block th:replace="~{fragments/athlete-events :: eventEdit(${race})}"></th:block>
                             </form>
 
-                            <th:block th:replace="~{fragments/athlete-events :: eventEdit(
-                                    ${race}, 'storico')}"></th:block>
+                            <th:block th:replace="~{fragments/athlete-events :: eventDrop(${race}, 'storico')}"></th:block>
                         </div>
 
                         <div class="checkin-save-row">
@@ -193,7 +195,7 @@
                                              data-saving-label=#{records.saving}"
                                     data-sheet-save>
                                 <span data-sheet-save-label
-                                      th:text="#{result.submit}">Save how it went</span>
+                                      th:text="#{event.save.all}">Save</span>
                                 <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                             </button>
                         </div>

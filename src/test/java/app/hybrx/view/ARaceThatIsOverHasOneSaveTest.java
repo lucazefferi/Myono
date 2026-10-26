@@ -119,4 +119,53 @@ class ARaceThatIsOverHasOneSaveTest {
         assertThat(js.substring(toggle, js.indexOf("}, true);", toggle)))
                 .contains("[data-result-asked]").contains("segno.disabled = false;");
     }
+
+    /**
+     * Lo storico come «Gare, eventi e obiettivi» (26/10, Luca: «Fallo»): il foglio di una gara corsa aveva due moduli, il
+     * risultato con il salva in fondo e la correzione nella piega con «Salva» suo. Ora un modulo solo verso la correzione,
+     * con il risultato aperto (lo storico chiede quello) e la data nella piega; «Elimina la gara» resta un modulo suo,
+     * fratello e non dentro.
+     */
+    @Test
+    @DisplayName("lo storico: un modulo solo e un «Salva» nel foglio di una gara, «Elimina» fuori dal modulo")
+    void theStoricoSheetHasOneSave() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        String page = storico.render(storico.get("/storico/gare", Map.of()));
+        String sheet = TemplatePages.element(page, "id=\"race-" + verona.getId() + "\"");
+        String form = TemplatePages.element(sheet, "id=\"race-" + verona.getId() + "-res\"");
+
+        assertThat(form).contains("action=\"/events/" + verona.getId() + "\"").contains("name=\"withResult\" value=\"1\"")
+                .contains("name=\"hours\"").contains("name=\"resultNote\"").contains("name=\"eventOn\"")
+                .contains("name=\"title\"").contains("name=\"from\" value=\"storico\"")
+                .as("niente modulo dentro al modulo").doesNotContain("/delete");
+        assertThat(form.split("<form", -1).length - 1).isEqualTo(1);
+        assertThat(sheet.split("<form", -1).length - 1).as("il modulo e «Elimina la gara»").isEqualTo(2);
+        assertThat(sheet.split("type=\"submit\"", -1).length - 1).as("«Salva» ed «Elimina la gara»").isEqualTo(2);
+        assertThat(TemplatePages.element(sheet, "data-sheet-save")).contains(">Salva<")
+                .contains("form=\"race-" + verona.getId() + "-res\"");
+    }
+
+    @Test
+    @DisplayName("lo storico: il salva scrive la data e com'è andata; un tempo illeggibile torna al foglio di quella gara")
+    void theStoricoSaveWritesBoth() {
+        HistoryPages.Storico storico = new HistoryPages.Storico();
+        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        AthleteResult before = storico.resultOf(verona, 6420, new BigDecimal("21100.0"));
+        List<String> form = new java.util.ArrayList<>(List.of(edit(verona, "Mezza di Verona 2026", true, "1")));
+        form.addAll(List.of("p", "0"));
+        form.set(form.indexOf("programma"), "storico");
+
+        BodyPages.Answer sent = storico.post("/events/" + verona.getId(), form.toArray(String[]::new));
+        assertThat(verona.getTitle()).isEqualTo("Mezza di Verona 2026");
+        verify(before).record(6480, new BigDecimal("21100.0"), (short) 150, null, "caldo");
+        assertThat(sent.redirect()).startsWith("/storico/gare");
+
+        AthleteEvent ferrara = storico.race("Mezza di Ferrara", 3);
+        List<String> bad = new java.util.ArrayList<>(List.of(edit(ferrara, "Mezza di Ferrara", true, "5.0")));
+        bad.set(bad.indexOf("programma"), "storico");
+        BodyPages.Answer refused = storico.post("/events/" + ferrara.getId(), bad.toArray(String[]::new));
+        assertThat(refused.redirect()).as("riapre il foglio di quella gara").startsWith("/storico/gare?risultato=" + ferrara.getId());
+        assertThat(refused.flash()).containsKey("resultTyped");
+    }
 }

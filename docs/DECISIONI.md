@@ -37931,6 +37931,17 @@ modulo del risultato al suo segno; `AFormSendsWhatItsHandlerReadsTest` segue i c
 senza `withResult` (la piega della correzione nello storico) non partono e non servono. Nel browser a 360: la piega arriva chiusa con il segno spento, aperta lo riaccende,
 1:39:12 e «Salva» lo scrive sulla riga della gara.
 
+**Lo stesso sullo storico**, la sera (Luca, alla domanda per chiudere il giro: *«Fallo»*). Il foglio di una gara corsa in
+`/storico/gare` aveva due moduli: il risultato con «Salva com'è andata» in fondo, e la correzione nella piega «Modifica»
+con un «Salva le modifiche» suo, più «Elimina la gara». Ora un modulo solo verso la correzione, con `withResult` sempre
+(lì il risultato è la domanda aperta) e la gara nella piega; la piega `athlete-events :: eventEdit` è diventata solo campi,
+e «Elimina la gara» un modulo fratello dopo di lei, perché un modulo dentro a un modulo il browser lo butta via. Un tempo
+illeggibile torna al foglio di quella gara (prima la correzione tornava all'elenco). **Lasciato com'è**: nella piega chiusa
+la data e il nome hanno i loro vincoli, che con un valore del server sono validi; con lo script la validazione riapre la
+piega, senza script un nome di prima che non passasse più la forma fermerebbe il salva. Prove:
+`ARaceThatIsOverHasOneSaveTest` (lo storico, viste rosse con i due moduli), `AStoricoRefusalLandsInItsSheetTest` spostata
+sul modulo nuovo; nel browser a 360, 1:52:10 scritto e salvato con «Salva», e la riga lo dice.
+
 ## 2026-10-26 (8) — La carta in esecuzione e la parte alta della scheda, più compatte
 
 Luca, il 26/10, con due catture. Sulla carta di un esercizio in esecuzione, cerchiando «Come si esegue» e sotto

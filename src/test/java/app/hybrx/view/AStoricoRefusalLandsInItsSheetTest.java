@@ -124,7 +124,8 @@ class AStoricoRefusalLandsInItsSheetTest {
         }
         String page = storico.render(storico.get("/storico/gare", "p", "1", "risultato", last.getId().toString()));
 
-        HistoryPages.Form form = HistoryPages.Form.around(page, "/events/" + last.getId() + "/result")
+        // Dal 26/10 il foglio ha un modulo solo, verso la correzione della gara, che porta anche il risultato.
+        HistoryPages.Form form = HistoryPages.Form.around(page, "action=\"/events/" + last.getId() + "\"")
                 .typing("hours", "1").typing("minutes", "47").typing("seconds", "0");
         BodyPages.Answer saved = storico.post(form);
 

@@ -1931,6 +1931,9 @@ informativo senza vendor lock-in.
 > del risultato che non si legge non salva niente, e il foglio torna con la piega aperta, la frase e i valori come
 > scritti. Prima i bottoni erano due, e il tempo scritto con quello in fondo non si salvava (`docs/DECISIONI.md`,
 > 2026-10-26 (7)).
+> **Lo stesso sullo storico** (26/10, la sera): nel foglio di una gara corsa `/storico/gare` il risultato è aperto e la
+> gara è nella piega «Modifica», in un modulo solo, con un «Salva» solo; «Elimina la gara» resta sotto, fuori dal modulo.
+> Prima la piega aveva un «Salva le modifiche» suo, sotto al salva del risultato.
 >
 > **[v4.281] (2026-10-25)** **«Stile di vita e orari»: le ore e il pennello sono due selettori a due voci** («Che ore guardi»,
 > «Cosa colori»), e **«Salva orari» è la barra fluttuante in basso** con «Annulla», che compare dopo una modifica; non c'è più

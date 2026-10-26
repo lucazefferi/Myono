@@ -183,7 +183,9 @@ public class AthleteEventController {
      * resultInTheSheet): precompilati com'erano, cambiare il nome della gara avrebbe scritto come risultato la corsa
      * dell'orologio che l'atleta non ha guardato. La nota del risultato si chiama {@code resultNote}, perché la data
      * ha la sua {@code note}. <b>Un risultato illeggibile non scrive niente</b>, nemmeno la data: si guarda prima, e il
-     * foglio torna aperto con la piega, la frase e i valori come scritti.
+     * foglio torna aperto con la piega, la frase e i valori come scritti. <b>Lo stesso sullo storico</b> (26/10, Luca:
+     * «Fallo»): il foglio di una gara corsa manda qui il risultato, sempre ({@code withResult}, perche' li' e' la domanda
+     * aperta), e la data dalla sua piega; il rifiuto torna al foglio di quella gara.
      */
     @PostMapping("/events/{eventId}")
     public String edit(@PathVariable UUID eventId,
@@ -222,7 +224,9 @@ public class AthleteEventController {
             redirect.addFlashAttribute("resultTyped",
                     new RaceResultForm.Refused(eventId, "result.error.shape", result.forTheFlash()));
             redirect.addFlashAttribute("eventEditing", eventId);
-            return backTo("dashboard".equals(from) ? "programma" : from, page);
+            // Dallo storico il foglio di quella gara, che dal 26/10 manda anche il risultato da qui.
+            return "storico".equals(from) ? "redirect:" + raceSheet(eventId, page)
+                    : backTo("dashboard".equals(from) ? "programma" : from, page);
         }
         UUID userId = currentUser.get().id();
         var changed = events.change(userId, eventId, eventOn,

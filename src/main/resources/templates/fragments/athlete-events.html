@@ -394,9 +394,15 @@
 
      `card-fold` e il segno della piega perche' adesso si vede anche CHIUSA. Sulla riga delle gare
      ci arriva gia' aperta - la apre "Modifica", ed e' l'unico modo in cui ci si arriva - ma nel
-     foglio dello storico e' il secondo dei due moduli, quello che si tocca di rado, e una piega
-     chiusa senza il segno di tutte le altre e' un triangolino di sistema in mezzo alle nostre. */-->
-<details th:fragment="eventEdit(event, from)" class="event-edit card-fold"
+     foglio dello storico e' la parte che si tocca di rado, e una piega chiusa senza il segno di tutte
+     le altre e' un triangolino di sistema in mezzo alle nostre.
+
+     SOLO I CAMPI, dal 26/10 (Luca: «Fallo», un salva solo come in «Gare, eventi e obiettivi»): stanno nel
+     modulo del foglio, insieme al risultato, e il «Salva» in fondo manda tutto. Erano un modulo suo con
+     un «Salva» suo, sotto al salva del risultato. «Elimina la gara» e' un modulo, quindi sta fuori, dopo
+     il modulo del foglio (eventDrop): un modulo dentro a un modulo il browser lo butta via. */-->
+<details th:fragment="eventEdit(event)" class="event-edit card-fold"
+         th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}"
          th:attr="open=${eventEditing != null and eventEditing.toString() == event.id().toString()}
                   ? 'open' : null">
                     <summary>
@@ -404,14 +410,6 @@
                         <span class="session-detail-mark" aria-hidden="true"></span>
                     </summary>
 
-                    <form th:action="@{'/events/' + ${event.id()}}" method="post"
-                          class="manual-entry-form" data-event-form
-                          th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}">
-                        <!--/* Da quale pagina si sta correggendo: si torna qui. Un valore noto e non
-                             un indirizzo, che sarebbe un redirect aperto. Sullo storico anche la pagina
-                             dell'elenco (taglio 8, E5). */-->
-                        <input type="hidden" name="from" th:value="${from}">
-                        <input type="hidden" name="p" th:if="${from == 'storico'}" th:value="${page}">
                         <label th:for="'edit-day-' + ${event.id()}"
                                th:text="#{event.field.day}">The day</label>
                         <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
@@ -482,12 +480,6 @@
                         <textarea name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"
                                   th:id="'edit-note-' + ${event.id()}"
                                   th:text="${event.note()}"></textarea>
-
-                        <button class="btn btn-secondary" type="submit"
-                                th:text="#{event.save}">Save</button>
-                    </form>
-
-                    <th:block th:replace="~{fragments/athlete-events :: eventDrop(${event}, ${from})}"></th:block>
                 </details>
 
 <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data tolta per sbaglio si riscrive a mano, ma
