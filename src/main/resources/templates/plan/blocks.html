@@ -91,10 +91,21 @@
 
         <section class="plan-read" id="plan-read">
             <div class="plan-exercise-list-head">
-                <h2 th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}">
-                    <th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block>
-                    <span th:text="#{plan.blocks.title}">Blocchi</span>
-                </h2>
+                <!--/* «Tocca un tipo o un numero per cambiarlo» nel «?» accanto a «Blocchi» (26/10, Luca: com'e' gia' la
+                     palestra, la A dei mock della parte alta della scheda); era una riga sua con la matita. */-->
+                <div class="plan-exercise-list-title">
+                    <h2 th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}">
+                        <th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block>
+                        <span th:text="#{plan.blocks.title}">Blocchi</span>
+                    </h2>
+                    <details class="explain" th:unless="${plan.blocks().isEmpty() or reordering == true}">
+                        <summary>
+                            <span class="explain-mark" aria-hidden="true">?</span>
+                            <span class="sr-only" th:text="#{plan.blocks.edit.explain}">How to change it</span>
+                        </summary>
+                        <p class="explain-body" th:text="#{plan.blocks.edit.hint}">Tap a kind or a number to change it</p>
+                    </details>
+                </div>
                 <!--/* «Riordina», come gli esercizi della palestra (Luca, 09/10: «Gli esercizi degli altri sport devono essere
                      riordinati come gli esercizi palestra, tasto riordina»): un collegamento, funziona senza script. */-->
                 <a class="plan-reorder-open" th:if="${reordering != true and plan.blocks().size() > 1}"
@@ -104,10 +115,6 @@
                    th:href="@{'/plans/' + ${plan.id()}} + '#plan-read'" th:text="#{plan.reorder.done}">Done</a>
             </div>
             <th:block th:unless="${reordering == true}">
-            <div class="plan-edit-hint">
-                <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
-                <span class="plan-edit-hint-text" th:text="#{plan.blocks.edit.hint}">Tap a kind or a number to change it</span>
-            </div>
 
             <!--/* Una carta per blocco, come la carta di un esercizio: il numero, il tipo al posto del nome e la X in alto;
                  sotto i campi (plan-blocks :: blockFields, gli stessi del passo «Scheda»). L'ordine sta in «Riordina», dopo

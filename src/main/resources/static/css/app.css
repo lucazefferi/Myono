@@ -6594,21 +6594,6 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
 .plan-line-error:empty { display: none; }
 .plan-line-save.btn { justify-self: start; width: auto; margin-top: 10px; }
 
-/* La riga che dice cosa si puo' fare: piccola, sotto «Esercizi», con la matita nell'accento. E' l'unica matita della
-   carta: quella accanto a ogni nome e' tolta (Luca, 05/10). */
-.plan-edit-hint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: -2px 0 12px;
-  color: var(--mut);
-  font-size: 13.5px;
-  line-height: 1.35;
-}
-.plan-edit-hint > .ico { width: 16px; height: 16px; flex: 0 0 auto; color: var(--accent-text); }
-.plan-edit-hint-text { min-width: 0; }
-.plan-edit-hint .explain { margin-left: auto; flex: 0 0 auto; }
-
 /* Le carte degli esercizi una sotto l'altra, come quelle del tracker: il passo lo da' la carta (.card). */
 /* La sezione degli esercizi non e' una carta: «Esercizi» e «Riordina» stanno sopra alle carte, staccati da quella
    prima con il passo di una sezione. */

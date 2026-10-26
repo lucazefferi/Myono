@@ -81,8 +81,13 @@ class AScheduleOfEverySportTest {
                 .as("il conto sotto al nome, da Java").contains("3 blocchi · 8 km · ~57 min")
                 .as("il cestino della palestra, con il suo modulo dopo").contains("form=\"plan-blocks-delete\"")
                 .contains("id=\"plan-blocks-delete\"").contains("plan-delete-button")
-                .as("la testata della lista come la palestra").contains("plan-exercise-list-head").contains(">Blocchi<")
-                .contains("plan-edit-hint");
+                .as("la testata della lista come la palestra").contains("plan-exercise-list-head").contains(">Blocchi<");
+        // Luca, 26/10: «Tocca un tipo o un numero per cambiarlo» nel «?» accanto a «Blocchi», come la palestra (la A dei
+        // mock della parte alta della scheda), e non piu' una riga sua con la matita.
+        String title = TemplatePages.element(page, "class=\"plan-exercise-list-title\"");
+        assertThat(title).contains(">Blocchi<").contains("<details class=\"explain\"")
+                .contains("Tocca un tipo o un numero per cambiarlo");
+        assertThat(page).doesNotContain("plan-edit-hint");
         String card = TemplatePages.element(page, "id=\"blocco-1\"");
         assertThat(card).contains("card plan-read-item").contains("session-exercise-n")
                 .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].sets[0].amount\"")
