@@ -37840,10 +37840,10 @@ fosse, e la notte di ieri si leggeva come quella di stanotte. E niente diceva co
   - le calorie, quando il telefono le manda e quelle di oggi non ci sono (`DailyEnergy.waiting`).
 
   Una lettura spenta da «I tuoi consensi» non manca: nessuno la legge più.
-- **La casella del sonno** in quel caso dice «0h 00m» e «aggiorna le app», e toccata porta alla carta Salute, che
+- **La casella del sonno** in quel caso dice «0h 00m» e «refresha le app», e toccata porta alla carta Salute, che
   sincronizza. Quando la notte arriva, torna com'era: la durata e «notte del» con la data.
 - **La riga sotto alle caselle**, nel colore di dettaglio della tavolozza (`--accent-2-text`), nomina quello che manca e dice cosa fare: *«Il sonno di stanotte e le
-  calorie di oggi non sono ancora arrivati: aggiorna l'app del dispositivo di rilevamento e torna qui.»* Una
+  calorie di oggi non sono ancora arrivati: refresha l'app del dispositivo di rilevamento e torna qui.»* Una
   frase per combinazione (sette), perché l'italiano accorda il verbo con quello che manca (è arrivato, sono arrivate, sono arrivati).
 - **La riga che c'era**, *«Hybrx sta rifacendo questa lettura. Qui sotto c'è quella di prima, che può essere superata»*,
   non c'è più, su nessuna delle carte con il parere: il parere vecchio resta attenuato finché il nuovo non arriva, ed è
@@ -37859,9 +37859,10 @@ fosse, e la notte di ieri si leggeva come quella di stanotte. E niente diceva co
 - **Niente nome dell'app** (Garmin Connect, Polar Flow…), **e niente «orologio»**: Hybrx non sa cosa passa i dati al
   telefono, sa solo che arrivano da Salute o da Health Connect. La frase diceva «l'app del tuo orologio», e Luca, lo stesso
   giorno: *«Apri l'app del dispositivo di rilevamento: non tutti hanno orologio o braccialetto o fascia cardiaca, o solo
-  l'app del cellulare»*. «L'app del dispositivo di rilevamento» vale per tutti. E il verbo è «aggiorna», non
-  «apri» (Luca: *«Refresha, non apri»*), lo stesso della casella del sonno; «così li passa al telefono», che non tornava
-  quando il dispositivo è il telefono stesso, non c'è più.
+  l'app del cellulare»*. «L'app del dispositivo di rilevamento» vale per tutti. E il verbo è «refresha», nella riga e nella
+  casella: non «apri» (Luca: *«Refresha, non apri»*) e non «aggiorna», che sembra chiedere di cercare un aggiornamento
+  delle app (*«REFRESH non aggiorna»*). «Così li passa al telefono», che non tornava quando il dispositivo è il telefono
+  stesso, non c'è più.
 
 Prove: `PhoneBehindTest` (vista rossa togliendo il controllo sul giorno della notte), `TheHomeSaysWhatHasNotArrivedTest`
 (la carta «Oggi» resa: tre prove su quattro rosse con il template di prima), `SupersededCommentTest` (spostata: chiede

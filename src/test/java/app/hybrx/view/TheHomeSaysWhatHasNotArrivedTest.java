@@ -63,10 +63,10 @@ class TheHomeSaysWhatHasNotArrivedTest {
     void yesterdaysNightIsNotShownAsLastNights() {
         String page = hero(steps(4200), night(TODAY.minusDays(1)), new DailyEnergy(232, false, 353));
         String tile = TemplatePages.element(page, "is-behind");
-        assertThat(tile).contains(">0h 00m<").contains(">aggiorna le app<").contains("href=\"/connections#salute\"")
+        assertThat(tile).contains(">0h 00m<").contains(">refresha le app<").contains("href=\"/connections#salute\"")
                 .doesNotContain("5h 10m").doesNotContain("notte del");
         assertThat(TemplatePages.element(page, "class=\"phone-behind\""))
-                .contains("Il sonno di stanotte non è ancora arrivato").contains("aggiorna l’app del dispositivo di rilevamento e torna qui").doesNotContain("orologio").doesNotContain("apri");
+                .contains("Il sonno di stanotte non è ancora arrivato").contains("refresha l’app del dispositivo di rilevamento e torna qui").doesNotContain("orologio").doesNotContain("apri").doesNotContain("aggiorna");
     }
 
     @Test
@@ -74,7 +74,7 @@ class TheHomeSaysWhatHasNotArrivedTest {
     void everythingArrived() {
         String page = hero(steps(4200), night(TODAY), new DailyEnergy(232, false, 353));
         assertThat(page).contains(">5h 10m<").contains(">notte del<").doesNotContain("is-behind")
-                .doesNotContain("phone-behind").doesNotContain("aggiorna le app");
+                .doesNotContain("phone-behind").doesNotContain("refresha le app");
     }
 
     @Test

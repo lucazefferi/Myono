@@ -436,7 +436,7 @@ public class DashboardController {
         String readsOff = healthConsent.switchedOffIds(user.id());
         model.addAttribute("phoneReadsOff", readsOff);
         // Cosa di oggi non è ancora arrivato dal telefono (26/10): la notte di ieri non si mostra più come quella di
-        // stanotte, e una riga sotto alle caselle dice di aggiornare l'app del dispositivo di rilevamento. Dai valori già letti: nessuna query.
+        // stanotte, e una riga sotto alle caselle dice di fare il refresh dell'app del dispositivo di rilevamento. Dai valori già letti: nessuna query.
         model.addAttribute("phoneBehind", PhoneBehind.of(todaySteps, lastNight, energy, readsOff, eatingDay));
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
