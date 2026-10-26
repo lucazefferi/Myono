@@ -133,8 +133,10 @@ public class LiveWorkoutController {
     }
 
     /**
-     * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): la seduta di oggi in cima, le discipline in pastiglie, le
-     * schede di quella aperta da scegliere con un tocco, e INIZIA fermo in fondo ({@link StartChoice}). Prende il posto di
+     * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): la seduta di oggi in cima, le discipline in pastiglie, e le
+     * schede di quella aperta ({@link StartChoice}). Dal 26/10 una carta apre la sua scheda, dove si esegue, e l'attivita'
+     * libera porta alla corsa dal vivo: INIZIA e la penna accanto non ci sono piu' (Luca: «al click della card devo entrare e
+     * poterla eseguire»). Prende il posto di
      * «Che allenamento fai?», che chiedeva la modalita' e poi portava a un'altra pagina: «Che disciplina fai?» per la corsa,
      * le schede di uno sport per il resto. La seduta di oggi e' la prima ancora da fare che non e' un riposo.
      *
@@ -165,52 +167,6 @@ public class LiveWorkoutController {
         }
         return "training/start";
     }
-
-    /**
-     * INIZIA: la scelta della pagina. Una scheda la esegue «Esegui» della scheda - lo stesso indirizzo, inoltrato e non
-     * ricopiato, cosi' dove porta una scheda (il tracker, le ripetute dal vivo, il rifiuto con un allenamento gia' aperto)
-     * lo decide un posto solo; {@code da=allenamento}, dal modulo, fa tornare qui i rifiuti. L'attivita' libera e' la corsa
-     * dal vivo di quella disciplina, con la seduta di oggi, che la pagina della corsa tiene solo se e' quella che la corsa
-     * chiude. Niente di scelto, o un valore che una pagina vera non manda, torna alla scelta.
-     *
-     * <p>Il bottone accanto a INIZIA ({@code azione=modifica}, 24/10, Luca: «Metterei modifica di fianco il bottone
-     * start») apre la scheda scelta, dove si legge e si modifica; e' lo stesso modulo, cosi' apre quella scelta anche
-     * senza script. L'attivita' libera non ha una scheda: torna alla scelta (con lo script il bottone e' spento).
-     *
-     * @param scelta l'id della scheda, o {@link StartChoice#FREE} e lo sport
-     * @param seduta la seduta di oggi, se la pagina ne aveva una
-     * @param azione {@code modifica} dal bottone accanto a INIZIA; nessuna da INIZIA
-     */
-    @PostMapping("/allenamento")
-    public String start(@RequestParam(name = "scelta", required = false) String scelta,
-            @RequestParam(name = "seduta", required = false) UUID seduta,
-            @RequestParam(name = "azione", required = false) String azione) {
-        if (scelta == null) {
-            return "redirect:/allenamento";
-        }
-        if (EDIT.equals(azione)) {
-            // Un id e nient'altro nell'indirizzo; che la scheda sia dell'atleta lo guarda /plans/{id}, nella sua query.
-            try {
-                return "redirect:/plans/" + UUID.fromString(scelta);
-            } catch (IllegalArgumentException notAPlan) {
-                return "redirect:/allenamento";
-            }
-        }
-        if (scelta.startsWith(StartChoice.FREE)) {
-            String sport = scelta.substring(StartChoice.FREE.length());
-            return LiveWorkoutService.LIVE_SPORTS.stream().filter(live -> live.id().equals(sport)).findFirst()
-                    .map(live -> "redirect:/allenamento/corsa?sport=" + live.id() + (seduta == null ? "" : "&seduta=" + seduta))
-                    .orElse("redirect:/allenamento");
-        }
-        try {
-            return "forward:/plans/" + UUID.fromString(scelta) + "/execute";
-        } catch (IllegalArgumentException notAPlan) {
-            return "redirect:/allenamento";
-        }
-    }
-
-    /** Il valore del bottone «Modifica» accanto a INIZIA. */
-    static final String EDIT = "modifica";
 
     /**
      * Le sedute di oggi che «Inizia» apre dalla carta della home (lotto 1b, Luca 10/10), con il loro indirizzo: per ogni
@@ -283,13 +239,13 @@ public class LiveWorkoutController {
 
     /**
      * Le ripetute dal vivo (lotto 2, 12/10; mock 2a-2f di Luca): un'attivita' di corsa o di trail a blocchi, eseguita col GPS
-     * del telefono, una serie alla volta. Ci si arriva da «Esegui» sulla scheda, da «Inizia l'attivita'» sulla carta di oggi,
-     * o da «Scegli la scheda»; una scheda che non si corre dal vivo - di un altro, di un altro sport, vuota - torna alla
+     * del telefono, una serie alla volta. Ci si arriva da «Esegui» sulla scheda (anche aperta da «Scegli la scheda») o da
+     * «Inizia l'attivita'» sulla carta di oggi; una scheda che non si corre dal vivo - di un altro, di un altro sport, vuota - torna alla
      * scheda, e senza una scheda si torna a sceglierla, sulla corsa. Solo lettura: la seduta nasce con «Salva allenamento».
      *
      * @param scheda la scheda da correre, dell'atleta ({@link TrainingPlanService#liveIntervals})
-     * @param da     {@code home} quando si parte dalla home: la X e «Elimina» tornano li'; {@code allenamento} da «Scegli la
-     *               scheda», che ci torna; altrimenti alla scheda
+     * @param da     {@code home} quando si parte dalla home: la X e «Elimina» tornano li'; altrimenti alla scheda (fino al
+     *               26/10 {@code allenamento} tornava a «Scegli la scheda», da INIZIA: ora da li' si entra nella scheda)
      */
     @GetMapping("/allenamento/ripetute")
     public String intervals(@RequestParam(name = "scheda", required = false) UUID scheda,
@@ -302,8 +258,7 @@ public class LiveWorkoutController {
         if (intervals.isEmpty()) {
             return "redirect:/plans/" + scheda;
         }
-        model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard"
-                : "allenamento".equals(da) ? "/allenamento" : "/plans/" + scheda);
+        model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard" : "/plans/" + scheda);
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("intervals", intervals.get());

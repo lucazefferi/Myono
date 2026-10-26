@@ -71,32 +71,32 @@ class AnActivityOfRunningRunsLiveTest {
     }
 
     /**
-     * Da «Scegli la scheda» (23/10) un'attivita' di corsa passa da «Esegui» come dalla libreria, e va alle ripetute dal vivo;
-     * {@code da=allenamento} fa tornare li' la X delle ripetute, e li' un rifiuto («hai gia' un allenamento in corso»).
+     * Da «Scegli la scheda» la carta apre la scheda (26/10), e un'attivita' di corsa si esegue da li': la X delle ripetute
+     * torna alla scheda, da dove si e' partiti. {@code da=allenamento} lo mandava il modulo di INIZIA, che non c'e' piu':
+     * una pagina rimasta aperta da prima del rilascio torna alla scheda anche lei. Un rifiuto («hai gia' un allenamento in
+     * corso») torna a «Scegli la scheda», che dice quale e porta dentro.
      */
     @Test
-    @DisplayName("da «Scegli la scheda» un'attivita' di corsa va alle ripetute dal vivo, e la X e i rifiuti tornano li'")
-    void fromTheChoiceTheIntervalsComeBackToIt() {
+    @DisplayName("da «Scegli la scheda» si entra nella scheda: la X delle ripetute torna li', i rifiuti alla scelta")
+    void fromTheChoiceTheIntervalsComeBackToThePlan() {
         GymPages.Server server = new GymPages.Server();
         UUID planId = UUID.randomUUID();
         when(server.plans.liveIntervals(GymPages.ATHLETE, planId)).thenReturn(Optional.of(intervals(planId)));
         assertThat(server.controller.execute(planId, null, "allenamento", new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/allenamento/ripetute?scheda=" + planId + "&da=allenamento");
+                .isEqualTo("redirect:/allenamento/ripetute?scheda=" + planId);
 
         UUID gym = UUID.randomUUID();
         when(server.sessions.start(GymPages.ATHLETE, gym)).thenReturn(WorkoutStart.blockedBy(
                 new app.hybrx.dto.RunningWorkout(UUID.randomUUID(), "Gambe", java.time.Instant.now(), true)));
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(server.controller.execute(gym, null, "allenamento", refused)).isEqualTo("redirect:/allenamento");
+        assertThat(server.controller.execute(gym, null, null, refused)).isEqualTo("redirect:/allenamento");
         assertThat(refused.getFlashAttributes()).containsKey("workoutAlreadyRunning");
-        assertThat(server.controller.execute(gym, null, null, new RedirectAttributesModelMap()))
-                .as("dalla scheda, anche: la libreria non c'e' piu' (24/10)").isEqualTo("redirect:/allenamento");
 
         LiveWorkoutController controller = controller();
         when(plans.liveIntervals(ATHLETE, planId)).thenReturn(Optional.of(intervals(planId)));
         ExtendedModelMap model = new ExtendedModelMap();
         controller.intervals(planId, "allenamento", model);
-        assertThat(model.get("leaveUrl")).isEqualTo("/allenamento");
+        assertThat(model.get("leaveUrl")).isEqualTo("/plans/" + planId);
     }
 
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);

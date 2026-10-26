@@ -659,6 +659,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
 - 2026-10-26 (7) — Il foglio di una gara già fatta ha un salva solo: «Com'è andata?» entra nel modulo della data
 - 2026-10-26 (8) — La carta in esecuzione e la parte alta della scheda, più compatte
+- 2026-10-26 (10) — «Scegli la scheda»: la carta apre la scheda, e INIZIA con la penna non c'è più
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
 - 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
@@ -38023,3 +38024,25 @@ Prove: `ABlockScheduleIsSavedWholeTest` (`theTickedBlocksAreDuplicated`, vista r
 `theRecoveryModeIsKeptForRunning` con Hyrox e CrossFit, vista rossa con il modo limitato a corsa e trail),
 `AScheduleOfEverySportTest` (le spunte, «Duplica», il tipo sul blocco e nessun Recupero da scegliere, viste rosse sui
 template di prima; i modi nell'ordine nuovo, vista rossa con quello di prima); la migrazione sul database locale e le `*IT` sul banco.
+
+## 2026-10-26 (10) — «Scegli la scheda»: la carta apre la scheda, e INIZIA con la penna non c'è più
+
+Luca, con la cattura della pagina e la penna accanto a INIZIA cerchiata: *«Voglio un mock per togliere il bottone
+modifica, al click della card devo entrare e poterla eseguire»*; dai mock la A (*«Ok fallo»*). Prima si toccava una carta
+per sceglierla, poi INIZIA la eseguiva e la penna la apriva: due comandi in fondo per una cosa sola.
+
+Ora **ogni carta è il collegamento alla sua scheda**, con la freccia a destra: lì si legge, si modifica e si esegue con
+«Esegui». **L'attività libera** (corsa, trail, bici, camminata, trekking) non ha una scheda da aprire: la sua carta porta
+alla corsa dal vivo, con la seduta di oggi come prima, e lo dice con il ▶ verde della partenza al posto della freccia.
+Una scheda vuota si apre anche lei (prima era spenta), perché lì si aggiunge il primo esercizio.
+
+**Tolti con INIZIA**: il modulo e `POST /allenamento` (la penna era `azione=modifica` dello stesso modulo), la scelta già
+fatta di `StartChoice` (resta il segno «Tocca a lei»), il `da=allenamento` che solo quel modulo mandava (la X delle
+ripetute torna alla scheda, da dove ora si parte), la pagina alta quanto lo schermo che teneva INIZIA in fondo
+(`fills-the-screen`: il piè di pagina resta nascosto), le chiavi `live.choice.start` e `live.choice.edit`. E
+`history.empty` diceva «premi INIZIA»: ora «Apri una scheda e premi «Esegui»».
+
+**Non fatto, di proposito**: una pagina aperta prima del rilascio che preme INIZIA riceve un errore, perché l'indirizzo non
+c'è più; ricaricando, la pagina è quella nuova. Prove: `TheStartPageTest` (le carte, il ▶, la seduta che viaggia, il
+margine sopra alla barra), `StartChoiceTest` sul segno, `AnActivityOfRunningRunsLiveTest` sul ritorno alla scheda, viste
+rosse sul codice di prima.

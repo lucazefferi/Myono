@@ -8656,7 +8656,8 @@ input, select, textarea { color-scheme: inherit; }
 .discipline-list.discipline-rows { display: grid; gap: 8px; margin: 14px 0 0; }
 /* LA CARTA DI «SCEGLI LA SCHEDA» (25/10, Luca: «Rendi le card […] più simili alle card delle schede», dai mock la A): la
    faccia metallica con il rilievo delle carte, l'angolo piccolo, il nome a 17, il cerchio da 28 con il bordo da 2; scelta, il
-   bordo da un pixel nell'accento e l'alone da 3 fuori, come la scheda scelta (live.css, .start-card). */
+   bordo da un pixel nell'accento e l'alone da 3 fuori, come la scheda scelta di «Scegli la scheda» fino al 26/10, quando
+   le sue carte sono diventate collegamenti alla scheda. */
 .discipline-rows > .discipline {
   display: block;
   padding: 0;

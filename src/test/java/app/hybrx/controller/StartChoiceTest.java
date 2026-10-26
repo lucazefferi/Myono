@@ -24,8 +24,8 @@ import app.hybrx.model.SportType;
 import app.hybrx.view.GymPages;
 
 /**
- * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): cosa e' gia' scelto, perche' INIZIA sia un tocco solo, e in
- * che ordine stanno le discipline. Luca: <i>«Questa pagina e le pagine intermedie che ottieni cliccando le varie voci in
+ * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): quale scheda tocca a lei, quale e' quella di oggi, e in che
+ * ordine stanno le discipline. Dal 26/10 niente e' gia' scelto: la carta apre la scheda, e INIZIA non c'e' piu'. Luca: <i>«Questa pagina e le pagine intermedie che ottieni cliccando le varie voci in
  * questa pagina devono sparire, in home deve rimanere il bottone che apriva questa pagina ma ora deve portare al flusso
  * nuovo definito nella soluzione A»</i>.
  */
@@ -61,8 +61,14 @@ class StartChoiceTest {
         return choice.disciplines().stream().filter(one -> one.sport() == sport).findFirst().orElseThrow();
     }
 
+    /** Il nome della scheda che tocca a lei, in palestra. */
+    private static String due(StartChoice choice) {
+        return of(choice, SportType.STRENGTH).plans().stream().filter(StartChoice.Option::isDue)
+                .map(option -> option.plan().name()).findFirst().orElse(null);
+    }
+
     @Test
-    @DisplayName("tocca a lei: la scheda fatta meno di recente e' gia' scelta, e mai fatta viene prima di tutte")
+    @DisplayName("tocca a lei: la scheda fatta meno di recente, e mai fatta viene prima di tutte")
     void theLeastRecentIsDue() {
         TrainingPlanView legs = gym("Gambe"), push = gym("Spinta"), arms = gym("Braccia");
         Map<UUID, Instant> lastDone = Map.of(legs.id(), on(TODAY.minusDays(8)), push.id(), on(TODAY.minusDays(1)),
@@ -71,41 +77,35 @@ class StartChoiceTest {
         StartChoice choice = StartChoice.of(List.of(push, legs, arms), lastDone, NOW, null, null);
         StartChoice.Discipline gymCard = of(choice, SportType.STRENGTH);
         assertThat(choice.open()).as("la prima disciplina che ha schede").isEqualTo(SportType.STRENGTH);
-        assertThat(gymCard.chosen()).isEqualTo(legs.id().toString());
         assertThat(gymCard.plans()).extracting(StartChoice.Option::daysAgo).containsExactly(1, 8, 4);
         assertThat(gymCard.plans()).filteredOn(StartChoice.Option::isDue).extracting(o -> o.plan().name())
                 .containsExactly("Gambe");
-        assertThat(choice.chosenPlan()).map(o -> o.plan().name()).contains("Gambe");
 
         TrainingPlanView fresh = gym("Nuova");
         StartChoice withANewOne = StartChoice.of(List.of(push, legs, fresh), lastDone, NOW, null, null);
-        assertThat(of(withANewOne, SportType.STRENGTH).chosen()).as("mai fatta: prima di tutte")
-                .isEqualTo(fresh.id().toString());
+        assertThat(due(withANewOne)).as("mai fatta: prima di tutte").isEqualTo("Nuova");
         assertThat(of(withANewOne, SportType.STRENGTH).plans().get(2).daysAgo()).isNull();
 
         StartChoice alone = StartChoice.of(List.of(legs), lastDone, NOW, null, null);
-        assertThat(of(alone, SportType.STRENGTH).chosen()).as("una scheda sola e' la scelta")
-                .isEqualTo(legs.id().toString());
-        assertThat(of(alone, SportType.STRENGTH).plans()).as("ma con una sola non tocca a nessuna")
+        assertThat(of(alone, SportType.STRENGTH).plans()).as("con una sola non tocca a nessuna")
                 .noneMatch(StartChoice.Option::isDue);
     }
 
     @Test
-    @DisplayName("a pari merito la prima della libreria; una scheda vuota non e' mai la scelta")
+    @DisplayName("a pari merito tocca alla prima della libreria; a una scheda vuota mai")
     void tiesAndEmptyPlans() {
         TrainingPlanView first = gym("Prima"), second = gym("Seconda");
         StartChoice tie = StartChoice.of(List.of(first, second), Map.of(), NOW, null, null);
-        assertThat(of(tie, SportType.STRENGTH).chosen()).isEqualTo(first.id().toString());
+        assertThat(due(tie)).isEqualTo("Prima");
 
         TrainingPlanView empty = new TrainingPlanView(UUID.randomUUID(), "Vuota", null, List.of(), 0);
         StartChoice withEmpty = StartChoice.of(List.of(empty, first), Map.of(first.id(), on(TODAY.minusDays(2))), NOW,
                 null, null);
-        assertThat(of(withEmpty, SportType.STRENGTH).chosen()).as("«Esegui» la rimanderebbe a se' stessa")
-                .isEqualTo(first.id().toString());
+        assertThat(due(withEmpty)).as("«Esegui» la rimanderebbe a se' stessa").isEqualTo("Prima");
     }
 
     @Test
-    @DisplayName("la scheda della seduta di oggi e' gia' scelta, col segno «Oggi», e la sua disciplina e' aperta")
+    @DisplayName("la scheda della seduta di oggi ha il segno «Oggi», e la sua disciplina e' aperta")
     void todaysPlanIsChosen() {
         TrainingPlanView legs = gym("Gambe"), push = gym("Spinta");
         TrainingPlanView intervals = run("Ripetute 6×1000");
@@ -114,14 +114,11 @@ class StartChoiceTest {
 
         assertThat(choice.open()).isEqualTo(SportType.RUNNING);
         assertThat(choice.disciplines().get(0).sport()).as("aperta e prima, in vista").isEqualTo(SportType.RUNNING);
-        assertThat(of(choice, SportType.RUNNING).chosen()).as("la scheda di oggi, non la corsa libera")
-                .isEqualTo(intervals.id().toString());
         assertThat(of(choice, SportType.RUNNING).plans().get(0).isToday()).isTrue();
-        assertThat(choice.chosenIsFree()).isFalse();
     }
 
     @Test
-    @DisplayName("in una disciplina col GPS la scelta e' l'attivita' libera; la bici c'e' anche senza schede")
+    @DisplayName("in una disciplina col GPS la prima carta e' l'attivita' libera; la bici c'e' anche senza schede")
     void aGpsDisciplineStartsFree() {
         TrainingPlanView intervals = run("Ripetute 6×1000");
         StartChoice choice = StartChoice.of(List.of(gym("Gambe"), intervals), Map.of(), NOW,
@@ -130,17 +127,13 @@ class StartChoiceTest {
         assertThat(choice.open()).as("la disciplina della seduta di oggi").isEqualTo(SportType.RUNNING);
         StartChoice.Discipline running = of(choice, SportType.RUNNING);
         assertThat(running.gps()).isTrue();
-        assertThat(running.chosen()).isEqualTo("gps:RUNNING").isEqualTo(running.freeValue());
         assertThat(running.plans()).noneMatch(StartChoice.Option::isDue);
-        assertThat(choice.chosenIsFree()).isTrue();
-        assertThat(choice.chosenPlan()).isEmpty();
 
         StartChoice.Discipline ride = of(choice, SportType.CYCLING);
         assertThat(ride.gps()).isTrue();
         assertThat(ride.schedulable()).as("la bici non ha schede: niente «+ Nuova scheda»").isFalse();
         assertThat(ride.isEmpty()).isFalse();
         assertThat(of(choice, SportType.SWIMMING).isEmpty()).as("il nuoto senza schede: solo «+ Nuova scheda»").isTrue();
-        assertThat(of(choice, SportType.SWIMMING).chosen()).isNull();
     }
 
     @Test

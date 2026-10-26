@@ -130,32 +130,20 @@ button.live-stop-line {
 .start-panel-name { display: none; margin: 18px 4px 0; font-size: 18px; }
 @media (scripting: enabled) {
   .start-panel:not(.is-open) { display: none; }
-  .live-foot.is-idle { display: none; }
 }
 @media (scripting: none) {
   .start .sport-chips { display: none; }
   .start-panel-name { display: block; }
-  .start-go-name,
-  .start-foot-sub { display: none; }
 }
 
-/* La carta di una scheda: il nome grande, i conti in condensato, quando e' stata fatta. Il pallino della carta di scelta
-   diventa il cerchio con la spunta del mock, a destra; il radio vero resta per la tastiera e la voce, fuori dalla vista. */
+/* La carta di una scheda: il nome grande, i conti in condensato, quando e' stata fatta. Dal 26/10 e' il collegamento alla
+   scheda (Luca: «al click della card devo entrare e poterla eseguire»), con la freccia a destra; l'attivita' libera porta
+   alla corsa e ha il ▶ verde della partenza. Un collegamento che si legge come la carta: niente sottolineato, niente
+   accento sul testo. */
 .start-card.plan-create-choice-card { position: relative; align-items: center; padding: 14px 14px 14px 16px; }
-.start-card.plan-create-choice-card > input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.start-card:has(input:checked) {
-  border-color: var(--accent);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), 0 0 0 3px var(--accent-soft);
-}
-.start-card:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.start-card.is-empty { cursor: default; opacity: .55; }
+.start-panel > a.start-card,
+.start-panel > a.start-card:hover { color: inherit; text-decoration: none; }
+.start-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .start-card-body { display: flex; flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 0; }
 .start-card-name {
   display: flex;
@@ -167,7 +155,7 @@ button.live-stop-line {
   font-weight: 750;
   line-height: 1.2;
 }
-.start-card-name > [data-start-name] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start-card-ico { display: inline-flex; flex: 0 0 auto; color: var(--accent-text); }
 .start-card-ico .ico { display: block; width: 20px; height: 20px; }
 .start-tag {
@@ -194,22 +182,19 @@ button.live-stop-line {
 .start-card-last .ico { display: block; flex: 0 0 auto; width: 14px; height: 14px; color: var(--mut2); }
 .start-card-last b { font-weight: inherit; }
 .start-card-last b.is-due { color: var(--accent-text); font-weight: 650; }
-.start-radio {
+.start-open { flex: 0 0 auto; display: grid; place-items: center; width: 28px; color: var(--accent-text); }
+.start-open .ico { display: block; width: 22px; height: 22px; }
+.start-play {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--line);
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  color: transparent;
+  background: var(--live-go);
+  color: var(--live-ink);
 }
-.start-radio .ico { display: block; width: 16px; height: 16px; }
-.start-card > input:checked ~ .start-radio {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
+.start-play .ico { display: block; width: 18px; height: 18px; margin-left: 2px; }
 
 /* La disciplina senza schede (24/10): una carta centrata, la sagoma in un disco nell'accento, il titolo, le tre strade e
    il comando pieno. */
@@ -251,74 +236,6 @@ button.live-stop-line {
 }
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
 .start-new .ico { display: block; width: 18px; height: 18px; }
-
-/* INIZIA in fondo, come nel mock: dice cosa parte, e sotto i suoi conti. Tre richieste di Luca, tutte del 24/10: «Il
-   bottone inizia a seconda del numero di schede quando cambio categoria sale o scende, deve rimanere sempre in basso»;
-   poi, con INIZIA fisso sopra al pie' di pagina, «Deve stare sopra al footer se non ci sono schede, se ci sono schede deve
-   stare in fondo»; «Il footer non si deve vedere» (.site-footer.is-bare, app.css); e «deve esserci l'header con il logo e il
-   menù» (la cornice di ogni pagina, non piu' lo schermo intero). Quindi APPICCICATO al fondo di una
-   pagina che prende tutto lo spazio sotto alla barra in alto e agli avvisi: il corpo e' una colonna (fills-the-screen, dal
-   layout, solo dove il pie' di pagina non c'e'), la pagina cresce, e INIZIA sta in fondo a lei (margin-top: auto). Con
-   poche schede e' sul bordo perche' li' finisce la pagina; con tante resta sul bordo finche' la pagina non finisce con lui. Con poche schede e' sul bordo dello schermo perche' li' finisce la pagina; con tante resta sul
-   bordo mentre le carte scorrono, e la pagina finisce con lui. Fisso (position: fixed) copriva il pie' di pagina, e
-   appiccicato senza la colonna saliva e scendeva con le schede. Il fondo sfumato copre le carte che gli passano sotto, da
-   bordo a bordo della colonna (i 16 punti di margine della pagina). */
-body.fills-the-screen {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-/* In una colonna un margine automatico vince sullo stiramento: la barra in alto, gli avvisi e la pagina si stringevano alla
-   misura del loro contenuto. Larghi quanto lo schermo, e la pagina resta centrata dal suo max-width. */
-body.fills-the-screen > nav.top,
-body.fills-the-screen > .setup-banners,
-body.fills-the-screen > main.app-shell { box-sizing: border-box; width: 100%; }
-main.app-shell.start {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  padding-bottom: 0;
-}
-.start > .start-form { display: flex; flex: 1 0 auto; flex-direction: column; }
-.live-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  margin: auto -16px 0;
-  /* Sotto INIZIA c'e' la barra in basso, con il menu (24/10: la scelta ha la cornice di ogni pagina): il fondo sfumato
-     arriva al bordo dello schermo e copre le carte che passano sotto, e INIZIA sta 30 punti sopra alla barra, come gli
-     altri comandi fermi sopra di lei. */
-  padding: 26px 16px calc(var(--bar-h) + 30px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to bottom, transparent, var(--bg) 18%);
-}
-.start-go-name {
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--sans);
-  font-style: normal;
-  font-weight: 750;
-  letter-spacing: .4px;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-.start-foot-sub { margin: 9px 0 0; color: var(--mut); font-size: 13px; text-align: center; }
-/* INIZIA e, a destra, la penna della scheda scelta (24/10): un bottone largo 64 e alto quanto INIZIA (stirato dalla fila), con la materia dei
-   bottoni secondari e la penna nell'accento come ogni penna. INIZIA prende il resto, e un nome lungo si taglia. */
-.start-foot-row { display: flex; gap: 10px; }
-.start-foot-row > .live-go { flex: 1 1 auto; min-width: 0; }
-.btn.start-edit {
-  flex: 0 0 64px;
-  align-self: stretch;
-  width: 64px;
-  height: auto;
-  min-height: 64px;
-  margin: 0;
-  padding: 0;
-  color: var(--accent-text);
-}
-.btn.start-edit .ico { display: block; width: 24px; height: 24px; }
 
 /* ---------- la corsa ---------- */
 

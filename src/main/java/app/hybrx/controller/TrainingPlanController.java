@@ -1275,9 +1275,8 @@ public class TrainingPlanController {
         // palestra). Il tracker resta per chi corre senza GPS, sul tapis roulant: «Senza GPS» sulla pagina dal vivo manda
         // tracker=1. Niente si scrive qui: la seduta nasce con «Salva allenamento».
         if (!"1".equals(tracker) && plans.liveIntervals(userId, planId).isPresent()) {
-            // Dalla carta di oggi si torna alla home, da «Scegli la scheda» li' (un valore chiuso, mai un indirizzo).
-            return "redirect:/allenamento/ripetute?scheda=" + planId
-                    + ("home".equals(da) ? "&da=home" : FROM_THE_CHOICE.equals(da) ? "&da=" + FROM_THE_CHOICE : "");
+            // Dalla carta di oggi si torna alla home (un valore chiuso, mai un indirizzo); dalla scheda, alla scheda.
+            return "redirect:/allenamento/ripetute?scheda=" + planId + ("home".equals(da) ? "&da=home" : "");
         }
         // Anche una scheda a blocchi si esegue, dal 09/10: il tracker suo, una riga per ripetuta (V154).
         WorkoutStart start = sessions.start(userId, planId);
@@ -1296,12 +1295,6 @@ public class TrainingPlanController {
         // tornava «Esegui» premuto li', non c'e' piu' dal 24/10).
         return "redirect:/allenamento";
     }
-
-    /**
-     * Il {@code da} di «Scegli la scheda» ({@code LiveWorkoutController.start}, che inoltra qui la scheda scelta): i rifiuti
-     * e le ripetute dal vivo tornano a quella pagina, non alla scheda.
-     */
-    static final String FROM_THE_CHOICE = "allenamento";
 
     /**
      * The builder in place for HTMX, a redirect for everyone else - and for HTMX on a plan that is not

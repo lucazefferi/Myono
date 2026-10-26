@@ -983,69 +983,30 @@
   // ---------- «Scegli la scheda» (23/10) ----------
 
   /**
-   * Una disciplina alla volta, e INIZIA che dice cosa parte. Le pastiglie sono radio («disciplina») e le carte radio della
-   * stessa scelta («scelta»), quindi una scelta fatta in un'altra disciplina resterebbe spuntata, fuori dalla vista, e
-   * partirebbe lei: cambiando disciplina si sceglie la sua, quella toccata l'ultima volta che era aperta o quella che il
-   * server ha scelto (data-start-default), o niente. Il nome e i conti di INIZIA si leggono dalla carta scelta, che il
-   * server ha gia' scritto: nessuna parola nello script. Senza script la pagina mostra tutto, e INIZIA dice «Inizia».
+   * Una disciplina alla volta: le pastiglie sono radio («disciplina»), e quella spuntata dice quale gruppo di carte si
+   * vede. Le carte sono collegamenti (alla scheda, o alla corsa per l'attivita' libera, dal 26/10): non c'e' niente da
+   * scegliere qui, e niente INIZIA da riscrivere. Senza script la pagina mostra tutte le discipline.
    */
-  function syncStart(form) {
-    var picked = form.querySelector('input[name="scelta"]:checked');
-    var card = picked ? picked.closest('.start-card') : null;
-    form.querySelector('[data-start-go]').disabled = !card;
-    // «Modifica» apre una scheda: l'attivita' libera non ne ha.
-    form.querySelector('[data-start-edit]').disabled = !card || card.hasAttribute('data-start-free');
-    // Niente da far partire, niente INIZIA: la disciplina vuota ha il suo comando, «+ Nuova scheda».
-    form.querySelector('.live-foot').classList.toggle('is-idle', !card);
-    form.querySelector('[data-start-chosen]').textContent =
-      card ? '· ' + card.querySelector('[data-start-name]').textContent.trim() : '';
-    form.querySelector('[data-start-sub]').textContent =
-      card ? card.querySelector('[data-start-meta]').textContent.trim() : '';
+  function openDiscipline(holder, sport) {
+    Array.prototype.forEach.call(holder.querySelectorAll('[data-start-panel]'), function (panel) {
+      panel.classList.toggle('is-open', panel.getAttribute('data-start-panel') === sport);
+    });
   }
 
-  function openDiscipline(form, sport) {
-    var opened = null;
-    Array.prototype.forEach.call(form.querySelectorAll('[data-start-panel]'), function (panel) {
-      var open = panel.getAttribute('data-start-panel') === sport;
-      panel.classList.toggle('is-open', open);
-      if (open) {
-        opened = panel;
+  var startHolder = doc.querySelector('[data-start] .start-form');
+  if (startHolder) {
+    startHolder.addEventListener('change', function (event) {
+      if (event.target.name === 'disciplina') {
+        openDiscipline(startHolder, event.target.value);
       }
     });
-    var current = form.querySelector('input[name="scelta"]:checked');
-    if (current) {
-      current.checked = false;
-    }
-    var keep = opened && (opened.getAttribute('data-start-picked') || opened.getAttribute('data-start-default'));
-    var next = keep && Array.prototype.filter.call(opened.querySelectorAll('input[name="scelta"]'), function (input) {
-      return input.value === keep && !input.disabled;
-    })[0];
-    if (next) {
-      next.checked = true;
-    }
-  }
-
-  var startForm = doc.querySelector('[data-start] .start-form');
-  if (startForm) {
-    startForm.addEventListener('change', function (event) {
-      var input = event.target;
-      if (input.name === 'disciplina') {
-        openDiscipline(startForm, input.value);
-      } else if (input.name === 'scelta') {
-        input.closest('[data-start-panel]').setAttribute('data-start-picked', input.value);
-      }
-      syncStart(startForm);
-    });
-    // Tornando indietro dalla scheda il browser rimette i radio com'erano lasciati, e la pagina dietro al rifiuto puo'
-    // arrivare dalla sua cache: la disciplina aperta e INIZIA seguono i radio, non il markup.
+    // Tornando indietro dalla scheda il browser rimette i radio com'erano lasciati: la disciplina aperta segue il radio,
+    // non il markup.
     var reopen = function () {
-      var chip = startForm.querySelector('input[name="disciplina"]:checked');
+      var chip = startHolder.querySelector('input[name="disciplina"]:checked');
       if (chip) {
-        Array.prototype.forEach.call(startForm.querySelectorAll('[data-start-panel]'), function (panel) {
-          panel.classList.toggle('is-open', panel.getAttribute('data-start-panel') === chip.value);
-        });
+        openDiscipline(startHolder, chip.value);
       }
-      syncStart(startForm);
     };
     reopen();
     root.addEventListener('pageshow', reopen);

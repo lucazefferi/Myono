@@ -107,7 +107,7 @@
 */-->
 <body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null"
       th:with="chrome=${#authorization.expression('isAuthenticated()') and fullScreen == null}"
-      th:classappend="${(chrome or fullScreen != null ? '' : 'no-chrome') + (footerHidden == true ? ' fills-the-screen' : '')}">
+      th:classappend="${chrome or fullScreen != null ? '' : 'no-chrome'}">
 <!--/*
   The menu's open/closed state.
 
@@ -644,8 +644,8 @@
   information, and saying plainly where it lives - and that it is theirs to take
   or delete - is part of earning that (spec §7.12).
 */-->
-<!--/* Nelle pagine a schermo intero (fullScreen) e dove la pagina lo chiede (footerHidden: «Scegli la scheda», con INIZIA in
-     fondo) il pie' di pagina non si vede (is-bare; Luca, 24/10: «Il footer non si deve vedere»): c'e' nel markup, come su
+<!--/* Nelle pagine a schermo intero (fullScreen) e dove la pagina lo chiede (footerHidden: «Scegli la scheda») il pie' di
+     pagina non si vede (is-bare; Luca, 24/10: «Il footer non si deve vedere»): c'e' nel markup, come su
      ogni pagina, e il foglio di stile lo nasconde. */-->
 <footer class="site-footer" th:classappend="${fullScreen != null or footerHidden == true} ? 'is-bare'">
     <div class="footer-inner">

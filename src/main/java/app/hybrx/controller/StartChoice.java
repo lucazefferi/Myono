@@ -16,14 +16,16 @@ import app.hybrx.model.SportType;
 import app.hybrx.service.LiveWorkoutService;
 
 /**
- * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): le discipline in pastiglie, le schede di ognuna, e quale e'
- * gia' scelta. Prende il posto di «Che allenamento fai?» e delle pagine a cui portava - «Che disciplina fai?» e le schede di
- * uno sport -, che Luca ha chiesto di togliere: <i>«Questa pagina e le pagine intermedie che ottieni cliccando le varie voci
+ * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): le discipline in pastiglie, le schede di ognuna, e il segno
+ * di quella che tocca a lei. Prende il posto di «Che allenamento fai?» e delle pagine a cui portava - «Che disciplina
+ * fai?» e le schede di uno sport -, che Luca ha chiesto di togliere: <i>«Questa pagina e le pagine intermedie che ottieni cliccando le varie voci
  * in questa pagina devono sparire»</i>. Un calcolo e basta, sulle letture del controller: si prova senza Spring.
  *
- * <p><b>Cosa e' gia' scelto</b>, in ogni disciplina, perche' INIZIA sia un tocco solo: la scheda della seduta di oggi; se
- * no, in una disciplina col GPS, l'attivita' libera (la corsa senza scheda, la prima carta); se no la scheda che <i>tocca a
- * lei</i>, quella fatta meno di recente - mai fatta prima di tutte -, e a pari merito la prima della libreria.
+ * <p><b>Il segno di una scheda</b>: «Oggi» sulla scheda della seduta di oggi; se no, fra almeno due schede di una disciplina
+ * senza GPS, «Tocca a lei» su quella fatta meno di recente - mai fatta prima di tutte -, e a pari merito sulla prima della
+ * libreria. Niente e' gia' scelto, dal 26/10: la carta apre la scheda, e la si esegue da li' (Luca: «Voglio un mock per
+ * togliere il bottone modifica, al click della card devo entrare e poterla eseguire»). Fino ad allora la pagina sceglieva
+ * per INIZIA, con la penna accanto.
  *
  * <p><b>Le pastiglie</b> sono tutte le discipline delle schede, e la bici, che di schede non ne ha ma si fa col GPS: la
  * disciplina aperta per prima, perche' la pagina si apre con lei in vista (una fila che scorre nasce sul primo figlio, e a
@@ -34,9 +36,6 @@ import app.hybrx.service.LiveWorkoutService;
  * @param open        quella aperta all'arrivo
  */
 public record StartChoice(List<Discipline> disciplines, SportType open) {
-
-    /** Il valore della scelta per l'attivita' libera col GPS: «gps:» e lo sport. Una scheda e' il suo id. */
-    public static final String FREE = "gps:";
 
     /** L'ordine delle pastiglie: quello della libreria, con la bici dopo il trail (col GPS, senza schede). */
     static final List<SportType> ORDER = order();
@@ -53,16 +52,11 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
     }
 
     /**
-     * Una scheda da scegliere.
+     * Una scheda della disciplina, la carta che la apre.
      *
      * @param daysAgo quanti giorni fa e' stata fatta l'ultima volta, nel giorno dell'atleta; {@code null} se mai
      */
     public record Option(TrainingPlanView plan, Integer daysAgo, Mark mark) {
-
-        /** Il valore della scelta: l'id della scheda. */
-        public String value() {
-            return plan.id().toString();
-        }
 
         public boolean isDue() {
             return mark == Mark.DUE;
@@ -78,14 +72,8 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
      *
      * @param gps          se si fa anche senza scheda, col GPS del telefono (la prima carta)
      * @param schedulable  se ha schede, e quindi «+ Nuova scheda»: la bici no
-     * @param chosen       il valore gia' scelto quando la si apre, o {@code null} se non c'e' niente da scegliere
      */
-    public record Discipline(SportType sport, boolean gps, boolean schedulable, List<Option> plans, String chosen) {
-
-        /** Il valore dell'attivita' libera di questa disciplina. */
-        public String freeValue() {
-            return FREE + sport.id();
-        }
+    public record Discipline(SportType sport, boolean gps, boolean schedulable, List<Option> plans) {
 
         /** Niente da far partire: nessuna scheda, e niente GPS. Resta «+ Nuova scheda». */
         public boolean isEmpty() {
@@ -123,35 +111,18 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
             AthleteNow now, UUID todaysPlan) {
         boolean gps = LiveWorkoutService.LIVE_SPORTS.contains(sport);
         // Tocca a lei: la meno recente, mai fatta prima di tutte; a pari merito la prima della libreria (min tiene la prima).
-        // Una scheda vuota non si esegue («Esegui» la rimanda a se' stessa): non e' mai la scelta fatta per l'atleta.
+        // Una scheda vuota non si esegue («Esegui» la rimanda a se' stessa): a lei non tocca mai.
         Optional<TrainingPlanView> due = mine.stream().filter(plan -> !plan.isEmpty())
                 .min(Comparator.comparing((TrainingPlanView plan) -> lastDone.get(plan.id()),
                         Comparator.nullsFirst(Comparator.naturalOrder())));
         Optional<TrainingPlanView> ofToday = mine.stream().filter(plan -> plan.id().equals(todaysPlan)).findFirst();
-        String chosen = ofToday.map(plan -> plan.id().toString())
-                .orElseGet(() -> gps ? FREE + sport.id() : due.map(plan -> plan.id().toString()).orElse(null));
-        // Il segno «tocca a lei» solo dov'e' la scelta, e fra almeno due: con una scheda sola non tocca a nessuna.
+        // Fra almeno due: con una scheda sola non tocca a nessuna. Non dove c'e' la scheda di oggi, ne' col GPS, dove la
+        // prima carta e' l'attivita' libera.
         UUID dueMarked = ofToday.isEmpty() && !gps && mine.size() > 1 ? due.map(TrainingPlanView::id).orElse(null) : null;
         List<Option> options = mine.stream().map(plan -> new Option(plan, daysAgo(lastDone.get(plan.id()), now),
                 plan.id().equals(todaysPlan) ? Mark.TODAY : plan.id().equals(dueMarked) ? Mark.DUE : Mark.NONE))
                 .toList();
-        return new Discipline(sport, gps, SportType.forSchedules().contains(sport), options, chosen);
-    }
-
-    /** La disciplina aperta all'arrivo, la prima delle pastiglie. */
-    public Discipline opened() {
-        return disciplines.stream().filter(one -> one.sport() == open).findFirst().orElseThrow();
-    }
-
-    /** La scheda gia' scelta all'arrivo, per INIZIA; vuoto quando la scelta e' l'attivita' libera, o non c'e'. */
-    public Optional<Option> chosenPlan() {
-        Discipline opened = opened();
-        return opened.plans().stream().filter(option -> option.value().equals(opened.chosen())).findFirst();
-    }
-
-    /** Se la scelta all'arrivo e' l'attivita' libera col GPS della disciplina aperta. */
-    public boolean chosenIsFree() {
-        return opened().gps() && opened().freeValue().equals(opened().chosen());
+        return new Discipline(sport, gps, SportType.forSchedules().contains(sport), options);
     }
 
     /** Quanti giorni del calendario dell'atleta fa: oggi 0, ieri 1. Mai fatta, {@code null}. */

@@ -14,18 +14,22 @@
   COME NEL MOCK, ma con «Indietro» in alto a sinistra al posto della X (24/10); dal 24/10 con la barra in alto e il menu,
   e senza il pie' di pagina (Luca: «deve esserci
   l'header con il logo e il menù», «Il footer non si deve vedere»; era a schermo intero). «In programma oggi» in cima, con la foto della disciplina come la
-  carta della home; le discipline in pastiglie che si sfogliano di lato; le schede di quella aperta, da scegliere con un
-  tocco, con i conti e quando sono state fatte l'ultima volta; un INIZIA solo, fermo in fondo, che dice cosa parte. Nelle
-  discipline col GPS la prima carta e' l'attivita' libera, senza scheda. Cosa e' gia' scelto lo decide StartChoice.
+  carta della home; le discipline in pastiglie che si sfogliano di lato; le schede di quella aperta, con i conti e quando
+  sono state fatte l'ultima volta. Nelle discipline col GPS la prima carta e' l'attivita' libera, senza scheda. Quale tocca
+  a lei lo decide StartChoice.
+
+  DAL 26/10 LA CARTA APRE LA SCHEDA (Luca: «Voglio un mock per togliere il bottone modifica, al click della card devo
+  entrare e poterla eseguire», e dai mock la A): una carta e' il collegamento alla sua scheda, con la freccia, e li' si
+  legge, si modifica e si esegue con «Esegui». L'attivita' libera non ha una scheda da aprire: la sua carta porta alla corsa
+  dal vivo, e lo dice con il ▶ verde della partenza al posto della freccia. INIZIA fermo in fondo, con la penna accanto, non
+  c'e' piu': prima si sceglieva una carta e si premeva INIZIA, e per modificare la penna.
 
   SCOSTAMENTI DAL MOCK, detti a Luca con le catture: la durata stimata di una scheda di palestra non c'e' (nessuno la
   calcola: la dicono solo le schede a blocchi); una pastiglia senza schede non dice «0».
 
-  UN MODULO SOLO, che si manda senza script: le pastiglie sono radio («disciplina», che il server non legge), le carte radio
-  della stessa scelta («scelta»: l'id di una scheda, o «gps:» e lo sport). Con lo script si vede una disciplina alla volta e
-  INIZIA dice il nome della scelta (run.js, «Scegli la scheda»); senza, si vedono tutte, con il loro nome sopra, e INIZIA
-  dice solo «Inizia». Le carte sono quelle di scelta di «Nuova scheda» (.plan-create-choice-card), le pastiglie quelle della
-  casa (.programme-pill), per classe.
+  Niente modulo: le pastiglie sono radio («disciplina»), e con lo script si vede una disciplina alla volta (run.js, «Scegli
+  la scheda»); senza, si vedono tutte, con il loro nome sopra. Le carte sono quelle di scelta di «Nuova scheda»
+  (.plan-create-choice-card), le pastiglie quelle della casa (.programme-pill), per classe.
 
   Il nome di una scheda e' testo libero: solo th:text.
 */-->
@@ -40,7 +44,7 @@
         </div>
     </header>
 
-    <!--/* «Hai gia' un allenamento in corso»: INIZIA su una scheda e' «Esegui», e il suo rifiuto torna qui. */-->
+    <!--/* «Hai gia' un allenamento in corso»: il rifiuto di «Esegui» su una scheda torna qui. */-->
     <th:block th:replace="~{fragments/running-blocked :: runningBlocked}"></th:block>
 
     <!--/* La corsa non salvata: la mostra run.js quando sul telefono c'e' una copia di questo atleta. Nasce nascosta, e
@@ -70,10 +74,7 @@
                     + (${today.hasTime()} ? ' · ' + ${today.timeLabel()} : '')">Friday 23/10</p>
     </section>
 
-    <form class="start-form" th:action="@{/allenamento}" method="post" th:with="choice=${choice}">
-        <input type="hidden" name="da" value="allenamento">
-        <input type="hidden" name="seduta" th:if="${todaySession != null}" th:value="${todaySession.id()}">
-
+    <div class="start-form">
         <nav class="programme-kinds sport-chips" th:attr="aria-label=#{live.choice.disciplines}">
             <label class="programme-pill sport-chip" th:each="discipline : ${choice.disciplines()}"
                    th:with="glyph=${'sport-' + discipline.sport().name().toLowerCase()}">
@@ -88,37 +89,35 @@
         <div class="start-panels">
             <section class="start-panel" th:each="discipline : ${choice.disciplines()}"
                      th:with="opened=${discipline.sport() == choice.open()}, sport=${discipline.sport().name().toLowerCase()}"
-                     th:classappend="${opened} ? 'is-open'"
-                     th:attr="data-start-panel=${discipline.sport().id()},data-start-default=${discipline.chosen()}">
+                     th:classappend="${opened} ? 'is-open'" th:attr="data-start-panel=${discipline.sport().id()}">
                 <h2 class="start-panel-name" th:text="#{'live.sport.' + ${sport}}">Gym</h2>
 
-                <!--/* L'attivita' libera: la corsa dal vivo di questa disciplina, senza scheda. */-->
-                <label class="plan-create-choice-card start-card" th:if="${discipline.gps()}" data-start-free>
-                    <input type="radio" name="scelta" th:value="${discipline.freeValue()}"
-                           th:checked="${opened and discipline.freeValue() == discipline.chosen()}">
+                <!--/* L'attivita' libera: la corsa dal vivo di questa disciplina, senza scheda, con la seduta di oggi, che la
+                     pagina della corsa tiene solo se e' quella che la corsa chiude. */-->
+                <a class="plan-create-choice-card start-card" th:if="${discipline.gps()}" data-start-free
+                   th:href="${todaySession == null} ? @{/allenamento/corsa(sport=${discipline.sport().id()})}
+                            : @{/allenamento/corsa(sport=${discipline.sport().id()},seduta=${todaySession.id()})}">
                     <span class="start-card-body">
                         <span class="start-card-name"><span class="start-card-ico"><span
-                              th:replace="~{fragments/icons :: icon('compass')}"></span></span><span data-start-name
+                              th:replace="~{fragments/icons :: icon('compass')}"></span></span><span class="start-card-title"
                               th:text="#{'live.choice.free.' + ${sport}}">Free run</span></span>
-                        <span class="start-card-meta" data-start-meta
+                        <span class="start-card-meta"
                               th:text="${gpsOff == true} ? #{live.choice.free.metaOff} : #{live.choice.free.meta}">No schedule · with GPS</span>
                         <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><span
                               th:text="${gpsOff == true} ? #{live.choice.free.timeOnly}
                                        : (${discipline.sport().name() == 'CYCLING'} ? #{live.choice.free.speed} : #{live.choice.free.pace})">Time, distance and pace</span></span>
                     </span>
-                    <span class="start-radio" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
-                </label>
+                    <span class="start-play" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
+                </a>
 
-                <label class="plan-create-choice-card start-card" th:each="option : ${discipline.plans()}"
-                       th:classappend="${option.plan().isEmpty()} ? 'is-empty'">
-                    <input type="radio" name="scelta" th:value="${option.value()}"
-                           th:checked="${opened and option.value() == discipline.chosen()}"
-                           th:disabled="${option.plan().isEmpty()}">
+                <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. */-->
+                <a class="plan-create-choice-card start-card" th:each="option : ${discipline.plans()}"
+                   th:href="@{/plans/{id}(id=${option.plan().id()})}">
                     <span class="start-card-body">
-                        <span class="start-card-name"><span data-start-name th:text="${option.plan().name()}">Legs</span><span
+                        <span class="start-card-name"><span class="start-card-title" th:text="${option.plan().name()}">Legs</span><span
                               class="start-tag" th:if="${option.isDue()}" th:text="#{live.choice.due}">Up next</span><span
                               class="start-tag" th:if="${option.isToday()}" th:text="#{live.choice.ofToday}">Today</span></span>
-                        <span class="start-card-meta" data-start-meta><th:block
+                        <span class="start-card-meta"><th:block
                               th:replace="~{fragments/plan-blocks :: sums(${option.plan()})}">6 exercises · 18 sets</th:block></span>
                         <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><th:block
                               th:if="${option.daysAgo() != null}"><span th:text="#{live.choice.last}">Last done</span>&#32;<b
@@ -126,12 +125,12 @@
                               th:text="#{live.choice.last.when(${option.daysAgo()})}">8 days ago</b></th:block><span
                               th:if="${option.daysAgo() == null}" th:text="#{live.choice.last.never}">Never done</span></span>
                     </span>
-                    <span class="start-radio" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
-                </label>
+                    <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+                </a>
 
                 <!--/* Niente da far partire (Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»): era una
                      riga grigia, il tratteggio e INIZIA spento, quasi invisibile. Ora una carta: la sagoma della
-                     disciplina, cosa manca, le tre strade per crearne una, e il comando pieno; INIZIA non c'e'. */-->
+                     disciplina, cosa manca, le tre strade per crearne una, e il comando pieno. */-->
                 <div class="card start-empty" th:if="${discipline.isEmpty()}"
                      th:with="glyph=${'sport-' + sport}">
                     <span class="start-empty-ico" aria-hidden="true"><span
@@ -152,32 +151,7 @@
             </section>
         </div>
 
-        <!--/* INIZIA, fermo in fondo sotto al pollice: dice cosa parte, e sotto i suoi conti. Lo scrive il server per la scelta
-             fatta all'arrivo, run.js per quella dopo; senza script resta «Inizia» e basta (la scelta puo' cambiare). Con niente
-             da far partire non c'e' (is-idle, solo con lo script: senza, si vedono tutte le discipline e si sceglie altrove). */-->
-        <!--/* E accanto a INIZIA la penna, che apre la scheda scelta per leggerla o modificarla (Luca, 24/10: «Metterei modifica
-             di fianco il bottone start»; era una penna su ogni carta). Un bottone dello stesso modulo (azione=modifica): apre
-             la scelta anche senza script. Con lo script e' spento sull'attivita' libera, che non ha una scheda (run.js). */-->
-        <div class="live-foot" th:with="plan=${choice.chosenPlan().orElse(null)}, free=${choice.chosenIsFree()}"
-             th:classappend="${plan == null and !free} ? 'is-idle'">
-            <div class="start-foot-row">
-            <button class="btn live-go" type="submit" data-start-go th:disabled="${plan == null and !free}">
-                <span th:replace="~{fragments/icons :: icon('play')}"></span>
-                <span th:text="#{live.choice.start}">Start</span>
-                <em class="start-go-name" data-start-chosen><th:block th:if="${plan != null}"
-                    th:text="'· ' + ${plan.plan().name()}">· Legs</th:block><th:block th:if="${free}"
-                    th:text="'· ' + #{'live.choice.free.' + ${choice.open().name().toLowerCase()}}">· Free run</th:block></em>
-            </button>
-            <button class="btn btn-secondary start-edit" type="submit" name="azione" value="modifica" data-start-edit
-                    th:disabled="${free}" th:attr="aria-label=#{live.choice.edit},title=#{live.choice.edit}">
-                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-            </button>
-            </div>
-            <p class="start-foot-sub" data-start-sub><th:block th:if="${plan != null}"><th:block
-               th:replace="~{fragments/plan-blocks :: sums(${plan.plan()})}">6 exercises · 18 sets</th:block></th:block><th:block
-               th:if="${free}" th:text="${gpsOff == true} ? #{live.choice.free.metaOff} : #{live.choice.free.meta}">No schedule · with GPS</th:block></p>
-        </div>
-    </form>
+    </div>
 
     <!--/* Le parole della riga della corsa non salvata, che scrive run.js: dal server, non nello script. */-->
     <ul class="live-texts" hidden data-run-texts>
