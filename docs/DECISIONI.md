@@ -38043,9 +38043,9 @@ ripetute torna alla scheda, da dove ora si parte), la pagina alta quanto lo sche
 basso, che INIZIA si prendeva - senza, «+ Nuova scheda» finiva 24 punti sotto alla barra, visto nel browser a 360), le chiavi `live.choice.start` e `live.choice.edit`. E
 `history.empty` diceva «premi INIZIA»: ora «Apri una scheda e premi «Esegui»».
 
-**Una pagina aperta prima del rilascio** ha ancora INIZIA e la penna: il loro `POST /allenamento` torna a «Scegli la
-scheda» com'è adesso (`LiveWorkoutController.startFromAPageOfBefore`), invece di un errore - Luca, sulla prima stesura
-che lo lasciava: *«Sistema»*. Il gestore non legge niente del modulo, e si toglie quando una pagina di prima non può più
-essere aperta (`OPERAZIONI.md`). Prove: `TheStartPageTest` (le carte, il ▶, la seduta che viaggia, il
+**Una pagina aperta prima del rilascio** ha ancora INIZIA e la penna: per qualche ora il loro `POST /allenamento` è
+tornato a «Scegli la scheda» com'è adesso, invece di un errore (Luca, sulla prima stesura che lo lasciava: *«Sistema»*).
+Lo stesso giorno, alla domanda se tenerlo qualche giorno, Luca: *«Fallo ora»* - il gestore è tolto, e una pagina rimasta
+aperta da prima che preme INIZIA riceve l'errore dell'indirizzo che non c'è; ricaricando è quella nuova. Prove: `TheStartPageTest` (le carte, il ▶, la seduta che viaggia, il
 margine sopra alla barra), `StartChoiceTest` sul segno, `AnActivityOfRunningRunsLiveTest` sul ritorno alla scheda,
-`TheRunStartsFromTodaysCardTest.anOldStartComesBackToTheChoice` sulla pagina di prima, viste rosse sul codice di prima.
+viste rosse sul codice di prima.
