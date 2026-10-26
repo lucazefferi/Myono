@@ -66,7 +66,7 @@ class TheHomeSaysWhatHasNotArrivedTest {
         assertThat(tile).contains(">0h 00m<").contains(">aggiorna le app<").contains("href=\"/connections#salute\"")
                 .doesNotContain("5h 10m").doesNotContain("notte del");
         assertThat(TemplatePages.element(page, "class=\"phone-behind\""))
-                .contains("Il sonno di stanotte non è ancora arrivato").contains("app del tuo orologio");
+                .contains("Il sonno di stanotte non è ancora arrivato").contains("apri l’app del dispositivo di rilevamento, così lo aggiorna").doesNotContain("orologio");
     }
 
     @Test
