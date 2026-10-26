@@ -3169,6 +3169,30 @@ del cassetto (`TheDrawerRendersTest`, `TheDrawerHasTheMockGroupsTest`).
 
 **Se non si fa.** Il menu funziona com'è: una sezione con una voce sola, che si legge come un avanzo.
 
+## 46. Il recupero in una riga sotto ogni sessione, a tempo o a distanza — *decisa la B (26/10), da fare*
+
+**Cos'è.** Luca, 26/10: *«Il recupero mettilo in una riga a parte del blocco, così si può scegliere se a secondi o a
+distanza come per le attività»*. Due mock sulla pagina di creazione: A una riga sola «Recupero dopo ogni sessione» per il
+blocco, B una riga di recupero sotto ogni sessione. Scelta la **B**: fra una sessione e l'altra una riga «REC»
+tratteggiata con il suo valore e il suo modo (camminata, corsa lenta, da fermo); tempo o distanza si sceglie una volta
+per il blocco, con due pastiglie come quelle del lavoro. La colonna «Rec» della griglia se ne va (restano Metri e Passo).
+Dopo l'ultima sessione niente riga: si passa al blocco dopo.
+
+**Cosa servirebbe.**
+- Il modello: il recupero di una serie in metri oltre che in secondi (`training_plan_block_sets`, una colonna o un
+  `recovery_m` accanto a `recovery_s`), la misura del recupero sul blocco, il modo sulla serie e non più sul blocco
+  (`recovery_mode` di V165 diventa il valore di partenza delle righe). Una migrazione che copia il modo del blocco su
+  ogni serie che ha un recupero.
+- Le due pagine (creazione e scheda salvata), «Duplica» che copia anche le righe, il riassunto nella testata.
+- La corsa dal vivo: un recupero a distanza conta i metri dal GPS, come una serie a distanza (`RunSteps`,
+  `intervals.js`); il tracker di Hyrox e CrossFit scrive «recupero 200 m · corsa lenta».
+- Le prove, viste fallire, e le catture prima del push.
+
+**Perché non adesso.** Scelta a fine sessione, insieme al rilascio delle spunte e di «Duplica»: tocca il modello, la
+migrazione e la corsa dal vivo, e non si porta su `main` senza la suite e le catture.
+
+**Se non si fa.** Il recupero resta la colonna «Rec» in secondi, una per sessione, con il modo scelto per il blocco.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3200,6 +3224,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10, il 5 il 15/10 (con l'app nuova); il lotto 3, Hyrox, è il prossimo |
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
+| **§46** | Il recupero in una riga sotto ogni sessione | scelta la B (26/10): riga «REC» con valore e modo, tempo o distanza per il blocco, il recupero a distanza dal vivo col GPS | — | da fare |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
