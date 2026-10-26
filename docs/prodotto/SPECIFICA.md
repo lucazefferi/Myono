@@ -2209,6 +2209,8 @@ informativo senza vendor lock-in.
 > **[v4.287] (2026-10-26)** **Una voce ha i suoi appunti**: un campo «Appunti» nel foglio «Modifica la voce», sotto la
 > data e il laboratorio, e una carta «Appunti» in cima alla pagina della voce quando ci sono. Restano dell'atleta: non
 > vanno al coach, e se ne vanno con la voce, il consenso e l'account (`docs/DECISIONI.md`, 2026-10-26 (4)).
+> **[v4.289] (2026-10-26)** **La curva di un esame è nel colore di dettaglio** della tavolozza, e la fascia del
+> riferimento resta nell'accento (`docs/DECISIONI.md`, 2026-10-26 (6)).
 
 ### RF-18 — Discipline e obiettivi
 

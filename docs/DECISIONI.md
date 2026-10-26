@@ -438,6 +438,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (13) — Le analisi, il terzo giro: l'esame si riconosce dal nome, dal campione e dalla percentuale, la curva sta nell'unità dei più e non disegna un valore che non torna, la lettura tiene «< 1» e la data del referto
 - 2026-10-25 (14) — Le analisi non tengono gli esami sensibili: sostanze, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica, farmaci
 - 2026-10-26 (4) — Una voce delle analisi ha i suoi appunti, che restano dell'atleta e non vanno al coach
+- 2026-10-26 (6) — La curva di un esame nel colore di dettaglio, la fascia nell'accento
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
 - 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
@@ -37798,3 +37799,17 @@ spiega (il carico della settimana, una notte storta, il digiuno saltato) non sta
 Prove: `WhatTheAthleteConfirmsIsSavedTest.anEntryIsEdited` (gli appunti, il taglio al tetto, il vuoto che li toglie),
 `TheLabPagesRenderTest.theReportPageRenders` (il campo e la carta), `TheLabResultsIT.anEntryAndAValueAreEdited` (andata e
 ritorno sul database, e il modulo senza il campo che li lascia stare).
+
+## 2026-10-26 (6) — La curva di un esame nel colore di dettaglio, la fascia nell'accento
+
+Chiesto da Luca il 26/10: *«Le linee dei grafici delle analisi devono essere color dettaglio»*. La curva di un esame, i
+suoi pallini e l'ultimo pieno erano nell'accento, lo stesso colore della fascia del riferimento che le sta sotto: il valore
+e il suo riferimento si confondevano. Ora la linea è nel colore di dettaglio della tavolozza (`--accent-2-text`: il ciano
+del rosa, il corallo del Tiffany, il blu del neon), e la fascia resta nell'accento. Un valore fuori dal riferimento resta
+nel colore dell'avviso.
+
+**Deliberatamente non fatto:** i grafici di Calorie, Passi e Sonno restano nei loro colori (arancione, verde, blu, dal
+23/10): la richiesta è per le analisi, e quelli hanno un colore per numero, uguale in ogni tavolozza.
+
+Prova: `EachPhoneFigureHasItsLineColourTest.anExamIsDrawnInTheDetailColour`, chiesta alla cascata (vista rossa con
+l'accento).

@@ -18730,9 +18730,11 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
    diretti della tessera. */
 .record-tile.body-row > .consent-withdraw > .record-open { align-self: stretch; gap: 8px; padding: 12px 10px 12px 12px; }
 /* La curva di un esame: la fascia del riferimento sotto, l'estremo tratteggiato, e i punti fuori nel colore dell'avviso.
-   Il riquadro e' quello di Calorie, Passi e Sonno (phone-trend), che colora linea e punti con --phone-line: qui l'accento.
-   Senza, la variabile non c'era e la linea non si disegnava. */
-.lab-trend { --phone-line: var(--accent-text); }
+   Il riquadro e' quello di Calorie, Passi e Sonno (phone-trend), che colora linea e punti con --phone-line: qui il colore
+   di dettaglio della tavolozza (26/10, Luca: «Le linee dei grafici delle analisi devono essere color dettaglio»; era
+   l'accento), e la fascia resta nell'accento, cosi' il valore si stacca dal riferimento. Senza la variabile la linea non
+   si disegnava. */
+.lab-trend { --phone-line: var(--accent-2-text); }
 .lab-chart .trend-dot.is-out { fill: var(--warn); }
 .lab-band { fill: var(--accent-text); opacity: .10; }
 .lab-band-edge { stroke: var(--accent-text); stroke-opacity: .35; stroke-dasharray: 3 4; }
