@@ -89,7 +89,8 @@ class AScheduleOfEverySportTest {
                 .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
                 .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
                 .contains(">Passo<").contains("session-grid session-grid-kg plan-set-grid").contains("session-add-set")
-                .as("come si recupera (V165)").contains("name=\"blocks[1].recovery\"").contains(">Camminando<")
+                .as("come si recupera (V165), nell'ordine di Luca (26/10: «Camminata, corsa lenta, da fermo»)")
+                .contains("name=\"blocks[1].recovery\"").containsSubsequence(">Camminata<", ">Corsa lenta<", ">Da fermo<")
                 .as("il tipo sulla carta, per il colore (26/10)").contains("data-block-kind=\"WORK\"")
                 .as("la spunta di «Duplica»").contains("name=\"picked\" data-block-pick")
                 .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");

@@ -66,7 +66,7 @@ class TheLiveIntervalsPageTest {
         assertThat(page.indexOf("data-iv-phase")).as("i due passi sotto la parte in corso (Luca, 12/10)")
                 .isLessThan(page.indexOf("data-iv-target-box"));
         assertThat(page).contains(">Passo obiettivo<").contains("data-iv-phase-how")
-                .contains("data-k=\"how.WALKING\">Camminando<");
+                .contains("data-k=\"how.WALKING\">Camminata<");
     }
 
     @Test

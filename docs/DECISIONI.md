@@ -37989,10 +37989,13 @@ camminata jogging o fermo per le attività di corsa/hyrox/crossfit»*.
   per le schede che lo hanno ancora (sotto), e la tendina lo mostra solo su quel blocco.
 - **Dal vivo il lavoro e il recupero restano separati**: `RunSteps` già fa di ogni serie con un recupero due parti, la
   serie e poi «RECUPERO» con il conto alla rovescia e il modo; non è cambiato.
-- **Come si recupera** (da fermo, camminando, corsa lenta) si sceglie su ogni blocco di corsa, trail, **Hyrox e CrossFit**
+- **Come si recupera** (camminata, corsa lenta, da fermo) si sceglie su ogni blocco di corsa, trail, **Hyrox e CrossFit**
   (`TrainingPlanBlock.Recovery.SAID_IN`): prima solo corsa e trail. Hyrox e CrossFit si eseguono con il tracker, quindi il
   modo va nella seduta: `workout_blocks.recovery_mode` (V178), copiato dalla scheda a «Esegui» come il resto del piano del
-  blocco, e il tracker lo scrive accanto al recupero («recupero 1:30 · camminando»).
+  blocco, e il tracker lo scrive accanto al recupero («recupero 1:30 · camminata»).
+- **I nomi e l'ordine dei modi** sono quelli che Luca ha scelto il 26/10: *«Camminata, corsa lenta, da fermo»*. Era
+  «Camminando» (12/10), e la tendina partiva da «Da fermo». La corsa dal vivo li scrive uguali; il database salva il nome
+  del modo (`WALKING`), non la posizione, quindi l'ordine nuovo non tocca le schede salvate.
 - **I blocchi di Recupero che le schede hanno già tornano nel lavoro** (V178): uno di una serie a tempo, entro l'ora,
   subito dopo un blocco che non è un recupero e la cui ultima serie non ha già un recupero, diventa il recupero di
   quell'ultima serie, e il suo modo quello del blocco se non ne aveva uno. Poi le posizioni si rinumerano.
@@ -38013,9 +38016,10 @@ camminata jogging o fermo per le attività di corsa/hyrox/crossfit»*.
   La pagina lo mostra come prima e l'atleta lo cambia lui; `OPERAZIONI.md` ha la query che li conta.
 - **Il tetto resta 20 blocchi**: con il recupero nella serie, «8 × 400 rec 1:00» è un blocco, e venti bastano.
 - **Le sedute già fatte non prendono il modo**: la colonna nuova è nulla per i blocchi di prima, che non lo dicevano.
-- **I nomi dei modi restano** «Da fermo», «Camminando», «Corsa lenta» (12/10), anche se il messaggio dice «jogging».
+- **I Recupero rimasti non si toccano dopo**: li cambia l'atleta (Luca, 26/10: *«Restano, li cambia l'atleta»*). Spostarli
+  vorrebbe dire inventare i secondi di un recupero a distanza; cancellarli, togliere un dato senza dirlo.
 
 Prove: `ABlockScheduleIsSavedWholeTest` (`theTickedBlocksAreDuplicated`, vista rossa senza la copia;
 `theRecoveryModeIsKeptForRunning` con Hyrox e CrossFit, vista rossa con il modo limitato a corsa e trail),
 `AScheduleOfEverySportTest` (le spunte, «Duplica», il tipo sul blocco e nessun Recupero da scegliere, viste rosse sui
-template di prima); la migrazione sul database locale e le `*IT` sul banco.
+template di prima; i modi nell'ordine nuovo, vista rossa con quello di prima); la migrazione sul database locale e le `*IT` sul banco.

@@ -68,12 +68,13 @@ public class TrainingPlanBlock {
 
     /**
      * Come si fa il recupero del blocco (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): da
-     * fermo, camminando, di corsa lenta. Null quando la scheda non lo dice. Dal 26/10 su corsa, trail, Hyrox e CrossFit
+     * camminata, corsa lenta, da fermo. Null quando la scheda non lo dice. Dal 26/10 su corsa, trail, Hyrox e CrossFit
      * (Luca: «Il recupero si deve sempre poter selezionare se camminata jogging o fermo per le attività di
-     * corsa/hyrox/crossfit»): era di corsa e trail, le due delle ripetute dal vivo.
+     * corsa/hyrox/crossfit»): era di corsa e trail, le due delle ripetute dal vivo. L'ordine e' quello della tendina, e
+     * i nomi i suoi (26/10: «Camminata, corsa lenta, da fermo»); si salva il nome, non la posizione.
      */
     public enum Recovery {
-        STANDING, WALKING, JOGGING;
+        WALKING, JOGGING, STANDING;
 
         /** Gli sport in cui la scheda dice come si recupera: lo scrive solo una di loro (TrainingPlanService). */
         public static final java.util.Set<SportType> SAID_IN = java.util.EnumSet.of(SportType.RUNNING, SportType.TRAIL,

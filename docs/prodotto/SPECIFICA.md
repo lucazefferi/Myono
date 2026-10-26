@@ -1967,7 +1967,8 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
 > **[v4.293] (2026-10-26)** **Il blocco Recupero non si sceglie più**, e sostituisce in parte il [v4.204]: il tipo di un
 > blocco è Riscaldamento, Lavoro o Defaticamento, e il recupero è la colonna «Rec» delle serie; dal vivo ogni serie resta
-> seguita dal suo recupero. Come si recupera si sceglie anche in Hyrox e CrossFit, e il tracker lo scrive accanto al
+> seguita dal suo recupero. Come si recupera («Camminata», «Corsa lenta», «Da fermo», in quest'ordine; era «Camminando»)
+> si sceglie anche in Hyrox e CrossFit, e il tracker lo scrive accanto al
 > recupero (`workout_blocks.recovery_mode`, V178). I blocchi si spuntano e «Duplica i blocchi spuntati» li copia in fondo,
 > nello stesso ordine, fino a 20; il blocco ha il colore del suo tipo: riscaldamento azzurro, lavoro arancione,
 > defaticamento verde (`docs/DECISIONI.md`, 2026-10-26 (9)).
