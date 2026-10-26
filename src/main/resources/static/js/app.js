@@ -172,6 +172,30 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * La foto di un esercizio (26/10).
+ *
+ * Toccata la miniatura (fragments/exercise-photo :: thumb) si apre il foglio con le foto grandi, uno per pagina:
+ * «la miniatura se cliccata si deve espandere» (Luca). Uno per pagina e non uno per carta, perche' le carte del
+ * tracker tornano da sole a ogni spunta e il foglio dentro si chiuderebbe sotto al dito; quindi qui, in cattura e
+ * prima dell'apri di casa qui sotto (data-sheet-open), il foglio prende il nome, la spiegazione e le due foto della
+ * miniatura toccata. Le parole le ha scritte il server sulla miniatura, e passano come testo.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  document.addEventListener('click', function (event) {
+    var miniatura = event.target.closest && event.target.closest('a[data-photo-start]');
+    if (!miniatura) return;
+    var foglio = document.getElementById(miniatura.getAttribute('data-sheet-open'));
+    if (!foglio) return;
+    foglio.querySelector('[data-photo-name]').textContent = miniatura.getAttribute('data-photo-name') || '';
+    foglio.querySelector('[data-photo-cue]').textContent = miniatura.getAttribute('data-photo-cue') || '';
+    foglio.querySelector('img[data-photo-start]').src = miniatura.getAttribute('data-photo-start');
+    foglio.querySelector('img[data-photo-end]').src = miniatura.getAttribute('data-photo-end');
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Un foglio che si apre dal basso, per qualunque cosa.
  *
  * Un record si tocca e si apre il suo foglio, con il salva in fondo: "se cliccata apre dal basso il

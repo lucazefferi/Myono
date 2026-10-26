@@ -21,6 +21,8 @@
          «Sostituisci», che senza script arriva gia' qui dentro, aperto (?sostituisci=). */-->
     <div id="trend-slot"><th:block th:if="${swap != null}"><th:block
             th:replace="~{fragments/replace-exercise :: sheet}"></th:block></th:block></div>
+    <!--/* Le foto di un esercizio, toccando la sua miniatura (26/10): un foglio per la pagina, fuori dalle carte. */-->
+    <dialog th:replace="~{fragments/exercise-photo :: sheet}"></dialog>
     <!--/*
       NIENTE BARRA FLOTTANTE SU QUESTA PAGINA, e non e' una dimenticanza.
 

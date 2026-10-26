@@ -6383,11 +6383,12 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
 .page-top-plus::before { width: 18px; height: 2.2px; }
 .page-top-plus::after { width: 2.2px; height: 18px; }
 
-/* Il numero dell'esercizio nel tracker, nel suo riepilogo e dal 05/10 nelle carte della scheda, in un disco:
-   dice l'ordine, e da' alla carta il segno di partenza che una scheda su carta ha sempre. 40 punti, la misura
-   del segno a sinistra di ogni riga di elenco (mock 08, taglio 4a). Nell'accento tenue e non pieno - quindici
-   dischi pieni gridano - e con --accent-text, che nel chiaro si scurisce. La mattina del 05/10 quello della
-   scheda era da 28; la sera Luca l'ha voluto «come il tracker», con la carta intera. */
+/* Il numero di un blocco (le schede a blocchi, nella scheda e nella seduta), in un disco: dice l'ordine, e da' alla
+   carta il segno di partenza che una scheda su carta ha sempre. 40 punti, la misura del segno a sinistra di ogni riga
+   di elenco (mock 08, taglio 4a). Nell'accento tenue e non pieno - quindici dischi pieni gridano - e con
+   --accent-text, che nel chiaro si scurisce. Era anche quello degli esercizi di palestra, nel tracker e dal 05/10 nelle
+   carte della scheda («come il tracker»), fino al 26/10: li' ora c'e' la miniatura (.exercise-thumb, sotto), e il
+   numero e' «Esercizio 1» sopra al nome. */
 .session-exercise-n {
   display: inline-grid;
   place-items: center;
@@ -6400,6 +6401,114 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   font-family: var(--cond);
   font-size: 16px;
   font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+   La miniatura di un esercizio (26/10).
+
+   Luca: «Vorrei mettere anche le img?», poi la miniatura nella scheda, nell'allenamento e in «Sostituisci», «a colori,
+   com'erano», con «il movimento», «se cliccata si deve espandere», e «non mi fa impazzire il numeretto piccolo».
+   Le due foto di free-exercise-db, partenza e arrivo, una sopra l'altra nello stesso quadrato da 56: la seconda si
+   accende a meta' di ogni giro di due secondi, cioe' ogni foto resta un secondo. Solo opacita', e ferma sulla
+   partenza con «riduci movimento». Senza foto lo stesso quadrato con il manubrio, sul fondo dei campi come il segno
+   delle scelte (.plan-create-choice-ico): le carte di una seduta restano incolonnate, con o senza foto.
+   --------------------------------------------------------------------------- */
+.exercise-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--accent-text);
+}
+/* Il manubrio nell'accento del testo, come la sagoma di una riga: per conto suo (.ico-training) e' il secondo accento. */
+.exercise-thumb .ico { display: block; width: 26px; height: 26px; --ico-tint: var(--accent-text); color: var(--ico-tint); }
+.exercise-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exercise-thumb img + img,
+.exercise-zoom-end img { animation: exercise-flip 2s linear infinite; }
+@keyframes exercise-flip {
+  0%, 50% { opacity: 0; }
+  50.01%, 100% { opacity: 1; }
+}
+/* Il contenitore della miniatura sulla carta della scheda, che torna fuori banda quando il nome cambia. */
+.exercise-thumb-slot { flex: 0 0 56px; }
+/* «Esercizio 1» sopra al nome, al posto del disco con il numero: l'occhiello delle carte, piccolo e spento. */
+.exercise-order {
+  display: block;
+  flex: 0 0 100%;
+  margin-bottom: -5px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.plan-line-name .exercise-order { margin-bottom: 2px; }
+
+/* Il foglio con le foto grandi: le due nello stesso posto, con «Partenza» e «Arrivo» sotto, che si accendono insieme
+   alla loro foto (la stessa animazione, con l'arrivo spostato di mezzo giro). */
+.exercise-photo-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+}
+.exercise-zoom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 8px;
+}
+.exercise-zoom figure { display: contents; }
+.exercise-zoom img {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--field);
+}
+.exercise-zoom figcaption {
+  grid-row: 2;
+  padding: 5px 12px;
+  border: 1px solid var(--accent-text);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  animation: exercise-lit 2s linear infinite;
+}
+.exercise-zoom-start figcaption { grid-column: 1; justify-self: end; animation-delay: -1s; }
+.exercise-zoom-end figcaption { grid-column: 2; justify-self: start; }
+@keyframes exercise-lit {
+  0%, 50% { opacity: .35; }
+  50.01%, 100% { opacity: 1; }
+}
+.exercise-photo-cue { margin: 16px 0 0; font-size: 15px; line-height: 1.5; }
+/* Ferme: la miniatura sulla partenza, e nel foglio le due foto una sotto l'altra, ognuna con la sua parola. */
+@media (prefers-reduced-motion: reduce) {
+  .exercise-thumb img + img { animation: none; opacity: 0; }
+  .exercise-zoom { display: block; }
+  .exercise-zoom figure { display: block; margin: 0 0 14px; }
+  .exercise-zoom-end img,
+  .exercise-zoom figcaption { animation: none; opacity: 1; }
+  .exercise-zoom figcaption { display: inline-block; margin-top: 8px; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -12407,11 +12516,11 @@ h3.session-exercise-name {
      il segno in fondo a destra - e i segni dell'esercizio vanno sotto, a tutta larghezza. In fila,
      "MODIFICATO RISPETTO AL PIANO" mandava a capo tutto quello che aveva dopo, segno compreso. */
   display: grid;
-  /* Quattro colonne: il disco con il numero (40, come la scheda in lettura), il nome, lo stato (2/3 o la spunta) e il segno della
-     piega. Il nome e' l'unico che si stringe - minmax(0, 1fr) e non 1fr, perche' 1fr non scende
-     sotto la parola piu' lunga e "Distensioni sopra la testa con manubri" spingerebbe fuori carta
-     tutto il resto: va a capo, e la carta non ha un foglio che lo mostri intero. */
-  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  /* Quattro colonne: il segno a sinistra - la miniatura di un esercizio (56, 26/10) o il disco con il numero di un blocco
+     (40) -, il nome, lo stato (2/3 o la spunta) e il segno della piega. Il nome e' l'unico che si stringe - minmax(0, 1fr) e
+     non 1fr, perche' 1fr non scende sotto la parola piu' lunga e "Distensioni sopra la testa con manubri" spingerebbe
+     fuori carta tutto il resto: va a capo, e la carta non ha un foglio che lo mostri intero. */
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px 10px;
   list-style: none;
@@ -12419,7 +12528,7 @@ h3.session-exercise-name {
 }
 /* Due righe, e ognuno al suo posto:
 
-     riga 1   il disco   il nome                          il segno della piega
+     riga 1   il segno   il nome                          il segno della piega
      riga 2              i segni dell'esercizio
 
    Il segno della piega e' parallelo al nome - "i simboli espandi devono essere paralleli al nome
@@ -12433,7 +12542,8 @@ h3.session-exercise-name {
    Posizionati a mano e non lasciati al riempimento automatico: il segno "modificato" c'e' solo
    quando serve, e con una cella che compare e sparisce l'automatico mette quello che resta dove
    capita. */
-.session-exercise > summary > .session-exercise-n { grid-column: 1; grid-row: 1; align-self: center; }
+.session-exercise > summary > .session-exercise-n,
+.session-exercise > summary > .exercise-thumb { grid-column: 1; grid-row: 1; align-self: center; }
 .session-exercise > summary > h3 { grid-column: 2; grid-row: 1; }
 .session-exercise > summary > .session-progress { grid-column: 3; grid-row: 1; justify-self: end; }
 .session-exercise > summary > .session-detail-mark {

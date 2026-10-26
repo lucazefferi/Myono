@@ -21,12 +21,14 @@ import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.view.TemplatePages;
 
 /**
- * La carta di un esercizio sul mock 11 (taglio 4b, 26/09): il disco con il suo numero, il nome, la
- * freccia sulla riga del nome, i segni sotto il nome e a sinistra; le serie numerate 1..n.
+ * La carta di un esercizio sul mock 11 (taglio 4b, 26/09): il segno a sinistra, il nome con il suo numero, la
+ * freccia sulla riga del nome, i segni sotto il nome e a sinistra; le serie numerate 1..n. Il segno era il disco con
+ * il numero; dal 26/10 e' la miniatura con le foto dell'esercizio, o il manubrio, e il numero e' «Esercizio 1» sopra al
+ * nome (Luca: «non mi fa impazzire il numeretto piccolo»).
  *
  * <p>Le richieste scritte che vincono sul mock, e che la prova tiene: <b>niente conto sulla riga del
  * nome</b> (<i>«togli il numero di fianco ai titoli»</i>: il mock ha «0 / 3»); <b>l'esercizio fatto si
- * spegne e il disco tiene il numero</b> (<i>«la spunta accanto al nome non mi piace tanto»</i>: il mock
+ * spegne e tiene il numero</b> (<i>«la spunta accanto al nome non mi piace tanto»</i>: il mock
  * ha la spunta nel cerchio).
  *
  * <p><b>La carta scambiata tiene il suo numero.</b> La risposta a una spunta è la sola carta: il numero
@@ -52,22 +54,24 @@ class TheExerciseCardHeadTest {
         return out;
     }
 
-    /** Il numero del disco di una testata. */
+    /** Il numero di una testata: «Esercizio 3», sopra al nome. */
     private static String disc(String head) {
-        Matcher n = Pattern.compile("<span class=\"session-exercise-n\" aria-hidden=\"true\">([^<]*)</span>")
+        Matcher n = Pattern.compile("<span class=\"exercise-order\" aria-hidden=\"true\">Esercizio ([^<]*)</span>")
                 .matcher(head);
         return n.find() ? n.group(1).strip() : null;
     }
 
     @Test
-    @DisplayName("ogni carta ha il disco con il suo numero, e il disco e' la prima cosa della riga")
+    @DisplayName("ogni carta ha il suo numero sopra al nome, e la miniatura e' la prima cosa della riga")
     void everyCardHasItsNumber() {
         List<String> heads = heads(pages.with(workout).open(workout.id()).page());
 
         assertThat(heads).hasSize(3);
         assertThat(heads.stream().map(TheExerciseCardHeadTest::disc).toList()).containsExactly("1", "2", "3");
         for (String head : heads) {
-            assertThat(head.indexOf("session-exercise-n")).isLessThan(head.indexOf("<h3"));
+            assertThat(head.indexOf("exercise-thumb")).isNotNegative().isLessThan(head.indexOf("<h3"));
+            assertThat(head.indexOf("exercise-order")).isGreaterThan(head.indexOf("<h3"));
+            assertThat(head).as("il disco con il numero non c'e' piu'").doesNotContain("\"session-exercise-n\"");
         }
     }
 
@@ -105,7 +109,7 @@ class TheExerciseCardHeadTest {
     }
 
     @Test
-    @DisplayName("l'esercizio fatto si spegne: il disco tiene il numero, nessuna spunta accanto al nome")
+    @DisplayName("l'esercizio fatto si spegne: tiene il numero, nessuna spunta accanto al nome")
     void aDoneExerciseKeepsItsNumber() {
         String head = heads(pages.with(workout).open(workout.id()).page()).get(0);
 
@@ -141,15 +145,15 @@ class TheExerciseCardHeadTest {
 
     /** I segni sotto il nome e a sinistra: la seconda riga della griglia, dalla colonna del nome. */
     @Test
-    @DisplayName("i segni stanno sotto il nome e a sinistra, il disco nella prima colonna")
+    @DisplayName("i segni stanno sotto il nome e a sinistra, la miniatura nella prima colonna")
     void theBadgesSitUnderTheName() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
         String grid = rule(css, ".session-exercise > summary {");
-        assertThat(grid).contains("grid-template-columns: 40px minmax(0, 1fr) auto");
+        assertThat(grid).contains("grid-template-columns: auto minmax(0, 1fr) auto");
         assertThat(rule(css, ".session-exercise > summary > .session-source {"))
                 .contains("grid-column: 2 / -1").contains("grid-row: 2").contains("justify-self: start");
         assertThat(rule(css, ".session-exercise > summary > h3 {")).contains("grid-column: 2");
-        assertThat(rule(css, ".session-exercise > summary > .session-exercise-n {")).contains("grid-column: 1");
+        assertThat(rule(css, ".session-exercise > summary > .exercise-thumb {")).contains("grid-column: 1");
         // E nessuna regola scritta piu' giu' li rimette sulla riga del nome: ogni regola il cui
         // soggetto e' .session-source e che dice la riga, dice la seconda (verifica delle prove, V25:
         // la prima regola trovata era la sola letta).

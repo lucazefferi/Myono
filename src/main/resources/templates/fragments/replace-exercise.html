@@ -63,7 +63,10 @@
      th:unless="${#lists.isEmpty(items)}">
     <label class="plan-create-choice-card" th:each="option, row : ${items}">
         <input type="radio" name="catalogId" required th:value="${option.id()}" th:checked="${row.first}">
-        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+        <!--/* La miniatura al posto del manubrio (26/10): le foto, che si aprono grandi toccandole, o il manubrio. */-->
+        <th:block th:with="photo=${option.hasPhotos()} ? ${option} : null">
+            <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+        </th:block>
         <span class="plan-create-choice-body">
             <span class="plan-create-choice-title" th:text="${option.name(language)}">Goblet squat</span>
             <span class="plan-create-choice-copy" th:text="${option.cue(language)}">

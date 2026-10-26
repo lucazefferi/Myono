@@ -204,6 +204,15 @@ public class ExerciseCatalog {
     }
 
     /**
+     * L'esercizio con questo id se ha le sue due foto, altrimenti null (26/10): la miniatura delle carte e di
+     * «Sostituisci». Null e non un {@code Optional}, perché lo chiede una pagina, e il vuoto lì è l'icona del manubrio.
+     */
+    public CatalogExercise withPhotos(String id) {
+        CatalogExercise exercise = id == null ? null : byId.get(id);
+        return exercise != null && exercise.hasPhotos() ? exercise : null;
+    }
+
+    /**
      * L'esercizio che questo nome indica senza dubbi: uno dei suoi due nomi o un suo sinonimo, nelle due lingue. Mai
      * una parola di ricerca, e mai un esercizio ritirato. «Bench press» e «panca piana» danno la panca piana con il
      * bilanciere; «panca» da solo niente, perché sta su più esercizi.

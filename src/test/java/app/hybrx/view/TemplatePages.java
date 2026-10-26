@@ -60,8 +60,27 @@ public final class TemplatePages {
         context.setVariable(
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
-        model.forEach(context::setVariable);
+        withTheAdvice(model).forEach(context::setVariable);
         return ((TemplateEngine) engine()).process(template, java.util.Set.of("main"), context);
+    }
+
+    /** Il catalogo vero, letto una volta: quello che {@code ExercisePhotosAdvice} mette in ogni pagina. */
+    private static final class Photos {
+        static final Object CATALOG = new app.hybrx.controller.ExercisePhotosAdvice(
+                new app.hybrx.service.ExerciseCatalog(app.hybrx.TestJson.mapper())).exercisePhotos();
+    }
+
+    /**
+     * Il modello con quello che un advice mette in ogni pagina e che un frammento legge da solo: le miniature degli
+     * esercizi (26/10). Come in produzione, dove la carta scambiata da una spunta lo riceve senza che il suo
+     * controller lo scriva; una prova che vuole la pagina senza lo mette a null.
+     */
+    private static Map<String, Object> withTheAdvice(Map<String, Object> model) {
+        Map<String, Object> all = new java.util.HashMap<>(model);
+        if (!model.containsKey("exercisePhotos")) {
+            all.put("exercisePhotos", Photos.CATALOG);
+        }
+        return all;
     }
 
     /**
@@ -94,7 +113,7 @@ public final class TemplatePages {
             }
             MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
             MockHttpServletResponse response = new MockHttpServletResponse();
-            view.render(model, request, response);
+            view.render(withTheAdvice(model), request, response);
             return response.getContentAsString();
         } catch (Exception broken) {
             throw new IllegalStateException(viewName + " non si rende", broken);

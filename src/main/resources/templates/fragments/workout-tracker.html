@@ -817,15 +817,19 @@
                   data-next-exercise=${nextExerciseId != null and nextExerciseId == exercise.id()} ? 'true' : null"
          th:id="'session-exercise-' + ${exercise.id()}">
         <summary class="card-top session-exercise-head">
-            <!--/* IL DISCO CON IL NUMERO, come le carte della scheda (lo stesso cerchio, 40 punti,
-                 l'accento tenue): dice l'ordine, che il nome da solo non dice. Sulla carta fatta si
-                 spegne con la testata e tiene il numero - mai una spunta: "la spunta accanto al nome
-                 non mi piace tanto", e il mock la rimetteva nel cerchio. Il numero arriva dal ciclo
-                 della pagina, o dal controller per la carta scambiata a una spunta (exerciseNumber in
-                 answerWithCard): la carta sola non sa dove sta. aria-hidden: il lettore di schermo
-                 legge il nome, e "3" da solo sarebbe una cifra in mezzo alle altre. */-->
-            <span class="session-exercise-n" aria-hidden="true" th:text="${exerciseNumber}">1</span>
+            <!--/* LA MINIATURA, come le carte della scheda (26/10, Luca: «la miniatura se cliccata si deve espandere,
+                 non mi fa impazzire il numeretto piccolo»): le due foto dell'esercizio, o il manubrio se non ne ha, e il
+                 tocco sulla foto la apre grande invece di aprire la carta. Era il disco con il numero (40 punti). Il
+                 numero dice l'ordine, che il nome da solo non dice, e resta come «Esercizio 3» sopra al nome: dal
+                 ciclo della pagina, o dal controller per la carta scambiata a una spunta (exerciseNumber in
+                 answerWithCard), perche' la carta sola non sa dove sta. aria-hidden: il lettore di schermo legge il
+                 nome. Sulla carta fatta si spengono con la testata - mai una spunta: "la spunta accanto al nome non mi
+                 piace tanto". */-->
+            <th:block th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+                <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+            </th:block>
             <h3 class="session-exercise-name">
+                <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
                 <span th:text="${exercise.exerciseName()}">Panca piana</span>
                 <!--/* UN TONO PIU' BASSO NON SI SENTE. La carta spenta dice "fatto" a chi guarda e
                      non dice niente a chi legge con uno screen reader, quindi la parola c'e' lo

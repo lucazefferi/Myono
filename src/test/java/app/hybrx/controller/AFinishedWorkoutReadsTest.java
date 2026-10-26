@@ -50,7 +50,8 @@ class AFinishedWorkoutReadsTest {
     @DisplayName("tutti gli esercizi, numerati come in esecuzione, ognuno con il suo totale")
     void everyExerciseWithItsTotal() {
         String page = page();
-        Matcher disc = Pattern.compile("<span class=\"session-exercise-n\" aria-hidden=\"true\">([^<]*)</span>")
+        // Il numero e' «Esercizio 1» sopra al nome dal 26/10, dove c'era il disco: la miniatura ne ha preso il posto.
+        Matcher disc = Pattern.compile("<span class=\"exercise-order\" aria-hidden=\"true\">Esercizio ([^<]*)</span>")
                 .matcher(page);
         List<String> numbers = new ArrayList<>();
         while (disc.find()) {

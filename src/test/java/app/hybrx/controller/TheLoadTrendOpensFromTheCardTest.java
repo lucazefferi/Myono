@@ -99,6 +99,9 @@ class TheLoadTrendOpensFromTheCardTest {
         int carta = html.indexOf("class=\"card session-exercise\"");
         String testa = html.substring(html.indexOf("<summary", carta),
                 html.indexOf("</summary>", carta));
+        // La miniatura (26/10) e' il segno a sinistra, dove c'era il disco con il numero: il manubrio di un esercizio
+        // senza foto e' un <svg>, ma non un disegno del trend.
+        testa = testa.replace(app.hybrx.view.TemplatePages.element(testa, "class=\"exercise-thumb"), "");
 
         assertThat(testa)
                 .as("niente cifra accanto al nome")

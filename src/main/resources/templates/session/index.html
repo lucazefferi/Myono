@@ -38,6 +38,9 @@
     <!--/* Il foglio del trend carichi arriva qui dentro su richiesta: una volta sola per la pagina,
          invece di uno per esercizio. */-->
     <div id="trend-slot"></div>
+    <!--/* Le foto di un esercizio, toccando la sua miniatura (26/10): un foglio per la pagina, fuori da ogni bersaglio di
+         scambio come #trend-slot - le carte tornano da sole a ogni spunta. */-->
+    <dialog th:replace="~{fragments/exercise-photo :: sheet}"></dialog>
 
     <!--/*
       ---------- il recupero, che parte da solo ----------

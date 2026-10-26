@@ -63,6 +63,18 @@ public record CatalogExercise(String id, String source, String nameIt, String na
         return "en".equals(language) ? cueEn : cueIt;
     }
 
+    /** La sorgente che ha le foto: le sue due, partenza e arrivo, sono in {@code static/img/esercizi}. */
+    public static final String PHOTO_SOURCE = "free-exercise-db";
+
+    /**
+     * Ha le due foto, partenza e arrivo (26/10, Luca: «Vorrei mettere anche le img?»): tutti quelli di free-exercise-db,
+     * scaricati da {@code tools/exercise-photos.py}; i nostri no. Che i file ci siano lo dice
+     * {@code EveryCatalogPhotoIsThereTest}, non un controllo del disco a ogni pagina.
+     */
+    public boolean hasPhotos() {
+        return PHOTO_SOURCE.equals(source);
+    }
+
     /** Lo schema di movimento: un personal trainer riempie una seduta per schemi, e solo dopo pensa ai muscoli. */
     public enum Pattern {
         SQUAT, HINGE, SINGLE_LEG, KNEE_ISOLATION, CALVES, HORIZONTAL_PUSH, CHEST_ISOLATION, VERTICAL_PUSH,

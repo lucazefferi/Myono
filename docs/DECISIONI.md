@@ -389,6 +389,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (16) — «Carica foto o file .FIT» anche nella pagina dell'allenamento; la cifra dello storico in una colonna da 52; INIZIA taglia il nome; il menu laterale in lista
 - 2026-10-24 (17) — Più adatti al telefono: il foglio «Fissa una gara o un evento» con cinque tessere, e il peso di «Obiettivi» in tessere con − e +
 - 2026-10-24 (19) — «Cosa alleni?» a righe-carta con − e +, i − e + da 27, la correzione di una data nel foglio dal basso, la penna a nove punti dalla X
+- 2026-10-26 (1) — Le foto degli esercizi: una miniatura nella scheda, nell'allenamento e in «Sostituisci», che si apre grande
 
 ### Nutrizione, peso, check-up e salute
 
@@ -37509,3 +37510,53 @@ che si accendevano («Ore diurne», «Ore notturne») e sotto due pastiglie per 
 Prove: `TheLifestylePageRendersTest` (la barra con «Salva orari» sul modulo giusto, i due radio delle ore, e dalla cascata il
 salva in cima spento con lo script e acceso senza), vista rossa con il codice di prima. Nel browser a 360 come l'app: niente
 salva in cima, la barra dopo il primo tocco, il pennello Lavoro e la notte, «Annulla» che toglie la barra e il colore.
+
+## 2026-10-26 (1) — Le foto degli esercizi: una miniatura nella scheda, nell'allenamento e in «Sostituisci», che si apre grande
+
+Luca, il 25/10: *«Vorrei mettere anche le img? È possibile?»*. Il catalogo era nato senza foto il 04/10 (*«non importare
+le foto»*, `docs/lavoro/CATALOGO-ESERCIZI.md` §3), che la sorgente ha nello stesso commit dei dati e con la stessa licenza.
+Le risposte: *«a colori, com'erano»*, *«il movimento»* (partenza e arrivo alternati), i mock subito. Dai mock: la
+miniatura *«sia durante allenamento sia nella scheda e sia in sostituisci»*; poi *«la miniatura se cliccata si deve
+espandere, non mi fa impazzire il numeretto piccolo»* (il numero dell'esercizio in un pallino sull'angolo della foto). Fra
+le due varianti senza pallino, **«Esercizio 1» sopra al nome**; al tocco **un foglio dal basso**; dove la foto non c'è,
+**il manubrio**; subito.
+
+**Ora**:
+- **Le foto**: per i 169 esercizi di free-exercise-db le due della sorgente, partenza e arrivo, in WebP, in due misure:
+  480 di larghezza per il foglio, 256 per la miniatura (`static/img/esercizi/` e `mini/`, 7,6 MB in tutto). Le scarica
+  `tools/exercise-photos.py` dal commit fissato del catalogo, e non riscrive un file che c'è già: un'immagine in `/img`
+  resta in cache un anno, e una foto cambiata prende un nome nuovo. I 35 esercizi nostri non hanno foto.
+- **Chi ha le foto lo dice la sorgente** (`CatalogExercise.hasPhotos`, `ExerciseCatalog.withPhotos`), non un controllo
+  del disco a ogni pagina; che i file ci siano tutti, e nessuno in più, lo dice `EveryCatalogPhotoIsThereTest`.
+- **La miniatura** (`fragments/exercise-photo :: thumb`) è un quadrato da 56 con le due foto una sopra l'altra: la
+  seconda si accende ogni secondo, solo opacità; con «riduci movimento» resta la partenza. Sta al posto del disco con il
+  numero nella testa delle carte della seduta e della scheda, e al posto del manubrio in ogni alternativa di
+  «Sostituisci» e «Sostituisci per oggi». Senza foto lo stesso quadrato con il manubrio, nell'accento del testo: le
+  carte restano incolonnate.
+- **Il numero** è «Esercizio 1» sopra al nome, piccolo e spento. Le schede a blocchi tengono il disco: non hanno foto.
+- **Il catalogo arriva in ogni pagina da un advice** (`ExercisePhotosAdvice`): le carte tornano anche da sole, da
+  controller diversi (una spunta, un salvataggio, il foglio dei simili), e un attributo messo a mano da ciascuno è quello
+  che il prossimo dimentica. Sulla scheda la miniatura segue il nome come la porta di «Sostituisci»: torna fuori banda,
+  e un nome scelto dal menu porta la foto dell'altro esercizio.
+- **Il foglio** («Come si esegue», il nome, le due foto grandi con «Partenza» e «Arrivo» che si accendono con la loro, la
+  spiegazione del catalogo) è **uno per pagina**, accanto a `#trend-slot`, e lo riempie `app.js` dalla miniatura toccata
+  (le parole le scrive il server sulla miniatura, e passano come testo). È l'eccezione scritta a «il contenuto lo scrive
+  il server»: un foglio per carta starebbe dentro alla carta, e le carte del tracker tornano da sole a ogni spunta - il
+  foglio si chiuderebbe sotto al dito, e dentro a una carta chiusa non si disegna. Con «riduci movimento» le due foto
+  stanno una sotto l'altra, ognuna con la sua parola.
+- **Il tocco sulla miniatura apre la foto e basta**: nella testa della carta non la apre né la chiude, in «Sostituisci»
+  non sceglie l'alternativa (è un elemento interattivo dentro al `<summary>` e al `<label>`, e l'apri dei fogli ferma il
+  click). Senza script è un collegamento alla foto di partenza.
+
+**Non fatto, di proposito**: le foto per i nostri 35 esercizi (non ce ne sono con la stessa licenza: restano col
+manubrio); una miniatura nel riepilogo di una seduta finita, nei record e nel menu a tendina dei nomi (righe di testo,
+dove una foto per riga pesa più di quello che dice); un `alt` sulle foto - sono decorative accanto al nome, e il
+collegamento ha la sua etichetta («Come si esegue Squat con bilanciere: foto»).
+
+Prove: `AnExerciseShowsItsPhotosTest` (la scheda, la seduta con la carta scambiata da una spunta, «Sostituisci», il foglio
+nella pagina con i ganci di app.js, l'animazione e «riduci movimento»), `EveryCatalogPhotoIsThereTest` (rossa togliendo
+una foto), e `TheExerciseCardHeadTest`, `ThePlanIsEditedWhereItIsReadTest`, `AFinishedWorkoutReadsTest` spostate dal
+disco a «Esercizio N» e alla miniatura che torna fuori banda (`TheLoadTrendOpensFromTheCardTest` lascia fuori la
+miniatura dai disegni del trend che non devono stare sulla riga del nome); viste rosse senza i template nuovi. Nel browser a 360: la miniatura nelle tre carte,
+il manubrio senza foto, il foglio aperto dalla scheda, dalla seduta (la carta resta chiusa) e da «Sostituisci» (il
+radio resta dov'era).

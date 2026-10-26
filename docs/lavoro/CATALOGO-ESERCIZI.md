@@ -99,8 +99,11 @@ e per i nomi italiani.
   (rotazioni esterne, band pull apart, scaption), le anche per chi corre (monster walk), la presa e la corda per
   l'OCR, i sollevamenti per il CrossFit (power clean, hang clean, clean and press), la schiena a corpo libero
   (superman). La selezione proposta è nell'appendice A, ogni nome verificato sul dataset del 04/10.
-- **Niente foto** (Luca). Il catalogo tiene le istruzioni scritte, tradotte. Se un giorno si vorranno le foto,
-  sono nello stesso commit della sorgente, con la stessa licenza.
+- ~~**Niente foto** (Luca). Il catalogo tiene le istruzioni scritte, tradotte. Se un giorno si vorranno le foto,
+  sono nello stesso commit della sorgente, con la stessa licenza.~~ **Dal 26/10 le foto ci sono** (Luca, 25/10: *«Vorrei
+  mettere anche le img?»*): le due della sorgente, partenza e arrivo, per i 169 esercizi di free-exercise-db, scaricate da
+  `tools/exercise-photos.py` in `static/img/esercizi/`; i nostri restano senza. Si vedono come miniatura nella scheda,
+  nella seduta e in «Sostituisci», e toccate si aprono grandi (`docs/DECISIONI.md` 2026-10-26 (1)).
 
 ## 4. I dati: un file, una tabella, e il catalogo in memoria
 

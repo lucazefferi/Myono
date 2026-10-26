@@ -319,15 +319,17 @@
                 th:text="#{plan.line.save}">Save</button>
         <input type="hidden" name="exercises[0].id" th:value="${exercise.id()}">
 
-        <!--/* Il cerchio del numero e' quello del tracker, 40 punti (Luca, 05/10: «come il tracker»). */-->
+        <!--/* La miniatura, come nel tracker (26/10, Luca: «la miniatura se cliccata si deve espandere, non mi fa
+             impazzire il numeretto piccolo»): il numero non e' piu' un cerchio, e' «Esercizio 1» sopra il nome. */-->
         <div class="plan-read-top">
-            <span class="session-exercise-n" aria-hidden="true" th:text="${number}">1</span>
+            <div th:replace="~{fragments/plan-builder :: thumb(false)}"></div>
             <!--/* Il nome e il suo id del catalogo nella stessa etichetta: il menu a tendina si apre dopo
                  l'etichetta, e l'id lo cerca accanto al campo (app.js, «Il menu a tendina degli
                  esercizi»). Che si cambia toccandolo lo dice la riga in cima alla carta: la matita
                  accanto a ogni nome e' tolta (Luca, 05/10, «togli l'icona modificare davanti ai
                  nomi») - e su Android, con il campo misurato sul testo, tagliava il nome a meta'. */-->
             <div class="plan-line-name">
+                <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${number})}">Esercizio 1</span>
                 <label class="plan-line-name-field">
                     <th:block th:replace="~{fragments/plan-builder :: nameField(false)}"></th:block>
                     <input type="hidden" name="exercises[0].catalogId" data-catalog-id
@@ -482,6 +484,14 @@
        th:title="#{plan.field.restFormat}"
        th:attr="hx-swap-oob=${oob} ? 'true' : null, aria-label=#{plan.field.rest}" th:value="${set.restForInput()}">
 
+<!--/* La miniatura della carta (26/10), in un contenitore con il suo id come la porta di «Sostituisci» qui sotto: segue il
+     nome, e un nome riscritto o scelto dal menu porta la foto dell'altro esercizio, o il manubrio. */-->
+<div th:fragment="thumb(oob)" class="exercise-thumb-slot" th:id="'exercise-' + ${exercise.id()} + '-thumb'"
+     th:attr="hx-swap-oob=${oob} ? 'true' : null"
+     th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+    <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+</div>
+
 <!--/* «Sostituisci», per un esercizio del catalogo: un collegamento, che senza script porta al foglio aperto dal
      server e con lo script lo porta in #trend-slot. In un contenitore con il suo id, perche' un nome riscritto
      decide se c'e' (un nome libero non ha un movimento da cui cercare i simili). Il collegamento al catalogo non si
@@ -517,7 +527,7 @@
   Niente si ridisegna mentre si scrive. Tornano, fuori banda: la frase di rifiuto svuotata; il nome,
   se il server l'ha portato al nome standard del catalogo (Luca, 05/10: «se metto panca piana ma
   abbiamo Panca Piana deve diventare nome standard»); i recuperi che il server ha riempito; la porta di
-  «Sostituisci», che segue il nome. app.js non ne scrive uno sopra a un campo in cui si sta scrivendo, o
+  «Sostituisci» e la miniatura, che seguono il nome. app.js non ne scrive uno sopra a un campo in cui si sta scrivendo, o
   cambiato da quando la richiesta e' partita.
 */-->
 <th:block th:fragment="savedAnswer">
@@ -530,6 +540,7 @@
             <th:block th:replace="~{fragments/plan-builder :: nameField(true)}"></th:block>
         </th:block>
         <div th:replace="~{fragments/plan-builder :: catalogDoors(true)}"></div>
+        <div th:replace="~{fragments/plan-builder :: thumb(true)}"></div>
         <!--/* Il nome del campo dal posto della serie, come nella carta: la risposta e' della stessa carta. */-->
         <th:block th:each="set, setStat : ${exercise.sets()}"
                   th:if="${filledRests != null and filledRests.contains(set.id())}">

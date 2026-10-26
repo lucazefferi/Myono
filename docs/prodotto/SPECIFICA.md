@@ -1256,9 +1256,18 @@ informativo senza vendor lock-in.
     delle serie fatte. I numeri e la barra si aggiornano insieme a ogni spunta. Il paragrafo «In corso,
     modifica quello che differisce dal piano» non c'è più. Sotto restano «Quando si è svolto» e, a
     seduta aperta, «Termina» ed «Elimina» ([v3.4]). La testata non resta ferma mentre si scorre.
-  - **Ogni esercizio ha il suo numero** in un disco (1..n nell'ordine della seduta), che resta anche
-    quando l'esercizio è fatto e si spegne ([v3.5]); la riga del nome non porta un conto delle serie. Le
-    serie si numerano 1..n nell'elenco, e la pillola del recupero scrive lo stesso numero.
+  - **Ogni esercizio ha il suo numero**, «Esercizio 1» sopra al nome (1..n nell'ordine della seduta), che resta
+    anche quando l'esercizio è fatto e si spegne ([v3.5]), e a sinistra **la sua miniatura** ([v4.282]); la riga
+    del nome non porta un conto delle serie. Le serie si numerano 1..n nell'elenco, e la pillola del recupero
+    scrive lo stesso numero.
+    > **[v4.282] (2026-10-26)** **La miniatura di un esercizio, al posto del disco con il numero**, nella seduta, nelle
+    > carte della scheda e in ogni alternativa di «Sostituisci» (e «Sostituisci per oggi»). Sono le due foto di
+    > free-exercise-db, partenza e arrivo, a colori, che si alternano ogni secondo (ferme sulla partenza con «riduci
+    > movimento»); un esercizio senza foto - i nostri, e i nomi scritti a mano - ha lo stesso quadrato con il manubrio.
+    > Toccata, si apre dal basso il foglio «Come si esegue» con le due foto grandi, «Partenza» e «Arrivo» che si accendono
+    > con la loro, e la spiegazione del catalogo; il tocco non apre né chiude la carta e non sceglie l'alternativa. Il
+    > numero, che era nel disco, è «Esercizio 1» sopra al nome. Le schede a blocchi tengono il disco. Era «niente foto»
+    > dal 04/10. `docs/DECISIONI.md` 2026-10-26 (1).
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
     server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
     scatole accanto.

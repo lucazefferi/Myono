@@ -81,7 +81,9 @@ class ThePlanIsEditedWhereItIsReadTest {
         TrainingPlanView plan = GymPages.forzaA();
         String page = GymPages.planPage(server.open(plan, null));
 
-        assertThat(page).doesNotContain("<dialog").doesNotContain("modifica=").doesNotContain("id=\"plan-edit\"")
+        // Il solo foglio e' quello delle foto di un esercizio (26/10), che non modifica niente.
+        String sheets = page.replace(TemplatePages.element(page, "id=\"exercise-photo\""), "");
+        assertThat(sheets).doesNotContain("<dialog").doesNotContain("modifica=").doesNotContain("id=\"plan-edit\"")
                 .doesNotContain("data-plan-edit");
         assertThat(TemplatePages.element(page, "data-plan-title")).contains("name=\"name\"")
                 .contains("action=\"/plans/" + plan.id() + "/save\"");
@@ -139,7 +141,10 @@ class ThePlanIsEditedWhereItIsReadTest {
         String answer = TemplatePages.view(view, new HashMap<>(model));
         assertThat(oobIds(answer)).containsExactlyInAnyOrder("exercise-" + bench.id() + "-error",
                 "exercise-" + bench.id() + "-name", "exercise-" + bench.id() + "-doors",
-                "set-" + noRest.id() + "-rest");
+                "exercise-" + bench.id() + "-thumb", "set-" + noRest.id() + "-rest");
+        // La miniatura segue il nome, come la porta di «Sostituisci» (26/10): quella dell'esercizio di adesso.
+        assertThat(TemplatePages.element(answer, "id=\"exercise-" + bench.id() + "-thumb\""))
+                .contains("src=\"/img/esercizi/mini/Barbell_Bench_Press_-_Medium_Grip-0.webp\"");
         assertThat(answer).as("il collegamento non si vede: lo decide il nome").doesNotContain("collegato");
         assertThat(answer).contains(">Panca piana con bilanciere</textarea>")
                 .contains("name=\"exercises[0].sets[1].restSeconds\"");
@@ -149,7 +154,8 @@ class ThePlanIsEditedWhereItIsReadTest {
         server.controller.save(plan.id(), card(bench, "Panca piana con bilanciere", "90", "90"), null, "true", same,
                 new RedirectAttributesModelMap(), NO_RESPONSE);
         assertThat(oobIds(TemplatePages.view(TrainingPlanController.SAVED_ANSWER, new HashMap<>(same))))
-                .containsExactlyInAnyOrder("exercise-" + bench.id() + "-error", "exercise-" + bench.id() + "-doors");
+                .containsExactlyInAnyOrder("exercise-" + bench.id() + "-error", "exercise-" + bench.id() + "-doors",
+                        "exercise-" + bench.id() + "-thumb");
 
         // Il titolo: la sua frase svuotata, e basta.
         PlanSaveForm title = new PlanSaveForm();
@@ -223,8 +229,8 @@ class ThePlanIsEditedWhereItIsReadTest {
         assertThat(answer.strip()).startsWith("<li").contains("id=\"exercise-" + squat.id() + "\"")
                 .doesNotContain("id=\"exercise-" + plan.exercises().get(1).id() + "\"");
         assertThat(oobIds(answer)).containsExactly("plan-count");
-        assertThat(TemplatePages.element(answer, "session-exercise-n")).as("il numero della carta resta il suo")
-                .contains(">1<");
+        assertThat(TemplatePages.element(answer, "class=\"exercise-order\"")).as("il numero della carta resta il suo")
+                .contains(">Esercizio 1<");
 
         // Al tetto la carta lo dice, nel suo posto della frase.
         when(server.plans.addSet(GymPages.ATHLETE, plan.id(), squat.id())).thenReturn(false);
