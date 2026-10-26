@@ -326,7 +326,7 @@ public class DuplicateWorkoutMerge {
                 return Match.NONE;
             }
         } else {
-            if (!candidate.getSportType().equals(incoming.sportType()) || apart > SAME_WORKOUT_WINDOW.toSeconds()) {
+            if (!sameSport(candidate, incoming) || apart > SAME_WORKOUT_WINDOW.toSeconds()) {
                 return Match.NONE;
             }
             // Time and sport find candidates; duration and distance veto contradictions. Missing data
@@ -373,6 +373,22 @@ public class DuplicateWorkoutMerge {
         // Per ultima, perché è una query, e solo per i pochi candidati che la tabella non ha già escluso.
         return fromTheApp(candidate.getSource()) || (measured(candidate.getSource())
                 && sources.existsProvider(userId, candidate.getId(), Activity.SOURCE_IN_APP));
+    }
+
+    /**
+     * Lo stesso sport, o una seduta dell'app e un dispositivo che quello sport lo chiama con un altro nome (26/10): il trail
+     * dal vivo e la «Corsa» del telefono, che un trail non lo conosce ({@link SportType#recordedAs}). Luca: <i>«Non li
+     * unisce, forse perché salute lo importa come corsa anziché come trail running?»</i>. Due dispositivi fra loro restano
+     * a sport identico, come le righe scritte a mano.
+     */
+    private static boolean sameSport(Activity candidate, NewActivity incoming) {
+        if (candidate.getSportType().equals(incoming.sportType())) {
+            return true;
+        }
+        SportType mine = SportType.normalize(candidate.getSportType());
+        SportType theirs = SportType.normalize(incoming.sportType());
+        return fromTheApp(candidate.getSource()) && measured(incoming.source()) && mine.recordedAs(theirs)
+                || fromTheApp(incoming.source()) && measured(candidate.getSource()) && theirs.recordedAs(mine);
     }
 
     private static boolean sharedByManyApps(String source) {

@@ -585,6 +585,40 @@ class DuplicateWorkoutMergeTest {
     }
 
     /**
+     * Il trail dal vivo e il telefono che lo registra come corsa (26/10). Luca, con la Home che li mostrava tutti e due alle
+     * 17:51: <i>«Non li unisce, forse perché salute lo importa come corsa anziché come trail running?»</i> - si': Apple
+     * Salute e Health Connect non hanno un trail, e un trail registrato dal telefono o dall'orologio arriva come corsa. Una
+     * sola riga, il trail scelto dall'atleta, con i metri del dispositivo; in tutti e due gli ordini.
+     */
+    @Test
+    @DisplayName("il trail dal vivo e la «Corsa» di Apple Salute della stessa uscita sono uno, e resta un trail")
+    void aLiveTrailAndThePhonesRunAreOne() {
+        Instant start = Instant.parse("2026-10-26T16:51:00Z");
+        Activity trail = schedaRow(SportType.TRAIL, start, 46 * 60 + 42, 8_200);
+        onFile(trail);
+        assertThat(merge.mergeInto(ATHLETE, device("HEALTHKIT", SportType.RUNNING, start, 46 * 60 + 36, 8_000.0)))
+                .isEqualTo(trail.getId());
+        assertThat(trail.getSportType()).isEqualTo(SportType.TRAIL.id());
+        assertThat(trail.getDistanceMeters().intValue()).as("i metri del dispositivo, che vince").isEqualTo(8_000);
+
+        Activity phone = deviceRow("HEALTHKIT", SportType.RUNNING, start, 46 * 60 + 36, 8_000);
+        onFile(phone);
+        assertThat(merge.mergeInto(ATHLETE, scheda(SportType.TRAIL, start, 46 * 60 + 42, 8_200)))
+                .as("il telefono arrivato prima").isEqualTo(phone.getId());
+        assertThat(phone.getSportType()).isEqualTo(SportType.TRAIL.id());
+        assertThat(phone.getDistanceMeters().intValue()).isEqualTo(8_000);
+    }
+
+    /** Due dispositivi fra loro restano a sport identico: il trail di Strava e la corsa del telefono non si cercano. */
+    @Test
+    @DisplayName("un trail di Strava e una corsa del telefono restano due")
+    void twoDevicesStayAtTheSameSport() {
+        Instant start = Instant.parse("2026-10-26T16:51:00Z");
+        onFile(deviceRow("strava", SportType.TRAIL, start, 46 * 60, 8_000));
+        assertThat(merge.mergeInto(ATHLETE, device("HEALTHKIT", SportType.RUNNING, start, 46 * 60, 8_000.0))).isNull();
+    }
+
+    /**
      * Le ripetute chiuse con «Termina» un'ora dopo l'orologio, perché l'atleta se n'è ricordato a casa: la seduta dura
      * 110 minuti, l'orologio 50, e sono la stessa corsa. Con metà della più lunga restavano due allenamenti, e prima del
      * lotto 1 si univano (revisione dell'architetto dello scan): il tempo di una seduta del telefono si allunga fino a

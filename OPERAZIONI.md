@@ -1853,6 +1853,12 @@ Nothing to configure. Two things worth knowing when reading the data:
   differ. When a merge or a rebuild changes the sport, the planned session the workout closes is
   re-evaluated (`ActivitySportChanged`). Nothing to configure, no migration. Duplicates of this kind
   stored before the release stay: same as below, the athlete deletes the extra one.
+- **Except a trail from the app and the phone's run** (since 2026-10-26). Apple Health and Health Connect have no trail
+  type, so a trail recorded by the phone or the watch arrives as running. A session from the app (live or with blocks)
+  joins a device recording whose sport is another name for its own (`SportType.recordedAs`: trail is also running),
+  with the live-session rule (twenty minutes, half of the shorter in common); the row stays a trail and takes the
+  device's metres. Two devices stay at the identical sport. Duplicates stored before stay: the athlete deletes the
+  phone's «Corsa», and the next sync either does not send it again or folds it into the trail.
 - **Except one phone, which is many apps** (since 2026-09-25). Two sessions from the same
   `HEALTH_CONNECT` or `HEALTHKIT` are one workout when they also overlap for 80% of the shorter one —
   Garmin Connect and the Strava app writing the same run. The second gets no `activity_sources` row

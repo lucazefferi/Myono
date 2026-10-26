@@ -1968,6 +1968,11 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.294] (2026-10-26)** **Il trail dal vivo e la «Corsa» del telefono sono un allenamento solo**, e completa il
+> [v4.182]: Apple Salute e Health Connect non hanno un trail, e un trail registrato dal telefono o dall'orologio arriva
+> come corsa. Una seduta dell'app e un dispositivo si uniscono anche quando il dispositivo chiama il suo sport con un
+> altro nome; la riga resta un trail, con i metri del dispositivo. Due dispositivi fra loro restano a sport identico
+> (`docs/DECISIONI.md`, 2026-10-26 (11)).
 > **[v4.293] (2026-10-26)** **Il blocco Recupero non si sceglie più**, e sostituisce in parte il [v4.204]: il tipo di un
 > blocco è Riscaldamento, Lavoro o Defaticamento, e il recupero è la colonna «Rec» delle serie; dal vivo ogni serie resta
 > seguita dal suo recupero. Come si recupera («Camminata», «Corsa lenta», «Da fermo», in quest'ordine; era «Camminando»)

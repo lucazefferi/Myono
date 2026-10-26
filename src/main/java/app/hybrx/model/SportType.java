@@ -283,7 +283,10 @@ public enum SportType {
      * e' un trail con gli ostacoli; una lezione di CrossFit e' forza, abilita' e un WOD.
      *
      * <p>Senza {@code default}: una disciplina nuova non compila finche' non dice come la chiama un dispositivo. Le altre
-     * hanno un nome solo: la corsa e il trail restano due (decisione del 09/10).
+     * hanno un nome solo: la corsa e il trail restano due discipline (decisione del 09/10). <b>Tranne il trail per un
+     * telefono</b> (26/10): Apple Salute e Health Connect non hanno un trail, e un trail registrato dal telefono o
+     * dall'orologio arriva come corsa. Luca, con il trail dal vivo e la «Corsa» di Salute tutti e due sulla Home: <i>«Non
+     * li unisce, forse perché salute lo importa come corsa anziché come trail running?»</i>.
      */
     public boolean recordedAs(SportType device) {
         if (device == this) {
@@ -293,7 +296,8 @@ public enum SportType {
             case STRENGTH, CROSSFIT -> GYM_NAMES.contains(device);
             case HYROX -> GYM_NAMES.contains(device) || device == RUNNING;
             case OCR -> GYM_NAMES.contains(device) || device == RUNNING || device == TRAIL;
-            case RUNNING, CYCLING, SWIMMING, WALKING, HIKING, TRAIL, TRAINING, OTHER -> false;
+            case TRAIL -> device == RUNNING;
+            case RUNNING, CYCLING, SWIMMING, WALKING, HIKING, TRAINING, OTHER -> false;
         };
     }
 
@@ -301,10 +305,12 @@ public enum SportType {
      * Se i metri e il passo che un dispositivo ha registrato come {@code device} sono quelli di una seduta di questa
      * disciplina: lo stesso sport, e l'OCR con una corsa o un trail (10/10, Luca: «metri dall'orologio per l'OCR»), che si
      * corre all'aperto e il GPS segue. Un Hyrox registrato come corsa no: al chiuso il GPS non sa dove sei, e i metri
-     * giusti sono quelli delle ripetute spuntate. Lo legge {@code DuplicateWorkoutMerge.schedaDecides}.
+     * giusti sono quelli delle ripetute spuntate. E il trail con una corsa (26/10): e' il nome che il telefono gli da'.
+     * Lo legge {@code DuplicateWorkoutMerge.schedaDecides}.
      */
     public boolean takesTheDistanceOf(SportType device) {
-        return device == this || (this == OCR && (device == RUNNING || device == TRAIL));
+        return device == this || (this == OCR && (device == RUNNING || device == TRAIL))
+                || (this == TRAIL && device == RUNNING);
     }
 
     /** Se un dispositivo registra questa disciplina anche con altri nomi: la palestra e le tre a stazioni. */

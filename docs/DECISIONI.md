@@ -707,6 +707,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
 - 2026-10-25 (5) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
 - 2026-10-25 (6) — Un consenso per lettura, e «Sincronizza» legge solo quello concesso e acceso, con l'elenco sotto il bottone
+- 2026-10-26 (11) — Il trail dal vivo e la «Corsa» di Apple Salute sono un allenamento solo
 
 ### Sicurezza, dati e produzione
 
@@ -38060,3 +38061,24 @@ Lo stesso giorno, alla domanda se tenerlo qualche giorno, Luca: *«Fallo ora»* 
 aperta da prima che preme INIZIA riceve l'errore dell'indirizzo che non c'è; ricaricando è quella nuova. Prove: `TheStartPageTest` (le carte, il ▶, la seduta che viaggia, il
 margine sopra alla barra), `StartChoiceTest` sul segno, `AnActivityOfRunningRunsLiveTest` sul ritorno alla scheda,
 viste rosse sul codice di prima.
+
+## 2026-10-26 (11) — Il trail dal vivo e la «Corsa» di Apple Salute sono un allenamento solo
+
+Luca, su iPhone, con la Home che mostrava due righe alle 17:51 - «Trail running · Hybrx» 8,2 km in 46:42 e «Corsa ·
+Salute» 8,0 km in 46:36: *«Non li unisce, forse perché salute lo importa come corsa anziché come trail running?»*. Sì:
+Apple Salute (e Health Connect) non ha un trail, e un trail registrato dal telefono o dall'orologio arriva come corsa;
+l'unione di una seduta dell'app con il suo dispositivo voleva lo sport identico (`DuplicateWorkoutMerge`), quindi le due
+registrazioni non erano nemmeno candidate.
+
+Ora **una seduta dell'app e un dispositivo si uniscono anche quando il dispositivo chiama il suo sport con un altro
+nome** (`DuplicateWorkoutMerge.sameSport`, con `SportType.recordedAs`, dove il trail si registra anche come corsa), con
+le regole di sempre della seduta dal vivo: entro venti minuti e metà della più corta in comune. La riga resta un trail,
+lo sport che l'atleta ha scelto, e prende i metri del dispositivo (`takesTheDistanceOf`), che è all'aperto anche lui. La
+gara di trail, di riflesso, trova la sua corsa anche se il telefono l'ha chiamata corsa (`RaceRuns`, che legge lo stesso
+`recordedAs`).
+
+**Non fatto, di proposito**: due dispositivi fra loro restano a sport identico (il trail di Strava e la corsa del
+telefono), come le righe scritte a mano: lì non c'è una scelta dell'atleta a dire quale sport vince. E i doppioni già
+salvati restano: chi li vede toglie la «Corsa» di Salute con la X, e il telefono, che rilegge gli ultimi sette giorni, o
+non la rimanda o la rimanda e si unisce al trail. Prove: `DuplicateWorkoutMergeTest.aLiveTrailAndThePhonesRunAreOne`
+(nei due ordini), vista rossa sul codice di prima; `twoDevicesStayAtTheSameSport`.
