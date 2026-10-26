@@ -37805,20 +37805,6 @@ Prove: `WhatTheAthleteConfirmsIsSavedTest.anEntryIsEdited` (gli appunti, il tagl
 `TheLabPagesRenderTest.theReportPageRenders` (il campo e la carta), `TheLabResultsIT.anEntryAndAValueAreEdited` (andata e
 ritorno sul database, e il modulo senza il campo che li lascia stare).
 
-## 2026-10-26 (6) — La curva di un esame nel colore di dettaglio, la fascia nell'accento
-
-Chiesto da Luca il 26/10: *«Le linee dei grafici delle analisi devono essere color dettaglio»*. La curva di un esame, i
-suoi pallini e l'ultimo pieno erano nell'accento, lo stesso colore della fascia del riferimento che le sta sotto: il valore
-e il suo riferimento si confondevano. Ora la linea è nel colore di dettaglio della tavolozza (`--accent-2-text`: il ciano
-del rosa, il corallo del Tiffany, il blu del neon), e la fascia resta nell'accento. Un valore fuori dal riferimento resta
-nel colore dell'avviso.
-
-**Deliberatamente non fatto:** i grafici di Calorie, Passi e Sonno restano nei loro colori (arancione, verde, blu, dal
-23/10): la richiesta è per le analisi, e quelli hanno un colore per numero, uguale in ogni tavolozza.
-
-Prova: `EachPhoneFigureHasItsLineColourTest.anExamIsDrawnInTheDetailColour`, chiesta alla cascata (vista rossa con
-l'accento).
-
 ## 2026-10-26 (5) — Quello che di oggi non è arrivato dal telefono si dice, e la notte di ieri non passa per quella di stanotte
 
 Chiesto da Luca il 26/10 alle 07:08, con la home e la riga sotto alle caselle cerchiata: *«Sostituisci questo testo con
@@ -37867,3 +37853,17 @@ fosse, e la notte di ieri si leggeva come quella di stanotte. E niente diceva co
 Prove: `PhoneBehindTest` (vista rossa togliendo il controllo sul giorno della notte), `TheHomeSaysWhatHasNotArrivedTest`
 (la carta «Oggi» resa: tre prove su quattro rosse con il template di prima), `SupersededCommentTest` (spostata: chiede
 che l'attesa si scriva solo senza una lettura sotto).
+
+## 2026-10-26 (6) — La curva di un esame nel colore di dettaglio, la fascia nell'accento
+
+Chiesto da Luca il 26/10: *«Le linee dei grafici delle analisi devono essere color dettaglio»*. La curva di un esame, i
+suoi pallini e l'ultimo pieno erano nell'accento, lo stesso colore della fascia del riferimento che le sta sotto: il valore
+e il suo riferimento si confondevano. Ora la linea è nel colore di dettaglio della tavolozza (`--accent-2-text`: il ciano
+del rosa, il corallo del Tiffany, il blu del neon), e la fascia resta nell'accento. Un valore fuori dal riferimento resta
+nel colore dell'avviso.
+
+**Deliberatamente non fatto:** i grafici di Calorie, Passi e Sonno restano nei loro colori (arancione, verde, blu, dal
+23/10): la richiesta è per le analisi, e quelli hanno un colore per numero, uguale in ogni tavolozza.
+
+Prova: `EachPhoneFigureHasItsLineColourTest.anExamIsDrawnInTheDetailColour`, chiesta alla cascata (vista rossa con
+l'accento).
