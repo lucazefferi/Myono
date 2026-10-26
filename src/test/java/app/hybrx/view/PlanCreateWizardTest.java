@@ -140,7 +140,7 @@ class PlanCreateWizardTest {
 
         assertThat(html)
                 .contains("<details class=\"plan-create-exercise-card\"")
-                .contains("<summary class=\"plan-create-exercise-summary\">")
+                .contains("<summary class=\"plan-create-exercise-summary has-thumb\">")
                 .contains("data-plan-create-summary-name")
                 .contains("data-plan-create-summary-sets");
         assertThat(script)

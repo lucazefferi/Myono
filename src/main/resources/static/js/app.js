@@ -196,6 +196,44 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * La miniatura di una carta in creazione (26/10).
+ *
+ * Nella creazione guidata il nome di un esercizio si cambia senza passare dal server, finche' non si preme «Crea
+ * scheda». Quando il nome sceglie un altro esercizio dal menu, o diventa un nome libero (l'id accanto si svuota),
+ * qui si chiede la miniatura nuova (/esercizi/miniatura, la stessa resa del server) e la si mette nel posto
+ * data-exercise-thumb della carta, che ricorda in data-exercise-thumb-id l'id della miniatura che c'e' (nessuno: il
+ * manubrio): lo stesso id non si richiede. Una
+ * risposta arrivata tardi, dopo un altro cambio, non scrive sopra a quella giusta.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function aggiorna(event) {
+    var campo = event.target.closest && event.target.closest('[data-catalog-field]');
+    if (!campo) return;
+    var carta = campo.closest('[data-plan-create-exercise-row]');
+    var posto = carta && carta.querySelector('[data-exercise-thumb]');
+    var idCampo = campo.parentNode && campo.parentNode.querySelector('[data-catalog-id]');
+    if (!posto || !idCampo) return;
+    var id = idCampo.value || '';
+    if ((posto.getAttribute('data-exercise-thumb-id') || '') === id) return;
+    posto.setAttribute('data-exercise-thumb-id', id);
+    fetch('/esercizi/miniatura?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
+      .then(function (risposta) { return risposta.ok ? risposta.text() : null; })
+      .then(function (html) {
+        if (posto.getAttribute('data-exercise-thumb-id') !== id) return;
+        if (html !== null) posto.innerHTML = html;
+        else posto.setAttribute('data-exercise-thumb-id', '?');
+      })
+      // Resta la miniatura di prima, e il prossimo cambio la richiede: il nome conta, la foto e' un aiuto.
+      .catch(function () { if (posto.getAttribute('data-exercise-thumb-id') === id) posto.setAttribute('data-exercise-thumb-id', '?'); });
+  }
+
+  document.addEventListener('catalog-picked', aggiorna);
+  document.addEventListener('change', aggiorna);
+})();
+
+/* ---------------------------------------------------------------------------
  * Un foglio che si apre dal basso, per qualunque cosa.
  *
  * Un record si tocca e si apre il suo foglio, con il salva in fondo: "se cliccata apre dal basso il

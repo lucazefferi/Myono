@@ -37541,7 +37541,7 @@ le due varianti senza pallino, **«Esercizio 1» sopra al nome**; al tocco **un 
 - **Chi ha le foto lo dice la sorgente** (`CatalogExercise.hasPhotos`, `ExerciseCatalog.withPhotos`), non un controllo
   del disco a ogni pagina; che i file ci siano tutti, e nessuno in più, lo dice `EveryCatalogPhotoIsThereTest`.
 - **La miniatura** (`fragments/exercise-photo :: thumb`) è un quadrato da 56 con le due foto una sopra l'altra: la
-  seconda si accende ogni secondo, solo opacità; con «riduci movimento» resta la partenza. Sta al posto del disco con il
+  seconda sfuma dentro e fuori, solo opacità (sotto, «Dopo il primo rilascio»); con «riduci movimento» resta la partenza. Sta al posto del disco con il
   numero nella testa delle carte della seduta e della scheda, e al posto del manubrio in ogni alternativa di
   «Sostituisci» e «Sostituisci per oggi». Senza foto lo stesso quadrato con il manubrio, nell'accento del testo: le
   carte restano incolonnate.
@@ -37572,6 +37572,25 @@ disco a «Esercizio N» e alla miniatura che torna fuori banda (`TheLoadTrendOpe
 miniatura dai disegni del trend che non devono stare sulla riga del nome); viste rosse senza i template nuovi. Nel browser a 360: la miniatura nelle tre carte,
 il manubrio senza foto, il foglio aperto dalla scheda, dalla seduta (la carta resta chiusa) e da «Sostituisci» (il
 radio resta dov'era).
+
+**Dopo il primo rilascio**, la mattina del 26/10, Luca con la cattura del passo «Scheda» della creazione guidata: *«Le
+miniature devono stare anche in creazione scheda, inoltre lo stacco tra inizio e fine è troppo netto deve essere più
+fluido»*.
+- **Nella creazione guidata** ogni carta ha la miniatura nel sommario, a sinistra del nome. Lì una carta non torna dal
+  server finché non si preme «Crea scheda», quindi quando il nome sceglie un altro esercizio dal menu, o diventa libero
+  (l'id accanto si svuota), app.js chiede la miniatura nuova a `/esercizi/miniatura` (`ExercisePhotoController`, la
+  stessa resa del server; un id senza foto, che non c'è o mal scritto dà il manubrio) e la mette nel posto della carta,
+  che ricorda l'id della miniatura che ha: lo stesso id non si richiede, e una risposta arrivata dopo un altro cambio
+  non scrive sopra. La carta nuova (lo stampo) nasce con il manubrio.
+- **Le due foto sfumano**: un giro di 2,4 secondi, mezzo secondo per passare da una all'altra e sette decimi fermi su
+  ognuna, `ease-in-out`; «Partenza» e «Arrivo» nel foglio sfumano con la loro. Era uno scatto secco a ogni secondo. La
+  prova chiede ai fotogrammi chiave che fra uno spento e uno acceso passi almeno un quinto del giro.
+
+Prove: `AnExerciseShowsItsPhotosTest` (le carte della creazione con la foto e con il manubrio, lo stampo, il foglio nella
+pagina; l'indirizzo con un id buono, senza foto, vuoto, sbagliato; lo script che chiede proprio quell'indirizzo; la
+sfumatura), `PlanCreateWizardTest` spostata sul sommario con la miniatura. Nel browser a 360: scelto «Stacco rumeno» dal
+menu la miniatura arriva, toccata apre il foglio e la carta resta aperta.
+
 ## 2026-10-25 (12) — «+ Integra referto»: una voce si completa con altre foto o a mano, e un esame che c'era è sostituito
 
 Luca, sulla pagina di una voce: *«Aggiungere un comando qua "+ integra referto" che permette di inserire a mano o con

@@ -160,13 +160,95 @@ class AnExerciseShowsItsPhotosTest {
     }
 
     @Test
-    @DisplayName("le foto si alternano ogni secondo, e con «riduci movimento» stanno ferme")
+    @DisplayName("le foto sfumano una nell'altra, senza scatto, e con «riduci movimento» stanno ferme")
     void thePhotosMoveUnlessAskedNotTo() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".exercise-thumb img + img,\n.exercise-zoom-end img { animation: exercise-flip 2s linear infinite; }")
-                .containsPattern("@keyframes exercise-flip \\{\\s*0%, 50% \\{ opacity: 0; \\}\\s*50\\.01%, 100% \\{ opacity: 1; \\}")
+        assertThat(css).contains(".exercise-thumb img + img,\n.exercise-zoom-end img { animation: exercise-flip 2.4s ease-in-out infinite; }")
                 .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*\\.exercise-thumb img \\+ img \\{ animation: none; opacity: 0; \\}");
+        // Il passaggio dura, e non e' uno scatto (Luca, 26/10: «lo stacco tra inizio e fine è troppo netto deve essere piu'
+        // fluido»): fra l'ultimo fotogramma spento e il primo acceso passa almeno un quinto del giro, mezzo secondo.
+        for (String frames : List.of("exercise-flip", "exercise-lit")) {
+            int at = css.indexOf("@keyframes " + frames + " {");
+            assertThat(at).as(frames).isNotNegative();
+            String body = css.substring(at, css.indexOf("\n}", at));
+            java.util.regex.Matcher stop = java.util.regex.Pattern.compile("([\\d.]+)%(?:, ([\\d.]+)%)? \\{ opacity: ([\\d.]+); \\}")
+                    .matcher(body);
+            List<double[]> stops = new java.util.ArrayList<>();
+            while (stop.find()) {
+                double from = Double.parseDouble(stop.group(1));
+                double to = stop.group(2) == null ? from : Double.parseDouble(stop.group(2));
+                stops.add(new double[] {from, to, Double.parseDouble(stop.group(3))});
+            }
+            assertThat(stops).as(frames).hasSizeGreaterThanOrEqualTo(3);
+            for (int i = 1; i < stops.size(); i++) {
+                if (stops.get(i)[2] != stops.get(i - 1)[2]) {
+                    assertThat(stops.get(i)[0] - stops.get(i - 1)[1]).as(frames + ": un passaggio, non uno scatto")
+                            .isGreaterThanOrEqualTo(20);
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("nella creazione guidata: la miniatura nel sommario di ogni carta, e il manubrio nella carta nuova")
+    void theCreationCardHasItsPhotos() {
+        List<app.hybrx.dto.ScannedSchedule.ScannedSet> sets = List.of(
+                new app.hybrx.dto.ScannedSchedule.ScannedSet("8", null, (short) 90));
+        app.hybrx.dto.PlanDraftView draft = new app.hybrx.dto.PlanDraftView("Gambe", "Perche'.", List.of(
+                new app.hybrx.dto.ScannedSchedule.ScannedExercise("Squat con bilanciere", sets, null, SQUAT),
+                new app.hybrx.dto.ScannedSchedule.ScannedExercise("Il mio circuito", sets, null, null)));
+        String html = TemplatePages.view("fragments/plan-create :: steps", new java.util.HashMap<>(java.util.Map.of(
+                "draft", draft)));
+
+        int stencil = html.indexOf("<template data-plan-create-exercise-template");
+        assertThat(stencil).isNotNegative();
+        String cards = html.substring(0, stencil);
+        String[] summaries = cards.split("<summary class=\"plan-create-exercise-summary has-thumb\">", -1);
+        assertThat(summaries).as("due carte, due miniature").hasSize(3);
+        assertThat(summaries[1]).contains("data-exercise-thumb data-exercise-thumb-id=\"" + SQUAT + "\"");
+        hasTheSquatPhotos(thumb(summaries[1]));
+        assertThat(summaries[2]).contains("data-exercise-thumb").doesNotContain("data-exercise-thumb-id");
+        hasTheDumbbell(thumb(summaries[2]));
+
+        String template = html.substring(stencil);
+        assertThat(template).contains("<summary class=\"plan-create-exercise-summary has-thumb\">")
+                .contains("data-exercise-thumb>");
+        hasTheDumbbell(thumb(template));
+
+        hasThePhotoSheet(TemplatePages.main("plan/new", new GymPages.Server().newPlan(null)));
+    }
+
+    @Test
+    @DisplayName("la miniatura di un nome nuovo la rende il server: le foto, o il manubrio per un id senza foto o sbagliato")
+    void theServerDrawsTheThumbOfANewName() {
+        ExercisePhotoController controller = new ExercisePhotoController(CATALOG);
+
+        org.springframework.ui.ExtendedModelMap squat = new org.springframework.ui.ExtendedModelMap();
+        assertThat(controller.thumb(SQUAT, squat)).isEqualTo(ExercisePhotoController.THUMB);
+        hasTheSquatPhotos(thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(squat))));
+
+        String ours = CATALOG.all().stream().filter(exercise -> !exercise.hasPhotos()).findFirst().orElseThrow().id();
+        for (String id : java.util.Arrays.asList(ours, "", null, "non-esiste", "<b>x</b>")) {
+            org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
+            controller.thumb(id, model);
+            assertThat(model.get("photo")).as(String.valueOf(id)).isNull();
+            hasTheDumbbell(thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(model))));
+        }
+    }
+
+    @Test
+    @DisplayName("app.js chiede la miniatura nuova all'indirizzo del controller, quando il nome sceglie o lascia un esercizio")
+    void theCreationAsksForTheNewThumb() throws IOException, NoSuchMethodException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        String path = ExercisePhotoController.class.getMethod("thumb", String.class, org.springframework.ui.Model.class)
+                .getAnnotation(org.springframework.web.bind.annotation.GetMapping.class).value()[0];
+        int at = js.indexOf("fetch('" + path + "?id=' + encodeURIComponent(id)");
+        assertThat(at).as("la stessa strada sui due lati").isNotNegative();
+        String module = js.substring(js.lastIndexOf("(function () {", at), js.indexOf("})();", at));
+        assertThat(module).contains("closest('[data-plan-create-exercise-row]')").contains("[data-exercise-thumb]")
+                .contains("document.addEventListener('catalog-picked', aggiorna);")
+                .contains("document.addEventListener('change', aggiorna);");
     }
 
     @Test

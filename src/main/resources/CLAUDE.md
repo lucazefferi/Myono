@@ -206,7 +206,7 @@ mandare a capo.
   quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
   di un blocco e del riepilogo di una seduta (`.session-exercise-n`). **Un esercizio di palestra ha la miniatura da 56**
   (26/10, `fragments/exercise-photo :: thumb`), con il manubrio dove le foto non ci sono, nella seduta, nelle carte della
-  scheda e in «Sostituisci», e il numero e' «Esercizio 1» sopra al nome: la stessa nelle tre, o le carte non si
+  scheda, nella creazione guidata e in «Sostituisci», e il numero e' «Esercizio 1» sopra al nome: la stessa nelle tre, o le carte non si
   incolonnano. Le righe
   di «Riordina» sono quelle della libreria, senza disco. Nasce con la home del mock 01
   (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al

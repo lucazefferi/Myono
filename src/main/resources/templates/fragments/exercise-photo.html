@@ -37,6 +37,10 @@
     </span>
 </th:block>
 
+<!--/* La miniatura sola, per ExercisePhotoController: la creazione guidata la chiede quando cambia il nome di una carta.
+     Senza parametri, e photo nel modello. */-->
+<th:block th:fragment="thumbAnswer"><th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block></th:block>
+
 <!--/*
   ---------- il foglio con le foto grandi ----------
 

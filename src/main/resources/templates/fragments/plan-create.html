@@ -114,7 +114,17 @@
             <details class="plan-create-exercise-card" data-plan-create-exercise-row
                      th:each="ex, exRow : ${draft.exercises()}"
                      th:attr="open=${exRow.first} ? 'open' : null">
-                <summary class="plan-create-exercise-summary">
+                <summary class="plan-create-exercise-summary has-thumb">
+                    <!--/* La miniatura (26/10, Luca: «Le miniature devono stare anche in creazione scheda»): quella
+                         dell'esercizio che la carta ha adesso. Il nome si cambia qui senza passare dal server, quindi
+                         quando cambia la chiede app.js («La miniatura di una carta in creazione»), e la mette nel
+                         posto segnato data-exercise-thumb; data-exercise-thumb-id dice l'id della miniatura che c'e'
+                         (nessuno: il manubrio). */-->
+                    <span class="exercise-thumb-slot" data-exercise-thumb
+                          th:with="photo=${exercisePhotos?.withPhotos(ex.catalogId())}"
+                          th:attr="data-exercise-thumb-id=${ex.catalogId()}">
+                        <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+                    </span>
                     <span class="plan-create-exercise-summary-copy">
                         <strong class="plan-create-exercise-summary-name"
                                 data-plan-create-summary-name
@@ -241,7 +251,11 @@
         */-->
         <template data-plan-create-exercise-template>
             <details class="plan-create-exercise-card" data-plan-create-exercise-row>
-                <summary class="plan-create-exercise-summary">
+                <summary class="plan-create-exercise-summary has-thumb">
+                    <!--/* Una carta nuova parte senza esercizio: il manubrio, finche' il nome non ne sceglie uno. */-->
+                    <span class="exercise-thumb-slot" data-exercise-thumb>
+                        <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
+                    </span>
                     <span class="plan-create-exercise-summary-copy">
                         <strong class="plan-create-exercise-summary-name"
                                 data-plan-create-summary-name
