@@ -654,6 +654,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (8) — «Oggi» ha sempre le sue quattro carte: senza dati dicono cosa le riempie
 - 2026-10-25 (10) — Nel foglio di una data, «Altri dettagli», «Com'è andata?» ed «Elimina» sono tessere a forma di riga
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
+- 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
 
 ### Mobile e integrazioni
 
@@ -37713,3 +37714,33 @@ regola per cui il modello non legge mai il nome di un farmaco scritto dall'atlet
 Prove: `NothingSensitiveIsKeptTest` (vista rossa con il controllo spento), `ALabReportIsTranscribedTest.aSensitiveTestIsLeftOut`,
 `WhatTheAthleteConfirmsIsSavedTest.aSensitiveTestIsNotSaved`, `TheLabPagesRenderTest` (la frase del foglio).
 
+## 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
+
+Luca, con le catture dell'emoglobina e della voce di settembre: *«se aprendo un valore premi indietro, anziché riportarmi al
+riepilogativo di tutte le voci di quel referto mi rimanda all'elenco di tutti i referti, no! Anche in altre zone dell'App se
+premo indietro mi rimanda a due o tre pagine prima anziché a quella precedente: risolvi, indietro porta sempre alla pagina
+precedente nella logica del flusso»*.
+
+**La causa.** Dal 22/09 (2026-09-22, «Da ogni schermata si torna indietro») «Indietro» è un collegamento al **padre** della
+pagina, scritto nel template: la pagina di un esame tornava sempre a `/analisi`, un'attività a `/sessions`, il peso, la dieta
+e il coach alla home. Da qualunque parte ci si arrivasse. Era voluto: niente `history.back()`, perché una pagina aperta da un
+segnalibro, da una notifica o dopo un salvataggio ha una storia del browser che porta altrove. Il prezzo era questo: una
+pagina raggiunta da una strada diversa da quella del padre tornava due o tre passi indietro.
+
+**Ora** (`static/js/indietro.js`): «Indietro» porta alla pagina vista prima **in questa scheda**, se c'è; il collegamento al
+padre resta, ed è la strada di chi arriva da un segnalibro, da una notifica, con la scheda nuova o senza script. Non è la
+storia del browser: è una pila nostra in `sessionStorage`, che ricorda al più trenta pagine.
+- **La stessa pagina di nuovo non è un passo**: un salvataggio che torna lì, un ricaricamento.
+- **Tornare toglie la cima**: arrivare sulla pagina che sta sotto la cima - con «Indietro» o con il tasto del telefono - la
+  toglie invece di aggiungersi, quindi due «Indietro» di fila vanno due passi indietro e non si gira in tondo.
+- **L'indirizzo perde l'ancora e il parametro che ha aperto un foglio** (`data-sheet-autoopen-drop`): tornando, «Modifica»
+  non si riapre.
+- **Home, Calendario e Chat** cambiano senza ricaricare, e contano lo stesso (`hybrxPagina.quando`).
+
+**Deliberatamente non fatto:** una pagina che si raggiunge con un collegamento ed è quella sotto la cima (A, poi B, poi un
+collegamento ad A) conta come un ritorno: è lo stesso posto, e la pila non distingue il tocco dal gesto. E i passi
+dell'iscrizione tengono il loro indietro, che torna al passo prima nel server.
+
+Prove: `mobile/tests/indietro.test.mjs` (la pila: vista rossa prima dello script), e nel browser vero il giro elenco → voce
+→ esame → «Indietro» → voce → «Indietro» → elenco, il salvataggio di «Modifica» che non conta, Calendario → Peso →
+«Indietro» → Calendario, e una scheda nuova che segue il padre.

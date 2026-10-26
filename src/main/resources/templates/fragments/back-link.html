@@ -8,11 +8,13 @@
   messaggio puo' essere anche generico Indietro". Il modello era la procedura guidata della scheda
   nuova, che era l'unica schermata ad averlo.
 
-  UN COLLEGAMENTO, NON history.back(). Una schermata si raggiunge anche da un segnalibro, da una
-  notifica o dopo l'invio di un modulo, e in tutti e tre i casi la storia del browser porta
-  altrove - a volte sulla stessa pagina prima del POST, cioe' da nessuna parte. Qui la
-  destinazione e' il padre della schermata, che e' sempre lo stesso da qualunque parte si sia
-  arrivati. E costa zero script, il che su questa CSP e' anche l'unica via.
+  UN COLLEGAMENTO AL PADRE, E CON LO SCRIPT LA PAGINA DI PRIMA. La destinazione scritta qui e' il padre
+  della schermata: la strada di chi arriva da un segnalibro, da una notifica, da una scheda nuova o senza
+  script. Con lo script, static/js/indietro.js porta invece alla pagina vista prima in questa scheda
+  (26/10, Luca: «indietro porta sempre alla pagina precedente nella logica del flusso»: la pagina di un
+  esame tornava all'elenco delle analisi e non alla voce da cui si era aperta). Non history.back(): dopo
+  un invio la storia del browser ha la stessa pagina con il foglio aperto - la pila e' sua, in
+  sessionStorage.
 
   IL TESTO E' UNO SOLO. Ogni schermata potrebbe nominare la propria destinazione - "Torna alle
   schede" lo faceva - ma allora ogni schermata nuova deve inventarsi la propria frase, e la

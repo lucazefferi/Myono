@@ -296,6 +296,11 @@ CrossFit con la corsa) usa la stessa sorgente e tiene `phoneSeq` nella copia, o 
 in linea retta; e `onFix(position, quiet)` disegna solo all'ultimo punto di una consegna (`run-background.test.mjs`). **E rispetta il GPS spento** da «I tuoi consensi» (23/10): la pagina porta `data-gps-off`, la sorgente non chiede
 niente e `gps.off` dice di scrivere `noGps.off` invece di «questo browser non la condivide».
 
+**«Indietro» porta alla pagina di prima, e il collegamento e' solo la riserva** (26/10, `indietro.js`): la pila delle
+pagine della scheda in `sessionStorage`. Una pagina nuova con «Indietro» usa `fragments/back-link :: back(padre)` e non
+scrive un suo `history.back()`; un foglio che si apre da un parametro porta `data-sheet-autoopen-drop`, o tornando si
+riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esame tornava all'elenco e non alla voce.
+
 **Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):
 `data-countup="thousands"` («2.134», rimette il separatore che trova) o `data-countup="hm"` («5h 24m»). Senza la forma
 dichiarata un numero con le migliaia resta fermo: lo script non indovina la lingua che il server sa.
