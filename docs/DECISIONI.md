@@ -37957,3 +37957,13 @@ Prove: `ASwapForTodayIsOfferedUnderEveryExerciseTest`, `TheHowToTravelsWithTheWo
 subito sotto la testa, senza il «?»; l'avviso in una riga con la frase intera nel «?»; il suggerimento nel «?» di
 «Esercizi», una volta per la pagina), viste rosse con i template di prima. Nel browser a 360: niente tagliato nei due
 comandi, «Come si esegue» apre il testo sotto senza chiudere la carta, «Sostituisci per oggi» apre il suo foglio.
+
+**Dopo il rilascio**, la sera del 26/10, Luca con la cattura della scheda: *«La scritta è fuorviante, sembra anche che con
+esegui da orologio parta anche la scheda; inoltre il ? si apre male»*. «Con l'orologio: avvialo con «Esegui», fermalo con
+«Termina»» si leggeva al contrario: ora è **«Usi un orologio? Avvialo anche lui quando premi «Esegui»»** (e «… «Inizia
+l'attività»» sulla Home); come fermarlo e perché restano nel «?». E il fumetto del «?» era una striscia larga 22 punti
+sul bordo destro: app.js lo fa largo quanto la carta o la sezione che porta la «?», e la riga dell'orologio non sta in
+nessuna delle due, quindi prendeva la larghezza della «?». Ora, fuori da carte e sezioni, il riferimento è la riga che
+porta la «?», e un fumetto non è mai più stretto di 260 punti (dentro allo schermo); vale per tutte le «?». Prove:
+`TheWatchTipIsUnderRunTest` (la frase nuova), `TheRingSetsTheHeightTest` (il riferimento e il minimo), viste rosse con il
+codice di prima; nel browser a 360 il fumetto è largo 324 punti, sotto la riga.

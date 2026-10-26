@@ -82,6 +82,9 @@ class TheRingSetsTheHeightTest {
                 .contains("document.body.appendChild(fumetto);").contains("chiudi();\n    var foglio = piega.closest('dialog[open]');")
                 .as("dentro a un foglio aperto il fumetto va nel foglio, o il <dialog> modale lo copre (03/10)")
                 .contains("if (fumetto.parentNode !== casa) casa.appendChild(fumetto);")
+                .as("fuori da carte e sezioni, la riga della «?» e non la «?»: era un fumetto largo 22 punti (26/10)")
+                .contains("|| piega.closest('section') || piega.parentElement || piega;")
+                .contains("Math.min(Math.max(r.width, LARGO_ALMENO), 520, window.innerWidth - 2 * margine)")
                 .contains("piega.closest('.readiness') || piega.closest('.card, .page-top, .record-sheet-body')\n        || piega.closest('section')")
                 .as("il testo passa come testo").doesNotContain("innerHTML");
         String css = css();

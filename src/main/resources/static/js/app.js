@@ -517,13 +517,17 @@ window.hybrxSchermoAcceso = (function () {
     fumetto.hidden = false;
 
     var segno = piega.querySelector(':scope > summary');
+    // Fuori da una carta e da una sezione, la riga che porta la «?»: con la «?» stessa come riferimento il fumetto era
+    // largo 22 punti, una striscia di parole una sotto l'altra sul bordo destro (26/10, l'orologio sotto «Esegui»).
     var riga = piega.closest('.readiness') || piega.closest('.card, .page-top, .record-sheet-body')
-        || piega.closest('section') || piega;
+        || piega.closest('section') || piega.parentElement || piega;
     var r = riga.getBoundingClientRect();
     var s = segno.getBoundingClientRect();
-    // Largo quanto la carta, ma dentro allo schermo con dodici punti di margine, e non piu' di 520.
+    // Largo quanto la carta, ma dentro allo schermo con dodici punti di margine, non piu' di 520 e non meno di
+    // LARGO_ALMENO: un riferimento stretto non fa piu' un fumetto da leggere una parola per riga.
     var margine = 12;
-    var larghezza = Math.min(r.width, 520, window.innerWidth - 2 * margine);
+    var LARGO_ALMENO = 260;
+    var larghezza = Math.min(Math.max(r.width, LARGO_ALMENO), 520, window.innerWidth - 2 * margine);
     var sinistra = Math.max(margine, Math.min(r.left, window.innerWidth - margine - larghezza));
     // Nella pagina il riferimento e' il documento; in un foglio, il foglio.
     var base = foglio ? foglio.getBoundingClientRect() : { left: -window.scrollX, top: -window.scrollY };

@@ -493,7 +493,8 @@ misurati in `CoachAndChatTakeAFingerTest`).
 **Ogni «?» apre un fumetto, e uno solo** (Luca, 30/09: *«tutti i ? devono seguire nuova regola [...] un solo fumetto a schermo
 alla volta»*). Una «?» si scrive come sempre, `<details class="explain">` con la spiegazione in `.explain-body` (o `<p>` nella
 testata): e' app.js («Le «?» sono fumetti») a non aprire la piega e a mettere il testo in un fumetto figlio di `<body>`, largo
-quanto la carta che porta la «?». Quindi: **niente spiegazione fatta di HTML** (passa come testo), niente regole che allarghino o
+quanto la carta che porta la «?» (fuori da una carta, la riga che la porta; mai meno di 260 punti: con la «?» come
+riferimento era una striscia di 22, 26/10). Quindi: **niente spiegazione fatta di HTML** (passa come testo), niente regole che allarghino o
 spostino qualcosa quando una `.explain` e' `[open]` (con lo script non lo e' mai), e **niente fumetto dentro alla carta**: provato,
 le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso. **Dentro a un
 foglio aperto il fumetto va nel foglio** (03/10): un `<dialog>` modale sta nello strato in cima, e un figlio di `<body>` gli

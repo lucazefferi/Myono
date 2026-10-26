@@ -32,7 +32,11 @@ class TheWatchTipIsUnderRunTest {
     /** Dal 26/10 una riga sola con il «?» (la parte alta della scheda compattata, mock A); la spiegazione nel fumetto. */
     private static final String TIP = "class=\"plan-watch-tip\"";
     private static final String WORDS = "Usi un orologio o una fascia cardio?";
-    private static final String SHORT = "Con l&#39;orologio: avvialo con «Esegui», fermalo con «Termina»";
+    /**
+     * Dal 26/10 sera «avvialo anche lui»: «Con l'orologio: avvialo con «Esegui»» si leggeva come se l'orologio facesse
+     * partire la scheda (Luca: «sembra anche con esegui da orologio parta anche la scheda»).
+     */
+    private static final String SHORT = "Usi un orologio? Avvialo anche lui quando premi «Esegui»";
 
     @Test
     @DisplayName("sulla scheda di palestra, sotto «Esegui scheda»; non su una scheda vuota")
