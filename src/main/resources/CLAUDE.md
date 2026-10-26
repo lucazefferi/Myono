@@ -485,7 +485,7 @@ sagoma e' sola dentro a una casella da quaranta pixel (`TheDisciplineWearsItsCol
 **Il «?» della testata ha due forme, e una sola si usa d'ora in poi.** Gli import (taglio 5) mettono il titolo
 dentro al `summary` con il «?» accanto; dal taglio 7 il check-up, il coach e le note lo mettono nell'angolo in
 alto a destra (`.page-top-explain`, con `.page-top-sign`/`.page-top-signs` per il `+` e `has-two-signs` quando
-sono due), fuori dal titolo, che resta un `<h1>` e non un bottone. **Una pagina nuova usa l'angolo**: il titolo
+sono due, **sempre insieme a `has-sign`**: è lei che fa della testata il riferimento dei segni, e senza i segni si mettono rispetto alla pagina, 24 punti oltre il bordo - il cestino della voce delle analisi, 26/10, `TheSignsSitInTheirHeaderTest`), fuori dal titolo, che resta un `<h1>` e non un bottone. **Una pagina nuova usa l'angolo**: il titolo
 dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' la pagina. Gli import passano
 all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
 misurati in `CoachAndChatTakeAFingerTest`).

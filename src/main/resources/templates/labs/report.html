@@ -16,7 +16,7 @@
 <main class="app-shell labs-page" th:with="head=${report.head()}">
     <div th:replace="~{fragments/back-link :: back(@{/analisi})}">Back.</div>
 
-    <header class="page-top has-two-signs">
+    <header class="page-top has-sign has-two-signs">
         <h1 class="page-title" th:text="${head.name()}">Autumn check-up</h1>
         <p class="muted" th:text="${head.lab() == null} ? ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}
                                   : ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')} + ' · ' + ${head.lab()}">21/10/2026 · Laboratory</p>
