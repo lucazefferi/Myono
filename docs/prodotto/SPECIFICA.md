@@ -1965,6 +1965,12 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.293] (2026-10-26)** **Il blocco Recupero non si sceglie più**, e sostituisce in parte il [v4.204]: il tipo di un
+> blocco è Riscaldamento, Lavoro o Defaticamento, e il recupero è la colonna «Rec» delle serie; dal vivo ogni serie resta
+> seguita dal suo recupero. Come si recupera si sceglie anche in Hyrox e CrossFit, e il tracker lo scrive accanto al
+> recupero (`workout_blocks.recovery_mode`, V178). I blocchi si spuntano e «Duplica i blocchi spuntati» li copia in fondo,
+> nello stesso ordine, fino a 20; il blocco ha il colore del suo tipo: riscaldamento azzurro, lavoro arancione,
+> defaticamento verde (`docs/DECISIONI.md`, 2026-10-26 (9)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine

@@ -69,6 +69,11 @@ public class WorkoutBlockLog {
     @Column(name = "recovery_s", updatable = false)
     private Integer recoveryS;
 
+    /** Come si recupera, copiato dalla scheda a «Esegui» (V178): il tracker lo dice accanto al recupero. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "recovery_mode", length = 8, updatable = false)
+    private TrainingPlanBlock.Recovery recoveryMode;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "station", length = 17, updatable = false)
     private HyroxStation station;
@@ -104,6 +109,15 @@ public class WorkoutBlockLog {
         this.recoveryS = recoveryS;
         this.station = station;
         this.addedDuringSession = addedDuringSession;
+    }
+
+    /** Come si recupera, dalla scheda: si scrive alla nascita del blocco e non cambia, come il resto del piano. */
+    void recoverBy(TrainingPlanBlock.Recovery mode) {
+        this.recoveryMode = mode;
+    }
+
+    public TrainingPlanBlock.Recovery getRecoveryMode() {
+        return recoveryMode;
     }
 
     /** Una ripetuta in piu', in fondo: della scheda all'inizio, o aggiunta in seduta. */

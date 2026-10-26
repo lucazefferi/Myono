@@ -390,6 +390,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (17) — Più adatti al telefono: il foglio «Fissa una gara o un evento» con cinque tessere, e il peso di «Obiettivi» in tessere con − e +
 - 2026-10-24 (19) — «Cosa alleni?» a righe-carta con − e +, i − e + da 27, la correzione di una data nel foglio dal basso, la penna a nove punti dalla X
 - 2026-10-26 (1) — Le foto degli esercizi: una miniatura nella scheda, nell'allenamento e in «Sostituisci», che si apre grande
+- 2026-10-26 (9) — Il blocco Recupero non si sceglie più: il recupero è la colonna «Rec» del lavoro, con il suo modo anche in Hyrox e CrossFit; i blocchi si spuntano e si duplicano, e hanno il colore del loro tipo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34962,6 +34963,9 @@ i secondi.
 
 - **Il modo del recupero non va nella seduta salvata** (`workout_blocks`): la seduta tiene quanto è durato il recupero, non
   come; quando servirà allo storico o al coach, è una colonna in più.
+
+  > **Superata il 2026-10-26 (9).** La colonna c'è (`workout_blocks.recovery_mode`, V178): Hyrox e CrossFit si eseguono
+  > con il tracker, e il tracker deve poter dire come si recupera.
 - **La foto di una scheda e i modelli di Hybrx non lo scrivono**: «rec. jogging» su un foglio fotografato resta da scegliere a
   mano.
 - **Non cambia l'impronta della scheda** (`RunSteps.print`): non sposta dove va un numero.
@@ -37967,3 +37971,51 @@ nessuna delle due, quindi prendeva la larghezza della «?». Ora, fuori da carte
 porta la «?», e un fumetto non è mai più stretto di 260 punti (dentro allo schermo); vale per tutte le «?». Prove:
 `TheWatchTipIsUnderRunTest` (la frase nuova), `TheRingSetsTheHeightTest` (il riferimento e il minimo), viste rosse con il
 codice di prima; nel browser a 360 il fumetto è largo 324 punti, sotto la riga.
+
+## 2026-10-26 (9) — Il blocco Recupero non si sceglie più: il recupero è la colonna «Rec» del lavoro, con il suo modo anche in Hyrox e CrossFit; i blocchi si spuntano e si duplicano, e hanno il colore del loro tipo
+
+**Cosa non andava.** Luca, 26/10, sulle ripetute: *«l'obiettivo è che non devo reinserire a mano ogni singolo blocco ad
+esempio per le ripetute che sono 4 blocchi lavoro + 4 blocchi recupero»*. Chiedeva le spunte con «Duplica» e un colore per
+tipo (*«riscaldamento azzurro, lavoro arancione, recupero bianco, defaticamento verde»*), e all'inizio un blocco Recupero
+con il suo modo al posto della colonna «Rec». Mentre lo facevamo ha cambiato direzione: *«Forse è meglio eliminare
+totalmente il blocco recupero e lasciare l'importazione del recupero nel blocco dei lavori. Però durante l'esecuzione deve
+suddividere correttamente esecuzione del lavoro, blocco recupero e via così. Il recupero si deve sempre poter selezionare se
+camminata jogging o fermo per le attività di corsa/hyrox/crossfit»*.
+
+**Cosa si fa adesso.**
+
+- **Il tipo di un blocco è Riscaldamento, Lavoro o Defaticamento** (`TrainingPlanBlock.Kind.CHOSEN`). Il recupero è la
+  colonna «Rec» delle serie, come prima: «4 × 1000, rec 1:30» è un blocco solo. `RECOVERY` resta nell'enum e nel `CHECK`
+  per le schede che lo hanno ancora (sotto), e la tendina lo mostra solo su quel blocco.
+- **Dal vivo il lavoro e il recupero restano separati**: `RunSteps` già fa di ogni serie con un recupero due parti, la
+  serie e poi «RECUPERO» con il conto alla rovescia e il modo; non è cambiato.
+- **Come si recupera** (da fermo, camminando, corsa lenta) si sceglie su ogni blocco di corsa, trail, **Hyrox e CrossFit**
+  (`TrainingPlanBlock.Recovery.SAID_IN`): prima solo corsa e trail. Hyrox e CrossFit si eseguono con il tracker, quindi il
+  modo va nella seduta: `workout_blocks.recovery_mode` (V178), copiato dalla scheda a «Esegui» come il resto del piano del
+  blocco, e il tracker lo scrive accanto al recupero («recupero 1:30 · camminando»).
+- **I blocchi di Recupero che le schede hanno già tornano nel lavoro** (V178): uno di una serie a tempo, entro l'ora,
+  subito dopo un blocco che non è un recupero e la cui ultima serie non ha già un recupero, diventa il recupero di
+  quell'ultima serie, e il suo modo quello del blocco se non ne aveva uno. Poi le posizioni si rinumerano.
+- **Le spunte e «Duplica i blocchi spuntati»**, nella creazione e nella scheda salvata: ogni blocco ha una casella nella
+  sua testata (44 punti, e toccarla non apre il blocco); con almeno una spunta compare «Duplica», che mette in fondo una
+  copia dei blocchi spuntati nello stesso ordine, con serie, recupero e modo. Le spunte restano, così si duplica di nuovo:
+  4 ripetute da 2 blocchi sono «Duplica» tre volte. Nella creazione lo fa lo script (i blocchi non hanno ancora un id),
+  nella scheda salvata il server (`TrainingPlan.duplicate`), e spuntare non salva. **Tutti o nessuno**: se le copie
+  passano i 20 blocchi (`MOST_BLOCKS`) non se ne aggiunge nessuna e la pagina lo dice.
+- **Il colore del tipo** sul bordo, sul fondo leggero e sul nome del blocco: riscaldamento azzurro, lavoro arancione,
+  defaticamento verde (e il recupero di prima bianco), uguali in ogni tavolozza. È l'eccezione all'accento già scritta per
+  la corsa dal vivo e per le linee del telefono: un tipo che cambia colore con il tema non si riconosce più.
+
+**Cosa non si fa, apposta.**
+
+- **Un Recupero che la migrazione non sa dove mettere resta Recupero**: a distanza («200 m di corsa lenta» non è un numero
+  di secondi), di più serie (non dice a quale serie va), il primo della scheda, o dopo una serie che ha già un recupero.
+  La pagina lo mostra come prima e l'atleta lo cambia lui; `OPERAZIONI.md` ha la query che li conta.
+- **Il tetto resta 20 blocchi**: con il recupero nella serie, «8 × 400 rec 1:00» è un blocco, e venti bastano.
+- **Le sedute già fatte non prendono il modo**: la colonna nuova è nulla per i blocchi di prima, che non lo dicevano.
+- **I nomi dei modi restano** «Da fermo», «Camminando», «Corsa lenta» (12/10), anche se il messaggio dice «jogging».
+
+Prove: `ABlockScheduleIsSavedWholeTest` (`theTickedBlocksAreDuplicated`, vista rossa senza la copia;
+`theRecoveryModeIsKeptForRunning` con Hyrox e CrossFit, vista rossa con il modo limitato a corsa e trail),
+`AScheduleOfEverySportTest` (le spunte, «Duplica», il tipo sul blocco e nessun Recupero da scegliere, viste rosse sui
+template di prima); la migrazione sul database locale e le `*IT` sul banco.

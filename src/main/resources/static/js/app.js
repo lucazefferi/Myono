@@ -5965,6 +5965,14 @@ window.hybrxSchermoAcceso = (function () {
  * E su tutte e due le pagine, la scheda salvata compresa: le pastiglie «Distanza | Tempo» cambiano l'intestazione della
  * prima colonna e svuotano le misure scritte - «1000» metri come tempo sarebbero mille minuti. Si ascolta in cattura, cosi'
  * la scheda salvata, che si salva da sola al cambio, manda le caselle gia' vuote.
+ *
+ * Dal 26/10 (Luca: «seleziono i primi blocchi lavoro+recupero e duplico 3 volte»), sempre su tutte e due: il tipo scelto
+ * passa alla carta (data-block-kind), che ne prende il colore; la spunta di un blocco non salva niente - sulla scheda
+ * salvata la porta solo «Duplica», un comando del modulo, e un cambio che arrivasse al modulo lo salverebbe da solo -; e
+ * toccarla non apre la carta. Nella creazione «Duplica» lo fa questo script: una copia di ogni carta spuntata, in fondo e
+ * nell'ordine delle carte, con i valori scritti (sono proprieta' dei campi, non attributi: una copia del markup non li
+ * porterebbe) e i nomi rinumerati; le spunte restano sui blocchi di partenza, cosi' si duplica di nuovo. Tutti o nessuno,
+ * come il server: oltre il tetto la frase, e niente copiato.
  * ------------------------------------------------------------------------- */
 (function () {
   function rows(list) {
@@ -6097,6 +6105,75 @@ window.hybrxSchermoAcceso = (function () {
       var row = event.target.closest && event.target.closest('[data-plan-create-block-row]');
       if (row) summarise(row);
     });
+  });
+
+  // Il tipo scelto passa alla carta: il colore lo decide il foglio di stile da data-block-kind.
+  document.addEventListener('change', function (event) {
+    var kind = event.target;
+    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name')) return;
+    var card = kind.closest('[data-block-kind]');
+    if (card) card.setAttribute('data-block-kind', kind.value);
+  });
+
+  // La spunta non arriva al modulo: sulla scheda salvata il cambio la salverebbe da sola, per niente.
+  document.addEventListener('change', function (event) {
+    if (event.target.matches && event.target.matches('[data-block-pick]')) event.stopPropagation();
+  }, true);
+
+  // Nel sommario della carta la spunta e' sua: il tocco non apre e non chiude la carta.
+  document.addEventListener('click', function (event) {
+    var pick = event.target.closest && event.target.closest('.plan-block-pick');
+    if (!pick || !pick.closest('summary')) return;
+    event.stopPropagation();
+    if (event.target === pick) {
+      event.preventDefault();
+      var box = pick.querySelector('[data-block-pick]');
+      if (box) {
+        box.checked = !box.checked;
+        box.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }, true);
+
+  // Una carta copiata con i valori scritti: i campi della copia senza nome finche' renumber non li rinomina, cosi' le
+  // pastiglie della copia non tolgono la scelta a quelle della carta di partenza (stesso nome, stesso gruppo).
+  function copyOf(card) {
+    var copy = card.cloneNode(true);
+    var from = card.querySelectorAll('input, select, textarea');
+    var to = copy.querySelectorAll('input, select, textarea');
+    Array.prototype.forEach.call(to, function (field, index) {
+      var original = from[index];
+      field.removeAttribute('name');
+      field.removeAttribute('id');
+      if (field.matches('[data-block-pick]')) {
+        field.checked = false;
+      } else if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = original.checked;
+      } else {
+        field.value = original.value;
+      }
+    });
+    copy.open = false;
+    return copy;
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-block-duplicate]');
+    if (!button || button.type === 'submit') return;
+    event.preventDefault();
+    var form = button.closest('form');
+    var list = form && form.querySelector('[data-plan-create-block-list]');
+    if (!list) return;
+    var picked = rows(list).filter(function (row) {
+      var box = row.querySelector('[data-block-pick]');
+      return box && box.checked;
+    });
+    var most = parseInt(list.getAttribute('data-most') || '20', 10);
+    var full = form.querySelector('[data-block-duplicate-full]');
+    if (full) full.hidden = rows(list).length + picked.length <= most;
+    if (!picked.length || rows(list).length + picked.length > most) return;
+    picked.map(copyOf).forEach(function (copy) { list.appendChild(copy); });
+    renumber(list);
   });
 
   document.addEventListener('click', function (event) {

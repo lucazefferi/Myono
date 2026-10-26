@@ -394,8 +394,10 @@ public class TrainingPlanService {
      * controllo dell'atleta. Il comando arriva con i campi, come «+ Aggiungi serie» della palestra: {@code addBlock},
      * {@code removeBlock:<id>}, e dal V157 {@code addSet:<id>} (una copia dell'ultima serie del blocco) e
      * {@code removeSet:<id>:<n>} (la serie n, contata da uno); la riga di un blocco o di una serie che si toglie non si
-     * legge nemmeno, cosi' un numero sbagliato proprio li' non ferma la X. L'ordine non e' piu' un comando: dal 09/10 sta
-     * in «Riordina» ({@link #orderBlocks}).
+     * legge nemmeno, cosi' un numero sbagliato proprio li' non ferma la X. Dal 26/10 {@code duplicate}: una copia dei
+     * blocchi spuntati ({@link PlanBlocksForm#getPicked}) in fondo, dopo averli scritti, e tutti o nessuno - se non ci
+     * stanno nei {@link TrainingPlan#MOST_BLOCKS} il salvataggio si rifiuta con la frase, invece di copiarne una parte.
+     * L'ordine non e' piu' un comando: dal 09/10 sta in «Riordina» ({@link #orderBlocks}).
      *
      * <p><b>Lo sport si cambia fra gli sport a blocchi</b> (le pastiglie in cima alla scheda, mock B): una corsa diventa un
      * nuoto, mai una palestra, che ha esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono.
@@ -422,6 +424,10 @@ public class TrainingPlanService {
         if (name != null && name.strip().length() > TextLimits.PLAN_NAME) {
             return Optional.of("plan.refused.tooLong");
         }
+        List<UUID> picked = form.getPicked() == null ? List.of() : form.getPicked();
+        if ("duplicate".equals(command) && plan.getBlocks().size() + plan.countOf(picked) > TrainingPlan.MOST_BLOCKS) {
+            return Optional.of("plan.blocks.error.duplicateFull");
+        }
         java.util.Map<TrainingPlanBlock, ParsedBlock> writes = new java.util.LinkedHashMap<>();
         int number = 0;
         for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
@@ -447,6 +453,9 @@ public class TrainingPlanService {
         plan.changeSport(sport);
         writes.forEach((block, parsed) -> parsed.writeOn(block, ids));
         applyBlockCommand(plan, command, removing);
+        if ("duplicate".equals(command)) {
+            plan.duplicate(picked, ids::newId);
+        }
         UUID adding = commandTarget(command, "addSet:");
         if (adding != null) {
             plan.block(adding).ifPresent(block -> block.addSet(ids::newId));
@@ -534,9 +543,9 @@ public class TrainingPlanService {
         }
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        // Come si recupera (V165): solo corsa e trail, che lo dicono nelle ripetute dal vivo; un valore fuori dall'elenco e'
-        // «non detto», come una stazione che non c'e'.
-        TrainingPlanBlock.Recovery recovery = app.hybrx.dto.RunSteps.SPORTS.contains(sport)
+        // Come si recupera (V165): corsa, trail, Hyrox e CrossFit (dal 26/10); un valore fuori dall'elenco e' «non detto»,
+        // come una stazione che non c'e'.
+        TrainingPlanBlock.Recovery recovery = TrainingPlanBlock.Recovery.SAID_IN.contains(sport)
                 ? recoveryOf(row.getRecovery()) : null;
         return new ParsedBlock(kind, measure, station, sets, recovery);
     }

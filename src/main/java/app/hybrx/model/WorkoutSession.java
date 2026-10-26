@@ -233,6 +233,7 @@ public class WorkoutSession {
                     .orElse(sets.isEmpty() ? new TrainingPlanBlock.SetPlan(null, null, null, null) : sets.get(0));
             WorkoutBlockLog block = addBlock(ids.get(), planned.getKind(), first.distanceM(),
                     first.durationS(), first.target(), first.recoveryS(), planned.getStation(), true);
+            block.recoverBy(planned.getRecoveryMode());
             for (TrainingPlanBlock.SetPlan set : sets) {
                 block.addRep(ids.get(), set);
             }

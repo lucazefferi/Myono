@@ -335,7 +335,7 @@ public class TrainingPlanController {
         model.addAttribute("blocksStart", filled);
         model.addAttribute("scheduleTemplates", app.hybrx.service.ScheduleTemplates.Template.of(sport));
         model.addAttribute("scheduleTemplate", template);
-        model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
+        model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.CHOSEN);
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
         model.addAttribute("mostSets", app.hybrx.model.TrainingPlanBlock.MOST_SETS);
@@ -704,6 +704,10 @@ public class TrainingPlanController {
         if (command == null || command.isBlank()) {
             redirect.addFlashAttribute("blocksSaved", true);
         }
+        // Le spunte restano dopo «Duplica» (26/10): lavoro e recupero si duplicano tre volte di fila, senza rispuntarli.
+        if ("duplicate".equals(command)) {
+            redirect.addFlashAttribute("blocksPicked", form.getPicked());
+        }
         return "redirect:/plans/" + planId + "#blocchi";
     }
 
@@ -765,7 +769,7 @@ public class TrainingPlanController {
             }
             model.addAttribute("blocksTyped", typed);
         }
-        model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
+        model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.CHOSEN);
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
         model.addAttribute("mostSets", app.hybrx.model.TrainingPlanBlock.MOST_SETS);

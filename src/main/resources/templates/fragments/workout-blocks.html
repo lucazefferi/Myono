@@ -59,11 +59,19 @@
         <th:block th:if="${!block.paceRange().isEmpty()}"><span th:text="#{session.blocks.paceWord}">passo</span>
             <b th:text="${block.paceRange()}">4:25–4:40</b></th:block>
     </p>
-    <p class="session-block-target muted" th:if="${block.uniform() and (block.target() != null or block.recoveryS() != null)}">
+    <!--/* E come si recupera, dalla scheda (V178, 26/10: «Il recupero si deve sempre poter selezionare se camminata jogging o
+         fermo per le attività di corsa/hyrox/crossfit»): «recupero 1:30 · camminando». */-->
+    <p class="session-block-target muted" th:if="${block.uniform() and (block.target() != null or block.recoveryS() != null
+                                                    or block.recovery() != null)}"
+       th:with="saysRecovery=${block.recoveryS() != null or block.recovery() != null}">
         <th:block th:if="${block.target() != null}"><b th:text="${block.target()}">4:30/km</b></th:block>
-        <th:block th:if="${block.target() != null and block.recoveryS() != null}"> · </th:block>
-        <th:block th:if="${block.recoveryS() != null}"><span th:text="#{session.blocks.recoveryWord}">recupero</span>
-            <b th:text="${T(app.hybrx.dto.BlockFields).clock(block.recoveryS())}">1:30</b></th:block>
+        <th:block th:if="${block.target() != null and saysRecovery}"> · </th:block>
+        <th:block th:if="${saysRecovery}"><span th:text="#{session.blocks.recoveryWord}">recupero</span>
+            <b th:if="${block.recoveryS() != null}" th:text="${T(app.hybrx.dto.BlockFields).clock(block.recoveryS())}">1:30</b></th:block>
+        <th:block th:if="${block.recovery() != null}"
+                  th:with="how=#{'plan.blocks.recovery.' + ${block.recovery().name()}}"><th:block
+                  th:if="${block.recoveryS() != null}"> · </th:block><span
+                  th:text="${#strings.toLowerCase(how)}">camminando</span></th:block>
     </p>
 
     <form class="session-exercise-form" data-autosave

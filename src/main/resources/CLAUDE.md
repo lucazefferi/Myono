@@ -24,6 +24,9 @@ La pagina della corsa scrive solo testo (`th:text`, e `textContent` nello script
 **E le linee dei grafici del telefono** (chiesto il 23/10: *«Calorie linea grafici arancione, passi verde, sonno blu»*):
 `--phone-line` per numero, con un tono più scuro nel tema chiaro, solo sulla linea e sui pallini della pagina
 dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigureHasItsLineColourTest`).
+**E i tipi dei blocchi di una scheda** (26/10, Luca: *«riscaldamento azzurro, lavoro arancione, recupero bianco,
+defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
+tavolozza; lo script lo cambia quando cambia la tendina del tipo.
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul

@@ -45,9 +45,17 @@ import java.util.function.Supplier;
 @Table(name = "training_plan_blocks")
 public class TrainingPlanBlock {
 
-    /** Cosa fa il blocco nella seduta: decide il nome che la pagina gli da', non i numeri. */
+    /**
+     * Cosa fa il blocco nella seduta: decide il nome che la pagina gli da', non i numeri. {@link #RECOVERY} non si sceglie
+     * piu' dal 26/10 (Luca: «Forse è meglio eliminare totalmente il blocco recupero e lasciare l'importazione del recupero
+     * nel blocco dei lavori»): il recupero e' la colonna «Rec» delle serie. Resta nell'elenco per i blocchi Recupero che una
+     * scheda aveva e la V178 non ha potuto riportare nel blocco prima (uno a distanza, o il primo della scheda).
+     */
     public enum Kind {
-        WARMUP, WORK, RECOVERY, COOLDOWN
+        WARMUP, WORK, RECOVERY, COOLDOWN;
+
+        /** I tipi che la pagina offre: tutti tranne il Recupero. */
+        public static final java.util.List<Kind> CHOSEN = java.util.List.of(WARMUP, WORK, COOLDOWN);
     }
 
     /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
@@ -60,10 +68,16 @@ public class TrainingPlanBlock {
 
     /**
      * Come si fa il recupero del blocco (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): da
-     * fermo, camminando, di corsa lenta. Null quando la scheda non lo dice. Solo corsa e trail (TrainingPlanService).
+     * fermo, camminando, di corsa lenta. Null quando la scheda non lo dice. Dal 26/10 su corsa, trail, Hyrox e CrossFit
+     * (Luca: «Il recupero si deve sempre poter selezionare se camminata jogging o fermo per le attività di
+     * corsa/hyrox/crossfit»): era di corsa e trail, le due delle ripetute dal vivo.
      */
     public enum Recovery {
-        STANDING, WALKING, JOGGING
+        STANDING, WALKING, JOGGING;
+
+        /** Gli sport in cui la scheda dice come si recupera: lo scrive solo una di loro (TrainingPlanService). */
+        public static final java.util.Set<SportType> SAID_IN = java.util.EnumSet.of(SportType.RUNNING, SportType.TRAIL,
+                SportType.HYROX, SportType.CROSSFIT);
     }
 
     /**

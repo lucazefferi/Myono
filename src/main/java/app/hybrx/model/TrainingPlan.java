@@ -199,6 +199,30 @@ public class TrainingPlan {
         return blocks.stream().filter(block -> block.getId().equals(blockId)).findFirst();
     }
 
+    /**
+     * «Duplica» (26/10, Luca: «seleziono i primi blocchi lavoro+recupero e duplico 3 volte»): una copia di ogni blocco
+     * scelto - il tipo, la misura, la stazione, come si recupera e le serie - in fondo e nello stesso ordine della scheda, non
+     * in quello in cui sono stati spuntati. Un id che la scheda non ha non si copia.
+     *
+     * @return quanti blocchi sono stati copiati
+     * @throws IllegalStateException oltre {@link #MOST_BLOCKS}: il servizio rifiuta prima, con la frase
+     */
+    public int duplicate(java.util.Collection<UUID> picked, java.util.function.Supplier<UUID> ids) {
+        List<TrainingPlanBlock> chosen = blocks.stream().filter(block -> picked.contains(block.getId())).toList();
+        for (TrainingPlanBlock source : chosen) {
+            TrainingPlanBlock copy = addBlock(ids.get(), source.getKind());
+            copy.update(source.getKind(), source.getMeasure(), source.getStation(),
+                    source.getSets().stream().map(TrainingPlanBlockSet::plan).toList(), ids);
+            copy.recoverBy(source.getRecoveryMode());
+        }
+        return chosen.size();
+    }
+
+    /** Quanti dei blocchi spuntati sono di questa scheda: quanti «Duplica» ne aggiungerebbe. */
+    public long countOf(java.util.Collection<UUID> picked) {
+        return blocks.stream().filter(block -> picked.contains(block.getId())).count();
+    }
+
     /** Toglie un blocco e rinumera gli altri, cosi' le posizioni restano da 1 a N (il {@code CHECK} arriva a 20). */
     public boolean removeBlock(UUID blockId) {
         boolean removed = blocks.removeIf(block -> block.getId().equals(blockId));

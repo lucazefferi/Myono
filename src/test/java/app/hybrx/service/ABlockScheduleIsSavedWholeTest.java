@@ -182,9 +182,12 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(sled.getStation()).isEqualTo(HyroxStation.SLED_PUSH);
     }
 
-    /** Luca, 12/10: <i>«Nei riposi deve dire se sono camminati, fermi o jogging»</i> (V165). */
+    /**
+     * Luca, 12/10: <i>«Nei riposi deve dire se sono camminati, fermi o jogging»</i> (V165); e il 26/10 <i>«Il recupero si
+     * deve sempre poter selezionare se camminata jogging o fermo per le attività di corsa/hyrox/crossfit»</i>.
+     */
     @Test
-    @DisplayName("come si recupera si scrive su un blocco di corsa, e non su Hyrox; un valore fuori elenco e' «non detto»")
+    @DisplayName("come si recupera si scrive su corsa, trail, Hyrox e CrossFit, e non sul nuoto; fuori elenco e' «non detto»")
     void theRecoveryModeIsKeptForRunning() {
         PlanBlocksForm.BlockRow walking = row(work.getId(), "WORK", "DISTANCE", null, set("1000", "4:30", "1:30"));
         walking.setRecovery("WALKING");
@@ -203,7 +206,60 @@ class ABlockScheduleIsSavedWholeTest {
         PlanBlocksForm.BlockRow jogging = row(sled.getId(), "WORK", "DISTANCE", "SLED_PUSH", set("50", "", "60"));
         jogging.setRecovery("JOGGING");
         service.saveBlocks(ATHLETE, hyrox.getId(), form(null, jogging), null);
-        assertThat(sled.getRecoveryMode()).as("solo corsa e trail").isNull();
+        assertThat(sled.getRecoveryMode()).as("Hyrox dal 26/10").isEqualTo(TrainingPlanBlock.Recovery.JOGGING);
+
+        TrainingPlan crossfit = new TrainingPlan(UUID.randomUUID(), ATHLETE, "WOD", SportType.CROSSFIT);
+        TrainingPlanBlock wod = crossfit.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        when(repository.findByIdAndUserId(crossfit.getId(), ATHLETE)).thenReturn(Optional.of(crossfit));
+        PlanBlocksForm.BlockRow standing = row(wod.getId(), "WORK", "TIME", null, set("1:00", "", "1:00"));
+        standing.setRecovery("STANDING");
+        service.saveBlocks(ATHLETE, crossfit.getId(), form(null, standing), null);
+        assertThat(wod.getRecoveryMode()).as("CrossFit dal 26/10").isEqualTo(TrainingPlanBlock.Recovery.STANDING);
+
+        TrainingPlan swim = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Vasche", SportType.SWIMMING);
+        TrainingPlanBlock lengths = swim.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        when(repository.findByIdAndUserId(swim.getId(), ATHLETE)).thenReturn(Optional.of(swim));
+        PlanBlocksForm.BlockRow floating = row(lengths.getId(), "WORK", "DISTANCE", null, set("100", "", "0:20"));
+        floating.setRecovery("WALKING");
+        service.saveBlocks(ATHLETE, swim.getId(), form(null, floating), null);
+        assertThat(lengths.getRecoveryMode()).as("il nuoto no").isNull();
+    }
+
+    /**
+     * «Duplica» (26/10, Luca: «seleziono i primi blocchi lavoro+recupero e duplico 3 volte»): i blocchi spuntati si copiano
+     * in fondo, nell'ordine della scheda, con quello che si e' appena scritto - il recupero e il suo modo compresi -; e tutti
+     * o nessuno.
+     */
+    @Test
+    @DisplayName("«Duplica» copia in fondo i blocchi spuntati, nell'ordine della scheda; oltre il tetto rifiuta tutto")
+    void theTickedBlocksAreDuplicated() {
+        PlanBlocksForm.BlockRow repeats = row(work.getId(), "WORK", "DISTANCE", null, set("800", "4:00", "1:30"),
+                set("800", "4:00", "1:30"));
+        repeats.setRecovery("WALKING");
+        PlanBlocksForm typed = form(null, row(warmup.getId(), "WARMUP", "DISTANCE", null, set("2000", "facile", "")),
+                repeats);
+        typed.setPicked(new java.util.ArrayList<>(List.of(work.getId(), warmup.getId())));
+        assertThat(service.saveBlocks(ATHLETE, PLAN, typed, "duplicate")).isEmpty();
+        assertThat(plan.getBlocks()).extracting(TrainingPlanBlock::getKind).containsExactly(TrainingPlanBlock.Kind.WARMUP,
+                TrainingPlanBlock.Kind.WORK, TrainingPlanBlock.Kind.WARMUP, TrainingPlanBlock.Kind.WORK);
+        TrainingPlanBlock copy = plan.getBlocks().get(3);
+        assertThat(plans(copy)).as("la copia ha quello appena scritto, il recupero compreso").containsExactly(
+                new TrainingPlanBlock.SetPlan(800, null, "4:00", 90), new TrainingPlanBlock.SetPlan(800, null, "4:00", 90));
+        assertThat(copy.getRecoveryMode()).isEqualTo(TrainingPlanBlock.Recovery.WALKING);
+        assertThat(copy.getId()).isNotEqualTo(work.getId());
+
+        PlanBlocksForm plain = form(null);
+        plain.setPicked(new java.util.ArrayList<>(List.of(work.getId())));
+        service.saveBlocks(ATHLETE, PLAN, plain, null);
+        assertThat(plan.getBlocks()).as("senza il comando la spunta non fa niente").hasSize(4);
+
+        while (plan.getBlocks().size() < TrainingPlan.MOST_BLOCKS - 1) {
+            plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        }
+        PlanBlocksForm full = form(null);
+        full.setPicked(new java.util.ArrayList<>(List.of(work.getId(), warmup.getId())));
+        assertThat(service.saveBlocks(ATHLETE, PLAN, full, "duplicate")).contains("plan.blocks.error.duplicateFull");
+        assertThat(plan.getBlocks()).as("due non ci stanno: nessuno").hasSize(TrainingPlan.MOST_BLOCKS - 1);
     }
 
     @Test

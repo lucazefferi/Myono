@@ -38,6 +38,19 @@ public class PlanBlocksForm {
     private String name;
     private String sport;
     private List<BlockRow> blocks = new ArrayList<>();
+    private List<UUID> picked = new ArrayList<>();
+
+    /**
+     * I blocchi spuntati sulla scheda salvata, per «Duplica» (26/10): gli id, che il servizio cerca nella scheda. Senza il
+     * comando non dicono niente: la spunta parte con ogni salvataggio, e non si salva.
+     */
+    public List<UUID> getPicked() {
+        return picked;
+    }
+
+    public void setPicked(List<UUID> picked) {
+        this.picked = picked;
+    }
 
     /** L'id dello sport scelto fra le pastiglie in cima ({@code RUNNING}); null quando la pagina non lo manda. */
     public String getSport() {

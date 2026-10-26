@@ -89,7 +89,12 @@ class AScheduleOfEverySportTest {
                 .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
                 .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
                 .contains(">Passo<").contains("session-grid session-grid-kg plan-set-grid").contains("session-add-set")
-                .as("come si recupera (V165)").contains("name=\"blocks[1].recovery\"").contains(">Camminando<");
+                .as("come si recupera (V165)").contains("name=\"blocks[1].recovery\"").contains(">Camminando<")
+                .as("il tipo sulla carta, per il colore (26/10)").contains("data-block-kind=\"WORK\"")
+                .as("la spunta di «Duplica»").contains("name=\"picked\" data-block-pick")
+                .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
+        assertThat(TemplatePages.element(page, "id=\"blocchi\"")).as("«Duplica», un comando del modulo")
+                .contains("name=\"command\" value=\"duplicate\"").contains(">Duplica i blocchi spuntati<");
         String form = TemplatePages.element(page, "id=\"blocchi\"");
         assertThat(form).as("si salva da solo uscendo da un campo, come la carta della palestra")
                 .contains("hx-trigger=\"change\"").contains("hx-swap=\"none\"").contains("data-plan-blocks")
@@ -280,7 +285,15 @@ class AScheduleOfEverySportTest {
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
         assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
-                .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[");
+                .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[")
+                .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"");
+        // Le spunte e «Duplica» (26/10): la spunta e' nel sommario della carta, senza nome (nella creazione copia lo
+        // script); «Duplica» e la frase del tetto ci sono, e il foglio di stile li mostra.
+        assertThat(step).containsPattern("<summary class=\"plan-create-exercise-summary\">[\\s\\S]*?"
+                + "<label class=\"plan-block-pick\">\\s*<input type=\"checkbox\" data-block-pick")
+                .doesNotContain("name=\"picked\"").contains("data-block-duplicate").contains(">Duplica i blocchi spuntati<")
+                .containsPattern("data-block-duplicate-full\\s+hidden")
+                .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
         assertThat(new GymPages.Server().newBlocks("RUNNING", "run_intervals"))
                 .as("l'indirizzo della mattina rimanda al passo, con il modello")
                 .isEqualTo("redirect:/plans/new?sport=RUNNING&modello=run_intervals");

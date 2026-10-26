@@ -18376,14 +18376,62 @@ h2.home-heading {
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station,
 .plan-block-recovery { display: none; }
-/* Come si recupera: solo corsa e trail (V165), come la stazione solo Hyrox. */
+/* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,
 .plan-blocks[data-sport="TRAIL"] .plan-block-recovery,
+.plan-blocks[data-sport="HYROX"] .plan-block-recovery,
+.plan-blocks[data-sport="CROSSFIT"] .plan-block-recovery,
 .plan-create-wizard:has(> input[name="sport"][value="RUNNING"]) .plan-block-recovery,
-.plan-create-wizard:has(> input[name="sport"][value="TRAIL"]) .plan-block-recovery { display: block; }
+.plan-create-wizard:has(> input[name="sport"][value="TRAIL"]) .plan-block-recovery,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-recovery,
+.plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-recovery { display: block; }
 .plan-blocks[data-sport="HYROX"] .plan-block-station,
 .plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
 .plan-blocks-save { width: 100%; margin-top: 14px; }
+/* I colori dei tipi (26/10, Luca: «I blocchi devono assumere un colore specifico dopo aver scelto il contenuto
+   (riscaldamento azzurro, lavoro arancione, recupero bianco, defaticamento verde)»): fissi in ogni tavolozza, come le
+   linee dei grafici del telefono e il semaforo della corsa dal vivo - un colore che dice il tipo non cambia con il tema.
+   Il bordo della carta, una tinta leggera della faccia (--solid) e il nome del tipo; il tipo lo dice data-block-kind sulla
+   carta, scritto dal server e aggiornato da app.js quando si sceglie. Il bianco del Recupero resta per i blocchi che lo
+   erano gia' (non si sceglie piu' dal 26/10). */
+[data-block-kind] { --block-tone: #ff8a1c; }
+[data-block-kind="WARMUP"] { --block-tone: #4fb8ff; }
+[data-block-kind="RECOVERY"] { --block-tone: #f2f4f7; }
+[data-block-kind="COOLDOWN"] { --block-tone: #2fd170; }
+details.plan-create-exercise-card[data-block-kind],
+.card.plan-block-item[data-block-kind] {
+  --solid: color-mix(in srgb, var(--block-tone) 12%, var(--surface-2));
+  border: 1px solid var(--block-tone);
+}
+details.plan-create-exercise-card[data-block-kind][open] {
+  border-color: var(--block-tone);
+  --button-glow: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
+}
+[data-block-kind] .plan-create-exercise-summary-name,
+.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name { color: var(--block-tone); }
+/* La spunta di «Duplica» (26/10): una casella da 22 in un bersaglio da 44, prima della freccia della carta o della X. E' un
+   <label> che non e' l'etichetta di un campo: la regola delle etichette dei moduli (margini, maiuscolo) non la tocca. */
+.plan-block-pick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.plan-block-pick input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--block-tone, var(--accent-text));
+  cursor: pointer;
+}
+.plan-create-exercise-card[data-block-kind] > .plan-create-exercise-summary { grid-template-columns: minmax(0, 1fr) 44px 18px; }
+/* «Duplica» c'e' quando almeno un blocco e' spuntato, anche senza script: e' il foglio di stile a guardare le spunte. */
+.plan-blocks-duplicate { display: none; width: 100%; margin-top: 14px; justify-content: center; }
+.plan-blocks:has([data-block-pick]:checked) .plan-blocks-duplicate,
+.plan-create-wizard:has([data-block-pick]:checked) .plan-blocks-duplicate { display: flex; }
 /* «Parti da un modello di Hybrx» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
 .plan-create-templates-label { margin: 18px 0 8px; }
 /* «Me la scrive Hybrx» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei

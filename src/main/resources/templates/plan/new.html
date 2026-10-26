@@ -147,16 +147,23 @@
                 <div class="plan-create-exercise-list" data-plan-create-block-list th:attr="data-most=${mostBlocks}">
                     <details class="plan-create-exercise-card" data-plan-create-block-row
                              th:each="row, it : ${blocksTyped.blocks}"
-                             th:attr="open=${it.first or builderError != null} ? 'open' : null">
+                             th:attr="open=${it.first or builderError != null} ? 'open' : null,
+                                      data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind}">
                         <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(${row}, ${it.index}, ${it.size})}"></th:block>
                     </details>
                 </div>
+                <!--/* «Duplica» (26/10): c'e' quando un blocco e' spuntato (il foglio di stile), e copia in fondo, nello stesso
+                     ordine, i blocchi spuntati (app.js). */-->
+                <button class="btn btn-secondary plan-blocks-duplicate" type="button" data-block-duplicate
+                        th:text="#{plan.blocks.duplicate}">Duplicate the ticked blocks</button>
+                <p class="alert alert-error" role="alert" data-block-duplicate-full hidden
+                   th:text="#{plan.blocks.error.duplicateFull}">They do not all fit.</p>
                 <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-block>
                     <span class="plan-new-plus" aria-hidden="true">+</span>
                     <span th:text="#{plan.createWizard.addBlock}">Add block</span>
                 </button>
                 <template data-plan-create-block-template>
-                    <details class="plan-create-exercise-card" data-plan-create-block-row>
+                    <details class="plan-create-exercise-card" data-plan-create-block-row data-block-kind="WORK">
                         <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(null, null, 2)}"></th:block>
                     </details>
                 </template>

@@ -123,9 +123,10 @@
             th:attr="data-most=${mostSets}">
         <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
     </button>
-    <!--/* Come si recupera (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): uno per blocco, solo
-         per corsa e trail - il foglio di stile lo mostra a loro, come la stazione a Hyrox -; le ripetute dal vivo lo dicono
-         grande nel recupero. */-->
+    <!--/* Come si recupera (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): uno per blocco, per
+         corsa e trail e dal 26/10 per Hyrox e CrossFit («Il recupero si deve sempre poter selezionare se camminata jogging
+         o fermo per le attività di corsa/hyrox/crossfit») - il foglio di stile lo mostra a loro, come la stazione a Hyrox -;
+         le ripetute dal vivo lo dicono grande nel recupero dopo ogni serie. */-->
     <span class="planned-field plan-block-target plan-block-recovery">
         <label th:attr="for=${index == null} ? null : ${'recovery-' + index}" th:text="#{plan.blocks.field.recovery}">Recovery</label>
         <select data-block-field="recovery"
@@ -151,8 +152,10 @@
 <!--/*
   Un blocco nel passo «Scheda» della creazione guidata (09/10): la carta che si apre degli esercizi della palestra
   (.plan-create-exercise-card), con il tipo e la misura nel sommario - «Ripetute», «6 × 1000 m · 4:30/km», o «4 serie»
-  quando le serie non sono uguali (V157) - e dentro il tipo, i campi del blocco e «Rimuovi blocco». Il sommario lo
-  riscrive app.js mentre si scrive. row nullo e index nullo sono lo stampo: un blocco di lavoro vuoto, senza name.
+  quando le serie non sono uguali (V157) - e la spunta di «Duplica» (26/10); dentro il tipo, i campi del blocco e «Rimuovi
+  blocco». Il sommario lo riscrive app.js mentre si scrive. row nullo e index nullo sono lo stampo: un blocco di lavoro
+  vuoto, senza name. Il colore del tipo lo prende la carta (data-block-kind, sulla <details> della pagina). Il Recupero non
+  si sceglie dal 26/10: c'e' solo nel blocco che lo era gia' (Kind.CHOSEN).
 */-->
 <th:block th:fragment="newBlockCard(row, index, count)"
           th:with="kind=${row == null or row.kind == null} ? 'WORK' : ${row.kind},
@@ -176,6 +179,11 @@
                   th:if="${row.uniform() and first != null and !#strings.isEmpty(first.target)}"
                   th:text="' · ' + ${first.target}"> · 4:30/km</th:block></th:block></span>
         </span>
+        <!--/* La spunta di «Duplica» (26/10): dentro al sommario, dove Luca l'ha cerchiata, ma toccarla non apre la carta
+             (app.js). Senza nome: nella creazione i blocchi non hanno ancora un id, e li copia lo script. */-->
+        <label class="plan-block-pick">
+            <input type="checkbox" data-block-pick th:attr="aria-label=#{plan.blocks.pick}">
+        </label>
     </summary>
     <div class="plan-create-exercise-body">
         <label class="plan-create-field plan-create-block-kind">
@@ -186,6 +194,7 @@
                 <option th:each="choice : ${blockKinds}" th:value="${choice.name()}"
                         th:selected="${choice.name() == kind}"
                         th:text="#{'plan.blocks.kind.' + ${choice.name()}}">Work</option>
+                <option th:if="${kind == 'RECOVERY'}" value="RECOVERY" selected th:text="#{plan.blocks.kind.RECOVERY}">Recovery</option>
             </select>
         </label>
         <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${index})}">The block's fields.</div>

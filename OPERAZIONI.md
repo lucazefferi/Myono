@@ -1093,6 +1093,17 @@ piena. Quante voci hanno appunti, in sola lettura (il testo non si guarda: sono 
 **Annullare**: un'immagine di prima ignora la colonna; gli appunti scritti intanto restano nel database e tornano con
 l'immagine nuova. Niente da fare su Railway.
 
+**V178: il recupero torna nella serie** (26/10, DECISIONI 2026-10-26 (9)). Due cose. Aggiunge a `workout_blocks` la
+colonna `recovery_mode` (`VARCHAR(8)`, nulla, con il suo `CHECK`), senza default: parte in un attimo. E riporta i blocchi
+Recupero delle schede nel blocco prima di loro (il recupero dell'ultima serie), quando si può, poi rinumera le posizioni:
+un ciclo sulle righe `RECOVERY` di `training_plan_blocks`, poche, quindi breve. Quanti Recupero restano (quelli che non si
+potevano riportare: a distanza, di più serie, primi della scheda), in sola lettura:
+
+      SELECT count(*) FROM training_plan_blocks WHERE kind = 'RECOVERY';
+
+**Annullare**: un'immagine di prima ignora la colonna e legge le schede com'è: i recuperi riportati nella serie restano
+lì (la pagina di prima li mostra nella colonna «Rec»), i blocchi tolti non tornano. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and
