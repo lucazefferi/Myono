@@ -295,14 +295,16 @@
          in fondo a «I tuoi numeri», e dal 28/09 quella e' la colonna stretta accanto all'anello, dove una
          frase lunga andava su dieci righe (visto a schermo). Le condizioni sono quelle di prima. */-->
     <th:block th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
+        <!--/* Solo senza la giornata del telefono (26/10, Luca: «Non ho capito l'utilita di quella scritta», «Togli»): con
+             Apple Salute «Collega un account» non porta a niente, e la stima la dice gia' «nostra stima» sui numeri. */-->
         <p class="muted load-estimate-note"
-           th:if="${energy != null and energy.isApproximate()}">
+           th:if="${energy != null and energy.isApproximate() and !energy.wholeDay()}">
             <span th:text="#{dashboard.load.spendEstimated.explain}">
                 This is an algorithmic estimate. Connect a device for a measured figure.
             </span>
-            <a th:href="@{/connections}" th:text="#{dashboard.load.spendEstimated.link}">
-                Connect an account
-            </a>
+            <!--/* «I tuoi consensi», non un account (26/10, Luca: «non colleghiamo nessun account», «Al massimo parla di
+                 consensi»): la giornata arriva da Apple Salute o Health Connect quando la sua lettura e' accesa. */-->
+            <a th:href="@{/consensi}" th:text="#{consents.title}">Your consents</a>
         </p>
 
         <th:block th:replace="~{fragments/readiness-hero :: loadSpike}"></th:block>

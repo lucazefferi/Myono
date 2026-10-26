@@ -445,6 +445,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (6) — Le linee dei grafici del telefono hanno un colore fisso: calorie arancione, passi verde, sonno blu
 - 2026-10-23 (7) — Le medie portano al loro grafico, le caselle della home che si toccano battono, e numeri e curve crescono ogni volta
 - 2026-10-26 (12) — Dolori e infortuni in una lista sola, con l'etichetta, e «Cosa vuoi segnare?» dal basso
+- 2026-10-26 (13) — Sotto «Bruciate oggi» niente «Collega un account»: con Apple Salute la frase non c'è, senza porta ai consensi
 
 ### Interfaccia e marchio
 
@@ -38107,3 +38108,18 @@ fascia sulla riga. Prove: `ThePainsAreOnTheInjuriesPageTest` (la lista e la scel
 `TheStoricoRowsTest`, `TheStoricoOpensWithoutAScriptTest` e `TheHistoryAndRecordsPagesRenderTest` spostate
 sull'etichetta e sul comando nuovo. Nel browser a 360: «+», «Un infortunio», nome e data, «Salva», e la riga
 «INFORTUNIO · DA 13 SET · 43 giorni».
+
+## 2026-10-26 (13) — Sotto «Bruciate oggi» niente «Collega un account»: con Apple Salute la frase non c'è, senza porta ai consensi
+
+Luca, con la Home su iPhone e sotto le calorie *«Solo allenamento: il metabolismo basale e il movimento della giornata non
+ci sono visibili [...] Collega un account»*: *«Perché compare questo messaggio? Di che account parla?»*, poi *«Ma non c'è
+nessun telefono collegato!!!»*, *«Non ho capito l'utilita di quella scritta»*, *«Togli»*, e *«non colleghiamo nessun
+account [...] Al massimo parla di consensi»*. La frase era scritta per chi ha solo gli allenamenti, e compariva anche con
+la giornata di Apple Salute appena una parte del numero era una nostra stima (il trail registrato con Hybrx, non unito
+alla «Corsa» di Salute: 2026-10-26 (11)).
+
+Ora **con la giornata del telefono la frase non c'è**: la stima la dice già «nostra stima» sotto i numeri. **Senza**, resta
+la frase, e il collegamento è **«I tuoi consensi»** (`/consensi`), dove si accende la lettura di Apple Salute o Health
+Connect, al posto di «Collega un account» verso `/connections`. Tolta `dashboard.load.spendEstimated.link`. Prova:
+`TheHomeSaysWhatHasNotArrivedTest.theConnectNoteOnlyWithoutThePhonesDay`, vista rossa due volte (la frase con il
+telefono, poi l'account).

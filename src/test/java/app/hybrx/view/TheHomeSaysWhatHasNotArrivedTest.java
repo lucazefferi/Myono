@@ -108,4 +108,21 @@ class TheHomeSaysWhatHasNotArrivedTest {
         assertThat(colour).isNotNull();
         assertThat(colour.value()).isEqualTo("var(--accent-2-text)");
     }
+
+    /**
+     * Luca, 26/10, su «Solo allenamento: il metabolismo basale [...] Collega un account» sotto «Bruciate oggi» con Apple
+     * Salute che manda la giornata: «Ma non c'è nessun telefono collegato!!!», poi «Non ho capito l'utilita di quella
+     * scritta», «Togli». Con la giornata del telefono la frase non c'è (la stima la dice «nostra stima» sui numeri); resta
+     * per chi ha solo gli allenamenti, dove collegare qualcosa e' davvero il passo dopo.
+     */
+    @Test
+    @DisplayName("«Collega un account» solo senza la giornata del telefono")
+    void theConnectNoteOnlyWithoutThePhonesDay() {
+        String withThePhone = hero(steps(4200), night(TODAY), new DailyEnergy(1632, false, 3132, DailyEnergy.Scope.DAY, false));
+        assertThat(withThePhone).doesNotContain("load-estimate-note").doesNotContain("Collega un account");
+        String trainingOnly = hero(steps(4200), night(TODAY), new DailyEnergy(232, false, 353));
+        // «Ma porco dio non colleghiamo nessun account», «Al massimo parla di consensi»: la porta e' «I tuoi consensi».
+        assertThat(TemplatePages.element(trainingOnly, "class=\"muted load-estimate-note\""))
+                .contains("href=\"/consensi\"").contains(">I tuoi consensi<").doesNotContain("account");
+    }
 }
