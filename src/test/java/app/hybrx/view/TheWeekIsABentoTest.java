@@ -83,4 +83,17 @@ class TheWeekIsABentoTest {
         assertThat(css.substring(cycle, css.indexOf('}', cycle))).contains("min-height: 64px;");
         assertThat(css).contains(".week-carousel .week-panel > .week-strip { flex: 1 1 auto; }");
     }
+
+    /**
+     * Luca, 28/10, con la cattura della home cerchiata attorno ad «Aggiungi attività» e «Fissa una gara o un evento»:
+     * <i>«Rimuovi grassetto»</i>. Le scritte delle tessere sotto la settimana (e di «Registra un allenamento» in «Attività
+     * recenti», stessa regola) sono nel peso del testo. Chiesto alla cascata, sulla catena vera.
+     */
+    @Test
+    @DisplayName("le scritte delle tessere sotto la settimana non sono in grassetto")
+    void theCommandsAreNotBold() throws IOException {
+        var what = Cascade.chain("html", "body", "main.app-shell", "section.next-workout", "div.next-commands",
+                "a.manual-entry.manual-entry-open", "span.manual-entry-what");
+        assertThat(Cascade.app().winner(what, "font-weight", Cascade.Context.PHONE).value()).isEqualTo("400");
+    }
 }

@@ -38309,7 +38309,9 @@ con sei file e nessuna regola li usava piu'.
   minuscolo, mantieni grassetto per i bottoni interagibili»*. «Registra un pasto» ha la voce della domanda accanto,
   minuscolo, 15 punti e 600, invece del maiuscolo spaziato dei sommari a 12,5
   (`TheTwoFoodActionsAreOneSizeTest.theMealIsWrittenLikeTheQuestion`, vista rossa sul foglio di prima). I bottoni restano
-  al 600, il grassetto della casa.
+  al 600, il grassetto della casa. **Tranne le tessere sotto la settimana** («Aggiungi attività», «Fissa una gara o un
+  evento», e «Registra un allenamento» che ha la stessa regola): sulla loro cattura, poco dopo, *«Rimuovi grassetto»*, e
+  sono al 400 (`TheWeekIsABentoTest.theCommandsAreNotBold`, vista rossa sul foglio di prima).
 - **La cartolina da condividere non cambia**: e' un'immagine disegnata su canvas da un riferimento approvato, con i suoi
   caratteri (Poppins in tre pesi, Inter Tight, Knewave, Kanit) e il bagliore dei numeri sfumati. Se vale anche li', e'
   una domanda per Luca.
