@@ -392,6 +392,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-24 (19) — «Cosa alleni?» a righe-carta con − e +, i − e + da 27, la correzione di una data nel foglio dal basso, la penna a nove punti dalla X
 - 2026-10-26 (1) — Le foto degli esercizi: una miniatura nella scheda, nell'allenamento e in «Sostituisci», che si apre grande
 - 2026-10-26 (9) — Il blocco Recupero non si sceglie più: il recupero è la colonna «Rec» del lavoro, con il suo modo anche in Hyrox e CrossFit; i blocchi si spuntano e si duplicano, e hanno il colore del loro tipo
+- 2026-10-28 (2) — «Elimina i blocchi spuntati» accanto a «Duplica», nella creazione e nella scheda salvata; un blocco resta sempre
 - 2026-10-26 (14) — «Attività programmate»: la settimana sempre aperta, con i suoi tre comandi sotto i giorni
 
 ### Nutrizione, peso, check-up e salute
@@ -38193,3 +38194,27 @@ del 05/10 (2026-10-05 (26): «lunedì 12/10»), che il modello applicava scriven
 Prove: `DaysInWordsTest` (le parole dei giorni, la frase della cattura riscritta, i numeri che non sono date),
 `TheCoachSaysTheDaysTest` (un modello finto risponde con le date in numeri e l'atleta legge i giorni; vista rossa
 senza la riscrittura), `AthleteLanguageTest.theDaysAreWords`, `WeekPositionTest`, `ThePromptDecidesItsOwnGenerationTest`.
+
+## 2026-10-28 (2) — «Elimina i blocchi spuntati» accanto a «Duplica», nella creazione e nella scheda salvata; un blocco resta sempre
+
+Luca, il 28/10, con la cattura della creazione e «+ Aggiungi blocco» cerchiato: *«Oltre a duplica blocchi metti anche
+comando "elimina i blocchi selezionati"»*.
+
+**Cosa si fa adesso.** Sotto «Duplica i blocchi spuntati» c'è «Elimina i blocchi spuntati», rosso come i comandi che
+cancellano (`btn-danger`), e con la stessa regola per esserci: si vede quando almeno un blocco è spuntato, anche senza
+script (il foglio di stile guarda le spunte).
+
+- **Nella scheda salvata** è un comando del modulo (`deletePicked`), come «Duplica», con la conferma della casa
+  («Eliminare i blocchi spuntati? Non si può annullare.»). Il server toglie i blocchi spuntati e non legge le loro
+  righe, come per la X di un blocco: un numero sbagliato proprio lì non ferma il comando. Gli altri blocchi si salvano
+  com'erano scritti.
+- **Nella creazione** lo fa lo script, senza domanda: la scheda non è ancora salvata, e «Rimuovi blocco» toglie una carta
+  allo stesso modo. Le carte che restano si rinumerano.
+- **Un blocco resta sempre**: con tutti i blocchi spuntati niente se ne va, e la frase dice «Resta almeno un blocco:
+  spuntali tutti tranne uno.» (`plan.blocks.error.keepOne`), sotto il comando nella creazione e in cima alla scheda
+  salvata.
+
+Prove: `ABlockScheduleIsSavedWholeTest.theTickedBlocksAreDeleted` e `AScheduleOfEverySportTest` (il comando nelle due
+pagine, la conferma, la frase), viste rosse sul codice di prima; nel browser a 360 le due pagine, con «Elimina» premuto
+davvero (3 carte diventano 1; tutte spuntate resta una con la frase; sulla scheda salvata la conferma, poi 7 blocchi
+diventano 6).

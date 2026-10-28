@@ -158,6 +158,11 @@
                  foglio di stile, anche senza script). Il server copia in fondo i blocchi spuntati, nello stesso ordine. */-->
             <button class="btn btn-secondary plan-blocks-duplicate" type="submit" name="command" value="duplicate"
                     formnovalidate th:text="#{plan.blocks.duplicate}">Duplicate the ticked blocks</button>
+            <!--/* E «Elimina» (28/10, Luca: «Oltre a duplica blocchi metti anche comando "elimina i blocchi selezionati"»):
+                 accanto a «Duplica», con la stessa regola per esserci, e la conferma della casa: non si annulla. */-->
+            <button class="btn btn-danger plan-blocks-delete-picked" type="submit" name="command" value="deletePicked"
+                    formnovalidate th:attr="data-confirm=#{plan.blocks.deletePickedConfirm}"
+                    th:text="#{plan.blocks.deletePicked}">Delete the ticked blocks</button>
             <button class="plan-new plan-add-open" type="submit" name="command" value="addBlock" formnovalidate
                     th:if="${blocksTyped.blocks.size() < mostBlocks}">
                 <span class="plan-new-plus" aria-hidden="true">+</span>

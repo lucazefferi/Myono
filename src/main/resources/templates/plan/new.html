@@ -158,6 +158,12 @@
                         th:text="#{plan.blocks.duplicate}">Duplicate the ticked blocks</button>
                 <p class="alert alert-error" role="alert" data-block-duplicate-full hidden
                    th:text="#{plan.blocks.error.duplicateFull}">They do not all fit.</p>
+                <!--/* E «Elimina» (28/10): toglie le carte spuntate, come «Rimuovi blocco» una per una e senza domanda - la
+                     scheda non e' ancora salvata. Tutte spuntate no: una resta. */-->
+                <button class="btn btn-danger plan-blocks-delete-picked" type="button" data-block-delete-picked
+                        th:text="#{plan.blocks.deletePicked}">Delete the ticked blocks</button>
+                <p class="alert alert-error" role="alert" data-block-keep-one hidden
+                   th:text="#{plan.blocks.error.keepOne}">At least one block stays.</p>
                 <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-block>
                     <span class="plan-new-plus" aria-hidden="true">+</span>
                     <span th:text="#{plan.createWizard.addBlock}">Add block</span>

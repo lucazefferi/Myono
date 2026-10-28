@@ -18437,10 +18437,12 @@ details.plan-create-exercise-card[data-block-kind][open] {
   cursor: pointer;
 }
 .plan-create-exercise-card[data-block-kind] > .plan-create-exercise-summary { grid-template-columns: minmax(0, 1fr) 44px 18px; }
-/* «Duplica» c'e' quando almeno un blocco e' spuntato, anche senza script: e' il foglio di stile a guardare le spunte. */
-.plan-blocks-duplicate { display: none; width: 100%; margin-top: 14px; justify-content: center; }
-.plan-blocks:has([data-block-pick]:checked) .plan-blocks-duplicate,
-.plan-create-wizard:has([data-block-pick]:checked) .plan-blocks-duplicate { display: flex; }
+/* «Duplica» ed «Elimina» (28/10) ci sono quando almeno un blocco e' spuntato, anche senza script: e' il foglio di stile a
+   guardare le spunte. */
+.plan-blocks-duplicate,
+.plan-blocks-delete-picked { display: none; width: 100%; margin-top: 14px; justify-content: center; }
+.plan-blocks:has([data-block-pick]:checked) :is(.plan-blocks-duplicate, .plan-blocks-delete-picked),
+.plan-create-wizard:has([data-block-pick]:checked) :is(.plan-blocks-duplicate, .plan-blocks-delete-picked) { display: flex; }
 /* «Parti da un modello di Hybrx» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
 .plan-create-templates-label { margin: 18px 0 8px; }
 /* «Me la scrive Hybrx» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei

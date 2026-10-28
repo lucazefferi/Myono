@@ -100,7 +100,11 @@ class AScheduleOfEverySportTest {
                 .as("la spunta di «Duplica»").contains("name=\"picked\" data-block-pick")
                 .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
         assertThat(TemplatePages.element(page, "id=\"blocchi\"")).as("«Duplica», un comando del modulo")
-                .contains("name=\"command\" value=\"duplicate\"").contains(">Duplica i blocchi spuntati<");
+                .contains("name=\"command\" value=\"duplicate\"").contains(">Duplica i blocchi spuntati<")
+                .as("ed «Elimina» (28/10), con la conferma della casa")
+                .containsPattern("name=\"command\" value=\"deletePicked\"\\s+formnovalidate\\s+"
+                        + "data-confirm=\"Eliminare i blocchi spuntati\\? Non si può annullare.\"")
+                .contains(">Elimina i blocchi spuntati<");
         String form = TemplatePages.element(page, "id=\"blocchi\"");
         assertThat(form).as("si salva da solo uscendo da un campo, come la carta della palestra")
                 .contains("hx-trigger=\"change\"").contains("hx-swap=\"none\"").contains("data-plan-blocks")
@@ -299,6 +303,9 @@ class AScheduleOfEverySportTest {
                 + "<label class=\"plan-block-pick\">\\s*<input type=\"checkbox\" data-block-pick")
                 .doesNotContain("name=\"picked\"").contains("data-block-duplicate").contains(">Duplica i blocchi spuntati<")
                 .containsPattern("data-block-duplicate-full\\s+hidden")
+                .as("ed «Elimina» (28/10), con la frase di quando sono tutti spuntati")
+                .contains("data-block-delete-picked").contains(">Elimina i blocchi spuntati<")
+                .containsPattern("data-block-keep-one\\s+hidden")
                 .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
         assertThat(new GymPages.Server().newBlocks("RUNNING", "run_intervals"))
                 .as("l'indirizzo della mattina rimanda al passo, con il modello")

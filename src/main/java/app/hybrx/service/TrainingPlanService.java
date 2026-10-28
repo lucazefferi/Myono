@@ -397,6 +397,8 @@ public class TrainingPlanService {
      * legge nemmeno, cosi' un numero sbagliato proprio li' non ferma la X. Dal 26/10 {@code duplicate}: una copia dei
      * blocchi spuntati ({@link PlanBlocksForm#getPicked}) in fondo, dopo averli scritti, e tutti o nessuno - se non ci
      * stanno nei {@link TrainingPlan#MOST_BLOCKS} il salvataggio si rifiuta con la frase, invece di copiarne una parte.
+     * Dal 28/10 {@code deletePicked}: i blocchi spuntati se ne vanno, e le loro righe non si leggono, come quella di
+     * {@code removeBlock}; tutti spuntati si rifiuta, perche' una scheda tiene sempre almeno un blocco.
      * L'ordine non e' piu' un comando: dal 09/10 sta in «Riordina» ({@link #orderBlocks}).
      *
      * <p><b>Lo sport si cambia fra gli sport a blocchi</b> (le pastiglie in cima alla scheda, mock B): una corsa diventa un
@@ -428,11 +430,15 @@ public class TrainingPlanService {
         if ("duplicate".equals(command) && plan.getBlocks().size() + plan.countOf(picked) > TrainingPlan.MOST_BLOCKS) {
             return Optional.of("plan.blocks.error.duplicateFull");
         }
+        boolean deleting = "deletePicked".equals(command);
+        if (deleting && plan.countOf(picked) >= plan.getBlocks().size()) {
+            return Optional.of("plan.blocks.error.keepOne");
+        }
         java.util.Map<TrainingPlanBlock, ParsedBlock> writes = new java.util.LinkedHashMap<>();
         int number = 0;
         for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
             number++;
-            if (row.getId() == null || row.getId().equals(removing)) {
+            if (row.getId() == null || row.getId().equals(removing) || deleting && picked.contains(row.getId())) {
                 continue;
             }
             Optional<TrainingPlanBlock> block = plan.block(row.getId());
@@ -455,6 +461,9 @@ public class TrainingPlanService {
         applyBlockCommand(plan, command, removing);
         if ("duplicate".equals(command)) {
             plan.duplicate(picked, ids::newId);
+        }
+        if (deleting) {
+            picked.forEach(plan::removeBlock);
         }
         UUID adding = commandTarget(command, "addSet:");
         if (adding != null) {

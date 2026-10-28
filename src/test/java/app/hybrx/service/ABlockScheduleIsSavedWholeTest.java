@@ -230,6 +230,35 @@ class ABlockScheduleIsSavedWholeTest {
      * in fondo, nell'ordine della scheda, con quello che si e' appena scritto - il recupero e il suo modo compresi -; e tutti
      * o nessuno.
      */
+    /**
+     * «Elimina i blocchi spuntati» (28/10, Luca: «Oltre a duplica blocchi metti anche comando "elimina i blocchi
+     * selezionati"»): i blocchi spuntati se ne vanno, e le loro righe non si leggono - un numero sbagliato proprio li' non
+     * ferma il comando. Tutti spuntati si rifiuta: una scheda tiene sempre un blocco.
+     */
+    @Test
+    @DisplayName("«Elimina» toglie i blocchi spuntati senza leggerli; tutti spuntati si rifiuta e non toglie niente")
+    void theTickedBlocksAreDeleted() {
+        PlanBlocksForm typed = form(null, row(warmup.getId(), "WARMUP", "DISTANCE", null, set("2000", "facile", "")),
+                row(work.getId(), "WORK", "DISTANCE", null, set("mille", "4:00", "")));
+        typed.setPicked(new java.util.ArrayList<>(List.of(work.getId())));
+        int before = plan.getBlocks().size();
+        assertThat(service.saveBlocks(ATHLETE, PLAN, typed, "deletePicked")).as("la riga che se ne va non si legge")
+                .isEmpty();
+        assertThat(plan.getBlocks()).hasSize(before - 1).extracting(TrainingPlanBlock::getId).doesNotContain(work.getId());
+        assertThat(plans(warmup)).as("gli altri si salvano com'erano scritti")
+                .containsExactly(new TrainingPlanBlock.SetPlan(2000, null, "facile", null));
+
+        PlanBlocksForm all = form(null);
+        all.setPicked(new java.util.ArrayList<>(plan.getBlocks().stream().map(TrainingPlanBlock::getId).toList()));
+        assertThat(service.saveBlocks(ATHLETE, PLAN, all, "deletePicked")).contains("plan.blocks.error.keepOne");
+        assertThat(plan.getBlocks()).as("tutti spuntati: nessuno se ne va").hasSize(before - 1);
+
+        PlanBlocksForm plain = form(null);
+        plain.setPicked(new java.util.ArrayList<>(List.of(warmup.getId())));
+        service.saveBlocks(ATHLETE, PLAN, plain, null);
+        assertThat(plan.getBlocks()).as("senza il comando la spunta non fa niente").hasSize(before - 1);
+    }
+
     @Test
     @DisplayName("«Duplica» copia in fondo i blocchi spuntati, nell'ordine della scheda; oltre il tetto rifiuta tutto")
     void theTickedBlocksAreDuplicated() {

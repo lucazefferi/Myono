@@ -5972,7 +5972,8 @@ window.hybrxSchermoAcceso = (function () {
  * toccarla non apre la carta. Nella creazione «Duplica» lo fa questo script: una copia di ogni carta spuntata, in fondo e
  * nell'ordine delle carte, con i valori scritti (sono proprieta' dei campi, non attributi: una copia del markup non li
  * porterebbe) e i nomi rinumerati; le spunte restano sui blocchi di partenza, cosi' si duplica di nuovo. Tutti o nessuno,
- * come il server: oltre il tetto la frase, e niente copiato.
+ * come il server: oltre il tetto la frase, e niente copiato. Dal 28/10 «Elimina i blocchi spuntati» toglie le carte
+ * spuntate, come «Rimuovi blocco» una per una; tutte spuntate no, una resta, e lo dice la frase.
  * ------------------------------------------------------------------------- */
 (function () {
   function rows(list) {
@@ -6173,6 +6174,25 @@ window.hybrxSchermoAcceso = (function () {
     if (full) full.hidden = rows(list).length + picked.length <= most;
     if (!picked.length || rows(list).length + picked.length > most) return;
     picked.map(copyOf).forEach(function (copy) { list.appendChild(copy); });
+    renumber(list);
+  });
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-block-delete-picked]');
+    if (!button || button.type === 'submit') return;
+    event.preventDefault();
+    var form = button.closest('form');
+    var list = form && form.querySelector('[data-plan-create-block-list]');
+    if (!list) return;
+    var all = rows(list);
+    var picked = all.filter(function (row) {
+      var box = row.querySelector('[data-block-pick]');
+      return box && box.checked;
+    });
+    var keepOne = form.querySelector('[data-block-keep-one]');
+    if (keepOne) keepOne.hidden = picked.length < all.length;
+    if (!picked.length || picked.length >= all.length) return;
+    picked.forEach(function (row) { row.remove(); });
     renumber(list);
   });
 
