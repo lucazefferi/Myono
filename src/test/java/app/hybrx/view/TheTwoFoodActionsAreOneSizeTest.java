@@ -52,6 +52,6 @@ class TheTwoFoodActionsAreOneSizeTest {
 
         assertThat(ask).contains("--solid: var(--accent-2);").contains("background: var(--accent-2);")
                 .contains("--ink: var(--bg);").contains("--accent-text: var(--bg);").contains("color: var(--bg);");
-        assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("font-weight: 700;");
+        assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("font-weight: 600;");
     }
 }

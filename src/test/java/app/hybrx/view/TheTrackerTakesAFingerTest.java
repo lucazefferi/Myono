@@ -90,13 +90,11 @@ class TheTrackerTakesAFingerTest {
     void aPressedTickDoesNotSink() throws IOException {
         List<String> pressed = rules(css(), TICK + "\\[aria-pressed=\"true\"\\]\\s*$");
         assertThat(pressed).isNotEmpty();
-        // La faccia e le ombre le disegna la regola di tutti i bottoni, anche in :active: qui solo i
-        // due valori che legge. Riscritte qui erano una seconda copia, e :active - che pesa di piu' -
-        // toglieva il bagliore sotto il dito (verifica delle regole, B3).
+        // La faccia e le ombre le disegna la regola di tutti i bottoni, anche in :active: qui solo il
+        // valore che legge. Riscritte qui erano una seconda copia (verifica delle regole, B3).
         assertThat(pressed).noneMatch(r -> r.matches("(?s).*[{;]\\s*(?:background|box-shadow)\\s*:.*"));
-        // Nel colore di dettaglio dal 19/10 (ADoneSetWearsTheDetailColourTest): la faccia e il bagliore dello stesso colore.
-        assertThat(pressed).anyMatch(r -> r.contains("--solid: var(--accent-2)")
-                && r.contains("--button-glow:") && r.contains("var(--accent-2) 55%"));
+        // Nel colore di dettaglio dal 19/10 (ADoneSetWearsTheDetailColourTest), e senza alone dal 28/10 (NoGlowTest).
+        assertThat(pressed).anyMatch(r -> r.contains("--solid: var(--accent-2)") && !r.contains("--button-extra"));
     }
 
     @Test

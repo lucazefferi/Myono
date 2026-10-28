@@ -7,10 +7,10 @@
 */
 .health-status .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
 .health-status.is-ok { color: var(--ok); }
-.health-status.is-ok .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.health-status.is-ok .dot { background: var(--ok); }
 /* Ambra e non rosso: «da aggiornare» non e' un guasto, e' solo una lettura di ieri. */
 .health-status.is-stale { color: var(--warn); }
-.health-status.is-stale .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.health-status.is-stale .dot { background: var(--warn); }
 .health-status.is-idle { color: var(--mut); }
 .health-status.is-idle .dot { background: var(--mut); }
 
@@ -91,7 +91,7 @@
    primo collegamento rapido - e' il primo `p` del suo blocco - e la stampava in grassetto come il
    titolo del riquadro. Reso e guardato: due frasi in grassetto dove ce n'e' una sola da gridare. */
 .health-hint > p { margin: 0 0 8px; font-size: 13.5px; }
-.health-hint > p:first-child { font-weight: 700; }
+.health-hint > p:first-child { font-weight: 600; }
 .health-hint > p + p { font-size: 13px; }
 /*
   I due collegamenti rapidi: ognuno con la sua riga di spiegazione sopra.

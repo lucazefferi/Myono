@@ -3196,6 +3196,24 @@ col GPS e nel tracker (`docs/DECISIONI.md` 2026-10-26 (15)).
 
 **Resta**: togliere `training_plan_blocks.recovery_mode` con una migrazione nel rilascio dopo (`OPERAZIONI.md`, V179).
 
+## 47. Le spaziature dell'app in multipli di 8, sempre le stesse — *in lista (28/10), prima il mock*
+
+Luca, 28/10: *«Nell'app usa spaziature multiple di 8, sempre le stesse, fai mock prima per vedere se va bene, per ora tienilo
+in da fare»*.
+
+**Cos'è.** Oggi i margini, le imbottiture e gli spazi fra gli elementi in `app.css` sono una trentina di misure diverse:
+contati il 28/10, i piu' usati sono 12, 10, 8, 6, 14, 4, 16, 2, 18 e 13 pixel, e poi 5, 3, 9, 7, 11, 12,5, 15, 22, 26, 34.
+La richiesta e' una scala corta di multipli di 8 (8, 16, 24, 32, piu' forse 4 per i dettagli fitti), scritta una volta come
+gettoni in `:root` (come i passi `--passo-carta` e `--passo-sezione` che ci sono gia') e usata ovunque al posto dei numeri.
+
+**Cosa servirebbe.** Un mock della home e di una scheda a 360 e 390, prima e dopo, con la scala proposta; la scelta di
+Luca; poi la sostituzione regola per regola, con una prova che rifiuta una misura fuori scala (come `TwoWeightsPerFontTest`
+per i pesi), e le catture di ogni pagina, perche' 12 che diventa 8 o 16 sposta tutto.
+
+**Perche' non adesso.** Deciso cosi' il 28/10: va visto prima nel mock.
+
+**Se non si fa.** L'app funziona com'e'; le distanze restano quelle di oggi, diverse da carta a carta di qualche pixel.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

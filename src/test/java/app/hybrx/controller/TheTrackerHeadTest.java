@@ -212,14 +212,13 @@ class TheTrackerHeadTest {
             ".session-counter-eyebrow", "display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--cond); "
                     + "font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text)",
             ".session-counter-plan", "color: var(--mut2); letter-spacing: 1px",
-            ".session-counter-time", "font-size: 38px; line-height: 1.05; font-weight: 700; color: var(--ink); "
+            ".session-counter-time", "font-size: 38px; line-height: 1.05; font-weight: 600; color: var(--ink); "
                     + "font-variant-numeric: tabular-nums",
             ".session-counter-hint", "font-size: 12.5px; color: var(--mut2)",
             ".running-workout-stale .session-counter-eyebrow", "color: var(--mut2)",
             ".status", "display: inline-flex; align-items: center; gap: 7px; font-family: var(--cond); "
                     + "font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-text)",
-            ".status .dot", "width: 7px; height: 7px; border-radius: 50%; background: var(--accent); "
-                    + "box-shadow: 0 0 8px var(--accent)",
+            ".status .dot", "width: 7px; height: 7px; border-radius: 50%; background: var(--accent)",
             ".card-top > .status", "margin-left: auto");
 
     @Test

@@ -59,7 +59,6 @@
   height: 7px;
   border-radius: 50%;
   background: var(--accent-text);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-text) 60%, transparent);
 }
 
 /* Da fare nell'accento, fatto nel colore di dettaglio della tavolozza (Luca, 02/10: «check-up fatto color dettaglio,
@@ -73,7 +72,6 @@
 
 .checkin-state.is-done .checkin-state-dot {
   background: var(--accent-2-text);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-2-text) 60%, transparent);
 }
 
 /* La carta di oggi sulla pagina del check-up (taglio 7, mock 02): «Oggi» e lo stato sulla stessa riga,
@@ -91,7 +89,7 @@
   margin: 0;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -131,7 +129,7 @@
   color: var(--accent-text);
 }
 
-.checkin-slot strong { font-size: 18px; font-weight: 700; line-height: 1; }
+.checkin-slot strong { font-size: 18px; font-weight: 600; line-height: 1; }
 .checkin-slot small { font-size: 10px; color: var(--mut); }
 
 /* Il nome sotto il cerchio, intero. «STANCHEZZA» e' larga 66 punti e la colonna 55 a 360 (misurato il
@@ -402,7 +400,6 @@
   border-color: var(--checkin-level);
   color: var(--checkin-level);
   background: color-mix(in srgb, var(--checkin-level) 14%, var(--surface-2));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--checkin-level) 18%, transparent);
   animation: checkin-choice-pop 150ms ease-out;
 }
 
@@ -603,7 +600,6 @@
   border-color: var(--accent);
   color: var(--accent-text);
   background: var(--accent-soft);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 .checkin-range a:focus-visible {
@@ -679,14 +675,14 @@
   color: var(--ink);
   font-family: var(--sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   line-height: 1;
   text-transform: none;
   font-variant-numeric: tabular-nums;
 }
 
-.checkin-trend-latest small { font-size: 12px; font-weight: 500; color: var(--mut); }
+.checkin-trend-latest small { font-size: 12px; font-weight: 400; color: var(--mut); }
 
 .checkin-chart-wrap { min-width: 0; }
 
@@ -716,7 +712,6 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--trend-color) 48%, transparent));
   vector-effect: non-scaling-stroke;
 }
 

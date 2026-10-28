@@ -59,9 +59,9 @@ class ReadinessRingAlwaysTest {
     @DisplayName("an empty ring does not celebrate")
     void nothingPulsesOverAnEmptyArc() throws IOException {
         assertThat(read(CSS))
-                .as("the heartbeat and the spark mark an arc finishing its draw; over an arc of"
-                        + " length zero they read as something loading that never arrives")
-                .contains(".gauge-empty .gauge-pulse, .gauge-empty .gauge-spark { display: none; }");
+                .as("the spark marks an arc finishing its draw; over an arc of"
+                        + " length zero it celebrates a drawing that was never drawn")
+                .contains(".gauge-empty .gauge-spark { display: none; }");
         assertThat(read(HERO))
                 .as("and the class is put on by the server, from the same fact the empty-state card"
                         + " below is drawn from")

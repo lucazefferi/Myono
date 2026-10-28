@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -172,55 +171,6 @@ class DashboardShapeTest {
                 .as("the second list of recent workouts went with the old shape")
                 .doesNotContain("recentActivities")
                 .contains("@{/sessions}");
-    }
-
-    /**
-     * The glow marks the one button that starts something.
-     *
-     * <p>It used to be on every button, on the reasoning that an outlined button should read as lit.
-     * On a real dashboard that is eight or nine haloes down the page, and the control that begins a
-     * workout looks exactly like the control that expands a fold.
-     */
-    /**
-     * <p><b>La proprieta' e non il conteggio.</b> Era {@code isEqualTo(1)}, ed e' fallito su due
-     * controlli nuovi che il bagliore ce l'hanno per la stessa ragione del bottone pieno: sono
-     * riempiti nel colore dell'accento. Un uguale qui e' un numero che sale a ogni comando nuovo, e
-     * il modo piu' rapido di rifarlo verde e' alzarlo senza guardare - cioe' esattamente il gesto
-     * che lascerebbe passare il ritorno degli otto aloni.
-     *
-     * <p>La regola vera non e' "uno solo": e' che <b>l'alone appartiene al pieno</b>. Un bottone
-     * contornato che si accende e' il difetto da cui questa regola e' nata, e si riconosce da solo -
-     * ha il bagliore e non ha il fondo dell'accento.
-     */
-    @Test
-    @DisplayName("only an accent-filled control glows")
-    void theGlowBelongsToThePrimaryButton() throws IOException {
-        String css = read(CSS);
-
-        List<String> lit = blocksDeclaring(css, "box-shadow: var(--glow-accent-strong);");
-        assertThat(lit).as("il bottone pieno, almeno").isNotEmpty();
-        for (String block : lit) {
-            assertThat(block)
-                    .as("l'alone largo va su cio' che e' riempito nel colore dell'accento,"
-                            + " non su un contorno che si accende")
-                    .contains("background: var(--accent)");
-        }
-        assertThat(count(css, "box-shadow: var(--glow-accent-soft);"))
-                .as("the quiet glow is down to the chat's floating jump button")
-                .isEqualTo(1);
-    }
-
-    /** I corpi delle regole che dichiarano una cosa, uno per occorrenza. */
-    private static List<String> blocksDeclaring(String css, String declaration) {
-        List<String> blocks = new ArrayList<>();
-        for (int at = css.indexOf(declaration); at >= 0; at = css.indexOf(declaration, at + 1)) {
-            int open = css.lastIndexOf('{', at);
-            int close = css.indexOf('}', at);
-            if (open >= 0 && close > open) {
-                blocks.add(css.substring(open, close));
-            }
-        }
-        return blocks;
     }
 
     private static int count(String haystack, String needle) {

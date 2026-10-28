@@ -256,8 +256,8 @@ class ButtonDominoStyleTest {
         assertThat(sheet.winner(aperta, "background", Cascade.Context.PHONE).value())
                 .as("aperta la faccia è piatta, sotto c'è un modulo")
                 .isEqualTo("var(--metal-face)");
-        assertThat(sheet.winner(aperta, "--button-glow", Cascade.Context.PHONE).value())
-                .as("e l'anello dell'accento passa dal bagliore del bottone")
+        assertThat(sheet.winner(aperta, "--button-extra", Cascade.Context.PHONE).value())
+                .as("e l'anello dell'accento passa dall'ultimo posto della pila delle ombre del bottone")
                 .contains("var(--accent-line)");
     }
 

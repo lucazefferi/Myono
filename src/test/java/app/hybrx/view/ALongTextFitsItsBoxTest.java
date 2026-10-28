@@ -49,7 +49,7 @@ class ALongTextFitsItsBoxTest {
                     box.getKey(), size.selector()).isEqualTo("16px");
             Cascade.Winner weight = sheet.winner(box.getValue(), "font-weight", Cascade.Context.PHONE);
             assertThat(weight.value()).as("%s: vince «%s» - nel peso delle altre a 16 non ci sta",
-                    box.getKey(), weight.selector()).isEqualTo("500");
+                    box.getKey(), weight.selector()).isEqualTo("400");
             Cascade.Winner spacing = sheet.winner(box.getValue(), "letter-spacing", Cascade.Context.PHONE);
             assertThat(spacing).as(box.getKey() + ": la spaziatura").isNotNull();
             assertThat(spacing.value()).as("%s: vince «%s»", box.getKey(), spacing.selector()).startsWith("-");

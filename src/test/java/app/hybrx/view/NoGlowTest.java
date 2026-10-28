@@ -1,0 +1,117 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Nessun alone nei fogli di stile: niente ombra colorata e sfocata, niente {@code drop-shadow} di luce.
+ *
+ * <p>Luca, 28/10: <i>«elimina tutti gli effetti glow dall'app»</i>. Erano una quarantina: i tre gettoni
+ * {@code --glow-accent*} sui bottoni pieni, i punti accesi, le barre delle zone, il microfono che ascolta, le
+ * fasce della giornata, l'anello della condizione con due {@code drop-shadow} e un arco che pulsava di luce. Restano
+ * le ombre nere del rilievo (la tessera) e gli anelli netti, senza sfocatura ({@code 0 0 0 1px}).
+ *
+ * <p>Una scansione del sorgente, perche' il fatto e' del sorgente - una forma di valore che non deve esserci - e
+ * senza commenti, che sono il posto dove la parola deve comparire per dire perche' manca.
+ */
+class NoGlowTest {
+
+    private static final List<Path> SHEETS = List.of(
+            Path.of("src/main/resources/static/css/app.css"),
+            Path.of("src/main/resources/static/css/checkin.css"),
+            Path.of("src/main/resources/static/css/footer.css"),
+            Path.of("src/main/resources/static/css/health-sync.css"),
+            Path.of("src/main/resources/static/css/landing.css"),
+            Path.of("src/main/resources/static/css/live.css"));
+
+    private static final Pattern SHADOW = Pattern.compile(
+            "(box-shadow|text-shadow|filter|--[a-z0-9-]+)\\s*:\\s*([^;{}]*)");
+    private static final Pattern LENGTH = Pattern.compile("(?:^|\\s)(-?[\\d.]+)(?:px)?(?=\\s|$)");
+
+    @Test
+    @DisplayName("nessuna regola dei fogli ha un'ombra colorata e sfocata")
+    void noRuleGlows() throws IOException {
+        for (Path sheet : SHEETS) {
+            String css = Files.readString(sheet, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+            assertThat(glows(css)).as(sheet + ": un alone e' un'ombra colorata e sfocata").isEmpty();
+        }
+    }
+
+    /** La guardia vede ogni forma di alone che promette di vedere, e lascia passare il rilievo e gli anelli netti. */
+    @Test
+    @DisplayName("la guardia vede l'alone in ogni grafia, e lascia passare le ombre nere e gli anelli")
+    void theGuardSeesEverySpelling() {
+        assertThat(glows(".a { box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }")).hasSize(1);
+        assertThat(glows(".a { box-shadow: inset 0 1px 0 #fff, 0 0 8px var(--accent); }")).hasSize(1);
+        assertThat(glows(".a { filter: drop-shadow(0 0 4px var(--accent-line)); }")).hasSize(1);
+        assertThat(glows(".a { text-shadow: 0 0 6px var(--accent); }")).hasSize(1);
+        assertThat(glows(":root { --glow: 0 0 10px rgba(255, 92, 92, .18); }")).hasSize(1);
+
+        assertThat(glows(".a { box-shadow: 0 12px 28px -10px rgb(0 0 0 / .65); }")).isEmpty();
+        assertThat(glows(".a { box-shadow: 1px 2px 4px -1px rgba(0, 0, 0, .38); }")).isEmpty();
+        assertThat(glows(".a { box-shadow: 0 0 0 1px var(--accent-line), inset 0 0 0 2px var(--accent); }")).isEmpty();
+        assertThat(glows(".a { filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5)); }")).isEmpty();
+        assertThat(glows(".a { --solid: var(--accent); }")).isEmpty();
+    }
+
+    private static List<String> glows(String css) {
+        List<String> found = new ArrayList<>();
+        Matcher m = SHADOW.matcher(css);
+        while (m.find()) {
+            for (String layer : layers(m.group(2).replaceAll("\\s+", " ").trim())) {
+                if (isGlow(layer)) {
+                    found.add(m.group(1) + ": " + layer);
+                }
+            }
+        }
+        return found;
+    }
+
+    private static boolean isGlow(String layer) {
+        if (layer.startsWith("inset") || isBlack(layer)) {
+            return false;
+        }
+        String bare = layer.replace("drop-shadow(", "");
+        Matcher lengths = LENGTH.matcher(bare);
+        List<Double> numbers = new ArrayList<>();
+        while (lengths.find()) {
+            numbers.add(Double.parseDouble(lengths.group(1)));
+        }
+        boolean coloured = layer.contains("var(--") || layer.contains("#") || layer.contains("rgb");
+        return coloured && numbers.size() >= 3 && numbers.get(2) > 0;
+    }
+
+    private static boolean isBlack(String layer) {
+        return layer.contains("rgba(0, 0, 0") || layer.contains("rgb(0 0 0") || layer.contains("rgba(0,0,0")
+                || layer.contains("#000");
+    }
+
+    private static List<String> layers(String value) {
+        List<String> out = new ArrayList<>();
+        int depth = 0;
+        StringBuilder current = new StringBuilder();
+        for (char c : value.toCharArray()) {
+            if (c == '(') depth++;
+            if (c == ')') depth--;
+            if (c == ',' && depth == 0) {
+                out.add(current.toString().trim());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        out.add(current.toString().trim());
+        return out;
+    }
+}

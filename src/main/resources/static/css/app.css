@@ -29,48 +29,12 @@
 [hidden] { display: none !important; }
 
 /* ---------- self-hosted fonts ---------- */
-@font-face {
-  font-family: 'Manrope';
-  src: url('/fonts/manrope-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Manrope';
-  src: url('/fonts/manrope-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Manrope';
-  src: url('/fonts/manrope-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Manrope';
-  src: url('/fonts/manrope-latin-800-normal.woff2') format('woff2');
-  font-weight: 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  src: url('/fonts/barlow-condensed-latin-500-normal.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  src: url('/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
-  font-display: swap;
-}
 
 /*
   Poppins: sta soltanto sulla cartolina da condividere, e dall'08/10 solo nella voce del marchio - il claim
   sotto al logo e il piede.
 
-  Non e' un carattere in piu' per l'interfaccia - l'interfaccia ha Manrope, Jost e Barlow. E' il
+  Non e' un carattere in piu' per l'interfaccia - l'interfaccia ha Jost. E' il
   carattere del disegno che e' stato approvato, e una cartolina che finisce in una storia di
   qualcun altro e' l'unico posto dove le proporzioni di quel disegno contano al pixel. Tre pesi,
   sottoinsieme del latino; il browser li scarica solo quando una regola che li nomina viene
@@ -142,7 +106,13 @@
 }
 
 /*
-  Jost: un geometrico simile a Futura, auto-hostato.
+  Jost: un geometrico simile a Futura, auto-hostato, ed e' il carattere di tutta l'interfaccia.
+
+  DUE PESI, 400 E 600 (Luca, 28/10: «togli solo il grosso dei grassettati, massimo due pesi per font»). Ce n'erano cinque, e
+  le regole ne chiedevano sette - 500, 650, 700, 750 e 800 accanto ai due di adesso: il testo e il grassetto, e basta. Il
+  500 e' diventato 400, tutto il resto 600, e i file del 500, del 700 e dell'800 sono usciti con le loro regole. Manrope e
+  Barlow Condensed, che nessuna regola nominava piu' dal giorno in cui --sans e --cond sono diventati Jost, sono usciti
+  con loro. TwoWeightsPerFontTest tiene il conto.
 
   Chiesto un font come Futura ma presente sia su Android che su Apple. Futura di sistema c'e' su
   Apple e non su Android, e Impact aveva lo stesso problema. Jost e' un omaggio libero a Futura (SIL
@@ -158,26 +128,8 @@
 }
 @font-face {
   font-family: 'Jost';
-  src: url('/fonts/jost-latin-500-normal.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Jost';
   src: url('/fonts/jost-latin-600-normal.woff2') format('woff2');
   font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Jost';
-  src: url('/fonts/jost-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Jost';
-  src: url('/fonts/jost-latin-800-normal.woff2') format('woff2');
-  font-weight: 800;
   font-display: swap;
 }
 
@@ -473,24 +425,9 @@
      meta' nel tema chiaro, tolto il 03/10, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
   --macro-shade: 0%;
 
-  /* Fluorescent means the colour bleeds past its own edge: a tight core and a wide wash.
-     GRAPHICS ONLY. These went on headings, values and the brand word as a text-shadow, and a glow
-     on a glyph eats the very edge that makes it a letter - at 13px a number stops being crisp and
-     starts being a smudge in the accent colour. Rings, bars, the gauge and the microphone keep it;
-     nothing with text in it does. */
-  --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent),
-                 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
-  /* Tre strati e 110 px di alone erano un'insegna al neon dietro a ogni comando principale: la cosa
-     che fa leggere una schermata come una dashboard generata piu' di qualunque altra. Due strati e
-     32 px lasciano il rilievo - il bottone pieno resta staccato dalla carta - e tolgono la luce che
-     si allargava mezzo schermo. "Piu' raffinata e meno da Dashboard ai generated." */
-  --glow-accent-strong: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent),
-                        0 0 32px color-mix(in srgb, var(--accent) 18%, transparent);
-  /* The quiet one. It used to light every button; it now lights one floating control, the chat's
-     jump-to-latest, where the shadow is separating a round button from the conversation scrolling
-     under it rather than advertising anything. A single tight layer, no wide wash - a page of these
-     beside the strong glow's 110px halo is a smear in the accent colour, which is what it became. */
-  --glow-accent-soft: 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
+  /* NIENTE ALONI (Luca, 28/10: «elimina tutti gli effetti glow dall'app»). Qui c'erano --glow-accent, --glow-accent-strong e
+     --glow-accent-soft, l'alone nell'accento dei bottoni pieni, dei punti accesi e delle barre: un colore stacca da solo, e
+     NoGlowTest tiene fuori dai fogli ogni ombra colorata sfocata. Le ombre nere del rilievo restano: sono la tessera, non luce. */
 
   --danger: #ff5c5c;
   --danger-ink: #ffb3b3;
@@ -780,6 +717,9 @@ body {
   */
   touch-action: manipulation;
 }
+/* Il grassetto del browser e' 700 (b, strong, th, i titoli): qui e' il secondo dei due pesi di Jost, scritto e non lasciato
+   alla scelta del carattere piu' vicino. */
+b, strong, th, h1, h2, h3, h4, h5, h6 { font-weight: 600; }
 
 /* ---------- non c'e' piu' nessun disegno dietro alla pagina ----------
 
@@ -879,7 +819,7 @@ nav.top {
 }
 nav.top .logo {
   font-family: var(--sans);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 20px;
   letter-spacing: 0;
   text-transform: none;
@@ -1016,11 +956,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: var(--passo-carta, 16px);
   padding: 20px 18px;
   border-radius: var(--r);
-  /* Metallo piatto: contorno neutro sulle card esterne. Manteniamo il bagliore accentato
-     nell'angolo alto a sinistra, mentre il rilievo/ombra della card resta verso il basso a destra. */
-  background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-    var(--metal-face);
+  /* Metallo piatto: contorno neutro sulle card esterne, e il rilievo/ombra della card verso il basso a destra. Il
+     bagliore dell'accento nell'angolo alto a sinistra e' andato via il 28/10 con tutti gli aloni. */
+  background: var(--metal-face);
   border: 1px solid var(--line);
   border-width: 1px;
   /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
@@ -1066,14 +1004,14 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   distinguono per peso oltre che per corpo.
 */
 .card h1.page-title,
-.card h2 { font-size: 23px; font-weight: 700; letter-spacing: -.4px; }
+.card h2 { font-size: 23px; font-weight: 600; letter-spacing: -.4px; }
 .card h3 { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
 /* La testata di una pagina fuori da ogni carta: il titolo grande e una riga sotto. Nasce con «Gare,
    eventi e obiettivi» (25/09, la pagina C del mock), dove la testata era una carta con un paragrafo
    di istruzioni. `.page-top` e non `.page-head`: quella e' gia' la testata del check-up, con regole
    sue. */
 .page-top { margin: 6px 0 18px; }
-.page-top .page-title { margin: 0; font-size: 31px; line-height: 1.08; font-weight: 700; letter-spacing: -.2px; }
+.page-top .page-title { margin: 0; font-size: 31px; line-height: 1.08; font-weight: 600; letter-spacing: -.2px; }
 .page-top .muted { margin: 6px 0 0; }
 /* L'occhiello sopra al titolo, dove la pagina ne ha uno: «Scheda palestra», «Nuova scheda» (taglio
    4a). Una regola sola per la testata: `.eyebrow` da sola non disegnava niente - ha regole solo
@@ -1083,7 +1021,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin: 0 0 6px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1290,31 +1228,20 @@ input[type="file"] {
   padding: 11px 18px;
   margin-top: 14px;
   font-family: var(--sans);
-  font-weight: 650;
+  font-weight: 600;
   font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
   text-decoration: none;
-  /*
-    NO GLOW HERE. Every button used to be lit, on the reasoning that an outlined button should read
-    as lit and one tight layer is not a light show. Measured on a real dashboard it is: eight or
-    nine controls down the page, each with a halo, and the one button that actually starts something
-    is indistinguishable from the seven that expand a fold.
-
-    The glow is what says "this is the thing to press", so it belongs to .btn-primary and nowhere
-    else. A box-shadow still lights the shape rather than the letters when it is used - glow belongs
-    to graphics, never to type - and that rule has not changed.
-  */
 }
 .btn:hover { text-decoration: none; }
 /* Nessun "cedimento" alla pressione: il bottone resta fermo. */
 .btn:active { transform: none; }
 
-/* The filled button is the loudest thing on its card, so it keeps the wide wash. */
+/* The filled button is the loudest thing on its card: the fill says it, without a halo (28/10). */
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: var(--glow-accent-strong);
 }
 .btn-secondary {
   background: var(--field);
@@ -1322,12 +1249,11 @@ input[type="file"] {
   border: 1px solid var(--line);
 }
 .btn-secondary:hover { border-color: var(--accent-line); color: var(--accent-text); }
-/* Its own colour, not the accent's: a delete button that glows in the brand colour is inviting. */
+/* Its own colour, not the accent's: a delete button in the brand colour is inviting. */
 .btn-danger {
   background: rgba(255, 92, 92, .1);
   border: 1px solid rgba(255, 92, 92, .5);
   color: var(--danger-ink);
-  box-shadow: 0 0 12px rgba(255, 92, 92, .18);
 }
 
 /* Compact, inline variant: sits next to a set's inputs or under one exercise's
@@ -1425,7 +1351,7 @@ input[type="file"] {
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-2);
 }
 .native-only-badge .ico { display: block; flex: 0 0 auto; }
@@ -1614,12 +1540,12 @@ input[type="file"] {
   width: 108px;
   height: 108px;
   margin: 0 -12px;
-  box-shadow: 0 0 0 7px var(--bg), 0 0 36px color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 0 0 7px var(--bg);
 }
 .onboarding .onboarding-art-main .ico { width: 46px; height: 46px; }
 /* Le tre righe: il disco del numero da 40, la misura della casa; sotto, i passi di quella riga, con il
    separatore scritto sul pezzo che separa. */
-.onboarding .onboarding-number { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.onboarding .onboarding-number { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .onboarding .onboarding-steps > * + *::before { content: " · "; }
 
 /* «Puoi cambiare tutto dopo», con il segno dell'informazione nell'accento del testo. */
@@ -1672,7 +1598,7 @@ input[type="file"] {
   min-width: 0;
   padding: 8px 18px;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .onboarding .onboarding-big-unit {
@@ -1703,7 +1629,7 @@ input[type="file"] {
   background: var(--metal-face);
   font-family: var(--sans);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink-2);
@@ -1752,7 +1678,6 @@ input[type="file"] {
   margin: 18px 0 16px;
   border: 7px solid var(--accent-text);
   border-radius: 50%;
-  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--accent-text);
 }
 .onboarding .onboarding-ring .ico { width: 46px; height: 46px; --ico-tint: var(--accent-text); color: var(--ico-tint); }
@@ -1841,7 +1766,6 @@ input[type="file"] {
 .dash-progress > .is-current {
   flex-grow: 2;
   background: var(--accent-text);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 /* Saltata: a trattini, l'accento del testo a meta'. Nel database non c'e' niente: la ricava il server. */
 .dash-progress > .is-skipped {
@@ -1880,7 +1804,7 @@ input[type="file"] {
 .onboarding-route:hover { border-color: var(--accent-line); text-decoration: none; }
 .onboarding-route .ico { flex: 0 0 auto; margin-top: 2px; color: var(--accent-2-text); }
 .onboarding-route-text { display: grid; gap: 2px; min-width: 0; }
-.onboarding-route-name { font-weight: 700; }
+.onboarding-route-name { font-weight: 600; }
 
 /*
   ---------- i comandi sotto la domanda ----------
@@ -2343,7 +2267,7 @@ input[type="file"] {
   gap: 8px;
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: .2px;
   text-transform: uppercase;
 }
@@ -2386,7 +2310,7 @@ input[type="file"] {
 .plan-exercise-empty strong {
   color: var(--ink-2);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .plan-exercise-empty > span:last-child {
   max-width: 30ch;
@@ -2459,7 +2383,7 @@ input[type="file"] {
      pixel piu' grande e un filo piu' leggero - abbastanza da farlo leggere come un'altra famiglia
      senza che si capisca perche'. */
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -2584,7 +2508,7 @@ input[type="file"] {
 .session-row-n {
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--mut2);
   text-align: center;
 }
@@ -2625,7 +2549,7 @@ input[type="file"] {
   box-shadow: none;
   color: var(--danger);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
 }
@@ -2649,7 +2573,7 @@ input[type="file"] {
 /* Il piano si accende solo sopra al valore che e' cambiato davvero: le differenze sono tre, una per
    colonna. Con la sola isDeviated() una ripetizione in meno accendeva anche il carico e il recupero,
    che erano quelli previsti. */
-.session-cell.is-changed .session-plan { color: var(--accent-text); font-weight: 700; }
+.session-cell.is-changed .session-plan { color: var(--accent-text); font-weight: 600; }
 /* Il trattino dove il piano non diceva niente: piu' spento del numero che sostituisce, perche' non
    e' un valore da leggere ma l'assenza di uno. */
 .session-plan.is-none { color: var(--mut2); opacity: .55; }
@@ -2676,7 +2600,7 @@ input.session-box {
   /* 19px: si legge in piedi, da un metro, fra una serie e l'altra. E sopra i 16px, sotto i quali
      Safari su iPhone ingrandisce la pagina appena ci si mette a fuoco dentro. */
   font-size: 19px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 /* Sotto i 380 punti l'imbottitura di lato scende da 6 a 2: a 360 lo spazio per il numero era 50
@@ -2690,7 +2614,7 @@ input.session-box {
    ingrandisce la pagina mettendo a fuoco. Lo decide app.js misurando la scatola (05/10). A 16 e nel peso delle
    altre scatole «30-45″» chiedeva 51,5 punti e ne aveva 48 a 360, 50 a 390: tagliato lo stesso. Con il Jost 500
    e le lettere un poco piu' strette ne chiede 45,6 (misurato in Chromium, il carattere e' nostro, /fonts). */
-input.session-box.is-long { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; }
+input.session-box.is-long { font-size: 16px; font-weight: 400; letter-spacing: -0.02em; }
 input.session-box:focus {
   border-color: var(--accent-line);
   background: var(--accent-soft);
@@ -2757,22 +2681,19 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    su fondo bianco il segno regge, e la spuntata resta l'unica accesa. */
 .plan-tick > span { opacity: .55; }
 .plan-tick[aria-pressed="true"] > span { opacity: 1; }
-/* Premuta: piena nell'accento, e TIENE IL FIANCO. Prima l'ombra del bagliore sostituiva quella della
-   tessera, e la spunta affondava di quattro punti sotto il dito - mentre i bottoni qui non si
-   muovono alla pressione (src/main/resources/CLAUDE.md). La stessa tessera di un bottone pieno, e
-   disegnata dalla regola di tutti i bottoni: qui solo i due valori che quella legge, --solid (la
-   faccia e il fianco si calcolano da lui) e --button-glow. Scriverci di nuovo faccia e ombre era una
-   seconda copia della regola, e la regola :active dei bottoni, che pesa di piu', toglieva il bagliore
-   sotto il dito (26/09, verifica delle regole B3). Il bordo e' un segno, e prende --accent-text. */
+/* Premuta: piena, e TIENE IL FIANCO. Prima un'altra ombra sostituiva quella della tessera, e la spunta
+   affondava di quattro punti sotto il dito - mentre i bottoni qui non si muovono alla pressione
+   (src/main/resources/CLAUDE.md). La stessa tessera di un bottone pieno, e disegnata dalla regola di
+   tutti i bottoni: qui solo il valore che quella legge, --solid (la faccia e il fianco si calcolano da
+   lui). Scriverci di nuovo faccia e ombre era una seconda copia della regola (26/09, verifica delle
+   regole B3). Senza alone dal 28/10. Il bordo e' un segno, e prende --accent-2-text. */
 /* Dal 19/10 piena nel colore di dettaglio, come le caselle della sua serie (sopra), con l'inchiostro del fondo della
    tavolozza: la ricetta di «Come sto andando finora?» (2026-10-14 (3)), 5:1 sul blu della verde fluo, da 8:1 sugli altri. */
 .plan-tick[aria-pressed="true"] {
   --solid: var(--accent-2);
-  --button-glow: 0 0 10px color-mix(in srgb, var(--accent-2) 55%, transparent),
-                 0 0 26px color-mix(in srgb, var(--accent-2) 35%, transparent);
   border-color: var(--accent-2-text);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: 600;
 }
 .plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 /* LA SETTIMANA SI RIEMPIE GIORNO PER GIORNO (Luca, 02/10, i dati dei mock): quando la striscia diventa visibile (is-visible, da
@@ -2793,35 +2714,15 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   .week-strip.is-visible > li { animation: none; }
 }
 /* IL RECORD SI ACCENDE (Luca, 02/10, i dati dei mock): la prima volta che la riga con un record arriva a schermo la corona scatta
-   dal piccolo con un giro di polso, e un alone nell'accento le passa dietro e si spegne. Una volta per allenamento
-   (data-seen-once); lo stato senza classe e' quello finito. L'alone e' basso (16) perche' la riga piccola taglia quello che
-   sborda (overflow: hidden, per i puntini): tondo da 28 usciva quadrato. */
+   dal piccolo con un giro di polso. Una volta per allenamento (data-seen-once); lo stato senza classe e' quello finito. L'alone
+   nell'accento che le passava dietro e' andato via il 28/10 con tutti gli altri. */
 .history-pb.is-visible > .ico { animation: record-pop var(--motion-big) var(--ease-snap) both; }
-.history-pb.is-visible::before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: 50%;
-  width: 24px;
-  height: 16px;
-  margin-top: -8px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), transparent);
-  pointer-events: none;
-  animation: record-glow 900ms var(--ease-exit) both;
-}
 @keyframes record-pop {
   from { opacity: 0; transform: scale(.4) rotate(-18deg); }
   to { opacity: 1; transform: none; }
 }
-@keyframes record-glow {
-  0% { opacity: 0; transform: scale(.6); }
-  35% { opacity: 1; transform: scale(1.3); }
-  100% { opacity: 0; transform: scale(1.6); }
-}
 @media (prefers-reduced-motion: reduce) {
   .history-pb.is-visible > .ico { animation: none; }
-  .history-pb.is-visible::before { content: none; }
 }
 /* LE FESTE (Luca, 02/10, il quinto gruppo dei mock): sopra a tutto e senza prendere il dito, un anello dell'accento che si
    allarga, coriandoli nei due colori della tavolozza, e al centro il disco pieno con la frase, che arriva con lo scatto e se
@@ -2876,7 +2777,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   color: var(--on-accent);
   font-family: var(--cond);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-align: center;
   text-transform: uppercase;
@@ -3067,7 +2968,7 @@ label.session-keep {
 .session-counter-time {
   font-size: 38px;
   line-height: 1.05;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -3146,10 +3047,10 @@ label.session-keep {
   line-height: 1;
   white-space: nowrap;
 }
-.session-top .session-sets b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.session-top .session-sets b { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .session-top .session-sets small {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
@@ -3251,7 +3152,7 @@ label.session-keep {
 /* Il giorno in cui e' cominciato, al posto dell'orologio, quando l'orologio non ha piu' senso. */
 .running-workout-since {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -3284,7 +3185,7 @@ label.session-keep {
 }
 .field-req {
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
   margin-left: 3px;
 }
 .field-optional {
@@ -3341,7 +3242,7 @@ label.session-keep {
   flex-wrap: wrap;
   gap: 2px 16px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -3640,14 +3541,14 @@ label.session-keep {
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-text);
   white-space: nowrap;
 }
 .setup-banner-cta::after {
   content: "›";
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: .8;
 }
 .mt-24 { margin-top: 24px; }
@@ -3738,7 +3639,7 @@ label.session-keep {
   flex-direction: column;
   align-items: flex-start;
 }
-.tile-warn { border-color: var(--accent-line); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 14%, transparent); }
+.tile-warn { border-color: var(--accent-line); }
 /*
   A tile reads as three lines: what it measures, the figure with its unit, then a
   plain-language hint. The figure and the unit sit on one baseline - the unit at
@@ -3754,7 +3655,7 @@ label.session-keep {
 }
 .tile-value b {
   font-size: 27px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -.3px;
   line-height: 1.1;
   color: var(--accent-text);
@@ -3930,7 +3831,7 @@ label.session-keep {
   border-radius: 999px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4151,7 +4052,6 @@ html.chat-fixed, html.chat-fixed body { overflow: hidden; overscroll-behavior: n
   color: var(--on-accent);
   font-size: 17px;
   line-height: 1;
-  box-shadow: var(--glow-accent-soft);
   z-index: 2;
 }
 
@@ -4244,7 +4144,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   justify-content: center;
   font-family: var(--cond);
   font-size: 38px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-text);
 }
 .avatar-actions { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -4300,7 +4200,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .lap-table thead th {
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut);
@@ -4309,7 +4209,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .lap-unit { display: block; font-size: 10.5px; color: var(--mut2); text-transform: none; }
 .lap-table tbody tr + tr td { border-top: 1px solid var(--line-soft); }
 .lap-table tfoot th,
-.lap-table tfoot td { border-top: 1px solid var(--line); font-weight: 650; }
+.lap-table tfoot td { border-top: 1px solid var(--line); font-weight: 600; }
 
 .zone-list { list-style: none; padding: 0; margin: 16px 0 0; }
 .zone { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: center; margin-bottom: 14px; }
@@ -4320,7 +4220,6 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   display: block;
   height: 100%;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), var(--accent));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .zone-pct { font-size: 13px; color: var(--mut); }
 
@@ -4397,7 +4296,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   margin: 18px 0 6px;
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: .6px;
   color: var(--ink);
 }
@@ -4405,7 +4304,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .bubble-text li { margin: 0 0 5px; }
 .bubble-text li:last-child { margin-bottom: 0; }
 /* L'etichetta in neretto che apre ogni punto: e' quella che rende scorribile un elenco di cinque. */
-.bubble-text strong { color: var(--ink); font-weight: 700; }
+.bubble-text strong { color: var(--ink); font-weight: 600; }
 .bubble-text code {
   background: var(--track);
   padding: 1px 6px;
@@ -4539,7 +4438,7 @@ fieldset.pain-rating {
   box-shadow: none;
   font: inherit;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   cursor: pointer;
 }
@@ -4939,7 +4838,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   text-overflow: clip;
   overflow-wrap: anywhere;
   font-size: 15.5px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.4;
 }
 .record-tile.memory-row .record-ico { align-self: flex-start; }
@@ -5284,7 +5183,7 @@ nav.top button.rbtn:active {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .menu-avatar-photo {
   position: absolute;
@@ -5492,7 +5391,6 @@ nav.top button.rbtn:active {
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
 }
 /* "All" is four characters and was a 38x20 target in the corner of a card. The type stays the
    size it is; the box around it reaches the thumb minimum. */
@@ -5535,7 +5433,6 @@ input[type="file"]::file-selector-button {
 }
 input[type="file"]::file-selector-button:hover {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 input[type="file"]:hover { border-color: var(--accent-line); }
 
@@ -5886,9 +5783,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
     linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) border-box;
   /* Niente sfocatura di quello che c'e' dietro (29/09, `NothingBlursWhatIsBehindItTest`): la faccia e' piena, e su una superficie
      fissa la sfocatura costava un passaggio di resa in piu' a ogni fotogramma di scorrimento. */
-  box-shadow:
-    0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
-    0 12px 28px -10px rgb(0 0 0 / .65);
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / .65);
 }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
@@ -5966,7 +5861,6 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   margin-left: -9px;
   border-radius: 999px;
   background: var(--accent);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .bar-icon:hover { color: var(--ink); text-decoration: none; }
 .bar-icon[aria-current="page"]:hover { color: var(--accent-text); }
@@ -6051,10 +5945,7 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 .mic-fab.listening {
   background: var(--ink);
   color: var(--bar);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .2),
-    0 0 18px color-mix(in srgb, var(--accent) 70%, transparent),
-    0 0 48px color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
 }
 /* Un'icona per volta: microfono da spento, la freccia dell'invio mentre ascolta. Il cambio e' qui
    e non in app.js, che si limita ad accendere e spegnere la classe - due disegni che compaiono e
@@ -6158,81 +6049,6 @@ body.has-save-float .site-footer {
 
   Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
 */
-/*
-  ---------- LA CORSA DELL'ANELLO, NEI COLORI SCELTI DALL'ATLETA ----------
-
-  Non si chiamano piu' --mark-*: il marchio e' un'immagine e questi colori non lo toccano piu'. Li
-  usa l'anello della condizione fisica, e basta lui.
-
-  Per mezza giornata sono stati i colori campionati dal logo, scritti a mano. Era la correzione di un
-  difetto vero - il marchio a schermo e quello consegnato avevano colori diversi - ma applicata a un
-  posto sbagliato: l'anello del punteggio non e' il marchio, e "l'anello deve prendere il gradiente
-  come selezionato dall'utente". Con l'accento arancione l'anello restava rosa e viola, cioe' l'unica
-  cosa sulla pagina che ignorava una scelta appena fatta.
-
-  Quattro fermate e non due, perche' con due il mezzo dell'anello e' la mescola esatta fra i capi -
-  un lilla spento che su 156 px e' quasi tutto quello che si vede. La forma della corsa e' quella del
-  marchio: un colore tenuto, una meta', una fine.
-
-  E la fermata di mezzo pesa 72 e non 45. A 45 era ancora troppo vicina al punto esatto di mezzo, che
-  e' il posto dove il lilla spento abita: fra due tinte lontane sulla ruota la mescola in sRGB passa
-  per il grigio, e quel grigio era la meta' dell'anello. Il numero e' stato scelto affiancando la
-  corsa alla parola del marchio - che tiene il rosa per tutta la "Hy" e vira solo sulla "br" - non a
-  tavolino: a 60 virava ancora presto, a 80 il passaggio al celeste diventava uno scalino.
-
-  Vale per tutte e sette le tavolozze e nessuna ci perde, perche' tenere l'accento piu' a lungo alza
-  la saturazione e basta: il verde passa da 81 a 82, l'arancio da 82 a 86, il rosa da 46 a 72. E le
-  due tavolozze neutre restano neutre - tenere piu' a lungo un bianco da' un bianco.
-*/
-:root {
-  --ring-1: var(--accent);
-  /* Il ripiego, dichiarato per primo: una mescola in sRGB, che e' quello che si vedeva prima. Non e'
-     sbagliata, e' solo piu' spenta - e dove la riga sotto non si puo' leggere, resta questa. */
-  --ring-2: var(--accent);
-  --ring-3: color-mix(in srgb, var(--accent) 72%, var(--accent-2));
-  --ring-4: var(--accent-2);
-}
-
-/*
-  ---------- l'anello gira intorno alla ruota, invece di tagliarla ----------
-
-  "L'anello deve avere questi colori", con l'anello del marchio a fianco. E i colori erano quelli
-  giusti ai due capi - li avevamo appena presi dal file - ma in mezzo mancava il VIOLA, che
-  nell'anello del marchio occupa un quarto abbondante del giro.
-
-  Il motivo e' geometrico e non di gusto. Mescolare rosa e celeste in sRGB vuol dire tirare una corda
-  fra due punti lontani della ruota, e la corda passa vicino al centro, dove abita il grigio: per
-  quanto si sposti il peso, il mezzo resta smorto. Il marchio invece percorre l'ARCO - rosa, magenta,
-  viola, pervinca, celeste - e l'arco e' fatto di tinte, non di mescole.
-
-  In oklch si interpola la tinta, quindi la corsa e' l'arco. Misurato sul rosa: #ff009f, #cb6aff,
-  #7ba5ff, #39cdfe contro il #ea32a1, #bf4bf6, #9069f8, #6fcbfe campionati sull'anello del marchio.
-
-  E l'arco e' quello CORTO fra i due colori dell'atleta, quindi la rotazione si adatta da sola: il
-  rosa dista centotrenta gradi dal suo celeste e ci mette in mezzo un viola; l'arancio dista quaranta
-  gradi dal suo giallo e ci mette un arancio piu' chiaro. Una rotazione fissa avrebbe messo il verde
-  in mezzo all'arancio - provata, e infatti scartata.
-*/
-@supports (color: color-mix(in oklch, red, blue)) {
-  :root {
-    --ring-2: color-mix(in oklch, var(--accent) 67%, var(--accent-2));
-    --ring-3: color-mix(in oklch, var(--accent) 33%, var(--accent-2));
-  }
-}
-/* E ACCESI (Luca, 30/09, con la griglia del mock accanto: «rendi i colori accesi come nel mock in tutta la palette dell'app, ora sono
-   troppo spenti e desaturi»). La corsa in oklch tiene la tinta ma non la forza: sul rosa il terzo del mezzo era un pervinca #7ba5ff e il
-   lilla #cb6aff, misurati sul telefono #70b0f8 e #9090f8 - pastelli accanto al rosa pieno del numero. Dove il browser sa leggere un
-   colore relativo, il mezzo prende la chiarezza un filo piu' bassa e il croma una volta e mezza: stessa tinta, piena. Le tavolozze neutre
-   restano neutre, perche' una volta e mezza un croma piccolo e' ancora piccolo. Non per «atomic» e «chrome», il cui secondo colore e'
-   quasi bianco: la corsa fra un arancio e un celeste chiarissimo passa per un verde spento, e rinforzata diventava un verde acceso a
-   meta' anello (provato a 390, 30/09). */
-@supports (color: oklch(from red l c h)) {
-  :root:not([data-accent="atomic"]):not([data-accent="chrome"]) {
-    --ring-2: oklch(from color-mix(in oklch, var(--accent) 67%, var(--accent-2)) calc(l * .94) calc(c * 1.5) h);
-    --ring-3: oklch(from color-mix(in oklch, var(--accent) 33%, var(--accent-2)) calc(l * .94) calc(c * 1.5) h);
-  }
-}
-
 /* Il marchio in barra: il disegno consegnato, con i colori della tavolozza (fragments/brand). Si misura in altezza e la larghezza
    segue dalle proporzioni del file (1800 x 475): `inline-block` con `aspect-ratio`, perche' un blocco con la larghezza automatica
    riempirebbe la riga. Due strati, come il saluto: la sagoma nel colore principale, e sopra la parte celeste nel dettaglio - nel
@@ -6277,19 +6093,12 @@ body.has-save-float .site-footer {
   color: var(--on-accent);
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0;
   line-height: 1;
   text-transform: none;
 }
 nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
-
-/* Le fermate della corsa, adesso solo per l'anello della condizione fisica: e' l'unico disegno
-   rimasto che la porta, ed e' stato chiesto uguale a quello del marchio. */
-.gauge .mark-stop-foot { stop-color: var(--ring-1); }
-.gauge .mark-stop-hold { stop-color: var(--ring-2); }
-.gauge .mark-stop-mid  { stop-color: var(--ring-3); }
-.gauge .mark-stop-head { stop-color: var(--ring-4); }
 
 /*
   ---------- the training icons ----------
@@ -6403,7 +6212,7 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   color: var(--accent-text);
   font-family: var(--cond);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------------------
@@ -6632,7 +6441,7 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   width: auto;
   margin-right: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--ink);
   text-transform: none;
@@ -6854,24 +6663,6 @@ body { overflow-x: clip; }
 .gauge { position: relative; width: 156px; height: 156px; flex: 0 0 auto; }
 
 /*
-  A soft halo behind the whole ring, not just the arc.
-
-  The arc has always carried its own drop-shadow, but on a low score the arc is a stub and the rest
-  of the circle is unlit grey - so the one graphic the page is built around read as flat, which is
-  what "put the glow back on the rest circle" was describing. This lights the circle itself: one
-  wide, weak layer at 14%, behind everything, hit-testing nothing. Weak on purpose. The reading in
-  the middle sits on top of it and has to stay crisp.
-*/
-.gauge::before {
-  content: "";
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 14%, transparent);
-  pointer-events: none;
-}
-
-/*
   The hero ring. Bigger than a card gauge because it is the first thing on the page, but capped
   against the viewport so it never crowds out the words beside it on a small phone.
 */
@@ -6905,103 +6696,52 @@ body { overflow-x: clip; }
   quello che si vedrebbe davvero. L'anello non e' una superficie piana - e' un anello - quindi
   "sotto" non e' un posto solo: la spazzata in basso a destra scava l'arco da una parte e lo
   ingrossa dall'altra, e sulla meta' in ombra il colore proprio dell'anello si mescola al nero
-  producendo un marrone che non e' in nessuna tavolozza. Il gradiente del marchio, che e' la cosa per
-  cui questo anello esiste, veniva sporcato dal suo stesso spessore.
+  producendo un marrone che non e' in nessuna tavolozza: il colore dell'anello veniva sporcato dal suo
+  stesso spessore.
 
   E l'ombra staccata di un anello e' un anello: cadendo di sedici pixel finisce sopra il numero al
   centro, che e' il dato che tutta la pagina esiste per mostrare.
 
-  Quindi l'anello resta come era: il suo alone morbido (vedi .gauge::before) e il drop-shadow che
-  l'arco ha sempre avuto. Non e' un'omissione - e' che un oggetto curvo e cavo non si solleva con gli
-  strumenti con cui si solleva una tessera.
+  Quindi l'anello e' piatto. Non e' un'omissione - e' che un oggetto curvo e cavo non si solleva con
+  gli strumenti con cui si solleva una tessera. E dal 28/10 non ha nemmeno l'alone che aveva al posto
+  dell'ombra (vedi .gauge-arc).
 */
 
-.gauge-hero .gauge-track, .gauge-hero .gauge-arc, .gauge-hero .gauge-pulse { stroke-width: 9; }
+.gauge-hero .gauge-track, .gauge-hero .gauge-arc { stroke-width: 9; }
 
 /*
   L'anello a vuoto: c'e' il solco, non c'e' niente da festeggiare.
 
   Quando non ci sono ancora allenamenti l'arco e' lungo zero - lo scostamento vale l'intera
-  circonferenza - e restano solo il battito e la scintilla, che celebrerebbero il completamento di un
-  disegno che non e' stato disegnato. Un anello vuoto che pulsa non dice "non ho dati", dice che
-  qualcosa sta caricando e non arriva mai.
+  circonferenza - e resterebbe solo la scintilla, che celebrerebbe il completamento di un disegno che
+  non e' stato disegnato.
 
   Il numero al centro diventa un trattino, e il trattino non ha bisogno del peso di una cifra: e' un
   segnaposto, non una lettura.
 */
-.gauge-empty .gauge-pulse, .gauge-empty .gauge-spark { display: none; }
+.gauge-empty .gauge-spark { display: none; }
 .gauge-score-none { color: var(--mut2); }
 .gauge-hero .gauge-score { font-size: clamp(30px, 9.5vw, 40px); }
 .gauge-hero .gauge-outof { font-size: clamp(12px, 3.4vw, 15px); }
-/*
-  overflow: visible is load-bearing, not tidying.
-
-  An <svg> clips to its own box by default, and the arc's pink drop-shadow needs
-  about 30px of room while the viewBox leaves it 6. The glow was being sliced off
-  square, so a circular gauge sat inside a visible pink rectangle. Letting it
-  overflow is correct: a glow is decoration, it has nothing to collide with, and
-  the alternative - padding the viewBox - shrinks the ring to make space for
-  something that is not part of it.
-*/
+/* overflow: visible perche' la scintilla esce dal riquadro dell'anello: raggi e punte partono da fuori
+   dal cerchio (vedi il frammento), e un <svg> taglia a filo della sua scatola. */
 .gauge svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
 .gauge-track {
   fill: none;
-  stroke: var(--track);
+  stroke: color-mix(in srgb, var(--accent-2) 32%, transparent);
   stroke-width: 10;
 }
-/* Il gradiente del marchio invece del colore pieno: l'anello della condizione e' l'anello del logo,
-   chiesto cosi'. I due capi restano gli stessi token, quindi segue l'accento come faceva prima.
-
-   L'ARCO NON PORTA IL SUO ALONE (29/09): l'alone sta su .gauge-glow, un secondo <svg> sopra a questo.
-   Quando l'arco si disegna (gauge-draw, qui sotto) cambia stroke-dashoffset, e in Blink un tratteggio
-   che cambia rifa' l'impaginazione dell'SVG e lo ridipinge tutto, a ogni fotogramma per due secondi
-   e mezzo: con i due drop-shadow qui sopra erano due sfocature per fotogramma su un disegno da 156
-   punti a scala 3, ed e' lo scatto dei primi secondi della home sul telefono. L'alone in un <svg>
-   suo, con la sola opacita' che si anima, e' un livello che il browser dipinge una volta e compone.
-   TheRingDrawsWithoutItsGlowTest lo tiene cosi'. */
+/* DUE COLORI PIENI, NIENTE GRADIENTE E NIENTE ALONE (Luca, 28/10: «Anello condizione solo colori accento e dettaglio,
+   nessun gradiente, elimina tutti gli effetti glow dall'app»). Fino al 28/10 l'arco correva dall'accento al dettaglio
+   passando per le mescole in oklch, con due drop-shadow su un secondo <svg> e un terzo arco che pulsava di luce: il
+   solco ora e' il dettaglio, velato, e l'arco l'accento. Restano il disegno, il colpo e la scintilla, che sono
+   movimento e non luce. */
 .gauge-arc {
   fill: none;
-  stroke: url(#gaugeRun);
+  stroke: var(--accent);
   stroke-width: 10;
   stroke-linecap: round;
   transition: stroke-dashoffset .6s ease;
-}
-/* L'alone dell'arco: lo stesso cerchio, lo stesso scostamento scritto dal server, sopra all'anello e
-   sotto al numero, e il dito non lo trova. Le due sfocature che stavano su .gauge-arc. will-change,
-   perche' sia un livello suo anche prima che l'opacita' cominci a muoversi: se non lo fosse, verrebbe
-   ridipinto insieme al resto. Il gradiente e' quello dell'altro <svg>, per id: vale in tutto il
-   documento. */
-.gauge-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  will-change: opacity;
-}
-.gauge-glow-arc {
-  fill: none;
-  stroke: url(#gaugeRun);
-  stroke-width: 10;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent))
-          drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 28%, transparent));
-}
-.gauge-empty .gauge-glow { display: none; }
-/* L'alone si accende mentre l'arco si disegna - stessa durata e stessa curva di gauge-draw, cosi' a
-   meta' disegno e' a meta' luce, e finisce pieno nell'istante in cui l'arco si ferma - e da' il colpo
-   del battito insieme all'anello (gauge-glow-beat: la proprieta' `scale`, non `transform`, perche'
-   questo <svg> e' gia' ruotato di -90 da `.gauge svg` e un transform nei fotogrammi lo raddrizzerebbe).
-   Sono le due cose che un browser anima senza ridipingere: opacita' e scala. */
-@media (prefers-reduced-motion: no-preference) {
-  .gauge-hero.is-visible .gauge-glow {
-    animation: gauge-glow-in 2.5s cubic-bezier(.2, .75, .3, 1),
-               gauge-glow-beat .6s cubic-bezier(.2, .8, .3, 1) 2.45s;
-  }
-}
-@keyframes gauge-glow-in { from { opacity: 0; } }
-@keyframes gauge-glow-beat {
-  0% { scale: 1; }
-  30% { scale: 1.06; }
-  100% { scale: 1; }
 }
 /*
   ---------- l'anello si disegna, e sulla testa scocca una scintilla ----------
@@ -7015,7 +6755,7 @@ body { overflow-x: clip; }
   la scintilla scocca li'.
 
   Sei raggi sottili e tre punte a quattro braccia, tutti del colore dell'accento. Niente coriandoli,
-  niente stelle a cinque punte, niente di dorato: e' lo stesso rosa dell'anello che si spegne, che e'
+  niente stelle a cinque punte, niente di dorato: e' lo stesso colore dell'arco, che e'
   il modo in cui questa applicazione ha sempre segnato una cosa compiuta.
 
   Mezzo secondo e non si ripete. Un anello che scintilla a ogni sguardo diventa un'insegna, e questa
@@ -7048,8 +6788,8 @@ body { overflow-x: clip; }
   "Quando finisce di caricare cerchio, contestualmente all'apparizione delle scintille, cerchio deve
   fare come una sorta di battito: aumentare il raggio e poi riportarlo a valore predefinito."
 
-  Un colpo solo, non il polso che viene dopo. Il polso e' .gauge-pulse, comincia a 3,4 e non finisce
-  mai; questo dura sei decimi, parte a 2,45 - lo stesso istante dei raggi - e serve a una cosa
+  Un colpo solo, e non un polso che continua (c'era, un arco di luce che pulsava per sempre: tolto il
+  28/10 con gli aloni). Dura sei decimi, parte a 2,45 - lo stesso istante dei raggi - e serve a una cosa
   precisa: e' l'anello che spinge fuori le scintille, non l'anello che respira. Sale in fretta e
   torna piano, come una cosa colpita.
 
@@ -7058,7 +6798,7 @@ body { overflow-x: clip; }
   cosa che questa animazione doveva evitare.
 
   transform-box: view-box perche' l'origine sia il centro del disegno - (70, 70) - e non l'angolo
-  del riquadro che contiene i tre cerchi.
+  del riquadro che contiene i due cerchi.
 */
 .gauge-ring { transform-box: view-box; transform-origin: 70px 70px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -7070,54 +6810,7 @@ body { overflow-x: clip; }
   100% { transform: scale(1); }
 }
 
-/*
-  ---------- e poi l'anello batte ----------
-
-  "Una volta renderizzato il cerchio deve pulsare, come fosse sangue che scorre."
-
-  Non un respiro ma un battito, che e' una cosa diversa e si riconosce: due colpi vicini e una pausa
-  lunga - il secondo piu' debole del primo, come il secondo tono del cuore. Un'onda regolare avanti e
-  indietro legge come "sta caricando"; questa legge come un polso, che e' esattamente cio' che
-  l'anello misura.
-
-  A 52 battiti al minuto, cioe' un ciclo ogni 1,15 secondi. Non e' un numero preso a caso: e' il
-  polso a riposo di chi corre, e su una scheda che si chiama condizione fisica un ritmo da sessanta
-  sarebbe stato quello di chi e' seduto.
-
-  Comincia dopo la scintilla, quando l'anello ha finito di disegnarsi e di festeggiare: prima
-  sarebbero tre cose che si muovono insieme sulla stessa figura.
-
-  A pulsare e' un secondo arco sovrapposto, e a pulsare di lui e' solo l'opacita' - l'unica cosa che
-  un browser sa animare senza ridisegnare nulla. L'alternativa era far respirare il filtro dell'arco
-  vero, cioe' ricalcolare due sfocature sessanta volte al secondo per sempre, sulla pagina che resta
-  aperta piu' a lungo di tutte.
-*/
-.gauge-pulse {
-  fill: none;
-  stroke: url(#gaugeRun);
-  stroke-width: 10;
-  stroke-linecap: round;
-  opacity: 0;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 90%, transparent))
-          drop-shadow(0 0 26px color-mix(in srgb, var(--accent) 55%, transparent));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gauge-hero.is-visible .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 3.4s infinite; }
-}
-@keyframes gauge-heartbeat {
-  0% { opacity: 0; }
-  5% { opacity: .6; }   /* il primo tono */
-  13% { opacity: .07; }
-  19% { opacity: .34; } /* il secondo, piu' debole */
-  30% { opacity: 0; }
-  100% { opacity: 0; }  /* e la pausa, che e' i due terzi del battito */
-}
-
-/* Lo stesso alone dell'anello, cosi' la scintilla e' fatta della stessa luce e non incollata
-   sopra. Sul gruppo e non sui singoli pezzi: nove filtri in un disegno da 140 unita' sono nove
-   passaggi di sfocatura per qualcosa che dura mezzo secondo. */
 .gauge-spark {
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
   /* view-box, cosi' l'origine dello scoppio e' il centro dell'anello - (70, 70) - e non l'angolo
      del riquadro che contiene raggi e punte. */
   transform-box: view-box;
@@ -7205,7 +6898,7 @@ body { overflow-x: clip; }
 .gauge-reading { display: flex; align-items: baseline; gap: 3px; }
 .gauge-score {
   font-size: 46px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   color: var(--accent-text);
 }
@@ -7231,7 +6924,7 @@ body { overflow-x: clip; }
   margin: 0;
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: .3px;
   line-height: 1.15;
   text-transform: uppercase;
@@ -7317,7 +7010,7 @@ body { overflow-x: clip; }
   box-shadow: var(--shadow-card);
   color: #000;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.5;
   text-align: left;
   pointer-events: none;
@@ -7554,7 +7247,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 .bubble-time {
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 1.2px;
   color: var(--mut2);
 }
@@ -7658,7 +7351,7 @@ input, select, textarea { color-scheme: inherit; }
   gap: 8px;
   margin-top: 6px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.2px;
 }
 .skip-box .skip-what > .ico { flex: 0 0 auto; color: var(--ico-tint, var(--accent)); }
@@ -7875,7 +7568,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--accent-ink);
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.1px;
 }
 .history-pb .ico { width: 14px; height: 14px; }
@@ -8063,7 +7756,7 @@ input, select, textarea { color-scheme: inherit; }
 .metric-value {
   display: block;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   margin-top: 5px;
   letter-spacing: -.3px;
   font-variant-numeric: tabular-nums;
@@ -8087,7 +7780,7 @@ input, select, textarea { color-scheme: inherit; }
    allo stesso posto, e dove manca un numero scrive che manca. Tenue, e non in grassetto: e' uno
    stato, non una misura, e letto accanto a tre cifre non deve sembrare la quarta. */
 .metric-value.metric-missing {
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
   color: var(--mut);
 }
@@ -8110,7 +7803,7 @@ input, select, textarea { color-scheme: inherit; }
 .metric-grade {
   font-family: var(--cond);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.4px;
 }
 /* While the coach is deciding. Small and quiet: it sits beside three figures that are already
@@ -8191,7 +7884,7 @@ input, select, textarea { color-scheme: inherit; }
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -8203,13 +7896,13 @@ input, select, textarea { color-scheme: inherit; }
 .nutrition-hero-main .nutrition-title {
   font-family: var(--cond);
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
 }
 .nutrition-hero-main .nutrition-kcal { white-space: nowrap; }
-.nutrition-hero-main .nutrition-kcal-value { font-size: 34px; font-weight: 700; line-height: 1.05; }
+.nutrition-hero-main .nutrition-kcal-value { font-size: 34px; font-weight: 600; line-height: 1.05; }
 .nutrition-hero-main .nutrition-kcal-target { font-size: 14px; letter-spacing: 0; }
 .nutrition-kcal-parts {
   display: flex;
@@ -8274,7 +7967,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
-.macro-amount > [data-countup] { font-family: var(--sans); font-size: 24px; font-weight: 700; letter-spacing: 0; color: var(--ink); }
+.macro-amount > [data-countup] { font-family: var(--sans); font-size: 24px; font-weight: 600; letter-spacing: 0; color: var(--ink); }
 /* Il numero oltre l'obiettivo, in tutte e quattro le righe: la barra e' gia' piena e non puo' dirlo
    da sola. Il numero e basta, non "/ 2300 kcal": e' lui ad aver passato il segno. */
 .macro-amount .macro-over { color: var(--over); }
@@ -8621,7 +8314,7 @@ input, select, textarea { color-scheme: inherit; }
   border-radius: 16px;
   background: var(--plain-face);
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
 }
 .goal-tiles > .goal > .goal-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -8654,16 +8347,12 @@ input, select, textarea { color-scheme: inherit; }
   overflow: hidden;
 }
 .discipline-rows > .discipline:last-child { border-bottom: 1px solid var(--line-soft); }
-/* Scelta, la carta prende il bagliore dell'accento in alto a sinistra, dove sta l'icona - la ricetta di .card - e il filo
-   resta quello di tutte (25/10, Luca: «Le card devono avere il bagliore in alto a sinistra dove c'è l'icona e togli il
-   bordo verde esterno»; era il bordo dell'accento, raddoppiato da un anello dentro). */
+/* Scelta, la carta prende il filo dell'accento e un anello velato fuori; il filo resta quello di tutte. Il bagliore in alto a
+   sinistra (25/10) e' andato via il 28/10 con tutti gli aloni (Luca: «elimina tutti gli effetti glow dall'app»). */
 .discipline-rows > .discipline:has(.discipline-pick input:checked) {
   /* E il bordo torna, da un pixel come quello delle carte di «Scegli la scheda» (25/10, «Rimetti il bordo alla card, stesso
      spessore del bordo che c'e' sulle card delle schede»): era il doppio, il bordo e un anello dentro. */
   border-color: var(--accent);
-  background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-    var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), 0 0 0 3px var(--accent-soft);
 }
 .discipline-rows .discipline-pick {
@@ -8673,7 +8362,7 @@ input, select, textarea { color-scheme: inherit; }
   padding: 0 14px 0 16px;
   font-family: var(--sans);
   font-size: 17px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -8725,7 +8414,7 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: none;
   text-align: center;
   font-size: 19px;
-  font-weight: 750;
+  font-weight: 600;
   -moz-appearance: textfield;
 }
 /* Le sedute e i km sono un campo solo (25/10, «Togli + e - diventa solo una input», «anche nelle sedute»): largo quanto
@@ -8742,7 +8431,7 @@ input, select, textarea { color-scheme: inherit; }
   gap: 10px;
   font-family: var(--sans);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -8754,7 +8443,7 @@ input, select, textarea { color-scheme: inherit; }
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--mut);
 }
 .goal-fold-chosen > span + span::before { content: ", "; }
@@ -8772,7 +8461,7 @@ input, select, textarea { color-scheme: inherit; }
   padding: 0 40px 0 16px;
   text-align: center;
   font-size: 26px;
-  font-weight: 750;
+  font-weight: 600;
 }
 .goal-step-value > .goal-unit { position: absolute; right: 16px; top: 50%; translate: 0 -50%; margin: 0; pointer-events: none; }
 @media (scripting: none) {
@@ -8855,7 +8544,7 @@ input, select, textarea { color-scheme: inherit; }
 .card-title-row h3 {
   margin: 0;
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -.2px;
   min-width: 0;
 }
@@ -9008,7 +8697,7 @@ input, select, textarea { color-scheme: inherit; }
 .planned-day {
   font-family: var(--cond);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--ink);
@@ -9021,7 +8710,7 @@ input, select, textarea { color-scheme: inherit; }
 
    Resta piu' piccola e piu' smorzata: il nome si legge da lontano, la cifra si legge quando serve
    sapere QUALE martedi'. Quello che cambia e' il peso, non la gerarchia. */
-.planned-date { font-family: var(--cond); font-size: 13px; font-weight: 700; color: var(--mut2); }
+.planned-date { font-family: var(--cond); font-size: 13px; font-weight: 600; color: var(--mut2); }
 .planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-what { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
 .planned-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
@@ -9054,7 +8743,7 @@ input, select, textarea { color-scheme: inherit; }
 :root:not([data-theme="light"]) .next-planned-edit {
   color: color-mix(in srgb, var(--accent-text) 80%, #fff);
 }
-.next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.next-planned-when { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
 /* ---------- la colonna che si tocca, e il riquadro che apre ----------
 
@@ -9113,9 +8802,7 @@ input, select, textarea { color-scheme: inherit; }
   padding-inline: 18px;
   border: 1px solid var(--line);
   border-radius: var(--r);
-  background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-    var(--metal-face);
+  background: var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 .week-plan-toggle:focus-visible + .week-plan-day {
@@ -9204,7 +8891,7 @@ body.is-dragging-session * {
 .weight-note { margin-top: 8px; font-size: 12px; line-height: 1.5; }
 
 .weight-now { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; }
-.weight-now-value { font-size: 40px; font-weight: 700; color: var(--accent-text); line-height: 1; }
+.weight-now-value { font-size: 40px; font-weight: 600; color: var(--accent-text); line-height: 1; }
 .weight-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); }
 
 .weight-empty { margin: 0 0 16px; }
@@ -9657,7 +9344,7 @@ body.is-dragging-session * {
   border-radius: 12px;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
 }
 .agenda-command:hover { text-decoration: none; }
@@ -10367,7 +10054,7 @@ body.is-dragging-session * {
   align-items: center;
   color: var(--accent-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
 }
@@ -10483,7 +10170,7 @@ body.is-dragging-session * {
 .rest-timer-n {
   font-family: var(--sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -10649,7 +10336,7 @@ body.is-dragging-session * {
   color: var(--mut);
 }
 /* Un antenato in piu': `.card h3` (una classe e un elemento) vincerebbe su una classe sola. */
-.agenda-sheet .agenda-sheet-title { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.agenda-sheet .agenda-sheet-title { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .agenda-sheet select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
 /* Come e' finita: lo stato nel suo colore, e dopo quello che e' stato registrato, piu' quieto. Il
    punto fra i pezzi lo scrive il foglio di stile sul pezzo che separa. */
@@ -10657,7 +10344,7 @@ body.is-dragging-session * {
   margin: 0 0 10px;
   font-family: var(--cond);
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -10712,7 +10399,7 @@ body.is-dragging-session * {
 .agenda-cell-value {
   overflow: hidden;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -10720,10 +10407,10 @@ body.is-dragging-session * {
 .agenda-cell.is-missing .agenda-cell-value { color: var(--accent-text); }
 /* La nota scritta: intera, a capo come una frase, in grassetto - e' «cosa e' previsto», quello che l'atleta e' venuto a
    leggere aprendo la seduta («quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento»). */
-.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 700; line-height: 1.45; white-space: normal; }
+.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: normal; }
 /* Il riscaldamento e il defaticamento stanno DENTRO alla nota, sotto la sua frase, in grassetto come lei (Luca, 08/10: «nota e informazioni
    sull'allenamento in grassetto»): erano una riga sciolta e quieta sotto le caselle, e dicevano la stessa seduta in un altro posto. */
-.agenda-cell-split { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--mut); }
+.agenda-cell-split { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--mut); }
 
 /* I comandi in fila: Salta (o Rimettila) ed Elimina sotto le caselle, nel pannello dell'agenda e nel foglio di una
    seduta fuori settimana e, dal 06/10, nella piega della carta della home, sotto le caselle anche li'. Era "Sposta,
@@ -11074,7 +10761,7 @@ body.is-dragging-session * {
   font-family: var(--sans);
   letter-spacing: 0;
   text-transform: none;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
 }
 /* La freccia in coda al titolo, a destra: dal 24/10 non c'e' piu' la penna a spingerla. */
@@ -11149,7 +10836,7 @@ body.is-dragging-session * {
 }
 .week-panel-name {
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.4px;
   /* Il rientro della pastiglia ce l'hanno tutte e tre le settimane, anche quelle senza sfondo: con il rientro solo su
      quella di oggi la sua testata era piu' alta di sei punti e tutto quello che sta sotto scorreva sfalsato (Luca, 29/09,
@@ -11160,7 +10847,7 @@ body.is-dragging-session * {
    di una data scritta normale. Cifre tabulari cosi' le tre settimane non ballano mentre si scorre. */
 .week-panel-range {
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: .2px;
   text-transform: none;
   color: var(--mut2);
@@ -11497,7 +11184,7 @@ body.is-dragging-session * {
 
      Poco meno di meta' del cerchio: grossa abbastanza da leggersi a colpo d'occhio. */
   font-size: calc(var(--week-disc) * 0.46);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   color: var(--ink);
   /* Un bordo sottile e neutro, per staccarla da qualunque cosa ci sia sotto.
@@ -12063,7 +11750,7 @@ body.is-dragging-session * {
    riga. La gara della home ha le sue due pastiglie e non si sposta (sotto, .next-workout). */
 .record-tile.event-row .event-row-edit::before,
 .record-tile.event-row .event-row-edit::after { translate: 18px 0; }
-.event-row-time { color: var(--ink); font-weight: 700; }
+.event-row-time { color: var(--ink); font-weight: 600; }
 /* SULLO STORICO DELLE GARE il tipo viene per primo e sempre (*"tag sopra gara o test in piccolo"*: li'
    si mescolano), e quanto e' passato dopo: il punto passa su quel pezzo, che e' quello che cede per
    primo - la casella dice gia' la data. Senza, la riga diceva «· GARA», con il punto davanti a niente
@@ -12184,7 +11871,7 @@ body.is-dragging-session * {
 }
 .sync-line:hover { border-color: var(--accent-line); color: var(--accent-text); text-decoration: none; }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-.sync-on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.sync-on { background: var(--accent); }
 .sync-off { background: var(--line); }
 .sync-go { margin-left: auto; font-size: 17px; color: var(--accent-text); }
 
@@ -12399,7 +12086,6 @@ details.meal-log[open] > summary {
   border-color: var(--accent);
   color: var(--accent-text);
   background: var(--accent-soft);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .weight-reminder-day input:focus-visible + span {
   outline: 2px solid var(--accent);
@@ -12601,7 +12287,7 @@ h3.session-exercise-name {
 .session-exercise > summary > .session-source > .session-lifted {
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -12702,7 +12388,7 @@ h3.session-exercise-name {
 .trend-delta {
   font-family: var(--cond);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--ok);
@@ -12844,7 +12530,7 @@ h3.session-exercise-name {
 .trend-grid { stroke: var(--line-soft); stroke-width: 1; }
 .trend-grid-label { font-family: var(--cond); font-size: 10px; letter-spacing: 1px; fill: var(--mut2); }
 .trend-head { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 10px; flex-wrap: wrap; }
-.trend-now { font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+.trend-now { font-size: 26px; font-weight: 600; letter-spacing: -.3px; }
 .trend-since { font-size: 13px; color: var(--mut); }
 .trend-span {
   display: flex;
@@ -12874,7 +12560,7 @@ h3.session-exercise-name {
   text-transform: uppercase;
   color: var(--mut);
 }
-.trend-row-kg { font-weight: 700; }
+.trend-row-kg { font-weight: 600; }
 .trend-row-reps { color: var(--mut); font-size: 13px; }
 
 /* ---------- l'andamento di calorie, passi e sonno dal telefono (23/10) ----------
@@ -12925,7 +12611,7 @@ h3.session-exercise-name {
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--ink);
@@ -12940,13 +12626,13 @@ h3.session-exercise-name {
   margin: 0;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
 }
 .phone-now { display: flex; align-items: baseline; gap: 6px; margin: 0; }
-.phone-now-value { font-size: 32px; font-weight: 700; color: var(--accent-text); line-height: 1; }
+.phone-now-value { font-size: 32px; font-weight: 600; color: var(--accent-text); line-height: 1; }
 .phone-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); text-transform: uppercase; }
 .phone-now-sub { margin: 6px 0 0; font-size: 13px; line-height: 1.45; }
 
@@ -13043,7 +12729,7 @@ h3.session-exercise-name {
 .coach-raise-badge .ico { display: block; width: 19px; height: 19px; }
 .coach-raise-plus {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--accent-text);
 }
 .coach-raise-ask {
@@ -13066,7 +12752,7 @@ h3.session-exercise-name {
 .past-swap-options .btn { width: 100%; }
 .past-swap-take { flex-direction: column; gap: 2px; height: auto; min-height: 52px; padding-top: 8px; padding-bottom: 8px;
   white-space: normal; text-align: center; }
-.past-swap-then { font-size: 12px; font-weight: 500; opacity: .8; }
+.past-swap-then { font-size: 12px; font-weight: 400; opacity: .8; }
 .coach-raise-ask-buttons form { flex: 1 1 auto; display: flex; }
 .coach-raise-ask-buttons .btn { width: 100%; }
 /* L'avviso sotto ai due bottoni: piccolo, perche' e' una condizione e non una seconda domanda -
@@ -13227,7 +12913,7 @@ h3.session-exercise-name {
   color: var(--danger);
   font-family: var(--sans);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -13402,7 +13088,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   border-radius: 16px;
   font-family: var(--sans);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ink);
@@ -13457,7 +13143,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .programme-pace input { width: 82px; text-align: center; }
 .programme-pace-sep {
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--mut);
 }
 
@@ -13582,14 +13268,14 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   color: var(--ink);
   font-family: var(--sans);
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: normal;
   text-decoration: none;
   text-transform: none;
   white-space: nowrap;
 }
 .sport-chip .ico { display: block; width: 20px; height: 20px; color: var(--accent-text); }
-.sport-chip small { color: var(--mut2); font-family: var(--cond); font-size: 12.5px; font-weight: 650; }
+.sport-chip small { color: var(--mut2); font-family: var(--cond); font-size: 12.5px; font-weight: 600; }
 .sport-chips > .sport-chip:has(input:checked),
 .sport-chips > .sport-chip[aria-current="page"] {
   --solid: var(--accent);
@@ -13677,7 +13363,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
   text-decoration: none;
@@ -13714,7 +13400,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 }
 /* I chilometri sono il numero che il maratoneta guarda per primo - "l'ansia numero uno e'
    infortunarsi per sovraccarico" - quindi sono l'unico dei tre a essere piu' grande e piu' acceso. */
-.programme-total { font-size: 15px; font-weight: 700; color: var(--ink); }
+.programme-total { font-size: 15px; font-weight: 600; color: var(--ink); }
 
 /* ---------- i sette giorni ---------- */
 .programme-days { list-style: none; margin: 0; padding: 0; }
@@ -13770,7 +13456,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   box-shadow: inset 0 0 0 2px var(--accent-2);
 }
 .programme-rest::before { background: var(--line); }
-.programme-rest .programme-what { font-weight: 500; color: var(--mut); }
+.programme-rest .programme-what { font-weight: 400; color: var(--mut); }
 
 /* ---------- sfogliare ----------
 
@@ -14129,13 +13815,13 @@ details.plan-create-exercise-card,
 label.meal-photo,
 .mic-fab {
   --solid: var(--surface-2);
-  --button-glow: 0 0 0 transparent;
+  --button-extra: 0 0 0 transparent;
   background: var(--button-face);
   box-shadow:
     var(--button-bevel),
     var(--button-edge),
     var(--shadow-button),
-    var(--button-glow);
+    var(--button-extra);
 }
 
 /* Pieni nel colore dell'atleta: stessa faccia metallica, e il fianco nell'accento scurito. */
@@ -14145,13 +13831,11 @@ button.plan-new,
 button.chat-send,
 button.meal-send {
   --solid: var(--accent);
-  --button-glow: var(--glow-accent-strong);
 }
 
-/* Il salto alla risposta resta illuminato, ma con il bagliore piccolo che aveva gia'. */
+/* Il salto alla risposta e' pieno anche lui. */
 button.chat-jump {
   --solid: var(--accent);
-  --button-glow: var(--glow-accent-soft);
 }
 
 /* Distruttivi: non diventano lastre rosse. Il rosso resta nel bordo e nel testo, la faccia prende
@@ -14181,7 +13865,7 @@ a.running-workout.running-workout-stale {
    dice anche quale delle due e' la sovrascrittura voluta. */
 a.mic-fab {
   --solid: var(--bar);
-  --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
+  --button-extra: 0 8px 18px -8px rgba(0, 0, 0, .55);
 }
 
 /* Alla pressione il bottone resta com'e', taglio e spessore compresi. */
@@ -14192,7 +13876,7 @@ button:not([class]):active,
     var(--button-bevel),
     var(--button-edge),
     var(--shadow-button),
-    var(--button-glow);
+    var(--button-extra);
 }
 
 /* Spento non sembra premibile (06/10): una faccia grigia e piatta, senza taglio, fianco ne' bagliore, il testo spento.
@@ -14482,7 +14166,7 @@ button.orb-x.goal-step:hover {
 .plan-create-choice-title {
   color: var(--ink);
   font-size: 15.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .plan-create-choice-card:has(input:checked) .plan-create-choice-title {
   color: var(--accent-text);
@@ -14545,7 +14229,7 @@ button.orb-x.goal-step:hover {
   margin-bottom: 8px;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .plan-create-step-copy {
   margin: 0 0 18px;
@@ -14586,7 +14270,7 @@ button.orb-x.goal-step:hover {
   margin: 22px 0 12px;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* "Puoi inserire il carico ora oppure la prima volta che la esegui": la riga che spiega una
@@ -14610,7 +14294,7 @@ button.orb-x.goal-step:hover {
    quello che la richiude, ma sotto c'e' un modulo alto cinquecento punti, e la bombatura e' in
    percentuale - su quell'altezza non e' piu' "lievemente bombata", e' una vignetta sotto ai campi, lo
    "scolorito e slavato" per cui il riflesso dei riquadri e' in pixel. L'anello dell'accento passa dal
-   bagliore del bottone, che e' il suo posto nella pila delle ombre. */
+   posto in fondo alla pila delle ombre del bottone (--button-extra). */
 .plan-create-exercise-card {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -14618,7 +14302,7 @@ button.orb-x.goal-step:hover {
 }
 .plan-create-exercise-card[open] {
   border-color: var(--accent);
-  --button-glow: 0 0 0 1px var(--accent-line);
+  --button-extra: 0 0 0 1px var(--accent-line);
   background: var(--metal-face);
 }
 
@@ -14660,7 +14344,7 @@ button.orb-x.goal-step:hover {
   overflow: hidden;
   color: var(--ink);
   font-size: 17px;
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -14704,7 +14388,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 0;
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Il bottone pieno della scheda (.plan-new), qui solo dove sta. Al tetto degli esercizi lo script lo spegne, e un pieno
@@ -14875,7 +14559,7 @@ button.plan-create-remove-exercise.badge-delete {
   content: "›";
   margin-left: 8px;
   font-size: 21px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: .8;
 }
 
@@ -14952,7 +14636,7 @@ button.plan-create-remove-exercise.badge-delete {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.story-fact-value { font-weight: 700; }
+.story-fact-value { font-weight: 600; }
 
 .story-frame { position: relative; isolation: isolate; margin: 12px 0; cursor: pointer; overflow: hidden; border-radius: 14px; }
 /* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
@@ -15158,7 +14842,7 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 999px;
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
   cursor: pointer;
@@ -15221,7 +14905,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin-bottom: 4px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--accent-ink);
@@ -15346,7 +15030,7 @@ button.plan-create-remove-exercise.badge-delete {
   cursor: pointer;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--mut);
@@ -15363,7 +15047,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 0 0 8px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -15456,7 +15140,7 @@ button.plan-create-remove-exercise.badge-delete {
   overflow-wrap: anywhere;
   line-height: 1.3;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .record-tile .record-what {
   font-size: 17px;
@@ -15490,7 +15174,7 @@ button.plan-create-remove-exercise.badge-delete {
   min-width: 62px;
   text-align: right;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.2px;
 }
 /* Dove sta il numero, quando la riga non ha un numero: lo stato di un infortunio. Stessa colonna,
@@ -15502,7 +15186,7 @@ button.plan-create-remove-exercise.badge-delete {
   text-align: right;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1px;
   line-height: 1.3;
   text-transform: uppercase;
@@ -15548,14 +15232,14 @@ button.plan-create-remove-exercise.badge-delete {
   background: var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
-.record-ico-day > b { font-size: 16px; font-weight: 700; }
+.record-ico-day > b { font-size: 16px; font-weight: 600; }
 /* Con l'anno sotto (una data che non e' di quest'anno) le tre righe devono stare nei 40 punti: il
    giorno scende di un punto. */
 .record-ico-day:has(> span + span) > b { font-size: 14px; }
 .record-ico-day > span {
   font-family: var(--cond);
   font-size: 9.5px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: .8px;
   text-transform: uppercase;
   color: var(--mut);
@@ -15924,7 +15608,7 @@ button.plan-create-remove-exercise.badge-delete {
   flex-wrap: wrap;
   margin-left: -1.2em;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 .last-session-fold-day > * { flex: none; margin-left: 1.2em; }
@@ -16053,7 +15737,7 @@ button.plan-create-remove-exercise.badge-delete {
   flex: none;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
@@ -16313,7 +15997,7 @@ button.plan-create-remove-exercise.badge-delete {
   padding: 2px 5px;
   border-radius: 5px;
   font-size: 10.5px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: .8px;
   line-height: 1.3;
 }
@@ -16338,7 +16022,7 @@ button.plan-create-remove-exercise.badge-delete {
 .hurt-choice-ico.is-pain { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
 .hurt-choice-ico.is-injury { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
 .hurt-choice-text { display: grid; gap: 3px; min-width: 0; }
-.hurt-choice-title { color: var(--ink); font-size: 17px; font-weight: 700; }
+.hurt-choice-title { color: var(--ink); font-size: 17px; font-weight: 600; }
 .hurt-choice-sub { color: var(--mut); font-size: 13.5px; line-height: 1.4; }
 .pain-sheet-lead { margin: 4px 0 12px; }
 .pain-sheet-choices.chat-action-choices.pain-choices { width: 100%; }
@@ -16366,7 +16050,7 @@ button.plan-create-remove-exercise.badge-delete {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-.hybrx-says-magic .ico { width: 30px; height: 30px; overflow: visible; filter: drop-shadow(0 0 4px var(--accent-line)); }
+.hybrx-says-magic .ico { width: 30px; height: 30px; overflow: visible; }
 .hybrx-says-text { margin: 0; font-size: 15px; line-height: 1.45; }
 .hybrx-says-who { display: block; margin-bottom: 2px; color: var(--accent-text); }
 .ico-magic path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
@@ -16438,7 +16122,7 @@ button.plan-create-remove-exercise.badge-delete {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-weight: 700;
+  font-weight: 600;
 }
 .heavy-legs-state {
   font-family: var(--cond);
@@ -16471,7 +16155,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 26px 0 10px;
   font-size: 19px;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Il comando della pagina sotto il titolo, a tutta larghezza e alto quanto un pollice: «Registra il
@@ -16493,7 +16177,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 0 0 6px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -16551,7 +16235,7 @@ input.weight-sheet-field {
   min-height: 56px;
   padding: 6px 10px;
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -16581,7 +16265,7 @@ input.weight-sheet-field {
   margin: 0 0 10px;
   font-size: 16px;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 600;
 }
 .meal-card { margin-left: -12px; margin-right: -12px; }
 .meal-card .meal-more > summary { padding: 0 12px; }
@@ -16827,7 +16511,7 @@ input.weight-sheet-field {
   font-size: 14px;
   color: var(--mut);
 }
-.soon-card-plan b { color: var(--ink); font-weight: 700; }
+.soon-card-plan b { color: var(--ink); font-weight: 600; }
 .privacy-erase { margin-top: 22px; }
 
 /* Le pagine d'errore (mock 30): il numero sbiadito nell'accento, il segno a cavallo del numero, la frase, e i
@@ -16837,7 +16521,7 @@ input.weight-sheet-field {
 .error-page-number {
   margin: 0;
   font-size: 116px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -1px;
   color: color-mix(in srgb, var(--accent-text) 16%, transparent);
@@ -16859,7 +16543,7 @@ input.weight-sheet-field {
 .error-page-sign::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-soft); }
 .error-page-sign .ico { position: relative; display: block; width: 30px; height: 30px; }
 .error-page h1,
-.error-page h2 { margin: 22px 0 0; font-size: 26px; font-weight: 700; }
+.error-page h2 { margin: 22px 0 0; font-size: 26px; font-weight: 600; }
 .error-page-line { margin: 8px auto 0; max-width: 330px; font-size: 15px; line-height: 1.45; color: var(--mut); }
 .error-page .btn.error-page-home {
   display: inline-flex;
@@ -17155,7 +16839,6 @@ label.error-page-menu {
 }
 @keyframes kcal-draw { from { stroke-dashoffset: 95; } }
 .kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
-.kcal-ring-arcs { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 22%, transparent)); }
 .kcal-ring-basal { stroke: var(--kcal-basal); }
 .kcal-ring-active { stroke: var(--kcal-active); }
 .kcal-stop-active { stop-color: var(--kcal-active); }
@@ -17164,7 +16847,7 @@ label.error-page-menu {
 .kcal-legend { display: flex; justify-self: end; align-self: stretch; flex-direction: column;
   justify-content: space-between; align-items: flex-start; gap: 0; }
 .kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1; }
-.kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
   text-transform: uppercase; color: var(--mut); }
 .kcal-active b { color: var(--accent-text); }
@@ -17215,7 +16898,7 @@ label.error-page-menu {
 .condition-numbers .tile-week .tile-value.week-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 11px; margin-top: -5px; }
 .condition-numbers .tile-week .week-row { display: block; }
 .condition-numbers .tile-week .week-line { display: flex; align-items: baseline; gap: 6px; line-height: 1; white-space: nowrap; }
-.condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+.condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 600; letter-spacing: -.01em; line-height: 1; }
 .condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-total b { font-size: 15px; color: var(--accent-2-text, var(--accent-2)); }
@@ -17279,7 +16962,7 @@ label.error-page-menu {
 .week-plan .next-planned-title {
   margin: 0;
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -.2px;
   line-height: 1.2;
 }
@@ -17335,7 +17018,7 @@ label.error-page-menu {
   color: var(--ink);
   line-height: 1;
 }
-.race-card-day b { font-size: 22px; font-weight: 800; }
+.race-card-day b { font-size: 22px; font-weight: 600; }
 .race-card-day span { margin-top: 4px; font-family: var(--cond); font-size: 11px; letter-spacing: 1.4px; }
 .week-plan.race-card > .card-head { grid-column: 2; }
 /* Lo spazio per la V solo sul nome, che sta alla sua altezza: la riga sotto ha tutta la larghezza («~55 min» a 360). */
@@ -17613,7 +17296,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   font-size: 12.5px;
   /* In grassetto (Luca, 14/10: «Testo "+ registra un pasto" in grassetto»): sul pieno dell'accento il condensato sottile
      si leggeva meno della domanda accanto, che e' a 700. */
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 1.1px;
   color: var(--on-accent);
 }
@@ -17622,12 +17305,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    (bordo a sinistra e titolo con margine negativo) a spostarla: qui la tessera ha il suo filo e non ne vuole un secondo. */
 .nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }
 .nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }
-/* Il velo dell'accento sulla testata, dall'angolo in alto a sinistra, come il mock. */
-.nutrition-today > .nutrition-head {
-  background:
-    radial-gradient(120% 150% at 0 0, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
-    color-mix(in srgb, var(--surface-2) 80%, transparent);
-}
 /* «Come sto andando finora?»: nel mock e' una tessera - la stella, la domanda in grosso, sotto il costo in piccolo -
    e la tessera intera e' il bottone. Sopra alla faccia di metallo dei bottoni (i due antenati vincono su `button[class]`):
    e' una tessera del bento, come quella accanto. */
@@ -17652,7 +17329,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-actions .nutrition-ask form { margin: 0; }
 .nutrition-actions .nutrition-ask .box-ask-icon { display: block; width: 22px; height: 22px; color: var(--accent-text); }
 .nutrition-actions .nutrition-ask .box-ask-icon .ico { width: 22px; height: 22px; display: block; }
-.nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 600; line-height: 1.25; }
 /* I sette giorni: la riga del mock - il nome, a destra «IERI 2450 KCAL» e la freccia nell'accento. */
 .nutrition-today > .nutrition-more .record-head { flex: 0 0 auto; }
 .nutrition-week-yesterday { flex: 1 1 0; min-width: 0; padding-left: 10px; }
@@ -17726,7 +17403,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati. */
 .week-head { padding: 16px 16px 14px; }
 .week-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.week-head-title { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; }
+.week-head-title { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; }
 .week-head-month { font-family: var(--cond); font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
 .week-head .week-panel-when { margin: 12px 0 0; }
 /* Le frecce sono due tessere di bottone, sulla riga della settimana: 40 punti, faccia bombata, taglio e fianco. */
@@ -17848,7 +17525,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .manual-entry-kicker { display: none; }
 /* Il titolo a destra del segno, e basta: l'occhiello («Attivita'», «Gara o evento») ripeteva la stessa cosa e costava una
    riga (Luca, 29/09: le tessere piu' basse, perche' nella stessa schermata si veda la prima attivita' in programma). */
-.next-commands .manual-entry-what { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.next-commands .manual-entry-what { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 
 /* LA X, UN PO' PIU' DIFFICILE DA PRENDERE (Luca, 29/09: «la X ovunque, diminuisci leggermente i px di clic per evitare clic
    indesiderati»). Il bersaglio da 44 di layout resta - le righe non cambiano misura e le prove che le contano non si muovono -
@@ -17958,7 +17635,7 @@ details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
 h2.home-section-title {
   margin: 0 4px 12px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -17972,7 +17649,7 @@ h2.home-section-title {
 h2.home-heading {
   margin: 26px 6px 10px;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -18020,10 +17697,8 @@ h2.home-heading {
   text-transform: uppercase; color: var(--mut); cursor: pointer; transition: background .2s, color .2s; }
 .lifestyle .ls-seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .lifestyle .ls-seg-opt svg { width: 15px; height: 15px; flex: none; }
-.lifestyle .ls-seg-opt:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 700;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
-.lifestyle .ls-seg-opt.is-work-opt:has(input:checked) { background: var(--accent-2); color: #fff;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.lifestyle .ls-seg-opt:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.lifestyle .ls-seg-opt.is-work-opt:has(input:checked) { background: var(--accent-2); color: #fff; }
 /* Sulla voce piena il quadratino del suo colore sparirebbe: prende il colore della scritta. */
 .lifestyle .ls-seg-opt:has(input:checked) .ls-dot { background: currentColor; }
 .lifestyle .ls-seg-opt:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
@@ -18043,7 +17718,7 @@ h2.home-heading {
    caselle -, e dentro al filo il dito colora e la pagina non scorre (touch-action: none su tutta la griglia, con lo script); fuori
    scorre. Sopra «DOM», nell'ultima colonna, il segno del tocco, ruotato di 40 gradi in senso antiorario. */
 .lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 5px; margin: 14px 8px 0; padding: 8px 10px 14px 6px;
-  border: 1.5px solid var(--accent-2); border-radius: 16px; box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 22%, transparent); }
+  border: 1.5px solid var(--accent-2); border-radius: 16px; }
 /* Fuori dal bordo, sulla riga di «Settimana …», centrata sulla colonna di domenica: la colonna e' (larghezza - 16 di margine interno -
    24 delle ore - 30 dei vuoti) / 7, e il centro sta a 10 + meta' colonna dal bordo destro. Assoluta, cosi' non allunga la griglia. */
 .lifestyle .ls-grid { position: relative; }
@@ -18069,8 +17744,8 @@ h2.home-heading {
    dava loro 16 punti sopra e 8 sotto, e le righe della griglia erano alte 68 invece di 44 (misurato a 390, 30/09). */
 .lifestyle label.ls-cell { margin: 0; text-transform: none; letter-spacing: normal; }
 .lifestyle .ls-cell select { width: 100%; min-height: 44px; font-size: 16px; background: transparent; color: var(--ink); border: 0; }
-.lifestyle .ls-cell.is-train { background: var(--accent); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
-.lifestyle .ls-cell.is-work { background: var(--accent-2); border-color: transparent; box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 40%, transparent); }
+.lifestyle .ls-cell.is-train { background: var(--accent); border-color: transparent; }
+.lifestyle .ls-cell.is-work { background: var(--accent-2); border-color: transparent; }
 .lifestyle [data-ls-ready] .ls-cell { cursor: pointer; }
 .lifestyle [data-ls-ready] .ls-cell select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .lifestyle:has(#ls-night:checked) .ls-day, .lifestyle:has(#ls-night:not(:checked)) .ls-night { display: none; }
@@ -18095,9 +17770,8 @@ h2.home-heading {
 .lifestyle .ls-week span.today { display: inline-flex; width: 30px; height: 30px; margin: auto; align-items: center; justify-content: center;
   border-radius: 8px; outline: 1.5px solid var(--accent-2); }
 /* Cerchiata di bianco la settimana con delle fasce salvate (Luca, 30/09 sera), accesa nell'accento quella aperta, la cui griglia sta sopra. */
-.lifestyle button.ls-week.is-saved { border: 1.5px solid #fff; box-shadow: 0 0 10px rgba(255, 255, 255, .28); }
-.lifestyle button.ls-week.is-open { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+.lifestyle button.ls-week.is-saved { border: 1.5px solid #fff; }
+.lifestyle button.ls-week.is-open { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
 .lifestyle button.ls-week.is-open.is-saved { border-color: #fff; }
 .lifestyle button.ls-week.is-open span.out { opacity: .85; color: var(--ink); }
 .lifestyle button.ls-week.is-past { opacity: .4; cursor: default; }
@@ -18193,7 +17867,7 @@ h2.home-heading {
 .plan-link-choice:has(input:checked) { border-color: var(--accent-line); }
 .plan-link-choice input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
 .plan-link-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.plan-link-name { font-weight: 700; color: var(--ink); }
+.plan-link-name { font-weight: 600; color: var(--ink); }
 .plan-link-sub { font-size: 13px; color: var(--mut); }
 
 /* ---------- il contesto di una risposta della chat (04/10, per gli account di AI_CONTEXT_ACCOUNTS) ----------
@@ -18325,7 +17999,7 @@ h2.home-heading {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 .plan-row > .plan-sport-ico { align-self: center; margin-left: 10px; }
 .plan-row > .plan-sport-ico.plan-grip { min-height: 40px; }
@@ -18360,7 +18034,7 @@ h2.home-heading {
   box-shadow: none;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 /* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
    serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
@@ -18374,7 +18048,7 @@ h2.home-heading {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 .plan-block-fields .plan-set-grid input.session-box { padding-top: 0; }
 .plan-block-fields .orb-x.plan-set-x { width: 44px; height: 44px; justify-self: center; color: var(--ink); }
@@ -18471,7 +18145,7 @@ details.plan-create-exercise-card[data-block-kind],
 }
 details.plan-create-exercise-card[data-block-kind][open] {
   border-color: var(--block-tone);
-  --button-glow: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
+  --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
 [data-block-kind] .plan-create-exercise-summary-name,
 .plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name { color: var(--block-tone); }
@@ -18570,7 +18244,7 @@ a.workout-load:active {
   box-shadow: none;
   color: var(--accent-text);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 /* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A), e nella pagina dell'allenamento: il
    tratteggiato dei comandi che aggiungono, con la sagoma del caricamento davanti alla parola. */
@@ -18587,7 +18261,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* I sette giorni su una riga sola: a capo, la domenica restava sola sotto e sembrava un'altra domanda. */
 .schedule-plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
@@ -18912,7 +18586,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   margin: 0 0 6px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);

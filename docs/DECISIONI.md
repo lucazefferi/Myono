@@ -669,6 +669,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (11) — «Stile di vita e orari»: due selettori a due voci, e «Salva orari» fluttuante in basso come gli altri
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
 - 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
+- 2026-10-28 (3) — Niente aloni nell'app, l'anello della condizione in due colori pieni, e due pesi per il carattere
 
 ### Mobile e integrazioni
 
@@ -38269,3 +38270,49 @@ Prove: `ABlockScheduleIsSavedWholeTest` (`theRecoveryIsTimeOrDistance`, `theReco
 riassunto di prima), `RunStepsTest.aRecoveryByDistanceTravels`, `AScheduleOfEverySportTest` (la riga sotto ogni sessione
 nelle due pagine), `mobile/tests/intervals.test.mjs` (il recupero a distanza conta i metri, visto rosso sullo script di
 prima); le `*IT` sul banco con la V179, e le catture a 360 di corsa, Hyrox, nuoto e scheda salvata.
+
+## 2026-10-28 (3) — Niente aloni nell'app, l'anello della condizione in due colori pieni, e due pesi per il carattere
+
+Luca, 28/10: *«Anello condizione solo colori accento e dettaglio, nessun gradiente, elimina tutti gli effetti glow
+dall'app. Diminuisci il grassetto […] Anzi per ora non toccare maiuscolo o minuscolo ma togli solo il grosso dei
+grassettati, massimo due pesi per font»*. Nello stesso messaggio le spaziature in multipli di 8, che vanno prima in un
+mock: sono in `docs/lavoro/DA-FARE.md` §47.
+
+**Prima.** Le ombre colorate e sfocate erano una quarantina, in sei fogli: i tre gettoni `--glow-accent`,
+`--glow-accent-strong` e `--glow-accent-soft` sui bottoni pieni e sul salto della chat, i punti accesi (lo stato, la
+sincronizzazione, la salute, il check-up), la barra della zona cardiaca, la tacca sotto l'icona della barra, il microfono
+che ascolta, le fasce di «Stile di vita e orari», la spunta della serie premuta, le icone di «Hybrx dice», l'anello delle
+calorie; poi le luci dipinte con un gradiente radiale: il velo dell'accento in alto a sinistra delle carte (chiesto il
+25/10 come «bagliore»), quello della testata del cibo, l'alone che passava dietro al record, e sulla vetrina la luce dietro
+al telefono e all'eroe. L'anello della condizione correva dall'accento al dettaglio per quattro fermate in oklch, con due
+`drop-shadow` su un secondo `<svg>` e un terzo arco che pulsava di luce per sempre. I pesi: Jost aveva cinque file
+(400-800) e le regole ne chiedevano sette (400, 500, 600, 650, 700, 750, 800); Manrope e Barlow Condensed erano dichiarati
+con sei file e nessuna regola li usava piu'.
+
+**Adesso.**
+
+- **Nessun alone.** Tolti tutti, con i tre gettoni; il posto in fondo alla pila delle ombre dei bottoni si chiama
+  `--button-extra` (ci restano un anello netto da un pixel e l'ombra nera del microfono). Restano le ombre nere del rilievo
+  (la tessera) e gli anelli netti senza sfocatura, come la scelta di una disciplina. `NoGlowTest` rifiuta un'ombra colorata
+  e sfocata in ogni foglio, e prova il suo riconoscitore su ogni grafia.
+- **L'anello della condizione**: il solco nel colore di dettaglio velato (32%), l'arco pieno nell'accento. Restano il
+  disegno in due secondi e mezzo, il colpo e la scintilla, che sono movimento e non luce; vanno via il gradiente con i
+  gettoni `--ring-1…4`, l'alone e il battito di luce. `TheRingIsTwoFlatColoursTest` lo chiede alla cascata.
+- **Due pesi**: Jost 400 e 600. Il 500 e' diventato 400, tutto quello sopra 600; `b`, `strong`, `th` e i titoli
+  hanno il 600 scritto. Via i file di Jost 500, 700 e 800, e quelli di Manrope e Barlow. `TwoWeightsPerFontTest` tiene
+  il conto.
+
+**Cosa non si fa, apposta.**
+
+- **Il maiuscolo resta com'e'**: chiesto e poi ritirato nello stesso messaggio («per ora non toccare maiuscolo o
+  minuscolo»).
+- **La cartolina da condividere non cambia**: e' un'immagine disegnata su canvas da un riferimento approvato, con i suoi
+  caratteri (Poppins in tre pesi, Inter Tight, Knewave, Kanit) e il bagliore dei numeri sfumati. Se vale anche li', e'
+  una domanda per Luca.
+- **Il file del marchio** (`img/hybrx-logo.svg`) tiene il suo alone: e' il disegno consegnato, e nessuna pagina lo usa.
+
+Prove: `NoGlowTest` e `TwoWeightsPerFontTest`, viste rosse sui fogli di prima; `TheRingIsTwoFlatColoursTest`. Tolte
+`TheRingDrawsWithoutItsGlowTest` e `TheRingMiddleStaysColouredTest` (tenevano l'alone e il gradiente), il battito di
+`ReadinessSparkTest`, il bagliore di `DashboardShapeTest` e la corsa dell'anello di `BrandLookTest`; spostate sui valori di
+adesso le prove che chiedevano un 700 o un velo (`TheGoalsPageTest`, `DominoTileStyleTest`, `TheTrackerHeadTest` e altre
+quattro).

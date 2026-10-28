@@ -104,36 +104,6 @@ class BrandLookTest {
     }
 
     /**
-     * L'anello della condizione fisica prende il colore scelto dall'atleta.
-     *
-     * <p>Per mezza giornata ha portato i colori campionati dal logo, scritti a mano. Era la
-     * correzione di un difetto vero — il marchio a schermo e quello consegnato avevano colori
-     * diversi — applicata pero' al posto sbagliato: l'anello del punteggio non e' il marchio.
-     * <i>"L'anello deve prendere il gradiente come selezionato dall'utente."</i> Con l'accento
-     * arancione restava rosa e viola, cioe' l'unica cosa sulla pagina che ignorava una scelta
-     * appena fatta.
-     *
-     * <p>I token non si chiamano piu' {@code --mark-*}: il marchio e' un'immagine e non li tocca.
-     */
-    @Test
-    @DisplayName("l'anello della condizione segue l'accento, e non i colori del marchio")
-    void theGaugeRunFollowsTheAccent() throws IOException {
-        String css = read(CSS);
-
-        String tokens = css.substring(css.indexOf(":root {\n  --ring-1:"),
-                css.indexOf("}", css.indexOf(":root {\n  --ring-1:")));
-        assertThat(tokens)
-                .as("i due capi sono l'accento e il suo secondo colore")
-                .contains("--ring-1: var(--accent);")
-                .contains("--ring-4: var(--accent-2);");
-        assertThat(tokens)
-                .as("nessun colore scritto a mano: sarebbe il ritorno del difetto")
-                .doesNotContain("#");
-        assertThat(stopColourOf(css, ".gauge .mark-stop-foot")).isEqualTo("var(--ring-1)");
-        assertThat(stopColourOf(css, ".gauge .mark-stop-head")).isEqualTo("var(--ring-4)");
-    }
-
-    /**
      * Fuori dalla pagina il marchio tiene i suoi colori scritti, e li' deve tenerli.
      *
      * <p>Fino al 22/10 lo diceva anche della favicon SVG; dal 22/10 le favicon sono PNG ricavate dall'anello consegnato
@@ -274,21 +244,4 @@ class BrandLookTest {
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
-    /**
-     * Il colore dichiarato per una fermata del gradiente, qualunque sia il gruppo in cui sta.
-     *
-     * <p>Legge il blocco che contiene quel selettore invece di pretendere una riga scritta in un
-     * modo solo: le fermate sono condivise fra i tre disegni che portano la corsa del marchio, e un
-     * test che pretende la formattazione si rompe al primo raggruppamento senza che niente sia
-     * cambiato davvero.
-     */
-    private static String stopColourOf(String css, String selector) {
-        int at = css.indexOf(selector);
-        assertThat(at).as("%s is declared somewhere", selector).isGreaterThan(0);
-        String block = css.substring(at, css.indexOf('}', at));
-        int colour = block.indexOf("stop-color:");
-        assertThat(colour).as("%s sets a stop-color", selector).isGreaterThan(0);
-        return block.substring(colour + "stop-color:".length(), block.indexOf(';', colour)).strip();
-    }
-
 }

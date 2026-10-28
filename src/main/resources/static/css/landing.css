@@ -88,7 +88,7 @@ section[id] { scroll-margin-top: 88px; }
 .lp h1,
 .lp h2 {
   font-family: var(--sans);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.06;
   letter-spacing: -.02em;
   text-wrap: balance;
@@ -97,7 +97,7 @@ section[id] { scroll-margin-top: 88px; }
 .lp h3 {
   font-family: var(--sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--ink);
 }
@@ -140,7 +140,6 @@ section[id] { scroll-margin-top: 88px; }
 .lp-btn--primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: var(--glow-accent-soft);
 }
 .lp-btn--ghost {
   border-color: var(--line);
@@ -148,10 +147,10 @@ section[id] { scroll-margin-top: 88px; }
 }
 .lp-btn--sm { min-height: 38px; padding: 9px 18px; font-size: 14px; }
 .lp-btn--lg { padding: 16px 30px; font-size: 16.5px; }
-.lp-btn--primary:hover { transform: translateY(-2px); box-shadow: var(--glow-accent); }
+.lp-btn--primary:hover { transform: translateY(-2px); }
 .lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .lp-btn--outline { border: 1.5px solid var(--accent); color: var(--accent-text); }
-.lp-btn--outline:hover { box-shadow: var(--glow-accent-soft); }
+.lp-btn--outline:hover { background: var(--accent-soft); }
 @media (prefers-reduced-motion: reduce) {
   .lp-btn { transition: none; }
   .lp-btn:hover { transform: none; }
@@ -314,36 +313,6 @@ section[id] { scroll-margin-top: 88px; }
   */
   overflow: clip;
 }
-/*
-  Una luce dell'accento dietro il telefono, appena accennata: la stessa idea dello sfondo disegnato
-  dell'app, non un secondo elemento grafico.
-
-  E' UN CERCHIO, E DEVE RESTARLO. Prima era un gradiente dentro a un riquadro alto il 150% e largo il
-  70%: su un telefono quel riquadro e' 273 per 1972 pixel, e un cerchio "farthest-corner" dentro a una
-  scatola cosi' alta ha un raggio di quasi millecinquecento - percio' il colore non arrivava mai a
-  trasparente prima del bordo e veniva tagliato di netto. Sullo schermo era mezzo eroe coperto da un
-  rettangolo verde oliva con una riga verticale in mezzo, riportato con uno screenshot: "questo alone
-  verde sullo sfondo non va bene".
-
-  Adesso il riquadro e' quadrato - aspect-ratio: 1 - e il gradiente e' "closest-side", cioe' arriva a
-  trasparente esattamente sul bordo qualunque sia la larghezza. Un cerchio che sfuma resta un cerchio
-  che sfuma a ogni schermo, che e' l'unico modo di scriverne uno che non vada verificato a mano su
-  ogni misura.
-
-  In alto a destra e non al centro: sta dietro al telefono, che e' li', e la colonna del testo resta
-  pulita. Una tinta sopra le parole non e' un'atmosfera, e' meno contrasto.
-*/
-.lp-hero::before {
-  content: "";
-  position: absolute;
-  top: -14%;
-  right: -26%;
-  width: min(680px, 92%);
-  aspect-ratio: 1;
-  pointer-events: none;
-  background: radial-gradient(closest-side circle,
-              color-mix(in srgb, var(--accent) 12%, transparent), transparent);
-}
 .lp-hero__grid {
   position: relative;
   display: grid;
@@ -424,7 +393,7 @@ p.lp-signout {
   margin-top: 16px;
   font-family: var(--sans);
   font-size: clamp(20px, 2.6vw, 27px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -.02em;
   color: var(--ink);
@@ -465,15 +434,6 @@ p.lp-signout {
   justify-content: center;
   min-height: 420px;
 }
-.lp-phone__glow {
-  position: absolute;
-  width: 74%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle,
-              color-mix(in srgb, var(--accent) 26%, transparent), transparent 66%);
-  filter: blur(14px);
-}
 .lp-phone svg {
   position: relative;
   width: min(280px, 84%);
@@ -486,10 +446,10 @@ p.lp-signout {
 .lp-phone__line { fill: var(--mut2); opacity: .55; }
 .lp-phone__line--accent { fill: var(--accent); opacity: 1; }
 .lp-phone__ring-mark { fill: none; stroke: var(--accent); stroke-width: 2; }
-.lp-phone__brand { fill: var(--ink); font-family: var(--sans); font-size: 11px; font-weight: 800; }
+.lp-phone__brand { fill: var(--ink); font-family: var(--sans); font-size: 11px; font-weight: 600; }
 .lp-phone__track { fill: none; stroke: var(--track); stroke-width: 7; }
 .lp-phone__ring { fill: none; stroke: var(--accent); stroke-width: 7; }
-.lp-phone__figure { fill: var(--ink); font-family: var(--sans); font-size: 24px; font-weight: 800; }
+.lp-phone__figure { fill: var(--ink); font-family: var(--sans); font-size: 24px; font-weight: 600; }
 .lp-phone__caption {
   fill: var(--mut);
   font-family: var(--cond);
@@ -570,7 +530,6 @@ p.lp-signout {
      come un movimento della sequenza, e questo invece deve solo togliere la sensazione di adesivo
      incollato sulla pagina. */
   .lp-phone svg { animation: lp-galleggia 7s ease-in-out infinite; }
-  .lp-phone__glow { animation: lp-alone 5.5s ease-in-out infinite; }
 
   .lp-phone__ring { animation: lp-anello 11s cubic-bezier(.22, .8, .3, 1) infinite; }
   /* A scatti e non fluido: un contatore che scorre di continuo e' un nastro, uno che salta da un
@@ -652,10 +611,6 @@ p.lp-signout {
 @keyframes lp-galleggia {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-9px); }
-}
-@keyframes lp-alone {
-  0%, 100% { opacity: .85; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.06); }
 }
 
 
@@ -842,16 +797,14 @@ p.lp-signout {
 /* ---------- il piano a pagamento, messo in risalto ----------
 
    Era gia' segnato - bordo dell'accento e un'etichetta - e sulla fila si leggeva come il gemello del
-   gratuito con una riga di colore in piu'. Adesso e' piu' grande degli altri, sta su un fondo suo,
-   ha un alone che respira e l'etichetta che si sente.
+   gratuito con una riga di colore in piu'. Adesso e' piu' grande degli altri, ha un filo che respira
+   e l'etichetta che si sente (l'alone e il velo dell'accento sul fondo sono andati via il 28/10).
 
    Il rialzo e' scale e non un'altezza diversa: la fila resta una griglia di celle uguali, quindi
    nessuno degli altri si sposta, e su telefono - dove le schede si impilano - lo tolgo, perche' li'
    una scheda piu' larga delle altre esce dalla colonna invece di emergere. */
 .lp-plan--featured {
   background:
-    radial-gradient(120% 80% at 50% 0%,
-                    color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
     linear-gradient(180deg, var(--surface), var(--surface-2));
 }
 @media (min-width: 720px) {
@@ -861,15 +814,11 @@ p.lp-signout {
   .lp-plan--featured { animation: lp-piano 3.6s ease-in-out infinite; }
   .lp-plan__tag { animation: lp-etichetta 3.6s ease-in-out infinite; }
 }
-/* L'alone respira sul bordo, non sul contenuto: e' la scheda a farsi notare, e il prezzo dentro
-   deve restare leggibile mentre lo fa. */
+/* Il bordo respira, non il contenuto: e' la scheda a farsi notare, e il prezzo dentro deve restare
+   leggibile mentre lo fa. Un filo netto e niente alone (28/10, «elimina tutti gli effetti glow»). */
 @keyframes lp-piano {
-  0%, 100% { box-shadow: var(--shadow-card),
-                         0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
-                         0 0 26px color-mix(in srgb, var(--accent) 14%, transparent); }
-  50% { box-shadow: var(--shadow-card),
-                    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
-                    0 0 44px color-mix(in srgb, var(--accent) 30%, transparent); }
+  0%, 100% { box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent); }
+  50% { box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); }
 }
 @keyframes lp-etichetta {
   0%, 100% { transform: translateY(0); }
@@ -1038,7 +987,7 @@ p.lp-signout {
   margin-bottom: 6px;
   font-family: var(--sans);
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -.03em;
   color: var(--accent-text);
@@ -1079,7 +1028,7 @@ p.lp-signout {
   margin-top: 10px;
   font-family: var(--sans);
   font-size: 36px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -.03em;
   color: var(--ink);

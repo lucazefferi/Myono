@@ -72,83 +72,24 @@
              th:classappend="${summary.hasData()} ? null : 'gauge-empty'">
             <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
                 <!--/*
-                  ---------- il gradiente del marchio, ma senza le sue tacche ----------
-
-                  Le due interruzioni ci sono state per mezz'ora e sono state tolte guardandole:
-                  "elimina i tagli da qua, non stanno bene", con le due cerchiate sullo schermo.
-                  Hanno ragione di esistere sul marchio, dove sono il segno che lo rende
-                  riconoscibile; qui l'anello e' una misura, e un anello che si interrompe da solo in
-                  due punti fissi si legge come se mancasse un pezzo di dato. La maschera che le
-                  ritagliava e' andata via con loro - insieme a GaugeMatchesTheMarkTest, che teneva
-                  in riga due numeri che adesso non hanno piu' niente da tenere in riga.
-
-                  Resta la corsa di colore, che era l'altra meta' della richiesta e quella si' che
-                  serve: l'anello del punteggio e il marchio sono la stessa cosa in due misure.
-                */-->
-                <!--/*
-                  Il gradiente del marchio, dagli stessi token: parte dall'accento scelto dall'atleta
-                  e arriva al suo secondo colore, come l'anello del logo. gradientUnits sul disegno e
-                  non sulla scatola, cosi' la corsa attraversa l'anello in diagonale invece che la
-                  cornice quadrata attorno a esso.
-                */-->
-                <!--/*
-                  LE COORDINATE SONO GIRATE DI NOVANTA GRADI, come i cunei della maschera, e per la
-                  stessa ragione: il foglio di stile ruota questo SVG di -90, e il gradiente ruota
-                  con lui. Scritto da basso-sinistra ad alto-destra - cioe' come lo si vuole vedere -
-                  compariva da alto-sinistra a basso-destra, con il blu dalla parte sbagliata.
-                  Riferito cosi': "il gradiente deve stare in alto a destra del cerchio, non a
-                  sinistra come nell'anello". Locale (8,8) finisce in basso a sinistra, locale
-                  (132,132) finisce in alto a destra.
-
-                  QUATTRO FERMATE E NON DUE, che e' la forma della corsa del marchio: un colore
-                  tenuto, una meta', una fine. Con due sole fermate meta' dell'anello e' la mescola
-                  a cinquanta per cento, cioe' un lilla spento - su un anello da 156 px quella meta'
-                  e' quasi tutto quello che si vede, ed e' il motivo per cui i colori sembravano
-                  meno accesi di quelli del logo. Le stesse percentuali della parola "Hybrx".
-                */-->
-                <linearGradient id="gaugeRun" gradientUnits="userSpaceOnUse"
-                                x1="8" y1="8" x2="132" y2="132">
-                    <stop class="mark-stop-foot" offset="0"/>
-                    <stop class="mark-stop-hold" offset="0.33"/>
-                    <stop class="mark-stop-mid" offset="0.66"/>
-                    <stop class="mark-stop-head" offset="1"/>
-                </linearGradient>
-                <!--/*
                   Il gruppo che batte.
 
                   "Quando finisce di caricare cerchio, contestualmente all'apparizione delle
                   scintille, cerchio deve fare come una sorta di battito: aumentare il raggio e poi
                   riportarlo a valore predefinito."
 
-                  Un gruppo intorno a tutti e tre i cerchi, e il colpo e' una scala su di lui. Non
+                  Un gruppo intorno ai due cerchi, e il colpo e' una scala su di lui. Non
                   si tocca l'attributo r: la lunghezza del tratteggio - 389,6 - e' la circonferenza
                   di un cerchio di raggio 62 calcolata a mano, e cambiare il raggio senza rifare
                   quel numero disegnerebbe l'arco sull'angolo sbagliato proprio mentre lo si guarda.
                   Una scala allarga il disegno gia' corretto e lo rimette dov'era.
+
+                  Due colori e nessun gradiente (28/10, Luca: «Anello condizione solo colori accento e
+                  dettaglio, nessun gradiente»): il solco nel dettaglio, l'arco pieno nell'accento.
+                  Senza alone e senza il secondo arco che pulsava, che era un alone che si accendeva.
                 */-->
                 <g class="gauge-ring">
                 <circle class="gauge-track" cx="70" cy="70" r="62"/>
-                <!--/*
-                  Il battito.
-
-                  "Una volta renderizzato il cerchio deve pulsare, come fosse sangue che scorre."
-
-                  Un secondo arco identico al primo, sovrapposto, che porta solo un alone piu' forte:
-                  quello che pulsa e' la sua opacita', e l'opacita' e' l'unica cosa che un browser sa
-                  animare senza ridisegnare niente. Far pulsare il filtro dell'arco vero vorrebbe dire
-                  ricalcolare una sfocatura sessanta volte al secondo, per sempre, sulla pagina che
-                  l'atleta tiene aperta.
-
-                  Stesso raggio e stesso scostamento del primo, quindi copre esattamente la parte
-                  disegnata e non un grado di piu': il battito e' del punteggio raggiunto, non del
-                  cerchio vuoto.
-
-                  Prima dell'arco vero nel documento, cosi' il colore pieno resta sopra e l'alone
-                  gli cresce intorno invece che davanti.
-                */-->
-                <circle class="gauge-pulse" cx="70" cy="70" r="62"
-                        th:attr="stroke-dasharray=389.6,
-                                 stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
                 <circle class="gauge-arc" cx="70" cy="70" r="62"
                         th:attr="stroke-dasharray=389.6,
                                  stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
@@ -210,16 +151,6 @@
                         <g transform="rotate(325 70 70) translate(151 70)"><path class="gauge-star gauge-star--3" d="M0-3.6 0.9-0.9 3.6 0 0.9 0.9 0 3.6 -0.9 0.9 -3.6 0 -0.9-0.9Z"/></g>
                     </g>
                 </g>
-            </svg>
-            <!--/* L'alone dell'arco, in un <svg> suo (29/09): se stesse sull'arco che si disegna, le sue
-                 due sfocature verrebbero ricalcolate a ogni fotogramma del disegno - vedi .gauge-arc nel
-                 foglio. Stesso cerchio e stesso scostamento dell'arco, quindi copre esattamente la parte
-                 disegnata; il gradiente e' quello dell'anello, per id. Prima del numero, che gli resta
-                 sopra. */-->
-            <svg class="gauge-glow" viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
-                <circle class="gauge-glow-arc" cx="70" cy="70" r="62"
-                        th:attr="stroke-dasharray=389.6,
-                                 stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
             </svg>
             <!--/* "64/100" rather than a bare number: a score means nothing without
                  the scale it sits on, and the ring alone does not say what full is. */-->
