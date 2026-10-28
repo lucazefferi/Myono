@@ -68,7 +68,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + DashboardCommentService.SPLIT_IS_THE_PLAN + DashboardCommentService.NO_HEADING
                 + DashboardCommentService.TALK_ABOUT_WHAT_WAS_RUN
                 // Il trail accanto alle corse (16/10): un'istruzione condivisa, in un altro file.
-                + TrailReading.INSTRUCTIONS);
+                + TrailReading.INSTRUCTIONS
+                // I giorni a parole (28/10): la regola delle risposte, in AthleteLanguage.
+                + AthleteLanguage.SPOKEN_DAYS);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

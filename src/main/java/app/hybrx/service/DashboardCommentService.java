@@ -701,7 +701,9 @@ public class DashboardCommentService {
                     // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
                     + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN
                     // Il trail accanto alle corse (16/10): un commento scritto prima lo giudicava al passo della strada.
-                    + TrailReading.INSTRUCTIONS);
+                    + TrailReading.INSTRUCTIONS
+                    // I giorni a parole (28/10): un commento scritto con la regola di prima diceva «del 26/10».
+                    + AthleteLanguage.SPOKEN_DAYS);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli

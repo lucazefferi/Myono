@@ -50,9 +50,13 @@ public class OneShotCoach {
     private final SecondCheck secondCheck;
     private final SafeRewrite safeRewrite;
 
+    /** Il giorno dell'atleta, per le date rimaste in numeri nella risposta ({@link DaysInWords}). */
+    private final AthleteClock clock;
+
     public OneShotCoach(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck, SafeRewrite safeRewrite) {
+            SecondCheck secondCheck, SafeRewrite safeRewrite, AthleteClock clock) {
+        this.clock = clock;
         this.topicPolicy = topicPolicy;
         this.secondCheck = secondCheck;
         this.safeRewrite = safeRewrite;
@@ -159,7 +163,7 @@ public class OneShotCoach {
             // speaking, and a coach that sounds like one person in the chat and like a manual on the
             // dashboard is two coaches. Empty for every language that has no register of its own.
             SupportedLanguage speaks = language.of(userId);
-            String speak = language.instructionFor(speaks);
+            String speak = language.answerInstructionFor(speaks);
             /*
               SPAZIO E TEMPERATURA PROPRI, invece del default globale.
 
@@ -207,6 +211,9 @@ public class OneShotCoach {
                     return GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY);
                 }
             }
+            // Le date in numeri che il modello ha lasciato, nelle parole dei giorni (28/10, Luca: «Basta menzionare le date
+            // numeriche»): la regola e' nel prompt (AthleteLanguage), e qui il server la fa rispettare.
+            answer = DaysInWords.inWords(answer, clock.today(userId), speaks);
             return GymCoachReply.answered(renderer.toSafeHtml(answer));
 
         } catch (RuntimeException e) {

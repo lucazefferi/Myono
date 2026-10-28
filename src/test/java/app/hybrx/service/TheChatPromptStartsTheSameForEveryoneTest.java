@@ -93,7 +93,7 @@ class TheChatPromptStartsTheSameForEveryoneTest {
         when(weights.trendFor(athlete)).thenReturn(WeightTrend.none());
         AthleteLanguage language = mock(AthleteLanguage.class);
         when(language.of(athlete)).thenReturn(speaks);
-        when(language.instructionFor(speaks)).thenReturn(
+        when(language.answerInstructionFor(speaks)).thenReturn(
                 "\nLANGUAGE: " + (speaks == SupportedLanguage.ITALIAN ? "Italian" : "English") + "\n");
         when(language.registerFor(speaks)).thenReturn("\nREGISTER\n");
         CoachPrompt prompt = mock(CoachPrompt.class);

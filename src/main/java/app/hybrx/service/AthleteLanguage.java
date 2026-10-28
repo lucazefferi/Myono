@@ -103,26 +103,77 @@ public class AthleteLanguage {
     /**
      * The same instruction for a language already resolved, so a caller reads the row once.
      *
-     * <p>Con la regola dei giorni (05/10, Luca: <i>«quando citi un giorno della settimana devi sempre dire
-     * anche la data tipo lunedì 10/01»</i>): «giovedì», in una settimana di proposte che ne tocca due, è
-     * il giovedì di quale settimana. Qui perché è la riga che porta ogni prompt che scrive all'atleta, e
-     * la forma della data va con la lingua. La data la si copia, non la si calcola: la scrive Java
-     * ({@link TrainingWeekPosition}, i giorni fino alla domenica dopo) e le righe datate del prompt.
+     * <p>Con la regola delle date dei testi che si salvano - le note, i riassunti, le letture - che si rileggono altri
+     * giorni: «ieri» o «giovedì prossimo» in una nota sono veri il giorno in cui e' scritta e falsi dopo, quindi una data
+     * li' e' il giorno e il mese in lettere («12 ottobre»), mai in numeri (28/10, Luca: <i>«Basta menzionare le date
+     * numeriche»</i>). Le risposte all'atleta hanno la loro, che dice i giorni rispetto a oggi
+     * ({@link #answerInstructionFor}).
      */
     public String instructionFor(SupportedLanguage language) {
-        return "\nLANGUAGE: write your entire answer in " + nameOf(language)
-                + ". This is the language the athlete chose for the application. Use it even when"
-                + " the figures, the labels or the athlete's own words are in another language.\n"
-                + "DAYS: whenever you name a day of the week, write its date beside it as day/month, like "
-                + exampleDay(language) + ". Copy the date from this prompt (THE DAYS, or a dated line);"
-                + " never work one out.\n";
+        return languageLine(language)
+                + "DATES: what you write is read again on later days. Write a date as the day and the month in"
+                + " words, like " + exampleDate(language) + ", never in numbers (not 26/10, not 2026-10-26), and"
+                + " never as \"yesterday\" or \"next Thursday\".\n";
     }
 
-    /** Un giorno scritto come lo vuole la regola, nella lingua dell'atleta. */
-    private static String exampleDay(SupportedLanguage language) {
+    /**
+     * La regola dei giorni delle risposte all'atleta - le carte della home, il riepilogo di una seduta, i commenti, la
+     * chat - in inglese, senza gli esempi della lingua: entra nell'impronta dei commenti della home, cosi' i commenti
+     * scritti con la regola di prima si riscrivono.
+     */
+    static final String SPOKEN_DAYS = "DAYS: when you mention a day, write its date copied from this prompt, as it is"
+            + " written there (2026-10-29, or 29/10 in a dated line), with %s in front as usual. Never the weekday,"
+            + " never %s: the app turns every date into the words the athlete says, like %s. Today, yesterday and"
+            + " tomorrow you may write in words.\n";
+
+    /**
+     * L'istruzione della lingua per una risposta che l'atleta legge oggi, con la regola dei giorni (28/10, Luca: <i>«Basta
+     * menzionare le date numeriche, deve dire martedì mercoledì giovedì ecc e se si riferisce a giorni della sett prima o
+     * dopo deve dire esempio martedì scorso, giovedì prossimo, per le date più lontane esempio mercoledì 12 dicembre
+     * ecc»</i>). Il modello copia la data, e le parole le scrive il server ({@link DaysInWords#inWords}): il giorno della
+     * settimana di una data e «scorso» o «prossimo» sono un conto, e un conto del modello e' un giorno sbagliato una volta
+     * su tante. Sostituisce la regola del 05/10, che voleva la data accanto al giorno («lunedì 12/10»).
+     */
+    public String answerInstructionFor(SupportedLanguage language) {
+        return languageLine(language) + SPOKEN_DAYS.formatted(prepositions(language), relativeWords(language),
+                spokenExamples(language));
+    }
+
+    private static String languageLine(SupportedLanguage language) {
+        return "\nLANGUAGE: write your entire answer in " + nameOf(language)
+                + ". This is the language the athlete chose for the application. Use it even when"
+                + " the figures, the labels or the athlete's own words are in another language.\n";
+    }
+
+    /** Una data di un testo che si salva, nella lingua dell'atleta. */
+    private static String exampleDate(SupportedLanguage language) {
         return switch (language) {
-            case ITALIAN -> "\"lunedì 12/10\"";
-            case ENGLISH -> "\"Monday 12/10\"";
+            case ITALIAN -> "\"12 ottobre\"";
+            case ENGLISH -> "\"12 October\"";
+        };
+    }
+
+    /** Le preposizioni con cui la data si legge nella frase, e che il server riscrive con lei. */
+    private static String prepositions(SupportedLanguage language) {
+        return switch (language) {
+            case ITALIAN -> "\"del\", \"dal\", \"al\" or \"il\"";
+            case ENGLISH -> "\"on\", \"from\" or \"until\"";
+        };
+    }
+
+    /** Le parole che il modello non scrive da se': le calcola il server. */
+    private static String relativeWords(SupportedLanguage language) {
+        return switch (language) {
+            case ITALIAN -> "\"scorso\" or \"prossimo\"";
+            case ENGLISH -> "\"last\" or \"next\"";
+        };
+    }
+
+    /** Come il server dice i giorni, nella lingua dell'atleta. */
+    private static String spokenExamples(SupportedLanguage language) {
+        return switch (language) {
+            case ITALIAN -> "\"martedì scorso\", \"giovedì prossimo\", \"mercoledì 12 dicembre\"";
+            case ENGLISH -> "\"last Tuesday\", \"next Thursday\", \"Wednesday 12 December\"";
         };
     }
 

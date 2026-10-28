@@ -76,28 +76,24 @@ final class TrainingWeekPosition {
                 .append(" hours in it.\n");
     }
 
-    /** «05/10»: il giorno e il mese, come la regola dei giorni chiede di scriverli. */
-    private static final java.time.format.DateTimeFormatter DAY_MONTH =
-            java.time.format.DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
-
     /**
      * I giorni da oggi alla domenica della settimana dopo, ognuno con la sua data, da copiare.
      *
-     * <p>Per la regola dei giorni ({@link AthleteLanguage#instructionFor}): un giorno della settimana si
-     * scrive con la data accanto. Il prompt dava le date di questa settimana e, solo verso la domenica, il
-     * lunedì dopo: «giovedì prossimo» la data doveva calcolarla il modello, e un numero derivato dal modello
-     * è un numero sbagliato. Fino alla domenica dopo perché le proposte del coach arrivano lì (una seduta
-     * di questa settimana o della prossima). Al più quattordici giorni, una riga, con il nome corto del
-     * giorno: questo blocco si paga a ogni messaggio della chat ({@code CoachPromptTest.staysShort}).
+     * <p>Per la regola dei giorni delle risposte ({@link AthleteLanguage#answerInstructionFor}, 28/10): un giorno si
+     * scrive con la sua data, copiata da qui, e le parole con cui lo dice l'atleta («giovedì prossimo») le scrive il
+     * server ({@link DaysInWords#inWords}). La data intera, 2026-10-29, perche' il server la riconosce sempre; «29/10» e'
+     * anche un voto o un intervallo di ripetizioni. Fino alla domenica dopo perché le proposte del coach arrivano lì (una
+     * seduta di questa settimana o della prossima). Al più quattordici giorni, una riga, con il nome corto del giorno:
+     * questo blocco si paga a ogni messaggio della chat ({@code CoachPromptTest.staysShort}).
      */
     static String theDays(LocalDate today, TrainingWeek week) {
-        StringBuilder days = new StringBuilder("- THE DAYS, to copy whenever you name one: ");
+        StringBuilder days = new StringBuilder("- THE DAYS: ");
         for (LocalDate day = today; !day.isAfter(week.next().sunday()); day = day.plusDays(1)) {
             if (!day.equals(today)) {
                 days.append(", ");
             }
             days.append(day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH))
-                    .append(' ').append(DAY_MONTH.format(day));
+                    .append(' ').append(day);
             if (day.equals(today)) {
                 days.append(" (today)");
             }

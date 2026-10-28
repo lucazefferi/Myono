@@ -521,6 +521,11 @@ public class ChatService {
                 }
             }
             boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
+            if (!rejectedOutput) {
+                // Le date in numeri rimaste nella risposta, nelle parole dei giorni rispetto a oggi (28/10, Luca: «Basta
+                // menzionare le date numeriche»): si salvano cosi', perche' «ieri» e' vero il giorno in cui e' scritto.
+                answer = DaysInWords.inWords(answer, now.today(), language.of(userId));
+            }
             if (rejectedOutput) {
                 answer = topicPolicy.replyFor(crossing, language.of(userId));
                 offered.clear();
@@ -872,7 +877,7 @@ public class ChatService {
         // and the rules after it were shared only by athletes with the same settings
         // (TheChatPromptStartsTheSameForEveryoneTest).
         var speaks = language.of(userId);
-        String speak = language.instructionFor(speaks);
+        String speak = language.answerInstructionFor(speaks);
         String rulesAndTone = prompt.systemPrompt(users.getCoachTones(userId));
         String athleteFacts = weightTrend(userId) + measuredRecovery(userId, now.today()) + energyBalance(userId)
                 + labResults(userId, now.today());

@@ -436,11 +436,16 @@ calcola. Se lo strumento rifiuta, dice in una frase cosa non si è letto. `docs/
   con la riga che dice che sono i soli allenamenti, o dal 20/10, con il telefono che somma la giornata, «Active calories
   burned today (whole day, from the phone)» con la riga che dice che gli allenamenti sono dentro e che il riposo non va
   aggiunto, perché l'obiettivo lo contiene già (`docs/DECISIONI.md` 2026-10-20 (2)).
-- **Un giorno della settimana ha sempre la sua data** (05/10, Luca: *«quando citi un giorno della settimana devi
-  sempre dire anche la data tipo lunedì 10/01»*): «lunedì 12/10», «Monday 12/10». La regola sta nella riga della lingua
-  (`AthleteLanguage.instructionFor`), che porta ogni prompt che scrive all'atleta. La data si copia, non si calcola:
-  la chat e i riquadri della home hanno i giorni da oggi alla domenica dopo, ognuno con la sua data
-  (`TrainingWeekPosition.theDays`, «THE DAYS»), e le altre superfici le righe datate del loro prompt.
+- **Un giorno si dice a parole, e le parole le scrive il server** (28/10, Luca: *«Basta menzionare le date numeriche,
+  deve dire martedì mercoledì giovedì ecc e se si riferisce a giorni della sett prima o dopo deve dire esempio martedì
+  scorso, giovedì prossimo, per le date più lontane esempio mercoledì 12 dicembre ecc»*; era la regola del 05/10,
+  «lunedì 12/10»). Nelle risposte all'atleta il modello copia la data dal prompt, con «del», «dal», «al» o «il» davanti,
+  e non scrive mai il giorno della settimana né «scorso» o «prossimo» (`AthleteLanguage.answerInstructionFor`): la chat e
+  i riquadri della home hanno i giorni da oggi alla domenica dopo con la data intera (`TrainingWeekPosition.theDays`,
+  «THE DAYS»), le altre superfici le righe datate del loro prompt. Poi il server riscrive ogni data in numeri nelle
+  parole dei giorni rispetto a oggi (`DaysInWords.inWords`: «di lunedì», «martedì scorso», «mercoledì 12 dicembre»), in
+  `OneShotCoach` e in `ChatService`. I testi che si salvano e si rileggono altri giorni (note, riassunti, letture)
+  scrivono il giorno e il mese in lettere, mai «ieri» (`AthleteLanguage.instructionFor`).
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il

@@ -47,14 +47,24 @@ class AthleteLanguageTest {
                 .contains("another language");
     }
 
-    /** La regola dei giorni (05/10, Luca): «quando citi un giorno della settimana devi sempre dire anche la data». */
+    /**
+     * La regola dei giorni, rifatta il 28/10 (Luca: «Basta menzionare le date numeriche, deve dire martedì mercoledì
+     * giovedì ecc e se si riferisce a giorni della sett prima o dopo deve dire esempio martedì scorso, giovedì prossimo,
+     * per le date più lontane esempio mercoledì 12 dicembre ecc»): nelle risposte il modello copia la data e le parole le
+     * scrive il server (DaysInWords); i testi che si salvano, che si rileggono altri giorni, scrivono il giorno e il mese
+     * in lettere. Nessuno dei due scrive una data in numeri all'atleta.
+     */
     @Test
-    @DisplayName("ogni giorno della settimana con la sua data, copiata e non calcolata, nella forma della lingua")
-    void aWeekdayCarriesItsDate() {
-        assertThat(language.instructionFor(SupportedLanguage.ITALIAN))
-                .contains("whenever you name a day of the week, write its date beside it")
-                .contains("\"lunedì 12/10\"").contains("never work one out");
-        assertThat(language.instructionFor(SupportedLanguage.ENGLISH)).contains("\"Monday 12/10\"");
+    @DisplayName("le risposte copiano la data e il server la dice a parole; i testi salvati giorno e mese in lettere")
+    void theDaysAreWords() {
+        assertThat(language.answerInstructionFor(SupportedLanguage.ITALIAN)).contains("Italian")
+                .contains("write its date copied from this prompt").contains("Never the weekday")
+                .contains("\"scorso\" or \"prossimo\"").contains("\"del\", \"dal\", \"al\" or \"il\"")
+                .contains("\"martedì scorso\", \"giovedì prossimo\", \"mercoledì 12 dicembre\"")
+                .doesNotContain("12/10");
+        assertThat(language.answerInstructionFor(SupportedLanguage.ENGLISH)).contains("\"last Tuesday\"");
+        assertThat(language.instructionFor(SupportedLanguage.ITALIAN)).contains("\"12 ottobre\"")
+                .contains("never in numbers").contains("never as \"yesterday\"").doesNotContain("THE DAYS");
     }
 
     @Test

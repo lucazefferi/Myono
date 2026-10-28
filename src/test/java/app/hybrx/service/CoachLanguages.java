@@ -37,6 +37,7 @@ final class CoachLanguages {
         // a system prompt is the four letters "null" sent to the provider.
         when(stub.instructionFor(any(UUID.class))).thenReturn("");
         when(stub.instructionFor(any(SupportedLanguage.class))).thenReturn("");
+        when(stub.answerInstructionFor(any(SupportedLanguage.class))).thenReturn("");
         return stub;
     }
 }

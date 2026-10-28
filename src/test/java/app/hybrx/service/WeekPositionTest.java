@@ -55,22 +55,22 @@ class WeekPositionTest {
     }
 
     /**
-     * La regola dei giorni (05/10): un giorno si scrive con la data accanto, e la data la scrive Java. Fino
-     * alla domenica della settimana dopo, dove arrivano le proposte del coach: «giovedì prossimo» non è più
-     * un conto del modello.
+     * La regola dei giorni (05/10, rifatta il 28/10): un giorno si scrive con la sua data, copiata da qui, e le parole
+     * («giovedì prossimo») le scrive il server. Fino alla domenica della settimana dopo, dove arrivano le proposte del
+     * coach; la data intera, che il server riconosce sempre.
      */
     @Test
     @DisplayName("i giorni da oggi alla domenica dopo, ognuno con la sua data da copiare")
     void theDaysCarryTheirDates() {
         // Lunedì 5 ottobre 2026: quattordici giorni, fino a domenica 18.
         String monday = positionAt(LocalDate.of(2026, 10, 5), LocalTime.of(9, 0));
-        assertThat(monday).contains("THE DAYS, to copy whenever you name one: Mon 05/10 (today), Tue 06/10,")
-                .contains("Thu 15/10").contains("Sun 18/10.\n");
-        assertThat(monday).doesNotContain("Mon 19/10");
+        assertThat(monday).contains("THE DAYS: Mon 2026-10-05 (today), Tue 2026-10-06,")
+                .contains("Thu 2026-10-15").contains("Sun 2026-10-18.\n");
+        assertThat(monday).doesNotContain("Mon 2026-10-19");
 
         // Di domenica la settimana dopo è tutta lì: otto giorni, e il cambio di mese.
         String sunday = positionAt(LocalDate.of(2026, 10, 25), LocalTime.of(20, 0));
-        assertThat(sunday).contains("Sun 25/10 (today), Mon 26/10,").contains("Sun 01/11.\n");
+        assertThat(sunday).contains("Sun 2026-10-25 (today), Mon 2026-10-26,").contains("Sun 2026-11-01.\n");
     }
 
     @Test

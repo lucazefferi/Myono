@@ -71,7 +71,7 @@ class TheFoodCardAlwaysAnswersTest {
         SecondCheck check = new SecondCheck(coach, budget, policy, true);
         OneShotCoach oneShot = new OneShotCoach(coach, budget, mock(AiMetrics.class), new CoachReplyRenderer(),
                 CoachLanguages.englishSpeaker(), policy, check,
-                rewrite ? new SafeRewrite(coach, budget, policy, check) : SecondChecks.noRewrite());
+                rewrite ? new SafeRewrite(coach, budget, policy, check) : SecondChecks.noRewrite(), mock(AthleteClock.class));
         return oneShot.askForAdvice(ATHLETE, "box-nutrition", "You are Hybrx.\n", "Oggi: 350 kcal, 6 g di proteine.",
                 OneShotCoach.ErrorKeys.under("dashboard.comment"));
     }

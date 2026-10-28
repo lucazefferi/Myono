@@ -158,6 +158,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-22 (2) — Le osservazioni: una nota nuova prende il posto delle vecchie sullo stesso argomento, niente numeri del dolore, e lo stile di vita fra le abitudini
 - 2026-10-23 (13) — La riunione notturna delle note di prima è tolta: ha finito il suo lavoro
 - 2026-10-23 (2) — Una nota si propone chiusa solo per quello che l'atleta ha detto di lei: non per un'altra parte del corpo, non mentre migliora
+- 2026-10-28 (1) — Il coach dice i giorni a parole («martedì scorso», «giovedì prossimo», «mercoledì 12 dicembre»), mai in numeri: il modello copia la data e il server scrive le parole
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -30326,6 +30327,10 @@ centesimo di dollaro ogni mille messaggi.
 Non fatto: le altre superfici (la settimana proposta, la lettura di una seduta) non hanno la riga dei giorni. Hanno
 le date delle righe che scrivono, e la regola dice di copiare da lì.
 
+> **Superata il 2026-10-28 (1).** Niente più date in numeri accanto al giorno: il modello copia la data, e il server la
+> scrive a parole («martedì scorso», «giovedì prossimo», «mercoledì 12 dicembre»). Resta la riga dei giorni, con la data
+> intera.
+
 ## 2026-10-05 (27) — Un dolore detto alla chat adatta le sedute dei sette giorni dove la zona c'entra, con il perché su ogni riga
 
 Luca, con i mock: *«quando l'atleta dice che qualcosa gli fa male, il coach guarda le sedute dei prossimi giorni e
@@ -38148,3 +38153,43 @@ comando nuovo `ANewSessionIsASheetTest`, `AgendaGripSideTest`, `TheAgendaRowsTes
 (`TheAgendaWeekIsBrowsableTest.theCardFolds`, `TheSheetArrivesOpenWhereItWasAskedTest.theWeekFoldArrivesOpenWithItsPanel`,
 `StylesheetEscapeTest.theAgendaHintKeepsItsOwnRule`). Nel browser a 360: niente tagliato, «Programma una seduta» apre il
 foglio.
+
+## 2026-10-28 (1) — Il coach dice i giorni a parole («martedì scorso», «giovedì prossimo», «mercoledì 12 dicembre»), mai in numeri: il modello copia la data e il server scrive le parole
+
+**Cosa non andava.** Luca, il 28/10, con la carta «Hybrx dice» del mercoledì: *«Il trail del 26/10 e la Spinta del 27/10
+sono fatti; la corsa e la forza del 29/10, più la forza del 31/10…»*, sottolineato: *«Basta menzionare le date numeriche,
+deve dire martedì mercoledì giovedì ecc e se si riferisce a giorni della sett prima o dopo deve dire esempio martedì
+scorso, giovedì prossimo, per le date più lontane esempio mercoledì 12 dicembre ecc»*. Le date in numeri erano la regola
+del 05/10 (2026-10-05 (26): «lunedì 12/10»), che il modello applicava scrivendo solo la data.
+
+**Cosa si fa adesso.**
+
+- **Le parole le sceglie Java** (`DaysInWords.phrase`): oggi, ieri, domani; il giorno da solo in questa settimana
+  («giovedì»); «scorso» e «prossimo» per la settimana prima e quella dopo («martedì scorso», «domenica prossima»); per gli
+  altri il giorno con la data in lettere («mercoledì 12 dicembre»), e l'anno solo oltre sei mesi. La settimana va dal
+  lunedì alla domenica, come quella della home.
+- **Il modello copia la data e non scrive il giorno** (`AthleteLanguage.answerInstructionFor`, la riga della lingua delle
+  risposte): la data com'è scritta nel prompt, con «del», «dal», «al» o «il» davanti, mai il giorno della settimana, mai
+  «scorso» o «prossimo». Il giorno di una data e la settimana a cui appartiene sono un conto, e un conto del modello è
+  un giorno sbagliato una volta su tante. La riga dei giorni («THE DAYS») ha ora la data intera, 2026-10-29.
+- **Il server scrive le parole** (`DaysInWords.inWords`), su ogni risposta all'atleta: le carte della home, il riepilogo
+  e i commenti di una seduta (`OneShotCoach`) e la chat (`ChatService`), dopo i controlli e prima di salvare. «Il trail
+  del 26/10» diventa «il trail di lunedì», «dal 20/10 al 25/10» «da martedì scorso a domenica scorsa»: la preposizione
+  perde l'articolo, perché «il lunedì» vuol dire ogni lunedì. In chat si salva così: «ieri» è vero il giorno in cui la
+  risposta è scritta, accanto alla sua ora.
+- **I testi che si salvano e si rileggono altri giorni** - le note, i riassunti della chat, le letture delle foto -
+  scrivono la data con il giorno e il mese in lettere («12 ottobre»), mai in numeri e mai «ieri»
+  (`AthleteLanguage.instructionFor`): una nota con «giovedì prossimo» è vera una settimana sola.
+- **La regola entra nell'impronta dei commenti della home** (`AthleteLanguage.SPOKEN_DAYS`): le carte scritte con le
+  date in numeri si riscrivono alla prossima visita.
+
+**Cosa non si fa, apposta.**
+
+- **Un «8/10» o un «10/12» senza niente davanti restano come sono**: sono un voto o un intervallo di ripetizioni. Il
+  server riscrive una data in numeri solo con una preposizione davanti («del», «dal», «al», «nel», «il», «entro il»,
+  «fino al») o con il giorno della settimana accanto, e la data intera (2026-10-26) sempre.
+- **Le risposte già salvate restano come sono**: la chat di ieri ha le sue date di ieri.
+
+Prove: `DaysInWordsTest` (le parole dei giorni, la frase della cattura riscritta, i numeri che non sono date),
+`TheCoachSaysTheDaysTest` (un modello finto risponde con le date in numeri e l'atleta legge i giorni; vista rossa
+senza la riscrittura), `AthleteLanguageTest.theDaysAreWords`, `WeekPositionTest`, `ThePromptDecidesItsOwnGenerationTest`.
