@@ -38305,7 +38305,11 @@ con sei file e nessuna regola li usava piu'.
 **Cosa non si fa, apposta.**
 
 - **Il maiuscolo resta com'e'**: chiesto e poi ritirato nello stesso messaggio («per ora non toccare maiuscolo o
-  minuscolo»).
+  minuscolo»). Con un'eccezione chiesta dopo, lo stesso giorno, con la cattura della home: *«Anche registra un pasto in
+  minuscolo, mantieni grassetto per i bottoni interagibili»*. «Registra un pasto» ha la voce della domanda accanto,
+  minuscolo, 15 punti e 600, invece del maiuscolo spaziato dei sommari a 12,5
+  (`TheTwoFoodActionsAreOneSizeTest.theMealIsWrittenLikeTheQuestion`, vista rossa sul foglio di prima). I bottoni restano
+  al 600, il grassetto della casa.
 - **La cartolina da condividere non cambia**: e' un'immagine disegnata su canvas da un riferimento approvato, con i suoi
   caratteri (Poppins in tre pesi, Inter Tight, Knewave, Kanit) e il bagliore dei numeri sfumati. Se vale anche li', e'
   una domanda per Luca.

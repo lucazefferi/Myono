@@ -54,4 +54,22 @@ class TheTwoFoodActionsAreOneSizeTest {
                 .contains("--ink: var(--bg);").contains("--accent-text: var(--bg);").contains("color: var(--bg);");
         assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("font-weight: 600;");
     }
+
+    /**
+     * Luca, 28/10, con la cattura della home cerchiata: <i>«Anche registra un pasto in minuscolo, mantieni grassetto per i
+     * bottoni interagibili»</i>. «REGISTRA UN PASTO» era nel maiuscolo spaziato dei sommari, accanto a «Come sto andando
+     * finora?» scritta come si scrive: due bottoni affiancati con due voci diverse. Ora la stessa: minuscolo, 15 punti, il
+     * grassetto della casa (600).
+     */
+    @Test
+    @DisplayName("«Registra un pasto» e' scritta come la domanda accanto: minuscolo, 15 punti, in grassetto")
+    void theMealIsWrittenLikeTheQuestion() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
+
+        assertThat(rule(css, ".nutrition-actions > .meal-log > summary"))
+                .contains("text-transform: none;").contains("letter-spacing: 0;")
+                .contains("font-size: 15px;").contains("font-weight: 600;");
+        assertThat(rule(css, ".nutrition-actions .nutrition-ask .box-ask-title"))
+                .contains("font-size: 15px;").contains("font-weight: 600;");
+    }
 }

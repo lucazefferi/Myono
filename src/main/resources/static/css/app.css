@@ -17293,11 +17293,14 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   gap: 10px;
   min-height: var(--azione-cibo);
   padding: 12px 0;
-  font-size: 12.5px;
-  /* In grassetto (Luca, 14/10: «Testo "+ registra un pasto" in grassetto»): sul pieno dell'accento il condensato sottile
-     si leggeva meno della domanda accanto, che e' a 700. */
+  /* Scritta come la domanda accanto, minuscolo, 15 punti e in grassetto (Luca, 28/10: «Anche registra un pasto in
+     minuscolo, mantieni grassetto per i bottoni interagibili»; il grassetto dal 14/10). Era il maiuscolo spaziato dei
+     sommari a 12,5: due bottoni affiancati con due voci diverse. */
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 1.1px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--on-accent);
 }
 /* Aperta o chiusa la testata e' la stessa: stesso rientro, stesso passo, la scritta ferma dov'era (Luca, 29/09, con lo
