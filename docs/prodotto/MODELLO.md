@@ -653,6 +653,14 @@ più pesante della seduta più recente prima di questa, e la differenza con oggi
 TIME (28/09): heaviest 60 kg; today's heaviest 62.5 kg (+2.5 kg)». Una query per seduta.
 `docs/DECISIONI.md` 2026-10-03 (27).
 
+**Il riepilogo della seduta vede il cibo di oggi e di ieri (29/10).** Il blocco EATING (`EatingFigures`): il
+mangiato di oggi fin qui con gli obiettivi, e il totale di ieri, dal monitor del cibo e con il giorno del cibo (dalle 04:00
+alle 04:00); un giorno senza niente scritto si dice «nothing logged». La regola che lo accompagna: sono i suoi numeri,
+non dire mai che mancano; niente scritto non vuol dire niente mangiato; e se il cibo non aggiunge niente alla seduta, se ne
+tace. Prima diceva «non ho i dati sull'alimentazione», con il monitor pieno: aveva fra le note l'abitudine delle proteine e
+nessun numero. Solo il riepilogo: il commento a un esercizio o a un blocco non lo riceve. `docs/DECISIONI.md` 2026-10-29
+(1).
+
 **Cosa vede chi scrive un piano o una scheda (03/10).** Il ritratto completo (`AthletePortrait`, lo
 stesso per la settimana, il blocco e le schede): profilo e obiettivi, abitudini e note, infortuni
 aperti e guariti da meno di dodici settimane, date segnate, le ultime due settimane di sedute, otto

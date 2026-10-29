@@ -57,7 +57,7 @@ class GymCoachServiceTest {
         service = new GymCoachService(
                 new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker(), new CoachTopicPolicy(), SecondChecks.off(), SecondChecks.noRewrite(), mock(AthleteClock.class)),
                 new GymCoachPrompt(), users, new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), mock(AthleteClock.class),
-                new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class));
+                new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class), mock(EatingFigures.class));
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null,

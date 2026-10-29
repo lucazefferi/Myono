@@ -125,7 +125,7 @@ class EveryCoachKnowsTheInjuriesTest {
         when(clock.today(athlete)).thenReturn(TODAY);
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
-                new OpenInjuries(history, org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock, new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class));
+                new OpenInjuries(history, org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock, new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class), mock(EatingFigures.class));
         coach.exerciseFeedback(athlete, "EXERCISE: Affondi in camminata, 3x12");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);

@@ -159,6 +159,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (13) — La riunione notturna delle note di prima è tolta: ha finito il suo lavoro
 - 2026-10-23 (2) — Una nota si propone chiusa solo per quello che l'atleta ha detto di lei: non per un'altra parte del corpo, non mentre migliora
 - 2026-10-28 (1) — Il coach dice i giorni a parole («martedì scorso», «giovedì prossimo», «mercoledì 12 dicembre»), mai in numeri: il modello copia la data e il server scrive le parole
+- 2026-10-29 (1) — Il riepilogo della seduta riceve i numeri del cibo di oggi e di ieri, e non dice più che gli mancano
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -38331,3 +38332,32 @@ Prove: `NoGlowTest` e `TwoWeightsPerFontTest`, viste rosse sui fogli di prima; `
 `ReadinessSparkTest`, il bagliore di `DashboardShapeTest` e la corsa dell'anello di `BrandLookTest`; spostate sui valori di
 adesso le prove che chiedevano un 700 o un velo (`TheGoalsPageTest`, `DominoTileStyleTest`, `TheTrackerHeadTest` e altre
 quattro).
+
+## 2026-10-29 (1) — Il riepilogo della seduta riceve i numeri del cibo di oggi e di ieri, e non dice più che gli mancano
+
+Luca, 28/10, con la cattura del riepilogo di una seduta di palestra: *«Perché dice che non ha i dati di alimentazione? Il
+monitor nutrizionale c'è»*.
+
+**Prima.** Il riepilogo (`GymCoachService.sessionSummary`) riceveva la seduta, gli infortuni aperti e le note. Fra le note
+c'era l'abitudine «Nei giorni in cui registra i pasti resta spesso sotto il proprio obiettivo di proteine», e nessun numero
+del monitor: il modello parlava di cibo e diceva, correttamente, di non avere i dati. I numeri del cibo vivevano solo nel
+riquadro del cibo della home (`DashboardCommentService`, un metodo privato), cioè in una superficie sola. Delle due strade
+proposte - A, il riepilogo tace sul cibo senza numeri; B, gli si danno i numeri - Luca il 29/10: *«Riepilogo cibo b»*.
+
+**Adesso.** Un blocco suo, `EatingFigures`, come `OpenInjuries` e `AthleteNotes`: il mangiato di oggi fin qui con gli
+obiettivi, il totale di ieri, il giorno del cibo dalle 04:00 alle 04:00, e la regola: sono i suoi numeri, non dire mai che
+mancano; niente scritto non è niente mangiato, non rimproverare; se il cibo non aggiunge niente, se ne tace. Lo riceve il
+solo riepilogo della seduta. Due letture brevi (`NutritionService.today` e `recentDays`), dopo la fotografia della seduta.
+
+**Cosa non si fa, apposta.**
+
+- **Il commento a un esercizio o a un blocco non lo riceve**: parla di un esercizio, e i numeri del giorno sarebbero token
+  pagati per niente.
+- **Il riquadro del cibo della home tiene le sue frasi**: le stesse cifre con un'altra istruzione (dire dove si è rispetto
+  agli obiettivi e cosa resta del giorno). Passarlo a `EatingFigures` cambierebbe la sua impronta e riscriverebbe i
+  riquadri di tutti: si fa quando quel prompt si tocca per un'altra ragione.
+- **«Oggi» è il giorno di quando si chiede**, non quello della seduta: il riepilogo si chiede alla fine della seduta, e il
+  blocco lo dice con le parole «today» e «yesterday».
+
+Prove: `TheSessionSummaryKnowsWhatWasEatenTest` (i numeri di oggi e di ieri e la regola nel riepilogo, il giorno vuoto detto,
+niente cibo nel commento di un esercizio), vista rossa sul servizio che non li mandava.

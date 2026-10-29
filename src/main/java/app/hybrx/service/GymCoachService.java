@@ -42,6 +42,8 @@ public class GymCoachService {
     private final AthleteNotes notes;
     /** I carichi delle sedute passate sulla stessa scheda: la volta prima di ogni esercizio (03/10). */
     private final WorkoutSessionRepository sessions;
+    /** Quello che ha mangiato oggi e ieri, per il riepilogo della seduta (29/10). */
+    private final EatingFigures eating;
 
     /**
      * Quante righe (esercizio, seduta) si leggono per trovare la volta prima: dodici sedute a dieci
@@ -50,7 +52,8 @@ public class GymCoachService {
     static final int LAST_TIME_ROWS = 120;
 
     public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
-            OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, WorkoutSessionRepository sessions) {
+            OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, WorkoutSessionRepository sessions,
+            EatingFigures eating) {
         this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
@@ -58,6 +61,7 @@ public class GymCoachService {
         this.clock = clock;
         this.notes = notes;
         this.sessions = sessions;
+        this.eating = eating;
     }
 
     /**
@@ -114,9 +118,16 @@ public class GymCoachService {
         return prompt.blockContext(block, lastValue, lastWhen, clock.zoneOf(session.getUserId()));
     }
 
-    /** Executes a previously snapshotted session request, with no JPA entity kept alive. */
+    /**
+     * Executes a previously snapshotted session request, with no JPA entity kept alive, and with what the athlete ate
+     * today and yesterday: il riepilogo diceva di non avere i dati dell'alimentazione, con il monitor pieno (Luca, 28/10;
+     * vedi {@link EatingFigures}). Letti qui, dopo la transazione della fotografia: sono due letture brevi, ognuna con
+     * la sua.
+     */
     public GymCoachReply sessionSummary(UUID userId, String context) {
-        return ask(userId, "gym-summary", context);
+        StringBuilder withEating = new StringBuilder(context);
+        eating.appendTo(withEating, userId);
+        return ask(userId, "gym-summary", withEating.toString());
     }
 
     /** Pure snapshot used inside a short transaction before an exercise AI call, with its last time. */
