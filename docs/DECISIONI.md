@@ -38295,6 +38295,12 @@ con sei file e nessuna regola li usava piu'.
   `--button-extra` (ci restano un anello netto da un pixel e l'ombra nera del microfono). Restano le ombre nere del rilievo
   (la tessera) e gli anelli netti senza sfocatura, come la scelta di una disciplina. `NoGlowTest` rifiuta un'ombra colorata
   e sfocata in ogni foglio, e prova il suo riconoscitore su ogni grafia.
+  **Corretto il 29/10: le luci delle carte tornano.** Il velo dell'accento dall'angolo in alto a sinistra di `.card`, delle
+  carte della settimana, della carta di una disciplina scelta, della testata del cibo e del piano in evidenza sulla vetrina
+  era uscito insieme agli aloni; Luca: *«Le luci delle card e le ombre rimettile come erano»*. Sono la luce della tessera,
+  non un alone, e sono di nuovo come prima del 28/10 (`DominoTileStyleTest`, `TheGoalsPageTest`). Le ombre delle carte non
+  erano cambiate: quelle tolte erano solo ombre colorate e sfocate. Restano fuori l'alone dietro al record e le due luci
+  della vetrina (dietro al telefono e all'eroe), che non sono carte.
 - **L'anello della condizione**: l'arco sfuma dall'accento al dettaglio con due fermate sole, e il solco e' neutro.
   Restano il disegno in due secondi e mezzo, il colpo e la scintilla, che sono movimento e non luce; vanno via le quattro
   fermate in oklch con i gettoni `--ring-1…4` (in mezzo passava un viola che non era nessuno dei due colori), l'alone e il

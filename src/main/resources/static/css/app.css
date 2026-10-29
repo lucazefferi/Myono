@@ -956,9 +956,12 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: var(--passo-carta, 16px);
   padding: 20px 18px;
   border-radius: var(--r);
-  /* Metallo piatto: contorno neutro sulle card esterne, e il rilievo/ombra della card verso il basso a destra. Il
-     bagliore dell'accento nell'angolo alto a sinistra e' andato via il 28/10 con tutti gli aloni. */
-  background: var(--metal-face);
+  /* Metallo piatto: contorno neutro sulle card esterne. La luce dell'accento nell'angolo alto a sinistra, mentre il
+     rilievo/ombra della card resta verso il basso a destra. Tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca: «Le
+     luci delle card e le ombre rimettile come erano»): e' la luce della tessera, non un alone. */
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
   border: 1px solid var(--line);
   border-width: 1px;
   /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
@@ -8350,12 +8353,16 @@ input, select, textarea { color-scheme: inherit; }
   overflow: hidden;
 }
 .discipline-rows > .discipline:last-child { border-bottom: 1px solid var(--line-soft); }
-/* Scelta, la carta prende il filo dell'accento e un anello velato fuori; il filo resta quello di tutte. Il bagliore in alto a
-   sinistra (25/10) e' andato via il 28/10 con tutti gli aloni (Luca: «elimina tutti gli effetti glow dall'app»). */
+/* Scelta, la carta prende la luce dell'accento in alto a sinistra, dove sta l'icona - la ricetta di .card - e il filo
+   resta quello di tutte (25/10, Luca: «Le card devono avere il bagliore in alto a sinistra dove c'è l'icona e togli il
+   bordo verde esterno»; era il bordo dell'accento, raddoppiato da un anello dentro). Tolta il 28/10 e rimessa il 29/10. */
 .discipline-rows > .discipline:has(.discipline-pick input:checked) {
   /* E il bordo torna, da un pixel come quello delle carte di «Scegli la scheda» (25/10, «Rimetti il bordo alla card, stesso
      spessore del bordo che c'e' sulle card delle schede»): era il doppio, il bordo e un anello dentro. */
   border-color: var(--accent);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), 0 0 0 3px var(--accent-soft);
 }
 .discipline-rows .discipline-pick {
@@ -8805,7 +8812,9 @@ input, select, textarea { color-scheme: inherit; }
   padding-inline: 18px;
   border: 1px solid var(--line);
   border-radius: var(--r);
-  background: var(--metal-face);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 .week-plan-toggle:focus-visible + .week-plan-day {
@@ -17311,6 +17320,12 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    (bordo a sinistra e titolo con margine negativo) a spostarla: qui la tessera ha il suo filo e non ne vuole un secondo. */
 .nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }
 .nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }
+/* Il velo dell'accento sulla testata, dall'angolo in alto a sinistra, come il mock. */
+.nutrition-today > .nutrition-head {
+  background:
+    radial-gradient(120% 150% at 0 0, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    color-mix(in srgb, var(--surface-2) 80%, transparent);
+}
 /* «Come sto andando finora?»: nel mock e' una tessera - la stella, la domanda in grosso, sotto il costo in piccolo -
    e la tessera intera e' il bottone. Sopra alla faccia di metallo dei bottoni (i due antenati vincono su `button[class]`):
    e' una tessera del bento, come quella accanto. */

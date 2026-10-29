@@ -798,13 +798,16 @@ p.lp-signout {
 
    Era gia' segnato - bordo dell'accento e un'etichetta - e sulla fila si leggeva come il gemello del
    gratuito con una riga di colore in piu'. Adesso e' piu' grande degli altri, ha un filo che respira
-   e l'etichetta che si sente (l'alone e il velo dell'accento sul fondo sono andati via il 28/10).
+   e l'etichetta che si sente. Il velo dell'accento sul fondo e' la luce della carta, e resta; l'alone che respirava
+   e' andato via il 28/10.
 
    Il rialzo e' scale e non un'altezza diversa: la fila resta una griglia di celle uguali, quindi
    nessuno degli altri si sposta, e su telefono - dove le schede si impilano - lo tolgo, perche' li'
    una scheda piu' larga delle altre esce dalla colonna invece di emergere. */
 .lp-plan--featured {
   background:
+    radial-gradient(120% 80% at 50% 0%,
+                    color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
     linear-gradient(180deg, var(--surface), var(--surface-2));
 }
 @media (min-width: 720px) {

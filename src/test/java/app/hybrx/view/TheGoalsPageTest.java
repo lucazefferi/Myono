@@ -166,17 +166,17 @@ class TheGoalsPageTest {
         assertThat(chosen).contains("data-none=\"Nessuno scelto\"");
     }
 
-    /** La carta scelta ha il filo dell'accento, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */
+    /** La carta scelta ha il bagliore in alto a sinistra, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */
     @Test
-    @DisplayName("scelta, la carta ha il filo dell'accento e l'anello fuori, senza bagliore; spenta, i campi non si vedono")
+    @DisplayName("scelta, la carta ha il bagliore in alto a sinistra e nessun bordo nell'accento; spenta, i campi non si vedono")
     void theChosenCardIsAccented() throws java.io.IOException {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        // Il bagliore in alto a sinistra del 25/10 («Le card devono avere il bagliore in alto a sinistra dove c'è l'icona»)
-        // e' andato via il 28/10 con tutti gli aloni («elimina tutti gli effetti glow dall'app»).
+        // Il bagliore in alto a sinistra e nessun bordo dell'accento (25/10: «Le card devono avere il bagliore in alto a
+        // sinistra dove c'è l'icona e togli il bordo verde esterno»).
         String chosen = css.substring(css.indexOf(".discipline-rows > .discipline:has(.discipline-pick input:checked) {"));
         chosen = chosen.substring(0, chosen.indexOf('}'));
-        assertThat(chosen).doesNotContain("radial-gradient")
+        assertThat(chosen).contains("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent)")
                 .contains("border-color: var(--accent);").as("un pixel e l'alone fuori, come le carte delle schede (mock A): niente anello dentro")
                 .contains("0 0 0 3px var(--accent-soft)").doesNotContain("inset");
         assertThat(css)

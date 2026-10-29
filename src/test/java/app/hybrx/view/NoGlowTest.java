@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
  * <p>Luca, 28/10: <i>«elimina tutti gli effetti glow dall'app»</i>. Erano una quarantina: i tre gettoni
  * {@code --glow-accent*} sui bottoni pieni, i punti accesi, le barre delle zone, il microfono che ascolta, le
  * fasce della giornata, l'anello della condizione con due {@code drop-shadow} e un arco che pulsava di luce. Restano
- * le ombre nere del rilievo (la tessera) e gli anelli netti, senza sfocatura ({@code 0 0 0 1px}).
+ * le ombre nere del rilievo (la tessera) e gli anelli netti, senza sfocatura ({@code 0 0 0 1px}). E la luce delle carte, il
+ * velo dell'accento dall'angolo in alto a sinistra sulla faccia: tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca:
+ * <i>«Le luci delle card e le ombre rimettile come erano»</i>). E' un fondo, non un'ombra, e questa prova non la guarda.
  *
  * <p>Una scansione del sorgente, perche' il fatto e' del sorgente - una forma di valore che non deve esserci - e
  * senza commenti, che sono il posto dove la parola deve comparire per dire perche' manca.
