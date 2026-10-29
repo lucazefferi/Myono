@@ -204,16 +204,16 @@ public class AdaptedWeekService {
         return new AdaptedWeek.Change(k, op, from, to, look, title, why);
     }
 
-    /** Perché lascia il suo giorno: il riposo, un giorno in cui non si allena mai, il tempo, o le altre sedute. */
+    /**
+     * Perché lascia il suo giorno: il riposo, il tempo, o le altre sedute. Un giorno in cui non si allena mai è un riposo
+     * degli orari dal 29/10, e lo dice la prima frase.
+     */
     private String leaving(WeekRearranger.Session session, WeekRearrangementService.ForTheWeek week, Locale locale) {
         LocalDate day = session.day();
         Integer room = week.days().minutesOn(day);
         String name = capitalized(dayName(day, locale), locale);
         if (room != null && room == 0) {
             return word("adapted.why.rest", locale, name);
-        }
-        if (week.habits().never().contains(day.getDayOfWeek())) {
-            return word("adapted.why.never", locale, name);
         }
         if (room != null && session.minutes() != null && session.minutes() > room) {
             return word("adapted.why.short", locale, name, DayAvailability.longLabel(room),

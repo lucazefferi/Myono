@@ -2374,8 +2374,8 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   all'apertura dell'app; i minuti per giorno dai sette giorni di «Stile di vita e orari», che sostituiscono la griglia (mock
   approvato: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana copiata, e non confermata vale come copiata);
   la condizione che considera sempre anche sonno, check-up, andamento dei passi e macro assunti (fase B0, **fatta il 29/10**); i
-  sette giorni (fase A, **fatta il 29/10**, V180: le tabelle della griglia di prima si tolgono nel rilascio dopo, con il via di
-  Luca perché tolgono dati, `OPERAZIONI.md`); la
+  sette giorni (fase A, **fatta il 29/10**, V180; le tabelle della griglia di prima tolte con la V181, e i giorni fissi di
+  `/planned` passati negli orari con la V182, tutti e due il 29/10 con il via di Luca); la
   settimana che si riconcilia sempre con i piani a lungo termine, e quando non può lo dice e propone soluzioni (fase B2: **la prima
   parte fatta il 29/10**, il piano messo nei giorni degli orari con «Va bene così»; restano il volume come obiettivo e il conflitto
   con le quattro soluzioni). Le fasi
@@ -3236,6 +3236,38 @@ per i pesi), e le catture di ogni pagina, perche' 12 che diventa 8 o 16 sposta t
 
 **Se non si fa.** L'app funziona com'e'; le distanze restano quelle di oggi, diverse da carta a carta di qualche pixel.
 
+## 48. La scheda palestra in esecuzione: il carico consigliato, i dolori, e il coach che non vede le serie — *in lista (29/10)*
+
+Segnalate da Luca il 29/10 durante una seduta vera («Metabolico», eseguita in app), con le catture. Luca, lo stesso giorno:
+*«Tutte le correzioni riguardo la scheda palestra salvale in da fare, prima finiamo adattivita che è l'importante ora»*.
+
+1. **Il carico consigliato su un esercizio mai fatto.** «Leg curl sdraiato BFR», messo «al posto di femorali alla macchina»
+   con «Sostituisci per oggi», e la carta diceva *«Il coach consiglia di salire di 2,5 kg qui, dalle tue volte precedenti»*.
+   Luca: *«Esercizio nuovo sostituito, mai fatto prima non ha senso che mi consigli di alzare carico»*. Un esercizio senza
+   sedute sue non ha «volte precedenti»: niente proposta di salire.
+2. **Il passo del carico dallo storico dell'atleta.** Luca: *«I consigli di alzare carico devono basarsi sullo storico (se
+   utente è salito in media ogni 3 sedute, alla terza col carico nuovo consiglia di salire di una percentuale simile agli
+   incrementi precedenti)»*. Cioè: ogni quante sedute l'atleta sale su quell'esercizio, e di quanto in percentuale; la
+   proposta arriva quando tocca, e della misura che l'atleta usa, non un passo fisso.
+3. **Il carico consigliato con un dolore aperto.** Spalla destra segnata a 2/10 in chat, fastidio *«durante le croci
+   soprattutto al cavo basso»*, e la carta delle croci al cavo basso consigliava *«di salire di 1 kg»*. Luca: *«Sa che mi fa
+   male eppure mi consiglia di aumentare il carico sulle croci? [...] Il coach palestra deve SEMPRE interfacciarsi con note,
+   dolori e carichi dell'utente, e agire con logica non così a caso»*. Un esercizio che carica una zona con un dolore aperto
+   (`PainAdaptation.loadedBy`, `GymPain`) non propone di salire; e le note che nominano l'esercizio contano anche loro.
+4. **Il riepilogo della seduta dice di non avere serie e carichi.** Alla domanda *«Come è andato il mio allenamento
+   "Metabolico" oggi?»* la chat ha risposto *«hai completato 30 serie su 37 [...] Non ho carichi, ripetizioni effettive o una
+   valutazione dello sforzo»*. Luca: *«Invece le ha eccome le serie e i carichi, le ho eseguita in app apposta! Analizza e trova
+   la causa»*. La causa va trovata: cosa riceve il modello di una seduta eseguita con «Esegui» (le serie del tracker, i carichi,
+   le ripetute fatte), e perché qui non arrivava.
+5. **L'icona di «Hybrx sta scrivendo…» a volte sbiadita** (fuori dalla scheda, nella chat): Luca, con la cattura, *«A volte
+   l'icona appare sbiadita, deve sempre apparire brillante come il resto due colori»*.
+
+**Perché non adesso.** Deciso da Luca il 29/10: prima si finisce la settimana adattiva (§26).
+
+**Se non si fa.** La carta del carico continua a proporre di salire dove non ha senso - su un esercizio mai fatto, su una zona
+che fa male - e il coach risponde su una seduta come se non ne sapesse i numeri: è il genere di consiglio che fa smettere di
+fidarsi di tutti gli altri.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3268,6 +3300,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10, il 5 il 15/10 (con l'app nuova); il lotto 3, Hyrox, è il prossimo |
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
+| **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

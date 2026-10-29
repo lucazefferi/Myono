@@ -1128,13 +1128,34 @@ Poche righe, una tabella temporanea che se ne va al commit. Cosa è arrivato, in
       SELECT count(DISTINCT user_id) AS atleti, count(*) AS settimane FROM athlete_weeks;
       SELECT count(*) AS griglie_di_prima FROM athlete_lifestyle WHERE position('A' IN typical_grid) > 0;
 
-**Da fare nel rilascio dopo**: `athlete_lifestyle` e `athlete_lifestyle_weeks` non le legge più nessuno, ma il codice di
-prima sì, durante il minuto del rilascio; si tolgono con una migrazione loro quando questo è `SUCCESS` - e lo decide Luca,
-perché toglie dati (le fasce «lavoro» non sono passate nei sette giorni). Con loro le righe in `AccountResetTest`,
-`TheResetSaysWhatItErasesTest` ed `EveryStoredEnumFitsItsCheckIT.LITERALS`.
+**Fatto nel rilascio dopo**: `athlete_lifestyle` e `athlete_lifestyle_weeks` le toglie la V181, con il via di Luca del 29/10
+(sotto).
 
 **Annullare**: un'immagine di prima ignora le tabelle nuove e legge la griglia, che resta com'era alla V179; i giorni scritti
-intanto nella pagina nuova non li vede. Niente da fare su Railway.
+intanto nella pagina nuova non li vede. Niente da fare su Railway. Dopo la V181 le tabelle che un'immagine di prima della V180 leggeva
+non ci sono più: si torna indietro al più fino al rilascio della V180.
+
+**V181: le tabelle della griglia di prima se ne vanno** (29/10, DECISIONI 2026-10-29 (6); Luca: *«rimuovi vecchie tabelle degli
+orari»*). `DROP TABLE athlete_lifestyle_weeks` e `athlete_lifestyle`: il codice dalla V180 non le legge. **Toglie dati e non si
+torna indietro**: le fasce «lavoro» della griglia non sono passate nei sette giorni. Si guarda, prima, che il rilascio della V180
+sia `SUCCESS`: è lui che ha smesso di leggerle.
+
+**V182: i giorni in cui non ti alleni passano negli orari** (29/10, DECISIONI 2026-10-29 (7); Luca: *«unifica i giorni in cui non
+mi alleno»*). Per chi aveva scelto dei giorni in «Come organizzi la settimana» (`users.never_train_days`), quei giorni
+diventano «Non mi alleno» nei sette giorni da questa settimana in avanti; chi non aveva mai impostato gli orari riceve la sua
+prima settimana, da confermare, con quei giorni di riposo e gli altri a 600 minuti con tutti i momenti (nessun limite). Le
+settimane passate non si toccano. Provata su tre atleti finti in una transazione annullata (settimana di questo lunedì, mai
+impostata, copiata da una passata). Cosa è arrivato, in sola lettura:
+
+      SELECT count(*) AS con_giorni_fissi FROM users WHERE never_train_days BETWEEN 1 AND 126;
+      SELECT count(DISTINCT user_id) AS atleti, count(*) AS settimane FROM athlete_weeks;
+
+**Da fare nel rilascio dopo**: `users.never_train_days` (con il suo `CHECK`, V106) non la legge più nessuno, ma il codice di
+prima sì, durante il minuto del rilascio; si toglie con una migrazione sua quando questo è `SUCCESS`. Una scelta salvata dal
+codice di prima in quel minuto non passa negli orari.
+
+**Annullare**: un'immagine di prima rilegge la colonna, che resta com'era; i giorni scritti negli orari dalla V182 restano, e
+il riorganizzatore di prima li rispetta già come riposi. Niente da fare su Railway.
 
 ### 6.2 Uploaded files: no volume
 

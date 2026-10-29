@@ -168,9 +168,10 @@ La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni
   settimana?» e «Imposta la settimana»;
 - **dalla griglia di prima**: la migrazione porta ogni atleta che l'ha compilata ai sette giorni (le fasce «A» di un giorno
   fanno i minuti, al più 600, e i momenti dove cadono); un giorno senza fasce «A» è «Non mi alleno»;
-- **«Non mi alleno» e i giorni di `/planned`** («Come organizzi la settimana», i giorni in cui non ti alleni mai): per ora
-  restano due cose, una regola fissa e una scelta di settimana in settimana, e il riorganizzatore le rispetta tutte e due. Se
-  diventano una sola lo decide Luca (fatta la fase A, 29/10).
+- **«Non mi alleno» e i giorni di `/planned`** («Come organizzi la settimana», i giorni in cui non ti alleni mai): **una cosa
+  sola dal 29/10** (Luca: *«unifica i giorni in cui non mi alleno»*), «Non mi alleno questo giorno» negli orari; `/planned`
+  ci porta, e la V182 vi ha portato le scelte di prima (`docs/DECISIONI.md` 2026-10-29 (7)). La griglia di prima è uscita dal
+  database con la V181.
 
 Lo usano tutte le strade che propongono una settimana: la carta del mattino **e la chat** (`proposeWeekRearrangement`), così
 le due non si contraddicono. **Un atleta che non ha mai impostato la settimana non ha limiti** (non «zero minuti ovunque»), e

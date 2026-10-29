@@ -1945,6 +1945,13 @@ informativo senza vendor lock-in.
 > gara è nella piega «Modifica», in un modulo solo, con un «Salva» solo; «Elimina la gara» resta sotto, fuori dal modulo.
 > Prima la piega aveva un «Salva le modifiche» suo, sotto al salva del risultato.
 >
+> **[v4.302] (2026-10-29)** **I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari**,
+> settimana per settimana. «Come organizzi la settimana» in Attività programmate non ha più la scelta dei giorni fissi:
+> resta corsa e palestra, e una riga porta a «Stile di vita e orari». Chi li aveva scelti li ritrova negli orari da questa
+> settimana in avanti (V182); chi non aveva mai impostato gli orari trova la sua prima settimana da confermare, con quei
+> giorni di riposo e gli altri senza limite. La chat dice gli stessi giorni nel riepilogo di una proposta («niente di
+> martedì»). E la griglia degli orari di prima se ne va anche dal database (V181). `docs/DECISIONI.md`, 2026-10-29 (6) e (7).
+>
 > **[v4.301] (2026-10-29)** **Sotto la settimana degli orari, il piano a lungo termine messo nei suoi giorni**: «Il piano,
 > adattato ai tuoi orari», con le sedute del piano in alto in piccolo, la stessa settimana adattata sotto, e un collegamento per
 > ogni seduta spostata, con una tinta e un tratto suoi; il giorno lasciato e quello d'arrivo hanno il bordo della sua tinta, una
@@ -2182,7 +2189,7 @@ informativo senza vendor lock-in.
 > cambiamenti, applicati tutti o nessuno, e si torna indietro con `proposeUndoRearrangement`
 > (**[v4.130] (2026-10-06)** solo da oggi in avanti: un giorno passato non si riapre). Le
 > regole dell'atleta stanno nella pagina della settimana («Come organizzi la settimana»: corsa e
-> palestra separate, giorni in cui non si allena mai) e, se non le ha scelte, le ricava lo storico
+> palestra separate; i giorni in cui non si allena **[v4.302]** stanno negli orari) e, se non le ha scelte, le ricava lo storico
 > (`WeekHabits`). Ogni seduta porta il suo tipo (`planned_sessions.session_kind`, V106) quando la
 > scrive il programma; per le altre si ricava in lettura.
 > **[v4.102] (2026-10-04)** **Il coach cambia le sedute di questa settimana e della prossima**, non

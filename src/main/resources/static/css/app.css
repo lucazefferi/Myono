@@ -15354,6 +15354,11 @@ button.plan-create-remove-exercise.badge-delete {
 /* Le tre frasi su da dove viene la regola, in cima al foglio delle abitudini: sopra ai campi che la
    cambiano. */
 .agenda-habits-now { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+/* I giorni senza allenamento stanno negli orari dal 29/10: la riga che ci porta, sotto la scelta su corsa e palestra. */
+.agenda-habits-hours { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+/* Su una riga sua e alta 44: in mezzo alla frase a 360 il bersaglio era alto 20. */
+.agenda-habits-hours a { display: block; box-sizing: border-box; min-height: 44px; padding: 8px 0; line-height: 28px;
+  color: var(--accent-text); }
 
 /* ---------- lo storico, l'attivita' e l'importazione (taglio 5, mock 09, 12, 13 e 26, 26/09) ----------
 

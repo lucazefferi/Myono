@@ -92,9 +92,6 @@
                 <p class="agenda-habits-now">
                     <span th:text="#{'planned.habits.now.' + ${habitsApart}}">
                         Running and gym on different days, from your history.</span>
-                    <th:block th:if="${habitsNeverLabel != null and !#strings.isEmpty(habitsNeverLabel)}">
-                        <span th:text="#{planned.habits.nowNever(${habitsNeverLabel})}">Never on Monday.</span>
-                    </th:block>
                     <th:block th:if="${habitsOftenLabel != null and !#strings.isEmpty(habitsOftenLabel)}">
                         <span th:text="#{planned.habits.nowOften(${habitsOftenLabel})}">
                             You often skip Wednesday: nothing new is moved there.</span>
@@ -114,14 +111,12 @@
                             th:text="#{planned.habits.apart.together}">The same day is fine</option>
                 </select>
 
-                <fieldset class="programme-days-off">
-                    <legend th:text="#{planned.habits.never}">Days you never train</legend>
-                    <label th:each="d : ${habitDays}" class="programme-pill">
-                        <input type="checkbox" name="never" th:value="${d.id()}"
-                               th:checked="${habitsNever.contains(d.id())}">
-                        <span th:text="${d.label()}">Mon</span>
-                    </label>
-                </fieldset>
+                <!--/* I giorni in cui non ti alleni sono una cosa sola dal 29/10 (Luca: «unifica i giorni in cui non mi alleno»):
+                     «Non mi alleno questo giorno» negli orari, settimana per settimana. Qui c'era una scelta fissa accanto. */-->
+                <p class="agenda-habits-hours">
+                    <span th:text="#{planned.habits.never}">The days you do not train you choose in your hours.</span>
+                    <a th:href="@{/orari}" th:text="#{planned.habits.never.go}">Lifestyle and hours</a>
+                </p>
             </div>
 
             <div class="checkin-save-row">

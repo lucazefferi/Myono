@@ -458,6 +458,7 @@ public class PlannedSessionController {
      * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Il
      * coach riorganizza la settimana con queste regole ({@code WeekRearranger}); qui l'atleta le
      * vede e le cambia, e vede anche da dove vengono - «dal tuo storico» non è «l'hai scelto tu».
+     * I giorni in cui non si allena non sono più qui (29/10): stanno in «Stile di vita e orari», e il foglio ci porta.
      */
     private void weekHabits(java.util.UUID userId, Model model) {
         java.util.Locale locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
@@ -474,39 +475,23 @@ public class PlannedSessionController {
         model.addAttribute("habitsApart", apart);
         model.addAttribute("habitsStated", stated.separateRunAndGym() == null ? ""
                 : stated.separateRunAndGym() ? "apart" : "together");
-        model.addAttribute("habitsNever", stated.neverTrainDays().stream()
-                .map(java.time.DayOfWeek::name).toList());
-        model.addAttribute("habitsNeverLabel", stated.neverTrainDays().stream().sorted()
-                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
-                .collect(java.util.stream.Collectors.joining(", ")));
         model.addAttribute("habitsOftenLabel", learned.oftenSkipped().stream().sorted()
                 .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
                 .collect(java.util.stream.Collectors.joining(", ")));
-        model.addAttribute("habitDays", app.hybrx.dto.WeekdayChoice.week(locale));
     }
 
     /**
      * Salva come l'atleta organizza la settimana.
      *
      * <p>Tutto quello che arriva è controllato qui: un valore sconosciuto per la separazione vale
-     * «non l'ho detto», un giorno che non è un giorno si ignora. Sono impostazioni, non testo libero,
-     * e nessuna delle due arriva mai al modello come istruzione: il coach le legge come fatti.
+     * «non l'ho detto». È un'impostazione, non testo libero, e non arriva mai al modello come istruzione:
+     * il coach la legge come un fatto. I giorni in cui non si allena li sceglie negli orari dal 29/10.
      */
     @PostMapping("/planned/abitudini")
-    public String saveHabits(@RequestParam(required = false) String apart,
-            @RequestParam(name = "never", required = false) List<String> never,
-            RedirectAttributes redirect) {
+    public String saveHabits(@RequestParam(required = false) String apart, RedirectAttributes redirect) {
         Boolean separate = "apart".equals(apart) ? Boolean.TRUE
                 : "together".equals(apart) ? Boolean.FALSE : null;
-        java.util.Set<java.time.DayOfWeek> days = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
-        for (String raw : never == null ? List.<String>of() : never) {
-            try {
-                days.add(java.time.DayOfWeek.valueOf(raw));
-            } catch (IllegalArgumentException | NullPointerException notADay) {
-                // Ignorato: un giorno che non è un giorno non si salva e non si spiega.
-            }
-        }
-        users.updateWeekPreferences(currentUserProvider.get().id(), separate, days);
+        users.updateWeekPreferences(currentUserProvider.get().id(), separate);
         redirect.addFlashAttribute("successKey", "planned.habits.saved");
         return "redirect:" + agendaWhereItWas();
     }

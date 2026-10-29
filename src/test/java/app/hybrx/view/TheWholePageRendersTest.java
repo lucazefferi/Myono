@@ -148,22 +148,17 @@ class TheWholePageRendersTest {
             context.setVariable("plansInAgenda", 0L);
             context.setVariable("habitsApart", "learnedApart");
             context.setVariable("habitsStated", "");
-            context.setVariable("habitsNever", List.of("MONDAY"));
-            context.setVariable("habitsNeverLabel", "lunedì");
             context.setVariable("habitsOftenLabel", "mercoledì");
-            context.setVariable("habitDays", app.hybrx.dto.WeekdayChoice.week(Locale.ITALIAN));
         });
 
         assertThat(main.trim()).endsWith("</main>");
         int sheet = main.indexOf("id=\"week-habits\"");
         String foglio = main.substring(sheet, main.indexOf("</dialog>", sheet));
         assertThat(foglio).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
-                .contains("Mai di lunedì.")
                 .contains("Salti spesso di mercoledì");
-        assertThat(main).as("lunedì nasce spuntato")
-                .containsPattern("value=\"MONDAY\"\\s+checked");
-        assertThat(main).as("martedì no")
-                .doesNotContainPattern("value=\"TUESDAY\"\\s+checked");
+        assertThat(foglio).as("i giorni senza allenamento si scelgono negli orari, una cosa sola dal 29/10")
+                .contains("href=\"/orari\"").contains("Non mi alleno questo giorno")
+                .doesNotContain("name=\"never\"");
     }
 
     /**

@@ -237,14 +237,13 @@ public class CoachOperations {
         } else {
             habits.put("runAndGym", "not known: better on different days");
         }
-        habits.put("neverTrainOn", stated.neverTrainDays().stream().sorted()
-                .map(day -> day.name().toLowerCase(Locale.ROOT)).toList());
         if (!learned.oftenSkipped().isEmpty()) {
             habits.put("oftenSkipped", learned.oftenSkipped().stream().sorted()
                     .map(day -> day.name().toLowerCase(Locale.ROOT)).toList());
+            // I giorni senza allenamento stanno negli orari dal 29/10, settimana per settimana: li legge già LifestyleHours.
             habits.put("offerThem", "They missed at least 3 of the last 6 sessions on those days."
-                    + " Offer, once, to mark them as days they never train, on the Scheduled page"
-                    + " (suggestSections SCHEDULED) - and do not plan anything new on them.");
+                    + " Offer, once, to mark them as rest days in their hours, on the Lifestyle and hours page"
+                    + " (suggestSections HOURS) - and do not plan anything new on them.");
         }
         habits.put("toRearrange", "to move a session onto a day that already has one, or when they"
                 + " cannot train on a day, use proposeWeekRearrangement: it rearranges the rest of"

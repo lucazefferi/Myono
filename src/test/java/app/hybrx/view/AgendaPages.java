@@ -106,10 +106,7 @@ public final class AgendaPages {
         model.put("chosenDay", null);
         model.put("habitsApart", "unknown");
         model.put("habitsStated", "");
-        model.put("habitsNever", List.of());
-        model.put("habitsNeverLabel", "");
         model.put("habitsOftenLabel", "");
-        model.put("habitDays", app.hybrx.dto.WeekdayChoice.week(Locale.ITALIAN));
         return model;
     }
 

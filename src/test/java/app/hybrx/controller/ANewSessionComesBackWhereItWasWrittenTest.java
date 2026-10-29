@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -76,7 +75,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 YearMonth.of(2026, 10), List.of(new PlannedSessionService.MonthCell(
                         LocalDate.of(2026, 10, 1), true, false, false, List.of()))));
         UserService users = mock(UserService.class);
-        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(null, Set.of()));
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(null));
         WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
         when(rearrangements.learned(ATHLETE)).thenReturn(WeekHabits.Learned.nothing());
         controller = new PlannedSessionController(planned,

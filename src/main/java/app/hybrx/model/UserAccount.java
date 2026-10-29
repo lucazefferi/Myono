@@ -112,10 +112,6 @@ public class UserAccount {
     @Column(name = "separate_run_and_gym")
     private Boolean separateRunAndGym;
 
-    /** I giorni in cui non si allena mai, un bit per giorno (lunedi' = 1). Null: nessuno. */
-    @Column(name = "never_train_days")
-    private Short neverTrainDays;
-
     /** Neck and hip, for the Navy body-fat estimate. Optional, like the waist they go with. */
     @Column(name = "neck_cm", precision = 4, scale = 1)
     private BigDecimal neckCm;
@@ -433,28 +429,6 @@ public class UserAccount {
 
     public void setSeparateRunAndGym(Boolean value) {
         this.separateRunAndGym = value;
-    }
-
-    /** I giorni in cui non si allena mai. Vuoto, mai null. */
-    public java.util.Set<java.time.DayOfWeek> getNeverTrainDays() {
-        java.util.Set<java.time.DayOfWeek> days = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
-        if (neverTrainDays != null) {
-            for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
-                if ((neverTrainDays & (1 << (day.getValue() - 1))) != 0) {
-                    days.add(day);
-                }
-            }
-        }
-        return days;
-    }
-
-    /** Vuoto torna null: "nessun giorno" e "non l'ha detto" si leggono uguali. */
-    public void setNeverTrainDays(java.util.Set<java.time.DayOfWeek> days) {
-        int mask = 0;
-        for (java.time.DayOfWeek day : days == null ? java.util.Set.<java.time.DayOfWeek>of() : days) {
-            mask |= 1 << (day.getValue() - 1);
-        }
-        this.neverTrainDays = mask == 0 ? null : (short) mask;
     }
 
     public BigDecimal getNeckCm() {

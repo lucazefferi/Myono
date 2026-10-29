@@ -84,7 +84,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // schede, esercizi, note e gare il numero resta 51, cioe' nessuna query per riga. La soglia
         // sta li'. Lo stesso giorno gli orari dell'atleta entrano nei prompt (DECISIONI 2026-10-03 (30)):
         // la settimana tipo degli orari e quella di questa settimana, lette una volta per pagina
-        // (athlete_lifestyle, athlete_lifestyle_weeks) - 50 diventa 52 sul banco, due letture e non una
+        // (athlete_lifestyle, athlete_lifestyle_weeks, tolte con la V181) - 50 diventa 52 sul banco, due letture e non una
         // per riga, confrontate istruzione per istruzione con il commit di prima.
         // Il 04/10, una domenica, 53: la soglia era misurata a meta' settimana. La domenica e il lunedi' l'invito a
         // programmare la settimana leggeva le sedute della settimana da pianificare - una lettura limitata, non una per

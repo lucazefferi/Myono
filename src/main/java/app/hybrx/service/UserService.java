@@ -516,36 +516,26 @@ public class UserService {
     }
 
     /**
-     * Come l'atleta organizza la settimana, detto da lui: corsa e palestra separate, giorni senza.
+     * Come l'atleta organizza la settimana, detto da lui: corsa e palestra separate o no.
      *
      * <p>Quello che lo storico dice al posto suo quando non l'ha detto sta in {@code WeekHabits}, e
-     * non qui: questo e' cio' che ha scelto, e le due cose si mostrano diverse.
+     * non qui: questo e' cio' che ha scelto, e le due cose si mostrano diverse. I giorni in cui non si
+     * allena non sono piu' qui dal 29/10: li sceglie in «Stile di vita e orari», settimana per settimana
+     * ({@code AvailableWeek.restDays}).
      */
     @Transactional(readOnly = true)
     public WeekPreferences getWeekPreferences(UUID userId) {
-        UserAccount account = require(userId);
-        return new WeekPreferences(account.getSeparateRunAndGym(), account.getNeverTrainDays());
+        return new WeekPreferences(require(userId).getSeparateRunAndGym());
     }
 
-    /**
-     * Le salva. Null vuol dire "non l'ho detto", e lo storico torna a decidere per lui.
-     *
-     * <p>Almeno un giorno resta libero: sette giorni "mai" sono un modulo spuntato per sbaglio, e un
-     * pianificatore a cui non resta un giorno non puo' far altro che far saltare tutto.
-     */
+    /** La salva. Null vuol dire "non l'ho detto", e lo storico torna a decidere per lui. */
     @Transactional
-    public void updateWeekPreferences(UUID userId, Boolean separateRunAndGym,
-            java.util.Set<java.time.DayOfWeek> neverTrainDays) {
-        UserAccount account = require(userId);
-        account.setSeparateRunAndGym(separateRunAndGym);
-        java.util.Set<java.time.DayOfWeek> never = neverTrainDays == null
-                ? java.util.Set.of() : neverTrainDays;
-        account.setNeverTrainDays(never.size() >= 7 ? java.util.Set.of() : never);
+    public void updateWeekPreferences(UUID userId, Boolean separateRunAndGym) {
+        require(userId).setSeparateRunAndGym(separateRunAndGym);
     }
 
-    /** Le due scelte sulla settimana: null e vuoto vogliono dire "non l'ha detto". */
-    public record WeekPreferences(Boolean separateRunAndGym,
-            java.util.Set<java.time.DayOfWeek> neverTrainDays) {
+    /** La scelta sulla settimana: null vuol dire "non l'ha detto". */
+    public record WeekPreferences(Boolean separateRunAndGym) {
     }
 
     /**

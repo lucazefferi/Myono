@@ -190,7 +190,8 @@ public class WeekRearrangementService {
         List<PlannedSession> rows = sessions.between(userId,
                 today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT), week.sunday().plusDays(7));
         UserService.WeekPreferences stated = users.getWeekPreferences(userId);
-        WeekRearranger.Habits habits = habitsOf(userId, rows, today, stated);
+        Limits limits = limitsOf(userId, week, unavailable);
+        WeekRearranger.Habits habits = habitsOf(userId, rows, today, stated, limits.days());
 
         List<PlannedSession> theWeek = rows.stream()
                 .filter(s -> !s.getPlannedOn().isBefore(thisWeek.monday())
@@ -217,7 +218,6 @@ public class WeekRearrangementService {
                 .concat(theWeek.stream(), weekAfter.stream())
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
-        Limits limits = limitsOf(userId, week, unavailable);
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
                 asSessions(weekAfter, heavy), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes()));
@@ -225,14 +225,15 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Le abitudini con cui si riorganizza: quelle dette nella pagina della settimana, quelle imparate dallo storico e
-     * quelle che la notte ha imparato dai dati - «dopo due corse di fila gli fa male il ginocchio» e' un costo qui, non
-     * solo una riga nel prompt (03/10, lotto B8).
+     * Le abitudini con cui si riorganizza: corsa e palestra come l'ha detto nella pagina della settimana, i giorni in cui non
+     * si allena dagli orari di quella settimana ({@link app.hybrx.dto.AvailableWeek#restDays}, una cosa sola dal 29/10),
+     * quelle imparate dallo storico e quelle che la notte ha imparato dai dati - «dopo due corse di fila gli fa male il
+     * ginocchio» e' un costo qui, non solo una riga nel prompt (03/10, lotto B8).
      */
     private WeekRearranger.Habits habitsOf(UUID userId, List<PlannedSession> rows, LocalDate today,
-            UserService.WeekPreferences stated) {
+            UserService.WeekPreferences stated, app.hybrx.dto.AvailableWeek days) {
         WeekHabits.Learned learned = WeekHabits.learn(rows, today);
-        return WeekHabits.habits(stated.separateRunAndGym(), stated.neverTrainDays(), learned, memory.habitKeys(userId));
+        return WeekHabits.habits(stated.separateRunAndGym(), days.restDays(), learned, memory.habitKeys(userId));
     }
 
     /** I giorni in cui non si può e i minuti degli altri, per una settimana. */
@@ -266,11 +267,9 @@ public class WeekRearrangementService {
      * @param rows   le sedute della settimana, senza quelle saltate, in ordine di giorno
      * @param plan   cosa cambierebbe: si muovono solo le sedute di un piano ancora da fare, da oggi in poi; le altre restano
      *               ferme e contano per i giorni vicini
-     * @param habits come l'atleta organizza la settimana: il perché di uno spostamento che i giorni non spiegano
      * @param days   la settimana degli orari in vigore
      */
-    public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, WeekRearranger.Habits habits,
-            app.hybrx.dto.AvailableWeek days) {
+    public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days) {
     }
 
     /**
@@ -292,7 +291,8 @@ public class WeekRearrangementService {
         // Le settimane impostabili partono da questa: otto settimane indietro da oggi coprono anche la domenica prima.
         List<PlannedSession> rows = sessions.between(userId, today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT),
                 week.sunday());
-        WeekRearranger.Habits habits = habitsOf(userId, rows, today, users.getWeekPreferences(userId));
+        Limits limits = limitsOf(userId, week, Set.of());
+        WeekRearranger.Habits habits = habitsOf(userId, rows, today, users.getWeekPreferences(userId), limits.days());
         // Il giorno prima del lunedì resta fermo e conta come vicino: la domenica del lungo e il lunedì delle ripetute.
         List<PlannedSession> around = rows.stream()
                 .filter(s -> !s.getPlannedOn().isBefore(week.monday().minusDays(1))
@@ -309,11 +309,10 @@ public class WeekRearrangementService {
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
                     session.day(), session.km(), false, session.heavyLegs(), session.minutes()));
         }
-        Limits limits = limitsOf(userId, week, Set.of());
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), null, null, limits.minutes()));
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
-                plan, habits, limits.days());
+                plan, limits.days());
     }
 
     /**

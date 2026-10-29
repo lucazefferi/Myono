@@ -68,6 +68,19 @@ public record AvailableWeek(LocalDate monday, List<DayAvailability> days, State 
         return day.trains() ? day.minutes() : 0;
     }
 
+    /**
+     * I giorni «Non mi alleno questo giorno», o nessuno quando la settimana non è mai stata impostata. Sono i giorni in cui
+     * l'atleta non si allena per il riorganizzatore e per la chat: fino al 29/10 c'era anche una scelta fissa in «Come
+     * organizzi la settimana», e Luca le ha volute una cosa sola (*«unifica i giorni in cui non mi alleno»*).
+     */
+    public java.util.Set<DayOfWeek> restDays() {
+        java.util.Set<DayOfWeek> rest = java.util.EnumSet.noneOf(DayOfWeek.class);
+        if (isSet()) {
+            days.stream().filter(day -> !day.trains()).map(DayAvailability::day).forEach(rest::add);
+        }
+        return rest;
+    }
+
     public int trainingDays() {
         return (int) days.stream().filter(DayAvailability::trains).count();
     }

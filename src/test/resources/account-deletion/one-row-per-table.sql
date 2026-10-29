@@ -81,9 +81,9 @@ INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) V
 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VALUES (gen_random_uuid(), '{B}', '{ID16}', 1, 1, '{ID12}');
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID20}', '{B}', 'RUN', current_date);
 INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
-INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));
 INSERT INTO phone_reads_off (user_id, what, off_at) VALUES ('{A}', 'location', now());
-INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES ('{A}', date_trunc('week', now())::date, repeat('L', 84));
+INSERT INTO athlete_weeks (user_id, week_start) VALUES ('{A}', date_trunc('week', now())::date);
+INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments) VALUES ('{A}', date_trunc('week', now())::date, 1, 90, 16);
 INSERT INTO lab_consents (user_id, granted_at, text_version) VALUES ('{A}', now(), 1);
 INSERT INTO lab_reports (id, user_id, name, taken_on, lab) VALUES ('{ID20}', '{A}', '{MARK} check-up', current_date, '{MARK} laboratorio');
 INSERT INTO lab_values (id, report_id, user_id, analyte, name, value, unit, ref_low, ref_high) VALUES

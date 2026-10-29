@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -94,7 +93,7 @@ class TheSundayEveningReachesNextWeekTest {
         });
         UserService users = mock(UserService.class);
         when(users.getWeekPreferences(ATHLETE))
-                .thenReturn(new UserService.WeekPreferences(true, EnumSet.noneOf(java.time.DayOfWeek.class)));
+                .thenReturn(new UserService.WeekPreferences(true));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(SUN);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,

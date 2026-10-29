@@ -55,6 +55,7 @@ class ThePlanFitsTheHoursTest {
     private final WeekAvailabilityRepository hours = mock(WeekAvailabilityRepository.class);
     private final List<PlannedSession> rows = new ArrayList<>();
     private AdaptedWeekService adapted;
+    private WeekRearrangementService rearrangement;
     private PlannedSession quality;
     private PlannedSession walk;
 
@@ -98,11 +99,11 @@ class ThePlanFitsTheHoursTest {
                 .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, theHours())));
         UserService users = mock(UserService.class);
         when(users.getWeekPreferences(ATHLETE))
-                .thenReturn(new UserService.WeekPreferences(false, EnumSet.noneOf(DayOfWeek.class)));
+                .thenReturn(new UserService.WeekPreferences(false));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         WeekAvailabilityService availability = new WeekAvailabilityService(hours);
-        WeekRearrangementService rearrangement = new WeekRearrangementService(repository, users, clock,
+        rearrangement = new WeekRearrangementService(repository, users, clock,
                 mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class), mock(GymPain.class),
                 mock(app.hybrx.repository.AthleteEventRepository.class), mock(app.hybrx.repository.DailyCheckInRepository.class),
                 mock(app.hybrx.repository.PlannedSessionEaseRepository.class), availability);
@@ -159,6 +160,15 @@ class ThePlanFitsTheHoursTest {
         assertThat(week.adapted().get(shorter.to()).touches().split(" ")).as("toccando il giorno d'arrivo si legge anche questo")
                 .contains(String.valueOf(shorter.k()), String.valueOf(itsMove.k()));
         assertThat(week.adapted().get(shorter.to()).isEased()).isTrue();
+    }
+
+    @Test
+    @DisplayName("i giorni «Non mi alleno» degli orari sono i giorni in cui non si allena mai, anche per la chat")
+    void theRestDaysAreTheNeverDays() {
+        // Luca, 29/10: «unifica i giorni in cui non mi alleno». Una cosa sola, scelta negli orari settimana per settimana; la
+        // chat, sulla settimana di oggi, li dice nel riepilogo della proposta («niente di martedì, giovedì, domenica»).
+        assertThat(rearrangement.propose(ATHLETE, Set.of(), null, null).habits().never())
+                .containsExactlyInAnyOrder(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SUNDAY);
     }
 
     @Test

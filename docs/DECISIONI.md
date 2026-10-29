@@ -398,6 +398,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (15) — Il recupero ha una riga sua sotto ogni sessione, a tempo o a distanza, con il suo modo; dal vivo un recupero a distanza conta i metri
 - 2026-10-29 (4) — «Stile di vita e orari» è una settimana di sette giorni: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana si copia e si conferma
 - 2026-10-29 (5) — La settimana del piano a lungo termine si mette da sola nei giorni degli orari: il piano sopra, la tua settimana sotto, un collegamento per ogni seduta spostata, «Va bene così» o «Tieni il piano com'era»
+- 2026-10-29 (6) — Le tabelle della griglia degli orari di prima si tolgono dal database (V181)
+- 2026-10-29 (7) — I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari, e «Come organizzi la settimana» ci porta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38560,3 +38562,53 @@ giusta, «Tieni il piano com'era», la settimana troppo avanti), vista rossa tog
 sedute di un piano e il giorno d'arrivo dell'accorciamento; `TheLifestylePageRendersTest`
 (le due file, il collegamento con la tinta e la punta sulla colonna, il perché, i due comandi, il piano che ci sta già), vista
 rossa senza la colonna della punta; `WeekRearrangerTest.twoSessionsFitTogetherOrNot`, vista rossa prima del controllo.
+
+## 2026-10-29 (6) — Le tabelle della griglia degli orari di prima si tolgono dal database (V181)
+
+Luca, 29/10: *«rimuovi vecchie tabelle degli orari»*. `athlete_lifestyle` e `athlete_lifestyle_weeks` (V126, la griglia a fasce
+di due ore) erano rimaste dopo la V180 perché il codice di prima le leggeva ancora nel minuto del rilascio; il rilascio della V180
+è in produzione e non le legge, quindi la V181 le toglie (`src/main/resources/db/CLAUDE.md`: si toglie nel rilascio dopo quello
+che smette di leggere).
+
+**Toglie dati, e lo ha deciso Luca**: le fasce «lavoro» della griglia non erano passate nei sette giorni, e adesso non ci sono
+più da nessuna parte. Con le tabelle escono le loro righe da `AccountResetTest`, `TheResetSaysWhatItErasesTest`,
+`EveryStoredEnumFitsItsCheckIT` e dal fixture di una riga per tabella.
+
+**E un buco della fase A, trovato qui**: l'export dei dati di un atleta (`scripts/export-athlete.sql`, per gli articoli 15 e 20)
+nominava le due tabelle di prima e non le due nuove dei sette giorni. `AnAthletesDataLeavesWholeIT` lo avrebbe detto, ma gira
+solo su un PostgreSQL vero, e alla fase A non era stata eseguita. Adesso l'export ha `athlete_weeks` e `athlete_week_days`, il
+fixture ha una riga per ognuna, e la prova, eseguita sul banco, è rossa senza le due righe e verde con.
+
+## 2026-10-29 (7) — I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari, e «Come organizzi la settimana» ci porta
+
+Luca, 29/10: *«unifica i giorni in cui non mi alleno»*. Erano due cose: «Non mi alleno questo giorno» nei sette giorni degli
+orari (V180), settimana per settimana, e una scelta fissa in «Come organizzi la settimana» su Attività programmate
+(`users.never_train_days`, V106), «Giorni in cui non ti alleni mai». Il riorganizzatore le rispettava tutte e due, e un atleta
+poteva avere il lunedì libero in una e di allenamento nell'altra, senza che nessuna pagina lo dicesse.
+
+**Adesso è una sola**, quella degli orari:
+
+- **I giorni «mai» del riorganizzatore sono i riposi degli orari di quella settimana** (`AvailableWeek.restDays`, letti in
+  `WeekRearrangementService` per la chat e per la pagina degli orari): la chat li dice nel riepilogo di una proposta («niente
+  di martedì»), come prima diceva quelli fissi.
+- **«Come organizzi la settimana»** tiene corsa e palestra e perde le sette caselle: al loro posto una riga, *«I giorni in cui
+  non ti alleni li scegli negli orari, settimana per settimana»*, con il collegamento. «Salti spesso di mercoledì» resta, e
+  dice di segnarlo negli orari.
+- **Il coach** non riceve più `neverTrainOn` fra le abitudini: i riposi li legge già nei sette giorni (`LifestyleHours`). Quando
+  propone di segnare un giorno che l'atleta salta spesso, porta agli orari (`suggestSections HOURS`, una sezione nuova), non più
+  ad Attività programmate.
+- **I dati** li porta la V182: per chi aveva scelto dei giorni, quei giorni diventano «Non mi alleno» da questa settimana in
+  avanti; una settimana copiata da una passata diventa sua da questo lunedì, e le settimane passate restano com'erano. **Chi
+  non aveva mai impostato gli orari** riceve la sua prima settimana, da confermare, con quei giorni di riposo e gli altri a 600
+  minuti con tutti i momenti: una settimana mai impostata non limitava niente, e i giorni di riposo non devono cominciare a
+  limitare il resto. È una scelta di Claude, la più vicina a «nessun limite» che i sette giorni sanno dire; la pagina mostra
+  «10h» su quei giorni e chiede di confermare.
+
+**Cosa resta fuori, apposta.** La colonna `users.never_train_days` resta per il minuto del rilascio, perché il codice di prima
+la legge, e si toglie nel rilascio dopo (`OPERAZIONI.md`). I giorni in cui non si allena che chiede il modulo di un piano nuovo
+(`macro_cycles.unavailable_days`, «Nuovo piano») sono una terza cosa, per il generatore del piano, e restano: unirli agli orari
+è una decisione da prendere.
+
+Prove: `ThePlanFitsTheHoursTest.theRestDaysAreTheNeverDays` (la chat prende i riposi degli orari), vista rossa prima della
+correzione; `TheWholePageRendersTest` (il foglio porta agli orari, nessuna casella `never`); la V182 su tre atleti finti in una
+transazione annullata, con le settimane passate intatte; le IT del reset, della cancellazione e dell'export sul banco.

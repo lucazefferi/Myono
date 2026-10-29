@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -103,7 +102,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         UserService users = mock(UserService.class);
         // Corsa e palestra separate, detto da lui: la regola che il coach non conosceva.
         when(users.getWeekPreferences(ATHLETE))
-                .thenReturn(new UserService.WeekPreferences(true, EnumSet.noneOf(java.time.DayOfWeek.class)));
+                .thenReturn(new UserService.WeekPreferences(true));
         clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
