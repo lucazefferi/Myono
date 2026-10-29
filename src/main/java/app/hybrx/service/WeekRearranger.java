@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -193,12 +194,18 @@ public final class WeekRearranger {
      *                  quando non si sa, e allora costa come se le caricasse
      */
     public record Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
-            boolean open, Boolean heavyLegs) {
+            boolean open, Boolean heavyLegs, Integer minutes) {
 
         /** Senza sapere niente delle gambe: una corsa, o una palestra di cui non si sa. */
         public Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
                 boolean open) {
-            this(id, sport, kind, day, km, open, null);
+            this(id, sport, kind, day, km, open, null, null);
+        }
+
+        /** Senza sapere quanto dura: non ha un giorno troppo corto (29/10, i minuti dei sette giorni). */
+        public Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
+                boolean open, Boolean heavyLegs) {
+            this(id, sport, kind, day, km, open, heavyLegs, null);
         }
 
         /**
@@ -264,9 +271,16 @@ public final class WeekRearranger {
      * @param unavailable i giorni in cui non può («oggi non riesco»)
      * @param pinned      la seduta che ha chiesto di mettere in un giorno preciso, o null
      * @param pinnedDay   quel giorno
+     * @param minutes     i minuti che ogni giorno ha per allenarsi, da «Stile di vita e orari» (29/10): una seduta più
+     *                    lunga non ci va. Un giorno che non c'è non ha limiti
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned,
-            LocalDate pinnedDay) {
+            LocalDate pinnedDay, Map<LocalDate, Integer> minutes) {
+
+        /** Senza i minuti dei giorni: nessun limite di tempo. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay) {
+            this(firstDay, lastDay, unavailable, pinned, pinnedDay, Map.of());
+        }
     }
 
     // ---------- cosa esce ----------
@@ -395,7 +409,7 @@ public final class WeekRearranger {
                 return choices;
             }
             days.stream()
-                    .filter(this::usable)
+                    .filter(day -> usable(day) && fits(session, day))
                     .sorted(Comparator.comparingLong((LocalDate d) ->
                             Math.abs(ChronoUnit.DAYS.between(session.day(), d)))
                             .thenComparing(d -> d))
@@ -409,6 +423,15 @@ public final class WeekRearranger {
 
         private boolean usable(LocalDate day) {
             return !ask.unavailable().contains(day) && !habits.never().contains(day.getDayOfWeek());
+        }
+
+        /**
+         * Se la seduta ci sta nel tempo del giorno (29/10): una seduta da 90 minuti non va su un giorno da 60. Senza la durata
+         * della seduta, o senza i minuti del giorno, ci sta.
+         */
+        private boolean fits(Session session, LocalDate day) {
+            Integer room = ask.minutes().get(day);
+            return session.minutes() == null || room == null || session.minutes() <= room;
         }
 
         void run(int index, double partial) {

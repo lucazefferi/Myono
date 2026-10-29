@@ -99,7 +99,7 @@ class ScheduleFingerprintTest {
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class), new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
+                mock(ActivityQueryService.class), new LifestyleHours(new app.hybrx.service.WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class))));
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
@@ -300,7 +300,8 @@ class ScheduleFingerprintTest {
                 // Le note (vuote), gli orari (non compilati: il blocco fisso che lo dice, 03/10), gli
                 // infortuni (vuoti), poi la fascia del giorno.
                 + digest("none") + "-" + digest("") + "-"
-                + digest(LifestyleHours.fingerprint(null, java.util.Map.of(), NOW.today())) + "-" + digest("")
+                + digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
+                        app.hybrx.repository.WeekAvailabilityRepository.class))).fingerprint(java.util.UUID.randomUUID(), NOW.today())) + "-" + digest("")
                 + "-" + stretch;
     }
 

@@ -39,7 +39,6 @@ import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Theme;
 import app.hybrx.repository.HealthConsentRepository;
-import app.hybrx.service.LifestyleService;
 
 /**
  * Ogni enum salvato come testo sta dentro il {@code CHECK} della sua colonna.
@@ -97,7 +96,9 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("users.plan", ids(AthletePlan.values(), AthletePlan::id)),
             Map.entry("ai_memory.source", ids(MemorySource.values(), MemorySource::name)),
             Map.entry("dashboard_comments.box", ids(DashboardBox.values(), DashboardBox::id)),
-            Map.entry("athlete_lifestyle.mode", List.of(LifestyleService.TIPO, LifestyleService.TURNI)),
+            // Da JDBC, con name(), e solo le discipline che si scelgono (WeekAvailabilityRepository, V180).
+            Map.entry("athlete_week_days.sport", ids(app.hybrx.model.SportType.selectable().toArray(
+                    new app.hybrx.model.SportType[0]), app.hybrx.model.SportType::name)),
             // Da JDBC, con name() (PainReportRepository).
             Map.entry("pain_reports.area", ids(app.hybrx.model.BodyArea.values(), app.hybrx.model.BodyArea::name)),
             Map.entry("pain_reports.side", ids(app.hybrx.model.BodyArea.Side.values(),
@@ -115,7 +116,10 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse",
             // V179: il modo del recupero e' di ogni serie (training_plan_block_sets.recovery_mode), e questa colonna non la
             // scrive piu' nessuno; resta per il codice di prima durante il rilascio, e si toglie con la migrazione dopo.
-            "training_plan_blocks.recovery_mode", "nessuno dalla V179: si toglie nel rilascio dopo");
+            "training_plan_blocks.recovery_mode", "nessuno dalla V179: si toglie nel rilascio dopo",
+            // V180: la griglia degli orari e' diventata i sette giorni (athlete_weeks); la tabella di prima resta per il codice di
+            // prima durante il rilascio, e si toglie con la migrazione dopo.
+            "athlete_lifestyle.mode", "nessuno dalla V180: si toglie nel rilascio dopo");
 
     @Autowired
     private JdbcTemplate jdbc;

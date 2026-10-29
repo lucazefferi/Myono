@@ -114,7 +114,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // giorno e per la stima (NutritionService.card): 50. Il giorno della settimana non conta piu' dal 09/10 (L7), e la
         // soglia scende li'. Restano doppi i dolori aperti («Come va?» e l'impronta del coach) e l'account, letto in sei
         // transazioni diverse.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(50);
+        // Il 29/10 «Come sarà la tua settimana?» torna la domenica e il lunedì (i sette giorni di «Stile di vita e orari», V180): una
+        // lettura della settimana in vigore, sulla chiave primaria, solo in quei due giorni. Un giovedì sul banco 50; il giorno più
+        // caro 51. Gli orari dei prompt restano due letture (questa settimana e la prossima), come le due tabelle di prima.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(51);
     }
 
     /**

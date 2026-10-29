@@ -50,6 +50,8 @@ CREATE TABLE athlete_week_days (
     moments    smallint NOT NULL DEFAULT 0 CHECK (moments BETWEEN 0 AND 31),
     sport      varchar(16) CHECK (sport IN ('RUNNING', 'CYCLING', 'SWIMMING', 'WALKING', 'HIKING', 'TRAIL', 'STRENGTH',
                                             'HYROX', 'OCR', 'CROSSFIT', 'TRAINING')),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, week_start, weekday),
     FOREIGN KEY (user_id, week_start) REFERENCES athlete_weeks(user_id, week_start) ON DELETE CASCADE,
     CONSTRAINT ck_athlete_week_days_rest CHECK ((minutes IS NULL AND moments = 0 AND sport IS NULL)
@@ -57,6 +59,8 @@ CREATE TABLE athlete_week_days (
 );
 
 CREATE TRIGGER trg_athlete_weeks_updated_at BEFORE UPDATE ON athlete_weeks
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_athlete_week_days_updated_at BEFORE UPDATE ON athlete_week_days
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- La griglia in vigore per ogni settimana da questa in avanti, con la regola di LifestyleHours.gridOf: la riga della settimana

@@ -1120,6 +1120,22 @@ in `EveryStoredEnumFitsItsCheckIT.LITERALS`).
 **Annullare**: un'immagine di prima ignora le colonne nuove e legge il modo dal blocco, che resta com'era alla V179; i
 recuperi a distanza scritti intanto per lei non ci sono (la colonna «Rec» resta vuota). Niente da fare su Railway.
 
+**V180: la settimana è di sette giorni** (29/10, DECISIONI 2026-10-29 (4)). Due tabelle nuove, `athlete_weeks` (una riga per
+settimana scritta o confermata) e `athlete_week_days` (i suoi sette giorni), e la griglia di «Stile di vita e orari» tradotta
+per chi l'aveva compilata: la settimana in vigore questa settimana, più ogni settimana futura salvata diversa da quella prima.
+Poche righe, una tabella temporanea che se ne va al commit. Cosa è arrivato, in sola lettura:
+
+      SELECT count(DISTINCT user_id) AS atleti, count(*) AS settimane FROM athlete_weeks;
+      SELECT count(*) AS griglie_di_prima FROM athlete_lifestyle WHERE position('A' IN typical_grid) > 0;
+
+**Da fare nel rilascio dopo**: `athlete_lifestyle` e `athlete_lifestyle_weeks` non le legge più nessuno, ma il codice di
+prima sì, durante il minuto del rilascio; si tolgono con una migrazione loro quando questo è `SUCCESS` - e lo decide Luca,
+perché toglie dati (le fasce «lavoro» non sono passate nei sette giorni). Con loro le righe in `AccountResetTest`,
+`TheResetSaysWhatItErasesTest` ed `EveryStoredEnumFitsItsCheckIT.LITERALS`.
+
+**Annullare**: un'immagine di prima ignora le tabelle nuove e legge la griglia, che resta com'era alla V179; i giorni scritti
+intanto nella pagina nuova non li vede. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

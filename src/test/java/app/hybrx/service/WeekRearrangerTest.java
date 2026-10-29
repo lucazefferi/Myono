@@ -112,6 +112,25 @@ class WeekRearrangerTest {
     }
 
     @Test
+    @DisplayName("una seduta da 90′ non va su un giorno da 60′ (i minuti di «Stile di vita e orari»)")
+    void aSessionGoesWhereItFits() {
+        // Mercoledì non può; la palestra del giovedì dura 90 minuti, e giovedì ne ha 60, venerdì 120.
+        Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, THU, null, true, null, 90);
+        Session run = new Session(UUID.randomUUID(), SportType.RUNNING, SessionKind.EASY_RUN, WED, new BigDecimal("6"),
+                true, null, 45);
+        List<Session> week = List.of(run, gym);
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(),
+                new Ask(WED, SUN, Set.of(WED), null, null, Map.of(THU, 60, FRI, 120, SAT, 60, SUN, 60)));
+
+        assertThat(plan.found()).isTrue();
+        Map<LocalDate, List<Session>> after = after(week, plan);
+        assertThat(after.getOrDefault(THU, List.of())).extracting(Session::id)
+                .as("90 minuti non stanno nei 60 di giovedì").doesNotContain(gym.id());
+        assertThat(after.getOrDefault(FRI, List.of())).extracting(Session::id).contains(gym.id());
+    }
+
+    @Test
     @DisplayName("senza la regola detta, corsa e palestra insieme sono sconsigliate ma possibili")
     void withoutTheRuleItIsOnlyAdvice() {
         Plan plan = WeekRearranger.rearrange(theWeek(), List.of(), Habits.none(),

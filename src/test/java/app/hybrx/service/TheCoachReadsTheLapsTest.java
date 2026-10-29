@@ -200,7 +200,7 @@ class TheCoachReadsTheLapsTest {
                 mock(NextWorkoutService.class), mock(PlannedSessionService.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)),
-                new CoachTopicPolicy(), activities, new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
+                new CoachTopicPolicy(), activities, new LifestyleHours(new app.hybrx.service.WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class))));
     }
 
     @Test

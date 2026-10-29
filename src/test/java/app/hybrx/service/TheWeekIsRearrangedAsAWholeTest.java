@@ -69,6 +69,9 @@ class TheWeekIsRearrangedAsAWholeTest {
     private final app.hybrx.repository.PlannedSessionEaseRepository eases =
             mock(app.hybrx.repository.PlannedSessionEaseRepository.class);
     private final app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
+    /** I sette giorni di «Stile di vita e orari»: mai impostati, finché una prova non li scrive (29/10). */
+    private final app.hybrx.repository.WeekAvailabilityRepository availability =
+            mock(app.hybrx.repository.WeekAvailabilityRepository.class);
     private WeekRearrangementService rearrangements;
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
@@ -112,7 +115,8 @@ class TheWeekIsRearrangedAsAWholeTest {
                         mock(org.springframework.context.ApplicationEventPublisher.class),
                         mock(app.hybrx.repository.PainReportRepository.class), messages,
                         mock(app.hybrx.repository.DailyCheckInRepository.class),
-                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events, checkIns, eases);
+                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events, checkIns, eases,
+                new WeekAvailabilityService(availability));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");

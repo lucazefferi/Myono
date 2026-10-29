@@ -2373,7 +2373,9 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   il 20% in meno; nei due giorni prima e sopra il 50% → niente); il ricalcolo
   all'apertura dell'app; i minuti per giorno dai sette giorni di «Stile di vita e orari», che sostituiscono la griglia (mock
   approvato: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana copiata, e non confermata vale come copiata);
-  la condizione che considera sempre anche sonno, check-up, andamento dei passi e macro assunti (fase B0, **fatta il 29/10**); la
+  la condizione che considera sempre anche sonno, check-up, andamento dei passi e macro assunti (fase B0, **fatta il 29/10**); i
+  sette giorni (fase A, **fatta il 29/10**, V180: le tabelle della griglia di prima si tolgono nel rilascio dopo, con il via di
+  Luca perché tolgono dati, `OPERAZIONI.md`); la
   settimana che si riconcilia sempre con i piani a lungo termine, e quando non può lo dice e propone soluzioni (fase B2). Le fasi
   dalla A alla E, e lo stato di ognuna nella §8 del piano.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo

@@ -7101,159 +7101,38 @@ window.hybrxSchermoAcceso = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26).
+ * «Stile di vita e orari», il foglio di un giorno (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4).
  *
- * Senza script ogni fascia e' un <select>; con lo script il <select> sta dietro alla casella, si sceglie il colore (Allenamento,
- * Lavoro) e si tocca: la prima volta colora, la seconda svuota; trascinando si colora un rettangolo di fasce. Il nome di un giorno colora la colonna della griglia che si vede (o la
- * svuota, se e' gia' tutta di quel colore); «Azzera» svuota la griglia che si vede. Il valore resta nel <select>, cioe' nel modulo: lo
- * script non tiene stato suo.
- *
- * Le settimane del calendario sono bottoni del modulo: le apre il server, che salva quella aperta. Qui niente.
+ * Due cose, e nessuno stato suo: la piega dei momenti dice in alto quelli spuntati, come una tendina dice la sua scelta; e con
+ * «Non mi alleno questo giorno» i momenti e la disciplina si nascondono, perché il server per un riposo non li legge. Senza
+ * script si vede tutto, e il riassunto è quello scritto dal server.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  var form = document.querySelector('form[data-lifestyle]');
-  if (!form) {
-    return;
-  }
-  form.setAttribute('data-ls-ready', '');
-  form.querySelectorAll('[data-ls-brush], [data-ls-tools]').forEach(function (el) { el.hidden = false; });
-
-  function brush() {
-    var chosen = form.querySelector('input[name="pennello"]:checked');
-    return chosen ? chosen.value : 'A';
+  function riposo(scelta) {
+    var foglio = scelta.closest('form');
+    var parti = foglio && foglio.querySelector('[data-avail-trains]');
+    if (parti) parti.hidden = scelta.value === '';
   }
 
-  function paint(cell, value) {
-    var select = cell.querySelector('select');
-    if (select.value !== value) {
-      select.value = value;
-      // Il dito cambia il menu da qui, e un valore scritto da uno script non manda eventi: senza, la barra «Salva orari» in
-      // basso (save-bar :: floating, 25/10) non saprebbe che c'e' qualcosa da salvare.
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    cell.classList.toggle('is-train', value === 'A');
-    cell.classList.toggle('is-work', value === 'L');
+  function momenti(piega) {
+    var riassunto = piega.querySelector('[data-avail-moments-pick]');
+    if (!riassunto) return;
+    var nomi = Array.prototype.slice.call(piega.querySelectorAll('input[data-avail-moment]:checked'))
+      .map(function (casella) { return casella.getAttribute('data-avail-moment'); });
+    riassunto.textContent = nomi.length ? nomi.join(', ') : riassunto.getAttribute('data-avail-empty');
   }
 
-  function visibleGrid() {
-    return form.querySelector('[data-ls-grid]');
-  }
-
-  function visibleCells(grid) {
-    var night = form.querySelector('#ls-night').checked;
-    return Array.prototype.slice.call(grid.querySelectorAll(night ? '.ls-cell.ls-night' : '.ls-cell.ls-day'));
-  }
-
-  function refreshDots(grid) {
-    var cells = grid.querySelectorAll('.ls-cell');
-    grid.querySelectorAll('[data-ls-col]').forEach(function (head) {
-      var day = +head.getAttribute('data-ls-col');
-      var any = false;
-      cells.forEach(function (cell) {
-        var index = +cell.querySelector('select').name.slice(1);
-        if (Math.floor(index / 12) === day && cell.querySelector('select').value) {
-          any = true;
-        }
-      });
-      head.classList.toggle('has', any);
-    });
-  }
-
-  /*
-   * Il tocco e il trascinamento (Luca, 30/09: «sposto il dito da 8 a 16 e seleziona tutte le fasce, idem se sposto da lunedi' a
-   * martedi'»). Il dito che scende su una casella decide cosa si fa: colorare con il colore scelto, o svuotare se quella casella ha gia'
-   * quel colore - come il tocco singolo. Poi, finche' il dito resta giu', vale il rettangolo fra la casella di partenza e quella sotto il
-   * dito (data-d il giorno, data-r la riga nella griglia che si vede): le caselle che escono dal rettangolo tornano come erano. Le caselle
-   * hanno touch-action: none, quindi sopra di loro il dito non scorre la pagina; fuori dalla griglia si'.
-   */
-  var drag = null;
-
-  function cellsOf(grid) {
-    return visibleCells(grid);
-  }
-
-  function applyDrag(target) {
-    var d0 = Math.min(drag.d, +target.getAttribute('data-d'));
-    var d1 = Math.max(drag.d, +target.getAttribute('data-d'));
-    var r0 = Math.min(drag.r, +target.getAttribute('data-r'));
-    var r1 = Math.max(drag.r, +target.getAttribute('data-r'));
-    drag.cells.forEach(function (c, i) {
-      var d = +c.getAttribute('data-d');
-      var r = +c.getAttribute('data-r');
-      paint(c, d >= d0 && d <= d1 && r >= r0 && r <= r1 ? drag.value : drag.before[i]);
-    });
-  }
-
-  form.addEventListener('pointerdown', function (event) {
-    var cell = event.target.closest('.ls-cell');
-    if (!cell || (event.pointerType === 'mouse' && event.button !== 0)) {
-      return;
-    }
-    event.preventDefault();
-    var grid = cell.closest('.ls-grid');
-    var cells = cellsOf(grid);
-    var fill = brush();
-    drag = {
-      grid: grid,
-      cells: cells,
-      before: cells.map(function (c) { return c.querySelector('select').value; }),
-      value: cell.querySelector('select').value === fill ? '' : fill,
-      d: +cell.getAttribute('data-d'),
-      r: +cell.getAttribute('data-r'),
-      last: cell
-    };
-    applyDrag(cell);
-  });
-
-  document.addEventListener('pointermove', function (event) {
-    if (!drag) {
-      return;
-    }
-    var under = document.elementFromPoint(event.clientX, event.clientY);
-    var cell = under && under.closest('.ls-cell');
-    if (cell && cell !== drag.last && drag.cells.indexOf(cell) !== -1) {
-      drag.last = cell;
-      applyDrag(cell);
+  document.querySelectorAll('select[data-avail-minutes]').forEach(riposo);
+  document.addEventListener('change', function (event) {
+    var cosa = event.target;
+    if (cosa.matches && cosa.matches('select[data-avail-minutes]')) {
+      riposo(cosa);
+    } else if (cosa.matches && cosa.matches('input[data-avail-moment]')) {
+      momenti(cosa.closest('details'));
     }
   });
-
-  function endDrag() {
-    if (drag) {
-      refreshDots(drag.grid);
-      drag = null;
-    }
-  }
-  document.addEventListener('pointerup', endDrag);
-  document.addEventListener('pointercancel', endDrag);
-
-  form.addEventListener('click', function (event) {
-    if (event.target.closest('.ls-cell')) {
-      // Il colore l'ha gia' messo il dito che e' sceso: il click che segue non deve rifarlo (ne' aprire il <select>).
-      event.preventDefault();
-      return;
-    }
-    var head = event.target.closest('[data-ls-col]');
-    if (head) {
-      var grid = head.closest('.ls-grid');
-      var day = +head.getAttribute('data-ls-col');
-      var column = visibleCells(grid).filter(function (c) {
-        return Math.floor(+c.querySelector('select').name.slice(1) / 12) === day;
-      });
-      var fill = brush();
-      var full = column.every(function (c) { return c.querySelector('select').value === fill; });
-      column.forEach(function (c) { paint(c, full ? '' : fill); });
-      refreshDots(grid);
-      return;
-    }
-    if (event.target.closest('[data-ls-clear]')) {
-      var shown = visibleGrid();
-      visibleCells(shown).forEach(function (c) { paint(c, ''); });
-      refreshDots(shown);
-    }
-  });
-
 })();
 
 /* ---------------------------------------------------------------------------

@@ -396,6 +396,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-28 (2) — «Elimina i blocchi spuntati» accanto a «Duplica», nella creazione e nella scheda salvata; un blocco resta sempre
 - 2026-10-26 (14) — «Attività programmate»: la settimana sempre aperta, con i suoi tre comandi sotto i giorni
 - 2026-10-26 (15) — Il recupero ha una riga sua sotto ogni sessione, a tempo o a distanza, con il suo modo; dal vivo un recupero a distanza conta i metri
+- 2026-10-29 (4) — «Stile di vita e orari» è una settimana di sette giorni: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana si copia e si conferma
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38447,3 +38448,58 @@ Lo stress del check-up: non era nella tabella approvata.
 Prove: `TheConditionSeesWhatTheLoadCannotTest` (le righe della fase B0: la notte da 5 h 30′, la fatica, i passi, ieri senza pasti,
 il tetto, niente dati = il carico, l'anello che sottrae e la frase che nomina il corpo, la riga dei coach), vista rossa
 sull'anello senza la sottrazione; `TheConditionSaysWhatItTakesTest` (la «?» resa), vista rossa sul template di prima.
+
+## 2026-10-29 (4) — «Stile di vita e orari» è una settimana di sette giorni: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana si copia e si conferma
+
+Luca, 29/10: *«Elimina la griglia degli orari e metti una griglia con i giorni settimanali in alto (L m m g v s d) e quando
+utente tocca un giorno si apre un form in cui può selezionare da menu a tendina quanto tempo ha per allenarsi (da 60 a 600
+min), se mattino, tarda mattinata, primo pomeriggio, pomeriggio o sera. Inoltre deve avere una selezione "che disciplina
+preferisci fare questo giorno?"»*; poi *«mettilo come evidente che sia facoltativo inserirlo e non vincolante»*, *«La
+settimana utente deve stabilirla settimana per settimana, la domenica o il lunedì»*, e con il mock approvato *«Settimana non
+confermata vale come copiata. Momento della giornata menu a tendina con selezione multipla (da 1 a tutte le selezioni)»*. È
+la fase A della settimana adattiva (`docs/lavoro/SETTIMANA-ADATTIVA.md` §4): il motore della fase B ha bisogno dei minuti di
+ogni giorno.
+
+**Prima.** Una griglia di 84 fasce da due ore per settimana, da colorare «allenamento» o «lavoro», con due modi («Sempre
+uguali» ripetuta su un mese, tre o l'anno; «Turni che cambiano» settimana per settimana) e un calendario delle settimane
+(V126). Le fasce erano da due ore, e Luca le pensava da un'ora; e quanto tempo c'era in un giorno si ricavava contandole.
+
+**Adesso.**
+
+- **La pagina è il mock**: sette caselle con la sagoma della disciplina preferita (la generica senza preferenza) e il tempo, o
+  «riposo»; lo stato della settimana («Da confermare · copiata dalla settimana scorsa», «Confermata»); il totale con le gare e
+  i test della settimana; «Conferma e riformula la settimana»; sotto, i giorni con il tempo uno per riga. Un foglio per
+  giorno, scritto dal server: i minuti (60-600 a passi di 30, o «Non mi alleno questo giorno»), i momenti, la disciplina in
+  un riquadro tratteggiato con «facoltativo» e la frase «Non è un vincolo: è un desiderio». Si sfoglia da questa settimana a
+  un mese avanti; la pagina apre sulla prossima la domenica, su questa gli altri giorni.
+- **I momenti sono caselle in una piega che ha la faccia di una tendina**, e in alto dice quelli spuntati: un `<select
+  multiple>` sul telefono è una tendina, ma nel browser del computer è un elenco alto quattro righe, e le catture si guardano
+  lì. Il server rifiuta minuti fuori scala, un giorno con i minuti e nessun momento («Scegli almeno un momento della
+  giornata»), un momento o una disciplina che non esistono, e il foglio torna aperto con quello che era scelto.
+- **La settimana in vigore è l'ultima scritta fino a quel lunedì** (`athlete_weeks`, V180): una settimana nuova parte copiata,
+  e non confermata vale come copiata, senza copiare righe ogni lunedì. Cambiare un giorno la fa sua e da confermare; una
+  settimana confermata e poi cambiata va riconfermata.
+- **«Conferma e riformula la settimana» apre la chat con la richiesta già scritta**, e il coach la riformula con lo strumento
+  che c'è (`proposeWeekRearrangement`), che l'atleta approva. Niente si chiede al modello finché l'atleta non manda la domanda;
+  la riformulazione automatica, con il piano lungo, è la fase B2.
+- **La home lo chiede la domenica e il lunedì** («Come sarà la tua settimana?», sopra a «Oggi»), finché la settimana non è
+  confermata: una lettura in più solo in quei due giorni (`TheHomeCountsItsQueriesIT`: 50 un giovedì, la soglia a 51).
+- **I coach leggono i sette giorni** di questa settimana e della prossima (`LifestyleHours`), con lo stato e due regole: un
+  giorno senza tempo è un riposo, niente più lungo dei suoi minuti; la disciplina preferita è un desiderio. **La chat le
+  rispetta in Java**: il riorganizzatore della settimana non mette una seduta su un giorno di riposo, né una più lunga dei
+  minuti del suo giorno (`WeekRearranger`, una seduta con la sua durata). Il costruttore delle schede mostra sotto ogni giorno
+  «1h30 · 19–22».
+- **Dalla griglia di prima**: la V180 traduce la settimana in vigore questa settimana e ogni settimana futura diversa (le
+  fasce «A» per 120 minuti, al più 600; i momenti dove cadono le fasce). Provata su una griglia vera in una transazione
+  annullata. Le tabelle di prima restano per il minuto del rilascio, e si tolgono dopo, con il via di Luca (`OPERAZIONI.md`).
+
+**Cosa resta fuori, apposta.** Il lavoro: la pagina nuova non lo chiede, e le fasce «lavoro» non passano. I «giorni in cui
+non ti alleni mai» di `/planned` restano dove sono: sono una regola fissa, i sette giorni una scelta di settimana in
+settimana, e il riorganizzatore li rispetta tutti e due; se diventano una cosa sola lo decide Luca. Un riposo senza un giorno
+scritto (la settimana mai impostata) non limita niente: un atleta che non l'ha mai aperta non si trova la settimana vuota.
+
+Prove: `TheWeekIsSevenDaysTest` (il foglio letto dal server, i rifiuti, la settimana copiata, quale si imposta, la home la
+domenica e il lunedì), vista rossa sul giorno senza momenti; `WeekAvailabilityRepositoryIT` (la settimana in vigore, copiata,
+confermata e cambiata, e i `CHECK`), eseguita sul banco PostgreSQL; `TheLifestylePageRendersTest` (la pagina, il foglio, il
+rifiuto, la carta della home); `EveryCoachKnowsTheHoursTest` sui sette giorni; `WeekRearrangerTest.aSessionGoesWhereItFits`,
+vista rossa senza il controllo dei minuti.

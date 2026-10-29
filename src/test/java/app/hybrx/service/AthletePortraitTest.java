@@ -68,7 +68,7 @@ class AthletePortraitTest {
                 new OpenInjuries(history, org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), history, events, mock(TrainingHistoryService.class),
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),
                 mock(HealthStepsService.class), checkIns, plans, byName,
-                new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)), sixMonths,
+                new LifestyleHours(new app.hybrx.service.WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class))), sixMonths,
                 new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)));
     }
 

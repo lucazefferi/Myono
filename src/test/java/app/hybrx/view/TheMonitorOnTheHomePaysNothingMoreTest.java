@@ -126,7 +126,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class), new app.hybrx.service.LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
+                mock(ActivityQueryService.class), new app.hybrx.service.LifestyleHours(new app.hybrx.service.WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class))));
         when(provider.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
         advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn(), org.mockito.Mockito.mock(app.hybrx.service.PainFollowUp.class), org.mockito.Mockito.mock(app.hybrx.service.AthleteClock.class))).build();

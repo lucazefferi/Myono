@@ -110,6 +110,9 @@ public class DashboardController {
                 .toList();
     }
 
+    /** La settimana da impostare, che la carta della home chiede la domenica e il lunedì (29/10). */
+    private final app.hybrx.service.WeekAvailabilityService weekAvailability;
+
     public DashboardController(
             DashboardService dashboard,
             MemoryService memory,
@@ -134,7 +137,9 @@ public class DashboardController {
             MacroCycleService cycles,
             app.hybrx.service.HeavyLegs heavyLegs,
             app.hybrx.service.PainFollowUp painFollowUp,
-            app.hybrx.service.SchedulePlanService schedulePlans) {
+            app.hybrx.service.SchedulePlanService schedulePlans,
+            app.hybrx.service.WeekAvailabilityService weekAvailability) {
+        this.weekAvailability = weekAvailability;
         this.schedulePlans = schedulePlans;
         this.dashboard = dashboard;
         this.memory = memory;
@@ -212,6 +217,13 @@ public class DashboardController {
                 .readable(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
+        // «Come sarà la tua settimana?»: la domenica la prossima, il lunedì questa, finché non è confermata (Luca, 29/10). Una
+        // lettura, e solo in quei due giorni.
+        java.time.LocalDate dayOfTheCard = athlete.now().today();
+        weekAvailability.toAskOnTheHome(user.id(), dayOfTheCard).ifPresent(toSet -> {
+            model.addAttribute("weekToSet", toSet);
+            model.addAttribute("weekToSetIsNext", toSet.monday().isAfter(dayOfTheCard));
+        });
         trace.mark("summary");
         // A selected local weekday produces one top-level reminder until the weight row itself was
         // updated today. It is derived on every render, so there is no stale dismissed flag.

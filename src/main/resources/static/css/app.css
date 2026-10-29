@@ -17705,128 +17705,66 @@ h2.home-heading {
 .home-doms-text,
 .home-pain-added-text { margin: 0 0 8px; }
 
-/* ---------- «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26) ----------
+/* ---------- «Stile di vita e orari», a sette giorni (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4) ----------
 
-   Il mock approvato da Luca: la griglia delle fasce di due ore, piatta e con il filo (le caselle non sono bottoni di metallo: sono una
-   griglia da colorare, come le colonne della settimana), piena e accesa dove e' colorata - rosa l'allenamento, celeste il lavoro, con
-   l'alone (*«colori accesi come nel mock»*). Il selettore giorno/notte e' una casella a forma di interruttore: bordo bianco, dentro
-   l'accento, pallino bianco, e la scritta della fascia scelta che si accende di bianco. Senza script ogni fascia e' un <select> visibile;
-   con lo script (data-ls-ready sul modulo) il <select> sta dietro alla casella e si colora toccando. Quale griglia e quali settimane si
-   vedono lo decide :has, sulle caselle del modulo: niente stato nello script. */
-.lifestyle .ls-card { padding: 24px 16px; margin-bottom: 16px; }
-.lifestyle .ls-eye { font-family: var(--cond); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent-text); margin: 0 0 4px; }
-.lifestyle .ls-h { font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
-.lifestyle .ls-h2 { font-size: 21px; }
-.lifestyle .ls-sub { color: var(--mut); margin: 0 0 16px; font-size: 15px; }
-.lifestyle .ls-note { color: var(--mut); font-size: 14px; margin: 0 0 16px; }
-
-/* Due selettori a due voci, uguali (25/10, mock A di Luca): «Ore diurne | Ore notturne» e «Allenamento | Lavoro», ognuno con la sua
-   domanda sopra. La voce scelta e' piena nell'accento, il Lavoro nel blu dei suoi blocchi; il radio sta sopra a tutta la voce, cosi'
-   la voce intera prende il dito, e il fuoco della tastiera si vede sulla voce. Era un interruttore fra due scritte che si accendevano,
-   e sotto due pastiglie. */
-.lifestyle .ls-pick-q { margin: 4px 4px 4px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase;
-  color: var(--mut); }
-.lifestyle .ls-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 16px; border-radius: 999px;
-  background: var(--surface-2); border: 1px solid var(--line-soft); }
-.lifestyle label.ls-seg-opt { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px;
-  margin: 0; padding: 0 4px; border-radius: 999px; white-space: nowrap; font-family: var(--cond); font-size: 12px; letter-spacing: .8px;
-  text-transform: uppercase; color: var(--mut); cursor: pointer; transition: background .2s, color .2s; }
-.lifestyle .ls-seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.lifestyle .ls-seg-opt svg { width: 15px; height: 15px; flex: none; }
-.lifestyle .ls-seg-opt:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.lifestyle .ls-seg-opt.is-work-opt:has(input:checked) { background: var(--accent-2); color: #fff; }
-/* Sulla voce piena il quadratino del suo colore sparirebbe: prende il colore della scritta. */
-.lifestyle .ls-seg-opt:has(input:checked) .ls-dot { background: currentColor; }
-.lifestyle .ls-seg-opt:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-@media (max-width: 374px) { .lifestyle label.ls-seg-opt { font-size: 11px; letter-spacing: .3px; gap: 4px; } }
-
-.lifestyle .ls-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-.lifestyle .ls-modes label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
-  white-space: nowrap; letter-spacing: .8px; padding-inline: 4px; }
-.lifestyle .ls-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
-.lifestyle .ls-dot.is-train { background: var(--accent); }
-.lifestyle .ls-dot.is-work { background: var(--accent-2); }
-.lifestyle .ls-editing { font-family: var(--cond); letter-spacing: 1.4px; text-transform: uppercase; font-size: 13px; color: var(--accent-2-text); margin: 4px 0 0; }
-
-/* Un po' piu' stretta della carta, con aria ai lati (Luca, 30/09): sulle caselle il dito colora trascinando (touch-action: none), e
-   per scorrere la pagina si tocca fuori dalla griglia - ai lati, sulle ore, sui giorni. */
-/* LA ZONA DEL DITO HA UN BORDO (Luca, 30/09 sera): un filo nel colore di dettaglio attorno alla griglia intera - i giorni, le ore, le
-   caselle -, e dentro al filo il dito colora e la pagina non scorre (touch-action: none su tutta la griglia, con lo script); fuori
-   scorre. Sopra «DOM», nell'ultima colonna, il segno del tocco, ruotato di 40 gradi in senso antiorario. */
-.lifestyle .ls-grid { display: grid; grid-template-columns: 24px repeat(7, minmax(0, 1fr)); gap: 4px; margin: 16px 8px 0; padding: 8px 8px 16px 4px;
-  border: 1.5px solid var(--accent-2); border-radius: 16px; }
-/* Fuori dal bordo, sulla riga di «Settimana …», centrata sulla colonna di domenica: la colonna e' (larghezza - 16 di margine interno -
-   24 delle ore - 30 dei vuoti) / 7, e il centro sta a 10 + meta' colonna dal bordo destro. Assoluta, cosi' non allunga la griglia. */
-.lifestyle .ls-grid { position: relative; }
-.lifestyle .ls-touch-ico { position: absolute; top: -44px; right: calc(10px + (100% - 70px) / 14 - 16px); width: 32px; height: 38px;
-  color: var(--accent-2-text); transform: rotate(-40deg); pointer-events: none; }
-.lifestyle [data-ls-ready] .ls-grid { touch-action: none; }
-.lifestyle [data-ls-ready] .ls-cell { -webkit-user-select: none; user-select: none; }
-.lifestyle button.ls-dh { all: unset; box-sizing: border-box; text-align: center; font-family: var(--cond); font-size: 12px; letter-spacing: .6px;
-  color: var(--mut); padding: 4px 0 8px; min-height: 34px; cursor: pointer; position: relative; }
-.lifestyle button.ls-dh.is-today { color: var(--accent-text); }
-.lifestyle button.ls-dh.has::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px;
-  border-radius: 50%; background: var(--accent); }
-/* LE ORE SULLE LINEE FRA I BLOCCHI (Luca, 30/09: «in corrispondenza con le intersezioni tra i blocchi, cosi' si capisce a che ora
-   inizia e finisce ogni blocco senza ripeterlo»). Ogni ora sta in cima alla sua fila, alzata di meta' della sua altezza e di meta' del
-   vuoto fra le file (5 punti): il suo centro cade sulla linea fra il blocco sopra e quello sotto. L'ultima (22, o 8 di notte) ha una fila
-   sua alta zero, sotto l'ultima. */
-.lifestyle .ls-hh { align-self: start; font-size: 12px; line-height: 14px; height: 14px; color: var(--mut);
-  transform: translateY(calc(-50% - 2.5px)); text-align: right; padding-right: 4px; }
-.lifestyle .ls-hh-end { grid-column: 1; height: 0; overflow: visible; transform: translateY(-9.5px); }
-.lifestyle .ls-cell { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px;
-  border: 1px solid var(--line-soft); color: #000; }
-/* Le caselle e l'interruttore sono <label> (senza script il <select> e la casella ci stanno dentro): la regola delle etichette dei moduli
-   dava loro 16 punti sopra e 8 sotto, e le righe della griglia erano alte 68 invece di 44 (misurato a 390, 30/09). */
-.lifestyle label.ls-cell { margin: 0; text-transform: none; letter-spacing: normal; }
-.lifestyle .ls-cell select { width: 100%; min-height: 44px; font-size: 16px; background: transparent; color: var(--ink); border: 0; }
-.lifestyle .ls-cell.is-train { background: var(--accent); border-color: transparent; }
-.lifestyle .ls-cell.is-work { background: var(--accent-2); border-color: transparent; }
-.lifestyle [data-ls-ready] .ls-cell { cursor: pointer; }
-.lifestyle [data-ls-ready] .ls-cell select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.lifestyle:has(#ls-night:checked) .ls-day, .lifestyle:has(#ls-night:not(:checked)) .ls-night { display: none; }
-.lifestyle .ls-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; color: var(--mut); }
-.lifestyle button.ls-clear { all: unset; font-family: var(--cond); letter-spacing: 3px; color: var(--accent-text); font-size: 13px; cursor: pointer;
-  min-height: 44px; display: flex; align-items: center; text-transform: uppercase; }
-
-.lifestyle .ls-spans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-.lifestyle .ls-spans label { display: flex; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap; letter-spacing: .6px; padding-inline: 4px; }
-.lifestyle .ls-span-none { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
-.lifestyle .ls-month { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 16px; }
-.lifestyle .ls-month b { font-family: var(--cond); font-size: 20px; letter-spacing: 1px; color: var(--accent-text); }
-.lifestyle .ls-step { width: 44px; height: 44px; }
-.lifestyle button.ls-step { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-  font-size: 26px; color: var(--accent-text); cursor: pointer; }
-.lifestyle .ls-dnames { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-family: var(--cond); font-size: 12px;
-  letter-spacing: 1px; color: var(--mut); margin-bottom: 4px; }
-.lifestyle .ls-weeks { display: flex; flex-direction: column; gap: 4px; }
-.lifestyle button.ls-week { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: repeat(7, 1fr);
-  min-height: 44px; align-items: center; text-align: center; border: 1px solid var(--line-soft); border-radius: 12px; cursor: pointer; font-size: 15px; color: var(--ink); }
-.lifestyle .ls-week span.out { color: var(--mut); opacity: .55; }
-.lifestyle .ls-week span.today { display: inline-flex; width: 30px; height: 30px; margin: auto; align-items: center; justify-content: center;
-  border-radius: 8px; outline: 1.5px solid var(--accent-2); }
-/* Cerchiata di bianco la settimana con delle fasce salvate (Luca, 30/09 sera), accesa nell'accento quella aperta, la cui griglia sta sopra. */
-.lifestyle button.ls-week.is-saved { border: 1.5px solid #fff; }
-.lifestyle button.ls-week.is-open { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
-.lifestyle button.ls-week.is-open.is-saved { border-color: #fff; }
-.lifestyle button.ls-week.is-open span.out { opacity: .85; color: var(--ink); }
-.lifestyle button.ls-week.is-past { opacity: .4; cursor: default; }
-.lifestyle button.ls-week:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.lifestyle .ls-legend { display: flex; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--mut); }
-.lifestyle .ls-legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; box-sizing: border-box; }
-.lifestyle .ls-leg-saved::before { border: 1.5px solid #fff; }
-.lifestyle .ls-leg-open::before { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.lifestyle .ls-leg-today::before { border: 1.5px solid var(--accent-2); }
-.lifestyle:has(#ls-mode-tipo:checked) .ls-for-turni, .lifestyle:has(#ls-mode-turni:checked) .ls-for-tipo { display: none; }
-/* Il salva fermo in alto, sotto la barra (69 punti: 44 del bottone tondo, 12 sopra e sotto, il filo), in sovraimpressione: un velo del
-   fondo quasi pieno dietro, perche' le caselle che passano sotto non si leggano attraverso. Senza sfocatura: rallenta lo scorrimento sui
-   telefoni (NothingBlursWhatIsBehindItTest). */
-.lifestyle .ls-save-bar { position: sticky; top: calc(69px + var(--safe-top)); z-index: 20; margin: 0 -16px 16px; padding: 8px 16px;
-  background: color-mix(in srgb, var(--bg) 94%, transparent); }
-.lifestyle .ls-save { width: 100%; }
-/* Con lo script il salva e' la barra fluttuante in basso, come nelle altre pagine (25/10, Luca: «sparire da alto»): questo resta per chi
-   non ha lo script. */
-@media (scripting: enabled) { .lifestyle .ls-save-bar { display: none; } }
+   Il mock approvato da Luca: la settimana in una fila di sette caselle piatte con il filo (non bottoni di metallo: sono i giorni
+   di una settimana da toccare, come le colonne della home), accese nell'accento dove c'è del tempo; sotto il totale e «Conferma e
+   riformula la settimana». Nel foglio di un giorno la disciplina sta in un riquadro tratteggiato con «facoltativo»: non è un
+   vincolo, e si deve vedere. I momenti sono caselle in una piega, con la faccia di un campo come la tendina sopra. Fino al 29/10
+   qui c'era la griglia a fasce di due ore. */
+.availability .avail-card { margin-top: 16px; }
+.availability .avail-h { margin: 4px 0 8px; font-size: 24px; }
+.availability .avail-sub { margin: 0 0 16px; color: var(--mut); font-size: 15px; }
+.availability .avail-weeknav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+  margin: 8px 0 16px; }
+.availability .avail-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid var(--line); color: var(--accent-text); font-size: 24px; text-decoration: none; }
+.availability .avail-arrow.is-off { visibility: hidden; }
+.availability .avail-weekname { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.availability .avail-weekname strong { font-size: 17px; }
+.availability .avail-state { font-size: 12.5px; color: var(--warn); }
+.availability .avail-state.is-confirmed { color: var(--accent-text); }
+.availability .avail-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.availability .avail-day { box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 4px;
+  min-height: 92px; padding: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field);
+  color: var(--ink); text-decoration: none; }
+.availability .avail-day.is-set { border-color: var(--accent-line); }
+.availability .avail-l { font-size: 13px; letter-spacing: 1px; color: var(--mut); }
+.availability .avail-day.is-set .avail-l { color: var(--accent-text); }
+.availability .avail-ico { display: grid; place-items: center; height: 28px; color: var(--ink); }
+.availability .avail-ico .ico { width: 24px; height: 24px; }
+.availability .avail-off { font-size: 11px; color: var(--mut2); }
+.availability .avail-t { font-size: 12px; font-weight: 600; color: var(--ink); }
+.availability .avail-total { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
+.availability .avail-confirm { width: 100%; margin-top: 16px; }
+.availability .avail-rows { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.availability .avail-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px;
+  align-items: center; padding: 8px; border: 1px solid var(--line-soft); border-radius: 12px; }
+.availability .avail-row-ico { grid-row: 1 / 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-text); }
+.availability .avail-row-ico .ico { width: 22px; height: 22px; }
+.availability .avail-row-name { font-weight: 600; }
+.availability .avail-row-sub { font-size: 13px; color: var(--mut); }
+.availability .avail-label { margin: 16px 0 8px; }
+.availability .avail-moments > summary { list-style: none; }
+.availability .avail-moments > summary::-webkit-details-marker { display: none; }
+.availability .avail-moments-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
+  box-sizing: border-box; padding: 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--field);
+  color: var(--ink); font-size: 16px; cursor: pointer; }
+.availability .avail-moments-pick::after { content: "\25BE"; color: var(--mut); }
+.availability .avail-moments[open] > .avail-moments-pick { border-color: var(--accent-line); }
+.availability .avail-moments-list { margin-top: 8px; padding: 0 16px; border: 1px solid var(--line-soft); border-radius: 16px; }
+.availability .avail-moment { margin: 0; }
+.availability .avail-optional { margin-top: 24px; padding: 16px; border: 1px dashed var(--line); border-radius: 16px; }
+.availability .avail-optional > label { margin-top: 0; }
+.availability .avail-opt-tag { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
+  font-size: 11px; letter-spacing: 1px; color: var(--mut); }
+.availability .avail-opt-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--mut); }
+/* La carta della home, la domenica e il lunedì: le stesse caselle, più basse. */
+.avail-home { margin-top: 16px; }
+.avail-home .avail-home-h { margin: 4px 0 8px; font-size: 21px; }
+.availability .avail-week-mini .avail-day { min-height: 76px; }
+.avail-home .avail-confirm { display: block; text-align: center; }
 
 /* ---------- «Piani di allenamento» (03/10): l'elenco, il nuovo piano, il piano ----------
 

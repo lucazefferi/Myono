@@ -42,6 +42,16 @@ public record DayAvailability(DayOfWeek day, Integer minutes, Set<DayMoment> mom
                 .boxed().toList();
     }
 
+    /** «1h30», sulla casella del giorno: corto, sta in una colonna da 40 punti. */
+    public static String shortLabel(int minutes) {
+        return minutes / 60 + "h" + (minutes % 60 == 0 ? "" : String.valueOf(minutes % 60));
+    }
+
+    /** «1 h 30′», nella tendina e nelle righe della settimana. */
+    public static String longLabel(int minutes) {
+        return minutes / 60 + " h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + "′");
+    }
+
     /** I momenti in ordine, per la pagina e per il coach. */
     public List<DayMoment> momentsInOrder() {
         return List.of(DayMoment.values()).stream().filter(moments::contains).toList();

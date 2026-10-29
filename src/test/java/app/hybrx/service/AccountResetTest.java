@@ -67,6 +67,8 @@ public class AccountResetTest {
             "user_disciplines", "user_goals", "user_photos",
             // Quando puo' allenarsi e quando lavora (V126, 30/09): come le discipline, una preferenza e non un fatto registrato.
             "athlete_lifestyle", "athlete_lifestyle_weeks",
+            // E i sette giorni che l'hanno sostituita (V180, 29/10): la stessa preferenza, settimana per settimana.
+            "athlete_weeks", "athlete_week_days",
             // Le letture spente da «I tuoi consensi» (V172, 23/10): una scelta su cosa leggere, non un dato registrato. Chi
             // ricomincia da capo non deve ritrovarsi a leggere quello che aveva spento.
             "phone_reads_off");

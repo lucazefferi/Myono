@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <!--/*
-  «Stile di vita e orari» (Luca, 30/09; docs/lavoro/DA-FARE.md §26): il mock approvato, diventato pagina.
+  «Stile di vita e orari», a sette giorni (Luca, 29/10: «Elimina la griglia degli orari e metti una griglia con i giorni
+  settimanali in alto (L M M G V S D)»; il mock approvato lo stesso giorno, docs/lavoro/SETTIMANA-ADATTIVA.md §4).
 
-  UN MODULO SOLO, E UNA SETTIMANA APERTA (Luca, 30/09 sera: le settimane salvate cerchiate di bianco, e toccandone una la sua griglia).
-  Le fasce della settimana aperta (w0..w83), il modo e la durata stanno qui dentro, e ogni comando manda il modulo: il salva, le frecce
-  del mese, le settimane del calendario (name="vai"). Il server salva la settimana aperta e riapre la pagina dove si voleva andare, cosi'
-  niente di colorato si perde; il salva, in «Sempre uguali», la copia anche sulla durata scelta.
+  La settimana in alto, una casella per giorno con la sagoma della disciplina preferita (o quella generica) e il tempo, o
+  «riposo». Toccando un giorno si apre il suo foglio: quanto tempo (60-600 minuti, o «Non mi alleno questo giorno»), in che
+  momenti (da uno a tutti: una piega con le caselle, che si legge come una tendina), e la disciplina preferita, in un riquadro
+  tratteggiato che dice «facoltativo» (Luca: «evidente che sia facoltativo inserirlo e non vincolante»).
 
-  SENZA SCRIPT funziona: ogni fascia e' un <select> (vuota, allenamento, lavoro), il selettore giorno/notte sono due radio, le settimane
-  sono bottoni del modulo, e il foglio di stile sceglie cosa mostrare con :has. Con lo
-  script (app.js, «Stile di vita e orari») i <select> spariscono dietro alle caselle colorate: si sceglie il colore e si tocca, o si
-  trascina il dito e si colora il rettangolo fra la casella di partenza e quella sotto il dito (data-d, data-r: il giorno e la riga).
+  Un foglio per giorno, scritti dal server con la pagina (src/main/resources/CLAUDE.md, «il contenuto lo scrive il server»):
+  la casella e' un collegamento a ?giorno=, che senza script apre il foglio dal server; con lo script data-sheet-open lo apre
+  modale. Fino al 29/10 era la griglia a fasce di due ore (V126).
 
   Niente script ne' stile in linea: la Content-Security-Policy li scarterebbe.
 */-->
@@ -20,176 +20,167 @@
     <title th:text="#{lifestyle.title}">Lifestyle and hours</title>
 </head>
 <body>
-<main class="app-shell lifestyle" th:with="ls=${lifestyle}">
+<main class="app-shell availability"
+      th:with="monday=${week.monday()}, sunday=${week.monday().plusDays(6)},
+               weekName=${monday.month == sunday.month}
+                   ? ${monday.dayOfMonth} + ' – ' + ${when.formatDate(sunday, 'd MMMM')}
+                   : ${when.formatDate(monday, 'd MMMM')} + ' – ' + ${when.formatDate(sunday, 'd MMMM')}">
     <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-    <div class="alert alert-error" data-arrive-here th:if="${lifestyleError}" th:text="#{${lifestyleError}}">Refused.</div>
+    <div class="alert alert-error" data-arrive-here th:if="${availabilityError}" th:text="#{${availabilityError}}">Refused.</div>
 
-    <form id="lifestyle-form" class="lifestyle-form" th:action="@{/orari}" method="post" data-lifestyle>
-        <input type="hidden" name="mese" th:value="${ls.month()}">
-        <input type="hidden" name="settimana" th:value="${ls.open()}">
-        <!--/* Con lo script il salva e' la barra fluttuante in basso, come nelle altre pagine che si modificano (25/10, Luca:
-             «salva orari deve diventare fluttuante dal basso come gli altri salva, e sparire da alto»): compare al primo tocco,
-             con «Annulla». Questo resta per chi non ha lo script (il foglio di stile lo nasconde quando lo script c'e'), ed e'
-             primo nel modulo perche' e' anche il bottone che parte con Invio: il primo d'invio del modulo, nascosto o no. Fino al
-             25/10 stava in cima, fermo sotto la barra (30/09: «salva orari bloccalo in sovraimpressione in alto»). */-->
-        <div class="ls-save-bar">
-            <button type="submit" class="btn btn-primary ls-save" th:text="#{lifestyle.save}">Save hours</button>
+    <section class="card avail-card">
+        <p class="eyebrow" th:text="#{lifestyle.title}">Lifestyle and hours</p>
+        <h1 class="avail-h" th:text="${weekIsNext} ? #{availability.heading.next} : #{availability.heading.this}">Your next week</h1>
+        <div class="avail-weeknav">
+            <a class="avail-arrow" th:if="${weekBefore != null}" th:href="@{/orari(settimana=${weekBefore})}"
+               th:attr="aria-label=#{availability.previous}">&#8249;</a>
+            <span class="avail-arrow is-off" th:unless="${weekBefore != null}" aria-hidden="true">&#8249;</span>
+            <div class="avail-weekname">
+                <strong th:text="${weekName}">3 – 9 November</strong>
+                <span class="avail-state" th:classappend="${week.isConfirmed()} ? 'is-confirmed'"
+                      th:with="stateKey=${week.copiedFromLastWeek()} ? 'availability.state.copiedLast'
+                                        : ${'availability.state.' + week.state().name()},
+                               sourceDay=${week.source() == null} ? '' : ${when.formatDate(week.source(), 'd MMMM')}"
+                      th:text="#{${stateKey}(${sourceDay})}">
+                    To confirm · copied from last week</span>
+            </div>
+            <a class="avail-arrow" th:if="${weekAfter != null}" th:href="@{/orari(settimana=${weekAfter})}"
+               th:attr="aria-label=#{availability.next}">&#8250;</a>
+            <span class="avail-arrow is-off" th:unless="${weekAfter != null}" aria-hidden="true">&#8250;</span>
+        </div>
+        <p class="avail-sub" th:text="#{availability.intro}">Tap a day to say how much time you have and when.</p>
+
+        <div class="avail-week">
+            <a class="avail-day" th:each="d : ${week.days()}"
+               th:with="date=${monday.plusDays(d.day().value - 1)},
+                        icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
+               th:classappend="${d.trains()} ? 'is-set'"
+               th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#giorno-' + ${d.day().name()}"
+               th:attr="data-sheet-open='giorno-' + ${d.day().name()}, aria-label=${when.formatDate(date, 'EEEE d')}">
+                <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+                <span class="avail-ico">
+                    <th:block th:if="${d.trains()}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block>
+                    <span class="avail-off" th:unless="${d.trains()}" th:text="#{availability.rest}">rest</span>
+                </span>
+                <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : ''">1h30</span>
+            </a>
         </div>
 
-        <section class="card ls-card">
-            <p class="ls-eye" th:text="#{lifestyle.title}">Lifestyle and hours</p>
-            <h1 class="ls-h" th:text="#{lifestyle.heading}">When can you train?</h1>
-            <p class="ls-sub" th:text="#{lifestyle.intro}">Colour the slots.</p>
+        <p class="avail-total" th:if="${week.isSet()}">
+            <span th:text="${week.trainingDays() == 0} ? #{availability.total.none}
+                          : #{availability.total(${week.trainingDays()}, ${T(app.hybrx.dto.DayAvailability).longLabel(week.totalMinutes())})}">
+                5 days · 8 h 30′</span><th:block th:each="race : ${weekRaces}"> · <span
+                th:with="raceKey=${'availability.total.' + race.kind().name()}, raceDay=${when.formatDate(race.eventOn(), 'EEEE d')}"
+                th:text="#{${raceKey}(${race.title()}, ${raceDay})}">race: 10k Sunday 9</span></th:block>
+        </p>
+        <form th:if="${week.isSet()}" th:action="@{/orari/conferma}" method="post" data-send-once>
+            <input type="hidden" name="settimana" th:value="${monday}">
+            <button type="submit" class="btn btn-primary avail-confirm" th:text="#{availability.confirm}">Confirm and reshape the week</button>
+        </form>
+        <p class="avail-total" th:unless="${week.isSet()}" th:text="#{availability.firstDay}">Start from one day.</p>
+    </section>
 
-            <!--/* Due selettori a due voci, uguali, ognuno con la sua domanda sopra (25/10, mock A di Luca): quali ore si guardano, e
-                 cosa colora il dito. Era un interruttore fra due scritte che si accendevano, e sotto due pastiglie: tre forme per due
-                 scelte. Le ore sono due radio, «fascia» vuota o «n» (il server legge solo «n»), e #ls-night resta l'id che il foglio
-                 di stile e lo script guardano per mostrare le righe della notte. */-->
-            <p class="ls-pick-q" id="ls-hours-q" th:text="#{lifestyle.pick.hours}">Which hours</p>
-            <div class="ls-seg" role="radiogroup" aria-labelledby="ls-hours-q">
-                <label class="ls-seg-opt">
-                    <input type="radio" id="ls-day" name="fascia" value="" th:checked="${!ls.night()}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-                    <span th:text="#{lifestyle.day}">Day hours</span>
-                </label>
-                <label class="ls-seg-opt">
-                    <input type="radio" id="ls-night" name="fascia" value="n" th:checked="${ls.night()}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-                    <span th:text="#{lifestyle.night}">Night hours</span>
-                </label>
-            </div>
+    <!--/* I giorni con il tempo, uno per riga: la sagoma, il nome, i momenti e il tempo. */-->
+    <section class="card avail-card" th:if="${week.trainingDays() > 0}">
+        <p class="eyebrow" th:text="#{availability.list}">The week</p>
+        <ul class="avail-rows">
+            <li class="avail-row" th:each="d : ${week.days()}" th:if="${d.trains()}"
+                th:with="icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}">
+                <span class="avail-row-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
+                <span class="avail-row-name" th:text="${#strings.capitalize(when.formatDate(monday.plusDays(d.day().value - 1), 'EEEE'))}">Monday</span>
+                <span class="avail-row-sub"><th:block th:each="m, at : ${d.momentsInOrder()}"
+                        th:text="#{'availability.moment.' + ${m.name()}} + (${at.last} ? '' : ', ')">Evening</th:block> · <th:block
+                        th:text="${T(app.hybrx.dto.DayAvailability).longLabel(d.minutes())}">1 h 30′</th:block></span>
+            </li>
+        </ul>
+    </section>
 
-            <!--/* Il pennello c'e' solo con lo script: senza, ogni fascia e' un menu. form="ls-none": non parte con il modulo. */-->
-            <div data-ls-brush hidden>
-                <p class="ls-pick-q" id="ls-brush-q" th:text="#{lifestyle.pick.brush}">What you colour</p>
-                <div class="ls-seg" role="radiogroup" aria-labelledby="ls-brush-q">
-                    <label class="ls-seg-opt"><input type="radio" name="pennello" value="A" checked form="ls-none">
-                        <span class="ls-dot is-train"></span><span th:text="#{lifestyle.train}">Training</span></label>
-                    <label class="ls-seg-opt is-work-opt"><input type="radio" name="pennello" value="L" form="ls-none">
-                        <span class="ls-dot is-work"></span><span th:text="#{lifestyle.work}">Work</span></label>
+    <!--/*
+      Il foglio di un giorno. Arriva aperto quando il server lo dice (?giorno=, o un salvataggio rifiutato con quello che era
+      scelto, dayTyped); la X senza script e' un collegamento alla settimana. I momenti sono caselle in una piega: un <select
+      multiple> sul telefono e' una tendina, ma nel browser del computer e' un elenco alto quattro righe.
+    */-->
+    <dialog class="checkin-dialog avail-sheet" th:each="d : ${week.days()}"
+            th:with="name=${d.day().name()}, date=${monday.plusDays(d.day().value - 1)},
+                     apre=${openDay == name},
+                     typed=${dayTyped != null and dayTyped.day() == name} ? ${dayTyped} : null"
+            th:id="'giorno-' + ${name}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'giorno' : null,
+                     aria-label=${when.formatDate(date, 'EEEE d')}">
+        <form class="checkin-form" th:action="@{/orari/giorno}" method="post" data-send-once>
+            <input type="hidden" name="settimana" th:value="${monday}">
+            <input type="hidden" name="giorno" th:value="${name}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${weekName}">3 – 9 November</p>
+                    <h2 th:text="${#strings.capitalize(when.formatDate(date, 'EEEE d'))}">Wednesday 5</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/orari(settimana=${monday})}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <p class="field-error" data-arrive-here th:if="${typed != null}" th:text="#{${dayErrorKey}}">Choose a moment.</p>
+
+                <label th:for="'minuti-' + ${name}" th:text="#{availability.minutes}">How much time do you have to train?</label>
+                <select th:id="'minuti-' + ${name}" name="minuti" data-avail-minutes>
+                    <option value="" th:text="#{availability.minutes.none}">I am not training this day</option>
+                    <option th:each="m : ${minuteChoices}" th:value="${m}"
+                            th:selected="${typed != null} ? ${typed.minutes() == m.toString()} : ${d.minutes() == m}"
+                            th:text="${T(app.hybrx.dto.DayAvailability).longLabel(m)}">2 h</option>
+                </select>
+
+                <div data-avail-trains>
+                    <p class="microlbl avail-label" th:id="'quando-' + ${name}" th:text="#{availability.when}">When?</p>
+                    <details class="avail-moments" th:attr="aria-labelledby='quando-' + ${name}">
+                        <summary class="avail-moments-pick" data-avail-moments-pick
+                                 th:attr="data-avail-empty=#{availability.when.pick}">
+                            <!--/* La condizione fuori dal th:each: sullo stesso tag il ciclo gira prima (src/main/resources/templates/CLAUDE.md). */-->
+                            <th:block th:if="${typed == null}"><th:block th:each="m, at : ${d.momentsInOrder()}"
+                                      th:text="#{'availability.moment.' + ${m.name()}} + (${at.last} ? '' : ', ')">Evening</th:block></th:block><th:block
+                                      th:if="${typed != null}"><th:block th:each="m, at : ${typed.moments()}"
+                                      th:text="#{'availability.moment.' + ${m}} + (${at.last} ? '' : ', ')">Evening</th:block></th:block><th:block
+                                      th:if="${typed != null} ? ${typed.moments().isEmpty()} : ${d.moments().isEmpty()}"
+                                      th:text="#{availability.when.pick}">Choose when</th:block>
+                        </summary>
+                        <div class="avail-moments-list">
+                            <div class="checkbox-row avail-moment" th:each="m : ${momentChoices}">
+                                <input type="checkbox" name="momento" th:id="'momento-' + ${name} + '-' + ${m.name()}"
+                                       th:value="${m.name()}"
+                                       th:checked="${typed != null} ? ${typed.moments().contains(m.name())} : ${d.moments().contains(m)}"
+                                       th:attr="data-avail-moment=#{'availability.moment.' + ${m.name()}}">
+                                <label th:for="'momento-' + ${name} + '-' + ${m.name()}"
+                                       th:text="#{'availability.moment.' + ${m.name()}} + ' (' + ${m.hours()} + ')'">Evening (19–22)</label>
+                            </div>
+                        </div>
+                    </details>
+
+                    <div class="avail-optional">
+                        <label th:for="'sport-' + ${name}">
+                            <th:block th:text="#{availability.sport}">Which discipline would you like to do this day?</th:block>
+                            <span class="avail-opt-tag" th:text="#{availability.sport.optional}">optional</span>
+                        </label>
+                        <select th:id="'sport-' + ${name}" name="sport">
+                            <option value="" th:text="#{availability.sport.none}">No preference</option>
+                            <option th:each="s : ${sportChoices}" th:value="${s.name()}"
+                                    th:selected="${typed != null} ? ${typed.sport() == s.name()} : ${d.sport() == s}"
+                                    th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
+                        </select>
+                        <p class="avail-opt-hint" th:text="#{availability.sport.hint}">Not a rule: a wish.</p>
+                    </div>
                 </div>
             </div>
-
-            <p class="ls-editing"
-               th:text="#{lifestyle.week.editing(${when.formatDate(ls.open(), 'd MMM')}, ${when.formatDate(ls.open().plusDays(6), 'd MMM')})}">
-                Week 5 Oct - 11 Oct</p>
-
-            <th:block th:with="g='w', grid=${ls.grid()}">
-            <div class="ls-grid" data-ls-grid="w">
-                <!--/* Il segno del tocco, sopra «DOM» e nel colore di dettaglio: dentro al bordo il dito colora, fuori scorre (Luca, 30/09
-                     sera, con il disegno di una mano che tocca: «ruotala di 40 gradi in senso antiorario», i pallini dei cerchi in
-                     colonna e la mano obliqua). */-->
-                <svg class="ls-touch-ico" viewBox="0 0 48 58" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                     stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20.6 2.4A17 17 0 0 0 9.8 29.6"/><circle cx="8.2" cy="32.2" r="2.8"/>
-                    <circle cx="27" cy="2.2" r="1.2" fill="currentColor" stroke="none"/>
-                    <circle cx="36" cy="6.4" r="2.8"/><path d="M38 9A17 17 0 0 1 38.4 30"/>
-                    <path d="M16.6 26.4A10 10 0 1 1 31.4 26.4"/><circle cx="24" cy="19" r="4.4"/>
-                    <path d="M21.2 47V24.6a2.8 2.8 0 0 1 5.6 0V37m0-3.4a2.7 2.7 0 0 1 5.4 0V38m0-3.2a2.7 2.7 0 0 1 5.4 0V44c0 6-3.8 11-9.6 11
-                             h-2.6c-2.8 0-4.8-1.2-6.4-3.6l-5.6-8.8a2.6 2.6 0 0 1 4.2-3l3.8 4.6"/>
-                </svg>
-                <span></span>
-                <button type="button" class="ls-dh" th:each="d : ${#numbers.sequence(0, 6)}"
-                        th:classappend="${(d == todayCol ? 'is-today ' : '') + (grid.dayHasAny(d) ? 'has' : '')}"
-                        th:attr="data-ls-col=${d}"
-                        th:text="${#strings.toUpperCase(when.formatDate(ls.open().plusDays(d), 'EEE'))}">LUN</button>
-                <th:block th:each="slot, row : ${daySlots}">
-                    <span class="ls-hh ls-day" th:text="${slot * 2}">8</span>
-                    <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
-                        <label class="ls-cell ls-day" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')"
-                               th:attr="data-d=${d},data-r=${row.index}">
-                            <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.open().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
-                                <option value="" th:text="#{lifestyle.none}">-</option>
-                                <option value="A" th:selected="${grid.at(i) == 'A'}" th:text="#{lifestyle.train}">Training</option>
-                                <option value="L" th:selected="${grid.at(i) == 'L'}" th:text="#{lifestyle.work}">Work</option>
-                            </select>
-                        </label>
-                    </th:block>
-                </th:block>
-                <!--/* L'ora di fine, sulla linea sotto l'ultima fila: le ore stanno sulle linee fra i blocchi (Luca, 30/09), cosi' ogni
-                     blocco si legge da dove comincia a dove finisce senza ripetere l'ora. */-->
-                <span class="ls-hh ls-hh-end ls-day" th:text="${(daySlots.get(daySlots.size() - 1) * 2 + 2) % 24}">22</span>
-                <th:block th:each="slot, row : ${nightSlots}">
-                    <span class="ls-hh ls-night" th:text="${slot * 2}">22</span>
-                    <th:block th:each="d : ${#numbers.sequence(0, 6)}" th:with="i=${d * 12 + slot}">
-                        <label class="ls-cell ls-night" th:classappend="${grid.at(i) == 'A'} ? 'is-train' : (${grid.at(i) == 'L'} ? 'is-work' : '')"
-                               th:attr="data-d=${d},data-r=${row.index}">
-                            <select th:name="${g} + ${i}" th:attr="aria-label=${when.formatDate(ls.open().plusDays(d), 'EEEE')} + ' ' + ${slot * 2}">
-                                <option value="" th:text="#{lifestyle.none}">-</option>
-                                <option value="A" th:selected="${grid.at(i) == 'A'}" th:text="#{lifestyle.train}">Training</option>
-                                <option value="L" th:selected="${grid.at(i) == 'L'}" th:text="#{lifestyle.work}">Work</option>
-                            </select>
-                        </label>
-                    </th:block>
-                </th:block>
-                <span class="ls-hh ls-hh-end ls-night" th:text="${(nightSlots.get(nightSlots.size() - 1) * 2 + 2) % 24}">8</span>
-            </div>
-            </th:block>
-            <div class="ls-foot" data-ls-tools hidden>
-                <span th:text="#{lifestyle.hint}">Tap a day to select it all.</span>
-                <button type="button" class="ls-clear" data-ls-clear th:text="#{lifestyle.clear}">Clear</button>
-            </div>
-        </section>
-
-        <section class="card ls-card">
-            <p class="ls-eye" th:text="#{lifestyle.repeat}">Repeat</p>
-            <h2 class="ls-h ls-h2" th:text="#{lifestyle.repeat.heading}">What are your weeks like?</h2>
-            <div class="ls-modes">
-                <label class="programme-pill"><input type="radio" id="ls-mode-tipo" name="modo" value="TIPO"
-                       th:checked="${ls.mode() == 'TIPO'}"><span th:text="#{lifestyle.mode.tipo}">Always the same</span></label>
-                <label class="programme-pill"><input type="radio" id="ls-mode-turni" name="modo" value="TURNI"
-                       th:checked="${ls.mode() == 'TURNI'}"><span th:text="#{lifestyle.mode.turni}">Changing shifts</span></label>
-            </div>
-            <div class="ls-for-tipo">
-                <p class="ls-note" th:text="#{lifestyle.tipo.for}">Saving, the open week repeats. For how long?</p>
-                <div class="ls-spans">
-                    <input type="radio" name="per" value="" class="ls-span-none" th:checked="${ls.span() == null}" aria-hidden="true" tabindex="-1">
-                    <label class="programme-pill" th:each="m : ${T(app.hybrx.service.LifestyleService).SPANS}">
-                        <input type="radio" name="per" th:value="${m}" th:checked="${ls.span() == m}">
-                        <span th:text="#{'lifestyle.span.' + ${m}}">A month</span>
-                    </label>
-                </div>
-            </div>
-            <p class="ls-note ls-for-turni" th:text="#{lifestyle.turni.note}">Saving, only the open week is saved.</p>
-            <p class="ls-note" th:text="#{lifestyle.weeks.note}">Tap a week to see its hours.</p>
-
-            <div class="ls-month">
-                <button type="submit" name="vai" class="ls-step" th:if="${ls.previous() != null}" th:value="'mese:' + ${ls.previous()}"
-                        th:attr="aria-label=#{lifestyle.previous}">&#8249;</button>
-                <span class="ls-step" th:unless="${ls.previous() != null}" aria-hidden="true"></span>
-                <b th:text="${#strings.toUpperCase(when.formatDate(ls.month().atDay(1), 'MMMM yyyy'))}">SEPTEMBER 2026</b>
-                <button type="submit" name="vai" class="ls-step" th:if="${ls.next() != null}" th:value="'mese:' + ${ls.next()}"
-                        th:attr="aria-label=#{lifestyle.next}">&#8250;</button>
-                <span class="ls-step" th:unless="${ls.next() != null}" aria-hidden="true"></span>
-            </div>
-            <div class="ls-dnames" aria-hidden="true">
-                <span th:each="d : ${#numbers.sequence(0, 6)}"
-                      th:text="${#strings.toUpperCase(when.formatDate(ls.rows()[0].start().plusDays(d), 'EEEEE'))}">L</span>
-            </div>
-            <!--/* Le settimane, una riga per lunedi', con i giorni del mese prima e dopo: si prende la settimana intera (Luca, 30/09). Ogni
-                 settimana e' un bottone del modulo: salva quella aperta e apre questa, e la griglia sopra mostra i suoi blocchi. Cerchiate
-                 di bianco quelle con delle fasce salvate (Luca, 30/09 sera), accesa quella aperta. Le settimane passate non si toccano. */-->
-            <div class="ls-weeks">
-                <button type="submit" name="vai" class="ls-week" th:each="row : ${ls.rows()}" th:value="'settimana:' + ${row.start()}"
-                        th:disabled="${row.past()}"
-                        th:attr="aria-current=${row.open()} ? 'true' : null"
-                        th:classappend="${(row.saved() ? 'is-saved ' : '') + (row.open() ? 'is-open ' : '') + (row.past() ? 'is-past' : '')}">
-                    <span th:each="day : ${row.days()}" th:classappend="${(day.inMonth() ? '' : 'out ') + (day.today() ? 'today' : '')}"
-                          th:text="${day.date().dayOfMonth}">1</span>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{availability.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                 </button>
             </div>
-            <div class="ls-legend" aria-hidden="true">
-                <span class="ls-leg-saved" th:text="#{lifestyle.legend.saved}">Saved</span>
-                <span class="ls-leg-open" th:text="#{lifestyle.legend.open}">Open</span>
-                <span class="ls-leg-today" th:text="#{lifestyle.legend.today}">Today</span>
-            </div>
-        </section>
-
-    </form>
-    <th:block th:with="saveLabel=#{lifestyle.save}">
-        <div th:replace="~{fragments/save-bar :: floating('lifestyle-form')}"></div>
-    </th:block>
+        </form>
+    </dialog>
 </main>
 </body>
 </html>

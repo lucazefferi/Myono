@@ -70,6 +70,9 @@
     <div class="alert alert-success" role="status" th:if="${successKey}"
          th:text="#{${successKey}}">Deleted.</div>
 
+    <!--/* «Come sarà la tua settimana?», la domenica e il lunedì finché non è confermata (29/10, il mock): sopra a «Oggi». */-->
+    <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
+
     <!--/*
       ---------- le sezioni della home: una carta per argomento (Luca, 29/09) ----------
       «Voglio che una scheda unica racchiuda tutte le schede che si riferiscono a una determinata sezione, come accade con "ultimo

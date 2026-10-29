@@ -65,11 +65,15 @@ public class WeekRearrangementService {
     /** Il check-up, per i DOMS sulle sedute (lotto 3, 06/10): il repository, come in {@link GymPain}. */
     private final app.hybrx.repository.DailyCheckInRepository checkIns;
 
+    /** I sette giorni di «Stile di vita e orari»: i riposi e i minuti di ogni giorno (29/10). */
+    private final WeekAvailabilityService availability;
+
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.hybrx.repository.AthleteEventRepository events,
             app.hybrx.repository.DailyCheckInRepository checkIns,
-            PlannedSessionEaseRepository eases) {
+            PlannedSessionEaseRepository eases, WeekAvailabilityService availability) {
+        this.availability = availability;
         this.eases = eases;
         this.gymPain = gymPain;
         this.events = events;
@@ -217,10 +221,23 @@ public class WeekRearrangementService {
                 .concat(theWeek.stream(), weekAfter.stream())
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
+        // I sette giorni dell'atleta (29/10): un giorno di riposo è un giorno in cui non può, e una seduta più lunga dei minuti
+        // del suo giorno non ci va. La chat e la carta del mattino propongono così la stessa settimana. Mai impostata: niente.
+        app.hybrx.dto.AvailableWeek days = availability.week(userId, week.monday());
+        Set<LocalDate> cannot = new java.util.HashSet<>(unavailable);
+        Map<LocalDate, Integer> minutes = new java.util.HashMap<>();
+        for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
+            Integer room = days.minutesOn(day);
+            if (room != null && room == 0) {
+                cannot.add(day);
+            } else if (room != null) {
+                minutes.put(day, room);
+            }
+        }
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
                 asSessions(weekAfter, heavy), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), Set.copyOf(unavailable), pinned,
-                        pinnedDay));
+                new WeekRearranger.Ask(firstDay, week.sunday(), Set.copyOf(cannot), pinned,
+                        pinnedDay, Map.copyOf(minutes)));
         return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
 
@@ -381,7 +398,8 @@ public class WeekRearrangementService {
                             row.getDistanceKm(), longestOther),
                     row.getPlannedOn(), row.getDistanceKm(),
                     row.getStatus() == PlannedStatus.PLANNED,
-                    row.getPlanId() == null ? null : heavyLegs.get(row.getPlanId())));
+                    row.getPlanId() == null ? null : heavyLegs.get(row.getPlanId()),
+                    row.getDurationMin() == null ? null : row.getDurationMin().intValue()));
         }
         return out;
     }

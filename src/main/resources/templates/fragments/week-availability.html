@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--/*
+  La carta della home che chiede la settimana (Luca, 29/10: «la settimana l'utente deve stabilirla settimana per settimana, la
+  domenica o il lunedì»; il mock approvato lo stesso giorno). Solo la domenica, per la settimana dopo, e il lunedì, per
+  questa, finché non è confermata (WeekAvailabilityService.toAskOnTheHome): weekToSet c'è solo allora.
+
+  Le caselle sono quelle di «Stile di vita e orari», un po' più basse; ognuna porta alla pagina con il foglio del suo giorno
+  aperto, e «Imposta la settimana» alla pagina. Le classi sono quelle della pagina, sotto .availability.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="homeCard">
+<section class="card availability avail-home" th:if="${weekToSet != null}"
+         th:with="monday=${weekToSet.monday()}">
+    <p class="eyebrow" th:text="${weekToSetIsNext} ? #{availability.home.eyebrow.SUNDAY} : #{availability.home.eyebrow.MONDAY}">Sunday · next week</p>
+    <h2 class="avail-home-h" th:text="#{availability.home.heading}">What will your week look like?</h2>
+    <p class="avail-sub" th:text="#{availability.home.text}">Commitments, time to train, when.</p>
+    <div class="avail-week avail-week-mini">
+        <a class="avail-day" th:each="d : ${weekToSet.days()}"
+           th:with="date=${monday.plusDays(d.day().value - 1)},
+                    icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
+           th:classappend="${d.trains()} ? 'is-set'"
+           th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#giorno-' + ${d.day().name()}"
+           th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
+            <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+            <span class="avail-ico">
+                <th:block th:if="${d.trains()}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block>
+                <span class="avail-off" th:unless="${d.trains()}" th:text="#{availability.rest}">rest</span>
+            </span>
+            <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : ''">1h30</span>
+        </a>
+    </div>
+    <a class="btn btn-primary avail-confirm" th:href="@{/orari(settimana=${monday})}" th:text="#{availability.home.go}">Set the week</a>
+</section>
+</th:block>
+</body>
+</html>

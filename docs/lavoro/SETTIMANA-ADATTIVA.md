@@ -160,15 +160,16 @@ La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni
   giornata, **da uno a tutti** fra Mattino (6–10), Tarda mattinata (10–13), Primo pomeriggio (13–16), Pomeriggio (16–19) e
   Sera (19–22); la disciplina preferita, facoltativa, fra quelle dell'app. Il server rifiuta minuti fuori scala, nessun
   momento su un giorno con i minuti, una disciplina che non c'è;
-- **per settimana** (dal lunedì): la settimana tipo è l'ultima confermata; una settimana nuova parte **copiata** da quella
-  prima, e **non confermata vale come copiata**; «Conferma e riformula la settimana» la segna confermata e chiede la
-  riformulazione (§3.8, con la fase B2);
+- **per settimana** (dal lunedì): la settimana in vigore è l'ultima scritta fino a quel lunedì; una settimana nuova parte
+  **copiata** da quella prima, e **non confermata vale come copiata**; «Conferma e riformula la settimana» la segna confermata e
+  apre la chat con la richiesta scritta (la riformulazione automatica, con il piano lungo, è la fase B2, §3.8);
 - **la carta sulla home** la domenica e il lunedì, finché la settimana che viene non è confermata: «Come sarà la tua
   settimana?» e «Imposta la settimana»;
 - **dalla griglia di prima**: la migrazione porta ogni atleta che l'ha compilata ai sette giorni (le fasce «A» di un giorno
   fanno i minuti, al più 600, e i momenti dove cadono); un giorno senza fasce «A» è «Non mi alleno»;
-- **«Non mi alleno» e i giorni di `/planned`** («Come organizzi la settimana», i giorni in cui non ti alleni mai) dicono la
-  stessa cosa: una sola fonte, i sette giorni, e la pagina di `/planned` la legge.
+- **«Non mi alleno» e i giorni di `/planned`** («Come organizzi la settimana», i giorni in cui non ti alleni mai): per ora
+  restano due cose, una regola fissa e una scelta di settimana in settimana, e il riorganizzatore le rispetta tutte e due. Se
+  diventano una sola lo decide Luca (fatta la fase A, 29/10).
 
 Lo usano tutte le strade che propongono una settimana: la carta del mattino **e la chat** (`proposeWeekRearrangement`), così
 le due non si contraddicono. **Un atleta che non ha mai impostato la settimana non ha limiti** (non «zero minuti ovunque»), e
@@ -233,7 +234,7 @@ la riga della fase nella tabella qui sotto.
 | Fase | Stato |
 |---|---|
 | B0 — la condizione completa | **fatta** il 29/10 (`Condition`, `docs/DECISIONI.md` 2026-10-29 (3)) |
-| A — i sette giorni degli orari | da fare, il mock è approvato |
+| A — i sette giorni degli orari | **fatta** il 29/10 (V180, `WeekAvailabilityService`, `docs/DECISIONI.md` 2026-10-29 (4)) |
 | B — il motore e le soglie | da fare |
 | B2 — la riconciliazione col piano | da fare |
 | C — la carta del mattino | da fare, mock prima |

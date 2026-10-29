@@ -1945,6 +1945,18 @@ informativo senza vendor lock-in.
 > gara è nella piega «Modifica», in un modulo solo, con un «Salva» solo; «Elimina la gara» resta sotto, fuori dal modulo.
 > Prima la piega aveva un «Salva le modifiche» suo, sotto al salva del risultato.
 >
+> **[v4.300] (2026-10-29)** **«Stile di vita e orari» è una settimana di sette giorni, non più una griglia**: in alto i
+> giorni L M M G V S D, ognuno con la sagoma della disciplina preferita e il tempo, o «riposo»; toccandone uno si apre il suo
+> foglio, con quanto tempo c'è (da 60 a 600 minuti a passi di 30, o «Non mi alleno questo giorno»), in che momenti (da uno a
+> tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16, Pomeriggio 16-19 e Sera 19-22) e la disciplina
+> preferita, «facoltativo» e non vincolante. La settimana si imposta settimana per settimana, da questa a un mese avanti: una
+> settimana nuova parte copiata dall'ultima scritta prima, e **non confermata vale come quella copiata**; «Conferma e riformula
+> la settimana» la segna confermata e apre la chat con la richiesta già scritta. La domenica e il lunedì, finché la settimana
+> non è confermata, la home lo chiede in cima («Come sarà la tua settimana?»). I coach leggono i sette giorni di questa
+> settimana e della prossima, e la chat non propone una seduta su un giorno di riposo né più lunga dei minuti del suo giorno.
+> Sostituisce la griglia a fasce di due ore con il lavoro, i due modi («Sempre uguali», «Turni che cambiano») e il calendario
+> delle settimane: la pagina nuova il lavoro non lo chiede. `docs/DECISIONI.md`, 2026-10-29 (4).
+>
 > **[v4.281] (2026-10-25)** **«Stile di vita e orari»: le ore e il pennello sono due selettori a due voci** («Che ore guardi»,
 > «Cosa colori»), e **«Salva orari» è la barra fluttuante in basso** con «Annulla», che compare dopo una modifica; non c'è più
 > il salva fermo in cima (`docs/DECISIONI.md`, 2026-10-25 (11)).
@@ -3691,7 +3703,8 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
 il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
-questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.90]**, 2026-10-04 (3); e **gli ultimi quattro allenamenti con una frequenza, una cadenza, una potenza o un dislivello**, una riga ciascuno con tutte le cifre, **[v4.91]**, 2026-10-04 (4)); (3) sezione
+questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; dal 29/10 i sette giorni, con i minuti, i
+momenti e la disciplina preferita, **[v4.300]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.90]**, 2026-10-04 (3); e **gli ultimi quattro allenamenti con una frequenza, una cadenza, una potenza o un dislivello**, una riga ciascuno con tutte le cifre, **[v4.91]**, 2026-10-04 (4)); (3) sezione
 "Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
 con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
 cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a

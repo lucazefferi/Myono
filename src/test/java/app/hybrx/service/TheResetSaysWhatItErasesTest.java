@@ -86,6 +86,8 @@ class TheResetSaysWhatItErasesTest {
             "user_photos", List.of("foto", "photo"),
             "athlete_lifestyle", List.of("orari", "hours"),
             "athlete_lifestyle_weeks", List.of("orari", "hours"),
+            "athlete_weeks", List.of("orari", "hours"),
+            "athlete_week_days", List.of("orari", "hours"),
             // Le letture spente da «I tuoi consensi» (V172): una scelta, come gli orari.
             "phone_reads_off", List.of("letture spente", "readings switched off"));
 
