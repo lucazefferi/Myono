@@ -23,6 +23,9 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 - **La condizione considera sempre anche sonno, check-up, andamento dei passi e macro assunti** (Luca, 29/10: *«Condizione
   deve sempre considerare anche sonno, check-up, trend passi e macro assunti»*). Sempre: è il numero dell'anello sulla home,
   quello che leggono i coach e quello delle soglie qui sotto. Come, nella §3.0.
+- **La settimana si riconcilia sempre con i piani a lungo termine** (Luca, 29/10: *«La settimana deve sempre rapportarsi coi
+  piani di allenamento a lungo termine e cercare di riconciliare tutto, se qualcosa lo impedisce deve comunicarlo a utente e
+  proporre soluzioni»*). Come, nella §3.8.
 - **Il ricalcolo all'apertura dell'app**, non di notte.
 - **I minuti per giorno vengono da «Stile di vita e orari»**: le fasce «allenamento» della griglia. Le fasce oggi sono da
   **due ore** (12 al giorno, V126), non da una: da confermare con Luca (§6).
@@ -118,6 +121,29 @@ Mai un aumento: il modello non ne può proporre, e nessuna regola ne scrive.
 la palestra saltata in maratona si perde, in Hyrox toglie volume di corsa. Una tabella in Java per tipo di gara. **Viene
 dopo il resto** (fase D): le regole sono di Davide.
 
+**3.8 Il piano lungo comanda, e quando non si può si dice.** Le sedute di un piano portano il piano che le ha scritte
+(`planned_sessions.macro_cycle_id`) e il loro tipo (`SessionKind`): il lungo (`LONG_RUN`), la qualità (`QUALITY`), la palestra,
+la gara. Ogni riformulazione - la conferma della domenica o del lunedì, il controllo del mattino, la chat - parte da quello che il
+piano chiede per la settimana e prova a tenerlo tutto:
+
+- **Le sedute chiave** (il lungo, la qualità, la gara e il suo scarico) sono le ultime a cedere: costano di più nel
+  riorganizzatore (`WeekRearranger`), si spostano prima di accorciarsi, si accorciano prima di saltare. Le sedute facili cedono
+  per prime.
+- **Il volume della settimana del piano** (km, minuti, serie) è l'obiettivo: una seduta tolta un giorno si recupera, dove le
+  regole lo permettono, sugli altri giorni con tempo libero (i minuti della §4).
+- **Gli eventi e le gare** (`AthleteEventService`, le date segnate) sono fissi: lo scarico prima di una gara non si consuma
+  per recuperare volume perso.
+- **Quando non si riconcilia** - i minuti della settimana non bastano, la condizione o un dolore tolgono una seduta chiave, un
+  impegno cade sul giorno del lungo - **la carta lo dice** con il motivo, in parole («questa settimana il piano chiede 42 km e
+  ne hai tempo per 30»), e **propone soluzioni da un elenco chiuso**, che Java calcola e l'atleta sceglie:
+  1. spostare la seduta chiave su un altro giorno con il tempo (anche alla settimana dopo, se lì c'è posto);
+  2. accorciarla a quello che il giorno permette;
+  3. accettare la settimana più leggera, e il piano va avanti com'è;
+  4. **ripianificare il resto del blocco**: se le settimane perse sono più d'una, il piano si riscrive dalla settimana dopo
+     (`PlanCalendar`), con la gara ferma al suo posto - una proposta come le altre, che dice cosa cambia.
+- **Niente cambia senza il tocco dell'atleta**, anche qui; e una soluzione che non tiene le regole (due giorni duri di fila,
+  una seduta su un giorno senza tempo) non viene mai proposta.
+
 ## 4. I minuti per giorno, dalla griglia degli orari
 
 **`DayAllowance`** (o un metodo di `LifestyleHours`): per ogni giorno, le fasce «A» della griglia in vigore quel giorno
@@ -177,6 +203,7 @@ prima del merge.
 | **A** | I minuti per giorno dalla griglia (`DayAllowance`), usati dalla chat (`proposeWeekRearrangement`) | la risposta alla domanda 1 | un giorno con 2 fasce «A» = 240′; griglia vuota = nessun limite; una seduta da 90′ non va su un giorno da 60′ |
 | **B0** | La condizione completa (`Condition`): carico, sonno, check-up, passi, macro di ieri, con il tetto e i dati mancanti neutri; l'anello, la «?» e i coach la leggono | i numeri della §3.0 approvati | notte da 5 h 30′ → −10; fatica 5 → −10; ieri senza pasti → niente; tutto insieme non oltre −30; senza telefono né check-up = il carico di oggi |
 | **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, il dolore equivalente, le fasce del dolore che ci sono (`PainAdaptation.Band`), le azioni chiuse | A; domanda 2 per i numeri | quadricipiti ieri e condizione 34 → `SKIP` dello squat; ieri e 42 → `EASE`; ieri e 70 → `EASE`; l'altro ieri e 45 → `EASE`; l'altro ieri e 70 → niente; un dolore 6 segnalato vince su una stanchezza da 3; seduta scritta a mano mai toccata |
+| **B2** | La riconciliazione col piano (§3.8): le sedute chiave che cedono per ultime, il volume della settimana come obiettivo, le gare ferme, e i conflitti con il motivo e le soluzioni dall'elenco chiuso (ripianificare il blocco compreso) | B | 30 minuti in meno su una settimana con il lungo → il lungo si sposta, non salta; 42 km chiesti e tempo per 30 → conflitto con le quattro soluzioni; lo scarico prima di una gara mai usato per recuperare |
 | **C** | La tabella `week_adaptations` (V180), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
 | **D** | Le reazioni per gara (§3.3) | C; la tabella di Davide | il lungo di maratona saltato → due medi; la palestra in Hyrox → meno corsa |
 | **E** | HRV e frequenza a riposo dal telefono, nel plugin; una versione nuova dell'app negli store; poi nella condizione | C; domanda 3 | la lettura col consenso («I tuoi consensi»), un valore impossibile rifiutato |
@@ -193,6 +220,7 @@ la riga della fase nella tabella qui sotto.
 | A — i minuti per giorno | da fare, dopo la domanda 1 |
 | B0 — la condizione completa | da fare, dopo i numeri della §3.0 |
 | B — il motore e le soglie | da fare |
+| B2 — la riconciliazione col piano | da fare |
 | C — la carta del mattino | da fare, mock prima |
 | D — le reazioni per gara | da fare, aspetta Davide |
 | E — HRV e frequenza a riposo | da fare, una versione dell'app negli store |

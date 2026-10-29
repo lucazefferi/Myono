@@ -2372,7 +2372,8 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   allenato il giorno prima e condizione sotto il 35% → salta; nei due giorni prima e sotto il 50%, o il giorno prima e sopra il 50% →
   il 20% in meno; nei due giorni prima e sopra il 50% → niente); il ricalcolo
   all'apertura dell'app; i minuti per giorno dalla griglia di «Stile di vita e orari»; la condizione che considera sempre anche sonno,
-  check-up, andamento dei passi e macro assunti (fase B0). Le fasi dalla A alla E.
+  check-up, andamento dei passi e macro assunti (fase B0); la settimana che si riconcilia sempre con i piani a lungo termine, e
+  quando non può lo dice e propone soluzioni (fase B2). Le fasi dalla A alla E.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
   `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per
   tornarci si parte da lì (`git checkout -b <ramo> origin/backup_pre_adattivita`); il ramo non si cancella finché la settimana
