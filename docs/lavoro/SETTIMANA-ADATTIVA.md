@@ -7,13 +7,19 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 ## 1. Le decisioni di Luca (29/10)
 
 - **Fuori, per ora**: Intervals.icu (CTL, ATL, TSB) e le notifiche push.
-- **Le soglie** (*«le soglie è spinoso»*, e allora la regola è questa; corretta lo stesso giorno: *«Saltare mettilo se
-  condizione sotto al 35% o se segnalato dolore sopra al 4»*):
-  - si consiglia di **saltare** una seduta quando la **condizione è sotto il 35%**, oppure quando c'è un **dolore segnalato
-    sopra il 4** (da 5 in su) su un distretto che la seduta carica;
-  - si consiglia di **abbassare il carico** di una seduta che lavora un **distretto lavorato nei due giorni prima**, con la
-    **condizione sotto il 60%**.
-  - Fino alla correzione il «saltare» era «distretto lavorato il giorno prima e condizione sotto il 40%».
+- **Le soglie** (*«le soglie è spinoso»*; corrette due volte lo stesso giorno, l'ultima così: *«USA le soglie che hai messo su
+  oggi»* - le fasce del dolore com'erano - e la stanchezza di un distretto vale come un dolore):
+
+  | Il distretto che la seduta carica… | vale come un dolore | e quindi |
+  |---|---|---|
+  | è stato allenato nei due giorni prima | da 1 a 2 | niente |
+  | è stato allenato nei due giorni prima, con la condizione sotto il 50% | da 3 a 4 | la seduta scende del 20% |
+  | è stato allenato il giorno prima, con la condizione sopra il 50% | 5 | la seduta scende del 20% |
+  | è stato allenato il giorno prima, con la condizione sotto il 35% | da 6 a 10 | la seduta salta |
+
+  E il dolore vero, segnalato, resta con le sue fasce di oggi: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto nei
+  primi tre giorni. Le due versioni di prima (saltare con un distretto di ieri e la condizione sotto il 40%; poi con la
+  condizione sotto il 35% da sola o un dolore sopra il 4) non valgono più.
 - **Il ricalcolo all'apertura dell'app**, non di notte.
 - **I minuti per giorno vengono da «Stile di vita e orari»**: le fasce «allenamento» della griglia. Le fasce oggi sono da
   **due ore** (12 al giorno, V126), non da una: da confermare con Luca (§6).
@@ -42,25 +48,26 @@ allenamenti registrati (lo sport → `PainAdaptation.loadedBy(sport)`), sedute d
 catalogo, `loadedBy(exercise)`), e i DOMS del check-up con le loro zone, che contano come zona lavorata. Una query per tipo
 di riga, non una per seduta.
 
-**3.2 Le regole di Luca**, per ogni seduta da fare **oggi e nei prossimi giorni della finestra** (§3.4), in quest'ordine
-(la prima che vale decide):
+**3.2 Le regole di Luca: la stanchezza è un dolore equivalente.** Per ogni seduta da fare **oggi e nei prossimi giorni della
+finestra** (§3.4), per ogni zona che carica, Java calcola un'intensità da 0 a 10 come se fosse un dolore, e la passa alle
+**fasce del dolore che ci sono già** (`PainAdaptation.Band`): una regola sola per il dolore e per la stanchezza, con la stessa
+riduzione e lo stesso salto. Vale la più alta fra il dolore segnalato sulla zona e la stanchezza equivalente.
 
-| Quando… | si propone |
-|---|---|
-| la **condizione è sotto 35** | **saltarla** (`SKIP`) |
-| c'è un **dolore segnalato sopra 4** (da 5 a 10) su una zona che la seduta carica | **saltarla** (`SKIP`) |
-| la seduta carica una zona **lavorata ieri o l'altro ieri** e la **condizione è sotto 60** | **abbassare il carico** (`EASE`) |
+| Zona allenata… | condizione | dolore equivalente | fascia | si propone |
+|---|---|---|---|---|
+| il giorno prima | sotto 35 | 6 | `SEVERE` | **saltarla** (`SKIP`), come un dolore forte nei primi tre giorni |
+| il giorno prima o due giorni prima | sotto 50 | 3 | `MODERATE` | **il 20% in meno** (`EASE`) |
+| il giorno prima | 50 o più | 5 | `MODERATE` | **il 20% in meno** (`EASE`) |
+| due giorni prima (e non il giorno prima) | 50 o più | 1 | `MILD` | niente |
+| nessuno dei due | - | 0 | - | niente |
 
-Le soglie (35, 4, 60, due giorni) sono costanti in un posto solo, con la fonte accanto (Luca, 29/10), e le cambia Davide.
+Le righe si leggono dall'alto: la prima che vale decide. Il giorno prima con la condizione fra 35 e 50 cade nella seconda (il
+20% in meno). Le soglie (35, 50, uno e due giorni) e le intensità equivalenti sono costanti in un posto solo, con la fonte
+accanto (Luca, 29/10), e le cambia Davide.
 
-**Il dolore ha già le sue fasce** (`PainAdaptation.Band`: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto nei
-primi tre giorni). La regola di Luca sposta il **5** dal «meno 20%» al «salta»: la fascia si cambia lì, una volta, e vale
-per la chat e per la carta del mattino insieme - due soglie diverse per lo stesso dolore sarebbero due risposte diverse
-alla stessa domanda. Da 3 a 4 resta il 20% in meno. «Abbassare» vuol dire numeri scritti da Java, non dal modello, e **la regola c'è già**: quella del dolore moderato,
-**il 20% in meno** (`PainAdaptation.MODERATE_KEEPS`, 0,8): km arrotondati al mezzo chilometro o minuti ai cinque
-(`PainAdaptation.reduced`, i passi `SHORTEN` e `SHORTEN_MIN`), e per la palestra il carico delle serie
-(`WorkoutSetLog.easedLoad`, `pain_eased`). Una seduta già alleggerita non si alleggerisce una seconda volta (V146). Se
-Davide vuole un'altra percentuale per la stanchezza, è una costante accanto (§6).
+**Le fasce del dolore restano quelle di oggi** (da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto nei primi tre
+giorni): la regola nuova non le tocca, ci passa attraverso. Per un dolore equivalente il «nei primi tre giorni» è sempre
+vero: la seduta di cui si parla è quella dopo l'allenamento.
 
 **3.3 I vincoli che ogni proposta rispetta**, in Java:
 - **i minuti per giorno** (§4): una seduta non va su un giorno che non ha abbastanza fasce «allenamento»;
@@ -137,7 +144,7 @@ prima del merge.
 | Fase | Cosa | Dipende da | Prove principali |
 |---|---|---|---|
 | **A** | I minuti per giorno dalla griglia (`DayAllowance`), usati dalla chat (`proposeWeekRearrangement`) | la risposta alla domanda 1 | un giorno con 2 fasce «A» = 240′; griglia vuota = nessun limite; una seduta da 90′ non va su un giorno da 60′ |
-| **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, le tre soglie, le azioni chiuse, i numeri di «abbassare», e la fascia del dolore spostata (5 → salta) | A; domanda 2 per i numeri | condizione 34 → `SKIP`; dolore 5 al ginocchio → `SKIP` della corsa, dolore 4 → `EASE`; 55 + polpacci l'altro ieri → `EASE` della corsa; 65 senza dolore → niente; seduta scritta a mano mai toccata |
+| **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, il dolore equivalente, le fasce del dolore che ci sono (`PainAdaptation.Band`), le azioni chiuse | A; domanda 2 per i numeri | quadricipiti ieri e condizione 34 → `SKIP` dello squat; ieri e 42 → `EASE`; ieri e 70 → `EASE`; l'altro ieri e 45 → `EASE`; l'altro ieri e 70 → niente; un dolore 6 segnalato vince su una stanchezza da 3; seduta scritta a mano mai toccata |
 | **C** | La tabella `week_adaptations` (V180), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
 | **D** | Le reazioni per gara (§3.3) | C; la tabella di Davide | il lungo di maratona saltato → due medi; la palestra in Hyrox → meno corsa |
 | **E** | HRV e frequenza a riposo dal telefono, nel plugin; una versione nuova dell'app negli store; poi nella condizione | C; domanda 3 | la lettura col consenso («I tuoi consensi»), un valore impossibile rifiutato |

@@ -2368,8 +2368,9 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   calendario niente cambia senza il tocco dell'atleta.
 - **Aspetta**: le soglie di Davide (sonno, HRV, stress: quanto carico togliere); Luca su ogni notte o all'apertura dell'app.
 - **Il piano** (29/10, *«Fai un piano per implementare tutto»*): `docs/lavoro/SETTIMANA-ADATTIVA.md`, con le decisioni di Luca dello
-  stesso giorno - fuori Intervals.icu e le notifiche; le soglie (saltare con la condizione sotto il 35% o un dolore segnalato sopra il 4;
-  abbassare il carico su un distretto lavorato nei due giorni prima con la condizione sotto il 60%); il ricalcolo
+  stesso giorno - fuori Intervals.icu e le notifiche; le soglie (la stanchezza di un distretto vale come un dolore, nelle fasce di oggi:
+  allenato il giorno prima e condizione sotto il 35% → salta; nei due giorni prima e sotto il 50%, o il giorno prima e sopra il 50% →
+  il 20% in meno; nei due giorni prima e sopra il 50% → niente); il ricalcolo
   all'apertura dell'app; i minuti per giorno dalla griglia di «Stile di vita e orari». Cinque fasi, dalla A alla E.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
   `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per
