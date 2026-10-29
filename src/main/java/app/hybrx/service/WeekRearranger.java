@@ -457,7 +457,10 @@ public final class WeekRearranger {
             }
         }
 
-        /** Le regole che non si violano mai: quante sedute in un giorno, un lento ceduto una volta. */
+        /**
+         * Le regole che non si violano mai: quante sedute in un giorno, che ci stiano insieme nei minuti del giorno, un lento
+         * ceduto una volta.
+         */
         private boolean fits(int index, Choice choice) {
             if (choice.replaces() != null) {
                 for (int i = 0; i < index; i++) {
@@ -475,6 +478,16 @@ public final class WeekRearranger {
                 return false;
             }
             Session session = movable.get(index);
+            // I minuti del giorno valgono per tutte le sue sedute insieme (29/10): un lento da 45 e una palestra da 60 non
+            // stanno in un giorno da 90, anche se ognuno da solo ci starebbe. Una seduta di cui non si sa la durata non conta.
+            Integer room = ask.minutes().get(choice.day());
+            if (room != null && session.minutes() != null) {
+                int used = sameDay.stream().map(Session::minutes).filter(java.util.Objects::nonNull)
+                        .mapToInt(Integer::intValue).sum();
+                if (used + session.minutes() > room) {
+                    return false;
+                }
+            }
             if (habits.runAndGymApart()) {
                 for (Session other : sameDay) {
                     if ((other.isRun() && session.isGym()) || (other.isGym() && session.isRun())) {

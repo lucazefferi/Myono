@@ -162,7 +162,8 @@ La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni
   momento su un giorno con i minuti, una disciplina che non c'è;
 - **per settimana** (dal lunedì): la settimana in vigore è l'ultima scritta fino a quel lunedì; una settimana nuova parte
   **copiata** da quella prima, e **non confermata vale come copiata**; «Conferma e riformula la settimana» la segna confermata e
-  apre la chat con la richiesta scritta (la riformulazione automatica, con il piano lungo, è la fase B2, §3.8);
+  apre la chat con la richiesta scritta. **Con le sedute di un piano** (29/10, prima parte della fase B2, §3.8) la pagina mostra
+  il piano messo nei giorni, e la conferma è «Va bene così» (sposta e conferma) o «Tieni il piano com'era» (§4.1);
 - **la carta sulla home** la domenica e il lunedì, finché la settimana che viene non è confermata: «Come sarà la tua
   settimana?» e «Imposta la settimana»;
 - **dalla griglia di prima**: la migrazione porta ogni atleta che l'ha compilata ai sette giorni (le fasce «A» di un giorno
@@ -175,6 +176,25 @@ Lo usano tutte le strade che propongono una settimana: la carta del mattino **e 
 le due non si contraddicono. **Un atleta che non ha mai impostato la settimana non ha limiti** (non «zero minuti ovunque»), e
 la carta della home glielo chiede; una seduta più lunga dei minuti del suo giorno si propone **dove ci sta**, o accorciata
 (`EASE` per tempo), mai sopra. `LifestyleHours` scrive per ogni coach i sette giorni invece delle fasce.
+
+### 4.1 Il piano messo nei giorni, sulla pagina (fatta il 29/10)
+
+Luca, 29/10: *«La settimana deve di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in
+base alle disponibilità dell'utente (sempre opzione "va bene così"). Deve essere evidente all'utente l'adattività dei piani»*.
+Il disegno è il mock B, scelto con *«Applica b come dici te»*:
+
+- **Due file**: il piano sopra in caselle piccole, la tua settimana sotto; in mezzo un collegamento per ogni seduta spostata,
+  con una tinta dell'accento (dalla più chiara alla più scura, in ordine di giorno di partenza) e un tratto suo (pieno,
+  tratteggiato, a punti, tratto e punto). Il giorno lasciato e quello d'arrivo hanno il bordo della sua tinta; un filo grigio
+  per le sedute che restano; la freccia in basso per una seduta accorciata; barrata nel piano una che salta.
+- **Il tocco** su un giorno accende i suoi cambiamenti e fa leggere il perché, a parole e mai con una regola (§5.3);
+  **l'arrivo**: le sedute spostate scendono dal piano al giorno nuovo quando la carta entra nello schermo.
+- **Il calendario** è `WeekRearranger` con i riposi e i minuti (`WeekRearrangementService.forTheWeek`): si muovono solo le
+  sedute di un piano, niente va alla settimana dopo, e i minuti di un giorno valgono per tutte le sue sedute insieme.
+- **«Va bene così»** applica tutto o niente e conferma; **«Tieni il piano com'era»** conferma e basta; i passi li ricalcola il
+  server, e si applicano solo se sono quelli mostrati.
+- **Più di quattro spostamenti** ricominciano dalla prima tinta: il tocco li distingue. Se diventa un problema, il ripiego
+  proposto è il numero sulla casella invece della linea (mock «numeri», 29/10).
 
 ## 5. La carta del mattino e il ricalcolo all'apertura
 
@@ -246,7 +266,7 @@ la riga della fase nella tabella qui sotto.
 | B0 — la condizione completa | **fatta** il 29/10 (`Condition`, `docs/DECISIONI.md` 2026-10-29 (3)) |
 | A — i sette giorni degli orari | **fatta** il 29/10 (V180, `WeekAvailabilityService`, `docs/DECISIONI.md` 2026-10-29 (4)) |
 | B — il motore e le soglie | da fare |
-| B2 — la riconciliazione col piano | da fare |
+| B2 — la riconciliazione col piano | **prima parte fatta** il 29/10: il piano messo nei giorni degli orari, sulla pagina, con il disegno B (due file, tinte e tratti, il tocco, l'arrivo) e «Va bene così» / «Tieni il piano com'era» (`AdaptedWeekService`, `docs/DECISIONI.md` 2026-10-29 (5)). Da fare: il volume della settimana come obiettivo, lo scarico prima di una gara, il conflitto con le quattro soluzioni |
 | C — la carta del mattino | da fare, mock prima |
 | D — le reazioni per gara | da fare, aspetta Davide |
 | E — HRV e frequenza a riposo | da fare, una versione dell'app negli store |

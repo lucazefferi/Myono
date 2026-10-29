@@ -2376,7 +2376,9 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   la condizione che considera sempre anche sonno, check-up, andamento dei passi e macro assunti (fase B0, **fatta il 29/10**); i
   sette giorni (fase A, **fatta il 29/10**, V180: le tabelle della griglia di prima si tolgono nel rilascio dopo, con il via di
   Luca perché tolgono dati, `OPERAZIONI.md`); la
-  settimana che si riconcilia sempre con i piani a lungo termine, e quando non può lo dice e propone soluzioni (fase B2). Le fasi
+  settimana che si riconcilia sempre con i piani a lungo termine, e quando non può lo dice e propone soluzioni (fase B2: **la prima
+  parte fatta il 29/10**, il piano messo nei giorni degli orari con «Va bene così»; restano il volume come obiettivo e il conflitto
+  con le quattro soluzioni). Le fasi
   dalla A alla E, e lo stato di ognuna nella §8 del piano.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
   `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per

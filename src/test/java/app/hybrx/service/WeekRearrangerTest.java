@@ -131,6 +131,24 @@ class WeekRearrangerTest {
     }
 
     @Test
+    @DisplayName("due sedute nello stesso giorno ci stanno se ci stanno insieme: 45′ e 60′ non vanno in un giorno da 90′")
+    void twoSessionsFitTogetherOrNot() {
+        // Mercoledì non può, e l'unico altro giorno è giovedì, da 90 minuti, con la palestra da 60: il lento da 45 da solo ci
+        // starebbe, con la palestra no (29/10, la settimana del piano negli orari: il sabato con lungo e palestra).
+        Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, THU, null, true, null, 60);
+        Session run = new Session(UUID.randomUUID(), SportType.RUNNING, SessionKind.EASY_RUN, WED, new BigDecimal("6"),
+                true, null, 45);
+        Habits together = new Habits(false, false, java.util.EnumSet.noneOf(java.time.DayOfWeek.class),
+                java.util.EnumSet.noneOf(java.time.DayOfWeek.class));
+
+        Plan plan = WeekRearranger.rearrange(List.of(run, gym), List.of(), together,
+                new Ask(WED, SUN, Set.of(WED, FRI, SAT, SUN), null, null, Map.of(THU, 90)));
+
+        assertThat(plan.changes()).extracting(c -> c.op() + " " + c.session().id())
+                .as("105 minuti non stanno nei 90 di giovedì: il lento salta").containsExactly("DROP " + run.id());
+    }
+
+    @Test
     @DisplayName("senza la regola detta, corsa e palestra insieme sono sconsigliate ma possibili")
     void withoutTheRuleItIsOnlyAdvice() {
         Plan plan = WeekRearranger.rearrange(theWeek(), List.of(), Habits.none(),

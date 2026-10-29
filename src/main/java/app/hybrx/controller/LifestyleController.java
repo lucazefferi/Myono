@@ -21,12 +21,15 @@ import app.hybrx.dto.AvailableWeek;
 import app.hybrx.dto.DayAvailability;
 import app.hybrx.model.EventKind;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AdaptedWeekService;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.WeekAvailabilityService;
 
 /**
  * «Stile di vita e orari», a sette giorni (Luca, 29/10; il mock approvato lo stesso giorno, docs/lavoro/SETTIMANA-ADATTIVA.md
- * §4): la settimana in alto, un giorno si tocca e si apre il suo foglio, e «Conferma e riformula la settimana».
+ * §4): la settimana in alto, un giorno si tocca e si apre il suo foglio, e «Conferma e riformula la settimana». Con le sedute
+ * di un piano, sotto c'è il piano messo nei giorni, e la conferma è «Va bene così» o «Tieni il piano com'era» (29/10, fase B2,
+ * {@link #adapt}).
  *
  * <p>Fino al 29/10 era la griglia a fasce di due ore (V126). Un foglio per giorno, scritto dal server con la pagina; senza
  * script il giorno è un collegamento a {@code ?giorno=}, e il foglio arriva aperto.
@@ -39,9 +42,12 @@ public class LifestyleController {
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final MessageSource messages;
+    /** Il piano della settimana messo nei suoi giorni (29/10, fase B2). */
+    private final AdaptedWeekService adaptedWeeks;
 
     public LifestyleController(WeekAvailabilityService weeks, AthleteEventService events, CurrentUserProvider currentUser,
-            CurrentAthlete athlete, MessageSource messages) {
+            CurrentAthlete athlete, MessageSource messages, AdaptedWeekService adaptedWeeks) {
+        this.adaptedWeeks = adaptedWeeks;
         this.weeks = weeks;
         this.events = events;
         this.currentUser = currentUser;
@@ -62,7 +68,7 @@ public class LifestyleController {
      */
     @GetMapping("/orari")
     public String page(@RequestParam(required = false) String settimana, @RequestParam(required = false) String giorno,
-            Model model) {
+            Model model, Locale locale) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
         LocalDate monday = Optional.ofNullable(date(settimana)).filter(m -> WeekAvailabilityService.settable(m, today))
@@ -79,6 +85,8 @@ public class LifestyleController {
         model.addAttribute("minuteChoices", DayAvailability.choices());
         model.addAttribute("sportChoices", app.hybrx.model.SportType.selectable());
         model.addAttribute("momentChoices", List.of(app.hybrx.model.DayMoment.values()));
+        // Il piano messo nei giorni degli orari, finché la settimana non è confermata: confermata, l'atleta ha già scelto.
+        model.addAttribute("adapted", week.isConfirmed() ? null : adaptedWeeks.of(userId, monday, locale).orElse(null));
         return "user/lifestyle";
     }
 
@@ -111,7 +119,8 @@ public class LifestyleController {
     }
 
     /**
-     * «Conferma e riformula la settimana»: la settimana com'è diventa confermata, e la chat si apre con la richiesta già
+     * «Conferma e riformula la settimana», per una settimana senza sedute di un piano (con, la conferma è {@link #adapt}): la
+     * settimana com'è diventa confermata, e la chat si apre con la richiesta già
      * scritta. La riformulazione la fa il coach, che propone la settimana nuova con i minuti di ogni giorno e l'atleta la
      * approva (proposeWeekRearrangement); niente si chiede al modello finché l'atleta non manda la domanda.
      */
@@ -132,6 +141,27 @@ public class LifestyleController {
                 new Object[] {monday.getMonth() == sunday.getMonth() ? String.valueOf(monday.getDayOfMonth())
                         : dayAndMonth.format(monday), dayAndMonth.format(sunday)}, locale));
         return "redirect:/chat";
+    }
+
+    /**
+     * «Va bene così» ({@code scelta=adatta}: i cambiamenti si applicano, tutti o nessuno) o «Tieni il piano com'era»: la
+     * settimana diventa confermata. {@code visto} è l'impronta dei cambiamenti che la pagina mostrava: se la settimana è
+     * cambiata nel frattempo, si torna alla pagina con la settimana com'è adesso, e niente si scrive.
+     */
+    @PostMapping("/orari/adatta")
+    public String adapt(@RequestParam String settimana, @RequestParam(required = false) String scelta,
+            @RequestParam(required = false) String visto, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        LocalDate monday = date(settimana);
+        boolean adapt = "adatta".equals(scelta);
+        String problem = monday == null ? "availability.error.confirm"
+                : adaptedWeeks.confirm(userId, athlete.now().today(), monday, adapt, visto == null ? "" : visto);
+        if (problem != null) {
+            redirect.addFlashAttribute("availabilityError", problem);
+        } else {
+            redirect.addFlashAttribute("successKey", adapt ? "adapted.saved.adapted" : "adapted.saved.kept");
+        }
+        return "redirect:/orari" + (monday == null ? "" : "?settimana=" + monday);
     }
 
     private static LocalDate date(String value) {

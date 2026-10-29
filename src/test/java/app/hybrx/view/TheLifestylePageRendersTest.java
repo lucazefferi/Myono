@@ -17,6 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.controller.LifestyleController;
+import app.hybrx.dto.AdaptedWeek;
 import app.hybrx.dto.AvailableWeek;
 import app.hybrx.dto.DayAvailability;
 import app.hybrx.model.DayMoment;
@@ -40,7 +41,13 @@ class TheLifestylePageRendersTest {
     }
 
     static String render(AvailableWeek week, String openDay, LifestyleController.DayTyped typed) throws Exception {
+        return render(week, openDay, typed, null);
+    }
+
+    static String render(AvailableWeek week, String openDay, LifestyleController.DayTyped typed, AdaptedWeek adapted)
+            throws Exception {
         Map<String, Object> model = new HashMap<>();
+        model.put("adapted", adapted);
         model.put("week", week);
         model.put("weekIsNext", true);
         model.put("weekBefore", MONDAY.minusWeeks(1));
@@ -58,7 +65,8 @@ class TheLifestylePageRendersTest {
         model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
         String page = LayoutPages.render("user/lifestyle", model, true);
         Files.createDirectories(Path.of("target/orari"));
-        Files.writeString(Path.of("target/orari/orari" + (openDay == null ? "" : "-" + openDay) + ".html"), page);
+        Files.writeString(Path.of("target/orari/orari" + (openDay == null ? "" : "-" + openDay)
+                + (adapted == null ? "" : "-piano") + ".html"), page);
         return page;
     }
 
@@ -147,6 +155,60 @@ class TheLifestylePageRendersTest {
         assertThat(Pattern.compile("class=\"avail-day").matcher(card).results().count()).isEqualTo(7);
         model.remove("weekToSet");
         assertThat(TemplatePages.view("fragments/week-availability :: homeCard", model)).doesNotContain("avail-home");
+    }
+
+    /** Le ripetute di martedì spostate a lunedì, la palestra di mercoledì dove è: il piano sopra, la settimana sotto. */
+    private static AdaptedWeek movedToMonday() {
+        AdaptedWeek.Item quality = new AdaptedWeek.Item(SportType.RUNNING, new java.math.BigDecimal("8"), 50, "c0", false, false);
+        AdaptedWeek.Item gym = new AdaptedWeek.Item(SportType.STRENGTH, null, 60, null, false, false);
+        List<AdaptedWeek.Day> plan = new java.util.ArrayList<>();
+        List<AdaptedWeek.Day> adapted = new java.util.ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            LocalDate date = MONDAY.plusDays(col);
+            plan.add(new AdaptedWeek.Day(col, date, col == 1 ? List.of(quality) : col == 2 ? List.of(gym) : List.of(),
+                    col == 1 ? "c0" : null, col == 1 ? "0" : ""));
+            adapted.add(new AdaptedWeek.Day(col, date, col == 0 ? List.of(quality) : col == 2 ? List.of(gym) : List.of(),
+                    col == 0 ? "c0" : null, col <= 1 ? "0" : ""));
+        }
+        return new AdaptedWeek(MONDAY, plan, adapted, List.of(new AdaptedWeek.Change(0, AdaptedWeek.Op.MOVE, 1, 0, "c0",
+                "Le ripetute · 8 km", "Da martedì a lunedì. Martedì non ti alleni.")), "abc123");
+    }
+
+    @Test
+    @DisplayName("il piano negli orari: due file, un collegamento con la sua tinta e la punta sulla colonna, il perché, «Va bene così»")
+    void thePlanFittedToTheHours() throws Exception {
+        String page = render(copied(), null, null, movedToMonday());
+        String card = page.substring(page.indexOf("data-adapt"), page.indexOf("</section>", page.indexOf("data-adapt")));
+
+        assertThat(page).doesNotContain("??");
+        assertThat(card).contains("Il piano, adattato ai tuoi orari").contains(">Il piano<");
+        assertThat(Pattern.compile("class=\"adapt-mini").matcher(card).results().count()).isEqualTo(7);
+        assertThat(Pattern.compile("class=\"adapt-day").matcher(card).results().count()).isEqualTo(7);
+        assertThat(card).as("il collegamento, con la sua tinta e il suo tracciato")
+                .containsPattern("<path class=\"adapt-arc is-c0\"[^>]*d=\"M150 2 C 150 26, 50 14, 50 38\"")
+                .containsPattern("class=\"adapt-head is-c0\"[^>]*data-col=\"0\"")
+                .as("la palestra resta: un filo dritto").contains("d=\"M250 2 L250 46\"")
+                .as("il giorno lasciato e quello d'arrivo").contains("adapt-mini is-set is-left is-c0").contains("is-landed is-c0")
+                .as("un giorno si tocca, e senza script porta al perché")
+                .containsPattern("href=\"#perche-0\"[^>]*data-adapt-touch=\"0\"")
+                .contains("id=\"perche-0\"").contains("Da martedì a lunedì. Martedì non ti alleni.")
+                .contains(">8 km<").contains("1 spostata").contains("tocca un giorno per sapere perché.");
+        assertThat(card).contains("action=\"/orari/adatta\"").contains("name=\"visto\" value=\"abc123\"")
+                .containsPattern("value=\"adatta\">Va bene così<").containsPattern("value=\"piano\">Tieni il piano com&#39;era<");
+        assertThat(page).as("la conferma sta sotto la carta del piano, non due volte").doesNotContain("action=\"/orari/conferma\"");
+    }
+
+    @Test
+    @DisplayName("un piano che ci sta già: la tua settimana sola, e «Va bene così» e basta")
+    void aPlanThatAlreadyFits() throws Exception {
+        AdaptedWeek moved = movedToMonday();
+        AdaptedWeek same = new AdaptedWeek(MONDAY, moved.plan(), moved.plan(), List.of(), "0");
+        String page = render(copied(), null, null, same);
+        String card = page.substring(page.indexOf("data-adapt"), page.indexOf("</section>", page.indexOf("data-adapt")));
+
+        assertThat(card).contains("Il piano ci sta già nei tuoi orari").contains(">La tua settimana<")
+                .doesNotContain("adapt-mini").doesNotContain("adapt-arc").doesNotContain("Tieni il piano")
+                .contains("Va bene così");
     }
 
     @Test

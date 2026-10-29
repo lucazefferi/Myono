@@ -7136,6 +7136,98 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Stile di vita e orari», il piano messo nei giorni degli orari (29/10, fase B2: il mock B «come dici te»).
+ *
+ * Il tocco su un giorno - del piano o della tua settimana - accende i suoi cambiamenti, spegne gli altri collegamenti e fa
+ * leggere sotto il perché; un secondo tocco sullo stesso giorno spegne. All'arrivo, quando la carta entra nello schermo, le
+ * sagome delle sedute spostate scendono dal giorno del piano a quello nuovo, una volta, e poi compaiono i collegamenti; con
+ * «riduci movimento» niente. Senza script i giorni sono ancore ai perché, che si leggono tutti: lo stato è solo nelle classi.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var carta = document.querySelector('[data-adapt]');
+  if (!carta) return;
+  carta.classList.add('has-script');
+  var lista = carta.querySelector('.adapt-whys');
+
+  function spegni() {
+    carta.querySelectorAll('.is-on').forEach(function (acceso) { acceso.classList.remove('is-on'); });
+    carta.classList.remove('is-focus');
+    if (lista) lista.classList.remove('is-open');
+  }
+
+  function accendi(giorno) {
+    var era = giorno.classList.contains('is-on');
+    spegni();
+    if (era) return;
+    var numeri = (giorno.getAttribute('data-adapt-touch') || '').split(' ').filter(Boolean);
+    if (!numeri.length) return;
+    giorno.classList.add('is-on');
+    carta.classList.add('is-focus');
+    numeri.forEach(function (k) {
+      carta.querySelectorAll('[data-adapt-k="' + k + '"]').forEach(function (parte) { parte.classList.add('is-on'); });
+    });
+    if (lista) lista.classList.add('is-open');
+  }
+
+  carta.addEventListener('click', function (event) {
+    var giorno = event.target.closest && event.target.closest('[data-adapt-touch]');
+    if (!giorno || !carta.contains(giorno)) return;
+    event.preventDefault();
+    accendi(giorno);
+  });
+
+  // L'arrivo: una sagoma per spostamento, dal centro della casella del piano a quello della sagoma nel giorno nuovo.
+  var punte = carta.querySelectorAll('.adapt-head[data-adapt-from]');
+  var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (lento || !punte.length || typeof carta.animate !== 'function') return;
+  carta.classList.add('is-arriving');
+
+  function centro(cosa) {
+    var r = cosa.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function vola() {
+    var base = carta.getBoundingClientRect();
+    var voli = [];
+    punte.forEach(function (punta, n) {
+      var mini = carta.querySelector('.adapt-mini[data-adapt-from="' + punta.getAttribute('data-adapt-from') + '"]');
+      var giorno = carta.querySelector('.adapt-day[data-adapt-to="' + punta.getAttribute('data-col') + '"]');
+      var sagoma = mini && mini.querySelector('svg');
+      if (!sagoma || !giorno) return;
+      var da = centro(mini), a = centro(giorno.querySelector('.adapt-ico') || giorno);
+      var volo = document.createElement('span');
+      volo.className = 'adapt-fly ' + Array.prototype.filter.call(punta.classList, function (c) { return /^is-c\d$/.test(c); }).join(' ');
+      volo.appendChild(sagoma.cloneNode(true));
+      carta.appendChild(volo);
+      // Il punto di partenza sta nell'animazione, non in uno stile scritto sull'elemento: fill 'both' la tiene ferma sulla
+      // casella del piano finché il suo turno non arriva.
+      var x = (da.x - base.left) + 'px', y = (da.y - base.top) + 'px';
+      var animazione = volo.animate([
+        { left: x, top: y, transform: 'translate(0, 0)' },
+        { left: x, top: y, transform: 'translate(' + (a.x - da.x) + 'px, ' + (a.y - da.y) + 'px)' }
+      ], { duration: 700, delay: n * 120, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' });
+      voli.push(animazione.finished.then(function () { volo.remove(); }, function () { volo.remove(); }));
+    });
+    Promise.all(voli).then(function () { carta.classList.remove('is-arriving'); });
+  }
+
+  if (!('IntersectionObserver' in window)) {
+    vola();
+    return;
+  }
+  var guarda = new IntersectionObserver(function (voci) {
+    if (voci.some(function (voce) { return voce.isIntersecting; })) {
+      guarda.disconnect();
+      vola();
+    }
+  }, { threshold: 0.35 });
+  guarda.observe(carta);
+})();
+
+/* ---------------------------------------------------------------------------
  * Le carte «In programma · oggi» (e «Dettagli alimentazione», fatta uguale) si aprono toccando la carta, non solo la V (Luca, 30/09:
  * «devono espandersi cliccandoci sopra, non solo cliccando la V»).
  *

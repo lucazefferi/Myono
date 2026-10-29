@@ -1945,13 +1945,25 @@ informativo senza vendor lock-in.
 > gara è nella piega «Modifica», in un modulo solo, con un «Salva» solo; «Elimina la gara» resta sotto, fuori dal modulo.
 > Prima la piega aveva un «Salva le modifiche» suo, sotto al salva del risultato.
 >
+> **[v4.301] (2026-10-29)** **Sotto la settimana degli orari, il piano a lungo termine messo nei suoi giorni**: «Il piano,
+> adattato ai tuoi orari», con le sedute del piano in alto in piccolo, la stessa settimana adattata sotto, e un collegamento per
+> ogni seduta spostata, con una tinta e un tratto suoi; il giorno lasciato e quello d'arrivo hanno il bordo della sua tinta, una
+> seduta accorciata la freccia in basso, una che salta è barrata nel piano. Toccando un giorno restano accesi solo i suoi
+> cambiamenti e sotto si legge il perché, a parole («Martedì non ti alleni. Lunedì hai 1 h 30′: sera.»); all'apertura le sedute
+> spostate scendono dal piano al giorno nuovo. Si spostano solo le sedute di un piano, mai quelle scritte a mano, e i minuti di
+> un giorno valgono per tutte le sue sedute insieme. **«Va bene così»** sposta tutto e conferma la settimana, **«Tieni il piano
+> com'era»** la conferma senza spostare niente; una settimana cambiata nel frattempo torna sulla pagina com'è, senza scrivere
+> niente. Senza sedute di un piano resta «Conferma e riformula la settimana» (sotto, [v4.300]). `docs/DECISIONI.md`,
+> 2026-10-29 (5).
+>
 > **[v4.300] (2026-10-29)** **«Stile di vita e orari» è una settimana di sette giorni, non più una griglia**: in alto i
 > giorni L M M G V S D, ognuno con la sagoma della disciplina preferita e il tempo, o «riposo»; toccandone uno si apre il suo
 > foglio, con quanto tempo c'è (da 60 a 600 minuti a passi di 30, o «Non mi alleno questo giorno»), in che momenti (da uno a
 > tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16, Pomeriggio 16-19 e Sera 19-22) e la disciplina
 > preferita, «facoltativo» e non vincolante. La settimana si imposta settimana per settimana, da questa a un mese avanti: una
 > settimana nuova parte copiata dall'ultima scritta prima, e **non confermata vale come quella copiata**; «Conferma e riformula
-> la settimana» la segna confermata e apre la chat con la richiesta già scritta. La domenica e il lunedì, finché la settimana
+> la settimana» la segna confermata e apre la chat con la richiesta già scritta (con le sedute di un piano la conferma è
+> «Va bene così» o «Tieni il piano com'era» sotto la carta del piano, [v4.301]). La domenica e il lunedì, finché la settimana
 > non è confermata, la home lo chiede in cima («Come sarà la tua settimana?»). I coach leggono i sette giorni di questa
 > settimana e della prossima, e la chat non propone una seduta su un giorno di riposo né più lunga dei minuti del suo giorno.
 > Sostituisce la griglia a fasce di due ore con il lavoro, i due modi («Sempre uguali», «Turni che cambiano») e il calendario

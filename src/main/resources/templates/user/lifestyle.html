@@ -74,11 +74,96 @@
                 th:with="raceKey=${'availability.total.' + race.kind().name()}, raceDay=${when.formatDate(race.eventOn(), 'EEEE d')}"
                 th:text="#{${raceKey}(${race.title()}, ${raceDay})}">race: 10k Sunday 9</span></th:block>
         </p>
-        <form th:if="${week.isSet()}" th:action="@{/orari/conferma}" method="post" data-send-once>
+        <!--/* Con il piano messo nei giorni la conferma sta sotto la sua carta: «Va bene così» o «Tieni il piano com'era». */-->
+        <form th:if="${week.isSet() and adapted == null}" th:action="@{/orari/conferma}" method="post" data-send-once>
             <input type="hidden" name="settimana" th:value="${monday}">
             <button type="submit" class="btn btn-primary avail-confirm" th:text="#{availability.confirm}">Confirm and reshape the week</button>
         </form>
         <p class="avail-total" th:unless="${week.isSet()}" th:text="#{availability.firstDay}">Start from one day.</p>
+    </section>
+
+    <!--/*
+      Il piano a lungo termine messo nei giorni degli orari (Luca, 29/10, fase B2; il mock B «come dici te» lo stesso giorno):
+      il piano sopra in piccolo, la tua settimana sotto, e fra le due un collegamento per ogni seduta spostata - una tinta
+      dell'accento dalla piu' chiara alla piu' scura e un tratto suo, nell'ordine dei giorni di partenza; il giorno lasciato e
+      quello d'arrivo hanno il bordo della sua tinta. Un filo grigio dritto per le sedute che restano dove sono.
+
+      Toccando un giorno si accendono i suoi cambiamenti e sotto si legge il perche', a parole (app.js, «La settimana del
+      piano»); all'apertura le sedute spostate scendono dal piano al giorno nuovo, una volta, e con «riduci movimento» no.
+      Senza script i giorni sono ancore ai perche', che si leggono tutti. Le punte delle frecce stanno sulla colonna per
+      classe (data-col), non con uno stile in linea: la Content-Security-Policy lo scarterebbe.
+    */-->
+    <section class="card adapt-card" th:if="${adapted != null}" data-adapt
+             th:with="moved=${adapted.moved()}, shortened=${adapted.shortened()}, dropped=${adapted.dropped()}">
+        <p class="eyebrow" th:text="#{adapted.eyebrow}">The plan, fitted to your hours</p>
+
+        <th:block th:unless="${adapted.changesNothing()}">
+            <p class="adapt-row-name" th:text="#{adapted.plan}">The plan</p>
+            <div class="adapt-week adapt-week-plan">
+                <a class="adapt-mini" th:each="d : ${adapted.plan()}"
+                   th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
+                                    + (d.hasDropped() ? ' is-dropped' : '')}"
+                   th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
+                   th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-from=${d.col()},
+                            aria-label=${when.formatDate(d.date(), 'EEEE d')}">
+                    <th:block th:each="it : ${d.items()}"><span th:replace="~{fragments/icons :: icon(${it.icon()})}"></span></th:block>
+                </a>
+            </div>
+            <div class="adapt-links" aria-hidden="true">
+                <svg class="adapt-svg" viewBox="0 0 700 48" preserveAspectRatio="none" focusable="false">
+                    <path class="adapt-stay" th:each="col : ${adapted.stays()}"
+                          th:attr="d='M' + ${col * 100 + 50} + ' 2 L' + ${col * 100 + 50} + ' 46'"/>
+                    <path class="adapt-arc" th:each="m : ${adapted.moves()}" th:classappend="'is-' + ${m.look()}"
+                          th:attr="d=${m.path()}, data-adapt-k=${m.k()}"/>
+                </svg>
+                <span class="adapt-head" th:each="m : ${adapted.moves()}" th:classappend="'is-' + ${m.look()}"
+                      th:attr="data-col=${m.to()}, data-adapt-from=${m.from()}, data-adapt-k=${m.k()}"></span>
+            </div>
+        </th:block>
+        <p class="adapt-row-name" th:if="${adapted.changesNothing()}" th:text="#{adapted.yours}">Your week</p>
+
+        <div class="adapt-week">
+            <a class="adapt-day" th:each="d : ${adapted.adapted()}"
+               th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-landed is-' + d.look() : '')
+                                + (d.isEased() ? ' is-eased' : '') + (d.items().size() > 1 ? ' has-two' : '')}"
+               th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
+               th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-to=${d.col()},
+                        aria-label=${when.formatDate(d.date(), 'EEEE d')}">
+                <span class="adapt-l" th:text="${#strings.toUpperCase(when.formatDate(d.date(), 'EEEEE'))}">L</span>
+                <span class="adapt-ico">
+                    <th:block th:each="it : ${d.items()}"><span th:replace="~{fragments/icons :: icon(${it.icon()})}"></span><svg
+                            class="adapt-down" th:if="${it.eased()}" viewBox="0 0 12 14" aria-hidden="true" focusable="false"><path
+                            d="M6 1v10M1.5 7.5 6 12l4.5-4.5"/></svg></th:block>
+                    <span class="adapt-off" th:unless="${d.hasItems()}" th:text="#{availability.rest}">rest</span>
+                </span>
+                <span class="adapt-t" th:text="${d.items().size() == 1} ? ${d.items()[0].label(#locale)} : ''">8 km</span>
+            </a>
+        </div>
+
+        <p class="adapt-summary" th:if="${adapted.changesNothing()}" th:text="#{adapted.same}">The plan already fits.</p>
+        <p class="adapt-summary" th:unless="${adapted.changesNothing()}"><b><th:block
+                th:if="${moved > 0}" th:text="#{adapted.summary.moved(${moved})}">2 moved</th:block><th:block
+                th:if="${moved > 0 and shortened + dropped > 0}">, </th:block><th:block
+                th:if="${shortened > 0}" th:text="#{adapted.summary.shortened(${shortened})}">1 shortened</th:block><th:block
+                th:if="${shortened > 0 and dropped > 0}">, </th:block><th:block
+                th:if="${dropped > 0}" th:text="#{adapted.summary.dropped(${dropped})}">1 dropped</th:block></b>
+            · <span th:text="#{adapted.summary.tap}">tap a day to see why.</span></p>
+
+        <ul class="adapt-whys" th:unless="${adapted.changesNothing()}">
+            <li class="adapt-why" th:each="c : ${adapted.changes()}" th:id="'perche-' + ${c.k()}"
+                th:attr="data-adapt-k=${c.k()}">
+                <strong th:text="${c.title()}">The long run · 18 km</strong>
+                <span th:text="${c.why()}">From Saturday to Sunday.</span>
+            </li>
+        </ul>
+
+        <form class="adapt-actions" th:action="@{/orari/adatta}" method="post" data-send-once>
+            <input type="hidden" name="settimana" th:value="${monday}">
+            <input type="hidden" name="visto" th:value="${adapted.fingerprint()}">
+            <button type="submit" class="btn btn-primary" name="scelta" value="adatta" th:text="#{adapted.keep}">Looks good</button>
+            <button type="submit" class="btn btn-secondary" name="scelta" value="piano" th:unless="${adapted.changesNothing()}"
+                    th:text="#{adapted.planAsItWas}">Keep the plan as it was</button>
+        </form>
     </section>
 
     <!--/* I giorni con il tempo, uno per riga: la sagoma, il nome, i momenti e il tempo. */-->

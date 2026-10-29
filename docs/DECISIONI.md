@@ -397,6 +397,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (14) — «Attività programmate»: la settimana sempre aperta, con i suoi tre comandi sotto i giorni
 - 2026-10-26 (15) — Il recupero ha una riga sua sotto ogni sessione, a tempo o a distanza, con il suo modo; dal vivo un recupero a distanza conta i metri
 - 2026-10-29 (4) — «Stile di vita e orari» è una settimana di sette giorni: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana si copia e si conferma
+- 2026-10-29 (5) — La settimana del piano a lungo termine si mette da sola nei giorni degli orari: il piano sopra, la tua settimana sotto, un collegamento per ogni seduta spostata, «Va bene così» o «Tieni il piano com'era»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38503,3 +38504,59 @@ domenica e il lunedì), vista rossa sul giorno senza momenti; `WeekAvailabilityR
 confermata e cambiata, e i `CHECK`), eseguita sul banco PostgreSQL; `TheLifestylePageRendersTest` (la pagina, il foglio, il
 rifiuto, la carta della home); `EveryCoachKnowsTheHoursTest` sui sette giorni; `WeekRearrangerTest.aSessionGoesWhereItFits`,
 vista rossa senza il controllo dei minuti.
+
+## 2026-10-29 (5) — La settimana del piano a lungo termine si mette da sola nei giorni degli orari: il piano sopra, la tua settimana sotto, un collegamento per ogni seduta spostata, «Va bene così» o «Tieni il piano com'era»
+
+Luca, 29/10: *«La settimana deve di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in
+base alle disponibilità dell'utente (sempre opzione "va bene così"). Deve essere evidente all'utente l'adattività dei piani»*;
+poi, sul disegno degli spostamenti, *«Trova un modo per rappresentare graficamente lo spostamento di attività nella settimana,
+non per iscritto che è confusionario»*, le frecce tutte uguali con il tratto e le tinte, e alla domanda su quale fosse la
+soluzione più intuitiva *«Applica b come dici te»*: due file, il tocco su un giorno che accende i suoi cambiamenti, e
+l'animazione all'apertura. È la prima parte della fase B2 (`docs/lavoro/SETTIMANA-ADATTIVA.md` §3.8).
+
+**Prima.** «Conferma e riformula la settimana» apriva la chat con la richiesta scritta, e il coach proponeva i cambiamenti a
+parole; la pagina degli orari non diceva niente del piano. Che una seduta del piano cadesse su un giorno di riposo lo scopriva
+l'atleta, il giorno stesso.
+
+**Adesso.**
+
+- **Sotto la settimana degli orari c'è una carta «Il piano, adattato ai tuoi orari»**, finché la settimana non è confermata:
+  le sedute del piano in caselle piccole, la stessa settimana messa nei giorni con il tempo in caselle grandi, e in mezzo un
+  collegamento per ogni seduta spostata. Ogni spostamento ha una tinta dell'accento, dalla più chiara alla più scura in ordine
+  di giorno di partenza, e un tratto suo (pieno, tratteggiato, a punti, tratto e punto): dove le linee si incrociano si
+  distinguono in due modi, anche negli accenti già chiari. Il giorno lasciato e quello d'arrivo hanno il bordo della sua tinta;
+  le sedute che restano hanno un filo grigio dritto; una seduta accorciata ha la freccia in basso accanto alla sagoma, una che
+  salta è barrata nel piano. Sotto, «3 spostate, 1 accorciata · tocca un giorno per sapere perché».
+- **Il tocco su un giorno** - del piano o della tua settimana - spegne gli altri collegamenti e fa leggere il perché, a parole:
+  «Da martedì a lunedì. Martedì non ti alleni. Lunedì hai 1 h 30′: sera.» Mai una soglia né una regola, la stessa scelta della
+  carta del mattino (§5.3). All'apertura, quando la carta entra nello schermo, le sagome delle sedute spostate scendono dal piano
+  al giorno nuovo, poi compaiono i collegamenti; con «riduci movimento» no. Senza script i giorni portano ai perché, che si
+  leggono tutti.
+- **Il calendario lo calcola `WeekRearranger`**, con i riposi e i minuti degli orari e le regole di sempre
+  (`WeekRearrangementService.forTheWeek`). **Si muovono solo le sedute di un piano**: quelle scritte a mano le ha messe
+  l'atleta, e restano anche su un giorno di riposo (§3.3). Niente va alla settimana dopo: una seduta che non sta in nessun
+  giorno salta, e la carta lo dice. **Le frasi le scrive Java** (`AdaptedWeekService`): il modello non entra, e la pagina non
+  costa niente.
+- **«Va bene così»** applica i cambiamenti tutti o nessuno e conferma la settimana; **«Tieni il piano com'era»** la conferma e
+  non sposta niente. I passi non arrivano dalla pagina: il server li ricalcola, e li applica solo se sono quelli che la pagina
+  mostrava (un'impronta nel modulo); una settimana cambiata nel frattempo torna sulla pagina com'è adesso, e niente si scrive.
+  Si conferma fino a un mese avanti (`WeekRearrangementService.apply` con l'ultimo giorno della settimana). Senza sedute di un
+  piano resta «Conferma e riformula la settimana», con la chat.
+- **I minuti di un giorno valgono per tutte le sue sedute insieme**: un lento da 45 e una palestra da 60 non stanno in un
+  giorno da 90 (`WeekRearranger`, fra le regole che non si violano). Prima ognuna doveva starci da sola, e in un giorno da 60
+  ne entravano due da 60. Vale anche per la chat.
+
+**Cosa resta fuori, apposta.** Il resto della fase B2: il volume della settimana del piano come obiettivo (una seduta tolta
+che si recupera sugli altri giorni), lo scarico prima di una gara che non si tocca, e quando il piano non si riconcilia la carta
+con il motivo e le quattro soluzioni (spostare alla settimana dopo, accorciare, accettare la settimana più leggera,
+ripianificare il blocco). Oggi una seduta che non sta salta, con il perché e «Tieni il piano com'era» come uscita. Dopo «Va bene
+così» la carta non c'è più: la settimana è confermata, e le sedute spostate portano il segno «spostata» come quelle trascinate
+a mano; cambiare un giorno degli orari la riapre. La carta della home della domenica e del lunedì resta quella di prima, e porta
+qui. Più di quattro spostamenti ricominciano dalla prima tinta: il tocco li distingue.
+
+Prove: `ThePlanFitsTheHoursTest` (il riposo che sposta, il perché a parole, il lento accorciato con il perché sul giorno dove
+arriva, la seduta scritta a mano che resta, niente da adattare senza orari o senza piano, «Va bene così» solo con l'impronta
+giusta, «Tieni il piano com'era», la settimana troppo avanti), vista rossa togliendo il controllo dell'impronta, quello delle
+sedute di un piano e il giorno d'arrivo dell'accorciamento; `TheLifestylePageRendersTest`
+(le due file, il collegamento con la tinta e la punta sulla colonna, il perché, i due comandi, il piano che ci sta già), vista
+rossa senza la colonna della punta; `WeekRearrangerTest.twoSessionsFitTogetherOrNot`, vista rossa prima del controllo.

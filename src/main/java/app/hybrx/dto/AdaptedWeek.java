@@ -1,0 +1,160 @@
+package app.hybrx.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+
+import app.hybrx.model.SportType;
+
+/**
+ * Una settimana del piano a lungo termine e la stessa messa nei giorni e nei minuti di «Stile di vita e orari», per la pagina
+ * degli orari (Luca, 29/10: «La settimana deve di default [essere] caricata con le attività previste dal piano a lungo
+ * termine, modificata in base alle disponibilità dell'utente [...] Deve essere evidente all'utente l'adattività dei piani»).
+ *
+ * <p>Due file, come il mock B approvato lo stesso giorno: il piano sopra, la settimana adattata sotto, e un collegamento per
+ * ogni seduta spostata. Ogni spostamento ha un aspetto suo ({@link #LOOKS}: una tinta dell'accento dalla più chiara alla più
+ * scura, e un tratto - pieno, tratteggiato, a punti, tratto e punto), nell'ordine dei giorni di partenza; il giorno lasciato
+ * nel piano e quello d'arrivo portano la sua tinta. Toccando un giorno si accendono i suoi cambiamenti e si legge il perché,
+ * scritto a parole da Java.
+ *
+ * @param plan        i sette giorni del piano, da lunedì
+ * @param adapted     i sette giorni come diventano
+ * @param changes     i cambiamenti, nell'ordine in cui la pagina li disegna
+ * @param fingerprint i passi che la pagina mostra, in breve: la conferma ricalcola e applica solo se sono ancora quelli
+ */
+public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes,
+        String fingerprint) {
+
+    /** Gli aspetti degli spostamenti, in ordine: oltre il quarto si ricomincia, e il tocco distingue. */
+    public static final List<String> LOOKS = List.of("c0", "c1", "c2", "c3");
+
+    public AdaptedWeek {
+        plan = List.copyOf(plan);
+        adapted = List.copyOf(adapted);
+        changes = List.copyOf(changes);
+    }
+
+    /** Che cambiamento è. */
+    public enum Op {
+        /** Un altro giorno della settimana. */
+        MOVE,
+        /** Più corta. */
+        SHORTEN,
+        /** Salta: nessun giorno ha il tempo o il posto. */
+        DROP
+    }
+
+    /**
+     * Una seduta in un giorno.
+     *
+     * @param km      i chilometri, o null
+     * @param minutes i minuti, o null
+     * @param look    l'aspetto dello spostamento che la tocca, o null
+     * @param eased   accorciata: la freccia in basso accanto alla sagoma
+     * @param dropped salta: nel piano si vede barrata, nella settimana adattata non c'è
+     */
+    public record Item(SportType sport, BigDecimal km, Integer minutes, String look, boolean eased, boolean dropped) {
+
+        public String icon() {
+            return SportType.iconFor(sport == null ? null : sport.name());
+        }
+
+        /** «8 km», «45′», «1h30», o niente: la riga corta sotto la sagoma. */
+        public String label(Locale locale) {
+            if (km != null && km.signum() > 0) {
+                return PlannedSessionView.kilometres(km, locale) + " km";
+            }
+            if (minutes != null && minutes > 0) {
+                return minutes < 60 ? minutes + "′" : DayAvailability.shortLabel(minutes);
+            }
+            return "";
+        }
+    }
+
+    /**
+     * Un giorno di una delle due file.
+     *
+     * @param col     la colonna, da 0 (lunedì) a 6
+     * @param items   le sedute, al più due
+     * @param look    la tinta del bordo: quella dello spostamento che parte (nel piano) o arriva (nella settimana adattata)
+     * @param touches i cambiamenti che il tocco su questo giorno accende, separati da spazi; vuoto se nessuno
+     */
+    public record Day(int col, LocalDate date, List<Item> items, String look, String touches) {
+
+        public Day {
+            items = List.copyOf(items);
+        }
+
+        public boolean hasItems() {
+            return !items.isEmpty();
+        }
+
+        public boolean hasDropped() {
+            return items.stream().anyMatch(Item::dropped);
+        }
+
+        public boolean isEased() {
+            return items.stream().anyMatch(Item::eased);
+        }
+
+        public boolean isTouched() {
+            return !touches.isEmpty();
+        }
+    }
+
+    /**
+     * Un cambiamento, con il suo perché.
+     *
+     * @param k     il numero del cambiamento, quello che il tocco accende
+     * @param from  la colonna da cui parte
+     * @param to    la colonna dove arriva; per {@link Op#SHORTEN} quella dove la seduta finisce (un lento accorciato è
+     *              sempre uno spostato), per {@link Op#DROP} la stessa
+     * @param look  l'aspetto, per {@link Op#MOVE}; null per gli altri
+     * @param title «Il lungo · 18 km»
+     * @param why   il perché, a parole
+     */
+    public record Change(int k, Op op, int from, int to, String look, String title, String why) {
+
+        /** Il tracciato del collegamento, in una scatola larga 700 e alta {@link #LINK_HEIGHT}: da una colonna all'altra. */
+        public String path() {
+            int x1 = from * 100 + 50;
+            int x2 = to * 100 + 50;
+            return "M" + x1 + " 2 C " + x1 + " 26, " + x2 + " 14, " + x2 + " " + (LINK_HEIGHT - 10);
+        }
+    }
+
+    /** L'altezza della banda dei collegamenti, in punti: quella della scatola del tracciato, e quella del foglio di stile. */
+    public static final int LINK_HEIGHT = 48;
+
+    public List<Change> moves() {
+        return changes.stream().filter(c -> c.op() == Op.MOVE).toList();
+    }
+
+    /** Quante sedute spostate, accorciate, saltate: la riga sotto le due file. */
+    public long moved() {
+        return count(Op.MOVE);
+    }
+
+    public long shortened() {
+        return count(Op.SHORTEN);
+    }
+
+    public long dropped() {
+        return count(Op.DROP);
+    }
+
+    private long count(Op op) {
+        return changes.stream().filter(c -> c.op() == op).count();
+    }
+
+    public boolean changesNothing() {
+        return changes.isEmpty();
+    }
+
+    /** Le colonne del piano con una seduta che non si sposta: un filo grigio dritto fino al suo giorno. */
+    public List<Integer> stays() {
+        return plan.stream().filter(day -> day.hasItems() && day.look() == null
+                && day.items().stream().noneMatch(Item::dropped)).map(Day::col).toList();
+    }
+}

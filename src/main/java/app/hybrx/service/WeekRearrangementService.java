@@ -189,12 +189,8 @@ public class WeekRearrangementService {
 
         List<PlannedSession> rows = sessions.between(userId,
                 today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT), week.sunday().plusDays(7));
-        WeekHabits.Learned learned = WeekHabits.learn(rows, today);
         UserService.WeekPreferences stated = users.getWeekPreferences(userId);
-        // E quello che la notte ha imparato dai dati: «dopo due corse di fila gli fa male il ginocchio»
-        // e' un costo qui, non solo una riga nel prompt (03/10, lotto B8).
-        WeekRearranger.Habits habits = WeekHabits.habits(stated.separateRunAndGym(),
-                stated.neverTrainDays(), learned, memory.habitKeys(userId));
+        WeekRearranger.Habits habits = habitsOf(userId, rows, today, stated);
 
         List<PlannedSession> theWeek = rows.stream()
                 .filter(s -> !s.getPlannedOn().isBefore(thisWeek.monday())
@@ -221,8 +217,33 @@ public class WeekRearrangementService {
                 .concat(theWeek.stream(), weekAfter.stream())
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
-        // I sette giorni dell'atleta (29/10): un giorno di riposo è un giorno in cui non può, e una seduta più lunga dei minuti
-        // del suo giorno non ci va. La chat e la carta del mattino propongono così la stessa settimana. Mai impostata: niente.
+        Limits limits = limitsOf(userId, week, unavailable);
+        WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
+                asSessions(weekAfter, heavy), habits,
+                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes()));
+        return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
+    }
+
+    /**
+     * Le abitudini con cui si riorganizza: quelle dette nella pagina della settimana, quelle imparate dallo storico e
+     * quelle che la notte ha imparato dai dati - «dopo due corse di fila gli fa male il ginocchio» e' un costo qui, non
+     * solo una riga nel prompt (03/10, lotto B8).
+     */
+    private WeekRearranger.Habits habitsOf(UUID userId, List<PlannedSession> rows, LocalDate today,
+            UserService.WeekPreferences stated) {
+        WeekHabits.Learned learned = WeekHabits.learn(rows, today);
+        return WeekHabits.habits(stated.separateRunAndGym(), stated.neverTrainDays(), learned, memory.habitKeys(userId));
+    }
+
+    /** I giorni in cui non si può e i minuti degli altri, per una settimana. */
+    private record Limits(Set<LocalDate> cannot, Map<LocalDate, Integer> minutes, app.hybrx.dto.AvailableWeek days) {
+    }
+
+    /**
+     * I sette giorni dell'atleta (29/10): un giorno di riposo è un giorno in cui non può, e una seduta più lunga dei minuti
+     * del suo giorno non ci va. La chat e la pagina degli orari propongono così la stessa settimana. Mai impostata: niente.
+     */
+    private Limits limitsOf(UUID userId, TrainingWeek week, Set<LocalDate> unavailable) {
         app.hybrx.dto.AvailableWeek days = availability.week(userId, week.monday());
         Set<LocalDate> cannot = new java.util.HashSet<>(unavailable);
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>();
@@ -234,11 +255,65 @@ public class WeekRearrangementService {
                 minutes.put(day, room);
             }
         }
-        WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
-                asSessions(weekAfter, heavy), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), Set.copyOf(cannot), pinned,
-                        pinnedDay, Map.copyOf(minutes)));
-        return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
+        return new Limits(Set.copyOf(cannot), Map.copyOf(minutes), days);
+    }
+
+    /**
+     * Una settimana del piano messa nei giorni e nei minuti di «Stile di vita e orari», per la pagina degli orari (Luca, 29/10:
+     * «La settimana deve di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in base
+     * alle disponibilità dell'utente»; docs/lavoro/SETTIMANA-ADATTIVA.md §3.8).
+     *
+     * @param rows   le sedute della settimana, senza quelle saltate, in ordine di giorno
+     * @param plan   cosa cambierebbe: si muovono solo le sedute di un piano ancora da fare, da oggi in poi; le altre restano
+     *               ferme e contano per i giorni vicini
+     * @param habits come l'atleta organizza la settimana: il perché di uno spostamento che i giorni non spiegano
+     * @param days   la settimana degli orari in vigore
+     */
+    public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, WeekRearranger.Habits habits,
+            app.hybrx.dto.AvailableWeek days) {
+    }
+
+    /**
+     * La settimana del lunedì {@code monday} riorganizzata con i giorni e i minuti degli orari, senza chiedere niente.
+     *
+     * <p>Diversa da {@link #propose} in tre cose. <b>Si muovono solo le sedute di un piano</b> ({@code macro_cycle_id}): quelle
+     * scritte a mano le ha messe l'atleta, e il motore ci gira intorno (§3.3). Una seduta di un piano già spostata si muove
+     * ancora, ma solo se deve: restare dov'è non costa niente, quindi una settimana approvata non si ripropone, e un giorno
+     * diventato di riposo dopo l'approvazione la sposta di nuovo. <b>Niente alla settimana
+     * dopo</b>: le ripetute che non stanno in nessun giorno saltano, e la pagina lo dice, invece di prendere il posto di un
+     * lento di una settimana che la pagina non mostra. E <b>ogni settimana impostabile</b>, fino a un mese avanti: la conferma
+     * applica con {@link #apply(UUID, List, LocalDate)} fino alla sua domenica.
+     */
+    @Transactional(readOnly = true)
+    public ForTheWeek forTheWeek(UUID userId, LocalDate monday) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(monday);
+        LocalDate firstDay = today.isAfter(week.monday()) ? today : week.monday();
+        // Le settimane impostabili partono da questa: otto settimane indietro da oggi coprono anche la domenica prima.
+        List<PlannedSession> rows = sessions.between(userId, today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT),
+                week.sunday());
+        WeekRearranger.Habits habits = habitsOf(userId, rows, today, users.getWeekPreferences(userId));
+        // Il giorno prima del lunedì resta fermo e conta come vicino: la domenica del lungo e il lunedì delle ripetute.
+        List<PlannedSession> around = rows.stream()
+                .filter(s -> !s.getPlannedOn().isBefore(week.monday().minusDays(1))
+                        && s.getStatus() != PlannedStatus.SKIPPED)
+                .toList();
+        Map<UUID, Boolean> heavy = heavyLegs.ofPlans(userId, around.stream()
+                .map(PlannedSession::getPlanId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        List<WeekRearranger.Session> read = asSessions(around, heavy);
+        List<WeekRearranger.Session> asked = new ArrayList<>();
+        for (int i = 0; i < around.size(); i++) {
+            PlannedSession row = around.get(i);
+            WeekRearranger.Session session = read.get(i);
+            boolean movable = session.open() && row.getMacroCycleId() != null;
+            asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
+                    session.day(), session.km(), false, session.heavyLegs(), session.minutes()));
+        }
+        Limits limits = limitsOf(userId, week, Set.of());
+        WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
+                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), null, null, limits.minutes()));
+        return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
+                plan, habits, limits.days());
     }
 
     /**
@@ -420,6 +495,15 @@ public class WeekRearrangementService {
      */
     @Transactional
     public Applied apply(UUID userId, List<Step> steps) {
+        return apply(userId, steps, TrainingWeek.lastDayTheCoachChanges(clock.today(userId)));
+    }
+
+    /**
+     * Gli stessi passi, con un ultimo giorno scelto da chi chiama: la pagina degli orari conferma una settimana fino a un
+     * mese avanti (29/10), e il suo ultimo giorno è la domenica di quella settimana, non quella che il coach può cambiare.
+     */
+    @Transactional
+    public Applied apply(UUID userId, List<Step> steps, LocalDate lastDay) {
         if (steps == null || steps.isEmpty()) {
             return new Applied("empty_rearrangement", List.of());
         }
@@ -430,7 +514,7 @@ public class WeekRearrangementService {
                 .collect(Collectors.toMap(PlannedSession::getId, Function.identity()));
 
         for (Step step : steps) {
-            String problem = problemWith(step, rows.get(step.sessionId()), today);
+            String problem = problemWith(step, rows.get(step.sessionId()), today, lastDay);
             if (problem != null) {
                 return new Applied(problem, List.of());
             }
@@ -495,7 +579,7 @@ public class WeekRearrangementService {
     }
 
     /** Perché questo passo non si può applicare, o null. */
-    private static String problemWith(Step step, PlannedSession row, LocalDate today) {
+    private static String problemWith(Step step, PlannedSession row, LocalDate today, LocalDate lastDay) {
         if (row == null || step.op() == null) {
             return "session_no_longer_available";
         }
@@ -509,12 +593,11 @@ public class WeekRearrangementService {
         }
         switch (step.op()) {
             case "MOVE", "CARRY" -> {
-                // Una seduta si muove fino alla domenica della settimana dopo; le ripetute portate al
-                // posto di un lento vanno alla settimana dopo quella che si riorganizza, cioè fino a
-                // una settimana oltre.
+                // Una seduta si muove fino all'ultimo giorno di chi chiama (per il coach la domenica della settimana
+                // dopo); le ripetute portate al posto di un lento vanno alla settimana dopo quella che si
+                // riorganizza, cioè fino a una settimana oltre.
                 LocalDate to = parse(step.toDay());
-                LocalDate last = TrainingWeek.lastDayTheCoachChanges(today)
-                        .plusDays("CARRY".equals(step.op()) ? 7 : 0);
+                LocalDate last = lastDay.plusDays("CARRY".equals(step.op()) ? 7 : 0);
                 if (to == null || to.isBefore(today) || to.isAfter(last)) {
                     return "day_not_this_week_or_next";
                 }
