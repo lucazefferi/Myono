@@ -84,10 +84,20 @@
                   quel numero disegnerebbe l'arco sull'angolo sbagliato proprio mentre lo si guarda.
                   Una scala allarga il disegno gia' corretto e lo rimette dov'era.
 
-                  Due colori e nessun gradiente (28/10, Luca: «Anello condizione solo colori accento e
-                  dettaglio, nessun gradiente»): il solco nel dettaglio, l'arco pieno nell'accento.
-                  Senza alone e senza il secondo arco che pulsava, che era un alone che si accendeva.
+                  Senza alone e senza il secondo arco che pulsava, che era un alone che si accendeva (28/10).
                 */-->
+                <!--/*
+                  L'arco sfuma dall'accento al dettaglio, e basta (Luca, 29/10: «due colori sfumati senza gradienti
+                  diversi non solo un colore»): due fermate, nessun colore in mezzo. Fino al 28/10 erano quattro, con
+                  un viola fra i due. Le coordinate sono girate di novanta gradi perche' il foglio di stile ruota
+                  questo SVG di -90: locale (8,8) finisce in basso a sinistra, locale (132,132) in alto a destra.
+                */-->
+                <defs>
+                    <linearGradient id="gaugeRun" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="132" y2="132">
+                        <stop class="gauge-stop-accent" offset="0"/>
+                        <stop class="gauge-stop-detail" offset="1"/>
+                    </linearGradient>
+                </defs>
                 <g class="gauge-ring">
                 <circle class="gauge-track" cx="70" cy="70" r="62"/>
                 <circle class="gauge-arc" cx="70" cy="70" r="62"

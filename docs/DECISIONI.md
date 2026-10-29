@@ -38295,9 +38295,12 @@ con sei file e nessuna regola li usava piu'.
   `--button-extra` (ci restano un anello netto da un pixel e l'ombra nera del microfono). Restano le ombre nere del rilievo
   (la tessera) e gli anelli netti senza sfocatura, come la scelta di una disciplina. `NoGlowTest` rifiuta un'ombra colorata
   e sfocata in ogni foglio, e prova il suo riconoscitore su ogni grafia.
-- **L'anello della condizione**: il solco nel colore di dettaglio velato (32%), l'arco pieno nell'accento. Restano il
-  disegno in due secondi e mezzo, il colpo e la scintilla, che sono movimento e non luce; vanno via il gradiente con i
-  gettoni `--ring-1…4`, l'alone e il battito di luce. `TheRingIsTwoFlatColoursTest` lo chiede alla cascata.
+- **L'anello della condizione**: l'arco sfuma dall'accento al dettaglio con due fermate sole, e il solco e' neutro.
+  Restano il disegno in due secondi e mezzo, il colpo e la scintilla, che sono movimento e non luce; vanno via le quattro
+  fermate in oklch con i gettoni `--ring-1…4` (in mezzo passava un viola che non era nessuno dei due colori), l'alone e il
+  battito di luce. `TheRingRunsFromAccentToDetailTest` lo chiede alla cascata. **Corretto il 29/10**: il primo rilascio
+  aveva letto «nessun gradiente» come due colori pieni (l'arco nell'accento, il solco nel dettaglio velato), e Luca: *«ho
+  detto ciò due colori sfumati senza gradienti diversi non solo un colore»*.
 - **Due pesi**: Jost 400 e 600. Il 500 e' diventato 400, tutto quello sopra 600; `b`, `strong`, `th` e i titoli
   hanno il 600 scritto. Via i file di Jost 500, 700 e 800, e quelli di Manrope e Barlow. `TwoWeightsPerFontTest` tiene
   il conto.
@@ -38317,7 +38320,7 @@ con sei file e nessuna regola li usava piu'.
   una domanda per Luca.
 - **Il file del marchio** (`img/hybrx-logo.svg`) tiene il suo alone: e' il disegno consegnato, e nessuna pagina lo usa.
 
-Prove: `NoGlowTest` e `TwoWeightsPerFontTest`, viste rosse sui fogli di prima; `TheRingIsTwoFlatColoursTest`. Tolte
+Prove: `NoGlowTest` e `TwoWeightsPerFontTest`, viste rosse sui fogli di prima; `TheRingRunsFromAccentToDetailTest`. Tolte
 `TheRingDrawsWithoutItsGlowTest` e `TheRingMiddleStaysColouredTest` (tenevano l'alone e il gradiente), il battito di
 `ReadinessSparkTest`, il bagliore di `DashboardShapeTest` e la corsa dell'anello di `BrandLookTest`; spostate sui valori di
 adesso le prove che chiedevano un 700 o un velo (`TheGoalsPageTest`, `DominoTileStyleTest`, `TheTrackerHeadTest` e altre

@@ -6728,17 +6728,20 @@ body { overflow-x: clip; }
 .gauge svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
 .gauge-track {
   fill: none;
-  stroke: color-mix(in srgb, var(--accent-2) 32%, transparent);
+  stroke: var(--track);
   stroke-width: 10;
 }
-/* DUE COLORI PIENI, NIENTE GRADIENTE E NIENTE ALONE (Luca, 28/10: «Anello condizione solo colori accento e dettaglio,
-   nessun gradiente, elimina tutti gli effetti glow dall'app»). Fino al 28/10 l'arco correva dall'accento al dettaglio
-   passando per le mescole in oklch, con due drop-shadow su un secondo <svg> e un terzo arco che pulsava di luce: il
-   solco ora e' il dettaglio, velato, e l'arco l'accento. Restano il disegno, il colpo e la scintilla, che sono
-   movimento e non luce. */
+/* L'ARCO SFUMA DALL'ACCENTO AL DETTAGLIO, E NIENTE ALTRO (Luca, 28/10: «Anello condizione solo colori accento e dettaglio,
+   nessun gradiente, elimina tutti gli effetti glow dall'app»; 29/10: «due colori sfumati senza gradienti diversi non solo
+   un colore»). Fino al 28/10 le fermate erano quattro, mescolate in oklch con il croma alzato - in mezzo un viola che non
+   era nessuno dei due - con due drop-shadow su un secondo <svg> e un terzo arco che pulsava di luce. Per un giorno l'arco
+   e' stato l'accento pieno sul solco nel dettaglio: due fermate sole, ora, e il solco neutro come prima. Restano il
+   disegno, il colpo e la scintilla, che sono movimento e non luce. */
+.gauge .gauge-stop-accent { stop-color: var(--accent); }
+.gauge .gauge-stop-detail { stop-color: var(--accent-2); }
 .gauge-arc {
   fill: none;
-  stroke: var(--accent);
+  stroke: url(#gaugeRun);
   stroke-width: 10;
   stroke-linecap: round;
   transition: stroke-dashoffset .6s ease;
