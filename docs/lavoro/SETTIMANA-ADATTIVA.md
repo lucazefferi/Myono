@@ -7,11 +7,13 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 ## 1. Le decisioni di Luca (29/10)
 
 - **Fuori, per ora**: Intervals.icu (CTL, ATL, TSB) e le notifiche push.
-- **Le soglie** (*«le soglie è spinoso»*, e allora la regola è questa):
-  - una seduta che lavora un **distretto muscolare già lavorato il giorno prima**, con la **condizione sotto il 40%**: si
-    consiglia di **saltarla**;
-  - un distretto lavorato **nei due giorni prima**, con la **condizione sotto il 60%**: si consiglia di **abbassare il
-    carico**.
+- **Le soglie** (*«le soglie è spinoso»*, e allora la regola è questa; corretta lo stesso giorno: *«Saltare mettilo se
+  condizione sotto al 35% o se segnalato dolore sopra al 4»*):
+  - si consiglia di **saltare** una seduta quando la **condizione è sotto il 35%**, oppure quando c'è un **dolore segnalato
+    sopra il 4** (da 5 in su) su un distretto che la seduta carica;
+  - si consiglia di **abbassare il carico** di una seduta che lavora un **distretto lavorato nei due giorni prima**, con la
+    **condizione sotto il 60%**.
+  - Fino alla correzione il «saltare» era «distretto lavorato il giorno prima e condizione sotto il 40%».
 - **Il ricalcolo all'apertura dell'app**, non di notte.
 - **I minuti per giorno vengono da «Stile di vita e orari»**: le fasce «allenamento» della griglia. Le fasce oggi sono da
   **due ore** (12 al giorno, V126), non da una: da confermare con Luca (§6).
@@ -40,15 +42,21 @@ allenamenti registrati (lo sport → `PainAdaptation.loadedBy(sport)`), sedute d
 catalogo, `loadedBy(exercise)`), e i DOMS del check-up con le loro zone, che contano come zona lavorata. Una query per tipo
 di riga, non una per seduta.
 
-**3.2 Le due regole di Luca**, per ogni seduta da fare **oggi e nei prossimi giorni della finestra** (§3.4):
+**3.2 Le regole di Luca**, per ogni seduta da fare **oggi e nei prossimi giorni della finestra** (§3.4), in quest'ordine
+(la prima che vale decide):
 
-| Se la seduta carica una zona… | e la condizione è… | si propone |
-|---|---|---|
-| lavorata **ieri** | sotto 40 | **saltarla** (`SKIP`) |
-| lavorata **ieri o l'altro ieri** | sotto 60 | **abbassare il carico** (`EASE`) |
+| Quando… | si propone |
+|---|---|
+| la **condizione è sotto 35** | **saltarla** (`SKIP`) |
+| c'è un **dolore segnalato sopra 4** (da 5 a 10) su una zona che la seduta carica | **saltarla** (`SKIP`) |
+| la seduta carica una zona **lavorata ieri o l'altro ieri** e la **condizione è sotto 60** | **abbassare il carico** (`EASE`) |
 
-Le soglie (40, 60, uno e due giorni) sono costanti in un posto solo, con la fonte accanto (Luca, 29/10), e le cambia
-Davide. «Abbassare» vuol dire numeri scritti da Java, non dal modello, e **la regola c'è già**: quella del dolore moderato,
+Le soglie (35, 4, 60, due giorni) sono costanti in un posto solo, con la fonte accanto (Luca, 29/10), e le cambia Davide.
+
+**Il dolore ha già le sue fasce** (`PainAdaptation.Band`: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto nei
+primi tre giorni). La regola di Luca sposta il **5** dal «meno 20%» al «salta»: la fascia si cambia lì, una volta, e vale
+per la chat e per la carta del mattino insieme - due soglie diverse per lo stesso dolore sarebbero due risposte diverse
+alla stessa domanda. Da 3 a 4 resta il 20% in meno. «Abbassare» vuol dire numeri scritti da Java, non dal modello, e **la regola c'è già**: quella del dolore moderato,
 **il 20% in meno** (`PainAdaptation.MODERATE_KEEPS`, 0,8): km arrotondati al mezzo chilometro o minuti ai cinque
 (`PainAdaptation.reduced`, i passi `SHORTEN` e `SHORTEN_MIN`), e per la palestra il carico delle serie
 (`WorkoutSetLog.easedLoad`, `pain_eased`). Una seduta già alleggerita non si alleggerisce una seconda volta (V146). Se
@@ -129,7 +137,7 @@ prima del merge.
 | Fase | Cosa | Dipende da | Prove principali |
 |---|---|---|---|
 | **A** | I minuti per giorno dalla griglia (`DayAllowance`), usati dalla chat (`proposeWeekRearrangement`) | la risposta alla domanda 1 | un giorno con 2 fasce «A» = 240′; griglia vuota = nessun limite; una seduta da 90′ non va su un giorno da 60′ |
-| **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, le due soglie, le azioni chiuse, i numeri di «abbassare» | A; domanda 2 per i numeri | condizione 35 + quadricipiti ieri → `SKIP` dello squat; 55 + polpacci l'altro ieri → `EASE` della corsa; 65 → niente; seduta scritta a mano mai toccata |
+| **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, le tre soglie, le azioni chiuse, i numeri di «abbassare», e la fascia del dolore spostata (5 → salta) | A; domanda 2 per i numeri | condizione 34 → `SKIP`; dolore 5 al ginocchio → `SKIP` della corsa, dolore 4 → `EASE`; 55 + polpacci l'altro ieri → `EASE` della corsa; 65 senza dolore → niente; seduta scritta a mano mai toccata |
 | **C** | La tabella `week_adaptations` (V180), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
 | **D** | Le reazioni per gara (§3.3) | C; la tabella di Davide | il lungo di maratona saltato → due medi; la palestra in Hyrox → meno corsa |
 | **E** | HRV e frequenza a riposo dal telefono, nel plugin; una versione nuova dell'app negli store; poi nella condizione | C; domanda 3 | la lettura col consenso («I tuoi consensi»), un valore impossibile rifiutato |
