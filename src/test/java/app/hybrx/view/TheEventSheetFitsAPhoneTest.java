@@ -66,7 +66,7 @@ class TheEventSheetFitsAPhoneTest {
                 "li.record-tile.event-row", "dialog.checkin-dialog.event-edit-sheet", "div.checkin-form",
                 "div.record-sheet-body", "form.programme-setup.event-sheet-form", "fieldset.programme-kinds.event-kinds",
                 "legend");
-        assertThat(css.winner(adding, "margin-bottom", Cascade.Context.PHONE).value()).isEqualTo("12px");
-        assertThat(css.winner(fixing, "margin-bottom", Cascade.Context.PHONE).value()).isEqualTo("12px");
+        assertThat(css.winner(adding, "margin-bottom", Cascade.Context.PHONE).value()).isEqualTo("16px");
+        assertThat(css.winner(fixing, "margin-bottom", Cascade.Context.PHONE).value()).isEqualTo("16px");
     }
 }

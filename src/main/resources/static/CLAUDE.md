@@ -243,6 +243,11 @@ governa i discendenti di un contenitore lo mette lo script sul contenitore, come
 elemento che cambia aspetto lui solo (`.programme-pill:has(input:checked)`). Il controllo si fa con la traccia del browser:
 `UpdateLayoutTree` a ogni fotogramma con centinaia di elementi è il segno.
 
+**Le spaziature sono sulla scala degli 8, con il 4 per le cose fitte** (Luca, 29/10, dal mock B). Un margine, un'imbottitura
+o un `gap` nuovo in pixel e' 4, 8, 16, 24, 32…: `SpacingIsOnTheScaleTest` rifiuta il resto. Fuori restano i negativi, che
+compensano un bersaglio allargato a 44, e le misure ricavate da un conto, elencate nella prova con il perche': una nuova si
+scrive li', o non passa (DECISIONI 2026-10-29 (2)).
+
 **Il movimento ha un vocabolario solo: tre durate e due curve, in `:root`** (Luca, 02/10, dai mock «Hybrx in
 movimento»: un sistema per tutta l'app, carattere energico). `--motion-tap` 120 ms per il tocco, `--motion-in`
 240 ms per un elemento che entra, `--motion-big` 420 ms per una pagina o una festa; `--ease-snap` per quello che

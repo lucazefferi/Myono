@@ -263,7 +263,7 @@ class LastSessionLayoutTest {
 
         assertThat(css)
                 .as("two sessions on the newest day are kept apart")
-                .containsPattern("\\.last-session-block \\+ \\.last-session-block,\\s*\\.last-session-more > \\.last-session-block \\{ margin-top: 28px; \\}")
+                .containsPattern("\\.last-session-block \\+ \\.last-session-block,\\s*\\.last-session-more > \\.last-session-block \\{ margin-top: 32px; \\}")
                 .as("and the rule over each block went with the framed row")
                 .doesNotContain(".last-session-more .last-session-block");
         java.util.List<Cascade.El> row = Cascade.chain("html", "body", "main.app-shell",
@@ -271,7 +271,7 @@ class LastSessionLayoutTest {
                 "div.last-session-block", "div.record-tile.last-session-row");
         row.set(row.size() - 1, row.get(row.size() - 1).at(true, false));
         assertThat(Cascade.px(Cascade.app().winner(row, "margin-top", Cascade.Context.PHONE)))
-                .as("the row keeps its own margin, first child or not").isEqualTo(12);
+                .as("the row keeps its own margin, first child or not").isEqualTo(16);
     }
 
     /**

@@ -110,7 +110,7 @@ class OneWayToDrawASetTest {
                 "div.session-grid.session-grid-kg.plan-create-set-row", "input.session-box");
 
         assertThat(sheet.winner(tracker, "padding-top", Cascade.Context.PHONE).value())
-                .as("il tracker lascia il posto al piano").isEqualTo("15px");
+                .as("il tracker lascia il posto al piano").isEqualTo("16px");
         for (List<Cascade.El> box : List.of(plan, wizard)) {
             Cascade.Winner top = sheet.winner(box, "padding-top", Cascade.Context.PHONE);
             assertThat(top.value()).as("vince «%s»", top.selector()).isIn("0", "0px");

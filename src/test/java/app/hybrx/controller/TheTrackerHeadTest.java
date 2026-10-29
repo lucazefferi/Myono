@@ -207,8 +207,8 @@ class TheTrackerHeadTest {
      * Non e' un numero che si muove da solo: chi lo cambia cambia la home, e lo scrive qui.
      */
     private static final java.util.Map<String, String> SHARED_BODIES = java.util.Map.of(
-            ".session-counter", "display: flex; flex-direction: column; gap: 2px; margin-top: 12px; "
-                    + "padding: 10px 0 10px 14px; border-left: 3px solid var(--accent)",
+            ".session-counter", "display: flex; flex-direction: column; gap: 4px; margin-top: 16px; "
+                    + "padding: 8px 0 8px 16px; border-left: 3px solid var(--accent)",
             ".session-counter-eyebrow", "display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--cond); "
                     + "font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text)",
             ".session-counter-plan", "color: var(--mut2); letter-spacing: 1px",
@@ -216,7 +216,7 @@ class TheTrackerHeadTest {
                     + "font-variant-numeric: tabular-nums",
             ".session-counter-hint", "font-size: 12.5px; color: var(--mut2)",
             ".running-workout-stale .session-counter-eyebrow", "color: var(--mut2)",
-            ".status", "display: inline-flex; align-items: center; gap: 7px; font-family: var(--cond); "
+            ".status", "display: inline-flex; align-items: center; gap: 8px; font-family: var(--cond); "
                     + "font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-text)",
             ".status .dot", "width: 7px; height: 7px; border-radius: 50%; background: var(--accent)",
             ".card-top > .status", "margin-left: auto");

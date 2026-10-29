@@ -28,7 +28,7 @@
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
-  padding-inline: 22px;
+  padding-inline: 24px;
 }
 
 /* Il salto delle ancore deve tenere conto della barra fissa, altrimenti il titolo della sezione
@@ -58,14 +58,14 @@ section[id] { scroll-margin-top: 88px; }
   border-block: 1px solid var(--line-soft);
 }
 
-.lp-head { max-width: 760px; margin-bottom: 34px; }
+.lp-head { max-width: 760px; margin-bottom: 32px; }
 .lp-head--center { margin-inline: auto; text-align: center; }
 
 .lp-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 16px;
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 600;
@@ -104,7 +104,7 @@ section[id] { scroll-margin-top: 88px; }
 .lp p { color: var(--mut); }
 
 .lp-lead {
-  margin-top: 14px;
+  margin-top: 16px;
   max-width: 62ch;
   font-size: 17px;
   color: var(--mut);
@@ -122,9 +122,9 @@ section[id] { scroll-margin-top: 88px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
-  padding: 13px 24px;
+  padding: 16px 24px;
   border: 1px solid transparent;
   border-radius: 999px;
   font-family: var(--cond);
@@ -145,8 +145,8 @@ section[id] { scroll-margin-top: 88px; }
   border-color: var(--line);
   color: var(--ink);
 }
-.lp-btn--sm { min-height: 38px; padding: 9px 18px; font-size: 14px; }
-.lp-btn--lg { padding: 16px 30px; font-size: 16.5px; }
+.lp-btn--sm { min-height: 38px; padding: 8px 16px; font-size: 14px; }
+.lp-btn--lg { padding: 16px 32px; font-size: 16.5px; }
 .lp-btn--primary:hover { transform: translateY(-2px); }
 .lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .lp-btn--outline { border: 1.5px solid var(--accent); color: var(--accent-text); }
@@ -162,7 +162,7 @@ section[id] { scroll-margin-top: 88px; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 90;
-  padding: 12px 0;
+  padding: 16px 0;
   background: var(--bar);
   border-bottom: 1px solid var(--line-soft);
   backdrop-filter: blur(14px);
@@ -171,16 +171,16 @@ section[id] { scroll-margin-top: 88px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 .lp-logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   text-decoration: none;
 }
-.lp-nav__links { display: flex; align-items: center; gap: 22px; }
-.lp-nav__menu { display: flex; align-items: center; gap: 22px; }
+.lp-nav__links { display: flex; align-items: center; gap: 24px; }
+.lp-nav__menu { display: flex; align-items: center; gap: 24px; }
 .lp-nav__links a {
   font-size: 14.5px;
   font-weight: 600;
@@ -189,7 +189,7 @@ section[id] { scroll-margin-top: 88px; }
   white-space: nowrap;
 }
 .lp-nav__links a:hover { color: var(--ink); }
-.lp-nav__cta { display: flex; align-items: center; gap: 10px; }
+.lp-nav__cta { display: flex; align-items: center; gap: 8px; }
 /* Le due porte dentro al pannello esistono solo su telefono: nella barra larga ci sono gia'. */
 .lp-nav__doors { display: none; }
 
@@ -234,7 +234,7 @@ section[id] { scroll-margin-top: 88px; }
   display: none;
   width: 44px;
   height: 44px;
-  padding: 12px 10px;
+  padding: 16px 8px;
   border-radius: 10px;
   cursor: pointer;
 }
@@ -244,7 +244,7 @@ section[id] { scroll-margin-top: 88px; }
   border-radius: 2px;
   background: var(--ink);
 }
-.lp-burger span + span { margin-top: 5px; }
+.lp-burger span + span { margin-top: 4px; }
 
 @media (max-width: 900px) {
   .lp-burger { display: block; }
@@ -258,7 +258,7 @@ section[id] { scroll-margin-top: 88px; }
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding: 6px 22px 14px;
+    padding: 4px 24px 16px;
     background: var(--panel);
     border-bottom: 1px solid var(--line-soft);
     box-shadow: var(--shadow-panel);
@@ -284,20 +284,20 @@ section[id] { scroll-margin-top: 88px; }
   .lp-nav__doors {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 14px;
-    padding-top: 14px;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
     border-top: 1px solid var(--line-soft);
   }
   /* Meno aria fra i tre, cosi' i pallini ci stanno anche su uno schermo da 320. */
-  .lp-nav__inner { gap: 10px; }
+  .lp-nav__inner { gap: 8px; }
 }
 
 /* ---------- l'apertura ---------- */
 
 .lp-hero {
   position: relative;
-  padding: 132px 0 56px;
+  padding: 136px 0 56px;
   /*
     clip e non hidden, ed e' un difetto vero.
 
@@ -334,8 +334,8 @@ p.lp-signout {
   /* Sopra la luce dell'apertura: quella e' posizionata, quindi si dipinge sopra tutto cio' che non
      lo e' - compresa questa riga, che ne uscirebbe tinta. */
   position: relative;
-  margin-bottom: 26px;
-  padding: 13px 18px;
+  margin-bottom: 24px;
+  padding: 16px 16px;
   border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
   border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--ok) 10%, transparent);
@@ -347,9 +347,9 @@ p.lp-signout {
 .lp-badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding: 6px 14px 6px 6px;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 4px 16px 4px 4px;
   border: 1px solid var(--accent-line);
   border-radius: 999px;
   background: var(--accent-soft);
@@ -358,7 +358,7 @@ p.lp-signout {
   color: var(--ink-2);
 }
 .lp-badge b {
-  padding: 3px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
@@ -381,7 +381,7 @@ p.lp-signout {
 /* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile e leggibile
    anche in tema chiaro. Le barre le colora l'accento, come nel disegno. */
 .lp-hero__tagline {
-  margin-top: 18px;
+  margin-top: 16px;
   font-family: var(--cond);
   font-size: clamp(11px, 1.5vw, 13px);
   letter-spacing: 3px;
@@ -400,14 +400,14 @@ p.lp-signout {
   text-wrap: balance;
 }
 .lp-hero__text { margin-top: 16px; max-width: 52ch; font-size: 17px; }
-.lp-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.lp-hero__note { margin-top: 18px; font-size: 13.5px; color: var(--mut2); }
+.lp-hero__actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.lp-hero__note { margin-top: 16px; font-size: 13.5px; color: var(--mut2); }
 
 /* La striscia dei sei ambiti, sotto l'apertura: sei parole e nient'altro. */
 .lp-pillars {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
+  gap: 8px;
   margin-top: 48px;
   padding-top: 24px;
   border-top: 1px solid var(--line-soft);
@@ -910,9 +910,9 @@ p.lp-signout {
   gap: 40px;
   align-items: start;
 }
-.lp-ticks { display: flex; flex-direction: column; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.lp-ticks { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .lp-tick {
-  padding: 15px 18px;
+  padding: 16px 16px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   background: var(--field);
@@ -928,18 +928,18 @@ p.lp-signout {
   color: var(--danger-ink);
 }
 
-.lp-rows { display: flex; flex-direction: column; gap: 22px; }
+.lp-rows { display: flex; flex-direction: column; gap: 24px; }
 .lp-row { padding-left: 16px; border-left: 2px solid var(--accent-line); }
-.lp-row p { margin-top: 6px; font-size: 15.5px; }
+.lp-row p { margin-top: 4px; font-size: 15.5px; }
 
 /* ---------- le carte ---------- */
 
-.lp-cards { display: grid; gap: 18px; }
+.lp-cards { display: grid; gap: 16px; }
 .lp-cards--2 { grid-template-columns: repeat(2, 1fr); }
 .lp-cards--3 { grid-template-columns: repeat(3, 1fr); }
 
 .lp-card {
-  padding: 24px 22px;
+  padding: 24px 24px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r);
   background: linear-gradient(180deg, var(--surface), var(--surface-2));
@@ -958,7 +958,7 @@ p.lp-signout {
 
 .lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .lp-step {
-  padding: 22px 20px;
+  padding: 24px 24px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r);
   background: var(--surface);
@@ -968,7 +968,7 @@ p.lp-signout {
   place-items: center;
   width: 38px;
   height: 38px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
@@ -976,18 +976,18 @@ p.lp-signout {
   font-size: 17px;
   font-weight: 600;
 }
-.lp-step p { margin-top: 7px; font-size: 14.5px; }
+.lp-step p { margin-top: 8px; font-size: 14.5px; }
 
-.lp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+.lp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
 .lp-fact {
-  padding: 20px 18px;
+  padding: 24px 16px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   background: var(--field);
 }
 .lp-fact b {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-family: var(--sans);
   font-size: 32px;
   font-weight: 600;
@@ -1002,7 +1002,7 @@ p.lp-signout {
 .lp-plan {
   display: flex;
   flex-direction: column;
-  padding: 28px 26px;
+  padding: 32px 24px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r);
   background: linear-gradient(180deg, var(--surface), var(--surface-2));
@@ -1016,7 +1016,7 @@ p.lp-signout {
   position: absolute;
   top: -12px;
   left: 26px;
-  padding: 4px 12px;
+  padding: 4px 16px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
@@ -1028,7 +1028,7 @@ p.lp-signout {
 }
 .lp-plan h3 { font-size: 20px; }
 .lp-plan__price {
-  margin-top: 10px;
+  margin-top: 8px;
   font-family: var(--sans);
   font-size: 36px;
   font-weight: 600;
@@ -1037,7 +1037,7 @@ p.lp-signout {
   color: var(--ink);
 }
 .lp-plan__price small {
-  margin-left: 6px;
+  margin-left: 4px;
   font-family: var(--cond);
   font-size: 15px;
   font-weight: 600;
@@ -1049,14 +1049,14 @@ p.lp-signout {
 .lp-plan__list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 20px 0 24px;
+  gap: 8px;
+  margin: 24px 0 24px;
   padding: 0;
   list-style: none;
 }
 .lp-plan__list li {
   position: relative;
-  padding-left: 20px;
+  padding-left: 24px;
   font-size: 15px;
   color: var(--ink-2);
 }
@@ -1079,7 +1079,7 @@ p.lp-signout {
 
 .lp-fineprint {
   max-width: 68ch;
-  margin: 26px auto 0;
+  margin: 24px auto 0;
   font-size: 13.5px;
   color: var(--mut2);
   text-align: center;
@@ -1088,7 +1088,7 @@ p.lp-signout {
 /* ---------- l'invito finale ---------- */
 
 .lp-cta { max-width: 720px; text-align: center; }
-.lp-cta .lp-hero__actions { justify-content: center; margin-top: 26px; }
+.lp-cta .lp-hero__actions { justify-content: center; margin-top: 24px; }
 .lp-cta .lp-eyebrow { justify-content: center; }
 
 /* ---------- l'app da installare ---------- */
@@ -1118,12 +1118,12 @@ p.lp-signout {
   box-sizing: border-box;
   width: 112px;
   height: 112px;
-  padding: 2px;
+  padding: 4px;
   border-radius: 25px;
   background: linear-gradient(45deg, var(--accent), var(--accent-2));
   filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5));
 }
-.lp-install .lp-head { margin-bottom: 26px; }
+.lp-install .lp-head { margin-bottom: 24px; }
 
 /*
   Il bottone e' la <summary>, perche' e' lei che apre: dare l'aspetto del bottone a qualcos'altro
@@ -1139,15 +1139,15 @@ p.lp-signout {
 .lp-install__steps {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   max-width: 62ch;
-  margin: 20px 0 0;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 .lp-install__steps li {
   position: relative;
-  padding-left: 20px;
+  padding-left: 24px;
   font-size: 15px;
   color: var(--ink-2);
 }
@@ -1165,7 +1165,7 @@ p.lp-signout {
 }
 .lp-install__note {
   max-width: 62ch;
-  margin-top: 22px;
+  margin-top: 24px;
   font-size: 13.5px;
   color: var(--mut2);
 }
@@ -1191,17 +1191,17 @@ p.lp-signout {
 
 /* ---------- il piede ---------- */
 
-.lp-footer { padding: 44px 0 22px; border-top: 1px solid var(--line-soft); background: var(--lp-fondo); }
+.lp-footer { padding: 48px 0 24px; border-top: 1px solid var(--line-soft); background: var(--lp-fondo); }
 .lp-footer__grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 30px;
-  padding-bottom: 26px;
+  gap: 32px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--line-soft);
 }
-.lp-footer p { margin-top: 12px; max-width: 40ch; font-size: 14px; }
+.lp-footer p { margin-top: 16px; max-width: 40ch; font-size: 14px; }
 .lp-footer h4 {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 600;
@@ -1209,15 +1209,15 @@ p.lp-signout {
   text-transform: uppercase;
   color: var(--ink);
 }
-.lp-footer__links { display: flex; flex-direction: column; gap: 9px; }
+.lp-footer__links { display: flex; flex-direction: column; gap: 8px; }
 .lp-footer__links a { font-size: 14.5px; color: var(--mut); text-decoration: none; }
 .lp-footer__links a:hover { color: var(--accent-text); }
 .lp-footer__bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 20px;
+  gap: 8px;
+  padding-top: 24px;
   font-size: 13px;
   color: var(--mut2);
 }
@@ -1225,22 +1225,22 @@ p.lp-signout {
 /* ---------- gli schermi stretti ---------- */
 
 @media (max-width: 980px) {
-  .lp-hero__grid { grid-template-columns: 1fr; gap: 30px; }
+  .lp-hero__grid { grid-template-columns: 1fr; gap: 32px; }
   .lp-phone { min-height: 320px; }
   .lp-phone svg { width: min(230px, 62%); }
   .lp-steps { grid-template-columns: repeat(2, 1fr); }
-  .lp-split { grid-template-columns: 1fr; gap: 28px; }
+  .lp-split { grid-template-columns: 1fr; gap: 32px; }
   .lp-cards--3 { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 680px) {
-  .lp-hero { padding-top: 116px; }
+  .lp-hero { padding-top: 120px; }
   .lp-cards--2,
   .lp-cards--3 { grid-template-columns: 1fr; }
   .lp-facts { grid-template-columns: 1fr; }
   .lp-footer__grid { grid-template-columns: 1fr; }
   /* Sei colonne su un telefono sono sei parole tagliate a meta': due righe da tre. */
-  .lp-pillars { grid-template-columns: repeat(3, 1fr); gap: 16px 6px; }
+  .lp-pillars { grid-template-columns: repeat(3, 1fr); gap: 16px 4px; }
   .lp-pillar:nth-child(3n) { border-right: 0; }
 }
 
@@ -1266,9 +1266,9 @@ p.lp-signout {
    questo, da un telefono si esce da questa pagina solo dal piede. */
 .lp-legal-nav .lp-btn { display: inline-flex; }
 .lp-legal .lp-wrap { max-width: 760px; }
-.lp-legal h1 { margin: 6px 0 18px; }
+.lp-legal h1 { margin: 4px 0 16px; }
 .lp-legal h2 {
-  margin: 42px 0 12px;
+  margin: 40px 0 16px;
   font-size: clamp(20px, 3vw, 25px);
   line-height: 1.25;
 }
@@ -1277,7 +1277,7 @@ p.lp-signout {
   font-size: 16px;
   color: var(--accent-text);
 }
-.lp-legal p { margin: 0 0 14px; line-height: 1.65; color: var(--ink-2); }
+.lp-legal p { margin: 0 0 16px; line-height: 1.65; color: var(--ink-2); }
 .lp-legal strong { color: var(--ink); }
 .lp-legal__lead { font-size: 17.5px; color: var(--ink); }
 .lp-legal__updated {
@@ -1288,8 +1288,8 @@ p.lp-signout {
   text-transform: uppercase;
   color: var(--mut);
 }
-.lp-legal__list { margin: 0 0 14px; padding-left: 20px; }
-.lp-legal__list li { margin-bottom: 9px; line-height: 1.6; color: var(--ink-2); }
+.lp-legal__list { margin: 0 0 16px; padding-left: 24px; }
+.lp-legal__list li { margin-bottom: 8px; line-height: 1.6; color: var(--ink-2); }
 .lp-legal__nowrap { white-space: nowrap; }
 
 /* La tabella delle basi giuridiche. Scorre per conto suo invece di allargare la pagina: su un
@@ -1298,13 +1298,13 @@ p.lp-signout {
   display: block;
   overflow-x: auto;
   width: 100%;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   border-collapse: collapse;
   font-size: 14.5px;
 }
 .lp-legal__table th,
 .lp-legal__table td {
-  padding: 11px 14px;
+  padding: 8px 16px;
   border: 1px solid var(--line-soft);
   text-align: left;
   vertical-align: top;
@@ -1328,7 +1328,7 @@ p.lp-signout {
   vede: questa si nota subito e chiede di essere chiusa, quello passa inosservato per anni.
 */
 .lp-legal__todo {
-  padding: 1px 7px;
+  padding: 1px 8px;
   border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
   border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);

@@ -125,7 +125,7 @@ class TheEntranceTakesAFingerTest {
             assertThat(css.winner(goals, "border", context)).isNull();
             assertThat(css.winner(goals, "border-radius", context)).isNull();
             assertThat(css.winner(goalRow, "min-height", context)).isNull();
-            assertThat(size(css, goalRow.subList(0, goalRow.size() - 1), "padding-top", context)).isEqualTo(10);
+            assertThat(size(css, goalRow.subList(0, goalRow.size() - 1), "padding-top", context)).isEqualTo(8);
             assertThat(css.winner(with(goalRow, "input"), "height", context)).isNull();
         }
     }

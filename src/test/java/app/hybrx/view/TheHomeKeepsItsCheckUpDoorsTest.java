@@ -123,10 +123,10 @@ class TheHomeKeepsItsCheckUpDoorsTest {
 
     /**
      * Il testo della nota sulla carta della home, chiesto alla cascata con la catena vera: 15,5 punti, il
-     * secondo inchiostro, 9 punti sotto e niente sopra (com'era a {@code 44c0fb2}, misurato nel browser).
+     * secondo inchiostro, 8 punti sotto e niente sopra (9 a {@code 44c0fb2}, misurato nel browser; 8 dal 29/10, la scala degli 8).
      */
     @Test
-    @DisplayName("il testo della nota sulla home: 15,5 punti, --ink-2, margine 0 0 9px, alla cascata")
+    @DisplayName("il testo della nota sulla home: 15,5 punti, --ink-2, margine 0 0 8px, alla cascata")
     void theNoteOnTheHomeKeepsItsLook() throws IOException {
         Cascade sheet = Cascade.app();
         List<Cascade.El> chain = Cascade.chain("main.container", "a.card.memory-card", "p.memory-text");
@@ -137,7 +137,7 @@ class TheHomeKeepsItsCheckUpDoorsTest {
             assertThat(sheet.winner(chain, "color", context)).as("%s", context)
                     .extracting(Cascade.Winner::value).isEqualTo("var(--ink-2)");
             assertThat(Cascade.px(sheet.winner(chain, "margin-top", context))).as("%s", context).isZero();
-            assertThat(Cascade.px(sheet.winner(chain, "margin-bottom", context))).as("%s", context).isEqualTo(9);
+            assertThat(Cascade.px(sheet.winner(chain, "margin-bottom", context))).as("%s", context).isEqualTo(8);
         }
     }
 

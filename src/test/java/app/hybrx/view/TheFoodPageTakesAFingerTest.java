@@ -40,7 +40,7 @@ class TheFoodPageTakesAFingerTest {
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             List<Cascade.El> tile = row("li.record-tile.meal-row");
             assertThat(Cascade.px(css.winner(tile, "padding-top", where))).isZero();
-            assertThat(Cascade.px(css.winner(with(tile, "a.record-open"), "padding-top", where))).isEqualTo(12);
+            assertThat(Cascade.px(css.winner(with(tile, "a.record-open"), "padding-top", where))).isEqualTo(16);
             List<Cascade.El> erase = with(tile, "form.record-erase.meal-erase");
             assertThat(css.winner(erase, "align-self", where).value()).isEqualTo("stretch");
             List<Cascade.El> x = with(erase, "button.rbtn.delete-x.orb-x");
@@ -145,13 +145,13 @@ class TheFoodPageTakesAFingerTest {
                     .isGreaterThanOrEqualTo(44);
         }
         // «Indietro», su ogni pagina che non è della barra in basso: era alto 36 (verifica del browser, 26/09).
-        // I margini negativi riprendono gli 8 punti in più, quindi la pagina sotto non si sposta: 42 in tutto,
-        // com'era (36 - 4 + 10).
+        // I margini negativi riprendono gli 8 punti in più: 40 in tutto (era 42, 36 - 4 + 10; dal 29/10 le spaziature
+        // sono in multipli di 8, e il titolo sale di due punti).
         List<Cascade.El> back = Cascade.chain("html", "body", "main.app-shell", "a.back-link");
         int height = Cascade.px(css.winner(back, "min-height", Cascade.Context.PHONE));
         assertThat(height).as("«Indietro» prende il dito").isGreaterThanOrEqualTo(44);
         assertThat(height + Cascade.px(css.winner(back, "margin-top", Cascade.Context.PHONE))
                 + Cascade.px(css.winner(back, "margin-bottom", Cascade.Context.PHONE)))
-                .as("e il titolo sotto resta dov'era").isEqualTo(42);
+                .as("e il titolo sotto resta dov'era").isEqualTo(40);
     }
 }

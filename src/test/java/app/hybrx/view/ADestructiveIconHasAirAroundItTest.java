@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  * Il comando che cancella un allenamento non si prende per sbaglio (Luca, 29/09: <i>«spesso toccando l'icona del
  * grafico per vedere i dettagli pesca invece l'icona elimina, non va bene: non vogliamo che uno per sbaglio elimini un
  * allenamento fatto, azione irreversibile»</i>). Prima i bersagli da 44 punti di grafici e X si toccavano; ora fra la X e
- * il comando accanto ci sono dieci punti dove il dito non prende niente ({@code --destructive-gap}) sulle date (penna e
+ * il comando accanto ci sono otto punti dove il dito non prende niente ({@code --destructive-gap}; dieci fino al 29/10, poi la scala degli 8) sulle date (penna e
  * X); sulla carta «Ultima sessione» c'erano fino al 13/10, quando i comandi sono diventati quattro e equidistanti (sotto). Lo storico allenamenti no: li' condividi e la X, e la colonna
  * e' piena per prova - vedi {@code TheHistoryTakesAFingerTest} - e si e' lasciata com'e'.
  */
@@ -26,13 +26,13 @@ class ADestructiveIconHasAirAroundItTest {
     }
 
     @Test
-    @DisplayName("dieci punti fra la X e il comando accanto, sulle date")
-    void theXHasTenPointsOfAir() throws IOException {
+    @DisplayName("otto punti fra la X e il comando accanto, sulle date")
+    void theXHasEightPointsOfAir() throws IOException {
         String css = css();
-        assertThat(css).contains("--destructive-gap: 10px;");
+        assertThat(css).contains("--destructive-gap: 8px;");
         // Sulla carta «Ultima sessione» l'aria non c'e' piu' dal 13/10: quattro comandi, e Luca li vuole equidistanti
         // («il bottone elimina è troppo staccato dagli altri»). Resta la conferma prima di cancellare, sotto.
-        assertThat(css).as("le date: la penna sta dieci punti piu' a sinistra, e il nome le lascia il posto")
+        assertThat(css).as("le date: la penna sta otto punti piu' a sinistra, e il nome le lascia il posto")
                 .contains("right: calc(14px + var(--destructive-gap));")
                 .contains("padding-right: calc(62px + var(--destructive-gap));");
     }

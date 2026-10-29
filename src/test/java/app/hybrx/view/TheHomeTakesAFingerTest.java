@@ -54,7 +54,7 @@ class TheHomeTakesAFingerTest {
                 + "\n.record-tile.body-row > .record-open,\n.record-tile.meal-row > .record-open,"
                 + "\n.record-tile.memory-row > .record-open,"
                 + "\n.record-tile.injury-row > .record-open,\n.record-tile.pr-row > .record-open"))
-                .containsPattern("(?<![-\\w])padding:\\s*12px")
+                .containsPattern("(?<![-\\w])padding:\\s*16px")
                 .contains("align-self: stretch");
     }
 

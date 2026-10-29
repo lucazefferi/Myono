@@ -33,7 +33,7 @@ button.live-stop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 64px;
   margin: 0;
@@ -78,20 +78,20 @@ button.live-stop-line {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 .live-top-text { min-width: 0; }
 
 .live-draft {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 0 0 14px;
-  padding: 14px 16px;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 16px 16px;
   color: var(--ink);
   text-decoration: none;
 }
-.live-draft-text { display: flex; flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 0; }
+.live-draft-text { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
 .live-draft-title { font-weight: 600; }
 .live-draft-sub { color: var(--mut); font-size: 13px; }
 .live-draft-cta {
@@ -105,12 +105,12 @@ button.live-stop-line {
 
 /* In programma oggi: la carta del mock, con la foto della disciplina a destra (la regola delle foto di .week-plan, lo
    stesso mazzo della home). L'occhiello nell'accento, con il calendario. */
-.live-today { margin: 0; padding: 14px 16px; }
+.live-today { margin: 0; padding: 16px 16px; }
 .live-today-kicker {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 6px;
+  gap: 4px;
+  margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 12px;
   font-weight: 600;
@@ -123,11 +123,11 @@ button.live-stop-line {
 .live-today-when { margin: 4px 0 0; color: var(--mut); font-size: 13px; }
 
 /* Le discipline: la fila di pastiglie della casa (.sport-chips, app.css), piu' staccata dal titolo qui. */
-.start .sport-chips { margin-top: 18px; }
+.start .sport-chips { margin-top: 16px; }
 
 /* Le schede di una disciplina. Con lo script se ne vede una; senza, tutte, ognuna con il suo nome sopra. */
-.start-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.start-panel-name { display: none; margin: 18px 4px 0; font-size: 18px; }
+.start-panel { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.start-panel-name { display: none; margin: 16px 4px 0; font-size: 18px; }
 @media (scripting: enabled) {
   .start-panel:not(.is-open) { display: none; }
 }
@@ -140,11 +140,11 @@ button.live-stop-line {
    scheda (Luca: «al click della card devo entrare e poterla eseguire»), con la freccia a destra; l'attivita' libera porta
    alla corsa e ha il ▶ verde della partenza. Un collegamento che si legge come la carta: niente sottolineato, niente
    accento sul testo. */
-.start-card.plan-create-choice-card { position: relative; align-items: center; padding: 14px 14px 14px 16px; }
+.start-card.plan-create-choice-card { position: relative; align-items: center; padding: 16px 16px 16px 16px; }
 .start-panel > a.start-card,
 .start-panel > a.start-card:hover { color: inherit; text-decoration: none; }
 .start-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.start-card-body { display: flex; flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 0; }
+.start-card-body { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
 .start-card-name {
   display: flex;
   align-items: center;
@@ -160,7 +160,7 @@ button.live-stop-line {
 .start-card-ico .ico { display: block; width: 20px; height: 20px; }
 .start-tag {
   flex: 0 0 auto;
-  padding: 3px 7px;
+  padding: 4px 8px;
   border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -178,7 +178,7 @@ button.live-stop-line {
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-.start-card-last { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--mut); font-size: 13px; }
+.start-card-last { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--mut); font-size: 13px; }
 .start-card-last .ico { display: block; flex: 0 0 auto; width: 14px; height: 14px; color: var(--mut2); }
 .start-card-last b { font-weight: inherit; }
 .start-card-last b.is-due { color: var(--accent-text); font-weight: 600; }
@@ -194,7 +194,7 @@ button.live-stop-line {
   background: var(--live-go);
   color: var(--live-ink);
 }
-.start-play .ico { display: block; width: 18px; height: 18px; margin-left: 2px; }
+.start-play .ico { display: block; width: 18px; height: 18px; margin-left: 4px; }
 
 /* La disciplina senza schede (24/10): una carta centrata, la sagoma in un disco nell'accento, il titolo, le tre strade e
    il comando pieno. */
@@ -204,7 +204,7 @@ button.live-stop-line {
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 26px 20px 20px;
+  padding: 24px 24px 24px;
   text-align: center;
 }
 .start-empty-ico {
@@ -266,7 +266,7 @@ main.app-shell.start {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 .live-run-heading { min-width: 0; }
 .live-run-kicker {
@@ -293,12 +293,12 @@ main.app-shell.start {
   flex: 0 0 auto;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 4px;
 }
 .live-run-gps {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   font-family: var(--cond);
   font-size: 11.5px;
@@ -327,7 +327,7 @@ main.app-shell.start {
   width: min(90vw, 420px, calc(100svh - 470px));
   min-width: 220px;
   aspect-ratio: 1;
-  margin: 12px auto 0;
+  margin: 16px auto 0;
 }
 .live-ring-svg {
   display: block;
@@ -369,7 +369,7 @@ main.app-shell.start {
 /* Oltre l'ora le cifre sono sette («1:05:12»): piu' piccole, o escono dall'anello. La classe la mette run.js. */
 .live-clock.is-hours { font-size: clamp(48px, 16vw, 86px); }
 .live-ring-label {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-family: var(--cond);
   font-size: 12px;
   font-weight: 600;
@@ -381,7 +381,7 @@ main.app-shell.start {
 .live-paused-tag {
   align-self: center;
   margin: 16px 0 0;
-  padding: 4px 12px;
+  padding: 4px 16px;
   border: 1.5px solid var(--live-flow);
   border-radius: 999px;
   font-family: var(--cond);
@@ -398,16 +398,16 @@ main.app-shell.start {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 16px;
 }
-.live-figure { --solid: #121318; padding-top: 10px; padding-bottom: 10px; text-align: center; }
+.live-figure { --solid: #121318; padding-top: 8px; padding-bottom: 8px; text-align: center; }
 /* Centrati, l'etichetta e la cifra (Luca, 12/10: «Distanza e passo centrati»). */
 .live-figure-value {
   display: flex;
   justify-content: center;
   align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 4px;
+  margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
 .live-figure-value b { font-size: 48px; font-weight: 600; letter-spacing: -.5px; line-height: 1.05; }
@@ -419,14 +419,14 @@ main.app-shell.start {
 .live-run[data-run-state="paused"] .live-figure-value { opacity: .55; }
 
 .live-note {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 14px;
   line-height: 1.45;
   text-align: center;
   color: rgba(255, 255, 255, .78);
 }
 .live-watch-tip {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 13px;
   line-height: 1.45;
   text-align: center;
@@ -436,8 +436,8 @@ main.app-shell.start {
    riquadro, allineato a sinistra, e lascia alla X solo l'angolo (Luca: «Riempi meglio il box col testo»). */
 .live-tips {
   position: relative;
-  margin: 14px 0 0;
-  padding: 12px 44px 12px 16px;
+  margin: 16px 0 0;
+  padding: 16px 48px 16px 16px;
   border: 1px solid rgba(255, 255, 255, .22);
   border-radius: 16px;
 }
@@ -449,9 +449,9 @@ main.app-shell.start {
 
 .live-controls {
   display: flex;
-  gap: 12px;
+  gap: 16px;
   margin-top: auto;
-  padding-top: 18px;
+  padding-top: 16px;
 }
 
 /* Uno stato alla volta: un comando o una riga che non e' dello stato della corsa non c'e'. Nel riepilogo non c'e' nessun
@@ -464,7 +464,7 @@ main.app-shell.start {
 
 /* Tre caselle a 360 punti: l'etichetta su una riga, come nel mock, e il numero grande. */
 .live-summary-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.live-summary-figures .metric { padding: 10px; }
+.live-summary-figures .metric { padding: 8px; }
 .live-summary-figures .metric-label {
   overflow: hidden;
   font-size: 10.5px;
@@ -473,13 +473,13 @@ main.app-shell.start {
   white-space: nowrap;
 }
 .live-summary-figures .metric-value { font-size: 22px; }
-.live-summary-note { margin: 14px 0 0; }
-.live-summary-error { margin: 12px 0 0; }
+.live-summary-note { margin: 16px 0 0; }
+.live-summary-error { margin: 16px 0 0; }
 .live-summary-signin,
-.live-summary-without { margin-top: 10px; }
+.live-summary-without { margin-top: 8px; }
 .live-summary-foot {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 .live-discard { margin: 0; }
 .live-save-busy { display: none; }
@@ -494,8 +494,8 @@ main.app-shell.start {
 button.live-iv-stop-top {
   width: auto;
   min-height: 34px;
-  padding: 0 12px;
-  gap: 6px;
+  padding: 0 16px;
+  gap: 4px;
   font-size: 12.5px;
   letter-spacing: 1.2px;
 }
@@ -503,12 +503,12 @@ button.live-iv-stop-top {
 .live-iv-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 12px;
+  gap: 4px;
+  margin-top: 16px;
 }
 .live-iv-tab {
   overflow: hidden;
-  padding: 6px 4px;
+  padding: 4px 4px;
   border: 1px solid rgba(255, 255, 255, .28);
   border-radius: 8px;
   font-family: var(--cond);
@@ -523,7 +523,7 @@ button.live-iv-stop-top {
 }
 .live-iv-tab.is-current { border-color: #fff; background: #fff; color: #000; }
 /* Una tacca per ripetuta: fatte bianche, quella in corso piu' larga, le altre grigie. */
-.live-iv-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.live-iv-dots { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
 .live-iv-dot { width: 22px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .22); }
 .live-iv-dot.is-done { background: rgba(255, 255, 255, .7); }
 .live-iv-dot.is-current { width: 34px; background: #fff; }
@@ -549,7 +549,7 @@ button.live-iv-stop-top {
   background: var(--live-flow);
   color: var(--live-ink);
 }
-.live-iv-recovery { margin-top: 18px; text-align: center; }
+.live-iv-recovery { margin-top: 16px; text-align: center; }
 .live-iv-rec-last { margin: 0; font-weight: 600; }
 .live-iv-rec-next {
   margin: 8px 0 0;
@@ -561,8 +561,8 @@ button.live-iv-stop-top {
 }
 /* Fra due serie (mock 2a): la carta bianca «fatto», con la serie dopo sotto. */
 .live-iv-notice {
-  margin: 18px 0 0;
-  padding: 12px 16px;
+  margin: 16px 0 0;
+  padding: 16px 16px;
   border-radius: 14px;
   background: #fff;
   color: #000;
@@ -585,7 +585,7 @@ button.live-iv-stop-top {
    si legge correndo, con il telefono al braccio. Solo durante una serie e nel recupero; da pronte ci sono gli avvisi, fra
    due serie la carta «fatto», finite il riepilogo. */
 .live-iv-phase {
-  margin: 12px 0 0;
+  margin: 16px 0 0;
   font-family: var(--cond);
   font-size: min(40px, 8.6vw);
   font-weight: 600;
@@ -599,7 +599,7 @@ button.live-iv-stop-top {
 .live-iv[data-iv-state="recovery"] .live-iv-phase { color: var(--live-flow); }
 /* Come si recupera, sotto la parte in corso: bianco, grande, una riga («CAMMINANDO», «DA FERMO», «CORSA LENTA»). */
 .live-iv-phase-how {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-family: var(--cond);
   font-size: min(30px, 7.4vw);
   font-weight: 600;
@@ -612,8 +612,8 @@ button.live-iv-stop-top {
 .live-iv:not([data-iv-state="step"]):not([data-iv-state="recovery"]) .live-iv-phase { display: none; }
 /* I due passi sotto la parte in corso (Luca, 12/10): l'obiettivo bianco e un poco piu' piccolo, il passo effettivo
    arancione e grosso. Caselle basse, perche' anello, scritta e due caselle stiano a 360 per 740. */
-.live-iv .live-figure { padding-top: 6px; padding-bottom: 6px; }
-.live-iv .live-figures { margin-top: 10px; }
+.live-iv .live-figure { padding-top: 4px; padding-bottom: 4px; }
+.live-iv .live-figures { margin-top: 8px; }
 .live-iv .live-figure-pace .live-figure-value b { font-size: 50px; }
 .live-iv-target .live-figure-value b { font-size: 36px; color: #fff; }
 /* Le righe che contano, piu' grandi delle etichette della corsa libera: la misura sotto la cifra e la serie dopo. */
@@ -642,7 +642,7 @@ button.live-iv-main { font-size: min(20px, 5vw); letter-spacing: min(2.4px, .35v
 /* Il riepilogo (mock 2f): le serie una per riga, i numeri allineati. */
 .live-iv-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .live-iv-table th,
-.live-iv-table td { padding: 7px 4px; text-align: right; font-size: 15px; }
+.live-iv-table td { padding: 8px 4px; text-align: right; font-size: 15px; }
 .live-iv-table thead th {
   font-family: var(--cond);
   font-size: 11px;

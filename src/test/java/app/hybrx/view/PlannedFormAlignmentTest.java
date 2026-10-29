@@ -42,10 +42,10 @@ class PlannedFormAlignmentTest {
     void theGapBetweenStackedFieldsDoesNotReachInsideARow() throws IOException {
         assertThat(css())
                 .as("solo i figli diretti del modulo, cioe' quelli impilati")
-                .contains("form > .planned-field + .planned-field) { margin-top: 12px; }");
+                .contains("form > .planned-field + .planned-field) { margin-top: 16px; }");
         assertThat(css())
                 .as("la vecchia regola avrebbe abbassato il secondo campo di ogni coppia")
-                .doesNotContain("       .planned-field + .planned-field) { margin-top: 12px; }");
+                .doesNotContain("       .planned-field + .planned-field) { margin-top: 16px; }");
     }
 
     /**
@@ -60,6 +60,6 @@ class PlannedFormAlignmentTest {
     @DisplayName("dentro la riga spaziano il gap e l'allineamento in cima")
     void theRowSpacesItselfAndStartsFlush() throws IOException {
         assertThat(css()).contains(
-                ".planned-row { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }");
+                ".planned-row { display: flex; flex-wrap: wrap; align-items: start; gap: 16px; }");
     }
 }

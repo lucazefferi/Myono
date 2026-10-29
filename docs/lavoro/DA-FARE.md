@@ -3196,7 +3196,12 @@ col GPS e nel tracker (`docs/DECISIONI.md` 2026-10-26 (15)).
 
 **Resta**: togliere `training_plan_blocks.recovery_mode` con una migrazione nel rilascio dopo (`OPERAZIONI.md`, V179).
 
-## 47. Le spaziature dell'app in multipli di 8, sempre le stesse — *in lista (28/10), prima il mock*
+## 47. ~~Le spaziature dell'app in multipli di 8, sempre le stesse~~ — *fatta (29/10)*
+
+**Fatta il 29/10**: dei due mock (A, solo multipli di 8; B, con il 4 per gli spazi fitti) Luca ha scelto la B, *«Implementa B»*
+(`docs/DECISIONI.md` 2026-10-29 (2)). Sotto, la voce com'era.
+
+### La voce, com'era
 
 Luca, 28/10: *«Nell'app usa spaziature multiple di 8, sempre le stesse, fai mock prima per vedere se va bene, per ora tienilo
 in da fare»*.

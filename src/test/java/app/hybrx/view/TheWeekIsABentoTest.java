@@ -54,7 +54,7 @@ class TheWeekIsABentoTest {
     void theCommandsAreLow() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".next-workout .week-dates-more { position: relative; margin: -50px 0 6px; }")
+        assertThat(css).contains(".next-workout .week-dates-more { position: relative; margin: -50px 0 4px; }")
                 .contains(".next-workout .week-dates-many .record-tile.event-row > .record-open { min-height: 100px; }")
                 .containsPattern("\\.next-commands \\.manual-entry-open \\{\\s*display: grid;\\s*grid-template-columns: 44px minmax\\(0, 1fr\\);");
         assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html"), StandardCharsets.UTF_8))
@@ -76,7 +76,7 @@ class TheWeekIsABentoTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         int name = css.indexOf(".week-panel-name {");
         assertThat(css.substring(name, css.indexOf('}', name))).as("il rientro sta sul nome, non solo su quello di oggi")
-                .contains("padding: 3px 11px;");
+                .contains("padding: 4px 8px;");
         int now = css.indexOf(".week-panel-now .week-panel-name {");
         assertThat(css.substring(now, css.indexOf('}', now))).doesNotContain("padding");
         int cycle = css.indexOf(".week-cycle {");

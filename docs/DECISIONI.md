@@ -671,6 +671,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (2) — «Indietro» porta alla pagina vista prima, non al padre fisso della pagina
 - 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
 - 2026-10-28 (3) — Niente aloni nell'app, l'anello della condizione in due colori pieni, e due pesi per il carattere
+- 2026-10-29 (2) — Le spaziature in multipli di 8, con il 4 per le cose fitte: da 44 misure a una scala
 
 ### Mobile e integrazioni
 
@@ -38361,3 +38362,37 @@ solo riepilogo della seduta. Due letture brevi (`NutritionService.today` e `rece
 
 Prove: `TheSessionSummaryKnowsWhatWasEatenTest` (i numeri di oggi e di ieri e la regola nel riepilogo, il giorno vuoto detto,
 niente cibo nel commento di un esercizio), vista rossa sul servizio che non li mandava.
+
+## 2026-10-29 (2) — Le spaziature in multipli di 8, con il 4 per le cose fitte: da 44 misure a una scala
+
+Luca, 28/10: *«Nell'app usa spaziature multiple di 8, sempre le stesse, fai mock prima per vedere se va bene»*. Il 29/10 il
+mock, due varianti a 390 su home, scheda, obiettivi e cibo: A, solo 8, 16, 24…; B, la stessa scala con il 4 per gli spazi
+fitti. A allungava le pagine (le serie della scheda, le carte della home); Luca: *«Implementa B»*.
+
+**Prima.** Margini, imbottiture e spazi erano 44 misure diverse, da 2 a 132 pixel: 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14,
+18, 22, 26 e cosi' via, scelte una per una.
+
+**Adesso.** Ogni margine, imbottitura e `gap` scritto in pixel e' sulla scala: 4, 8, 16, 24, 32… (e 0 e 1). La regola
+della riscrittura, la stessa del mock: fino a 1 resta, da 2 a 6 diventa 4, il resto va al multiplo di 8 piu' vicino (20 a
+24, 12 a 16, 10 a 8). Anche i gettoni di spaziatura: `--passo-sezione` 18 → 16, `--box-comment-gap` 12 → 16,
+`--destructive-gap` 10 → 8 (le date: la penna sta otto punti dalla X e non dieci). 1.220 dichiarazioni in sei fogli.
+`SpacingIsOnTheScaleTest` rifiuta una misura fuori scala, e prova il suo riconoscitore su ogni grafia.
+
+**Cosa resta fuori, apposta.**
+
+- **I margini negativi**: compensano un bersaglio allargato a 44 su un disegno piu' piccolo (il 7 di 44 − 30 diviso due),
+  e sono geometria, non spazio.
+- **Le misure ricavate da un conto**, scritte una per una nella prova con il perche': l'imbottitura laterale della barra in
+  basso (34: a 32 la campana sotto la Home resta tagliata a 360 punti, a 40 le cinque icone non ci stanno), il pallino del
+  colore da 34 nel bersaglio da 44 (5 per lato), le righe dello storico, dove la cifra sta nello stesso punto su ogni riga
+  a partire dalla colonna da 44 (52, 36, 44), e la scatola del carico a 360, dove «102,5» ci sta solo con 2 per lato.
+- **Le posizioni** (`top`, `right`, `inset`) e i calcoli (`calc()`, `var()`): non sono spaziature, e la prova non li
+  guarda. Uno solo e' stato portato a mano: la X dell'esercizio di una scheda sta sul bordo della griglia, quindi `right`
+  segue l'imbottitura della carta (18 → 16).
+- **La clessidra delle due discipline fatte** nella settimana (il vuoto fra i due cerchi da 6 a 4) ha il raccordo ricalcolato:
+  R = 2,49, 2,53 un pelo sopra la tangenza (`BothDoneShowTogetherTest` rifa' il conto).
+
+Verificato nel browser a 390 e 360 su home, scheda, obiettivi, cibo e allenamenti: niente di nuovo esce dal bordo (sulla
+home i pannelli delle settimane accanto, come prima; in «Allenamenti» la fila dei chip che scorre). Prove spostate sui
+valori nuovi: sedici file, che fissavano il numero di prima; nessuna regola che dicono e' cambiata (i bersagli da 44 restano
+44).

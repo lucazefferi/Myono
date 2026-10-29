@@ -57,7 +57,7 @@ class TheDisciplinesAreTilesTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css)
                 .contains(".onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }")
-                .contains(".onboarding .onboarding-disciplines { display: grid; gap: 10px;");
+                .contains(".onboarding .onboarding-disciplines { display: grid; gap: 8px;");
         assertThat(css).as("una colonna: niente colonne della griglia sulle tessere")
                 .doesNotContainPattern("\\.onboarding-disciplines[^{]*\\{[^}]*grid-template-columns");
         // I 64 punti della tessera li chiede alla cascata TheDisciplineTileIs64Test: letti da questa regola, una

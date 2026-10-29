@@ -159,7 +159,7 @@ class ChatScrollTest {
      * <p>The card used to be pulled out past the shell's gutter to within four pixels of the screen
      * edge. That was won back from a real measurement — 228px of text on a 390px phone is
      * unreadable — but it went too far, and the text looked like it was falling off the display.
-     * Twelve pixels keeps a visible margin and still leaves about 320px of line.
+     * Twelve pixels kept a visible margin and still left about 320px of line; sixteen since 29/10 (the 8-point scale).
      */
     @Test
     @DisplayName("the chat card sits inside a margin rather than out past it")
@@ -169,7 +169,7 @@ class ChatScrollTest {
         assertThat(css)
                 .as("the pull-out is what made the text touch the edge of the screen")
                 .doesNotContainPattern("\\.chat-shell > \\.chat-page \\{[^}]*margin-left: -");
-        assertThat(css).containsPattern("\\.chat-shell \\{[^}]*padding-left: 12px");
+        assertThat(css).containsPattern("\\.chat-shell \\{[^}]*padding-left: 16px");
     }
 
     private static String read(Path path) throws IOException {

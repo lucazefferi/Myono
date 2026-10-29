@@ -19,7 +19,7 @@
    IL DISEGNO E' ALTO 32 PUNTI, IL BERSAGLIO 46: otto punti in piu' sopra e sotto il bordo interno
    (sette oltre il bordo) con uno pseudo-elemento trasparente, che prende il dito senza cambiare la pastiglia ne' spostare quello che
    le sta intorno (era 100 per 32, verifiche del 26/09). */
-.checkin-door { margin-top: 6px; }
+.checkin-door { margin-top: 4px; }
 .checkin-door > .checkin-state { position: relative; text-decoration: none; }
 .checkin-door > .checkin-state::after {
   content: "";
@@ -33,9 +33,9 @@
 .checkin-state {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 32px;
-  padding: 5px 10px;
+  padding: 4px 8px;
   border: 1px solid color-mix(in srgb, var(--accent-text) 38%, transparent);
   border-radius: 999px;
   font-family: var(--cond);
@@ -51,7 +51,7 @@
 /* «Check-up da fare» e' piu' lungo di «Check-up» (08/10): a 360 punti la pastiglia usciva dal riquadro dell'anello, senza il filo a destra.
    Piu' stretta sotto i 380, e mai oltre la colonna in cui sta. */
 @media (max-width: 380px) {
-  .checkin-door .checkin-state { font-size: 11px; letter-spacing: .7px; padding: 5px 8px; gap: 6px; }
+  .checkin-door .checkin-state { font-size: 11px; letter-spacing: .7px; padding: 4px 8px; gap: 4px; }
 }
 
 .checkin-state-dot {
@@ -82,7 +82,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .checkin-today-title {
@@ -109,7 +109,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .checkin-slot {
@@ -148,8 +148,8 @@
 .checkin-area-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px 9px;
-  margin: -2px 0 12px;
+  gap: 4px 8px;
+  margin: -2px 0 16px;
   font-size: 12px;
 }
 
@@ -163,8 +163,8 @@
 .checkin-area-summary-values { color: var(--ink); }
 
 .checkin-caution {
-  margin: 0 0 14px;
-  padding: 10px 12px;
+  margin: 0 0 16px;
+  padding: 8px 16px;
   border-left: 2px solid var(--warn);
   background: color-mix(in srgb, var(--warn) 9%, transparent);
   color: var(--ink);
@@ -214,7 +214,7 @@
    proposito non modale - show() in app.js non si usa - quindi la seconda regola non spegne niente
    di voluto. Nati con «Fissa una gara o un evento» (25/09). */
 @media (scripting: none) {
-  .checkin-dialog[open] { position: static; max-height: none; margin: 0 0 18px; border-radius: 24px; box-shadow: none; animation: none; }
+  .checkin-dialog[open] { position: static; max-height: none; margin: 0 0 16px; border-radius: 24px; box-shadow: none; animation: none; }
   .checkin-dialog[open] button[data-sheet-close],
   .checkin-dialog[open] [data-checkin-close] { display: none; }
   /* E si allunga quanto il suo contenuto: la scatola che scorre dentro al foglio serve al foglio
@@ -244,12 +244,12 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 20px 11px;
+  padding: 24px 24px 8px;
   border-bottom: 1px solid var(--line);
 }
 
 .checkin-dialog-head h2 {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: clamp(23px, 6vw, 30px);
   line-height: 1.08;
 }
@@ -259,7 +259,7 @@
    non aveva una regola, quindi era un paragrafo qualunque sopra al titolo. */
 .checkin-dialog-head .eyebrow { margin: 0 0 4px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
 /* I trattini dei fogli a passi, sotto «Passo 1 di 2»: corti, due o tre passi non chiedono la riga intera. */
-.checkin-dialog-head .sheet-steps.dash-progress { width: 112px; margin: 2px 0 8px; }
+.checkin-dialog-head .sheet-steps.dash-progress { width: 112px; margin: 4px 0 8px; }
 
 .checkin-close {
   /* No negative margin: the invisible 44px tap target and focus outline stay inside the header. */
@@ -271,8 +271,8 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 12px;
-  padding: 11px 20px;
+  gap: 16px;
+  padding: 8px 24px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -296,11 +296,11 @@
   color: var(--mut);
 }
 
-.checkin-error { margin: 12px 20px 0; }
+.checkin-error { margin: 16px 24px 0; }
 
 .checkin-metrics {
   min-height: 0;
-  padding: 4px 20px 14px;
+  padding: 4px 24px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -321,8 +321,8 @@
   width: 100%;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 16px;
+  margin-bottom: 8px;
   padding: 0;
   color: var(--ink);
   font-size: 15px;
@@ -339,7 +339,7 @@
 .checkin-scale {
   display: grid;
   grid-template-columns: repeat(5, minmax(44px, 1fr));
-  gap: 7px;
+  gap: 8px;
 }
 
 /* Le scelte e le zone sono <label>: la regola globale dei campi (16 punti sopra, 8 sotto) le staccava
@@ -410,19 +410,19 @@
 .checkin-scale-ends {
   display: flex;
   justify-content: space-between;
-  margin-top: 5px;
+  margin-top: 4px;
   font-size: 12px;
   color: var(--mut2);
 }
 
 .checkin-doms-areas {
-  margin-top: 13px;
-  padding-top: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px dashed var(--line);
 }
 
 .checkin-doms-areas p {
-  margin: 0 0 9px;
+  margin: 0 0 8px;
   color: var(--mut);
   font-size: 12px;
 }
@@ -430,7 +430,7 @@
 .checkin-area-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .checkin-area-chip { position: relative; cursor: pointer; }
@@ -445,7 +445,7 @@
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding: 7px 12px;
+  padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface-2);
@@ -469,7 +469,7 @@
 .checkin-boundary {
   flex: 0 0 auto;
   margin: 0;
-  padding: 10px 20px 0;
+  padding: 8px 24px 0;
   border-top: 1px solid var(--line);
   color: var(--mut2);
   font-size: 12px;
@@ -518,7 +518,7 @@
 
 .checkin-submit.is-saving .checkin-save-mark {
   width: 18px;
-  margin-left: 7px;
+  margin-left: 8px;
   opacity: 1;
   transform: scale(1);
 }
@@ -541,8 +541,8 @@
   .checkin-metrics { padding-left: 16px; padding-right: 16px; }
   .checkin-boundary, .checkin-save-row { padding-left: 16px; padding-right: 16px; }
   .checkin-metric legend { display: block; }
-  .checkin-metric legend small { display: block; margin-top: 3px; text-align: left; }
-  .checkin-scale { gap: 6px; }
+  .checkin-metric legend small { display: block; margin-top: 4px; text-align: left; }
+  .checkin-scale { gap: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -580,7 +580,7 @@
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 4px 16px;
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--mut);
@@ -608,18 +608,18 @@
 }
 
 .checkin-history-empty {
-  margin-top: 14px;
+  margin-top: 16px;
   text-align: center;
   color: var(--mut);
 }
 
 .checkin-history-empty p { margin: 0; }
 
-.checkin-trend-card { margin-top: 14px; }
+.checkin-trend-card { margin-top: 16px; }
 
 .checkin-trend {
   --trend-color: var(--accent-text);
-  padding: 16px 0 14px;
+  padding: 16px 0 16px;
 }
 
 /* Il filo fra una riga e l'altra: righe di una carta, non tessere dentro alla tessera. */
@@ -639,11 +639,11 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 8px;
 }
 
-.checkin-trend-name { display: grid; min-width: 0; gap: 2px; }
+.checkin-trend-name { display: grid; min-width: 0; gap: 4px; }
 
 .checkin-trend-head h3 {
   margin: 0;
@@ -662,7 +662,7 @@
   display: grid;
   flex: 0 0 auto;
   justify-items: end;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
   color: var(--mut2);
   font-family: var(--cond);
@@ -746,7 +746,7 @@
 .checkin-trend-dates {
   display: flex;
   justify-content: space-between;
-  margin: -2px 1px 0 20px;
+  margin: -2px 1px 0 24px;
   color: var(--mut2);
   font-family: var(--cond);
   font-size: 10px;
@@ -758,11 +758,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 5px 8px;
+  gap: 4px 8px;
   width: fit-content;
   max-width: 100%;
-  margin: 10px 0 0 auto;
-  padding: 7px 10px;
+  margin: 8px 0 0 auto;
+  padding: 8px 8px;
   border: 1px solid color-mix(in srgb, var(--trend-color) 44%, var(--line));
   border-radius: 9px;
   color: var(--mut);
@@ -785,7 +785,7 @@
 
   .checkin-range a {
     min-width: 0;
-    padding-inline: 7px;
+    padding-inline: 8px;
   }
 }
 

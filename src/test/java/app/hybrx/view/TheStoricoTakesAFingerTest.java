@@ -201,12 +201,12 @@ class TheStoricoTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("la carta delle gare e degli infortuni tiene le righe a 6 punti, e il nome ha lo spazio")
+    @DisplayName("la carta delle gare e degli infortuni tiene le righe a 4 punti, e il nome ha lo spazio")
     void theCardGivesTheNameItsRoom() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : CONTEXTS) {
             for (String side : List.of("top", "right", "bottom", "left")) {
-                assertThat(px(css, RACES.subList(0, 4), "padding-" + side, context)).isEqualTo(6);
+                assertThat(px(css, RACES.subList(0, 4), "padding-" + side, context)).isEqualTo(4);
             }
             List<El> name = with(Row.INJURY_OPEN.link(), El.of("span.record-head"));
             assertThat(value(css, name, "min-width", context)).isEqualTo("0");

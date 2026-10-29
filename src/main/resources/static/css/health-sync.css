@@ -14,7 +14,7 @@
 .health-status.is-idle { color: var(--mut); }
 .health-status.is-idle .dot { background: var(--mut); }
 
-.health-body { margin-top: 14px; }
+.health-body { margin-top: 16px; }
 .health-line { margin: 0; font-size: 13.5px; }
 
 /* Uno sopra l'altro, non affiancati: "Elimina i dati importati" andava a capo dentro al proprio
@@ -24,8 +24,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 16px;
+  margin-top: 24px;
 }
 .health-actions .btn { width: 100%; margin-top: 0; }
 /*
@@ -41,7 +41,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 44px;
 }
 .health-actions button.health-sync-btn .ico { display: block; width: 16px; height: 16px; }
@@ -60,9 +60,9 @@
   flex-wrap: wrap;
   gap: 8px 16px;
 }
-.health-syncs-list li { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; color: var(--ink); }
+.health-syncs-list li { display: inline-flex; align-items: center; gap: 4px; font-size: 14.5px; color: var(--ink); }
 .health-syncs-list .ico { display: block; width: 16px; height: 16px; color: var(--accent); flex: none; }
-.health-syncs-more { margin-top: 10px; }
+.health-syncs-more { margin-top: 8px; }
 .health-syncs-none { margin-top: 0; }
 .health-syncs-more a { color: var(--accent-text); font-weight: 600; }
 
@@ -82,7 +82,7 @@
    c'e' niente da consigliare, e allora si apre da solo: vedi il commento nel template. */
 .health-hint {
   margin: 16px 0;
-  padding: 13px 15px;
+  padding: 16px 16px;
   border: 1px solid var(--line-soft);
   border-left: 3px solid var(--warn);
   border-radius: 14px;
@@ -106,8 +106,8 @@
 */
 /* Aria fra i due passi e sopra ogni bottone: *"non deve sembrare tutto attaccato"*. Il `gap` del
    blocco separa i due passi fra loro, quello del passo separa la spiegazione dal suo bottone. */
-.health-hint-actions { display: flex; flex-direction: column; gap: 22px; margin-top: 16px; }
-.health-quick { display: flex; flex-direction: column; gap: 10px; }
+.health-hint-actions { display: flex; flex-direction: column; gap: 24px; margin-top: 16px; }
+.health-quick { display: flex; flex-direction: column; gap: 8px; }
 .health-quick-why {
   margin: 0;
   font-family: var(--cond);
@@ -115,4 +115,4 @@
   letter-spacing: 0.4px;
   color: var(--mut);
 }
-.health-quick button.btn { width: 100%; margin: 2px 0 0; min-height: 42px; }
+.health-quick button.btn { width: 100%; margin: 4px 0 0; min-height: 42px; }

@@ -49,6 +49,6 @@ class ThePenSitsNextToTheXTest {
     void thePlansButtonHasAir() throws IOException {
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".programme-to-plans { display: block; margin: 16px 0 14px; text-align: center; }");
+        assertThat(css).contains(".programme-to-plans { display: block; margin: 16px 0 16px; text-align: center; }");
     }
 }
