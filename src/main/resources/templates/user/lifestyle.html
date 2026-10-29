@@ -94,7 +94,8 @@
       classe (data-col), non con uno stile in linea: la Content-Security-Policy lo scarterebbe.
     */-->
     <section class="card adapt-card" th:if="${adapted != null}" data-adapt
-             th:with="moved=${adapted.moved()}, shortened=${adapted.shortened()}, dropped=${adapted.dropped()}">
+             th:with="moved=${adapted.moved()}, shortened=${adapted.shortened()}, dropped=${adapted.dropped()},
+                      longer=${adapted.longer()}">
         <p class="eyebrow" th:text="#{adapted.eyebrow}">The plan, fitted to your hours</p>
 
         <th:block th:unless="${adapted.changesNothing()}">
@@ -125,7 +126,8 @@
         <div class="adapt-week">
             <a class="adapt-day" th:each="d : ${adapted.adapted()}"
                th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-landed is-' + d.look() : '')
-                                + (d.isEased() ? ' is-eased' : '') + (d.items().size() > 1 ? ' has-two' : '')}"
+                                + (d.isEased() ? ' is-eased' : '') + (d.isLonger() ? ' is-longer' : '')
+                                + (d.items().size() > 1 ? ' has-two' : '')}"
                th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
                th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-to=${d.col()},
                         aria-label=${when.formatDate(d.date(), 'EEEE d')}">
@@ -133,7 +135,9 @@
                 <span class="adapt-ico">
                     <th:block th:each="it : ${d.items()}"><span th:replace="~{fragments/icons :: icon(${it.icon()})}"></span><svg
                             class="adapt-down" th:if="${it.eased()}" viewBox="0 0 12 14" aria-hidden="true" focusable="false"><path
-                            d="M6 1v10M1.5 7.5 6 12l4.5-4.5"/></svg></th:block>
+                            d="M6 1v10M1.5 7.5 6 12l4.5-4.5"/></svg><svg
+                            class="adapt-up" th:if="${it.longer()}" viewBox="0 0 12 14" aria-hidden="true" focusable="false"><path
+                            d="M6 13V3M1.5 6.5 6 2l4.5 4.5"/></svg></th:block>
                     <span class="adapt-off" th:unless="${d.hasItems()}" th:text="#{availability.rest}">rest</span>
                 </span>
                 <span class="adapt-t" th:text="${d.items().size() == 1} ? ${d.items()[0].label(#locale)} : ''">8 km</span>
@@ -146,7 +150,9 @@
                 th:if="${moved > 0 and shortened + dropped > 0}">, </th:block><th:block
                 th:if="${shortened > 0}" th:text="#{adapted.summary.shortened(${shortened})}">1 shortened</th:block><th:block
                 th:if="${shortened > 0 and dropped > 0}">, </th:block><th:block
-                th:if="${dropped > 0}" th:text="#{adapted.summary.dropped(${dropped})}">1 dropped</th:block></b>
+                th:if="${dropped > 0}" th:text="#{adapted.summary.dropped(${dropped})}">1 dropped</th:block><th:block
+                th:if="${longer > 0 and moved + shortened + dropped > 0}">, </th:block><th:block
+                th:if="${longer > 0}" th:text="#{adapted.summary.longer(${longer})}">1 longer</th:block></b>
             · <span th:text="#{adapted.summary.tap}">tap a day to see why.</span></p>
 
         <ul class="adapt-whys" th:unless="${adapted.changesNothing()}">
@@ -157,7 +163,10 @@
             </li>
         </ul>
 
-        <form class="adapt-actions" th:action="@{/orari/adatta}" method="post" data-send-once>
+        <!--/* Una seduta chiave salta: «Il piano non torna», con le soluzioni che partono con «Va bene così» (fase B2). */-->
+        <th:block th:if="${adapted.conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${adapted.conflict()}, 'adatta')}"></div></th:block>
+
+        <form class="adapt-actions" id="adatta" th:action="@{/orari/adatta}" method="post" data-send-once>
             <input type="hidden" name="settimana" th:value="${monday}">
             <input type="hidden" name="visto" th:value="${adapted.fingerprint()}">
             <button type="submit" class="btn btn-primary" name="scelta" value="adatta" th:text="#{adapted.keep}">Looks good</button>

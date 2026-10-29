@@ -54,6 +54,8 @@ class ThePlanFitsTheHoursTest {
     private final PlannedSessionRepository repository = mock(PlannedSessionRepository.class);
     private final WeekAvailabilityRepository hours = mock(WeekAvailabilityRepository.class);
     private final List<PlannedSession> rows = new ArrayList<>();
+    private final PlanCalendar calendar = mock(PlanCalendar.class);
+    private final app.hybrx.repository.AthleteEventRepository events = mock(app.hybrx.repository.AthleteEventRepository.class);
     private AdaptedWeekService adapted;
     private WeekRearrangementService rearrangement;
     private PlannedSession quality;
@@ -105,9 +107,9 @@ class ThePlanFitsTheHoursTest {
         WeekAvailabilityService availability = new WeekAvailabilityService(hours);
         rearrangement = new WeekRearrangementService(repository, users, clock,
                 mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class), mock(GymPain.class),
-                mock(app.hybrx.repository.AthleteEventRepository.class), mock(app.hybrx.repository.DailyCheckInRepository.class),
+                events, mock(app.hybrx.repository.DailyCheckInRepository.class),
                 mock(app.hybrx.repository.PlannedSessionEaseRepository.class), availability);
-        adapted = new AdaptedWeekService(rearrangement, availability, AStaleYesNeverReachesTheModelTest.bundle());
+        adapted = new AdaptedWeekService(rearrangement, availability, calendar, AStaleYesNeverReachesTheModelTest.bundle());
     }
 
     private AdaptedWeek week() {
@@ -198,11 +200,11 @@ class ThePlanFitsTheHoursTest {
     void itAppliesWhatWasSeen() {
         String seen = week().fingerprint();
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, "un'altra")).isEqualTo("adapted.error.changed");
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, "un'altra", null, Locale.ITALIAN)).isEqualTo("adapted.error.changed");
         assertThat(quality.getPlannedOn()).isEqualTo(MON.plusDays(1));
         verify(hours, never()).save(any(), any(), any(), anyBoolean());
 
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, seen)).isNull();
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, seen, null, Locale.ITALIAN)).isNull();
         assertThat(quality.getPlannedOn()).isNotEqualTo(MON.plusDays(1));
         assertThat(quality.isMoved()).isTrue();
         verify(hours).save(eq(ATHLETE), eq(MON), any(), eq(true));
@@ -211,10 +213,99 @@ class ThePlanFitsTheHoursTest {
     @Test
     @DisplayName("«Tieni il piano com'era» conferma la settimana e non sposta niente")
     void keepingThePlanMovesNothing() {
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON, false, null)).isNull();
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, false, null, null, Locale.ITALIAN)).isNull();
 
         assertThat(quality.getPlannedOn()).isEqualTo(MON.plusDays(1));
         verify(hours).save(eq(ATHLETE), eq(MON), any(), eq(true));
+    }
+
+    /**
+     * Una settimana piena: lunedì la palestra (un'ora su 90 minuti), mercoledì e venerdì un lento, sabato il lungo, e un lento
+     * il giovedì, che è riposo e non ha un giorno dove stare - due corse in un giorno costano più di un lento perso.
+     */
+    private PlannedSession aFullWeek() {
+        rows.clear();
+        PlannedSession thursday = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(3), "8", 48, true);
+        rows.addAll(List.of(row(SportType.STRENGTH, SessionKind.STRENGTH, MON, null, 60, true),
+                row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(2), "8", 48, true), thursday,
+                row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "8", 48, true),
+                row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(5), "18", 110, true)));
+        return thursday;
+    }
+
+    @Test
+    @DisplayName("il lento che salta: i suoi km li riprende il lento di mercoledì, al più un quinto, nel tempo del giorno")
+    void theLostKmComeBack() {
+        PlannedSession thursday = aFullWeek();
+        PlannedSession wednesday = rows.get(1);
+        AdaptedWeek week = week();
+
+        assertThat(week.changes()).extracting(AdaptedWeek.Change::op)
+                .containsExactly(AdaptedWeek.Op.DROP, AdaptedWeek.Op.EXTEND);
+        AdaptedWeek.Change longer = week.changes().get(1);
+        assertThat(longer.title()).isEqualTo("Il lento · 8 km → 9,5 km");
+        assertThat(longer.from()).as("non il lento di venerdì, la vigilia del lungo").isEqualTo(2);
+        assertThat(week.adapted().get(2).isLonger()).isTrue();
+        assertThat(week.conflict()).as("un lento non è una seduta chiave").isNull();
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(wednesday.getDistanceKm()).isEqualByComparingTo("9.5");
+        assertThat(wednesday.getDurationMin()).isEqualTo((short) 57);
+        assertThat(thursday.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.SKIPPED);
+    }
+
+    @Test
+    @DisplayName("nello scarico prima di una gara segnata il lento perso non si riprende")
+    void notInTheTaper() {
+        aFullWeek();
+        app.hybrx.model.AthleteEvent race = mock(app.hybrx.model.AthleteEvent.class);
+        when(race.getKind()).thenReturn(app.hybrx.model.EventKind.RACE);
+        when(race.getEventOn()).thenReturn(MON.plusDays(13));
+        when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any())).thenReturn(List.of(race));
+
+        assertThat(week().changes()).extracting(AdaptedWeek.Change::op).containsExactly(AdaptedWeek.Op.DROP);
+    }
+
+    @Test
+    @DisplayName("il lungo che non sta in nessun giorno: «Il piano non torna», con i km e le soluzioni che tengono le regole")
+    void theLongRunThatDoesNotFit() {
+        rows.removeIf(r -> r.getSessionKind() == SessionKind.LONG_RUN);
+        PlannedSession longRun = row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(5), "18", 200, true);
+        rows.add(longRun);
+        when(calendar.canReplan(eq(ATHLETE), eq(CYCLE), eq(MON))).thenReturn(true);
+        AdaptedWeek week = week();
+
+        assertThat(week.conflict()).isNotNull();
+        assertThat(week.conflict().why())
+                .isEqualTo("Il lungo è la seduta chiave della settimana: senza, arrivi a 8 km, e il piano ne chiede 26.");
+        assertThat(week.conflict().options()).extracting(app.hybrx.dto.PlanConflict.Option::code)
+                .as("nessun giorno ha 200 minuti: niente da spostare").containsExactly("shorten", "accept", "replan");
+        assertThat(week.conflict().options().get(0).text()).isEqualTo("Accorciarlo a 16 km sabato, che ha 3 h");
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), null, Locale.ITALIAN))
+                .as("senza una scelta non si applica niente").isEqualTo("adapted.error.changed");
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "move", Locale.ITALIAN))
+                .as("una soluzione che non c'è").isEqualTo("adapted.error.changed");
+        assertThat(longRun.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.PLANNED);
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "shorten", Locale.ITALIAN)).isNull();
+        assertThat(longRun.getDistanceKm()).isEqualByComparingTo("16");
+        assertThat(longRun.getPlannedOn()).isEqualTo(MON.plusDays(5));
+        verify(calendar, never()).replanFrom(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("«Ripianificare il resto del blocco»: il lungo salta e il piano si riscrive dal lunedì dopo")
+    void replanTheRest() {
+        rows.removeIf(r -> r.getSessionKind() == SessionKind.LONG_RUN);
+        PlannedSession longRun = row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(5), "18", 200, true);
+        rows.add(longRun);
+        when(calendar.canReplan(eq(ATHLETE), eq(CYCLE), eq(MON))).thenReturn(true);
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week().fingerprint(), "replan", Locale.ITALIAN)).isNull();
+
+        assertThat(longRun.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.SKIPPED);
+        verify(calendar).replanFrom(ATHLETE, CYCLE, MON.plusWeeks(1), Locale.ITALIAN);
     }
 
     @Test
@@ -227,7 +318,7 @@ class ThePlanFitsTheHoursTest {
     @Test
     @DisplayName("una settimana oltre il mese impostabile non si conferma")
     void tooFarIsRefused() {
-        assertThat(adapted.confirm(ATHLETE, TODAY, MON.plusWeeks(8), true, "")).isEqualTo("availability.error.confirm");
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON.plusWeeks(8), true, "", null, Locale.ITALIAN)).isEqualTo("availability.error.confirm");
         verify(hours, never()).save(any(), any(), any(), anyBoolean());
     }
 }

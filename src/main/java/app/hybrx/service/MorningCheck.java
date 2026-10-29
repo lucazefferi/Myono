@@ -90,12 +90,14 @@ public class MorningCheck {
     private final GymPain gymPain;
     private final MorningCheckRepository store;
     private final OneShotCoach coach;
+    private final PlanCalendar calendar;
     private final MessageSource messages;
 
     public MorningCheck(DashboardService dashboard, WeekRearrangementService rearrangement,
             RecentTrainingRepository recent, ExerciseCatalog catalog, DailyCheckInRepository checkIns,
             PainReportRepository pains, GymPain gymPain, MorningCheckRepository store, OneShotCoach coach,
-            MessageSource messages) {
+            PlanCalendar calendar, MessageSource messages) {
+        this.calendar = calendar;
         this.dashboard = dashboard;
         this.rearrangement = rearrangement;
         this.recent = recent;
@@ -228,22 +230,84 @@ public class MorningCheck {
             why = stored.isPresent() ? fallback(facts, locale) : written(userId, facts, locale);
             store.propose(userId, facts.today(), fingerprint, why);
         }
-        return Optional.of(card(facts, why, fingerprint, locale));
+        MorningCard card = card(facts, why, fingerprint, locale);
+        return Optional.of(conflictOf(userId, facts)
+                .map(conflict -> new MorningCard(card.condition(), card.heading(), card.whyHtml(), card.changes(),
+                        card.looked(), card.fingerprint(), PlanReconciliation.conflict(conflict.key(), conflict.asks(),
+                                conflict.without(), conflict.solutions(), messages, locale)))
+                .orElse(card));
+    }
+
+    // ---------- il piano non torna ----------
+
+    /**
+     * La seduta chiave che oggi salta, con le soluzioni e i chilometri della settimana (fase B2, §3.8).
+     *
+     * @param planId il piano della seduta, per ripianificare
+     */
+    record Conflict(WeekRearranger.Session key, UUID planId, List<PlanReconciliation.Solution> solutions,
+            java.math.BigDecimal asks, java.math.BigDecimal without) {
+    }
+
+    /**
+     * «Il piano non torna», quando una decisione di oggi fa saltare il lungo o le ripetute di un piano: spostarli a un giorno
+     * della settimana con il tempo, farli oggi a metà, accettare la settimana più leggera, o ripianificare il blocco. La
+     * settimana la legge {@link WeekRearrangementService#forTheWeek}, la stessa della pagina degli orari: i minuti, i riposi,
+     * le sedute intorno. Solo in quel caso: una giornata senza una seduta chiave che salta non legge la settimana.
+     */
+    private Optional<Conflict> conflictOf(UUID userId, Facts facts) {
+        Decision skipped = facts.decisions().stream()
+                .filter(d -> d.action() == Action.SKIP && (d.session().kind() == app.hybrx.model.SessionKind.LONG_RUN
+                        || d.session().kind() == app.hybrx.model.SessionKind.QUALITY))
+                .findFirst().orElse(null);
+        if (skipped == null) {
+            return Optional.empty();
+        }
+        LocalDate monday = TrainingWeek.containing(facts.today()).monday();
+        WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
+        WeekRearranger.Session key = week.sessions().stream().filter(s -> s.id().equals(skipped.session().id()))
+                .findFirst().orElse(null);
+        UUID planId = week.planOf(skipped.session().id());
+        if (key == null || planId == null) {
+            return Optional.empty();
+        }
+        List<WeekRearranger.Session> after = week.sessions().stream().filter(s -> !s.id().equals(key.id())).toList();
+        java.math.BigDecimal asks = PlanReconciliation.runKm(week.sessions().stream()
+                .filter(s -> week.ofAPlan(s.id()) && !s.day().isBefore(monday)).toList());
+        java.math.BigDecimal without = asks.subtract(key.sport() == SportType.RUNNING && key.km() != null ? key.km()
+                : java.math.BigDecimal.ZERO);
+        List<PlanReconciliation.Solution> solutions = PlanReconciliation.solutions(key, after, week.minutes(),
+                facts.today().plusDays(1), monday.plusDays(6), true, calendar.canReplan(userId, planId, monday));
+        return Optional.of(new Conflict(key, planId, solutions, asks, without));
     }
 
     /**
      * «Approva»: i passi ricalcolati, se sono quelli che la carta mostrava, tutti o nessuno, e la proposta chiusa nella
-     * stessa transazione.
+     * stessa transazione. Con «Il piano non torna», la soluzione scelta ({@code choice}) al posto del salto; «Ripianificare»
+     * riscrive le settimane del piano dal lunedì dopo.
      *
      * @return la chiave del rifiuto, o null quando è fatto
      */
     @org.springframework.transaction.annotation.Transactional
-    public String approve(UUID userId, AthleteNow now, String seen) {
+    public String approve(UUID userId, AthleteNow now, String seen, String choice, Locale locale) {
         Facts facts = facts(userId, now).orElse(null);
         if (facts == null || facts.decisions().isEmpty() || !facts.fingerprint().equals(seen)) {
             return "morning.error.changed";
         }
-        List<WeekRearrangementService.Step> steps = facts.decisions().stream().map(Decision::step).toList();
+        List<WeekRearrangementService.Step> steps = new java.util.ArrayList<>(
+                facts.decisions().stream().map(Decision::step).toList());
+        // Con «Il piano non torna» la soluzione scelta prende il posto del salto: un codice dell'elenco che si ricalcola qui.
+        Conflict conflict = conflictOf(userId, facts).orElse(null);
+        PlanReconciliation.Solution solution = null;
+        if (conflict != null) {
+            solution = PlanReconciliation.chosen(conflict.solutions(), choice).orElse(null);
+            if (solution == null) {
+                return "morning.error.changed";
+            }
+            UUID key = conflict.key().id();
+            steps.removeIf(step -> key.equals(step.sessionId()));
+            steps.addAll(PlanReconciliation.stepsOf(conflict.key(), solution));
+        }
         if (rearrangement.apply(userId, steps).problem() != null) {
             return "morning.error.changed";
         }
@@ -253,6 +317,10 @@ public class MorningCheck {
             org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus()
                     .setRollbackOnly();
             return "morning.error.changed";
+        }
+        if (solution != null && solution.kind() == PlanReconciliation.Kind.REPLAN) {
+            calendar.replanFrom(userId, conflict.planId(), TrainingWeek.containing(now.today()).monday().plusWeeks(1),
+                    locale);
         }
         return null;
     }

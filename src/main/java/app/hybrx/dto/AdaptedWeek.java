@@ -22,9 +22,15 @@ import app.hybrx.model.SportType;
  * @param adapted     i sette giorni come diventano
  * @param changes     i cambiamenti, nell'ordine in cui la pagina li disegna
  * @param fingerprint i passi che la pagina mostra, in breve: la conferma ricalcola e applica solo se sono ancora quelli
+ * @param conflict    «Il piano non torna», quando una seduta chiave salta (fase B2, seconda parte); null se no
  */
 public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes,
-        String fingerprint) {
+        String fingerprint, PlanConflict conflict) {
+
+    /** Senza il riquadro: la settimana che il piano tiene intera. */
+    public AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes, String fingerprint) {
+        this(monday, plan, adapted, changes, fingerprint, null);
+    }
 
     /** Gli aspetti degli spostamenti, in ordine: oltre il quarto si ricomincia, e il tocco distingue. */
     public static final List<String> LOOKS = List.of("c0", "c1", "c2", "c3");
@@ -42,7 +48,9 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         /** Più corta. */
         SHORTEN,
         /** Salta: nessun giorno ha il tempo o il posto. */
-        DROP
+        DROP,
+        /** Più lunga: un lento che riprende i chilometri persi altrove nella settimana (fase B2, seconda parte). */
+        EXTEND
     }
 
     /**
@@ -53,8 +61,15 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
      * @param look    l'aspetto dello spostamento che la tocca, o null
      * @param eased   accorciata: la freccia in basso accanto alla sagoma
      * @param dropped salta: nel piano si vede barrata, nella settimana adattata non c'è
+     * @param longer  allungata per recuperare il volume: la freccia in alto
      */
-    public record Item(SportType sport, BigDecimal km, Integer minutes, String look, boolean eased, boolean dropped) {
+    public record Item(SportType sport, BigDecimal km, Integer minutes, String look, boolean eased, boolean dropped,
+            boolean longer) {
+
+        /** Una seduta che non si allunga. */
+        public Item(SportType sport, BigDecimal km, Integer minutes, String look, boolean eased, boolean dropped) {
+            this(sport, km, minutes, look, eased, dropped, false);
+        }
 
         public String icon() {
             return SportType.iconFor(sport == null ? null : sport.name());
@@ -96,6 +111,10 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
 
         public boolean isEased() {
             return items.stream().anyMatch(Item::eased);
+        }
+
+        public boolean isLonger() {
+            return items.stream().anyMatch(Item::longer);
         }
 
         public boolean isTouched() {
@@ -142,6 +161,10 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
 
     public long dropped() {
         return count(Op.DROP);
+    }
+
+    public long longer() {
+        return count(Op.EXTEND);
     }
 
     private long count(Op op) {

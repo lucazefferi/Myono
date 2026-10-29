@@ -401,6 +401,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (6) — Le tabelle della griglia degli orari di prima si tolgono dal database (V181)
 - 2026-10-29 (7) — I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari, e «Come organizzi la settimana» ci porta
 - 2026-10-29 (8) — Il controllo del mattino: la stanchezza di una zona vale come un dolore, e la home propone di accorciare o saltare la seduta di oggi con «Approva» o «Lascia com'è»
+- 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38680,3 +38681,67 @@ degli altri, gli esercizi lasciati fuori o senza serie spuntate) e `MorningCheck
 la chiusura solo sulla proposta vista, la pulizia a fette, lo stato che il database rifiuta), eseguite sul banco e viste rosse
 togliendo il fuso, il filtro delle serie e il confronto dell'impronta; e sul banco le IT dell'export, della cancellazione, del
 reset, degli stati e delle letture della home. Guardata a 360 e 390 sull'app locale, «Approva» compreso.
+
+## 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
+
+Luca, 29/10: *«Fai B2 seconda parte e porta su main»*: la seconda parte della fase B2 di `docs/lavoro/SETTIMANA-ADATTIVA.md`
+(§3.8), con il riquadro del mock della carta del mattino approvato lo stesso giorno («Il piano non torna», tratteggiato, le
+soluzioni a radio, «Approva» e «Lascia com'è»).
+
+**Prima.** Sulla pagina degli orari una seduta che non stava in nessun giorno saltava, con il perché e «Tieni il piano com'era»
+come sola uscita; il volume della settimana scendeva in silenzio. Sulla carta del mattino il lungo o le ripetute saltavano e
+basta.
+
+**Adesso.** Le regole stanno in una classe pura, `PlanReconciliation`, che usano tutte e due le superfici.
+
+- **I km persi si riprendono.** I chilometri di un lento tolto o accorciato dal riorganizzatore vanno sugli altri lenti del piano
+  della stessa settimana, in ordine di giorno, ognuno al più del 20% in più (`MOST_EXTRA`, la misura del 20% in meno di un dolore
+  moderato, all'indietro; al mezzo chilometro sotto) e solo nei minuti del suo giorno, con i minuti in proporzione. Mai la vigilia
+  del lungo o delle ripetute, mai una seduta già cambiata o scritta a mano. Sulla pagina il lento allungato ha la freccia in su e
+  «Il lento · 8 km → 9,5 km»; si applica con un passo nuovo, `EXTEND`, che non lascia la riga del «prima» che leggono i dolori.
+- **Lo scarico non si tocca.** Con una gara segnata fino a tre settimane dopo (`TAPER_DAYS`, lo scarico più lungo, quello della
+  maratona) niente si allunga.
+- **Una seduta chiave che salta** (il lungo, le ripetute di un piano) apre «Il piano non torna»: il motivo con i numeri della
+  settimana («senza, arrivi a 24 km, e il piano ne chiede 42») e le soluzioni dell'elenco chiuso che valgono quel giorno, la prima
+  scelta:
+  1. **spostarla** al giorno libero più vicino con il tempo («Spostarlo a sabato, che ha 2 h»);
+  2. **accorciarla**: il mattino oggi a metà (il mock: 18 km → 9), sugli orari quanto ci sta nel giorno libero con più tempo, in
+     proporzione ai minuti («Accorciarlo a 14 km sabato, che ha 2 h»);
+  3. **accettare la settimana più leggera**, che è il salto di prima;
+  4. **ripianificare il resto del blocco** (sotto).
+
+  Un giorno libero vuol dire non un riposo, senza un'altra seduta e senza una seduta dura il giorno prima o dopo: una soluzione
+  che rompe una regola non compare. La scelta parte con «Approva» o «Va bene così» (i radio nominano il modulo con `form=`), è un
+  codice che il server ricalcola, e una che non c'è più non applica niente.
+- **Ripianificare il resto del blocco** riscrive le settimane del piano dal lunedì dopo (`PlanCalendar.replanFrom`) contando le
+  fasi da lì: il carico riparte da quello della prima settimana e risale, con la gara ferma. La colonna nuova
+  `macro_cycles.replanned_from` (V184) dice da dove contare; `started_on` resta il giorno in cui il piano è nato. Si propone solo
+  con un'altra settimana persa fra le tre prima (il lungo o le ripetute saltati o non fatti), un piano del generatore acceso, e
+  **un blocco riscritto con lo scarico e il picco lunghi come prima**: la prova l'ha mostrato, ripianificare a sei settimane da
+  una maratona toglieva lo scarico (61 km due settimane prima della gara), perché un blocco corto lo accorcia
+  (`Periodisation.share`). Su un blocco di venti settimane, dall'ottava: 51 km diventano 40, le ultime sei restano identiche.
+
+**Cosa resta fuori, apposta.**
+
+- **Spostare alla settimana dopo**: il piano lo nominava; la pagina degli orari mostra una settimana sola, e il mattino cerca solo
+  fino a domenica. Le ripetute portate al posto di un lento della settimana dopo restano della chat (`CARRY`).
+- **Il recupero dei km è solo sugli orari**: sulla carta del mattino una seduta chiave che salta ha le sue soluzioni, e
+  «accettare la settimana più leggera» vuol dire proprio non recuperare.
+- **Il volume è in km di corsa**: palestra, minuti e serie non si recuperano, e una settimana senza km dice il motivo senza numeri.
+- **I numeri** (20% in più, tre settimane di scarico, la metà del mattino, almeno 3 km o 20 minuti) sono proposte di Claude, da
+  rivedere con Davide; sono costanti in `PlanReconciliation`, con il perché accanto.
+- **Ripianificare cancella le sedute del piano dal lunedì dopo**, anche quelle spostate a mano, come «Modifica il piano»: è il
+  significato della scelta. La frase della soluzione non lo dice: se serve, si aggiunge.
+
+Prove: `PlanReconciliationTest` (i km ai lenti al più un quinto, i minuti del giorno, la vigilia del lungo, lo scarico, le
+soluzioni del mattino e degli orari, nessuna regola rotta, solo un codice dell'elenco), viste rosse togliendo lo scarico, la
+vigilia, il tetto del quinto, i giorni vicini alle sedute dure e i minuti; `ThePlanFitsTheHoursTest` (il lento che salta ripreso
+mercoledì e applicato con i minuti, niente nello scarico, il lungo da 200 minuti con il riquadro, la scelta che manca o non c'è
+rifiutata, «Accorciarlo» applicato, «Ripianificare» che riscrive dal lunedì dopo), viste rosse senza il controllo della scelta e
+senza la seduta chiave; `TheMorningCheckTest` (le ripetute che saltano con il riquadro, «Spostarle» che sposta e non fa saltare,
+senza scelta niente), viste rosse senza la sostituzione del salto e con una scelta presa d'ufficio; `TheProgrammeLandsOnTheCalendarTest`
+(la ripianificazione su venti settimane, quando si propone e quando no), viste rosse senza il controllo dello scarico, senza le
+settimane perse e contando le fasi da `started_on`; `TheLifestylePageRendersTest` (il riquadro, i radio legati al modulo, la
+freccia in su), vista rossa senza il riquadro. Sul banco PostgreSQL con la V184 le IT dei piani, della home, dell'export, della
+cancellazione e del reset. Guardata a 360 e 390 sull'app locale: la carta del mattino con il lungo da 18 km, «Accorciarlo» toccato
+col dito e applicato (9 km), e la pagina degli orari con il lungo da 150 minuti.

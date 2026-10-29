@@ -116,6 +116,13 @@ public class MacroCycle {
     @Column(name = "started_on", nullable = false, updatable = false)
     private LocalDate startedOn;
 
+    /**
+     * Il lunedì da cui il generatore conta le fasi del blocco dopo «Ripianificare il resto del blocco» (V184, fase B2 della
+     * settimana adattiva), o null: allora conta da {@link #startedOn}, che resta il giorno in cui il piano è nato.
+     */
+    @Column(name = "replanned_from")
+    private LocalDate replannedFrom;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 16)
     private CycleStatus status = CycleStatus.ACTIVE;
@@ -428,6 +435,23 @@ public class MacroCycle {
 
     public LocalDate getStartedOn() {
         return startedOn;
+    }
+
+    /** Da dove si contano le fasi del blocco: dalla ripianificazione, se c'è stata, se no dalla nascita del piano. */
+    public LocalDate periodisedFrom() {
+        return replannedFrom != null ? replannedFrom : startedOn;
+    }
+
+    /**
+     * Le settimane si riscrivono da {@code monday} con la progressione che riparte da lì (fase B2): dopo più di una
+     * settimana persa, il piano non chiede il carico della settimana in cui l'atleta sarebbe stato.
+     */
+    public void replanFrom(LocalDate monday) {
+        if (monday == null || monday.isAfter(raceOn)) {
+            throw new IllegalArgumentException("replan day outside the plan");
+        }
+        this.replannedFrom = monday.isBefore(startedOn) ? startedOn : monday;
+        this.updatedAt = java.time.Instant.now();
     }
 
     public CycleStatus getStatus() {

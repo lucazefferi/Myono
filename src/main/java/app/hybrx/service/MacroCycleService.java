@@ -74,7 +74,7 @@ public class MacroCycleService {
     @Transactional(readOnly = true)
     public List<CycleWeek> blockFor(UUID userId) {
         return current(userId)
-                .map(cycle -> Periodisation.of(cycle.getGoal(), cycle.getStartedOn(),
+                .map(cycle -> Periodisation.of(cycle.getGoal(), cycle.periodisedFrom(),
                         cycle.getRaceOn()))
                 .orElse(List.of());
     }

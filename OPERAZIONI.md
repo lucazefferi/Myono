@@ -1169,6 +1169,16 @@ la proprietà `app.morning-check.purge-cron`, su Railway `APP_MORNINGCHECK_PURGE
 **Annullare**: un'immagine di prima non legge la tabella, che resta; le sedute accorciate o tolte con «Approva» restano come
 sono, come quelle cambiate dalla chat.
 
+**V184: da dove riparte un blocco ripianificato** (29/10, DECISIONI 2026-10-29 (9); Luca: *«Fai B2 seconda parte»*). Una colonna
+nuova, vuota, `macro_cycles.replanned_from` (date): la scrive «Ripianificare il resto del blocco», e il generatore conta le fasi
+da lì invece che da `started_on`. Solo `ADD COLUMN` senza default, istantaneo; niente da fare su Railway. Quanti piani sono stati
+ripianificati, in sola lettura:
+
+      SELECT count(*) FROM macro_cycles WHERE replanned_from IS NOT NULL;
+
+**Annullare**: un'immagine di prima non legge la colonna e conta di nuovo da `started_on` alla prossima riscrittura del piano; le
+sedute già riscritte restano come sono.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

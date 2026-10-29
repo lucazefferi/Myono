@@ -59,8 +59,12 @@ class TheProgrammeLandsOnTheCalendarTest {
             mock(org.springframework.context.MessageSource.class);
 
     private MacroCycle open() {
+        return open(12);
+    }
+
+    private MacroCycle open(int weeks) {
         MacroCycle cycle = new MacroCycle(ATHLETE, RaceGoal.MARATHON, TODAY,
-                TODAY.plusWeeks(11).plusDays(6));
+                TODAY.plusWeeks(weeks - 1).plusDays(6));
         cycle.startFrom((short) 5, null, new BigDecimal("40"), (short) 270);
         when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.of(cycle));
@@ -221,5 +225,68 @@ class TheProgrammeLandsOnTheCalendarTest {
 
         assertThat(off.writeTheBlock(ATHLETE, Locale.ITALIAN).written()).isZero();
         verify(agenda, org.mockito.Mockito.never()).saveAll(any());
+    }
+
+    // ---------- «Ripianificare il resto del blocco» (fase B2 della settimana adattiva, §3.8) ----------
+
+    private static BigDecimal kmOfTheWeek(List<PlannedSession> sessions, LocalDate monday) {
+        return sessions.stream().filter(one -> !one.getPlannedOn().isBefore(monday)
+                        && one.getPlannedOn().isBefore(monday.plusWeeks(1)) && one.getDistanceKm() != null)
+                .map(PlannedSession::getDistanceKm).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Test
+    @DisplayName("ripianificare dall'ottava settimana di venti: il carico riparte da quello iniziale, picco e scarico restano")
+    void replanningStartsTheBlockAgain() {
+        MacroCycle cycle = open(20);
+        LocalDate eighth = TODAY.plusWeeks(8);
+        service().writeTheBlock(ATHLETE, Locale.ITALIAN);
+        List<PlannedSession> was = written();
+
+        assertThat(service().replanFrom(ATHLETE, cycle.getId(), eighth, Locale.ITALIAN).written()).isPositive();
+
+        List<PlannedSession> again = written();
+        assertThat(again).allSatisfy(one -> assertThat(one.getPlannedOn()).isAfterOrEqualTo(eighth));
+        assertThat(kmOfTheWeek(again, eighth)).as("51 km diventano 40, quelli della prima settimana")
+                .isEqualByComparingTo(kmOfTheWeek(was, TODAY)).isLessThan(kmOfTheWeek(was, eighth));
+        for (int week = 14; week < 20; week++) {
+            assertThat(kmOfTheWeek(again, TODAY.plusWeeks(week))).as("picco e scarico, settimana %d", week + 1)
+                    .isEqualByComparingTo(kmOfTheWeek(was, TODAY.plusWeeks(week)));
+        }
+        assertThat(cycle.periodisedFrom()).isEqualTo(eighth);
+        assertThat(cycle.getStartedOn()).as("il piano è nato lo stesso giorno").isEqualTo(TODAY);
+        verify(agenda).findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(ATHLETE, cycle.getId(), eighth);
+    }
+
+    private PlannedSession aMissedLongRun(MacroCycle cycle, LocalDate day) {
+        PlannedSession one = new PlannedSession(ATHLETE);
+        one.describe(SportType.RUNNING, day, null, new BigDecimal("16"), (short) 100, null, null);
+        one.classify(app.hybrx.model.SessionKind.LONG_RUN);
+        one.writtenBy(cycle.getId());
+        one.skip();
+        return one;
+    }
+
+    @Test
+    @DisplayName("si propone solo con un'altra settimana persa, un piano del generatore acceso e la gara non troppo vicina")
+    void replanOnlyWhenItMeansSomething() {
+        MacroCycle cycle = open(20);
+        LocalDate monday = TODAY.plusWeeks(7);
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), monday, LocalTime.of(9, 0)));
+
+        when(agenda.between(any(), any(), any())).thenReturn(List.of());
+        assertThat(service().canReplan(ATHLETE, cycle.getId(), monday)).as("nessun'altra settimana persa").isFalse();
+
+        when(agenda.between(ATHLETE, monday.minusWeeks(3), monday.minusDays(1)))
+                .thenReturn(List.of(aMissedLongRun(cycle, monday.minusDays(2))));
+        assertThat(service().canReplan(ATHLETE, cycle.getId(), monday)).isTrue();
+        assertThat(calendar(false, mock(PlannedSessionService.class)).canReplan(ATHLETE, cycle.getId(), monday))
+                .as("a generatore spento").isFalse();
+
+        LocalDate late = TODAY.plusWeeks(10);
+        when(agenda.between(ATHLETE, late.minusWeeks(3), late.minusDays(1)))
+                .thenReturn(List.of(aMissedLongRun(cycle, late.minusDays(2))));
+        assertThat(service().canReplan(ATHLETE, cycle.getId(), late))
+                .as("da qui il blocco riscritto avrebbe lo scarico più corto").isFalse();
     }
 }

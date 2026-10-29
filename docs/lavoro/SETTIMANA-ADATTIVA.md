@@ -156,6 +156,13 @@ piano chiede per la settimana e prova a tenerlo tutto:
 - **Niente cambia senza il tocco dell'atleta**, anche qui; e una soluzione che non tiene le regole (due giorni duri di fila,
   una seduta su un giorno senza tempo) non viene mai proposta.
 
+> **Fatto il 29/10 (B2, seconda parte; `docs/DECISIONI.md` 2026-10-29 (9))**, in `PlanReconciliation`, con queste differenze:
+> lo spostamento cerca solo nella settimana (non alla settimana dopo); il volume recuperato è in km di corsa, e solo sulla pagina
+> degli orari (il mattino ha il riquadro); «ripianificare» si propone solo con un'altra settimana persa fra le tre prima e se il
+> blocco riscritto tiene scarico e picco interi (V184 `macro_cycles.replanned_from`). I numeri - il 20% in più per lento, tre
+> settimane di scarico, la metà del mattino - sono proposte di Claude da rivedere con Davide. Le sedute chiave che cedono per
+> ultime erano già nei costi del riorganizzatore (`WeekRearranger.Weight.HARD`).
+
 ## 4. I minuti per giorno, dai sette giorni di «Stile di vita e orari»
 
 La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni**, uno per riga del modello:
@@ -274,7 +281,7 @@ la riga della fase nella tabella qui sotto.
 | B0 — la condizione completa | **fatta** il 29/10 (`Condition`, `docs/DECISIONI.md` 2026-10-29 (3)) |
 | A — i sette giorni degli orari | **fatta** il 29/10 (V180, `WeekAvailabilityService`, `docs/DECISIONI.md` 2026-10-29 (4)) |
 | B — il motore e le soglie | **fatta** il 29/10 (`WeekAdaptation`, `RecentTrainingRepository`; solo le sedute di oggi, §3.4; `docs/DECISIONI.md` 2026-10-29 (8)) |
-| B2 — la riconciliazione col piano | **prima parte fatta** il 29/10: il piano messo nei giorni degli orari, sulla pagina, con il disegno B (due file, tinte e tratti, il tocco, l'arrivo) e «Va bene così» / «Tieni il piano com'era» (`AdaptedWeekService`, `docs/DECISIONI.md` 2026-10-29 (5)). Da fare: il volume della settimana come obiettivo, lo scarico prima di una gara, il conflitto con le quattro soluzioni |
-| C — la carta del mattino | **fatta** il 29/10 sul mock approvato (V183 `week_adaptations`, `MorningCheck`, la corsia `advice:week-adaptation`, la pulizia a 30 giorni; `docs/DECISIONI.md` 2026-10-29 (8)). Senza il riquadro «Il piano non torna», che è della B2; senza script la carta non c'è |
+| B2 — la riconciliazione col piano | **fatta** il 29/10: la prima parte, il piano messo nei giorni degli orari con il disegno B e «Va bene così» / «Tieni il piano com'era» (`AdaptedWeekService`, `docs/DECISIONI.md` 2026-10-29 (5)); la seconda, i km persi ripresi sui lenti, lo scarico fermo, «Il piano non torna» con le soluzioni sugli orari e sulla carta del mattino, e la ripianificazione del blocco (`PlanReconciliation`, V184, 2026-10-29 (9)) |
+| C — la carta del mattino | **fatta** il 29/10 sul mock approvato (V183 `week_adaptations`, `MorningCheck`, la corsia `advice:week-adaptation`, la pulizia a 30 giorni; `docs/DECISIONI.md` 2026-10-29 (8)), e con la B2 anche il riquadro «Il piano non torna» (2026-10-29 (9)); senza script la carta non c'è |
 | D — le reazioni per gara | da fare, aspetta Davide |
 | E — HRV e frequenza a riposo | da fare, una versione dell'app negli store |

@@ -53,14 +53,17 @@ public class MorningCheckController {
         return "fragments/morning-card :: card";
     }
 
-    /** «Approva»: i passi, tutti o nessuno, se la giornata è ancora quella che la carta mostrava. */
+    /**
+     * «Approva»: i passi, tutti o nessuno, se la giornata è ancora quella che la carta mostrava; con «Il piano non torna»,
+     * la soluzione scelta ({@code soluzione}, un codice dell'elenco chiuso che il server ricalcola).
+     */
     @PostMapping("/oggi/mattino/approva")
-    public String approve(@RequestParam(required = false) String visto,
+    public String approve(@RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, Locale locale,
             RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         AthleteNow now = athlete.now();
-        return answer(morning.approve(userId, now, visto), "morning.done.approved", userId, now, htmx, model, locale,
+        return answer(morning.approve(userId, now, visto, soluzione, locale), "morning.done.approved", userId, now, htmx, model, locale,
                 redirect);
     }
 

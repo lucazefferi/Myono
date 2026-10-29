@@ -15,9 +15,16 @@ import app.hybrx.model.SportType;
  * @param changes     le sedute di oggi che cambiano
  * @param looked      «Cosa ho guardato»: una riga per fonte, in un ordine fisso
  * @param fingerprint i fatti e i passi di questa proposta, in breve: «Approva» applica solo se ricalcolando è la stessa
+ * @param conflict    «Il piano non torna», quando oggi salta il lungo o le ripetute del piano (fase B2); null se no
  */
 public record MorningCard(int condition, String heading, String whyHtml, List<Change> changes, List<Looked> looked,
-        String fingerprint) {
+        String fingerprint, PlanConflict conflict) {
+
+    /** Senza il riquadro. */
+    public MorningCard(int condition, String heading, String whyHtml, List<Change> changes, List<Looked> looked,
+            String fingerprint) {
+        this(condition, heading, whyHtml, changes, looked, fingerprint, null);
+    }
 
     public MorningCard {
         changes = List.copyOf(changes);

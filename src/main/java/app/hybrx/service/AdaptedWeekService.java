@@ -43,12 +43,14 @@ public class AdaptedWeekService {
 
     private final WeekRearrangementService rearrangement;
     private final WeekAvailabilityService availability;
+    private final PlanCalendar calendar;
     private final MessageSource messages;
 
     public AdaptedWeekService(WeekRearrangementService rearrangement, WeekAvailabilityService availability,
-            MessageSource messages) {
+            PlanCalendar calendar, MessageSource messages) {
         this.rearrangement = rearrangement;
         this.availability = availability;
+        this.calendar = calendar;
         this.messages = messages;
     }
 
@@ -62,7 +64,7 @@ public class AdaptedWeekService {
         if (!week.days().isSet() || week.rows().stream().noneMatch(row -> row.getMacroCycleId() != null)) {
             return Optional.empty();
         }
-        return Optional.of(build(monday, week, locale));
+        return Optional.of(build(monday, week, reconcile(userId, monday, week), locale));
     }
 
     /**
@@ -73,26 +75,134 @@ public class AdaptedWeekService {
      * ({@code seen}, l'impronta). Una settimana cambiata nel frattempo - un giorno degli orari salvato in un'altra scheda,
      * una seduta spostata a mano - torna sulla pagina com'è adesso, invece di applicare qualcosa che l'atleta non ha visto.
      *
+     * <p>Con «Il piano non torna» la soluzione scelta ({@code choice}, un codice dell'elenco chiuso) prende il posto del salto
+     * della seduta chiave; «Ripianificare il resto del blocco» riscrive le settimane del piano dal lunedì dopo, quando il
+     * resto è applicato. Una soluzione che non c'è più, o un riquadro senza scelta, non applica niente.
+     *
      * @return la chiave del rifiuto, o null quando è fatto
      */
     @Transactional
-    public String confirm(UUID userId, LocalDate today, LocalDate monday, boolean adapt, String seen) {
+    public String confirm(UUID userId, LocalDate today, LocalDate monday, boolean adapt, String seen, String choice,
+            Locale locale) {
         if (!WeekAvailabilityService.settable(monday, today)) {
             return "availability.error.confirm";
         }
         if (adapt) {
             WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
-            List<Change> changes = shown(week.plan());
-            List<WeekRearrangementService.Step> steps = WeekRearrangementService.stepsOf(changes);
+            Reconciled reconciled = reconcile(userId, monday, week);
+            List<WeekRearrangementService.Step> steps = reconciled.steps();
             if (!fingerprint(steps).equals(seen)) {
                 return "adapted.error.changed";
+            }
+            PlanReconciliation.Solution solution = null;
+            if (reconciled.key() != null) {
+                solution = PlanReconciliation.chosen(reconciled.solutions(), choice).orElse(null);
+                if (solution == null) {
+                    return "adapted.error.changed";
+                }
+                steps = reconciled.withSolution(solution);
             }
             if (!steps.isEmpty()
                     && rearrangement.apply(userId, steps, TrainingWeek.containing(monday).sunday()).problem() != null) {
                 return "adapted.error.changed";
             }
+            if (solution != null && solution.kind() == PlanReconciliation.Kind.REPLAN) {
+                calendar.replanFrom(userId, week.planOf(reconciled.key().id()), monday.plusWeeks(1), locale);
+            }
         }
         return availability.confirm(userId, today, monday).isPresent() ? null : "availability.error.confirm";
+    }
+
+    // ---------- il piano, riconciliato ----------
+
+    /**
+     * La settimana riconciliata col piano (fase B2, seconda parte, §3.8): i cambiamenti del riorganizzatore, i lenti allungati
+     * per riprendere i chilometri persi, e la seduta chiave che salta con le sue soluzioni.
+     *
+     * @param key       la seduta chiave che salta, o null
+     * @param asks      i chilometri di corsa che il piano chiede alla settimana
+     * @param without   quelli che restano con i cambiamenti, senza la seduta chiave
+     */
+    record Reconciled(List<Change> changes, List<PlanReconciliation.Extension> extensions, WeekRearranger.Session key,
+            List<PlanReconciliation.Solution> solutions, BigDecimal asks, BigDecimal without) {
+
+        /** I passi che la pagina mostra, e che la sua impronta riassume: il salto della seduta chiave compreso. */
+        List<WeekRearrangementService.Step> steps() {
+            List<WeekRearrangementService.Step> steps = new ArrayList<>(WeekRearrangementService.stepsOf(changes));
+            for (PlanReconciliation.Extension extension : extensions) {
+                WeekRearranger.Session run = extension.session();
+                steps.add(new WeekRearrangementService.Step("EXTEND", run.id(), run.day().toString(), run.km(), null,
+                        extension.km(), run.minutes(), extension.minutes(), null));
+            }
+            return steps;
+        }
+
+        /** Gli stessi passi, con la soluzione scelta al posto del salto della seduta chiave. */
+        List<WeekRearrangementService.Step> withSolution(PlanReconciliation.Solution solution) {
+            List<WeekRearrangementService.Step> steps = new ArrayList<>(steps().stream()
+                    .filter(step -> !(key.id().equals(step.sessionId()) && "DROP".equals(step.op()))).toList());
+            steps.addAll(PlanReconciliation.stepsOf(key, solution));
+            return steps;
+        }
+    }
+
+    private Reconciled reconcile(UUID userId, LocalDate monday, WeekRearrangementService.ForTheWeek week) {
+        List<Change> changes = shown(week.plan());
+        LocalDate sunday = monday.plusDays(6);
+        Map<UUID, WeekRearranger.Session> after = new java.util.LinkedHashMap<>();
+        week.sessions().forEach(session -> after.put(session.id(), session));
+        BigDecimal asks = PlanReconciliation.runKm(inTheWeek(week.sessions(), week, monday, sunday));
+        BigDecimal lost = BigDecimal.ZERO;
+        WeekRearranger.Session key = null;
+        for (Change change : changes.stream().sorted(Comparator.comparing(c -> c.session().day())).toList()) {
+            WeekRearranger.Session was = change.session();
+            boolean run = was.sport() == app.hybrx.model.SportType.RUNNING && was.km() != null;
+            switch (change.op()) {
+                case MOVE -> after.computeIfPresent(was.id(), (id, s) -> with(s, change.to(), s.km(), s.minutes()));
+                case SHORTEN -> {
+                    after.computeIfPresent(was.id(), (id, s) -> with(s, s.day(), change.km(), s.minutes()));
+                    if (run && change.km() != null) {
+                        lost = lost.add(was.km().subtract(change.km()));
+                    }
+                }
+                case DROP -> {
+                    after.remove(was.id());
+                    if (key == null && PlanReconciliation.isKey(was) && week.ofAPlan(was.id())) {
+                        key = was;
+                    } else if (run) {
+                        lost = lost.add(was.km());
+                    }
+                }
+                case CARRY -> {
+                    // Mai qui: forTheWeek non passa la settimana dopo.
+                }
+            }
+        }
+        java.util.Set<UUID> touched = changes.stream().map(c -> c.session().id()).collect(Collectors.toSet());
+        java.util.Set<UUID> movable = after.values().stream()
+                .filter(s -> s.open() && week.ofAPlan(s.id()) && !touched.contains(s.id())
+                        && !s.day().isBefore(week.firstDay()))
+                .map(WeekRearranger.Session::id).collect(Collectors.toSet());
+        List<PlanReconciliation.Extension> extensions = lost.signum() > 0
+                ? PlanReconciliation.recover(lost, List.copyOf(after.values()), movable, week.minutes(), week.races())
+                : List.of();
+        extensions.forEach(e -> after.computeIfPresent(e.session().id(), (id, s) -> with(s, s.day(), e.km(), e.minutes())));
+        BigDecimal without = PlanReconciliation.runKm(inTheWeek(List.copyOf(after.values()), week, monday, sunday));
+        List<PlanReconciliation.Solution> solutions = key == null ? List.of()
+                : PlanReconciliation.solutions(key, List.copyOf(after.values()), week.minutes(), week.firstDay(), sunday,
+                        false, calendar.canReplan(userId, week.planOf(key.id()), monday));
+        return new Reconciled(changes, extensions, key, solutions, asks, without);
+    }
+
+    /** Le sedute di un piano della settimana, dal lunedì alla domenica: il volume che il piano chiede o che resta. */
+    private static List<WeekRearranger.Session> inTheWeek(List<WeekRearranger.Session> sessions,
+            WeekRearrangementService.ForTheWeek week, LocalDate monday, LocalDate sunday) {
+        return sessions.stream().filter(s -> week.ofAPlan(s.id()) && !s.day().isBefore(monday) && !s.day().isAfter(sunday))
+                .toList();
+    }
+
+    private static WeekRearranger.Session with(WeekRearranger.Session s, LocalDate day, BigDecimal km, Integer minutes) {
+        return new WeekRearranger.Session(s.id(), s.sport(), s.kind(), day, km, s.open(), s.heavyLegs(), minutes);
     }
 
     /** I cambiamenti che la pagina mostra: nessuno quando il riorganizzatore non trova una settimana che tenga le regole. */
@@ -107,8 +217,9 @@ public class AdaptedWeekService {
 
     // ---------- le due file ----------
 
-    private AdaptedWeek build(LocalDate monday, WeekRearrangementService.ForTheWeek week, Locale locale) {
-        List<Change> changes = shown(week.plan());
+    private AdaptedWeek build(LocalDate monday, WeekRearrangementService.ForTheWeek week, Reconciled reconciled,
+            Locale locale) {
+        List<Change> changes = reconciled.changes();
         // Gli spostamenti nell'ordine dei giorni di partenza: il primo ha la tinta più chiara.
         List<Change> moves = changes.stream().filter(c -> c.op() == Op.MOVE)
                 .sorted(Comparator.comparing((Change c) -> c.session().day()).thenComparing(Change::to)).toList();
@@ -140,6 +251,12 @@ public class AdaptedWeekService {
                         new Change(Op.SHORTEN, c.session(), dayOf.get(c.session().id()), c.km()), null, week, locale)));
         changes.stream().filter(c -> c.op() == Op.DROP)
                 .forEach(c -> drawn.add(change(drawn.size(), AdaptedWeek.Op.DROP, c, null, week, locale)));
+        Map<UUID, PlanReconciliation.Extension> longerOf = new HashMap<>();
+        for (PlanReconciliation.Extension extension : reconciled.extensions()) {
+            longerOf.put(extension.session().id(), extension);
+            drawn.add(change(drawn.size(), AdaptedWeek.Op.EXTEND,
+                    new Change(Op.SHORTEN, extension.session(), null, extension.km()), null, week, locale));
+        }
 
         List<AdaptedWeek.Day> plan = new ArrayList<>();
         List<AdaptedWeek.Day> adapted = new ArrayList<>();
@@ -156,16 +273,25 @@ public class AdaptedWeekService {
             List<AdaptedWeek.Item> there = week.rows().stream()
                     .filter(row -> !dropped.contains(row.getId())
                             && dayOf.getOrDefault(row.getId(), row.getPlannedOn()).equals(date))
-                    .map(row -> item(row, shorterOf.getOrDefault(row.getId(), row.getDistanceKm()), lookOf.get(row.getId()),
-                            shorterOf.containsKey(row.getId()), false))
+                    .map(row -> longerOf.containsKey(row.getId())
+                            ? longer(row, longerOf.get(row.getId()))
+                            : item(row, shorterOf.getOrDefault(row.getId(), row.getDistanceKm()), lookOf.get(row.getId()),
+                                    shorterOf.containsKey(row.getId()), false))
                     .toList();
             String arriving = week.rows().stream().filter(row -> date.equals(dayOf.get(row.getId())))
                     .map(row -> lookOf.get(row.getId())).findFirst().orElse(null);
             adapted.add(new AdaptedWeek.Day(col, date, there, arriving,
                     touches(drawn, c -> c.to() == at || c.from() == at)));
         }
-        return new AdaptedWeek(monday, plan, adapted, drawn,
-                fingerprint(WeekRearrangementService.stepsOf(changes)));
+        app.hybrx.dto.PlanConflict conflict = reconciled.key() == null ? null
+                : PlanReconciliation.conflict(reconciled.key(), reconciled.asks(), reconciled.without(),
+                        reconciled.solutions(), messages, locale);
+        return new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(reconciled.steps()), conflict);
+    }
+
+    private static AdaptedWeek.Item longer(PlannedSession row, PlanReconciliation.Extension extension) {
+        return new AdaptedWeek.Item(row.getSport(), extension.km(), extension.minutes() != null ? extension.minutes()
+                : row.getDurationMin() == null ? null : row.getDurationMin().intValue(), null, false, false, true);
     }
 
     private static AdaptedWeek.Item item(PlannedSession row, BigDecimal km, String look, boolean eased, boolean dropped) {
@@ -190,13 +316,14 @@ public class AdaptedWeekService {
         String name = name(session, locale);
         String title = switch (op) {
             case MOVE, DROP -> joined(name, item.label(locale));
-            case SHORTEN -> joined(name, item.label(locale) + " → "
+            case SHORTEN, EXTEND -> joined(name, item.label(locale) + " → "
                     + new AdaptedWeek.Item(session.sport(), change.km(), null, null, false, false).label(locale));
         };
         String why = switch (op) {
             case MOVE -> word("adapted.why.moved", locale, dayName(session.day(), locale), dayName(change.to(), locale))
                     + " " + leaving(session, week, locale) + arriving(change.to(), week.days(), locale);
             case SHORTEN -> word("adapted.why.shorter", locale);
+            case EXTEND -> word("adapted.why.longer", locale);
             case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week.days())
                     ? "adapted.why.drop.time" : "adapted.why.drop", locale,
                     session.minutes() == null ? "" : DayAvailability.longLabel(session.minutes()));

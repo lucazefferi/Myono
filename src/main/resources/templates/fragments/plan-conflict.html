@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!--/*
+  «Il piano non torna» (fase B2 della settimana adattiva, docs/lavoro/SETTIMANA-ADATTIVA.md §3.8; il riquadro del mock della
+  carta del mattino approvato da Luca il 29/10, e lo stesso sotto la settimana degli orari): una seduta chiave salta, la frase
+  dice di quanto la settimana resta sotto il piano, e le soluzioni sono un elenco chiuso che il server ha calcolato. La prima
+  e' scelta. Le scelte partono con il comando che applica («Approva», «Va bene così»): il modulo e' fuori dal riquadro, e i
+  radio lo nominano con form=.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="box(conflict, owner)" class="plan-conflict" role="group" aria-labelledby="piano-non-torna">
+    <p class="plan-conflict-h" id="piano-non-torna" th:text="#{conflict.eyebrow}">The plan does not add up</p>
+    <p class="plan-conflict-why" th:text="${conflict.why()}">The long run is the key session of the week.</p>
+    <label class="plan-conflict-option" th:each="o, it : ${conflict.options()}">
+        <input type="radio" name="soluzione" th:value="${o.code()}" th:checked="${it.first}" th:attr="form=${owner}">
+        <span th:text="${o.text()}">Move it to Tuesday, which has 2 h</span>
+    </label>
+</div>
+
+</body>
+</html>

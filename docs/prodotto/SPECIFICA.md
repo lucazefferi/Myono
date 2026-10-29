@@ -1964,6 +1964,17 @@ informativo senza vendor lock-in.
 > giorni di riposo e gli altri senza limite. La chat dice gli stessi giorni nel riepilogo di una proposta («niente di
 > martedì»). E la griglia degli orari di prima se ne va anche dal database (V181). `docs/DECISIONI.md`, 2026-10-29 (6) e (7).
 >
+> **[v4.304] (2026-10-29)** **Il piano lungo comanda.** Sulla pagina degli orari i chilometri di un lento che salta o si
+> accorcia si riprendono sugli altri lenti del piano della settimana, ognuno al più del 20% in più e nei minuti del suo giorno,
+> mai la vigilia del lungo o delle ripetute e mai nelle tre settimane prima di una gara segnata: il lento allungato ha la
+> freccia in su («1 allungata»). Quando salta una seduta chiave (il lungo, le ripetute) - sugli orari perché non sta in nessun
+> giorno, sulla carta del mattino ([v4.303]) per la stanchezza - compare **«Il piano non torna»**: il motivo con i km della
+> settimana («senza, arrivi a 24 km, e il piano ne chiede 42») e le soluzioni che valgono, la prima scelta - spostarla a un giorno
+> libero con il tempo, accorciarla (il mattino oggi a metà, sugli orari quanto ci sta nel giorno con più tempo), accettare la
+> settimana più leggera, ripianificare il resto del blocco (le settimane dal lunedì dopo si riscrivono con la progressione che
+> riparte, la gara ferma; solo con un'altra settimana persa e se scarico e picco restano interi). La scelta parte con «Va bene
+> così» o «Approva». `docs/DECISIONI.md`, 2026-10-29 (9).
+>
 > **[v4.301] (2026-10-29)** **Sotto la settimana degli orari, il piano a lungo termine messo nei suoi giorni**: «Il piano,
 > adattato ai tuoi orari», con le sedute del piano in alto in piccolo, la stessa settimana adattata sotto, e un collegamento per
 > ogni seduta spostata, con una tinta e un tratto suoi; il giorno lasciato e quello d'arrivo hanno il bordo della sua tinta, una

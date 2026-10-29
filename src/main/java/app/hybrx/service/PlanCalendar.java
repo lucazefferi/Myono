@@ -136,7 +136,94 @@ public class PlanCalendar {
         if (!cycles.isAvailable()) {
             return Written.NOTHING;
         }
+        return writeFrom(userId, plan, clock.now(userId).today(), locale);
+    }
+
+    /**
+     * «Ripianificare il resto del blocco» (fase B2 della settimana adattiva, docs/lavoro/SETTIMANA-ADATTIVA.md §3.8): le settimane
+     * di un piano del generatore si riscrivono da {@code monday}, con le fasi del blocco contate da lì ({@link
+     * MacroCycle#replanFrom}) e la gara ferma. La settimana in corso resta com'è: è quella che l'atleta ha appena sistemato.
+     *
+     * @return quanto si è scritto, o niente quando il piano non è del generatore, non è aperto o il generatore è spento
+     */
+    @Transactional
+    public Written replanFrom(UUID userId, UUID planId, LocalDate monday, Locale locale) {
+        Optional<MacroCycle> found = plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getStatus() == CycleStatus.ACTIVE && !plan.isOfSchedules());
+        if (found.isEmpty() || !cycles.isAvailable() || !monday.isBefore(found.get().getRaceOn())) {
+            return Written.NOTHING;
+        }
+        found.get().replanFrom(monday);
+        return writeFrom(userId, found.get(), monday, locale);
+    }
+
+    /** Quante settimane prima di questa si guardano per contare quelle perse. */
+    static final int LOOK_BACK_WEEKS = 3;
+
+    /**
+     * Quanto deve mancare alla gara, dal lunedì da cui si riscrive, perché ripianificare cambi qualcosa: due settimane. Con
+     * meno resta lo scarico, che non si riscrive per recuperare (§3.8).
+     */
+    static final int LEAST_WEEKS_LEFT = 2;
+
+    /**
+     * Se «Ripianificare il resto del blocco» si può proporre quando una seduta chiave della settimana di {@code monday} salta
+     * (§3.8: <i>«se le settimane perse sono più d'una, il piano si riscrive dalla settimana dopo»</i>). Un piano del generatore,
+     * aperto, con il generatore acceso e la gara ad almeno {@link #LEAST_WEEKS_LEFT} settimane dal lunedì dopo; il blocco
+     * riscritto con lo scarico e il picco lunghi come prima ({@link #keepsTheEnd}); e un'altra settimana persa fra le {@link
+     * #LOOK_BACK_WEEKS} prima, oltre a questa: il lungo o le ripetute del piano saltati o non fatti. Un piano di schede non ha
+     * fasi da ricontare, e non lo propone.
+     */
+    @Transactional(readOnly = true)
+    public boolean canReplan(UUID userId, UUID planId, LocalDate monday) {
+        if (userId == null || planId == null || !cycles.isAvailable()) {
+            return false;
+        }
+        LocalDate next = monday.plusWeeks(1);
+        boolean open = plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getStatus() == CycleStatus.ACTIVE && !plan.isOfSchedules()
+                        && !next.plusWeeks(LEAST_WEEKS_LEFT).isAfter(plan.getRaceOn()) && keepsTheEnd(plan, next))
+                .isPresent();
+        if (!open) {
+            return false;
+        }
         LocalDate today = clock.now(userId).today();
+        long lost = sessions.between(userId, monday.minusWeeks(LOOK_BACK_WEEKS), monday.minusDays(1)).stream()
+                .filter(one -> planId.equals(one.getMacroCycleId())
+                        && (one.getSessionKind() == SessionKind.LONG_RUN || one.getSessionKind() == SessionKind.QUALITY)
+                        && (one.getStatus() == PlannedStatus.SKIPPED
+                                || (one.getStatus() == PlannedStatus.PLANNED && one.getPlannedOn().isBefore(today))))
+                .map(one -> one.getPlannedOn().with(DayOfWeek.MONDAY))
+                .distinct().count();
+        return lost >= 1;
+    }
+
+    /**
+     * Se il blocco contato da {@code next} ha lo scarico e il picco lunghi come quello di adesso. Un blocco più corto li
+     * accorcia ({@code Periodisation}: tre settimane di scarico per una maratona vogliono un blocco di dodici), e ripianificare
+     * a sei settimane da una maratona scriveva 61 km due settimane prima della gara, con lo scarico ridotto alla settimana
+     * della gara: visto con la prova, il 29/10. Ripianificare rimette la progressione, mai a spese della fine del blocco.
+     */
+    private static boolean keepsTheEnd(MacroCycle plan, LocalDate next) {
+        List<app.hybrx.dto.CycleWeek> was = blockOf(plan, plan.periodisedFrom());
+        List<app.hybrx.dto.CycleWeek> would = blockOf(plan, next);
+        return weeksOf(was, app.hybrx.model.CyclePhase.TAPER) == weeksOf(would, app.hybrx.model.CyclePhase.TAPER)
+                && weeksOf(was, app.hybrx.model.CyclePhase.PEAK) == weeksOf(would, app.hybrx.model.CyclePhase.PEAK);
+    }
+
+    private static List<app.hybrx.dto.CycleWeek> blockOf(MacroCycle plan, LocalDate from) {
+        return plan.isRaceBlock() ? Periodisation.of(plan.getGoal(), from, plan.getRaceOn())
+                : Periodisation.of(PlanWriter.OTHER_RACE_TAPER_WEEKS, from, plan.getRaceOn());
+    }
+
+    private static long weeksOf(List<app.hybrx.dto.CycleWeek> block, app.hybrx.model.CyclePhase phase) {
+        return block.stream().filter(week -> week.phase() == phase).count();
+    }
+
+    /** Le settimane di un piano del generatore, da {@code from} in avanti: quelle che c'erano da lì se ne vanno. */
+    private Written writeFrom(UUID userId, MacroCycle plan, LocalDate from, Locale locale) {
+        UUID planId = plan.getId();
+        LocalDate today = from;
         sessions.deleteAll(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
                 today));
         Set<LocalDate> taken = takenByOthers(userId, planId, today, plan.getRaceOn());
@@ -382,7 +469,7 @@ public class PlanCalendar {
             List<PlannedSession> rows) {
         var setup = ProgrammeService.setupOf(plan);
         var weeks = ProgrammeWriter.write(plan.getGoal(),
-                Periodisation.of(plan.getGoal(), plan.getStartedOn(), plan.getRaceOn()), plan.getRaceOn(), setup);
+                Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup);
         Set<LocalDate> used = new HashSet<>();
         int dropped = 0;
         for (var week : weeks) {
@@ -500,7 +587,7 @@ public class PlanCalendar {
                 : running != null && running.level() != null ? running.level().paceOneKm() : null;
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
-        return new PlanWriter.Spec(purpose, discipline, family, plan.getStartedOn(),
+        return new PlanWriter.Spec(purpose, discipline, family, plan.periodisedFrom(),
                 plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today, plan.getRaceOn(),
                 purpose == PlanPurpose.RACE ? plan.getRaceOn() : null, Math.max(2, Math.min(7, perWeek)),
                 ProgrammeService.readDays(plan.getUnavailableDays()), taken, weeklyKm,

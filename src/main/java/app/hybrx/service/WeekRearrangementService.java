@@ -115,7 +115,11 @@ public class WeekRearrangementService {
      * passo che l'inverso disfa, perché l'annulla lo rimetta com'era (revisione del 22/10). Nullo in ogni altro passo, e
      * in un inverso conservato prima: quello sposta e basta, come allora.
      *
-     * @param op MOVE, SHORTEN, SHORTEN_MIN, DROP, CARRY, e per tornare indietro REOPEN, RESIZE e RESIZE_MIN
+     * <p>{@code EXTEND} dal 29/10 (fase B2, seconda parte): un lento allungato per recuperare il volume del piano perso altrove
+     * nella settimana ({@link PlanReconciliation#recover}), con i minuti in proporzione. Non è un alleggerimento, e non lascia la
+     * riga del «prima» che i dolori leggono; il suo inverso è un altro {@code EXTEND}, all'indietro.
+     *
+     * @param op MOVE, SHORTEN, SHORTEN_MIN, DROP, CARRY, EXTEND, e per tornare indietro REOPEN, RESIZE e RESIZE_MIN
      */
     public record Step(String op, UUID sessionId, String expectedDay, BigDecimal expectedKm,
             String toDay, BigDecimal km, Integer expectedMin, Integer min, Boolean movedBefore) {
@@ -268,8 +272,26 @@ public class WeekRearrangementService {
      * @param plan   cosa cambierebbe: si muovono solo le sedute di un piano ancora da fare, da oggi in poi; le altre restano
      *               ferme e contano per i giorni vicini
      * @param days   la settimana degli orari in vigore
+     * @param sessions le sedute come le legge il riorganizzatore, la domenica prima compresa (conta come vicina): per la
+     *                 riconciliazione col piano ({@link PlanReconciliation}, fase B2)
+     * @param firstDay il primo giorno che si può cambiare: oggi, o il lunedì di una settimana che viene
+     * @param minutes  i minuti di ogni giorno degli orari, con 0 per un riposo; un giorno che non c'è non ha limite
+     * @param races    i giorni delle gare segnate fino a {@link PlanReconciliation#TAPER_DAYS} dopo la domenica: lo scarico
      */
-    public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days) {
+    public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
+            List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
+            Set<LocalDate> races) {
+
+        /** Se la seduta è di un piano, cioè una che la riconciliazione può toccare. */
+        public boolean ofAPlan(UUID id) {
+            return rows.stream().anyMatch(row -> row.getId().equals(id) && row.getMacroCycleId() != null);
+        }
+
+        /** Il piano di una seduta, o null. */
+        public UUID planOf(UUID id) {
+            return rows.stream().filter(row -> row.getId().equals(id)).map(PlannedSession::getMacroCycleId)
+                    .filter(Objects::nonNull).findFirst().orElse(null);
+        }
     }
 
     /**
@@ -311,8 +333,14 @@ public class WeekRearrangementService {
         }
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), null, null, limits.minutes()));
+        Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
+        limits.cannot().forEach(day -> minutes.put(day, 0));
+        Set<LocalDate> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, week.monday(),
+                        week.sunday().plusDays(PlanReconciliation.TAPER_DAYS)).stream()
+                .filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE)
+                .map(app.hybrx.model.AthleteEvent::getEventOn).collect(Collectors.toSet());
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
-                plan, limits.days());
+                plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races));
     }
 
     /**
@@ -559,6 +587,12 @@ public class WeekRearrangementService {
                 }
                 // "Ho deciso di non farlo": l'atleta ha confermato che salta. Non un salto senza
                 // motivo, che WeekHabits conterebbe come un giorno difficile (vedi isAMiss).
+                case "EXTEND" -> {
+                    row.resize(step.km(), notes);
+                    if (step.min() != null) {
+                        row.resizeMinutes(step.min());
+                    }
+                }
                 case "DROP" -> row.skip(SkipReason.CHOSE_NOT_TO);
                 case "REOPEN" -> row.reopen();
                 default -> throw new IllegalStateException("validated above");
@@ -612,7 +646,10 @@ public class WeekRearrangementService {
                     return "day_not_this_week_or_next";
                 }
             }
-            case "SHORTEN", "RESIZE" -> {
+            case "SHORTEN", "RESIZE", "EXTEND" -> {
+                if ("EXTEND".equals(step.op()) && step.min() != null && (step.min() <= 0 || step.min() > MOST_MINUTES)) {
+                    return "invalid_stored_proposal";
+                }
                 if (!Objects.equals(scaled(row.getDistanceKm()), scaled(step.expectedKm()))) {
                     return "week_changed_since";
                 }
@@ -691,6 +728,8 @@ public class WeekRearrangementService {
                         step.expectedKm()));
                 case "SHORTEN_MIN", "RESIZE_MIN" -> back.add(Step.minutes("RESIZE_MIN", step.sessionId(),
                         step.expectedDay(), step.min(), step.expectedMin()));
+                case "EXTEND" -> back.add(new Step("EXTEND", step.sessionId(), step.expectedDay(), step.km(), null,
+                        step.expectedKm(), step.min(), step.expectedMin(), null));
                 case "DROP" -> back.add(new Step("REOPEN", step.sessionId(), step.expectedDay(),
                         null, null, null));
                 case "REOPEN" -> back.add(new Step("DROP", step.sessionId(), step.expectedDay(),

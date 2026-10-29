@@ -146,16 +146,19 @@ public class LifestyleController {
     /**
      * «Va bene così» ({@code scelta=adatta}: i cambiamenti si applicano, tutti o nessuno) o «Tieni il piano com'era»: la
      * settimana diventa confermata. {@code visto} è l'impronta dei cambiamenti che la pagina mostrava: se la settimana è
-     * cambiata nel frattempo, si torna alla pagina con la settimana com'è adesso, e niente si scrive.
+     * cambiata nel frattempo, si torna alla pagina con la settimana com'è adesso, e niente si scrive. {@code soluzione} è la
+     * scelta di «Il piano non torna», quando la pagina lo mostrava: un codice dell'elenco chiuso, che il server ricalcola.
      */
     @PostMapping("/orari/adatta")
     public String adapt(@RequestParam String settimana, @RequestParam(required = false) String scelta,
-            @RequestParam(required = false) String visto, RedirectAttributes redirect) {
+            @RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
+            Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate monday = date(settimana);
         boolean adapt = "adatta".equals(scelta);
         String problem = monday == null ? "availability.error.confirm"
-                : adaptedWeeks.confirm(userId, athlete.now().today(), monday, adapt, visto == null ? "" : visto);
+                : adaptedWeeks.confirm(userId, athlete.now().today(), monday, adapt, visto == null ? "" : visto,
+                        soluzione, locale);
         if (problem != null) {
             redirect.addFlashAttribute("availabilityError", problem);
         } else {

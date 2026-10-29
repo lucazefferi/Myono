@@ -12,8 +12,8 @@
   pallino di ogni fonte (arancione ha pesato, accento in ordine, grigio mancava), «Approva» e «Lascia com'e'». Mai una soglia
   o una regola scritta (Luca, 29/10: «deve spiegare a parole perche' [...] non logico»).
 
-  Scostamento dal mock, detto prima delle catture: il riquadro «Il piano non torna» con le quattro soluzioni e' la seconda
-  parte della fase B2, e non c'e' ancora.
+  Quando oggi salta il lungo o le ripetute di un piano, sotto «Cosa ho guardato» c'e' «Il piano non torna» con le soluzioni
+  (fase B2, seconda parte): la scelta parte con «Approva».
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -52,8 +52,10 @@
             </li>
         </ul>
 
+        <th:block th:if="${morning.conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${morning.conflict()}, 'mattino-approva')}"></div></th:block>
+
         <div class="morning-actions">
-            <form th:action="@{/oggi/mattino/approva}" method="post" data-send-once
+            <form id="mattino-approva" th:action="@{/oggi/mattino/approva}" method="post" data-send-once
                   th:attr="hx-post=@{/oggi/mattino/approva}" hx-target="#mattino" hx-swap="outerHTML">
                 <input type="hidden" name="visto" th:value="${morning.fingerprint()}">
                 <button type="submit" class="btn btn-primary" th:text="#{morning.approve}">Approve</button>

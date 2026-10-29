@@ -54,6 +54,7 @@ class TheMorningCheckTest {
     private final RecentTrainingRepository recent = mock(RecentTrainingRepository.class);
     private final MorningCheckRepository store = mock(MorningCheckRepository.class);
     private final OneShotCoach coach = mock(OneShotCoach.class);
+    private final PlanCalendar calendar = mock(PlanCalendar.class);
     private final DashboardSummary summary = mock(DashboardSummary.class);
     private PainAdaptation.Planned quality;
     private MorningCheck morning;
@@ -83,7 +84,7 @@ class TheMorningCheckTest {
         when(catalog.find(any())).thenReturn(Optional.empty());
         when(catalog.named(any())).thenReturn(Optional.empty());
         morning = new MorningCheck(dashboard, rearrangement, recent, catalog, checkIns, pains, mock(GymPain.class), store,
-                coach, AStaleYesNeverReachesTheModelTest.bundle());
+                coach, calendar, AStaleYesNeverReachesTheModelTest.bundle());
     }
 
     private MorningCard card() {
@@ -191,10 +192,10 @@ class TheMorningCheckTest {
         String fingerprint = card().fingerprint();
         when(store.close(ATHLETE, TODAY, fingerprint, MorningCheckState.APPROVED)).thenReturn(true);
 
-        assertThat(morning.approve(ATHLETE, NOW, "un'altra")).isEqualTo("morning.error.changed");
+        assertThat(morning.approve(ATHLETE, NOW, "un'altra", null, Locale.ITALIAN)).isEqualTo("morning.error.changed");
         verify(rearrangement, never()).apply(any(), any());
 
-        assertThat(morning.approve(ATHLETE, NOW, fingerprint)).isNull();
+        assertThat(morning.approve(ATHLETE, NOW, fingerprint, null, Locale.ITALIAN)).isNull();
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<WeekRearrangementService.Step>> steps = ArgumentCaptor.forClass(List.class);
         verify(rearrangement).apply(eq(ATHLETE), steps.capture());
@@ -202,6 +203,58 @@ class TheMorningCheckTest {
             assertThat(step.op()).isEqualTo("SHORTEN");
             assertThat(step.sessionId()).isEqualTo(quality.id());
         });
+    }
+
+    /**
+     * Condizione 30 con le gambe di ieri: le ripetute di oggi saltano, e sono una seduta chiave. La settimana: venerdì un'ora,
+     * sabato due, domenica riposo, e nient'altro.
+     */
+    private void theKeySessionSkips() {
+        when(summary.readiness()).thenReturn(30);
+        app.hybrx.model.PlannedSession row = new app.hybrx.model.PlannedSession(ATHLETE);
+        org.springframework.test.util.ReflectionTestUtils.setField(row, "id", quality.id());
+        row.describe(SportType.RUNNING, TODAY, null, new BigDecimal("8"), (short) 50, null, null);
+        row.writtenBy(UUID.randomUUID());
+        WeekRearranger.Session session = new WeekRearranger.Session(quality.id(), SportType.RUNNING, SessionKind.QUALITY,
+                TODAY, new BigDecimal("8"), true, null, 50);
+        when(rearrangement.forTheWeek(ATHLETE, TODAY.minusDays(3))).thenReturn(new WeekRearrangementService.ForTheWeek(
+                List.of(row), new WeekRearranger.Plan(List.of(), Set.of(), true), null, List.of(session), TODAY,
+                java.util.Map.of(TODAY.plusDays(1), 60, TODAY.plusDays(2), 120, TODAY.plusDays(3), 0), Set.of()));
+    }
+
+    @Test
+    @DisplayName("le ripetute saltano: «Il piano non torna», con i km della settimana e le soluzioni")
+    void theKeySessionOpensTheBox() {
+        theKeySessionSkips();
+
+        app.hybrx.dto.PlanConflict conflict = card().conflict();
+
+        assertThat(conflict).isNotNull();
+        assertThat(conflict.why()).isEqualTo(
+                "Le ripetute sono una seduta chiave della settimana: senza, arrivi a 0 km, e il piano ne chiede 8.");
+        assertThat(conflict.options()).extracting(app.hybrx.dto.PlanConflict.Option::text).containsExactly(
+                "Spostarle a venerdì, che ha 1 h", "Accorciarle a 4 km oggi", "Accettare la settimana più leggera");
+    }
+
+    @Test
+    @DisplayName("«Approva» con «Spostarle» sposta e non fa saltare; senza una scelta non applica niente")
+    void approveTheChosenSolution() {
+        theKeySessionSkips();
+        String fingerprint = card().fingerprint();
+        when(store.close(ATHLETE, TODAY, fingerprint, MorningCheckState.APPROVED)).thenReturn(true);
+
+        assertThat(morning.approve(ATHLETE, NOW, fingerprint, null, Locale.ITALIAN)).isEqualTo("morning.error.changed");
+        verify(rearrangement, never()).apply(any(), any());
+
+        assertThat(morning.approve(ATHLETE, NOW, fingerprint, "move", Locale.ITALIAN)).isNull();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<WeekRearrangementService.Step>> steps = ArgumentCaptor.forClass(List.class);
+        verify(rearrangement).apply(eq(ATHLETE), steps.capture());
+        assertThat(steps.getValue()).singleElement().satisfies(step -> {
+            assertThat(step.op()).isEqualTo("MOVE");
+            assertThat(step.toDay()).isEqualTo(TODAY.plusDays(1).toString());
+        });
+        verify(calendar, never()).replanFrom(any(), any(), any(), any());
     }
 
     @Test

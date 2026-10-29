@@ -17805,6 +17805,17 @@ h2.home-heading {
 .morning-look.is-ok .morning-dot { background: var(--accent); }
 .morning-name { font-weight: 600; }
 .morning-text { color: var(--mut); }
+/* «Il piano non torna» (fase B2, il mock della carta del mattino del 29/10): tratteggiato nell'ambra, sulla carta del mattino e
+   sotto la settimana degli orari. Le scelte sono <label> con il radio dentro, e la regola delle etichette dei moduli le
+   farebbe maiuscole e spaziate: la riga le rimette come testo. Tutta la riga prende il dito. */
+.plan-conflict { margin-top: 24px; padding: 16px; border: 1.5px dashed var(--warn); border-radius: 16px; }
+.plan-conflict-h { margin: 0 0 8px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--warn); }
+.plan-conflict-why { margin: 0 0 16px; font-size: 16px; line-height: 1.5; color: var(--ink); }
+label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-height: 52px; margin: 8px 0 0; padding: 8px 16px;
+  border: 1px solid var(--line-soft); border-radius: 999px; font-size: 16px; font-weight: 400; letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink); cursor: pointer; }
+.plan-conflict-option input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .morning-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 24px; }
 .morning-actions .btn { width: 100%; }
 
@@ -17863,6 +17874,9 @@ h2.home-heading {
 /* Due sedute in un giorno: le due sagome più piccole, una accanto all'altra, in una colonna larga una quarantina di punti. */
 .availability .adapt-day.has-two .adapt-ico .ico { width: 18px; height: 18px; }
 .availability .adapt-down { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--warn); stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round; }
+/* Allungata per riprendere i km persi altrove (fase B2): la freccia in su, nell'accento. */
+.availability .adapt-up { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--accent-text); stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round; }
 .availability .adapt-off { font-size: 11px; color: var(--mut2); }
 .availability .adapt-t { font-size: 12px; font-weight: 600; color: var(--ink); }

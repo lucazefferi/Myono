@@ -199,6 +199,34 @@ class TheLifestylePageRendersTest {
     }
 
     @Test
+    @DisplayName("«Il piano non torna»: il motivo, le soluzioni legate a «Va bene così», la prima scelta; e un lento allungato")
+    void thePlanThatDoesNotAddUp() throws Exception {
+        AdaptedWeek moved = movedToMonday();
+        List<AdaptedWeek.Day> adapted = new java.util.ArrayList<>(moved.adapted());
+        adapted.set(2, new AdaptedWeek.Day(2, MONDAY.plusDays(2), List.of(new AdaptedWeek.Item(SportType.RUNNING,
+                new java.math.BigDecimal("9.5"), 57, null, false, false, true)), null, "1"));
+        AdaptedWeek week = new AdaptedWeek(MONDAY, moved.plan(), adapted, List.of(moved.changes().get(0),
+                new AdaptedWeek.Change(1, AdaptedWeek.Op.EXTEND, 2, 2, null, "Il lento · 8 km → 9,5 km", "Riprende…")),
+                "abc123", new app.hybrx.dto.PlanConflict("Il lungo è la seduta chiave della settimana: senza, arrivi a 8 km, "
+                        + "e il piano ne chiede 26.", List.of(
+                                new app.hybrx.dto.PlanConflict.Option("shorten", "Accorciarlo a 16 km sabato, che ha 3 h"),
+                                new app.hybrx.dto.PlanConflict.Option("accept", "Accettare la settimana più leggera"))));
+        String page = render(copied(), null, null, week);
+        String card = page.substring(page.indexOf("data-adapt"), page.indexOf("</section>", page.indexOf("data-adapt")));
+
+        assertThat(page).doesNotContain("??");
+        assertThat(card).contains("Il piano non torna").contains("e il piano ne chiede 26.")
+                .containsPattern("<input type=\"radio\" name=\"soluzione\" value=\"shorten\"[^>]*form=\"adatta\"")
+                .containsPattern("value=\"shorten\"[^>]*checked")
+                .containsPattern("<input type=\"radio\" name=\"soluzione\" value=\"accept\" form=\"adatta\">")
+                .contains("Accorciarlo a 16 km sabato, che ha 3 h")
+                .as("il modulo che i radio nominano").containsPattern("<form class=\"adapt-actions\" id=\"adatta\"")
+                .as("il lento allungato: la freccia in su e la riga sotto").contains("is-longer").contains("class=\"adapt-up\"")
+                .contains("1 allungata");
+        assertThat(card.indexOf("plan-conflict")).as("il riquadro sta sopra ai comandi").isLessThan(card.indexOf("adapt-actions\""));
+    }
+
+    @Test
     @DisplayName("un piano che ci sta già: la tua settimana sola, e «Va bene così» e basta")
     void aPlanThatAlreadyFits() throws Exception {
         AdaptedWeek moved = movedToMonday();
