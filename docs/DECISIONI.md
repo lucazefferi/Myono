@@ -38303,6 +38303,8 @@ con sei file e nessuna regola li usava piu'.
   non un alone, e sono di nuovo come prima del 28/10 (`DominoTileStyleTest`, `TheGoalsPageTest`). Le ombre delle carte non
   erano cambiate: quelle tolte erano solo ombre colorate e sfocate. Restano fuori l'alone dietro al record e le due luci
   della vetrina (dietro al telefono e all'eroe), che non sono carte.
+  **Confermato da Luca il 29/10**: *«Aloni confermo tolti»* - l'alone dietro al record, le luci della vetrina e gli aloni
+  colorati attorno alla casella in avviso e al bottone pieno restano fuori.
 - **L'anello della condizione**: l'arco sfuma dall'accento al dettaglio con due fermate sole, e il solco e' neutro.
   Restano il disegno in due secondi e mezzo, il colpo e la scintilla, che sono movimento e non luce; vanno via le quattro
   fermate in oklch con i gettoni `--ring-1…4` (in mezzo passava un viola che non era nessuno dei due colori), l'alone e il

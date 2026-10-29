@@ -2367,6 +2367,10 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
 - **Cambiato rispetto al documento**: il testo libero **propone**, non azzera da solo. Decide Java, il modello racconta, e nel
   calendario niente cambia senza il tocco dell'atleta.
 - **Aspetta**: le soglie di Davide (sonno, HRV, stress: quanto carico togliere); Luca su ogni notte o all'apertura dell'app.
+- **Il piano** (29/10, *«Fai un piano per implementare tutto»*): `docs/lavoro/SETTIMANA-ADATTIVA.md`, con le decisioni di Luca dello
+  stesso giorno - fuori Intervals.icu e le notifiche; le soglie («un distretto lavorato il giorno prima con la condizione sotto il 40%:
+  si consiglia di saltare; lavorato nei due giorni prima e sotto il 60%: si consiglia di abbassare il carico»); il ricalcolo
+  all'apertura dell'app; i minuti per giorno dalla griglia di «Stile di vita e orari». Cinque fasi, dalla A alla E.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
   `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per
   tornarci si parte da lì (`git checkout -b <ramo> origin/backup_pre_adattivita`); il ramo non si cancella finché la settimana
