@@ -51,8 +51,8 @@ cosa cambierebbe». Chiama le classi che ci sono, non le ricopia.
 
 **3.0 La condizione completa** (fase B0, prima del motore: le soglie della §3.2 la leggono). Oggi l'anello è solo il carico
 (`DashboardSummary.readiness`: il rapporto acuto/cronico come tetto, il riposo che lo rialza ora per ora, la fatica degli ultimi
-tre giorni che lo abbassa). Resta la base, e Java gli toglie dei punti per quello che il carico non vede. **I numeri sono una
-proposta di Claude, da approvare** (Luca, poi Davide):
+tre giorni che lo abbassa). Resta la base, e Java gli toglie dei punti per quello che il carico non vede. **I numeri li ha
+proposti Claude e li ha approvati Luca il 29/10** (*«Numeri in griglia vanno bene»*); Davide li può rivedere, e sono costanti:
 
 | Fonte | Quando toglie | Quanto |
 |---|---|---|
@@ -189,8 +189,7 @@ Java legge poche righe per atleta, alla visita: niente lavoro notturno che cammi
      da due diventa due da una), la pagina `/orari` ridisegnata (24 righe: il giorno e la notte da rivedere) e il mock prima.
 2. **Quanto vuol dire «abbassare»**: il 20% in meno, come per un dolore moderato (§3.2), o un'altra percentuale per la
    stanchezza: da Davide.
-3. **I numeri della condizione completa** (§3.0): deciso il 29/10 che sonno, check-up, passi e macro entrano sempre; i punti
-   tolti da ognuno sono una proposta. Con l'HRV (fase E) entrerà anche lei.
+3. ~~**I numeri della condizione completa**~~ (§3.0): approvati da Luca il 29/10. Con l'HRV (fase E) entrerà anche lei.
 4. **Le reazioni per gara** (fase D): la tabella della §3.3 da Davide.
 
 ## 7. Le fasi, in ordine
@@ -201,7 +200,7 @@ prima del merge.
 | Fase | Cosa | Dipende da | Prove principali |
 |---|---|---|---|
 | **A** | I minuti per giorno dalla griglia (`DayAllowance`), usati dalla chat (`proposeWeekRearrangement`) | la risposta alla domanda 1 | un giorno con 2 fasce «A» = 240′; griglia vuota = nessun limite; una seduta da 90′ non va su un giorno da 60′ |
-| **B0** | La condizione completa (`Condition`): carico, sonno, check-up, passi, macro di ieri, con il tetto e i dati mancanti neutri; l'anello, la «?» e i coach la leggono | i numeri della §3.0 approvati | notte da 5 h 30′ → −10; fatica 5 → −10; ieri senza pasti → niente; tutto insieme non oltre −30; senza telefono né check-up = il carico di oggi |
+| **B0** | La condizione completa (`Condition`): carico, sonno, check-up, passi, macro di ieri, con il tetto e i dati mancanti neutri; l'anello, la «?» e i coach la leggono | niente: i numeri della §3.0 sono approvati | notte da 5 h 30′ → −10; fatica 5 → −10; ieri senza pasti → niente; tutto insieme non oltre −30; senza telefono né check-up = il carico di oggi |
 | **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, il dolore equivalente, le fasce del dolore che ci sono (`PainAdaptation.Band`), le azioni chiuse | A; domanda 2 per i numeri | quadricipiti ieri e condizione 34 → `SKIP` dello squat; ieri e 42 → `EASE`; ieri e 70 → `EASE`; l'altro ieri e 45 → `EASE`; l'altro ieri e 70 → niente; un dolore 6 segnalato vince su una stanchezza da 3; seduta scritta a mano mai toccata |
 | **B2** | La riconciliazione col piano (§3.8): le sedute chiave che cedono per ultime, il volume della settimana come obiettivo, le gare ferme, e i conflitti con il motivo e le soluzioni dall'elenco chiuso (ripianificare il blocco compreso) | B | 30 minuti in meno su una settimana con il lungo → il lungo si sposta, non salta; 42 km chiesti e tempo per 30 → conflitto con le quattro soluzioni; lo scarico prima di una gara mai usato per recuperare |
 | **C** | La tabella `week_adaptations` (V180), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
@@ -218,7 +217,7 @@ la riga della fase nella tabella qui sotto.
 | Fase | Stato |
 |---|---|
 | A — i minuti per giorno | da fare, dopo la domanda 1 |
-| B0 — la condizione completa | da fare, dopo i numeri della §3.0 |
+| B0 — la condizione completa | da fare, pronta: i numeri sono approvati |
 | B — il motore e le soglie | da fare |
 | B2 — la riconciliazione col piano | da fare |
 | C — la carta del mattino | da fare, mock prima |
