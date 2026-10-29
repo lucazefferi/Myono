@@ -73,7 +73,7 @@ class TheCounterSaysWhatIsStillPlannedTest {
                 "FIT_UPLOAD", null, null, null, null);
         return new DashboardSummary(300, 1.07, List.of(),
                 List.of(monday), List.of(), new DashboardSummary.PlannedWeek(List.of(
-                        new DisciplineProgress(SportType.RUNNING, DisciplineProgress.Unit.SESSIONS, 1, 3))));
+                        new DisciplineProgress(SportType.RUNNING, DisciplineProgress.Unit.SESSIONS, 1, 3))), app.hybrx.dto.ConditionToday.none());
     }
 
     private static String counterLine(String block) {

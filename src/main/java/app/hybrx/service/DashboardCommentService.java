@@ -1154,8 +1154,13 @@ public class DashboardCommentService {
                             .append(" (100 unless the week is past 130% of what was planned or usual),")
                             .append(" minus ").append(parts.fatigue())
                             .append(" for the sessions of the last three days, the most recent weighing")
-                            .append(" most. ")
-                            .append(parts.fatigueDecides()
+                            .append(" most.\n")
+                            .append(Condition.forThePrompt(summary.condition()))
+                            .append("  ")
+                            .append(parts.bodyDecides()
+                                    ? "So it is SLEEP, THE CHECK-UP, THE STEPS OR YESTERDAY'S MEALS that keep it down,"
+                                            + " not training: never explain it as too many sessions or too much volume."
+                                    : parts.fatigueDecides()
                                     ? "So it is the LAST THREE DAYS that keep it down, not the week:"
                                             + " never explain it as too many sessions or too much volume."
                                     : "So it is THE WEEK that keeps it down.")
@@ -1901,8 +1906,9 @@ public class DashboardCommentService {
                 .append(": the list of workouts below and the load ratio. A physiological measure,")
                 .append(" not a week: never count a workout from before Monday towards this week.\n")
                 .append("- THE LAST 3 DAYS: the fatigue inside the readiness score. Readiness is the")
-                .append(" calendar week's ceiling MINUS the fatigue of the last three days; where its")
-                .append(" breakdown is given, it says which of the two keeps it down.\n")
+                .append(" calendar week's ceiling MINUS the fatigue of the last three days, MINUS what sleep, the")
+                .append(" check-up, the steps and yesterday's meals take off; where its breakdown is given, it says")
+                .append(" which of the three keeps it down.\n")
                 .append("- THE PAST WEEKS: the weekly volume chart, one Monday-to-Sunday week per bar.\n")
                 .append("- NEVER SPEAK TO THE ATHLETE ABOUT THE ROLLING WINDOW AS IF IT WERE THEIR")
                 .append(" WEEK. Do not say \"in the last seven days\" when you mean this week.\n")

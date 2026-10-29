@@ -212,7 +212,20 @@
                           th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</span>
                     <span class="explain-mark" aria-hidden="true">?</span>
                 </summary>
-                <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
+                <!--/* E da cosa e' fatta oggi (29/10, la condizione completa), per prima: cosa toglie, e cosa manca invece di nasconderlo.
+                     Solo testo, in pezzi: il fumetto ne legge il textContent (src/main/resources/CLAUDE.md, «Ogni «?» apre un
+                     fumetto»). Senza storia di allenamento l'anello non ha un numero, e la riga non c'e'. */-->
+                <p class="explain-body"><th:block
+                        th:if="${summary.readiness() != null}"
+                        th:with="today=${summary.condition()}"><th:block th:if="${today.reasons().isEmpty()}"
+                        th:text="#{explain.readiness.nothing} + ' '">Today it takes nothing off. </th:block><th:block
+                        th:unless="${today.reasons().isEmpty()}" th:text="#{explain.readiness.today} + ' '">Today it takes off: </th:block><th:block
+                        th:each="reason, at : ${today.reasons()}"
+                        th:text="#{'condition.reason.' + ${reason.name()}} + (${at.last} ? '. ' : ', ')">sleep under 6 hours (−10). </th:block><th:block
+                        th:unless="${today.missing().isEmpty()}" th:text="#{explain.readiness.missing} + ' '">Missing: </th:block><th:block
+                        th:each="source, at : ${today.missingInOrder()}"
+                        th:text="#{'condition.missing.' + ${source.name()}} + (${at.last} ? '. ' : ', ')">the check-up. </th:block></th:block><th:block
+                        th:text="#{explain.readiness}">Explanation.</th:block></p>
             </details>
 
             <!--/*

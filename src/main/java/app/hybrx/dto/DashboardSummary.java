@@ -16,6 +16,7 @@ import app.hybrx.model.SportType;
  * @param weeklyVolumes  the last weeks of training, oldest first
  * @param recentActivities the five most recent sessions
  * @param plannedWeek      what the athlete said their week would be, and how much of it is done
+ * @param condition        what sleep, the check-up, the steps and yesterday's meals take off the ring (29/10)
  */
 public record DashboardSummary(
         double acuteLoad,
@@ -30,7 +31,8 @@ public record DashboardSummary(
          * day written out beside it - a day with nothing on it says so.
          */
         List<DayPoint> lastSevenDays,
-        PlannedWeek plannedWeek) {
+        PlannedWeek plannedWeek,
+        ConditionToday condition) {
 
     /**
      * A single 0-100 figure for "how ready does your training load suggest you are?".
@@ -51,8 +53,13 @@ public record DashboardSummary(
      * inside this number.
      *
      * <p>Deliberately a rough, explainable curve rather than a precise-looking number. It is not a
-     * medical assessment, and the interface says so — a real readiness score would need sleep,
-     * resting heart rate and HRV, none of which this MVP collects.
+     * medical assessment, and the interface says so.
+     *
+     * <p><b>E dal 29/10 non è più il carico da solo</b> (Luca: <i>«Condizione deve sempre considerare anche sonno,
+     * check-up, trend passi e macro assunti»</i>). Il carico fa la base; {@link #condition} le toglie fino a
+     * {@link ConditionToday#MOST} punti per una notte corta, la fatica e l'indolenzimento del check-up, i passi molto sopra
+     * il solito e i pasti di ieri sotto l'obiettivo, e mai sotto 10. Senza storia di allenamento resta {@code null}: senza
+     * la base non c'è niente da cui togliere. La frequenza a riposo e l'HRV non ci sono ancora (fase E del piano).
      *
      * @return 0-100, or {@code null} when there is not enough history to say anything honest
      */
@@ -82,7 +89,9 @@ public record DashboardSummary(
         // So the week sets the ceiling and recent fatigue pulls it down. An athlete who ran two days
         // ago and has rested since keeps a high number, which is correct and is what the old curve
         // got right. One who trained yesterday, and again the day before, does not.
-        return (int) Math.round(Math.max(10, Math.min(100, ceiling - recentFatigue(now))));
+        double load = Math.max(10, Math.min(100, ceiling - recentFatigue(now)));
+        // Poi quello che il carico non vede, col suo tetto, e lo stesso pavimento.
+        return (int) Math.round(Math.max(10, load - condition.points()));
     }
 
     /**
@@ -144,32 +153,42 @@ public record DashboardSummary(
         }
         Instant now = Instant.now();
         return new ReadinessParts((int) Math.round(ceilingOf(effective, hoursOfRest(now))),
-                (int) Math.round(recentFatigue(now)));
+                (int) Math.round(recentFatigue(now)), condition.points());
     }
 
     /**
      * @param ceiling the week's ceiling, 100 unless the week is past the adapted range
      * @param fatigue what the last three days take off it
+     * @param body    what sleep, the check-up, the steps and yesterday's meals take off it ({@link ConditionToday})
      */
-    public record ReadinessParts(int ceiling, int fatigue) {
+    public record ReadinessParts(int ceiling, int fatigue, int body) {
 
         /** Whether the last three days, and not the week, are what keeps the ring down. */
         public boolean fatigueDecides() {
-            return fatigue >= 100 - ceiling;
+            return !bodyDecides() && fatigue >= 100 - ceiling;
+        }
+
+        /** Whether the body - sleep, check-up, steps, meals - takes more than the week and the last three days. */
+        public boolean bodyDecides() {
+            return body > fatigue && body > 100 - ceiling;
         }
     }
 
     /**
      * The sentence under the ring, as a key suffix: the label, said for the cause that decides it.
      *
-     * <p>Every label under «ready» has two causes - a week past the adapted range, or the last three days -
-     * and they need two sentences: one about sessions or the usual week, one about the days just behind
-     * (see {@link #readinessParts()} for the day it read the wrong one). «Ready» and «unknown» have one cause.
+     * <p>Every label under «ready» has three causes - a week past the adapted range, the last three days, or since
+     * 29/10 the body (sleep, check-up, steps, yesterday's meals) - and they need three sentences: one about sessions or
+     * the usual week, one about the days just behind (see {@link #readinessParts()} for the day it read the wrong one),
+     * one about what the load cannot see. The largest of the three decides. «Ready» and «unknown» have one cause.
      */
     public String readinessNote() {
         String label = readinessLabel();
         if (List.of("good", "caution", "easeOff", "rest").contains(label)) {
             ReadinessParts parts = readinessParts();
+            if (parts != null && parts.bodyDecides()) {
+                return "body." + label;
+            }
             if (parts != null && parts.fatigueDecides()) {
                 return "fatigue." + label;
             }

@@ -1,0 +1,79 @@
+package app.hybrx.dto;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Quello che il carico non vede, e che la condizione toglie: il sonno, il check-up, i passi e i pasti di ieri.
+ *
+ * <p>Luca, 29/10: <i>«Condizione deve sempre considerare anche sonno, check-up, trend passi e macro assunti»</i>. Fino ad
+ * allora l'anello era il carico da solo (la settimana e la fatica degli ultimi tre giorni), e una notte da cinque ore non
+ * lo muoveva di un punto. I numeri li ha proposti Claude e li ha approvati Luca lo stesso giorno
+ * ({@code docs/lavoro/SETTIMANA-ADATTIVA.md} §3.0); li può rivedere Davide, e stanno qui, uno per motivo.
+ *
+ * <p>Li calcola {@code Condition}; li sottrae {@link DashboardSummary#readiness()}, così l'anello, la frase sotto, la «?»
+ * e i coach dicono la stessa cifra.
+ *
+ * @param reasons i motivi di oggi, ognuno con i suoi punti
+ * @param missing le fonti che oggi non dicono niente: non tolgono niente, e la «?» lo dice invece di nasconderlo
+ */
+public record ConditionToday(List<Reason> reasons, Set<Source> missing) {
+
+    /** Le sottrazioni non vanno oltre questo, tutte insieme: il carico resta la base. */
+    public static final int MOST = 30;
+
+    public ConditionToday {
+        reasons = List.copyOf(reasons);
+        missing = missing.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(missing));
+    }
+
+    /** Le quattro fonti. La motivazione del check-up non c'è: non è un dato del corpo (§3.0). */
+    public enum Source { SLEEP, CHECK_UP, STEPS, EATING }
+
+    /** Un motivo e quanto toglie. Di una fonte vale un motivo solo, il più grave: cinque ore sono «sotto le 5», non tre righe. */
+    public enum Reason {
+        SLEEP_UNDER_7(5), SLEEP_UNDER_6(10), SLEEP_UNDER_5(15),
+        /** Senza il telefono, la qualità del sonno del check-up: 2 su 5, e 1 su 5. */
+        SLEEP_QUALITY_2(5), SLEEP_QUALITY_1(10),
+        FATIGUE_4(5), FATIGUE_5(10),
+        /** L'indolenzimento generale, 4 o 5 su 5. Le zone vanno nel dolore equivalente della settimana adattiva. */
+        SORENESS(5),
+        /** Tre giorni oltre il 150% dei passi soliti e sopra i 15.000: carico che l'allenamento non registra. */
+        STEPS_SPIKE(5),
+        KCAL_LOW(5),
+        /** Solo dopo un giorno con allenamento: in un giorno di riposo pochi carboidrati non tolgono niente. */
+        CARBS_LOW(5),
+        PROTEIN_LOW(5);
+
+        private final int points;
+
+        Reason(int points) {
+            this.points = points;
+        }
+
+        public int points() {
+            return points;
+        }
+    }
+
+    /** Niente da togliere e niente detto mancante: chi non ha letto le fonti, come le prove del solo carico. */
+    public static ConditionToday none() {
+        return new ConditionToday(List.of(), Set.of());
+    }
+
+    /** Quanto toglie oggi, al più {@link #MOST}. */
+    public int points() {
+        return Math.min(MOST, reasons.stream().mapToInt(Reason::points).sum());
+    }
+
+    /** Se manca qualcosa, per la riga della «?». */
+    public boolean misses(Source source) {
+        return missing.contains(source);
+    }
+
+    /** Le fonti mancanti nell'ordine in cui la «?» le nomina. */
+    public List<Source> missingInOrder() {
+        return List.of(Source.values()).stream().filter(missing::contains).toList();
+    }
+}

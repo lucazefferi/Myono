@@ -27,8 +27,16 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
   piani di allenamento a lungo termine e cercare di riconciliare tutto, se qualcosa lo impedisce deve comunicarlo a utente e
   proporre soluzioni»*). Come, nella §3.8.
 - **Il ricalcolo all'apertura dell'app**, non di notte.
-- **I minuti per giorno vengono da «Stile di vita e orari»**: le fasce «allenamento» della griglia. Le fasce oggi sono da
-  **due ore** (12 al giorno, V126), non da una: da confermare con Luca (§6).
+- **I minuti per giorno vengono da «Stile di vita e orari»**, che **non è più una griglia**: Luca, 29/10, *«Elimina la griglia
+  degli orari e metti una griglia con i giorni settimanali in alto (L M M G V S D)»*. Toccando un giorno si apre un foglio con
+  quanto tempo c'è per allenarsi (da 60 a 600 minuti, a passi di 30, o «Non mi alleno questo giorno»), **in che momenti della
+  giornata** (Mattino, Tarda mattinata, Primo pomeriggio, Pomeriggio, Sera: *«menu a tendina con selezione multipla (da 1 a
+  tutte le selezioni)»*), e **la disciplina che preferirebbe fare**, **facoltativa e non vincolante**, detta così sul foglio
+  (*«mettilo come evidente che sia facoltativo inserirlo e non vincolante»*). Il mock è approvato (*«va bene così poi vedremo
+  se ritoccare le grafiche»*). Come, nella §4.
+- **La settimana si imposta settimana per settimana**, la domenica o il lunedì, e parte copiata dalla settimana prima; la
+  conferma riformula la settimana di allenamento con gli impegni, la condizione, gli allenamenti fatti, le gare e gli eventi.
+  **Una settimana non confermata vale come quella copiata** (Luca, 29/10). Una carta sulla home la domenica e il lunedì.
 - **Gli aloni restano tolti** (confermato).
 
 ## 2. Cosa c'è già, e su cosa si costruisce
@@ -40,7 +48,7 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 | La condizione da 0 a 100 | `DashboardSummary.readiness` | il numero dell'anello: dal carico (acuto/cronico), non da sonno o HRV |
 | Quali zone carica una seduta | `PainAdaptation.loadedBy` (sport, tipo di seduta, schema ed esercizio del catalogo), `GymPain` | 17 zone (`BodyArea`): spalla, quadricipiti, polpacci… |
 | Il dolore che toglie carico per 7 giorni | `PainAdaptation` | la forma di una regola Java con la sua fonte accanto, e `Missing` per quello che non si sa misurare |
-| Gli orari | `LifestyleHours`, `LifestyleGrid` (84 caratteri a settimana, `.`/`A`/`L`) | le fasce «allenamento» e «lavoro», settimana tipo o turni |
+| Gli orari | `LifestyleHours`, `LifestyleGrid` (84 caratteri a settimana, `.`/`A`/`L`) | le fasce «allenamento» e «lavoro», settimana tipo o turni: **da sostituire** con i sette giorni (§4) |
 | Il check-up | `DailyCheckInService` | sonno, fatica, DOMS con le zone, motivazione, testo libero |
 | Il telefono | `HealthSleepService`, `HealthStepsService`, le calorie | sonno, passi e calorie all'apertura dell'app |
 
@@ -49,7 +57,7 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 Una classe nuova, **`WeekAdaptation`**: una responsabilità che nessuna classe ha, «guardare la settimana ogni mattina e dire
 cosa cambierebbe». Chiama le classi che ci sono, non le ricopia.
 
-**3.0 La condizione completa** (fase B0, prima del motore: le soglie della §3.2 la leggono). Oggi l'anello è solo il carico
+**3.0 La condizione completa** (fase B0, prima del motore: le soglie della §3.2 la leggono; **fatta il 29/10**). Fino ad allora l'anello era solo il carico
 (`DashboardSummary.readiness`: il rapporto acuto/cronico come tetto, il riposo che lo rialza ora per ora, la fatica degli ultimi
 tre giorni che lo abbassa). Resta la base, e Java gli toglie dei punti per quello che il carico non vede. **I numeri li ha
 proposti Claude e li ha approvati Luca il 29/10** (*«Numeri in griglia vanno bene»*); Davide li può rivedere, e sono costanti:
@@ -144,17 +152,28 @@ piano chiede per la settimana e prova a tenerlo tutto:
 - **Niente cambia senza il tocco dell'atleta**, anche qui; e una soluzione che non tiene le regole (due giorni duri di fila,
   una seduta su un giorno senza tempo) non viene mai proposta.
 
-## 4. I minuti per giorno, dalla griglia degli orari
+## 4. I minuti per giorno, dai sette giorni di «Stile di vita e orari»
 
-**`DayAllowance`** (o un metodo di `LifestyleHours`): per ogni giorno, le fasce «A» della griglia in vigore quel giorno
-(settimana tipo o turno) × la loro durata = i minuti disponibili. Il vuoto è «non disponibile» (la regola del 30/09), quindi:
-- un giorno con fasce «A» ha quei minuti;
-- **un atleta che non ha compilato la griglia non ha limiti** (non «zero minuti ovunque»): il motore lo dice nella carta
-  («compila Stile di vita e orari per avere le proposte sugli orari»);
-- una seduta più lunga dei minuti del suo giorno si propone **dove ci sta**, o accorciata (`EASE` per tempo), mai sopra.
+La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni**, uno per riga del modello:
+
+- **per giorno**: i minuti per allenarsi (60–600, a passi di 30) **oppure** «Non mi alleno questo giorno»; i momenti della
+  giornata, **da uno a tutti** fra Mattino (6–10), Tarda mattinata (10–13), Primo pomeriggio (13–16), Pomeriggio (16–19) e
+  Sera (19–22); la disciplina preferita, facoltativa, fra quelle dell'app. Il server rifiuta minuti fuori scala, nessun
+  momento su un giorno con i minuti, una disciplina che non c'è;
+- **per settimana** (dal lunedì): la settimana tipo è l'ultima confermata; una settimana nuova parte **copiata** da quella
+  prima, e **non confermata vale come copiata**; «Conferma e riformula la settimana» la segna confermata e chiede la
+  riformulazione (§3.8, con la fase B2);
+- **la carta sulla home** la domenica e il lunedì, finché la settimana che viene non è confermata: «Come sarà la tua
+  settimana?» e «Imposta la settimana»;
+- **dalla griglia di prima**: la migrazione porta ogni atleta che l'ha compilata ai sette giorni (le fasce «A» di un giorno
+  fanno i minuti, al più 600, e i momenti dove cadono); un giorno senza fasce «A» è «Non mi alleno»;
+- **«Non mi alleno» e i giorni di `/planned`** («Come organizzi la settimana», i giorni in cui non ti alleni mai) dicono la
+  stessa cosa: una sola fonte, i sette giorni, e la pagina di `/planned` la legge.
 
 Lo usano tutte le strade che propongono una settimana: la carta del mattino **e la chat** (`proposeWeekRearrangement`), così
-le due non si contraddicono.
+le due non si contraddicono. **Un atleta che non ha mai impostato la settimana non ha limiti** (non «zero minuti ovunque»), e
+la carta della home glielo chiede; una seduta più lunga dei minuti del suo giorno si propone **dove ci sta**, o accorciata
+(`EASE` per tempo), mai sopra. `LifestyleHours` scrive per ogni coach i sette giorni invece delle fasce.
 
 ## 5. La carta del mattino e il ricalcolo all'apertura
 
@@ -183,10 +202,7 @@ Java legge poche righe per atleta, alla visita: niente lavoro notturno che cammi
 
 ## 6. Le domande aperte
 
-1. **Le fasce da un'ora o da due?** Oggi sono da due (12 al giorno). Due strade:
-   - **tenerle da due**: i minuti sono fasce × 120, nessuna migrazione;
-   - **passare a un'ora**: 24 fasce al giorno, una migrazione che raddoppia ogni carattere delle griglie salvate (una fascia
-     da due diventa due da una), la pagina `/orari` ridisegnata (24 righe: il giorno e la notte da rivedere) e il mock prima.
+1. ~~**Le fasce da un'ora o da due?**~~ Superata il 29/10: la griglia se ne va, e i minuti si scrivono per giorno (§4).
 2. **Quanto vuol dire «abbassare»**: il 20% in meno, come per un dolore moderato (§3.2), o un'altra percentuale per la
    stanchezza: da Davide.
 3. ~~**I numeri della condizione completa**~~ (§3.0): approvati da Luca il 29/10. Con l'HRV (fase E) entrerà anche lei.
@@ -199,7 +215,7 @@ prima del merge.
 
 | Fase | Cosa | Dipende da | Prove principali |
 |---|---|---|---|
-| **A** | I minuti per giorno dalla griglia (`DayAllowance`), usati dalla chat (`proposeWeekRearrangement`) | la risposta alla domanda 1 | un giorno con 2 fasce «A» = 240′; griglia vuota = nessun limite; una seduta da 90′ non va su un giorno da 60′ |
+| **A** | I sette giorni di «Stile di vita e orari» (§4): la migrazione dalla griglia, il foglio del giorno, la settimana copiata e confermata, la carta della domenica e del lunedì, `LifestyleHours` e la chat che rispetta i minuti | il mock, approvato | 90 minuti e sera = salvati; 30 minuti o nessun momento = rifiutati; la settimana nuova è la copia, e non confermata vale come copia; la griglia con 2 fasce «A» il martedì diventa 240′; una seduta da 90′ non va su un giorno da 60′; mai impostata = nessun limite |
 | **B0** | La condizione completa (`Condition`): carico, sonno, check-up, passi, macro di ieri, con il tetto e i dati mancanti neutri; l'anello, la «?» e i coach la leggono | niente: i numeri della §3.0 sono approvati | notte da 5 h 30′ → −10; fatica 5 → −10; ieri senza pasti → niente; tutto insieme non oltre −30; senza telefono né check-up = il carico di oggi |
 | **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, il dolore equivalente, le fasce del dolore che ci sono (`PainAdaptation.Band`), le azioni chiuse | A; domanda 2 per i numeri | quadricipiti ieri e condizione 34 → `SKIP` dello squat; ieri e 42 → `EASE`; ieri e 70 → `EASE`; l'altro ieri e 45 → `EASE`; l'altro ieri e 70 → niente; un dolore 6 segnalato vince su una stanchezza da 3; seduta scritta a mano mai toccata |
 | **B2** | La riconciliazione col piano (§3.8): le sedute chiave che cedono per ultime, il volume della settimana come obiettivo, le gare ferme, e i conflitti con il motivo e le soluzioni dall'elenco chiuso (ripianificare il blocco compreso) | B | 30 minuti in meno su una settimana con il lungo → il lungo si sposta, non salta; 42 km chiesti e tempo per 30 → conflitto con le quattro soluzioni; lo scarico prima di una gara mai usato per recuperare |
@@ -216,8 +232,8 @@ la riga della fase nella tabella qui sotto.
 
 | Fase | Stato |
 |---|---|
-| A — i minuti per giorno | da fare, dopo la domanda 1 |
-| B0 — la condizione completa | da fare, pronta: i numeri sono approvati |
+| B0 — la condizione completa | **fatta** il 29/10 (`Condition`, `docs/DECISIONI.md` 2026-10-29 (3)) |
+| A — i sette giorni degli orari | da fare, il mock è approvato |
 | B — il motore e le soglie | da fare |
 | B2 — la riconciliazione col piano | da fare |
 | C — la carta del mattino | da fare, mock prima |

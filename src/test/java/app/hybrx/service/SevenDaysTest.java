@@ -64,7 +64,7 @@ class SevenDaysTest {
         when(activities.trainingLoadOverLastDays(any(), anyInt())).thenReturn(0.0);
 
         dashboard = new DashboardService(activities, disciplines,
-                mock(app.hybrx.repository.PlannedSessionRepository.class), clock, mock(app.hybrx.repository.WeekProgressRepository.class));
+                mock(app.hybrx.repository.PlannedSessionRepository.class), clock, mock(app.hybrx.repository.WeekProgressRepository.class), NoCondition.provider());
     }
 
     /** A workout on a day, at a time of day, in Rome. */

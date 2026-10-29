@@ -131,7 +131,7 @@ class TheCheckUpOpensWithoutAScriptTest {
         when(checkIns.today(athlete)).thenReturn(Optional.empty());
         when(checkIns.history(any(), anyInt())).thenReturn(null);
         DailyCheckInController controller =
-                new DailyCheckInController(checkIns, users, mock(RateLimiter.class), 12);
+                new DailyCheckInController(checkIns, users, mock(RateLimiter.class), 12, org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         flash.accept(model);

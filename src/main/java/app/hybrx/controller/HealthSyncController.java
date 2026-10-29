@@ -39,11 +39,14 @@ public class HealthSyncController {
     private final HealthSleepService sleep;
     private final HealthConsentService consent;
     private final boolean enabled;
+    /** L'anello toglie la notte corta e i passi molto sopra il solito (29/10): arrivati, si ricalcola subito. */
+    private final app.hybrx.service.DashboardService dashboard;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
             HealthStepsService health, HealthWorkoutService workouts, HealthSleepService sleep,
             HealthConsentService consent,
-            @Value("${app.health.enabled:false}") boolean enabled) {
+            @Value("${app.health.enabled:false}") boolean enabled, app.hybrx.service.DashboardService dashboard) {
+        this.dashboard = dashboard;
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.health = health;
@@ -112,6 +115,7 @@ public class HealthSyncController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
         health.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.windows());
+        dashboard.invalidate(userId);
         // The same ticket may be retried after a lost response; the database upsert is idempotent.
         return ResponseEntity.ok(Map.of("received", upload.days().size()));
     }
@@ -129,6 +133,7 @@ public class HealthSyncController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
         sleep.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.sleepWindows());
+        dashboard.invalidate(userId);
         return ResponseEntity.ok(Map.of("received", upload.nights().size()));
     }
 

@@ -63,7 +63,7 @@ class TheWeekCountsTheCalendarTest {
                 new AthleteDiscipline(SportType.STRENGTH, null, 3));
         when(disciplines.findFor(ATHLETE)).thenReturn(obiettivi);
         when(disciplines.findForWeek(eq(ATHLETE), any())).thenReturn(obiettivi);
-        dashboard = new DashboardService(activities, disciplines, calendar, clock, weekProgress);
+        dashboard = new DashboardService(activities, disciplines, calendar, clock, weekProgress, NoCondition.provider());
     }
 
     private DashboardSummary.PlannedWeek settimana() {

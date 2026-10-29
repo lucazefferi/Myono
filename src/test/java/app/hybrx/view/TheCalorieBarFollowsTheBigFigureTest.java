@@ -143,7 +143,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         NutritionController controller = new NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, energy, current, mock(app.hybrx.service.DashboardCommentService.class),
                         mock(app.hybrx.service.DietPlanStore.class)), signedIn,
-                mock(PhotoUploadLimit.class), photos);
+                mock(PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         String view = controller.logMeal("pasta al pomodoro e pollo", null, null, "true", model,

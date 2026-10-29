@@ -28,7 +28,7 @@ class ReadinessFatigueTest {
     private static DashboardSummary withRecent(List<ActivitySummary> recent) {
         return new DashboardSummary(100, 1.0, List.of(),
                 recent, List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
     }
 
     private static ActivitySummary session(Duration ago, Double trainingLoad, Integer seconds) {
@@ -117,7 +117,7 @@ class ReadinessFatigueTest {
     void theWeeksCeilingStillApplies() {
         DashboardSummary overloaded = new DashboardSummary(200, 2.0, List.of(),
                 List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
 
         assertThat(overloaded.readiness()).isLessThan(100);
     }
@@ -127,7 +127,7 @@ class ReadinessFatigueTest {
     void nothingToSay() {
         DashboardSummary empty = new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
 
         assertThat(empty.readiness()).isNull();
     }
@@ -152,7 +152,7 @@ class ReadinessFatigueTest {
     void theNoteSaysTheWeek() {
         DashboardSummary summary = new DashboardSummary(160, 1.6, List.of(),
                 List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
 
         assertThat(summary.readinessLabel()).isEqualTo("caution");
         assertThat(summary.readinessParts().fatigue()).isZero();
@@ -172,7 +172,7 @@ class ReadinessFatigueTest {
             DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
                     List.of(session(Duration.ofHours(30 + hour), 100.0, 3600),
                             session(Duration.ofHours(54 + hour), 100.0, 3600)),
-                    List.of(), DashboardSummary.PlannedWeek.none());
+                    List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
             Integer now = summary.readiness();
             assertThat(now).as("ora %d", hour).isGreaterThan(10);
             if (before != null) {
@@ -188,7 +188,7 @@ class ReadinessFatigueTest {
     void justAfterASessionTheWeekWeighsInFull() {
         DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
                 List.of(session(Duration.ofHours(1), 100.0, 3600)), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
 
         assertThat(summary.readinessParts().ceiling()).isEqualTo(33);
     }
@@ -199,7 +199,7 @@ class ReadinessFatigueTest {
     void aDayOfRestHalvesTheExcess() {
         DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
                 List.of(session(Duration.ofHours(25), 100.0, 3600)), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
 
         assertThat(summary.readinessParts().ceiling()).as("100 - 67,5 / 2").isEqualTo(66);
     }
@@ -209,7 +209,7 @@ class ReadinessFatigueTest {
     @DisplayName("un'ora di riposo in più, nella stessa decina: il commento del coach non si riscrive")
     void theCoachIsNotRewrittenEveryHour() {
         DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
-                List.of(session(Duration.ofHours(30), 100.0, 3600)), List.of(), DashboardSummary.PlannedWeek.none());
+                List.of(session(Duration.ofHours(30), 100.0, 3600)), List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
         Instant now = Instant.now();
         int same = 0;
         int moved = 0;

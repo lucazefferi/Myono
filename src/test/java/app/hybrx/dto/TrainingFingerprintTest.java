@@ -39,7 +39,7 @@ class TrainingFingerprintTest {
     private static DashboardSummary summaryOf(List<ActivitySummary> recent) {
         return new DashboardSummary(80, 1.1, List.of(),
                 recent, List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
     }
 
     private final UUID gym = UUID.randomUUID();

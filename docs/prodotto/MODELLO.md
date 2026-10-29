@@ -661,6 +661,14 @@ tace. Prima diceva «non ho i dati sull'alimentazione», con il monitor pieno: a
 nessun numero. Solo il riepilogo: il commento a un esercizio o a un blocco non lo riceve. `docs/DECISIONI.md` 2026-10-29
 (1).
 
+**La condizione che i coach leggono è quella completa (29/10).** L'anello toglie al carico fino a 30 punti per il sonno, il
+check-up, i passi e i pasti di ieri (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
+(`AthletePortrait`) e il commento della home ricevono una riga sola, `Condition.forThePrompt`: quanto è stato tolto e per
+cosa («slept under 6 hours last night (-10)»), quello che oggi non si sapeva, e *«already inside the readiness score: do not
+subtract it again, and do not build a score of your own»*. Il commento della home ha anche la terza causa: quando il corpo
+toglie più della settimana e della fatica, non deve spiegare il numero con «troppe sedute». La regola della chat sul check-up
+non dice più che è fuori dal punteggio del server. `docs/DECISIONI.md` 2026-10-29 (3).
+
 **Cosa vede chi scrive un piano o una scheda (03/10).** Il ritratto completo (`AthletePortrait`, lo
 stesso per la settimana, il blocco e le schede): profilo e obiettivi, abitudini e note, infortuni
 aperti e guariti da meno di dodici settimane, date segnate, le ultime due settimane di sedute, otto

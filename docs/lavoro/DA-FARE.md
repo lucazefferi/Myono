@@ -2371,9 +2371,11 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   stesso giorno - fuori Intervals.icu e le notifiche; le soglie (la stanchezza di un distretto vale come un dolore, nelle fasce di oggi:
   allenato il giorno prima e condizione sotto il 35% → salta; nei due giorni prima e sotto il 50%, o il giorno prima e sopra il 50% →
   il 20% in meno; nei due giorni prima e sopra il 50% → niente); il ricalcolo
-  all'apertura dell'app; i minuti per giorno dalla griglia di «Stile di vita e orari»; la condizione che considera sempre anche sonno,
-  check-up, andamento dei passi e macro assunti (fase B0); la settimana che si riconcilia sempre con i piani a lungo termine, e
-  quando non può lo dice e propone soluzioni (fase B2). Le fasi dalla A alla E.
+  all'apertura dell'app; i minuti per giorno dai sette giorni di «Stile di vita e orari», che sostituiscono la griglia (mock
+  approvato: minuti, momenti a scelta multipla, disciplina facoltativa; la settimana copiata, e non confermata vale come copiata);
+  la condizione che considera sempre anche sonno, check-up, andamento dei passi e macro assunti (fase B0, **fatta il 29/10**); la
+  settimana che si riconcilia sempre con i piani a lungo termine, e quando non può lo dice e propone soluzioni (fase B2). Le fasi
+  dalla A alla E, e lo stato di ognuna nella §8 del piano.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
   `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per
   tornarci si parte da lì (`git checkout -b <ramo> origin/backup_pre_adattivita`); il ramo non si cancella finché la settimana

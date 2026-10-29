@@ -143,6 +143,17 @@ public class HealthStepsService {
     }
 
     /**
+     * I passi medi dei {@code days} giorni finiti ieri, per l'andamento della condizione ({@link Condition}): con il
+     * consenso per il coach, come le abitudini. Oggi non entra: è un giorno a metà.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<HealthStepsRepository.StepsAverage> averageForTheCondition(UUID userId, LocalDate today,
+            int days) {
+        return enabled ? repository.averageForTheCoach(userId, today.minusDays(days), today)
+                : java.util.Optional.empty();
+    }
+
+    /**
      * Le calorie di oggi come le ha sommate il telefono (20/10, V168), o vuoto: a pilota spento, o senza una lettura di oggi
      * che le porti. La bandiera si legge qui, come per i passi della home.
      */

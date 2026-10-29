@@ -48,7 +48,7 @@ class TheCheckUpIsThrottledTest {
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
         DailyCheckInService checkIns = mock(DailyCheckInService.class);
         DailyCheckInController controller =
-                new DailyCheckInController(checkIns, current, new RateLimiter(), 12);
+                new DailyCheckInController(checkIns, current, new RateLimiter(), 12, org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
 
         RedirectAttributesModelMap last = null;
         for (int save = 1; save <= 13; save++) {

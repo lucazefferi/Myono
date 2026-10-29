@@ -49,7 +49,7 @@ class TheLastSevenDaysAreSevenDaysTest {
         List<ActivitySummary> fiveOld = java.util.Collections.nCopies(5, mock(ActivitySummary.class));
         when(dashboard.summaryFor(athlete)).thenReturn(new DashboardSummary(0, null, List.of(),
                 fiveOld, List.of(),
-                DashboardSummary.PlannedWeek.none()));
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
 
         Map<String, Object> context = new CoachTools(activities, dashboard, mock(MemoryService.class),
                 mock(WorkoutSessionRepository.class), mock(AthleteClock.class))

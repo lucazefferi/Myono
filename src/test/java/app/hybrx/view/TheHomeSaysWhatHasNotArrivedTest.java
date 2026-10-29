@@ -33,7 +33,7 @@ class TheHomeSaysWhatHasNotArrivedTest {
         Map<String, Object> model = new HashMap<>();
         model.put("today", TODAY);
         model.put("summary", new DashboardSummary(0, 1.0, List.of(), List.of(Mockito.mock(ActivitySummary.class)), List.of(),
-                DashboardSummary.PlannedWeek.none()));
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
         model.put("energy", energy);
         model.put("checkInForm", new DailyCheckInForm());
         model.put("healthEnabled", true);

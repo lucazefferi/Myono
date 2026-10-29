@@ -189,7 +189,7 @@ public final class CoachPages {
         public CheckUp() {
             when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
             mvc = MockMvcBuilders.standaloneSetup(new DailyCheckInController(checkIns, BodyPages.signedIn(),
-                    new RateLimiter(), 12)).build();
+                    new RateLimiter(), 12, org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class))).build();
         }
 
         public BodyPages.Answer post(String path, String... fields) {

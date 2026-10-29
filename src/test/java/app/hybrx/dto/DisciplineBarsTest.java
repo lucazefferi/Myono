@@ -123,7 +123,7 @@ class DisciplineBarsTest {
 
     /** Only the weeks are populated: nothing else on the summary is under test here. */
     private static DashboardSummary summaryWith(List<DashboardSummary.WeeklyVolumePoint> weeks) {
-        return new DashboardSummary(0, null, weeks, List.of(), List.of(), null);
+        return new DashboardSummary(0, null, weeks, List.of(), List.of(), null, app.hybrx.dto.ConditionToday.none());
     }
 
     private static String read(Path path) throws IOException {

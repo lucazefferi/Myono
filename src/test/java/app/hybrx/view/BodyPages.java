@@ -249,7 +249,7 @@ public final class BodyPages {
             when(photos.from(any())).thenReturn(new app.hybrx.controller.PhotoIntake.Taken(List.of(), null));
             filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments, dietPlans);
             controller = new app.hybrx.controller.NutritionController(nutrition, users, filler, signedIn(),
-                    mock(app.hybrx.controller.PhotoUploadLimit.class), photos);
+                    mock(app.hybrx.controller.PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 

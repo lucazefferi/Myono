@@ -809,7 +809,8 @@ public class CoachPrompt {
      *
      * <p>Direction is named on every scale because a bare 5 means the opposite for motivation and
      * fatigue. No composite score is invented: these are five self-reports, not a validated
-     * physiological index, and the load-derived readiness calculation keeps its own meaning.
+     * physiological index. The server's readiness score counts three of them with fixed points ({@link Condition}, dal
+     * 29/10), and that is the only composite: the model is told not to make one of its own.
      */
     public String dailyCheckIn(DailyCheckInView checkIn) {
         if (checkIn == null) {

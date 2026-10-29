@@ -123,7 +123,7 @@ class TheHomeRendersWholeTest {
         when(athlete.now()).thenReturn(now);
         when(athlete.profile()).thenReturn(Optional.empty());
         when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
-                List.of(), List.of(), DashboardSummary.PlannedWeek.none()));
+                List.of(), List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
         when(dailyEnergy.today(any(), any())).thenReturn(new DailyEnergy(0, false));
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new NextWorkout(List.of(), false, null, false));
         LocalDate monday = SATURDAY.minusDays(5);
@@ -276,7 +276,7 @@ class TheHomeRendersWholeTest {
                 .mapToObj(day -> new DashboardSummary.DayPoint(SATURDAY.minusDays(6 - day), 0, List.of()))
                 .toList();
         when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(120, 1.0, List.of(),
-                List.of(run), week, DashboardSummary.PlannedWeek.none()));
+                List.of(run), week, DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
 
         String main = home();
 
@@ -373,7 +373,7 @@ class TheHomeRendersWholeTest {
     private app.hybrx.controller.NutritionController foodCard() {
         return new app.hybrx.controller.NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), currentUser,
-                mock(app.hybrx.controller.PhotoUploadLimit.class), new app.hybrx.controller.PhotoIntake());
+                mock(app.hybrx.controller.PhotoUploadLimit.class), new app.hybrx.controller.PhotoIntake(), org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
     }
 
     private String home() throws Exception {

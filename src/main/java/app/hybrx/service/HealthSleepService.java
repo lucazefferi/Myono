@@ -90,6 +90,16 @@ public class HealthSleepService {
     }
 
     /**
+     * La notte che finisce oggi (il giorno del risveglio), per la condizione ({@link Condition}): solo con il consenso per
+     * il coach, come le abitudini, perché il numero dell'anello arriva nel prompt. Vuota a pilota spento o senza la notte.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Integer> nightForTheCondition(UUID userId, LocalDate today) {
+        return enabled ? repository.averageForTheCoach(userId, today, today.plusDays(1)).map(SleepAverage::minutes)
+                : java.util.Optional.empty();
+    }
+
+    /**
      * Drops the nights older than {@link HealthStepsService#KEPT_FOR}, the same twelve months as the
      * steps, in slices and whether or not the pilot is on. Five minutes after the steps, so the two
      * never share a moment of the night.

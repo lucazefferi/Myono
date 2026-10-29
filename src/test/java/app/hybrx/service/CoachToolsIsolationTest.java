@@ -66,7 +66,7 @@ class CoachToolsIsolationTest {
         when(dashboard.summaryFor(any()))
                 .thenReturn(new DashboardSummary(0, null, List.of(),
                         List.of(), List.of(),
-                        DashboardSummary.PlannedWeek.none()));
+                        DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
         when(workoutSessions.findByUserIdAndSportOrderByStartedAtDesc(any(), any(), any()))
                 .thenReturn(List.of());
     }

@@ -340,7 +340,7 @@ class CoachPromptTest {
     void saysWhenThereIsNothing() {
         String block = prompt.recentTraining(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none()), NOW, java.util.List.of(), null);
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()), NOW, java.util.List.of(), null);
 
         assertThat(block).contains("Nothing imported yet");
         assertThat(prompt.recentTraining(null, NOW, java.util.List.of(), null)).contains("Nothing imported yet");
@@ -407,7 +407,7 @@ class CoachPromptTest {
     private static DashboardSummary summaryWith(ActivitySummary... rows) {
         return new DashboardSummary(300, 1.07, List.of(),
                 List.of(rows), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
     }
 
     private static ActivitySummary run(String startedAt, double metres, int seconds,

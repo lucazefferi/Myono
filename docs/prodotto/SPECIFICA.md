@@ -496,14 +496,24 @@ informativo senza vendor lock-in.
 ### RF-09 — Dashboard
 
 - Contenuto, dall'alto: la data e il saluto; la condizione fisica (un anello dal carico degli
-  ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up e, accanto nella stessa carta, i
+  ultimi 7 e 28 giorni, rapporto acuto:cronico, meno sonno, check-up, passi e pasti di ieri [v4.299]) con il check-up e, accanto nella stessa carta, i
   numeri di cui è fatto (la settimana contro il solito o il piano con la sua barra, le calorie
   bruciate in allenamento - o in tutto il giorno, con il telefono collegato [v4.241] -, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
   lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta (dentro «Attività
   recenti», con le gare e i test finiti e il loro risultato [v4.92]); la porta dell'alimentazione; i
   sette giorni; le note. [v4.33]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
-  cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
+  cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
+  ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].
+
+> **[v4.299] (2026-10-29)** **La condizione fisica non è più il carico da solo**: al carico (la settimana meno la fatica dei
+> tre giorni) toglie fino a 30 punti per una notte sotto le 7, 6 o 5 ore (−5, −10, −15; senza il telefono il sonno del
+> check-up, 2 o 1 su 5), la fatica del check-up (4 o 5, −5 o −10), l'indolenzimento da 4 (−5), tre giorni di passi oltre il
+> 150% del solito e sopra i 15.000 (−5) e i pasti di ieri sotto l'obiettivo (calorie e proteine sotto il 70%, carboidrati
+> sotto il 60% dopo un giorno di allenamento, −5 l'uno), mai sotto 10. Un dato che manca non toglie niente; la «?» dice cosa
+> toglie oggi e cosa manca, e la frase sotto l'anello nomina il corpo quando è lui a tenerlo giù. Sostituisce «un anello dal
+> carico» da solo. Sonno e passi solo con il consenso che li manda al coach. `docs/DECISIONI.md`, 2026-10-29 (3);
+> `docs/lavoro/SETTIMANA-ADATTIVA.md` §3.0.
 
 > **[v4.198] (2026-10-11)** **La condizione fisica risale ora per ora col riposo**: quello che la settimana ha sopra il 130%
 > si dimezza ogni 24 ore dalla fine dell'ultima seduta, in modo continuo, invece di pesare intero fino a lunedì. La fatica dei

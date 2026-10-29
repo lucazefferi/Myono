@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -72,9 +73,17 @@ public class DashboardService {
     /** I giorni allenati per sport, normalizzati e uniti: per contare quello fatto fuori calendario. */
     private final app.hybrx.repository.WeekProgressRepository weekProgress;
 
+    /**
+     * Il sonno, il check-up, i passi e i pasti di ieri, che l'anello sottrae dal 29/10. Un fornitore e non la classe: i
+     * pasti chiedono il profilo a {@code UserService}, che svuota questa cache - un cerchio fra bean, e senza il fornitore
+     * l'applicazione non parte ({@code src/main/java/CLAUDE.md}).
+     */
+    private final ObjectProvider<Condition> condition;
+
     public DashboardService(ActivityQueryRepository activities,
             UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock,
-            app.hybrx.repository.WeekProgressRepository weekProgress) {
+            app.hybrx.repository.WeekProgressRepository weekProgress, ObjectProvider<Condition> condition) {
+        this.condition = condition;
         this.activities = activities;
         this.weekProgress = weekProgress;
         this.disciplines = disciplines;
@@ -151,8 +160,11 @@ public class DashboardService {
 
         var recent = activities.findNewest(userId, ActivityFilter.none(), RECENT_ACTIVITIES);
 
-        return new DashboardSummary(acute, ratio, volumes, recent,
-                lastSevenDays(userId, weekZone, coloursFor(declared)), plannedWeek(userId));
+        List<DashboardSummary.DayPoint> days = lastSevenDays(userId, weekZone, coloursFor(declared));
+        // Ieri e' il penultimo dei sette: i carboidrati sotto contano solo dopo un giorno con allenamento.
+        boolean trainedYesterday = days.size() >= 2 && !days.get(days.size() - 2).isRest();
+        return new DashboardSummary(acute, ratio, volumes, recent, days, plannedWeek(userId),
+                condition.getObject().today(userId, trainedYesterday));
     }
 
     /**
@@ -444,7 +456,9 @@ public class DashboardService {
      * Drops an athlete's cached figures.
      *
      * <p>Called when their data changes - a completed import, a deleted activity - so the next
-     * page load recomputes instead of showing numbers that no longer match the database.
+     * page load recomputes instead of showing numbers that no longer match the database. Dal 29/10 anche un check-up, la
+     * notte e i passi dal telefono e un pasto: l'anello li sottrae ({@link Condition}), e senza l'anello restava fermo
+     * fino a quindici minuti dopo il check-up appena salvato.
      */
     @CacheEvict(value = "dashboardSummary", key = "#userId")
     public void invalidate(UUID userId) {

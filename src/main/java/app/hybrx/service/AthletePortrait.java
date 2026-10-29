@@ -247,7 +247,8 @@ public class AthletePortrait {
         }
         Integer readiness = summary.readiness();
         if (readiness != null) {
-            text.append("READINESS (0-100, computed by the server): ").append(readiness).append('\n');
+            text.append("READINESS (0-100, computed by the server): ").append(readiness).append('\n')
+                    .append(Condition.forThePrompt(summary.condition()));
         }
     }
 

@@ -29,6 +29,8 @@ public class DailyCheckInController {
     private final CurrentUserProvider currentUser;
     private final RateLimiter rateLimiter;
     private final long checkInsPerHour;
+    /** L'anello toglie la fatica e il sonno del check-up (29/10): salvato uno, si ricalcola subito. */
+    private final app.hybrx.service.DashboardService dashboard;
 
     /**
      * @param checkInsPerHour how many check-ups one athlete may post in an hour. The audit of
@@ -41,7 +43,9 @@ public class DailyCheckInController {
             DailyCheckInService checkIns,
             CurrentUserProvider currentUser,
             RateLimiter rateLimiter,
-            @Value("${app.ratelimit.check-ins-per-hour:12}") long checkInsPerHour) {
+            @Value("${app.ratelimit.check-ins-per-hour:12}") long checkInsPerHour,
+            app.hybrx.service.DashboardService dashboard) {
+        this.dashboard = dashboard;
         this.checkIns = checkIns;
         this.currentUser = currentUser;
         this.rateLimiter = rateLimiter;
@@ -136,6 +140,7 @@ public class DailyCheckInController {
 
         try {
             checkIns.saveToday(userId, form);
+            dashboard.invalidate(userId);
             redirect.addFlashAttribute("checkUpSaved", true);
         } catch (IllegalArgumentException invalid) {
             // Fail closed for tampered values without reflecting the submitted value into a log.

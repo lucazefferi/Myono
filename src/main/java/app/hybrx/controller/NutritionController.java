@@ -84,11 +84,17 @@ public class NutritionController {
     private final UserService users;
     private final NutritionCardModel cardModel;
     private final CurrentUserProvider currentUser;
+    /**
+     * L'anello toglie i pasti di ieri sotto l'obiettivo (29/10): un pasto, una correzione, una riga tolta o un obiettivo
+     * cambiato lo ricalcolano subito, anche quando cambiano oggi, perché fra mezzanotte e le 04:00 oggi è ancora ieri.
+     */
+    private final app.hybrx.service.DashboardService dashboard;
 
     public NutritionController(NutritionService nutrition, UserService users,
             NutritionCardModel cardModel, CurrentUserProvider currentUser,
             PhotoUploadLimit photoLimit,
-            PhotoIntake intake) {
+            PhotoIntake intake, app.hybrx.service.DashboardService dashboard) {
+        this.dashboard = dashboard;
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.nutrition = nutrition;
@@ -129,6 +135,7 @@ public class NutritionController {
             return answer.with(taken.errorKey());
         }
         MealLogged logged = nutrition.log(userId, meal, taken.images());
+        dashboard.invalidate(userId);
         return answer.with(logged.errorKey());
     }
 
@@ -150,6 +157,7 @@ public class NutritionController {
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         String errorKey = users.updateMacroTargets(currentUser.get().id(), form);
+        dashboard.invalidate(currentUser.get().id());
         return new Answer(TARGETS, fromTheHome(back), false, Map.of("macroTyped", form), htmx, model, redirect,
                 response).with(errorKey);
     }
@@ -162,6 +170,7 @@ public class NutritionController {
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         nutrition.delete(currentUser.get().id(), entryId);
+        dashboard.invalidate(currentUser.get().id());
         return new Answer(null, fromTheHome(back), false, Map.of(), htmx, model, redirect, response)
                 .with(null);
     }
@@ -185,6 +194,7 @@ public class NutritionController {
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
 
         MealLogged corrected = nutrition.correct(currentUser.get().id(), entryId, form);
+        dashboard.invalidate(currentUser.get().id());
         return new Answer(FIX + entryId, fromTheHome(back), false,
                 java.util.Collections.singletonMap("fixTyped", cut(form.getDescription())),
                 htmx, model, redirect, response).with(corrected.errorKey());

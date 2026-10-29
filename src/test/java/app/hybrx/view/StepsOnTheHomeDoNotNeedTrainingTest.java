@@ -131,7 +131,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("today", LocalDate.of(2026, 9, 28));
             context.setVariable("summary", new DashboardSummary(0, null, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
-                    List.of(), DashboardSummary.PlannedWeek.none()));
+                    List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
             context.setVariable("energy", new DailyEnergy(232, false, 353));
         });
         assertThat(trained).contains("class=\"kcal-ring\"").contains(">353<").contains(">232<")
@@ -156,7 +156,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("today", LocalDate.of(2026, 9, 28));
             context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
-                    List.of(), DashboardSummary.PlannedWeek.none()));
+                    List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
             context.setVariable("energy", new DailyEnergy(232, false, 353));
         });
         assertThat(both).contains("tile-week").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
@@ -179,7 +179,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         String empty = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 10, 25));
             context.setVariable("summary", new DashboardSummary(0, null, List.of(), List.of(), List.of(),
-                    DashboardSummary.PlannedWeek.none()));
+                    DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
             context.setVariable("energy", new DailyEnergy(0, false));
             context.setVariable("healthEnabled", true);
             context.setVariable("healthConsent", noConsent);
@@ -196,7 +196,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         String waiting = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 10, 25));
             context.setVariable("summary", new DashboardSummary(0, null, List.of(), List.of(), List.of(),
-                    DashboardSummary.PlannedWeek.none()));
+                    DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
             context.setVariable("energy", new DailyEnergy(0, false));
             context.setVariable("healthEnabled", true);
             context.setVariable("healthConsent", given);
@@ -229,7 +229,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                     DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12);
             context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)), List.of(),
-                    new DashboardSummary.PlannedWeek(List.of(lead, km))));
+                    new DashboardSummary.PlannedWeek(List.of(lead, km)), app.hybrx.dto.ConditionToday.none()));
             context.setVariable("energy", new DailyEnergy(232, false, 353));
             context.setVariable("todaySteps", new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 8432));
             context.setVariable("lastNight", new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 425));
@@ -260,7 +260,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("todaySteps", steps);
             context.setVariable("today", LocalDate.of(2026, 9, 21));
             context.setVariable("summary", new DashboardSummary(0, null, List.of(), recent,
-                    List.of(), DashboardSummary.PlannedWeek.none()));
+                    List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
             context.setVariable("energy", new DailyEnergy(0, false));
         });
     }

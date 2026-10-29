@@ -451,6 +451,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (7) — Le medie portano al loro grafico, le caselle della home che si toccano battono, e numeri e curve crescono ogni volta
 - 2026-10-26 (12) — Dolori e infortuni in una lista sola, con l'etichetta, e «Cosa vuoi segnare?» dal basso
 - 2026-10-26 (13) — Sotto «Bruciate oggi» niente «Collega un account»: con Apple Salute la frase non c'è, senza porta ai consensi
+- 2026-10-29 (3) — La condizione fisica considera sempre sonno, check-up, passi e pasti di ieri: fino a 30 punti tolti al carico, e la «?» dice quali
 
 ### Interfaccia e marchio
 
@@ -38398,3 +38399,51 @@ Verificato nel browser a 390 e 360 su home, scheda, obiettivi, cibo e allenament
 home i pannelli delle settimane accanto, come prima; in «Allenamenti» la fila dei chip che scorre). Prove spostate sui
 valori nuovi: sedici file, che fissavano il numero di prima; nessuna regola che dicono e' cambiata (i bersagli da 44 restano
 44).
+
+## 2026-10-29 (3) — La condizione fisica considera sempre sonno, check-up, passi e pasti di ieri: fino a 30 punti tolti al carico, e la «?» dice quali
+
+Luca, 29/10: *«Condizione deve sempre considerare anche sonno, check-up, trend passi e macro assunti»*. È la fase B0 della
+settimana adattiva (`docs/lavoro/SETTIMANA-ADATTIVA.md` §3.0): le soglie della settimana leggono la condizione, e devono
+leggere quella vera. I numeri li ha proposti Claude e li ha approvati Luca lo stesso giorno (*«Numeri condizione vanno bene
+per ora»*); Davide li può rivedere, e stanno in un posto solo (`ConditionToday.Reason`).
+
+**Prima.** L'anello era il carico da solo: la settimana contro il solito (o il piano) e la fatica degli ultimi tre giorni. Una
+notte da cinque ore, un check-up con la fatica a 5 o un giorno quasi senza mangiare non lo muovevano di un punto, e il javadoc
+lo diceva: *«a real readiness score would need sleep…»*.
+
+**Adesso.** Il carico resta la base, e `Condition` gli toglie:
+
+| Fonte | Quando | Quanto |
+|---|---|---|
+| sonno della notte, dal telefono | sotto le 7, 6, 5 ore | −5, −10, −15 |
+| … senza il telefono, il sonno del check-up | 2 su 5, 1 su 5 | −5, −10 |
+| check-up (l'ultimo entro 48 ore): fatica | 4, 5 | −5, −10 |
+| check-up: indolenzimento | 4 o 5 | −5 |
+| passi: media dei tre giorni finiti ieri contro i ventotto | oltre il 150% e sopra i 15.000 | −5 |
+| pasti di ieri contro gli obiettivi di oggi, solo se ieri c'è un pasto | calorie, proteine sotto il 70%; carboidrati sotto il 60% dopo un giorno di allenamento | −5 l'uno |
+
+Tutto insieme al più −30, e mai sotto 10. **Un dato che manca non toglie niente**: niente telefono, niente check-up, ieri
+senza pasti (non registrare non è non mangiare). Senza storia di allenamento l'anello resta «Dati assenti», come prima: senza
+la base non c'è niente da cui togliere.
+
+- **Il numero è uno**: lo sottrae `DashboardSummary.readiness()`, quindi l'anello, la parola, la frase sotto, l'impronta del
+  commento della home (a decine) e i coach dicono la stessa cifra. **La «?» dice cosa toglie oggi e cosa manca** («Oggi toglie:
+  sonno sotto le 6 ore (−10). Non ho: il check-up.»), e **la frase sotto l'anello ha una terza causa**, il corpo, quando toglie
+  più della settimana e della fatica (`body.*`, quattro frasi).
+- **I coach leggono il conto**: una riga sola (`Condition.forThePrompt`) nel ritratto dell'atleta e nel commento della home,
+  con cosa è stato tolto, cosa non si sapeva, e *«already inside the readiness score: do not subtract it again»*. Il prompt
+  della chat non dice più che il check-up è fuori dal punteggio del server.
+- **Sonno e passi con il consenso per il coach**, come le abitudini: il numero arriva nel prompt, e fatto con il sonno non deve
+  portarcelo dove il consenso non c'è.
+- **La cache**: il riepilogo della home sta in cache 15 minuti, e l'anello restava fermo dopo un check-up appena salvato.
+  Ora la svuotano anche il check-up, la notte e i passi dal telefono, un pasto, la sua correzione, una riga tolta e gli
+  obiettivi dei pasti (nei loro controller, dove la scrittura c'è). La condizione entra nel riepilogo da un `ObjectProvider`:
+  i pasti chiedono il profilo a `UserService`, che svuota la cache della home, e senza il fornitore era un cerchio fra bean.
+
+**Cosa resta fuori, apposta.** La motivazione del check-up: non è un dato del corpo, e abbassare la condizione a chi è svogliato
+gli toglierebbe allenamento per la ragione sbagliata. La frequenza a riposo e l'HRV: il telefono non li legge ancora (fase E).
+Lo stress del check-up: non era nella tabella approvata.
+
+Prove: `TheConditionSeesWhatTheLoadCannotTest` (le righe della fase B0: la notte da 5 h 30′, la fatica, i passi, ieri senza pasti,
+il tetto, niente dati = il carico, l'anello che sottrae e la frase che nomina il corpo, la riga dei coach), vista rossa
+sull'anello senza la sottrazione; `TheConditionSaysWhatItTakesTest` (la «?» resa), vista rossa sul template di prima.

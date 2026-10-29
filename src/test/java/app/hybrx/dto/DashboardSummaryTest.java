@@ -38,7 +38,7 @@ class DashboardSummaryTest {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, ratio, List.of(),
                 List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none());
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
     }
 
     @Test
@@ -134,7 +134,7 @@ class DashboardSummaryTest {
                 List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(List.of(
                         new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
-                                DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, planned))));
+                                DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, planned))), app.hybrx.dto.ConditionToday.none());
     }
 
     /**
@@ -233,7 +233,7 @@ class DashboardSummaryTest {
                         .toList();
         DashboardSummary crowded = new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(),
-                new DashboardSummary.PlannedWeek(everyDiscipline));
+                new DashboardSummary.PlannedWeek(everyDiscipline), app.hybrx.dto.ConditionToday.none());
 
         assertThat(crowded.factsFingerprint().length())
                 .as("dashboard_comments.facts_fingerprint is varchar(64)")

@@ -122,6 +122,24 @@ public class NutritionService {
     }
 
     /**
+     * Ieri, il giorno del cibo prima di oggi, con gli obiettivi di oggi: per la condizione ({@link Condition}), che toglie
+     * qualcosa a chi ieri è rimasto sotto. Gli obiettivi di oggi e non quelli di allora, come dice {@link #recentDays}:
+     * sono quelli che l'atleta vede sulla carta, e un confronto con un obiettivo che non vede non lo può controllare.
+     */
+    @Transactional(readOnly = true)
+    public NutritionDay yesterday(UUID userId) {
+        var profile = users.getProfile(userId);
+        var own = users.getMacroTargets(userId);
+        var targetsNow = targets.forAthlete(profile, goals.findFor(userId), own);
+        LocalDate day = clock.dayOfEating(profile).minusDays(1);
+        List<NutritionDay.Entry> rows = entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
+                .map(NutritionService::toEntry)
+                .toList();
+        return new NutritionDay(day, rows, new NutritionDay.Targets(targetsNow.kcal(), targetsNow.carbsG(),
+                targetsNow.proteinG(), targetsNow.fatG(), own.hasAny(), targetsNow.apart()));
+    }
+
+    /**
      * The food card's two readings: the day with its targets, and the estimate alone that the edit form shows as each
      * placeholder. One transaction, so the account and the goals are read once: the card asked {@link #today} and the
      * estimate separately, and the goals were read twice for one card (23/10, the home's query count).
