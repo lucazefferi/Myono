@@ -20,6 +20,9 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
   E il dolore vero, segnalato, resta con le sue fasce di oggi: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto nei
   primi tre giorni. Le due versioni di prima (saltare con un distretto di ieri e la condizione sotto il 40%; poi con la
   condizione sotto il 35% da sola o un dolore sopra il 4) non valgono più.
+- **La condizione considera sempre anche sonno, check-up, andamento dei passi e macro assunti** (Luca, 29/10: *«Condizione
+  deve sempre considerare anche sonno, check-up, trend passi e macro assunti»*). Sempre: è il numero dell'anello sulla home,
+  quello che leggono i coach e quello delle soglie qui sotto. Come, nella §3.0.
 - **Il ricalcolo all'apertura dell'app**, non di notte.
 - **I minuti per giorno vengono da «Stile di vita e orari»**: le fasce «allenamento» della griglia. Le fasce oggi sono da
   **due ore** (12 al giorno, V126), non da una: da confermare con Luca (§6).
@@ -42,6 +45,34 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 
 Una classe nuova, **`WeekAdaptation`**: una responsabilità che nessuna classe ha, «guardare la settimana ogni mattina e dire
 cosa cambierebbe». Chiama le classi che ci sono, non le ricopia.
+
+**3.0 La condizione completa** (fase B0, prima del motore: le soglie della §3.2 la leggono). Oggi l'anello è solo il carico
+(`DashboardSummary.readiness`: il rapporto acuto/cronico come tetto, il riposo che lo rialza ora per ora, la fatica degli ultimi
+tre giorni che lo abbassa). Resta la base, e Java gli toglie dei punti per quello che il carico non vede. **I numeri sono una
+proposta di Claude, da approvare** (Luca, poi Davide):
+
+| Fonte | Quando toglie | Quanto |
+|---|---|---|
+| **Sonno** della notte, dal telefono (`HealthSleepService`) | sotto le 7 ore / sotto le 6 / sotto le 5 | −5 / −10 / −15 |
+| … senza il telefono, la **qualità del sonno** del check-up | 2 su 5 / 1 su 5 | −5 / −10 |
+| **Check-up** (l'ultimo, entro 48 ore): fatica | 4 su 5 / 5 su 5 | −5 / −10 |
+| Check-up: indolenzimento generale (le zone vanno nel dolore equivalente, §3.2) | 4 o 5 su 5 | −5 |
+| **Andamento dei passi**: media degli ultimi 3 giorni contro quella dei 28 | oltre il 150% e sopra 15.000 al giorno (carico che l'allenamento non registra) | −5 |
+| **Macro assunti ieri** (giorno del cibo, solo se ieri c'è almeno un pasto) | calorie sotto il 70% dell'obiettivo | −5 |
+| | carboidrati sotto il 60%, in un giorno con allenamento | −5 |
+| | proteine sotto il 70% | −5 |
+
+- **Tetto delle sottrazioni: −30**, e il numero non scende mai sotto 10, come oggi.
+- **Un dato che manca non toglie niente**: niente telefono, niente check-up, un giorno di pasti non registrato. La «?» della
+  condizione dice da cosa è fatta oggi e cosa manca, invece di nasconderlo.
+- **La motivazione del check-up non entra**: non è un dato del corpo, e abbassare la condizione a chi è svogliato gli toglierebbe
+  allenamento per la ragione sbagliata.
+- **Dove**: una classe sola che compone il numero (`Condition`), che usano l'anello, i coach e la settimana adattiva; i pezzi
+  li leggono le classi che ci sono (`HealthSleepService`, `HealthStepsService`, `DailyCheckInService`, `NutritionService`), poche
+  letture per visita. **Il numero è uno**: l'anello, la «?» e il prompt dicono la stessa cifra.
+- **Cosa cambia per chi la guarda**: la condizione si muove anche nei giorni senza allenamento (una notte corta, un giorno di
+  pasti sotto), e la «?» dice perché. Il javadoc di `DashboardSummary.readiness` («a real readiness score would need sleep…»)
+  si corregge nello stesso commit.
 
 **3.1 I distretti lavorati di recente.** Per ogni giorno degli ultimi due, le zone caricate da quello che **è stato fatto**:
 allenamenti registrati (lo sport → `PainAdaptation.loadedBy(sport)`), sedute di palestra fatte (gli esercizi → zone del
@@ -132,8 +163,8 @@ Java legge poche righe per atleta, alla visita: niente lavoro notturno che cammi
      da due diventa due da una), la pagina `/orari` ridisegnata (24 righe: il giorno e la notte da rivedere) e il mock prima.
 2. **Quanto vuol dire «abbassare»**: il 20% in meno, come per un dolore moderato (§3.2), o un'altra percentuale per la
    stanchezza: da Davide.
-3. **«Condizione»**: è il numero dell'anello, che oggi viene solo dal carico. Va bene così, o deve entrarci anche il check-up
-   (sonno, fatica)? Con l'HRV (fase E) potrebbe entrarci anche lei.
+3. **I numeri della condizione completa** (§3.0): deciso il 29/10 che sonno, check-up, passi e macro entrano sempre; i punti
+   tolti da ognuno sono una proposta. Con l'HRV (fase E) entrerà anche lei.
 4. **Le reazioni per gara** (fase D): la tabella della §3.3 da Davide.
 
 ## 7. Le fasi, in ordine
@@ -144,6 +175,7 @@ prima del merge.
 | Fase | Cosa | Dipende da | Prove principali |
 |---|---|---|---|
 | **A** | I minuti per giorno dalla griglia (`DayAllowance`), usati dalla chat (`proposeWeekRearrangement`) | la risposta alla domanda 1 | un giorno con 2 fasce «A» = 240′; griglia vuota = nessun limite; una seduta da 90′ non va su un giorno da 60′ |
+| **B0** | La condizione completa (`Condition`): carico, sonno, check-up, passi, macro di ieri, con il tetto e i dati mancanti neutri; l'anello, la «?» e i coach la leggono | i numeri della §3.0 approvati | notte da 5 h 30′ → −10; fatica 5 → −10; ieri senza pasti → niente; tutto insieme non oltre −30; senza telefono né check-up = il carico di oggi |
 | **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, il dolore equivalente, le fasce del dolore che ci sono (`PainAdaptation.Band`), le azioni chiuse | A; domanda 2 per i numeri | quadricipiti ieri e condizione 34 → `SKIP` dello squat; ieri e 42 → `EASE`; ieri e 70 → `EASE`; l'altro ieri e 45 → `EASE`; l'altro ieri e 70 → niente; un dolore 6 segnalato vince su una stanchezza da 3; seduta scritta a mano mai toccata |
 | **C** | La tabella `week_adaptations` (V180), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
 | **D** | Le reazioni per gara (§3.3) | C; la tabella di Davide | il lungo di maratona saltato → due medi; la palestra in Hyrox → meno corsa |
@@ -159,6 +191,7 @@ la riga della fase nella tabella qui sotto.
 | Fase | Stato |
 |---|---|
 | A — i minuti per giorno | da fare, dopo la domanda 1 |
+| B0 — la condizione completa | da fare, dopo i numeri della §3.0 |
 | B — il motore e le soglie | da fare |
 | C — la carta del mattino | da fare, mock prima |
 | D — le reazioni per gara | da fare, aspetta Davide |
