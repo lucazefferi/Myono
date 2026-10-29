@@ -189,7 +189,17 @@ lavoro notturno che pulisce (`src/main/resources/db/CLAUDE.md`). Una riga per at
 
 **5.3 La carta sulla home**, sotto la condizione, solo quando c'è una proposta: cosa cambia, seduta per seduta («Giovedì: le
 ripetute diventano 30' di lento — polpacci lavorati ieri, condizione 52»), il perché in due righe scritte dal modello, e due
-comandi: **«Approva»** e **«Lascia com'è»**. «Approva» applica i passi con `WeekRearrangementService.apply`: tutti o nessuno,
+comandi: **«Approva»** e **«Lascia com'è»**.
+
+**Il perché si dice a parole, mai con la regola** (Luca, 29/10, sul primo mock: *«Elimina qualsiasi riferimento a "vale come
+un dolore moderato ecc", deve spiegare a parole perché ma in modo colloquiale o tecnico, non logico. Spiegare se ha preso in
+considerazione carico, sonno, dolori, condizione ecc»*). Il dolore equivalente e le fasce restano dentro Java: sulla carta
+non compaiono né «vale come un dolore», né una soglia, né un «sotto il 50». Il perché lo dice come un allenatore («ieri lo
+squat ha caricato le gambe e stanotte hai dormito poco: oggi i quadricipiti non sono ancora freschi»), o in termini tecnici,
+e sotto c'è **«Cosa ho guardato»**: una riga per fonte - carico (cosa è stato fatto ieri e l'altro ieri, e quali zone),
+sonno, condizione, check-up, dolori, pasti di ieri, passi - con un pallino che dice se ha pesato (arancione), se era in
+ordine (accento) o se mancava (grigio, «non ancora fatto oggi»). Le righe le scrive Java dai fatti; il paragrafo del perché
+il modello, dagli stessi fatti, con la frase fissa di Java se il modello non risponde. «Approva» applica i passi con `WeekRearrangementService.apply`: tutti o nessuno,
 ricontrollati sullo stato visto. Se nel frattempo la settimana è cambiata, la proposta è `STALE` e si ricalcola. Mock prima
 (la regola delle interfacce nuove).
 
