@@ -2367,6 +2367,10 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
 - **Cambiato rispetto al documento**: il testo libero **propone**, non azzera da solo. Decide Java, il modello racconta, e nel
   calendario niente cambia senza il tocco dell'atleta.
 - **Aspetta**: le soglie di Davide (sonno, HRV, stress: quanto carico togliere); Luca su ogni notte o all'apertura dell'app.
+- **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
+  `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per
+  tornarci si parte da lì (`git checkout -b <ramo> origin/backup_pre_adattivita`); il ramo non si cancella finché la settimana
+  adattiva non è in produzione e provata.
 
 ## 27. L'impronta del contenuto anche per le immagini
 
