@@ -131,7 +131,7 @@ class DeletingTheAccountForgetsEverythingTest {
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class), mock(MemoryService.class), mock(CoachClient.class),
                 mock(ChatCompactionService.class), mock(AthleteLanguage.class),
                 mock(HabitSentences.class), mock(AiMetrics.class), mock(TrainingHistoryService.class),
-                mock(AthleteClock.class), mock(app.hybrx.repository.AiCallRepository.class), devices, 30);
+                mock(AthleteClock.class), mock(app.hybrx.repository.AiCallRepository.class), devices, mock(app.hybrx.repository.MorningCheckRepository.class), 30);
 
         Instant before = Instant.now();
         jobs.purgeStaleRememberedDevices();

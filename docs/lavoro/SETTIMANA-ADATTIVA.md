@@ -118,6 +118,10 @@ vero: la seduta di cui si parla è quella dopo l'allenamento.
 
 **3.4 La finestra**: da oggi alla fine della settimana, e la settimana dopo solo di domenica (come la chat oggi,
 `TrainingWeek.lastDayTheCoachChanges`).
+> **Fatto diversamente (29/10, fase B)**: la regola della §3.2 guarda **solo le sedute di oggi**. «Il giorno prima» di una
+> seduta di giovedì è un mercoledì che non è ancora successo; domani la ricalcola l'apertura di domani. E fra le azioni della
+> §3.5 la carta usa `EASE` e `SKIP`: `MOVE` resta della pagina degli orari e della chat. La palestra salta e non si accorcia
+> (il 20% in meno di una scheda è esercizio per esercizio, nella seduta). `docs/DECISIONI.md` 2026-10-29 (8).
 
 **3.5 Le azioni sono un elenco chiuso**: `KEEP`, `EASE` (con i numeri di Java), `SKIP`, `MOVE` (dal riorganizzatore).
 Mai un aumento: il modello non ne può proporre, e nessuna regola ne scrive.
@@ -202,11 +206,14 @@ Il disegno è il mock B, scelto con *«Applica b come dici te»*:
 **5.1 Quando.** Alla prima apertura della home del giorno dell'atleta (il suo fuso, `AthleteNow`). Il calcolo Java è sempre;
 **il modello solo se c'è qualcosa da proporre**, una volta al giorno al più. Una settimana che non cambia non costa niente.
 
-**5.2 Dove si tiene.** Una tabella nuova, **`week_adaptations`** (migrazione V180): l'atleta, il giorno, l'impronta dei fatti
+**5.2 Dove si tiene.** Una tabella nuova, **`week_adaptations`** (migrazione V183; il piano diceva V180, che è andata ai sette giorni): l'atleta, il giorno, l'impronta dei fatti
 (condizione a fasce di 10, zone di ieri e l'altro ieri, sedute della finestra, griglia), i passi proposti in JSON chiuso,
 il testo del modello, lo stato (`PROPOSED`, `APPROVED`, `KEPT`, `STALE`). Chi cancella e quando: si tiene 30 giorni
 (serve al coach per «la settimana scorsa ti avevo proposto…»), si cancella con l'account e con «ricomincia da capo», nel
 lavoro notturno che pulisce (`src/main/resources/db/CLAUDE.md`). Una riga per atleta al giorno: `UNIQUE (user_id, day)`.
+> **Fatto più semplice (29/10, V183)**: niente passi in JSON - si ricalcolano e si confrontano con l'impronta (passi e zone di ieri
+> e l'altro ieri; la condizione no, perché risale ora per ora col riposo, e conta già attraverso i passi) - e niente `STALE`: una proposta che cambia nel giorno si riscrive `PROPOSED`, con
+> la frase fissa di Java al posto del modello. Gli stati sono `PROPOSED`, `APPROVED`, `KEPT`.
 
 **5.3 La carta sulla home**, sotto la condizione, solo quando c'è una proposta: cosa cambia, seduta per seduta («Giovedì: le
 ripetute diventano 30' di lento — polpacci lavorati ieri, condizione 52»), il perché in due righe scritte dal modello, e due
@@ -251,13 +258,13 @@ prima del merge.
 | **B0** | La condizione completa (`Condition`): carico, sonno, check-up, passi, macro di ieri, con il tetto e i dati mancanti neutri; l'anello, la «?» e i coach la leggono | niente: i numeri della §3.0 sono approvati | notte da 5 h 30′ → −10; fatica 5 → −10; ieri senza pasti → niente; tutto insieme non oltre −30; senza telefono né check-up = il carico di oggi |
 | **B** | Il motore (`WeekAdaptation`): distretti di ieri e dell'altro ieri, il dolore equivalente, le fasce del dolore che ci sono (`PainAdaptation.Band`), le azioni chiuse | A; domanda 2 per i numeri | quadricipiti ieri e condizione 34 → `SKIP` dello squat; ieri e 42 → `EASE`; ieri e 70 → `EASE`; l'altro ieri e 45 → `EASE`; l'altro ieri e 70 → niente; un dolore 6 segnalato vince su una stanchezza da 3; seduta scritta a mano mai toccata |
 | **B2** | La riconciliazione col piano (§3.8): le sedute chiave che cedono per ultime, il volume della settimana come obiettivo, le gare ferme, e i conflitti con il motivo e le soluzioni dall'elenco chiuso (ripianificare il blocco compreso) | B | 30 minuti in meno su una settimana con il lungo → il lungo si sposta, non salta; 42 km chiesti e tempo per 30 → conflitto con le quattro soluzioni; lo scarico prima di una gara mai usato per recuperare |
-| **C** | La tabella `week_adaptations` (V180), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
+| **C** | La tabella `week_adaptations` (V183), il ricalcolo all'apertura, la carta «Approva / Lascia com'è», il messaggio del modello con i controlli | B; il mock della carta | una visita al giorno calcola una volta; nessuna chiamata senza proposta; «Approva» applica tutto o niente; `STALE` se la settimana è cambiata; una IT con la migrazione |
 | **D** | Le reazioni per gara (§3.3) | C; la tabella di Davide | il lungo di maratona saltato → due medi; la palestra in Hyrox → meno corsa |
 | **E** | HRV e frequenza a riposo dal telefono, nel plugin; una versione nuova dell'app negli store; poi nella condizione | C; domanda 3 | la lettura col consenso («I tuoi consensi»), un valore impossibile rifiutato |
 
 **Documenti, fase per fase**: `docs/DECISIONI.md` (una voce per fase, sotto «Allenamenti, schede, programmi, calendario»),
 `docs/prodotto/MODELLO.md` (cosa riceve il modello per la carta, e la regola «decide Java»), `docs/prodotto/LIMITI.md` (la
-corsia `week-adaptation`), `OPERAZIONI.md` (V180), `docs/prodotto/SPECIFICA.md` (la carta sulla home, con la nota `[vN]`), e
+corsia `week-adaptation`), `OPERAZIONI.md` (V183), `docs/prodotto/SPECIFICA.md` (la carta sulla home, con la nota `[vN]`), e
 la riga della fase nella tabella qui sotto.
 
 ## 8. Lo stato
@@ -266,8 +273,8 @@ la riga della fase nella tabella qui sotto.
 |---|---|
 | B0 — la condizione completa | **fatta** il 29/10 (`Condition`, `docs/DECISIONI.md` 2026-10-29 (3)) |
 | A — i sette giorni degli orari | **fatta** il 29/10 (V180, `WeekAvailabilityService`, `docs/DECISIONI.md` 2026-10-29 (4)) |
-| B — il motore e le soglie | da fare |
+| B — il motore e le soglie | **fatta** il 29/10 (`WeekAdaptation`, `RecentTrainingRepository`; solo le sedute di oggi, §3.4; `docs/DECISIONI.md` 2026-10-29 (8)) |
 | B2 — la riconciliazione col piano | **prima parte fatta** il 29/10: il piano messo nei giorni degli orari, sulla pagina, con il disegno B (due file, tinte e tratti, il tocco, l'arrivo) e «Va bene così» / «Tieni il piano com'era» (`AdaptedWeekService`, `docs/DECISIONI.md` 2026-10-29 (5)). Da fare: il volume della settimana come obiettivo, lo scarico prima di una gara, il conflitto con le quattro soluzioni |
-| C — la carta del mattino | da fare, mock prima |
+| C — la carta del mattino | **fatta** il 29/10 sul mock approvato (V183 `week_adaptations`, `MorningCheck`, la corsia `advice:week-adaptation`, la pulizia a 30 giorni; `docs/DECISIONI.md` 2026-10-29 (8)). Senza il riquadro «Il piano non torna», che è della B2; senza script la carta non c'è |
 | D — le reazioni per gara | da fare, aspetta Davide |
 | E — HRV e frequenza a riposo | da fare, una versione dell'app negli store |

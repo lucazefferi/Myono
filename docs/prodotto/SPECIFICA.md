@@ -498,13 +498,25 @@ informativo senza vendor lock-in.
 - Contenuto, dall'alto: la data e il saluto; la condizione fisica (un anello dal carico degli
   ultimi 7 e 28 giorni, rapporto acuto:cronico, meno sonno, check-up, passi e pasti di ieri [v4.299]) con il check-up e, accanto nella stessa carta, i
   numeri di cui è fatto (la settimana contro il solito o il piano con la sua barra, le calorie
-  bruciate in allenamento - o in tutto il giorno, con il telefono collegato [v4.241] -, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
+  bruciate in allenamento - o in tutto il giorno, con il telefono collegato [v4.241] -, passi e sonno quando ci sono) [v4.50];
+  sotto, quando c'è qualcosa da cambiare oggi, il controllo del mattino [v4.303]; l'allenamento in corso e la
   lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta (dentro «Attività
   recenti», con le gare e i test finiti e il loro risultato [v4.92]); la porta dell'alimentazione; i
   sette giorni; le note. [v4.33]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].
+
+> **[v4.303] (2026-10-29)** **Il controllo del mattino**: sotto la condizione, quando una seduta di oggi di un piano carica
+> una zona allenata ieri o l'altro ieri, la home mostra una carta - «Controllo del mattino · condizione 42», «Oggi alleggerisco
+> una seduta» o «Oggi è meglio saltare…» - con il perché in due righe, la seduta com'era e com'è («~~8 km~~ 6 km −20%», o
+> «salta»), «Cosa ho guardato» (carico, condizione, sonno, check-up, dolori, pasti, passi, ognuno con un pallino: ha pesato, in
+> ordine, mancava) e due comandi, **«Approva»** e **«Lascia com'è»**. Mai una soglia o una regola sulla carta. Decide Java: il
+> giorno prima con la condizione sotto 35 la seduta salta, nei due giorni prima con la condizione sotto 50 o il giorno prima con
+> 50 o più si accorcia del 20%; la palestra salta e non si accorcia, una gara non si tocca, le sedute scritte a mano nemmeno. Il
+> perché lo scrive il modello al più una volta al giorno, o la frase fissa di Java. «Approva» cambia la seduta solo se la
+> giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
+> chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
 
 > **[v4.299] (2026-10-29)** **La condizione fisica non è più il carico da solo**: al carico (la settimana meno la fatica dei
 > tre giorni) toglie fino a 30 punti per una notte sotto le 7, 6 o 5 ore (−5, −10, −15; senza il telefono il sonno del

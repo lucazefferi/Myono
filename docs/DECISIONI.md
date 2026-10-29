@@ -400,6 +400,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (5) — La settimana del piano a lungo termine si mette da sola nei giorni degli orari: il piano sopra, la tua settimana sotto, un collegamento per ogni seduta spostata, «Va bene così» o «Tieni il piano com'era»
 - 2026-10-29 (6) — Le tabelle della griglia degli orari di prima si tolgono dal database (V181)
 - 2026-10-29 (7) — I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari, e «Come organizzi la settimana» ci porta
+- 2026-10-29 (8) — Il controllo del mattino: la stanchezza di una zona vale come un dolore, e la home propone di accorciare o saltare la seduta di oggi con «Approva» o «Lascia com'è»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38612,3 +38613,70 @@ la legge, e si toglie nel rilascio dopo (`OPERAZIONI.md`). I giorni in cui non s
 Prove: `ThePlanFitsTheHoursTest.theRestDaysAreTheNeverDays` (la chat prende i riposi degli orari), vista rossa prima della
 correzione; `TheWholePageRendersTest` (il foglio porta agli orari, nessuna casella `never`); la V182 su tre atleti finti in una
 transazione annullata, con le settimane passate intatte; le IT del reset, della cancellazione e dell'export sul banco.
+
+## 2026-10-29 (8) — Il controllo del mattino: la stanchezza di una zona vale come un dolore, e la home propone di accorciare o saltare la seduta di oggi con «Approva» o «Lascia com'è»
+
+Luca, 29/10: *«Fai B e C»*, le fasi B (il motore) e C (la carta del mattino) di `docs/lavoro/SETTIMANA-ADATTIVA.md`, sul mock
+della carta approvato lo stesso giorno, con le regole dette così: *«USA le soglie che hai messo su oggi»*, e la stanchezza di un
+distretto vale come un dolore. E sul perché: *«deve spiegare a parole perché ma in modo colloquiale o tecnico, non logico»*.
+
+**Prima.** La settimana si adattava agli orari (2026-10-29 (5)) e ai dolori segnalati (`PainAdaptation`), ma non a quello che
+l'atleta aveva fatto: dopo un lungo ieri e una notte corta, le ripetute di oggi restavano quelle del piano.
+
+**Adesso.**
+
+- **Il motore è Java** (`WeekAdaptation`, pura): per ogni seduta di oggi di un piano, per ogni zona che carica, un dolore
+  equivalente dalla zona allenata e dalla condizione - il giorno prima e sotto 35 vale 6, nei due giorni prima e sotto 50 vale 3,
+  il giorno prima e da 50 vale 5, solo l'altro ieri e da 50 vale 1 - che passa dalle fasce del dolore di sempre
+  (`PainAdaptation.Band`): da 6 la seduta salta, da 3 a 5 si accorcia del 20% (`PainAdaptation.reduced`: 8 km diventano 6, al
+  mezzo chilometro sotto), sotto niente. Vale il più alto fra la stanchezza e un dolore segnalato sulla stessa zona.
+- **Cosa è stato fatto lo legge `RecentTrainingRepository`**, due query per tutto: gli allenamenti di ieri e dell'altro ieri e
+  gli esercizi di palestra con una serie spuntata delle sedute finite, il giorno nel fuso dell'atleta. Le zone le danno
+  `PainAdaptation.loadedBy` (lo sport, l'esercizio del catalogo), e i DOMS del check-up contano come zone di ieri.
+- **La carta** sta sotto la condizione, arriva dopo la pagina (una `POST`, come i commenti della home: la prima della giornata
+  può pagare il modello) e c'è solo quando qualcosa cambia: il titolo, il perché, la seduta com'era e com'è, «Cosa ho guardato»
+  (carico, condizione, sonno, check-up, dolori, pasti, passi, con il pallino che dice se ha pesato, era in ordine o mancava), e
+  **«Approva»** e **«Lascia com'è»**. Mai una soglia, un punto tolto o «vale come un dolore»: le righe le scrive Java a parole, e
+  al modello arrivano i motivi della condizione senza i punti (`Condition.forThePrompt` li diceva, e non si usa qui).
+- **Non finché «Come va?» chiede un dolore**, come i consigli dei riquadri (Luca, 14/10: *«evitiamo il doppio calcolo»*): la
+  carta legge i dolori, e detto il numero si calcola con quello dentro. La home non la chiede, e la richiesta da una pagina
+  rimasta aperta da prima risponde con il posto vuoto. Trovato dalla suite: `NoAdviceBeforeThePainIsToldTest` era rossa sulla
+  prima versione, che chiedeva la carta lo stesso.
+- **Il modello scrive solo il perché, al più una volta al giorno** (`OneShotCoach`, corsia `advice:week-adaptation`, una riga
+  in `docs/prodotto/LIMITI.md`), con i controlli di ogni superficie, e gli arriva la decisione già presa. Una riga per atleta e
+  giorno (`week_adaptations`, V183) tiene l'impronta dei passi e delle zone stanche, il perché e com'è finita (la
+  condizione no: risale ora per ora col riposo, e una carta lasciata com'è tornava a ogni fascia di 10): con gli stessi fatti la
+  carta rilegge il perché; se i fatti cambiano nel giorno (un allenamento arrivato, un check-up), la proposta nuova ha la frase
+  fissa di Java e il modello non si richiama; scelto «Approva» o «Lascia com'è», la carta non torna finché i fatti non cambiano.
+  Il modello che non risponde non toglie la proposta: esce la frase fissa.
+- **«Approva» applica solo quello che la carta mostrava**: il server ricalcola, confronta l'impronta, applica i passi con
+  `WeekRearrangementService.apply` (tutti o nessuno) e chiude la riga solo se era ancora la stessa proposta; altrimenti tutto
+  torna indietro e la carta si rimostra com'è adesso, con la frase.
+- **Si tiene 30 giorni** e la notte cancella il resto (`NightlyJobs.purgeOldMorningChecks`, a fette); se ne va con l'account,
+  con «Ricomincia da capo» e finisce nell'export dei dati.
+
+**Cosa resta fuori, apposta.**
+
+- **Solo oggi, non la settimana** (il piano diceva fino a domenica, §3.4): «il giorno prima» di una seduta di giovedì è un
+  mercoledì che non è ancora successo. Domani la ricalcola l'apertura di domani.
+- **La palestra salta ma non si accorcia**: il 20% in meno di una scheda è esercizio per esercizio, nella seduta, e una seduta
+  del calendario non ha i carichi da togliere. **Una gara non si tocca**, né una seduta scritta a mano.
+- **Un dolore segnalato da solo, senza stanchezza, qui non entra**: lo propone già la sua strada (la riga della home e la chat),
+  e due proposte sulla stessa seduta sarebbero una di troppo.
+- **Il riquadro «Il piano non torna» con le quattro soluzioni** è la seconda parte della B2, e non c'è: lo si è detto prima delle
+  catture. Nemmeno la mossa (`MOVE`) di una seduta al giorno dopo: la carta accorcia o toglie.
+- **La tabella è più semplice del piano**: niente passi in JSON (si ricalcolano e si confrontano con l'impronta) e niente stato
+  `STALE` (una proposta cambiata si riscrive `PROPOSED`).
+- **Senza script la carta non c'è**: arriva con una richiesta dopo la pagina. La home senza script resta com'era.
+
+Prove: `WeekAdaptationTest` (le quattro righe della tabella, il dolore più alto che vince, la palestra che salta e non si
+accorcia, la gara ferma e mai un aumento), vista rossa cambiando la seconda riga e togliendo il massimo col dolore;
+`TheMorningCheckTest` (la carta, «Cosa ho guardato» senza soglie, il modello una volta al giorno, la frase fissa quando i fatti
+cambiano o il modello non risponde, niente carta dopo una scelta nemmeno con la condizione risalita, «Approva» solo con l'impronta giusta, i fatti al modello
+senza i punti), vista rossa togliendo il confronto dell'impronta e rimettendo la condizione nell'impronta; `ThePlanFitsTheHoursTest.theMorningCheckLeavesTheHandWrittenAlone`
+(solo le sedute di un piano), vista rossa togliendo quel filtro; `NoAdviceBeforeThePainIsToldTest.theMorningCardWaitsForThePain`, vista rossa
+senza il controllo del dolore nel controller; `RecentTrainingRepositoryIT` (il giorno nel fuso, le righe
+degli altri, gli esercizi lasciati fuori o senza serie spuntate) e `MorningCheckRepositoryIT` (la proposta che riapre il giorno,
+la chiusura solo sulla proposta vista, la pulizia a fette, lo stato che il database rifiuta), eseguite sul banco e viste rosse
+togliendo il fuso, il filtro delle serie e il confronto dell'impronta; e sul banco le IT dell'export, della cancellazione, del
+reset, degli stati e delle letture della home. Guardata a 360 e 390 sull'app locale, «Approva» compreso.

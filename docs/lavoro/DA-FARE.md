@@ -2378,8 +2378,9 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   `/planned` passati negli orari con la V182, tutti e due il 29/10 con il via di Luca); la
   settimana che si riconcilia sempre con i piani a lungo termine, e quando non può lo dice e propone soluzioni (fase B2: **la prima
   parte fatta il 29/10**, il piano messo nei giorni degli orari con «Va bene così»; restano il volume come obiettivo e il conflitto
-  con le quattro soluzioni). Le fasi
-  dalla A alla E, e lo stato di ognuna nella §8 del piano.
+  con le quattro soluzioni); il motore e la carta del mattino (fasi B e C, **fatte il 29/10**, V183: la stanchezza di una zona
+  accorcia o salta la seduta di oggi, con «Approva» o «Lascia com'è» sulla home). Restano D (aspetta Davide) ed E (una versione
+  dell'app negli store). Le fasi dalla A alla E, e lo stato di ognuna nella §8 del piano.
 - **Il punto di ripristino** (Luca, 29/10: *«salva questa branch come backup_pre_adattivita così lo possiamo recuperare»*): il ramo
   `backup_pre_adattivita` su GitHub è `main` com'era prima di cominciare questa voce (`79591c5a`, le spaziature in multipli di 8). Per
   tornarci si parte da lì (`git checkout -b <ramo> origin/backup_pre_adattivita`); il ramo non si cancella finché la settimana

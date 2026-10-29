@@ -94,6 +94,12 @@ public class NightlyJobs {
     /** How much of the AI ledger is kept. Every cap is daily; this window is for billing questions. */
     static final Duration KEEP_AI_CALLS_FOR = Duration.ofDays(90);
 
+    /**
+     * Quanto si tiene il controllo del mattino (V183): un mese, perché il coach possa dire «la settimana scorsa ti avevo
+     * proposto…» (docs/lavoro/SETTIMANA-ADATTIVA.md §5.2). Dopo non lo legge niente.
+     */
+    static final int KEEP_MORNING_CHECKS_FOR_DAYS = 30;
+
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
     private final PlannedSessionService planned;
@@ -112,6 +118,8 @@ public class NightlyJobs {
     private final AthleteClock clock;
     private final AiCallRepository aiCalls;
     private final app.hybrx.repository.RememberedDeviceRepository rememberedDevices;
+    /** Il controllo del mattino (V183): si tiene {@link #KEEP_MORNING_CHECKS_FOR_DAYS} giorni, poi se ne va. */
+    private final app.hybrx.repository.MorningCheckRepository morningChecks;
     private final int rememberMeDays;
 
     public NightlyJobs(
@@ -133,6 +141,7 @@ public class NightlyJobs {
             AthleteClock clock,
             AiCallRepository aiCalls,
             app.hybrx.repository.RememberedDeviceRepository rememberedDevices,
+            app.hybrx.repository.MorningCheckRepository morningChecks,
             @org.springframework.beans.factory.annotation.Value("${app.security.remember-me-days:30}")
             int rememberMeDays) {
         this.activeUsers = activeUsers;
@@ -153,6 +162,7 @@ public class NightlyJobs {
         this.clock = clock;
         this.aiCalls = aiCalls;
         this.rememberedDevices = rememberedDevices;
+        this.morningChecks = morningChecks;
         this.rememberMeDays = rememberMeDays;
     }
 
@@ -202,6 +212,24 @@ public class NightlyJobs {
         if (outcome.backlogLeft()) {
             log.warn("AI ledger purge stopped with rows older than {} days still there; it resumes "
                     + "tomorrow", KEEP_AI_CALLS_FOR.toDays());
+        }
+    }
+
+    /**
+     * Toglie i controlli del mattino più vecchi di {@link #KEEP_MORNING_CHECKS_FOR_DAYS} giorni (V183), a fette come il
+     * registro delle chiamate: una riga per atleta al giorno, e niente li legge dopo un mese.
+     */
+    @Scheduled(cron = "${app.morning-check.purge-cron:0 45 3 * * *}", zone = "Europe/Rome")
+    public void purgeOldMorningChecks() {
+        java.time.LocalDate before = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Rome"))
+                .minusDays(KEEP_MORNING_CHECKS_FOR_DAYS);
+        SlicedPurge.Outcome outcome = SlicedPurge.run(limit -> morningChecks.deleteOlderThan(before, limit));
+        if (outcome.removed() > 0) {
+            log.info("Purged {} morning checks older than {} days", outcome.removed(), KEEP_MORNING_CHECKS_FOR_DAYS);
+        }
+        if (outcome.backlogLeft()) {
+            log.warn("Morning check purge stopped with rows older than {} days still there; it resumes tomorrow",
+                    KEEP_MORNING_CHECKS_FOR_DAYS);
         }
     }
 

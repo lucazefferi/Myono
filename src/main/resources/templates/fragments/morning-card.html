@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--/*
+  Il controllo del mattino sulla home (fase C della settimana adattiva, docs/lavoro/SETTIMANA-ADATTIVA.md §5.3; il mock
+  approvato da Luca il 29/10 con «Fai B e C»).
+
+  Il posto (slot) sta nella sezione «Oggi», sotto l'anello, e chiede la carta dopo la pagina: una POST, come i commenti della
+  home, perche' la prima della giornata puo' pagare una chiamata al modello. La risposta e' questa stessa scatola (card), con
+  la carta o vuota: niente hx-post dentro, cosi' non riparte da sola.
+
+  La carta: l'occhiello con la condizione, il titolo, il perche' a parole (dal modello passato dai controlli, o la frase
+  fissa di Java: tutte e due gia' HTML sicuro, e per questo th:utext), le sedute che cambiano, «Cosa ho guardato» con il
+  pallino di ogni fonte (arancione ha pesato, accento in ordine, grigio mancava), «Approva» e «Lascia com'e'». Mai una soglia
+  o una regola scritta (Luca, 29/10: «deve spiegare a parole perche' [...] non logico»).
+
+  Scostamento dal mock, detto prima delle catture: il riquadro «Il piano non torna» con le quattro soluzioni e' la seconda
+  parte della fase B2, e non c'e' ancora.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="slot" id="mattino" class="morning-slot"
+     th:attr="hx-post=@{/oggi/mattino}" hx-trigger="load delay:200ms" hx-swap="outerHTML"></div>
+
+<div th:fragment="card" id="mattino" class="morning-slot">
+    <div class="alert alert-success" role="status" th:if="${morningDone}" th:text="#{${morningDone}}">Done.</div>
+    <div class="alert alert-error" data-arrive-here th:if="${morningError}" th:text="#{${morningError}}">Changed.</div>
+
+    <section class="card morning-card" th:if="${morning != null}" aria-labelledby="mattino-titolo">
+        <p class="eyebrow" th:text="#{morning.eyebrow(${morning.condition()})}">Morning check · condition 42</p>
+        <h3 class="morning-h" id="mattino-titolo" th:text="${morning.heading()}">Today I am easing one session</h3>
+        <div class="morning-why" th:utext="${morning.whyHtml()}"><p>Why.</p></div>
+
+        <ul class="morning-changes">
+            <li class="morning-change" th:each="c : ${morning.changes()}">
+                <span class="morning-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${c.icon()})}"></span></span>
+                <span class="morning-day" th:text="${c.day()}">Today · Thursday 29</span>
+                <span class="morning-what">
+                    <s th:if="${c.before() != null}" th:text="${c.before()}">8 km</s>
+                    <strong th:text="${c.after()}">6 km</strong>
+                    <span class="morning-badge" th:classappend="${c.skip()} ? 'is-skip'" th:text="${c.badge()}">−20%</span>
+                </span>
+                <span class="morning-sub" th:text="${c.sub()}">Quadriceps trained yesterday · condition 42</span>
+            </li>
+        </ul>
+
+        <p class="morning-looked-h" th:text="#{morning.looked}">What I looked at</p>
+        <ul class="morning-looked">
+            <li th:each="l : ${morning.looked()}" th:class="'morning-look ' + ${l.stateClass()}">
+                <span class="morning-dot" aria-hidden="true"></span>
+                <span class="morning-name" th:text="#{${'morning.looked.' + l.key()}}">Load</span>
+                <span class="morning-text" th:text="${l.text()}">yesterday squat and lunges</span>
+            </li>
+        </ul>
+
+        <div class="morning-actions">
+            <form th:action="@{/oggi/mattino/approva}" method="post" data-send-once
+                  th:attr="hx-post=@{/oggi/mattino/approva}" hx-target="#mattino" hx-swap="outerHTML">
+                <input type="hidden" name="visto" th:value="${morning.fingerprint()}">
+                <button type="submit" class="btn btn-primary" th:text="#{morning.approve}">Approve</button>
+            </form>
+            <form th:action="@{/oggi/mattino/lascia}" method="post" data-send-once
+                  th:attr="hx-post=@{/oggi/mattino/lascia}" hx-target="#mattino" hx-swap="outerHTML">
+                <input type="hidden" name="visto" th:value="${morning.fingerprint()}">
+                <button type="submit" class="btn btn-secondary" th:text="#{morning.keep}">Leave it</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

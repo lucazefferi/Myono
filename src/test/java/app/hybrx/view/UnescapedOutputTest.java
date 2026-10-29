@@ -65,6 +65,9 @@ class UnescapedOutputTest {
      *   <li>{@code exercise.aiFeedback()} and {@code workout.aiSummary()} — the tracker, stored by
      *       {@code WorkoutSessionService} from {@code reply.safeHtml()} and never written elsewhere.
      *   <li>{@code block.aiFeedback()} — the block of a block workout (09/10, V155), the same path.
+     *   <li>{@code morning.whyHtml()} — the morning check on the home (29/10, V183): the model's paragraph is
+     *       {@code reply.safeHtml()} from {@code OneShotCoach}, stored as it came, and Java's fixed sentence is
+     *       {@code HtmlUtils.htmlEscape} inside a {@code <p>} ({@code MorningCheck.fallback}).
      * </ul>
      *
      * <p>Every one of them traces back to {@code OneShotCoach}, which is the single call site of
@@ -76,6 +79,7 @@ class UnescapedOutputTest {
             "${message.content()}",
             "${exercise.aiFeedback()}",
             "${block.aiFeedback()}",
+            "${morning.whyHtml()}",
             "${workout.aiSummary()}");
 
     @Test

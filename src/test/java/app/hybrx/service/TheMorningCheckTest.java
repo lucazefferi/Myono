@@ -1,0 +1,219 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.ConditionToday;
+import app.hybrx.dto.DashboardSummary;
+import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.MorningCard;
+import app.hybrx.model.MorningCheckState;
+import app.hybrx.model.SessionKind;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.DailyCheckInRepository;
+import app.hybrx.repository.MorningCheckRepository;
+import app.hybrx.repository.PainReportRepository;
+import app.hybrx.repository.RecentTrainingRepository;
+
+/**
+ * Il controllo del mattino (fase C, docs/lavoro/SETTIMANA-ADATTIVA.md §5): la carta, il perché dal modello una volta al
+ * giorno al più, la frase di Java quando serve, e «Approva» solo sulla giornata che la carta mostrava. Il motore vero
+ * ({@link WeekAdaptation}); finti i repository, l'anello e il modello.
+ */
+class TheMorningCheckTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 29);
+    private static final AthleteNow NOW = new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(7, 30));
+    private static final String WHY = "<p>Ieri hai corso e le gambe sono ancora cariche.</p>";
+
+    private final DashboardService dashboard = mock(DashboardService.class);
+    private final WeekRearrangementService rearrangement = mock(WeekRearrangementService.class);
+    private final RecentTrainingRepository recent = mock(RecentTrainingRepository.class);
+    private final MorningCheckRepository store = mock(MorningCheckRepository.class);
+    private final OneShotCoach coach = mock(OneShotCoach.class);
+    private final DashboardSummary summary = mock(DashboardSummary.class);
+    private PainAdaptation.Planned quality;
+    private MorningCheck morning;
+
+    @BeforeEach
+    void setUp() {
+        when(dashboard.summaryFor(ATHLETE)).thenReturn(summary);
+        when(summary.readiness()).thenReturn(42);
+        when(summary.condition()).thenReturn(new ConditionToday(List.of(ConditionToday.Reason.SLEEP_UNDER_6,
+                ConditionToday.Reason.FATIGUE_4), Set.of(ConditionToday.Source.EATING)));
+        // Ieri una corsa: gambe; oggi le ripetute di un piano.
+        when(recent.workouts(eq(ATHLETE), any(), any(), any()))
+                .thenReturn(List.of(new RecentTrainingRepository.Done("RUNNING", TODAY.minusDays(1))));
+        when(recent.gymExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of());
+        quality = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING, SessionKind.QUALITY, TODAY,
+                new BigDecimal("8"), (short) 50, null);
+        when(rearrangement.fromAPlanOn(ATHLETE, TODAY)).thenReturn(List.of(quality));
+        when(rearrangement.apply(eq(ATHLETE), any())).thenReturn(new WeekRearrangementService.Applied(null, List.of()));
+        when(store.of(ATHLETE, TODAY)).thenReturn(Optional.empty());
+        when(coach.askForAdvice(eq(ATHLETE), eq(MorningCheck.FEATURE), anyString(), anyString(), any()))
+                .thenReturn(GymCoachReply.answered(WHY));
+        DailyCheckInRepository checkIns = mock(DailyCheckInRepository.class);
+        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(Optional.empty());
+        PainReportRepository pains = mock(PainReportRepository.class);
+        when(pains.openFor(ATHLETE)).thenReturn(List.of());
+        ExerciseCatalog catalog = mock(ExerciseCatalog.class);
+        when(catalog.find(any())).thenReturn(Optional.empty());
+        when(catalog.named(any())).thenReturn(Optional.empty());
+        morning = new MorningCheck(dashboard, rearrangement, recent, catalog, checkIns, pains, mock(GymPain.class), store,
+                coach, AStaleYesNeverReachesTheModelTest.bundle());
+    }
+
+    private MorningCard card() {
+        return morning.card(ATHLETE, NOW, Locale.ITALIAN).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("ieri una corsa e condizione 42: le ripetute di oggi il 20% in meno, con il perché del modello")
+    void theCardProposesAndSaysWhy() {
+        MorningCard card = card();
+
+        assertThat(card.heading()).isEqualTo("Oggi alleggerisco una seduta");
+        assertThat(card.whyHtml()).isEqualTo(WHY);
+        assertThat(card.changes()).singleElement().satisfies(change -> {
+            assertThat(change.day()).isEqualTo("Oggi · giovedì 29");
+            assertThat(change.before()).isEqualTo("8 km");
+            assertThat(change.after()).isEqualTo("6 km");
+            assertThat(change.badge()).isEqualTo("−20%");
+            assertThat(change.sub()).isEqualTo("Allenato ieri: gambe · condizione 42");
+        });
+        verify(store).propose(eq(ATHLETE), eq(TODAY), eq(card.fingerprint()), eq(WHY));
+    }
+
+    @Test
+    @DisplayName("«Cosa ho guardato»: sette fonti in ordine, a parole, e nessuna soglia né regola")
+    void whatItLookedAt() {
+        List<MorningCard.Looked> looked = card().looked();
+
+        assertThat(looked).extracting(MorningCard.Looked::key)
+                .containsExactly("load", "condition", "sleep", "checkup", "pain", "meals", "steps");
+        assertThat(looked).extracting(MorningCard.Looked::state).containsExactly(MorningCard.State.WEIGHS,
+                MorningCard.State.WEIGHS, MorningCard.State.WEIGHS, MorningCard.State.WEIGHS, MorningCard.State.OK,
+                MorningCard.State.MISSING, MorningCard.State.OK);
+        assertThat(looked.get(0).text()).isEqualTo("ieri corsa");
+        assertThat(looked.get(2).text()).isEqualTo("meno di 6 ore stanotte");
+        assertThat(looked.get(5).text()).isEqualTo("ieri non registrati");
+        assertThat(looked).extracting(MorningCard.Looked::text)
+                .noneMatch(text -> text.contains("vale come") || text.contains("soglia") || text.contains("%")
+                        || text.contains("(−"));
+    }
+
+    @Test
+    @DisplayName("il modello al più una volta al giorno: con gli stessi fatti la carta rilegge il perché")
+    void theModelOnceADay() {
+        String fingerprint = card().fingerprint();
+        when(store.of(ATHLETE, TODAY))
+                .thenReturn(Optional.of(new MorningCheckRepository.Stored(fingerprint, WHY, MorningCheckState.PROPOSED)));
+
+        assertThat(card().whyHtml()).isEqualTo(WHY);
+        verify(coach, org.mockito.Mockito.times(1)).askForAdvice(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("i fatti cambiano nel giorno: la proposta nuova ha la frase di Java, senza chiamare di nuovo il modello")
+    void aChangedDayGetsTheFixedSentence() {
+        when(store.of(ATHLETE, TODAY))
+                .thenReturn(Optional.of(new MorningCheckRepository.Stored("vecchia", WHY, MorningCheckState.APPROVED)));
+
+        assertThat(card().whyHtml()).startsWith("<p>Le zone allenate ieri (gambe) sono ancora cariche: oggi accorcio le ripetute");
+        verify(coach, never()).askForAdvice(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("il modello non risponde: la frase fissa, e la proposta resta")
+    void theModelDownStillProposes() {
+        when(coach.askForAdvice(any(), any(), any(), any(), any())).thenReturn(GymCoachReply.unavailable("x"));
+
+        assertThat(card().whyHtml()).startsWith("<p>Le zone allenate ieri (gambe) sono ancora cariche");
+    }
+
+    @Test
+    @DisplayName("già scelto oggi, con gli stessi fatti: niente carta")
+    void alreadyChosen() {
+        String fingerprint = card().fingerprint();
+        when(store.of(ATHLETE, TODAY))
+                .thenReturn(Optional.of(new MorningCheckRepository.Stored(fingerprint, WHY, MorningCheckState.KEPT)));
+
+        assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la condizione che risale col riposo, con la stessa decisione, non rimostra una carta già scelta")
+    void theConditionRisingDoesNotBringItBack() {
+        String fingerprint = card().fingerprint();
+        when(store.of(ATHLETE, TODAY))
+                .thenReturn(Optional.of(new MorningCheckRepository.Stored(fingerprint, WHY, MorningCheckState.KEPT)));
+        when(summary.readiness()).thenReturn(58);
+
+        assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("niente allenato ieri né l'altro ieri: niente carta, e il modello non si chiama")
+    void nothingToChange() {
+        when(recent.workouts(eq(ATHLETE), any(), any(), any())).thenReturn(List.of());
+
+        assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
+        verify(coach, never()).askForAdvice(any(), any(), any(), any(), any());
+        verify(store, never()).propose(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("«Approva» con l'impronta della carta applica il passo e chiude; con un'altra non scrive niente")
+    void approveOnlyWhatWasSeen() {
+        String fingerprint = card().fingerprint();
+        when(store.close(ATHLETE, TODAY, fingerprint, MorningCheckState.APPROVED)).thenReturn(true);
+
+        assertThat(morning.approve(ATHLETE, NOW, "un'altra")).isEqualTo("morning.error.changed");
+        verify(rearrangement, never()).apply(any(), any());
+
+        assertThat(morning.approve(ATHLETE, NOW, fingerprint)).isNull();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<WeekRearrangementService.Step>> steps = ArgumentCaptor.forClass(List.class);
+        verify(rearrangement).apply(eq(ATHLETE), steps.capture());
+        assertThat(steps.getValue()).singleElement().satisfies(step -> {
+            assertThat(step.op()).isEqualTo("SHORTEN");
+            assertThat(step.sessionId()).isEqualTo(quality.id());
+        });
+    }
+
+    @Test
+    @DisplayName("al modello i fatti e la decisione presa, senza regole: il perché lo scrive lui, la scelta no")
+    void theModelGetsTheFacts() {
+        String facts = morning.forTheModel(morning.facts(ATHLETE, NOW).orElseThrow(), Locale.ITALIAN);
+
+        assertThat(facts).contains("Condition today: 42 out of 100.").contains("Trained yesterday: running.")
+                .contains("slept under 6 hours last night, fatigue 4 out of 5").contains("Not known today: eating.")
+                .contains("already decided").contains("20% shorter (8 km -> 6 km)");
+        assertThat(facts).as("i punti tolti e il tetto sono la regola, e al modello non arrivano")
+                .doesNotContain("takes off").doesNotContain("(-10)").doesNotContain("at most 30");
+        assertThat(MorningCheck.RULES).contains("Never mention a rule, a threshold");
+    }
+}

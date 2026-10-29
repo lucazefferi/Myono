@@ -34,6 +34,7 @@ INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES (
 INSERT INTO chat_turn_contexts (message_id, user_id, athlete_data, history_messages) VALUES ('{ID18}', '{A}', '{MARK} dati', 1);
 INSERT INTO daily_check_ins (user_id, check_in_date, sleep_quality, fatigue_level, soreness_level, stress_level, motivation_level, feedback) VALUES ('{A}', current_date, 3,3,3,3,3,'{MARK} stanco');
 INSERT INTO dashboard_comments (user_id, box, comment, day) VALUES ('{A}', 'load', '{MARK} consiglio', current_date);
+INSERT INTO week_adaptations (user_id, day, fingerprint, why, state) VALUES ('{A}', current_date, 'abc', '{MARK} perché', 'PROPOSED');
 INSERT INTO diet_plans (id, user_id, plan_json, source) VALUES (gen_random_uuid(), '{A}', '{"notes":"{MARK}"}', 'SCANNED');
 INSERT INTO health_consents (user_id, scope, granted_at) VALUES ('{A}', 'sleep', now());
 INSERT INTO health_daily_steps (user_id, provider, day, time_zone, steps, observed_at) VALUES ('{A}', 'HEALTHKIT', current_date, 'Europe/Rome', 9000, now());

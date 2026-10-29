@@ -426,6 +426,17 @@ public class WeekRearrangementService {
     }
 
     /**
+     * Le sedute di un piano ancora da fare in un giorno, come le leggono le regole del dolore: quelle del controllo del
+     * mattino (fase B, 29/10). Quelle scritte a mano no: le ha messe l'atleta, e il motore ci gira intorno
+     * (docs/lavoro/SETTIMANA-ADATTIVA.md §3.3).
+     */
+    @Transactional(readOnly = true)
+    List<PainAdaptation.Planned> fromAPlanOn(UUID userId, LocalDate day) {
+        return plannedFrom(userId, sessions.between(userId, day, day).stream()
+                .filter(s -> s.getStatus() == PlannedStatus.PLANNED && s.getMacroCycleId() != null).toList());
+    }
+
+    /**
      * Le sedute ancora da fare come le leggono le regole del dolore: il tipo come lo legge il pianificatore (le ripetute
      * sono «dure» qui come lì), i minuti e la scheda.
      */

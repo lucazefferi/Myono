@@ -119,6 +119,8 @@ public class AccountResetRepository {
         "chat_conversations",
         "ai_memory",
         "dashboard_comments",
+        // Il controllo del mattino (V183): il racconto di giornate che con il reset non esistono piu'.
+        "week_adaptations",
         // I bersagli congelati delle settimane passate. Cancellati e non tenuti: sono una
         // fotografia di allenamenti che con il reset non esistono piu', e tenerli farebbe giudicare
         // la prima settimana dopo il reset contro numeri di un atleta che ha appena azzerato tutto.

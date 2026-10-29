@@ -17771,6 +17771,43 @@ h2.home-heading {
 .availability .avail-week-mini .avail-day { min-height: 76px; }
 .avail-home .avail-confirm { display: block; text-align: center; }
 
+/* ---------- Il controllo del mattino sulla home (29/10, fase C della settimana adattiva; il mock approvato con «Fai B e C») ----------
+
+   Una carta nella sezione «Oggi», sotto l'anello, solo quando oggi cambia qualcosa. Il perché a parole, le sedute che
+   cambiano come righe con la sagoma (com'era barrato, com'è in grassetto, il segno «−20%» o «salta»), e «Cosa ho guardato»:
+   un pallino per fonte, arancione se ha pesato, nell'accento se era in ordine, grigio se mancava. Sotto, «Approva» e «Lascia
+   com'è» affiancati. Nessuna soglia scritta: la carta dice cosa ha visto, non la regola. */
+.morning-slot:empty { display: none; }
+.morning-card { margin-top: 16px; }
+.morning-h { margin: 4px 0 8px; font-size: 21px; line-height: 1.25; }
+.morning-why { color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.morning-why p { margin: 0 0 8px; }
+.morning-changes { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.morning-change { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; align-items: center;
+  padding: 16px; border: 1px solid var(--line-soft); border-radius: 12px; }
+.morning-ico { grid-row: 1 / 4; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-text); }
+.morning-ico .ico { width: 22px; height: 22px; }
+.morning-day { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.morning-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 17px; }
+.morning-what s { color: var(--mut); }
+.morning-what strong { font-weight: 600; }
+.morning-badge { padding: 0 8px; border: 1px solid var(--accent-line); border-radius: 999px; font-size: 13px;
+  color: var(--accent-text); }
+.morning-badge.is-skip { border-color: var(--warn); color: var(--warn); }
+.morning-sub { font-size: 13px; color: var(--mut); }
+.morning-looked-h { margin: 24px 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.morning-looked { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.morning-look { display: grid; grid-template-columns: 8px 96px minmax(0, 1fr); column-gap: 16px; align-items: baseline;
+  font-size: 15px; }
+.morning-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mut2); align-self: start; margin-top: 8px; }
+.morning-look.is-weighs .morning-dot { background: var(--warn); }
+.morning-look.is-ok .morning-dot { background: var(--accent); }
+.morning-name { font-weight: 600; }
+.morning-text { color: var(--mut); }
+.morning-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 24px; }
+.morning-actions .btn { width: 100%; }
+
 /* ---------- Il piano a lungo termine messo nei giorni degli orari (29/10, fase B2; il mock B scelto da Luca) ----------
 
    Il piano sopra, in caselle piccole; la tua settimana sotto, con le caselle dei giorni; in mezzo una banda con un collegamento

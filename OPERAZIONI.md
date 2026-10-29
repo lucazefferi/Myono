@@ -1157,6 +1157,18 @@ codice di prima in quel minuto non passa negli orari.
 **Annullare**: un'immagine di prima rilegge la colonna, che resta com'era; i giorni scritti negli orari dalla V182 restano, e
 il riorganizzatore di prima li rispetta già come riposi. Niente da fare su Railway.
 
+**V183: il controllo del mattino** (29/10, DECISIONI 2026-10-29 (8); Luca: *«Fai B e C»*). Una tabella nuova, vuota,
+`week_adaptations`: una riga per atleta e giorno con l'impronta della proposta, il perché e com'è finita (`PROPOSED`, `APPROVED`,
+`KEPT`). Solo `CREATE`, niente da aspettare né da fare su Railway. La scrive la prima apertura della home del giorno di chi ha
+qualcosa da cambiare; la notte cancella le righe più vecchie di 30 giorni alle 3:45 di Roma (`NightlyJobs.purgeOldMorningChecks`, a fette;
+la proprietà `app.morning-check.purge-cron`, su Railway `APP_MORNINGCHECK_PURGECRON`, per spostarla). Il modello si chiama al più una volta al giorno per atleta, nella corsia
+`advice:week-adaptation` (`docs/prodotto/LIMITI.md`). Cosa succede, in sola lettura:
+
+      SELECT state, count(*) FROM week_adaptations WHERE day >= current_date - 7 GROUP BY state;
+
+**Annullare**: un'immagine di prima non legge la tabella, che resta; le sedute accorciate o tolte con «Approva» restano come
+sono, come quelle cambiate dalla chat.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

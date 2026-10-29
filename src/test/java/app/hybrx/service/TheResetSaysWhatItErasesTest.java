@@ -68,6 +68,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("chat_conversations", List.of("chat", "chat"));
         GOES.put("ai_memory", List.of("il coach ricorda", "the coach remembers"));
         GOES.put("dashboard_comments", List.of("commenti della home", "home's comments"));
+        // Il controllo del mattino (V183): la carta della home con il perché e la scelta.
+        GOES.put("week_adaptations", List.of("controlli del mattino", "morning checks"));
         GOES.put("week_targets", List.of("bersagli delle settimane passate", "targets of past weeks"));
         GOES.put("athlete_injuries", List.of("infortuni", "injuries"));
         GOES.put("pain_reports", List.of("dolori segnalati", "reported pains"));

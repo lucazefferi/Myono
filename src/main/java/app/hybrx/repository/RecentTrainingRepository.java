@@ -1,0 +1,70 @@
+package app.hybrx.repository;
+
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Cosa l'atleta ha allenato negli ultimi giorni, giorno per giorno nel suo fuso: le discipline degli allenamenti e gli
+ * esercizi fatti in palestra (fase B della settimana adattiva, docs/lavoro/SETTIMANA-ADATTIVA.md §3.1).
+ *
+ * <p>Una lettura per tipo di riga, non una per seduta: due query per il controllo del mattino, qualunque cosa sia stata
+ * fatta. La finestra va dalla mezzanotte del primo giorno a quella dopo l'ultimo, nel fuso dell'atleta, sull'istante dove
+ * c'è l'indice; il giorno di ogni riga lo calcola il database nello stesso fuso: un allenamento delle 23:30 di Roma è di
+ * quel giorno, non del giorno dopo in UTC.
+ */
+@Repository
+public class RecentTrainingRepository {
+
+    /** Un allenamento registrato: la disciplina come la scrive {@code activities.sport_type}, e il giorno. */
+    public record Done(String sport, LocalDate day) {
+    }
+
+    /**
+     * Un esercizio di una seduta di palestra finita, con almeno una serie spuntata: l'id del catalogo quando è collegato,
+     * il nome com'era scritto, e il giorno.
+     */
+    public record Exercise(String catalogId, String name, LocalDate day) {
+    }
+
+    private final JdbcTemplate jdbc;
+
+    public RecentTrainingRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Gli allenamenti dei giorni da {@code from} a {@code to}, compresi. */
+    public List<Done> workouts(UUID userId, LocalDate from, LocalDate to, ZoneId zone) {
+        return jdbc.query("""
+                SELECT sport_type, CAST(start_time AT TIME ZONE ? AS date) AS day FROM activities
+                 WHERE user_id = ? AND start_time >= ? AND start_time < ?
+                """, (rs, n) -> new Done(rs.getString(1), rs.getDate(2).toLocalDate()),
+                zone.getId(), userId, midnight(from, zone), midnight(to.plusDays(1), zone));
+    }
+
+    /**
+     * Gli esercizi fatti in palestra nei giorni da {@code from} a {@code to}: delle sedute finite, non lasciati fuori, e
+     * con almeno una serie spuntata. Uno sostituito per la seduta conta per quello fatto, non per la voce della scheda.
+     */
+    public List<Exercise> gymExercises(UUID userId, LocalDate from, LocalDate to, ZoneId zone) {
+        return jdbc.query("""
+                SELECT n.catalog_id, n.exercise_name, CAST(s.started_at AT TIME ZONE ? AS date) AS day
+                  FROM workout_exercise_notes n
+                  JOIN workout_sessions s ON s.id = n.session_id
+                 WHERE s.user_id = ? AND s.finished_at IS NOT NULL AND NOT n.left_out
+                   AND s.started_at >= ? AND s.started_at < ?
+                   AND EXISTS (SELECT 1 FROM workout_set_logs l WHERE l.exercise_note_id = n.id AND l.completed)
+                """, (rs, n) -> new Exercise(rs.getString(1), rs.getString(2), rs.getDate(3).toLocalDate()),
+                zone.getId(), userId, midnight(from, zone), midnight(to.plusDays(1), zone));
+    }
+
+    /** La mezzanotte di un giorno nel fuso dell'atleta, come parametro: un {@code Instant} il driver lo rifiuta. */
+    private static Timestamp midnight(LocalDate day, ZoneId zone) {
+        return Timestamp.from(day.atStartOfDay(zone).toInstant());
+    }
+}

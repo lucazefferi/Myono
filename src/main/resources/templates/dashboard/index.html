@@ -69,6 +69,8 @@
          l'attività spariva senza una parola (26/09, taglio 5, D5). */-->
     <div class="alert alert-success" role="status" th:if="${successKey}"
          th:text="#{${successKey}}">Deleted.</div>
+    <!--/* «Approva» del controllo del mattino rifiutato senza script: la giornata era cambiata. */-->
+    <div class="alert alert-error" th:if="${morningError}" th:text="#{${morningError}}">The day changed.</div>
 
     <!--/* «Come sarà la tua settimana?», la domenica e il lunedì finché non è confermata (29/10, il mock): sopra a «Oggi». */-->
     <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
@@ -87,6 +89,10 @@
     <section class="card home-section" id="sezione-oggi" aria-labelledby="sezione-oggi-titolo">
     <h2 class="home-section-title" id="sezione-oggi-titolo" th:text="#{home.section.today}">Oggi</h2>
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
+    <!--/* Il controllo del mattino (29/10, fase C): la carta arriva dopo la pagina, sotto l'anello, solo se oggi cambia qualcosa.
+         Non finché «Come va?» chiede un dolore, come i consigli dei riquadri (Luca, 14/10: «evitiamo il doppio calcolo»):
+         la carta legge i dolori, e detto il numero si calcola con quello dentro. */-->
+    <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
 
     <!--/*
       ---------- l'ordine di questa pagina (Luca, 30/09) ----------

@@ -103,7 +103,7 @@ class TheLifestyleBecomesHabitsTest {
                 mock(DailyCheckInService.class), mock(NutritionService.class), sleep, steps, memory,
                 mock(CoachClient.class), mock(ChatCompactionService.class), language, sentences, mock(AiMetrics.class),
                 mock(TrainingHistoryService.class), clock, mock(AiCallRepository.class),
-                mock(RememberedDeviceRepository.class), 30).generateHabitInsights();
+                mock(RememberedDeviceRepository.class), mock(app.hybrx.repository.MorningCheckRepository.class), 30).generateHabitInsights();
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Map<String, MemoryService.HabitText>> habits = ArgumentCaptor.forClass(Map.class);

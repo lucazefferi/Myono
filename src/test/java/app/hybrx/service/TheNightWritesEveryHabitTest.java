@@ -85,7 +85,7 @@ class TheNightWritesEveryHabitTest {
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, coach, mock(ChatCompactionService.class), language, sentences, metrics,
                 mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
-                mock(RememberedDeviceRepository.class), 30);
+                mock(RememberedDeviceRepository.class), mock(app.hybrx.repository.MorningCheckRepository.class), 30);
 
         jobs.generateHabitInsights();
 
@@ -123,7 +123,7 @@ class TheNightWritesEveryHabitTest {
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, mock(CoachClient.class), mock(ChatCompactionService.class), language, sentences,
                 mock(AiMetrics.class), mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
-                mock(RememberedDeviceRepository.class), 30);
+                mock(RememberedDeviceRepository.class), mock(app.hybrx.repository.MorningCheckRepository.class), 30);
 
         jobs.generateHabitInsights();
 
@@ -155,7 +155,7 @@ class TheNightWritesEveryHabitTest {
                 mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, mock(CoachClient.class), mock(ChatCompactionService.class), language,
                 mock(HabitSentences.class), metrics, mock(TrainingHistoryService.class), clock(),
-                mock(AiCallRepository.class), mock(RememberedDeviceRepository.class), 30);
+                mock(AiCallRepository.class), mock(RememberedDeviceRepository.class), mock(app.hybrx.repository.MorningCheckRepository.class), 30);
 
         jobs.generateHabitInsights();
 

@@ -84,4 +84,24 @@ class NoAdviceBeforeThePainIsToldTest {
         controller(comments, false).comment("load", true, new ConcurrentModel());
         verify(comments).generate(ATHLETE, DashboardBox.LOAD, true);
     }
+
+    @Test
+    @DisplayName("la carta del mattino: con un dolore da dire non si calcola, nemmeno da una home rimasta aperta da prima")
+    void theMorningCardWaitsForThePain() {
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
+        AthleteNow now = new AthleteNow(ZoneId.of("Europe/Rome"), LocalDate.of(2026, 10, 29), LocalTime.of(8, 0));
+        app.hybrx.controller.CurrentAthlete athlete = mock(app.hybrx.controller.CurrentAthlete.class);
+        when(athlete.now()).thenReturn(now);
+        PainFollowUp pains = mock(PainFollowUp.class);
+        when(pains.askDue(ATHLETE, now)).thenReturn(true);
+        app.hybrx.service.MorningCheck morning = mock(app.hybrx.service.MorningCheck.class);
+        ConcurrentModel model = new ConcurrentModel();
+
+        new app.hybrx.controller.MorningCheckController(morning, current, athlete, pains).card(model,
+                java.util.Locale.ITALIAN);
+
+        assertThat(model.getAttribute("morning")).isNull();
+        verify(morning, never()).card(any(), any(), any());
+    }
 }

@@ -218,6 +218,13 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
+    @DisplayName("il controllo del mattino guarda solo le sedute di un piano: quella scritta a mano non la tocca")
+    void theMorningCheckLeavesTheHandWrittenAlone() {
+        assertThat(rearrangement.fromAPlanOn(ATHLETE, MON.plusDays(3))).extracting(PainAdaptation.Planned::id)
+                .doesNotContain(walk.getId()).contains(quality.getId());
+    }
+
+    @Test
     @DisplayName("una settimana oltre il mese impostabile non si conferma")
     void tooFarIsRefused() {
         assertThat(adapted.confirm(ATHLETE, TODAY, MON.plusWeeks(8), true, "")).isEqualTo("availability.error.confirm");

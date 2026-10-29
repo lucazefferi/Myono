@@ -36,6 +36,7 @@ corsie separate.
 | Nota scritta a mano | Note | `note` | domande: nelle 25 (la nota si legge con un embedding) | 10 | — |
 | Commenti dei riquadri della home | Home | `advice:box-…` | commenti: **16**; il riquadro del cibo al massimo 6 riscritture | nessuno | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Commento sull'efficacia di un allenamento | Pagina dell'allenamento | `advice:effectiveness` | commenti: nei 16 | nessuno | come sopra |
+| Perché del controllo del mattino (29/10, fase C della settimana adattiva) | Home, carta «Controllo del mattino» | `advice:week-adaptation` | commenti: nei 16; al più una al giorno per atleta, solo con una proposta (`MorningCheck.card`) | nessuno | come sopra |
 | Rilettura di quello che scrivi per ricavarne note | Chat, check-up, note di allenamento, ingresso | `notes:self-report` | letture: **30**; al tetto salta la nota, mai la risposta | nessuno | — |
 | Unione delle note di giorno | Note | `notes:note-merge` | letture: nelle 30 | nessuno | — |
 | Note dai moduli (data segnata, seduta saltata) | Calendario, sedute | `embed:form` | `AiBudgetGuard.FORM_NOTES_PER_DAY = 30` | nessuno | — (un embedding) |

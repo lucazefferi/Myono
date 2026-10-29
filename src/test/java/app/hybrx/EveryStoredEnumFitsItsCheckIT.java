@@ -85,6 +85,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
      */
     private static final Map<String, List<String>> WRITTEN_AS_TEXT = Map.ofEntries(
             Map.entry("users.sex", ids(Sex.values(), Sex::id)),
+            // Il controllo del mattino (V183): lo scrive MorningCheckRepository con name().
+            Map.entry("week_adaptations.state", ids(app.hybrx.model.MorningCheckState.values(), Enum::name)),
             Map.entry("users.lifestyle", ids(Lifestyle.values(), Lifestyle::id)),
             Map.entry("users.athlete_type", ids(AthleteType.values(), AthleteType::id)),
             Map.entry("users.preferred_language", ids(SupportedLanguage.values(), SupportedLanguage::tag)),
