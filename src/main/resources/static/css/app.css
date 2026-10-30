@@ -17818,6 +17818,12 @@ h2.home-heading {
 .btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 0; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
+/* La settimana dietro al foglio si legge (Luca, 30/10: «Deve vedersi in chiaro la settimana»): si scrive cosa cambia
+   guardando i giorni, e il velo da 72% dei fogli la spegneva. Il foglio resta modale - fuori non si tocca niente - e lo
+   stacca dalla pagina la sua ombra. Due classi: checkin.css viene dopo, e con una sola il suo velo vinceva. E il fondo
+   del foglio e' pieno: --panel e' al 99%, e senza il velo i giorni sotto trasparivano nella testata. */
+.checkin-dialog.replan-sheet::backdrop { background: transparent; }
+.checkin-dialog.replan-sheet { background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
 .replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }
 .replan-sheet .card.adapt-card > .eyebrow,

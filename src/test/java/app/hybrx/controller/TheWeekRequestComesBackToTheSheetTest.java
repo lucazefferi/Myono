@@ -81,7 +81,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
-        assertThat(controller.read("sabato sono via", flash)).isEqualTo("redirect:/planned?ripianifica#ripianifica");
+        assertThat(controller.read("sabato sono via", flash)).isEqualTo("redirect:/planned?ripianifica#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read)
                 .containsEntry("replanText", "sabato sono via");
 
@@ -104,7 +104,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn("replan.error.changed");
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         assertThat(controller.apply(List.of("2026-10-31"), null, null, null, "vecchia", null, "sabato", Locale.ITALIAN,
-                refused)).isEqualTo("redirect:/planned?ripianifica#ripianifica");
+                refused)).isEqualTo("redirect:/planned?ripianifica#settimana");
         assertThat(flashOf(refused)).containsEntry("replanError", "replan.error.changed")
                 .containsEntry("replanText", "sabato").containsKey("replanRequest");
 

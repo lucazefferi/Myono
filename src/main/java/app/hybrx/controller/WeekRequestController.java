@@ -104,8 +104,9 @@ public class WeekRequestController {
         return "redirect:/planned";
     }
 
+    /** Al foglio, con la settimana in cima: si arriva ai giorni, non al foglio, perche' si scrive guardandoli (30/10). */
     private static String back() {
-        return "redirect:/planned?ripianifica#ripianifica";
+        return "redirect:/planned?ripianifica#settimana";
     }
 
     /** L'elenco dai campi nascosti, tenuto nella settimana: una data fuori, un id storto, dei minuti fuori misura si buttano. */

@@ -98,12 +98,45 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("aperto, la settimana dietro si legge: niente velo scuro, e il foglio resta modale")
+    void theWeekBehindStaysClear() throws Exception {
+        // Luca, 30/10, con la settimana cerchiata dietro al velo: «Deve vedersi in chiaro la settimana». Si scrive cosa
+        // cambia guardando i giorni; il velo da 72% dei fogli la spegneva. Nell'ordine della pagina: app.css, checkin.css.
+        java.nio.file.Path dir = java.nio.file.Path.of("src/main/resources/static/css");
+        Cascade css = Cascade.ofText(java.nio.file.Files.readString(dir.resolve("app.css")) + "\n"
+                + java.nio.file.Files.readString(dir.resolve("checkin.css")));
+        List<Cascade.El> sheet = Cascade.chain("html", "body", "dialog.checkin-dialog.replan-sheet");
+        List<Cascade.El> another = Cascade.chain("html", "body", "dialog.checkin-dialog");
+
+        assertThat(css.winner(sheet, "background", Cascade.Context.PHONE, "::backdrop").value()).isEqualTo("transparent");
+        assertThat(css.winner(another, "background", Cascade.Context.PHONE, "::backdrop").value())
+                .as("gli altri fogli tengono il loro velo").isNotEqualTo("transparent");
+        assertThat(css.winner(sheet, "background", Cascade.Context.PHONE).value())
+                .as("senza velo il 99% di --panel lascia trasparire i giorni: sotto, il fondo pieno").contains("var(--bg)");
+    }
+
+    @Test
+    @DisplayName("si arriva alla settimana, e il foglio sta dopo di lei: senza script il pannello e' sotto i giorni")
+    void itLandsOnTheWeek() {
+        String page = AgendaPages.planned(model -> {
+            model.put("openSheet", "replan");
+            model.put("replanMonday", MONDAY);
+            model.putIfAbsent("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        assertThat(page.indexOf("id=\"ripianifica\"")).as("il foglio dopo la carta della settimana")
+                .isGreaterThan(page.indexOf("id=\"settimana\""));
+        assertThat(page.indexOf("id=\"ripianifica\"")).as("e prima del mese")
+                .isLessThan(page.indexOf("class=\"card agenda-month-card\""));
+    }
+
+    @Test
     @DisplayName("la home: «Ripianifica la settimana» sotto le colonne, prima della gara, porta al foglio")
     void theHomeCommand() throws Exception {
         String home = new HomePages().render(Map.of());
 
         assertThat(home).contains("class=\"btn btn-secondary week-replan\"")
-                .contains("href=\"/planned?ripianifica=#ripianifica\"").contains("Ripianifica la settimana");
+                .contains("href=\"/planned?ripianifica=#settimana\"").contains("Ripianifica la settimana");
         assertThat(home.indexOf("week-replan")).as("prima delle date segnate")
                 .isLessThan(home.indexOf("id=\"date-segnate\""));
     }

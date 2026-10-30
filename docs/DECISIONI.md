@@ -38782,8 +38782,19 @@ si confermava con «Sì»; l'anteprima con le frecce c'era solo sotto gli orari,
 
 **Cosa resta fuori, apposta.** La settimana dopo: il foglio ripianifica quella di oggi. Una seduta sola chiesta in un giorno
 (come in chat): «sposta il lungo a domenica e le ripetute a martedì» tiene la prima. Aggiungere una seduta che non c'è:
-«aggiungi una corsa giovedì» non è nel vocabolario, e si fa con il + del giorno. Senza script il foglio è un pannello in cima
-all'agenda, e funziona; la freccia che «scende» all'arrivo c'è solo con lo script.
+«aggiungi una corsa giovedì» non è nel vocabolario, e si fa con il + del giorno. Senza script il foglio è un pannello sotto
+la carta della settimana, e funziona; la freccia che «scende» all'arrivo c'è solo con lo script.
+
+**La settimana dietro si legge** (lo stesso giorno, dopo il primo rilascio; Luca, con la settimana cerchiata dietro al foglio:
+*«Deve vedersi in chiaro la settimana»*). Il foglio aveva il velo al 72% di tutti i fogli, e la pagina arrivava al foglio, non
+ai giorni: a 360 i giorni finivano sotto il foglio. Ora il foglio non ha velo (resta modale: fuori non si tocca niente), il
+suo fondo è pieno - `--panel` è al 99%, e senza velo i giorni trasparivano nella testata - e l'indirizzo porta a
+`#settimana`, con il foglio scritto dopo la carta: con lo script i giorni stanno in cima sopra al foglio, senza il pannello
+arriva sotto di loro. È l'eccezione scritta a «l'indirizzo porta all'ancora del foglio» (`src/main/resources/CLAUDE.md`).
+Con l'anteprima aperta il foglio sale e copre i giorni: lì la settimana è la carta dell'anteprima, con le due file.
+`TheReplanSheetRendersTest.theWeekBehindStaysClear` chiede il velo alla cascata di `app.css` e `checkin.css` insieme -
+con una classe sola la regola perdeva contro `checkin.css`, caricato dopo, e la prova lo ha visto - e `itLandsOnTheWeek`
+il foglio fra la settimana e il mese.
 
 Prove: `TheWeekRequestIsReadInAClosedListTest` (cosa si tiene e cosa si butta della risposta, i giorni e i codici al modello,
 nessuna chiamata senza parole, la corsia), viste rosse senza i confini della settimana, senza il controllo della seduta su un
