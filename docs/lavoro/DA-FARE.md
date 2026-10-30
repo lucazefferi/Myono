@@ -3270,6 +3270,74 @@ Segnalate da Luca il 29/10 durante una seduta vera («Metabolico», eseguita in 
 che fa male - e il coach risponde su una seduta come se non ne sapesse i numeri: è il genere di consiglio che fa smettere di
 fidarsi di tutti gli altri.
 
+## 49. L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan del 30/10 — *F1 e M1 in corso, il resto in lista (30/10)*
+
+Luca, 30/10: *«Scansiona tutte le funzioni di adattività attualmente in app, esponimele, valuta eventuali conflitti, integrazioni,
+snellimenti, fusioni e miglioramenti attuabili, lato logiche, UX e UI»*, e poi *«Fai F1+M1. Il resto mettilo in da fare»*. Lo
+scan intero è qui, perché le sessioni dopo lo trovino.
+
+**Le funzioni che c'erano il 30/10** (dodici): la condizione (`Condition`); il controllo del mattino (`MorningCheck`,
+`WeekAdaptation`: le sedute di oggi); il dolore (`PainAdaptation`, `PainFollowUp`, `GymPain`: 7 giorni, «Come va?», le
+alternative in seduta); le gambe pesanti (`HeavyLegs`: avviso, messaggio in seduta, costo); la settimana negli orari
+(`AdaptedWeekService.of`/`confirm`, carta «Come sarà la tua settimana?»); la riconciliazione col piano (`PlanReconciliation`);
+«Riorganizza la settimana» (`WeekRequestReader`, `AdaptedWeekService.ofRequest`/`applyRequest`); il coach in chat
+(`WeekRearrangementService.propose`, `CoachOperations`); le abitudini e le regole (`WeekHabits`, `TrainingAfterEffects`, il
+foglio «Come organizzi» in `/planned`, le regole fisse in `WeekRearranger`); «Perché hai saltato?» con «Sposta a»; lo
+spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, `LoadGrowth`).
+
+**I conflitti trovati.**
+
+1. **Due motori per la stessa richiesta** (→ F1): la chat usa `propose` - sposta anche le sedute scritte a mano, manda le
+   ripetute alla settimana dopo, non riconcilia col piano, non chiede delle sedute spostate a mano - mentre «Riorganizza» e
+   gli orari usano `forTheWeek`. La stessa frase dà due settimane.
+2. **Il piano nasce nei giorni sbagliati** (→ F2): `PlanCalendar` scrive sui giorni liberi del piano (`unavailable_days`), non
+   sui riposi degli orari, e la carta degli orari corregge le stesse sedute ogni lunedì.
+3. **«Conferma e riformula la settimana» fa due cose** (→ F1): con un piano la carta Java, senza un messaggio in chat al modello.
+4. **Gli spostamenti a mano non passano dalle regole** (→ M2): «Sposta a» e il trascinamento mettono la palestra sulla gara o
+   due corse di fila senza una parola.
+5. **Una seduta saltata non si recupera** (→ M1): la riconciliazione recupera solo i km che toglie lei.
+6. **La stanchezza delle zone conta solo per oggi** (→ M3): «Riorganizza» e gli orari possono mettere domani una seduta sulle
+   zone di oggi.
+7. **Le regole in tre posti** (→ F3): il foglio di `/planned`, «Osservazioni AI», il codice.
+8. **Quattro modi di dire sì** (→ F5): «Approva / Lascia com'è», «Va bene così / Tieni il piano com'era», «Applica», «Sì / No».
+9. **Fino a otto carte in home che chiedono o propongono** (→ F5).
+10. Già noti: l'annulla del coach non rimette `moved_by_hand`; i lenti accorciati tengono i minuti di prima.
+
+**In corso (30/10): F1 e M1**, sul ramo `adattivita-un-motore`.
+
+- **F1 - Un motore, una porta.** La chat riorganizza con la stessa richiesta di «Riorganizza» (l'elenco chiuso di
+  `WeekRequest`) e lo stesso calcolo (`forTheRequest`, la riconciliazione, la domanda sulle sedute spostate a mano), e
+  «Conferma e riformula» senza un piano non manda più un messaggio al modello.
+- **M1 - La seduta saltata si recupera.** Il volume di una seduta di un piano saltata in settimana si riprende sui lenti dove le
+  regole lo permettono, e una seduta chiave saltata apre «Il piano non torna».
+
+**In lista.**
+
+- **F2 - Il piano scrive già negli orari.** `PlanCalendar` legge riposi e minuti della settimana tipo; `unavailable_days` si
+  toglie in un rilascio dopo (la regola del `DROP`). *Se non si fa:* la carta degli orari corregge il piano ogni settimana, e i
+  giorni di riposo restano in due posti.
+- **F3 - «Organizza»**, la voce del menu sotto Home (il mock del 30/10, nome scelto da Luca): orari, regole, abitudini dette e
+  imparate in una pagina; il foglio di `/planned` e la voce in Account se ne vanno. Aspetta le quattro scelte di Luca: spostare
+  o collegare; quali regole si scelgono («due uguali di fila: mai / si può», «sedute al giorno: 1 / 2»); «Quanto ti muovi» dal
+  profilo; quali abitudini capite. *Se non si fa:* le regole restano in tre posti e nessuno sa dove cambiarle.
+- **F4 - La settimana in un foglio solo.** La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
+  toccabili, le parole e l'anteprima: una conferma sola invece di «Conferma e riformula» e «Va bene così».
+- **F5 - Una carta «Hybrx propone» in home**: mattino, dolore, gambe pesanti, seduta saltata, una riga ciascuna con «Applica» /
+  «Lascia com'è»; le domande (check-up, «Come va?») a parte. Due verbi in tutta l'app: «Applica» e «Lascia com'è».
+- **F6 - Un disegno solo per ogni proposta che sposta sedute**: la doppia fila con le frecce anche in chat e al mattino.
+- **M2 - L'avviso sugli spostamenti a mano** che rompono una regola («Domenica hai la gara»), senza bloccare.
+- **M3 - La stanchezza delle zone anche per i giorni dopo**, come costo nel riorganizzatore (i giorni e il peso: Davide).
+- **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).
+- **M5 - I compromessi detti nell'anteprima** («Restano due corse vicine: non c'era un altro giorno»), non solo in chat.
+- **M6 - Lo sport obbligatorio quando si segna una gara**: oggi una gara senza sport vale come corsa.
+- **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
+  chiede, sopra «In programma».
+
+**L'ordine proposto**: F1 + M1 (in corso), F2, F3 + F4, F5 + F6, poi M2, M3, M5, M6.
+
+**Se non si fa.** La stessa richiesta continua a dare risposte diverse secondo dove la si scrive, il volume saltato si perde in
+silenzio, e le regole e le conferme restano sparse: l'adattività c'è, ma non si capisce chi decide cosa.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3303,6 +3371,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
+| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) in corso; F2 il piano negli orari, F3 «Organizza», F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Luca per F3; Davide per M3 | F1 e M1 in corso (30/10), il resto in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

@@ -294,3 +294,4 @@ la riga della fase nella tabella qui sotto.
 | D — le reazioni per gara | da fare, aspetta Davide |
 | E — HRV e frequenza a riposo | da fare, una versione dell'app negli store |
 | Fuori dalle fasi: «Ripianifica la settimana» | **fatta** il 30/10: dalla home un foglio di Attività programmate dove si scrive perché e come, l'anteprima con le frecce di §4.1 e «Applica» (`WeekRequestReader`, `docs/DECISIONI.md` 2026-10-30 (1)) |
+| Lo scan dell'adattività del 30/10 | conflitti, fusioni e miglioramenti in `docs/lavoro/DA-FARE.md` §49: F1 (un motore per chat e «Riorganizza») e M1 (la seduta saltata si recupera) in corso, il resto in lista |
