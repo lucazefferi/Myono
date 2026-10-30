@@ -3396,6 +3396,33 @@ serviti, si guarda a 360 e 390 prima del merge. Una potatura è sottrattiva: se 
 **Se non si fa:** l'app continua a funzionare, ma ogni modifica grafica e ogni regola nuova del coach costano di più e
 rischiano di più, e la crescita è di migliaia di righe a settimana.
 
+## 52. Rifinitura motore Ada — *deciso il 31/10, in lista; condizione per l'uscita*
+
+Luca, 31/10: *«Non sono ancora soddisfatto, è grezza nell'adattività, non è abbastanza intelligente e commette ancora errori,
+finché non risolviamo quello non possiamo uscire»*. Gli errori di ottobre hanno avuto tutti la stessa forma: la palestra sul
+giorno della gara, la corsa il lunedì dopo la gara, due piani nello stesso giorno, la chat e «Riorganizza» con risposte
+diverse. Ognuno corretto quando Luca l'ha visto, nessuna misura di quanti ne restano: senza un numero, «abbastanza
+intelligente» non si raggiunge mai.
+
+**Il banco di prova dell'adattività, e l'uscita decisa da un numero.**
+1. **Le settimane di Davide**: 25-30 situazioni tipiche di un atleta ibrido (gara domenica e un giorno saltato, un ginocchio che
+   fa male il mercoledì, un viaggio di tre giorni, due piani insieme, check-up stanco, settimana di scarico...), ognuna con la
+   risposta che darebbe lui da allenatore. Le decide Davide (regole di allenamento).
+2. **Ogni situazione è una prova** che passa dal motore vero - `WeekRearranger` con `AdaptedWeekService`, cioè «Riorganizza»,
+   gli orari e la chat - e la suite dice quante ne fa giuste su quante.
+3. **Ogni errore visto nell'uso entra nel banco prima di essere corretto**: un errore corretto non torna, e il numero dice se si
+   migliora. Si parte dagli errori già noti di ottobre (DECISIONI 2026-10-30).
+4. **Poi il motore, dove sbaglia**: con ogni probabilità leggere di più prima di decidere - stanchezza, check-up, dolore, sonno,
+   i giorni prima e dopo (§49, M2-M6; M3 ha la risposta di Davide).
+5. **Il criterio di uscita**, da decidere con Luca e Davide. Proposta: tutte le situazioni di Davide passano, e due settimane di
+   uso reale di Luca e Davide senza un errore di adattività.
+
+**Serve per partire:** gli errori che Luca vede oggi (schermate, o cosa ha fatto l'app e cosa avrebbe dovuto fare) e le
+settimane di Davide.
+
+**Se non si fa:** l'adattività resta corretta un errore alla volta, quando un atleta lo incontra, e l'uscita non ha una data -
+o esce con un motore di cui nessuno sa quanto sbaglia.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3432,6 +3459,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 il piano negli orari, F3 «Organizza» (fatta), F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), il resto in lista |
 | **§50** | Niente grassetto fuori dai titoli | 208 regole e 102 tag da decidere uno per uno, mock prima | Luca per il mock | deciso il 31/10, da fare |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
+| **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
