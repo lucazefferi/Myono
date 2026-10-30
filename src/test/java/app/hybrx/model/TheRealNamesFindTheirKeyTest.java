@@ -53,6 +53,22 @@ class TheRealNamesFindTheirKeyTest {
     }
 
     @Test
+    @DisplayName("il modello non mette un esame su una voce che lo esclude: «bilirubina» è la totale, «bilirubina X» no")
+    void theModelCannotPutANameOnAnEntryThatExcludesIt() {
+        // Luca, 30/10, con la bilirubina diretta, indiretta e totale sulla stessa curva: «Le mette tutte e tre in bilirubina
+        // indiretta e crea grafici sbagliati». Java non riconosceva «bilirubinemia», e il modello sceglieva la voce più
+        // vicina dell'elenco, la totale, per tutte e tre.
+        assertThat(LabAnalyte.keyOf("BILIRUBINEMIA DIRETTA", "mg/dl", false, "bilirubin")).isEqualTo("bilirubin-direct");
+        assertThat(LabAnalyte.keyOf("BILIRUBINEMIA INDIRETTA", "mg/dl", false, "bilirubin"))
+                .isEqualTo("bilirubin-indirect");
+        assertThat(LabAnalyte.keyOf("Bilirubina frazionata", "mg/dl", false, "bilirubin"))
+                .as("un nome che il catalogo non ha, con la parola che vale solo da sola: la chiave del nome")
+                .isEqualTo("x-bilirubina-frazionata");
+        assertThat(LabAnalyte.keyOf("Vitamina K", "µg/l", false, "potassium")).isEqualTo("x-vitamina-k");
+        assertThat(LabAnalyte.keyOf("Bilirubinemia", "mg/dl", false, "bilirubin")).isEqualTo("bilirubin");
+    }
+
+    @Test
     @DisplayName("una chiave delle urine sta nel gruppo delle urine, e si converte come l'esame del sangue")
     void aUrineKeyHasItsGroup() {
         assertThat(LabAnalyte.categoryOf("urine-hemoglobin")).isEqualTo(LabAnalyte.Category.URINE);

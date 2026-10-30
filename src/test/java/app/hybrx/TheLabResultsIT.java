@@ -296,6 +296,40 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
         }
     }
 
+    /**
+     * Le tre bilirubine (30/10): la V186 rimette sulla diretta e sull'indiretta le righe che il modello aveva messo sulla
+     * totale, e quelle con la chiave del nome. Luca: «Le mette tutte e tre in bilirubina indiretta e crea grafici sbagliati».
+     */
+    @Test
+    @DisplayName("la V186 separa le tre bilirubine salvate sulla totale, e lascia la totale e le urine")
+    void theThreeBilirubinsAreSeparated() throws Exception {
+        UUID old = report(athlete, LocalDate.of(2025, 7, 25),
+                keyed("bilirubin", "BILIRUBINEMIA DIRETTA", "0.21", "mg/dl"),
+                keyed("bilirubin", "BILIRUBINEMIA INDIRETTA", "0.47", "mg/dl"),
+                keyed("bilirubin", "BILIRUBINEMIA TOTALE", "0.68", "mg/dl"),
+                keyed("x-bilirubina-diretta", "Bilirubina Diretta", "0.32", "mg/dL"),
+                keyed("x-bilirubina-non-coniugata", "Bilirubina non coniugata", "0.42", "mg/dL"),
+                keyed("x-bilirubinemia", "Bilirubinemia", "0.74", "mg/dL"),
+                keyed("urine-bilirubin", "Bilirubina", "0.2", "mg/dl"));
+        String migration = new String(getClass().getResourceAsStream(
+                "/db/migration/V186__the_three_bilirubins.sql").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        for (String statement : migration.replaceAll("(?m)^\\s*--.*$", "").split(";")) {
+            if (statement.strip().startsWith("UPDATE")) {
+                jdbc.update(statement);
+            }
+        }
+        assertThat(labs.ofReport(athlete, old)).extracting(r -> r.line().name() + "=" + r.line().key())
+                .containsExactlyInAnyOrder("BILIRUBINEMIA DIRETTA=bilirubin-direct",
+                        "BILIRUBINEMIA INDIRETTA=bilirubin-indirect", "BILIRUBINEMIA TOTALE=bilirubin",
+                        "Bilirubina Diretta=bilirubin-direct", "Bilirubina non coniugata=bilirubin-indirect",
+                        "Bilirubinemia=bilirubin", "Bilirubina=urine-bilirubin");
+        for (LabReading reading : labs.ofReport(athlete, old)) {
+            LabLine l = reading.line();
+            assertThat(app.hybrx.model.LabAnalyte.keyOf(l.name(), l.unit(), l.key().startsWith("urine-"), ""))
+                    .as(l.name()).isEqualTo(l.key());
+        }
+    }
+
     @Test
     @DisplayName("«Modifica» e la penna di un valore: la data dal calendario, un valore corretto ed eliminato; di un altro atleta no")
     void anEntryAndAValueAreEdited() throws Exception {

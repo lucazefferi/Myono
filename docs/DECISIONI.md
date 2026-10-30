@@ -463,6 +463,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (13) — Sotto «Bruciate oggi» niente «Collega un account»: con Apple Salute la frase non c'è, senza porta ai consensi
 - 2026-10-29 (3) — La condizione fisica considera sempre sonno, check-up, passi e pasti di ieri: fino a 30 punti tolti al carico, e la «?» dice quali
 - 2026-10-30 (6) — «Il tuo storico»: i macro e le calorie dei giorni passati in un grafico, S · M · All, Macro / Kcal
+- 2026-10-30 (8) — Le tre bilirubine, ognuna sulla sua curva: il modello non mette un esame su una voce che lo esclude
 
 ### Interfaccia e marchio
 
@@ -39008,3 +39009,34 @@ Prove viste rosse togliendo ogni pezzo: `WeekRearrangerTest.neverTwoAlikeInARow`
 `notTheDayAfterARace`; `ThePlanFitsTheHoursTest.afterTheRaceAndNeverTwoInARow` (la settimana di Luca, rossa anche con le gare
 lette dal lunedì); `TheReplanSheetRendersTest.anUntouchedDayGoesNowhere`. `ThePlanFitsTheHoursTest.aShorterRunSaysWhyWhereItLands`
 ora chiede il lento il venerdì.
+
+## 2026-10-30 (8) — Le tre bilirubine, ognuna sulla sua curva: il modello non mette un esame su una voce che lo esclude
+
+Luca, con la pagina della bilirubinemia indiretta: sei prelievi da due referti, cioè la diretta, l'indiretta e la totale di
+tutti e due, su una curva sola - *«Le mette tutte e tre in bilirubina indiretta e crea grafici sbagliati»*. Il catalogo degli
+esami (`LabAnalyte`) aveva solo la totale («bilirubina totale», e «bilirubina» da sola), e non conosceva la parola
+«bilirubinemia» dei suoi referti. Per la diretta e l'indiretta Java non trovava niente, quindi sceglieva il modello, che fra le
+voci dell'elenco prendeva la più vicina, la totale, per tutte e tre. La pagina si chiama come l'ultimo nome salvato, e così si
+leggeva «indiretta».
+
+Ora:
+
+- **Il catalogo ha la diretta e l'indiretta** (`bilirubin-direct`, `bilirubin-indirect`, con «coniugata» e «non coniugata»), e
+  la totale riconosce anche «bilirubinemia» e «bilirubinemia totale». Java le trova da sé, e il modello non entra.
+- **Una chiave del modello non vale su un nome che la voce esclude** (`LabAnalyte.excludes`): se il nome contiene una parola
+  della voce che vale solo da sola («bilirubina», «k», «hb») insieme ad altre, vale la chiave del nome. È la regola che il
+  catalogo diceva già per Java («bilirubina è la totale, ma bilirubina diretta non lo è») e che il modello saltava. Una
+  bilirubina che il catalogo non ha («frazionata») ha la sua curva, invece di finire sulla totale; così «Vitamina K» non
+  finisce sul potassio.
+- **V186** rimette a posto le righe salvate prima: le diretta e indiretta che il modello aveva messo sulla totale, e quelle con
+  la chiave del loro nome (`x-bilirubina-diretta`, `x-bilirubinemia`...). L'indiretta per prima, perché «indiretta» contiene
+  «diretta». Le urine non si toccano.
+
+**Cosa resta fuori, apposta.** Un nome che la voce non esclude a parole, e che il modello mette sulla voce sbagliata, resta
+possibile: la difesa è il catalogo, e un nome nuovo si aggiunge prima in `src/test/resources/lab-names/nomi-dei-laboratori.txt`.
+Le prove su quel file guardavano solo Java, senza la scelta del modello: era la strada per cui il difetto è passato, e ora c'è
+`TheRealNamesFindTheirKeyTest.theModelCannotPutANameOnAnEntryThatExcludesIt`.
+
+Prove viste rosse prima della correzione: i nomi dei referti di Luca nel file dei nomi, la prova sulla scelta del modello
+(rossa anche togliendo solo `excludes`), e `TheLabResultsIT.theThreeBilirubinsAreSeparated`, eseguita su PostgreSQL nel
+container e rossa togliendo la prima istruzione della V186.

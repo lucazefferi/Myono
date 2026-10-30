@@ -1187,6 +1187,15 @@ atleta. Niente da fare su Railway. Quante sedute aspettano la domanda, in sola l
 **Annullare**: un'immagine di prima non legge la colonna e conta di nuovo da `started_on` alla prossima riscrittura del piano; le
 sedute già riscritte restano come sono.
 
+**V186: le tre bilirubine** (30/10, DECISIONI 2026-10-30 (8)). Tre `UPDATE` su `lab_values`, solo le righe della bilirubina
+(chiave `bilirubin` o `x-bilirubin...`) che il nome dice diretta o indiretta: poche righe per atleta, in un attimo. Niente da
+fare su Railway. Quante righe ha spostato, in sola lettura:
+
+      SELECT analyte, count(*) FROM lab_values WHERE analyte LIKE 'bilirubin%' GROUP BY analyte;
+
+**Annullare**: un'immagine di prima legge le chiavi nuove come esami che il catalogo non ha (una curva ciascuno, nel gruppo
+«Altro»); niente si rompe. Rimetterle sulla totale non serve: era il difetto.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

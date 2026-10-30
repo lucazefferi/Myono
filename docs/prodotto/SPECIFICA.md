@@ -2360,6 +2360,10 @@ informativo senza vendor lock-in.
 > vanno al coach, e se ne vanno con la voce, il consenso e l'account (`docs/DECISIONI.md`, 2026-10-26 (4)).
 > **[v4.289] (2026-10-26)** **La curva di un esame è nel colore di dettaglio** della tavolozza, e la fascia del
 > riferimento resta nell'accento (`docs/DECISIONI.md`, 2026-10-26 (6)).
+> **[v4.310] (2026-10-30)** **Bilirubina diretta, indiretta e totale sono tre esami**, ognuno con la sua curva, anche
+> scritti «bilirubinemia» o «coniugata» / «non coniugata»; prima finivano tutte e tre sulla totale. I valori già caricati si
+> rimettono a posto da soli all'aggiornamento. E la lettura non mette più un esame su una voce che lo esclude («Vitamina K»
+> non è il potassio): un esame che il catalogo non ha ha la sua curva (`docs/DECISIONI.md`, 2026-10-30 (8)).
 
 ### RF-18 — Discipline e obiettivi
 

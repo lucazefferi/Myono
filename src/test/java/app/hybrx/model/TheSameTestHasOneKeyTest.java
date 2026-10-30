@@ -41,7 +41,8 @@ class TheSameTestHasOneKeyTest {
         assertThat(LabAnalyte.recognise("Emoglobina")).contains(LabAnalyte.HEMOGLOBIN);
         assertThat(LabAnalyte.recognise("Saturazione della transferrina")).contains(LabAnalyte.TRANSFERRIN_SATURATION);
         assertThat(LabAnalyte.recognise("Transferrina")).contains(LabAnalyte.TRANSFERRIN);
-        assertThat(LabAnalyte.recognise("Bilirubina diretta")).as("non è la totale").isEmpty();
+        assertThat(LabAnalyte.recognise("Bilirubina diretta")).as("non è la totale").contains(LabAnalyte.BILIRUBIN_DIRECT);
+        assertThat(LabAnalyte.recognise("Bilirubina frazionata")).as("nemmeno questa, e il catalogo non ce l'ha").isEmpty();
         assertThat(LabAnalyte.recognise("Vitamina K")).as("k è il potassio solo da solo").isEmpty();
         assertThat(LabAnalyte.recognise("K")).contains(LabAnalyte.POTASSIUM);
         assertThat(LabAnalyte.recognise("Testosterone libero")).as("non è il totale").isEmpty();

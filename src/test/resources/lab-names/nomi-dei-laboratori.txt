@@ -11,8 +11,8 @@ CREATININA | mg/dL | sangue | creatinine
 TRANSAMINASI GOT/AST | U/L | sangue | ast
 TRANSAMINASI GPT/ALT | U/L | sangue | alt
 GAMMA GT | U/L | sangue | ggt
-Bilirubina Diretta | mg/dL | sangue | x-bilirubina-diretta
-Bilirubina Indiretta | mg/dL | sangue | x-bilirubina-indiretta
+Bilirubina Diretta | mg/dL | sangue | bilirubin-direct
+Bilirubina Indiretta | mg/dL | sangue | bilirubin-indirect
 Bilirubina Totale | mg/dL | sangue | bilirubin
 TRIGLICERIDI | mg/dL | sangue | triglycerides
 COLESTEROLO TOTALE | mg/dL | sangue | cholesterol
@@ -74,3 +74,11 @@ Emoglobina glicosilata | mmol/mol | sangue | hba1c
 Hb glicata | % | sangue | hba1c
 Vitamina D3 (25 OH) | ng/mL | sangue | vitamin-d
 25-OH Vitamina D | ng/mL | sangue | vitamin-d
+
+# Il referto di Luca del 25/07 (30/10): il fegato con «bilirubinemia», e le tre bilirubine finivano tutte sulla totale.
+BILIRUBINEMIA DIRETTA | mg/dl | sangue | bilirubin-direct
+BILIRUBINEMIA INDIRETTA | mg/dl | sangue | bilirubin-indirect
+BILIRUBINEMIA TOTALE | mg/dl | sangue | bilirubin
+Bilirubinemia | mg/dl | sangue | bilirubin
+Bilirubina coniugata | mg/dl | sangue | bilirubin-direct
+Bilirubina non coniugata | mg/dl | sangue | bilirubin-indirect

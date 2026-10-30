@@ -82,9 +82,15 @@ public enum LabAnalyte {
     AST("ast", Category.LIVER, "ast", "got", "aspartato aminotransferasi"),
     ALT("alt", Category.LIVER, "alt", "gpt", "alanina aminotransferasi"),
     GGT("ggt", Category.LIVER, "ggt", "gamma gt", "gamma glutamil transferasi", "gamma glutamiltransferasi"),
-    BILIRUBIN("bilirubin", Category.LIVER, "bilirubina totale", "=bilirubina", "total bilirubin", "=bilirubin"),
+    BILIRUBIN("bilirubin", Category.LIVER, "bilirubina totale", "bilirubinemia totale", "=bilirubina", "=bilirubinemia",
+            "total bilirubin", "=bilirubin"),
     ALKALINE_PHOSPHATASE("alkaline-phosphatase", Category.LIVER, "fosfatasi alcalina", "=alp",
             "alkaline phosphatase"),
+    // 30/10: la diretta e l'indiretta finivano sulla totale (keyOf). «Non coniugata» è più lunga, e vince.
+    BILIRUBIN_DIRECT("bilirubin-direct", Category.LIVER, "bilirubina diretta", "bilirubinemia diretta",
+            "bilirubina coniugata", "direct bilirubin", "bilirubin direct", "conjugated bilirubin"),
+    BILIRUBIN_INDIRECT("bilirubin-indirect", Category.LIVER, "bilirubina indiretta", "bilirubinemia indiretta",
+            "bilirubina non coniugata", "indirect bilirubin", "bilirubin indirect", "unconjugated bilirubin"),
 
     CREATININE("creatinine", Category.KIDNEY, "creatinina", "creatininemia", "creatinine"),
     UREA("urea", Category.KIDNEY, "urea", "azotemia", "=bun"),
@@ -218,8 +224,8 @@ public enum LabAnalyte {
     }
 
     /**
-     * La chiave di un esame: il nome riconosciuto da Java, o la chiave scelta dal modello se è del catalogo, o quella
-     * del nome ({@link #ownKey}); poi la percentuale (la cellula in %, un altro esame del conteggio) e il campione (le
+     * La chiave di un esame: il nome riconosciuto da Java, o la chiave scelta dal modello se è del catalogo e la voce non
+     * esclude il nome ({@link #excludes}), o quella del nome ({@link #ownKey}); poi la percentuale (la cellula in %, un altro esame del conteggio) e il campione (le
      * urine, dal modello, dal nome o da una chiave che già lo dice). Vuota per un nome senza lettere né cifre.
      *
      * @param modelKey la chiave che ha scelto il modello, o quella già salvata; vale solo se è del catalogo
@@ -229,13 +235,26 @@ public enum LabAnalyte {
         boolean inUrine = urine || given.startsWith(URINE_PREFIX) || namesUrine(name);
         String chosen = given.startsWith(URINE_PREFIX) ? given.substring(URINE_PREFIX.length()) : given;
         boolean percent = "%".equals(LabUnits.normal(unit)) || (name != null && name.contains("%"));
-        String key = recognise(name).or(() -> ofId(chosen)).map(analyte -> analyte.inPercent(percent))
+        String key = recognise(name).or(() -> ofId(chosen).filter(analyte -> !analyte.excludes(name)))
+                .map(analyte -> analyte.inPercent(percent))
                 .map(LabAnalyte::id).orElseGet(() -> ownKey(name, percent));
         if (key.isEmpty() || !inUrine) {
             return key;
         }
         String inTheUrine = URINE_PREFIX + key;
         return inTheUrine.length() > KEY_LENGTH ? inTheUrine.substring(0, KEY_LENGTH) : inTheUrine;
+    }
+
+    /**
+     * Se la voce dice di non essere questo nome: il nome contiene una sua parola che vale solo da sola ({@code =}) insieme
+     * ad altre. «Bilirubina» è la totale, e «bilirubina frazionata» no: il modello, che sceglie la voce più vicina
+     * dell'elenco, metteva la diretta e l'indiretta sulla totale (30/10, Luca: «Le mette tutte e tre in bilirubina
+     * indiretta e crea grafici sbagliati»). Allora vale la chiave del nome.
+     */
+    private boolean excludes(String name) {
+        String words = " " + reduce(name) + " ";
+        return synonyms.stream().filter(synonym -> synonym.startsWith("=")).map(synonym -> synonym.substring(1))
+                .anyMatch(term -> words.contains(" " + term + " ") && !words.equals(" " + term + " "));
     }
 
     /** Questa voce in percentuale o in conteggio; le voci senza la gemella restano come sono. */
