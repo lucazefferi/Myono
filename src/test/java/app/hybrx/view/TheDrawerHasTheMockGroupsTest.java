@@ -72,7 +72,7 @@ class TheDrawerHasTheMockGroupsTest {
                 "Corpo e nutrizione", "singole-4", "Coach", "Dispositivi", "Account");
         assertThat(groups.get("singole-4")).containsExactly("/analisi");
         assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
-                .containsExactly("/orari", "/organizza");
+                .containsExactly("/orari", "/organizza", "/planned?ripianifica=");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
         assertThat(groups.get("Allenamento")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
                 .containsExactly("/allenamento", "/planned", "/sessions", "/piani");

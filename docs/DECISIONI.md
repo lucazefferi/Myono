@@ -411,6 +411,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (11) — Un piano non scrive sopra la palestra delle schede, e una scheda non va sopra la corsa: un giorno, una seduta
 - 2026-10-30 (12) — Gli orari a un tocco: i giorni con la spunta, le ore intere, sei momenti con «Indifferente», nessun foglio
 - 2026-10-30 (13) — «Organizza»: le regole della settimana in una pagina, e le regole di Davide su gare, gambe e attività uguali
+- 2026-10-31 (1) — Il cassetto: «Riorganizza la settimana» in «Organizza», niente grassetto, Home e Analisi allineate
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39220,3 +39221,18 @@ CrossFit, anche con una scheda senza gambe pesanti), `withoutTheChoiceAWeekHolds
 regola, ed è stata riscritta); `TheWeekRulesAreSavedInOneTapTest`, `CoachPromptTest.theCoachReadsTheDaysAround`.
 `TheWholePageRendersTest.theWeekRulesAreOnThePage` rende la pagina, `TheDrawerHasTheMockGroupsTest` il gruppo. Guardata
 nell'app locale a 360 e 390 con il dito: il tocco su «Mai» salva e torna acceso, nessuno scorrimento orizzontale.
+
+## 2026-10-31 (1) — Il cassetto: «Riorganizza la settimana» in «Organizza», niente grassetto, Home e Analisi allineate
+
+Luca, con il cassetto aperto sul telefono: *«Aggiungi collegamento a riorganizza settimana. Allinea le voci home e analisi che
+ora sono spostate rispetto alle altre verso destra»*; e, visto il mock, *«Togli il grassetto da tutte le voci del menu
+laterale»*.
+
+- «Riorganizza la settimana» è la terza voce di «Organizza»: porta a `/planned?ripianifica=`, il foglio che apre anche la
+  home. Non si accende mai, perché la pagina è il calendario.
+- Tutte le voci del cassetto in peso 400: il peso stava in una regola sola (`.menu-panel a, ... summary`).
+- Home e Analisi, le voci dirette, hanno fra icona e scritta 8 punti come i gruppi (erano 16), e lo stesso corpo e la stessa
+  spaziatura dei nomi dei gruppi: misurate nell'app a 360 e 390, le scritte partono tutte dallo stesso punto.
+
+`TheDrawerHasTheMockGroupsTest` chiede la voce nuova; il peso e l'allineamento si sono visti nell'app locale, con un tocco vero
+sul collegamento che apre il foglio.

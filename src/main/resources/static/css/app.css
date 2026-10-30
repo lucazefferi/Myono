@@ -5218,7 +5218,7 @@ nav.top button.rbtn:active {
   color: var(--mut);
   font-family: var(--cond);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400; /* tutte le voci senza grassetto (31/10, Luca: «Togli il grassetto da tutte le voci del menu laterale») */
   letter-spacing: 1.8px;
   text-transform: uppercase;
   text-align: left;
@@ -13709,6 +13709,10 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
    di spaziatura, e nel cassetto largo 300 accanto all'icona e al triangolino ne restano 194 - andava a capo.
    Il corpo 14 delle voci, con 0,8 di spaziatura: 193. I nomi sono di Luca, e si stringe la scritta. */
 .menu-panel .menu-group > summary.menu-top { font-size: 14px; letter-spacing: 0.8px; white-space: nowrap; }
+/* Home e Analisi, le voci dirette, come i nomi dei gruppi (31/10, Luca: «Allinea le voci home e analisi che ora sono spostate
+   rispetto alle altre verso destra»): la scritta partiva 8 punti più a destra, perché fra icona e scritta il gruppo ha 8 e la
+   voce diretta 16. */
+.menu-panel a.menu-top { gap: 8px; font-size: 14px; letter-spacing: 0.8px; }
 .menu-group > summary::-webkit-details-marker { display: none; }
 .menu-group > summary::after {
   content: "";

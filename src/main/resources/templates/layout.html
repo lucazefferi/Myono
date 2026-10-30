@@ -441,6 +441,9 @@
         <a th:href="@{/organizza}"
            th:attr="aria-current=${currentPath == '/organizza'} ? 'page' : null"
            th:text="#{menu.organize.rules}">Rules of the week</a>
+        <!--/* Il foglio «Riorganizza la settimana» del calendario, lo stesso del comando della home (31/10, Luca: «Aggiungi
+             collegamento a riorganizza settimana»). Mai accesa: la pagina è il calendario. */-->
+        <a th:href="@{/planned(ripianifica='')}" th:text="#{menu.organize.replan}">Rearrange the week</a>
     </details>
 
     <!--/* Allenarsi: iniziare (la pagina del bottone della home), quando, cosa si e' fatto, i piani. Si apre anche sulla

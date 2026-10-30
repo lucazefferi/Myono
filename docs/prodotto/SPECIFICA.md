@@ -2391,6 +2391,9 @@ informativo senza vendor lock-in.
 > CrossFit e la palestra con esercizi di gambe -, mai due giorni duri di fila. E il coach in chat, prima di giudicare o
 > consigliare una seduta, legge i giorni prima e quelli dopo nel dettaglio e dice il collegamento che trova.
 > `docs/DECISIONI.md`, 2026-10-30 (13).
+> **[v4.316] (2026-10-31)** **Il cassetto**: in «Organizza» c'è anche «Riorganizza la settimana», che apre il suo foglio
+> nel calendario come il comando della home; tutte le voci sono in peso normale, senza grassetto; e le scritte di Home e Analisi
+> partono dove partono quelle dei gruppi (erano 8 punti più a destra). `docs/DECISIONI.md`, 2026-10-31 (1).
 > **[v4.310] (2026-10-30)** **Bilirubina diretta, indiretta e totale sono tre esami**, ognuno con la sua curva, anche
 > scritti «bilirubinemia» o «coniugata» / «non coniugata»; prima finivano tutte e tre sulla totale. I valori già caricati si
 > rimettono a posto da soli all'aggiornamento. E la lettura non mette più un esame su una voce che lo esclude («Vitamina K»
