@@ -17438,6 +17438,15 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    (`.bento-tile`, sopra): due punti di fianco, luce in alto a sinistra. Bottoni e icone tengono il loro: la faccia
    bombata, il taglio e il fianco da uno a due. */
 .next-workout { display: flex; flex-direction: column; gap: 16px; }
+/* Fra le tessere della pila solo il suo gap (Luca, 30/10, con le due distanze cerchiate attorno a «Ripianifica la
+   settimana»: «Queste spaziature non hanno senso»). Misurate a 390 erano 48 sopra il comando e 32 sotto: il contenitore
+   dei giorni aperti, alto zero, prendeva un gap per niente, e il comando, la frase e l'elenco della gara aggiungevano un
+   margine loro, scritto per quando erano dentro una carta. Il contenitore non disegna niente: i suoi figli stanno nella
+   pila, e il giorno aperto prende il gap come le altre tessere. */
+.next-workout > .week-plans { display: contents; }
+.next-workout > .week-verdict,
+.next-workout > .btn.week-replan { margin: 0; }
+.next-workout .week-dates > .record-list { margin-top: 0; }
 
 /* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati. */
 .week-head { padding: 16px 16px 16px; }
@@ -17815,7 +17824,7 @@ h2.home-heading {
    Il comando e' il secondario della carta, a tutta larghezza, con il calendario davanti. Nel foglio la casella, una riga
    piccola che dice cosa legge, poi l'anteprima (la carta delle due file, la stessa degli orari) e in fondo «Rileggi»
    stretto e «Applica» che prende il resto. */
-.btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 0; }
+.btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
 /* La settimana dietro al foglio si legge (Luca, 30/10: «Deve vedersi in chiaro la settimana»): si scrive cosa cambia

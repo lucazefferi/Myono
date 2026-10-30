@@ -681,6 +681,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-28 (3) — Niente aloni nell'app, l'anello della condizione in due colori pieni, e due pesi per il carattere
 - 2026-10-29 (2) — Le spaziature in multipli di 8, con il 4 per le cose fitte: da 44 misure a una scala
 - 2026-10-30 (2) — La penna e la X della gara sulla home si misurano dalla riga: stesso filo, metà carta ciascuna
+- 2026-10-30 (3) — La settimana della home ha una distanza sola fra le tessere: il gap della pila, 16
 
 ### Mobile e integrazioni
 
@@ -38814,3 +38815,14 @@ la penna quattro punti a sinistra della X, e con «+ un'altra» sotto - la carta
 fondo. Ora il collegamento non è il riferimento (`position: static`), e la penna in alto e la X in fondo si misurano dalla riga,
 alte metà della carta meno i dodici punti in mezzo: allineate con una o più date. `TheRaceTilesLineUpTest` lo chiede alla
 cascata, vista rossa sul foglio di prima.
+
+## 2026-10-30 (3) — La settimana della home ha una distanza sola fra le tessere: il gap della pila, 16
+
+Luca, con le due distanze cerchiate sopra e sotto «Ripianifica la settimana»: *«Queste spaziature non hanno senso»*. Misurate a
+390, 48 punti fra i giorni e il comando e 32 fra il comando e la gara, contro i 16 fra tutte le altre tessere. La pila
+(`.next-workout`) distanzia con il suo gap, e tre cose ci aggiungevano: il contenitore dei giorni aperti (`.week-plans`), alto
+zero quando nessun giorno è aperto, prendeva un gap per niente; il comando aveva un margine suo di 16; e l'elenco della gara
+(`.week-dates > .record-list`) e la frase sotto la settimana (`.week-verdict`) un margine di 16 scritto per quando stavano
+dentro una carta, prima del bento del 29/09. Ora il contenitore è `display: contents` - i suoi figli stanno nella pila, e un
+giorno toccato prende il gap come le altre tessere - e nella pila quei margini sono a zero: 16 dappertutto, misurato a 360 e
+390, con e senza un giorno aperto. `TheWeekPileHasOneGapTest` lo chiede alla cascata, vista rossa sul foglio di prima.
