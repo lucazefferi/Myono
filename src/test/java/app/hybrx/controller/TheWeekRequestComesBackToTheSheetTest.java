@@ -100,20 +100,20 @@ class TheWeekRequestComesBackToTheSheetTest {
     void applyComesBack() {
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("abc"), any(), any())).thenReturn(null);
         RedirectAttributesModelMap done = new RedirectAttributesModelMap();
-        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, Locale.ITALIAN, done))
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, null, null, Locale.ITALIAN, done))
                 .isEqualTo("redirect:/planned");
         assertThat(flashOf(done)).containsEntry("successKey", "replan.done");
 
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("vecchia"), any(), any()))
                 .thenReturn("replan.error.changed");
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", null, Locale.ITALIAN,
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", null, null, null, Locale.ITALIAN,
                 refused)).isEqualTo("redirect:/planned?ripianifica#settimana");
         assertThat(flashOf(refused)).containsEntry("replanError", "replan.error.changed")
                 .containsEntry("replanText", "sabato").containsKey("replanRequest");
 
         RedirectAttributesModelMap nothing = new RedirectAttributesModelMap();
-        controller.apply(null, null, null, "abc", null, null, null, Locale.ITALIAN, nothing);
+        controller.apply(null, null, null, "abc", null, null, null, null, null, Locale.ITALIAN, nothing);
         assertThat(flashOf(nothing)).as("niente chiesto, niente da applicare")
                 .containsEntry("replanError", "replan.error.changed");
         verify(adaptedWeeks, never()).applyRequest(any(), any(), eq(new WeekRequest(Set.of(), Map.of(), Map.of())),
@@ -139,9 +139,37 @@ class TheWeekRequestComesBackToTheSheetTest {
 
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(next), any(), eq("abc"), any(), any())).thenReturn(null);
         RedirectAttributesModelMap done = new RedirectAttributesModelMap();
-        assertThat(controller.apply(List.of(next.plusDays(2).toString()), null, null, "abc", null, "", 1, Locale.ITALIAN,
+        assertThat(controller.apply(List.of(next.plusDays(2).toString()), null, null, "abc", null, "", 1, null, null, Locale.ITALIAN,
                 done)).isEqualTo("redirect:/planned?settimana=1");
         assertThat(WeekRequestController.mondayFor(LocalDate.of(2026, 10, 30), 7)).as("solo questa o la prossima")
                 .isEqualTo(MONDAY);
+    }
+
+    @Test
+    @DisplayName("sedute spostate a mano: la domanda torna al foglio; «Lasciale così» non scrive, «Spostale» e il campo nascosto sì")
+    void theHandMovedQuestion() {
+        when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("abc"), any(), any())).thenAnswer(ask ->
+                ((WeekRequest) ask.getArgument(2)).handMoved() == null ? AdaptedWeekService.HAND_MOVED : null);
+
+        RedirectAttributesModelMap asked = new RedirectAttributesModelMap();
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", "accept", "sabato", null, null, null,
+                Locale.ITALIAN, asked)).isEqualTo("redirect:/planned?ripianifica#settimana");
+        assertThat(flashOf(asked)).containsEntry("replanAskHand", true).doesNotContainKey("replanError")
+                .as("la soluzione scelta in «Il piano non torna» torna scelta").containsEntry("conflictChoice", "accept");
+
+        RedirectAttributesModelMap keep = new RedirectAttributesModelMap();
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, "lascia", null,
+                Locale.ITALIAN, keep)).isEqualTo("redirect:/planned?ripianifica#settimana");
+        assertThat(((WeekRequest) flashOf(keep).get("replanRequest")).keepsTheHandMoved()).isTrue();
+        verify(adaptedWeeks, never()).applyRequest(any(), any(), org.mockito.ArgumentMatchers.argThat(
+                r -> r != null && Boolean.FALSE.equals(r.handMoved())), anyString(), any(), any());
+
+        RedirectAttributesModelMap moved = new RedirectAttributesModelMap();
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, "sposta", null,
+                Locale.ITALIAN, moved)).isEqualTo("redirect:/planned");
+
+        RedirectAttributesModelMap carried = new RedirectAttributesModelMap();
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, null, "lascia",
+                Locale.ITALIAN, carried)).as("dopo «Lasciale così», «Applica» scrive").isEqualTo("redirect:/planned");
     }
 }

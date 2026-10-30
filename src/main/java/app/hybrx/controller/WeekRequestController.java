@@ -94,22 +94,46 @@ public class WeekRequestController {
         return back(settimana);
     }
 
-    /** «Applica»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista. */
+    /**
+     * «Applica»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista.
+     *
+     * <p>Quando tocca sedute spostate a mano, la prima volta non scrive niente e il foglio chiede (Luca, 30/10: «hai spostato
+     * manualmente delle sedute, vuoi spostarle o preferisci lasciarle così?»). I due bottoni mandano {@code risposta}:
+     * «Spostale» applica quello che si è visto; «Lasciale così» torna all'anteprima ricalcolata con quelle sedute ferme, e la
+     * scelta viaggia nel campo nascosto {@code amano} fino all'«Applica» dopo, che allora scrive.
+     */
     @PostMapping("/planned/ripianifica/applica")
     public String apply(@RequestParam(required = false) List<String> cannot,
-            @RequestParam(required = false) List<String> sposta, @RequestParam(required = false) List<String> minuti, @RequestParam(required = false) String visto,
-            @RequestParam(required = false) String soluzione, @RequestParam(required = false) String testo,
-            @RequestParam(required = false) Integer settimana, Locale locale, RedirectAttributes redirect) {
+            @RequestParam(required = false) List<String> sposta, @RequestParam(required = false) List<String> minuti,
+            @RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
+            @RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
+            @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
+            Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate monday = mondayFor(athlete.now().today(), settimana);
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti);
+        Boolean moveThem = "sposta".equals(risposta) ? Boolean.TRUE
+                : "lascia".equals(risposta) || "lascia".equals(amano) ? Boolean.FALSE : null;
+        WeekRequest request = requestOf(monday, cannot, sposta, minuti).answering(moveThem);
+        String words = testo == null ? "" : testo;
+        if ("lascia".equals(risposta) && request.asksAnything()) {
+            // Niente si scrive: l'anteprima di prima le spostava, e quella nuova si guarda prima di applicarla.
+            redirect.addFlashAttribute("replanRequest", request);
+            redirect.addFlashAttribute("replanText", words);
+            return back(settimana);
+        }
         String problem = request.asksAnything()
                 ? adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale)
                 : "replan.error.changed";
         if (problem != null) {
-            redirect.addFlashAttribute("replanError", problem);
+            boolean asks = AdaptedWeekService.HAND_MOVED.equals(problem);
+            redirect.addFlashAttribute(asks ? "replanAskHand" : "replanError", asks ? Boolean.TRUE : problem);
+            if (asks && soluzione != null) {
+                // La stessa anteprima torna con la domanda: la soluzione di «Il piano non torna» scelta prima resta scelta, o
+                // «Spostale» applicherebbe la prima.
+                redirect.addFlashAttribute("conflictChoice", soluzione);
+            }
             redirect.addFlashAttribute("replanRequest", request);
-            redirect.addFlashAttribute("replanText", testo == null ? "" : testo);
+            redirect.addFlashAttribute("replanText", words);
             return back(settimana);
         }
         redirect.addFlashAttribute("successKey", "replan.done");
@@ -121,7 +145,8 @@ public class WeekRequestController {
      * settimana dopo torna sulla settimana dopo, che l'agenda mostra con {@code settimana=1}.
      */
     private static String back(Integer settimana) {
-        return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1#settimana" : "redirect:/planned?ripianifica#settimana";
+        return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1#settimana"
+                : "redirect:/planned?ripianifica#settimana";
     }
 
     /**

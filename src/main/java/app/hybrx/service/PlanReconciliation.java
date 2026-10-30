@@ -179,9 +179,15 @@ final class PlanReconciliation {
      * @param lastDay    l'ultimo, la domenica della settimana
      * @param halfToday  il mattino: accorciarla vuol dire farla oggi a metà, non cercarle un giorno
      * @param replan     se ripianificare il blocco si può (un piano scritto dal generatore, settimane perse più d'una)
+     * @param races      i giorni delle gare segnate: non prendono la seduta chiave, né intera né accorciata (30/10, l'anteprima
+     *                   di «Ripianifica» proponeva «Spostarlo a domenica» con la 10k di domenica)
      */
     static List<Solution> solutions(Session key, List<Session> after, Map<LocalDate, Integer> minutes, LocalDate firstDay,
-            LocalDate lastDay, boolean halfToday, boolean replan) {
+            LocalDate lastDay, boolean halfToday, boolean replan, Set<LocalDate> races) {
+        // Per cercare un giorno libero un giorno di gara vale come un riposo: zero minuti per un'altra seduta.
+        Map<LocalDate, Integer> room = new java.util.HashMap<>(minutes);
+        races.forEach(day -> room.put(day, 0));
+        minutes = room;
         List<Solution> found = new ArrayList<>();
         moveTo(key, after, minutes, firstDay, lastDay).ifPresent(found::add);
         (halfToday ? half(key) : shorterOn(key, after, minutes, firstDay, lastDay)).ifPresent(found::add);

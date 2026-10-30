@@ -93,13 +93,28 @@ class PlanReconciliationTest {
                 MON.plusDays(6), 0));
 
         List<Solution> found = PlanReconciliation.solutions(longRun, List.of(quality), minutes, MON.plusDays(4),
-                MON.plusDays(6), true, true);
+                MON.plusDays(6), true, true, Set.of());
 
         assertThat(found).extracting(Solution::kind).containsExactly(Kind.MOVE, Kind.SHORTEN, Kind.ACCEPT, Kind.REPLAN);
         assertThat(found.get(0).day()).as("venerdì ha un'ora, sabato due, domenica è riposo").isEqualTo(MON.plusDays(5));
         assertThat(found.get(0).room()).isEqualTo(120);
         assertThat(found.get(1).day()).isEqualTo(longRun.day());
         assertThat(found.get(1).km()).isEqualByComparingTo("9");
+    }
+
+    @Test
+    @DisplayName("una gara segnata sabato: il lungo non ci va, né intero né accorciato")
+    void notOnARaceDay() {
+        // Luca, 30/10: l'anteprima di «Ripianifica» proponeva «Spostarlo a domenica, che ha 2 h» con la 10k di domenica.
+        Session longRun = run(SessionKind.LONG_RUN, 3, "18", 110);
+        Map<LocalDate, Integer> minutes = new HashMap<>(Map.of(MON.plusDays(4), 60, MON.plusDays(5), 120,
+                MON.plusDays(6), 0));
+
+        List<Solution> found = PlanReconciliation.solutions(longRun, List.of(), minutes, MON.plusDays(4),
+                MON.plusDays(6), false, false, Set.of(MON.plusDays(5)));
+
+        assertThat(found).as("sabato è la gara: resta venerdì, un'ora, dove ci sta accorciato")
+                .noneMatch(s -> MON.plusDays(5).equals(s.day()));
     }
 
     @Test
@@ -110,7 +125,7 @@ class PlanReconciliationTest {
         Map<LocalDate, Integer> minutes = Map.of(MON.plusDays(1), 60, MON.plusDays(5), 90, MON.plusDays(6), 0);
 
         List<Solution> found = PlanReconciliation.solutions(longRun,
-                List.of(quality, gym(5)), minutes, MON.plusDays(1), MON.plusDays(6), true, false);
+                List.of(quality, gym(5)), minutes, MON.plusDays(1), MON.plusDays(6), true, false, Set.of());
 
         assertThat(found).extracting(Solution::kind).as("martedì un'ora, mercoledì e venerdì accanto alle ripetute, "
                 + "sabato c'è la palestra, domenica riposo; ripianificare non si può").doesNotContain(Kind.MOVE, Kind.REPLAN);
@@ -123,7 +138,7 @@ class PlanReconciliationTest {
         Map<LocalDate, Integer> minutes = Map.of(MON.plusDays(2), 60, MON.plusDays(4), 75, MON.plusDays(6), 0);
 
         List<Solution> found = PlanReconciliation.solutions(longRun, List.of(), minutes, MON, MON.plusDays(6), false,
-                false);
+                false, Set.of());
 
         Solution shorter = found.stream().filter(s -> s.kind() == Kind.SHORTEN).findFirst().orElseThrow();
         assertThat(shorter.day()).isEqualTo(MON.plusDays(4));

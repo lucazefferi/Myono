@@ -355,7 +355,10 @@ public class WeekRearrangementService {
         for (int i = 0; i < around.size(); i++) {
             PlannedSession row = around.get(i);
             WeekRearranger.Session session = read.get(i);
-            boolean movable = session.open() && (row.getMacroCycleId() != null || asks(request, session));
+            // «Lasciale così» (30/10): una seduta spostata a mano resta dove l'atleta l'ha messa, se la richiesta non la nomina.
+            boolean kept = request != null && request.keepsTheHandMoved() && row.isMovedByHand()
+                    && !request.asksToMove(row.getId());
+            boolean movable = session.open() && !kept && (row.getMacroCycleId() != null || asks(request, session));
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
                     session.day(), session.km(), false, session.heavyLegs(), session.minutes()));
         }

@@ -94,9 +94,10 @@ public class AdaptedWeekService {
     /**
      * «Applica» sotto l'anteprima: i passi ricalcolati dalla stessa richiesta, tutti o nessuno, solo se sono quelli che
      * l'anteprima mostrava ({@code seen}); con «Il piano non torna», la soluzione scelta. La settimana degli orari non si
-     * tocca: la richiesta vale per questa settimana, non per le prossime.
+     * tocca: la richiesta vale per questa settimana, non per le prossime. Se i passi toccano una seduta spostata a mano e
+     * l'atleta non ha ancora risposto, non si scrive niente e torna {@link #HAND_MOVED}: la pagina fa la domanda.
      *
-     * @return la chiave del rifiuto, o null quando è fatto
+     * @return la chiave del rifiuto, {@link #HAND_MOVED}, o null quando è fatto
      */
     @Transactional
     public String applyRequest(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request, String seen,
@@ -106,6 +107,11 @@ public class AdaptedWeekService {
         List<WeekRearrangementService.Step> steps = reconciled.steps();
         if (!fingerprint(steps).equals(seen) || steps.isEmpty()) {
             return "replan.error.changed";
+        }
+        // Prima di toccare una seduta spostata a mano si chiede (Luca, 30/10: «hai spostato manualmente delle sedute, vuoi
+        // spostarle o preferisci lasciarle così?»), una volta: la risposta viaggia nella richiesta.
+        if (request.handMoved() == null && touchesTheHandMoved(week, steps)) {
+            return HAND_MOVED;
         }
         PlanReconciliation.Solution solution = null;
         if (reconciled.key() != null) {
@@ -122,6 +128,17 @@ public class AdaptedWeekService {
             calendar.replanFrom(userId, week.planOf(reconciled.key().id()), monday.plusWeeks(1), locale);
         }
         return null;
+    }
+
+    /** La risposta di {@link #applyRequest} quando prima va chiesto delle sedute spostate a mano: niente è scritto. */
+    public static final String HAND_MOVED = "replan.ask.handMoved";
+
+    /** Se un passo sposta, accorcia o toglie una seduta che l'atleta ha spostato a mano nell'agenda. */
+    private static boolean touchesTheHandMoved(WeekRearrangementService.ForTheWeek week,
+            List<WeekRearrangementService.Step> steps) {
+        java.util.Set<UUID> byHand = week.rows().stream().filter(app.hybrx.model.PlannedSession::isMovedByHand)
+                .map(app.hybrx.model.PlannedSession::getId).collect(java.util.stream.Collectors.toSet());
+        return steps.stream().anyMatch(step -> byHand.contains(step.sessionId()));
     }
 
     /**
@@ -247,7 +264,7 @@ public class AdaptedWeekService {
         BigDecimal without = PlanReconciliation.runKm(inTheWeek(List.copyOf(after.values()), week, monday, sunday));
         List<PlanReconciliation.Solution> solutions = key == null ? List.of()
                 : PlanReconciliation.solutions(key, List.copyOf(after.values()), week.minutes(), week.firstDay(), sunday,
-                        false, calendar.canReplan(userId, week.planOf(key.id()), monday));
+                        false, calendar.canReplan(userId, week.planOf(key.id()), monday), week.races());
         return new Reconciled(changes, extensions, key, solutions, asks, without);
     }
 

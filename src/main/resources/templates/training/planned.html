@@ -969,15 +969,19 @@
 
             <div class="record-sheet-body">
                 <!--/* Questa settimana o la prossima (Luca, 30/10: «ripianifica anche settimana dopo»): collegamenti, che
-                     funzionano senza script e portano dietro al foglio la stessa settimana dell'agenda. */-->
+                     funzionano senza script e portano dietro al foglio la stessa settimana dell'agenda. Senza ancora: ricaricano
+                     questa pagina, e la rimette dov'era il ripristino (ThePageComesBackWhereItWasTest). */-->
                 <nav class="replan-weeks" th:attr="aria-label=#{replan.weeks}">
-                    <a class="programme-pill replan-week" th:href="@{/planned(ripianifica='', settimana=0)} + '#settimana'"
+                    <a class="programme-pill replan-week" th:href="@{/planned(ripianifica='', settimana=0)}"
                        th:attr="aria-current=${replanNext == true} ? null : 'page'" th:text="#{replan.week.this}">This week</a>
-                    <a class="programme-pill replan-week" th:href="@{/planned(ripianifica='', settimana=1)} + '#settimana'"
+                    <a class="programme-pill replan-week" th:href="@{/planned(ripianifica='', settimana=1)}"
                        th:attr="aria-current=${replanNext == true} ? 'page' : null" th:text="#{replan.week.next}">Next week</a>
                 </nav>
                 <p class="alert alert-error" role="alert" data-arrive-here th:if="${replanError}"
                    th:text="#{${replanError}}">I could not tell what to change.</p>
+                <!--/* «Applica» ha trovato sedute spostate a mano (Luca, 30/10): la domanda, e i due bottoni in fondo. */-->
+                <p class="alert alert-notice replan-ask" role="alert" data-arrive-here th:if="${replanAskHand == true}"
+                   th:text="#{replan.ask.handMoved}">You moved some sessions by hand: move them, or leave them as they are?</p>
 
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
                     <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
@@ -996,6 +1000,8 @@
                             keeps your rules with that.</p>
                         <th:block th:if="${anteprima.possible()}">
                             <th:block th:replace="~{fragments/adapted-week :: rows(${anteprima.week()}, 'replan.same')}"></th:block>
+                            <p class="adapt-summary replan-kept" th:if="${replanRequest != null and replanRequest.keepsTheHandMoved()}"
+                               th:text="#{replan.handKept}">The sessions you moved by hand stay where they are.</p>
                             <th:block th:if="${anteprima.week().conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${anteprima.week().conflict()}, 'ripianifica-applica')}"></div></th:block>
                         </th:block>
                     </section>
@@ -1004,6 +1010,7 @@
                           th:with="chiesto=${replanRequest}">
                         <input type="hidden" name="visto" th:value="${anteprima.week().fingerprint()}">
                         <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
+                        <input type="hidden" name="amano" value="lascia" th:if="${chiesto.keepsTheHandMoved()}">
                         <input type="hidden" name="testo" th:value="${replanText}">
                         <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
                         <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"
@@ -1015,12 +1022,23 @@
             </div>
 
             <!--/* Senza anteprima, un comando: «Mostra l'anteprima». Con un'anteprima che cambia qualcosa, «Applica» e accanto
-                 «Rileggi», che manda di nuovo le parole della casella. */-->
+                 «Rileggi», che manda di nuovo le parole della casella. Quando «Applica» ha chiesto delle sedute spostate a mano,
+                 al loro posto le due risposte: «Lasciale così» e «Spostale». */-->
             <div class="checkin-save-row replan-foot"
-                 th:with="applica=${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()}">
-                <button class="btn btn-secondary" type="submit" form="ripianifica-testo" th:if="${applica}"
+                 th:with="applica=${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()},
+                          chiede=${replanAskHand == true}">
+                <th:block th:if="${applica and chiede}">
+                    <button class="btn btn-secondary" type="submit" form="ripianifica-applica" name="risposta" value="lascia"
+                            th:text="#{replan.ask.keep}">Leave them</button>
+                    <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" name="risposta"
+                            value="sposta" data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                        <span data-sheet-save-label th:text="#{replan.ask.move}">Move them</span>
+                        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                    </button>
+                </th:block>
+                <button class="btn btn-secondary" type="submit" form="ripianifica-testo" th:if="${applica and !chiede}"
                         th:text="#{replan.again}">Read again</button>
-                <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" th:if="${applica}"
+                <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" th:if="${applica and !chiede}"
                         data-sheet-save th:attr="data-saving-label=#{records.saving}">
                     <span data-sheet-save-label th:text="#{replan.apply}">Apply</span>
                     <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>

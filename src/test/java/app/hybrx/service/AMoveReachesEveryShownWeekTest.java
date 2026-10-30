@@ -64,4 +64,15 @@ class AMoveReachesEveryShownWeekTest {
         assertThat(planned.moveTo(ATHLETE, run.getId(), TODAY.plusWeeks(60)))
                 .isEqualTo("planned.error.dayOutOfRange");
     }
+
+    @Test
+    @DisplayName("l'agenda sposta a mano, il coach no: «Applica» chiede solo delle prime (V185)")
+    void theAgendaMovesByHand() {
+        PlannedSession run = aRun();
+        planned.moveAll(ATHLETE, java.util.Map.of(run.getId(), TODAY.plusDays(2)));
+        assertThat(run.isMovedByHand()).as("trascinata, o «Sposta»").isTrue();
+
+        assertThat(planned.moveTo(ATHLETE, run.getId(), TODAY.plusDays(3))).isNull();
+        assertThat(run.isMovedByHand()).as("il coach la sposta per lui: il giorno non è delle sue mani").isFalse();
+    }
 }

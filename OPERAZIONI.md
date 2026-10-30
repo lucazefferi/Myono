@@ -1176,6 +1176,14 @@ ripianificati, in sola lettura:
 
       SELECT count(*) FROM macro_cycles WHERE replanned_from IS NOT NULL;
 
+**V185: una seduta spostata a mano** (30/10, DECISIONI 2026-10-30 (5); Luca: *«Applica deve avvisare "hai spostato
+manualmente delle sedute"»*). Aggiunge a `planned_sessions` `moved_by_hand BOOLEAN NOT NULL DEFAULT false` - con un default
+costante, istantaneo anche su una tabella piena - e lo accende sulle sedute ancora da fare, da questa settimana, che `moved` dice
+spostate: chi le abbia spostate prima non si sa, e chiedere una volta in più costa meno. L'`UPDATE` tocca poche righe per
+atleta. Niente da fare su Railway. Quante sedute aspettano la domanda, in sola lettura:
+
+      SELECT count(*) FROM planned_sessions WHERE moved_by_hand AND status = 'PLANNED';
+
 **Annullare**: un'immagine di prima non legge la colonna e conta di nuovo da `started_on` alla prossima riscrittura del piano; le
 sedute già riscritte restano come sono.
 

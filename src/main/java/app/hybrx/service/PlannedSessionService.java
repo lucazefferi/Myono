@@ -901,10 +901,17 @@ public class PlannedSessionService {
      * <p>Bounded to the same window the agenda draws. A day outside it is not something the interface
      * can produce, so it is a request that did not come from the interface.
      *
+     * <p>Questa è la strada del coach, che sposta per conto dell'atleta: il giorno nuovo non è delle sue mani. L'agenda
+     * passa da {@link #moveAll} e «l'ho spostata» da {@link #explainSkip}, che segnano la seduta spostata a mano (V185).
+     *
      * @return null when it moved, or a message key explaining why it did not
      */
     @Transactional
     public String moveTo(UUID userId, UUID sessionId, LocalDate day) {
+        return move(userId, sessionId, day, false);
+    }
+
+    private String move(UUID userId, UUID sessionId, LocalDate day, boolean byHand) {
         if (day == null) {
             return "planned.error.noDay";
         }
@@ -930,7 +937,11 @@ public class PlannedSessionService {
         if (session.getStatus() == app.hybrx.model.PlannedStatus.DONE) {
             return "planned.error.done";
         }
-        session.moveTo(day);
+        if (byHand) {
+            session.moveByHand(day);
+        } else {
+            session.moveTo(day);
+        }
         closeIfAlreadyDone(userId, day);
         // Il "prossimo allenamento" e la striscia dei sette giorni escono da una lettura in cache:
         // una seduta spostata cambia entrambi, quindi la cache va buttata come fanno skip e remove.
@@ -964,6 +975,8 @@ public class PlannedSessionService {
      * count (scan S-047). Refused whole rather than cut: saving the first fifty of what somebody sent
      * would be a week half rearranged, in an order nobody chose.
      *
+     * <p>È l'agenda: le sedute spostate qui sono spostate a mano ({@code moved_by_hand}, V185).
+     *
      * @param days the day each session should end on, keyed by session
      * @return how many actually moved, and the first refusal if there was one
      */
@@ -978,7 +991,7 @@ public class PlannedSessionService {
             LocalDate was = sessions.findByIdAndUserId(wanted.getKey(), userId)
                     .map(PlannedSession::getPlannedOn)
                     .orElse(null);
-            String errorKey = moveTo(userId, wanted.getKey(), wanted.getValue());
+            String errorKey = move(userId, wanted.getKey(), wanted.getValue(), true);
             if (errorKey != null) {
                 firstProblem = firstProblem == null ? errorKey : firstProblem;
             } else if (!wanted.getValue().equals(was)) {
@@ -1516,7 +1529,7 @@ public class PlannedSessionService {
                 // Dalla stessa strada dello «Sposta»: qui la seduta si spostava direttamente, anche
                 // fatta e anche al 2023 (scan, giro 4). moveTo dice di no a tutte e due, e chiude la
                 // seduta se sul giorno nuovo c'e' gia' l'allenamento.
-                return moveTo != null && this.moveTo(userId, sessionId, moveTo) == null;
+                return moveTo != null && move(userId, sessionId, moveTo, true) == null;
             }
 
             // Le parole sulla seduta, tagliate alla lunghezza di una nota: e' testo dell'atleta che

@@ -277,7 +277,8 @@ public class MorningCheck {
         java.math.BigDecimal without = asks.subtract(key.sport() == SportType.RUNNING && key.km() != null ? key.km()
                 : java.math.BigDecimal.ZERO);
         List<PlanReconciliation.Solution> solutions = PlanReconciliation.solutions(key, after, week.minutes(),
-                facts.today().plusDays(1), monday.plusDays(6), true, calendar.canReplan(userId, planId, monday));
+                facts.today().plusDays(1), monday.plusDays(6), true, calendar.canReplan(userId, planId, monday),
+                week.races());
         return Optional.of(new Conflict(key, planId, solutions, asks, without));
     }
 

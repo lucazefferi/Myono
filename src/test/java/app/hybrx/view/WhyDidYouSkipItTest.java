@@ -113,7 +113,8 @@ class WhyDidYouSkipItTest {
         String branch = service.substring(moved, service.indexOf("session.skip(why, note);", moved));
         assertThat(branch)
                 .as("sposta, dalla stessa strada dello «Sposta» (giro 4: una seduta fatta non si sposta)")
-                .contains("this.moveTo(userId, sessionId, moveTo)");
+                // Dal 30/10 la strada comune ha un nome solo, e «l'ho spostata» la prende come l'agenda: a mano (V185).
+                .contains("move(userId, sessionId, moveTo, true)");
         assertThat(branch)
                 .as("e non chiude: una seduta rimandata non è una seduta saltata")
                 .doesNotContain("session.skip(");

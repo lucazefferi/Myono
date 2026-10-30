@@ -141,6 +141,15 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     @Column(name = "moved", nullable = false)
     private boolean moved;
 
+    /**
+     * Se l'ultimo giorno l'ha scelto l'atleta nell'agenda (V185): trascinata, «Sposta», «l'ho spostata». Il coach e la
+     * settimana riorganizzata lo spengono, perché il giorno nuovo è il loro. «Applica» di «Ripianifica» chiede prima di
+     * spostarla (Luca, 30/10: «hai spostato manualmente delle sedute, vuoi spostarle o preferisci lasciarle così?»):
+     * {@link #moved} non basta, lo accende anche chi la sposta per lui.
+     */
+    @Column(name = "moved_by_hand", nullable = false)
+    private boolean movedByHand;
+
     @Column(name = "note", length = 300)
     private String note;
 
@@ -295,6 +304,10 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         return moved;
     }
 
+    public boolean isMovedByHand() {
+        return movedByHand;
+    }
+
     /**
      * Dimentica il blocco, e resta.
      *
@@ -339,10 +352,20 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      * mis-drag cost nothing but a second drag.
      */
     public void moveTo(LocalDate day) {
+        boolean changes = day != null && !day.equals(this.plannedOn);
         this.touched = true;
-        this.moved |= day != null && !day.equals(this.plannedOn);
+        this.moved |= changes;
+        // Il giorno nuovo l'ha scelto qualcun altro (il coach, la settimana riorganizzata): non è più quello delle sue mani.
+        this.movedByHand &= !changes;
         this.plannedOn = day;
         this.updatedAt = Instant.now();
+    }
+
+    /** Spostata dall'atleta nell'agenda: come {@link #moveTo}, e il giorno è suo ({@link #movedByHand}). */
+    public void moveByHand(LocalDate day) {
+        boolean changes = day != null && !day.equals(this.plannedOn);
+        moveTo(day);
+        this.movedByHand |= changes;
     }
 
     /**

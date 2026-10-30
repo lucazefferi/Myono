@@ -371,6 +371,29 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
+    @DisplayName("una seduta spostata a mano: «Applica» prima chiede; «Spostale» applica, «Lasciale così» la tiene ferma")
+    void theHandMovedAreAskedFirst() {
+        // Luca, 30/10: «Applica deve avvisare "hai spostato manualmente delle sedute, vuoi spostarle o preferisci lasciarle
+        // così?"».
+        PlannedSession gym = rows.get(1);
+        gym.moveTo(MON.plusDays(3));
+        gym.moveByHand(MON.plusDays(2));
+        app.hybrx.dto.WeekRequest request = cannot(MON.plusDays(2));
+        String seen = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week().fingerprint();
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, request, seen, null, Locale.ITALIAN))
+                .isEqualTo(AdaptedWeekService.HAND_MOVED);
+        assertThat(gym.getPlannedOn()).as("chiedere non scrive niente").isEqualTo(MON.plusDays(2));
+
+        AdaptedWeek kept = adapted.ofRequest(ATHLETE, MON, request.answering(false), Locale.ITALIAN).orElseThrow().week();
+        assertThat(kept.changes()).as("«Lasciale così»: resta dove l'ha messa").noneMatch(c -> c.from() == 2);
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, request.answering(true), seen, null, Locale.ITALIAN)).isNull();
+        assertThat(gym.getPlannedOn()).as("«Spostale»: quello che si è visto").isNotEqualTo(MON.plusDays(2));
+        assertThat(gym.isMovedByHand()).as("il giorno nuovo non è delle sue mani").isFalse();
+    }
+
+    @Test
     @DisplayName("il lungo chiesto domenica, giorno di riposo degli orari: ci va, perché l'ha chiesto lui")
     void aSessionOnTheDayAsked() {
         PlannedSession longRun = rows.get(3);

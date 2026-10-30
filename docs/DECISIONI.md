@@ -404,7 +404,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
-- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima
+- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38849,7 +38849,13 @@ prima di una gara costa come prima di un'altra seduta dura solo se la gara è un
 vigilia è una regola di allenamento, e la decide Davide. `WeekRearrangerTest.nothingLandsOnARaceDay` e
 `ThePlanFitsTheHoursTest.notOnTheRaceDay`, viste rosse togliendo la regola.
 
-## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima
+**E nelle soluzioni di «Il piano non torna»** (lo stesso giorno, guardando l'anteprima di «Sabato non posso allenarmi»): con il
+lungo che saltava, la prima soluzione era «Spostarlo a domenica, che ha 2 h» - la domenica della gara. Le soluzioni le cerca
+`PlanReconciliation.solutions`, che guardava i minuti degli orari e non le gare: ora ha i giorni di gara, che per trovare un giorno
+libero valgono come un riposo, e non prendono la seduta chiave né intera né accorciata. Vale per l'anteprima (sotto gli orari e in
+«Ripianifica») e per la carta del mattino (`MorningCheck`). `PlanReconciliationTest.notOnARaceDay`, vista rossa senza.
+
+## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
 
 Luca, dopo il primo giro: *«Ripianifica deve spostare anche più sedute alla volta»*. Il primo giro teneva una sola seduta chiesta
 in un giorno, come lo strumento del coach in chat, e «sposta il lungo a domenica e la palestra a venerdì» teneva la prima. Ora
@@ -38872,3 +38878,27 @@ la gara è una data segnata e non una seduta, e la carta disegnava solo le sedut
 in quella adattata, e sotto «gara» al posto della misura; un giorno di gara non si scrive mai «riposo». Vale sotto gli orari e
 in «Ripianifica», che usano lo stesso frammento. `ThePlanFitsTheHoursTest.notOnTheRaceDay` (vista rossa senza la gara) e
 `TheReplanSheetRendersTest.theRaceShows`.
+
+**L'avviso sulle sedute spostate a mano** (*«Applica deve avvisare "hai spostato manualmente delle sedute, vuoi spostarle o
+preferisci lasciarle così?"»*; nel primo giro era un buco scritto). Prima serviva sapere quali: `planned_sessions.moved` (V171)
+lo accende chiunque sposti - il coach e «Applica» stesso - e dopo un'applicazione ogni seduta toccata sarebbe sembrata spostata a
+mano. Quindi una colonna sua, `moved_by_hand` (V185): la accende l'agenda (`PlannedSessionService.moveAll`, il trascinamento e
+«Sposta», ed `explainSkip` per «l'ho spostata»), la spengono il coach e la settimana riorganizzata (`PlannedSession.moveTo`),
+perché il giorno nuovo è il loro. La migrazione la accende sulle sedute ancora da fare già spostate: chi l'abbia fatto non si
+sa, e chiedere una volta in più costa meno di spostare in silenzio una seduta messa lì con le mani.
+
+«Applica», se i passi toccano una seduta spostata a mano e la domanda non ha ancora risposta, non scrive niente
+(`AdaptedWeekService.HAND_MOVED`) e il foglio la fa, con i due bottoni al posto di «Rileggi» e «Applica». «Spostale» applica
+quello che si è visto. «Lasciale così» non applica: torna l'anteprima ricalcolata, senza il modello, con quelle sedute ferme
+(tranne quelle che la richiesta nomina) e la frase «Le sedute che hai spostato a mano restano dove sono»; la risposta viaggia
+nella richiesta (`WeekRequest.handMoved`, il campo nascosto `amano`) e l'«Applica» dopo scrive senza richiedere. Applicare
+qualcosa che l'atleta non ha visto era l'alternativa, e la regola di «Ripianifica» è l'anteprima prima. Con «Il piano non
+torna» la soluzione scelta prima di «Applica» torna scelta con la domanda (`conflictChoice`, che il riquadro guarda prima della
+prima voce): rimessa sulla prima, «Spostale» avrebbe applicato una soluzione che l'atleta non aveva scelto.
+
+**Fuori, apposta.** L'«annulla» del coach rimette il giorno e `moved` com'erano, non `moved_by_hand`: una seduta rimessa a posto
+dopo una riorganizzazione non chiede. La pagina degli orari (`confirm`, «Va bene così») non chiede: lì si conferma la settimana
+degli orari, e le sedute di un piano spostate a mano già non si muovono se restare non costa niente. Prove:
+`ThePlanFitsTheHoursTest.theHandMovedAreAskedFirst` (rossa senza la domanda e senza «Lasciale così»),
+`AMoveReachesEveryShownWeekTest.theAgendaMovesByHand` (rossa con l'agenda che non segna),
+`TheWeekRequestComesBackToTheSheetTest.theHandMovedQuestion` e `TheReplanSheetRendersTest.theHandMovedQuestion`.

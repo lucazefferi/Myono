@@ -110,6 +110,44 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("«Applica» ha trovato sedute spostate a mano: la domanda, «Lasciale così» e «Spostale», niente «Applica»")
+    void theHandMovedQuestion() {
+        WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of());
+        String asking = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request, "replanAskHand", true,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+
+        assertThat(asking).contains("Hai spostato manualmente delle sedute: vuoi spostarle, o preferisci lasciarle così?")
+                .contains("name=\"risposta\" value=\"lascia\"").contains(">Lasciale così<")
+                .containsPattern("name=\"risposta\"\\s+value=\"sposta\"").contains(">Spostale<")
+                .doesNotContain(">Applica<").doesNotContain("name=\"amano\"");
+
+        String kept = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request.answering(false),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+        assertThat(kept).contains("<input type=\"hidden\" name=\"amano\" value=\"lascia\"")
+                .contains("Le sedute che hai spostato a mano restano dove sono.").contains(">Applica<")
+                .doesNotContain("name=\"risposta\"");
+    }
+
+    @Test
+    @DisplayName("dopo la domanda la soluzione scelta in «Il piano non torna» resta scelta: «Spostale» applica quella")
+    void theChosenSolutionComesBack() {
+        AdaptedWeek moved = longRunToSunday();
+        AdaptedWeek week = new AdaptedWeek(MONDAY, moved.plan(), moved.adapted(), moved.changes(), "abc123",
+                new app.hybrx.dto.PlanConflict("Il lungo è la seduta chiave della settimana.", List.of(
+                        new app.hybrx.dto.PlanConflict.Option("shorten", "Accorciarlo a 16 km venerdì"),
+                        new app.hybrx.dto.PlanConflict.Option("accept", "Accettare la settimana più leggera"))));
+        Map<String, Object> model = new java.util.HashMap<>(Map.of("replanText", "Sabato sono via", "replanAskHand", true,
+                "replanRequest", new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(week, true)));
+
+        assertThat(sheet(model)).as("senza una scelta, la prima").containsPattern("value=\"shorten\"[^>]*checked");
+        model.put("conflictChoice", "accept");
+        String sheet = sheet(model);
+        assertThat(sheet).containsPattern("value=\"accept\"[^>]*checked")
+                .doesNotContainPattern("value=\"shorten\"[^>]*checked");
+    }
+
+    @Test
     @DisplayName("nessuna settimana tiene le regole: la frase, e niente «Applica»")
     void notPossible() {
         String sheet = sheet(Map.of("replanText", "tutti i giorni no", "replanRequest",
@@ -126,8 +164,8 @@ class TheReplanSheetRendersTest {
         String sheet = sheet(Map.of("replanMonday", MONDAY.plusWeeks(1), "replanNext", true));
 
         assertThat(sheet).contains("La prossima settimana · 2 nov – 8 nov")
-                .contains("href=\"/planned?ripianifica=&amp;settimana=0#settimana\"")
-                .containsPattern("<a class=\"programme-pill replan-week\" href=\"/planned\\?ripianifica=&amp;settimana=1#settimana\"\\s+aria-current=\"page\"")
+                .contains("href=\"/planned?ripianifica=&amp;settimana=0\"")
+                .containsPattern("<a class=\"programme-pill replan-week\" href=\"/planned\\?ripianifica=&amp;settimana=1\"\\s+aria-current=\"page\"")
                 .contains("<input type=\"hidden\" name=\"settimana\" value=\"1\"");
         assertThat(sheet(Map.of())).as("questa settimana: niente campo, la pastiglia accesa è la prima")
                 .doesNotContain("name=\"settimana\"").contains("Questa settimana · 26 ott – 1 nov");

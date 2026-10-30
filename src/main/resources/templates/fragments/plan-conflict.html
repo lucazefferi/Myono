@@ -13,7 +13,8 @@
     <p class="plan-conflict-h" id="piano-non-torna" th:text="#{conflict.eyebrow}">The plan does not add up</p>
     <p class="plan-conflict-why" th:text="${conflict.why()}">The long run is the key session of the week.</p>
     <label class="plan-conflict-option" th:each="o, it : ${conflict.options()}">
-        <input type="radio" name="soluzione" th:value="${o.code()}" th:checked="${it.first}" th:attr="form=${owner}">
+        <!--/* La prima, o quella scelta prima di una domanda (conflictChoice: «Ripianifica», le sedute spostate a mano, 30/10). */-->
+        <input type="radio" name="soluzione" th:value="${o.code()}" th:checked="${conflictChoice != null} ? ${o.code() == conflictChoice} : ${it.first}" th:attr="form=${owner}">
         <span th:text="${o.text()}">Move it to Tuesday, which has 2 h</span>
     </label>
 </div>
