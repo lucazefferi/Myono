@@ -3315,6 +3315,38 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   un altro giorno, o accettare la settimana più leggera). *Se non si fa:* chi non apre «Riorganizza» o gli orari non vede la
   ripresa, e un lungo saltato si riprende solo come km sparsi sui lenti.
 
+**In corso dal 30/10, sul ramo `organizza` (a metà, NON su main): F3 e le regole di Davide.** Il commit del ramo dice cosa c'è.
+Le risposte di Davide alle domande che aspettavano lui (30/10), che sono regole di allenamento:
+
+- *«Corse di fila: se utente non ha selezionato di non mettere due attività consecutive una settimana può reggerne 7.»*
+  Quindi «mai due attività uguali di fila» diventa una **preferenza**, default «si può». Sul ramo: colonna
+  `users.alike_days_apart` (V188), `WeekRearranger.Habits.alikeApart`; la regola fissa per le sedute spostate e il costo
+  `SAME_TWO_DAYS_RUNNING` valgono solo con «mai». **Luca dovrà sceglierlo in «Organizza»**, perché la sua settimana lo chiede.
+- *«Vigilia di gara sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o
+  diminuire intensità o annullarlo.»* Sul ramo: `Search.onTheEve`, si sposta o salta salvo che l'atleta la voglia lì.
+  **Diminuire l'intensità** (accorciarla al posto di toglierla) non c'è ancora.
+- *«Corsa, trail running, bicicletta, nuoto e palestra (se presenti esercizi di gambe nella scheda) pesano sulle gambe.»* Il
+  giorno dopo una gara niente che pesi sulle gambe: `Session.loadsTheLegs`, in `afterARace`.
+- *«M3 testa stanca per tutto il giorno dopo salvo diverse comunicazioni da utente o da check-up.»* Decide M3: la zona
+  stanca vale per tutto il giorno dopo, salvo che l'atleta o il check-up dicano altro. Da fare.
+
+Cosa resta sul ramo, in ordine:
+1. la prova `withoutTheChoiceAWeekHoldsSeven` (in `WeekRearrangerTest`): era scritta male, e togliendo la regola restava verde.
+   Va riscritta così: tre palestre lun-mar-mer, martedì non si può. Senza «mai» la palestra va a giovedì, accanto a
+   mercoledì; con «mai» no. Poi va vista fallire;
+2. la riga di V188 in `applied-migration-checksums.txt` (la stampa la prova);
+3. **F3, il gruppo «Organizza» nel cassetto**, sotto la Home, con:
+   - «Orari e disponibilità» → `/orari`, tolta da Account;
+   - «Regole della settimana» → una pagina nuova `/organizza`, con:
+     - corsa e palestra, a tocchi (Lo dice il tuo storico / Sempre in giorni diversi / Anche nello stesso giorno), presa dal
+       foglio «Come organizzi» di `/planned`, che diventa un collegamento;
+     - «Due attività uguali di fila: Si può / Mai»;
+     - le regole fisse in sola lettura: la vigilia, il giorno dopo la gara, due giorni duri di fila;
+     - le abitudini imparate, con il collegamento a «Osservazioni AI».
+   Le prove da spostare: `TheWeekCarriesItsCommandsTest`, `TheSheetArrivesOpenWhereItWasAskedTest`, `TheWholePageRendersTest`,
+   `TheAgendaRowsTest`, `AgendaPages`, `ANewSessionComesBackWhereItWasWrittenTest`. Mock a 360 e 390 prima di main;
+4. i documenti: DECISIONI, SPECIFICA, OPERAZIONI (V188), questa voce.
+
 **In lista.**
 
 - **F2 - Il piano scrive già negli orari.** `PlanCalendar` legge riposi e minuti della settimana tipo; `unavailable_days` si
