@@ -69,8 +69,9 @@ class TheReplanSheetRendersTest {
     @Test
     @DisplayName("con l'anteprima: le due file con la freccia, le parole rimaste, l'elenco nei campi nascosti, «Applica»")
     void thePreview() {
-        WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)), LONG_RUN, MONDAY.plusDays(6),
-                Map.of(MONDAY.plusDays(4), 45));
+        UUID easy = UUID.randomUUID();
+        WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)),
+                Map.of(LONG_RUN, MONDAY.plusDays(6), easy, MONDAY.plusDays(4)), Map.of(MONDAY.plusDays(4), 45));
         String sheet = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request,
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
 
@@ -80,7 +81,8 @@ class TheReplanSheetRendersTest {
                 .contains("action=\"/planned/ripianifica/applica\"")
                 .contains("name=\"visto\" value=\"abc123\"")
                 .contains("name=\"cannot\" value=\"2026-10-31\"")
-                .contains("name=\"sposta\" value=\"" + LONG_RUN + "\"").contains("name=\"il\" value=\"2026-11-01\"")
+                .contains("name=\"sposta\" value=\"" + LONG_RUN + ":2026-11-01\"")
+                .contains("name=\"sposta\" value=\"" + easy + ":2026-10-30\"").doesNotContain("name=\"il\"")
                 .contains("name=\"minuti\" value=\"2026-10-30:45\"")
                 .contains(">Rileggi<").contains(">Applica<").doesNotContain("Mostra l&#39;anteprima");
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
@@ -90,7 +92,7 @@ class TheReplanSheetRendersTest {
     @DisplayName("nessuna settimana tiene le regole: la frase, e niente «Applica»")
     void notPossible() {
         String sheet = sheet(Map.of("replanText", "tutti i giorni no", "replanRequest",
-                new WeekRequest(Set.of(MONDAY.plusDays(5)), null, null, Map.of()),
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), false)));
 
         assertThat(sheet).contains("non trovo una settimana che tenga le tue regole").doesNotContain("adapt-arc")

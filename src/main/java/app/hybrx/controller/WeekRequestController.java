@@ -84,13 +84,12 @@ public class WeekRequestController {
     /** «Applica»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista. */
     @PostMapping("/planned/ripianifica/applica")
     public String apply(@RequestParam(required = false) List<String> cannot,
-            @RequestParam(required = false) String sposta, @RequestParam(required = false) String il,
-            @RequestParam(required = false) List<String> minuti, @RequestParam(required = false) String visto,
+            @RequestParam(required = false) List<String> sposta, @RequestParam(required = false) List<String> minuti, @RequestParam(required = false) String visto,
             @RequestParam(required = false) String soluzione, @RequestParam(required = false) String testo,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate monday = mondayOf(athlete.now().today());
-        WeekRequest request = requestOf(monday, cannot, sposta, il, minuti);
+        WeekRequest request = requestOf(monday, cannot, sposta, minuti);
         String problem = request.asksAnything()
                 ? adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale)
                 : "replan.error.changed";
@@ -109,9 +108,11 @@ public class WeekRequestController {
         return "redirect:/planned?ripianifica#settimana";
     }
 
-    /** L'elenco dai campi nascosti, tenuto nella settimana: una data fuori, un id storto, dei minuti fuori misura si buttano. */
-    static WeekRequest requestOf(LocalDate monday, List<String> cannot, String pinned, String pinnedDay,
-            List<String> minutes) {
+    /**
+     * L'elenco dai campi nascosti, tenuto nella settimana: una data fuori, un id storto, dei minuti fuori misura si buttano.
+     * Ogni seduta da mettere in un giorno arriva come «id:giorno», i minuti come «giorno:minuti».
+     */
+    static WeekRequest requestOf(LocalDate monday, List<String> cannot, List<String> moves, List<String> minutes) {
         LocalDate sunday = monday.plusDays(6);
         Set<LocalDate> days = new HashSet<>();
         for (String raw : cannot == null ? List.<String>of() : cannot) {
@@ -136,13 +137,23 @@ public class WeekRequestController {
                 // Un numero storto non chiede niente.
             }
         }
-        UUID id = null;
-        try {
-            id = pinned == null || pinned.isBlank() ? null : UUID.fromString(pinned);
-        } catch (IllegalArgumentException unreadable) {
-            id = null;
+        Map<UUID, LocalDate> pins = new HashMap<>();
+        for (String raw : moves == null ? List.<String>of() : moves) {
+            int colon = raw == null ? -1 : raw.indexOf(':');
+            if (colon < 0) {
+                continue;
+            }
+            LocalDate day = within(raw.substring(colon + 1), monday, sunday);
+            try {
+                UUID id = UUID.fromString(raw.substring(0, colon));
+                if (day != null && !days.contains(day)) {
+                    pins.putIfAbsent(id, day);
+                }
+            } catch (IllegalArgumentException unreadable) {
+                // Un id storto non chiede niente.
+            }
         }
-        return new WeekRequest(days, id, within(pinnedDay, monday, sunday), room);
+        return new WeekRequest(days, pins, room);
     }
 
     private static LocalDate within(String iso, LocalDate monday, LocalDate sunday) {

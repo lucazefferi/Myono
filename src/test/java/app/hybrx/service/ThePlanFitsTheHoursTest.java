@@ -311,7 +311,7 @@ class ThePlanFitsTheHoursTest {
     // ---------- «Ripianifica la settimana» (30/10): quello che l'atleta chiede a parole ----------
 
     private static app.hybrx.dto.WeekRequest cannot(LocalDate... days) {
-        return new app.hybrx.dto.WeekRequest(Set.of(days), null, null, java.util.Map.of());
+        return new app.hybrx.dto.WeekRequest(Set.of(days), java.util.Map.of(), java.util.Map.of());
     }
 
     @Test
@@ -334,7 +334,7 @@ class ThePlanFitsTheHoursTest {
     @DisplayName("«venerdì ho solo mezz'ora»: il lento da 40 minuti lascia venerdì, e il perché lo dice")
     void aDayWithLessTime() {
         rows.add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "6", 40, true));
-        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), null, null,
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), java.util.Map.of(),
                 java.util.Map.of(MON.plusDays(4), 30));
 
         AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
@@ -374,14 +374,30 @@ class ThePlanFitsTheHoursTest {
     @DisplayName("il lungo chiesto domenica, giorno di riposo degli orari: ci va, perché l'ha chiesto lui")
     void aSessionOnTheDayAsked() {
         PlannedSession longRun = rows.get(3);
-        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), longRun.getId(), MON.plusDays(6),
-                java.util.Map.of());
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(),
+                java.util.Map.of(longRun.getId(), MON.plusDays(6)), java.util.Map.of());
 
         AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
 
         AdaptedWeek.Change move = week.moves().stream().filter(m -> m.from() == 5).findFirst().orElseThrow();
         assertThat(move.to()).isEqualTo(6);
         assertThat(move.why()).contains("L'hai chiesto tu.");
+    }
+
+    @Test
+    @DisplayName("due sedute chieste in due giorni: la palestra a venerdì e le ripetute a lunedì, tutte e due «L'hai chiesto tu»")
+    void twoSessionsAsked() {
+        // Luca, 30/10: «Ripianifica deve spostare anche più sedute alla volta».
+        PlannedSession gym = rows.get(1);
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(),
+                java.util.Map.of(gym.getId(), MON.plusDays(4), quality.getId(), MON), java.util.Map.of());
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+
+        assertThat(week.moves()).extracting(AdaptedWeek.Change::from, AdaptedWeek.Change::to)
+                .contains(org.assertj.core.groups.Tuple.tuple(2, 4), org.assertj.core.groups.Tuple.tuple(1, 0));
+        assertThat(week.moves()).filteredOn(m -> m.from() == 2 || m.from() == 1)
+                .allSatisfy(m -> assertThat(m.why()).contains("L'hai chiesto tu."));
     }
 
     @Test

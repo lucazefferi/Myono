@@ -39,8 +39,9 @@ class TheWeekRequestIsReadInAClosedListTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 30);
     private static final LocalDate MONDAY = LocalDate.of(2026, 10, 26);
     private static final UUID LONG_RUN = UUID.randomUUID();
+    private static final UUID EASY = UUID.randomUUID();
     private static final List<WeekRequestReader.Slot> SLOTS = List.of(
-            new WeekRequestReader.Slot("S1", UUID.randomUUID(), TODAY, SportType.RUNNING, SessionKind.EASY_RUN, "8 km"),
+            new WeekRequestReader.Slot("S1", EASY, TODAY, SportType.RUNNING, SessionKind.EASY_RUN, "8 km"),
             new WeekRequestReader.Slot("S2", LONG_RUN, TODAY.plusDays(1), SportType.RUNNING, SessionKind.LONG_RUN, "18 km"));
 
     private static WeekRequestReader reader(CoachClient coach, AiBudgetGuard budget) {
@@ -54,17 +55,19 @@ class TheWeekRequestIsReadInAClosedListTest {
     }
 
     @Test
-    @DisplayName("un giorno in cui non può, il lungo a domenica, venerdì mezz'ora: tutto dentro la settimana e fra le sedute")
+    @DisplayName("un giorno in cui non può, il lungo a domenica e il lento a sabato, venerdì mezz'ora: tutto dentro la settimana")
     void whatFitsIsKept() {
         WeekRequest request = parse("""
-                {"cannot":["2026-10-31"],"move":{"session":"S2","to":"2026-11-01"},
-                 "minutes":[{"day":"2026-10-30","minutes":30}]}
+                {"cannot":["2026-10-30"],"moves":[{"session":"S2","to":"2026-11-01"},{"session":"S1","to":"2026-10-31"}],
+                 "minutes":[{"day":"2026-10-31","minutes":30}]}
                 """);
 
-        assertThat(request.cannot()).containsExactly(TODAY.plusDays(1));
-        assertThat(request.pinned()).isEqualTo(LONG_RUN);
-        assertThat(request.pinnedDay()).isEqualTo(TODAY.plusDays(2));
-        assertThat(request.minutes()).containsEntry(TODAY, 30);
+        assertThat(request.cannot()).containsExactly(TODAY);
+        assertThat(request.moves()).as("più sedute alla volta (30/10)")
+                .containsOnly(java.util.Map.entry(LONG_RUN, TODAY.plusDays(2)), java.util.Map.entry(EASY, TODAY.plusDays(1)));
+        assertThat(request.minutes()).containsEntry(TODAY.plusDays(1), 30);
+        assertThat(parse("{\"move\":{\"session\":\"S2\",\"to\":\"2026-11-01\"}}").moves())
+                .as("una sola, come la scriveva prima").containsOnly(java.util.Map.entry(LONG_RUN, TODAY.plusDays(2)));
     }
 
     @Test
@@ -78,11 +81,11 @@ class TheWeekRequestIsReadInAClosedListTest {
                 """);
 
         assertThat(request.cannot()).as("cinque minuti valgono un giorno in cui non si può").containsExactly(TODAY.plusDays(2));
-        assertThat(request.pinned()).isNull();
+        assertThat(request.moves()).isEmpty();
         assertThat(request.minutes()).isEmpty();
         assertThat(parse("Non posso aiutarti con questo.").asksAnything()).isFalse();
-        assertThat(parse("{\"move\":{\"session\":\"S2\",\"to\":\"2026-10-31\"},\"cannot\":[\"2026-10-31\"]}").pinned())
-                .as("una seduta in un giorno in cui non può non si mette").isNull();
+        assertThat(parse("{\"moves\":[{\"session\":\"S2\",\"to\":\"2026-10-31\"}],\"cannot\":[\"2026-10-31\"]}").moves())
+                .as("una seduta in un giorno in cui non può non si mette").isEmpty();
     }
 
     @Test

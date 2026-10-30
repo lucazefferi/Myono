@@ -994,8 +994,8 @@
                         <input type="hidden" name="visto" th:value="${anteprima.week().fingerprint()}">
                         <input type="hidden" name="testo" th:value="${replanText}">
                         <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
-                        <input type="hidden" name="sposta" th:if="${chiesto.pinned() != null}" th:value="${chiesto.pinned()}">
-                        <input type="hidden" name="il" th:if="${chiesto.pinnedDay() != null}" th:value="${chiesto.pinnedDay()}">
+                        <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"
+                               th:value="${mossa.key} + ':' + ${mossa.value}">
                         <input type="hidden" name="minuti" th:each="giorno : ${chiesto.minutes().entrySet()}"
                                th:value="${giorno.key} + ':' + ${giorno.value}">
                     </form>

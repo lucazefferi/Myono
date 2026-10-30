@@ -62,21 +62,25 @@ class TheWeekRequestComesBackToTheSheetTest {
     @DisplayName("dai campi nascosti si tiene solo quello che sta nella settimana")
     void theHiddenFieldsAreCheckedAgain() {
         UUID longRun = UUID.randomUUID();
+        UUID gym = UUID.randomUUID();
         WeekRequest request = WeekRequestController.requestOf(MONDAY,
-                List.of("2026-10-31", "2026-11-02", "domani"), longRun.toString(), "2026-11-01",
+                List.of("2026-10-31", "2026-11-02", "domani"),
+                List.of(longRun + ":2026-11-01", gym + ":2026-10-30", gym + ":2026-10-29", UUID.randomUUID() + ":2026-10-31",
+                        UUID.randomUUID() + ":2026-11-08", "non-un-id:2026-11-01"),
                 List.of("2026-10-30:45", "2026-10-30:9000", "2026-10-30", "2026-11-09:30"));
 
         assertThat(request.cannot()).containsExactly(LocalDate.of(2026, 10, 31));
-        assertThat(request.pinned()).isEqualTo(longRun);
-        assertThat(request.pinnedDay()).isEqualTo(LocalDate.of(2026, 11, 1));
+        assertThat(request.moves()).as("due sedute, ognuna nel suo giorno; non in un giorno in cui non può, non fuori")
+                .containsOnly(Map.entry(longRun, LocalDate.of(2026, 11, 1)), Map.entry(gym, LocalDate.of(2026, 10, 30)));
         assertThat(request.minutes()).containsExactly(Map.entry(LocalDate.of(2026, 10, 30), 45));
-        assertThat(WeekRequestController.requestOf(MONDAY, null, "non-un-id", "2026-11-01", null).asksAnything()).isFalse();
+        assertThat(WeekRequestController.requestOf(MONDAY, null, List.of("non-un-id:2026-11-01"), null).asksAnything())
+                .isFalse();
     }
 
     @Test
     @DisplayName("le parole tornano al foglio: con la richiesta letta, o con la frase di cosa non va; troppo lunghe, senza modello")
     void theWordsComeBack() {
-        WeekRequest read = new WeekRequest(Set.of(LocalDate.of(2026, 10, 31)), null, null, Map.of());
+        WeekRequest read = new WeekRequest(Set.of(LocalDate.of(2026, 10, 31)), Map.of(), Map.of());
         when(reader.read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), eq("sabato sono via")))
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
@@ -96,23 +100,23 @@ class TheWeekRequestComesBackToTheSheetTest {
     void applyComesBack() {
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("abc"), any(), any())).thenReturn(null);
         RedirectAttributesModelMap done = new RedirectAttributesModelMap();
-        assertThat(controller.apply(List.of("2026-10-31"), null, null, null, "abc", null, "sabato", Locale.ITALIAN, done))
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", Locale.ITALIAN, done))
                 .isEqualTo("redirect:/planned");
         assertThat(flashOf(done)).containsEntry("successKey", "replan.done");
 
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("vecchia"), any(), any()))
                 .thenReturn("replan.error.changed");
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(controller.apply(List.of("2026-10-31"), null, null, null, "vecchia", null, "sabato", Locale.ITALIAN,
+        assertThat(controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", Locale.ITALIAN,
                 refused)).isEqualTo("redirect:/planned?ripianifica#settimana");
         assertThat(flashOf(refused)).containsEntry("replanError", "replan.error.changed")
                 .containsEntry("replanText", "sabato").containsKey("replanRequest");
 
         RedirectAttributesModelMap nothing = new RedirectAttributesModelMap();
-        controller.apply(null, null, null, null, "abc", null, null, Locale.ITALIAN, nothing);
+        controller.apply(null, null, null, "abc", null, null, Locale.ITALIAN, nothing);
         assertThat(flashOf(nothing)).as("niente chiesto, niente da applicare")
                 .containsEntry("replanError", "replan.error.changed");
-        verify(adaptedWeeks, never()).applyRequest(any(), any(), eq(new WeekRequest(Set.of(), null, null, Map.of())),
+        verify(adaptedWeeks, never()).applyRequest(any(), any(), eq(new WeekRequest(Set.of(), Map.of(), Map.of())),
                 anyString(), any(), any());
     }
 }

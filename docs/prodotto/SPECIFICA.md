@@ -1611,6 +1611,9 @@ informativo senza vendor lock-in.
 > scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Rileggi» rilegge le parole. Si spostano le sedute di un
 > piano e quelle scritte a mano che la richiesta tocca; gli orari non cambiano. Nell'anteprima e sotto gli orari «riposo» si
 > legge solo sui giorni in cui non ci si allena. `docs/DECISIONI.md`, 2026-10-30 (1).
+> **[v4.306] (2026-10-30)** **«Ripianifica», il secondo giro** (Luca, lo stesso giorno). Si possono chiedere **più sedute in
+> un giorno ciascuna** («sposta il lungo a domenica e la palestra a venerdì»): l'elenco chiuso ha le sedute con il loro giorno,
+> e prima ne teneva una. `docs/DECISIONI.md`, 2026-10-30 (5).
 > **[v4.52] (2026-09-29)** **«Fuori da questa settimana» si sfoglia, dieci righe per volta** (`?pagina=`, da
 > zero), con il pager di tutti gli elenchi e il conto («25 sedute»): l'elenco arriva fino a un mese avanti più
 > tutto ciò che è rimasto indietro, e ogni riga porta il suo pannello. Le frecce tengono la settimana e il mese

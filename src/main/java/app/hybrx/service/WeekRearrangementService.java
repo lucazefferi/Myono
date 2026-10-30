@@ -313,9 +313,9 @@ public class WeekRearrangementService {
 
     /**
      * La stessa settimana con quello che l'atleta ha chiesto a parole in «Ripianifica la settimana» (30/10): i giorni in cui
-     * non può si aggiungono ai riposi degli orari, i minuti di un giorno si stringono, e la seduta chiesta in un giorno ci va.
+     * non può si aggiungono ai riposi degli orari, i minuti di un giorno si stringono, e le sedute chieste in un giorno ci vanno.
      * E <b>una seduta scritta a mano si muove quando la richiesta la tocca</b> - è sul giorno in cui non può o con meno tempo, o è
-     * quella da mettere in un altro giorno - e solo allora: su un riposo degli orari l'atleta l'ha messa sapendolo, e una
+     * una di quelle da mettere in un altro giorno - e solo allora: su un riposo degli orari l'atleta l'ha messa sapendolo, e una
      * richiesta su sabato non la sposta da giovedì.
      */
     @Transactional(readOnly = true)
@@ -326,7 +326,7 @@ public class WeekRearrangementService {
     /** Se la richiesta tocca una seduta: il suo giorno, o lei. */
     private static boolean asks(app.hybrx.dto.WeekRequest request, WeekRearranger.Session session) {
         return request != null && (request.cannot().contains(session.day()) || request.minutes().containsKey(session.day())
-                || session.id().equals(request.pinned()));
+                || request.asksToMove(session.id()));
     }
 
     private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
@@ -359,14 +359,15 @@ public class WeekRearrangementService {
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
                     session.day(), session.km(), false, session.heavyLegs(), session.minutes()));
         }
-        // La seduta chiesta in un giorno ci va solo se è ancora da fare e sta in questa settimana: il resto della domanda vale.
-        UUID pinned = request == null || request.pinned() == null ? null
-                : asked.stream().filter(s -> s.id().equals(request.pinned()) && s.open()
-                        && !s.day().isBefore(firstDay)).map(WeekRearranger.Session::id).findFirst().orElse(null);
+        // Una seduta chiesta in un giorno ci va solo se è ancora da fare e sta in questa settimana: il resto della domanda vale.
+        Map<UUID, LocalDate> pins = new java.util.HashMap<>();
+        if (request != null) {
+            asked.stream().filter(s -> request.asksToMove(s.id()) && s.open() && !s.day().isBefore(firstDay))
+                    .forEach(s -> pins.put(s.id(), request.moves().get(s.id())));
+        }
         Set<LocalDate> races = raceDays(userId, week.monday(), week.sunday().plusDays(PlanReconciliation.TAPER_DAYS));
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned,
-                        pinned == null ? null : request.pinnedDay(), limits.minutes(), races));
+                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(), races));
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),

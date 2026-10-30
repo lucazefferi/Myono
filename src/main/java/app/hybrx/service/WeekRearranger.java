@@ -269,8 +269,8 @@ public final class WeekRearranger {
      *                    prima conta come vicino
      * @param lastDay     la domenica della settimana che si riorganizza
      * @param unavailable i giorni in cui non può («oggi non riesco»)
-     * @param pinned      la seduta che ha chiesto di mettere in un giorno preciso, o null
-     * @param pinnedDay   quel giorno
+     * @param pins        le sedute che ha chiesto di mettere in un giorno preciso, ognuna con il suo giorno (dal 30/10 più
+     *                    d'una: «Ripianifica deve spostare anche più sedute alla volta»)
      * @param minutes     i minuti che ogni giorno ha per allenarsi, da «Stile di vita e orari» (29/10): una seduta più
      *                    lunga non ci va. Un giorno che non c'è non ha limiti
      * @param races       i giorni delle gare segnate (30/10): nessuna seduta ci arriva da un altro giorno, nemmeno quella
@@ -278,8 +278,21 @@ public final class WeekRearranger {
      *                    sabato finiva sulla domenica della 10k (Luca: «Domenica ho una gara fissata non deve propormi di
      *                    spostare altri allenamenti in quel giorno»). Una seduta che sta già lì non è spostata da qui
      */
-    public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned,
-            LocalDate pinnedDay, Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+    public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
+            Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+
+        public Ask {
+            pins = pins == null ? Map.of() : Map.copyOf(pins);
+            minutes = minutes == null ? Map.of() : minutes;
+            races = races == null ? Set.of() : races;
+        }
+
+        /** Una seduta sola in un giorno, come la chiede il coach in chat. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
+                Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+            this(firstDay, lastDay, unavailable, pinned == null || pinnedDay == null ? Map.of() : Map.of(pinned, pinnedDay),
+                    minutes, races);
+        }
 
         /** Senza le gare. */
         public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
@@ -410,8 +423,9 @@ public final class WeekRearranger {
         /** Il giorno di prima per primo, poi i più vicini: a parità di costo vince il meno spostato. */
         private List<Choice> optionsFor(Session session, List<Session> slots) {
             List<Choice> choices = new ArrayList<>();
-            if (session.id().equals(ask.pinned()) && ask.pinnedDay() != null && arrivesOn(session, ask.pinnedDay())) {
-                choices.add(Choice.on(ask.pinnedDay()));
+            LocalDate pinnedDay = ask.pins().get(session.id());
+            if (pinnedDay != null && arrivesOn(session, pinnedDay)) {
+                choices.add(Choice.on(pinnedDay));
                 return choices;
             }
             if (session.weight() == Weight.RACE) {

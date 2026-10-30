@@ -400,7 +400,7 @@ public class AdaptedWeekService {
         Integer room = week.days().minutesOn(day);
         String name = capitalized(dayName(day, locale), locale);
         // Quello che l'atleta ha chiesto viene prima degli orari: è il motivo per cui la settimana cambia (30/10).
-        if (request != null && session.id().equals(request.pinned())) {
+        if (request != null && request.asksToMove(session.id())) {
             return word("adapted.why.asked.move", locale);
         }
         if (request != null && request.cannot().contains(day)) {

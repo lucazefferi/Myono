@@ -404,6 +404,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
+- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38847,3 +38848,12 @@ sa cosa fa intorno a una gara, o l'atleta. E il giorno prima della gara non ha r
 prima di una gara costa come prima di un'altra seduta dura solo se la gara è una seduta del piano; quale carico si tiene la
 vigilia è una regola di allenamento, e la decide Davide. `WeekRearrangerTest.nothingLandsOnARaceDay` e
 `ThePlanFitsTheHoursTest.notOnTheRaceDay`, viste rosse togliendo la regola.
+
+## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta
+
+Luca, dopo il primo giro: *«Ripianifica deve spostare anche più sedute alla volta»*. Il primo giro teneva una sola seduta chiesta
+in un giorno, come lo strumento del coach in chat, e «sposta il lungo a domenica e la palestra a venerdì» teneva la prima. Ora
+la richiesta (`WeekRequest.moves`) ha le sedute con il loro giorno, il lettore chiede al modello un elenco (`"moves"`, e legge
+ancora il `"move"` di una sola), i campi nascosti di «Applica» portano «id:giorno» ripetuto, e `WeekRearranger.Ask` tiene le
+sedute fissate in un elenco (`pins`); il coach in chat ne chiede ancora una, con il costruttore di prima. Ogni seduta chiesta
+dice «L'hai chiesto tu.». `ThePlanFitsTheHoursTest.twoSessionsAsked`, vista rossa tenendo la prima soltanto.

@@ -303,7 +303,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         org.mockito.Mockito.verifyNoInteractions(adaptedWeeks);
 
         app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(java.util.Set.of(LocalDate.of(2026, 10, 31)),
-                null, null, java.util.Map.of());
+                java.util.Map.of(), java.util.Map.of());
         app.hybrx.service.AdaptedWeekService.Preview preview = new app.hybrx.service.AdaptedWeekService.Preview(null, true);
         when(adaptedWeeks.ofRequest(ATHLETE, LocalDate.of(2026, 10, 26), request, java.util.Locale.ITALIAN))
                 .thenReturn(java.util.Optional.of(preview));
