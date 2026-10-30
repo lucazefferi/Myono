@@ -24,9 +24,10 @@ import app.hybrx.model.DayMoment;
 import app.hybrx.model.SportType;
 
 /**
- * «Stile di vita e orari» a sette giorni resa intera, con il layout (29/10, il mock approvato): la settimana in sette caselle, il
- * tempo e la sagoma del giorno, lo stato della settimana, «Conferma e riformula», e un foglio per giorno con i minuti, i momenti
- * a scelta multipla e la disciplina facoltativa. La pagina resa finisce anche in {@code target/orari/}, per guardarla.
+ * «Stile di vita e orari» a sette giorni resa intera, con il layout (29/10, il mock approvato): la settimana in sette caselle, lo
+ * stato della settimana, «Conferma e riformula»; e dal 30/10 gli orari a un tocco: il giorno toccato acceso, sotto le ore intere
+ * da 1 a 6, i sei momenti con «Indifferente» e la disciplina in una tendina, nessun foglio. La pagina resa finisce anche in
+ * {@code target/orari/}, per guardarla.
  */
 class TheLifestylePageRendersTest {
 
@@ -36,16 +37,16 @@ class TheLifestylePageRendersTest {
         return java.util.Arrays.stream(DayOfWeek.values()).map(day -> switch (day) {
             case MONDAY -> new DayAvailability(day, 90, Set.of(DayMoment.EVENING), SportType.RUNNING);
             case WEDNESDAY -> new DayAvailability(day, 120, Set.of(DayMoment.EVENING, DayMoment.MORNING), null);
+            case SATURDAY -> new DayAvailability(day, 180, Set.of(DayMoment.values()), null);
             default -> DayAvailability.rest(day);
         }).toList();
     }
 
-    static String render(AvailableWeek week, String openDay, LifestyleController.DayTyped typed) throws Exception {
-        return render(week, openDay, typed, null);
+    static String render(AvailableWeek week, String openDay, String errorKey) throws Exception {
+        return render(week, openDay, errorKey, null);
     }
 
-    static String render(AvailableWeek week, String openDay, LifestyleController.DayTyped typed, AdaptedWeek adapted)
-            throws Exception {
+    static String render(AvailableWeek week, String openDay, String errorKey, AdaptedWeek adapted) throws Exception {
         Map<String, Object> model = new HashMap<>();
         model.put("adapted", adapted);
         model.put("week", week);
@@ -54,12 +55,12 @@ class TheLifestylePageRendersTest {
         model.put("weekAfter", null);
         model.put("weekRaces", List.of());
         model.put("openDay", openDay);
+        model.put("chosenDay", openDay == null ? null : week.day(DayOfWeek.valueOf(openDay)));
         model.put("minuteChoices", DayAvailability.choices());
         model.put("sportChoices", SportType.selectable());
         model.put("momentChoices", List.of(DayMoment.values()));
-        if (typed != null) {
-            model.put("dayTyped", typed);
-            model.put("dayErrorKey", "availability.error.moment");
+        if (errorKey != null) {
+            model.put("dayErrorKey", errorKey);
         }
         model.put("currentPath", "/orari");
         model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
@@ -70,11 +71,11 @@ class TheLifestylePageRendersTest {
         return page;
     }
 
-    /** Il foglio di un giorno, dalla sua apertura alla sua chiusura. */
-    private static String sheet(String page, String day) {
-        int from = page.indexOf("id=\"giorno-" + day + "\"");
-        assertThat(from).as("il foglio di " + day).isPositive();
-        return page.substring(from, page.indexOf("</dialog>", from));
+    /** Il pannello del giorno, sotto i sette giorni. */
+    private static String panel(String page) {
+        int from = page.indexOf("id=\"orari-giorno\"");
+        assertThat(from).as("il pannello del giorno").isPositive();
+        return page.substring(from, page.indexOf("</form>", from));
     }
 
     private static AvailableWeek copied() {
@@ -82,7 +83,7 @@ class TheLifestylePageRendersTest {
     }
 
     @Test
-    @DisplayName("la pagina si rende intera: sette caselle, il tempo e lo stato copiato, il totale e la conferma")
+    @DisplayName("la pagina si rende intera: sette giorni con la spunta e il tempo, lo stato copiato, il totale, la conferma; niente fogli")
     void thePageRenders() throws Exception {
         String page = render(copied(), null, null);
 
@@ -91,42 +92,49 @@ class TheLifestylePageRendersTest {
         assertThat(Pattern.compile("class=\"avail-day").matcher(page).results().count()).isEqualTo(7);
         assertThat(page).contains("La tua prossima settimana").contains("2 – 8 novembre")
                 .contains("Da confermare · copiata dalla settimana scorsa")
-                .contains(">1h30<").contains(">2h<").contains(">riposo<")
-                .contains("2 giorni · 3 h 30′")
+                .contains(">1h30<").contains(">2h<").contains(">3h<")
+                .contains("ogni tocco salva").contains("Senza spunta il giorno è di riposo")
+                .contains("3 giorni · 6 h 30′")
                 .contains("action=\"/orari/conferma\"").contains("Conferma e riformula la settimana");
-        assertThat(page).as("ogni giorno apre il suo foglio, con e senza script")
-                .containsPattern("href=\"/orari\\?settimana=2026-11-02&amp;giorno=MONDAY#giorno-MONDAY\"[^>]*data-sheet-open=\"giorno-MONDAY\"");
-        assertThat(Pattern.compile("<dialog class=\"checkin-dialog avail-sheet\"").matcher(page).results().count()).isEqualTo(7);
+        assertThat(page).as("ogni giorno porta a sé, sotto i giorni")
+                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=MONDAY#orari-giorni\"");
+        assertThat(page).as("i fogli di un giorno non ci sono più").doesNotContain("avail-sheet").doesNotContain("<select id=\"minuti");
+        assertThat(panel(page)).as("senza un giorno scelto le righe sono spente")
+                .containsPattern("<fieldset class=\"avail-step is-off\" disabled=\"disabled\"");
     }
 
     @Test
-    @DisplayName("il foglio di un giorno: minuti da 60 a 600 o «Non mi alleno», i momenti spuntati, la disciplina facoltativa")
-    void theDaySheet() throws Exception {
+    @DisplayName("il giorno scelto: acceso con la spunta, le ore intere da 1 a 6, i sei momenti, la disciplina in una tendina")
+    void theChosenDay() throws Exception {
         String page = render(copied(), "WEDNESDAY", null);
-        String sheet = sheet(page, "WEDNESDAY");
+        String panel = panel(page);
 
-        assertThat(sheet).contains("data-sheet-autoopen=\"1\"").contains("Mercoledì 4")
-                .contains("<option value=\"\">Non mi alleno questo giorno</option>")
-                .containsPattern("<option value=\"120\"\\s+selected=\"selected\">2 h</option>")
-                .contains("<option value=\"600\">10 h</option>")
-                .containsPattern("value=\"MORNING\"[^>]*checked")
-                .containsPattern("value=\"EVENING\"[^>]*checked")
-                .doesNotContainPattern("value=\"AFTERNOON\"[^>]*checked")
-                .as("il riassunto dei momenti, come lo riscrive lo script").containsPattern(">\\s*Mattino, Sera\\s*</summary>")
-                .contains("facoltativo").contains("Nessuna preferenza").contains("Non è un vincolo");
-        assertThat(Pattern.compile("name=\"momento\"").matcher(sheet).results().count()).isEqualTo(5);
+        assertThat(page).containsPattern("<label class=\"avail-day is-on is-set\" for=\"allena-WEDNESDAY\"")
+                .containsPattern("<input class=\"avail-box-input\" type=\"checkbox\" name=\"allena\" value=\"si\" form=\"orari-giorno\"[^>]*checked");
+        assertThat(panel).contains("data-avail-autosave").contains("name=\"giorno\" value=\"WEDNESDAY\"")
+                .contains("Quante ore hai · Mer 4?")
+                .containsPattern("name=\"minuti\" id=\"ore-120\" value=\"120\" checked")
+                .contains("value=\"360\"").doesNotContain("value=\"90\"").doesNotContain("value=\"420\"")
+                .contains(">1</b><small>ora</small>").contains(">6</b><small>ore</small>")
+                .containsPattern("value=\"MORNING\" checked").containsPattern("value=\"EVENING\" checked")
+                .doesNotContainPattern("value=\"AFTERNOON\" checked").doesNotContainPattern("value=\"ALL\" checked")
+                .contains("Tarda mattinata").contains(">Indifferente<")
+                .contains("<select id=\"orari-sport\" name=\"sport\">").contains("Nessuna preferenza");
+        assertThat(Pattern.compile("name=\"momento\"").matcher(panel).results().count()).isEqualTo(6);
+        assertThat(panel).doesNotContain("is-off");
     }
 
     @Test
-    @DisplayName("un giorno rifiutato torna aperto con quello che era scelto, e la frase")
-    void aRefusedDayComesBackAsChosen() throws Exception {
-        String page = render(copied(), "TUESDAY",
-                new LifestyleController.DayTyped("TUESDAY", "90", List.of(), "STRENGTH"));
-        String sheet = sheet(page, "TUESDAY");
-
-        assertThat(sheet).contains("Scegli almeno un momento della giornata")
-                .containsPattern("<option value=\"90\"\\s+selected=\"selected\">1 h 30′</option>")
-                .containsPattern("<option value=\"STRENGTH\"\\s+selected=\"selected\">Palestra</option>");
+    @DisplayName("un giorno con tutti i momenti è «Indifferente»; un giorno di riposo scelto ha le ore accese e il resto spento")
+    void anyTimeAndRest() throws Exception {
+        assertThat(panel(render(copied(), "SATURDAY", null))).containsPattern("value=\"ALL\" checked")
+                .doesNotContainPattern("value=\"MORNING\" checked");
+        String rest = render(copied(), "TUESDAY", "availability.error.refused");
+        assertThat(rest).containsPattern("<input class=\"avail-box-input\" type=\"checkbox\" name=\"allena\" value=\"si\" form=\"orari-giorno\"\\s+id=\"allena-TUESDAY\" aria-label=\"[^\"]*\">");
+        String panel = panel(rest);
+        assertThat(panel).contains("Questa scelta non si poteva leggere").doesNotContainPattern("name=\"minuti\"[^>]*checked");
+        assertThat(Pattern.compile("<fieldset class=\"avail-step is-off\">").matcher(panel).results().count())
+                .as("i momenti e la disciplina, spenti finché non ci sono le ore").isEqualTo(2);
     }
 
     @Test
@@ -150,7 +158,7 @@ class TheLifestylePageRendersTest {
         Files.writeString(Path.of("target/orari/carta-home.html"), card);
 
         assertThat(card).contains("Domenica · la prossima settimana").contains("Come sarà la tua settimana?")
-                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=MONDAY#giorno-MONDAY\"")
+                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=MONDAY#orari-giorni\"")
                 .contains("href=\"/orari?settimana=2026-11-02\"").contains("Imposta la settimana");
         assertThat(Pattern.compile("class=\"avail-day").matcher(card).results().count()).isEqualTo(7);
         model.remove("weekToSet");

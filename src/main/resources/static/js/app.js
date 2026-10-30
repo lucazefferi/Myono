@@ -7101,36 +7101,39 @@ window.hybrxSchermoAcceso = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * «Stile di vita e orari», il foglio di un giorno (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4).
+ * «Stile di vita e orari», gli orari a un tocco (30/10, il mock approvato da Luca: «selezionare tutto al primo tocco senza
+ * dover aprire menu a tendina»).
  *
- * Due cose, e nessuno stato suo: la piega dei momenti dice in alto quelli spuntati, come una tendina dice la sua scelta; e con
- * «Non mi alleno questo giorno» i momenti e la disciplina si nascondono, perché il server per un riposo non li legge. Senza
- * script si vede tutto, e il riassunto è quello scritto dal server.
+ * Ogni scelta del giorno si salva da sola, e la pagina torna sullo stesso giorno. «Indifferente» spegne gli altri momenti, e
+ * un altro momento spegne «Indifferente» («è indifferente deseleziona automaticamente gli altri»). Le ore mettono la spunta
+ * al giorno; togliere la spunta fa del giorno un riposo, e le ore se ne vanno; mettere la spunta senza le ore non salva
+ * niente, aspetta le ore. Senza script si tocca tutto e salva il bottone in fondo.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  function riposo(scelta) {
-    var foglio = scelta.closest('form');
-    var parti = foglio && foglio.querySelector('[data-avail-trains]');
-    if (parti) parti.hidden = scelta.value === '';
-  }
-
-  function momenti(piega) {
-    var riassunto = piega.querySelector('[data-avail-moments-pick]');
-    if (!riassunto) return;
-    var nomi = Array.prototype.slice.call(piega.querySelectorAll('input[data-avail-moment]:checked'))
-      .map(function (casella) { return casella.getAttribute('data-avail-moment'); });
-    riassunto.textContent = nomi.length ? nomi.join(', ') : riassunto.getAttribute('data-avail-empty');
-  }
-
-  document.querySelectorAll('select[data-avail-minutes]').forEach(riposo);
   document.addEventListener('change', function (event) {
-    var cosa = event.target;
-    if (cosa.matches && cosa.matches('select[data-avail-minutes]')) {
-      riposo(cosa);
-    } else if (cosa.matches && cosa.matches('input[data-avail-moment]')) {
-      momenti(cosa.closest('details'));
+    var scelta = event.target;
+    var modulo = scelta.form;
+    if (!modulo || !modulo.hasAttribute('data-avail-autosave')) return;
+    if (scelta.name === 'momento' && scelta.checked) {
+      modulo.querySelectorAll('input[name="momento"]').forEach(function (altro) {
+        var tutti = altro.value === 'ALL';
+        if (altro !== scelta && (scelta.value === 'ALL' ? !tutti : tutti)) altro.checked = false;
+      });
+    }
+    if (scelta.name === 'minuti') {
+      var spunta = document.querySelector('input[name="allena"][form="' + modulo.id + '"]');
+      if (spunta) spunta.checked = true;
+    }
+    if (scelta.name === 'allena') {
+      if (scelta.checked) return;
+      modulo.querySelectorAll('input[name="minuti"]').forEach(function (ora) { ora.checked = false; });
+    }
+    if (modulo.requestSubmit) {
+      modulo.requestSubmit();
+    } else {
+      modulo.submit();
     }
   });
 })();

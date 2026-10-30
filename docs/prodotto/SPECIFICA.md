@@ -2026,10 +2026,10 @@ informativo senza vendor lock-in.
 > 2026-10-29 (5).
 >
 > **[v4.300] (2026-10-29)** **«Stile di vita e orari» è una settimana di sette giorni, non più una griglia**: in alto i
-> giorni L M M G V S D, ognuno con la sagoma della disciplina preferita e il tempo, o «riposo»; toccandone uno si apre il suo
-> foglio, con quanto tempo c'è (da 60 a 600 minuti a passi di 30, o «Non mi alleno questo giorno»), in che momenti (da uno a
-> tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16, Pomeriggio 16-19 e Sera 19-22) e la disciplina
-> preferita, «facoltativo» e non vincolante. La settimana si imposta settimana per settimana, da questa a un mese avanti: una
+> giorni L M M G V S D, ognuno con la sua spunta e il tempo; toccandone uno si accende, e sotto si scelgono le ore (intere da 1
+> a 6), i momenti (da uno a tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16, Pomeriggio 16-19 e Sera
+> 19-22, o «Indifferente») e la disciplina preferita, «facoltativo» e non vincolante; senza spunta il giorno è di riposo (dal
+> 30/10, [v4.314]: fino ad allora un foglio per giorno, con il tempo da 60 a 600 minuti a mezz'ore e i momenti in tendine). La settimana si imposta settimana per settimana, da questa a un mese avanti: una
 > settimana nuova parte copiata dall'ultima scritta prima, e **non confermata vale come quella copiata**; «Conferma e riformula
 > la settimana» la segna confermata e apre la chat con la richiesta già scritta (con le sedute di un piano la conferma è
 > «Va bene così» o «Tieni il piano com'era» sotto la carta del piano, [v4.301]). La domenica e il lunedì, finché la settimana
@@ -2360,6 +2360,12 @@ informativo senza vendor lock-in.
 > vanno al coach, e se ne vanno con la voce, il consenso e l'account (`docs/DECISIONI.md`, 2026-10-26 (4)).
 > **[v4.289] (2026-10-26)** **La curva di un esame è nel colore di dettaglio** della tavolozza, e la fascia del
 > riferimento resta nell'accento (`docs/DECISIONI.md`, 2026-10-26 (6)).
+> **[v4.314] (2026-10-30)** **Gli orari a un tocco** (Luca, dal mock): in «Stile di vita e orari» niente più fogli né
+> tendine per il tempo e i momenti. Sotto i sette giorni (il giorno toccato si accende nel colore dettaglio, la spunta dice «mi
+> alleno») ci sono le ore intere da 1 a 6 in sei caselle, i sei momenti in tre righe da due («Indifferente» spegne gli altri) e
+> la disciplina preferita in una tendina. Ogni tocco salva e si resta sul giorno; senza spunta il giorno è di riposo. Le righe
+> sotto restano spente finché quella sopra non ha una scelta. In cima una frase sola dice come si usa.
+> `docs/DECISIONI.md`, 2026-10-30 (12).
 > **[v4.310] (2026-10-30)** **Bilirubina diretta, indiretta e totale sono tre esami**, ognuno con la sua curva, anche
 > scritti «bilirubinemia» o «coniugata» / «non coniugata»; prima finivano tutte e tre sulla totale. I valori già caricati si
 > rimettono a posto da soli all'aggiornamento. E la lettura non mette più un esame su una voce che lo esclude («Vitamina K»

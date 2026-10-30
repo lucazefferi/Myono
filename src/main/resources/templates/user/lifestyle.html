@@ -49,23 +49,101 @@
                th:attr="aria-label=#{availability.next}">&#8250;</a>
             <span class="avail-arrow is-off" th:unless="${weekAfter != null}" aria-hidden="true">&#8250;</span>
         </div>
-        <p class="avail-sub" th:text="#{availability.intro}">Tap a day to say how much time you have and when.</p>
-
-        <div class="avail-week">
-            <a class="avail-day" th:each="d : ${week.days()}"
-               th:with="date=${monday.plusDays(d.day().value - 1)},
-                        icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
-               th:classappend="${d.trains()} ? 'is-set'"
-               th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#giorno-' + ${d.day().name()}"
-               th:attr="data-sheet-open='giorno-' + ${d.day().name()}, aria-label=${when.formatDate(date, 'EEEE d')}">
-                <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                <span class="avail-ico">
-                    <th:block th:if="${d.trains()}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block>
-                    <span class="avail-off" th:unless="${d.trains()}" th:text="#{availability.rest}">rest</span>
-                </span>
-                <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : ''">1h30</span>
-            </a>
+        <!--/*
+          Gli orari a un tocco (Luca, 30/10, il mock approvato: «L'obiettivo è permettere a utente di selezionare tutto al primo
+          tocco senza dover aprire menu a tendina»). In alto i sette giorni: la casella sotto il giorno dice «mi alleno», e il
+          giorno toccato si accende nel colore dettaglio (uno alla volta). Sotto, per quel giorno, le ore intere da 1 a 6 e i sei
+          momenti, «Indifferente» compreso; la disciplina resta una tendina («disciplina preferita va bene menu a tendina»).
+          Togliere la spunta fa del giorno un riposo. Ogni tocco salva (app.js, «Gli orari a un tocco»), e si torna sullo stesso
+          giorno; senza script salva il bottone in fondo. Le righe sotto restano spente finché la riga sopra non ha una scelta.
+          Fino al 30/10 c'era un foglio per giorno, con il tempo e i momenti in due tendine.
+        */-->
+        <p class="avail-sub" th:text="#{availability.intro}">Tap a day, then how many hours and when: every tap saves.</p>
+        <div class="avail-week" id="orari-giorni">
+            <th:block th:each="d : ${week.days()}"
+                      th:with="date=${monday.plusDays(d.day().value - 1)}, name=${d.day().name()}, chosen=${openDay == name}">
+                <label class="avail-day is-on" th:if="${chosen}" th:for="'allena-' + ${name}"
+                       th:classappend="${d.trains()} ? 'is-set'">
+                    <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+                    <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
+                    <input class="avail-box-input" type="checkbox" name="allena" value="si" form="orari-giorno"
+                           th:id="'allena-' + ${name}" th:checked="${d.trains()}"
+                           th:attr="aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
+                    <span class="avail-box" aria-hidden="true">&#10003;</span>
+                    <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
+                </label>
+                <a class="avail-day" th:unless="${chosen}" th:classappend="${d.trains()} ? 'is-set'"
+                   th:href="@{/orari(settimana=${monday},giorno=${name})} + '#orari-giorni'"
+                   th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
+                    <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+                    <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
+                    <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
+                    <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
+                </a>
+            </th:block>
         </div>
+
+        <form class="avail-panel" id="orari-giorno" th:action="@{/orari/giorno}" method="post" data-avail-autosave
+              th:with="d=${chosenDay}">
+            <input type="hidden" name="settimana" th:value="${monday}">
+            <input type="hidden" name="giorno" th:value="${openDay}">
+            <input type="hidden" name="spunta" value="1">
+            <p class="field-error" data-arrive-here th:if="${dayErrorKey}" th:text="#{${dayErrorKey}}">Refused.</p>
+
+            <fieldset class="avail-step" th:disabled="${d == null}" th:classappend="${d == null} ? 'is-off'">
+                <legend class="avail-step-h" th:text="${d == null} ? #{availability.hours}
+                        : #{availability.hours.of(${#strings.capitalize(when.formatDate(monday.plusDays(d.day().value - 1), 'EEE d'))})}">How many hours?</legend>
+                <div class="avail-hours">
+                    <th:block th:each="m : ${minuteChoices}">
+                        <input class="avail-input" type="radio" name="minuti" th:id="'ore-' + ${m}" th:value="${m}"
+                               th:checked="${d != null and d.trains() and d.minutes() == m}">
+                        <label class="avail-chip" th:for="'ore-' + ${m}">
+                            <b th:text="${m / 60}">1</b><small th:text="#{availability.hours.unit(${m / 60})}">hour</small>
+                        </label>
+                    </th:block>
+                </div>
+                <p class="avail-hint" th:text="#{availability.rest.how}">Untick the day for a rest.</p>
+            </fieldset>
+
+            <fieldset class="avail-step" th:disabled="${d == null}"
+                      th:classappend="${d == null or !d.trains()} ? 'is-off'">
+                <legend class="avail-step-h" th:text="#{availability.when}">When?</legend>
+                <div class="avail-moments">
+                    <th:block th:each="m : ${momentChoices}">
+                        <input class="avail-input" type="checkbox" name="momento" th:id="'momento-' + ${m.name()}"
+                               th:value="${m.name()}"
+                               th:checked="${d != null and d.trains() and !d.isAnyTime() and d.moments().contains(m)}">
+                        <label class="avail-chip" th:for="'momento-' + ${m.name()}">
+                            <b th:text="#{'availability.moment.' + ${m.name()}}">Morning</b><small th:text="${m.hours()}">6–10</small>
+                        </label>
+                    </th:block>
+                    <input class="avail-input" type="checkbox" name="momento" id="momento-ALL"
+                           th:value="${T(app.hybrx.dto.DayAvailability).ANY_TIME}"
+                           th:checked="${d != null and d.trains() and d.isAnyTime()}">
+                    <label class="avail-chip" for="momento-ALL">
+                        <b th:text="#{availability.moment.ALL}">Any time</b><small th:text="#{availability.moment.ALL.hours}">any hour</small>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="avail-step" th:disabled="${d == null}"
+                      th:classappend="${d == null or !d.trains()} ? 'is-off'">
+                <label class="avail-step-h" for="orari-sport">
+                    <th:block th:text="#{availability.sport}">Discipline</th:block>
+                    <span class="avail-opt-tag" th:text="#{availability.sport.optional}">optional</span>
+                </label>
+                <select id="orari-sport" name="sport">
+                    <option value="" th:text="#{availability.sport.none}">No preference</option>
+                    <option th:each="s : ${sportChoices}" th:value="${s.name()}"
+                            th:selected="${d != null and d.sport() == s}"
+                            th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
+                </select>
+                <p class="avail-hint" th:text="#{availability.sport.hint}">Not a rule: a wish.</p>
+            </fieldset>
+
+            <button class="btn btn-secondary avail-save" type="submit" th:disabled="${d == null}"
+                    th:text="#{availability.save}">Save</button>
+        </form>
 
         <p class="avail-total" th:if="${week.isSet()}">
             <span th:text="${week.trainingDays() == 0} ? #{availability.total.none}
@@ -125,91 +203,6 @@
         </ul>
     </section>
 
-    <!--/*
-      Il foglio di un giorno. Arriva aperto quando il server lo dice (?giorno=, o un salvataggio rifiutato con quello che era
-      scelto, dayTyped); la X senza script e' un collegamento alla settimana. I momenti sono caselle in una piega: un <select
-      multiple> sul telefono e' una tendina, ma nel browser del computer e' un elenco alto quattro righe.
-    */-->
-    <dialog class="checkin-dialog avail-sheet" th:each="d : ${week.days()}"
-            th:with="name=${d.day().name()}, date=${monday.plusDays(d.day().value - 1)},
-                     apre=${openDay == name},
-                     typed=${dayTyped != null and dayTyped.day() == name} ? ${dayTyped} : null"
-            th:id="'giorno-' + ${name}"
-            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'giorno' : null,
-                     aria-label=${when.formatDate(date, 'EEEE d')}">
-        <form class="checkin-form" th:action="@{/orari/giorno}" method="post" data-send-once>
-            <input type="hidden" name="settimana" th:value="${monday}">
-            <input type="hidden" name="giorno" th:value="${name}">
-            <header class="checkin-dialog-head">
-                <div>
-                    <p class="eyebrow" th:text="${weekName}">3 – 9 November</p>
-                    <h2 th:text="${#strings.capitalize(when.formatDate(date, 'EEEE d'))}">Wednesday 5</h2>
-                </div>
-                <a class="orb-x" data-sheet-close th:href="@{/orari(settimana=${monday})}" th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </a>
-            </header>
-            <div class="record-sheet-body">
-                <p class="field-error" data-arrive-here th:if="${typed != null}" th:text="#{${dayErrorKey}}">Choose a moment.</p>
-
-                <label th:for="'minuti-' + ${name}" th:text="#{availability.minutes}">How much time do you have to train?</label>
-                <select th:id="'minuti-' + ${name}" name="minuti" data-avail-minutes>
-                    <option value="" th:text="#{availability.minutes.none}">I am not training this day</option>
-                    <option th:each="m : ${minuteChoices}" th:value="${m}"
-                            th:selected="${typed != null} ? ${typed.minutes() == m.toString()} : ${d.minutes() == m}"
-                            th:text="${T(app.hybrx.dto.DayAvailability).longLabel(m)}">2 h</option>
-                </select>
-
-                <div data-avail-trains>
-                    <p class="microlbl avail-label" th:id="'quando-' + ${name}" th:text="#{availability.when}">When?</p>
-                    <details class="avail-moments" th:attr="aria-labelledby='quando-' + ${name}">
-                        <summary class="avail-moments-pick" data-avail-moments-pick
-                                 th:attr="data-avail-empty=#{availability.when.pick}">
-                            <!--/* La condizione fuori dal th:each: sullo stesso tag il ciclo gira prima (src/main/resources/templates/CLAUDE.md). */-->
-                            <th:block th:if="${typed == null}"><th:block th:each="m, at : ${d.momentsInOrder()}"
-                                      th:text="#{'availability.moment.' + ${m.name()}} + (${at.last} ? '' : ', ')">Evening</th:block></th:block><th:block
-                                      th:if="${typed != null}"><th:block th:each="m, at : ${typed.moments()}"
-                                      th:text="#{'availability.moment.' + ${m}} + (${at.last} ? '' : ', ')">Evening</th:block></th:block><th:block
-                                      th:if="${typed != null} ? ${typed.moments().isEmpty()} : ${d.moments().isEmpty()}"
-                                      th:text="#{availability.when.pick}">Choose when</th:block>
-                        </summary>
-                        <div class="avail-moments-list">
-                            <div class="checkbox-row avail-moment" th:each="m : ${momentChoices}">
-                                <input type="checkbox" name="momento" th:id="'momento-' + ${name} + '-' + ${m.name()}"
-                                       th:value="${m.name()}"
-                                       th:checked="${typed != null} ? ${typed.moments().contains(m.name())} : ${d.moments().contains(m)}"
-                                       th:attr="data-avail-moment=#{'availability.moment.' + ${m.name()}}">
-                                <label th:for="'momento-' + ${name} + '-' + ${m.name()}"
-                                       th:text="#{'availability.moment.' + ${m.name()}} + ' (' + ${m.hours()} + ')'">Evening (19–22)</label>
-                            </div>
-                        </div>
-                    </details>
-
-                    <div class="avail-optional">
-                        <label th:for="'sport-' + ${name}">
-                            <th:block th:text="#{availability.sport}">Which discipline would you like to do this day?</th:block>
-                            <span class="avail-opt-tag" th:text="#{availability.sport.optional}">optional</span>
-                        </label>
-                        <select th:id="'sport-' + ${name}" name="sport">
-                            <option value="" th:text="#{availability.sport.none}">No preference</option>
-                            <option th:each="s : ${sportChoices}" th:value="${s.name()}"
-                                    th:selected="${typed != null} ? ${typed.sport() == s.name()} : ${d.sport() == s}"
-                                    th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
-                        </select>
-                        <p class="avail-opt-hint" th:text="#{availability.sport.hint}">Not a rule: a wish.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
-                        th:attr="data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{availability.save}">Save</span>
-                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                </button>
-            </div>
-        </form>
-    </dialog>
 </main>
 </body>
 </html>
