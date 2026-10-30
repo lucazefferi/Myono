@@ -60,11 +60,12 @@ class TheReplanSheetRendersTest {
         String sheet = sheet(Map.of());
 
         assertThat(sheet).contains("open=\"open\"").contains("data-sheet-autoopen-drop=\"ripianifica\"")
-                .contains("Questa settimana · 26 ott – 1 nov").contains("Ripianifica la settimana")
+                .contains("Questa settimana · 26 ott – 1 nov").contains(">Riorganizza la settimana<")
+                .as("il nome di Luca del 30/10, sul comando e sul foglio").doesNotContain("Ripianifica")
                 .contains("action=\"/planned/ripianifica\"").contains("name=\"testo\"")
                 .contains("maxlength=\"" + app.hybrx.dto.TextLimits.WEEK_REQUEST + "\"")
                 .contains("Mostra l&#39;anteprima").doesNotContain("Applica").doesNotContain("??")
-                .as("senza anteprima basta «Mostra l'anteprima»").doesNotContain("Riorganizza");
+                .as("senza anteprima basta «Mostra l'anteprima»").doesNotContain("replan-again");
     }
 
     @Test
@@ -218,7 +219,8 @@ class TheReplanSheetRendersTest {
         String home = new HomePages().render(Map.of());
 
         assertThat(home).contains("class=\"btn btn-secondary week-replan\"")
-                .contains("href=\"/planned?ripianifica=#settimana\"").contains("Ripianifica la settimana");
+                .contains("href=\"/planned?ripianifica=#settimana\"").contains("Riorganizza la settimana")
+                .doesNotContain("Ripianifica la settimana");
         assertThat(home.indexOf("week-replan")).as("prima delle date segnate")
                 .isLessThan(home.indexOf("id=\"date-segnate\""));
     }

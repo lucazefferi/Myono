@@ -38910,3 +38910,9 @@ aperta il fondo non si vede; e «Rileggi» non diceva che cosa succede. Ora «Ri
 larghezza, con il segno del giro, dentro il modulo delle parole, e c'è quando c'è un'anteprima da applicare; in fondo resta
 «Applica» solo. Una chiamata al modello per pressione, come prima. `TheReplanSheetRendersTest.thePreview`, vista rossa sul
 foglio di prima.
+
+**Il nome: «Riorganizza la settimana»** (Luca, con il comando della home sottolineato). Il comando e il titolo del foglio
+dicevano «Ripianifica la settimana», il bottone sotto la casella «Riorganizza»: due parole per la stessa cosa. Ora tutti e tre
+dicono «Riorganizza» (`replan.open`, `replan.title`). Restano «ripianifica» l'indirizzo (`?ripianifica`, `/planned/ripianifica`),
+i nomi nel codice e questi documenti: un indirizzo cambiato rompe le pagine aperte e i segnalibri, per un nome che l'atleta non
+legge. «Ripianificare il resto del blocco», in «Il piano non torna», è un'altra cosa - riscrive il piano - e resta com'è.

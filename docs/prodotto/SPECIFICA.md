@@ -1611,6 +1611,8 @@ informativo senza vendor lock-in.
 > scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Riorganizza», sotto la casella (era «Rileggi», in fondo),
 > rilegge le parole con quello che si è aggiunto. Si spostano le sedute di un piano e quelle scritte a mano che la richiesta
 > tocca; gli orari non cambiano. Nell'anteprima e sotto gli orari «riposo» si legge solo sui giorni in cui non ci si allena. `docs/DECISIONI.md`, 2026-10-30 (1).
+> **[v4.307] (2026-10-30)** Il comando della home e il foglio si chiamano **«Riorganizza la settimana»** (Luca), e il
+> bottone sotto la casella «Riorganizza»: un nome solo per la stessa cosa. L'indirizzo resta `?ripianifica`.
 > **[v4.306] (2026-10-30)** **«Ripianifica», il secondo giro** (Luca, lo stesso giorno). Si possono chiedere **più sedute in
 > un giorno ciascuna** («sposta il lungo a domenica e la palestra a venerdì»): l'elenco chiuso ha le sedute con il loro giorno,
 > e prima ne teneva una. **Anche la settimana dopo**: due pastiglie in cima al foglio, «Questa settimana» e «La prossima»,
