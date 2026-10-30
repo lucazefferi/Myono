@@ -404,7 +404,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
-- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo
+- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38849,7 +38849,7 @@ prima di una gara costa come prima di un'altra seduta dura solo se la gara è un
 vigilia è una regola di allenamento, e la decide Davide. `WeekRearrangerTest.nothingLandsOnARaceDay` e
 `ThePlanFitsTheHoursTest.notOnTheRaceDay`, viste rosse togliendo la regola.
 
-## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo
+## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima
 
 Luca, dopo il primo giro: *«Ripianifica deve spostare anche più sedute alla volta»*. Il primo giro teneva una sola seduta chiesta
 in un giorno, come lo strumento del coach in chat, e «sposta il lungo a domenica e la palestra a venerdì» teneva la prima. Ora
@@ -38865,3 +38865,10 @@ queste due: un altro numero è questa settimana); per la prossima si cambia dal 
 (`forTheWeek` imposta le settimane fino a un mese avanti). Due e non quattro: la domanda è «come va la settimana», e oltre la
 prossima gli orari e il piano cambiano prima. `TheWeekRequestComesBackToTheSheetTest.theWeekAfter`, vista rossa con il lunedì
 di questa settimana, e `TheReplanSheetRendersTest.theWeekAfter`.
+
+**La gara nell'anteprima** (*«Gara mostrare nel piano»*). La domenica della 10k, nelle due file della carta, era un giorno vuoto:
+la gara è una data segnata e non una seduta, e la carta disegnava solo le sedute. Ora ogni giorno sa se ha una gara
+(`AdaptedWeek.Day.race`, dai giorni che `WeekRearrangementService` legge già per lo scarico): la bandiera nella fila del piano e
+in quella adattata, e sotto «gara» al posto della misura; un giorno di gara non si scrive mai «riposo». Vale sotto gli orari e
+in «Ripianifica», che usano lo stesso frammento. `ThePlanFitsTheHoursTest.notOnTheRaceDay` (vista rossa senza la gara) e
+`TheReplanSheetRendersTest.theRaceShows`.

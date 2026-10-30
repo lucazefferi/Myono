@@ -421,6 +421,10 @@ class ThePlanFitsTheHoursTest {
         assertThat(week.changes()).as("niente va sulla domenica della gara").noneMatch(c -> c.op() == AdaptedWeek.Op.MOVE && c.to() == 6);
         assertThat(week.adapted().get(6).items()).isEmpty();
         assertThat(week.changes()).as("la seduta di sabato lascia comunque sabato").anyMatch(c -> c.from() == 5);
+        assertThat(week.plan().get(6).race()).as("la gara si vede nella fila del piano («Gara mostrare nel piano»)").isTrue();
+        assertThat(week.adapted().get(6).race()).as("e in quella adattata").isTrue();
+        assertThat(week.adapted().get(6).rest()).as("una gara non è un riposo").isFalse();
+        assertThat(week.adapted().get(5).race()).isFalse();
     }
 
     @Test

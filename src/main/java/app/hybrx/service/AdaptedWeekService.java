@@ -326,7 +326,10 @@ public class AdaptedWeekService {
                     .toList();
             String leaving = planned.stream().map(AdaptedWeek.Item::look).filter(java.util.Objects::nonNull).findFirst()
                     .orElse(null);
-            plan.add(new AdaptedWeek.Day(col, date, planned, leaving, touches(drawn, c -> c.from() == at)));
+            // La gara segnata in tutte e due le file (Luca, 30/10: «Gara mostrare nel piano»): è una data segnata e non una
+            // seduta, e la domenica della 10k sembrava un giorno vuoto.
+            boolean race = week.races().contains(date);
+            plan.add(new AdaptedWeek.Day(col, date, planned, leaving, touches(drawn, c -> c.from() == at), false, race));
 
             List<AdaptedWeek.Item> there = week.rows().stream()
                     .filter(row -> !dropped.contains(row.getId())
@@ -340,7 +343,7 @@ public class AdaptedWeekService {
                     .map(row -> lookOf.get(row.getId())).findFirst().orElse(null);
             adapted.add(new AdaptedWeek.Day(col, date, there, arriving,
                     touches(drawn, c -> c.to() == at || c.from() == at),
-                    Integer.valueOf(0).equals(week.minutes().get(date))));
+                    Integer.valueOf(0).equals(week.minutes().get(date)) && !race, race));
         }
         app.hybrx.dto.PlanConflict conflict = reconciled.key() == null ? null
                 : PlanReconciliation.conflict(reconciled.key(), reconciled.asks(), reconciled.without(),

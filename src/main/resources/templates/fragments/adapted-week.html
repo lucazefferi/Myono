@@ -16,12 +16,13 @@
             <p class="adapt-row-name" th:text="#{adapted.plan}">The plan</p>
             <div class="adapt-week adapt-week-plan">
                 <a class="adapt-mini" th:each="d : ${adapted.plan()}"
-                   th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
-                                    + (d.hasDropped() ? ' is-dropped' : '')}"
+                   th:classappend="${(d.hasItems() or d.race() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
+                                    + (d.hasDropped() ? ' is-dropped' : '') + (d.race() ? ' is-race' : '')}"
                    th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
                    th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-from=${d.col()},
                             aria-label=${when.formatDate(d.date(), 'EEEE d')}">
                     <th:block th:each="it : ${d.items()}"><span th:replace="~{fragments/icons :: icon(${it.icon()})}"></span></th:block>
+                    <th:block th:if="${d.race()}"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></th:block>
                 </a>
             </div>
             <div class="adapt-links" aria-hidden="true">
@@ -41,7 +42,7 @@
             <a class="adapt-day" th:each="d : ${adapted.adapted()}"
                th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-landed is-' + d.look() : '')
                                 + (d.isEased() ? ' is-eased' : '') + (d.isLonger() ? ' is-longer' : '')
-                                + (d.items().size() > 1 ? ' has-two' : '')}"
+                                + (d.items().size() > 1 ? ' has-two' : '') + (d.race() ? ' is-race' : '')}"
                th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
                th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-to=${d.col()},
                         aria-label=${when.formatDate(d.date(), 'EEEE d')}">
@@ -53,8 +54,10 @@
                             class="adapt-up" th:if="${it.longer()}" viewBox="0 0 12 14" aria-hidden="true" focusable="false"><path
                             d="M6 13V3M1.5 6.5 6 2l4.5 4.5"/></svg></th:block>
                     <span class="adapt-off" th:if="${!d.hasItems() and d.rest()}" th:text="#{availability.rest}">rest</span>
+                    <th:block th:if="${d.race() and !d.hasItems()}"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></th:block>
                 </span>
-                <span class="adapt-t" th:text="${d.items().size() == 1} ? ${d.items()[0].label(#locale)} : ''">8 km</span>
+                <span class="adapt-t" th:text="${d.race() and !d.hasItems()} ? #{adapted.race}
+                                                : (${d.items().size() == 1} ? ${d.items()[0].label(#locale)} : '')">8 km</span>
             </a>
         </div>
 

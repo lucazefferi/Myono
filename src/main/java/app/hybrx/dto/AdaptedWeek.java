@@ -98,7 +98,8 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
      *                usare): solo lui, vuoto, si scrive «riposo». Fino al 30/10 lo diceva ogni giorno vuoto, anche il
      *                lunedì con un'ora e mezza
      */
-    public record Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest) {
+    public record Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest,
+            boolean race) {
 
         public Day {
             items = List.copyOf(items);
@@ -107,6 +108,11 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         /** Un giorno di cui non si sa se è un riposo. */
         public Day(int col, LocalDate date, List<Item> items, String look, String touches) {
             this(col, date, items, look, touches, false);
+        }
+
+        /** Un giorno senza una gara. */
+        public Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest) {
+            this(col, date, items, look, touches, rest, false);
         }
 
         public boolean hasItems() {

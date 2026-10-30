@@ -1614,7 +1614,8 @@ informativo senza vendor lock-in.
 > **[v4.306] (2026-10-30)** **«Ripianifica», il secondo giro** (Luca, lo stesso giorno). Si possono chiedere **più sedute in
 > un giorno ciascuna** («sposta il lungo a domenica e la palestra a venerdì»): l'elenco chiuso ha le sedute con il loro giorno,
 > e prima ne teneva una. **Anche la settimana dopo**: due pastiglie in cima al foglio, «Questa settimana» e «La prossima»,
-> e l'agenda dietro mostra la stessa; con la prossima si cambia dal lunedì, e «Applica» scrive fino alla sua domenica.
+> e l'agenda dietro mostra la stessa; con la prossima si cambia dal lunedì, e «Applica» scrive fino alla sua domenica. **La
+> gara segnata si vede nelle due file** dell'anteprima, anche sotto gli orari: la bandiera, e sotto «gara», mai «riposo».
 > `docs/DECISIONI.md`, 2026-10-30 (5).
 > **[v4.52] (2026-09-29)** **«Fuori da questa settimana» si sfoglia, dieci righe per volta** (`?pagina=`, da
 > zero), con il pager di tutti gli elenchi e il conto («25 sedute»): l'elenco arriva fino a un mese avanti più

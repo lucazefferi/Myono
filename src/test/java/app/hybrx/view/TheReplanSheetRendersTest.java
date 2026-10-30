@@ -89,6 +89,27 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("una gara segnata domenica: la bandiera nelle due file, e sotto «gara», non «riposo»")
+    void theRaceShows() {
+        AdaptedWeek moved = longRunToSunday();
+        List<AdaptedWeek.Day> plan = new ArrayList<>(moved.plan());
+        List<AdaptedWeek.Day> adapted = new ArrayList<>(moved.adapted());
+        // Il lungo va a venerdì, la domenica è della gara.
+        AdaptedWeek.Day sun = plan.get(6);
+        plan.set(6, new AdaptedWeek.Day(6, sun.date(), List.of(), null, "", false, true));
+        AdaptedWeek.Day aSun = adapted.get(6);
+        adapted.set(6, new AdaptedWeek.Day(6, aSun.date(), List.of(), null, "", false, true));
+        AdaptedWeek week = new AdaptedWeek(MONDAY, plan, adapted, moved.changes(), "abc123");
+
+        String sheet = sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(week, true)));
+
+        assertThat(sheet).containsPattern("class=\"adapt-mini[^\"]*is-race")
+                .containsPattern("class=\"adapt-day[^\"]*is-race").contains(">gara<");
+    }
+
+    @Test
     @DisplayName("nessuna settimana tiene le regole: la frase, e niente «Applica»")
     void notPossible() {
         String sheet = sheet(Map.of("replanText", "tutti i giorni no", "replanRequest",
