@@ -3373,6 +3373,29 @@ Deciso, non avviato: la sessione era alla fine, e il lavoro è largo - nel fogli
 
 **Se non si fa:** il grassetto resta dappertutto, e i titoli non si staccano dal resto - è il motivo per cui Luca l'ha chiesto.
 
+## 51. Alleggerire il codice senza cambiare quello che fa — *deciso il 31/10, in lista*
+
+Alla domanda *«Quanto sta diventando complessa l'app?»* (31/10): circa 359.000 righe di codice (198.000 senza le prove) e
+66.000 di documenti, in tre mesi. Le prove (161.000 righe) sono più del codice e reggono i cambiamenti; ma tre punti costano di
+più a ogni giro. Luca: *«Mettila in da fare»*.
+
+1. **Il foglio di stile.** `app.css` è un file solo da 18.900 righe: ogni ritocco grafico costa, e il §50 (208 regole in
+   grassetto da decidere una per una) ne è l'esempio. Si divide per parte dell'app (il telaio, la home, il calendario, le
+   schede, il cibo, la chat), si tolgono le regole che non vincono più su niente (la prova con `Cascade`) e i doppioni. Il
+   peso servito non deve crescere, e le prove di stile (`NoGlowTest`, `SpacingIsOnTheScaleTest`, `TwoWeightsPerFontTest`)
+   leggono tutti i file.
+2. **Le classi più grandi**, da spezzare per responsabilità (SOLID con buon senso, `src/main/java/CLAUDE.md`):
+   `DashboardCommentService` (3.200 righe), `CoachOperations` (2.200), `WorkoutSessionService` (2.200),
+   `PlannedSessionService` (2.000). Una classe nuova solo dove si dice in una riga cosa fa che le altre non fanno.
+3. **Il diario delle decisioni**: `docs/DECISIONI.md` ha 39.000 righe. Le sezioni chiuse da più di un mese vanno in un
+   archivio per mese, e restano il sommario per tema e i collegamenti (`TheDecisionsHaveASummaryTest`).
+
+Ogni punto in un ramo suo, con la suite da pulito verde e niente di diverso per chi usa l'app; il primo, che cambia i file
+serviti, si guarda a 360 e 390 prima del merge. Una potatura è sottrattiva: se il diff aggiunge righe, sta riscrivendo.
+
+**Se non si fa:** l'app continua a funzionare, ma ogni modifica grafica e ogni regola nuova del coach costano di più e
+rischiano di più, e la crescita è di migliaia di righe a settimana.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3408,6 +3431,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
 | **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 il piano negli orari, F3 «Organizza» (fatta), F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), il resto in lista |
 | **§50** | Niente grassetto fuori dai titoli | 208 regole e 102 tag da decidere uno per uno, mock prima | Luca per il mock | deciso il 31/10, da fare |
+| **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
