@@ -16,7 +16,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il carattere dell'interfaccia ha due pesi, 400 e 600, e le regole non ne chiedono altri.
+ * Il carattere dell'interfaccia ha due pesi, 400 e 500, e le regole non ne chiedono altri. Il secondo era 600 fino al 31/10
+ * (Luca: «Titoli mettili a 500 anziché 600», con il grassetto rimasto solo ai titoli: NothingIsBoldButTitlesTest).
  *
  * <p>Luca, 28/10: <i>«togli solo il grosso dei grassettati, massimo due pesi per font»</i>. Jost aveva cinque file
  * e le regole chiedevano sette pesi (400, 500, 600, 650, 700, 750, 800): un 800 senza il suo file usciva 800 lo
@@ -38,7 +39,7 @@ class TwoWeightsPerFontTest {
     private static final Pattern WEIGHT = Pattern.compile("font-weight:\\s*(\\d+)");
 
     @Test
-    @DisplayName("Jost ha due file, il 400 e il 600")
+    @DisplayName("Jost ha due file, il 400 e il 500")
     void jostHasTwoFaces() throws IOException {
         String css = sheet(SHEETS.get(0));
         Set<String> weights = new TreeSet<>();
@@ -50,11 +51,11 @@ class TwoWeightsPerFontTest {
                 weights.add(w.group(1));
             }
         }
-        assertThat(weights).containsExactly("400", "600");
+        assertThat(weights).containsExactly("400", "500");
     }
 
     @Test
-    @DisplayName("nessuna regola dell'interfaccia chiede un peso che non sia 400 o 600")
+    @DisplayName("nessuna regola dell'interfaccia chiede un peso che non sia 400 o 500")
     void everyRuleUsesOneOfTheTwo() throws IOException {
         Set<String> asked = new TreeSet<>();
         for (Path path : SHEETS) {
@@ -70,7 +71,7 @@ class TwoWeightsPerFontTest {
                 }
             }
         }
-        assertThat(asked).containsExactly("400", "600");
+        assertThat(asked).containsExactly("400", "500");
     }
 
     private static String sheet(Path path) throws IOException {

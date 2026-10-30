@@ -1,0 +1,101 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Il grassetto solo ai titoli (31/10, Luca: «Togli il grassetto da tutti i testi che non siano titoli o titoli di schede»,
+ * DA-FARE §50; e ai mock, «1 no, 2 senza grassetto»: nemmeno i bottoni pieni e le cifre grandi). Ogni peso sopra 400, in
+ * ogni foglio di stile, sta su una regola dell'elenco qui sotto: i titoli della pagina, delle carte, dei fogli e delle
+ * sezioni, e il nome di una scheda o di un esercizio in testa alla sua carta. Una regola nuova che mette il grassetto a
+ * una riga, a un'etichetta o a un bottone va rossa; un titolo nuovo si aggiunge all'elenco.
+ */
+class NothingIsBoldButTitlesTest {
+
+    private static final Set<String> TITLES = Set.of("h1, h2, h3", "nav.top .logo", ".card h1.page-title, .card h2",
+            ".card h3", ".page-top .page-title", ".plan-exercise-list-head h2", ".menu-title", ".menu-install-title",
+            ".plan-line-name-input", ".nutrition-title", ".card-title-row h2, .card-title-row h3",
+            ".agenda-sheet .agenda-sheet-title", ".plan-create-choice-title", ".plan-create-step-title",
+            ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2",
+            ".week-plan .next-planned-title", ".week-head-title",
+            "h2.home-section-title", "h2.home-heading", ".plan-line-name select.plan-block-kind-name", ".checkin-today-title",
+            ".lp h1, .lp h2", ".lp h3", ".lp-phone__brand", ".live-draft-title", ".live-today-title", ".start-card-name",
+            ".live-run-title", ".live-iv-notice-title");
+
+    private static final Pattern BOLD = Pattern.compile("font-weight:\\s*(500|600|650|700|750|800|900|bold|bolder)\\b");
+
+    /** Le regole di un foglio con il loro selettore, senza commenti; un blocco che ne contiene altri (@media) non conta. */
+    static List<String[]> rules(String css) {
+        String text = css.replaceAll("(?s)/\\*.*?\\*/", " ");
+        List<String[]> out = new ArrayList<>();
+        Deque<int[]> open = new ArrayDeque<>();
+        int selectorStart = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '{') {
+                open.push(new int[] {selectorStart, i});
+                selectorStart = i + 1;
+            } else if (c == '}') {
+                if (!open.isEmpty()) {
+                    int[] rule = open.pop();
+                    String body = text.substring(rule[1] + 1, i);
+                    if (body.indexOf('{') < 0) {
+                        out.add(new String[] {text.substring(rule[0], rule[1]).trim().replaceAll("\\s+", " "), body});
+                    }
+                }
+                selectorStart = i + 1;
+            } else if (c == ';') {
+                selectorStart = i + 1;
+            }
+        }
+        return out;
+    }
+
+    @Test
+    @DisplayName("nessun foglio di stile mette il grassetto fuori dai titoli")
+    void nothingIsBoldButTitles() throws IOException {
+        List<String> bold = new ArrayList<>();
+        try (Stream<Path> sheets = Files.list(Path.of("src/main/resources/static/css"))) {
+            for (Path sheet : sheets.filter(p -> p.toString().endsWith(".css")).sorted().toList()) {
+                for (String[] rule : rules(Files.readString(sheet, StandardCharsets.UTF_8))) {
+                    // I caratteri dichiarati e quelli a scelta della cartolina da condividere hanno i pesi del loro
+                    // disegno, come in TwoWeightsPerFontTest: non sono testo dell'interfaccia.
+                    if (rule[0].startsWith("@font-face") || rule[0].contains(".story-font-")) {
+                        continue;
+                    }
+                    Matcher weight = BOLD.matcher(rule[1]);
+                    if (weight.find() && !TITLES.contains(rule[0])) {
+                        bold.add(sheet.getFileName() + ": " + rule[0] + " -> " + weight.group(1));
+                    }
+                }
+            }
+        }
+        assertThat(bold).as("grassetto fuori dai titoli: a 400, o il selettore nell'elenco se è un titolo").isEmpty();
+    }
+
+    @Test
+    @DisplayName("il pattern vede ogni modo di scrivere il grassetto, e lascia passare 400")
+    void theGuardSeesEverySpelling() {
+        for (String weight : new String[] {"500", "600", "650", "700", "750", "800", "bold"}) {
+            assertThat(BOLD.matcher(".x { font-weight: " + weight + "; }").find()).as(weight).isTrue();
+        }
+        assertThat(BOLD.matcher(".x { font-weight: 400; }").find()).isFalse();
+        assertThat(rules("/* .a { font-weight: 600 } */ @media (x) { .b { font-weight: 600; } }"))
+                .extracting(r -> r[0]).containsExactly(".b");
+    }
+}

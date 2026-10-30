@@ -199,8 +199,9 @@ class TheSessionPanelIsTheSheetTest {
                 "span.agenda-cell-value");
         var line = Cascade.chain("html", "body", "main.app-shell", "div", "ul.agenda-cells", "li.is-wide", "a.agenda-cell",
                 "span.agenda-cell-split");
-        assertThat(css.winner(note, "font-weight", Cascade.Context.PHONE).value()).as("la nota in grassetto").isEqualTo("600");
-        assertThat(css.winner(line, "font-weight", Cascade.Context.PHONE).value()).as("e il riscaldamento").isEqualTo("600");
+        // Senza grassetto dal 31/10: solo i titoli lo hanno (DA-FARE §50).
+        assertThat(css.winner(note, "font-weight", Cascade.Context.PHONE).value()).as("la nota").isEqualTo("400");
+        assertThat(css.winner(line, "font-weight", Cascade.Context.PHONE).value()).as("e il riscaldamento").isEqualTo("400");
     }
 
     @Test

@@ -45,14 +45,15 @@ class TheTwoFoodActionsAreOneSizeTest {
      * c'e' scritto dentro e' il fondo scuro della tavolozza.
      */
     @Test
-    @DisplayName("«Come sto andando finora?» e' piena nel colore di dettaglio, e «Registra un pasto» e' in grassetto")
+    @DisplayName("«Come sto andando finora?» e' piena nel colore di dettaglio, e «Registra un pasto» non e' in grassetto")
     void theCoachIsInTheDetailColourAndTheMealIsBold() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
         String ask = rule(css, ".nutrition-actions > .nutrition-ask");
 
         assertThat(ask).contains("--solid: var(--accent-2);").contains("background: var(--accent-2);")
                 .contains("--ink: var(--bg);").contains("--accent-text: var(--bg);").contains("color: var(--bg);");
-        assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("font-weight: 600;");
+        // Il grassetto del 14/10 e' tolto il 31/10: solo i titoli lo hanno (Luca, ai mock del §50: «1 no», nemmeno i bottoni).
+        assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("font-weight: 400;");
     }
 
     /**
@@ -62,14 +63,14 @@ class TheTwoFoodActionsAreOneSizeTest {
      * grassetto della casa (600).
      */
     @Test
-    @DisplayName("«Registra un pasto» e' scritta come la domanda accanto: minuscolo, 15 punti, in grassetto")
+    @DisplayName("«Registra un pasto» e' scritta come la domanda accanto: minuscolo, 15 punti, senza grassetto")
     void theMealIsWrittenLikeTheQuestion() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
 
         assertThat(rule(css, ".nutrition-actions > .meal-log > summary"))
                 .contains("text-transform: none;").contains("letter-spacing: 0;")
-                .contains("font-size: 15px;").contains("font-weight: 600;");
+                .contains("font-size: 15px;").contains("font-weight: 400;");
         assertThat(rule(css, ".nutrition-actions .nutrition-ask .box-ask-title"))
-                .contains("font-size: 15px;").contains("font-weight: 600;");
+                .contains("font-size: 15px;").contains("font-weight: 400;");
     }
 }

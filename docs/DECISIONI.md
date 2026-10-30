@@ -693,6 +693,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (2) — Le spaziature in multipli di 8, con il 4 per le cose fitte: da 44 misure a una scala
 - 2026-10-30 (2) — La penna e la X della gara sulla home si misurano dalla riga: stesso filo, metà carta ciascuna
 - 2026-10-30 (3) — La settimana della home ha una distanza sola fra le tessere: il gap della pila, 16
+- 2026-10-31 (2) — Il grassetto solo ai titoli, a 500: righe, etichette, bottoni e cifre al peso del testo
 
 ### Mobile e integrazioni
 
@@ -39236,3 +39237,26 @@ laterale»*.
 
 `TheDrawerHasTheMockGroupsTest` chiede la voce nuova; il peso e l'allineamento si sono visti nell'app locale, con un tocco vero
 sul collegamento che apre il foglio.
+
+## 2026-10-31 (2) — Il grassetto solo ai titoli, a 500: righe, etichette, bottoni e cifre al peso del testo
+
+Luca, dopo il cassetto senza grassetto (2026-10-31 (1)): *«Togli il grassetto da tutti i testi che non siano titoli o titoli
+di schede»* (DA-FARE §50). Ai mock di home, calendario, scheda, cibo e chat, prima e dopo, alle due domande - i bottoni pieni
+lo tengono? le cifre grandi e «Ciao, Luca»? - *«1 no, 2 senza grassetto»*; e mentre si faceva, *«Titoli mettili a 500 anziché
+600»*.
+
+**Cosa resta in grassetto, a 500**: `h1`-`h3`, il titolo della pagina, i titoli delle carte, dei fogli e delle sezioni, e il
+nome di una scheda o di un esercizio in testa alla sua carta. L'elenco dei selettori è uno solo, in
+`NothingIsBoldButTitlesTest`, che va rossa su ogni altro peso sopra 400 in un foglio di stile. **Tutto il resto a 400**: 234
+regole in sei fogli, le righe di elenco, le etichette, i bottoni (anche «Esegui scheda», «Registra un pasto» e «Come sto
+andando finora?», che il 14/10 e il 28/10 erano stati messi in grassetto: superati da questa risposta), le cifre, la nota
+di una seduta, e `b`, `strong`, `th`. Il saluto della home («Ciao, Luca») è il titolo della pagina, e su richiesta è a 400.
+
+**Jost ha di nuovo due file, il 400 e il 500**: il 600 è uscito, e il 500, tolto il 26/10, è rientrato dalla storia del
+repository (lo stesso file di prima, la stessa fonte del 400). Senza il file, `font-weight: 500` cade sul 400 e i titoli non si
+staccano. `TwoWeightsPerFontTest` chiede ora 400 e 500. Restano i caratteri della cartolina da condividere, con i pesi del
+loro disegno (le regole `.story-font-*` e le loro `@font-face`).
+
+**Un errore preso prima del commit**: lo script che portava i pesi a 400 aveva toccato anche le `@font-face` (il file del 600
+dichiarato come 400) e il carattere «pulito» della cartolina; rimessi com'erano, e la prova salta le une e l'altro come
+`TwoWeightsPerFontTest`. Prove spostate: `TheTwoFoodActionsAreOneSizeTest`, `TheSessionPanelIsTheSheetTest` (la nota a 400).

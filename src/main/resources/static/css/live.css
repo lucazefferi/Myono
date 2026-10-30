@@ -41,7 +41,7 @@ button.live-stop {
   color: var(--live-ink);
   font-family: var(--cond);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2.4px;
   text-transform: uppercase;
 }
@@ -62,7 +62,7 @@ button.live-stop-line {
   border: 1.5px solid var(--live-stop);
   color: var(--live-stop);
   font-family: var(--cond);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -92,13 +92,13 @@ button.live-stop-line {
   text-decoration: none;
 }
 .live-draft-text { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
-.live-draft-title { font-weight: 600; }
+.live-draft-title { font-weight: 500; }
 .live-draft-sub { color: var(--mut); font-size: 13px; }
 .live-draft-cta {
   flex: 0 0 auto;
   color: var(--live-go);
   font-family: var(--cond);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
@@ -113,13 +113,13 @@ button.live-stop-line {
   margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 .live-today-kicker .ico { display: block; width: 14px; height: 14px; }
-.live-today-title { margin: 0; font-size: 18px; font-weight: 600; }
+.live-today-title { margin: 0; font-size: 18px; font-weight: 500; }
 .live-today-when { margin: 4px 0 0; color: var(--mut); font-size: 13px; }
 
 /* Le discipline: la fila di pastiglie della casa (.sport-chips, app.css), piu' staccata dal titolo qui. */
@@ -152,7 +152,7 @@ button.live-stop-line {
   min-width: 0;
   color: var(--ink);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 .start-card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -166,7 +166,7 @@ button.live-stop-line {
   color: var(--accent-text);
   font-family: var(--cond);
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
@@ -174,14 +174,14 @@ button.live-stop-line {
   color: var(--mut2);
   font-family: var(--cond);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 .start-card-last { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--mut); font-size: 13px; }
 .start-card-last .ico { display: block; flex: 0 0 auto; width: 14px; height: 14px; color: var(--mut2); }
 .start-card-last b { font-weight: inherit; }
-.start-card-last b.is-due { color: var(--accent-text); font-weight: 600; }
+.start-card-last b.is-due { color: var(--accent-text); font-weight: 400; }
 .start-open { flex: 0 0 auto; display: grid; place-items: center; width: 28px; color: var(--accent-text); }
 .start-open .ico { display: block; width: 22px; height: 22px; }
 .start-play {
@@ -231,7 +231,7 @@ button.live-stop-line {
   border: 1.5px dashed var(--line);
   border-radius: var(--r-sm);
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
 }
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
@@ -273,7 +273,7 @@ main.app-shell.start {
   margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .7);
@@ -282,7 +282,7 @@ main.app-shell.start {
 .live-run-title {
   margin: 0;
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -302,7 +302,7 @@ main.app-shell.start {
   margin: 0;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .72);
@@ -360,7 +360,7 @@ main.app-shell.start {
   margin: 0;
   font-family: var(--sans);
   font-size: clamp(64px, 23vw, 120px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
@@ -372,7 +372,7 @@ main.app-shell.start {
   margin: 8px 0 0;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .7);
@@ -386,7 +386,7 @@ main.app-shell.start {
   border-radius: 999px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--live-flow);
@@ -410,7 +410,7 @@ main.app-shell.start {
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
-.live-figure-value b { font-size: 48px; font-weight: 600; letter-spacing: -.5px; line-height: 1.05; }
+.live-figure-value b { font-size: 48px; font-weight: 400; letter-spacing: -.5px; line-height: 1.05; }
 .live-figure-value small { font-size: 18px; color: rgba(255, 255, 255, .7); }
 /* La distanza un poco piu' piccola e azzurra, il passo arancione (Luca, 12/10: «Passo numeri arancioni»). Un colore
    fisso, in ogni tavolozza, come il semaforo dei comandi. */
@@ -513,7 +513,7 @@ button.live-iv-stop-top {
   border-radius: 8px;
   font-family: var(--cond);
   font-size: min(10.5px, 2.8vw);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .4px;
   text-align: center;
   text-overflow: ellipsis;
@@ -539,7 +539,7 @@ button.live-iv-stop-top {
   white-space: nowrap;
 }
 .live-iv-value.is-long { font-size: 19cqi; }
-.live-iv-unit { margin-left: 4px; font-size: .32em; font-weight: 600; color: rgba(255, 255, 255, .8); }
+.live-iv-unit { margin-left: 4px; font-size: .32em; font-weight: 400; color: rgba(255, 255, 255, .8); }
 /* Il recupero (mock 2c): il fondo blu e l'anello arancione che si svuota; la parte della seduta arancione. */
 .live-iv[data-iv-state="recovery"] { background: #0b1f73; }
 .live-iv[data-iv-state="recovery"] .live-ring-arc { stroke: var(--live-flow); }
@@ -550,11 +550,11 @@ button.live-iv-stop-top {
   color: var(--live-ink);
 }
 .live-iv-recovery { margin-top: 16px; text-align: center; }
-.live-iv-rec-last { margin: 0; font-weight: 600; }
+.live-iv-rec-last { margin: 0; font-weight: 400; }
 .live-iv-rec-next {
   margin: 8px 0 0;
   font-family: var(--cond);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .8);
@@ -568,7 +568,7 @@ button.live-iv-stop-top {
   color: #000;
   text-align: center;
 }
-.live-iv-notice-title { margin: 0; font-size: 16px; font-weight: 600; }
+.live-iv-notice-title { margin: 0; font-size: 16px; font-weight: 500; }
 .live-iv-notice-sub { margin: 4px 0 0; font-size: 13px; color: #333; }
 .live-iv-treadmill { margin: 8px 0 0; }
 .live-iv-treadmill button {
@@ -588,7 +588,7 @@ button.live-iv-stop-top {
   margin: 16px 0 0;
   font-family: var(--cond);
   font-size: min(40px, 8.6vw);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: 1px;
   text-align: center;
@@ -602,7 +602,7 @@ button.live-iv-stop-top {
   margin: 4px 0 0;
   font-family: var(--cond);
   font-size: min(30px, 7.4vw);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-align: center;
   text-transform: uppercase;
@@ -646,11 +646,11 @@ button.live-iv-main { font-size: min(20px, 5vw); letter-spacing: min(2.4px, .35v
 .live-iv-table thead th {
   font-family: var(--cond);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
 }
-.live-iv-table tbody th { text-align: left; font-weight: 600; color: var(--mut); }
+.live-iv-table tbody th { text-align: left; font-weight: 400; color: var(--mut); }
 .live-iv-table tbody tr + tr { border-top: 1px solid var(--line, rgba(255, 255, 255, .1)); }
 .live-iv-table .is-not-run { opacity: .5; }

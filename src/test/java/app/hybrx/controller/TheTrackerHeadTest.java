@@ -212,7 +212,8 @@ class TheTrackerHeadTest {
             ".session-counter-eyebrow", "display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--cond); "
                     + "font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text)",
             ".session-counter-plan", "color: var(--mut2); letter-spacing: 1px",
-            ".session-counter-time", "font-size: 38px; line-height: 1.05; font-weight: 600; color: var(--ink); "
+            // A 400 dal 31/10: le cifre senza grassetto, solo i titoli lo hanno (DA-FARE §50).
+            ".session-counter-time", "font-size: 38px; line-height: 1.05; font-weight: 400; color: var(--ink); "
                     + "font-variant-numeric: tabular-nums",
             ".session-counter-hint", "font-size: 12.5px; color: var(--mut2)",
             ".running-workout-stale .session-counter-eyebrow", "color: var(--mut2)",

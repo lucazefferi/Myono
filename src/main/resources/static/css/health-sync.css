@@ -64,7 +64,7 @@
 .health-syncs-list .ico { display: block; width: 16px; height: 16px; color: var(--accent); flex: none; }
 .health-syncs-more { margin-top: 8px; }
 .health-syncs-none { margin-top: 0; }
-.health-syncs-more a { color: var(--accent-text); font-weight: 600; }
+.health-syncs-more a { color: var(--accent-text); font-weight: 400; }
 
 /* Cos'e' arrivato, una lettura per riga di testo: sotto allo stato, piu' piccolo, perche' e' il
    dettaglio di quella frase e non una seconda frase. Vuoto finche' non c'e' niente da dire. */
@@ -91,7 +91,7 @@
    primo collegamento rapido - e' il primo `p` del suo blocco - e la stampava in grassetto come il
    titolo del riquadro. Reso e guardato: due frasi in grassetto dove ce n'e' una sola da gridare. */
 .health-hint > p { margin: 0 0 8px; font-size: 13.5px; }
-.health-hint > p:first-child { font-weight: 600; }
+.health-hint > p:first-child { font-weight: 400; }
 .health-hint > p + p { font-size: 13px; }
 /*
   I due collegamenti rapidi: ognuno con la sua riga di spiegazione sopra.

@@ -89,7 +89,7 @@
   margin: 0;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -129,7 +129,7 @@
   color: var(--accent-text);
 }
 
-.checkin-slot strong { font-size: 18px; font-weight: 600; line-height: 1; }
+.checkin-slot strong { font-size: 18px; font-weight: 400; line-height: 1; }
 .checkin-slot small { font-size: 10px; color: var(--mut); }
 
 /* Il nome sotto il cerchio, intero. «STANCHEZZA» e' larga 66 punti e la colonna 55 a 360 (misurato il
@@ -326,7 +326,7 @@
   padding: 0;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .checkin-metric legend small {
@@ -372,7 +372,7 @@
   color: var(--mut);
   font-family: var(--cond);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
   transition: transform 120ms ease, color 140ms ease, border-color 140ms ease,
               background-color 140ms ease, box-shadow 140ms ease;
 }
@@ -675,7 +675,7 @@
   color: var(--ink);
   font-family: var(--sans);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   line-height: 1;
   text-transform: none;

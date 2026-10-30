@@ -69,7 +69,7 @@
 @font-face {
   font-family: 'Inter Tight';
   src: url('/fonts/inter-tight-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
+  font-weight: 500;
   font-display: swap;
 }
 @font-face {
@@ -108,7 +108,8 @@
 /*
   Jost: un geometrico simile a Futura, auto-hostato, ed e' il carattere di tutta l'interfaccia.
 
-  DUE PESI, 400 E 600 (Luca, 28/10: «togli solo il grosso dei grassettati, massimo due pesi per font»). Ce n'erano cinque, e
+  DUE PESI, 400 E 500 (Luca, 28/10: «togli solo il grosso dei grassettati, massimo due pesi per font»; il 31/10 il secondo
+  e' sceso da 600 a 500, «Titoli mettili a 500 anziché 600», con il grassetto rimasto solo ai titoli, DA-FARE §50). Ce n'erano cinque, e
   le regole ne chiedevano sette - 500, 650, 700, 750 e 800 accanto ai due di adesso: il testo e il grassetto, e basta. Il
   500 e' diventato 400, tutto il resto 600, e i file del 500, del 700 e dell'800 sono usciti con le loro regole. Manrope e
   Barlow Condensed, che nessuna regola nominava piu' dal giorno in cui --sans e --cond sono diventati Jost, sono usciti
@@ -128,8 +129,8 @@
 }
 @font-face {
   font-family: 'Jost';
-  src: url('/fonts/jost-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
+  src: url('/fonts/jost-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
   font-display: swap;
 }
 
@@ -717,9 +718,12 @@ body {
   */
   touch-action: manipulation;
 }
-/* Il grassetto del browser e' 700 (b, strong, th, i titoli): qui e' il secondo dei due pesi di Jost, scritto e non lasciato
-   alla scelta del carattere piu' vicino. */
-b, strong, th, h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+/* Il grassetto solo ai titoli (31/10, Luca: «Togli il grassetto da tutti i testi che non siano titoli o titoli di
+   schede», DA-FARE §50; «Titoli mettili a 500 anziché 600»): h1-h3 e i titoli delle carte e delle schede hanno il secondo
+   dei due pesi di Jost, 500, scritto e non lasciato al 700 del browser; b, strong, th e i titoli minori tornano al peso del testo. Quali selettori possono
+   avere il 600 lo tiene NothingIsBoldButTitlesTest. */
+h1, h2, h3 { font-weight: 500; }
+b, strong, th, h4, h5, h6 { font-weight: 400; }
 
 /* ---------- non c'e' piu' nessun disegno dietro alla pagina ----------
 
@@ -813,13 +817,13 @@ nav.top {
   padding: 16px 16px;
   font-family: var(--cond);
   font-size: 14.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.8px;
   text-transform: uppercase;
 }
 nav.top .logo {
   font-family: var(--sans);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 20px;
   letter-spacing: 0;
   text-transform: none;
@@ -886,7 +890,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .greet-today {
   margin: 0 0 4px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1007,14 +1011,17 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   distinguono per peso oltre che per corpo.
 */
 .card h1.page-title,
-.card h2 { font-size: 23px; font-weight: 600; letter-spacing: -.4px; }
-.card h3 { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
+.card h2 { font-size: 23px; font-weight: 500; letter-spacing: -.4px; }
+.card h3 { font-size: 17px; font-weight: 500; letter-spacing: -.2px; }
 /* La testata di una pagina fuori da ogni carta: il titolo grande e una riga sotto. Nasce con «Gare,
    eventi e obiettivi» (25/09, la pagina C del mock), dove la testata era una carta con un paragrafo
    di istruzioni. `.page-top` e non `.page-head`: quella e' gia' la testata del check-up, con regole
    sue. */
 .page-top { margin: 4px 0 16px; }
-.page-top .page-title { margin: 0; font-size: 31px; line-height: 1.08; font-weight: 600; letter-spacing: -.2px; }
+.page-top .page-title { margin: 0; font-size: 31px; line-height: 1.08; font-weight: 500; letter-spacing: -.2px; }
+/* Il saluto della home e' un titolo grande ma non un titolo di sezione: senza grassetto (Luca, 31/10, alla domanda sulle
+   cifre grandi e su «Ciao, Luca»: «senza grassetto»). */
+.page-top-hero .page-title { font-weight: 400; }
 .page-top .muted { margin: 4px 0 0; }
 /* L'occhiello sopra al titolo, dove la pagina ne ha uno: «Scheda palestra», «Nuova scheda» (taglio
    4a). Una regola sola per la testata: `.eyebrow` da sola non disegnava niente - ha regole solo
@@ -1024,7 +1031,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1101,7 +1108,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .microlbl, .metric-label, .tile-label, .bubble-who, label {
   display: block;
   font-family: var(--cond);
-  font-weight: 600;
+  font-weight: 400;
   /* 1,2 px di spaziatura e non 2,4. Maiuscolo largo su ogni etichetta della pagina - CONDIZIONE
      FISICA, CARICO DI ALLENAMENTO, HYBRX DICE - e' il secondo tell piu' forte di una schermata che
      sembra generata, dopo il neon: le parole si leggono come un'insegna invece che come un'etichetta.
@@ -1231,7 +1238,7 @@ input[type="file"] {
   padding: 8px 16px;
   margin-top: 16px;
   font-family: var(--sans);
-  font-weight: 600;
+  font-weight: 400;
   font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
@@ -1354,7 +1361,7 @@ input[type="file"] {
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--accent-2);
 }
 .native-only-badge .ico { display: block; flex: 0 0 auto; }
@@ -1412,7 +1419,7 @@ input[type="file"] {
   cursor: pointer;
 }
 .auth .auth-remember-text { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; }
-.auth .auth-remember-what { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.auth .auth-remember-what { font-size: 15.5px; font-weight: 400; color: var(--ink); }
 .auth .auth-remember-why { font-size: 13px; line-height: 1.35; color: var(--mut); }
 .auth .auth-remember input[type="checkbox"] {
   flex: 0 0 auto;
@@ -1463,7 +1470,7 @@ input[type="file"] {
   align-items: center;
   min-height: 44px;
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
 }
 /* I due consensi rispondono su tutta la riga: l'etichetta E' la riga - dal bordo sinistro, sotto la casella, fino in
@@ -1493,14 +1500,14 @@ input[type="file"] {
   min-height: 44px;
   padding: 0 4px;
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
 }
 .auth .auth-lang { gap: 4px; margin-top: 24px; font-size: 13.5px; color: var(--mut); }
 .auth .auth-lang .ico { width: 16px; height: 16px; }
 .auth .auth-lang a { color: var(--mut); text-decoration: none; }
 /* La lingua in uso: testo, non un collegamento (D-9), detto con il peso e il colore della riga. */
-.auth .auth-lang [aria-current] { padding: 0 4px; color: var(--ink-2); font-weight: 600; }
+.auth .auth-lang [aria-current] { padding: 0 4px; color: var(--ink-2); font-weight: 400; }
 
 /*
   ---------- la configurazione guidata ----------
@@ -1549,7 +1556,7 @@ input[type="file"] {
 .onboarding .onboarding-art-main .ico { width: 46px; height: 46px; }
 /* Le tre righe: il disco del numero da 40, la misura della casa; sotto, i passi di quella riga, con il
    separatore scritto sul pezzo che separa. */
-.onboarding .onboarding-number { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.onboarding .onboarding-number { font-size: 17px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .onboarding .onboarding-steps > * + *::before { content: " · "; }
 
 /* «Puoi cambiare tutto dopo», con il segno dell'informazione nell'accento del testo. */
@@ -1602,13 +1609,13 @@ input[type="file"] {
   min-width: 0;
   padding: 8px 16px;
   font-size: 28px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .onboarding .onboarding-big-unit {
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -1642,7 +1649,7 @@ input[type="file"] {
   border-color: var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 400;
 }
 .onboarding .discipline-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .onboarding .discipline-pick input[type="checkbox"] {
@@ -1783,7 +1790,7 @@ input[type="file"] {
   text-align: right;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -1808,7 +1815,7 @@ input[type="file"] {
 .onboarding-route:hover { border-color: var(--accent-line); text-decoration: none; }
 .onboarding-route .ico { flex: 0 0 auto; margin-top: 4px; color: var(--accent-2-text); }
 .onboarding-route-text { display: grid; gap: 4px; min-width: 0; }
-.onboarding-route-name { font-weight: 600; }
+.onboarding-route-name { font-weight: 400; }
 
 /*
   ---------- i comandi sotto la domanda ----------
@@ -2271,7 +2278,7 @@ input[type="file"] {
   gap: 8px;
   margin: 0;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: .2px;
   text-transform: uppercase;
 }
@@ -2314,7 +2321,7 @@ input[type="file"] {
 .plan-exercise-empty strong {
   color: var(--ink-2);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .plan-exercise-empty > span:last-child {
   max-width: 30ch;
@@ -2330,7 +2337,7 @@ input[type="file"] {
   padding-left: 4px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .55px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -2387,7 +2394,7 @@ input[type="file"] {
      pixel piu' grande e un filo piu' leggero - abbastanza da farlo leggere come un'altra famiglia
      senza che si capisca perche'. */
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -2498,7 +2505,7 @@ input[type="file"] {
    calcola e non si scrive, in una casella tratteggiata e piu' spenta. */
 .session-grid-two { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 44px; }
 .session-block-target { margin: 4px 0 0 56px; font-size: 14px; }
-.session-block-target b { color: var(--ink); font-weight: 600; }
+.session-block-target b { color: var(--ink); font-weight: 400; }
 .session-cell.is-derived input.session-box { opacity: .75; border-style: dashed; }
 .session-grid-h {
   font-family: var(--cond);
@@ -2512,7 +2519,7 @@ input[type="file"] {
 .session-row-n {
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--mut2);
   text-align: center;
 }
@@ -2553,7 +2560,7 @@ input[type="file"] {
   box-shadow: none;
   color: var(--danger);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   cursor: pointer;
 }
@@ -2577,7 +2584,7 @@ input[type="file"] {
 /* Il piano si accende solo sopra al valore che e' cambiato davvero: le differenze sono tre, una per
    colonna. Con la sola isDeviated() una ripetizione in meno accendeva anche il carico e il recupero,
    che erano quelli previsti. */
-.session-cell.is-changed .session-plan { color: var(--accent-text); font-weight: 600; }
+.session-cell.is-changed .session-plan { color: var(--accent-text); font-weight: 400; }
 /* Il trattino dove il piano non diceva niente: piu' spento del numero che sostituisce, perche' non
    e' un valore da leggere ma l'assenza di uno. */
 .session-plan.is-none { color: var(--mut2); opacity: .55; }
@@ -2604,7 +2611,7 @@ input.session-box {
   /* 19px: si legge in piedi, da un metro, fra una serie e l'altra. E sopra i 16px, sotto i quali
      Safari su iPhone ingrandisce la pagina appena ci si mette a fuoco dentro. */
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 /* Sotto i 380 punti l'imbottitura di lato scende da 6 a 2: a 360 lo spazio per il numero era 50
@@ -2698,7 +2705,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   --solid: var(--accent-2);
   border-color: var(--accent-2-text);
   color: var(--bg);
-  font-weight: 600;
+  font-weight: 400;
 }
 .plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 /* LA SETTIMANA SI RIEMPIE GIORNO PER GIORNO (Luca, 02/10, i dati dei mock): quando la striscia diventa visibile (is-visible, da
@@ -2782,7 +2789,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   color: var(--on-accent);
   font-family: var(--cond);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-align: center;
   text-transform: uppercase;
@@ -2973,7 +2980,7 @@ label.session-keep {
 .session-counter-time {
   font-size: 38px;
   line-height: 1.05;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -3006,7 +3013,7 @@ label.session-keep {
   margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.3px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -3052,7 +3059,7 @@ label.session-keep {
   line-height: 1;
   white-space: nowrap;
 }
-.session-top .session-sets b { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.session-top .session-sets b { font-size: 26px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .session-top .session-sets small {
   font-size: 16px;
   font-weight: 400;
@@ -3157,7 +3164,7 @@ label.session-keep {
 /* Il giorno in cui e' cominciato, al posto dell'orologio, quando l'orologio non ha piu' senso. */
 .running-workout-since {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -3190,7 +3197,7 @@ label.session-keep {
 }
 .field-req {
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 400;
   margin-left: 4px;
 }
 .field-optional {
@@ -3247,7 +3254,7 @@ label.session-keep {
   flex-wrap: wrap;
   gap: 4px 16px;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -3446,7 +3453,7 @@ label.session-keep {
   list-style: none;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -3546,7 +3553,7 @@ label.session-keep {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--accent-text);
   white-space: nowrap;
 }
@@ -3660,7 +3667,7 @@ label.session-keep {
 }
 .tile-value b {
   font-size: 27px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -.3px;
   line-height: 1.1;
   color: var(--accent-text);
@@ -3669,7 +3676,7 @@ label.session-keep {
   font-family: var(--cond);
   font-size: 12.5px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut);
@@ -3836,7 +3843,7 @@ label.session-keep {
   border-radius: 999px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4149,7 +4156,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   justify-content: center;
   font-family: var(--cond);
   font-size: 38px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--accent-text);
 }
 .avatar-actions { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -4214,7 +4221,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .lap-unit { display: block; font-size: 10.5px; color: var(--mut2); text-transform: none; }
 .lap-table tbody tr + tr td { border-top: 1px solid var(--line-soft); }
 .lap-table tfoot th,
-.lap-table tfoot td { border-top: 1px solid var(--line); font-weight: 600; }
+.lap-table tfoot td { border-top: 1px solid var(--line); font-weight: 400; }
 
 .zone-list { list-style: none; padding: 0; margin: 16px 0 0; }
 .zone { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; margin-bottom: 16px; }
@@ -4301,7 +4308,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   margin: 16px 0 4px;
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .6px;
   color: var(--ink);
 }
@@ -4309,7 +4316,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .bubble-text li { margin: 0 0 4px; }
 .bubble-text li:last-child { margin-bottom: 0; }
 /* L'etichetta in neretto che apre ogni punto: e' quella che rende scorribile un elenco di cinque. */
-.bubble-text strong { color: var(--ink); font-weight: 600; }
+.bubble-text strong { color: var(--ink); font-weight: 400; }
 .bubble-text code {
   background: var(--track);
   padding: 1px 4px;
@@ -4361,7 +4368,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   color: var(--accent-text);
   font: inherit;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.01em;
   text-transform: none;
   text-decoration: underline;
@@ -4443,7 +4450,7 @@ fieldset.pain-rating {
   box-shadow: none;
   font: inherit;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   cursor: pointer;
 }
@@ -4929,7 +4936,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   cursor: pointer;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.8px;
   text-transform: uppercase;
   text-decoration: none;
@@ -5188,7 +5195,7 @@ nav.top button.rbtn:active {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .menu-avatar-photo {
   position: absolute;
@@ -5201,7 +5208,7 @@ nav.top button.rbtn:active {
 .menu-title {
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -5348,7 +5355,7 @@ nav.top button.rbtn:active {
   color: var(--accent-text);
   font-family: var(--cond);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 1.3px;
   text-transform: uppercase;
 }
@@ -5431,7 +5438,7 @@ input[type="file"]::file-selector-button {
   color: var(--accent-text);
   font-family: var(--cond);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.8px;
   text-transform: uppercase;
   cursor: pointer;
@@ -6100,7 +6107,7 @@ body.has-save-float .site-footer {
   color: var(--on-accent);
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   line-height: 1;
   text-transform: none;
@@ -6219,7 +6226,7 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   color: var(--accent-text);
   font-family: var(--cond);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* ---------------------------------------------------------------------------
@@ -6270,7 +6277,7 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   margin-bottom: -5px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   line-height: 1.3;
   text-transform: uppercase;
@@ -6448,7 +6455,7 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   width: auto;
   margin-right: 0;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   color: var(--ink);
   text-transform: none;
@@ -6523,7 +6530,7 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
   color: var(--accent-text);
   font-family: var(--sans);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -6908,18 +6915,18 @@ body { overflow-x: clip; }
 .gauge-reading { display: flex; align-items: baseline; gap: 4px; }
 .gauge-score {
   font-size: 46px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   color: var(--accent-text);
 }
-.gauge-outof { font-size: 17px; font-weight: 600; color: var(--mut); }
+.gauge-outof { font-size: 17px; font-weight: 400; color: var(--mut); }
 /* What the ring measures, under the ring. Quieter than the state below it: it names the
    measurement once and should not compete with the reading, which is the part that changes. */
 .gauge-caption {
   margin: 0;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -6934,7 +6941,7 @@ body { overflow-x: clip; }
   margin: 0;
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .3px;
   line-height: 1.15;
   text-transform: uppercase;
@@ -6982,7 +6989,7 @@ body { overflow-x: clip; }
   color: var(--mut2);
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   user-select: none;
 }
@@ -7089,7 +7096,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 .ai-left-head {
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -7171,7 +7178,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   gap: 8px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -7187,7 +7194,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 .ai-spend-table thead th {
   font-family: var(--cond);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -7238,7 +7245,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   margin: 16px 0 8px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -7361,7 +7368,7 @@ input, select, textarea { color-scheme: inherit; }
   gap: 8px;
   margin-top: 4px;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -.2px;
 }
 .skip-box .skip-what > .ico { flex: 0 0 auto; color: var(--ico-tint, var(--accent)); }
@@ -7371,7 +7378,7 @@ input, select, textarea { color-scheme: inherit; }
 .skip-box .skip-howmuch {
   font-family: var(--cond);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .6px;
   color: var(--mut);
   font-variant-numeric: tabular-nums;
@@ -7398,13 +7405,13 @@ input, select, textarea { color-scheme: inherit; }
 .skip-option-plain {
   text-align: left;
   font: inherit;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   cursor: pointer;
 }
 .skip-option > summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 400;
   list-style: none;
 }
 .skip-option > summary::-webkit-details-marker { display: none; }
@@ -7486,7 +7493,7 @@ input, select, textarea { color-scheme: inherit; }
   background: color-mix(in srgb, var(--ok) 14%, var(--panel));
   box-shadow: var(--shadow-panel);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   text-align: center;
   color: var(--ok);
   pointer-events: none;
@@ -7578,7 +7585,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--accent-ink);
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.1px;
 }
 .history-pb .ico { width: 14px; height: 14px; }
@@ -7766,7 +7773,7 @@ input, select, textarea { color-scheme: inherit; }
 .metric-value {
   display: block;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   margin-top: 4px;
   letter-spacing: -.3px;
   font-variant-numeric: tabular-nums;
@@ -7784,7 +7791,7 @@ input, select, textarea { color-scheme: inherit; }
   white-space: nowrap;
 }
 .live-recap-figures .metric-value { font-size: 18px; white-space: nowrap; }
-.live-recap-figures .metric-value small { font-size: 12px; font-weight: 600; color: var(--mut); }
+.live-recap-figures .metric-value small { font-size: 12px; font-weight: 400; color: var(--mut); }
 .live-recap-how { margin: 16px 0 0; font-size: 13px; }
 /* Il riquadro che c'e' anche senza un valore: la griglia della palestra ha sempre quattro riquadri
    allo stesso posto, e dove manca un numero scrive che manca. Tenue, e non in grassetto: e' uno
@@ -7813,7 +7820,7 @@ input, select, textarea { color-scheme: inherit; }
 .metric-grade {
   font-family: var(--cond);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.4px;
 }
 /* While the coach is deciding. Small and quiet: it sits beside three figures that are already
@@ -7846,9 +7853,9 @@ input, select, textarea { color-scheme: inherit; }
   justify-content: space-between;
   gap: 8px;
 }
-.nutrition-title { font-size: 16px; font-weight: 600; }
+.nutrition-title { font-size: 16px; font-weight: 500; }
 .nutrition-kcal { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nutrition-kcal-value { color: var(--accent-text); font-size: 20px; font-weight: 600; }
+.nutrition-kcal-value { color: var(--accent-text); font-size: 20px; font-weight: 400; }
 .nutrition-kcal-target {
   font-family: var(--cond);
   font-size: 12px;
@@ -7894,7 +7901,7 @@ input, select, textarea { color-scheme: inherit; }
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -7912,7 +7919,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut);
 }
 .nutrition-hero-main .nutrition-kcal { white-space: nowrap; }
-.nutrition-hero-main .nutrition-kcal-value { font-size: 34px; font-weight: 600; line-height: 1.05; }
+.nutrition-hero-main .nutrition-kcal-value { font-size: 34px; font-weight: 400; line-height: 1.05; }
 .nutrition-hero-main .nutrition-kcal-target { font-size: 14px; letter-spacing: 0; }
 .nutrition-kcal-parts {
   display: flex;
@@ -7939,7 +7946,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--ink);
   flex: 0 0 auto;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
@@ -7977,7 +7984,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
-.macro-amount > [data-countup] { font-family: var(--sans); font-size: 24px; font-weight: 600; letter-spacing: 0; color: var(--ink); }
+.macro-amount > [data-countup] { font-family: var(--sans); font-size: 24px; font-weight: 400; letter-spacing: 0; color: var(--ink); }
 /* Il numero oltre l'obiettivo, in tutte e quattro le righe: la barra e' gia' piena e non puo' dirlo
    da sola. Il numero e basta, non "/ 2300 kcal": e' lui ad aver passato il segno. */
 .macro-amount .macro-over { color: var(--over); }
@@ -8242,7 +8249,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-history-empty { font-size: 12px; color: var(--mut2); }
 .nutrition-history-figures { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
-.nutrition-history-kcal { font-weight: 600; }
+.nutrition-history-kcal { font-weight: 400; }
 /* The three macros keep the colours they have on the bars above, so a column of numbers reads as
    the same three quantities without repeating their names seven times. */
 .nutrition-history-figures .macro-carbs,
@@ -8324,7 +8331,7 @@ input, select, textarea { color-scheme: inherit; }
   border-radius: 16px;
   background: var(--plain-face);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.2;
 }
 .goal-tiles > .goal > .goal-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -8376,7 +8383,7 @@ input, select, textarea { color-scheme: inherit; }
   padding: 0 16px 0 16px;
   font-family: var(--sans);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -8428,7 +8435,7 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: none;
   text-align: center;
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 400;
   -moz-appearance: textfield;
 }
 /* Le sedute e i km sono un campo solo (25/10, «Togli + e - diventa solo una input», «anche nelle sedute»): largo quanto
@@ -8445,7 +8452,7 @@ input, select, textarea { color-scheme: inherit; }
   gap: 8px;
   font-family: var(--sans);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -8475,7 +8482,7 @@ input, select, textarea { color-scheme: inherit; }
   padding: 0 40px 0 16px;
   text-align: center;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .goal-step-value > .goal-unit { position: absolute; right: 16px; top: 50%; translate: 0 -50%; margin: 0; pointer-events: none; }
 @media (scripting: none) {
@@ -8558,7 +8565,7 @@ input, select, textarea { color-scheme: inherit; }
 .card-title-row h3 {
   margin: 0;
   font-size: 21px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -.2px;
   min-width: 0;
 }
@@ -8711,7 +8718,7 @@ input, select, textarea { color-scheme: inherit; }
 .planned-day {
   font-family: var(--cond);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--ink);
@@ -8724,10 +8731,10 @@ input, select, textarea { color-scheme: inherit; }
 
    Resta piu' piccola e piu' smorzata: il nome si legge da lontano, la cifra si legge quando serve
    sapere QUALE martedi'. Quello che cambia e' il peso, non la gerarchia. */
-.planned-date { font-family: var(--cond); font-size: 13px; font-weight: 600; color: var(--mut2); }
+.planned-date { font-family: var(--cond); font-size: 13px; font-weight: 400; color: var(--mut2); }
 .planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-what { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
-.planned-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.planned-sport { font-size: 15.5px; font-weight: 400; color: var(--ink); }
 .planned-figure { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 .planned-note { font-size: 13px; margin: 4px 0 0; }
 
@@ -8757,7 +8764,7 @@ input, select, textarea { color-scheme: inherit; }
 :root:not([data-theme="light"]) .next-planned-edit {
   color: color-mix(in srgb, var(--accent-text) 80%, #fff);
 }
-.next-planned-when { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink); margin-top: 4px; }
+.next-planned-when { display: block; font-size: 15.5px; font-weight: 400; color: var(--ink); margin-top: 4px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
 /* ---------- la colonna che si tocca, e il riquadro che apre ----------
 
@@ -8842,7 +8849,7 @@ input, select, textarea { color-scheme: inherit; }
   margin-top: 1px;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.45;
 }
 
@@ -8907,7 +8914,7 @@ body.is-dragging-session * {
 .weight-note { margin-top: 8px; font-size: 12px; line-height: 1.5; }
 
 .weight-now { display: flex; align-items: baseline; gap: 4px; margin: 0 0 8px; }
-.weight-now-value { font-size: 40px; font-weight: 600; color: var(--accent-text); line-height: 1; }
+.weight-now-value { font-size: 40px; font-weight: 400; color: var(--accent-text); line-height: 1; }
 .weight-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); }
 
 .weight-empty { margin: 0 0 16px; }
@@ -9103,7 +9110,7 @@ body.is-dragging-session * {
   font-size: 13px;
   color: var(--mut);
 }
-.diet-totals li > span:first-child { color: var(--accent-text); font-weight: 600; }
+.diet-totals li > span:first-child { color: var(--accent-text); font-weight: 400; }
 
 /*
   ---------- what to eat today ----------
@@ -9133,7 +9140,7 @@ body.is-dragging-session * {
 }
 .diet-today-when::-webkit-details-marker { display: none; }
 .diet-today-fold > summary::after { margin-left: auto; align-self: center; color: var(--accent-text); }
-.diet-today-name { font-size: 15px; font-weight: 600; }
+.diet-today-name { font-size: 15px; font-weight: 400; }
 .diet-today-at { font-family: var(--cond); font-size: 12px; color: var(--mut); }
 .diet-today-dishes {
   display: block;
@@ -9155,7 +9162,7 @@ body.is-dragging-session * {
 .diet-meal { position: relative; padding: 16px 0; border-top: 1px solid var(--line-soft); }
 .diet-meal:first-of-type { border-top: none; }
 .diet-meal-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; padding-right: 48px; }
-.diet-meal-name { font-size: 16px; font-weight: 600; }
+.diet-meal-name { font-size: 16px; font-weight: 400; }
 .diet-meal-at { font-family: var(--cond); font-size: 12px; color: var(--mut); }
 .diet-meal-kcal {
   margin-left: auto;
@@ -9360,7 +9367,7 @@ body.is-dragging-session * {
   border-radius: 12px;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
 }
 .agenda-command:hover { text-decoration: none; }
@@ -9497,7 +9504,7 @@ body.is-dragging-session * {
 }
 .agenda-col-num {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .agenda-day-today .agenda-col-day { color: var(--accent-text); }
@@ -9636,7 +9643,7 @@ body.is-dragging-session * {
   margin-bottom: 16px;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -9683,7 +9690,7 @@ body.is-dragging-session * {
   border-radius: 10px;
   background: var(--field);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink-2);
   text-decoration: none;
 }
@@ -9788,7 +9795,7 @@ body.is-dragging-session * {
   top: 2px;
   left: 3px;
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
 }
 .agenda-month-sports {
@@ -10070,7 +10077,7 @@ body.is-dragging-session * {
   align-items: center;
   color: var(--accent-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
 }
@@ -10186,7 +10193,7 @@ body.is-dragging-session * {
 .rest-timer-n {
   font-family: var(--sans);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -10352,7 +10359,7 @@ body.is-dragging-session * {
   color: var(--mut);
 }
 /* Un antenato in piu': `.card h3` (una classe e un elemento) vincerebbe su una classe sola. */
-.agenda-sheet .agenda-sheet-title { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.agenda-sheet .agenda-sheet-title { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.2; color: var(--ink); }
 .agenda-sheet select { width: 100%; min-height: 44px; margin: 4px 0 4px; }
 /* Come e' finita: lo stato nel suo colore, e dopo quello che e' stato registrato, piu' quieto. Il
    punto fra i pezzi lo scrive il foglio di stile sul pezzo che separa. */
@@ -10360,7 +10367,7 @@ body.is-dragging-session * {
   margin: 0 0 8px;
   font-family: var(--cond);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -10407,7 +10414,7 @@ body.is-dragging-session * {
 .agenda-cell-label {
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut);
@@ -10415,7 +10422,7 @@ body.is-dragging-session * {
 .agenda-cell-value {
   overflow: hidden;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -10423,10 +10430,10 @@ body.is-dragging-session * {
 .agenda-cell.is-missing .agenda-cell-value { color: var(--accent-text); }
 /* La nota scritta: intera, a capo come una frase, in grassetto - e' «cosa e' previsto», quello che l'atleta e' venuto a
    leggere aprendo la seduta («quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento»). */
-.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: normal; }
+.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 400; line-height: 1.45; white-space: normal; }
 /* Il riscaldamento e il defaticamento stanno DENTRO alla nota, sotto la sua frase, in grassetto come lei (Luca, 08/10: «nota e informazioni
    sull'allenamento in grassetto»): erano una riga sciolta e quieta sotto le caselle, e dicevano la stessa seduta in un altro posto. */
-.agenda-cell-split { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--mut); }
+.agenda-cell-split { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--mut); }
 
 /* I comandi in fila: Salta (o Rimettila) ed Elimina sotto le caselle, nel pannello dell'agenda e nel foglio di una
    seduta fuori settimana e, dal 06/10, nella piega della carta della home, sotto le caselle anche li'. Era "Sposta,
@@ -10777,7 +10784,7 @@ body.is-dragging-session * {
   font-family: var(--sans);
   letter-spacing: 0;
   text-transform: none;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
 }
 /* La freccia in coda al titolo, a destra: dal 24/10 non c'e' piu' la penna a spingerla. */
@@ -10852,7 +10859,7 @@ body.is-dragging-session * {
 }
 .week-panel-name {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.4px;
   /* Il rientro della pastiglia ce l'hanno tutte e tre le settimane, anche quelle senza sfondo: con il rientro solo su
      quella di oggi la sua testata era piu' alta di sei punti e tutto quello che sta sotto scorreva sfalsato (Luca, 29/09,
@@ -10910,7 +10917,7 @@ body.is-dragging-session * {
   border-top: 0;
   font-family: var(--cond);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   text-align: left;
@@ -11070,7 +11077,7 @@ body.is-dragging-session * {
 /* Il numero del giorno nel mese, dove il cerchio sarebbe vuoto. */
 .week-daynum {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--mut);
 }
@@ -11200,7 +11207,7 @@ body.is-dragging-session * {
 
      Poco meno di meta' del cerchio: grossa abbastanza da leggersi a colpo d'occhio. */
   font-size: calc(var(--week-disc) * 0.46);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   color: var(--ink);
   /* Un bordo sottile e neutro, per staccarla da qualunque cosa ci sia sotto.
@@ -11772,7 +11779,7 @@ body.is-dragging-session * {
    riga. La gara della home ha le sue due pastiglie e non si sposta (sotto, .next-workout). */
 .record-tile.event-row .event-row-edit::before,
 .record-tile.event-row .event-row-edit::after { translate: 18px 0; }
-.event-row-time { color: var(--ink); font-weight: 600; }
+.event-row-time { color: var(--ink); font-weight: 400; }
 /* SULLO STORICO DELLE GARE il tipo viene per primo e sempre (*"tag sopra gara o test in piccolo"*: li'
    si mescolano), e quanto e' passato dopo: il punto passa su quel pezzo, che e' quello che cede per
    primo - la casella dice gia' la data. Senza, la riga diceva «· GARA», con il punto davanti a niente
@@ -12309,7 +12316,7 @@ h3.session-exercise-name {
 .session-exercise > summary > .session-source > .session-lifted {
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -12410,7 +12417,7 @@ h3.session-exercise-name {
 .trend-delta {
   font-family: var(--cond);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--ok);
@@ -12552,7 +12559,7 @@ h3.session-exercise-name {
 .trend-grid { stroke: var(--line-soft); stroke-width: 1; }
 .trend-grid-label { font-family: var(--cond); font-size: 10px; letter-spacing: 1px; fill: var(--mut2); }
 .trend-head { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 8px; flex-wrap: wrap; }
-.trend-now { font-size: 26px; font-weight: 600; letter-spacing: -.3px; }
+.trend-now { font-size: 26px; font-weight: 400; letter-spacing: -.3px; }
 .trend-since { font-size: 13px; color: var(--mut); }
 .trend-span {
   display: flex;
@@ -12582,7 +12589,7 @@ h3.session-exercise-name {
   text-transform: uppercase;
   color: var(--mut);
 }
-.trend-row-kg { font-weight: 600; }
+.trend-row-kg { font-weight: 400; }
 .trend-row-reps { color: var(--mut); font-size: 13px; }
 
 /* ---------- l'andamento di calorie, passi e sonno dal telefono (23/10) ----------
@@ -12633,7 +12640,7 @@ h3.session-exercise-name {
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--ink);
@@ -12663,7 +12670,7 @@ h3.session-exercise-name {
 .trend-tiles > li[class^="macro-"] .k { color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
 .trend-tiles > li[class^="macro-"] .k::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%;
   background: currentColor; }
-.trend-tiles .v { font-size: 22px; font-weight: 600; }
+.trend-tiles .v { font-size: 22px; font-weight: 400; }
 .trend-tiles .v small { margin-left: 4px; font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .trend-tiles .w { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
 .trend-rows-h { margin: 24px 0 0; font-size: 17px; }
@@ -12676,13 +12683,13 @@ h3.session-exercise-name {
   margin: 0;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
 }
 .phone-now { display: flex; align-items: baseline; gap: 4px; margin: 0; }
-.phone-now-value { font-size: 32px; font-weight: 600; color: var(--accent-text); line-height: 1; }
+.phone-now-value { font-size: 32px; font-weight: 400; color: var(--accent-text); line-height: 1; }
 .phone-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); text-transform: uppercase; }
 .phone-now-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
 
@@ -12747,7 +12754,7 @@ h3.session-exercise-name {
   color: var(--ink);
   font-family: var(--cond);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -12779,7 +12786,7 @@ h3.session-exercise-name {
 .coach-raise-badge .ico { display: block; width: 19px; height: 19px; }
 .coach-raise-plus {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--accent-text);
 }
 .coach-raise-ask {
@@ -12963,7 +12970,7 @@ h3.session-exercise-name {
   color: var(--danger);
   font-family: var(--sans);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -13014,7 +13021,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .event-fold .record-what,
 .event-drop-row .record-what {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -13138,7 +13145,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   border-radius: 16px;
   font-family: var(--sans);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ink);
@@ -13193,7 +13200,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .programme-pace input { width: 82px; text-align: center; }
 .programme-pace-sep {
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--mut);
 }
 
@@ -13270,7 +13277,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   padding: 0;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -13318,14 +13325,14 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   color: var(--ink);
   font-family: var(--sans);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: normal;
   text-decoration: none;
   text-transform: none;
   white-space: nowrap;
 }
 .sport-chip .ico { display: block; width: 20px; height: 20px; color: var(--accent-text); }
-.sport-chip small { color: var(--mut2); font-family: var(--cond); font-size: 12.5px; font-weight: 600; }
+.sport-chip small { color: var(--mut2); font-family: var(--cond); font-size: 12.5px; font-weight: 400; }
 .sport-chips > .sport-chip:has(input:checked),
 .sport-chips > .sport-chip[aria-current="page"] {
   --solid: var(--accent);
@@ -13347,7 +13354,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   padding: 0;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -13413,7 +13420,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
   text-decoration: none;
@@ -13450,7 +13457,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 }
 /* I chilometri sono il numero che il maratoneta guarda per primo - "l'ansia numero uno e'
    infortunarsi per sovraccarico" - quindi sono l'unico dei tre a essere piu' grande e piu' acceso. */
-.programme-total { font-size: 15px; font-weight: 600; color: var(--ink); }
+.programme-total { font-size: 15px; font-weight: 400; color: var(--ink); }
 
 /* ---------- i sette giorni ---------- */
 .programme-days { list-style: none; margin: 0; padding: 0; }
@@ -13479,7 +13486,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   text-transform: uppercase;
   color: var(--mut);
 }
-.programme-what { font-size: 14.5px; font-weight: 600; }
+.programme-what { font-size: 14.5px; font-weight: 400; }
 /* I numeri vanno sotto il nome della seduta e non accanto: "6x1000 m @ 4:15 - rec 90" su un telefono
    da 390 non ci sta accanto a "Ripetute", e mandarlo a capo a meta' spezza un dato in due. */
 .programme-detail {
@@ -13551,7 +13558,7 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   box-shadow: var(--edge-lit), 0 4px 10px -7px rgba(0, 0, 0, .45);
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -14220,7 +14227,7 @@ button.orb-x.goal-step:hover {
 .plan-create-choice-title {
   color: var(--ink);
   font-size: 15.5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .plan-create-choice-card:has(input:checked) .plan-create-choice-title {
   color: var(--accent-text);
@@ -14283,7 +14290,7 @@ button.orb-x.goal-step:hover {
   margin-bottom: 8px;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .plan-create-step-copy {
   margin: 0 0 16px;
@@ -14324,7 +14331,7 @@ button.orb-x.goal-step:hover {
   margin: 24px 0 16px;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* "Puoi inserire il carico ora oppure la prima volta che la esegui": la riga che spiega una
@@ -14398,7 +14405,7 @@ button.orb-x.goal-step:hover {
   overflow: hidden;
   color: var(--ink);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -14442,7 +14449,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 0;
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* Il bottone pieno della scheda (.plan-new), qui solo dove sta. Al tetto degli esercizi lo script lo spegne, e un pieno
@@ -14468,7 +14475,7 @@ button.plan-create-remove-exercise.badge-delete {
   i comandi del passo restano fermi in fondo, sopra la barra.
 */
 .gym-brief .plan-create-step-copy { margin-bottom: 16px; }
-.gym-q { margin: 16px 4px 8px; font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.6px;
+.gym-q { margin: 16px 4px 8px; font-family: var(--cond); font-size: 12px; font-weight: 400; letter-spacing: 1.6px;
   text-transform: uppercase; color: var(--mut); }
 .gym-label { display: block; }
 /*
@@ -14690,7 +14697,7 @@ button.plan-create-remove-exercise.badge-delete {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.story-fact-value { font-weight: 600; }
+.story-fact-value { font-weight: 400; }
 
 .story-frame { position: relative; isolation: isolate; margin: 16px 0; cursor: pointer; overflow: hidden; border-radius: 14px; }
 /* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
@@ -14959,7 +14966,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin-bottom: 4px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--accent-ink);
@@ -15014,7 +15021,7 @@ button.plan-create-remove-exercise.badge-delete {
   min-height: 44px;
   font-family: var(--sans);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ink);
@@ -15084,7 +15091,7 @@ button.plan-create-remove-exercise.badge-delete {
   cursor: pointer;
   font-family: var(--cond);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--mut);
@@ -15101,7 +15108,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 0 0 8px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -15194,11 +15201,11 @@ button.plan-create-remove-exercise.badge-delete {
   overflow-wrap: anywhere;
   line-height: 1.3;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 400;
 }
 .record-tile .record-what {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   /* Una riga sola: il taglio e' quello che tiene le tessere alte uguale. `nowrap` va detto qui
      perche' `.record-what` nasce per la riga di un infortunio, dove il nome a capo ci sta. */
   white-space: nowrap;
@@ -15228,7 +15235,7 @@ button.plan-create-remove-exercise.badge-delete {
   min-width: 62px;
   text-align: right;
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -.2px;
 }
 /* Dove sta il numero, quando la riga non ha un numero: lo stato di un infortunio. Stessa colonna,
@@ -15240,7 +15247,7 @@ button.plan-create-remove-exercise.badge-delete {
   text-align: right;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   line-height: 1.3;
   text-transform: uppercase;
@@ -15286,14 +15293,14 @@ button.plan-create-remove-exercise.badge-delete {
   background: var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
-.record-ico-day > b { font-size: 16px; font-weight: 600; }
+.record-ico-day > b { font-size: 16px; font-weight: 400; }
 /* Con l'anno sotto (una data che non e' di quest'anno) le tre righe devono stare nei 40 punti: il
    giorno scende di un punto. */
 .record-ico-day:has(> span + span) > b { font-size: 14px; }
 .record-ico-day > span {
   font-family: var(--cond);
   font-size: 9.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .8px;
   text-transform: uppercase;
   color: var(--mut);
@@ -15670,7 +15677,7 @@ button.plan-create-remove-exercise.badge-delete {
   flex-wrap: wrap;
   margin-left: -1.2em;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.3;
 }
 .last-session-fold-day > * { flex: none; margin-left: 1.2em; }
@@ -15719,7 +15726,7 @@ button.plan-create-remove-exercise.badge-delete {
   gap: 4px 4px;
   margin: 8px 0 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--accent-text);
 }
 .activity-record .ico { display: block; width: 16px; height: 16px; }
@@ -15756,7 +15763,7 @@ button.plan-create-remove-exercise.badge-delete {
   color: var(--accent-text);
 }
 .import-drop-ico .ico { display: block; width: 24px; height: 24px; }
-.import-drop-title { font-size: 17px; font-weight: 600; }
+.import-drop-title { font-size: 17px; font-weight: 500; }
 .import-drop-hint { font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--mut); }
 /* Senza script il campo nativo si vede dentro all'area: e' l'unico modo di sapere quali file si sono
    scelti (lo dice lo script, sotto). Solo qui: la carta della foto di /plans/new resta com'e'. */
@@ -15799,7 +15806,7 @@ button.plan-create-remove-exercise.badge-delete {
   flex: none;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
@@ -15877,7 +15884,7 @@ button.plan-create-remove-exercise.badge-delete {
   font-style: normal;
   font-family: var(--cond);
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut);
@@ -16059,7 +16066,7 @@ button.plan-create-remove-exercise.badge-delete {
   padding: 4px 4px;
   border-radius: 5px;
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: .8px;
   line-height: 1.3;
 }
@@ -16084,7 +16091,7 @@ button.plan-create-remove-exercise.badge-delete {
 .hurt-choice-ico.is-pain { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
 .hurt-choice-ico.is-injury { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
 .hurt-choice-text { display: grid; gap: 4px; min-width: 0; }
-.hurt-choice-title { color: var(--ink); font-size: 17px; font-weight: 600; }
+.hurt-choice-title { color: var(--ink); font-size: 17px; font-weight: 500; }
 .hurt-choice-sub { color: var(--mut); font-size: 13.5px; line-height: 1.4; }
 .pain-sheet-lead { margin: 4px 0 16px; }
 .pain-sheet-choices.chat-action-choices.pain-choices { width: 100%; }
@@ -16184,7 +16191,7 @@ button.plan-create-remove-exercise.badge-delete {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-weight: 600;
+  font-weight: 400;
 }
 .heavy-legs-state {
   font-family: var(--cond);
@@ -16217,7 +16224,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 24px 0 8px;
   font-size: 19px;
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* Il comando della pagina sotto il titolo, a tutta larghezza e alto quanto un pollice: «Registra il
@@ -16239,7 +16246,7 @@ button.plan-create-remove-exercise.badge-delete {
   margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -16270,7 +16277,7 @@ button.plan-create-remove-exercise.badge-delete {
   white-space: nowrap;
 }
 .weight-change > .ico { display: block; width: 17px; height: 17px; color: var(--accent-text); }
-.weight-change > b { font-weight: 600; color: var(--accent-text); }
+.weight-change > b { font-weight: 400; color: var(--accent-text); }
 .weight-change-steady { padding-left: 16px; }
 .weight-change-steady > b { color: var(--ink-2); }
 .weight-too-soon { margin: 8px 0 0; }
@@ -16297,7 +16304,7 @@ input.weight-sheet-field {
   min-height: 56px;
   padding: 4px 8px;
   font-size: 34px;
-  font-weight: 600;
+  font-weight: 400;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -16327,7 +16334,7 @@ input.weight-sheet-field {
   margin: 0 0 8px;
   font-size: 16px;
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: 400;
 }
 .meal-card { margin-left: -12px; margin-right: -12px; }
 .meal-card .meal-more > summary { padding: 0 16px; }
@@ -16349,7 +16356,7 @@ input.weight-sheet-field {
   margin-left: 4px;
   font-family: var(--cond);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--mut);
 }
 /* La X alta quanto la riga e larga 44: ogni punto della riga risponde - la regola dello storico
@@ -16573,7 +16580,7 @@ input.weight-sheet-field {
   font-size: 14px;
   color: var(--mut);
 }
-.soon-card-plan b { color: var(--ink); font-weight: 600; }
+.soon-card-plan b { color: var(--ink); font-weight: 400; }
 .privacy-erase { margin-top: 24px; }
 
 /* Le pagine d'errore (mock 30): il numero sbiadito nell'accento, il segno a cavallo del numero, la frase, e i
@@ -16583,7 +16590,7 @@ input.weight-sheet-field {
 .error-page-number {
   margin: 0;
   font-size: 116px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -1px;
   color: color-mix(in srgb, var(--accent-text) 16%, transparent);
@@ -16605,7 +16612,7 @@ input.weight-sheet-field {
 .error-page-sign::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-soft); }
 .error-page-sign .ico { position: relative; display: block; width: 30px; height: 30px; }
 .error-page h1,
-.error-page h2 { margin: 24px 0 0; font-size: 26px; font-weight: 600; }
+.error-page h2 { margin: 24px 0 0; font-size: 26px; font-weight: 500; }
 .error-page-line { margin: 8px auto 0; max-width: 330px; font-size: 15px; line-height: 1.45; color: var(--mut); }
 .error-page .btn.error-page-home {
   display: inline-flex;
@@ -16630,7 +16637,7 @@ label.error-page-menu {
   padding: 0 16px;
   font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
   color: var(--accent-text);
@@ -16909,7 +16916,7 @@ label.error-page-menu {
 .kcal-legend { display: flex; justify-self: end; align-self: stretch; flex-direction: column;
   justify-content: space-between; align-items: flex-start; gap: 0; }
 .kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1; }
-.kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 400; font-variant-numeric: tabular-nums; }
 .kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
   text-transform: uppercase; color: var(--mut); }
 .kcal-active b { color: var(--accent-text); }
@@ -16960,8 +16967,8 @@ label.error-page-menu {
 .condition-numbers .tile-week .tile-value.week-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 8px; margin-top: -5px; }
 .condition-numbers .tile-week .week-row { display: block; }
 .condition-numbers .tile-week .week-line { display: flex; align-items: baseline; gap: 4px; line-height: 1; white-space: nowrap; }
-.condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 600; letter-spacing: -.01em; line-height: 1; }
-.condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
+.condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 400; letter-spacing: -.01em; line-height: 1; }
+.condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-total b { font-size: 15px; color: var(--accent-2-text, var(--accent-2)); }
 .condition-numbers .tile-week .week-row .tile-bar { display: block; width: 100%; height: 3px; margin: 4px 0 0; }
@@ -17024,7 +17031,7 @@ label.error-page-menu {
 .week-plan .next-planned-title {
   margin: 0;
   font-size: 21px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -.2px;
   line-height: 1.2;
 }
@@ -17080,7 +17087,7 @@ label.error-page-menu {
   color: var(--ink);
   line-height: 1;
 }
-.race-card-day b { font-size: 22px; font-weight: 600; }
+.race-card-day b { font-size: 22px; font-weight: 400; }
 .race-card-day span { margin-top: 4px; font-family: var(--cond); font-size: 11px; letter-spacing: 1.4px; }
 .week-plan.race-card > .card-head { grid-column: 2; }
 /* Lo spazio per la V solo sul nome, che sta alla sua altezza: la riga sotto ha tutta la larghezza («~55 min» a 360). */
@@ -17359,7 +17366,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
      minuscolo, mantieni grassetto per i bottoni interagibili»; il grassetto dal 14/10). Era il maiuscolo spaziato dei
      sommari a 12,5: due bottoni affiancati con due voci diverse. */
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.25;
   letter-spacing: 0;
   text-transform: none;
@@ -17400,7 +17407,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-actions .nutrition-ask form { margin: 0; }
 .nutrition-actions .nutrition-ask .box-ask-icon { display: block; width: 22px; height: 22px; color: var(--accent-text); }
 .nutrition-actions .nutrition-ask .box-ask-icon .ico { width: 22px; height: 22px; display: block; }
-.nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 400; line-height: 1.25; }
 /* I sette giorni: la riga del mock - il nome, a destra «IERI 2450 KCAL» e la freccia nell'accento. */
 .nutrition-today > .nutrition-more .record-head { flex: 0 0 auto; }
 .nutrition-week-yesterday { flex: 1 1 0; min-width: 0; padding-left: 8px; }
@@ -17483,7 +17490,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati. */
 .week-head { padding: 16px 16px 16px; }
 .week-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.week-head-title { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; }
+.week-head-title { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 500; }
 .week-head-month { font-family: var(--cond); font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
 .week-head .week-panel-when { margin: 16px 0 0; }
 /* Le frecce sono due tessere di bottone, sulla riga della settimana: 40 punti, faccia bombata, taglio e fianco. */
@@ -17723,7 +17730,7 @@ details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
 h2.home-section-title {
   margin: 0 4px 16px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -17737,7 +17744,7 @@ h2.home-section-title {
 h2.home-heading {
   margin: 24px 4px 8px;
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -17786,7 +17793,7 @@ h2.home-heading {
 .availability .avail-ico { display: grid; place-items: center; height: 28px; color: var(--ink); }
 .availability .avail-ico .ico { width: 24px; height: 24px; }
 .availability .avail-off { font-size: 11px; color: var(--mut2); }
-.availability .avail-t { font-size: 12px; font-weight: 600; color: var(--ink); }
+.availability .avail-t { font-size: 12px; font-weight: 400; color: var(--ink); }
 .availability .avail-total { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
 .availability .avail-confirm { width: 100%; margin-top: 16px; }
 .availability .avail-rows { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -17795,16 +17802,16 @@ h2.home-heading {
 .availability .avail-row-ico { grid-row: 1 / 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
   background: var(--accent-soft); color: var(--accent-text); }
 .availability .avail-row-ico .ico { width: 22px; height: 22px; }
-.availability .avail-row-name { font-weight: 600; }
+.availability .avail-row-name { font-weight: 400; }
 .availability .avail-row-sub { font-size: 13px; color: var(--mut); }
 .availability .avail-opt-tag { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
   font-size: 11px; letter-spacing: 1px; color: var(--mut); }
 /* Gli orari a un tocco (30/10, il mock approvato): il giorno toccato si accende nel colore dettaglio, la casella sotto dice
    «mi alleno»; sotto, le ore e i momenti sono caselle da toccare, non tendine. Una riga resta spenta finché quella sopra non
    ha una scelta; senza script si possono toccare tutte, e salva il bottone in fondo. */
-.availability .avail-n { font-size: 16px; font-weight: 600; }
+.availability .avail-n { font-size: 16px; font-weight: 400; }
 .availability .avail-box { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box;
-  border: 2px solid var(--line); border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1; color: var(--accent-text); }
+  border: 2px solid var(--line); border-radius: 6px; font-size: 13px; font-weight: 400; line-height: 1; color: var(--accent-text); }
 .availability .avail-day.is-set .avail-box { border-color: var(--accent-line); }
 /* Il giorno scelto è un <label> (la sua casella è la spunta): la regola delle etichette dei moduli lo farebbe maiuscolo e
    spaziato, e lo abbasserebbe col suo margine. */
@@ -17826,7 +17833,7 @@ h2.home-heading {
   background: var(--plain-face); color: var(--ink); font-size: 16px; letter-spacing: 0; text-transform: none; text-align: center;
   cursor: pointer; }
 .availability .avail-moments .avail-chip { min-height: 64px; }
-.availability .avail-chip b { font-size: 16px; font-weight: 600; }
+.availability .avail-chip b { font-size: 16px; font-weight: 400; }
 .availability .avail-chip small { font-family: var(--cond); font-size: 11.5px; color: var(--mut); }
 .availability .avail-input:checked + .avail-chip { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2); color: var(--accent-2); }
 .availability .avail-input:checked + .avail-chip small { color: var(--accent-2); }
@@ -17872,7 +17879,7 @@ h2.home-heading {
 .morning-day { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
 .morning-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 17px; }
 .morning-what s { color: var(--mut); }
-.morning-what strong { font-weight: 600; }
+.morning-what strong { font-weight: 400; }
 .morning-badge { padding: 0 8px; border: 1px solid var(--accent-line); border-radius: 999px; font-size: 13px;
   color: var(--accent-text); }
 .morning-badge.is-skip { border-color: var(--warn); color: var(--warn); }
@@ -17884,7 +17891,7 @@ h2.home-heading {
 .morning-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mut2); align-self: start; margin-top: 8px; }
 .morning-look.is-weighs .morning-dot { background: var(--warn); }
 .morning-look.is-ok .morning-dot { background: var(--accent); }
-.morning-name { font-weight: 600; }
+.morning-name { font-weight: 400; }
 .morning-text { color: var(--mut); }
 /* «Ripianifica la settimana» (30/10): il comando sulla home, fra le colonne e la gara, e il foglio di Attività programmate.
    Il comando e' il secondario della carta, a tutta larghezza, con il calendario davanti. Nel foglio la casella, una riga
@@ -17992,12 +17999,12 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .adapt-card .adapt-up { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--accent-text); stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round; }
 .adapt-card .adapt-off { font-size: 11px; color: var(--mut2); }
-.adapt-card .adapt-t { font-size: 12px; font-weight: 600; color: var(--ink); }
+.adapt-card .adapt-t { font-size: 12px; font-weight: 400; color: var(--ink); }
 .adapt-card .adapt-summary { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
-.adapt-card .adapt-summary b { color: var(--ink); font-weight: 600; }
+.adapt-card .adapt-summary b { color: var(--ink); font-weight: 400; }
 .adapt-card .adapt-whys { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .adapt-card .adapt-why { padding: 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.45; }
-.adapt-card .adapt-why strong { display: block; font-weight: 600; }
+.adapt-card .adapt-why strong { display: block; font-weight: 400; }
 .adapt-card .adapt-actions { display: grid; gap: 8px; margin-top: 16px; }
 .adapt-card .adapt-actions .btn { width: 100%; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */
@@ -18051,7 +18058,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-actions { display: flex; flex-direction: column; gap: 8px; }
 /* Le settimane del piano (03/10): la riga di una seduta e' una riga di elenco con la spiegazione intera sotto il
    nome, come una nota (.memory-row): l'icona in alto, il testo a capo. */
-.plan-weeks-label { margin: 0 0 8px; color: var(--ink-2); font-weight: 600; }
+.plan-weeks-label { margin: 0 0 8px; color: var(--ink-2); font-weight: 400; }
 .record-tile.plan-session-row { align-items: flex-start; }
 .plan-session-how { white-space: normal; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .plan-weeks .programme-steps { margin-top: 16px; }
@@ -18070,7 +18077,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   padding: 0 0 4px;
   font-family: var(--cond);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -18092,7 +18099,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-link-choice:has(input:checked) { border-color: var(--accent-line); }
 .plan-link-choice input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
 .plan-link-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.plan-link-name { font-weight: 600; color: var(--ink); }
+.plan-link-name { font-weight: 400; color: var(--ink); }
 .plan-link-sub { font-size: 13px; color: var(--mut); }
 
 /* ---------- il contesto di una risposta della chat (04/10, per gli account di AI_CONTEXT_ACCOUNTS) ----------
@@ -18224,7 +18231,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 400;
 }
 .plan-row > .plan-sport-ico { align-self: center; margin-left: 8px; }
 .plan-row > .plan-sport-ico.plan-grip { min-height: 40px; }
@@ -18259,7 +18266,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   box-shadow: none;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
 }
 /* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
    serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
@@ -18273,7 +18280,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 400;
 }
 .plan-block-fields .plan-set-grid input.session-box { padding-top: 0; }
 .plan-block-fields .orb-x.plan-set-x { width: 44px; height: 44px; justify-self: center; color: var(--ink); }
@@ -18469,7 +18476,7 @@ a.workout-load:active {
   box-shadow: none;
   color: var(--accent-text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 400;
 }
 /* «Carica foto o file .FIT» sotto alle caselle di un allenamento (24/10, mock A), e nella pagina dell'allenamento: il
    tratteggiato dei comandi che aggiungono, con la sagoma del caricamento davanti alla parola. */
@@ -18486,7 +18493,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 400;
 }
 /* I sette giorni su una riga sola: a capo, la domenica restava sola sotto e sembrava un'altra domanda. */
 .schedule-plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 0; }
@@ -18811,7 +18818,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   margin: 0 0 4px;
   font-family: var(--cond);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -18853,7 +18860,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .record-tile.lab-row > .record-open { padding-right: 4px; }
 /* La data del foglio di controllo: da dove viene (letta) o che manca (da scegliere, nel colore dell'avviso). */
 .lab-review-date { margin: -2px 0 8px; font-size: 12.5px; color: var(--mut2); }
-.lab-review-date.is-missing { color: var(--warn); font-weight: 600; }
+.lab-review-date.is-missing { color: var(--warn); font-weight: 400; }
 /* I convertiti in una carta sola: la riga che dice cosa sono, sopra alle righe. */
 .lab-card-lead { margin: 8px 16px 4px; font-size: 12.5px; line-height: 1.45; }
 /* I fogli di «Modifica» e del valore: la nota sotto ai campi, e «Elimina questo valore» largo come il foglio. */
