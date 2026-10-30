@@ -3423,6 +3423,23 @@ settimane di Davide.
 **Se non si fa:** l'adattività resta corretta un errore alla volta, quando un atleta lo incontra, e l'uscita non ha una data -
 o esce con un motore di cui nessuno sa quanto sbaglia.
 
+## 53. La scheda in esecuzione: la percentuale fatta, e il recupero più grande — *chiesto il 27/10, in lista*
+
+Luca, con due catture di «Spinta» in esecuzione (27/10):
+
+1. **La percentuale della scheda** nello spazio vuoto della testata, fra il nome e «10 / 26 serie» (cerchiato): *«la
+   percentuale di completamento della scheda in base alle serie spuntate sul totale delle serie della scheda, dinamica»*.
+   È il conto che la testata ha già (`fragments/workout-tracker :: setsCounter`, le serie spuntate su `totalSets()`), e si
+   aggiorna a ogni spunta come il contatore, con lo stesso passeggero fuori banda. A 360 si misura che il nome della scheda
+   non si tagli.
+2. **La pillola del recupero più leggibile**: *«Ingrandire il font del rest, box deve rimanere larga uguale ma può
+   diventare più alta»*. Il tempo (1:27), il nome dell'esercizio e «Serie 1» più grandi; la larghezza resta, e con lei
+   «+30s» e «Salta» a destra. Più alta vuol dire che copre un po' di più la pagina sopra la barra in basso: si misura che
+   non copra la spunta della serie dopo.
+
+Interfaccia: mock prima, poi il via. **Se non si fa:** quanto manca alla fine si legge solo come «10 / 26», e il recupero si
+legge male con il telefono appoggiato a terra fra una serie e l'altra.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
