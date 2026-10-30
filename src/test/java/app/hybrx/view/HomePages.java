@@ -99,7 +99,8 @@ final class HomePages {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
         when(nutrition.recentDays(BodyPages.ATHLETE)).thenReturn(List.of());
         controller = new DashboardController(dashboard, mock(MemoryService.class),
-                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), nextWorkout, planned,
+                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans,
+                        mock(app.hybrx.service.NutritionTrendService.class)), nextWorkout, planned,
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),
                 mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, weights, users, plans, workouts,

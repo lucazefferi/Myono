@@ -917,6 +917,13 @@ informativo senza vendor lock-in.
   > descrizione, e basta. Il parere su un pasto di cui parla la nota sopra non c'è più - costava una frase e un
   > secondo controllo a ogni pasto (Luca). Un parere si chiede con «Come sto andando finora?», un'interazione
   > (`docs/DECISIONI.md`, 2026-10-02).
+  > **[v4.308] (2026-10-30)** **«I 7 giorni» è diventato «Il tuo storico»** (Luca, dal mock approvato): la riga della carta
+  > apre un foglio con il selettore **Macro / Kcal** e i periodi **S · M · All** della pagina del telefono (gli ultimi sette
+  > giorni, le ultime quattro settimane a medie settimanali, tutto lo storico a settimane o a mesi). Con Macro tre caselle
+  > con la media in grammi e tre curve nei colori di carboidrati, proteine e grassi; con Kcal «Più alta» e «Più bassa» e una
+  > curva sola. Sotto, le righe del periodo. Oggi resta fuori (è in corso), un giorno senza pasti non vale zero, e niente
+  > obiettivi. Senza script `?settimana&vista=m&grafico=kcal` arriva con il foglio aperto e pieno; con lo script il
+  > contenuto lo porta `/diet/storico` all'apertura e a ogni pastiglia. `docs/DECISIONI.md`, 2026-10-30 (6).
   > **[v4.72] (2026-10-03)** E **il parere del mattino sparisce al primo pasto**: un parere scritto prima dell'ultimo
   > pasto della giornata non si mostra, e la carta resta senza finché non si preme «Come sto andando finora?»
   > (`docs/DECISIONI.md`, 2026-10-03 (3)).

@@ -142,7 +142,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
         when(photos.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         NutritionController controller = new NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, energy, current, mock(app.hybrx.service.DashboardCommentService.class),
-                        mock(app.hybrx.service.DietPlanStore.class)), signedIn,
+                        mock(app.hybrx.service.DietPlanStore.class), mock(app.hybrx.service.NutritionTrendService.class)),
+                signedIn,
                 mock(PhotoUploadLimit.class), photos, org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();

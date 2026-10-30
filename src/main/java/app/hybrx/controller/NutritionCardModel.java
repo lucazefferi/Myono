@@ -68,10 +68,12 @@ public class NutritionCardModel {
     private final CurrentAthlete athlete;
     private final DashboardCommentService comments;
     private final app.hybrx.service.DietPlanStore dietPlans;
+    private final app.hybrx.service.NutritionTrendService trends;
 
     public NutritionCardModel(NutritionService nutrition, UserService users,
             DailyEnergyService dailyEnergy, CurrentAthlete athlete, DashboardCommentService comments,
-            app.hybrx.service.DietPlanStore dietPlans) {
+            app.hybrx.service.DietPlanStore dietPlans, app.hybrx.service.NutritionTrendService trends) {
+        this.trends = trends;
         this.nutrition = nutrition;
         this.users = users;
         this.dailyEnergy = dailyEnergy;
@@ -125,6 +127,19 @@ public class NutritionCardModel {
         fill(model, userId, energy(userId), fromTheHome ? HOME : FOOD_PAGE);
         putAdviceOn(model, userId);
         model.addAttribute("nutritionCoachKept", comments.nutritionAdviceDue(userId, athlete.now()));
+    }
+
+    /**
+     * Lo storico del foglio «Il tuo storico» (Luca, 30/10): il periodo ({@code vista}: s, m, all) e cosa disegna
+     * ({@code grafico}: macro, kcal) dall'indirizzo, con i valori di partenza per una parola che non c'è. Lo mette la pagina
+     * quando il foglio arriva aperto, senza script, e lo scambio di {@code /diet/storico}; con lo script, a pagina appena
+     * aperta, non si legge: il foglio lo chiede quando si apre.
+     */
+    public void putTrendOn(Model model, UUID userId, Map<String, String> asked) {
+        model.addAttribute("nutritionTrend", trends.of(userId,
+                app.hybrx.service.AthleteClock.dayOfEatingAt(athlete.now().moment()),
+                app.hybrx.dto.NutritionTrendView.Figure.ofParam(asked.get("grafico")),
+                app.hybrx.dto.PhoneHistoryView.Range.ofParam(asked.get("vista"))));
     }
 
     /**

@@ -101,8 +101,24 @@ public class DietPlanController {
         cardModel.putOn(model, userId);
         model.addAttribute("boxPending", comments.nutritionAdviceDue(userId, now)
                 ? EnumSet.of(DashboardBox.NUTRITION) : EnumSet.noneOf(DashboardBox.class));
-        model.addAttribute("openSheet", sheetToOpen(model, asked));
+        String open = sheetToOpen(model, asked);
+        model.addAttribute("openSheet", open);
+        if ("settimana".equals(open)) {
+            cardModel.putTrendOn(model, userId, asked);
+        }
         return "diet/index";
+    }
+
+    /**
+     * Il contenuto del foglio «Il tuo storico», per lo scambio: quando il foglio si apre, e a ogni pastiglia (Macro / Kcal,
+     * S · M · All). {@code da} dice da quale pagina - la home o questa - perché i collegamenti senza script tornino lì; il
+     * server lo legge da un elenco di due, non lo scrive chi chiede.
+     */
+    @GetMapping("/diet/storico")
+    public String history(@RequestParam Map<String, String> asked, Model model) {
+        model.addAttribute("foodPage", "home".equals(asked.get("da")) ? NutritionCardModel.HOME : NutritionCardModel.FOOD_PAGE);
+        cardModel.putTrendOn(model, currentUser.get().id(), asked);
+        return "fragments/nutrition-card :: history";
     }
 
     /**

@@ -46,7 +46,7 @@ class TheFoodPageHoldsTheMonitorTest {
                 "Imposta i miei obiettivi",
                 "id=\"comment-nutrition\"",
                 "id=\"pasti\"",
-                "I 7 giorni precedenti",
+                "Il tuo storico",
                 "Il piano del nutrizionista",
                 "class=\"card diet-professional\"",
                 "class=\"card diet-today\"",

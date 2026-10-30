@@ -467,41 +467,37 @@
     </dialog>
 
     <!--/*
-      The seven days before. Amounts only, no targets and no bars: the targets in force today are not the
-      ones that were in force on Tuesday - a corrected weight moves them - so a percentage here would
-      compare this week's ceiling against last week's eating and call the difference progress. The three
-      macros keep the colours they have on the bars.
+      LO STORICO (Luca, 30/10, dal mock approvato: «Dettagli alimentazione deve aprire un grafico con storico dei macro
+      assunti, con i loro rispettivi colori», S, M, All, e il selettore Macro / Kcal). Era la tabella dei sette giorni prima.
+      Quantità e basta, niente obiettivi: quelli di oggi non sono quelli di un mese fa, e una percentuale confronterebbe il
+      tetto di oggi con quello che si è mangiato allora.
+
+      Il contenuto è un grafico, quindi arriva quando il foglio si apre (hx-get con «intersect once»: dentro un foglio chiuso
+      non si vede niente, e il primo momento in cui si vede è l'apertura); senza script l'indirizzo ?settimana lo manda
+      aperto e già pieno (nutritionTrend). Le pastiglie sono collegamenti alla pagina con il foglio aperto, e con lo script
+      cambiano solo il contenuto del foglio (#storico): la testata compresa, perché l'occhiello dice il periodo.
     */-->
     <dialog class="checkin-dialog" id="settimana" th:if="${nutritionHistory != null}"
             th:with="apre=${openSheet == 'settimana'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'settimana' : null, aria-label=#{nutrition.history}">
-        <div class="checkin-form">
-            <header class="checkin-dialog-head">
-                <div>
-                    <h2 th:text="#{nutrition.history}">The last seven days</h2>
+                     data-sheet-autoopen-drop=${apre} ? 'settimana' : null, aria-label=#{nutrition.trend.title}">
+        <div class="checkin-form" id="storico">
+            <th:block th:if="${nutritionTrend != null}"><th:block th:replace="~{fragments/nutrition-card :: history}"></th:block></th:block>
+            <th:block th:if="${nutritionTrend == null}" th:with="da=${foodPage == '/dashboard'} ? 'home' : 'diet'">
+                <header class="checkin-dialog-head">
+                    <div>
+                        <p class="eyebrow" th:text="#{phone.history.range.s.long}">The last 7 days</p>
+                        <h2 th:text="#{nutrition.trend.title}">Your history</h2>
+                    </div>
+                    <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </a>
+                </header>
+                <div class="record-sheet-body" hx-trigger="intersect once" hx-target="#storico" hx-swap="innerHTML"
+                     th:attr="hx-get=@{/diet/storico(da=${da})}">
+                    <p class="muted" th:text="#{nutrition.trend.loading}">Loading your history…</p>
                 </div>
-                <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </a>
-            </header>
-            <div class="record-sheet-body">
-                <ul class="nutrition-history-list">
-                    <li th:each="past : ${nutritionHistory}" class="nutrition-history-row">
-                        <span class="nutrition-history-day"
-                              th:text="${when.formatDate(past.day(), 'EEE dd/MM')}">Mon 03/08</span>
-                        <span class="nutrition-history-empty" th:if="${past.isEmpty()}"
-                              th:text="#{nutrition.history.nothing}">nothing logged</span>
-                        <span class="nutrition-history-figures" th:unless="${past.isEmpty()}">
-                            <span class="nutrition-history-kcal"
-                                  th:text="${past.kcal()} + ' kcal'">2100 kcal</span>
-                            <span class="macro-carbs" th:text="${past.carbsG()} + ' C'">250 C</span>
-                            <span class="macro-protein" th:text="${past.proteinG()} + ' P'">150 P</span>
-                            <span class="macro-fat" th:text="${past.fatG()} + ' G'">60 G</span>
-                        </span>
-                    </li>
-                </ul>
-            </div>
+            </th:block>
         </div>
     </dialog>
 </div>
@@ -883,6 +879,120 @@
                 </li>
             </ul>
         </div>
+</th:block>
+
+
+<!--/*
+  ---------- lo storico: la testata e il corpo del foglio #settimana ----------
+
+  Reso dentro al foglio quando arriva aperto, e da solo per lo scambio (DietPlanController.history, GET /diet/storico): la
+  testata con l'occhiello del periodo, il selettore Macro / Kcal, le medie, le linguette S · M · All, il grafico e le righe.
+  Senza parametri, i dati nel modello: nutritionTrend, foodPage.
+*/-->
+<th:block th:fragment="history"
+          th:with="t=${nutritionTrend}, da=${foodPage == '/dashboard'} ? 'home' : 'diet'">
+    <header class="checkin-dialog-head">
+        <div>
+            <p class="eyebrow" th:text="#{${'phone.history.range.' + t.range().code() + '.long'}}">The last 7 days</p>
+            <h2 th:text="#{nutrition.trend.title}">Your history</h2>
+        </div>
+        <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </a>
+    </header>
+    <div class="record-sheet-body nutrition-trend">
+        <nav class="phone-figures" th:attr="aria-label=#{nutrition.trend.figures}">
+            <a th:each="f : ${T(app.hybrx.dto.NutritionTrendView.Figure).values()}" class="programme-pill phone-figure"
+               th:href="@{${foodPage}(settimana=true, vista=${t.range().code()}, grafico=${f.code()})}"
+               hx-target="#storico" hx-swap="innerHTML"
+               th:attr="hx-get=@{/diet/storico(da=${da}, vista=${t.range().code()}, grafico=${f.code()})},
+                        aria-current=${f == t.figure()} ? 'page' : null">
+                <span th:replace="~{fragments/icons :: icon(${f.name() == 'MACRO'} ? 'bars' : 'flame')}"></span>
+                <span th:text="#{${'nutrition.trend.figure.' + f.code()}}">Macros</span>
+            </a>
+        </nav>
+
+        <div class="phone-trend-top">
+            <p class="trend-head">
+                <span class="trend-now" data-countup="thousands" th:text="${t.averageKcal()}">3146</span>
+                <span class="trend-since" th:text="#{nutrition.trend.perDay}">kcal a day, on average</span>
+            </p>
+            <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
+                <a th:each="r : ${T(app.hybrx.dto.PhoneHistoryView.Range).values()}" class="phone-range"
+                   th:href="@{${foodPage}(settimana=true, vista=${r.code()}, grafico=${t.figure().code()})}"
+                   hx-target="#storico" hx-swap="innerHTML"
+                   th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()}, grafico=${t.figure().code()})},
+                            aria-current=${r == t.range()} ? 'page' : null,
+                            aria-label=#{${'phone.history.range.' + r.code() + '.long'}}"
+                   th:text="#{${'phone.history.range.' + r.code()}}">S</a>
+            </nav>
+        </div>
+
+        <p class="muted trend-empty" th:unless="${t.hasData()}" th:text="#{nutrition.trend.empty}">No meals logged.</p>
+
+        <th:block th:if="${t.hasData()}">
+            <ul class="trend-tiles" th:if="${t.isMacro()}">
+                <li class="macro-carbs"><span class="k" th:text="#{nutrition.trend.carbs}">Carbs</span>
+                    <span class="v"><th:block th:text="${t.averageCarbs()}">297</th:block><small>g</small></span></li>
+                <li class="macro-protein"><span class="k" th:text="#{nutrition.macro.protein}">Protein</span>
+                    <span class="v"><th:block th:text="${t.averageProtein()}">157</th:block><small>g</small></span></li>
+                <li class="macro-fat"><span class="k" th:text="#{nutrition.macro.fat}">Fat</span>
+                    <span class="v"><th:block th:text="${t.averageFat()}">144</th:block><small>g</small></span></li>
+            </ul>
+            <ul class="trend-tiles is-two" th:unless="${t.isMacro()}" th:with="hi=${t.highest()}, lo=${t.lowest()}">
+                <li><span class="k" th:text="#{nutrition.trend.highest}">Highest</span>
+                    <span class="v" th:text="${hi.kcalRounded()}">3865</span>
+                    <span class="w" th:text="${when.formatDate(hi.from(), t.rowPattern())}">Mon 26/10</span></li>
+                <li><span class="k" th:text="#{nutrition.trend.lowest}">Lowest</span>
+                    <span class="v" th:text="${lo.kcalRounded()}">2165</span>
+                    <span class="w" th:text="${when.formatDate(lo.from(), t.rowPattern())}">Sat 24/10</span></li>
+            </ul>
+
+            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img"
+                 th:attr="aria-label=${t.isMacro()} ? #{nutrition.trend.chartMacro} : #{nutrition.trend.chartKcal}">
+                <g th:each="rule : ${t.grid()}">
+                    <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                    <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
+                          th:attr="y=${rule.y()}" th:text="${rule.label()}">100</text>
+                </g>
+                <th:block th:if="${t.isMacro()}">
+                    <g th:each="m : ${ {'carbs', 'protein', 'fat'} }" th:class="'macro-' + ${m}">
+                        <path class="macro-line" th:if="${t.hasCurve()}" th:attr="d=${t.path(m)}"/>
+                        <circle class="macro-dot" r="3.5" th:each="dot, it : ${t.dots(m)}"
+                                th:classappend="${it.last} ? 'is-last'" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+                    </g>
+                </th:block>
+                <th:block th:unless="${t.isMacro()}">
+                    <path class="trend-line" fill="none" th:if="${t.hasCurve()}" th:attr="d=${t.path('kcal')}"/>
+                    <circle class="trend-dot" r="4" th:each="dot, it : ${t.dots('kcal')}"
+                            th:classappend="${it.last} ? 'is-last'" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+                </th:block>
+                <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${t.ticks()}"
+                      th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), t.tickPattern()))}">VEN</text>
+            </svg>
+        </th:block>
+
+        <th:block th:if="${t.hasData()}">
+            <h3 class="trend-rows-h"><th:block th:text="#{${'nutrition.trend.rows.' + t.unit().name()}}">The days</th:block><span
+                    class="trend-rows-sub" th:if="${t.rowsAreAverages()}" th:text="' · ' + #{nutrition.trend.rows.average}"> ·
+                average a day</span></h3>
+            <ul class="nutrition-history-list">
+                <li th:each="row : ${t.rows()}" class="nutrition-history-row">
+                    <span class="nutrition-history-day" th:text="${when.formatDate(row.from(), t.rowPattern())}">Mon 03/08</span>
+                    <span class="nutrition-history-empty" th:if="${row.isEmpty()}"
+                          th:text="#{nutrition.history.nothing}">nothing logged</span>
+                    <span class="nutrition-history-figures" th:unless="${row.isEmpty()}">
+                        <span class="nutrition-history-kcal" th:text="${row.point().kcalRounded()} + ' kcal'">2100 kcal</span>
+                        <th:block th:if="${t.isMacro()}">
+                            <span class="macro-carbs" th:text="${row.point().carbsRounded()} + ' C'">250 C</span>
+                            <span class="macro-protein" th:text="${row.point().proteinRounded()} + ' P'">150 P</span>
+                            <span class="macro-fat" th:text="${row.point().fatRounded()} + ' G'">60 G</span>
+                        </th:block>
+                    </span>
+                </li>
+            </ul>
+        </th:block>
+    </div>
 </th:block>
 
 </body>

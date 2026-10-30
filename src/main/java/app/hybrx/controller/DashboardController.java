@@ -592,6 +592,9 @@ public class DashboardController {
         java.util.Map<String, String> address = new java.util.HashMap<>();
         request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
         String nutritionSheet = NutritionCardModel.sheetToOpen(model, address);
+        if ("settimana".equals(nutritionSheet)) {
+            cardModel.putTrendOn(model, user.id(), address);
+        }
         String sheet = nutritionSheet != null ? nutritionSheet : sessionSheet(address);
         // IL PASSO DI SCELTA DOPO «AGGIUNGI ATTIVITA'» (08/10): ?aggiungi lo manda aperto, e ?inserisci manda aperto
         // «Registra un'attivita'» - la seconda riga della scelta e' un collegamento, come il «+» dello storico. Qualunque

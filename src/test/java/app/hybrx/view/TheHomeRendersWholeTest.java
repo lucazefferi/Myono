@@ -141,7 +141,8 @@ class TheHomeRendersWholeTest {
         when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
 
         controller = new DashboardController(dashboard, mock(MemoryService.class),
-                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), nextWorkout, planned,
+                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans,
+                        mock(app.hybrx.service.NutritionTrendService.class)), nextWorkout, planned,
                 dailyEnergy, steps, mock(HealthConsentService.class), mock(HealthSleepService.class),
                 mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, mock(WeightLogService.class), users,
@@ -372,7 +373,8 @@ class TheHomeRendersWholeTest {
     /** Il controller del cibo, con lo stesso riempitore della home. */
     private app.hybrx.controller.NutritionController foodCard() {
         return new app.hybrx.controller.NutritionController(nutrition, users,
-                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), currentUser,
+                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans,
+                        mock(app.hybrx.service.NutritionTrendService.class)), currentUser,
                 mock(app.hybrx.controller.PhotoUploadLimit.class), new app.hybrx.controller.PhotoIntake(), org.mockito.Mockito.mock(app.hybrx.service.DashboardService.class));
     }
 

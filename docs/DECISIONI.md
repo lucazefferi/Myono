@@ -461,6 +461,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (12) — Dolori e infortuni in una lista sola, con l'etichetta, e «Cosa vuoi segnare?» dal basso
 - 2026-10-26 (13) — Sotto «Bruciate oggi» niente «Collega un account»: con Apple Salute la frase non c'è, senza porta ai consensi
 - 2026-10-29 (3) — La condizione fisica considera sempre sonno, check-up, passi e pasti di ieri: fino a 30 punti tolti al carico, e la «?» dice quali
+- 2026-10-30 (6) — «Il tuo storico»: i macro e le calorie dei giorni passati in un grafico, S · M · All, Macro / Kcal
 
 ### Interfaccia e marchio
 
@@ -38924,3 +38925,33 @@ le sedute - e sui giorni da 600 minuti che V182 ha scritto a chi aveva scelto so
 che il codice già faceva: una settimana mai impostata non limita niente (`AvailableWeek.minutesOn` è null), e i giorni da 600
 minuti restano una giornata intera. Nessuna riga di codice cambia; in una settimana impostata un giorno senza orari è già
 «Non mi alleno». `docs/lavoro/SETTIMANA-ADATTIVA.md` §4 lo dice con le sue parole.
+
+## 2026-10-30 (6) — «Il tuo storico»: i macro e le calorie dei giorni passati in un grafico, S · M · All, Macro / Kcal
+
+Luca, con la tabella dei sette giorni aperta: *«Dettaglio alimentazione deve aprire un grafico con storico dei macro assunti,
+con i loro rispettivi colori, s, m, all»*, e sul mock *«Metti anche un selettore sopra "macro" che apre grafico macro e "Kcal"
+che apre quello delle calorie»*; poi il via. La riga «I 7 giorni precedenti» della carta (home e `/diet`) si chiama «Il tuo
+storico» e apre il foglio del mock: il selettore Macro / Kcal, le calorie al giorno in media, le linguette S · M · All, le
+caselle (i tre macro in grammi; o «Più alta» e «Più bassa»), il grafico e le righe del periodo.
+
+**Le scelte.** I periodi sono quelli della pagina del telefono (`PhoneHistoryView.Range` e `Unit`, riusati, e la curva di
+`SmoothPath`): S i sette giorni prima di oggi, M le quattro settimane da lunedì con la media al giorno di ognuna, All dal primo
+pasto, a settimane fino a sei mesi e a mesi oltre. **Oggi resta fuori**, perché è in corso. **Un giorno senza pasti non vale
+zero**: non entra nelle medie, nella curva lascia il suo buco, e in S la riga dice «niente registrato» - chi dimentica una cena
+non ha mangiato zero calorie. **Niente obiettivi**, come nella tabella di prima: quelli di oggi non sono quelli di un mese fa.
+Nella casella dei carboidrati «Carbo»: a 360 punti «Carboidrati» non ci stava (detto sul mock).
+
+**Il lavoro al database.** `NutritionHistoryRepository` somma i giorni e fa le medie con `date_trunc`, sull'indice
+`(user_id, logged_on)`: una query per periodo, mai i pasti uno per uno. Un giorno somma come la carta (`NutritionDay`: un
+numero mancante zero, i grammi arrotondati all'intero), e `TheNutritionHistoryAddsUpLikeTheCardIT` le confronta su PostgreSQL;
+una seconda somma che arrotonda diverso è come lo storico e la carta finiscono per dire due cose sullo stesso martedì. Una
+classe di servizio sua (`NutritionTrendService`), come `PhoneHistoryService` per il telefono.
+
+**Il foglio si riempie quando si apre.** È un grafico, quindi il contenuto non viaggia con ogni pagina: il foglio chiede
+`/diet/storico` all'apertura (`hx-trigger="intersect once"`: dentro un foglio chiuso non si vede niente) e a ogni pastiglia, che
+cambia solo il foglio (`#storico`), testata compresa perché l'occhiello dice il periodo. Senza script le pastiglie sono
+collegamenti alla pagina con `?settimana&vista&grafico`, che arriva con il foglio aperto e già pieno; senza ancora, perché
+ricaricano la stessa pagina. Prove: `NutritionTrendViewTest` (la media pesata sui giorni, vista rossa con quella dei punti),
+`NutritionTrendServiceTest`, `TheNutritionHistoryIsDrawnTest` (il frammento come lo manda il server) e l'IT, vista rossa con
+oggi nella finestra; `TheHomeHoldsTheMonitorTest` e `NutritionCardTest` spostati sul foglio nuovo. Guardato a 360 e 390, con e
+senza script.

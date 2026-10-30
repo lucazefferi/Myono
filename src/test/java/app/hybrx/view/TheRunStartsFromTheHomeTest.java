@@ -65,8 +65,9 @@ class TheRunStartsFromTheHomeTest {
     @Test
     @DisplayName("niente «Inizia» su una corsa di qualita' di oggi, ne' su una corsa di domani")
     void notOnQualityNorTomorrow() throws Exception {
-        assertThat(home(run(BodyPages.NOW.today(), SessionKind.QUALITY))).doesNotContain("da=home");
-        assertThat(home(run(BodyPages.NOW.today().plusDays(1), SessionKind.EASY_RUN))).doesNotContain("da=home");
+        // Il collegamento della corsa, e non «da=home» ovunque: dal 30/10 lo storico del cibo chiede /diet/storico?da=home.
+        assertThat(home(run(BodyPages.NOW.today(), SessionKind.QUALITY))).doesNotContain("/allenamento/corsa?");
+        assertThat(home(run(BodyPages.NOW.today().plusDays(1), SessionKind.EASY_RUN))).doesNotContain("/allenamento/corsa?");
     }
 
     @Test

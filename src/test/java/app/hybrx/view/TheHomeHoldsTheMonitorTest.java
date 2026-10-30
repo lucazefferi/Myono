@@ -199,8 +199,9 @@ class TheHomeHoldsTheMonitorTest {
 
     /** I collegamenti della home scritti come quelli di /diet. */
     private static String toTheFoodPage(String markup) {
+        // E lo storico (30/10) dice da quale pagina viene: il suo «da» è la pagina.
         return markup.replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
-                .replace("\"/dashboard#", "\"/diet#");
+                .replace("\"/dashboard#", "\"/diet#").replace("storico?da=home", "storico?da=diet");
     }
 
     /** Senza il rientro delle righe: lo stesso frammento incluso a due profondita' diverse. */

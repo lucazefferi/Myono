@@ -135,12 +135,13 @@ class NutritionCardTest {
     }
 
     @Test
-    @DisplayName("the seven days before are there, with their macros, folded away")
+    @DisplayName("the days before are there, with their macros, in the history sheet")
     void theWeekBehindIsAvailable() throws IOException {
         String card = read(CARD);
 
+        // Dal 30/10 il foglio è «Il tuo storico» (S, M, All, Macro / Kcal): le righe sono quelle di nutritionTrend.
         assertThat(card).contains("nutrition-history");
-        assertThat(card).contains("${nutritionHistory}");
+        assertThat(card).contains("th:fragment=\"history\"").contains("${t.rows()}");
         // Amounts, not percentages: today's targets are not the ones that were in force on Tuesday.
         assertThat(card)
                 .as("a bar here would compare last week's eating with this week's ceiling")

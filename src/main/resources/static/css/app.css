@@ -12641,6 +12641,34 @@ h3.session-exercise-name {
 }
 .phone-range[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
+/* «Il tuo storico» (Luca, 30/10, il mock Macro / Kcal approvato): il foglio di «Dettagli alimentazione». Il selettore e le
+   linguette sono quelli della pagina del telefono (.phone-figures, .phone-ranges); le curve dei macro prendono i loro colori
+   (--macro, come le barre e le cifre dell'elenco, scuriti nel chiaro con --macro-shade), quella delle calorie l'accento come
+   ogni andamento. Niente obiettivi: quelli di oggi non sono quelli di un mese fa. */
+.nutrition-trend .phone-trend-top { margin: 0 0 16px; }
+.nutrition-trend .trend-head { margin: 0; }
+.nutrition-chart .macro-line { fill: none; stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-width: 2.5;
+  stroke-linecap: round; stroke-linejoin: round; }
+.nutrition-chart .macro-dot { fill: var(--panel); stroke: color-mix(in srgb, var(--macro), black var(--macro-shade));
+  stroke-width: 2; }
+.nutrition-chart .macro-dot.is-last { fill: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+/* Le medie del periodo: tre caselle con il colore del macro, o due per le calorie (la più alta e la più bassa). */
+.trend-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; padding: 0;
+  list-style: none; }
+.trend-tiles.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trend-tiles > li { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px;
+  border: 1px solid var(--line-soft); border-radius: 12px; }
+.trend-tiles .k { display: flex; align-items: center; gap: 4px; font-family: var(--cond); font-size: 12px;
+  letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; color: var(--mut); }
+.trend-tiles > li[class^="macro-"] .k { color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+.trend-tiles > li[class^="macro-"] .k::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor; }
+.trend-tiles .v { font-size: 22px; font-weight: 600; }
+.trend-tiles .v small { margin-left: 4px; font-family: var(--cond); font-size: 13px; color: var(--mut); }
+.trend-tiles .w { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
+.trend-rows-h { margin: 24px 0 0; font-size: 17px; }
+.trend-rows-sub { font-size: 13px; font-weight: 400; color: var(--mut); }
+
 /* Oggi: una riga, «OGGI» a sinistra e il numero a destra, e la frase sotto (23/10: il grafico nella prima schermata). */
 .phone-today { padding-top: 16px; padding-bottom: 16px; }
 .phone-today-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
