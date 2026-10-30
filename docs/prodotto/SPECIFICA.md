@@ -1598,6 +1598,19 @@ informativo senza vendor lock-in.
   cima. Una seduta nuova si scrive nel foglio «Nuova seduta» dell'agenda, che aprono il + di ogni giorno
   non passato, la casella libera del mese e la riga «Programma una seduta»; respinta, torna com'era
   scritta, sul passo del campo sbagliato. [v4.24] [v4.171]
+- «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della
+  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce di «Stile di vita e
+  orari», e «Applica».
+
+> **[v4.305] (2026-10-30)** **«Ripianifica la settimana».** Sulla home, fra le colonne della settimana e la gara, il comando
+> «Ripianifica la settimana» apre in Attività programmate un foglio con una casella: si scrive perché e come («Sabato sono via
+> per un matrimonio», «venerdì ho solo mezz'ora», «sposta il lungo a domenica»). «Mostra l'anteprima» la fa leggere al modello
+> in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo - e la settimana
+> la calcola Java con le regole di sempre: l'anteprima è la carta del piano negli orari, con le due file, le frecce, il perché
+> di ogni cambiamento («Sabato non puoi, me l'hai detto.») e «Il piano non torna» quando salta una seduta chiave. «Applica»
+> scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Rileggi» rilegge le parole. Si spostano le sedute di un
+> piano e quelle scritte a mano che la richiesta tocca; gli orari non cambiano. Nell'anteprima e sotto gli orari «riposo» si
+> legge solo sui giorni in cui non ci si allena. `docs/DECISIONI.md`, 2026-10-30 (1).
 > **[v4.52] (2026-09-29)** **«Fuori da questa settimana» si sfoglia, dieci righe per volta** (`?pagina=`, da
 > zero), con il pager di tutti gli elenchi e il conto («25 sedute»): l'elenco arriva fino a un mese avanti più
 > tutto ciò che è rimasto indietro, e ogni riga porta il suo pannello. Le frecce tengono la settimana e il mese

@@ -17494,10 +17494,16 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   padding: 0;
   translate: none;
 }
-/* La penna sta dentro al collegamento, e si misura dall'interno del suo bordo da un punto: -1 e -85 la mettono sul filo della
-   tessera come la X, che si misura dalla riga (era un punto a sinistra e uno sotto, 29/09, «omologa questi due bottoni»). */
-.next-workout .record-tile.event-row .event-row-edit { top: -1px; right: -85px; }
-.next-workout .record-tile.event-row > .record-erase { top: 48px; display: block; }
+/* La penna e la X si misurano tutte e due dalla riga, e coprono la sua altezza a meta' per uno, con i dodici punti in mezzo.
+   Fino al 30/10 la penna si misurava dal collegamento (il suo bordo da un punto, -1 e -85) e la X dalla riga, alte 36 fisse:
+   la penna stava quattro punti a sinistra della X, e con «+ un'altra» sotto - la carta alta 100 - le due finivano sedici
+   punti sopra il fondo (Luca, 30/10, cerchiate: «le due icone di modifica e cancellazione che sono disallineate»). Il
+   collegamento qui non e' il riferimento: la penna, che gli sta dentro, si mette rispetto alla riga. */
+.next-workout .record-tile.event-row > .record-open { position: static; }
+.next-workout .record-tile.event-row .event-row-edit,
+.next-workout .record-tile.event-row > .record-erase { height: calc((100% - 12px) / 2); }
+.next-workout .record-tile.event-row .event-row-edit { top: 0; }
+.next-workout .record-tile.event-row > .record-erase { top: auto; bottom: 0; display: block; }
 .next-workout .record-tile.event-row > .record-erase .orb-x {
   width: 100%;
   height: 100%;
@@ -17805,6 +17811,23 @@ h2.home-heading {
 .morning-look.is-ok .morning-dot { background: var(--accent); }
 .morning-name { font-weight: 600; }
 .morning-text { color: var(--mut); }
+/* «Ripianifica la settimana» (30/10): il comando sulla home, fra le colonne e la gara, e il foglio di Attività programmate.
+   Il comando e' il secondario della carta, a tutta larghezza, con il calendario davanti. Nel foglio la casella, una riga
+   piccola che dice cosa legge, poi l'anteprima (la carta delle due file, la stessa degli orari) e in fondo «Rileggi»
+   stretto e «Applica» che prende il resto. */
+.btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 0; }
+.btn.week-replan .ico { width: 18px; height: 18px; }
+.replan-sheet textarea { min-height: 96px; }
+.replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
+.replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }
+.replan-sheet .card.adapt-card > .eyebrow,
+.replan-sheet .card.adapt-card .adapt-row-name,
+.replan-sheet .card.adapt-card .adapt-summary,
+.replan-sheet .card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
+.card.adapt-card .adapt-t { white-space: nowrap; }
+.replan-foot { display: flex; gap: 8px; }
+.replan-foot > .btn-secondary { flex: 0 0 auto; width: auto; }
+.replan-foot > .checkin-submit { flex: 1 1 auto; width: auto; }
 /* «Il piano non torna» (fase B2, il mock della carta del mattino del 29/10): tratteggiato nell'ambra, sulla carta del mattino e
    sotto la settimana degli orari. Le scelte sono <label> con il radio dentro, e la regola delle etichette dei moduli le
    farebbe maiuscole e spaziate: la riga le rimette come testo. Tutta la riga prende il dito. */
@@ -17828,81 +17851,81 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
    sulla banda, con il tratto che non si stira (vector-effect); le punte sono triangoli di bordo, messi sulla colonna dalla
    classe: uno stile in linea la Content-Security-Policy lo scarta. Il tocco su un giorno spegne gli altri collegamenti
    (.is-focus) e accende il suo perche'; senza script i perche' si leggono tutti, sotto. */
-.availability .adapt-card { position: relative; margin-top: 16px; }
-.availability .adapt-card .is-c0 { --arc: color-mix(in oklab, var(--accent-2) 45%, white); }
-.availability .adapt-card .is-c1 { --arc: var(--accent-2); }
-.availability .adapt-card .is-c2 { --arc: color-mix(in oklab, var(--accent-2) 72%, black); }
-.availability .adapt-card .is-c3 { --arc: color-mix(in oklab, var(--accent-2) 52%, black); }
-.availability .adapt-row-name { margin: 8px 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
-.availability .adapt-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.availability .adapt-mini { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+.card.adapt-card { position: relative; margin-top: 16px; }
+.card.adapt-card .is-c0 { --arc: color-mix(in oklab, var(--accent-2) 45%, white); }
+.card.adapt-card .is-c1 { --arc: var(--accent-2); }
+.card.adapt-card .is-c2 { --arc: color-mix(in oklab, var(--accent-2) 72%, black); }
+.card.adapt-card .is-c3 { --arc: color-mix(in oklab, var(--accent-2) 52%, black); }
+.adapt-card .adapt-row-name { margin: 8px 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.adapt-card .adapt-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.adapt-card .adapt-mini { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
   gap: 4px; height: 36px; border: 1px dashed var(--line); border-radius: 10px; color: var(--mut); text-decoration: none; }
-.availability .adapt-mini.is-set { border-style: solid; }
-.availability .adapt-mini .ico { width: 18px; height: 18px; }
-.availability .adapt-mini.is-left { border: 2px solid var(--arc); color: var(--arc); }
+.adapt-card .adapt-mini.is-set { border-style: solid; }
+.adapt-card .adapt-mini .ico { width: 18px; height: 18px; }
+.adapt-card .adapt-mini.is-left { border: 2px solid var(--arc); color: var(--arc); }
 /* Una seduta che salta: barrata nel piano, e nella tua settimana non c'e'. */
-.availability .adapt-mini.is-dropped { border: 2px solid var(--warn); color: var(--warn); }
-.availability .adapt-mini.is-dropped::after { content: ""; position: absolute; left: 20%; right: 20%; top: 50%; height: 2px;
+.adapt-card .adapt-mini.is-dropped { border: 2px solid var(--warn); color: var(--warn); }
+.adapt-card .adapt-mini.is-dropped::after { content: ""; position: absolute; left: 20%; right: 20%; top: 50%; height: 2px;
   background: var(--warn); transform: rotate(-35deg); }
-.availability .adapt-links { position: relative; }
-.availability .adapt-svg { display: block; width: 100%; height: 48px; overflow: visible; }
-.availability .adapt-stay { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
-.availability .adapt-arc { fill: none; stroke: var(--arc); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke;
+.adapt-card .adapt-links { position: relative; }
+.adapt-card .adapt-svg { display: block; width: 100%; height: 48px; overflow: visible; }
+.adapt-card .adapt-stay { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.adapt-card .adapt-arc { fill: none; stroke: var(--arc); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke;
   transition: opacity .2s; }
-.availability .adapt-arc.is-c1 { stroke-dasharray: 9 6; stroke-linecap: butt; }
-.availability .adapt-arc.is-c2 { stroke-dasharray: 0 7; }
-.availability .adapt-arc.is-c3 { stroke-dasharray: 10 5 0 5; }
-.availability .adapt-head { position: absolute; top: 36px; width: 0; height: 0; border-left: 7px solid transparent;
+.adapt-card .adapt-arc.is-c1 { stroke-dasharray: 9 6; stroke-linecap: butt; }
+.adapt-card .adapt-arc.is-c2 { stroke-dasharray: 0 7; }
+.adapt-card .adapt-arc.is-c3 { stroke-dasharray: 10 5 0 5; }
+.adapt-card .adapt-head { position: absolute; top: 36px; width: 0; height: 0; border-left: 7px solid transparent;
   border-right: 7px solid transparent; border-top: 11px solid var(--arc); transition: opacity .2s; }
-.availability .adapt-head[data-col="0"] { left: calc(1 / 14 * 100% - 7px); }
-.availability .adapt-head[data-col="1"] { left: calc(3 / 14 * 100% - 7px); }
-.availability .adapt-head[data-col="2"] { left: calc(5 / 14 * 100% - 7px); }
-.availability .adapt-head[data-col="3"] { left: calc(7 / 14 * 100% - 7px); }
-.availability .adapt-head[data-col="4"] { left: calc(9 / 14 * 100% - 7px); }
-.availability .adapt-head[data-col="5"] { left: calc(11 / 14 * 100% - 7px); }
-.availability .adapt-head[data-col="6"] { left: calc(13 / 14 * 100% - 7px); }
-.availability .adapt-day { box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 4px;
+.adapt-card .adapt-head[data-col="0"] { left: calc(1 / 14 * 100% - 7px); }
+.adapt-card .adapt-head[data-col="1"] { left: calc(3 / 14 * 100% - 7px); }
+.adapt-card .adapt-head[data-col="2"] { left: calc(5 / 14 * 100% - 7px); }
+.adapt-card .adapt-head[data-col="3"] { left: calc(7 / 14 * 100% - 7px); }
+.adapt-card .adapt-head[data-col="4"] { left: calc(9 / 14 * 100% - 7px); }
+.adapt-card .adapt-head[data-col="5"] { left: calc(11 / 14 * 100% - 7px); }
+.adapt-card .adapt-head[data-col="6"] { left: calc(13 / 14 * 100% - 7px); }
+.adapt-card .adapt-day { box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 4px;
   min-height: 92px; padding: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field);
   color: var(--ink); text-decoration: none; transition: background .2s; }
-.availability .adapt-day.is-set { border-color: var(--accent-line); }
-.availability .adapt-day.is-eased { border-color: var(--warn); }
-.availability .adapt-day.is-landed { border: 2px solid var(--arc); }
-.availability .adapt-l { font-size: 13px; letter-spacing: 1px; color: var(--mut); }
-.availability .adapt-day.is-set .adapt-l { color: var(--accent-text); }
-.availability .adapt-ico { display: flex; align-items: center; justify-content: center; gap: 4px; height: 28px; color: var(--ink); }
-.availability .adapt-ico .ico { width: 24px; height: 24px; }
+.adapt-card .adapt-day.is-set { border-color: var(--accent-line); }
+.adapt-card .adapt-day.is-eased { border-color: var(--warn); }
+.adapt-card .adapt-day.is-landed { border: 2px solid var(--arc); }
+.adapt-card .adapt-l { font-size: 13px; letter-spacing: 1px; color: var(--mut); }
+.adapt-card .adapt-day.is-set .adapt-l { color: var(--accent-text); }
+.adapt-card .adapt-ico { display: flex; align-items: center; justify-content: center; gap: 4px; height: 28px; color: var(--ink); }
+.adapt-card .adapt-ico .ico { width: 24px; height: 24px; }
 /* Due sedute in un giorno: le due sagome più piccole, una accanto all'altra, in una colonna larga una quarantina di punti. */
-.availability .adapt-day.has-two .adapt-ico .ico { width: 18px; height: 18px; }
-.availability .adapt-down { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--warn); stroke-width: 2.2;
+.adapt-card .adapt-day.has-two .adapt-ico .ico { width: 18px; height: 18px; }
+.adapt-card .adapt-down { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--warn); stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round; }
 /* Allungata per riprendere i km persi altrove (fase B2): la freccia in su, nell'accento. */
-.availability .adapt-up { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--accent-text); stroke-width: 2.2;
+.adapt-card .adapt-up { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--accent-text); stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round; }
-.availability .adapt-off { font-size: 11px; color: var(--mut2); }
-.availability .adapt-t { font-size: 12px; font-weight: 600; color: var(--ink); }
-.availability .adapt-summary { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
-.availability .adapt-summary b { color: var(--ink); font-weight: 600; }
-.availability .adapt-whys { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
-.availability .adapt-why { padding: 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.45; }
-.availability .adapt-why strong { display: block; font-weight: 600; }
-.availability .adapt-actions { display: grid; gap: 8px; margin-top: 16px; }
-.availability .adapt-actions .btn { width: 100%; }
+.adapt-card .adapt-off { font-size: 11px; color: var(--mut2); }
+.adapt-card .adapt-t { font-size: 12px; font-weight: 600; color: var(--ink); }
+.adapt-card .adapt-summary { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
+.adapt-card .adapt-summary b { color: var(--ink); font-weight: 600; }
+.adapt-card .adapt-whys { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.adapt-card .adapt-why { padding: 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.45; }
+.adapt-card .adapt-why strong { display: block; font-weight: 600; }
+.adapt-card .adapt-actions { display: grid; gap: 8px; margin-top: 16px; }
+.adapt-card .adapt-actions .btn { width: 100%; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */
-.availability .adapt-card.has-script .adapt-why { display: none; }
-.availability .adapt-card.has-script .adapt-why.is-on { display: block; }
-.availability .adapt-card.has-script .adapt-whys { margin-top: 0; }
-.availability .adapt-card.has-script .adapt-whys.is-open { margin-top: 16px; }
-.availability .adapt-card.is-focus .adapt-arc:not(.is-on),
-.availability .adapt-card.is-focus .adapt-head:not(.is-on) { opacity: .18; }
-.availability .adapt-card.is-focus .adapt-day.is-on { background: color-mix(in oklab, var(--accent-2) 14%, var(--field)); }
+.card.adapt-card.has-script .adapt-why { display: none; }
+.card.adapt-card.has-script .adapt-why.is-on { display: block; }
+.card.adapt-card.has-script .adapt-whys { margin-top: 0; }
+.card.adapt-card.has-script .adapt-whys.is-open { margin-top: 16px; }
+.card.adapt-card.is-focus .adapt-arc:not(.is-on),
+.card.adapt-card.is-focus .adapt-head:not(.is-on) { opacity: .18; }
+.card.adapt-card.is-focus .adapt-day.is-on { background: color-mix(in oklab, var(--accent-2) 14%, var(--field)); }
 /* L'arrivo: le sagome in volo dal piano al giorno nuovo (app.js); i collegamenti compaiono quando sono arrivate. */
-.availability .adapt-card.is-arriving .adapt-arc,
-.availability .adapt-card.is-arriving .adapt-head { opacity: 0; }
-.availability .adapt-card.is-arriving .adapt-day.is-landed .adapt-ico,
-.availability .adapt-card.is-arriving .adapt-day.is-landed .adapt-t { visibility: hidden; }
-.availability .adapt-fly { position: absolute; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px;
+.card.adapt-card.is-arriving .adapt-arc,
+.card.adapt-card.is-arriving .adapt-head { opacity: 0; }
+.card.adapt-card.is-arriving .adapt-day.is-landed .adapt-ico,
+.card.adapt-card.is-arriving .adapt-day.is-landed .adapt-t { visibility: hidden; }
+.adapt-card .adapt-fly { position: absolute; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px;
   margin: -12px 0 0 -12px; color: var(--arc); pointer-events: none; }
-.availability .adapt-fly .ico { width: 24px; height: 24px; }
+.adapt-card .adapt-fly .ico { width: 24px; height: 24px; }
 
 /* ---------- «Piani di allenamento» (03/10): l'elenco, il nuovo piano, il piano ----------
 

@@ -63,11 +63,17 @@ public class PlannedSessionController {
      */
     private static final int FURTHEST_MONTH = 12;
 
+    private final app.hybrx.service.AdaptedWeekService adaptedWeeks;
+    private final CurrentAthlete athlete;
+
     public PlannedSessionController(PlannedSessionService planned,
             TrainingPlanService plans, UserService users,
             AthleteEventService events, app.hybrx.service.ProgrammeService programme,
             app.hybrx.service.WeekRearrangementService rearrangements,
-            CurrentUserProvider currentUserProvider) {
+            CurrentUserProvider currentUserProvider, app.hybrx.service.AdaptedWeekService adaptedWeeks,
+            CurrentAthlete athlete) {
+        this.adaptedWeeks = adaptedWeeks;
+        this.athlete = athlete;
         this.planned = planned;
         this.plans = plans;
         this.users = users;
@@ -107,7 +113,8 @@ public class PlannedSessionController {
             @RequestParam(required = false) String abitudini,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) String nuova,
-            @RequestParam(required = false) String da, Model model) {
+            @RequestParam(required = false) String da,
+            @RequestParam(required = false) String ripianifica, java.util.Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
           LA SEDUTA DA CUI SI ARRIVA, se si arriva da un riquadro della home.
@@ -144,10 +151,14 @@ public class PlannedSessionController {
         Object open = model.getAttribute("openSession");
         boolean newSession = open == null && (nuova != null || model.containsAttribute("newSessionError"));
         // foglio != null prima: un Set.of(...) che si chiede di null lancia, non risponde falso.
+        boolean replan = open == null && !newSession && (ripianifica != null
+                || model.containsAttribute("replanRequest") || model.containsAttribute("replanError"));
         model.addAttribute("openSheet", open != null && foglio != null && SESSION_SHEETS.contains(foglio)
                 ? foglio + "-" + open
                 : newSession ? "new-session"
+                : replan ? "replan"
                 : abitudini != null && open == null ? "week-habits" : null);
+        replanSheet(user.id(), locale, model);
         newSessionSheet(nuova, da, model);
         /*
           DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
@@ -388,6 +399,19 @@ public class PlannedSessionController {
         var dayOnly = java.time.format.DateTimeFormatter.ofPattern("d", locale);
         return (monday.getMonth() == sunday.getMonth() ? dayOnly : withMonth).format(monday)
                 + " – " + withMonth.format(sunday);
+    }
+
+    /**
+     * «Ripianifica la settimana» (30/10): la settimana di oggi, e l'anteprima quando la richiesta letta arriva in flash da
+     * {@link WeekRequestController}. L'anteprima si calcola qui, a ogni apertura, dall'elenco chiuso: il modello ha letto le
+     * parole una volta sola, e ricaricare la pagina non lo richiama.
+     */
+    private void replanSheet(java.util.UUID userId, java.util.Locale locale, Model model) {
+        java.time.LocalDate monday = WeekRequestController.mondayOf(athlete.now().today());
+        model.addAttribute("replanMonday", monday);
+        if (model.getAttribute("replanRequest") instanceof app.hybrx.dto.WeekRequest request && request.asksAnything()) {
+            model.addAttribute("replanPreview", adaptedWeeks.ofRequest(userId, monday, request, locale).orElse(null));
+        }
     }
 
     /**

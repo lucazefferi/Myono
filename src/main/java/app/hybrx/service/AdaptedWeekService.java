@@ -64,7 +64,64 @@ public class AdaptedWeekService {
         if (!week.days().isSet() || week.rows().stream().noneMatch(row -> row.getMacroCycleId() != null)) {
             return Optional.empty();
         }
-        return Optional.of(build(monday, week, reconcile(userId, monday, week), locale));
+        return Optional.of(build(monday, week, reconcile(userId, monday, week), null, locale));
+    }
+
+    /**
+     * L'anteprima di «Ripianifica la settimana» (30/10): la settimana del lunedì {@code monday} con quello che l'atleta ha
+     * chiesto, nelle due file con le frecce come sotto gli orari. Vuota quando la settimana non ha sedute da qui alla
+     * domenica. Il riorganizzatore che non trova una settimana che tenga le regole lascia la settimana com'è: la pagina lo
+     * dice ({@link Preview#possible}).
+     */
+    @Transactional(readOnly = true)
+    public Optional<Preview> ofRequest(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request, Locale locale) {
+        WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
+        if (week.rows().stream().noneMatch(row -> !row.getPlannedOn().isBefore(week.firstDay()))) {
+            return Optional.empty();
+        }
+        return Optional.of(new Preview(build(monday, week, reconcile(userId, monday, week), request, locale),
+                week.plan().found()));
+    }
+
+    /**
+     * L'anteprima di una richiesta.
+     *
+     * @param possible false quando nessuna settimana tiene le regole con quello che è stato chiesto: niente cambia
+     */
+    public record Preview(AdaptedWeek week, boolean possible) {
+    }
+
+    /**
+     * «Applica» sotto l'anteprima: i passi ricalcolati dalla stessa richiesta, tutti o nessuno, solo se sono quelli che
+     * l'anteprima mostrava ({@code seen}); con «Il piano non torna», la soluzione scelta. La settimana degli orari non si
+     * tocca: la richiesta vale per questa settimana, non per le prossime.
+     *
+     * @return la chiave del rifiuto, o null quando è fatto
+     */
+    @Transactional
+    public String applyRequest(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request, String seen,
+            String choice, Locale locale) {
+        WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
+        Reconciled reconciled = reconcile(userId, monday, week);
+        List<WeekRearrangementService.Step> steps = reconciled.steps();
+        if (!fingerprint(steps).equals(seen) || steps.isEmpty()) {
+            return "replan.error.changed";
+        }
+        PlanReconciliation.Solution solution = null;
+        if (reconciled.key() != null) {
+            solution = PlanReconciliation.chosen(reconciled.solutions(), choice).orElse(null);
+            if (solution == null) {
+                return "replan.error.changed";
+            }
+            steps = reconciled.withSolution(solution);
+        }
+        if (rearrangement.apply(userId, steps, TrainingWeek.containing(monday).sunday()).problem() != null) {
+            return "replan.error.changed";
+        }
+        if (solution != null && solution.kind() == PlanReconciliation.Kind.REPLAN) {
+            calendar.replanFrom(userId, week.planOf(reconciled.key().id()), monday.plusWeeks(1), locale);
+        }
+        return null;
     }
 
     /**
@@ -218,7 +275,7 @@ public class AdaptedWeekService {
     // ---------- le due file ----------
 
     private AdaptedWeek build(LocalDate monday, WeekRearrangementService.ForTheWeek week, Reconciled reconciled,
-            Locale locale) {
+            app.hybrx.dto.WeekRequest request, Locale locale) {
         List<Change> changes = reconciled.changes();
         // Gli spostamenti nell'ordine dei giorni di partenza: il primo ha la tinta più chiara.
         List<Change> moves = changes.stream().filter(c -> c.op() == Op.MOVE)
@@ -243,19 +300,20 @@ public class AdaptedWeekService {
 
         List<AdaptedWeek.Change> drawn = new ArrayList<>();
         for (Change move : moves) {
-            drawn.add(change(drawn.size(), AdaptedWeek.Op.MOVE, move, lookOf.get(move.session().id()), week, locale));
+            drawn.add(change(drawn.size(), AdaptedWeek.Op.MOVE, move, lookOf.get(move.session().id()), week, request,
+                    locale));
         }
         // Il riorganizzatore accorcia solo un lento che ha spostato: il perché va sul giorno dove arriva, non su quello che lascia.
         changes.stream().filter(c -> c.op() == Op.SHORTEN)
                 .forEach(c -> drawn.add(change(drawn.size(), AdaptedWeek.Op.SHORTEN,
-                        new Change(Op.SHORTEN, c.session(), dayOf.get(c.session().id()), c.km()), null, week, locale)));
+                        new Change(Op.SHORTEN, c.session(), dayOf.get(c.session().id()), c.km()), null, week, request, locale)));
         changes.stream().filter(c -> c.op() == Op.DROP)
-                .forEach(c -> drawn.add(change(drawn.size(), AdaptedWeek.Op.DROP, c, null, week, locale)));
+                .forEach(c -> drawn.add(change(drawn.size(), AdaptedWeek.Op.DROP, c, null, week, request, locale)));
         Map<UUID, PlanReconciliation.Extension> longerOf = new HashMap<>();
         for (PlanReconciliation.Extension extension : reconciled.extensions()) {
             longerOf.put(extension.session().id(), extension);
             drawn.add(change(drawn.size(), AdaptedWeek.Op.EXTEND,
-                    new Change(Op.SHORTEN, extension.session(), null, extension.km()), null, week, locale));
+                    new Change(Op.SHORTEN, extension.session(), null, extension.km()), null, week, request, locale));
         }
 
         List<AdaptedWeek.Day> plan = new ArrayList<>();
@@ -281,7 +339,8 @@ public class AdaptedWeekService {
             String arriving = week.rows().stream().filter(row -> date.equals(dayOf.get(row.getId())))
                     .map(row -> lookOf.get(row.getId())).findFirst().orElse(null);
             adapted.add(new AdaptedWeek.Day(col, date, there, arriving,
-                    touches(drawn, c -> c.to() == at || c.from() == at)));
+                    touches(drawn, c -> c.to() == at || c.from() == at),
+                    Integer.valueOf(0).equals(week.minutes().get(date))));
         }
         app.hybrx.dto.PlanConflict conflict = reconciled.key() == null ? null
                 : PlanReconciliation.conflict(reconciled.key(), reconciled.asks(), reconciled.without(),
@@ -306,7 +365,7 @@ public class AdaptedWeekService {
     // ---------- il perché, a parole ----------
 
     private AdaptedWeek.Change change(int k, AdaptedWeek.Op op, Change change, String look,
-            WeekRearrangementService.ForTheWeek week, Locale locale) {
+            WeekRearrangementService.ForTheWeek week, app.hybrx.dto.WeekRequest request, Locale locale) {
         WeekRearranger.Session session = change.session();
         LocalDate monday = TrainingWeek.containing(session.day()).monday();
         int from = (int) java.time.temporal.ChronoUnit.DAYS.between(monday, session.day());
@@ -321,7 +380,7 @@ public class AdaptedWeekService {
         };
         String why = switch (op) {
             case MOVE -> word("adapted.why.moved", locale, dayName(session.day(), locale), dayName(change.to(), locale))
-                    + " " + leaving(session, week, locale) + arriving(change.to(), week.days(), locale);
+                    + " " + leaving(session, week, request, locale) + arriving(change.to(), week.days(), locale);
             case SHORTEN -> word("adapted.why.shorter", locale);
             case EXTEND -> word("adapted.why.longer", locale);
             case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week.days())
@@ -335,10 +394,22 @@ public class AdaptedWeekService {
      * Perché lascia il suo giorno: il riposo, il tempo, o le altre sedute. Un giorno in cui non si allena mai è un riposo
      * degli orari dal 29/10, e lo dice la prima frase.
      */
-    private String leaving(WeekRearranger.Session session, WeekRearrangementService.ForTheWeek week, Locale locale) {
+    private String leaving(WeekRearranger.Session session, WeekRearrangementService.ForTheWeek week,
+            app.hybrx.dto.WeekRequest request, Locale locale) {
         LocalDate day = session.day();
         Integer room = week.days().minutesOn(day);
         String name = capitalized(dayName(day, locale), locale);
+        // Quello che l'atleta ha chiesto viene prima degli orari: è il motivo per cui la settimana cambia (30/10).
+        if (request != null && session.id().equals(request.pinned())) {
+            return word("adapted.why.asked.move", locale);
+        }
+        if (request != null && request.cannot().contains(day)) {
+            return word("adapted.why.asked.cannot", locale, name);
+        }
+        if (request != null && request.minutes().containsKey(day) && session.minutes() != null
+                && session.minutes() > request.minutes().get(day)) {
+            return word("adapted.why.asked.short", locale, name, DayAvailability.longLabel(request.minutes().get(day)));
+        }
         if (room != null && room == 0) {
             return word("adapted.why.rest", locale, name);
         }

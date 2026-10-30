@@ -1,0 +1,155 @@
+package app.hybrx.controller;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.TextLimits;
+import app.hybrx.dto.WeekRequest;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AdaptedWeekService;
+import app.hybrx.service.WeekRearrangementService;
+import app.hybrx.service.WeekRequestReader;
+
+/**
+ * «Ripianifica la settimana» in Attività programmate (Luca, 30/10: <i>«un box di testo in attività programmate in cui utente
+ * scrive perché e come vuole ripianificare la settimana e app lo fa con anteprima cambio attività con frecce»</i>).
+ *
+ * <p>Due passi, tutti e due con un ritorno alla pagina ({@code /planned?ripianifica}, il foglio aperto): le parole si leggono
+ * una volta ({@link WeekRequestReader}, il modello) in un elenco chiuso, che torna alla pagina in flash e diventa l'anteprima
+ * con le frecce; «Applica» rimanda lo stesso elenco nei campi nascosti, e il server ricalcola tutto da lì - senza il modello,
+ * e solo se l'anteprima è ancora quella vista. Un elenco nei campi lo scrive il mittente, e per questo ogni data si ricontrolla
+ * dentro la settimana e ogni seduta si legge con l'atleta nella query: al più ripianifica la sua settimana in un altro modo.
+ */
+@Controller
+public class WeekRequestController {
+
+    private final WeekRequestReader reader;
+    private final WeekRearrangementService rearrangement;
+    private final AdaptedWeekService adaptedWeeks;
+    private final CurrentUserProvider currentUser;
+    private final CurrentAthlete athlete;
+
+    public WeekRequestController(WeekRequestReader reader, WeekRearrangementService rearrangement,
+            AdaptedWeekService adaptedWeeks, CurrentUserProvider currentUser, CurrentAthlete athlete) {
+        this.reader = reader;
+        this.rearrangement = rearrangement;
+        this.adaptedWeeks = adaptedWeeks;
+        this.currentUser = currentUser;
+        this.athlete = athlete;
+    }
+
+    /** Il lunedì della settimana che si ripianifica: quella di oggi. */
+    static LocalDate mondayOf(LocalDate today) {
+        return today.with(DayOfWeek.MONDAY);
+    }
+
+    /** Le parole: lette una volta, e la pagina torna con l'anteprima o con la frase di cosa non va. */
+    @PostMapping("/planned/ripianifica")
+    public String read(@RequestParam(required = false) String testo, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        AthleteNow now = athlete.now();
+        String words = testo == null ? "" : testo.strip();
+        redirect.addFlashAttribute("replanText", words.length() > TextLimits.WEEK_REQUEST
+                ? words.substring(0, TextLimits.WEEK_REQUEST) : words);
+        if (words.length() > TextLimits.WEEK_REQUEST) {
+            redirect.addFlashAttribute("replanError", "replan.error.long");
+            return back();
+        }
+        LocalDate monday = mondayOf(now.today());
+        WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
+        WeekRequestReader.Read read = reader.read(userId, now.today(), week.firstDay(), monday,
+                WeekRequestReader.slotsOf(week), words);
+        if (read.failed()) {
+            redirect.addFlashAttribute("replanError", read.errorKey());
+        } else {
+            redirect.addFlashAttribute("replanRequest", read.request());
+        }
+        return back();
+    }
+
+    /** «Applica»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista. */
+    @PostMapping("/planned/ripianifica/applica")
+    public String apply(@RequestParam(required = false) List<String> cannot,
+            @RequestParam(required = false) String sposta, @RequestParam(required = false) String il,
+            @RequestParam(required = false) List<String> minuti, @RequestParam(required = false) String visto,
+            @RequestParam(required = false) String soluzione, @RequestParam(required = false) String testo,
+            Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        LocalDate monday = mondayOf(athlete.now().today());
+        WeekRequest request = requestOf(monday, cannot, sposta, il, minuti);
+        String problem = request.asksAnything()
+                ? adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale)
+                : "replan.error.changed";
+        if (problem != null) {
+            redirect.addFlashAttribute("replanError", problem);
+            redirect.addFlashAttribute("replanRequest", request);
+            redirect.addFlashAttribute("replanText", testo == null ? "" : testo);
+            return back();
+        }
+        redirect.addFlashAttribute("successKey", "replan.done");
+        return "redirect:/planned";
+    }
+
+    private static String back() {
+        return "redirect:/planned?ripianifica#ripianifica";
+    }
+
+    /** L'elenco dai campi nascosti, tenuto nella settimana: una data fuori, un id storto, dei minuti fuori misura si buttano. */
+    static WeekRequest requestOf(LocalDate monday, List<String> cannot, String pinned, String pinnedDay,
+            List<String> minutes) {
+        LocalDate sunday = monday.plusDays(6);
+        Set<LocalDate> days = new HashSet<>();
+        for (String raw : cannot == null ? List.<String>of() : cannot) {
+            LocalDate day = within(raw, monday, sunday);
+            if (day != null) {
+                days.add(day);
+            }
+        }
+        Map<LocalDate, Integer> room = new HashMap<>();
+        for (String raw : minutes == null ? List.<String>of() : minutes) {
+            int colon = raw == null ? -1 : raw.indexOf(':');
+            if (colon < 0) {
+                continue;
+            }
+            LocalDate day = within(raw.substring(0, colon), monday, sunday);
+            try {
+                int value = Integer.parseInt(raw.substring(colon + 1));
+                if (day != null && value >= WeekRequest.LEAST_MINUTES && value <= WeekRequest.MOST_MINUTES) {
+                    room.put(day, value);
+                }
+            } catch (NumberFormatException unreadable) {
+                // Un numero storto non chiede niente.
+            }
+        }
+        UUID id = null;
+        try {
+            id = pinned == null || pinned.isBlank() ? null : UUID.fromString(pinned);
+        } catch (IllegalArgumentException unreadable) {
+            id = null;
+        }
+        return new WeekRequest(days, id, within(pinnedDay, monday, sunday), room);
+    }
+
+    private static LocalDate within(String iso, LocalDate monday, LocalDate sunday) {
+        try {
+            LocalDate day = iso == null ? null : LocalDate.parse(iso);
+            return day == null || day.isBefore(monday) || day.isAfter(sunday) ? null : day;
+        } catch (DateTimeParseException unreadable) {
+            return null;
+        }
+    }
+}

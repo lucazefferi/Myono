@@ -49,6 +49,10 @@ public record DayAvailability(DayOfWeek day, Integer minutes, Set<DayMoment> mom
 
     /** «1 h 30′», nella tendina e nelle righe della settimana. */
     public static String longLabel(int minutes) {
+        // Sotto l'ora, i minuti soli: gli orari partono da 60, ma un giorno stretto da «Ripianifica» no (30/10, «0 h 30′»).
+        if (minutes < 60) {
+            return minutes + "′";
+        }
         return minutes / 60 + " h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + "′");
     }
 

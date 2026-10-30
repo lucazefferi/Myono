@@ -206,6 +206,15 @@
   appendPlanCoverage per sapere cosa manca davvero alla settimana. Qui
   smette solo di essere stampato.
 */-->
+<!--/*
+  «Ripianifica la settimana» (Luca, 30/10, cerchiato fra le colonne e la gara): porta al foglio di Attività programmate dove
+  si scrive perché e come, e si vede l'anteprima con le frecce. Un collegamento a tutta larghezza, il comando secondario
+  della carta: le colonne restano la cosa da leggere.
+*/-->
+<a class="btn btn-secondary week-replan" th:href="@{/planned(ripianifica='')} + '#ripianifica'">
+    <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+    <span th:text="#{replan.open}">Replan the week</span>
+</a>
 <th:block th:replace="~{fragments/week-strip :: nextDates}"></th:block>
 
     

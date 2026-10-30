@@ -31,6 +31,7 @@ corsie separate.
 | Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 5 | 10 | come sopra |
 | Scheda scritta dal coach | Nuova scheda | `gym-plan` | domande: nelle 25 | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |
 | Lettura delle richieste per la scheda («spalle ogni giorno») | Nuova scheda | `gym-words` | domande: nelle 25 | 10 | `GymWordsReader.MAX_REPLY_TOKENS = 700` |
+| Lettura di «Ripianifica la settimana» (30/10) | Attività programmate | `week-request` | domande: nelle 25; una per «Mostra l'anteprima», nessuna per l'anteprima e «Applica» | 10 | `WeekRequestReader.MAX_REPLY_TOKENS = 300` |
 | Lettura degli obiettivi scritti («Analizza») | Ingresso, obiettivi | `goal-text` | domande: nelle 25 | 10 | `GoalTextReader.MAX_REPLY_TOKENS = 200` |
 | Coach in palestra: un esercizio, un blocco, il riepilogo a fine seduta | Tracker | `gym-feedback`, `block-feedback`, `gym-summary` | domande: nelle 25 | 10 | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Nota scritta a mano | Note | `note` | domande: nelle 25 (la nota si legge con un embedding) | 10 | — |

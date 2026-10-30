@@ -94,11 +94,19 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
      * @param items   le sedute, al più due
      * @param look    la tinta del bordo: quella dello spostamento che parte (nel piano) o arriva (nella settimana adattata)
      * @param touches i cambiamenti che il tocco su questo giorno accende, separati da spazi; vuoto se nessuno
+     * @param rest    un giorno in cui non si allena (un riposo degli orari, o un giorno che l'atleta ha detto di non poter
+     *                usare): solo lui, vuoto, si scrive «riposo». Fino al 30/10 lo diceva ogni giorno vuoto, anche il
+     *                lunedì con un'ora e mezza
      */
-    public record Day(int col, LocalDate date, List<Item> items, String look, String touches) {
+    public record Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest) {
 
         public Day {
             items = List.copyOf(items);
+        }
+
+        /** Un giorno di cui non si sa se è un riposo. */
+        public Day(int col, LocalDate date, List<Item> items, String look, String touches) {
+            this(col, date, items, look, touches, false);
         }
 
         public boolean hasItems() {

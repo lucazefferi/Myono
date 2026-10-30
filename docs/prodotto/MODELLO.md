@@ -29,7 +29,11 @@ Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunt
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
 esercizio (dal 10/10 solo di un nome libero: un esercizio collegato al catalogo prende il carico dal catalogo, e i
 muscoli e le zone che lavora sono scritti lì), la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
-05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6).
+05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6). Dal 30/10 anche la lettura di «Ripianifica la settimana»
+(`WeekRequestReader`): le parole dell'atleta sulla settimana diventano un elenco chiuso - date in cui non può, il codice di una
+seduta con il suo giorno, giorni con i minuti - e la settimana la calcola Java (`WeekRearranger`), come per lo strumento del
+coach in chat. Al modello vanno i giorni con le date e le sedute con un codice, mai il testo scritto sulle sedute; quello che non
+sta nella settimana o fra le sedute elencate si butta.
 
 **Dal 09/10 si fotografa anche una scheda degli altri sport** (Luca: *«se scelgo qualsiasi altro sport devo avere solo due
 opzioni abilitate, la scrivo io, e fotografa una scheda»*). `ScheduleVisionService.readBlocks` trascrive la seduta in

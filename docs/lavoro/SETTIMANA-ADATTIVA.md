@@ -285,3 +285,4 @@ la riga della fase nella tabella qui sotto.
 | C — la carta del mattino | **fatta** il 29/10 sul mock approvato (V183 `week_adaptations`, `MorningCheck`, la corsia `advice:week-adaptation`, la pulizia a 30 giorni; `docs/DECISIONI.md` 2026-10-29 (8)), e con la B2 anche il riquadro «Il piano non torna» (2026-10-29 (9)); senza script la carta non c'è |
 | D — le reazioni per gara | da fare, aspetta Davide |
 | E — HRV e frequenza a riposo | da fare, una versione dell'app negli store |
+| Fuori dalle fasi: «Ripianifica la settimana» | **fatta** il 30/10: dalla home un foglio di Attività programmate dove si scrive perché e come, l'anteprima con le frecce di §4.1 e «Applica» (`WeekRequestReader`, `docs/DECISIONI.md` 2026-10-30 (1)) |

@@ -402,6 +402,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (7) — I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari, e «Come organizzi la settimana» ci porta
 - 2026-10-29 (8) — Il controllo del mattino: la stanchezza di una zona vale come un dolore, e la home propone di accorciare o saltare la seduta di oggi con «Approva» o «Lascia com'è»
 - 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
+- 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -679,6 +680,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (3) — La pagina di un esame scorre all'esame dopo e a quello prima, con i due nomi in alto
 - 2026-10-28 (3) — Niente aloni nell'app, l'anello della condizione in due colori pieni, e due pesi per il carattere
 - 2026-10-29 (2) — Le spaziature in multipli di 8, con il 4 per le cose fitte: da 44 misure a una scala
+- 2026-10-30 (2) — La penna e la X della gara sulla home si misurano dalla riga: stesso filo, metà carta ciascuna
 
 ### Mobile e integrazioni
 
@@ -38745,3 +38747,59 @@ settimane perse e contando le fasi da `started_on`; `TheLifestylePageRendersTest
 freccia in su), vista rossa senza il riquadro. Sul banco PostgreSQL con la V184 le IT dei piani, della home, dell'export, della
 cancellazione e del reset. Guardata a 360 e 390 sull'app locale: la carta del mattino con il lungo da 18 km, «Accorciarlo» toccato
 col dito e applicato (9 km), e la pagina degli orari con il lungo da 150 minuti.
+
+## 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
+
+Luca, 30/10, con lo spazio cerchiato fra le colonne della settimana e la gara: *«Aggiungi una comando "ripianifica" qua che apre
+un box di testo in attività programmate in cui utente scrive perché è come vuole riposnificare la settimana e app lo fa con
+anteprima cambio attività con frecce come abbiamo deciso»*.
+
+**Prima.** Cambiare la settimana a parole si poteva solo in chat, dove il coach proponeva la riorganizzazione a parole e la
+si confermava con «Sì»; l'anteprima con le frecce c'era solo sotto gli orari, per il piano messo nei giorni.
+
+**Adesso.**
+
+- **Il comando** «Ripianifica la settimana» sta sulla home sotto le colonne, prima della gara, e porta al foglio
+  (`/planned?ripianifica`), che si apre dal basso come gli altri dell'agenda.
+- **Le parole le legge il modello, una volta, in un elenco chiuso** (`WeekRequestReader`, la corsia `week-request` in
+  `docs/prodotto/LIMITI.md`): i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo - lo stesso
+  vocabolario dello strumento del coach in chat, più i minuti. Al modello vanno i giorni con le date e le sedute con un codice
+  (S1, S2…), niente del testo scritto sulle sedute; una data fuori dalla settimana, un codice che non c'è, minuti fuori misura si
+  buttano. È una lettura interna: non porta il confine sulla salute (`EveryCoachKeepsTheHealthBoundaryTest`, con il perché).
+- **La settimana la calcola Java** (`WeekRearrangementService.forTheRequest`, `WeekRearranger`): i giorni chiesti si
+  aggiungono ai riposi degli orari, i minuti si stringono, la seduta chiesta va nel suo giorno. Si muovono le sedute di un
+  piano e **quelle scritte a mano solo se la richiesta le tocca** (il loro giorno, o loro): su un riposo degli orari l'atleta
+  l'ha messa sapendolo.
+- **L'anteprima è la carta degli orari** (il frammento `fragments/adapted-week`, ora condiviso), con il perché di ogni
+  cambiamento che dice anche «Sabato non puoi, me l'hai detto.», «L'hai chiesto tu.», e «Il piano non torna» quando salta una
+  seduta chiave. **«Applica»** rimanda l'elenco nei campi nascosti, e il server ricalcola tutto, senza il modello, applicando
+  solo se l'impronta è quella vista; gli orari non si toccano. **«Rileggi»** rilegge le parole.
+- **Un giro solo di modello per anteprima**: l'elenco torna alla pagina in flash, e ricaricarla ricalcola l'anteprima senza
+  richiamarlo.
+- **«riposo» solo dove non ci si allena**: sotto gli orari e nell'anteprima ogni giorno vuoto diceva «riposo», anche il lunedì
+  con un'ora e mezza. Ora lo dice un giorno di riposo degli orari, o uno che l'atleta ha detto di non poter usare. E un giorno
+  stretto sotto l'ora si scrive «30′», non «0 h 30′» (`DayAvailability.longLabel`).
+
+**Cosa resta fuori, apposta.** La settimana dopo: il foglio ripianifica quella di oggi. Una seduta sola chiesta in un giorno
+(come in chat): «sposta il lungo a domenica e le ripetute a martedì» tiene la prima. Aggiungere una seduta che non c'è:
+«aggiungi una corsa giovedì» non è nel vocabolario, e si fa con il + del giorno. Senza script il foglio è un pannello in cima
+all'agenda, e funziona; la freccia che «scende» all'arrivo c'è solo con lo script.
+
+Prove: `TheWeekRequestIsReadInAClosedListTest` (cosa si tiene e cosa si butta della risposta, i giorni e i codici al modello,
+nessuna chiamata senza parole, la corsia), viste rosse senza i confini della settimana, senza il controllo della seduta su un
+giorno chiesto libero e senza i minuti troppo pochi; `ThePlanFitsTheHoursTest` (un giorno che non puoi, un giorno con meno
+tempo, la seduta scritta a mano che si muove solo se toccata, la seduta chiesta in un giorno, «Applica» solo con l'impronta e
+senza confermare gli orari), viste rosse una per regola; `TheWeekRequestComesBackToTheSheetTest` (i campi nascosti
+ricontrollati, i ritorni al foglio), `ANewSessionComesBackWhereItWasWrittenTest.theReplanSheet` (il foglio aperto e
+l'anteprima dal flash) e `TheReplanSheetRendersTest` (il foglio, l'anteprima, i campi, il comando sulla home), viste rosse
+togliendo ciascun pezzo. Guardato a 360 e 390 sull'app locale con un modello finto: «Sabato sono via» sposta il lungo a
+domenica, «Applica» lo scrive, «Sabato e domenica» apre «Il piano non torna».
+
+## 2026-10-30 (2) — La penna e la X della gara sulla home si misurano dalla riga: stesso filo, metà carta ciascuna
+
+Luca, 30/10, cerchiate: *«Sistema anche le due icone di modifica e cancellazione che sono disallineate»*. La penna stava dentro
+al collegamento e si misurava dal suo bordo (`right: -85px`), la X dalla riga (`top: 48px`), tutte e due alte 36: misurate a 390,
+la penna quattro punti a sinistra della X, e con «+ un'altra» sotto - la carta alta 100 - tutte e due sedici punti sopra il
+fondo. Ora il collegamento non è il riferimento (`position: static`), e la penna in alto e la X in fondo si misurano dalla riga,
+alte metà della carta meno i dodici punti in mezzo: allineate con una o più date. `TheRaceTilesLineUpTest` lo chiede alla
+cascata, vista rossa sul foglio di prima.

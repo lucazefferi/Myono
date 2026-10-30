@@ -60,6 +60,8 @@ public final class TextLimits {
     public static final int INTAKE_TEXT = 600;
     /** Gli esercizi che l'atleta vuole o non vuole, nel builder delle schede (04/10). */
     public static final int GYM_PREFERENCES = 300;
+    /** «Ripianifica la settimana»: perché e come, a parole (30/10). Poche righe: è una domanda, non un diario. */
+    public static final int WEEK_REQUEST = 400;
 
     // ---------- la cartolina da condividere ----------
 

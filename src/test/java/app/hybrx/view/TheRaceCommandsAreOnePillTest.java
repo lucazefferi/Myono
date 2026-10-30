@@ -35,6 +35,8 @@ class TheRaceCommandsAreOnePillTest {
         int exemption = css.indexOf(".next-workout .record-tile.event-row > .record-erase .orb-x { clip-path: none; }");
 
         assertThat(exemption).as("l'eccezione c'e', e viene dopo la regola che ritaglia").isGreaterThan(clip).isGreaterThan(0);
-        assertThat(rule(css, ".next-workout .record-tile.event-row .event-row-edit")).contains("top: -1px; right: -85px;");
+        // La penna sul filo della tessera: dal 30/10 si misura dalla riga, come la X (TheRaceTilesLineUpTest lo chiede alla
+        // cascata, con la X e l'altezza); qui resta la regola che la mette in cima.
+        assertThat(rule(css, ".next-workout .record-tile.event-row .event-row-edit")).contains("top: 0;");
     }
 }

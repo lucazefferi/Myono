@@ -307,13 +307,40 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     public ForTheWeek forTheWeek(UUID userId, LocalDate monday) {
+        return forTheWeek(userId, monday, null);
+    }
+
+    /**
+     * La stessa settimana con quello che l'atleta ha chiesto a parole in «Ripianifica la settimana» (30/10): i giorni in cui
+     * non può si aggiungono ai riposi degli orari, i minuti di un giorno si stringono, e la seduta chiesta in un giorno ci va.
+     * E <b>una seduta scritta a mano si muove quando la richiesta la tocca</b> - è sul giorno in cui non può o con meno tempo, o è
+     * quella da mettere in un altro giorno - e solo allora: su un riposo degli orari l'atleta l'ha messa sapendolo, e una
+     * richiesta su sabato non la sposta da giovedì.
+     */
+    @Transactional(readOnly = true)
+    public ForTheWeek forTheRequest(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
+        return forTheWeek(userId, monday, request);
+    }
+
+    /** Se la richiesta tocca una seduta: il suo giorno, o lei. */
+    private static boolean asks(app.hybrx.dto.WeekRequest request, WeekRearranger.Session session) {
+        return request != null && (request.cannot().contains(session.day()) || request.minutes().containsKey(session.day())
+                || session.id().equals(request.pinned()));
+    }
+
+    private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(monday);
         LocalDate firstDay = today.isAfter(week.monday()) ? today : week.monday();
         // Le settimane impostabili partono da questa: otto settimane indietro da oggi coprono anche la domenica prima.
         List<PlannedSession> rows = sessions.between(userId, today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT),
                 week.sunday());
-        Limits limits = limitsOf(userId, week, Set.of());
+        Limits limits = limitsOf(userId, week, request == null ? Set.of() : request.cannot());
+        if (request != null && !request.minutes().isEmpty()) {
+            Map<LocalDate, Integer> tighter = new java.util.HashMap<>(limits.minutes());
+            request.minutes().forEach((day, room) -> tighter.merge(day, room, Math::min));
+            limits = new Limits(limits.cannot(), Map.copyOf(tighter), limits.days());
+        }
         WeekRearranger.Habits habits = habitsOf(userId, rows, today, users.getWeekPreferences(userId), limits.days());
         // Il giorno prima del lunedì resta fermo e conta come vicino: la domenica del lungo e il lunedì delle ripetute.
         List<PlannedSession> around = rows.stream()
@@ -327,12 +354,17 @@ public class WeekRearrangementService {
         for (int i = 0; i < around.size(); i++) {
             PlannedSession row = around.get(i);
             WeekRearranger.Session session = read.get(i);
-            boolean movable = session.open() && row.getMacroCycleId() != null;
+            boolean movable = session.open() && (row.getMacroCycleId() != null || asks(request, session));
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
                     session.day(), session.km(), false, session.heavyLegs(), session.minutes()));
         }
+        // La seduta chiesta in un giorno ci va solo se è ancora da fare e sta in questa settimana: il resto della domanda vale.
+        UUID pinned = request == null || request.pinned() == null ? null
+                : asked.stream().filter(s -> s.id().equals(request.pinned()) && s.open()
+                        && !s.day().isBefore(firstDay)).map(WeekRearranger.Session::id).findFirst().orElse(null);
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), null, null, limits.minutes()));
+                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned,
+                        pinned == null ? null : request.pinnedDay(), limits.minutes()));
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
         Set<LocalDate> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, week.monday(),

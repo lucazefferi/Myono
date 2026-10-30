@@ -86,9 +86,9 @@ class TheAgendaComesBackToTheSameWeekTest {
         when(rearrangements.learned(athlete)).thenReturn(WeekHabits.Learned.nothing());
         PlannedSessionController controller = new PlannedSessionController(planned,
                 mock(TrainingPlanService.class), users,
-                mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current);
+                mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current, mock(app.hybrx.service.AdaptedWeekService.class), PlannedSessionTestAthlete.today());
 
-        controller.agenda(1, 3, null, null, null, null, null, null, new ExtendedModelMap());
+        controller.agenda(1, 3, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, new ExtendedModelMap());
         String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
                 null, null, null, null, null, new RedirectAttributesModelMap());
 

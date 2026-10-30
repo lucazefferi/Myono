@@ -308,6 +308,82 @@ class ThePlanFitsTheHoursTest {
         verify(calendar).replanFrom(ATHLETE, CYCLE, MON.plusWeeks(1), Locale.ITALIAN);
     }
 
+    // ---------- «Ripianifica la settimana» (30/10): quello che l'atleta chiede a parole ----------
+
+    private static app.hybrx.dto.WeekRequest cannot(LocalDate... days) {
+        return new app.hybrx.dto.WeekRequest(Set.of(days), null, null, java.util.Map.of());
+    }
+
+    @Test
+    @DisplayName("«mercoledì non posso»: la palestra lascia mercoledì, e il perché dice che l'ha detto lui")
+    void aDayTheyCannot() {
+        PlannedSession gym = rows.get(1);
+        AdaptedWeekService.Preview preview = adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(2)), Locale.ITALIAN)
+                .orElseThrow();
+
+        assertThat(preview.possible()).isTrue();
+        AdaptedWeek.Change itsMove = preview.week().moves().stream().filter(m -> m.from() == 2).findFirst().orElseThrow();
+        assertThat(itsMove.why()).contains("Mercoledì non puoi, me l'hai detto.");
+        assertThat(preview.week().adapted().get(2).items()).as("mercoledì resta vuoto").isEmpty();
+        assertThat(preview.week().adapted().get(2).rest()).as("e si scrive «riposo»").isTrue();
+        assertThat(preview.week().adapted().get(0).rest()).as("lunedì ha un'ora e mezza: non è un riposo").isFalse();
+        assertThat(gym.getPlannedOn()).as("l'anteprima non scrive").isEqualTo(MON.plusDays(2));
+    }
+
+    @Test
+    @DisplayName("«venerdì ho solo mezz'ora»: il lento da 40 minuti lascia venerdì, e il perché lo dice")
+    void aDayWithLessTime() {
+        rows.add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "6", 40, true));
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), null, null,
+                java.util.Map.of(MON.plusDays(4), 30));
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+
+        assertThat(week.adapted().get(4).items()).as("venerdì non tiene un lento da 40").isEmpty();
+        assertThat(week.changes()).filteredOn(c -> c.from() == 4 && c.op() == AdaptedWeek.Op.MOVE).singleElement()
+                .satisfies(move -> assertThat(move.why()).contains("Venerdì hai solo 30′, me l'hai detto."));
+    }
+
+    @Test
+    @DisplayName("una seduta scritta a mano si sposta solo se la richiesta tocca il suo giorno")
+    void theHandWrittenMovesOnlyWhenAsked() {
+        assertThat(adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(2)), Locale.ITALIAN).orElseThrow().week().changes())
+                .as("giovedì è un riposo degli orari, ma la richiesta parla di mercoledì").noneMatch(c -> c.from() == 3);
+        assertThat(adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(3)), Locale.ITALIAN).orElseThrow().week().changes())
+                .as("«giovedì non posso»: la camminata lascia giovedì - salta, la prima cosa che cede")
+                .anyMatch(c -> c.from() == 3 && c.op() == AdaptedWeek.Op.DROP);
+    }
+
+    @Test
+    @DisplayName("«Applica»: i passi dell'anteprima, solo con la sua impronta, e gli orari non si confermano")
+    void applyWhatWasPreviewed() {
+        PlannedSession gym = rows.get(1);
+        app.hybrx.dto.WeekRequest request = cannot(MON.plusDays(2));
+        String seen = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week().fingerprint();
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, request, "un'altra", null, Locale.ITALIAN))
+                .isEqualTo("replan.error.changed");
+        assertThat(gym.getPlannedOn()).isEqualTo(MON.plusDays(2));
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, request, seen, null, Locale.ITALIAN)).isNull();
+        assertThat(gym.getPlannedOn()).isNotEqualTo(MON.plusDays(2));
+        verify(hours, never()).save(any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("il lungo chiesto domenica, giorno di riposo degli orari: ci va, perché l'ha chiesto lui")
+    void aSessionOnTheDayAsked() {
+        PlannedSession longRun = rows.get(3);
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), longRun.getId(), MON.plusDays(6),
+                java.util.Map.of());
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+
+        AdaptedWeek.Change move = week.moves().stream().filter(m -> m.from() == 5).findFirst().orElseThrow();
+        assertThat(move.to()).isEqualTo(6);
+        assertThat(move.why()).contains("L'hai chiesto tu.");
+    }
+
     @Test
     @DisplayName("il controllo del mattino guarda solo le sedute di un piano: quella scritta a mano non la tocca")
     void theMorningCheckLeavesTheHandWrittenAlone() {
