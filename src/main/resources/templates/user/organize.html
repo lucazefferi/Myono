@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--
+  «Organizza», le regole della settimana (30/10).
+
+  Luca: «Nel menu laterale non è ancora presente la voce "organizza" con le voci per gestire organizzazione settimanale,
+  preferenze nei piani e negli stili di allenamento». Le due scelte sono caselle a un tocco come quelle degli orari, con lo
+  stesso stile e lo stesso salvataggio (app.js, «Gli orari a un tocco»: un modulo con data-avail-autosave si invia a ogni
+  scelta); senza script salva il bottone in fondo. Il modulo manda sempre tutte e due le scelte. Sotto, le regole che valgono
+  per tutti, scritte e non scelte, e quello che lo storico ha capito: «dal tuo storico» non è «l'hai scelto tu».
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{organize.title}">Organise</title>
+</head>
+<body>
+<main class="app-shell availability organize">
+    <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+
+    <section class="card avail-card">
+        <p class="eyebrow" th:text="#{organize.title}">Organise</p>
+        <h1 class="avail-h" th:text="#{organize.heading}">The rules of your week</h1>
+        <p class="avail-hint" th:text="#{organize.intro}">Every tap saves.</p>
+
+        <form th:action="@{/organizza}" method="post" data-avail-autosave>
+            <fieldset class="avail-step">
+                <legend class="avail-step-h" th:text="#{organize.apart}">Running and gym</legend>
+                <div class="avail-moments organize-three">
+                    <th:block th:each="choice : ${ {'', 'apart', 'together'} }"
+                              th:with="key=${choice == ''} ? 'unset' : ${choice}">
+                        <input class="avail-input" type="radio" name="apart" th:id="'apart-' + ${key}"
+                               th:value="${choice}" th:checked="${habitsStated == choice}">
+                        <label class="avail-chip" th:for="'apart-' + ${key}">
+                            <b th:text="#{'organize.apart.' + ${key}}">Your history decides</b>
+                            <small th:text="#{'organize.apart.' + ${key} + '.hint'}">learns from how you train</small>
+                        </label>
+                    </th:block>
+                </div>
+                <p class="avail-hint" th:text="#{'organize.now.' + ${habitsApart}}">From your history.</p>
+            </fieldset>
+
+            <fieldset class="avail-step">
+                <legend class="avail-step-h" th:text="#{organize.alike}">Two of the same in a row</legend>
+                <div class="avail-moments">
+                    <input class="avail-input" type="radio" name="alike" id="alike-si" value="si" th:checked="${!alikeApart}">
+                    <label class="avail-chip" for="alike-si">
+                        <b th:text="#{organize.alike.yes}">Fine</b><small th:text="#{organize.alike.yes.hint}">even seven</small>
+                    </label>
+                    <input class="avail-input" type="radio" name="alike" id="alike-mai" value="mai" th:checked="${alikeApart}">
+                    <label class="avail-chip" for="alike-mai">
+                        <b th:text="#{organize.alike.never}">Never</b><small th:text="#{organize.alike.never.hint}">never two</small>
+                    </label>
+                </div>
+            </fieldset>
+
+            <noscript>
+                <button class="btn btn-primary organize-save" type="submit" th:text="#{organize.save}">Save</button>
+            </noscript>
+        </form>
+    </section>
+
+    <section class="card avail-card">
+        <h2 class="avail-step-h" th:text="#{organize.hours}">Hours and availability</h2>
+        <p class="avail-hint" th:text="#{organize.hours.hint}">How much time you have each day.</p>
+        <a class="btn btn-secondary organize-go" th:href="@{/orari}" th:text="#{menu.lifestyle}">Lifestyle and hours</a>
+    </section>
+
+    <section class="card avail-card">
+        <h2 class="avail-step-h" th:text="#{organize.fixed}">Always</h2>
+        <ul class="organize-rules">
+            <li th:text="#{organize.fixed.eve}">The day before a race.</li>
+            <li th:text="#{organize.fixed.after}">The day after a race.</li>
+            <li th:text="#{organize.fixed.hard}">Never two hard days in a row.</li>
+            <li th:text="#{organize.fixed.asked}">A session you put on a day stays there.</li>
+        </ul>
+    </section>
+
+    <section class="card avail-card">
+        <h2 class="avail-step-h" th:text="#{organize.learned}">What Hybrx has worked out</h2>
+        <p class="avail-hint" th:if="${habitsOftenLabel != null and !#strings.isEmpty(habitsOftenLabel)}"
+           th:text="#{organize.nowOften(${habitsOftenLabel})}">You often skip Wednesday.</p>
+        <a class="btn btn-secondary organize-go" th:href="@{/memory}" th:text="#{organize.learned.go}">AI observations</a>
+    </section>
+</main>
+</body>
+</html>

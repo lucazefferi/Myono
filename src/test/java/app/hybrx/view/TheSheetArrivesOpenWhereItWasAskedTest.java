@@ -52,37 +52,10 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
         assertThat(page)
                 .as("mai due cose aperte insieme: con una seduta aperta nessun foglio arriva aperto")
                 .doesNotContain("data-sheet-autoopen");
-        assertThat(AgendaPages.element(page, "id=\"week-habits\"").substring(0,
-                        AgendaPages.element(page, "id=\"week-habits\"").indexOf('>')))
-                .doesNotContainPattern("\\sopen[\\s=>]");
 
         String plain = AgendaPages.planned(model -> model.put("agendaWeek", AgendaPages.settimana(GIOVEDI)));
         assertThat(radio(plain, "agenda-open-none")).contains("checked");
         assertThat(plain).doesNotContain("data-sheet-autoopen");
-    }
-
-    @Test
-    @DisplayName("?abitudini manda aperto il foglio delle abitudini, con il parametro da togliere e la X-collegamento")
-    void theHabitsSheetArrivesOpen() {
-        String page = AgendaPages.planned(model -> {
-            model.put("openSheet", "week-habits");
-            model.put("agendaWeekOffset", 2);
-            model.put("monthOffset", 1);
-        });
-
-        String sheet = AgendaPages.element(page, "id=\"week-habits\"");
-        assertThat(sheet).startsWith("<dialog").containsPattern("\\sopen[\\s=>]")
-                .contains("data-sheet-autoopen")
-                .contains("data-sheet-autoopen-drop=\"abitudini\"");
-        assertThat(count(page, "data-sheet-autoopen=")).as("uno solo").isEqualTo(1);
-        assertThat(sheet)
-                .as("la X riporta alla stessa settimana e allo stesso mese, senza ?abitudini")
-                .containsPattern("<a class=\"orb-x\" data-sheet-close[^>]*href=\"/planned\\?settimana=2&amp;mese=1\"");
-        assertThat(sheet).as("e le tre frasi su da dove viene la regola stanno nel foglio")
-                .contains("Corsa e palestra: meglio in giorni diversi");
-
-        assertThat(AgendaPages.element(AgendaPages.planned(model -> { }), "id=\"week-habits\""))
-                .doesNotContain("data-sheet-autoopen");
     }
 
     @Test

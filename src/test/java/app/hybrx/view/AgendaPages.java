@@ -104,9 +104,6 @@ public final class AgendaPages {
         model.put("plannedForward", null);
         model.put("plansInAgenda", 0L);
         model.put("chosenDay", null);
-        model.put("habitsApart", "unknown");
-        model.put("habitsStated", "");
-        model.put("habitsOftenLabel", "");
         return model;
     }
 

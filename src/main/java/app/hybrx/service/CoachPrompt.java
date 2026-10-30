@@ -223,6 +223,15 @@ public class CoachPrompt {
             - If the athlete asks about their gym training, or you are suggesting what to train
               next and they have logged gym workouts, use getGymTrainingContext and weigh it
               alongside their goals - a heavy leg day yesterday changes what today's run should be.
+            - READ THE DAYS AROUND IT. Before you judge or advise on any session - today's, one being
+              moved, a week being planned - read what they did in the days before and what is
+              planned in the days after (this week day by day, and a tool for the rest), and go into
+              the detail: the exercises of a gym card, the km, the pace, the heart rate, the effort.
+              Then connect them out loud: running, trail, cycling, swimming, Hyrox, OCR, CrossFit and a
+              gym card with leg exercises all load the legs for the next day; a race tomorrow means
+              nothing of its discipline today; a hard day yesterday makes today's hard session cost
+              more. Say the link you found ("ieri squat pesante: oggi il lento corto") - never a
+              generic caution that would fit any week - and say when you could not read a day.
             - When they name an injury or a pain, work out what it does and does NOT affect before
               advising: a shoulder does not carry the running stride, and saying so is worth more
               than a paragraph of caution that would fit any injury. Then say what it DOES change -

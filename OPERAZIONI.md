@@ -1197,6 +1197,11 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**V188: «Due attività uguali di fila»** (30/10, DECISIONI 2026-10-30 (13)). Aggiunge a `users` la colonna
+`alike_days_apart BOOLEAN`, nullabile e senza default: istantanea. Null vuol dire «non l'ha detto», e vale «si può». Niente da
+fare su Railway. Chi ha scelto «Mai», in sola lettura: `SELECT count(*) FROM users WHERE alike_days_apart;`. **Luca**, che
+aveva chiesto «mai due attività consecutive», la sceglie lui in «Organizza»: la migrazione non tocca le righe degli atleti.
+
 **V186: le tre bilirubine** (30/10, DECISIONI 2026-10-30 (8)). Tre `UPDATE` su `lab_values`, solo le righe della bilirubina
 (chiave `bilirubin` o `x-bilirubin...`) che il nome dice diretta o indiretta: poche righe per atleta, in un attimo. Niente da
 fare su Railway. Quante righe ha spostato, in sola lettura:

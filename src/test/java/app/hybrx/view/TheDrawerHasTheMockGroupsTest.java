@@ -67,9 +67,12 @@ class TheDrawerHasTheMockGroupsTest {
 
         // La home e sei gruppi (25/10, DA-FARE §45, dai mock la B): quello che si fa, in ordine.
         // Le analisi una voce sola con la goccia, dopo il corpo (25/10: «crea una voce a parte nel menu laterale»).
-        assertThat(groups.keySet()).containsExactly("singole-0", "Allenamento", "Obiettivi e gare", "Corpo e nutrizione",
-                "singole-3", "Coach", "Dispositivi", "Account");
-        assertThat(groups.get("singole-3")).containsExactly("/analisi");
+        // «Organizza» sotto la home dal 30/10 (Luca: «Nel menu laterale non è ancora presente la voce "organizza"»).
+        assertThat(groups.keySet()).containsExactly("singole-0", "Organizza", "Allenamento", "Obiettivi e gare",
+                "Corpo e nutrizione", "singole-4", "Coach", "Dispositivi", "Account");
+        assertThat(groups.get("singole-4")).containsExactly("/analisi");
+        assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
+                .containsExactly("/orari", "/organizza");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
         assertThat(groups.get("Allenamento")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
                 .containsExactly("/allenamento", "/planned", "/sessions", "/piani");
@@ -81,8 +84,7 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
-        assertThat(groups.get("Account")).as("gli orari sono dell'atleta, come il profilo")
-                .containsExactly("/profile", "/orari");
+        assertThat(groups.get("Account")).as("gli orari sono in «Organizza» dal 30/10").containsExactly("/profile");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
     }
@@ -111,7 +113,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Corpo e nutrizione");
         assertThat(openGroup(drawer("/memory"))).isEqualTo("Coach");
         assertThat(openGroup(drawer("/import"))).isEqualTo("Dispositivi");
-        assertThat(openGroup(drawer("/orari"))).isEqualTo("Account");
+        assertThat(openGroup(drawer("/orari"))).isEqualTo("Organizza");
+        assertThat(openGroup(drawer("/organizza"))).isEqualTo("Organizza");
         assertThat(openGroup(drawer("/privacy"))).as("i tuoi dati sono fusi nel profilo").isEqualTo("Account");
         assertThat(openGroup(drawer("/dashboard"))).as("sulla home nessuno").isNull();
         assertThat(openGroup(drawer("/analisi/referto/1"))).as("le analisi sono una voce sola").isNull();

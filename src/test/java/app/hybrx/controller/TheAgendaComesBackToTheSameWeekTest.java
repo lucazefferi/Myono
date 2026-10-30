@@ -26,9 +26,6 @@ import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 import app.hybrx.service.TrainingPlanService;
-import app.hybrx.service.UserService;
-import app.hybrx.service.WeekHabits;
-import app.hybrx.service.WeekRearrangementService;
 
 /**
  * Dopo un gesto sull'agenda si torna alla settimana e al mese che si stavano guardando.
@@ -80,15 +77,11 @@ class TheAgendaComesBackToTheSameWeekTest {
         when(planned.month(athlete, 1)).thenReturn(new PlannedSessionService.MonthGrid(
                 YearMonth.of(2026, 10), List.of(new PlannedSessionService.MonthCell(
                         LocalDate.of(2026, 10, 1), true, false, false, List.of()))));
-        UserService users = mock(UserService.class);
-        when(users.getWeekPreferences(athlete)).thenReturn(new UserService.WeekPreferences(null, null));
-        WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
-        when(rearrangements.learned(athlete)).thenReturn(WeekHabits.Learned.nothing());
         PlannedSessionController controller = new PlannedSessionController(planned,
-                mock(TrainingPlanService.class), users,
-                mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current, mock(app.hybrx.service.AdaptedWeekService.class), PlannedSessionTestAthlete.today());
+                mock(TrainingPlanService.class),
+                mock(AthleteEventService.class), mock(ProgrammeService.class), current, mock(app.hybrx.service.AdaptedWeekService.class), PlannedSessionTestAthlete.today());
 
-        controller.agenda(1, 3, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, new ExtendedModelMap());
+        controller.agenda(1, 3, null, null, null, null, null, null, java.util.Locale.ITALIAN, new ExtendedModelMap());
         String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
                 null, null, null, null, null, new RedirectAttributesModelMap());
 

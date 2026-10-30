@@ -416,7 +416,7 @@
       si fa, in ordine. «Allenamento» (iniziare, il calendario, lo storico, i piani), «Obiettivi e gare», «Corpo e
       nutrizione» (il check-up compreso: «Azioni rapide» aveva una voce sola), «Coach», «Dispositivi», «Account». Lo
       storico degli allenamenti torna una voce sua (si apriva solo dal calendario); le gare stanno in un gruppo solo (erano
-      in «I miei piani» e in «Analisi»); «Stile di vita e orari» va nell'account; le tre voci piccole di sistema
+      in «I miei piani» e in «Analisi»); «Stile di vita e orari» va nell'account (in «Organizza» dal 30/10); le tre voci piccole di sistema
       diventano «Dispositivi» e «Account». Calendario e chat restano anche qui, oltre che nella barra: il menu e' l'indice
       completo (Luca: «Sì, tienili»). Ogni gruppo si apre da solo sulle sue pagine.
     */-->
@@ -425,6 +425,23 @@
         <span th:replace="~{fragments/icons :: icon('home')}"></span>
         <span class="menu-label" th:text="#{nav.home}">Home</span>
     </a>
+
+    <!--/* «Organizza» (30/10, Luca: «Nel menu laterale non è ancora presente la voce "organizza" con le voci per gestire
+         organizzazione settimanale, preferenze nei piani e negli stili di allenamento»): gli orari, che erano in «Account», e
+         le regole con cui si riorganizza la settimana, che erano un foglio del calendario. */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/orari' or currentPath == '/organizza'} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('clock')}"></span>
+            <span class="menu-label" th:text="#{menu.group.organize}">Organise</span>
+        </summary>
+        <a th:href="@{/orari}"
+           th:attr="aria-current=${currentPath == '/orari'} ? 'page' : null"
+           th:text="#{menu.lifestyle}">Lifestyle and hours</a>
+        <a th:href="@{/organizza}"
+           th:attr="aria-current=${currentPath == '/organizza'} ? 'page' : null"
+           th:text="#{menu.organize.rules}">Rules of the week</a>
+    </details>
 
     <!--/* Allenarsi: iniziare (la pagina del bottone della home), quando, cosa si e' fatto, i piani. Si apre anche sulla
          libreria delle schede e su un'attivita', che si raggiungono da qui dentro. */-->
@@ -548,11 +565,10 @@
            th:text="#{menu.import}">Upload .FIT files</a>
     </details>
 
-    <!--/* Chi e' l'atleta: il profilo con i suoi dati (anche /privacy, che gli e' fusa dentro dal 30/09) e le sue
-         abitudini della settimana. */-->
+    <!--/* Chi e' l'atleta: il profilo con i suoi dati (anche /privacy, che gli e' fusa dentro dal 30/09). Gli orari sono in
+         «Organizza» dal 30/10. */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/profile' or currentPath == '/privacy' or currentPath == '/consensi'
-                      or currentPath == '/orari'} ? 'open' : null">
+             th:attr="open=${currentPath == '/profile' or currentPath == '/privacy' or currentPath == '/consensi'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('person')}"></span>
             <span class="menu-label" th:text="#{menu.group.account}">Account</span>
@@ -560,9 +576,6 @@
         <a th:href="@{/profile}"
            th:attr="aria-current=${currentPath == '/profile' or currentPath == '/privacy'} ? 'page' : null"
            th:text="#{menu.profile}">Profile and your data</a>
-        <a th:href="@{/orari}"
-           th:attr="aria-current=${currentPath == '/orari'} ? 'page' : null"
-           th:text="#{menu.lifestyle}">Lifestyle and hours</a>
     </details>
 
     <span class="menu-sep"></span>

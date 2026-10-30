@@ -24,7 +24,6 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.HistoryAndRecordsService;
 import app.hybrx.service.PlannedSessionService;
-import app.hybrx.service.UserService;
 import app.hybrx.service.TrainingPlanService;
 
 /**
@@ -48,10 +47,8 @@ public class PlannedSessionController {
 
     private final PlannedSessionService planned;
     private final TrainingPlanService plans;
-    private final UserService users;
     private final AthleteEventService events;
     private final app.hybrx.service.ProgrammeService programme;
-    private final app.hybrx.service.WeekRearrangementService rearrangements;
     private final CurrentUserProvider currentUserProvider;
 
     /**
@@ -67,19 +64,16 @@ public class PlannedSessionController {
     private final CurrentAthlete athlete;
 
     public PlannedSessionController(PlannedSessionService planned,
-            TrainingPlanService plans, UserService users,
+            TrainingPlanService plans,
             AthleteEventService events, app.hybrx.service.ProgrammeService programme,
-            app.hybrx.service.WeekRearrangementService rearrangements,
             CurrentUserProvider currentUserProvider, app.hybrx.service.AdaptedWeekService adaptedWeeks,
             CurrentAthlete athlete) {
         this.adaptedWeeks = adaptedWeeks;
         this.athlete = athlete;
         this.planned = planned;
         this.plans = plans;
-        this.users = users;
         this.events = events;
         this.programme = programme;
-        this.rearrangements = rearrangements;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -90,9 +84,6 @@ public class PlannedSessionController {
      *     {@code allenamento} o {@code nota}, i fogli delle caselle del suo pannello (06/10). E' il
      *     collegamento di una casella per chi non ha lo script, e il ritorno di un foglio respinto
      *     ({@link #refuse}). Un altro valore, o senza la seduta, non apre niente.
-     * @param abitudini presente (anche vuoto) quando la riga «Come organizzi la settimana» e' stata
-     *     toccata senza script: la pagina arriva con il foglio delle abitudini gia' aperto. Il valore
-     *     non si legge - decide solo se il foglio nasce aperto.
      * @param pagina la pagina di «Fuori da questa settimana», da zero, dieci righe l'una. Nullo e' la
      *     prima, salvo che si arrivi da una seduta che sta in un'altra: allora e' quella. Una pagina
      *     oltre la fine e' l'ultima ({@link Pages#within}).
@@ -110,7 +101,6 @@ public class PlannedSessionController {
             @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) UUID seduta,
             @RequestParam(required = false) String foglio,
-            @RequestParam(required = false) String abitudini,
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) String nuova,
             @RequestParam(required = false) String da,
@@ -138,15 +128,15 @@ public class PlannedSessionController {
         }
         /*
           IL FOGLIO CHE ARRIVA APERTO, uno al massimo: il server lo decide in un posto solo, e ogni
-          <dialog> della pagina lo confronta con il proprio id. Sono quello delle abitudini, che prima
-          si apriva solo con lo script (un <button> che senza script non faceva niente), e dal 09/10
-          «Nuova seduta», che stava su «Programma una settimana» (L7): ?nuova, o un invio respinto - la frase
-          sta dentro, e un errore in un foglio chiuso non lo legge nessuno.
+          <dialog> della pagina lo confronta con il proprio id: dal 09/10 «Nuova seduta», che stava su
+          «Programma una settimana» (L7): ?nuova, o un invio respinto - la frase sta dentro, e un errore
+          in un foglio chiuso non lo legge nessuno. Il foglio delle abitudini e' diventato la pagina
+          «Organizza» il 30/10 (WeekRulesController).
 
-          E NON INSIEME AL PANNELLO DI UNA SEDUTA: con ?seduta e ?abitudini nello stesso indirizzo
-          arrivavano aperti tutti e due, il foglio modale sopra al pannello chiesto (verifiche del
-          26/09). Vince la seduta, che e' la cosa per cui si arriva - e con ?foglio il foglio di una
-          sua casella (06/10), che ha lei per id: «quando-ID». Poi «Nuova seduta», poi le abitudini.
+          E NON INSIEME AL PANNELLO DI UNA SEDUTA: con due fogli nello stesso indirizzo arrivavano aperti
+          tutti e due, il foglio modale sopra al pannello chiesto (verifiche del 26/09). Vince la seduta,
+          che e' la cosa per cui si arriva - e con ?foglio il foglio di una sua casella (06/10), che ha lei
+          per id: «quando-ID». Poi «Nuova seduta», poi «Ripianifica».
         */
         Object open = model.getAttribute("openSession");
         boolean newSession = open == null && (nuova != null || model.containsAttribute("newSessionError"));
@@ -156,8 +146,7 @@ public class PlannedSessionController {
         model.addAttribute("openSheet", open != null && foglio != null && SESSION_SHEETS.contains(foglio)
                 ? foglio + "-" + open
                 : newSession ? "new-session"
-                : replan ? "replan"
-                : abitudini != null && open == null ? "week-habits" : null);
+                : replan ? "replan" : null);
         replanSheet(user.id(), settimana, locale, model);
         newSessionSheet(nuova, da, model);
         /*
@@ -173,7 +162,6 @@ public class PlannedSessionController {
           sta sulla pagina del programma, e questa riga e' il collegamento che ce la porta. Averlo in
           due posti vorrebbe dire due punti in cui si elimina un piano, e due modi di sbagliarsi.
         */
-        weekHabits(user.id(), model);
         model.addAttribute("plansInAgenda", programme.plans(user.id(),
                         org.springframework.context.i18n.LocaleContextHolder.getLocale()).stream()
                 .filter(plan -> plan.upcoming() > 0)
@@ -476,50 +464,6 @@ public class PlannedSessionController {
             }
         });
         return days;
-    }
-
-    /**
-     * Come l'atleta organizza la settimana: quello che ha scelto, e quello che lo storico dice.
-     *
-     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Il
-     * coach riorganizza la settimana con queste regole ({@code WeekRearranger}); qui l'atleta le
-     * vede e le cambia, e vede anche da dove vengono - «dal tuo storico» non è «l'hai scelto tu».
-     * I giorni in cui non si allena non sono più qui (29/10): stanno in «Stile di vita e orari», e il foglio ci porta.
-     */
-    private void weekHabits(java.util.UUID userId, Model model) {
-        java.util.Locale locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
-        UserService.WeekPreferences stated = users.getWeekPreferences(userId);
-        app.hybrx.service.WeekHabits.Learned learned = rearrangements.learned(userId);
-        String apart;
-        if (stated.separateRunAndGym() != null) {
-            apart = stated.separateRunAndGym() ? "statedApart" : "statedTogether";
-        } else if (learned.apart() != null) {
-            apart = learned.apart() ? "learnedApart" : "learnedTogether";
-        } else {
-            apart = "unknown";
-        }
-        model.addAttribute("habitsApart", apart);
-        model.addAttribute("habitsStated", stated.separateRunAndGym() == null ? ""
-                : stated.separateRunAndGym() ? "apart" : "together");
-        model.addAttribute("habitsOftenLabel", learned.oftenSkipped().stream().sorted()
-                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
-                .collect(java.util.stream.Collectors.joining(", ")));
-    }
-
-    /**
-     * Salva come l'atleta organizza la settimana.
-     *
-     * <p>Tutto quello che arriva è controllato qui: un valore sconosciuto per la separazione vale
-     * «non l'ho detto». È un'impostazione, non testo libero, e non arriva mai al modello come istruzione:
-     * il coach la legge come un fatto. I giorni in cui non si allena li sceglie negli orari dal 29/10.
-     */
-    @PostMapping("/planned/abitudini")
-    public String saveHabits(@RequestParam(required = false) String apart, RedirectAttributes redirect) {
-        Boolean separate = "apart".equals(apart) ? Boolean.TRUE
-                : "together".equals(apart) ? Boolean.FALSE : null;
-        users.updateWeekPreferences(currentUserProvider.get().id(), separate);
-        redirect.addFlashAttribute("successKey", "planned.habits.saved");
-        return "redirect:" + agendaWhereItWas();
     }
 
     /**

@@ -3270,7 +3270,7 @@ Segnalate da Luca il 29/10 durante una seduta vera («Metabolico», eseguita in 
 che fa male - e il coach risponde su una seduta come se non ne sapesse i numeri: è il genere di consiglio che fa smettere di
 fidarsi di tutti gli altri.
 
-## 49. L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan del 30/10 — *F1 e M1 fatte (30/10), il resto in lista*
+## 49. L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan del 30/10 — *F1, M1 e F3 fatte (30/10), il resto in lista*
 
 Luca, 30/10: *«Scansiona tutte le funzioni di adattività attualmente in app, esponimele, valuta eventuali conflitti, integrazioni,
 snellimenti, fusioni e miglioramenti attuabili, lato logiche, UX e UI»*, e poi *«Fai F1+M1. Il resto mettilo in da fare»*. Lo
@@ -3315,37 +3315,19 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   un altro giorno, o accettare la settimana più leggera). *Se non si fa:* chi non apre «Riorganizza» o gli orari non vede la
   ripresa, e un lungo saltato si riprende solo come km sparsi sui lenti.
 
-**In corso dal 30/10, sul ramo `organizza` (a metà, NON su main): F3 e le regole di Davide.** Il commit del ramo dice cosa c'è.
-Le risposte di Davide alle domande che aspettavano lui (30/10), che sono regole di allenamento:
+**Fatte il 30/10, sul ramo `organizza`: F3 e le regole di Davide** (`docs/DECISIONI.md` 2026-10-30 (13), V188).
 
-- *«Corse di fila: se utente non ha selezionato di non mettere due attività consecutive una settimana può reggerne 7.»*
-  Quindi «mai due attività uguali di fila» diventa una **preferenza**, default «si può». Sul ramo: colonna
-  `users.alike_days_apart` (V188), `WeekRearranger.Habits.alikeApart`; la regola fissa per le sedute spostate e il costo
-  `SAME_TWO_DAYS_RUNNING` valgono solo con «mai». **Luca dovrà sceglierlo in «Organizza»**, perché la sua settimana lo chiede.
-- *«Vigilia di gara sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o
-  diminuire intensità o annullarlo.»* Sul ramo: `Search.onTheEve`, si sposta o salta salvo che l'atleta la voglia lì.
-  **Diminuire l'intensità** (accorciarla al posto di toglierla) non c'è ancora.
-- *«Corsa, trail running, bicicletta, nuoto e palestra (se presenti esercizi di gambe nella scheda) pesano sulle gambe.»* Il
-  giorno dopo una gara niente che pesi sulle gambe: `Session.loadsTheLegs`, in `afterARace`.
-- *«M3 testa stanca per tutto il giorno dopo salvo diverse comunicazioni da utente o da check-up.»* Decide M3: la zona
-  stanca vale per tutto il giorno dopo, salvo che l'atleta o il check-up dicano altro. Da fare.
-
-Cosa resta sul ramo, in ordine:
-1. la prova `withoutTheChoiceAWeekHoldsSeven` (in `WeekRearrangerTest`): era scritta male, e togliendo la regola restava verde.
-   Va riscritta così: tre palestre lun-mar-mer, martedì non si può. Senza «mai» la palestra va a giovedì, accanto a
-   mercoledì; con «mai» no. Poi va vista fallire;
-2. la riga di V188 in `applied-migration-checksums.txt` (la stampa la prova);
-3. **F3, il gruppo «Organizza» nel cassetto**, sotto la Home, con:
-   - «Orari e disponibilità» → `/orari`, tolta da Account;
-   - «Regole della settimana» → una pagina nuova `/organizza`, con:
-     - corsa e palestra, a tocchi (Lo dice il tuo storico / Sempre in giorni diversi / Anche nello stesso giorno), presa dal
-       foglio «Come organizzi» di `/planned`, che diventa un collegamento;
-     - «Due attività uguali di fila: Si può / Mai»;
-     - le regole fisse in sola lettura: la vigilia, il giorno dopo la gara, due giorni duri di fila;
-     - le abitudini imparate, con il collegamento a «Osservazioni AI».
-   Le prove da spostare: `TheWeekCarriesItsCommandsTest`, `TheSheetArrivesOpenWhereItWasAskedTest`, `TheWholePageRendersTest`,
-   `TheAgendaRowsTest`, `AgendaPages`, `ANewSessionComesBackWhereItWasWrittenTest`. Mock a 360 e 390 prima di main;
-4. i documenti: DECISIONI, SPECIFICA, OPERAZIONI (V188), questa voce.
+- ~~**F3 - «Organizza».**~~ *Fatta*: il gruppo nel cassetto con gli orari e «Regole della settimana» (`/organizza`): corsa e
+  palestra, «Due attività uguali di fila: Si può / Mai» (default «si può», Davide: «una settimana può reggerne 7»), le regole
+  fisse scritte, le abitudini imparate. Il foglio «Come organizzi» del calendario porta lì.
+- ~~**Le regole di Davide nel motore.**~~ *Fatte*: la vigilia di una gara niente della sua disciplina; il giorno dopo niente che
+  pesi sulle gambe (corsa, trail, bici, nuoto, Hyrox, OCR, CrossFit, palestra con le gambe). E il coach in chat legge i giorni
+  prima e dopo, nel dettaglio, e dice il collegamento.
+- **La vigilia: diminuire l'intensità, in lista.** Davide: *«consigliare di spostarlo o diminuire intensità o annullarlo»*. Oggi
+  si sposta o salta; accorciarla o farla più leggera va deciso con Davide (quanto, per quali sedute). *Se non si fa:* una corsa
+  facile della vigilia si perde invece di diventare una sgambata.
+- **M3 ha la sua risposta, e resta da fare.** Davide: *«testa stanca per tutto il giorno dopo salvo diverse comunicazioni da
+  utente o da check-up»*. La zona stanca vale tutto il giorno dopo, salvo che l'atleta o il check-up dicano altro.
 
 **In lista.**
 
@@ -3407,7 +3389,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
-| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 il piano negli orari, F3 «Organizza», F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Luca per F3; Davide per M3 | F1 e M1 fatte (30/10), il resto in lista |
+| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 il piano negli orari, F3 «Organizza» (fatta), F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), il resto in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

@@ -410,6 +410,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (10) — La corsa di un piano saltata si riprende sui lenti, una volta sola
 - 2026-10-30 (11) — Un piano non scrive sopra la palestra delle schede, e una scheda non va sopra la corsa: un giorno, una seduta
 - 2026-10-30 (12) — Gli orari a un tocco: i giorni con la spunta, le ore intere, sei momenti con «Indifferente», nessun foglio
+- 2026-10-30 (13) — «Organizza»: le regole della settimana in una pagina, e le regole di Davide su gare, gambe e attività uguali
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39175,3 +39176,47 @@ collegamento); se pesa, un passo dopo è scambiare solo la carta.
 Prove viste rosse togliendo ogni regola: `ADayIsSetInOneTapTest` (la spunta tolta, la spunta senza ore, le mezz'ore),
 `TheWeekIsSevenDaysTest.anyTime` e `theHours`; `TheLifestylePageRendersTest` rende la pagina nuova. Guardata nell'app locale
 a 360 e 390 con il dito: ogni tocco salva, «Indifferente» spegne gli altri e viceversa, la spunta tolta fa il riposo.
+
+## 2026-10-30 (13) — «Organizza»: le regole della settimana in una pagina, e le regole di Davide su gare, gambe e attività uguali
+
+**Cosa non andava.** Luca, con il cassetto aperto: *«Nel menu laterale non è ancora presente la voce "organizza" con le voci
+per gestire organizzazione settimanale, preferenze nei piani e negli stili di allenamento ecc, fallo»*. Le regole con cui si
+riorganizza la settimana stavano in tre posti: un foglio del calendario («Come organizzi», solo corsa e palestra), gli orari
+dentro «Account», e il codice, dove le regole fisse non le diceva nessuna pagina (lo scan dell'adattività, F3 in DA-FARE §49).
+E le domande che aspettavano Davide hanno avuto risposta, come regole di allenamento:
+
+- *«Corse di fila: se utente non ha selezionato di non mettere due attività consecutive una settimana può reggerne 7»*;
+- *«Vigilia di gara sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o
+  diminuire intensità o annullarlo»*;
+- *«Corsa trail running bicicletta nuoto e palestra (se presenti esercizi di gambe nella scheda) pesano sulle gambe»*, e poi
+  *«Hyrox OCR CrossFit pesano sulle gambe»*;
+- *«M3 testa stanca per tutto il giorno dopo salvo diverse comunicazioni da utente o da check-up»*.
+
+**Cosa fa adesso.**
+
+- **Il gruppo «Organizza»** nel cassetto, sotto la Home: «Stile di vita e orari» (tolto da «Account») e «Regole della
+  settimana», una pagina nuova (`WeekRulesController`, `/organizza`). Le scelte sono caselle a un tocco come quelle degli
+  orari, con lo stesso stile e lo stesso salvataggio (`data-avail-autosave`); il modulo manda sempre tutte e due. Il foglio del
+  calendario è diventato un collegamento alla pagina; il suo indirizzo (`POST /planned/abitudini`) resta per una pagina aperta
+  prima del rilascio, salva solo corsa e palestra e non tocca l'altra scelta.
+- **«Due attività uguali di fila: Si può / Mai»**, colonna `users.alike_days_apart` (V188), default «si può».
+  `WeekRearranger.Habits.alikeApart`: la regola fissa per le sedute che il riorganizzatore sposta e il costo
+  `SAME_TWO_DAYS_RUNNING` sulle coppie del piano (2026-10-30 (7)) valgono solo con «Mai». Luca aveva detto «mai»: lo sceglie lui
+  in «Organizza», perché una migrazione non scrive le scelte di un atleta.
+- **La vigilia di una gara**, per tutti: niente della disciplina della gara, nemmeno quello che il programma aveva messo lì; si
+  sposta o salta, salvo che l'atleta lo chieda in quel giorno (`Search.onTheEve`).
+- **Il giorno dopo una gara**, per tutti: niente che pesi sulle gambe (`Session.loadsTheLegs`: corsa, trail, bici, nuoto, Hyrox,
+  OCR, CrossFit, e la palestra con gambe pesanti o di cui non si sa). Prima era solo lo sport della gara.
+- **Il coach in chat legge i giorni attorno** e dice il collegamento (Luca: *«coach deve sempre analizzare con cognizione di
+  causa gli allenamenti dei giorni passati e futuri, entrare nel dettaglio e creare correlazioni logiche»*): un'istruzione nel
+  prompt, `docs/prodotto/MODELLO.md` §5.
+
+**Cosa non si fa, e perché.** *Diminuire l'intensità* della seduta della vigilia, al posto di spostarla o toglierla: il motore
+sa accorciare solo un lento spostato prima di un giorno duro, e una regola nuova di accorciamento va decisa con Davide (quanto, e
+per quali sedute). Resta in DA-FARE §49, come M3, che ha la sua risposta e non è ancora fatta.
+
+Prove viste rosse togliendo ogni regola: `WeekRearrangerTest.notTheEveOfARace`, `notTheDayAfterARace` (con Hyrox, OCR e
+CrossFit, anche con una scheda senza gambe pesanti), `withoutTheChoiceAWeekHoldsSeven` (la prima versione restava verde senza la
+regola, ed è stata riscritta); `TheWeekRulesAreSavedInOneTapTest`, `CoachPromptTest.theCoachReadsTheDaysAround`.
+`TheWholePageRendersTest.theWeekRulesAreOnThePage` rende la pagina, `TheDrawerHasTheMockGroupsTest` il gruppo. Guardata
+nell'app locale a 360 e 390 con il dito: il tocco su «Mai» salva e torna acceso, nessuno scorrimento orizzontale.

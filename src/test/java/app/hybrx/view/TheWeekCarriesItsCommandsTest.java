@@ -27,7 +27,7 @@ class TheWeekCarriesItsCommandsTest {
                 .contains("Tocca e sposta l");
         String commands = TemplatePages.element(week, "class=\"agenda-commands\"");
         assertThat(commands).contains("class=\"btn btn-primary agenda-new\"").contains("data-sheet-open=\"new-session\"")
-                .contains(">Programma una seduta<").contains("data-sheet-open=\"week-habits\"").contains(">Come organizzi<")
+                .contains(">Programma una seduta<").contains("href=\"/organizza\"").contains(">Come organizzi<")
                 .contains("href=\"/sessions\"").contains(">Storico<");
         assertThat(week.indexOf("agenda-commands")).as("sotto i giorni").isGreaterThan(week.indexOf("agenda-week"));
         assertThat(page).doesNotContain("class=\"card agenda-links\"");

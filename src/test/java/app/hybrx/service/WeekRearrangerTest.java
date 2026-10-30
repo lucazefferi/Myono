@@ -381,9 +381,11 @@ class WeekRearrangerTest {
         assertThat(plan.changes()).as("la corsa lascia il lunedì").anyMatch(c -> c.session().equals(runMon)
                 && (c.op() == Op.DROP || (c.op() == Op.MOVE && !MON.equals(c.to()))));
         // Davide, 30/10: «corsa, trail running, bicicletta, nuoto e palestra (se presenti esercizi di gambe nella scheda)
-        // pesano sulle gambe».
+        // pesano sulle gambe», e poi «Hyrox, OCR, CrossFit pesano sulle gambe» - anche con una scheda senza gambe pesanti.
         for (Session legs : List.of(open(SportType.SWIMMING, null, MON, null), open(SportType.CYCLING, null, MON, null),
-                open(SportType.TRAIL, null, MON, "8"), gym(MON, true), gym(MON, null))) {
+                open(SportType.TRAIL, null, MON, "8"), gym(MON, true), gym(MON, null),
+                new Session(UUID.randomUUID(), SportType.HYROX, SessionKind.METCON, MON, null, true, false),
+                open(SportType.OCR, null, MON, null), open(SportType.CROSSFIT, null, MON, null))) {
             assertThat(WeekRearranger.rearrange(List.of(legs), List.of(), Habits.none(), afterTheRace).changes())
                     .as("%s %s pesa sulle gambe, e lascia il lunedì", legs.sport(), legs.heavyLegs())
                     .anyMatch(c -> c.session().equals(legs));

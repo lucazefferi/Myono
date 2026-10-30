@@ -1620,8 +1620,10 @@ informativo senza vendor lock-in.
 > tocca; gli orari non cambiano. Nell'anteprima e sotto gli orari «riposo» si legge solo sui giorni in cui non ci si allena. `docs/DECISIONI.md`, 2026-10-30 (1).
 > **[v4.309] (2026-10-30)** **Mai due attività uguali di fila, e niente corsa il giorno dopo una gara di corsa** (Luca). Quando
 > «Riorganizza», gli orari o il coach spostano una seduta, non la mettono accanto a una della stessa attività (due corse, due
-> palestre, lo stesso sport) né accanto a una gara del suo sport; e il giorno dopo una gara, anche quella della domenica prima,
-> niente del suo sport (una gara senza sport vale come una di corsa), nemmeno la seduta che il programma aveva messo lì. Quello che l'atleta chiede in un giorno ci va lo
+> palestre, lo stesso sport) *(dal [v4.315] solo per chi sceglie «Mai» in «Organizza»; la vigilia e il giorno dopo una gara
+> valgono per tutti)*; e il giorno dopo una gara, anche quella della domenica prima,
+> niente del suo sport (una gara senza sport vale come una di corsa) *(dal [v4.315] niente che pesi sulle gambe)*, nemmeno la
+> seduta che il programma aveva messo lì. Quello che l'atleta chiede in un giorno ci va lo
 > stesso. **E sul piano**: due attività uguali in giorni consecutivi che il piano ha scritto così si separano dove c'è un
 > giorno libero (sotto gli orari, in «Riorganizza», al mattino, nel coach); dove non c'è restano vicine, e nessuna seduta salta
 > per questo. Toccare nell'anteprima un giorno senza cambiamenti non fa più niente: prima ricaricava la pagina e chiudeva il foglio.
@@ -2380,6 +2382,15 @@ informativo senza vendor lock-in.
 > la disciplina preferita in una tendina. Ogni tocco salva e si resta sul giorno; senza spunta il giorno è di riposo. Le righe
 > sotto restano spente finché quella sopra non ha una scelta. In cima una frase sola dice come si usa.
 > `docs/DECISIONI.md`, 2026-10-30 (12).
+> **[v4.315] (2026-10-30)** **«Organizza»**, un gruppo del cassetto sotto la Home, con «Stile di vita e orari» (era in
+> «Account») e «Regole della settimana», una pagina nuova (`/organizza`). Lì, a un tocco come gli orari, corsa e palestra (era
+> il foglio «Come organizzi» del calendario, che ora porta qui) e **«Due attività uguali di fila: Si può / Mai»**: il default è
+> «Si può» (Davide: «una settimana può reggerne 7»), e solo con «Mai» la riorganizzazione separa due corse o due palestre di
+> fila. Sotto, le regole che valgono per tutti: **la vigilia di una gara niente della sua disciplina** (si sposta o salta, salvo
+> che l'atleta la voglia lì), **il giorno dopo una gara niente che pesi sulle gambe** - corsa, trail, bici, nuoto, Hyrox, OCR,
+> CrossFit e la palestra con esercizi di gambe -, mai due giorni duri di fila. E il coach in chat, prima di giudicare o
+> consigliare una seduta, legge i giorni prima e quelli dopo nel dettaglio e dice il collegamento che trova.
+> `docs/DECISIONI.md`, 2026-10-30 (13).
 > **[v4.310] (2026-10-30)** **Bilirubina diretta, indiretta e totale sono tre esami**, ognuno con la sua curva, anche
 > scritti «bilirubinemia» o «coniugata» / «non coniugata»; prima finivano tutte e tre sulla totale. I valori già caricati si
 > rimettono a posto da soli all'aggiornamento. E la lettura non mette più un esame su una voce che lo esclude («Vitamina K»

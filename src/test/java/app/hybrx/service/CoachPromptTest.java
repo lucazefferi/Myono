@@ -435,4 +435,15 @@ class CoachPromptTest {
                 .doesNotContain("ask which period to look at")
                 .doesNotContain("for \"when I started\", the day in FIRST WORKOUT ON");
     }
+
+    @Test
+    @DisplayName("il coach legge i giorni prima e dopo una seduta, entra nel dettaglio e dice il collegamento")
+    void theCoachReadsTheDaysAround() {
+        // Luca, 30/10: «coach deve sempre analizzare con cognizione di causa gli allenamenti dei giorni passati e futuri,
+        // entrare nel dettaglio e creare correlazioni logiche». E le discipline che pesano sulle gambe sono quelle di Davide.
+        assertThat(prompt.rules()).contains("READ THE DAYS AROUND IT")
+                .contains("in the days before").contains("in the days after")
+                .contains("Hyrox, OCR, CrossFit")
+                .contains("Say the link you found");
+    }
 }

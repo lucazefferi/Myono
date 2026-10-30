@@ -431,6 +431,16 @@ il vero** e cosa la annacqua (il riscaldamento e il defaticamento); **la parte d
 ripetuta o l'intervallo e il picco, il battito, i recuperi). I passi li cita come li mostrano lo screen o i giri, non li
 calcola. Se lo strumento rifiuta, dice in una frase cosa non si è letto. `docs/DECISIONI.md` 2026-10-17 (1).
 
+**Legge i giorni attorno, e dice il collegamento** (30/10, `CoachPrompt`, «READ THE DAYS AROUND IT»). Luca: *«coach deve
+sempre analizzare con cognizione di causa gli allenamenti dei giorni passati e futuri, entrare nel dettaglio e creare
+correlazioni logiche»*. Prima di giudicare o consigliare una seduta - quella di oggi, una da spostare, una settimana da fare -
+il coach legge cosa è stato fatto nei giorni prima e cosa è in programma in quelli dopo, con il dettaglio (gli esercizi della
+scheda, i km, il passo, il cuore), e dice il legame che trova: corsa, trail, bici, nuoto, Hyrox, OCR, CrossFit e una scheda con
+le gambe pesano sulle gambe del giorno dopo; una gara domani vuol dire niente della sua disciplina oggi. Mai una prudenza
+generica che andrebbe bene per qualunque settimana, e se un giorno non si legge lo dice. È un'istruzione e non un controllo: le
+stesse regole, per la settimana che si riorganizza, le applica Java (`WeekRearranger`), che non dipende da come risponde il
+modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
+
 ## 6. Dati: il modello non inventa
 
 - **Ogni numero viene dai dati.** Un numero, una metrica o un confronto che il modello scrive deve

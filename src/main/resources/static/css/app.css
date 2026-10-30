@@ -17829,6 +17829,13 @@ h2.home-heading {
 .availability .avail-input:focus-visible + .avail-chip { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .availability .avail-step.is-off { opacity: .35; filter: grayscale(1); }
 .availability .avail-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--mut); }
+/* «Organizza» (30/10): le caselle degli orari, tre in fila per corsa e palestra; le regole fisse in un elenco. */
+.availability .organize-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.availability .organize-three .avail-chip { padding: 8px; text-align: center; }
+.availability .organize-rules { margin: 8px 0 0; padding-left: 16px; font-size: 14.5px; line-height: 1.5; }
+.availability .organize-rules li + li { margin-top: 8px; }
+.availability .organize-go { display: block; margin-top: 16px; text-align: center; }
+.availability .organize-save { width: 100%; margin-top: 24px; }
 .availability .avail-panel select { width: 100%; }
 .availability .avail-save { width: 100%; margin-top: 16px; }
 @media (scripting: enabled) {

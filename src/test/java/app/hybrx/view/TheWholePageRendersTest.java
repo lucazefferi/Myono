@@ -120,45 +120,31 @@ class TheWholePageRendersTest {
     }
 
     /**
-     * Come l'atleta organizza la settimana: la riga dice da dove viene la regola, e il foglio nasce
-     * con le scelte già fatte. Dal 26/09 la riga è corta («dal tuo storico», fuori dal foglio) e le
-     * tre frasi intere stanno in cima al foglio: la prova le chiede tutte e due, ognuna al suo posto.
+     * Come l'atleta organizza la settimana, dal 30/10 nella pagina «Organizza» (era un foglio del calendario): la riga dice da
+     * dove viene la regola, e le caselle nascono con le scelte già fatte - una scelta che la pagina non mostra spuntata è una
+     * scelta che il prossimo tocco cancella, perché il modulo le manda tutte e due.
      *
-     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Reso
-     * davvero, perché è un foglio che si apre sulla pagina più fragile dell'applicazione (vedi sopra)
-     * e perché una scelta che il foglio non mostra spuntata è una scelta che il prossimo salvataggio
-     * cancella.
+     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>, e poi <i>«Nel menu laterale
+     * non è ancora presente la voce "organizza"»</i>.
      */
     @Test
-    @DisplayName("le regole della settimana si leggono sulla pagina, e il foglio nasce con le scelte fatte")
+    @DisplayName("le regole della settimana si leggono in «Organizza», e le caselle nascono con le scelte fatte")
     void theWeekRulesAreOnThePage() {
-        String main = render(context -> {
-            context.setVariable("agendaWeek", settimana());
-            context.setVariable("agendaWeekOffset", 0);
-            context.setVariable("agendaWeekFirst", -1);
-            context.setVariable("agendaWeekLast", 12);
-            context.setVariable("agendaWeekRange", "5 - 11 ottobre");
-            context.setVariable("agendaHasRecorded", false);
-            context.setVariable("today", OGGI);
-            context.setVariable("monthOffset", 0);
-            context.setVariable("month", mese());
-            context.setVariable("sports", SportType.plannable());
-            context.setVariable("plans", List.of());
-            context.setVariable("planned", List.of());
-            context.setVariable("plansInAgenda", 0L);
+        String main = render("user/organize", context -> {
             context.setVariable("habitsApart", "learnedApart");
             context.setVariable("habitsStated", "");
+            context.setVariable("alikeApart", true);
             context.setVariable("habitsOftenLabel", "mercoledì");
         });
 
         assertThat(main.trim()).endsWith("</main>");
-        int sheet = main.indexOf("id=\"week-habits\"");
-        String foglio = main.substring(sheet, main.indexOf("</dialog>", sheet));
-        assertThat(foglio).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
-                .contains("Salti spesso di mercoledì");
-        assertThat(foglio).as("i giorni senza allenamento si scelgono negli orari, una cosa sola dal 29/10")
-                .contains("href=\"/orari\"").contains("Non mi alleno questo giorno")
-                .doesNotContain("name=\"never\"");
+        assertThat(main).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
+                .contains("Salti spesso di mercoledì").contains("href=\"/orari\"").contains("href=\"/memory\"")
+                .contains("data-avail-autosave").contains("La vigilia di una gara");
+        assertThat(main).containsPattern("<input[^>]*id=\"apart-unset\"[^>]*checked")
+                .containsPattern("<input[^>]*id=\"alike-mai\"[^>]*checked")
+                .doesNotContainPattern("<input[^>]*id=\"alike-si\"[^>]*checked")
+                .doesNotContainPattern("<input[^>]*id=\"apart-apart\"[^>]*checked");
     }
 
     /**

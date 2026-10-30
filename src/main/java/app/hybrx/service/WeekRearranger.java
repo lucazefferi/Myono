@@ -110,6 +110,10 @@ public final class WeekRearranger {
      */
     static final double SAME_TWO_DAYS_RUNNING = 1.45;
 
+    /** Gli sport che pesano sulle gambe sempre, per il giorno dopo una gara (Davide, 30/10). La palestra dipende dalla scheda. */
+    private static final Set<SportType> LEGS_SPORTS = EnumSet.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
+            SportType.SWIMMING, SportType.HYROX, SportType.OCR, SportType.CROSSFIT);
+
     private WeekRearranger() {
     }
 
@@ -236,12 +240,12 @@ public final class WeekRearranger {
 
         /**
          * Se pesa sulle gambe di chi ha appena fatto una gara (30/10). Davide: «corsa, trail running, bicicletta, nuoto e
-         * palestra (se presenti esercizi di gambe nella scheda) pesano sulle gambe». La palestra come per il giorno prima delle
-         * ripetute: una scheda letta senza gambe pesanti no, una che le ha o di cui non si sa sì.
+         * palestra (se presenti esercizi di gambe nella scheda) pesano sulle gambe», e poi «Hyrox, OCR, CrossFit pesano sulle
+         * gambe». La palestra come per il giorno prima delle ripetute: una scheda letta senza gambe pesanti no, una che le ha o
+         * di cui non si sa sì; Hyrox, OCR e CrossFit sempre, anche con una scheda senza gambe pesanti (le stazioni corrono).
          */
         boolean loadsTheLegs() {
-            return sport == SportType.RUNNING || sport == SportType.TRAIL || sport == SportType.CYCLING
-                    || sport == SportType.SWIMMING || tiresTheLegs();
+            return LEGS_SPORTS.contains(sport) || tiresTheLegs();
         }
 
         Weight weight() {

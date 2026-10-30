@@ -243,8 +243,7 @@ class TheAgendaRowsTest {
         String empty = AgendaPages.planned(model -> { });
         String commands = AgendaPages.element(empty, "class=\"agenda-commands\"");
         assertThat(commands).contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")
-                .contains("Programma una seduta").contains("data-sheet-open=\"week-habits\"")
-                .containsPattern("href=\"/planned\\?abitudini=[^\"#]*\"");
+                .contains("Programma una seduta").contains("href=\"/organizza\"");
         assertThat(empty).doesNotContain("Non hai ancora niente in programma");
     }
 
