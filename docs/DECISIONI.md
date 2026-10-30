@@ -406,6 +406,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
 - 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
 - 2026-10-30 (7) — Mai due attività uguali di fila, anche quelle del piano dove c'è un giorno libero, e niente dello sport di una gara il giorno dopo
+- 2026-10-30 (11) — Un piano non scrive sopra la palestra delle schede, e una scheda non va sopra la corsa: un giorno, una seduta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39040,3 +39041,37 @@ Le prove su quel file guardavano solo Java, senza la scelta del modello: era la 
 Prove viste rosse prima della correzione: i nomi dei referti di Luca nel file dei nomi, la prova sulla scelta del modello
 (rossa anche togliendo solo `excludes`), e `TheLabResultsIT.theThreeBilirubinsAreSeparated`, eseguita su PostgreSQL nel
 container e rossa togliendo la prima istruzione della V186.
+
+## 2026-10-30 (11) — Un piano non scrive sopra la palestra delle schede, e una scheda non va sopra la corsa: un giorno, una seduta
+
+Luca, 30/10, con il calendario di novembre che aveva corsa e palestra insieme il 10 e il 12: *«Ho creato due piani di
+allenamento separati, uno per corsa e uno per palestra. [...] lui sa specificatamente che non voglio [...] più allenamenti
+nello stesso giorno, eppure me li ha organizzati con corsa e palestra negli stessi giorni. [...] Quando io creo un nuovo piano
+di allenamento per un'altra disciplina [...] deve sincronizzarli e metterli in armonia tra loro, basandosi sui giorni che do di
+disponibilità, fissi, [...] e sulle indicazioni che io ho dato»*.
+
+**La causa.** La palestra non era un piano: erano le schede della creazione guidata messe in calendario («Mettile in
+calendario», `PlannedSessionService.planGymCards`), righe senza `macro_cycle_id` - per questo nella pagina dei piani c'era solo
+«Corsa». Il piano di corsa, scritto dopo, saltava solo i giorni con una seduta di **un altro piano** (`PlanCalendar.takenByOthers`
+filtrava `macro_cycle_id IS NOT NULL`): la palestra per lui non c'era, e il martedì e il giovedì della sua settimana erano
+quelli della palestra. Nell'altro verso, una scheda messa in calendario saltava solo un giorno che aveva già **una palestra**, e
+sarebbe finita sopra una corsa. I piani di schede (`ScheduleWeeks`) contavano già ogni seduta, scritta a mano compresa: erano
+due regole per la stessa cosa.
+
+**Ora.** Un piano del generatore non scrive su un giorno che ha già una seduta da fare che non è sua: di un altro piano, scritta
+a mano o di una scheda; la settimana si mette negli altri giorni, quelli liberi fra i giorni fissi del piano (`PlanWriter`
+blocca il giorno e sceglie fra gli altri). Una scheda messa in calendario salta un giorno che ha già una seduta da fare, di
+qualunque sport: saltata, non spostata, perché il giorno l'ha scelto l'atleta, come nei piani di schede. Così l'ordine in cui
+si creano non conta: chi arriva dopo si mette intorno a quello che c'è.
+
+**Le settimane già scritte non si riscrivono da sole.** Il 10 e il 12 novembre di Luca restano doppi finché il piano «Corsa»
+non si riscrive - «Modifica il piano» e salva, che riscrive da oggi intorno alla palestra - o finché «Riorganizza la settimana»
+non sposta la corsa: con corsa e palestra separate, il riorganizzatore non le lascia nello stesso giorno. Cambiare da qui le
+sedute di un atleta senza che lo chieda non si fa.
+
+**Cosa resta fuori, apposta.** «Anche nello stesso giorno», scelto nel foglio «Come organizzi», non apre più un giorno a due
+piani: i generatori non mettono mai due sedute nello stesso giorno, e quando serve lo fa il riorganizzatore, che quella scelta
+la legge. I giorni dei piani sono ancora quelli dati al piano, non quelli degli orari (`docs/lavoro/DA-FARE.md` §49, F2).
+
+Prove viste rosse col codice di prima: `TheProgrammeLandsOnTheCalendarTest.theGymWithoutAPlanTakesItsDay` e
+`AGymCardDoesNotLandOnARunTest`.

@@ -2360,6 +2360,10 @@ informativo senza vendor lock-in.
 > vanno al coach, e se ne vanno con la voce, il consenso e l'account (`docs/DECISIONI.md`, 2026-10-26 (4)).
 > **[v4.289] (2026-10-26)** **La curva di un esame è nel colore di dettaglio** della tavolozza, e la fascia del
 > riferimento resta nell'accento (`docs/DECISIONI.md`, 2026-10-26 (6)).
+> **[v4.313] (2026-10-30)** **Un giorno, una seduta, fra piani e schede**: un piano nuovo non mette sedute nei giorni che
+> hanno già una seduta da fare, anche senza un piano (le schede della creazione guidata messe in calendario, una seduta scritta a
+> mano), e una scheda messa in calendario salta un giorno che ha già una seduta di qualunque sport. Prima contavano solo i giorni
+> di un altro piano, e la corsa finiva sopra la palestra. `docs/DECISIONI.md`, 2026-10-30 (11).
 > **[v4.310] (2026-10-30)** **Bilirubina diretta, indiretta e totale sono tre esami**, ognuno con la sua curva, anche
 > scritti «bilirubinemia» o «coniugata» / «non coniugata»; prima finivano tutte e tre sulla totale. I valori già caricati si
 > rimettono a posto da soli all'aggiornamento. E la lettura non mette più un esame su una voce che lo esclude («Vitamina K»

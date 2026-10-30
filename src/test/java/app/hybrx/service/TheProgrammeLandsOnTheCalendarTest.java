@@ -140,6 +140,31 @@ class TheProgrammeLandsOnTheCalendarTest {
      * dice il falso.
      */
     @Test
+    @DisplayName("la palestra messa in calendario senza un piano occupa il suo giorno: la corsa non ci va sopra")
+    void theGymWithoutAPlanTakesItsDay() {
+        // Luca, 30/10: «Ho creato due piani di allenamento separati, uno per corsa e uno per palestra [...] eppure me li ha
+        // organizzati con corsa e palestra negli stessi giorni». Le schede della creazione guidata vanno in calendario senza
+        // un piano (planGymCards), e il piano di corsa saltava solo i giorni di un altro piano: martedì e giovedì doppi.
+        open();
+        List<PlannedSession> gyms = new ArrayList<>();
+        for (LocalDate day = TODAY.plusDays(1); day.isBefore(TODAY.plusWeeks(12)); day = day.plusDays(1)) {
+            if (day.getDayOfWeek() == java.time.DayOfWeek.TUESDAY || day.getDayOfWeek() == java.time.DayOfWeek.THURSDAY) {
+                PlannedSession gym = new PlannedSession(ATHLETE);
+                gym.describe(app.hybrx.model.SportType.STRENGTH, day, null, null, (short) 60, UUID.randomUUID(), null);
+                gyms.add(gym);
+            }
+        }
+        when(agenda.between(any(), any(), any())).thenReturn(gyms);
+
+        service().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        java.util.Set<LocalDate> gymDays = gyms.stream().map(PlannedSession::getPlannedOn)
+                .collect(java.util.stream.Collectors.toSet());
+        assertThat(written()).as("nessuna seduta del piano sul giorno della palestra")
+                .noneMatch(one -> gymDays.contains(one.getPlannedOn()));
+    }
+
+    @Test
     @DisplayName("la gara non diventa una seduta: sul calendario c'è già")
     void theRaceIsNotWrittenTwice() {
         MacroCycle cycle = open();

@@ -284,7 +284,8 @@ ce l'ha. Le sedute fatte e quelle passate restano sempre.
 settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
 e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
 scritte (`macro_cycle_id`): riscrivere sostituisce. Un piano nuovo non scrive sui giorni che hanno già una
-seduta da fare di un altro piano. Una regola nuova di allenamento è una costante in `PlanWriter` con il
+seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
+(30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150) non ha generatore: le sue righe le scrive
