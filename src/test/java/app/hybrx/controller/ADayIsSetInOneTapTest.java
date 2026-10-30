@@ -44,7 +44,7 @@ class ADayIsSetInOneTapTest {
         when(athlete.now().today()).thenReturn(TODAY);
         when(weeks.saveDay(eq(athleteId), eq(TODAY), any(), any())).thenReturn(true);
         controller = new LifestyleController(weeks, mock(app.hybrx.service.AthleteEventService.class), users, athlete,
-                mock(org.springframework.context.MessageSource.class), mock(app.hybrx.service.AdaptedWeekService.class));
+                mock(app.hybrx.service.AdaptedWeekService.class));
     }
 
     private DayAvailability saved() {
