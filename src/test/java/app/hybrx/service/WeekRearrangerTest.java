@@ -293,4 +293,72 @@ class WeekRearrangerTest {
         assertThat(asked.changes()).as("«mettila domenica» con la gara domenica: non ci va")
                 .noneMatch(c -> c.op() == Op.MOVE && SUN.equals(c.to()));
     }
+
+    @Test
+    @DisplayName("mai due attività uguali di fila messe da qui: la palestra spostata non finisce accanto a un'altra palestra")
+    void neverTwoAlikeInARow() {
+        // Luca, 30/10: «Mai mettere due attività consecutive se non lo specifico io». L'anteprima metteva la palestra di
+        // martedì sulla domenica, dietro a quella di sabato.
+        Session gymMon = open(SportType.STRENGTH, SessionKind.STRENGTH, MON, null);
+        Session gymTue2 = open(SportType.STRENGTH, SessionKind.STRENGTH, TUE, null);
+        Session gymSat2 = open(SportType.STRENGTH, SessionKind.STRENGTH, SAT, null);
+        List<Session> week = List.of(gymMon, gymTue2, gymSat2);
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(TUE, WED, THU), null, null));
+        assertThat(plan.changes()).anyMatch(c -> c.session().equals(gymTue2));
+        Map<LocalDate, List<Session>> placed = after(week, plan);
+        for (LocalDate day = MON; day.isBefore(SUN); day = day.plusDays(1)) {
+            assertThat(placed.getOrDefault(day, List.of()).stream().anyMatch(Session::isGym)
+                    && placed.getOrDefault(day.plusDays(1), List.of()).stream().anyMatch(Session::isGym))
+                    .as("due palestre di fila, %s e il giorno dopo", day).isFalse();
+        }
+
+        Plan asked = WeekRearranger.rearrange(week, List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(TUE, WED, THU), gymTue2.id(), SUN));
+        assertThat(asked.changes()).as("chiesta domenica dall'atleta: ci va")
+                .anyMatch(c -> c.session().equals(gymTue2) && c.op() == Op.MOVE && SUN.equals(c.to()));
+    }
+
+    @Test
+    @DisplayName("una seduta che resta nel suo giorno non è messa da qui, ma un'altra uguale non le arriva accanto")
+    void theOneThatStaysIsNotJoined() {
+        Session runThu = open(SportType.RUNNING, SessionKind.EASY_RUN, THU, "6");
+        Session runFri = open(SportType.RUNNING, SessionKind.EASY_RUN, FRI, "8");
+        Session runSat = open(SportType.RUNNING, SessionKind.EASY_RUN, SAT, "5");
+
+        Plan plan = WeekRearranger.rearrange(List.of(runThu, runFri, runSat), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(SAT, SUN), null, null));
+        assertThat(plan.changes()).as("giovedì e venerdì erano già di fila, e restano")
+                .noneMatch(c -> c.session().equals(runThu) || c.session().equals(runFri));
+        assertThat(plan.changes()).as("il sabato non va su mercoledì, accanto al giovedì, né su venerdì")
+                .filteredOn(c -> c.session().equals(runSat) && c.op() == Op.MOVE)
+                .isNotEmpty().allSatisfy(c -> assertThat(c.to()).isNotIn(WED, FRI));
+    }
+
+    @Test
+    @DisplayName("il giorno dopo una gara di corsa niente corsa, nemmeno quella che il programma aveva messo lì; la palestra sì")
+    void notTheDayAfterARace() {
+        // Luca, 30/10, con la gara della domenica prima e la corsa del lunedì: «Faccio una gara di corsa, avrò già le gambe
+        // rotte».
+        LocalDate sundayBefore = MON.minusDays(1);
+        Session runMon = open(SportType.RUNNING, SessionKind.EASY_RUN, MON, "8");
+        Session gymMon = open(SportType.STRENGTH, SessionKind.STRENGTH, MON, null);
+        Ask afterTheRace = new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(sundayBefore, SportType.RUNNING));
+
+        Plan plan = WeekRearranger.rearrange(List.of(runMon), List.of(), Habits.none(), afterTheRace);
+        assertThat(plan.changes()).as("la corsa lascia il lunedì").anyMatch(c -> c.session().equals(runMon)
+                && (c.op() == Op.DROP || (c.op() == Op.MOVE && !MON.equals(c.to()))));
+        assertThat(WeekRearranger.rearrange(List.of(gymMon), List.of(), Habits.none(), afterTheRace).changes())
+                .as("la palestra non è dello sport della gara, e resta").isEmpty();
+
+        Plan asked = WeekRearranger.rearrange(List.of(runMon), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), Map.of(runMon.id(), MON), Map.of(), Map.of(sundayBefore, SportType.RUNNING)));
+        assertThat(asked.changes()).as("«la corsa lunedì la voglio»: resta").isEmpty();
+
+        Plan noSport = WeekRearranger.rearrange(List.of(runMon), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Set.of(sundayBefore)));
+        assertThat(noSport.changes()).as("una gara senza sport (è facoltativo) vale come una gara di corsa")
+                .anyMatch(c -> c.session().equals(runMon));
+    }
 }

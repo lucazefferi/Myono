@@ -273,31 +273,53 @@ public final class WeekRearranger {
      *                    d'una: «Ripianifica deve spostare anche più sedute alla volta»)
      * @param minutes     i minuti che ogni giorno ha per allenarsi, da «Stile di vita e orari» (29/10): una seduta più
      *                    lunga non ci va. Un giorno che non c'è non ha limiti
-     * @param races       i giorni delle gare segnate (30/10): nessuna seduta ci arriva da un altro giorno, nemmeno quella
-     *                    chiesta in un giorno. La gara è una data segnata e non una seduta, e senza questo la palestra di
-     *                    sabato finiva sulla domenica della 10k (Luca: «Domenica ho una gara fissata non deve propormi di
-     *                    spostare altri allenamenti in quel giorno»). Una seduta che sta già lì non è spostata da qui
+     * @param races       le gare segnate, ognuna con il suo sport (null quando non si sa: vale la corsa), dalla domenica
+     *                    prima al lunedì dopo (30/10). Nessuna seduta ci arriva da un altro giorno, nemmeno quella chiesta in un giorno: la
+     *                    gara è una data segnata e non una seduta, e senza questo la palestra di sabato finiva sulla domenica
+     *                    della 10k (Luca: «Domenica ho una gara fissata non deve propormi di spostare altri allenamenti in
+     *                    quel giorno»). Una seduta che sta già lì non è spostata da qui. E la gara conta per i giorni vicini
+     *                    come una seduta dura del suo sport ({@link Search#sameTwoDaysRunning}, {@link Search#afterARace})
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
-            Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+            Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
 
         public Ask {
             pins = pins == null ? Map.of() : Map.copyOf(pins);
             minutes = minutes == null ? Map.of() : minutes;
-            races = races == null ? Set.of() : races;
+            races = races == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races));
+        }
+
+        /** Le gare senza il loro sport: valgono come gare di corsa. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
+                Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+            this(firstDay, lastDay, unavailable, pins, minutes, withoutSport(races));
+        }
+
+        private static Map<LocalDate, SportType> withoutSport(Set<LocalDate> races) {
+            Map<LocalDate, SportType> days = new java.util.HashMap<>();
+            if (races != null) {
+                races.forEach(day -> days.put(day, null));
+            }
+            return days;
         }
 
         /** Una seduta sola in un giorno, come la chiede il coach in chat. */
         public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
-                Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+                Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
             this(firstDay, lastDay, unavailable, pinned == null || pinnedDay == null ? Map.of() : Map.of(pinned, pinnedDay),
                     minutes, races);
+        }
+
+        /** Una seduta sola, con le gare senza il loro sport. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
+                Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+            this(firstDay, lastDay, unavailable, pinned, pinnedDay, minutes, withoutSport(races));
         }
 
         /** Senza le gare. */
         public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
                 Map<LocalDate, Integer> minutes) {
-            this(firstDay, lastDay, unavailable, pinned, pinnedDay, minutes, Set.of());
+            this(firstDay, lastDay, unavailable, pinned, pinnedDay, minutes, Map.of());
         }
 
         /** Senza i minuti dei giorni: nessun limite di tempo. */
@@ -373,7 +395,16 @@ public final class WeekRearranger {
                 .sorted(Comparator.comparing(Session::day))
                 .toList();
 
-        Search search = new Search(movable, fixed, slots, days, habits, ask);
+        // La gara come una seduta ferma del suo sport, per i giorni vicini e solo per loro: non è una riga del calendario,
+        // quindi non entra nei compromessi, non si accorcia e non si sposta. Lo sport nel modulo di una gara è facoltativo, e
+        // una gara senza vale come una di corsa: la gara di Luca del 30/10 era «di corsa» a parole, e il giorno dopo nessuno
+        // corre con le gambe rotte.
+        List<Session> races = ask.races().entrySet().stream()
+                .map(race -> new Session(new UUID(0L, race.getKey().toEpochDay()),
+                        race.getValue() == null ? SportType.RUNNING : race.getValue(), SessionKind.RACE, race.getKey(), null,
+                        false))
+                .toList();
+        Search search = new Search(movable, fixed, races, slots, days, habits, ask);
         search.run(0, 0.0);
         return search.plan();
     }
@@ -398,6 +429,7 @@ public final class WeekRearranger {
 
         private final List<Session> movable;
         private final List<Session> fixed;
+        private final List<Session> races;
         private final List<LocalDate> days;
         private final Habits habits;
         private final Ask ask;
@@ -407,10 +439,11 @@ public final class WeekRearranger {
         private double bestCost = Double.POSITIVE_INFINITY;
         private int nodes;
 
-        Search(List<Session> movable, List<Session> fixed, List<Session> slots,
+        Search(List<Session> movable, List<Session> fixed, List<Session> races, List<Session> slots,
                 List<LocalDate> days, Habits habits, Ask ask) {
             this.movable = movable;
             this.fixed = fixed;
+            this.races = races;
             this.days = days;
             this.habits = habits;
             this.ask = ask;
@@ -447,7 +480,7 @@ public final class WeekRearranger {
 
         /** Se la seduta può stare in quel giorno: un giorno di gara solo se c'era già. */
         private boolean arrivesOn(Session session, LocalDate day) {
-            return day.equals(session.day()) || !ask.races().contains(day);
+            return day.equals(session.day()) || !ask.races().containsKey(day);
         }
 
         private boolean usable(LocalDate day) {
@@ -524,7 +557,63 @@ public final class WeekRearranger {
                     }
                 }
             }
-            return true;
+            return !afterARace(session, choice.day()) && !sameTwoDaysRunning(index, choice.day());
+        }
+
+        /**
+         * Una seduta dello sport di una gara il giorno dopo, se non l'ha chiesta lì l'atleta (30/10). Luca, con la corsa del
+         * lunedì dopo la gara della domenica: «Faccio una gara di corsa, avrò già le gambe rotte». Vale anche per una seduta
+         * che il programma aveva messo lì: aperta, si sposta o salta.
+         */
+        private boolean afterARace(Session session, LocalDate day) {
+            return !isPinned(session, day) && races.stream()
+                    .anyMatch(race -> race.day().plusDays(1).equals(day) && sameDiscipline(race, session));
+        }
+
+        /**
+         * Due attività uguali in due giorni di fila, quando a metterle lì è stato il riorganizzatore (30/10). Luca: «Mai
+         * mettere due attività consecutive se non lo specifico io»; l'anteprima metteva la palestra di giovedì sulla
+         * domenica, dietro a quella di sabato. Una seduta che resta nel suo giorno, o che l'atleta ha chiesto in quel giorno,
+         * non è messa lì da qui: è la vicina che non può arrivarle accanto. I vicini sono le sedute ferme, le gare, e quelle
+         * già messe prima di questa; il giorno prima del primo conta, quello dopo l'ultimo solo per una gara.
+         */
+        private boolean sameTwoDaysRunning(int index, LocalDate day) {
+            Session session = movable.get(index);
+            boolean placedHere = placedByUs(session, day);
+            for (LocalDate near : List.of(day.minusDays(1), day.plusDays(1))) {
+                for (Session other : fixed) {
+                    if (placedHere && other.day().equals(near) && sameDiscipline(session, other)) {
+                        return true;
+                    }
+                }
+                for (Session race : races) {
+                    if (placedHere && race.day().equals(near) && sameDiscipline(session, race)) {
+                        return true;
+                    }
+                }
+                for (int i = 0; i < index; i++) {
+                    if (current[i] != null && near.equals(current[i].day()) && sameDiscipline(session, movable.get(i))
+                            && (placedHere || placedByUs(movable.get(i), near))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /** Se la seduta in quel giorno la mette il riorganizzatore: spostata, e non dove l'atleta l'ha chiesta. */
+        private boolean placedByUs(Session session, LocalDate day) {
+            return !day.equals(session.day()) && !isPinned(session, day);
+        }
+
+        private boolean isPinned(Session session, LocalDate day) {
+            return day.equals(ask.pins().get(session.id()));
+        }
+
+        /** La stessa attività: due corse, due palestre, o lo stesso sport. */
+        private static boolean sameDiscipline(Session one, Session other) {
+            return (one.isRun() && other.isRun()) || (one.isGym() && other.isGym())
+                    || (one.sport() != null && one.sport() == other.sport());
         }
 
         /** Chi c'è già in quel giorno: le sedute ferme e quelle già messe prima di questa. */
@@ -565,9 +654,11 @@ public final class WeekRearranger {
                 List<Session> today = at(day, chosen);
                 cost += dayCost(today, day.isBefore(ask.firstDay()));
                 List<Session> next = at(day.plusDays(1), chosen);
+                // Una gara è un giorno duro per i suoi vicini (30/10): la domenica prima della settimana compresa.
+                boolean hardToday = today.stream().anyMatch(Session::isHard) || raceOn(day);
+                boolean hardNext = next.stream().anyMatch(Session::isHard) || raceOn(day.plusDays(1));
                 if (!day.plusDays(1).isAfter(ask.lastDay())) {
-                    if (today.stream().anyMatch(Session::isHard)
-                            && next.stream().anyMatch(Session::isHard)) {
+                    if (hardToday && hardNext) {
                         cost += HARD_BACK_TO_BACK;
                     }
                     if (habits.runsNotBackToBack()
@@ -603,6 +694,10 @@ public final class WeekRearranger {
                 cost += HARD_BACK_TO_BACK;
             }
             return cost;
+        }
+
+        private boolean raceOn(LocalDate day) {
+            return ask.races().containsKey(day);
         }
 
         private List<Session> at(LocalDate day, Choice[] chosen) {

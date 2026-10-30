@@ -147,12 +147,15 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("un lento spostato al giorno prima del lungo si accorcia, e il perché sta sul giorno dove arriva")
+    @DisplayName("un lento chiesto il giorno prima del lungo si accorcia, e il perché sta sul giorno dove arriva")
     void aShorterRunSaysWhyWhereItLands() {
-        // Il lento di giovedì (riposo) e la palestra di venerdì: venerdì ha un'ora, il lento ci va e il giorno dopo c'è il lungo.
-        rows.add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(3), "6", 40, true));
+        // Il lento di giovedì (riposo) chiesto venerdì, il giorno prima del lungo: venerdì ha un'ora, la palestra di venerdì
+        // lascia il posto. Chiesto, perché da solo il motore non mette due corse di fila (30/10).
+        PlannedSession easy = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(3), "6", 40, true);
+        rows.add(easy);
         rows.add(row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(4), null, 60, true));
-        AdaptedWeek week = week();
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, new app.hybrx.dto.WeekRequest(Set.of(),
+                java.util.Map.of(easy.getId(), MON.plusDays(4)), java.util.Map.of()), Locale.ITALIAN).orElseThrow().week();
 
         AdaptedWeek.Change shorter = week.changes().stream().filter(c -> c.op() == AdaptedWeek.Op.SHORTEN).findFirst()
                 .orElseThrow();
@@ -448,6 +451,50 @@ class ThePlanFitsTheHoursTest {
         assertThat(week.adapted().get(6).race()).as("e in quella adattata").isTrue();
         assertThat(week.adapted().get(6).rest()).as("una gara non è un riposo").isFalse();
         assertThat(week.adapted().get(5).race()).isFalse();
+    }
+
+    @Test
+    @DisplayName("la settimana di Luca: dopo la gara di corsa della domenica niente corsa il lunedì, e mai due attività uguali di fila")
+    void afterTheRaceAndNeverTwoInARow() {
+        // Luca, 30/10, con l'anteprima di «Non mettere mai due attività uguali consecutive, martedì mercoledì giovedì non posso
+        // allenarmi, la domenica prima ho una gara di corsa!»: la palestra sabato e domenica, e la corsa il lunedì dopo la gara.
+        // «Faccio una gara di corsa, avrò già le gambe rotte. Mai mettere due attività consecutive se non lo specifico io.»
+        rows.clear();
+        rows.addAll(List.of(row(SportType.RUNNING, SessionKind.EASY_RUN, MON, "8", 50, true),
+                row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(1), null, 60, true),
+                row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(3), null, 60, true),
+                row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(3), "16", 95, true),
+                row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(5), "10", 60, true),
+                row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(5), null, 60, true)));
+        app.hybrx.model.AthleteEvent race = mock(app.hybrx.model.AthleteEvent.class);
+        when(race.getKind()).thenReturn(app.hybrx.model.EventKind.RACE);
+        when(race.getEventOn()).thenReturn(MON.minusDays(1));
+        when(race.getSport()).thenReturn(SportType.RUNNING);
+        // Solo se la lettura arriva alla domenica prima del lunedì: la gara è fuori dalla settimana.
+        when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any())).thenAnswer(read -> {
+            LocalDate from = read.getArgument(1);
+            return from.isAfter(MON.minusDays(1)) ? List.of() : List.of(race);
+        });
+        List<DayAvailability> everyDay = Arrays.stream(DayOfWeek.values())
+                .map(day -> new DayAvailability(day, 180, Set.of(DayMoment.MORNING), null)).toList();
+        when(hours.inForce(eq(ATHLETE), any()))
+                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, everyDay)));
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(1), MON.plusDays(2), MON.plusDays(3)),
+                Locale.ITALIAN).orElseThrow().week();
+
+        java.util.function.BiPredicate<Integer, SportType> has = (col, sport) -> week.adapted().get(col).items().stream()
+                .anyMatch(item -> !item.dropped() && item.sport() == sport);
+        assertThat(has.test(0, SportType.RUNNING)).as("il lunedì dopo la gara di corsa: niente corsa").isFalse();
+        for (int col = 0; col < 6; col++) {
+            assertThat(has.test(col, SportType.RUNNING) && has.test(col + 1, SportType.RUNNING))
+                    .as("due corse di fila, colonne %d e %d", col, col + 1).isFalse();
+            assertThat(has.test(col, SportType.STRENGTH) && has.test(col + 1, SportType.STRENGTH))
+                    .as("due palestre di fila, colonne %d e %d", col, col + 1).isFalse();
+        }
+        assertThat(week.adapted().stream().flatMap(day -> day.items().stream())
+                .anyMatch(item -> !item.dropped() && item.km() != null && item.km().compareTo(new BigDecimal("16")) == 0))
+                .as("il lungo resta: salta prima un lento").isTrue();
     }
 
     @Test

@@ -18,8 +18,8 @@
                 <a class="adapt-mini" th:each="d : ${adapted.plan()}"
                    th:classappend="${(d.hasItems() or d.race() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
                                     + (d.hasDropped() ? ' is-dropped' : '') + (d.race() ? ' is-race' : '')}"
-                   th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
-                   th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-from=${d.col()},
+                   th:attr="href=${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null,
+                            data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-from=${d.col()},
                             aria-label=${when.formatDate(d.date(), 'EEEE d')}">
                     <th:block th:each="it : ${d.items()}"><span th:replace="~{fragments/icons :: icon(${it.icon()})}"></span></th:block>
                     <th:block th:if="${d.race()}"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></th:block>
@@ -43,8 +43,8 @@
                th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-landed is-' + d.look() : '')
                                 + (d.isEased() ? ' is-eased' : '') + (d.isLonger() ? ' is-longer' : '')
                                 + (d.items().size() > 1 ? ' has-two' : '') + (d.race() ? ' is-race' : '')}"
-               th:href="${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null"
-               th:attr="data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-to=${d.col()},
+               th:attr="href=${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null,
+                        data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-to=${d.col()},
                         aria-label=${when.formatDate(d.date(), 'EEEE d')}">
                 <span class="adapt-l" th:text="${#strings.toUpperCase(when.formatDate(d.date(), 'EEEEE'))}">L</span>
                 <span class="adapt-ico">

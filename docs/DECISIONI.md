@@ -405,6 +405,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
 - 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
+- 2026-10-30 (7) — Mai due attività uguali di fila messe dal riorganizzatore, e niente dello sport di una gara il giorno dopo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38955,3 +38956,45 @@ ricaricano la stessa pagina. Prove: `NutritionTrendViewTest` (la media pesata su
 `NutritionTrendServiceTest`, `TheNutritionHistoryIsDrawnTest` (il frammento come lo manda il server) e l'IT, vista rossa con
 oggi nella finestra; `TheHomeHoldsTheMonitorTest` e `NutritionCardTest` spostati sul foglio nuovo. Guardato a 360 e 390, con e
 senza script.
+
+## 2026-10-30 (7) — Mai due attività uguali di fila messe dal riorganizzatore, e niente dello sport di una gara il giorno dopo
+
+Luca, con l'anteprima di «Riorganizza la settimana» per la settimana dopo e la richiesta *«Non mettere mai due attività uguali
+consecutive, martedì mercoledì giovedì non posso allenarmi, la domenica prima ho una gara di corsa!»*: la palestra di giovedì
+finiva sulla domenica, dietro a quella di sabato, e la corsa del lunedì restava lì, il giorno dopo la gara. *«Lui sa che io
+domenica ho una gara, perché lunedì mi mette [...] l'attività di corsa? Faccio una gara di corsa, avrò già le gambe rotte. Mai
+mettere due attività consecutive se non lo specifico io.»* Due cause. Due attività uguali in due giorni di fila non erano una
+regola del riorganizzatore (`WeekRearranger`): costavano solo due sedute dure di fila e, per chi ha l'abitudine imparata, due
+corse. E la gara della domenica prima non la leggeva nessuno: i giorni di gara si leggevano dal lunedì, e solo per non metterci
+niente sopra (2026-10-30 (4)).
+
+Ora, in `WeekRearranger`, due regole che non si violano:
+
+- **Una seduta che il riorganizzatore mette in un altro giorno non finisce accanto a una della stessa attività** - due corse,
+  due palestre, o lo stesso sport -, né accanto a una gara del suo sport. Vale per le sedute ferme, per quelle già messe e per
+  la domenica prima della settimana. «Se non lo specifico io»: una seduta che resta nel suo giorno, o che l'atleta ha chiesto
+  in quel giorno, non è messa da qui; è la vicina spostata che non le può arrivare accanto.
+- **Il giorno dopo una gara niente del suo sport**, se l'atleta non l'ha chiesto lì: anche la seduta che il programma aveva
+  messo in quel giorno, se è ancora da fare, si sposta o salta. La palestra il lunedì dopo una gara di corsa resta.
+
+Le gare arrivano con il loro sport (`WeekRearranger.Ask#races`, letto da `WeekRearrangementService.raceDays`) dalla domenica
+prima al lunedì dopo, e contano per i giorni vicini come un giorno duro: una seduta dura spostata il giorno prima o dopo una gara
+costa come accanto a un'altra seduta dura. Vale per «Riorganizza», per la settimana adattata agli orari e per il coach in chat.
+Nella settimana di Luca il lunedì non ha più la corsa, il lungo resta (salta prima un lento) e le palestre non stanno in due
+giorni di fila.
+
+**Cosa resta fuori, apposta.** Due attività uguali di fila che il piano ha già scritto così restano: la regola è su quello che
+mette il riorganizzatore, e la forma di un piano la decide il piano. Un lento spostato il giorno prima del lungo si accorcia
+ancora, ma ci arriva solo se l'atleta lo chiede: da solo il motore non mette più due corse di fila. Una gara senza sport (nel
+modulo è facoltativo) vale come una gara di corsa: è la scelta prudente per il giorno dopo. «Corsa» è la corsa su strada: un trail il giorno dopo una gara di corsa non è fermato, e
+nemmeno l'Hyrox il giorno dopo una gara di corsa; quali discipline stancano le stesse gambe, e il carico della vigilia, sono
+regole di allenamento e le decide Davide. Il lunedì dopo la domenica della settimana non si guarda, tranne per una gara.
+
+**E il tocco su un giorno dell'anteprima**: *«se io tocco l'attività di corsa del lunedì [...] esce da quella pagina lì e mi
+porta in un'altra pagina»*. Un giorno senza cambiamenti usciva con `href=""`, che ricarica la pagina e chiude il foglio; ora non
+ha l'indirizzo (`fragments/adapted-week.html`, `th:attr`, dove un valore nullo toglie l'attributo).
+
+Prove viste rosse togliendo ogni pezzo: `WeekRearrangerTest.neverTwoAlikeInARow`, `theOneThatStaysIsNotJoined`,
+`notTheDayAfterARace`; `ThePlanFitsTheHoursTest.afterTheRaceAndNeverTwoInARow` (la settimana di Luca, rossa anche con le gare
+lette dal lunedì); `TheReplanSheetRendersTest.anUntouchedDayGoesNowhere`. `ThePlanFitsTheHoursTest.aShorterRunSaysWhyWhereItLands`
+ora chiede il lento il venerdì.

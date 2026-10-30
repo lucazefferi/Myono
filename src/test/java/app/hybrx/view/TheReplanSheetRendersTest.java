@@ -157,6 +157,18 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("un giorno senza cambiamenti non è un collegamento: toccarlo non ricarica la pagina e non chiude il foglio")
+    void anUntouchedDayGoesNowhere() {
+        // Luca, 30/10: «se io tocco l'attività di corsa del lunedì [...] esce da quella pagina lì e mi porta in un'altra
+        // pagina». Il lunedì senza cambiamenti usciva con href="", che ricarica la pagina senza il foglio.
+        String sheet = sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+
+        assertThat(sheet).doesNotContain("href=\"\"").contains("href=\"#perche-0\"");
+    }
+
+    @Test
     @DisplayName("nessuna settimana tiene le regole: la frase, e niente «Applica»")
     void notPossible() {
         String sheet = sheet(Map.of("replanText", "tutti i giorni no", "replanRequest",

@@ -146,6 +146,11 @@ piano chiede per la settimana e prova a tenerlo tutto:
 - **Gli eventi e le gare** (`AthleteEventService`, le date segnate) sono fissi: lo scarico prima di una gara non si consuma
   per recuperare volume perso, e **nel giorno di una gara non arriva nessuna seduta da un altro giorno**, nemmeno quella
   chiesta a parole (30/10, `WeekRearranger.Ask#races`: la palestra di sabato finiva sulla domenica della 10k).
+- **Mai due attività uguali di fila messe dal riorganizzatore, e niente dello sport di una gara il giorno dopo** (30/10, Luca:
+  *«Mai mettere due attività consecutive se non lo specifico io»*, e la corsa del lunedì dopo la gara della domenica): una seduta
+  spostata non finisce accanto a una della stessa attività o a una gara del suo sport, la domenica prima compresa; il giorno dopo
+  una gara la seduta del suo sport si sposta o salta. Quello che l'atleta chiede in un giorno ci va (`docs/DECISIONI.md`
+  2026-10-30 (7)).
 - **Quando non si riconcilia** - i minuti della settimana non bastano, la condizione o un dolore tolgono una seduta chiave, un
   impegno cade sul giorno del lungo - **la carta lo dice** con il motivo, in parole («questa settimana il piano chiede 42 km e
   ne hai tempo per 30»), e **propone soluzioni da un elenco chiuso**, che Java calcola e l'atleta sceglie:
