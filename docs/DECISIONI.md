@@ -38902,3 +38902,11 @@ degli orari, e le sedute di un piano spostate a mano già non si muovono se rest
 `ThePlanFitsTheHoursTest.theHandMovedAreAskedFirst` (rossa senza la domanda e senza «Lasciale così»),
 `AMoveReachesEveryShownWeekTest.theAgendaMovesByHand` (rossa con l'agenda che non segna),
 `TheWeekRequestComesBackToTheSheetTest.theHandMovedQuestion` e `TheReplanSheetRendersTest.theHandMovedQuestion`.
+
+**«Riorganizza» sotto la casella** (dopo il rilascio, con la tastiera aperta sulla casella: *«anche se scrivo nuove cose qua
+non posso comunque integrarle al mio scritto di prima, aggiungi un bottone "riorganizza"»*). Le parole aggiunte si potevano già
+rileggere: «Rileggi» mandava di nuovo tutta la casella. Ma stava in fondo al foglio, accanto ad «Applica», e con la tastiera
+aperta il fondo non si vede; e «Rileggi» non diceva che cosa succede. Ora «Riorganizza» sta sotto la casella, a tutta
+larghezza, con il segno del giro, dentro il modulo delle parole, e c'è quando c'è un'anteprima da applicare; in fondo resta
+«Applica» solo. Una chiamata al modello per pressione, come prima. `TheReplanSheetRendersTest.thePreview`, vista rossa sul
+foglio di prima.

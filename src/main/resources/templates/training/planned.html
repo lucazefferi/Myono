@@ -939,7 +939,7 @@
       (?ripianifica). Due passi nello stesso foglio: le parole («Mostra l'anteprima»: le legge il modello, una volta, in un
       elenco chiuso - WeekRequestReader); poi l'anteprima, la stessa carta delle due file con le frecce di «Stile di vita e
       orari» (fragments/adapted-week), con «Il piano non torna» quando una seduta chiave salta, e «Applica». Le parole restano
-      nella casella: «Rileggi» le manda di nuovo, cambiate. Il server decide quale foglio arriva aperto (openSheet 'replan').
+      nella casella: «Riorganizza», sotto, le manda di nuovo, cambiate. Il server decide quale foglio arriva aperto (openSheet 'replan').
 
       «Applica» rimanda l'elenco nei campi nascosti: il server ricalcola tutto da lì, senza il modello, e applica solo se
       l'anteprima e' ancora quella vista (visto). Senza script il foglio e' un pannello nel flusso, e la X un collegamento.
@@ -991,6 +991,16 @@
                               th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
                     <p class="replan-hint" th:text="#{replan.hint}">I read the days you cannot train, a session to move and
                         the days with less time; the week is worked out by the app.</p>
+                    <!--/* Con un'anteprima da applicare, «Riorganizza» sotto la casella (Luca, 30/10: «anche se scrivo nuove cose qua
+                         non posso comunque integrarle al mio scritto di prima, aggiungi un bottone "riorganizza"»): rilegge tutto
+                         quello che c'è scritto, con le righe aggiunte. Era «Rileggi» in fondo al foglio, che con la tastiera aperta
+                         non si vede. */-->
+                    <button class="btn btn-secondary replan-again" type="submit" data-sheet-save
+                            th:if="${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()}"
+                            th:attr="data-saving-label=#{replan.reading}">
+                        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+                        <span data-sheet-save-label th:text="#{replan.again}">Reorganise</span>
+                    </button>
                 </form>
 
                 <th:block th:if="${anteprima != null}">
@@ -1021,9 +1031,9 @@
                 </th:block>
             </div>
 
-            <!--/* Senza anteprima, un comando: «Mostra l'anteprima». Con un'anteprima che cambia qualcosa, «Applica» e accanto
-                 «Rileggi», che manda di nuovo le parole della casella. Quando «Applica» ha chiesto delle sedute spostate a mano,
-                 al loro posto le due risposte: «Lasciale così» e «Spostale». */-->
+            <!--/* Senza anteprima, un comando: «Mostra l'anteprima». Con un'anteprima che cambia qualcosa, «Applica» a tutta
+                 larghezza («Riorganizza» sta sotto la casella). Quando «Applica» ha chiesto delle sedute spostate a mano, al suo
+                 posto le due risposte: «Lasciale così» e «Spostale». */-->
             <div class="checkin-save-row replan-foot"
                  th:with="applica=${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()},
                           chiede=${replanAskHand == true}">
@@ -1036,8 +1046,6 @@
                         <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                     </button>
                 </th:block>
-                <button class="btn btn-secondary" type="submit" form="ripianifica-testo" th:if="${applica and !chiede}"
-                        th:text="#{replan.again}">Read again</button>
                 <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" th:if="${applica and !chiede}"
                         data-sheet-save th:attr="data-saving-label=#{records.saving}">
                     <span data-sheet-save-label th:text="#{replan.apply}">Apply</span>

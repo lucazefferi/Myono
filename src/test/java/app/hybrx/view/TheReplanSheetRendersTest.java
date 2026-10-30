@@ -63,7 +63,8 @@ class TheReplanSheetRendersTest {
                 .contains("Questa settimana · 26 ott – 1 nov").contains("Ripianifica la settimana")
                 .contains("action=\"/planned/ripianifica\"").contains("name=\"testo\"")
                 .contains("maxlength=\"" + app.hybrx.dto.TextLimits.WEEK_REQUEST + "\"")
-                .contains("Mostra l&#39;anteprima").doesNotContain("Applica").doesNotContain("??");
+                .contains("Mostra l&#39;anteprima").doesNotContain("Applica").doesNotContain("??")
+                .as("senza anteprima basta «Mostra l'anteprima»").doesNotContain("Riorganizza");
     }
 
     @Test
@@ -84,7 +85,14 @@ class TheReplanSheetRendersTest {
                 .contains("name=\"sposta\" value=\"" + LONG_RUN + ":2026-11-01\"")
                 .contains("name=\"sposta\" value=\"" + easy + ":2026-10-30\"").doesNotContain("name=\"il\"")
                 .contains("name=\"minuti\" value=\"2026-10-30:45\"")
-                .contains(">Rileggi<").contains(">Applica<").doesNotContain("Mostra l&#39;anteprima");
+                .contains(">Applica<").doesNotContain("Mostra l&#39;anteprima").doesNotContain("Rileggi");
+        // Luca, 30/10: «anche se scrivo nuove cose qua non posso comunque integrarle al mio scritto di prima, aggiungi un
+        // bottone "riorganizza"». Sotto la casella, nel modulo delle parole: con la tastiera aperta il fondo del foglio non si vede.
+        String words = sheet.substring(sheet.indexOf("<form id=\"ripianifica-testo\""),
+                sheet.indexOf("</form>", sheet.indexOf("<form id=\"ripianifica-testo\"")));
+        assertThat(words).contains(">Riorganizza<").contains("type=\"submit\"");
+        assertThat(sheet.indexOf(">Riorganizza<")).as("sotto la casella, prima dell'anteprima")
+                .isLessThan(sheet.indexOf("replan-preview"));
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
     }
 

@@ -1608,9 +1608,9 @@ informativo senza vendor lock-in.
 > in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo - e la settimana
 > la calcola Java con le regole di sempre: l'anteprima è la carta del piano negli orari, con le due file, le frecce, il perché
 > di ogni cambiamento («Sabato non puoi, me l'hai detto.») e «Il piano non torna» quando salta una seduta chiave. «Applica»
-> scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Rileggi» rilegge le parole. Si spostano le sedute di un
-> piano e quelle scritte a mano che la richiesta tocca; gli orari non cambiano. Nell'anteprima e sotto gli orari «riposo» si
-> legge solo sui giorni in cui non ci si allena. `docs/DECISIONI.md`, 2026-10-30 (1).
+> scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Riorganizza», sotto la casella (era «Rileggi», in fondo),
+> rilegge le parole con quello che si è aggiunto. Si spostano le sedute di un piano e quelle scritte a mano che la richiesta
+> tocca; gli orari non cambiano. Nell'anteprima e sotto gli orari «riposo» si legge solo sui giorni in cui non ci si allena. `docs/DECISIONI.md`, 2026-10-30 (1).
 > **[v4.306] (2026-10-30)** **«Ripianifica», il secondo giro** (Luca, lo stesso giorno). Si possono chiedere **più sedute in
 > un giorno ciascuna** («sposta il lungo a domenica e la palestra a venerdì»): l'elenco chiuso ha le sedute con il loro giorno,
 > e prima ne teneva una. **Anche la settimana dopo**: due pastiglie in cima al foglio, «Questa settimana» e «La prossima»,

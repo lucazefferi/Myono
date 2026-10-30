@@ -17822,8 +17822,8 @@ h2.home-heading {
 .morning-text { color: var(--mut); }
 /* «Ripianifica la settimana» (30/10): il comando sulla home, fra le colonne e la gara, e il foglio di Attività programmate.
    Il comando e' il secondario della carta, a tutta larghezza, con il calendario davanti. Nel foglio la casella, una riga
-   piccola che dice cosa legge, poi l'anteprima (la carta delle due file, la stessa degli orari) e in fondo «Rileggi»
-   stretto e «Applica» che prende il resto. */
+   piccola che dice cosa legge e, con un'anteprima, «Riorganizza»; poi l'anteprima (la carta delle due file, la stessa degli
+   orari) e in fondo «Applica». */
 .btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
@@ -17840,6 +17840,9 @@ h2.home-heading {
 .checkin-dialog.replan-sheet::backdrop { background: transparent; }
 .checkin-dialog.replan-sheet { background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
+/* «Riorganizza» (30/10): sotto la casella, a tutta larghezza, con il segno del giro davanti. */
+.btn.replan-again { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 0; }
+.btn.replan-again .ico { width: 18px; height: 18px; }
 .replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }
 .replan-sheet .card.adapt-card > .eyebrow,
 .replan-sheet .card.adapt-card .adapt-row-name,
