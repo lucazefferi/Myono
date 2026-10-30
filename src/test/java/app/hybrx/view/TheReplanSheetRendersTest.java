@@ -100,6 +100,19 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("la settimana dopo: le due pastiglie, l'occhiello con le sue date, e la scelta nei due moduli")
+    void theWeekAfter() {
+        String sheet = sheet(Map.of("replanMonday", MONDAY.plusWeeks(1), "replanNext", true));
+
+        assertThat(sheet).contains("La prossima settimana · 2 nov – 8 nov")
+                .contains("href=\"/planned?ripianifica=&amp;settimana=0#settimana\"")
+                .containsPattern("<a class=\"programme-pill replan-week\" href=\"/planned\\?ripianifica=&amp;settimana=1#settimana\"\\s+aria-current=\"page\"")
+                .contains("<input type=\"hidden\" name=\"settimana\" value=\"1\"");
+        assertThat(sheet(Map.of())).as("questa settimana: niente campo, la pastiglia accesa è la prima")
+                .doesNotContain("name=\"settimana\"").contains("Questa settimana · 26 ott – 1 nov");
+    }
+
+    @Test
     @DisplayName("aperto, la settimana dietro si legge: niente velo scuro, e il foglio resta modale")
     void theWeekBehindStaysClear() throws Exception {
         // Luca, 30/10, con la settimana cerchiata dietro al velo: «Deve vedersi in chiaro la settimana». Si scrive cosa

@@ -52,14 +52,27 @@ public class WeekRequestController {
         this.athlete = athlete;
     }
 
-    /** Il lunedì della settimana che si ripianifica: quella di oggi. */
+    /** Il lunedì della settimana di oggi. */
     static LocalDate mondayOf(LocalDate today) {
         return today.with(DayOfWeek.MONDAY);
     }
 
+    /**
+     * Il lunedì della settimana che si ripianifica: questa, o con {@code settimana} 1 la prossima (Luca, 30/10: «ripianifica
+     * anche settimana dopo»). Il numero lo scrive il mittente: un altro valore è questa settimana.
+     */
+    static LocalDate mondayFor(LocalDate today, Integer settimana) {
+        return mondayOf(today).plusWeeks(isNext(settimana) ? 1 : 0);
+    }
+
+    static boolean isNext(Integer settimana) {
+        return settimana != null && settimana == 1;
+    }
+
     /** Le parole: lette una volta, e la pagina torna con l'anteprima o con la frase di cosa non va. */
     @PostMapping("/planned/ripianifica")
-    public String read(@RequestParam(required = false) String testo, RedirectAttributes redirect) {
+    public String read(@RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
+            RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         AthleteNow now = athlete.now();
         String words = testo == null ? "" : testo.strip();
@@ -67,9 +80,9 @@ public class WeekRequestController {
                 ? words.substring(0, TextLimits.WEEK_REQUEST) : words);
         if (words.length() > TextLimits.WEEK_REQUEST) {
             redirect.addFlashAttribute("replanError", "replan.error.long");
-            return back();
+            return back(settimana);
         }
-        LocalDate monday = mondayOf(now.today());
+        LocalDate monday = mondayFor(now.today(), settimana);
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
         WeekRequestReader.Read read = reader.read(userId, now.today(), week.firstDay(), monday,
                 WeekRequestReader.slotsOf(week), words);
@@ -78,7 +91,7 @@ public class WeekRequestController {
         } else {
             redirect.addFlashAttribute("replanRequest", read.request());
         }
-        return back();
+        return back(settimana);
     }
 
     /** «Applica»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista. */
@@ -86,9 +99,9 @@ public class WeekRequestController {
     public String apply(@RequestParam(required = false) List<String> cannot,
             @RequestParam(required = false) List<String> sposta, @RequestParam(required = false) List<String> minuti, @RequestParam(required = false) String visto,
             @RequestParam(required = false) String soluzione, @RequestParam(required = false) String testo,
-            Locale locale, RedirectAttributes redirect) {
+            @RequestParam(required = false) Integer settimana, Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
-        LocalDate monday = mondayOf(athlete.now().today());
+        LocalDate monday = mondayFor(athlete.now().today(), settimana);
         WeekRequest request = requestOf(monday, cannot, sposta, minuti);
         String problem = request.asksAnything()
                 ? adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale)
@@ -97,15 +110,18 @@ public class WeekRequestController {
             redirect.addFlashAttribute("replanError", problem);
             redirect.addFlashAttribute("replanRequest", request);
             redirect.addFlashAttribute("replanText", testo == null ? "" : testo);
-            return back();
+            return back(settimana);
         }
         redirect.addFlashAttribute("successKey", "replan.done");
-        return "redirect:/planned";
+        return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
     }
 
-    /** Al foglio, con la settimana in cima: si arriva ai giorni, non al foglio, perche' si scrive guardandoli (30/10). */
-    private static String back() {
-        return "redirect:/planned?ripianifica#settimana";
+    /**
+     * Al foglio, con la settimana in cima: si arriva ai giorni, non al foglio, perche' si scrive guardandoli (30/10). La
+     * settimana dopo torna sulla settimana dopo, che l'agenda mostra con {@code settimana=1}.
+     */
+    private static String back(Integer settimana) {
+        return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1#settimana" : "redirect:/planned?ripianifica#settimana";
     }
 
     /**

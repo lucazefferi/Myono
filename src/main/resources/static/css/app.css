@@ -17827,6 +17827,12 @@ h2.home-heading {
 .btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
+/* Questa settimana o la prossima (30/10): due pastiglie di scelta a mezza riga, quella scelta piena nell'accento, come le
+   cifre della pagina del telefono. */
+.replan-weeks { display: flex; gap: 8px; margin: 0 0 16px; }
+.replan-weeks .replan-week { flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 4px; justify-content: center;
+  color: var(--ink); text-decoration: none; }
+.replan-weeks .replan-week[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* La settimana dietro al foglio si legge (Luca, 30/10: «Deve vedersi in chiaro la settimana»): si scrive cosa cambia
    guardando i giorni, e il velo da 72% dei fogli la spegneva. Il foglio resta modale - fuori non si tocca niente - e lo
    stacca dalla pagina la sua ombra. Due classi: checkin.css viene dopo, e con una sola il suo velo vinceva. E il fondo

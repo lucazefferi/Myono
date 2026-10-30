@@ -158,7 +158,7 @@ public class PlannedSessionController {
                 : newSession ? "new-session"
                 : replan ? "replan"
                 : abitudini != null && open == null ? "week-habits" : null);
-        replanSheet(user.id(), locale, model);
+        replanSheet(user.id(), settimana, locale, model);
         newSessionSheet(nuova, da, model);
         /*
           DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
@@ -402,13 +402,15 @@ public class PlannedSessionController {
     }
 
     /**
-     * «Ripianifica la settimana» (30/10): la settimana di oggi, e l'anteprima quando la richiesta letta arriva in flash da
+     * «Ripianifica la settimana» (30/10): la settimana di oggi, o la prossima con {@code settimana=1}, la stessa che l'agenda
+     * mostra dietro al foglio; e l'anteprima quando la richiesta letta arriva in flash da
      * {@link WeekRequestController}. L'anteprima si calcola qui, a ogni apertura, dall'elenco chiuso: il modello ha letto le
      * parole una volta sola, e ricaricare la pagina non lo richiama.
      */
-    private void replanSheet(java.util.UUID userId, java.util.Locale locale, Model model) {
-        java.time.LocalDate monday = WeekRequestController.mondayOf(athlete.now().today());
+    private void replanSheet(java.util.UUID userId, Integer settimana, java.util.Locale locale, Model model) {
+        java.time.LocalDate monday = WeekRequestController.mondayFor(athlete.now().today(), settimana);
         model.addAttribute("replanMonday", monday);
+        model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
         if (model.getAttribute("replanRequest") instanceof app.hybrx.dto.WeekRequest request && request.asksAnything()) {
             model.addAttribute("replanPreview", adaptedWeeks.ofRequest(userId, monday, request, locale).orElse(null));
         }

@@ -404,7 +404,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
-- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta
+- 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38849,7 +38849,7 @@ prima di una gara costa come prima di un'altra seduta dura solo se la gara è un
 vigilia è una regola di allenamento, e la decide Davide. `WeekRearrangerTest.nothingLandsOnARaceDay` e
 `ThePlanFitsTheHoursTest.notOnTheRaceDay`, viste rosse togliendo la regola.
 
-## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta
+## 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo
 
 Luca, dopo il primo giro: *«Ripianifica deve spostare anche più sedute alla volta»*. Il primo giro teneva una sola seduta chiesta
 in un giorno, come lo strumento del coach in chat, e «sposta il lungo a domenica e la palestra a venerdì» teneva la prima. Ora
@@ -38857,3 +38857,11 @@ la richiesta (`WeekRequest.moves`) ha le sedute con il loro giorno, il lettore c
 ancora il `"move"` di una sola), i campi nascosti di «Applica» portano «id:giorno» ripetuto, e `WeekRearranger.Ask` tiene le
 sedute fissate in un elenco (`pins`); il coach in chat ne chiede ancora una, con il costruttore di prima. Ogni seduta chiesta
 dice «L'hai chiesto tu.». `ThePlanFitsTheHoursTest.twoSessionsAsked`, vista rossa tenendo la prima soltanto.
+
+**La settimana dopo** (*«ripianifica anche settimana dopo»*). Il foglio ha in cima due pastiglie, «Questa settimana» e «La
+prossima»: collegamenti con `settimana=0|1`, il parametro con cui l'agenda sfoglia, così dietro al foglio c'è la settimana che
+si sta cambiando. La lettura, l'anteprima e «Applica» portano la scelta (`WeekRequestController.mondayFor`, che conosce solo
+queste due: un altro numero è questa settimana); per la prossima si cambia dal lunedì, e il calcolo era già pronto
+(`forTheWeek` imposta le settimane fino a un mese avanti). Due e non quattro: la domanda è «come va la settimana», e oltre la
+prossima gli orari e il piano cambiano prima. `TheWeekRequestComesBackToTheSheetTest.theWeekAfter`, vista rossa con il lunedì
+di questa settimana, e `TheReplanSheetRendersTest.theWeekAfter`.
