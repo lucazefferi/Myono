@@ -84,6 +84,29 @@ public class AdaptedWeekService {
     }
 
     /**
+     * La settimana che il coach in chat propone, calcolata come quella di «Riorganizza» (F1, 30/10, DA-FARE §49: «un motore,
+     * una porta»). Fino a qui la chat aveva un calcolo suo ({@link WeekRearrangementService#propose}): spostava anche le sedute
+     * scritte a mano, mandava le ripetute alla settimana dopo, e non riconciliava col piano, quindi la stessa frase dava una
+     * settimana in chat e un'altra nel foglio. Ora i passi sono quelli dell'anteprima: le sedute di un piano e quelle che la
+     * richiesta tocca, i km persi ripresi sui lenti, e la seduta chiave che non sta detta, non tolta in silenzio.
+     *
+     * @param planDoesNotFit una seduta chiave non sta: le soluzioni si scelgono nell'anteprima di «Riorganizza», non in chat
+     * @param handMoved      i passi toccano sedute che l'atleta ha spostato a mano nell'agenda: la proposta lo dice
+     */
+    public record ForChat(WeekRearranger.Plan plan, List<WeekRearrangementService.Step> steps,
+            List<PlanReconciliation.Extension> extensions, boolean planDoesNotFit, boolean handMoved) {
+    }
+
+    /** La proposta della chat per la settimana del lunedì {@code monday}, con la richiesta tradotta dal coach. */
+    @Transactional(readOnly = true)
+    public ForChat forChat(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
+        WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
+        Reconciled reconciled = reconcile(userId, monday, week);
+        return new ForChat(week.plan(), reconciled.steps(), reconciled.extensions(), reconciled.key() != null,
+                touchesTheHandMoved(week, reconciled.steps()));
+    }
+
+    /**
      * L'anteprima di una richiesta.
      *
      * @param possible false quando nessuna settimana tiene le regole con quello che è stato chiesto: niente cambia

@@ -121,7 +121,8 @@ class TheSundayEveningReachesNextWeekTest {
                 app.hybrx.TestJson.mapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
                 mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class),
-                mock(WorkoutFromPhoto.class));
+                mock(WorkoutFromPhoto.class), TheWeekIsRearrangedAsAWholeTest.adapted(rearrangements,
+                        new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), messages));
     }
 
     private static ToolContext context(String message) {
@@ -155,7 +156,10 @@ class TheSundayEveningReachesNextWeekTest {
 
         assertThat(applied).containsEntry("status", "applied").containsEntry("action", "week_rearranged");
         assertThat(intervals.getPlannedOn()).isEqualTo(WED);
-        assertThat(easy.getPlannedOn()).as("il lento non resta sotto le ripetute").isNotEqualTo(WED);
+        // Dal 30/10 (F1) il calcolo è quello di «Riorganizza», con «mai due corse di fila»: il lungo è sabato, la gara era
+        // domenica, la palestra è martedì e giovedì, e il lento non ha un giorno. Salta, e la proposta lo diceva.
+        assertThat(easy.getPlannedOn().equals(WED) && easy.getStatus() == app.hybrx.model.PlannedStatus.PLANNED)
+                .as("il lento non resta sotto le ripetute").isFalse();
         assertThat(race.getPlannedOn()).as("la domenica non si tocca").isEqualTo(SUN);
     }
 
@@ -180,12 +184,13 @@ class TheSundayEveningReachesNextWeekTest {
     }
 
     /**
-     * Una settimana dopo senza posto per le ripetute le porta al lento di quella successiva. È un
-     * passo oltre la domenica della settimana dopo, e la conferma lo deve lasciar passare.
+     * Una settimana dopo senza posto per le ripetute. Fino al 30/10 la chat le portava al lento della settimana successiva;
+     * dal 30/10 (F1, DA-FARE §49) la chat calcola come «Riorganizza», che resta nella sua settimana: le ripetute saltano, la
+     * proposta lo dice, e la settimana dopo non si tocca. Con un piano, la seduta chiave che salta apre «Il piano non torna».
      */
     @Test
-    @DisplayName("una settimana dopo senza posto porta le ripetute al lento della settimana successiva")
-    void theIntervalsCanBeCarriedOneWeekFurther() {
+    @DisplayName("una settimana dopo senza posto: le ripetute saltano e la proposta lo dice, la settimana successiva resta")
+    void theIntervalsStayInTheirWeek() {
         PlannedSession intervals = add(row(SportType.RUNNING, null, MON, "8",
                 "Ripetute · 5×1.000 m @ 4:30 · rec 90\""));
         PlannedSession easyAfter = add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(7), "6", null));
@@ -198,8 +203,9 @@ class TheSundayEveningReachesNextWeekTest {
         Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
 
         assertThat(applied).containsEntry("status", "applied");
-        assertThat(intervals.getPlannedOn()).isEqualTo(MON.plusDays(7));
-        assertThat(easyAfter.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.SKIPPED);
+        assertThat(proposed.get("summary").toString()).contains("la tolgo");
+        assertThat(intervals.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.SKIPPED);
+        assertThat(easyAfter.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.PLANNED);
     }
 
     @Test

@@ -789,7 +789,9 @@ li tiene il server, non il prompt (`docs/DECISIONI.md`, 2026-10-04 (17)).
 **Una settimana intera non la scrive (09/10, L7).** Lo strumento `draftTrainingWeek` e la sua conferma sono tolti con
 «Programma una settimana»: quando l'atleta chiede una settimana o un piano, il prompt (`SecureCoachPrompt`) gli fa dire che
 un piano si fa da «Nuovo piano» e offrirlo con il collegamento `AI_PLAN` (`/piani/nuovo`); una seduta alla volta la propone
-ancora, e la settimana la riorganizza ancora (`proposeWeekRearrangement`). Una richiesta «aggiungi la settimana» rimasta
+ancora, e la settimana la riorganizza ancora (`proposeWeekRearrangement`): dal 30/10 con il calcolo di «Riorganizza»
+(`AdaptedWeekService.forChat`), e quando una seduta chiave del piano non sta risponde `plan_does_not_fit` e manda
+all'anteprima del foglio, dove si sceglie (`docs/DECISIONI.md`, 2026-10-30 (9)). Una richiesta «aggiungi la settimana» rimasta
 in sospeso da prima del rilascio, a un «sì», si chiude senza applicarsi. E il sabato e la domenica i riquadri della home
 e la chat non invitano più a programmare la settimana dopo «dall'agenda»: dicono cosa il piano ha già per quella
 settimana, dalle sedute in programma, e se non ha niente lo dicono (`DashboardCommentService.appendWeekEnding`,

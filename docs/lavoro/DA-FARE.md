@@ -3305,7 +3305,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 
 **In corso (30/10): F1 e M1**, sul ramo `adattivita-un-motore`.
 
-- **F1 - Un motore, una porta.** La chat riorganizza con la stessa richiesta di «Riorganizza» (l'elenco chiuso di
+- ~~**F1 - Un motore, una porta.**~~ *Fatta il 30/10* (`docs/DECISIONI.md` 2026-10-30 (9)). La chat riorganizza con la stessa richiesta di «Riorganizza» (l'elenco chiuso di
   `WeekRequest`) e lo stesso calcolo (`forTheRequest`, la riconciliazione, la domanda sulle sedute spostate a mano), e
   «Conferma e riformula» senza un piano non manda più un messaggio al modello.
 - **M1 - La seduta saltata si recupera.** Il volume di una seduta di un piano saltata in settimana si riprende sui lenti dove le

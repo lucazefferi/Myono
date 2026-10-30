@@ -104,7 +104,7 @@ class CoachOperationsTest {
                 clock,
                 events,
                 rearrangements, new CoachTopicPolicy(), history,
-                memory, pains, photos);
+                memory, pains, photos, org.mockito.Mockito.mock(ObjectProvider.class));
     }
 
     private ToolContext context(String currentMessage) {

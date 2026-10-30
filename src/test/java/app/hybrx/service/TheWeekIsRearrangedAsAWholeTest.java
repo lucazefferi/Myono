@@ -131,7 +131,18 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(TrainingPlanService.class), mock(ObjectProvider.class),
                 app.hybrx.TestJson.mapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class));
+                mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class),
+                adapted(rearrangements, new WeekAvailabilityService(availability), messages));
+    }
+
+    /** Il calcolo di «Riorganizza», che la chat usa dal 30/10 (F1), sullo stesso servizio della settimana della prova. */
+    @SuppressWarnings("unchecked")
+    static ObjectProvider<AdaptedWeekService> adapted(WeekRearrangementService rearrangements,
+            WeekAvailabilityService availability, org.springframework.context.MessageSource messages) {
+        ObjectProvider<AdaptedWeekService> provider = mock(ObjectProvider.class);
+        when(provider.getObject()).thenReturn(new AdaptedWeekService(rearrangements, availability,
+                mock(PlanCalendar.class), messages));
+        return provider;
     }
 
     private static ToolContext context(String message) {
@@ -168,6 +179,25 @@ class TheWeekIsRearrangedAsAWholeTest {
                     .isEqualTo(SkipReason.CHOSE_NOT_TO);
         }
         assertThat(conversation.getRearrangementUndo()).as("si può tornare indietro").isNotNull();
+    }
+
+    @Test
+    @DisplayName("la chat calcola come «Riorganizza»: il lungo di un piano che non sta non sparisce, si manda all'anteprima")
+    void theChatReconcilesWithThePlanLikeTheSheet() {
+        // F1, 30/10 (DA-FARE §49, «un motore, una porta»): la chat aveva un calcolo suo, che toglieva il lungo del piano in
+        // silenzio. Ora la stessa richiesta dà la stessa settimana del foglio, e la seduta chiave che non sta si dice.
+        PlannedSession longRun = rows.stream().filter(r -> r.getSessionKind() == SessionKind.LONG_RUN).findFirst()
+                .orElseThrow();
+        longRun.writtenBy(UUID.randomUUID());
+        List<String> restOfTheWeek = java.util.stream.IntStream.range(0, 5).mapToObj(i -> WED.plusDays(i).toString())
+                .toList();
+
+        Map<String, Object> proposed = operations.proposeWeekRearrangement(restOfTheWeek, null, null,
+                context("fino a domenica sono via"));
+
+        assertThat(proposed).containsEntry("status", "plan_does_not_fit");
+        assertThat(proposed.get("tell them").toString()).contains("Riorganizza la settimana");
+        assertThat(conversation.getPendingActionType()).as("niente da confermare in chat").isNull();
     }
 
     @Test

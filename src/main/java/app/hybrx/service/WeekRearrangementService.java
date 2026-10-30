@@ -323,10 +323,14 @@ public class WeekRearrangementService {
         return forTheWeek(userId, monday, request);
     }
 
-    /** Se la richiesta tocca una seduta: il suo giorno, o lei. */
+    /**
+     * Se la richiesta tocca una seduta: il suo giorno, lei, o il giorno dove la richiesta porta un'altra seduta (30/10, F1:
+     * «le ripetute giovedì» con la palestra scritta a mano di giovedì, per chi le tiene separate, non aveva una settimana
+     * possibile - la palestra non si spostava perché nessuno l'aveva nominata).
+     */
     private static boolean asks(app.hybrx.dto.WeekRequest request, WeekRearranger.Session session) {
         return request != null && (request.cannot().contains(session.day()) || request.minutes().containsKey(session.day())
-                || request.asksToMove(session.id()));
+                || request.asksToMove(session.id()) || request.moves().containsValue(session.day()));
     }
 
     private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {

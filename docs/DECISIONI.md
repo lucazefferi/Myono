@@ -406,6 +406,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
 - 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
 - 2026-10-30 (7) — Mai due attività uguali di fila, anche quelle del piano dove c'è un giorno libero, e niente dello sport di una gara il giorno dopo
+- 2026-10-30 (9) — Un motore, una porta: la chat riorganizza la settimana come «Riorganizza», e «Conferma e riformula» senza un piano non apre più la chat
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39040,3 +39041,36 @@ Le prove su quel file guardavano solo Java, senza la scelta del modello: era la 
 Prove viste rosse prima della correzione: i nomi dei referti di Luca nel file dei nomi, la prova sulla scelta del modello
 (rossa anche togliendo solo `excludes`), e `TheLabResultsIT.theThreeBilirubinsAreSeparated`, eseguita su PostgreSQL nel
 container e rossa togliendo la prima istruzione della V186.
+
+## 2026-10-30 (9) — Un motore, una porta: la chat riorganizza la settimana come «Riorganizza», e «Conferma e riformula» senza un piano non apre più la chat
+
+Lo scan dell'adattività del 30/10 (`docs/lavoro/DA-FARE.md` §49) e Luca: *«Fai F1+M1»*. Questo è F1.
+
+**Prima.** La settimana riorganizzata aveva due calcoli. La chat (`WeekRearrangementService.propose`) spostava anche le sedute
+scritte a mano, mandava le ripetute alla settimana dopo, non riconciliava col piano - niente km ripresi sui lenti, e il lungo di
+un piano che non stava spariva in silenzio - e non chiedeva delle sedute spostate a mano. «Riorganizza» e la carta degli orari
+(`forTheWeek`) facevano il contrario. La stessa frase dava una settimana in chat e un'altra nel foglio. E «Conferma e riformula
+la settimana» con un piano confermava con la carta Java, senza un piano apriva la chat con la richiesta già scritta per il coach.
+
+**Ora.**
+
+- **La chat calcola con «Riorganizza»** (`AdaptedWeekService.forChat`): il coach traduce sempre in giorni in cui non si può e
+  sedute da mettere in un giorno, e la richiesta è la stessa del foglio (`WeekRequest`). I passi sono quelli dell'anteprima, con i
+  km ripresi sui lenti, che la proposta dice («allungato a 8 km, per riprendere i km persi»), e la riga «Tocca anche sedute che
+  avevi spostato tu nell'agenda» quando serve. **Una seduta chiave del piano che non sta** non si toglie dalla chat: lo strumento
+  risponde `plan_does_not_fit`, e il coach manda all'anteprima di «Riorganizza», dove si sceglie la soluzione.
+- **Una seduta sul giorno dove la richiesta porta un'altra è toccata anche lei** (`WeekRearrangementService.asks`), nel foglio e
+  in chat: «le ripetute giovedì» con la palestra scritta a mano di giovedì, per chi tiene corsa e palestra separate, non aveva
+  una settimana possibile, perché la palestra non si spostava.
+- **«Conferma e riformula la settimana» senza un piano** conferma e torna all'agenda di quella settimana, con «Settimana
+  confermata. Le sedute che hai scritto tu restano dove sono: per spostarle, «Riorganizza la settimana»». Niente chat.
+
+**Cosa resta fuori, apposta.** La chat non porta più le ripetute alla settimana dopo, al posto di un lento: il foglio resta nella
+sua settimana, e con un piano la seduta chiave che non sta apre «Il piano non torna», che fra le soluzioni ha lo spostamento.
+`propose` resta come controllo dei giorni e delle regole da dire (le risposte di rifiuto e «Regole rispettate»); i passi non
+vengono più da lì. Le prove della chat che contavano sul calcolo di prima ora dicono il comportamento nuovo: il lento senza un
+giorno legale salta e la proposta lo dice (`TheSundayEveningReachesNextWeekTest`).
+
+Prove viste rosse: `TheWeekIsRearrangedAsAWholeTest.theChatReconcilesWithThePlanLikeTheSheet` (senza il ramo
+`plan_does_not_fit`), `theWholeWeekIsProposedAndConfirmedOnce` (senza la seduta del giorno d'arrivo toccata),
+`AConfirmedWeekWithoutAPlanStaysPutTest` (con il rimando alla chat).

@@ -320,7 +320,9 @@ public class AiCoachToolCatalog {
             + "yourself and do not chain single moves instead. Show the returned summary and ask "
             + "them to confirm; it is written only when they confirm in their next message, by the "
             + "application. If the status is not_possible, say which of their rules stops it and ask "
-            + "which they would rather bend.")
+            + "which they would rather bend. If it is plan_does_not_fit, a key session of their plan "
+            + "finds no day: send them to 'Riorganizza la settimana' on the home, where they choose "
+            + "the solution. The week is computed exactly as that page computes it.")
     public Map<String, Object> proposeWeekRearrangement(
             @ToolParam(description = "Days they cannot train, YYYY-MM-DD, all in this week or all in next week; empty if none",
                     required = false)

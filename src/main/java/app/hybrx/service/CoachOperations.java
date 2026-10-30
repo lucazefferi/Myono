@@ -130,6 +130,11 @@ public class CoachOperations {
     private final HistoryAndRecordsService history;
     private final MemoryService memory;
     private final WeekRearrangementService rearrangements;
+    /**
+     * Il calcolo di «Riorganizza», che la chat usa dal 30/10 (F1): un provider, perché sotto gli strumenti del coach non
+     * si dipende da chi sta sopra (il cerchio fra bean di {@code a3a3f44}).
+     */
+    private final ObjectProvider<AdaptedWeekService> adaptedWeeks;
     private final PainReportRepository pains;
     private final WorkoutFromPhoto photos;
 
@@ -145,7 +150,8 @@ public class CoachOperations {
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
             CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
-            PainReportRepository pains, WorkoutFromPhoto photos) {
+            PainReportRepository pains, WorkoutFromPhoto photos, ObjectProvider<AdaptedWeekService> adaptedWeeks) {
+        this.adaptedWeeks = adaptedWeeks;
         this.pains = pains;
         this.photos = photos;
         this.topicPolicy = topicPolicy;
@@ -819,14 +825,35 @@ public class CoachOperations {
                     "tell them", "Say which rule stops it and ask which they would rather bend."
                             + " Do not propose a single move that breaks it.");
         }
-        if (proposal.plan().changesNothing()) {
+        // Il calcolo è quello di «Riorganizza» (F1, 30/10): la proposta sopra controlla i giorni e dice le regole, i passi
+        // vengono dalla stessa anteprima del foglio, con il piano riconciliato.
+        LocalDate monday = proposal.nextWeek() != null ? proposal.nextWeek()
+                : TrainingWeek.containing(clock.today(userId)).monday();
+        AdaptedWeekService.ForChat week = adaptedWeeks.getObject().forChat(userId, monday, new app.hybrx.dto.WeekRequest(
+                unavailable, pinned == null ? Map.of() : Map.of(pinned, pinnedDay), Map.of()));
+        if (!week.plan().found()) {
+            return Map.of("status", "not_possible",
+                    "reason", "their rules leave no room for it",
+                    "rules", rulesLine(proposal, locale),
+                    "tell them", "Say which rule stops it and ask which they would rather bend."
+                            + " Do not propose a single move that breaks it.");
+        }
+        if (week.planDoesNotFit()) {
+            return Map.of("status", "plan_does_not_fit",
+                    "reason", "a key session of their long-term plan (the long run or the intervals) finds no day",
+                    "tell them", "Say that the plan does not fit this week and that «Riorganizza la settimana», on the"
+                            + " home, shows the solutions to choose from: moving it, shortening it, a lighter week, or"
+                            + " rewriting the rest of the block. Do not propose moves yourself.");
+        }
+        if (week.steps().isEmpty()) {
             return Map.of("status", "nothing_to_change",
                     "reason", "the rest of the week already fits these constraints");
         }
-        var payload = new RearrangePayload(false,
-                WeekRearrangementService.stepsOf(proposal.plan().changes()));
+        WeekRearrangementService.Proposal same = new WeekRearrangementService.Proposal(week.plan(), proposal.habits(),
+                proposal.statedApart(), null, proposal.nextWeek());
+        var payload = new RearrangePayload(false, week.steps());
         return storePending(userId, conversationId, WEEK_REARRANGE, payload,
-                rearrangementSummary(proposal, locale));
+                rearrangementSummary(same, week.extensions(), week.handMoved(), locale));
     }
 
     /**
@@ -1596,7 +1623,8 @@ public class CoachOperations {
      * Il riepilogo che l'atleta conferma: ogni cambiamento su una riga, poi le regole rispettate e
      * quello che resta storto anche così.
      */
-    private String rearrangementSummary(WeekRearrangementService.Proposal proposal, Locale locale) {
+    private String rearrangementSummary(WeekRearrangementService.Proposal proposal,
+            List<PlanReconciliation.Extension> extensions, boolean handMoved, Locale locale) {
         StringBuilder text = new StringBuilder(proposal.nextWeek() == null
                 ? message(locale, "chat.action.summary.rearrangeHead")
                 : message(locale, "chat.action.summary.rearrangeHeadNextWeek",
@@ -1613,6 +1641,15 @@ public class CoachOperations {
                 case CARRY -> message(locale, "chat.action.summary.rearrangeCarry", what, day,
                         fullDay(change.to(), locale));
             });
+        }
+        // I km persi ripresi sui lenti (la riconciliazione, F1): sono passi della proposta, e si dicono come gli altri.
+        for (PlanReconciliation.Extension extension : extensions) {
+            text.append("\n- ").append(message(locale, "chat.action.summary.rearrangeExtend",
+                    changeLabel(extension.session(), locale), dayLabel(extension.session().day(), locale),
+                    extension.km().stripTrailingZeros().toPlainString()));
+        }
+        if (handMoved) {
+            text.append("\n\n").append(message(locale, "chat.action.summary.rearrangeHandMoved"));
         }
         String rules = rulesLine(proposal, locale);
         if (!rules.isEmpty()) {

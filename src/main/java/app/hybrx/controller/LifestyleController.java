@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,18 +40,16 @@ public class LifestyleController {
     private final AthleteEventService events;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
-    private final MessageSource messages;
     /** Il piano della settimana messo nei suoi giorni (29/10, fase B2). */
     private final AdaptedWeekService adaptedWeeks;
 
     public LifestyleController(WeekAvailabilityService weeks, AthleteEventService events, CurrentUserProvider currentUser,
-            CurrentAthlete athlete, MessageSource messages, AdaptedWeekService adaptedWeeks) {
+            CurrentAthlete athlete, AdaptedWeekService adaptedWeeks) {
         this.adaptedWeeks = adaptedWeeks;
         this.weeks = weeks;
         this.events = events;
         this.currentUser = currentUser;
         this.athlete = athlete;
-        this.messages = messages;
     }
 
     /**
@@ -120,12 +117,13 @@ public class LifestyleController {
 
     /**
      * «Conferma e riformula la settimana», per una settimana senza sedute di un piano (con, la conferma è {@link #adapt}): la
-     * settimana com'è diventa confermata, e la chat si apre con la richiesta già
-     * scritta. La riformulazione la fa il coach, che propone la settimana nuova con i minuti di ogni giorno e l'atleta la
-     * approva (proposeWeekRearrangement); niente si chiede al modello finché l'atleta non manda la domanda.
+     * settimana com'è diventa confermata, e si torna all'agenda di quella settimana. Senza un piano non c'è niente da
+     * adattare: le sedute scritte a mano restano dove l'atleta le ha messe (docs/lavoro/SETTIMANA-ADATTIVA.md §3.3), e per
+     * spostarle c'è «Riorganizza la settimana». Fino al 30/10 si apriva la chat con la richiesta già scritta, e il coach
+     * riorganizzava con un calcolo suo: lo stesso bottone faceva due cose (F1, docs/lavoro/DA-FARE.md §49).
      */
     @PostMapping("/orari/conferma")
-    public String confirm(@RequestParam String settimana, RedirectAttributes redirect, Locale locale) {
+    public String confirm(@RequestParam String settimana, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
         LocalDate monday = date(settimana);
@@ -134,13 +132,9 @@ public class LifestyleController {
             redirect.addFlashAttribute("availabilityError", "availability.error.confirm");
             return "redirect:/orari" + (monday == null ? "" : "?settimana=" + monday);
         }
-        // «dal 2 all'8 novembre», o «dal 26 ottobre al 1 novembre» quando il mese cambia a metà.
-        LocalDate sunday = monday.plusDays(6);
-        java.time.format.DateTimeFormatter dayAndMonth = java.time.format.DateTimeFormatter.ofPattern("d MMMM", locale);
-        redirect.addFlashAttribute("chatDraft", messages.getMessage("availability.confirm.ask",
-                new Object[] {monday.getMonth() == sunday.getMonth() ? String.valueOf(monday.getDayOfMonth())
-                        : dayAndMonth.format(monday), dayAndMonth.format(sunday)}, locale));
-        return "redirect:/chat";
+        redirect.addFlashAttribute("successKey", "availability.confirmed");
+        long weeksAhead = java.time.temporal.ChronoUnit.WEEKS.between(today.with(java.time.DayOfWeek.MONDAY), monday);
+        return "redirect:/planned" + (weeksAhead == 0 ? "" : "?settimana=" + weeksAhead);
     }
 
     /**

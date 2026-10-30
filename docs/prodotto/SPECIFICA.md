@@ -2024,6 +2024,11 @@ informativo senza vendor lock-in.
 > com'era»** la conferma senza spostare niente; una settimana cambiata nel frattempo torna sulla pagina com'è, senza scrivere
 > niente. Senza sedute di un piano resta «Conferma e riformula la settimana» (sotto, [v4.300]). `docs/DECISIONI.md`,
 > 2026-10-29 (5).
+> **[v4.311] (2026-10-30)** **La chat riorganizza la settimana come «Riorganizza»**: stessa richiesta, stessi passi, i km persi
+> ripresi sui lenti e detti nella proposta, e le sedute spostate a mano nominate. Se una seduta chiave del piano non sta, il
+> coach manda all'anteprima di «Riorganizza», dove si sceglie la soluzione; non porta più le ripetute alla settimana dopo.
+> **«Conferma e riformula la settimana» senza un piano** conferma e torna all'agenda della settimana, senza aprire la chat
+> ([v4.300] diceva il contrario). `docs/DECISIONI.md`, 2026-10-30 (9).
 >
 > **[v4.300] (2026-10-29)** **«Stile di vita e orari» è una settimana di sette giorni, non più una griglia**: in alto i
 > giorni L M M G V S D, ognuno con la sagoma della disciplina preferita e il tempo, o «riposo»; toccandone uno si apre il suo
@@ -2031,7 +2036,8 @@ informativo senza vendor lock-in.
 > tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16, Pomeriggio 16-19 e Sera 19-22) e la disciplina
 > preferita, «facoltativo» e non vincolante. La settimana si imposta settimana per settimana, da questa a un mese avanti: una
 > settimana nuova parte copiata dall'ultima scritta prima, e **non confermata vale come quella copiata**; «Conferma e riformula
-> la settimana» la segna confermata e apre la chat con la richiesta già scritta (con le sedute di un piano la conferma è
+> la settimana» la segna confermata e torna all'agenda (dal 30/10, [v4.311]: fino ad allora apriva la chat con la richiesta
+> già scritta) (con le sedute di un piano la conferma è
 > «Va bene così» o «Tieni il piano com'era» sotto la carta del piano, [v4.301]). La domenica e il lunedì, finché la settimana
 > non è confermata, la home lo chiede in cima («Come sarà la tua settimana?»). I coach leggono i sette giorni di questa
 > settimana e della prossima, e la chat non propone una seduta su un giorno di riposo né più lunga dei minuti del suo giorno.
