@@ -187,7 +187,8 @@ La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni
 
 Lo usano tutte le strade che propongono una settimana: la carta del mattino **e la chat** (`proposeWeekRearrangement`), così
 le due non si contraddicono. **Un atleta che non ha mai impostato la settimana non ha limiti** (non «zero minuti ovunque»), e
-la carta della home glielo chiede; una seduta più lunga dei minuti del suo giorno si propone **dove ci sta**, o accorciata
+la carta della home glielo chiede - confermato da Luca il 30/10: *«per chi non ha mai impostato orari i giorni vuoti valgono
+come disponibili»*; una seduta più lunga dei minuti del suo giorno si propone **dove ci sta**, o accorciata
 (`EASE` per tempo), mai sopra. `LifestyleHours` scrive per ogni coach i sette giorni invece delle fasce.
 
 ### 4.1 Il piano messo nei giorni, sulla pagina (fatta il 29/10)

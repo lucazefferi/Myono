@@ -38916,3 +38916,11 @@ dicevano «Ripianifica la settimana», il bottone sotto la casella «Riorganizza
 dicono «Riorganizza» (`replan.open`, `replan.title`). Restano «ripianifica» l'indirizzo (`?ripianifica`, `/planned/ripianifica`),
 i nomi nel codice e questi documenti: un indirizzo cambiato rompe le pagine aperte e i segnalibri, per un nome che l'atleta non
 legge. «Ripianificare il resto del blocco», in «Il piano non torna», è un'altra cosa - riscrive il piano - e resta com'è.
+
+**I giorni senza orario restano disponibili** (Luca, alla domanda: *«per chi non ha mai impostato orari i giorni vuoti valgono
+come disponibili»*). Nel primo giro aveva scritto che vanno considerati non disponibili; la domanda era su chi gli orari non li
+ha mai impostati - per loro «non disponibili» voleva dire che «Riorganizza», la pagina degli orari e il coach toglievano tutte
+le sedute - e sui giorni da 600 minuti che V182 ha scritto a chi aveva scelto solo i giorni di riposo. La risposta tiene quello
+che il codice già faceva: una settimana mai impostata non limita niente (`AvailableWeek.minutesOn` è null), e i giorni da 600
+minuti restano una giornata intera. Nessuna riga di codice cambia; in una settimana impostata un giorno senza orari è già
+«Non mi alleno». `docs/lavoro/SETTIMANA-ADATTIVA.md` §4 lo dice con le sue parole.
