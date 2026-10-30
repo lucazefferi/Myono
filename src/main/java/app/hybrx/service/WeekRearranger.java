@@ -94,6 +94,19 @@ public final class WeekRearranger {
      * (Luca, 03/10) vale anche per l'azione che il modello non vede: la settimana la ricompone Java.
      */
     static final double RUN_BACK_TO_BACK_WHEN_IT_HURTS = 8.0;
+    /**
+     * Due attività uguali in due giorni di fila, quando nessuno le ha spostate: il piano le aveva scritte così (30/10, Luca:
+     * «Mai mettere due attività consecutive se non lo specifico io», e poi «Regole anche sul piano»). Quelle che sposta il
+     * riorganizzatore non ci arrivano mai ({@link Search#sameTwoDaysRunning}); queste si separano dove c'è un giorno libero.
+     *
+     * <p>Un costo e non un divieto, e sotto la metà di far saltare un lento ({@link Weight#dropCost}, 3): una seduta in mezzo a
+     * tre giorni di fila fa due coppie, e saltarla non deve convenire (la prima prova, a 2,5, faceva saltare la corsa di
+     * giovedì fra quella di mercoledì e quella di venerdì). Spostare costa meno fino a quattro giorni di distanza, e vince; ma
+     * dove ogni altro giorno è preso - cinque corse in sette giorni - due restano vicine, e nessuna seduta salta per questo.
+     * Le camminate non contano (saltarne una costa meno di questo), né la gara e la sua vigilia: il carico del giorno prima
+     * lo decide Davide.
+     */
+    static final double SAME_TWO_DAYS_RUNNING = 1.45;
 
     private WeekRearranger() {
     }
@@ -670,9 +683,28 @@ public final class WeekRearranger {
                             && next.stream().anyMatch(s -> s.weight() == Weight.HARD)) {
                         cost += GYM_BEFORE_HARD;
                     }
+                    if (alikeOnBoth(today, day, next)) {
+                        cost += SAME_TWO_DAYS_RUNNING;
+                    }
                 }
             }
             return cost;
+        }
+
+        /**
+         * Se nei due giorni ci sono due attività uguali che l'atleta non ha chiesto lì ({@link #SAME_TWO_DAYS_RUNNING}). Senza
+         * le camminate, che saltano prima di costare tanto.
+         */
+        private boolean alikeOnBoth(List<Session> today, LocalDate day, List<Session> next) {
+            for (Session one : today) {
+                for (Session other : next) {
+                    if (one.weight() != Weight.LIGHT && other.weight() != Weight.LIGHT && sameDiscipline(one, other)
+                            && !isPinned(one, day) && !isPinned(other, day.plusDays(1))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         /** Quello che costa un giorno da solo. Il giorno prima del primo conta solo come suo vicino. */

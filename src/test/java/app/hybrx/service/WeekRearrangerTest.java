@@ -321,19 +321,48 @@ class WeekRearrangerTest {
     }
 
     @Test
-    @DisplayName("una seduta che resta nel suo giorno non è messa da qui, ma un'altra uguale non le arriva accanto")
-    void theOneThatStaysIsNotJoined() {
+    @DisplayName("due corse di fila scritte dal piano si separano dove c'è un giorno libero, e niente salta")
+    void thePlansPairsAreSeparated() {
+        // Luca, 30/10, alla domanda se le regole valgono anche per le sedute che il piano ha già scritto così: «Regole anche
+        // sul piano».
         Session runThu = open(SportType.RUNNING, SessionKind.EASY_RUN, THU, "6");
         Session runFri = open(SportType.RUNNING, SessionKind.EASY_RUN, FRI, "8");
         Session runSat = open(SportType.RUNNING, SessionKind.EASY_RUN, SAT, "5");
+        List<Session> week = List.of(runThu, runFri, runSat);
 
-        Plan plan = WeekRearranger.rearrange(List.of(runThu, runFri, runSat), List.of(), Habits.none(),
-                new Ask(MON, SUN, Set.of(SAT, SUN), null, null));
-        assertThat(plan.changes()).as("giovedì e venerdì erano già di fila, e restano")
-                .noneMatch(c -> c.session().equals(runThu) || c.session().equals(runFri));
-        assertThat(plan.changes()).as("il sabato non va su mercoledì, accanto al giovedì, né su venerdì")
-                .filteredOn(c -> c.session().equals(runSat) && c.op() == Op.MOVE)
-                .isNotEmpty().allSatisfy(c -> assertThat(c.to()).isNotIn(WED, FRI));
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(), new Ask(MON, SUN, Set.of(SUN), null, null));
+        assertThat(plan.changes()).as("niente salta per questa regola").noneMatch(c -> c.op() == Op.DROP);
+        Map<LocalDate, List<Session>> placed = after(week, plan);
+        for (LocalDate day = MON; day.isBefore(SUN); day = day.plusDays(1)) {
+            assertThat(placed.getOrDefault(day, List.of()).stream().anyMatch(Session::isRun)
+                    && placed.getOrDefault(day.plusDays(1), List.of()).stream().anyMatch(Session::isRun))
+                    .as("due corse di fila, %s e il giorno dopo", day).isFalse();
+        }
+    }
+
+    @Test
+    @DisplayName("senza un giorno libero due corse restano vicine: cinque corse in sette giorni non perdono una corsa")
+    void withoutRoomTheyStay() {
+        List<Session> week = List.of(open(SportType.RUNNING, SessionKind.EASY_RUN, MON, "6"),
+                open(SportType.RUNNING, SessionKind.EASY_RUN, TUE, "6"),
+                open(SportType.RUNNING, SessionKind.QUALITY, THU, "8"),
+                open(SportType.RUNNING, SessionKind.EASY_RUN, FRI, "6"),
+                open(SportType.RUNNING, SessionKind.LONG_RUN, SAT, "16"));
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(), new Ask(MON, SUN, Set.of(), null, null));
+        assertThat(plan.found()).isTrue();
+        assertThat(plan.changes()).noneMatch(c -> c.op() == Op.DROP);
+    }
+
+    @Test
+    @DisplayName("due corse di fila che l'atleta ha chiesto lì restano lì")
+    void whatTheAthleteAskedStays() {
+        Session runThu = open(SportType.RUNNING, SessionKind.EASY_RUN, THU, "6");
+        Session runFri = open(SportType.RUNNING, SessionKind.EASY_RUN, FRI, "8");
+
+        Plan plan = WeekRearranger.rearrange(List.of(runThu, runFri), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), runFri.id(), FRI));
+        assertThat(plan.changes()).isEmpty();
     }
 
     @Test

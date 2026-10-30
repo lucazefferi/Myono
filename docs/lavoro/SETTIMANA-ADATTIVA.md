@@ -149,8 +149,9 @@ piano chiede per la settimana e prova a tenerlo tutto:
 - **Mai due attività uguali di fila messe dal riorganizzatore, e niente dello sport di una gara il giorno dopo** (30/10, Luca:
   *«Mai mettere due attività consecutive se non lo specifico io»*, e la corsa del lunedì dopo la gara della domenica): una seduta
   spostata non finisce accanto a una della stessa attività o a una gara del suo sport, la domenica prima compresa; il giorno dopo
-  una gara la seduta del suo sport si sposta o salta. Quello che l'atleta chiede in un giorno ci va (`docs/DECISIONI.md`
-  2026-10-30 (7)).
+  una gara la seduta del suo sport si sposta o salta. Quello che l'atleta chiede in un giorno ci va. **E sul piano**: due
+  attività uguali di fila che il piano ha scritto così si separano dove c'è un giorno libero, senza mai far saltare una seduta
+  per questo (`docs/DECISIONI.md` 2026-10-30 (7)).
 - **Quando non si riconcilia** - i minuti della settimana non bastano, la condizione o un dolore tolgono una seduta chiave, un
   impegno cade sul giorno del lungo - **la carta lo dice** con il motivo, in parole («questa settimana il piano chiede 42 km e
   ne hai tempo per 30»), e **propone soluzioni da un elenco chiuso**, che Java calcola e l'atleta sceglie:

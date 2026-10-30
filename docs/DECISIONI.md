@@ -405,7 +405,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
 - 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
 - 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
-- 2026-10-30 (7) — Mai due attività uguali di fila messe dal riorganizzatore, e niente dello sport di una gara il giorno dopo
+- 2026-10-30 (7) — Mai due attività uguali di fila, anche quelle del piano dove c'è un giorno libero, e niente dello sport di una gara il giorno dopo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38957,7 +38957,7 @@ ricaricano la stessa pagina. Prove: `NutritionTrendViewTest` (la media pesata su
 oggi nella finestra; `TheHomeHoldsTheMonitorTest` e `NutritionCardTest` spostati sul foglio nuovo. Guardato a 360 e 390, con e
 senza script.
 
-## 2026-10-30 (7) — Mai due attività uguali di fila messe dal riorganizzatore, e niente dello sport di una gara il giorno dopo
+## 2026-10-30 (7) — Mai due attività uguali di fila, anche quelle del piano dove c'è un giorno libero, e niente dello sport di una gara il giorno dopo
 
 Luca, con l'anteprima di «Riorganizza la settimana» per la settimana dopo e la richiesta *«Non mettere mai due attività uguali
 consecutive, martedì mercoledì giovedì non posso allenarmi, la domenica prima ho una gara di corsa!»*: la palestra di giovedì
@@ -38983,8 +38983,18 @@ costa come accanto a un'altra seduta dura. Vale per «Riorganizza», per la sett
 Nella settimana di Luca il lunedì non ha più la corsa, il lungo resta (salta prima un lento) e le palestre non stanno in due
 giorni di fila.
 
-**Cosa resta fuori, apposta.** Due attività uguali di fila che il piano ha già scritto così restano: la regola è su quello che
-mette il riorganizzatore, e la forma di un piano la decide il piano. Un lento spostato il giorno prima del lungo si accorcia
+**E anche sul piano** (lo stesso giorno, alla domanda se due attività uguali di fila che il piano ha già scritto così restano:
+*«Regole anche sul piano»*). Due sedute uguali in giorni consecutivi che nessuno ha spostato ora costano
+(`WeekRearranger.SAME_TWO_DAYS_RUNNING`), quindi il riorganizzatore le separa dove c'è un giorno libero che non fa un'altra
+coppia: nella carta del piano sotto gli orari, in «Riorganizza», nel controllo del mattino e nel coach. Un costo e non un
+divieto, e sotto la metà di far saltare un lento: dove ogni altro giorno è preso - cinque corse in sette giorni - due restano
+vicine, e **nessuna seduta salta per questa regola**. La prima prova, con il costo a 2,5, faceva saltare la corsa di giovedì
+fra quella di mercoledì e quella di venerdì: una seduta in mezzo a tre giorni di fila fa due coppie. Quello che l'atleta ha
+chiesto in un giorno resta; le camminate non contano (saltarne una costerebbe meno), né la gara e la sua vigilia.
+
+**Cosa resta fuori, apposta.** I generatori dei piani (`PlanWriter`, `ProgrammeWriter`) scrivono le settimane come prima: è il
+riorganizzatore, sopra di loro, a separarle, e un piano da cinque corse a settimana non ha come farlo. Quante corse di fila
+regge una settimana è una regola di allenamento, e la decide Davide. Un lento spostato il giorno prima del lungo si accorcia
 ancora, ma ci arriva solo se l'atleta lo chiede: da solo il motore non mette più due corse di fila. Una gara senza sport (nel
 modulo è facoltativo) vale come una gara di corsa: è la scelta prudente per il giorno dopo. «Corsa» è la corsa su strada: un trail il giorno dopo una gara di corsa non è fermato, e
 nemmeno l'Hyrox il giorno dopo una gara di corsa; quali discipline stancano le stesse gambe, e il carico della vigilia, sono

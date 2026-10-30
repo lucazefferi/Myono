@@ -1622,7 +1622,9 @@ informativo senza vendor lock-in.
 > «Riorganizza», gli orari o il coach spostano una seduta, non la mettono accanto a una della stessa attività (due corse, due
 > palestre, lo stesso sport) né accanto a una gara del suo sport; e il giorno dopo una gara, anche quella della domenica prima,
 > niente del suo sport (una gara senza sport vale come una di corsa), nemmeno la seduta che il programma aveva messo lì. Quello che l'atleta chiede in un giorno ci va lo
-> stesso. Toccare nell'anteprima un giorno senza cambiamenti non fa più niente: prima ricaricava la pagina e chiudeva il foglio.
+> stesso. **E sul piano**: due attività uguali in giorni consecutivi che il piano ha scritto così si separano dove c'è un
+> giorno libero (sotto gli orari, in «Riorganizza», al mattino, nel coach); dove non c'è restano vicine, e nessuna seduta salta
+> per questo. Toccare nell'anteprima un giorno senza cambiamenti non fa più niente: prima ricaricava la pagina e chiudeva il foglio.
 > `docs/DECISIONI.md`, 2026-10-30 (7).
 > **[v4.307] (2026-10-30)** Il comando della home e il foglio si chiamano **«Riorganizza la settimana»** (Luca), e il
 > bottone sotto la casella «Riorganizza»: un nome solo per la stessa cosa. L'indirizzo resta `?ripianifica`.

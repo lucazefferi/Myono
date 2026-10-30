@@ -171,18 +171,23 @@ class HeavyLegsBeforeAHardRunTest {
         return new Session(UUID.randomUUID(), SportType.RUNNING, kind, day, new BigDecimal("8"), true);
     }
 
+    private static Session staying(SessionKind kind, LocalDate day) {
+        return new Session(UUID.randomUUID(), SportType.RUNNING, kind, day, new BigDecimal("8"), false);
+    }
+
     /**
      * Lunedì non può, e la palestra deve andare da qualche parte: martedì, il giorno prima delle
      * ripetute di mercoledì, o sabato, più lontano. Gli altri giorni hanno una corsa, e corsa e
      * palestra stanno in giorni diversi. Martedì costa meno di sabato solo se la palestra non stanca
-     * le gambe.
+     * le gambe. Le corse stanno ferme (scritte a mano, o fatte): dal 30/10 tre corse di fila del piano si separerebbero da
+     * sole ({@code WeekRearranger.SAME_TWO_DAYS_RUNNING}), e qui si guarda solo dove va la palestra.
      */
     private LocalDate whereTheGymGoes(Boolean heavyLegs) {
         Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, MON,
                 null, true, heavyLegs);
-        List<Session> week = List.of(gym, run(SessionKind.QUALITY, MON.plusDays(2)),
-                run(SessionKind.EASY_RUN, MON.plusDays(3)), run(SessionKind.EASY_RUN, MON.plusDays(4)),
-                run(SessionKind.EASY_RUN, MON.plusDays(6)));
+        List<Session> week = List.of(gym, staying(SessionKind.QUALITY, MON.plusDays(2)),
+                staying(SessionKind.EASY_RUN, MON.plusDays(3)), staying(SessionKind.EASY_RUN, MON.plusDays(4)),
+                staying(SessionKind.EASY_RUN, MON.plusDays(6)));
         Plan plan = WeekRearranger.rearrange(week, List.of(), APART,
                 new Ask(MON, MON.plusDays(6), Set.of(MON), null, null));
         assertThat(plan.found()).isTrue();
