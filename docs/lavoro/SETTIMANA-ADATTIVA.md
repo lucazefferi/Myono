@@ -144,7 +144,8 @@ piano chiede per la settimana e prova a tenerlo tutto:
 - **Il volume della settimana del piano** (km, minuti, serie) è l'obiettivo: una seduta tolta un giorno si recupera, dove le
   regole lo permettono, sugli altri giorni con tempo libero (i minuti della §4).
 - **Gli eventi e le gare** (`AthleteEventService`, le date segnate) sono fissi: lo scarico prima di una gara non si consuma
-  per recuperare volume perso.
+  per recuperare volume perso, e **nel giorno di una gara non arriva nessuna seduta da un altro giorno**, nemmeno quella
+  chiesta a parole (30/10, `WeekRearranger.Ask#races`: la palestra di sabato finiva sulla domenica della 10k).
 - **Quando non si riconcilia** - i minuti della settimana non bastano, la condizione o un dolore tolgono una seduta chiave, un
   impegno cade sul giorno del lungo - **la carta lo dice** con il motivo, in parole («questa settimana il piano chiede 42 km e
   ne hai tempo per 30»), e **propone soluzioni da un elenco chiuso**, che Java calcola e l'atleta sceglie:

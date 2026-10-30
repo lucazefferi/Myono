@@ -385,6 +385,29 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
+    @DisplayName("domenica c'è una gara segnata: «sabato non posso» non porta la seduta di sabato sulla gara")
+    void notOnTheRaceDay() {
+        // Luca, 30/10, con l'anteprima che portava la palestra di sabato sulla domenica della 10k di Chiavari: «Domenica ho
+        // una gara fissata non deve propormi di spostare altri allenamenti in quel giorno». La gara è una data segnata, non
+        // una seduta: il riorganizzatore non la vedeva.
+        app.hybrx.model.AthleteEvent race = mock(app.hybrx.model.AthleteEvent.class);
+        when(race.getKind()).thenReturn(app.hybrx.model.EventKind.RACE);
+        when(race.getEventOn()).thenReturn(MON.plusDays(6));
+        when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any())).thenReturn(List.of(race));
+        // Domenica ha due ore negli orari, come nella settimana di Luca: senza la gara il lungo di sabato ci andrebbe.
+        List<DayAvailability> withSunday = theHours().stream().map(day -> day.day() == DayOfWeek.SUNDAY
+                ? new DayAvailability(DayOfWeek.SUNDAY, 120, Set.of(DayMoment.MORNING), null) : day).toList();
+        when(hours.inForce(eq(ATHLETE), any()))
+                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, withSunday)));
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(5)), Locale.ITALIAN).orElseThrow().week();
+
+        assertThat(week.changes()).as("niente va sulla domenica della gara").noneMatch(c -> c.op() == AdaptedWeek.Op.MOVE && c.to() == 6);
+        assertThat(week.adapted().get(6).items()).isEmpty();
+        assertThat(week.changes()).as("la seduta di sabato lascia comunque sabato").anyMatch(c -> c.from() == 5);
+    }
+
+    @Test
     @DisplayName("il controllo del mattino guarda solo le sedute di un piano: quella scritta a mano non la tocca")
     void theMorningCheckLeavesTheHandWrittenAlone() {
         assertThat(rearrangement.fromAPlanOn(ATHLETE, MON.plusDays(3))).extracting(PainAdaptation.Planned::id)

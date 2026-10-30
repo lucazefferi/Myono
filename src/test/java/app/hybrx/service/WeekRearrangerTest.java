@@ -272,4 +272,25 @@ class WeekRearrangerTest {
                 new BigDecimal("5"), null)).as("quello scritto vince").isEqualTo(SessionKind.LONG_RUN);
         assertThat(WeekRearranger.kindOf(null, SportType.WALKING, null, null, null)).isNull();
     }
+
+    @Test
+    @DisplayName("una gara segnata domenica: niente ci arriva da un altro giorno, nemmeno chiesto; quello che c'era resta")
+    void nothingLandsOnARaceDay() {
+        // Luca, 30/10: «Domenica ho una gara fissata non deve propormi di spostare altri allenamenti in quel giorno».
+        Session gym = open(SportType.STRENGTH, SessionKind.STRENGTH, SAT, null);
+        Session shakeOut = open(SportType.RUNNING, SessionKind.EASY_RUN, SUN, "3");
+        List<Session> week = List.of(gym, shakeOut);
+        Ask saturdayGone = new Ask(FRI, SUN, Set.of(SAT), null, null, Map.of(), Set.of(SUN));
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(), saturdayGone);
+        assertThat(plan.changes()).as("la palestra lascia sabato, ma non per domenica")
+                .anyMatch(c -> c.session().equals(gym))
+                .noneMatch(c -> c.op() == Op.MOVE && SUN.equals(c.to()));
+        assertThat(plan.changes()).as("il lento che stava già sulla domenica resta").noneMatch(c -> c.session().equals(shakeOut));
+
+        Plan asked = WeekRearranger.rearrange(week, List.of(), Habits.none(),
+                new Ask(FRI, SUN, Set.of(), gym.id(), SUN, Map.of(), Set.of(SUN)));
+        assertThat(asked.changes()).as("«mettila domenica» con la gara domenica: non ci va")
+                .noneMatch(c -> c.op() == Op.MOVE && SUN.equals(c.to()));
+    }
 }

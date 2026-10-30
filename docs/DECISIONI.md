@@ -403,6 +403,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (8) — Il controllo del mattino: la stanchezza di una zona vale come un dolore, e la home propone di accorciare o saltare la seduta di oggi con «Approva» o «Lascia com'è»
 - 2026-10-29 (9) — Il piano lungo comanda: i km persi si riprendono sui lenti, lo scarico non si tocca, e una seduta chiave che salta apre «Il piano non torna» con le soluzioni
 - 2026-10-30 (1) — «Ripianifica la settimana»: dalla home a un foglio di Attività programmate dove si scrive perché e come, con l'anteprima a frecce e «Applica»
+- 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
 
 ### Nutrizione, peso, check-up e salute
 
@@ -38826,3 +38827,23 @@ zero quando nessun giorno è aperto, prendeva un gap per niente; il comando avev
 dentro una carta, prima del bento del 29/09. Ora il contenitore è `display: contents` - i suoi figli stanno nella pila, e un
 giorno toccato prende il gap come le altre tessere - e nella pila quei margini sono a zero: 16 dappertutto, misurato a 360 e
 390, con e senza un giorno aperto. `TheWeekPileHasOneGapTest` lo chiede alla cascata, vista rossa sul foglio di prima.
+
+## 2026-10-30 (4) — Nel giorno di una gara segnata non arriva nessuna seduta da un altro giorno
+
+Luca, con l'anteprima di «Ripianifica la settimana» che portava la palestra di sabato sulla domenica della 10k di Chiavari,
+dopo «Sabato non posso allenarmi»: *«Domenica ho una gara fissata non deve propormi di spostare altri allenamenti in quel
+giorno»*. La gara è una data segnata (`athlete_events`), non una seduta, e il riorganizzatore della settimana (`WeekRearranger`)
+non la vedeva: le gare le leggeva solo la riconciliazione col piano, per lo scarico. Domenica aveva un'ora negli orari ed era
+libera, quindi la palestra ci andava. `docs/lavoro/SETTIMANA-ADATTIVA.md` §3.8 diceva già «le gare sono fisse»; il motore non lo
+faceva per quello che ci arrivava sopra.
+
+Ora `WeekRearranger.Ask` porta i giorni delle gare, letti in un punto solo (`WeekRearrangementService.raceDays`), e una seduta
+non arriva in un giorno di gara da un altro giorno, nemmeno quella chiesta a parole in quel giorno. Vale per le tre strade che
+spostano sedute: il coach in chat, la settimana adattata agli orari e «Ripianifica». Nella settimana di Luca la palestra di sabato
+va a un altro giorno con il tempo, o salta e l'anteprima lo dice.
+
+**Cosa resta fuori, apposta.** Una seduta che sta già nel giorno della gara non viene spostata da qui: l'ha messa un piano, che
+sa cosa fa intorno a una gara, o l'atleta. E il giorno prima della gara non ha regole nuove: oggi una seduta dura il giorno
+prima di una gara costa come prima di un'altra seduta dura solo se la gara è una seduta del piano; quale carico si tiene la
+vigilia è una regola di allenamento, e la decide Davide. `WeekRearrangerTest.nothingLandsOnARaceDay` e
+`ThePlanFitsTheHoursTest.notOnTheRaceDay`, viste rosse togliendo la regola.

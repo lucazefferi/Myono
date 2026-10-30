@@ -224,7 +224,8 @@ public class WeekRearrangementService {
                 .collect(Collectors.toSet()));
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
                 asSessions(weekAfter, heavy), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes()));
+                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes(),
+                        raceDays(userId, week.monday(), week.sunday())));
         return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
 
@@ -362,17 +363,24 @@ public class WeekRearrangementService {
         UUID pinned = request == null || request.pinned() == null ? null
                 : asked.stream().filter(s -> s.id().equals(request.pinned()) && s.open()
                         && !s.day().isBefore(firstDay)).map(WeekRearranger.Session::id).findFirst().orElse(null);
+        Set<LocalDate> races = raceDays(userId, week.monday(), week.sunday().plusDays(PlanReconciliation.TAPER_DAYS));
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned,
-                        pinned == null ? null : request.pinnedDay(), limits.minutes()));
+                        pinned == null ? null : request.pinnedDay(), limits.minutes(), races));
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
-        Set<LocalDate> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, week.monday(),
-                        week.sunday().plusDays(PlanReconciliation.TAPER_DAYS)).stream()
-                .filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE)
-                .map(app.hybrx.model.AthleteEvent::getEventOn).collect(Collectors.toSet());
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
                 plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races));
+    }
+
+    /**
+     * I giorni delle gare segnate fra due date, compresi. La gara è una data segnata e non una seduta: il riorganizzatore
+     * non ci mette niente da un altro giorno ({@link WeekRearranger.Ask#races}), e la riconciliazione ci conta lo scarico.
+     */
+    private Set<LocalDate> raceDays(UUID userId, LocalDate from, LocalDate to) {
+        return events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, from, to).stream()
+                .filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE)
+                .map(app.hybrx.model.AthleteEvent::getEventOn).collect(Collectors.toSet());
     }
 
     /**

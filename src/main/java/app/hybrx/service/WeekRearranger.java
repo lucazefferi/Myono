@@ -273,9 +273,19 @@ public final class WeekRearranger {
      * @param pinnedDay   quel giorno
      * @param minutes     i minuti che ogni giorno ha per allenarsi, da «Stile di vita e orari» (29/10): una seduta più
      *                    lunga non ci va. Un giorno che non c'è non ha limiti
+     * @param races       i giorni delle gare segnate (30/10): nessuna seduta ci arriva da un altro giorno, nemmeno quella
+     *                    chiesta in un giorno. La gara è una data segnata e non una seduta, e senza questo la palestra di
+     *                    sabato finiva sulla domenica della 10k (Luca: «Domenica ho una gara fissata non deve propormi di
+     *                    spostare altri allenamenti in quel giorno»). Una seduta che sta già lì non è spostata da qui
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned,
-            LocalDate pinnedDay, Map<LocalDate, Integer> minutes) {
+            LocalDate pinnedDay, Map<LocalDate, Integer> minutes, Set<LocalDate> races) {
+
+        /** Senza le gare. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
+                Map<LocalDate, Integer> minutes) {
+            this(firstDay, lastDay, unavailable, pinned, pinnedDay, minutes, Set.of());
+        }
 
         /** Senza i minuti dei giorni: nessun limite di tempo. */
         public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay) {
@@ -400,7 +410,7 @@ public final class WeekRearranger {
         /** Il giorno di prima per primo, poi i più vicini: a parità di costo vince il meno spostato. */
         private List<Choice> optionsFor(Session session, List<Session> slots) {
             List<Choice> choices = new ArrayList<>();
-            if (session.id().equals(ask.pinned()) && ask.pinnedDay() != null) {
+            if (session.id().equals(ask.pinned()) && ask.pinnedDay() != null && arrivesOn(session, ask.pinnedDay())) {
                 choices.add(Choice.on(ask.pinnedDay()));
                 return choices;
             }
@@ -409,7 +419,7 @@ public final class WeekRearranger {
                 return choices;
             }
             days.stream()
-                    .filter(day -> usable(day) && fits(session, day))
+                    .filter(day -> usable(day) && arrivesOn(session, day) && fits(session, day))
                     .sorted(Comparator.comparingLong((LocalDate d) ->
                             Math.abs(ChronoUnit.DAYS.between(session.day(), d)))
                             .thenComparing(d -> d))
@@ -419,6 +429,11 @@ public final class WeekRearranger {
             }
             choices.add(Choice.dropped());
             return choices;
+        }
+
+        /** Se la seduta può stare in quel giorno: un giorno di gara solo se c'era già. */
+        private boolean arrivesOn(Session session, LocalDate day) {
+            return day.equals(session.day()) || !ask.races().contains(day);
         }
 
         private boolean usable(LocalDate day) {
