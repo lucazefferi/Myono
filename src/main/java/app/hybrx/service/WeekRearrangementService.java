@@ -119,7 +119,12 @@ public class WeekRearrangementService {
      * nella settimana ({@link PlanReconciliation#recover}), con i minuti in proporzione. Non è un alleggerimento, e non lascia la
      * riga del «prima» che i dolori leggono; il suo inverso è un altro {@code EXTEND}, all'indietro.
      *
-     * @param op MOVE, SHORTEN, SHORTEN_MIN, DROP, CARRY, EXTEND, e per tornare indietro REOPEN, RESIZE e RESIZE_MIN
+     * <p>{@code RECOVERED} dal 30/10 (M1): i km di una seduta saltata, o tolta nello stesso passo, ripresi sui lenti con gli
+     * {@code EXTEND} della stessa proposta; la seduta non si tocca, si segna ({@link PlannedSession#markVolumeRecovered}) perché
+     * la riconciliazione non li conti due volte. Il suo inverso è {@code UNRECOVER}.
+     *
+     * @param op MOVE, SHORTEN, SHORTEN_MIN, DROP, CARRY, EXTEND, RECOVERED, e per tornare indietro REOPEN, RESIZE, RESIZE_MIN
+     *           e UNRECOVER
      */
     public record Step(String op, UUID sessionId, String expectedDay, BigDecimal expectedKm,
             String toDay, BigDecimal km, Integer expectedMin, Integer min, Boolean movedBefore) {
@@ -278,10 +283,19 @@ public class WeekRearrangementService {
      * @param firstDay il primo giorno che si può cambiare: oggi, o il lunedì di una settimana che viene
      * @param minutes  i minuti di ogni giorno degli orari, con 0 per un riposo; un giorno che non c'è non ha limite
      * @param races    i giorni delle gare segnate fino a {@link PlanReconciliation#TAPER_DAYS} dopo la domenica: lo scarico
+     * @param skipped  le corse di un piano saltate in questa settimana, i cui km nessuno ha ancora ripreso (M1, 30/10): la
+     *                 riconciliazione li conta fra quelli persi, una volta sola ({@link PlannedSession#isVolumeRecovered})
      */
     public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
             List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
-            Set<LocalDate> races) {
+            Set<LocalDate> races, List<WeekRearranger.Session> skipped) {
+
+        /** Senza sedute saltate da recuperare. */
+        public ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
+                List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
+                Set<LocalDate> races) {
+            this(rows, plan, days, sessions, firstDay, minutes, races, List.of());
+        }
 
         /** Se la seduta è di un piano, cioè una che la riconciliazione può toccare. */
         public boolean ofAPlan(UUID id) {
@@ -381,8 +395,17 @@ public class WeekRearrangementService {
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(), raceSports));
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
+        // Le corse di un piano saltate in settimana, da riprendere (M1, 30/10, DA-FARE §49): fino a qui un lento saltato martedì
+        // era perso in silenzio, perché la riconciliazione riprendeva solo i km che toglieva lei.
+        List<WeekRearranger.Session> skipped = rows.stream()
+                .filter(s -> s.getStatus() == PlannedStatus.SKIPPED && s.getMacroCycleId() != null && !s.isVolumeRecovered()
+                        && s.getSport() == SportType.RUNNING && s.getDistanceKm() != null
+                        && !s.getPlannedOn().isBefore(week.monday()) && !s.getPlannedOn().isAfter(week.sunday()))
+                .map(s -> new WeekRearranger.Session(s.getId(), SportType.RUNNING, s.getSessionKind(), s.getPlannedOn(),
+                        s.getDistanceKm(), false))
+                .toList();
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
-                plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races));
+                plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races), skipped);
     }
 
     /**
@@ -650,6 +673,8 @@ public class WeekRearrangementService {
                 }
                 case "DROP" -> row.skip(SkipReason.CHOSE_NOT_TO);
                 case "REOPEN" -> row.reopen();
+                case "RECOVERED" -> row.markVolumeRecovered(true);
+                case "UNRECOVER" -> row.markVolumeRecovered(false);
                 default -> throw new IllegalStateException("validated above");
             }
         }
@@ -684,6 +709,10 @@ public class WeekRearrangementService {
         }
         if (!row.getPlannedOn().toString().equals(step.expectedDay())) {
             return "week_changed_since";
+        }
+        // Il segno dei km ripresi (M1, 30/10) vale per una seduta saltata, o tolta nello stesso «Applica»: lo stato non conta.
+        if ("RECOVERED".equals(step.op()) || "UNRECOVER".equals(step.op())) {
+            return null;
         }
         boolean wantsOpen = !"REOPEN".equals(step.op());
         PlannedStatus needed = wantsOpen ? PlannedStatus.PLANNED : PlannedStatus.SKIPPED;
@@ -788,6 +817,10 @@ public class WeekRearrangementService {
                 case "DROP" -> back.add(new Step("REOPEN", step.sessionId(), step.expectedDay(),
                         null, null, null));
                 case "REOPEN" -> back.add(new Step("DROP", step.sessionId(), step.expectedDay(),
+                        null, null, null));
+                case "RECOVERED" -> back.add(new Step("UNRECOVER", step.sessionId(), step.expectedDay(),
+                        null, null, null));
+                case "UNRECOVER" -> back.add(new Step("RECOVERED", step.sessionId(), step.expectedDay(),
                         null, null, null));
                 default -> {
                     // Un passo sconosciuto non ha inverso: apply lo avrebbe già rifiutato.

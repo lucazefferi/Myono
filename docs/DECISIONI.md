@@ -407,6 +407,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (5) — «Ripianifica», il secondo giro: più sedute alla volta, la settimana dopo, la gara nell'anteprima, l'avviso sulle sedute spostate a mano
 - 2026-10-30 (7) — Mai due attività uguali di fila, anche quelle del piano dove c'è un giorno libero, e niente dello sport di una gara il giorno dopo
 - 2026-10-30 (9) — Un motore, una porta: la chat riorganizza la settimana come «Riorganizza», e «Conferma e riformula» senza un piano non apre più la chat
+- 2026-10-30 (10) — La corsa di un piano saltata si riprende sui lenti, una volta sola
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39074,3 +39075,33 @@ giorno legale salta e la proposta lo dice (`TheSundayEveningReachesNextWeekTest`
 Prove viste rosse: `TheWeekIsRearrangedAsAWholeTest.theChatReconcilesWithThePlanLikeTheSheet` (senza il ramo
 `plan_does_not_fit`), `theWholeWeekIsProposedAndConfirmedOnce` (senza la seduta del giorno d'arrivo toccata),
 `AConfirmedWeekWithoutAPlanStaysPutTest` (con il rimando alla chat).
+
+## 2026-10-30 (10) — La corsa di un piano saltata si riprende sui lenti, una volta sola
+
+M1 dello scan dell'adattività del 30/10 (`docs/lavoro/DA-FARE.md` §49; Luca: *«Fai F1+M1»*).
+
+**Prima.** La riconciliazione col piano (`AdaptedWeekService.reconcile`) riprendeva sui lenti solo i km che toglieva la
+riorganizzazione stessa. Una seduta saltata dall'atleta - «Perché hai saltato?», o semplicemente non fatta e segnata - non
+entrava nemmeno nella settimana che guardava: il lento saltato martedì era perso in silenzio, e la settimana del piano arrivava
+corta senza che niente lo dicesse.
+
+**Ora.** Le corse di un piano saltate nella settimana, e non ancora riprese, entrano fra i km persi
+(`WeekRearrangementService.ForTheWeek.skipped`), e si riprendono come gli altri: sugli altri lenti del piano, al più un quinto
+in più ciascuno, nei minuti del giorno, mai il giorno prima di un giorno duro né nello scarico prima di una gara. Lo si vede
+nell'anteprima di «Riorganizza», nella carta del piano sotto gli orari e nella proposta della chat (che dal 30/10 calcola come
+il foglio, la (9)).
+
+**Una volta sola.** Una seduta saltata resta saltata, e senza un segno ogni anteprima dopo l'avrebbe ricontata, allungando di
+nuovo gli stessi lenti. Quando gli allungamenti si applicano, un passo `RECOVERED` segna le sedute di cui riprendono i km
+(`planned_sessions.volume_recovered`, V187), comprese quelle che la riorganizzazione toglie nello stesso «Applica» - anche
+loro diventano saltate. L'inverso è `UNRECOVER`, per l'annulla della chat. La V187 segna già le saltate di questa settimana e
+della scorsa: una tolta da una riorganizzazione di prima era già stata ripresa allora.
+
+**Cosa resta fuori, apposta.** La carta del mattino non lo propone ancora: guarda le sedute di oggi, e la ripresa riguarda i
+giorni dopo (in `DA-FARE.md` §49, M1b). Una seduta chiave saltata (il lungo, le ripetute) non apre «Il piano non torna»: i
+suoi km entrano fra i persi come quelli di un lento, ma spostarla vorrebbe dire riaprirla, e quale soluzione proporre per una
+seduta già passata è da decidere (M1b). Le corse scritte a mano non contano: il volume da tenere è quello del piano.
+
+Prove viste rosse: `ThePlanFitsTheHoursTest.aSkippedRunIsWonBackOnce` (senza contare la saltata, e senza il segno),
+`TheWeekIsRearrangedAsAWholeTest.theRecoveredMarkHasItsInverse`. La V187 è stata eseguita su PostgreSQL nel container, con le
+IT delle sedute e della settimana.

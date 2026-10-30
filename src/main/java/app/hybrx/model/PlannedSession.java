@@ -150,6 +150,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     @Column(name = "moved_by_hand", nullable = false)
     private boolean movedByHand;
 
+    /**
+     * Se i km di questa seduta saltata sono già stati ripresi su un'altra (V187, M1 del 30/10): la riconciliazione li conta una
+     * volta sola, o ogni anteprima dopo allungherebbe di nuovo gli stessi lenti.
+     */
+    @Column(name = "volume_recovered", nullable = false)
+    private boolean volumeRecovered;
+
     @Column(name = "note", length = 300)
     private String note;
 
@@ -306,6 +313,15 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     public boolean isMovedByHand() {
         return movedByHand;
+    }
+
+    public boolean isVolumeRecovered() {
+        return volumeRecovered;
+    }
+
+    /** I km di questa seduta saltata ripresi altrove (il passo RECOVERED), o rimessi da contare (il suo inverso). */
+    public void markVolumeRecovered(boolean recovered) {
+        this.volumeRecovered = recovered;
     }
 
     /**

@@ -182,6 +182,21 @@ class TheWeekIsRearrangedAsAWholeTest {
     }
 
     @Test
+    @DisplayName("il segno dei km ripresi torna indietro con l'annulla: RECOVERED e UNRECOVER sono l'uno l'inverso dell'altro")
+    void theRecoveredMarkHasItsInverse() {
+        UUID skipped = UUID.randomUUID();
+        var forth = List.of(new WeekRearrangementService.Step("RECOVERED", skipped, MON.toString(), null, null, null));
+
+        var back = WeekRearrangementService.inverseOf(forth, Map.of());
+
+        assertThat(back).singleElement().satisfies(step -> {
+            assertThat(step.op()).isEqualTo("UNRECOVER");
+            assertThat(step.sessionId()).isEqualTo(skipped);
+        });
+        assertThat(WeekRearrangementService.inverseOf(back, Map.of()).get(0).op()).isEqualTo("RECOVERED");
+    }
+
+    @Test
     @DisplayName("la chat calcola come «Riorganizza»: il lungo di un piano che non sta non sparisce, si manda all'anteprima")
     void theChatReconcilesWithThePlanLikeTheSheet() {
         // F1, 30/10 (DA-FARE §49, «un motore, una porta»): la chat aveva un calcolo suo, che toglieva il lungo del piano in

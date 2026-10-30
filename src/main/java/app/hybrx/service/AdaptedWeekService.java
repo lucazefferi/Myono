@@ -221,7 +221,8 @@ public class AdaptedWeekService {
      * @param without   quelli che restano con i cambiamenti, senza la seduta chiave
      */
     record Reconciled(List<Change> changes, List<PlanReconciliation.Extension> extensions, WeekRearranger.Session key,
-            List<PlanReconciliation.Solution> solutions, BigDecimal asks, BigDecimal without) {
+            List<PlanReconciliation.Solution> solutions, BigDecimal asks, BigDecimal without,
+            List<WeekRearranger.Session> recovered) {
 
         /** I passi che la pagina mostra, e che la sua impronta riassume: il salto della seduta chiave compreso. */
         List<WeekRearrangementService.Step> steps() {
@@ -230,6 +231,13 @@ public class AdaptedWeekService {
                 WeekRearranger.Session run = extension.session();
                 steps.add(new WeekRearrangementService.Step("EXTEND", run.id(), run.day().toString(), run.km(), null,
                         extension.km(), run.minutes(), extension.minutes(), null));
+            }
+            // Le sedute i cui km gli allungamenti riprendono si segnano (M1, 30/10): la prossima anteprima non li riconta.
+            if (!extensions.isEmpty()) {
+                for (WeekRearranger.Session gone : recovered) {
+                    steps.add(new WeekRearrangementService.Step("RECOVERED", gone.id(), gone.day().toString(), null, null,
+                            null));
+                }
             }
             return steps;
         }
@@ -249,7 +257,10 @@ public class AdaptedWeekService {
         Map<UUID, WeekRearranger.Session> after = new java.util.LinkedHashMap<>();
         week.sessions().forEach(session -> after.put(session.id(), session));
         BigDecimal asks = PlanReconciliation.runKm(inTheWeek(week.sessions(), week, monday, sunday));
-        BigDecimal lost = BigDecimal.ZERO;
+        // I km delle corse di un piano saltate in settimana e non ancora ripresi (M1, 30/10, DA-FARE §49): un lento saltato
+        // martedì si riprende sugli altri lenti, come quelli che toglie la riorganizzazione.
+        List<WeekRearranger.Session> recovered = new ArrayList<>(week.skipped());
+        BigDecimal lost = week.skipped().stream().map(WeekRearranger.Session::km).reduce(BigDecimal.ZERO, BigDecimal::add);
         WeekRearranger.Session key = null;
         for (Change change : changes.stream().sorted(Comparator.comparing(c -> c.session().day())).toList()) {
             WeekRearranger.Session was = change.session();
@@ -268,6 +279,9 @@ public class AdaptedWeekService {
                         key = was;
                     } else if (run) {
                         lost = lost.add(was.km());
+                        if (week.ofAPlan(was.id())) {
+                            recovered.add(was);
+                        }
                     }
                 }
                 case CARRY -> {
@@ -288,7 +302,7 @@ public class AdaptedWeekService {
         List<PlanReconciliation.Solution> solutions = key == null ? List.of()
                 : PlanReconciliation.solutions(key, List.copyOf(after.values()), week.minutes(), week.firstDay(), sunday,
                         false, calendar.canReplan(userId, week.planOf(key.id()), monday), week.races());
-        return new Reconciled(changes, extensions, key, solutions, asks, without);
+        return new Reconciled(changes, extensions, key, solutions, asks, without, List.copyOf(recovered));
     }
 
     /** Le sedute di un piano della settimana, dal lunedì alla domenica: il volume che il piano chiede o che resta. */

@@ -214,6 +214,28 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
+    @DisplayName("una corsa del piano saltata si riprende sui lenti, e una volta sola")
+    void aSkippedRunIsWonBackOnce() {
+        // M1, 30/10 (DA-FARE §49): la riconciliazione riprendeva solo i km che toglieva lei, e un lento saltato era perso in
+        // silenzio. Lunedì il lento del piano è saltato; mercoledì (due ore, con la palestra) ha un altro lento, che può crescere
+        // di un quinto. Venerdì no: è il giorno prima del lungo, e lì non si allunga niente.
+        PlannedSession skipped = row(SportType.RUNNING, SessionKind.EASY_RUN, MON, "6", 40, true);
+        skipped.skip(app.hybrx.model.SkipReason.CHOSE_NOT_TO);
+        PlannedSession wednesday = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(2), "6", 40, true);
+        rows.addAll(List.of(skipped, wednesday));
+
+        AdaptedWeek week = week();
+        assertThat(week.changes()).as("il lento di mercoledì si allunga").anyMatch(c -> c.op() == AdaptedWeek.Op.EXTEND
+                && c.from() == 2);
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(wednesday.getDistanceKm()).isGreaterThan(new BigDecimal("6"));
+        assertThat(skipped.isVolumeRecovered()).as("i km di lunedì sono ripresi").isTrue();
+        assertThat(week().changes()).as("e non si riprendono una seconda volta")
+                .noneMatch(c -> c.op() == AdaptedWeek.Op.EXTEND);
+    }
+
+    @Test
     @DisplayName("«Tieni il piano com'era» conferma la settimana e non sposta niente")
     void keepingThePlanMovesNothing() {
         assertThat(adapted.confirm(ATHLETE, TODAY, MON, false, null, null, Locale.ITALIAN)).isNull();

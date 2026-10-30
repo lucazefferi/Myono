@@ -1187,6 +1187,16 @@ atleta. Niente da fare su Railway. Quante sedute aspettano la domanda, in sola l
 **Annullare**: un'immagine di prima non legge la colonna e conta di nuovo da `started_on` alla prossima riscrittura del piano; le
 sedute già riscritte restano come sono.
 
+**V187: i km di una seduta saltata, ripresi una volta** (30/10, DECISIONI 2026-10-30 (10)). Aggiunge a `planned_sessions`
+`volume_recovered BOOLEAN NOT NULL DEFAULT false` - con un default costante, istantaneo anche su una tabella piena - e lo accende
+sulle sedute saltate da lunedì scorso in poi, poche righe per atleta. Niente da fare su Railway. Quante sedute saltate aspettano
+ancora di essere riprese, in sola lettura:
+
+      SELECT count(*) FROM planned_sessions WHERE status = 'SKIPPED' AND NOT volume_recovered
+         AND macro_cycle_id IS NOT NULL AND planned_on >= date_trunc('week', now())::date;
+
+**Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
+
 **V186: le tre bilirubine** (30/10, DECISIONI 2026-10-30 (8)). Tre `UPDATE` su `lab_values`, solo le righe della bilirubina
 (chiave `bilirubin` o `x-bilirubin...`) che il nome dice diretta o indiretta: poche righe per atleta, in un attimo. Niente da
 fare su Railway. Quante righe ha spostato, in sola lettura:

@@ -2029,6 +2029,10 @@ informativo senza vendor lock-in.
 > coach manda all'anteprima di «Riorganizza», dove si sceglie la soluzione; non porta più le ripetute alla settimana dopo.
 > **«Conferma e riformula la settimana» senza un piano** conferma e torna all'agenda della settimana, senza aprire la chat
 > ([v4.300] diceva il contrario). `docs/DECISIONI.md`, 2026-10-30 (9).
+> **[v4.312] (2026-10-30)** **Una corsa del piano saltata si riprende**: i suoi km vanno sugli altri lenti del piano della
+> settimana (al più un quinto in più ciascuno, nei minuti del giorno, mai prima di un giorno duro né nello scarico), e
+> l'anteprima lo dice come per i km che toglie la riorganizzazione. Una volta sola: dopo «Applica» quei km non si ricontano.
+> `docs/DECISIONI.md`, 2026-10-30 (10).
 >
 > **[v4.300] (2026-10-29)** **«Stile di vita e orari» è una settimana di sette giorni, non più una griglia**: in alto i
 > giorni L M M G V S D, ognuno con la sagoma della disciplina preferita e il tempo, o «riposo»; toccandone uno si apre il suo

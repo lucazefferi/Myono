@@ -3270,7 +3270,7 @@ Segnalate da Luca il 29/10 durante una seduta vera («Metabolico», eseguita in 
 che fa male - e il coach risponde su una seduta come se non ne sapesse i numeri: è il genere di consiglio che fa smettere di
 fidarsi di tutti gli altri.
 
-## 49. L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan del 30/10 — *F1 e M1 in corso, il resto in lista (30/10)*
+## 49. L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan del 30/10 — *F1 e M1 fatte (30/10), il resto in lista*
 
 Luca, 30/10: *«Scansiona tutte le funzioni di adattività attualmente in app, esponimele, valuta eventuali conflitti, integrazioni,
 snellimenti, fusioni e miglioramenti attuabili, lato logiche, UX e UI»*, e poi *«Fai F1+M1. Il resto mettilo in da fare»*. Lo
@@ -3303,13 +3303,17 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 9. **Fino a otto carte in home che chiedono o propongono** (→ F5).
 10. Già noti: l'annulla del coach non rimette `moved_by_hand`; i lenti accorciati tengono i minuti di prima.
 
-**In corso (30/10): F1 e M1**, sul ramo `adattivita-un-motore`.
+**Fatte il 30/10: F1 e M1**, sul ramo `adattivita-un-motore` (M1b resta in lista).
 
 - ~~**F1 - Un motore, una porta.**~~ *Fatta il 30/10* (`docs/DECISIONI.md` 2026-10-30 (9)). La chat riorganizza con la stessa richiesta di «Riorganizza» (l'elenco chiuso di
   `WeekRequest`) e lo stesso calcolo (`forTheRequest`, la riconciliazione, la domanda sulle sedute spostate a mano), e
   «Conferma e riformula» senza un piano non manda più un messaggio al modello.
-- **M1 - La seduta saltata si recupera.** Il volume di una seduta di un piano saltata in settimana si riprende sui lenti dove le
-  regole lo permettono, e una seduta chiave saltata apre «Il piano non torna».
+- ~~**M1 - La seduta saltata si recupera.**~~ *Fatta il 30/10* (`docs/DECISIONI.md` 2026-10-30 (10), V187): i km delle corse
+  di un piano saltate si riprendono sui lenti, una volta sola, nell'anteprima di «Riorganizza», sotto gli orari e in chat.
+- **M1b - Il resto di M1, in lista.** La carta del mattino che propone la ripresa (oggi guarda solo le sedute di oggi); e la
+  seduta chiave saltata che apre «Il piano non torna», con le soluzioni per una seduta già passata (da decidere: riaprirla in
+  un altro giorno, o accettare la settimana più leggera). *Se non si fa:* chi non apre «Riorganizza» o gli orari non vede la
+  ripresa, e un lungo saltato si riprende solo come km sparsi sui lenti.
 
 **In lista.**
 
@@ -3371,7 +3375,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
-| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) in corso; F2 il piano negli orari, F3 «Organizza», F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Luca per F3; Davide per M3 | F1 e M1 in corso (30/10), il resto in lista |
+| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 il piano negli orari, F3 «Organizza», F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Luca per F3; Davide per M3 | F1 e M1 fatte (30/10), il resto in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
