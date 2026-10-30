@@ -1421,8 +1421,10 @@ public class PlannedSessionService {
      * «Mettile anche in calendario», Luca: «calendario sì»).
      *
      * <p>Una seduta di palestra per giorno scelto, collegata alla sua scheda e lunga quanto l'atleta ha
-     * detto, per {@code weeks} settimane a partire da {@code fromMonday}. Un giorno che ha già una palestra
-     * da fare si salta: due palestre nello stesso giorno sono un doppione, non un piano. Si ferma al tetto
+     * detto, per {@code weeks} settimane a partire da {@code fromMonday}. Un giorno che ha già una seduta da fare si salta,
+     * di qualunque sport: fino al 30/10 si saltavano solo i giorni con un'altra palestra, e la scheda finiva sopra la corsa
+     * di un piano (Luca: *«non voglio più allenamenti nello stesso giorno»*). Saltato, non spostato: il giorno l'ha scelto
+     * l'atleta, come nei piani di schede ({@code ScheduleWeeks}). Si ferma al tetto
      * delle sedute aperte, come ogni altra scrittura qui; e le righe partono insieme, non una query per riga.
      *
      * @param cardByDay la scheda di ogni giorno della settimana; con una scheda sola, la stessa per tutti
@@ -1436,16 +1438,15 @@ public class PlannedSessionService {
             return 0;
         }
         LocalDate until = fromMonday.plusWeeks(weeks).minusDays(1);
-        Set<LocalDate> gymAlready = sessions.between(userId, fromMonday, until).stream()
-                .filter(session -> session.getStatus() == PlannedStatus.PLANNED
-                        && session.getSport() == SportType.STRENGTH)
+        Set<LocalDate> busy = sessions.between(userId, fromMonday, until).stream()
+                .filter(session -> session.getStatus() == PlannedStatus.PLANNED)
                 .map(PlannedSession::getPlannedOn)
                 .collect(Collectors.toSet());
         long open = sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
         List<PlannedSession> written = new ArrayList<>();
         for (LocalDate day = fromMonday; !day.isAfter(until); day = day.plusDays(1)) {
             UUID card = cardByDay.get(day.getDayOfWeek());
-            if (card == null || gymAlready.contains(day)) {
+            if (card == null || busy.contains(day)) {
                 continue;
             }
             if (open + written.size() >= MOST_OPEN_SESSIONS) {

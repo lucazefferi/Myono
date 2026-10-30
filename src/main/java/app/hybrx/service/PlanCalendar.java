@@ -622,15 +622,18 @@ public class PlanCalendar {
     }
 
     /**
-     * I giorni che hanno gia' una seduta da fare di un altro piano, aperto o chiuso: chiudere un piano lascia
-     * le sue sedute (V84), e un piano nuovo che ci scrivesse sopra rifarebbe il mese doppio.
+     * I giorni che hanno gia' una seduta da fare che non e' di questo piano: di un altro piano, aperto o chiuso (chiudere un
+     * piano lascia le sue sedute, V84), o senza un piano - scritta a mano, o una scheda messa in calendario dalla creazione
+     * guidata. Fino al 30/10 contavano solo quelle di un altro piano, come se le altre non ci fossero: Luca, con la palestra
+     * delle sue schede il martedì e il giovedì, ha avuto il piano di corsa negli stessi giorni (*«eppure me li ha organizzati
+     * con corsa e palestra negli stessi giorni»*). Come i piani di schede ({@code ScheduleWeeks}), che la contavano gia'.
      */
     private Set<LocalDate> takenByOthers(UUID userId, UUID planId, LocalDate from, LocalDate to) {
         if (to.isBefore(from)) {
             return Set.of();
         }
         return sessions.between(userId, from, to).stream()
-                .filter(one -> one.getMacroCycleId() != null && !one.getMacroCycleId().equals(planId))
+                .filter(one -> !planId.equals(one.getMacroCycleId()))
                 .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
                 .map(PlannedSession::getPlannedOn)
                 .collect(Collectors.toSet());
