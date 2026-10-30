@@ -174,10 +174,12 @@ piano chiede per la settimana e prova a tenerlo tutto:
 
 La griglia a fasce (V126) se ne va; al suo posto **una settimana di sette giorni**, uno per riga del modello:
 
-- **per giorno**: i minuti per allenarsi (60–600, a passi di 30) **oppure** «Non mi alleno questo giorno»; i momenti della
-  giornata, **da uno a tutti** fra Mattino (6–10), Tarda mattinata (10–13), Primo pomeriggio (13–16), Pomeriggio (16–19) e
-  Sera (19–22); la disciplina preferita, facoltativa, fra quelle dell'app. Il server rifiuta minuti fuori scala, nessun
-  momento su un giorno con i minuti, una disciplina che non c'è;
+- **per giorno**: le ore per allenarsi, **intere da 1 a 6** (dal 30/10; erano 60–600 minuti a passi di 30) **oppure** il
+  riposo, che dal 30/10 è il giorno senza spunta; i momenti della giornata, **da uno a tutti** fra Mattino (6–10), Tarda
+  mattinata (10–13), Primo pomeriggio (13–16), Pomeriggio (16–19) e Sera (19–22), o **«Indifferente»**, che è tutti e cinque
+  e spegne gli altri; la disciplina preferita, facoltativa, fra quelle dell'app. Il server rifiuta ore fuori scala, un
+  momento o una disciplina che non c'è; le ore senza un momento valgono «Indifferente» (ogni tocco salva, `docs/DECISIONI.md`
+  2026-10-30 (12));
 - **per settimana** (dal lunedì): la settimana in vigore è l'ultima scritta fino a quel lunedì; una settimana nuova parte
   **copiata** da quella prima, e **non confermata vale come copiata**; «Conferma e riformula la settimana» la segna confermata e
   apre la chat con la richiesta scritta. **Con le sedute di un piano** (29/10, prima parte della fase B2, §3.8) la pagina mostra

@@ -33,35 +33,44 @@ class TheWeekIsSevenDaysTest {
     private static final LocalDate THIS_MONDAY = LocalDate.of(2026, 10, 26);
 
     @Test
-    @DisplayName("90 minuti la sera e il mattino, con la palestra: salvati; «Non mi alleno» è un riposo")
+    @DisplayName("2 ore la sera e il mattino, con la palestra: salvate; senza ore è un riposo")
     void aDayIsRead() {
-        assertThat(DayAvailability.read(DayOfWeek.WEDNESDAY, "90", List.of("EVENING", "MORNING"), "STRENGTH"))
-                .contains(new DayAvailability(DayOfWeek.WEDNESDAY, 90, Set.of(DayMoment.MORNING, DayMoment.EVENING),
+        assertThat(DayAvailability.read(DayOfWeek.WEDNESDAY, "120", List.of("EVENING", "MORNING"), "STRENGTH"))
+                .contains(new DayAvailability(DayOfWeek.WEDNESDAY, 120, Set.of(DayMoment.MORNING, DayMoment.EVENING),
                         SportType.STRENGTH));
         assertThat(DayAvailability.read(DayOfWeek.WEDNESDAY, "", List.of("EVENING"), "RUNNING"))
                 .contains(DayAvailability.rest(DayOfWeek.WEDNESDAY));
-        assertThat(DayAvailability.read(DayOfWeek.WEDNESDAY, "600", List.of("MORNING"), ""))
+        assertThat(DayAvailability.read(DayOfWeek.WEDNESDAY, "360", List.of("MORNING"), ""))
                 .get().extracting(DayAvailability::sport).isNull();
     }
 
     @Test
-    @DisplayName("30 minuti, 95, 630, nessun momento, un momento o una disciplina che non esistono: rifiutati")
+    @DisplayName("«Indifferente» sono tutti i momenti, e così le ore senza un momento: ogni tocco salva (30/10)")
+    void anyTime() {
+        // Luca, 30/10: «è indifferente deseleziona automaticamente gli altri». Le ore si toccano prima dei momenti, e si salvano
+        // subito: fino al 30/10 un giorno con le ore e senza momenti era rifiutato.
+        DayAvailability any = DayAvailability.read(DayOfWeek.MONDAY, "60", List.of("ALL"), null).orElseThrow();
+        assertThat(any.moments()).containsExactlyInAnyOrder(DayMoment.values());
+        assertThat(any.isAnyTime()).isTrue();
+        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "60", List.of(), null).orElseThrow().isAnyTime()).isTrue();
+        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "60", List.of("EVENING"), null).orElseThrow().isAnyTime()).isFalse();
+    }
+
+    @Test
+    @DisplayName("30 minuti, 90, 420, un momento o una disciplina che non esistono: rifiutati")
     void theServerRefuses() {
         assertThat(DayAvailability.read(DayOfWeek.MONDAY, "30", List.of("EVENING"), null)).isEmpty();
-        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "95", List.of("EVENING"), null)).isEmpty();
-        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "630", List.of("EVENING"), null)).isEmpty();
-        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "90", List.of(), null)).isEmpty();
-        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "90", List.of("NIGHT"), null)).isEmpty();
-        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "90", List.of("EVENING"), "OTHER")).isEmpty();
+        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "90", List.of("EVENING"), null)).as("solo ore intere").isEmpty();
+        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "420", List.of("EVENING"), null)).as("al più 6 ore").isEmpty();
+        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "60", List.of("NIGHT"), null)).isEmpty();
+        assertThat(DayAvailability.read(DayOfWeek.MONDAY, "60", List.of("EVENING"), "OTHER")).isEmpty();
         assertThat(DayAvailability.read(DayOfWeek.MONDAY, "un'ora", List.of("EVENING"), null)).isEmpty();
     }
 
     @Test
-    @DisplayName("la tendina dei minuti va da 60 a 600 a passi di 30")
-    void theMinutes() {
-        assertThat(DayAvailability.choices()).first().isEqualTo(60);
-        assertThat(DayAvailability.choices()).last().isEqualTo(600);
-        assertThat(DayAvailability.choices()).hasSize(19);
+    @DisplayName("le ore sono intere, da 1 a 6 (Luca, 30/10: «ore solo intere»)")
+    void theHours() {
+        assertThat(DayAvailability.choices()).containsExactly(60, 120, 180, 240, 300, 360);
     }
 
     @Test

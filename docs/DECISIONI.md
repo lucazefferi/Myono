@@ -409,6 +409,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (9) — Un motore, una porta: la chat riorganizza la settimana come «Riorganizza», e «Conferma e riformula» senza un piano non apre più la chat
 - 2026-10-30 (10) — La corsa di un piano saltata si riprende sui lenti, una volta sola
 - 2026-10-30 (11) — Un piano non scrive sopra la palestra delle schede, e una scheda non va sopra la corsa: un giorno, una seduta
+- 2026-10-30 (12) — Gli orari a un tocco: i giorni con la spunta, le ore intere, sei momenti con «Indifferente», nessun foglio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39139,3 +39140,38 @@ la legge. I giorni dei piani sono ancora quelli dati al piano, non quelli degli 
 
 Prove viste rosse col codice di prima: `TheProgrammeLandsOnTheCalendarTest.theGymWithoutAPlanTakesItsDay` e
 `AGymCardDoesNotLandOnARunTest`.
+## 2026-10-30 (12) — Gli orari a un tocco: i giorni con la spunta, le ore intere, sei momenti con «Indifferente», nessun foglio
+
+Luca, 30/10, con la cattura del foglio di un giorno disegnata sopra: *«Riga 1: blocco dei 7 giorni della settimana (lmmgvsd) con
+box sotto per spuntare i giorni, (uno alla volta). Selezionato un giorno questo si illumina con colore dettaglio e si attivano i
+blocchi sotto che sennò rimangono grigi. Riga 2: 6 box con scritto 1,2,3,4,5,6 [...]. Riga 3: delle schede con scritto gli
+orari [...]. L'obiettivo è permettere a utente di selezionare tutto al primo tocco senza dover aprire menu a tendina.»* Poi, sul
+mock: *«Schede devono avere mattino, tarda mattinata, primo pomeriggio, pomeriggio, sera e indifferente. Quindi sono 6, 3 righe
+da 2»*, e alle domande: *«disciplina preferita va bene menu a tendina»*, *«il riposo basta deselezionare un giorno (scrivere
+sopra spiegazione sintetica della pagina)»*, *«ore solo intere»*, *«è indifferente deseleziona automaticamente gli altri»*.
+
+**Prima.** Toccare un giorno apriva un foglio dal basso con due tendine (il tempo da 60 a 600 minuti a mezz'ore, o «Non mi alleno
+questo giorno»; i momenti in una piega) e la disciplina, e un «Salva». Sette fogli nella pagina, uno per giorno.
+
+**Ora** (`user/lifestyle.html`, `LifestyleController.saveDay`, `DayAvailability`, `app.js` «Gli orari a un tocco»):
+
+- **I giorni**: la casella sotto il giorno dice «mi alleno»; il giorno toccato si accende nel colore dettaglio (`--accent-2`),
+  uno alla volta, e la pagina torna su di lui. Togliere la spunta fa del giorno un riposo.
+- **Le ore**: sei caselle, intere da 1 a 6 (`DayAvailability.choices`, 60–360). Toccarne una mette la spunta al giorno.
+- **Quando**: sei schede in tre righe da due; «Indifferente» si salva come tutti i momenti (`DayAvailability.ANY_TIME`), così
+  il database e chi legge gli orari non cambiano, e spegne gli altri, come un altro momento spegne lui. **Le ore senza un
+  momento valgono «Indifferente»**: ogni tocco salva, e le ore si toccano prima; fino a qui un giorno con le ore e senza momenti
+  era rifiutato.
+- **La disciplina** resta una tendina, facoltativa.
+- **Ogni tocco salva** e si resta sullo stesso giorno; le righe sotto restano grigie finché quella sopra non ha una scelta.
+  Senza script si tocca tutto e salva il bottone in fondo. In cima una frase sola: *«Tocca un giorno, poi quante ore hai e
+  quando: ogni tocco salva. Senza spunta il giorno è di riposo.»*
+
+**Cosa resta fuori, apposta.** Le settimane già scritte con le mezz'ore o oltre le sei ore tengono i loro minuti, e la casella
+del giorno li dice («1h30»); nessuna casella delle ore è accesa finché l'atleta non ne tocca una. Nessuna migrazione: è il dato
+dell'atleta, e arrotondarlo da qui sarebbe decidere per lui. Toccare un giorno ricarica la pagina (anche senza script è un
+collegamento); se pesa, un passo dopo è scambiare solo la carta.
+
+Prove viste rosse togliendo ogni regola: `ADayIsSetInOneTapTest` (la spunta tolta, la spunta senza ore, le mezz'ore),
+`TheWeekIsSevenDaysTest.anyTime` e `theHours`; `TheLifestylePageRendersTest` rende la pagina nuova. Guardata nell'app locale
+a 360 e 390 con il dito: ogni tocco salva, «Indifferente» spegne gli altri e viceversa, la spunta tolta fa il riposo.

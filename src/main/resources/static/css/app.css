@@ -17793,21 +17793,48 @@ h2.home-heading {
 .availability .avail-row-ico .ico { width: 22px; height: 22px; }
 .availability .avail-row-name { font-weight: 600; }
 .availability .avail-row-sub { font-size: 13px; color: var(--mut); }
-.availability .avail-label { margin: 16px 0 8px; }
-.availability .avail-moments > summary { list-style: none; }
-.availability .avail-moments > summary::-webkit-details-marker { display: none; }
-.availability .avail-moments-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
-  box-sizing: border-box; padding: 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--field);
-  color: var(--ink); font-size: 16px; cursor: pointer; }
-.availability .avail-moments-pick::after { content: "\25BE"; color: var(--mut); }
-.availability .avail-moments[open] > .avail-moments-pick { border-color: var(--accent-line); }
-.availability .avail-moments-list { margin-top: 8px; padding: 0 16px; border: 1px solid var(--line-soft); border-radius: 16px; }
-.availability .avail-moment { margin: 0; }
-.availability .avail-optional { margin-top: 24px; padding: 16px; border: 1px dashed var(--line); border-radius: 16px; }
-.availability .avail-optional > label { margin-top: 0; }
 .availability .avail-opt-tag { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
   font-size: 11px; letter-spacing: 1px; color: var(--mut); }
-.availability .avail-opt-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--mut); }
+/* Gli orari a un tocco (30/10, il mock approvato): il giorno toccato si accende nel colore dettaglio, la casella sotto dice
+   «mi alleno»; sotto, le ore e i momenti sono caselle da toccare, non tendine. Una riga resta spenta finché quella sopra non
+   ha una scelta; senza script si possono toccare tutte, e salva il bottone in fondo. */
+.availability .avail-n { font-size: 16px; font-weight: 600; }
+.availability .avail-box { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box;
+  border: 2px solid var(--line); border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1; color: var(--accent-text); }
+.availability .avail-day.is-set .avail-box { border-color: var(--accent-line); }
+/* Il giorno scelto è un <label> (la sua casella è la spunta): la regola delle etichette dei moduli lo farebbe maiuscolo e
+   spaziato, e lo abbasserebbe col suo margine. */
+.availability label.avail-day { margin: 0; font-size: inherit; letter-spacing: 0; text-transform: none; }
+.availability .avail-day.is-on { border-color: var(--accent-2);
+  box-shadow: 0 0 0 1px var(--accent-2); cursor: pointer; }
+.availability .avail-day.is-on .avail-l, .availability .avail-day.is-on .avail-n { color: var(--accent-2); }
+.availability .avail-box-input, .availability .avail-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.availability .avail-day.is-on .avail-box { color: transparent; border-color: var(--accent-2); }
+.availability .avail-box-input:checked + .avail-box { background: var(--accent-2); color: var(--bg); }
+.availability .avail-panel { position: relative; }
+.availability .avail-step { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+.availability .avail-step-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0; font-family: var(--cond);
+  font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mut); }
+.availability .avail-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.availability .avail-moments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.availability .avail-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  box-sizing: border-box; min-height: 48px; margin: 0; padding: 8px; border: 1px solid var(--line-soft); border-radius: 12px;
+  background: var(--plain-face); color: var(--ink); font-size: 16px; letter-spacing: 0; text-transform: none; text-align: center;
+  cursor: pointer; }
+.availability .avail-moments .avail-chip { min-height: 64px; }
+.availability .avail-chip b { font-size: 16px; font-weight: 600; }
+.availability .avail-chip small { font-family: var(--cond); font-size: 11.5px; color: var(--mut); }
+.availability .avail-input:checked + .avail-chip { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2); color: var(--accent-2); }
+.availability .avail-input:checked + .avail-chip small { color: var(--accent-2); }
+.availability .avail-input:focus-visible + .avail-chip { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.availability .avail-step.is-off { opacity: .35; filter: grayscale(1); }
+.availability .avail-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--mut); }
+.availability .avail-panel select { width: 100%; }
+.availability .avail-save { width: 100%; margin-top: 16px; }
+@media (scripting: enabled) {
+  .availability .avail-step.is-off { pointer-events: none; }
+  .availability .avail-save { display: none; }
+}
 /* La carta della home, la domenica e il lunedì: le stesse caselle, più basse. */
 .avail-home { margin-top: 16px; }
 .avail-home .avail-home-h { margin: 4px 0 8px; font-size: 21px; }

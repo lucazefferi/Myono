@@ -20,7 +20,7 @@
            th:with="date=${monday.plusDays(d.day().value - 1)},
                     icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}"
            th:classappend="${d.trains()} ? 'is-set'"
-           th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#giorno-' + ${d.day().name()}"
+           th:href="@{/orari(settimana=${monday},giorno=${d.day().name()})} + '#orari-giorni'"
            th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
             <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
             <span class="avail-ico">

@@ -53,13 +53,6 @@ public class LifestyleController {
     }
 
     /**
-     * Quello che un giorno rifiutato aveva scelto, per rimetterlo nel suo foglio: un foglio che torna vuoto dopo un rifiuto
-     * fa rifare le scelte (src/main/resources/CLAUDE.md, «Un invio respinto torna com'era scritto»).
-     */
-    public record DayTyped(String day, String minutes, List<String> moments, String sport) {
-    }
-
-    /**
      * @param settimana il lunedì da mostrare; senza, quello da impostare ({@link WeekAvailabilityService#weekToSet})
      * @param giorno    il giorno il cui foglio arriva aperto
      */
@@ -79,6 +72,7 @@ public class LifestyleController {
         model.addAttribute("weekRaces", events.between(userId, monday, monday.plusDays(6)).stream()
                 .filter(event -> event.kind() == EventKind.RACE || event.kind() == EventKind.TEST).toList());
         model.addAttribute("openDay", day(giorno) == null ? null : day(giorno).name());
+        model.addAttribute("chosenDay", day(giorno) == null ? null : week.day(day(giorno)));
         model.addAttribute("minuteChoices", DayAvailability.choices());
         model.addAttribute("sportChoices", app.hybrx.model.SportType.selectable());
         model.addAttribute("momentChoices", List.of(app.hybrx.model.DayMoment.values()));
@@ -87,32 +81,39 @@ public class LifestyleController {
         return "user/lifestyle";
     }
 
-    /** Un giorno del foglio. Rifiutato, torna aperto con quello che era scelto e la frase. */
+    /**
+     * Un giorno degli orari, a ogni tocco (30/10, «Gli orari a un tocco»): le ore, i momenti, la disciplina. La casella sotto il
+     * giorno dice «mi alleno»: tolta ({@code spunta} senza {@code allena}), il giorno è di riposo; messa senza le ore non c'è
+     * ancora niente da salvare. Si torna sempre sullo stesso giorno, e un rifiuto lo dice sopra le ore.
+     */
     @PostMapping("/orari/giorno")
     public String saveDay(@RequestParam String settimana, @RequestParam String giorno,
             @RequestParam(required = false) String minuti, @RequestParam(name = "momento", required = false) List<String> momenti,
-            @RequestParam(required = false) String sport, RedirectAttributes redirect) {
+            @RequestParam(required = false) String sport, @RequestParam(required = false) String allena,
+            @RequestParam(required = false) String spunta, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
         LocalDate monday = date(settimana);
         DayOfWeek day = day(giorno);
-        Optional<DayAvailability> read = day == null ? Optional.empty() : DayAvailability.read(day, minuti, momenti, sport);
-        boolean saved = monday != null && read.isPresent() && weeks.saveDay(userId, today, monday, read.get());
         UriComponentsBuilder back = UriComponentsBuilder.fromPath("/orari");
         if (monday != null) {
             back.queryParam("settimana", monday);
         }
-        if (!saved) {
-            redirect.addFlashAttribute("dayTyped", new DayTyped(giorno, minuti, momenti == null ? List.of() : momenti, sport));
-            redirect.addFlashAttribute("dayErrorKey", day != null && minuti != null && !minuti.isBlank()
-                    && (momenti == null || momenti.isEmpty()) ? "availability.error.moment" : "availability.error.refused");
-            if (day != null) {
-                back.queryParam("giorno", day.name());
-            }
-            return "redirect:" + back.build().toUriString() + "#giorno-" + giorno;
+        if (day != null) {
+            back.queryParam("giorno", day.name());
         }
-        redirect.addFlashAttribute("successKey", "availability.saved");
-        return "redirect:" + back.build().toUriString();
+        String there = "redirect:" + back.build().toUriString() + "#orari-giorni";
+        boolean rest = spunta != null && allena == null;
+        if (!rest && allena != null && (minuti == null || minuti.isBlank())) {
+            return there;
+        }
+        Optional<DayAvailability> read = day == null ? Optional.empty()
+                : DayAvailability.read(day, rest ? null : minuti, momenti, sport);
+        boolean saved = monday != null && read.isPresent() && weeks.saveDay(userId, today, monday, read.get());
+        if (!saved) {
+            redirect.addFlashAttribute("dayErrorKey", "availability.error.refused");
+        }
+        return there;
     }
 
     /**
