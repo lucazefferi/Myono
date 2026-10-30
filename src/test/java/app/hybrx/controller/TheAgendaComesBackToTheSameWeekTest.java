@@ -81,7 +81,7 @@ class TheAgendaComesBackToTheSameWeekTest {
                 YearMonth.of(2026, 10), List.of(new PlannedSessionService.MonthCell(
                         LocalDate.of(2026, 10, 1), true, false, false, List.of()))));
         UserService users = mock(UserService.class);
-        when(users.getWeekPreferences(athlete)).thenReturn(new UserService.WeekPreferences(null));
+        when(users.getWeekPreferences(athlete)).thenReturn(new UserService.WeekPreferences(null, null));
         WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
         when(rearrangements.learned(athlete)).thenReturn(WeekHabits.Learned.nothing());
         PlannedSessionController controller = new PlannedSessionController(planned,

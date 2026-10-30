@@ -102,7 +102,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         UserService users = mock(UserService.class);
         // Corsa e palestra separate, detto da lui: la regola che il coach non conosceva.
         when(users.getWeekPreferences(ATHLETE))
-                .thenReturn(new UserService.WeekPreferences(true));
+                .thenReturn(new UserService.WeekPreferences(true, null));
         clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();

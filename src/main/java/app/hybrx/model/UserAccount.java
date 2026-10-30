@@ -112,6 +112,10 @@ public class UserAccount {
     @Column(name = "separate_run_and_gym")
     private Boolean separateRunAndGym;
 
+    /** Mai due attivita' uguali in giorni di fila (30/10, «Organizza»). Null: non l'ha detto, e si possono. */
+    @Column(name = "alike_days_apart")
+    private Boolean alikeDaysApart;
+
     /** Neck and hip, for the Navy body-fat estimate. Optional, like the waist they go with. */
     @Column(name = "neck_cm", precision = 4, scale = 1)
     private BigDecimal neckCm;
@@ -429,6 +433,14 @@ public class UserAccount {
 
     public void setSeparateRunAndGym(Boolean value) {
         this.separateRunAndGym = value;
+    }
+
+    public Boolean getAlikeDaysApart() {
+        return alikeDaysApart;
+    }
+
+    public void setAlikeDaysApart(Boolean value) {
+        this.alikeDaysApart = value;
     }
 
     public BigDecimal getNeckCm() {

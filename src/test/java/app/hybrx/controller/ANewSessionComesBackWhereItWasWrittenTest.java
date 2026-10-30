@@ -76,7 +76,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 YearMonth.of(2026, 10), List.of(new PlannedSessionService.MonthCell(
                         LocalDate.of(2026, 10, 1), true, false, false, List.of()))));
         UserService users = mock(UserService.class);
-        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(null));
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(null, null));
         WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
         when(rearrangements.learned(ATHLETE)).thenReturn(WeekHabits.Learned.nothing());
         controller = new PlannedSessionController(planned,

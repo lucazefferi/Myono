@@ -235,15 +235,17 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Le abitudini con cui si riorganizza: corsa e palestra come l'ha detto nella pagina della settimana, i giorni in cui non
-     * si allena dagli orari di quella settimana ({@link app.hybrx.dto.AvailableWeek#restDays}, una cosa sola dal 29/10),
+     * Le abitudini con cui si riorganizza: corsa e palestra e le attività uguali di fila come le ha scelte in «Organizza», i
+     * giorni in cui non si allena dagli orari di quella settimana ({@link app.hybrx.dto.AvailableWeek#restDays}, una cosa
+     * sola dal 29/10),
      * quelle imparate dallo storico e quelle che la notte ha imparato dai dati - «dopo due corse di fila gli fa male il
      * ginocchio» e' un costo qui, non solo una riga nel prompt (03/10, lotto B8).
      */
     private WeekRearranger.Habits habitsOf(UUID userId, List<PlannedSession> rows, LocalDate today,
             UserService.WeekPreferences stated, app.hybrx.dto.AvailableWeek days) {
         WeekHabits.Learned learned = WeekHabits.learn(rows, today);
-        return WeekHabits.habits(stated.separateRunAndGym(), days.restDays(), learned, memory.habitKeys(userId));
+        return WeekHabits.habits(stated.separateRunAndGym(), days.restDays(), learned, memory.habitKeys(userId))
+                .alikeApart(stated.neverAlikeBackToBack());
     }
 
     /** I giorni in cui non si può e i minuti degli altri, per una settimana. */

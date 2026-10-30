@@ -93,7 +93,7 @@ class TheSundayEveningReachesNextWeekTest {
         });
         UserService users = mock(UserService.class);
         when(users.getWeekPreferences(ATHLETE))
-                .thenReturn(new UserService.WeekPreferences(true));
+                .thenReturn(new UserService.WeekPreferences(true, null));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(SUN);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,

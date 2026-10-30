@@ -98,13 +98,15 @@ public final class WeekRearranger {
      * Due attività uguali in due giorni di fila, quando nessuno le ha spostate: il piano le aveva scritte così (30/10, Luca:
      * «Mai mettere due attività consecutive se non lo specifico io», e poi «Regole anche sul piano»). Quelle che sposta il
      * riorganizzatore non ci arrivano mai ({@link Search#sameTwoDaysRunning}); queste si separano dove c'è un giorno libero.
+     * Solo per chi l'ha scelto in «Organizza» ({@link Habits#alikeApart}): Davide, 30/10, «se utente non ha selezionato di non
+     * mettere due attività consecutive una settimana può reggerne 7».
      *
      * <p>Un costo e non un divieto, e sotto la metà di far saltare un lento ({@link Weight#dropCost}, 3): una seduta in mezzo a
      * tre giorni di fila fa due coppie, e saltarla non deve convenire (la prima prova, a 2,5, faceva saltare la corsa di
      * giovedì fra quella di mercoledì e quella di venerdì). Spostare costa meno fino a quattro giorni di distanza, e vince; ma
      * dove ogni altro giorno è preso - cinque corse in sette giorni - due restano vicine, e nessuna seduta salta per questo.
-     * Le camminate non contano (saltarne una costa meno di questo), né la gara e la sua vigilia: il carico del giorno prima
-     * lo decide Davide.
+     * Le camminate non contano (saltarne una costa meno di questo), né la gara: la sua vigilia e il giorno dopo hanno regole
+     * loro, per tutti ({@link Search#onTheEve}, {@link Search#afterARace}).
      */
     static final double SAME_TWO_DAYS_RUNNING = 1.45;
 
@@ -232,6 +234,16 @@ public final class WeekRearranger {
             return isGym() && !Boolean.FALSE.equals(heavyLegs);
         }
 
+        /**
+         * Se pesa sulle gambe di chi ha appena fatto una gara (30/10). Davide: «corsa, trail running, bicicletta, nuoto e
+         * palestra (se presenti esercizi di gambe nella scheda) pesano sulle gambe». La palestra come per il giorno prima delle
+         * ripetute: una scheda letta senza gambe pesanti no, una che le ha o di cui non si sa sì.
+         */
+        boolean loadsTheLegs() {
+            return sport == SportType.RUNNING || sport == SportType.TRAIL || sport == SportType.CYCLING
+                    || sport == SportType.SWIMMING || tiresTheLegs();
+        }
+
         Weight weight() {
             return weightOf(kind, sport);
         }
@@ -258,14 +270,28 @@ public final class WeekRearranger {
      * @param oftenSkipped       i giorni che salta spesso (vedi {@code WeekHabits})
      * @param runsNotBackToBack  il registro dice che dopo due corse di fila gli fa male qualcosa: le
      *                           corse in giorni consecutivi costano ({@link #RUN_BACK_TO_BACK_WHEN_IT_HURTS})
+     * @param alikeApart         l'atleta ha scelto «mai due attività uguali di fila» in «Organizza» (30/10): il
+     *                           riorganizzatore non ne mette, e separa quelle del piano dove può ({@link #SAME_TWO_DAYS_RUNNING}).
+     *                           Senza la scelta si possono, fino a sette corse in sette giorni (Davide)
      */
     public record Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
-            Set<DayOfWeek> oftenSkipped, boolean runsNotBackToBack) {
+            Set<DayOfWeek> oftenSkipped, boolean runsNotBackToBack, boolean alikeApart) {
+
+        /** Senza la scelta sulle attività uguali di fila: si possono. */
+        public Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
+                Set<DayOfWeek> oftenSkipped, boolean runsNotBackToBack) {
+            this(runAndGymApart, preferApart, never, oftenSkipped, runsNotBackToBack, false);
+        }
 
         /** Le abitudini di prima del 03/10, senza quelle imparate dai dati. */
         public Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
                 Set<DayOfWeek> oftenSkipped) {
             this(runAndGymApart, preferApart, never, oftenSkipped, false);
+        }
+
+        /** Le stesse, con la scelta sulle attività uguali di fila. */
+        public Habits alikeApart(boolean apart) {
+            return new Habits(runAndGymApart, preferApart, never, oftenSkipped, runsNotBackToBack, apart);
         }
 
         public static Habits none() {
@@ -291,7 +317,8 @@ public final class WeekRearranger {
      *                    gara è una data segnata e non una seduta, e senza questo la palestra di sabato finiva sulla domenica
      *                    della 10k (Luca: «Domenica ho una gara fissata non deve propormi di spostare altri allenamenti in
      *                    quel giorno»). Una seduta che sta già lì non è spostata da qui. E la gara conta per i giorni vicini
-     *                    come una seduta dura del suo sport ({@link Search#sameTwoDaysRunning}, {@link Search#afterARace})
+     *                    come una seduta dura del suo sport ({@link Search#sameTwoDaysRunning}), e ha una vigilia e un giorno
+     *                    dopo con regole loro ({@link Search#onTheEve}, {@link Search#afterARace})
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
             Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
@@ -570,23 +597,37 @@ public final class WeekRearranger {
                     }
                 }
             }
-            return !afterARace(session, choice.day()) && !sameTwoDaysRunning(index, choice.day());
+            return !afterARace(session, choice.day()) && !onTheEve(session, choice.day())
+                    && !(habits.alikeApart() && sameTwoDaysRunning(index, choice.day()));
         }
 
         /**
-         * Una seduta dello sport di una gara il giorno dopo, se non l'ha chiesta lì l'atleta (30/10). Luca, con la corsa del
-         * lunedì dopo la gara della domenica: «Faccio una gara di corsa, avrò già le gambe rotte». Vale anche per una seduta
-         * che il programma aveva messo lì: aperta, si sposta o salta.
+         * Una seduta che pesa sulle gambe il giorno dopo una gara, o dello sport della gara, se non l'ha chiesta lì l'atleta
+         * (30/10). Luca, con la corsa del lunedì dopo la gara della domenica: «Faccio una gara di corsa, avrò già le gambe
+         * rotte»; e Davide, sulla domanda se conti la disciplina o le gambe: corsa, trail, bici, nuoto e la palestra con le
+         * gambe ({@link Session#loadsTheLegs}). Vale anche per una seduta che il programma aveva messo lì: aperta, si sposta
+         * o salta.
          */
         private boolean afterARace(Session session, LocalDate day) {
-            return !isPinned(session, day) && races.stream()
-                    .anyMatch(race -> race.day().plusDays(1).equals(day) && sameDiscipline(race, session));
+            return !isPinned(session, day) && races.stream().anyMatch(race -> race.day().plusDays(1).equals(day)
+                    && (sameDiscipline(race, session) || session.loadsTheLegs()));
         }
 
         /**
-         * Due attività uguali in due giorni di fila, quando a metterle lì è stato il riorganizzatore (30/10). Luca: «Mai
-         * mettere due attività consecutive se non lo specifico io»; l'anteprima metteva la palestra di giovedì sulla
-         * domenica, dietro a quella di sabato. Una seduta che resta nel suo giorno, o che l'atleta ha chiesto in quel giorno,
+         * Una seduta dello sport della gara il giorno prima, se non l'ha chiesta lì l'atleta (30/10). Davide: «Vigilia di gara
+         * sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o diminuire
+         * intensità o annullarlo». Qui si sposta o salta, anche quella che il programma aveva messo lì; accorciarla al posto di
+         * toglierla non c'è ancora (DA-FARE §49).
+         */
+        private boolean onTheEve(Session session, LocalDate day) {
+            return !isPinned(session, day) && races.stream()
+                    .anyMatch(race -> race.day().minusDays(1).equals(day) && sameDiscipline(race, session));
+        }
+
+        /**
+         * Due attività uguali in due giorni di fila, quando a metterle lì è stato il riorganizzatore (30/10), per chi ha scelto
+         * «mai» ({@link Habits#alikeApart}). Luca: «Mai mettere due attività consecutive se non lo specifico io»; l'anteprima
+         * metteva la palestra di giovedì sulla domenica, dietro a quella di sabato. Una seduta che resta nel suo giorno, o che l'atleta ha chiesto in quel giorno,
          * non è messa lì da qui: è la vicina che non può arrivarle accanto. I vicini sono le sedute ferme, le gare, e quelle
          * già messe prima di questa; il giorno prima del primo conta, quello dopo l'ultimo solo per una gara.
          */
@@ -683,7 +724,7 @@ public final class WeekRearranger {
                             && next.stream().anyMatch(s -> s.weight() == Weight.HARD)) {
                         cost += GYM_BEFORE_HARD;
                     }
-                    if (alikeOnBoth(today, day, next)) {
+                    if (habits.alikeApart() && alikeOnBoth(today, day, next)) {
                         cost += SAME_TWO_DAYS_RUNNING;
                     }
                 }

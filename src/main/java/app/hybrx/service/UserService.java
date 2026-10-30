@@ -516,7 +516,8 @@ public class UserService {
     }
 
     /**
-     * Come l'atleta organizza la settimana, detto da lui: corsa e palestra separate o no.
+     * Come l'atleta organizza la settimana, detto da lui in «Organizza»: corsa e palestra separate o no, e due attivita'
+     * uguali in giorni di fila (30/10).
      *
      * <p>Quello che lo storico dice al posto suo quando non l'ha detto sta in {@code WeekHabits}, e
      * non qui: questo e' cio' che ha scelto, e le due cose si mostrano diverse. I giorni in cui non si
@@ -525,17 +526,33 @@ public class UserService {
      */
     @Transactional(readOnly = true)
     public WeekPreferences getWeekPreferences(UUID userId) {
-        return new WeekPreferences(require(userId).getSeparateRunAndGym());
+        UserAccount account = require(userId);
+        return new WeekPreferences(account.getSeparateRunAndGym(), account.getAlikeDaysApart());
     }
 
-    /** La salva. Null vuol dire "non l'ho detto", e lo storico torna a decidere per lui. */
+    /** Corsa e palestra. Null vuol dire "non l'ha detto", e lo storico torna a decidere per lui. */
     @Transactional
     public void updateWeekPreferences(UUID userId, Boolean separateRunAndGym) {
         require(userId).setSeparateRunAndGym(separateRunAndGym);
     }
 
-    /** La scelta sulla settimana: null vuol dire "non l'ha detto". */
-    public record WeekPreferences(Boolean separateRunAndGym) {
+    /** Due attivita' uguali di fila: vero e' «mai», falso o null «si puo'», che e' il default (Davide, 30/10). */
+    @Transactional
+    public void updateAlikeDaysApart(UUID userId, boolean apart) {
+        require(userId).setAlikeDaysApart(apart);
+    }
+
+    /**
+     * Le scelte sulla settimana.
+     *
+     * @param separateRunAndGym null vuol dire "non l'ha detto"
+     * @param alikeDaysApart    vero quando non vuole due attivita' uguali in giorni di fila; null o falso: si possono
+     */
+    public record WeekPreferences(Boolean separateRunAndGym, Boolean alikeDaysApart) {
+
+        public boolean neverAlikeBackToBack() {
+            return Boolean.TRUE.equals(alikeDaysApart);
+        }
     }
 
     /**

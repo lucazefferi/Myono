@@ -56,6 +56,7 @@ class ThePlanFitsTheHoursTest {
     private final List<PlannedSession> rows = new ArrayList<>();
     private final PlanCalendar calendar = mock(PlanCalendar.class);
     private final app.hybrx.repository.AthleteEventRepository events = mock(app.hybrx.repository.AthleteEventRepository.class);
+    private final UserService users = mock(UserService.class);
     private AdaptedWeekService adapted;
     private WeekRearrangementService rearrangement;
     private PlannedSession quality;
@@ -99,9 +100,8 @@ class ThePlanFitsTheHoursTest {
         });
         when(hours.inForce(eq(ATHLETE), any()))
                 .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, theHours())));
-        UserService users = mock(UserService.class);
         when(users.getWeekPreferences(ATHLETE))
-                .thenReturn(new UserService.WeekPreferences(false));
+                .thenReturn(new UserService.WeekPreferences(false, null));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         WeekAvailabilityService availability = new WeekAvailabilityService(hours);
@@ -476,11 +476,13 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("la settimana di Luca: dopo la gara di corsa della domenica niente corsa il lunedì, e mai due attività uguali di fila")
+    @DisplayName("la settimana di Luca: dopo la gara di corsa della domenica niente corsa il lunedì, e con «mai» niente uguali di fila")
     void afterTheRaceAndNeverTwoInARow() {
         // Luca, 30/10, con l'anteprima di «Non mettere mai due attività uguali consecutive, martedì mercoledì giovedì non posso
         // allenarmi, la domenica prima ho una gara di corsa!»: la palestra sabato e domenica, e la corsa il lunedì dopo la gara.
         // «Faccio una gara di corsa, avrò già le gambe rotte. Mai mettere due attività consecutive se non lo specifico io.»
+        // Dal 30/10 «mai» è una scelta in «Organizza» (Davide: senza, una settimana ne regge sette), e Luca l'ha fatta.
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(false, true));
         rows.clear();
         rows.addAll(List.of(row(SportType.RUNNING, SessionKind.EASY_RUN, MON, "8", 50, true),
                 row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(1), null, 60, true),
