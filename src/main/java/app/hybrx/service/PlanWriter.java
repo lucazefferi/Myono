@@ -201,6 +201,9 @@ public final class PlanWriter {
         SWIM_TECHNIQUE(SportType.SWIMMING, null, false),
         SWIM_TEST(SportType.SWIMMING, SessionKind.QUALITY, true),
         GYM_HEAVY(SportType.STRENGTH, SessionKind.STRENGTH, true),
+        /** La seduta pesante di gambe, e quella di busto: la pesante divisa nei piani di più discipline (31/10, MixedWeeks). */
+        GYM_HEAVY_LOWER(SportType.STRENGTH, SessionKind.STRENGTH, true),
+        GYM_HEAVY_UPPER(SportType.STRENGTH, SessionKind.STRENGTH, true),
         GYM_VOLUME(SportType.STRENGTH, SessionKind.STRENGTH, false),
         GYM_ACCESSORY(SportType.STRENGTH, SessionKind.STRENGTH, false),
         GYM_LIGHT(SportType.STRENGTH, SessionKind.STRENGTH, false),
@@ -675,7 +678,9 @@ public final class PlanWriter {
                 yield new Session(day, sport, workout.kind(), workout, tenths(0.5 + test / 1000.0, 0.6, 4.0),
                         null, List.of(test));
             }
-            case GYM_HEAVY -> gym(day, workout, sport, minutes(60 * f), frame.load() == Load.DELOAD ? 2 : 3 + level);
+            // Le due metà della pesante le scrive MixedWeeks.split da una GYM_HEAVY: qui si scrivono come lei.
+            case GYM_HEAVY, GYM_HEAVY_LOWER, GYM_HEAVY_UPPER ->
+                    gym(day, workout, sport, minutes(60 * f), frame.load() == Load.DELOAD ? 2 : 3 + level);
             case GYM_VOLUME -> gym(day, workout, sport, minutes(55 * f), frame.load() == Load.DELOAD ? 2 : 3 + Math.min(1, level));
             case GYM_ACCESSORY, GYM_LIGHT, GYM_LEGS, RUN_STRENGTH -> gym(day, workout, sport, minutes(40 * f), null);
             case GYM_TEST -> gym(day, workout, sport, 60, null);

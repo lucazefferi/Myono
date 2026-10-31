@@ -139,6 +139,8 @@ public class ChatService {
     private final OpenInjuries injuries;
     /** Quando puo' allenarsi e quando lavora, dalla pagina degli orari (03/10). */
     private final LifestyleHours hours;
+    /** Le sedute di oggi e di domani con le loro schede lette per intero (31/10): «non ho informazioni sulla scheda». */
+    private final ScheduledSessions scheduled;
     /** Sei mesi mese per mese, ogni disciplina: il riassunto lungo di ogni coach (03/10). */
     private final SixMonths sixMonths;
     private final LookedAt lookedAt;
@@ -243,7 +245,9 @@ public class ChatService {
             SixMonths sixMonths,
             LookedAt lookedAt,
             ChatTurnContexts turnContexts,
-            LabFacts labFacts) {
+            LabFacts labFacts,
+            ScheduledSessions scheduled) {
+        this.scheduled = scheduled;
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.lookedAt = lookedAt;
         this.turnContexts = turnContexts;
@@ -842,6 +846,9 @@ public class ChatService {
         // Quando puo' allenarsi e quando lavora, come il profilo (Luca, 03/10): la pagina degli orari
         // c'era dal 30/09 e la chat non la leggeva. Dati suoi: dentro al blocco dell'atleta.
         hours.appendTo(notesBlock, userId, now.today());
+        // Oggi e domani con le schede lette per intero, i distretti, le note e l'andamento (31/10): prima il coach aveva solo
+        // il nome della scheda, e diceva di non sapere cosa ci fosse dentro. Dati dell'atleta: le note le ha scritte lui.
+        scheduled.appendTo(notesBlock, userId, now.today(), now.zone());
 
         String untrustedContext = """
                 UNTRUSTED ATHLETE CONTEXT

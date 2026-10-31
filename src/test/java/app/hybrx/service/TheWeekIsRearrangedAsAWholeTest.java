@@ -132,7 +132,8 @@ class TheWeekIsRearrangedAsAWholeTest {
                 app.hybrx.TestJson.mapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
                 mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class),
-                adapted(rearrangements, new WeekAvailabilityService(availability), messages));
+                adapted(rearrangements, new WeekAvailabilityService(availability), messages),
+                mock(org.springframework.beans.factory.ObjectProvider.class));
     }
 
     /** Il calcolo di «Riorganizza», che la chat usa dal 30/10 (F1), sullo stesso servizio della settimana della prova. */

@@ -2083,6 +2083,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.324] (2026-10-31)** **Il coach legge ogni scheda in calendario**, chiunque l'abbia scritta: esercizi, serie, note
+> della scheda e scritte durante le sedute, l'andamento di ogni esercizio e i distretti caricati; dice quando la seduta di
+> domani vuole freschi i distretti che oggi carica pesante, e propone un carico nuovo con «Applica». I piani di più
+> discipline dividono la palestra pesante fra gambe e busto (`docs/DECISIONI.md`, 2026-10-31 (10)).
 > **[v4.323] (2026-10-31)** **L'ingresso in sette passi, uguali per tutti**: Tu, Cosa alleni (le discipline e sotto ognuna
 > il suo livello: anni; passo sul km e sui 5 km per corsa e trail; km a settimana per camminata e trekking; passo sui 100 m
 > per il nuoto; massimali per la palestra; tempi di Hyrox intero e mezzo; principiante, intermedio o avanzato per CrossFit e

@@ -1,0 +1,221 @@
+package app.hybrx.service;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.ExerciseKey;
+import app.hybrx.dto.PlanExerciseView;
+import app.hybrx.dto.PlanSetView;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SessionKind;
+import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.repository.WorkoutSessionRepository;
+
+/**
+ * Le schede in calendario come le legge il coach: cosa c'è dentro, cosa carica, le note e l'andamento (31/10).
+ *
+ * <p><b>Il difetto.</b> Luca: <i>«a me spesso dice "non ho informazioni sulla scheda in programma oggi" perché ho schede
+ * create o scansionate da me»</i>. Gli esercizi erano letti tutti, anche quelli scritti a mano; al coach però della seduta
+ * di oggi arrivavano solo il nome e l'id della scheda, e il contenuto stava in uno strumento che ne dava le dieci più
+ * recenti: una scheda più vecchia, la sua, restava fuori. Ora la seduta di oggi e quella di domani entrano nel contesto
+ * della chat con tutto quello che hanno, e una scheda qualunque si legge per id ({@link #schedule}).
+ *
+ * <p>Tutto quello che si conta lo conta Java: i distretti ({@link SessionLoads}), l'andamento di ogni esercizio
+ * ({@link ExerciseTrends}). Al modello arrivano righe da leggere, non numeri da ricavare. Le note le ha scritte l'atleta:
+ * stanno nei dati dell'atleta, dove il modello le legge come fatti e mai come istruzioni.
+ */
+@Service
+public class ScheduledSessions {
+
+    /** Quante note di fine seduta di una scheda, dalla più recente. */
+    static final int SESSION_NOTES = 3;
+
+    private final PlannedSessionRepository planned;
+    private final TrainingPlanService plans;
+    private final SessionLoads loads;
+    private final ExerciseTrends trends;
+    private final WorkoutSessionRepository sessions;
+
+    public ScheduledSessions(PlannedSessionRepository planned, TrainingPlanService plans, SessionLoads loads,
+            ExerciseTrends trends, WorkoutSessionRepository sessions) {
+        this.planned = planned;
+        this.plans = plans;
+        this.loads = loads;
+        this.trends = trends;
+        this.sessions = sessions;
+    }
+
+    /**
+     * Il blocco della chat: le sedute di oggi e di domani, ognuna con la sua scheda letta per intero, e il conflitto fra le
+     * due quando la seduta di domani vuole freschi i distretti che oggi carica pesante. Niente quando non c'è niente.
+     */
+    @Transactional(readOnly = true)
+    public void appendTo(StringBuilder text, UUID userId, LocalDate today, ZoneId zone) {
+        List<PlannedSession> rows = planned.between(userId, today, today.plusDays(1)).stream()
+                .filter(row -> row.getStatus() != PlannedStatus.SKIPPED).toList();
+        if (rows.isEmpty()) {
+            return;
+        }
+        Set<UUID> planIds = rows.stream().map(PlannedSession::getPlanId).filter(java.util.Objects::nonNull)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<UUID, SessionLoads.Load> byPlan = loads.ofPlans(userId, planIds);
+        text.append("\nTODAY AND TOMORROW, IN DETAIL - every planned session with what is in it and what it loads, read")
+                .append(" by the server from the athlete's own schedules, whoever wrote them (the coach, the athlete by")
+                .append(" hand, or a photo). Use this instead of saying you do not know the schedule. \"heavy\" means")
+                .append(" above the server's thresholds (legs: 6+ hard sets, or 3+ sets of 6 reps or fewer on a")
+                .append(" multi-joint lift; upper body: 8+ sets). The trends are computed by the server: quote them,")
+                .append(" never recompute them:\n");
+        Map<LocalDate, List<SessionLoads.Load>> loadedOn = new LinkedHashMap<>();
+        Map<LocalDate, Set<SessionLoads.Region>> freshOn = new LinkedHashMap<>();
+        for (PlannedSession row : rows) {
+            SessionKind kind = WeekRearranger.kindOf(row.getSessionKind(), row.getSport(), row.getNote(),
+                    row.getDistanceKm(), null);
+            SessionLoads.Load load = row.getPlanId() != null && byPlan.containsKey(row.getPlanId())
+                    ? byPlan.get(row.getPlanId()) : SessionLoads.ofSession(row.getSport(), kind);
+            loadedOn.computeIfAbsent(row.getPlannedOn(), day -> new ArrayList<>()).add(load);
+            freshOn.computeIfAbsent(row.getPlannedOn(), day -> new LinkedHashSet<>())
+                    .addAll(SessionLoads.wantsFresh(row.getSport(), kind, load));
+            text.append("- ").append(row.getPlannedOn()).append(row.getPlannedOn().equals(today) ? " (today) " : " (tomorrow) ")
+                    .append(row.getSport() == null ? "" : row.getSport().id())
+                    .append(kind == null ? "" : " " + kind.name().toLowerCase(Locale.ROOT).replace('_', ' '))
+                    .append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append('\n')
+                    .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
+            if (row.getPlanId() == null) {
+                text.append("  no schedule attached").append(row.getNote() == null ? "" : "; what the plan says: "
+                        + ExerciseTrends.oneLine(row.getNote())).append('\n');
+                continue;
+            }
+            plans.find(userId, row.getPlanId()).ifPresentOrElse(
+                    plan -> appendSchedule(text, userId, plan, zone, "  "),
+                    () -> text.append("  its schedule was deleted\n"));
+        }
+        LocalDate tomorrow = today.plusDays(1);
+        for (SessionLoads.Region region : freshOn.getOrDefault(tomorrow, Set.of())) {
+            if (loadedOn.getOrDefault(today, List.of()).stream().anyMatch(load -> load.heavy(region))) {
+                text.append("CLASH: tomorrow's session wants fresh ").append(regionName(region))
+                        .append(", and today's training loads them heavy. Say so if the athlete asks about either.\n");
+            }
+        }
+    }
+
+    /** Una scheda per lo strumento del coach: tutto quello che il blocco della chat dice, per qualunque scheda. */
+    @Transactional(readOnly = true)
+    public Optional<Map<String, Object>> schedule(UUID userId, UUID planId, ZoneId zone) {
+        return plans.find(userId, planId).map(plan -> {
+            StringBuilder text = new StringBuilder();
+            appendSchedule(text, userId, plan, zone, "");
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("planId", plan.id().toString());
+            out.put("name", plan.name());
+            out.put("sport", plan.sport() == null ? null : plan.sport().id());
+            out.put("loads", SessionLoads.describe(loads.ofPlans(userId, List.of(planId))
+                    .getOrDefault(planId, SessionLoads.Load.NOTHING)));
+            out.put("content", text.toString());
+            return out;
+        });
+    }
+
+    /** Cosa carica ogni scheda, in una riga, per l'elenco delle sedute in calendario dello strumento. */
+    @Transactional(readOnly = true)
+    public Map<String, String> loadsOf(UUID userId, Collection<UUID> planIds) {
+        Map<String, String> out = new LinkedHashMap<>();
+        loads.ofPlans(userId, planIds).forEach((id, load) -> out.put(id.toString(), SessionLoads.describe(load)));
+        return out;
+    }
+
+    /** Il contenuto di una scheda: gli esercizi con le serie, le note, l'andamento di ognuno, le note di fine seduta. */
+    private void appendSchedule(StringBuilder text, UUID userId, TrainingPlanView plan, ZoneId zone, String indent) {
+        text.append(indent).append("schedule \"").append(plan.name()).append('"');
+        if (plan.summary() != null && !plan.summary().isBlank()) {
+            text.append(" - ").append(ExerciseTrends.oneLine(plan.summary()));
+        }
+        text.append('\n');
+        if (plan.blocks() != null && !plan.blocks().isEmpty()) {
+            text.append(indent).append("  ").append(plan.blocks().size()).append(" blocks: ")
+                    .append(plan.blocks().stream().map(block -> block.kind().name().toLowerCase(Locale.ROOT)
+                            + " x" + (block.sets() == null ? 0 : block.sets().size()))
+                            .collect(Collectors.joining(", ")))
+                    .append('\n');
+        }
+        List<PlanExerciseView> exercises = plan.exercises() == null ? List.of() : plan.exercises();
+        Map<ExerciseKey, ExerciseTrends.Trend> trend = trends.of(userId, exercises.stream()
+                .map(one -> ExerciseKey.ofLine(one.catalogId(), one.name())).toList(), zone);
+        for (PlanExerciseView exercise : exercises) {
+            text.append(indent).append("  * ").append(exercise.name()).append(": ").append(sets(exercise.sets()));
+            if (exercise.notes() != null && !exercise.notes().isBlank()) {
+                text.append("; note in the schedule: ").append(ExerciseTrends.oneLine(exercise.notes()));
+            }
+            text.append('\n');
+            ExerciseTrends.Trend line = trend.get(ExerciseKey.ofLine(exercise.catalogId(), exercise.name()));
+            if (line != null) {
+                text.append(indent).append("    trend: ").append(line.line()).append('\n');
+                if (!line.notes().isEmpty()) {
+                    text.append(indent).append("    written under it while training: ")
+                            .append(String.join(" | ", line.notes())).append('\n');
+                }
+            }
+        }
+        List<String> notes = sessions.notedSessionsOfPlan(userId, plan.id(), PageRequest.of(0, SESSION_NOTES)).stream()
+                .map(one -> one.getStartedAt().atZone(zone).toLocalDate() + ": " + ExerciseTrends.oneLine(one.getNotes()))
+                .toList();
+        if (!notes.isEmpty()) {
+            text.append(indent).append("  written at the end of this schedule: ").append(String.join(" | ", notes))
+                    .append('\n');
+        }
+    }
+
+    /** Le serie, raccolte quando sono uguali: «4 x 6 @ 80 kg, rest 120s». */
+    static String sets(List<PlanSetView> sets) {
+        if (sets == null || sets.isEmpty()) {
+            return "no sets";
+        }
+        List<String> groups = new ArrayList<>();
+        int i = 0;
+        while (i < sets.size()) {
+            PlanSetView first = sets.get(i);
+            int same = 1;
+            while (i + same < sets.size() && alike(first, sets.get(i + same))) {
+                same++;
+            }
+            String one = (first.reps() == null || first.reps().isBlank() ? "?" : first.reps().strip())
+                    + (first.weightKg() == null || first.weightKg().signum() == 0 ? ""
+                            : " @ " + first.weightKg().stripTrailingZeros().toPlainString() + " kg")
+                    + (first.restSeconds() == null ? "" : ", rest " + first.restSeconds() + "s");
+            groups.add(same + " x " + one);
+            i += same;
+        }
+        return String.join("; ", groups);
+    }
+
+    private static boolean alike(PlanSetView one, PlanSetView other) {
+        return java.util.Objects.equals(one.reps(), other.reps())
+                && (one.weightKg() == null ? other.weightKg() == null
+                        : other.weightKg() != null && one.weightKg().compareTo(other.weightKg()) == 0)
+                && java.util.Objects.equals(one.restSeconds(), other.restSeconds());
+    }
+
+    private static String regionName(SessionLoads.Region region) {
+        return switch (region) {
+            case LOWER -> "legs";
+            case UPPER -> "upper body";
+            case CORE -> "core";
+        };
+    }
+}

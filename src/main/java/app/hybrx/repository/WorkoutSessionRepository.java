@@ -198,6 +198,40 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             @Param("names") java.util.Collection<String> names, Pageable window);
 
     /**
+     * Ogni serie di questi esercizi nelle sedute finite, dalla più recente, con le note scritte sotto l'esercizio: l'andamento
+     * che legge il coach (31/10, {@code ExerciseTrends}). Lo stesso esercizio dei record ({@link #loadHistoryOfExercises}),
+     * anche le serie non spuntate - una serie lasciata a metà è un fatto dell'andamento - e senza gli esercizi lasciati fuori
+     * né quelli alleggeriti per un dolore ({@code pain_eased}), che abbasserebbero un andamento che non è sceso.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.TrendSet(s.id, s.startedAt, e.id, e.catalogId, e.exerciseName, e.note, l.weightKg,
+                   l.reps, l.completed, l.restSeconds, l.plannedRestSeconds)
+            FROM WorkoutSetLog l
+              JOIN l.exerciseLog e
+              JOIN e.session s
+            WHERE s.userId = :userId
+              AND s.finishedAt IS NOT NULL
+              AND e.leftOut = false
+              AND (e.painEased IS NULL OR e.painEased = false)
+              AND (e.catalogId IN :catalogIds
+                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
+            ORDER BY s.startedAt DESC, e.id ASC, l.position ASC
+            """)
+    List<app.hybrx.dto.TrendSet> trendOfExercises(@Param("userId") UUID userId,
+            @Param("catalogIds") java.util.Collection<String> catalogIds,
+            @Param("names") java.util.Collection<String> names, Pageable window);
+
+    /** Le note delle ultime sedute finite di una scheda, dalla più recente (31/10): quello che l'atleta ha scritto in fondo. */
+    @Query("""
+            SELECT s FROM WorkoutSession s
+            WHERE s.userId = :userId AND s.planId = :planId AND s.finishedAt IS NOT NULL
+              AND s.notes IS NOT NULL AND trim(s.notes) <> ''
+            ORDER BY s.startedAt DESC
+            """)
+    List<app.hybrx.model.WorkoutSession> notedSessionsOfPlan(@Param("userId") UUID userId,
+            @Param("planId") UUID planId, Pageable window);
+
+    /**
      * Il carico più alto per esercizio e per seduta, per tutti gli esercizi di una pagina in una lettura: la seduta in
      * corso e la scheda disegnano una miniatura sotto a ogni esercizio, e una lettura per esercizio è la forma che
      * arriva in produzione e muore all'ottava carta.

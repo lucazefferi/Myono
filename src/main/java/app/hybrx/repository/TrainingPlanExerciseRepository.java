@@ -81,4 +81,15 @@ public interface TrainingPlanExerciseRepository extends JpaRepository<TrainingPl
             """)
     List<TrainingPlanExercise> inPlans(@Param("userId") UUID userId,
             @Param("planIds") Collection<UUID> planIds);
+
+    /**
+     * Gli esercizi di queste schede con le loro serie, in una query sola (31/10, {@code SessionLoads}): contare le serie di
+     * ogni esercizio con la collezione pigra era una query per esercizio, e la home ne contava cinque in più.
+     */
+    @Query("""
+            SELECT DISTINCT e FROM TrainingPlanExercise e JOIN e.plan p LEFT JOIN FETCH e.sets
+            WHERE p.userId = :userId AND p.id IN :planIds
+            """)
+    List<TrainingPlanExercise> inPlansWithSets(@Param("userId") UUID userId,
+            @Param("planIds") Collection<UUID> planIds);
 }

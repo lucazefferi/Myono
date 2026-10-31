@@ -179,6 +179,34 @@ public class AiCoachToolCatalog {
         return operations.getPlannedTraining(context);
     }
 
+    @Tool(description = "ONE of the athlete's schedules (gym or blocks), whoever wrote it - the coach, the athlete by "
+            + "hand, or a photo - read in full by the server: every exercise with its sets, reps, loads and rests, the "
+            + "note in the schedule, what each exercise has done in the last sessions (top set, volume, rests, trend "
+            + "rising/steady/stalled/falling, all computed by the server), the notes the athlete wrote under each "
+            + "exercise while training and at the end of the session, and which body regions it loads and how heavy. "
+            + "Use it whenever a planned session has a planId and you need what is in it; never say you have no "
+            + "information about a schedule without calling this first.")
+    public Map<String, Object> getSchedule(
+            @ToolParam(description = "The planId of the schedule, as getPlannedTraining or the context gave it")
+            String planId, ToolContext context) {
+        requireAthlete(context);
+        return operations.getSchedule(planId, context);
+    }
+
+    @Tool(description = "Propose changing the load of ONE exercise of ONE schedule, for the athlete to confirm; never "
+            + "changed by this call. Use it when the server's trend for that exercise (getSchedule, or TODAY AND "
+            + "TOMORROW) says stalled, falling or rising and a change is warranted. Every set changes in proportion, "
+            + "so a pyramid stays a pyramid. At most 15% away from today's top load. After proposing, show the "
+            + "returned summary and ask them to confirm.")
+    public Map<String, Object> proposeLoadChange(
+            @ToolParam(description = "The planId of the schedule") String planId,
+            @ToolParam(description = "The exercise exactly as it is named in the schedule") String exerciseName,
+            @ToolParam(description = "The new top load in kg, e.g. '72.5'") String kg,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeLoadChange(planId, exerciseName, kg, context);
+    }
+
     @Tool(description = "The athlete's existing gym cards, at most the ten most recently changed, "
             + "with exercises, sets and athlete-authored loads. Use before proposing another card "
             + "or discussing changes to an existing one.")

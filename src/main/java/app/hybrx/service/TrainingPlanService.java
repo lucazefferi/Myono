@@ -17,6 +17,7 @@ import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.HyroxStation;
 import app.hybrx.model.SportType;
 import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.TrainingPlanSet;
 import app.hybrx.model.TrainingPlanBlock;
 import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.repository.TrainingPlanRepository;
@@ -299,6 +300,34 @@ public class TrainingPlanService {
     public Optional<app.hybrx.dto.LiveIntervals> liveIntervals(UUID userId, UUID planId) {
         return plans.findByIdAndUserId(planId, userId).flatMap(plan -> app.hybrx.dto.RunSteps.of(plan)
                 .map(steps -> new app.hybrx.dto.LiveIntervals(plan.getId(), plan.getName(), plan.getSport(), steps)));
+    }
+
+    /**
+     * Il carico di un esercizio portato da {@code fromKg} a {@code toKg} con il sì dell'atleta a una proposta del coach (31/10,
+     * «la proposta di cambio carico passa da Applica»). Ogni serie con un carico cambia in proporzione, arrotondata al mezzo
+     * chilo: una piramide 60-65-70 portata a 75 resta una piramide. Niente se l'esercizio non c'è più, o se il suo carico più
+     * alto non è più quello della proposta: l'atleta l'ha cambiato intanto, e il suo vince.
+     */
+    @Transactional
+    public boolean scaleLoad(UUID userId, UUID planId, UUID exerciseId, java.math.BigDecimal fromKg,
+            java.math.BigDecimal toKg) {
+        var exercise = plans.findByIdAndUserId(planId, userId).flatMap(plan -> plan.exercise(exerciseId));
+        if (exercise.isEmpty() || fromKg == null || toKg == null || fromKg.signum() <= 0) {
+            return false;
+        }
+        java.math.BigDecimal top = exercise.get().getSets().stream().map(TrainingPlanSet::getWeightKg)
+                .filter(java.util.Objects::nonNull).max(java.math.BigDecimal::compareTo).orElse(null);
+        if (top == null || top.compareTo(fromKg) != 0) {
+            return false;
+        }
+        double ratio = toKg.doubleValue() / fromKg.doubleValue();
+        for (TrainingPlanSet set : exercise.get().getSets()) {
+            if (set.getWeightKg() != null && set.getWeightKg().signum() > 0) {
+                double scaled = Math.round(set.getWeightKg().doubleValue() * ratio * 2) / 2.0;
+                set.update(set.getReps(), java.math.BigDecimal.valueOf(scaled), set.getRestSeconds());
+            }
+        }
+        return true;
     }
 
     /** Una scheda, con i blocchi quando e' fatta di blocchi. */

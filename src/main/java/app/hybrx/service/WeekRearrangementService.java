@@ -222,8 +222,8 @@ public class WeekRearrangementService {
             }
         }
 
-        // Quali schede caricano le gambe: la palestra il giorno prima delle ripetute costa solo se sì.
-        Map<UUID, Boolean> heavy = heavyLegs.ofPlans(userId, java.util.stream.Stream
+        // Cosa carica ogni scheda (gambe e busto): la palestra il giorno prima delle ripetute, o del nuoto duro, costa solo se sì.
+        Map<UUID, SessionLoads.Load> heavy = heavyLegs.loadsOf(userId, java.util.stream.Stream
                 .concat(theWeek.stream(), weekAfter.stream())
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
@@ -368,7 +368,7 @@ public class WeekRearrangementService {
                 .filter(s -> !s.getPlannedOn().isBefore(week.monday().minusDays(1))
                         && s.getStatus() != PlannedStatus.SKIPPED)
                 .toList();
-        Map<UUID, Boolean> heavy = heavyLegs.ofPlans(userId, around.stream()
+        Map<UUID, SessionLoads.Load> heavy = heavyLegs.loadsOf(userId, around.stream()
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull).collect(Collectors.toSet()));
         List<WeekRearranger.Session> read = asSessions(around, heavy);
         List<WeekRearranger.Session> asked = new ArrayList<>();
@@ -380,7 +380,7 @@ public class WeekRearrangementService {
                     && !request.asksToMove(row.getId());
             boolean movable = session.open() && !kept && (row.getMacroCycleId() != null || asks(request, session));
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
-                    session.day(), session.km(), false, session.heavyLegs(), session.minutes()));
+                    session.day(), session.km(), false, session.heavyLegs(), session.minutes(), session.heavyUpper()));
         }
         // Una seduta chiesta in un giorno ci va solo se è ancora da fare e sta in questa settimana: il resto della domanda vale.
         Map<UUID, LocalDate> pins = new java.util.HashMap<>();
@@ -571,12 +571,12 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Le stesse righe, sapendo quali schede caricano le gambe.
+     * Le stesse righe, sapendo cosa carica ogni scheda: le gambe e il busto (31/10).
      *
-     * @param heavyLegs per id di scheda, da {@link HeavyLegs#ofPlans}; una scheda assente è «non si sa»
+     * @param loads per id di scheda, da {@link HeavyLegs#loadsOf}; una scheda assente è «non si sa»
      */
     static List<WeekRearranger.Session> asSessions(List<PlannedSession> rows,
-            Map<UUID, Boolean> heavyLegs) {
+            Map<UUID, SessionLoads.Load> loads) {
         List<WeekRearranger.Session> out = new ArrayList<>();
         for (PlannedSession row : rows) {
             BigDecimal longestOther = rows.stream()
@@ -591,10 +591,17 @@ public class WeekRearrangementService {
                             row.getDistanceKm(), longestOther),
                     row.getPlannedOn(), row.getDistanceKm(),
                     row.getStatus() == PlannedStatus.PLANNED,
-                    row.getPlanId() == null ? null : heavyLegs.get(row.getPlanId()),
-                    row.getDurationMin() == null ? null : row.getDurationMin().intValue()));
+                    heavy(loads, row.getPlanId(), SessionLoads.Region.LOWER),
+                    row.getDurationMin() == null ? null : row.getDurationMin().intValue(),
+                    heavy(loads, row.getPlanId(), SessionLoads.Region.UPPER)));
         }
         return out;
+    }
+
+    /** Se la scheda carica pesante questo distretto: TRUE, FALSE, o null quando non si sa (nessuna scheda, o non letta). */
+    private static Boolean heavy(Map<UUID, SessionLoads.Load> loads, UUID planId, SessionLoads.Region region) {
+        SessionLoads.Load load = planId == null ? null : loads.get(planId);
+        return load == null ? null : load.heavyOrUnknown(region);
     }
 
     /** I cambiamenti del piano come passi da conservare e ricontrollare. */

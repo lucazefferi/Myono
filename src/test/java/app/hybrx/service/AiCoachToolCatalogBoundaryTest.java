@@ -91,6 +91,9 @@ class AiCoachToolCatalogBoundaryTest {
                 "getNutritionContext",
                 "getPlannedTraining",
                 "getGymPlans",
+                // 31/10: una scheda qualunque letta per intero, e il carico proposto con «Applica».
+                "getSchedule",
+                "proposeLoadChange",
                 "getRecordsAndRaces",
                 "getCheckInHistory",
                 "getInjuryHistory",

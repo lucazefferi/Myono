@@ -72,7 +72,9 @@ public final class WeekRearranger {
     static final double SAME_DISCIPLINE_TWICE = 6.0;
     /**
      * Palestra il giorno prima di ripetute o lungo: le gambe arrivano stanche alla seduta che conta.
-     * Solo quando la scheda carica le gambe, o non si sa ({@link Session#tiresTheLegs}).
+     * Solo quando la scheda carica le gambe, o non si sa ({@link Session#tiresTheLegs}). E dal 31/10 il busto pesante il
+     * giorno prima del nuoto duro ({@link Session#tiresTheUpper}): stesso costo, perché è la stessa regola su un altro
+     * distretto (SessionLoads).
      */
     static final double GYM_BEFORE_HARD = 2.0;
     /** Un giorno che l'atleta salta spesso: ci si può mettere qualcosa, ma rischia di saltare. */
@@ -213,18 +215,24 @@ public final class WeekRearranger {
      *                  quando non si sa, e allora costa come se le caricasse
      */
     public record Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
-            boolean open, Boolean heavyLegs, Integer minutes) {
+            boolean open, Boolean heavyLegs, Integer minutes, Boolean heavyUpper) {
+
+        /** Senza sapere del busto (prima del 31/10): una palestra di cui non si sa costa anche prima del nuoto duro. */
+        public Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
+                boolean open, Boolean heavyLegs, Integer minutes) {
+            this(id, sport, kind, day, km, open, heavyLegs, minutes, null);
+        }
 
         /** Senza sapere niente delle gambe: una corsa, o una palestra di cui non si sa. */
         public Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
                 boolean open) {
-            this(id, sport, kind, day, km, open, null, null);
+            this(id, sport, kind, day, km, open, null, null, null);
         }
 
         /** Senza sapere quanto dura: non ha un giorno troppo corto (29/10, i minuti dei sette giorni). */
         public Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
                 boolean open, Boolean heavyLegs) {
-            this(id, sport, kind, day, km, open, heavyLegs, null);
+            this(id, sport, kind, day, km, open, heavyLegs, null, null);
         }
 
         /**
@@ -236,6 +244,14 @@ public final class WeekRearranger {
          */
         boolean tiresTheLegs() {
             return isGym() && !Boolean.FALSE.equals(heavyLegs);
+        }
+
+        /**
+         * Se stanca il busto per il giorno dopo (31/10): spalle e dorsali, che il nuoto duro vuole freschi. Come le gambe, una
+         * scheda letta che non passa la soglia non costa niente; una che la passa, o di cui non si sa, sì.
+         */
+        boolean tiresTheUpper() {
+            return isGym() && !Boolean.FALSE.equals(heavyUpper);
         }
 
         /**
@@ -725,7 +741,11 @@ public final class WeekRearranger {
                         cost += RUN_BACK_TO_BACK_WHEN_IT_HURTS;
                     }
                     if (today.stream().anyMatch(Session::tiresTheLegs)
-                            && next.stream().anyMatch(s -> s.weight() == Weight.HARD)) {
+                            && next.stream().anyMatch(s -> s.weight() == Weight.HARD && s.sport() != SportType.SWIMMING)) {
+                        cost += GYM_BEFORE_HARD;
+                    }
+                    if (today.stream().anyMatch(Session::tiresTheUpper)
+                            && next.stream().anyMatch(s -> s.weight() == Weight.HARD && s.sport() == SportType.SWIMMING)) {
                         cost += GYM_BEFORE_HARD;
                     }
                     if (habits.alikeApart() && alikeOnBoth(today, day, next)) {

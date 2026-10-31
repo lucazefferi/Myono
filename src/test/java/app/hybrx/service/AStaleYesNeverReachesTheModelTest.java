@@ -226,6 +226,6 @@ class AStaleYesNeverReachesTheModelTest {
                 mock(HealthSleepService.class), mock(HealthStepsService.class), mock(DailyCheckInService.class),
                 turns, selfReports, mock(AthleteEventService.class), mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
-                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)));
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class));
     }
 }

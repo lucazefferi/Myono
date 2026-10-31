@@ -3481,7 +3481,7 @@ Cosa vuol dire farlo bene:
 Da decidere con Luca: quali gesti restano solo a mano (eliminare l'account, i consensi, i pagamenti). **Se non si fa:** il
 coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta gli ha chiesto.
 
-## 55. ~~I piani multidisciplinari: le discipline, quante volte, e il piano che le incastra~~ — *fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (8)); restano le regole da far rivedere a Davide
+## 55. ~~I piani multidisciplinari: le discipline, quante volte, e il piano che le incastra~~ — *fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (8) e (10): la palestra pesante divisa e i pesi dalla letteratura)
 
 Luca, il 31/10: *«Deve essere possibile creare piani multidisciplinari (utente sceglie le discipline e quanti giorni
 settimana in media, il piano deve incastrare tutti con logica, mai ripetute dopo squat pesanti, mai nuoto intenso dopo
@@ -3523,6 +3523,15 @@ Cosa vuol dire farlo bene:
 
 **Se non si fa:** un dolore guarito resta fra le note finché non guarisce anche l'altro, e il coach continua a dire «niente
 corsa domani» per un ginocchio passato, come nella cattura.
+## 57. L'andamento delle schede a blocchi: passi e tempi di corsa e nuoto — *seguito del 31/10, in lista*
+
+Il 31/10 il coach ha imparato a leggere l'andamento degli esercizi di palestra (`ExerciseTrends`, DECISIONI 2026-10-31
+(10)). Le schede a blocchi - corsa, trail, nuoto - hanno un andamento diverso: il passo delle ripetute contro quello
+previsto, i recuperi, i tempi dei test. Oggi il coach ne legge i blocchi, non come stanno andando.
+
+**Cosa serve.** La stessa forma: Java conta, per scheda e per blocco, il passo fatto su quello previsto nelle ultime sedute,
+e il coach legge una riga. **Se non si fa:** sulle ripetute il coach sa cosa c'era in programma ma non se l'atleta ci sta
+dentro.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -3562,8 +3571,9 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
-| **§55** | I piani multidisciplinari | fatta: il modulo, l'incastro (`MixedWeeks`), il perché; restano i pesi delle regole e la palestra gambe/busto | Davide: le regole d'incastro e i pesi | fatta il 31/10, regole da rivedere |
+| **§55** | I piani multidisciplinari | fatta: il modulo, l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
 | **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
+| **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

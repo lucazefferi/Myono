@@ -419,6 +419,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (7) — I giorni «no» del piano valgono sempre, e le sedute stanno al centro della settimana con un giorno di riposo fra loro
 - 2026-10-31 (8) — I piani di più discipline: le volte di ognuna, e l'incastro con le regole di carico
 - 2026-10-31 (9) — L'ingresso rifatto: sette passi, il livello di ogni disciplina, la settimana tipo, il telefono, il piano e le schede in fondo
+- 2026-10-31 (10) — Il coach legge ogni scheda: i distretti, le note, l'andamento; la palestra pesante divisa; il carico con «Applica»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39529,3 +39530,54 @@ Prove: `ALevelBelongsToItsDisciplineTest`, `TheLevelOfEachDisciplineIsKeptIT` (s
 `CoachPromptTest.theDeclaredLevelIsRead`, `TheSetupAsksTheWeekAndTheDaysTest` (la settimana, la sezione del piano, la scheda
 per giorni), `TheSchedulePhotosComeBackToTheSetupTest`, `AMixedPlanIsReadFromTheFormTest.aPlanFromTheSetupGoesBackToIt`,
 `OnboardingTest` (l'ordine, il conto, il passo del piano); ognuna vista rossa togliendo la correzione.
+
+## 2026-10-31 (10) — Il coach legge ogni scheda: i distretti, le note, l'andamento; la palestra pesante divisa; il carico con «Applica»
+
+Luca, il 31/10: *«La palestra pesante va divisa e app deve analizzare contenuti schede e allenamenti programmati e
+correlarli per capire se sono compatibili o no»*; *«il coach deve sempre leggere tutte le voci incluse nelle schede e
+identificare i distretti colpiti, anche con esercizi inseriti a mano … A me spesso dice "non ho informazioni sulla scheda in
+programma oggi" perché ho schede create o scansionate da me»*; *«deve leggere anche le note e gli appunti che utente scrive
+sotto gli esercizi durante esecuzione, deve anche valutare andamento e trend dei carichi, rep rest»*; e per pesi, distretti
+e soglia *«fai te una logica basata su quello che è lo scibile umano in quei campi»*.
+
+**La causa del «non ho informazioni».** Gli esercizi erano letti tutti, anche quelli scritti a mano o da una foto
+(`ExerciseReader`, a ogni salvataggio). Al coach però della seduta di oggi arrivavano il nome e l'id della scheda, e il
+contenuto stava in `getGymPlans`, che dava le dieci schede più recenti: una scheda più vecchia restava fuori.
+
+Ora:
+- **Cosa carica una seduta, in un posto solo** (`SessionLoads`). Una scheda dai suoi esercizi: i muscoli primari (1) e
+  secondari (½) del catalogo, o per un esercizio non collegato quello che la lettura del nome ha scritto (`ExerciseLoad`);
+  le serie si contano per distretto (gambe, busto, core). **Gambe pesanti** da 6 serie, o da 3 serie da 6 ripetizioni o
+  meno di un multiarticolare; **busto pesante** da 8; **medio** da 3 (gambe) e 4 (busto, core). Fonti: il conto frazionato
+  delle meta-analisi sul volume (Schoenfeld 2017, Pelland 2024); la fatica residua delle gambe sulla corsa per 24-48 ore
+  (Doma e Deakin 2013; Doma, Deakin e Bentley 2017). Una seduta senza scheda dal suo tipo (corsa dura: gambe pesanti; nuoto
+  duro: busto medio; Hyrox e OCR: gambe pesanti, busto e core medi; CrossFit: tutto). Un esercizio non ancora letto si
+  nomina e si chiede di leggerlo.
+- **La compatibilità**: «gambe pesanti» per l'avviso in home e per «Sistema la settimana» passa dalla soglia (`HeavyLegs`;
+  fino al 31/10 bastava il nome di un esercizio di gambe, a qualunque dose), e il riorganizzatore ha la stessa regola per il
+  busto pesante il giorno prima del nuoto duro (`WeekRearranger.Session.tiresTheUpper`).
+- **La palestra pesante divisa** nei piani di più discipline (`MixedWeeks.split`): con due palestre a settimana una è di
+  gambe e una di busto (`GYM_HEAVY_LOWER`, `GYM_HEAVY_UPPER`); con una sola resta intera. **I pesi dell'incastro**: ripetute
+  o lungo dopo gambe pesanti 30 e nuoto duro dopo busto pesante 30 (le due regole di Luca, «mai»), due sedute dure di fila
+  15 (48 ore fra due sedute dure), **lo stesso distretto pesante due giorni di fila 20** (nuovo: 48 ore fra due sedute dello
+  stesso gruppo muscolare, ACSM 2009), la stessa disciplina di fila 4, la palestra pesante presto e il lungo tardi ½ al
+  giorno.
+- **Il coach legge le schede per intero**: nella chat il blocco «TODAY AND TOMORROW, IN DETAIL» (`ScheduledSessions`) con
+  esercizi, serie, note della scheda, note scritte sotto gli esercizi e in fondo alle sedute, l'andamento di ogni esercizio e
+  i distretti, e il conflitto fra oggi e domani; `getPlannedTraining` con cosa carica ogni scheda; `getSchedule` per
+  qualunque scheda.
+- **L'andamento lo calcola Java** (`ExerciseTrends`) sulle ultime 6 sedute dello stesso esercizio (la chiave dei record):
+  carico più alto con le ripetizioni, volume, serie lasciate a metà, recuperi fatti su previsti; in salita dal +2%, in calo
+  dal −5% o con due ripetizioni in meno, ferma con 3 sedute uguali. Fuori gli esercizi alleggeriti per un dolore e quelli
+  lasciati fuori.
+- **Il carico con «Applica»** (`proposeLoadChange`): al più il 15% in una volta, ogni serie in proporzione, e niente se
+  l'atleta ha cambiato il carico intanto.
+
+**Non fatto, di proposito**: l'andamento delle schede a blocchi (corsa, nuoto: passi e tempi) è un pezzo a parte (DA-FARE
+§57); la palestra pesante resta intera nei piani di sola palestra, dove non c'è niente con cui scontrarsi; i riquadri della
+home non hanno ancora il blocco della chat.
+
+Prove: `WhatASessionLoadsTest`, `HeavyLegsBeforeAHardRunTest` (la dose decide; il busto prima del nuoto),
+`AMixedPlanFitsTogetherTest.theHeavyGymIsSplit`, `TheTrendIsComputedNotGuessedTest`, `TheTrendOfAnExerciseIsReadWholeIT`,
+`TheCoachReadsTheScheduleOfTodayTest`, `TheRecentTrainingIsTheAthletesDataTest`, `TheCoachProposesALoadTest`,
+`CoachOperationsTest.aLoadChangeIsProposedThenApplied`; ognuna vista rossa togliendo la correzione.

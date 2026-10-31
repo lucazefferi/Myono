@@ -85,6 +85,9 @@ public class CoachOperations {
      * colonne di V52 non le scriveva nessuno, e la domanda tornava la settimana dopo (lotto B6).
      */
     private static final String NOTE_CLOSE = "NOTE_CLOSE";
+    private static final String LOAD_CHANGE = "LOAD_CHANGE";
+    /** Di quanto al più il coach propone di cambiare un carico in una volta: oltre è un'altra scheda, non un passo (31/10). */
+    static final int MOST_LOAD_CHANGE_PERCENT = 15;
 
     /**
      * Un allenamento letto dallo screen di un orologio (10/10): nuovo, o sopra a quello scritto a mano che torna con i suoi
@@ -135,6 +138,8 @@ public class CoachOperations {
      * si dipende da chi sta sopra (il cerchio fra bean di {@code a3a3f44}).
      */
     private final ObjectProvider<AdaptedWeekService> adaptedWeeks;
+    /** Le schede in calendario come le legge il coach (31/10): cosa carica ognuna, e il contenuto per id. */
+    private final ObjectProvider<ScheduledSessions> scheduled;
     private final PainReportRepository pains;
     private final WorkoutFromPhoto photos;
 
@@ -150,7 +155,9 @@ public class CoachOperations {
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
             CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
-            PainReportRepository pains, WorkoutFromPhoto photos, ObjectProvider<AdaptedWeekService> adaptedWeeks) {
+            PainReportRepository pains, WorkoutFromPhoto photos, ObjectProvider<AdaptedWeekService> adaptedWeeks,
+            ObjectProvider<ScheduledSessions> scheduled) {
+        this.scheduled = scheduled;
         this.adaptedWeeks = adaptedWeeks;
         this.pains = pains;
         this.photos = photos;
@@ -212,11 +219,33 @@ public class CoachOperations {
     public Map<String, Object> getPlannedTraining(ToolContext context) {
         UUID userId = userIdFrom(context);
         OpenSessions open = planned.weekAhead(userId);
+        // Cosa carica la scheda di ogni seduta (31/10): prima arrivavano solo il nome e l'id, e il contenuto stava nelle dieci
+        // schede più recenti di getGymPlans. Il contenuto intero di una scheda lo dà getSchedule, per id.
+        java.util.Set<UUID> planIds = java.util.stream.Stream.concat(open.thisWeek().stream(), open.nextWeek().stream())
+                .map(app.hybrx.dto.PlannedSessionView::planId).filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
         return Map.of(
                 "openThisWeek", open.thisWeek(),
                 "bookedNextWeekNotOwedYet", open.nextWeek(),
                 "recentlyMissed", planned.missed(userId),
-                "howTheyOrganiseTheirWeek", howTheyOrganiseTheirWeek(userId));
+                "howTheyOrganiseTheirWeek", howTheyOrganiseTheirWeek(userId),
+                "whatEachScheduleLoads", scheduled.getObject().loadsOf(userId, planIds),
+                "toReadASchedule", "call getSchedule with its planId: exercises, sets, the notes written under each"
+                        + " exercise, and the trend of each, for any schedule");
+    }
+
+    /** Una scheda qualunque dell'atleta, letta per intero (31/10): la proprietà è nella query di TrainingPlanService.find. */
+    public Map<String, Object> getSchedule(String planId, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID id;
+        try {
+            id = UUID.fromString(planId == null ? "" : planId.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return Map.of("status", "rejected", "reason", "unknown_schedule");
+        }
+        return scheduled.getObject().schedule(userId, id, clock.zoneOf(userId))
+                .<Map<String, Object>>map(found -> found)
+                .orElse(Map.of("status", "rejected", "reason", "unknown_schedule"));
     }
 
     /**
@@ -651,6 +680,7 @@ public class CoachOperations {
                     applyAthleteEvent(userId, conversation.getPendingActionPayload());
                 case INJURY_CREATE -> applyInjury(userId, conversation.getPendingActionPayload());
                 case NOTE_CLOSE -> applyNoteClose(userId, conversation.getPendingActionPayload());
+                case LOAD_CHANGE -> applyLoadChange(userId, conversation.getPendingActionPayload());
                 case WORKOUT_PHOTO -> applyWorkoutPhoto(userId,
                         json.readValue(conversation.getPendingActionPayload(), WorkoutPhotoPayload.class));
                 case WEEK_REARRANGE ->
@@ -2051,6 +2081,69 @@ public class CoachOperations {
         var payload = new NotePayload(id, why);
         return storePending(userId, conversationId, NOTE_CLOSE, payload,
                 message(locale, "chat.action.summary.noteClose", note.content()));
+    }
+
+    /**
+     * Propone di cambiare il carico di un esercizio di una scheda, per il sì dell'atleta (31/10): quando l'andamento dice
+     * fermo, in calo o in salita, la proposta passa da «Applica» come le altre. Controllato dal server: la scheda è
+     * dell'atleta, l'esercizio c'è e ha un carico, il nuovo carico è diverso e al più del {@value #MOST_LOAD_CHANGE_PERCENT}%
+     * lontano da quello di oggi.
+     */
+    public Map<String, Object> proposeLoadChange(String planId, String exerciseName, String kg, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        UUID id;
+        try {
+            id = UUID.fromString(planId == null ? "" : planId.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return Map.of("status", "rejected", "reason", "unknown_schedule");
+        }
+        var plan = trainingPlans.find(userId, id).orElse(null);
+        if (plan == null) {
+            return Map.of("status", "rejected", "reason", "unknown_schedule");
+        }
+        String wanted = exerciseName == null ? "" : exerciseName.strip();
+        var exercise = plan.exercises().stream().filter(one -> one.name().equalsIgnoreCase(wanted)).findFirst()
+                .orElse(null);
+        if (exercise == null) {
+            return Map.of("status", "rejected", "reason", "unknown_exercise",
+                    "exercises", plan.exercises().stream().map(app.hybrx.dto.PlanExerciseView::name).toList());
+        }
+        BigDecimal top = exercise.sets().stream().map(app.hybrx.dto.PlanSetView::weightKg)
+                .filter(java.util.Objects::nonNull).max(BigDecimal::compareTo).orElse(null);
+        if (top == null || top.signum() <= 0) {
+            return Map.of("status", "rejected", "reason", "no_load_to_change");
+        }
+        BigDecimal to;
+        try {
+            // Dalla porta di tutti i decimali (AHugeExponentCostsNothingTest): «1e999999999» scritto dal modello si ferma lì.
+            to = app.hybrx.dto.Decimals.parse(kg == null ? "" : kg.strip());
+        } catch (NumberFormatException notANumber) {
+            return Map.of("status", "rejected", "reason", "invalid_load");
+        }
+        double change = Math.abs(to.doubleValue() - top.doubleValue()) / top.doubleValue() * 100;
+        if (to.signum() <= 0 || to.compareTo(top) == 0 || change > MOST_LOAD_CHANGE_PERCENT) {
+            return Map.of("status", "rejected", "reason", "load_change_out_of_range",
+                    "currentTopKg", top, "mostChangePercent", MOST_LOAD_CHANGE_PERCENT);
+        }
+        var payload = new LoadPayload(id, exercise.id(), top, to);
+        java.text.NumberFormat kgIn = java.text.NumberFormat.getNumberInstance(locale);
+        kgIn.setMaximumFractionDigits(2);
+        return storePending(userId, conversationId, LOAD_CHANGE, payload, message(locale, "chat.action.summary.loadChange",
+                exercise.name(), plan.name(), kgIn.format(top), kgIn.format(to)));
+    }
+
+    /** Il carico da cambiare, come resta mentre l'atleta decide. */
+    public record LoadPayload(UUID planId, UUID exerciseId, BigDecimal fromKg, BigDecimal toKg) {
+    }
+
+    /** Cambia il carico, se la scheda e il carico sono ancora quelli della proposta. */
+    private Map<String, Object> applyLoadChange(UUID userId, String document) throws JacksonException {
+        LoadPayload payload = json.readValue(document, LoadPayload.class);
+        return trainingPlans.scaleLoad(userId, payload.planId(), payload.exerciseId(), payload.fromKg(), payload.toKg())
+                ? Map.of("status", "applied", "action", "load_changed")
+                : Map.of("status", "not_applied", "reason", "schedule_changed");
     }
 
     /** The note to close, and why, as stored while the athlete decides. */

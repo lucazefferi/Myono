@@ -281,6 +281,17 @@ class APlanWritesEveryWeekTest {
         // Le due che scrive solo il blocco di maratona, mezza e Hyrox, con le sue parole (PlanCalendar.noteFor).
         seen.add(Workout.RUN_STRENGTH);
         assertThat(calendar.note(Workout.RUN_STRENGTH, List.of(45), Locale.ITALIAN)).startsWith("Forza per la corsa");
+        // Le due metà della pesante, che scrive solo il piano di più discipline (MixedWeeks.split, 31/10): con gli argomenti
+        // della pesante, minuti e serie.
+        for (Workout half : List.of(Workout.GYM_HEAVY_LOWER, Workout.GYM_HEAVY_UPPER)) {
+            seen.add(half);
+            for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+                String note = calendar.note(half, List.of(60, 4), locale);
+                assertThat(note).as("%s %s", half, locale).doesNotStartWith("planWorkout").doesNotContain("{")
+                        .doesNotContain("''").contains(" · ");
+                assertThat(note.length()).isLessThanOrEqualTo(PlanCalendar.MOST_NOTE);
+            }
+        }
         assertThat(seen).as("nessuna seduta del catalogo e' morta").containsExactlyInAnyOrder(Workout.values());
     }
 }

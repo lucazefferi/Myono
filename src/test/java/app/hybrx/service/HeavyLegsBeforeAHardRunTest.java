@@ -58,7 +58,8 @@ class HeavyLegsBeforeAHardRunTest {
     private final PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
     private final org.springframework.context.ApplicationEventPublisher events =
             mock(org.springframework.context.ApplicationEventPublisher.class);
-    private final HeavyLegs heavyLegs = new HeavyLegs(exercises, plans, planned, events);
+    private final HeavyLegs heavyLegs = new HeavyLegs(exercises, plans, planned, events,
+            new SessionLoads(exercises, ExerciseCatalog.of(List.of()), events));
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe A");
 
@@ -70,8 +71,16 @@ class HeavyLegsBeforeAHardRunTest {
         return session;
     }
 
+    /** Un esercizio letto, con tre serie da cinque: per le gambe, tre serie basse di un multiarticolare sono «pesanti». */
     private TrainingPlanExercise read(String name, ExerciseLoad load, String lighter) {
+        return read(name, load, lighter, 3, "5");
+    }
+
+    private TrainingPlanExercise read(String name, ExerciseLoad load, String lighter, int sets, String reps) {
         TrainingPlanExercise exercise = legs.addExercise(UUID.randomUUID(), name, null);
+        for (int i = 0; i < sets; i++) {
+            exercise.addSet(UUID.randomUUID(), reps, new BigDecimal("80"), (short) 120);
+        }
         if (load != null) {
             exercise.read(name, load, lighter);
         }
@@ -82,6 +91,7 @@ class HeavyLegsBeforeAHardRunTest {
     void thePlan() {
         when(plans.findByIdAndUserId(legs.getId(), ATHLETE)).thenReturn(Optional.of(legs));
         when(exercises.inPlans(any(), anyCollection())).thenAnswer(call -> legs.getExercises());
+        when(exercises.inPlansWithSets(any(), anyCollection())).thenAnswer(call -> legs.getExercises());
     }
 
     private void theWeek(PlannedSession... sessions) {
@@ -151,14 +161,37 @@ class HeavyLegsBeforeAHardRunTest {
     @DisplayName("per il pianificatore: sì, no, e «non si sa» quando un esercizio non è letto")
     void thePlannerReadsThreeAnswers() {
         read("Panca piana", ExerciseLoad.UPPER, null);
-        assertThat(heavyLegs.ofPlans(ATHLETE, Set.of(legs.getId()))).containsEntry(legs.getId(), false);
+        assertThat(legsOf()).isFalse();
         verify(events, never()).publishEvent(any(Object.class));
 
         read("Nuovo nome strano", null, null);
-        assertThat(heavyLegs.ofPlans(ATHLETE, Set.of(legs.getId())).get(legs.getId())).isNull();
+        assertThat(legsOf()).isNull();
 
         read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat");
-        assertThat(heavyLegs.ofPlans(ATHLETE, Set.of(legs.getId()))).containsEntry(legs.getId(), true);
+        assertThat(legsOf()).isTrue();
+    }
+
+    /**
+     * La soglia (31/10, SessionLoads): un esercizio di gambe da due serie da dodici non è «gambe pesanti» per le ripetute di
+     * domani; fino al 31/10 bastava il nome di un esercizio di gambe, a qualunque dose.
+     */
+    @Test
+    @DisplayName("due serie da dodici di affondi non sono gambe pesanti: niente avviso; sei serie sì")
+    void theDoseDecides() {
+        read("Affondi", ExerciseLoad.HEAVY_LEGS, "Step-up", 2, "12");
+        theWeek(session(SportType.STRENGTH, SessionKind.STRENGTH, TODAY, legs.getId()),
+                session(SportType.RUNNING, SessionKind.QUALITY, TODAY.plusDays(1), null));
+        assertThat(legsOf()).isFalse();
+        assertThat(heavyLegs.forToday(ATHLETE, TODAY)).isEmpty();
+
+        read("Pressa", ExerciseLoad.HEAVY_LEGS, "Leg extension", 4, "12");
+        assertThat(legsOf()).as("sei serie di gambe").isTrue();
+        assertThat(heavyLegs.forToday(ATHLETE, TODAY)).isPresent();
+    }
+
+    private Boolean legsOf() {
+        return heavyLegs.loadsOf(ATHLETE, Set.of(legs.getId())).get(legs.getId())
+                .heavyOrUnknown(SessionLoads.Region.LOWER);
     }
 
     // ---------- il pianificatore della settimana ----------
@@ -208,5 +241,31 @@ class HeavyLegsBeforeAHardRunTest {
     @DisplayName("con gambe pesanti, o quando non si sa, il giorno prima delle ripetute si evita")
     void heavyLegsKeepAwayFromTheIntervals(Boolean heavy) {
         assertThat(whereTheGymGoes(heavy)).isEqualTo(MON.plusDays(5));
+    }
+
+    /**
+     * Il busto pesante il giorno prima del nuoto duro (31/10, la stessa regola su un altro distretto, SessionLoads): con il
+     * nuoto di qualità mercoledì, una scheda di busto pesante va lontano dal martedì; una che il busto non lo carica no.
+     */
+    private LocalDate whereTheGymGoesBeforeASwim(Boolean heavyUpper) {
+        Session gym = new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, MON,
+                null, true, false, null, heavyUpper);
+        List<Session> week = List.of(gym,
+                new Session(UUID.randomUUID(), SportType.SWIMMING, SessionKind.QUALITY, MON.plusDays(2), null, false),
+                staying(SessionKind.EASY_RUN, MON.plusDays(3)), staying(SessionKind.EASY_RUN, MON.plusDays(4)),
+                staying(SessionKind.EASY_RUN, MON.plusDays(6)));
+        Plan plan = WeekRearranger.rearrange(week, List.of(), APART,
+                new Ask(MON, MON.plusDays(6), Set.of(MON), null, null));
+        assertThat(plan.found()).isTrue();
+        return plan.changes().stream().filter(c -> c.session().id().equals(gym.id()) && c.op() == Op.MOVE)
+                .map(Change::to).findFirst().orElse(null);
+    }
+
+    @Test
+    @DisplayName("busto pesante, o non si sa, il giorno prima del nuoto duro si evita; senza busto pesante no")
+    void heavyUpperKeepsAwayFromTheSwim() {
+        assertThat(whereTheGymGoesBeforeASwim(false)).isEqualTo(MON.plusDays(1));
+        assertThat(whereTheGymGoesBeforeASwim(true)).isEqualTo(MON.plusDays(5));
+        assertThat(whereTheGymGoesBeforeASwim(null)).isEqualTo(MON.plusDays(5));
     }
 }

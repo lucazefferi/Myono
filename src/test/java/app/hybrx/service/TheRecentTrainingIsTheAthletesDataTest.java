@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -100,6 +101,11 @@ class TheRecentTrainingIsTheAthletesDataTest {
         CoachPrompt prompt = mock(CoachPrompt.class);
         when(prompt.systemPrompt(any())).thenReturn("You are Hybrx.\n");
         when(prompt.recentTraining(any(), any(), any(), any())).thenReturn(MARKED);
+        // La scheda di oggi letta per intero (31/10): le note sotto gli esercizi le ha scritte l'atleta.
+        ScheduledSessions scheduled = mock(ScheduledSessions.class);
+        org.mockito.Mockito.doAnswer(call -> ((StringBuilder) call.getArgument(0))
+                .append("TODAY AND TOMORROW, IN DETAIL - schedule \"Gambe dal foglio\"\n"))
+                .when(scheduled).appendTo(any(StringBuilder.class), eq(athlete), eq(today), any());
 
         new ChatService(coach, conversations, messages, mock(MemoryService.class), prompt,
                 mock(CoachReplyRenderer.class), budget, users, nutrition,
@@ -110,7 +116,7 @@ class TheRecentTrainingIsTheAthletesDataTest {
                 mock(SelfReportNotes.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
-                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)))
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)), scheduled)
                 .ask(athlete, conversationId, "Come arrivo alla gara di domenica?", List.of(), null);
 
         assertThat(model.seen).as("il turno è arrivato al modello").isNotNull();
@@ -130,6 +136,8 @@ class TheRecentTrainingIsTheAthletesDataTest {
                 athleteData.indexOf("--- END ATHLETE DATA ---"));
         assertThat(inside).as("la data segnata sta fra i dati dell'atleta, con il farmaco senza nome")
                 .contains("Infiltrazione di " + CoachTopicPolicy.UNNAMED_MEDICINE + " al ginocchio")
-                .contains("Lento dopo il " + CoachTopicPolicy.UNNAMED_MEDICINE);
+                .contains("Lento dopo il " + CoachTopicPolicy.UNNAMED_MEDICINE)
+                .as("e la scheda di oggi, letta per intero, sta anche lei fra i dati dell'atleta (31/10)")
+                .contains("TODAY AND TOMORROW, IN DETAIL - schedule \"Gambe dal foglio\"");
     }
 }

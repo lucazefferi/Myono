@@ -57,6 +57,8 @@ class CoachOperationsTest {
     private WorkoutFromPhoto photos;
     private MemoryService memory;
 
+    private final TrainingPlanService trainingPlans = mock(TrainingPlanService.class);
+
     @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
@@ -96,7 +98,7 @@ class CoachOperationsTest {
                 nutrition,
                 mock(DietPlanStore.class),
                 planned,
-                mock(TrainingPlanService.class),
+                trainingPlans,
                 gymWriters,
                 app.hybrx.TestJson.mapper(),
                 language,
@@ -104,7 +106,8 @@ class CoachOperationsTest {
                 clock,
                 events,
                 rearrangements, new CoachTopicPolicy(), history,
-                memory, pains, photos, org.mockito.Mockito.mock(ObjectProvider.class));
+                memory, pains, photos, org.mockito.Mockito.mock(ObjectProvider.class),
+                org.mockito.Mockito.mock(ObjectProvider.class));
     }
 
     private ToolContext context(String currentMessage) {
@@ -1236,5 +1239,38 @@ class CoachOperationsTest {
                 context("la spalla è guarita, non mi fa più male"));
         assertThat(proposed.get("summary").toString()).contains("Dolore alla spalla destra");
         assertThat(conversation.getPendingActionType()).isEqualTo("NOTE_CLOSE");
+    }
+
+    /**
+     * Il carico proposto dal coach (31/10): la scheda, l'esercizio e il carico li controlla il server; al «sì» cambia, e
+     * prima non cambia niente. Più del 15% in una volta, un esercizio che non c'è, o lo stesso carico: rifiutati.
+     */
+    @Test
+    @DisplayName("una proposta di carico: rifiutata fuori misura, applicata solo al sì")
+    void aLoadChangeIsProposedThenApplied() {
+        UUID planId = UUID.randomUUID();
+        UUID benchId = UUID.randomUUID();
+        when(trainingPlans.find(athlete, planId)).thenReturn(java.util.Optional.of(new app.hybrx.dto.TrainingPlanView(
+                planId, "Forza A", null, List.of(new app.hybrx.dto.PlanExerciseView(benchId, "Panca piana", null,
+                        List.of(new app.hybrx.dto.PlanSetView(UUID.randomUUID(), (short) 1, "5", new BigDecimal("80"),
+                                (short) 120)), null)), 1)));
+
+        assertThat(operations.proposeLoadChange(planId.toString(), "Panca piana", "95", context("Alziamo la panca?")))
+                .containsEntry("reason", "load_change_out_of_range");
+        assertThat(operations.proposeLoadChange(planId.toString(), "Squat", "85", context("Alziamo la panca?")))
+                .containsEntry("reason", "unknown_exercise");
+        assertThat(operations.proposeLoadChange(planId.toString(), "Panca piana", "80", context("Alziamo la panca?")))
+                .containsEntry("reason", "load_change_out_of_range");
+
+        Map<String, Object> proposed = operations.proposeLoadChange(planId.toString(), "panca piana", "82,5",
+                context("Alziamo la panca?"));
+        assertThat(proposed).containsEntry("status", "confirmation_required")
+                .containsEntry("summary", "Portare Panca piana della scheda «Forza A» da 80 a 82,5 kg, ogni serie in proporzione.");
+        org.mockito.Mockito.verify(trainingPlans, org.mockito.Mockito.never()).scaleLoad(any(), any(), any(), any(), any());
+
+        when(trainingPlans.scaleLoad(athlete, planId, benchId, new BigDecimal("80"), new BigDecimal("82.5")))
+                .thenReturn(true);
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied")
+                .containsEntry("action", "load_changed");
     }
 }

@@ -461,6 +461,15 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   parole dei giorni rispetto a oggi (`DaysInWords.inWords`: «di lunedì», «martedì scorso», «mercoledì 12 dicembre»), in
   `OneShotCoach` e in `ChatService`. I testi che si salvano e si rileggono altri giorni (note, riassunti, letture)
   scrivono il giorno e il mese in lettere, mai «ieri» (`AthleteLanguage.instructionFor`).
+- **Le schede in calendario il coach le legge per intero, chiunque le abbia scritte** (31/10, Luca: *«a me spesso dice
+  "non ho informazioni sulla scheda in programma oggi" perché ho schede create o scansionate da me»*). Della seduta di oggi
+  gli arrivavano il nome e l'id della scheda, e il contenuto stava fra le dieci schede più recenti di `getGymPlans`. Ora la
+  chat ha nei dati dell'atleta il blocco «TODAY AND TOMORROW, IN DETAIL» (`ScheduledSessions`): ogni seduta di oggi e di
+  domani con gli esercizi, le serie, le note della scheda, le note scritte sotto ogni esercizio durante le ultime sedute e
+  in fondo alla seduta, l'andamento di ogni esercizio (`ExerciseTrends`: carico più alto, volume, serie lasciate a metà,
+  recuperi, in salita, stabile, ferma o in calo) e i distretti caricati (`SessionLoads`), con il conflitto fra oggi e
+  domani detto dal server («CLASH»). `getPlannedTraining` porta cosa carica ogni scheda, e `getSchedule` legge una scheda
+  qualunque per id. I conti li fa Java: il modello cita l'andamento, non lo ricalcola.
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il
@@ -795,6 +804,11 @@ diceva che la settimana era «già chiusa». Una seduta si sposta dentro la sua 
 riorganizzazione lavora su una settimana per volta, il resto di questa o la prossima intera; i rifiuti
 (`day_not_this_week_or_next`, `day_in_another_week`, `one_week_at_a_time`) dicono al modello cosa fare invece. I limiti
 li tiene il server, non il prompt (`docs/DECISIONI.md`, 2026-10-04 (17)).
+
+**Il carico di un esercizio (31/10).** `proposeLoadChange` propone di portare il carico più alto di un esercizio di una
+scheda a un valore nuovo, al più il 15% lontano da quello di oggi (`CoachOperations.MOST_LOAD_CHANGE_PERCENT`); al «sì»
+ogni serie cambia in proporzione, al mezzo chilo, e niente cambia se l'atleta ha toccato quel carico nel frattempo
+(`TrainingPlanService.scaleLoad`). Lo usa quando l'andamento calcolato dal server dice fermo, in calo o in salita.
 
 **Una settimana intera non la scrive (09/10, L7).** Lo strumento `draftTrainingWeek` e la sua conferma sono tolti con
 «Programma una settimana»: quando l'atleta chiede una settimana o un piano, il prompt (`SecureCoachPrompt`) gli fa dire che

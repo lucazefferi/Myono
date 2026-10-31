@@ -100,4 +100,40 @@ class AMixedPlanFitsTogetherTest {
             assertThat(bundle.getMessage(key, null, java.util.Locale.ITALIAN)).as(key).isNotBlank();
         }
     }
+
+    /**
+     * La palestra pesante divisa (31/10, Luca: «la palestra pesante va divisa»): con due palestre a settimana una è di gambe e
+     * una di busto, e nessuna settimana ha lo stesso distretto pesante due giorni di fila. Con una palestra sola resta intera.
+     */
+    @Test
+    @DisplayName("due palestre: una pesante di gambe e una di busto, mai lo stesso distretto pesante due giorni di fila")
+    void theHeavyGymIsSplit() {
+        for (MixedWeeks.Week week : MixedWeeks.write(spec(Set.of()), MIX)) {
+            List<PlanWriter.Session> sessions = week.sessions().stream().map(MixedWeeks.Placed::session).toList();
+            List<PlanWriter.Workout> gym = sessions.stream().filter(one -> one.sport() == SportType.STRENGTH)
+                    .map(PlanWriter.Session::workout).toList();
+            if (gym.contains(PlanWriter.Workout.GYM_HEAVY_LOWER)) {
+                assertThat(gym).as("settimana " + week.number()).contains(PlanWriter.Workout.GYM_HEAVY_UPPER)
+                        .doesNotContain(PlanWriter.Workout.GYM_HEAVY);
+            }
+            for (PlanWriter.Session before : sessions) {
+                for (PlanWriter.Session after : sessions) {
+                    if (after.day().equals(before.day().plusDays(1))) {
+                        assertThat(MixedWeeks.HEAVY_LEGS.contains(before.workout())
+                                && MixedWeeks.HEAVY_LEGS.contains(after.workout())).isFalse();
+                        assertThat(MixedWeeks.HEAVY_UPPER.contains(before.workout())
+                                && MixedWeeks.HEAVY_UPPER.contains(after.workout())).isFalse();
+                    }
+                }
+            }
+        }
+        assertThat(MixedWeeks.write(spec(Set.of()), MIX).stream().flatMap(week -> week.sessions().stream())
+                .map(placed -> placed.session().workout())).as("almeno una settimana di carico divide")
+                .contains(PlanWriter.Workout.GYM_HEAVY_LOWER, PlanWriter.Workout.GYM_HEAVY_UPPER);
+
+        List<PlanWriter.Session> one = MixedWeeks.split(List.of(new PlanWriter.Session(MONDAY, SportType.STRENGTH,
+                app.hybrx.model.SessionKind.STRENGTH, PlanWriter.Workout.GYM_HEAVY, null, 60, List.of(60, 4))));
+        assertThat(one).extracting(PlanWriter.Session::workout).as("una palestra sola resta intera")
+                .containsExactly(PlanWriter.Workout.GYM_HEAVY);
+    }
 }

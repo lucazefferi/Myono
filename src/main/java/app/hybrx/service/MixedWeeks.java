@@ -33,13 +33,14 @@ final class MixedWeeks {
     record Week(int number, int total, List<Placed> sessions) {
     }
 
-    /** Il giorno dopo pesa sulle gambe: la palestra pesante e i circuiti, che le caricano. */
-    static final Set<Workout> HEAVY_LEGS = EnumSet.of(Workout.GYM_HEAVY, Workout.GYM_TEST, Workout.GYM_LEGS,
+    /** Il giorno dopo pesa sulle gambe: la palestra pesante (intera o di gambe) e i circuiti, che le caricano. */
+    static final Set<Workout> HEAVY_LEGS = EnumSet.of(Workout.GYM_HEAVY, Workout.GYM_HEAVY_LOWER, Workout.GYM_TEST,
+            Workout.GYM_LEGS,
             Workout.HYB_STRENGTH, Workout.HYB_METCON, Workout.HYB_COMPROMISED, Workout.HYB_WOD, Workout.HYB_TEST);
 
-    /** Il giorno dopo pesa su spalle e braccia: la palestra pesante o di volume, che non è solo gambe. */
-    static final Set<Workout> HEAVY_UPPER = EnumSet.of(Workout.GYM_HEAVY, Workout.GYM_TEST, Workout.GYM_VOLUME,
-            Workout.HYB_STRENGTH);
+    /** Il giorno dopo pesa su spalle e braccia: la palestra pesante (intera o di busto) o di volume, che non è solo gambe. */
+    static final Set<Workout> HEAVY_UPPER = EnumSet.of(Workout.GYM_HEAVY, Workout.GYM_HEAVY_UPPER, Workout.GYM_TEST,
+            Workout.GYM_VOLUME, Workout.HYB_STRENGTH);
 
     /** Le sedute che chiedono gambe fresche: le ripetute, la soglia, il lungo, le salite. */
     static final Set<Workout> WANTS_FRESH_LEGS = EnumSet.of(Workout.RUN_INTERVALS, Workout.RUN_THRESHOLD,
@@ -58,6 +59,12 @@ final class MixedWeeks {
     static final double HARD_AFTER_HARD = 15;
     /** La stessa disciplina due giorni di fila: si preferisce alternare. */
     static final double SAME_SPORT_IN_A_ROW = 4;
+    /**
+     * Lo stesso distretto pesante due giorni di fila (31/10): fra due sedute pesanti dello stesso gruppo muscolare servono
+     * 48 ore (ACSM, «Progression models in resistance training», 2009). Come due sedute dure di fila e un poco di più,
+     * perché qui è lo stesso muscolo.
+     */
+    static final double SAME_REGION_HEAVY_AGAIN = 20;
     /** La palestra pesante verso l'inizio e il lungo verso la fine: mezzo punto per giorno di distanza. */
     static final double PER_DAY_OUT_OF_PLACE = 0.5;
 
@@ -85,11 +92,40 @@ final class MixedWeeks {
             for (List<PlanWriter.Week> discipline : byDiscipline) {
                 sessions.addAll(discipline.get(w).sessions());
             }
+            sessions = split(sessions);
             LocalDate monday = sessions.isEmpty() ? null : sessions.get(0).day().with(DayOfWeek.MONDAY);
             weeks.add(new Week(first.number(), first.total(),
                     monday == null ? List.of() : place(base, monday, sessions)));
         }
         return List.copyOf(weeks);
+    }
+
+    /**
+     * La palestra pesante divisa fra gambe e busto (31/10, Luca: «la palestra pesante va divisa»). In un piano con altre
+     * discipline una seduta pesante intera stanca insieme le gambe della corsa e le spalle del nuoto: divisa, le gambe
+     * pesanti vanno lontano dalla corsa di qualità e il busto lontano dal nuoto duro. Con due sedute di palestra o più la
+     * prima pesante diventa di gambe e la seconda di busto (lo schema sopra/sotto, il più usato con l'allenamento
+     * concorrente); con una sola resta intera, perché dividerla vorrebbe dire allenare ogni distretto una settimana su due.
+     */
+    static List<PlanWriter.Session> split(List<PlanWriter.Session> sessions) {
+        List<PlanWriter.Session> gym = sessions.stream()
+                .filter(one -> one.sport() == app.hybrx.model.SportType.STRENGTH).toList();
+        PlanWriter.Session heavy = gym.stream().filter(one -> one.workout() == Workout.GYM_HEAVY).findFirst().orElse(null);
+        PlanWriter.Session other = gym.stream()
+                .filter(one -> one.workout() == Workout.GYM_VOLUME || one.workout() == Workout.GYM_ACCESSORY)
+                .findFirst().orElse(null);
+        if (heavy == null || other == null) {
+            return sessions;
+        }
+        List<PlanWriter.Session> out = new ArrayList<>();
+        for (PlanWriter.Session one : sessions) {
+            Workout as = one == heavy ? Workout.GYM_HEAVY_LOWER : one == other ? Workout.GYM_HEAVY_UPPER : one.workout();
+            // Gli argomenti di chi diventa: minuti e serie della seduta pesante, che sono le stesse della chiave nuova.
+            List<Object> args = one == other ? heavy.args() : one.args();
+            out.add(as == one.workout() ? one
+                    : new PlanWriter.Session(one.day(), one.sport(), one.kind(), as, one.km(), heavy.minutes(), args));
+        }
+        return out;
     }
 
     /** I giorni della settimana e chi va dove. */
@@ -220,6 +256,10 @@ final class MixedWeeks {
             }
             if (before.hard() && today.hard()) {
                 cost += HARD_AFTER_HARD;
+            }
+            if ((HEAVY_LEGS.contains(before) && HEAVY_LEGS.contains(today))
+                    || (HEAVY_UPPER.contains(before) && HEAVY_UPPER.contains(today))) {
+                cost += SAME_REGION_HEAVY_AGAIN;
             }
             if (sportOn[d - 1] == sportOn[d]) {
                 cost += SAME_SPORT_IN_A_ROW;

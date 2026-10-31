@@ -93,42 +93,26 @@ public class HeavyLegs {
      * strumenti del coach, dipende da questa classe (vedi {@link UnreadExercisesSeen}).
      */
     private final ApplicationEventPublisher events;
+    /** Cosa carica una scheda, con la soglia dei distretti (31/10): una regola sola per l'avviso e per la settimana. */
+    private final SessionLoads loads;
 
     public HeavyLegs(TrainingPlanExerciseRepository exercises, TrainingPlanRepository plans,
-            PlannedSessionRepository planned, ApplicationEventPublisher events) {
+            PlannedSessionRepository planned, ApplicationEventPublisher events, SessionLoads loads) {
         this.exercises = exercises;
         this.plans = plans;
         this.planned = planned;
         this.events = events;
+        this.loads = loads;
     }
 
     /**
-     * Per ogni scheda: TRUE se carica le gambe, FALSE se no, null se non si sa ancora.
-     *
-     * <p>Per il pianificatore della settimana. Una scheda senza esercizi è FALSE: non c'è niente da
-     * caricare.
+     * Cosa carica ogni scheda, per il pianificatore della settimana: le gambe e, dal 31/10, il busto, con la soglia dei
+     * distretti ({@link SessionLoads}). Fino al 31/10 un solo esercizio da gambe pesanti bastava a dire «gambe pesanti»;
+     * ora contano le serie, come le conta la letteratura. Una scheda senza esercizi non carica niente.
      */
     @Transactional(readOnly = true)
-    public Map<UUID, Boolean> ofPlans(UUID userId, Collection<UUID> planIds) {
-        Map<UUID, Boolean> verdict = new HashMap<>();
-        if (planIds == null || planIds.isEmpty()) {
-            return verdict;
-        }
-        planIds.forEach(id -> verdict.put(id, Boolean.FALSE));
-        boolean anyToRead = false;
-        for (TrainingPlanExercise exercise : exercises.inPlans(userId, planIds)) {
-            UUID plan = exercise.getPlanId();
-            if (exercise.getMuscleLoad() == ExerciseLoad.HEAVY_LEGS) {
-                verdict.put(plan, Boolean.TRUE);
-            } else if (unread(exercise)) {
-                anyToRead = true;
-                verdict.computeIfPresent(plan, (id, was) -> Boolean.TRUE.equals(was) ? was : null);
-            }
-        }
-        if (anyToRead) {
-            events.publishEvent(new UnreadExercisesSeen(userId));
-        }
-        return verdict;
+    public Map<UUID, SessionLoads.Load> loadsOf(UUID userId, Collection<UUID> planIds) {
+        return loads.ofPlans(userId, planIds);
     }
 
     /** Gli esercizi di questa scheda che caricano le gambe, nell'ordine della scheda. */
@@ -179,7 +163,10 @@ public class HeavyLegs {
         if (hard.isEmpty()) {
             return Optional.empty();
         }
-        List<Exercise> heavy = heavyIn(userId, planId);
+        // Avvisa solo una scheda che passa la soglia delle gambe (31/10, SessionLoads): un affondo da tre serie non è
+        // «gambe pesanti» per le ripetute di domani.
+        SessionLoads.Load load = loads.ofPlans(userId, List.of(planId)).get(planId);
+        List<Exercise> heavy = load != null && load.heavy(SessionLoads.Region.LOWER) ? heavyIn(userId, planId) : List.of();
         if (heavy.isEmpty()) {
             return Optional.empty();
         }

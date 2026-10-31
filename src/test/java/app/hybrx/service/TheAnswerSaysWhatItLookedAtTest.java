@@ -193,7 +193,7 @@ class TheAnswerSaysWhatItLookedAtTest {
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), SecondChecks.off(),
-                SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), new LookedAt(bundle), turnContexts, new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)))
+                SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), new LookedAt(bundle), turnContexts, new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class))
                 .ask(athlete, conversationId, "FC medio?", List.of(), null);
 
         return stored.get(stored.size() - 1);
