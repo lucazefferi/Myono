@@ -92,6 +92,8 @@ public class PlanBookController {
         model.addAttribute("closedHasNext",
                 (long) (page + 1) * HistoryAndRecordsService.A_PAGE < mine.closedCount());
         model.addAttribute("mostOpen", PlanBookService.MOST_OPEN);
+        // Le schede in calendario senza un piano, dalla creazione guidata di prima del 31/10: una carta per toglierle.
+        model.addAttribute("looseCards", planned.looseCards(currentUser.get().id()));
         return "training/plans";
     }
 
@@ -277,6 +279,18 @@ public class PlanBookController {
         boolean closed = book.close(currentUser.get().id(), planId);
         redirect.addFlashAttribute(closed ? "successKey" : "planError",
                 closed ? "trainingPlan.closed" : "trainingPlan.error.gone");
+        return "redirect:/piani";
+    }
+
+    /**
+     * «Togli dal calendario» delle schede senza un piano (31/10): le sedute ancora da fare se ne vanno, le altre restano.
+     * Luca, con le palestre in calendario e nessun piano da chiudere: *«Il piano palestra non appare quindi non posso
+     * cancellarlo»*.
+     */
+    @PostMapping("/piani/schede-sciolte/togli")
+    public String forgetLooseCards(RedirectAttributes redirect) {
+        planned.forgetLooseCards(currentUser.get().id());
+        redirect.addFlashAttribute("successKey", "trainingPlan.loose.done");
         return "redirect:/piani";
     }
 

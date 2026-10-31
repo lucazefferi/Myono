@@ -625,7 +625,7 @@ public class TrainingPlanController {
             return "redirect:/plans/new?strada=hybrx";
         }
         session.removeAttribute(BUILDER_PROPOSAL);
-        redirect.addFlashAttribute("savedKey", created.sessions() > 0 ? "saved.plans.calendar" : "saved.plans");
+        redirect.addFlashAttribute("savedKey", savedKey(created.sessions(), created.calendarError(), true));
         return "redirect:/allenamento";
     }
 
@@ -645,11 +645,26 @@ public class TrainingPlanController {
                 .map(id -> {
                     GymBrief brief = gym.isGymCalendar()
                             ? gym.read(times -> builder.chooseDays(userId, times)).brief() : null;
-                    int sessions = brief == null ? 0 : builder.putOnTheCalendar(userId, List.of(id), brief);
-                    redirect.addFlashAttribute("savedKey", sessions > 0 ? "saved.plan.calendar" : "saved.plan");
+                    var put = brief == null ? null : builder.putOnTheCalendar(userId, List.of(id), brief);
+                    redirect.addFlashAttribute("savedKey", savedKey(put == null ? 0 : put.written(),
+                            put == null ? null : put.error(), false));
                     return "redirect:/plans/" + id;
                 })
                 .orElse("redirect:/allenamento");
+    }
+
+    /**
+     * La frase dopo la creazione dal builder: con le sedute in calendario, o le schede salvate e basta. Con un piano di
+     * schede già aperto lo dice, invece di tacere che il calendario non le ha (31/10).
+     */
+    static String savedKey(int sessions, String calendarError, boolean many) {
+        if (sessions > 0) {
+            return many ? "saved.plans.calendar" : "saved.plan.calendar";
+        }
+        if ("schedulePlan.error.oneOpen".equals(calendarError)) {
+            return many ? "saved.plans.oneOpen" : "saved.plan.oneOpen";
+        }
+        return many ? "saved.plans" : "saved.plan";
     }
 
     @PostMapping("/plans")

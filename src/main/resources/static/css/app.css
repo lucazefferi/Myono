@@ -18937,3 +18937,6 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .proposal-sub { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
 .proposal-chev { color: var(--mut); }
 .proposal-chev .ico { width: 20px; height: 20px; display: block; }
+
+/* Lo scheletro detto in cima alla carta del piano (31/10): una frase, nel testo secondario, sopra «Comincia il…». */
+.plan-skeleton-note { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }

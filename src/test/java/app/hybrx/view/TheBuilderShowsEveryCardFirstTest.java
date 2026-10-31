@@ -190,7 +190,7 @@ class TheBuilderShowsEveryCardFirstTest {
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
                 .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
         when(server.builder.createAll(eq(GymPages.ATHLETE), any(), any(), eq(true)))
-                .thenReturn(new GymBuilder.Created(2, 8, null));
+                .thenReturn(new GymBuilder.Created(2, 8, null, null));
         MockHttpSession session = new MockHttpSession();
         server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 2), "true",
                 new ExtendedModelMap(), session, new MockHttpServletResponse());
@@ -225,7 +225,8 @@ class TheBuilderShowsEveryCardFirstTest {
         GymPages.Server server = new GymPages.Server();
         UUID created = UUID.randomUUID();
         when(server.plans.createStarted(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of(created));
-        when(server.builder.putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)), any())).thenReturn(8);
+        when(server.builder.putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)), any()))
+                .thenReturn(new app.hybrx.service.SchedulePlanService.Outcome(UUID.randomUUID(), null, 8, 0, 0));
 
         GymBriefForm unticked = askingFor("one", 2);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -373,7 +374,7 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(page).contains("Trazione e spalle").contains("Alzate laterali")
                 .containsPattern("value=\"1\"[^>]*checked|checked[^>]*value=\"1\"");
         when(server.builder.createAll(eq(GymPages.ATHLETE), any(), any(), anyBoolean()))
-                .thenReturn(new GymBuilder.Created(2, 0, null));
+                .thenReturn(new GymBuilder.Created(2, 0, null, null));
         server.controller.createProposed(new GymBriefForm(), session, new RedirectAttributesModelMap());
         verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"),
                 new GymPlanWriter.Day("Trazione e spalle", "Perché Trazione.", List.of(new ScannedExercise("Alzate laterali",

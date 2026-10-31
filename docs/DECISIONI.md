@@ -415,6 +415,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
 - 2026-10-31 (4) — Lo scheletro del piano parte dai riposi della settimana tipo, non dai giorni «no» detti alla sua nascita
 - 2026-10-31 (5) — «Hybrx propone» in home e le frecce in chat: una carta per le proposte, due verbi, un disegno solo
+- 2026-10-31 (6) — Le schede della creazione guidata vanno in calendario con un piano di schede, e il piano dice che i suoi giorni sono di partenza
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39371,3 +39372,35 @@ Prove: `AProposalThatMovesIsDrawnTest` (le frecce dai passi; niente disegno senz
 `HowIsItGoingOnTheHomeTest` (la carta con il posto del mattino e le righe, sopra «In programma»), viste rosse senza le
 modifiche. Nel browser a 360 e 390, con dati di prova: la carta con il mattino e la riga dei DOMS, la riga che apre la chat,
 e in chat una proposta con uno spostamento e un alleggerimento disegnati. Il nome della riga a 360: 133 punti su 156.
+
+## 2026-10-31 (6) — Le schede della creazione guidata vanno in calendario con un piano di schede, e il piano dice che i suoi giorni sono di partenza
+
+Luca, con le palestre di novembre in calendario e «Piani di allenamento» con la sola mezza maratona chiusa: *«Il piano
+palestra non appare quindi non posso cancellarlo»*. La causa: la creazione guidata delle schede, con «Mettile anche in
+calendario», scriveva le sedute da sola (`PlannedSessionService.planGymCards`), senza un piano. Nessuna pagina le mostrava
+insieme, e si toglievano solo una per una.
+
+Alla scelta fra una riga per toglierle e un piano vero, Luca: **«A ora»**, e per quelle già scritte **la riga in «Piani»**
+invece di una migrazione.
+
+Ora:
+- **La creazione guidata crea un piano di schede** (V150, `SchedulePlanService.create`): i giorni scelti con le loro schede,
+  quattro settimane dal lunedì dopo. Compare fra i piani, e si chiude o si elimina con le sue sedute come ogni piano. Le
+  regole del calendario sono quelle del piano di schede: un giorno con un'altra seduta da fare si salta e si conta.
+  `planGymCards` non c'è più.
+- **Un piano di schede alla volta** (decisione 7 dell'08/10): con uno già aperto le schede si salvano e non vanno in
+  calendario, e la risposta lo dice («aggiungile da lì», `saved.plans.oneOpen`), invece di tacere.
+- **Le schede già in calendario senza piano**: in «Piani di allenamento», solo per chi ne ha, la carta «Schede in calendario
+  senza piano» con quante sono e «Togli dal calendario», con la conferma; se ne vanno quelle ancora da fare, da oggi. Una
+  migrazione le avrebbe tolte a tutti, anche a chi le voleva.
+- **La pagina del piano dice cos'è lo scheletro** (Luca: *«Spiega esplicitamente che queste sono le attività previste nel
+  programma e che poi verranno smistate settimanalmente in base a condizione e abitudini dell'utente»*): in cima alla carta,
+  sopra «Comincia il…» o la settimana, su un piano aperto.
+
+**Non fatto, di proposito**: le sedute di un piano di schede tengono la durata delle schede e non quella scelta nella
+creazione guidata (era la sola cosa che `planGymCards` scriveva in più); e «Togli dal calendario» toglie anche una scheda
+messa in calendario a mano da sola, perché nel database non si distinguono.
+
+Prove: `TheGymBuilderTest` (la richiesta del piano di schede, il rifiuto detto), `AGymCardDoesNotLandOnARunTest` spostata
+sul piano di schede, `ThePlansPagesRenderTest` (la carta e la frase), `TheLooseCardsAreFoundIT` su PostgreSQL, viste rosse
+senza le modifiche.

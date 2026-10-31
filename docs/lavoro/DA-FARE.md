@@ -3450,6 +3450,31 @@ Luca, con due catture di «Spinta» in esecuzione (27/10):
 Interfaccia: mock prima, poi il via. **Se non si fa:** quanto manca alla fine si legge solo come «10 / 26», e il recupero si
 legge male con il telefono appoggiato a terra fra una serie e l'altra.
 
+## 54. Il coach fa tutto quello che può fare l'atleta nell'app — *chiesto il 31/10, in lista*
+
+Luca, il 31/10, con quattro catture della chat: *«Il coach deve poter agire autonomamente per eseguire qualsiasi operazione
+che è disponibile anche per l'utente nell'app, aggiungilo in da fare»*. Il caso: «È passato solo il ginocchio, la spalla
+ancora fa lievemente male», poi «Segna te il ginocchio guarito». Il coach aveva proposto di chiudere una nota che teneva
+insieme spalla e ginocchio; corretto, ha risposto *«Non posso segnare come guarita la voce del ginocchio da qui; chiudila
+nella sezione Infortuni»*. Gli strumenti del coach coprono una parte di quello che l'atleta fa a mano: un infortunio si
+apre, ma non si chiude, e una nota con due cose dentro si chiude solo intera.
+
+Cosa vuol dire farlo bene:
+
+1. **L'elenco, prima di tutto**: ogni gesto dell'app (pagine e fogli) messo accanto agli strumenti di `CoachOperations`, con
+   quello che manca. Si parte dai più chiesti: chiudere un infortunio o un dolore, dividere una nota, segnare il risultato
+   di una gara, cambiare un obiettivo, spostare o togliere una seduta, una scheda, un piano.
+2. **Ogni strumento nuovo passa da una proposta e da «Applica» / «Lascia com'è»**, come gli altri (`storePending`): il coach
+   propone, l'atleta conferma; i passi si ricontrollano sul dato che la proposta aveva visto. Niente che si cancella senza
+   conferma.
+3. **Le stesse regole del server della pagina**: lo strumento chiama il servizio che chiama la pagina, con la proprietà nella
+   query, non una strada sua.
+4. **Una prova che tiene l'elenco**: un gesto nuovo dell'app senza il suo strumento, o senza la riga che dice perché no, va
+   rosso.
+
+Da decidere con Luca: quali gesti restano solo a mano (eliminare l'account, i consensi, i pagamenti). **Se non si fa:** il
+coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta gli ha chiesto.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3487,6 +3512,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
+| **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

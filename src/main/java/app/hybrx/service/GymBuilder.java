@@ -76,11 +76,14 @@ public class GymBuilder {
     private final AthleteEventService events;
     private final MemoryService memory;
     private final AthleteClock clock;
+    /** Il piano di schede che mette le schede in calendario (31/10): si vede, si chiude e si elimina come ogni piano. */
+    private final SchedulePlanService schedulePlans;
 
     public GymBuilder(GymPlanFromCatalog fromCatalog, TrainingPlanService plans, PlannedSessionService planned,
             LifestyleHours hours, UserService users, HistoryAndRecordsService history, AthleteEventService events,
-            MemoryService memory, AthleteClock clock) {
+            MemoryService memory, AthleteClock clock, SchedulePlanService schedulePlans) {
         this.clock = clock;
+        this.schedulePlans = schedulePlans;
         this.fromCatalog = fromCatalog;
         this.plans = plans;
         this.planned = planned;
@@ -97,11 +100,12 @@ public class GymBuilder {
      * @param cards    quante schede
      * @param sessions quante sedute messe in calendario
      * @param errorKey null quando è andata
+     * @param calendarError perché le schede, create, non sono andate in calendario (un piano di schede già aperto), o null
      */
-    public record Created(int cards, int sessions, String errorKey) {
+    public record Created(int cards, int sessions, String errorKey, String calendarError) {
 
         static Created problem(String errorKey) {
-            return new Created(0, 0, errorKey);
+            return new Created(0, 0, errorKey, null);
         }
 
         public boolean failed() {
@@ -404,27 +408,33 @@ public class GymBuilder {
         if (written.isEmpty()) {
             return Created.problem("plan.brief.error.notCreated");
         }
-        int sessions = calendar ? putOnTheCalendar(userId, written.get().ids(), brief) : 0;
-        return new Created(written.get().plans(), sessions, null);
+        SchedulePlanService.Outcome put = calendar ? putOnTheCalendar(userId, written.get().ids(), brief) : null;
+        return new Created(written.get().plans(), put == null ? 0 : put.written(), null,
+                put == null ? null : put.error());
     }
 
     /**
-     * Mette in calendario le schede già create: una per giorno nell'ordine dei giorni, o la stessa in tutti
-     * i giorni quando è una sola. Dalla settimana dopo, per {@link #CALENDAR_WEEKS} settimane. Niente
-     * quando le schede non sono quante chieste ({@link GymBrief#fitsTheDays}): quale giorno manca non si sa.
+     * Mette in calendario le schede già create con un piano di schede (V150): una per giorno nell'ordine dei giorni, o la
+     * stessa in tutti i giorni quando è una sola, per {@link #CALENDAR_WEEKS} settimane dal lunedì dopo. Niente quando le
+     * schede non sono quante chieste ({@link GymBrief#fitsTheDays}): quale giorno manca non si sa.
      *
-     * @return quante sedute ha scritto
+     * <p>Fino al 31/10 le sedute andavano in calendario da sole, senza un piano: Luca, con le palestre di novembre in
+     * calendario e «Piani di allenamento» vuoto, *«Il piano palestra non appare quindi non posso cancellarlo»*. Ora sono
+     * del piano, che compare fra i piani e si chiude o si elimina con le sue sedute. Uno solo di schede alla volta: con un
+     * altro aperto le schede restano salvate e la risposta lo dice ({@code schedulePlan.error.oneOpen}).
+     *
+     * @return com'è andata: il piano e quante sedute, o perché no
      */
-    public int putOnTheCalendar(UUID userId, List<UUID> cards, GymBrief brief) {
+    public SchedulePlanService.Outcome putOnTheCalendar(UUID userId, List<UUID> cards, GymBrief brief) {
         if (cards == null || !brief.fitsTheDays(cards.size())) {
-            return 0;
+            return new SchedulePlanService.Outcome(null, "schedulePlan.error.empty", 0, 0, 0);
         }
-        Map<DayOfWeek, UUID> byDay = new LinkedHashMap<>();
+        List<SchedulePlanService.Entry> entries = new ArrayList<>();
         for (int index = 0; index < brief.days().size(); index++) {
-            byDay.put(brief.days().get(index), cards.get(brief.oneCard() ? 0 : index));
+            entries.add(new SchedulePlanService.Entry(brief.days().get(index), cards.get(brief.oneCard() ? 0 : index)));
         }
-        return planned.planGymCards(userId, byDay, brief.minutes(),
-                TrainingWeek.containing(clock.today(userId)).next().monday(), CALENDAR_WEEKS);
+        return schedulePlans.create(userId, new SchedulePlanService.Request(null, entries, CALENDAR_WEEKS, null, false,
+                false));
     }
 
     private List<PlannedSessionView> openBetween(UUID userId, LocalDate from, LocalDate to) {

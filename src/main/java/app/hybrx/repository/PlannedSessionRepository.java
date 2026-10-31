@@ -51,6 +51,18 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     List<PlannedSession> between(UUID userId, LocalDate from, LocalDate to);
 
     /**
+     * Le sedute da fare di una scheda che non sono di nessun piano, da {@code from}: le metteva in calendario la creazione
+     * guidata fino al 31/10, senza un piano che le mostrasse (Luca: *«Il piano palestra non appare quindi non posso
+     * cancellarlo»*). Limitate dal tetto delle sedute aperte ({@code PlannedSessionService.MOST_OPEN_SESSIONS}).
+     */
+    @Query("""
+            select p from PlannedSession p
+            where p.userId = :userId and p.status = app.hybrx.model.PlannedStatus.PLANNED
+              and p.macroCycleId is null and p.planId is not null and p.plannedOn >= :from
+            """)
+    List<PlannedSession> looseCards(UUID userId, LocalDate from);
+
+    /**
      * The next few still open, soonest first.
      *
      * <p>From a day rather than from an instant: a session planned for this morning is still the next

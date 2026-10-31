@@ -203,7 +203,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     void theGymWithoutAPlanTakesItsDay() {
         // Luca, 30/10: «Ho creato due piani di allenamento separati, uno per corsa e uno per palestra [...] eppure me li ha
         // organizzati con corsa e palestra negli stessi giorni». Le schede della creazione guidata vanno in calendario senza
-        // un piano (planGymCards), e il piano di corsa saltava solo i giorni di un altro piano: martedì e giovedì doppi.
+        // un piano (fino al 31/10; da allora con un piano di schede), e il piano di corsa saltava solo i giorni di un altro piano: martedì e giovedì doppi.
         open();
         List<PlannedSession> gyms = new ArrayList<>();
         for (LocalDate day = TODAY.plusDays(1); day.isBefore(TODAY.plusWeeks(12)); day = day.plusDays(1)) {

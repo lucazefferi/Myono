@@ -1417,50 +1417,28 @@ public class PlannedSessionService {
     }
 
     /**
-     * Mette in calendario le schede appena create dal builder, nei giorni che l'atleta ha scelto (04/10:
-     * «Mettile anche in calendario», Luca: «calendario sì»).
+     * Quante sedute di una scheda, ancora da fare, sono in calendario senza un piano: la carta «Schede in calendario senza
+     * piano» di «Piani di allenamento» (31/10), che c'è solo quando ce ne sono.
+     */
+    @Transactional(readOnly = true)
+    public int looseCards(UUID userId) {
+        return sessions.looseCards(userId, clock.today(userId)).size();
+    }
+
+    /**
+     * «Togli dal calendario» sulla stessa carta: le sedute di una scheda ancora da fare e senza un piano se ne vanno, da
+     * oggi. Quelle fatte, saltate o passate restano, come quando si chiude un piano.
      *
-     * <p>Una seduta di palestra per giorno scelto, collegata alla sua scheda e lunga quanto l'atleta ha
-     * detto, per {@code weeks} settimane a partire da {@code fromMonday}. Un giorno che ha già una seduta da fare si salta,
-     * di qualunque sport: fino al 30/10 si saltavano solo i giorni con un'altra palestra, e la scheda finiva sopra la corsa
-     * di un piano (Luca: *«non voglio più allenamenti nello stesso giorno»*). Saltato, non spostato: il giorno l'ha scelto
-     * l'atleta, come nei piani di schede ({@code ScheduleWeeks}). Si ferma al tetto
-     * delle sedute aperte, come ogni altra scrittura qui; e le righe partono insieme, non una query per riga.
-     *
-     * @param cardByDay la scheda di ogni giorno della settimana; con una scheda sola, la stessa per tutti
-     * @param minutes   quanto dura una seduta, dal builder
-     * @return quante sedute ha scritto
+     * @return quante ne ha tolte
      */
     @Transactional
-    public int planGymCards(UUID userId, Map<DayOfWeek, UUID> cardByDay, int minutes, LocalDate fromMonday,
-            int weeks) {
-        if (cardByDay == null || cardByDay.isEmpty() || weeks <= 0) {
-            return 0;
-        }
-        LocalDate until = fromMonday.plusWeeks(weeks).minusDays(1);
-        Set<LocalDate> busy = sessions.between(userId, fromMonday, until).stream()
-                .filter(session -> session.getStatus() == PlannedStatus.PLANNED)
-                .map(PlannedSession::getPlannedOn)
-                .collect(Collectors.toSet());
-        long open = sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
-        List<PlannedSession> written = new ArrayList<>();
-        for (LocalDate day = fromMonday; !day.isAfter(until); day = day.plusDays(1)) {
-            UUID card = cardByDay.get(day.getDayOfWeek());
-            if (card == null || busy.contains(day)) {
-                continue;
-            }
-            if (open + written.size() >= MOST_OPEN_SESSIONS) {
-                break;
-            }
-            PlannedSession session = new PlannedSession(userId);
-            session.describe(SportType.STRENGTH, day, null, null, (short) minutes, card, null);
-            written.add(session);
-        }
-        if (!written.isEmpty()) {
-            sessions.saveAll(written);
+    public int forgetLooseCards(UUID userId) {
+        List<PlannedSession> loose = sessions.looseCards(userId, clock.today(userId));
+        if (!loose.isEmpty()) {
+            sessions.deleteAll(loose);
             trainingChanged(userId);
         }
-        return written.size();
+        return loose.size();
     }
 
     /** Removes one entirely: the athlete deciding it should never have been written down. */

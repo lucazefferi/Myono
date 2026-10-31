@@ -100,6 +100,32 @@ class ThePlansPagesRenderTest {
                 .contains("10 km di Milano").contains(">chiuso<")
                 .as("il pager di casa, con le parole risolte")
                 .contains("11 piani chiusi").contains("href=\"/piani?pagina=1\"");
+        assertThat(html).as("senza schede in calendario fuori da un piano, niente carta").doesNotContain("schede-sciolte");
+    }
+
+    /**
+     * Le schede messe in calendario dalla creazione guidata prima del 31/10, senza un piano (Luca: «Il piano palestra non
+     * appare quindi non posso cancellarlo»): una carta con quante sono e «Togli dal calendario», con la conferma.
+     */
+    @Test
+    @DisplayName("le schede in calendario senza un piano: quante sono, e «Togli dal calendario» con la conferma")
+    void theLooseCardsCanBeTakenOff() {
+        String html = render("training/plans", model -> {
+            model.setVariable("openPlans", List.of());
+            model.setVariable("closedPlans", List.of());
+            model.setVariable("closedPage", 0);
+            model.setVariable("closedCount", 0);
+            model.setVariable("closedHasNext", false);
+            model.setVariable("mostOpen", PlanBookService.MOST_OPEN);
+            model.setVariable("looseCards", 7);
+        });
+
+        String card = TemplatePages.element(html, "id=\"schede-sciolte\"");
+        assertThat(card).contains("Schede in calendario senza piano")
+                .contains("7 sedute da fare, messe in calendario dalla creazione delle schede senza un piano.")
+                .contains("action=\"/piani/schede-sciolte/togli\"")
+                .contains("data-confirm=\"Tolgo dal calendario le 7 sedute da fare? Quelle fatte restano.\"")
+                .contains(">Togli dal calendario<");
     }
 
     @Test
@@ -229,6 +255,10 @@ class ThePlansPagesRenderTest {
                 .contains("Collegare una data dice al piano cosa sta preparando: la vedi qui")
                 .contains("Collegare una data dice al piano cosa sta preparando: la vedi in «Le date del piano»")
                 .contains("Due piani collegati diventano uno");
+        assertThat(html).as("lo scheletro detto in cima alla carta, sopra la settimana (Luca, 31/10)")
+                .contains("Queste sono le attività previste dal programma. Ogni settimana Hybrx le smista sui tuoi giorni,"
+                        + " secondo la tua condizione e le tue abitudini");
+        assertThat(html.indexOf("plan-skeleton-note")).isLessThan(html.indexOf("card-head"));
         int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");
         assertThat(sheet).isPositive();
         String inside = html.substring(sheet, html.indexOf("</dialog>", sheet));
@@ -270,7 +300,7 @@ class ThePlansPagesRenderTest {
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
-        assertThat(html).contains("Questo piano è chiuso.")
+        assertThat(html).contains("Questo piano è chiuso.").doesNotContain("plan-skeleton-note")
                 .doesNotContain("/scollega").doesNotContain("/chiudi").doesNotContain("id=\"collega\"");
         assertThat(html).as("chiuso non toglieva le sue sedute, e senza «Elimina» restavano per sempre (11/10)")
                 .contains("/piani/" + MARATHON + "/elimina").contains("Elimina il piano");

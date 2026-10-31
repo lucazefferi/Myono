@@ -53,6 +53,24 @@
         </p>
     </section>
 
+    <!--/* Le schede in calendario senza un piano (31/10): fino a quel giorno la creazione guidata le metteva in calendario da
+         sole, e qui non c'era niente da chiudere (Luca: «Il piano palestra non appare quindi non posso cancellarlo»). Solo
+         per chi ne ha; «Togli dal calendario» toglie quelle ancora da fare, con la conferma. */-->
+    <section class="card plans-loose" id="schede-sciolte" th:if="${looseCards != null and looseCards > 0}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{trainingPlan.loose.heading}">Cards on the calendar without a plan</h2>
+            </div>
+        </div>
+        <p class="muted" th:text="#{trainingPlan.loose.lead(${looseCards})}">8 sessions still to do.</p>
+        <form th:action="@{/piani/schede-sciolte/togli}" method="post">
+            <button class="btn btn-secondary" type="submit"
+                    th:attr="data-confirm=#{trainingPlan.loose.confirm(${looseCards})},
+                             data-confirm-yes=#{trainingPlan.loose.confirm.yes},
+                             data-confirm-no=#{programme.plans.confirm.no}"
+                    th:text="#{trainingPlan.loose.remove}">Take them off the calendar</button>
+        </form>
+    </section>
     <section class="card plans-closed" id="chiusi" th:if="${!closedPlans.isEmpty() or closedPage > 0}">
         <div class="card-head">
             <div class="card-title-row">

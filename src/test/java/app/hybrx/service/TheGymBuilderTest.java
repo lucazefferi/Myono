@@ -62,8 +62,18 @@ class TheGymBuilderTest {
     private final GymPlanFromCatalog fromCatalog = mock(GymPlanFromCatalog.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
     private final MemoryService memory = mock(MemoryService.class);
+    private final SchedulePlanService schedulePlans = mock(SchedulePlanService.class);
     private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, hours, users,
-            mock(HistoryAndRecordsService.class), events, memory, clock);
+            mock(HistoryAndRecordsService.class), events, memory, clock, schedulePlans);
+
+    /** La richiesta del piano di schede: i giorni con la loro scheda, quattro settimane, senza gara né crescita. */
+    private static SchedulePlanService.Request asked(Object... dayAndCard) {
+        List<SchedulePlanService.Entry> entries = new java.util.ArrayList<>();
+        for (int i = 0; i < dayAndCard.length; i += 2) {
+            entries.add(new SchedulePlanService.Entry((DayOfWeek) dayAndCard[i], (UUID) dayAndCard[i + 1]));
+        }
+        return new SchedulePlanService.Request(null, entries, GymBuilder.CALENDAR_WEEKS, null, false, false);
+    }
 
     private static PlannedSessionView session(SportType sport, LocalDate on, SessionKind kind, String km) {
         return new PlannedSessionView(UUID.randomUUID(), sport, on, null, km == null ? null : new BigDecimal(km),
@@ -254,30 +264,34 @@ class TheGymBuilderTest {
 
     // ---------- il calendario ----------
 
+    /**
+     * Dal 31/10 le schede vanno in calendario con un piano di schede, che compare fra i piani e si chiude o si elimina
+     * (Luca: *«Il piano palestra non appare quindi non posso cancellarlo»*). Le regole del calendario - il lunedì dopo, i
+     * giorni occupati saltati - sono quelle del piano di schede ({@code ASchedulePlanFillsItsWeekTest},
+     * {@code AGymCardDoesNotLandOnARunTest}).
+     */
     @Test
-    @DisplayName("una scheda sola va in tutti i giorni scelti, dalla settimana dopo, per quattro settimane")
+    @DisplayName("una scheda sola va in tutti i giorni scelti, con un piano di schede da quattro settimane")
     void oneCardGoesOnEveryDay() {
-        when(clock.today(ATHLETE)).thenReturn(TODAY);
         UUID card = UUID.randomUUID();
 
         builder.putOnTheCalendar(ATHLETE, List.of(card),
                 brief(true, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY));
 
-        verify(planned).planGymCards(ATHLETE, Map.of(DayOfWeek.TUESDAY, card, DayOfWeek.THURSDAY, card,
-                DayOfWeek.SATURDAY, card), 45, MONDAY, GymBuilder.CALENDAR_WEEKS);
+        verify(schedulePlans).create(ATHLETE, asked(DayOfWeek.TUESDAY, card, DayOfWeek.THURSDAY, card,
+                DayOfWeek.SATURDAY, card));
+        verify(planned, never()).agendaChanged(any());
     }
 
     @Test
     @DisplayName("una scheda per giorno: la prima al primo giorno scelto, e così via")
     void oneCardPerDayInOrder() {
-        when(clock.today(ATHLETE)).thenReturn(TODAY);
         UUID push = UUID.randomUUID();
         UUID pull = UUID.randomUUID();
 
         builder.putOnTheCalendar(ATHLETE, List.of(push, pull), brief(false, DayOfWeek.MONDAY, DayOfWeek.THURSDAY));
 
-        verify(planned).planGymCards(ATHLETE, Map.of(DayOfWeek.MONDAY, push, DayOfWeek.THURSDAY, pull), 45,
-                MONDAY, GymBuilder.CALENDAR_WEEKS);
+        verify(schedulePlans).create(ATHLETE, asked(DayOfWeek.MONDAY, push, DayOfWeek.THURSDAY, pull));
     }
 
     /**
@@ -287,13 +301,12 @@ class TheGymBuilderTest {
     @Test
     @DisplayName("meno schede dei giorni chiesti: niente calendario, invece di una scheda sul giorno sbagliato")
     void fewerCardsThanDaysStayOffTheCalendar() {
-        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        SchedulePlanService.Outcome put = builder.putOnTheCalendar(ATHLETE, List.of(UUID.randomUUID(),
+                UUID.randomUUID()), brief(false, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY));
 
-        int written = builder.putOnTheCalendar(ATHLETE, List.of(UUID.randomUUID(), UUID.randomUUID()),
-                brief(false, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY));
-
-        assertThat(written).isZero();
-        verify(planned, never()).planGymCards(any(), any(), anyInt(), any(), anyInt());
+        assertThat(put.created()).isFalse();
+        assertThat(put.written()).isZero();
+        verify(schedulePlans, never()).create(any(), any());
     }
 
     // ---------- la creazione ----------
@@ -302,7 +315,6 @@ class TheGymBuilderTest {
     @Test
     @DisplayName("creare le schede proposte: tutte insieme, con il perché, e in calendario solo se chiesto")
     void createAllKeepsTheWordsAndAsksBeforeTheCalendar() {
-        when(clock.today(ATHLETE)).thenReturn(TODAY);
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         when(plans.createBuilderPlans(eq(ATHLETE), any())).thenReturn(Optional.of(
@@ -311,7 +323,7 @@ class TheGymBuilderTest {
         GymBrief brief = brief(false, DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
 
         assertThat(builder.createAll(ATHLETE, days, brief, false).cards()).isEqualTo(2);
-        verify(planned, never()).planGymCards(any(), any(), anyInt(), any(), anyInt());
+        verify(schedulePlans, never()).create(any(), any());
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<TrainingPlanService.CoachPlanDraft>> drafts = ArgumentCaptor.forClass(List.class);
@@ -319,9 +331,27 @@ class TheGymBuilderTest {
         assertThat(drafts.getValue()).extracting(TrainingPlanService.CoachPlanDraft::summary)
                 .containsExactly("Perché Spinta.", "Perché Trazione.");
 
-        builder.createAll(ATHLETE, days, brief, true);
-        verify(planned).planGymCards(ATHLETE, Map.of(DayOfWeek.MONDAY, first, DayOfWeek.THURSDAY, second), 45,
-                MONDAY, GymBuilder.CALENDAR_WEEKS);
+        when(schedulePlans.create(eq(ATHLETE), any()))
+                .thenReturn(new SchedulePlanService.Outcome(UUID.randomUUID(), null, 8, 0, 0));
+        assertThat(builder.createAll(ATHLETE, days, brief, true).sessions()).isEqualTo(8);
+        verify(schedulePlans).create(ATHLETE, asked(DayOfWeek.MONDAY, first, DayOfWeek.THURSDAY, second));
+    }
+
+    @Test
+    @DisplayName("con un piano di schede già aperto le schede si salvano, e la risposta dice perché non sono in calendario")
+    void anOpenPlanOfCardsIsSaid() {
+        when(plans.createBuilderPlans(eq(ATHLETE), any())).thenReturn(Optional.of(
+                new TrainingPlanService.CoachPlansWritten(1, 1, List.of(UUID.randomUUID()))));
+        when(schedulePlans.create(eq(ATHLETE), any()))
+                .thenReturn(new SchedulePlanService.Outcome(null, "schedulePlan.error.oneOpen", 0, 0, 0));
+
+        GymBuilder.Created created = builder.createAll(ATHLETE, List.of(day("Spinta")), brief(false, DayOfWeek.MONDAY),
+                true);
+
+        assertThat(created.failed()).isFalse();
+        assertThat(created.cards()).isEqualTo(1);
+        assertThat(created.sessions()).isZero();
+        assertThat(created.calendarError()).isEqualTo("schedulePlan.error.oneOpen");
     }
 
     @Test
@@ -333,47 +363,12 @@ class TheGymBuilderTest {
                 brief(false, DayOfWeek.MONDAY), true);
 
         assertThat(created.errorKey()).isEqualTo("plan.brief.error.notCreated");
-        verify(planned, never()).planGymCards(any(), any(), anyInt(), any(), anyInt());
+        verify(schedulePlans, never()).create(any(), any());
     }
 
     private static GymPlanWriter.Day day(String name) {
         return new GymPlanWriter.Day(name, "Perché " + name + ".",
                 List.of(new ScannedExercise("Panca", List.of(new ScannedSet("8", null, null)), null)));
-    }
-
-    // ---------- le sedute in calendario ----------
-
-    /**
-     * Una palestra per giorno scelto, con la sua scheda e la sua durata; il giorno che ne ha già una si
-     * salta, e le righe partono insieme.
-     */
-    @Test
-    @DisplayName("in calendario: la scheda e la durata su ogni giorno, saltando quello con una palestra già")
-    void theSessionsCarryTheCardAndTheLength() {
-        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
-        PlannedSessionService service = new PlannedSessionService(sessions,
-                mock(app.hybrx.repository.ActivityRepository.class), mock(TrainingPlanService.class), clock,
-                mock(DashboardService.class), mock(MemoryService.class));
-        PlannedSession gymAlready = new PlannedSession(ATHLETE);
-        gymAlready.describe(SportType.STRENGTH, MONDAY.plusDays(1), null, null, null, null, null);
-        when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(13))).thenReturn(List.of(gymAlready));
-        UUID push = UUID.randomUUID();
-        UUID pull = UUID.randomUUID();
-
-        int written = service.planGymCards(ATHLETE, Map.of(DayOfWeek.TUESDAY, push, DayOfWeek.THURSDAY, pull),
-                45, MONDAY, 2);
-
-        assertThat(written).isEqualTo(3);
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<PlannedSession>> saved = ArgumentCaptor.forClass(List.class);
-        verify(sessions).saveAll(saved.capture());
-        assertThat(saved.getValue()).extracting(PlannedSession::getPlannedOn)
-                .containsExactly(MONDAY.plusDays(3), MONDAY.plusDays(8), MONDAY.plusDays(10));
-        assertThat(saved.getValue()).extracting(PlannedSession::getPlanId).containsExactly(pull, push, pull);
-        assertThat(saved.getValue()).allSatisfy(session -> {
-            assertThat(session.getSport()).isEqualTo(SportType.STRENGTH);
-            assertThat(session.getDurationMin()).isEqualTo((short) 45);
-        });
     }
 
     // ---------- il modulo ----------
