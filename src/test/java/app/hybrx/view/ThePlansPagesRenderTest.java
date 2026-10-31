@@ -146,6 +146,11 @@ class ThePlansPagesRenderTest {
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).as("«Più discipline insieme» (31/10): la voce del menu, le discipline, le volte con − e +")
+                .contains("<option value=\"MIX\">Più discipline insieme</option>")
+                .contains("name=\"mix\" value=\"SWIMMING\"").contains("name=\"volte_STRENGTH\"")
+                .contains("data-goal-step=\"1\"").contains("data-plan-unless-mix")
+                .doesNotContain("name=\"mix\" value=\"CYCLING\"");
         assertThat(html)
                 .contains("action=\"/piani\"")
                 .as("lo scopo e' un menu a tendina con quattro voci, una sola scelta (Luca, 03/10)")

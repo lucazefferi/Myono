@@ -417,6 +417,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (5) — «Hybrx propone» in home e le frecce in chat: una carta per le proposte, due verbi, un disegno solo
 - 2026-10-31 (6) — Le schede della creazione guidata vanno in calendario con un piano di schede, e il piano dice che i suoi giorni sono di partenza
 - 2026-10-31 (7) — I giorni «no» del piano valgono sempre, e le sedute stanno al centro della settimana con un giorno di riposo fra loro
+- 2026-10-31 (8) — I piani di più discipline: le volte di ognuna, e l'incastro con le regole di carico
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39431,3 +39432,40 @@ da scrivere in `chooseDays`.
 
 Prove: `TheDaysSitMidweekTest` (il centro, i giorni «no», mai tre di fila se si può evitare, i giorni «no» con gli orari),
 vista rossa con il codice di prima; `ProgrammeWriterTest.theSessionsAreSpreadOutAcrossTheWeek` resta verde.
+
+## 2026-10-31 (8) — I piani di più discipline: le volte di ognuna, e l'incastro con le regole di carico
+
+Luca: *«Deve essere possibile creare piani multidisciplinari (utente sceglie le discipline e quanti giorni settimana in media,
+il piano deve incastrare tutti con logica, mai ripetute dopo squat pesanti, mai nuoto intenso dopo upper body pesante ecc)»*,
+poi *«fai anche multidisciplinari insieme a sto punto»*; al mock, *«Sì, fallo così»*.
+
+Prima un piano aveva una disciplina, e due piani si evitavano solo per giorno occupato: la corsa veloce poteva cadere il
+giorno dopo lo squat.
+
+Ora:
+- **Il modulo**: nel menu dello sport «Più discipline insieme»; sotto, le discipline (corsa, nuoto, camminata, trekking,
+  palestra, Hyrox, CrossFit) e quante volte a settimana ciascuna, con il − e il + del peso target. Al più cinque volte per
+  disciplina e sette sedute in tutto, una al giorno; il server rifiuta con la frase (`DisciplineMix.fromForm`). La domanda
+  delle sedute a settimana non si vede: è la somma.
+- **I dati**: `macro_cycles.discipline_mix` (V189), «RUNNING:2,STRENGTH:2,SWIMMING:1», scritto e letto da `DisciplineMix`.
+- **Le sedute**: ogni disciplina dalla sua regola di `PlanWriter` (`writeFor`, con le volte esatte, anche una), poi
+  **`MixedWeeks` le incastra**: i giorni da `chooseDays` (i giorni «no» e il centro della settimana, 2026-10-31 (7)) e chi va
+  dove con il costo più basso fra tutte le disposizioni. Le regole, con il loro peso: ripetute, soglia o lungo il giorno
+  dopo gambe pesanti (30), nuoto intenso il giorno dopo la palestra pesante (30), due sedute dure di fila (15), la stessa
+  disciplina due giorni di fila (4), la palestra pesante verso l'inizio e il lungo verso la fine (mezzo punto al giorno).
+- **Il perché**: in coda alla spiegazione di una seduta, quando una regola ha deciso il giorno («Il giorno dopo la palestra
+  pesante: niente che carichi di nuovo le gambe»). In coda e non in testa: la riga del piano prende il titolo da quello
+  che sta prima del primo « · ».
+
+**Diverso dal mock, di proposito**: «Più discipline insieme» è una voce del menu dello sport e non le pastiglie al posto del
+menu, perché maratona, mezza, Hyrox e «un altro sport» restano com'erano; la riga «5 sedute a settimana» è nella frase
+sotto («al più una seduta al giorno») e non si conta mentre si sceglie; il perché c'è dove una regola ha deciso, non su ogni
+giorno; la bici non c'è, perché il generatore non ha sedute di bici.
+
+**Non fatto**: maratona, mezza e Hyrox non si mescolano (hanno il loro generatore, `ProgrammeWriter`); le regole e i pesi li
+rivede Davide; la palestra pesante non sa ancora se è gambe o busto (vale per tutte e due le regole).
+
+Prove: `AMixedPlanFitsTogetherTest` (le volte di ognuna, mai nei giorni «no», le due regole di Luca su ogni settimana, il
+riposo dove ci sta, i perché), vista rossa con le regole capovolte; `TheProgrammeLandsOnTheCalendarTest.aMixedPlanLandsWithItsWhy`
+(il perché in coda), `AMixedPlanIsReadFromTheFormTest` (il mix al servizio, i rifiuti), `ThePlansPagesRenderTest` (il modulo).
+Nel browser a 360: il modulo e un piano di corsa 2, palestra 2, nuoto 1 senza il fine settimana.

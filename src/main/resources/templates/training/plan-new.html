@@ -71,7 +71,50 @@
                         th:with="key=${'sport.' + sport.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
                 <option value="ALTRO" th:selected="${draft.discipline() == 'ALTRO'}"
                         th:text="#{trainingPlan.form.sport.other}">Another sport</option>
+                <option value="MIX" th:selected="${draft.discipline() == 'MIX'}"
+                        th:text="#{trainingPlan.form.mix}">Several disciplines together</option>
             </select>
+            <!--/*
+              «Più discipline insieme» (31/10, il mock approvato da Luca, DA-FARE §55): le discipline e quante volte a
+              settimana ciascuna; il piano le incastra (MixedWeeks). Le righe delle volte si vedono per le discipline
+              spuntate (lo script le spegne, is-off); senza script si vedono tutte, e il server legge solo quelle
+              spuntate. Il − e il + sono quelli del peso target (app.js, «Il peso target con − e +»), di uno.
+            */-->
+            <div class="plan-part plan-mix" data-plan-mix>
+                <fieldset class="plan-mix-sports">
+                    <legend th:text="#{trainingPlan.form.mix.which}">Which disciplines</legend>
+                    <label class="programme-pill" th:each="one : ${T(app.hybrx.dto.DisciplineMix).MIXABLE}">
+                        <input type="checkbox" name="mix" th:value="${one.name()}" data-mix-sport
+                               th:checked="${draft.mixes(one.name())}">
+                        <span th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</span>
+                    </label>
+                </fieldset>
+                <p class="plan-mix-h" th:text="#{trainingPlan.form.mix.times}">How many times a week, on average</p>
+                <div class="plan-mix-row" th:each="one : ${T(app.hybrx.dto.DisciplineMix).MIXABLE}"
+                     th:attr="data-mix-row=${one.name()}">
+                    <span class="plan-mix-ico" aria-hidden="true"><span
+                            th:replace="~{fragments/icons :: icon(${'sport-' + one.name().toLowerCase()})}"></span></span>
+                    <label class="plan-mix-name" th:for="${'volte-' + one.name()}"
+                           th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</label>
+                    <span class="goal-stepper" data-step-round="1" data-step-from="1">
+                        <button class="orb-x goal-step" type="button" data-goal-step="-1"
+                                th:attr="aria-label=#{trainingPlan.form.mix.less}">
+                            <span th:replace="~{fragments/icons :: icon('minus')}"></span>
+                        </button>
+                        <span class="goal-step-value">
+                            <input type="text" th:id="${'volte-' + one.name()}" th:name="${'volte_' + one.name()}"
+                                   inputmode="numeric" autocomplete="off"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).MIX_TIMES}"
+                                   th:value="${draft.timesOf(one.name())}">
+                        </span>
+                        <button class="orb-x goal-step" type="button" data-goal-step="1"
+                                th:attr="aria-label=#{trainingPlan.form.mix.more}">
+                            <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                        </button>
+                    </span>
+                </div>
+                <p class="programme-help" th:text="#{trainingPlan.form.mix.help}">Hybrx fits them together.</p>
+            </div>
             <div class="plan-part" data-plan-other-sport>
                 <label for="plan-sport" th:text="#{trainingPlan.form.sport.name}">Which other sport</label>
                 <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
@@ -189,7 +232,8 @@
           server legge quello che gli serve.
         */-->
         <div class="plan-part plan-week-part" th:if="${generatorOn}">
-            <fieldset class="programme-days-choice">
+            <!--/* Con più discipline le sedute a settimana sono la somma delle loro volte: la domanda non si vede. */-->
+            <fieldset class="programme-days-choice" data-plan-unless-mix>
                 <legend th:text="#{programme.setup.days}">Days a week</legend>
                 <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
                     <input type="radio" name="daysPerWeek" th:value="${n}"

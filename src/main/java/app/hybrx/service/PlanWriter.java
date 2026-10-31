@@ -294,7 +294,24 @@ public final class PlanWriter {
         }
         List<Week> weeks = new ArrayList<>();
         for (Frame frame : frames(spec)) {
-            weeks.add(fill(spec, frame));
+            weeks.add(fill(spec, frame, 0));
+        }
+        return List.copyOf(weeks);
+    }
+
+    /**
+     * Le settimane di una disciplina dentro un piano di più discipline ({@link MixedWeeks}): ogni settimana al più
+     * {@code times} sedute, scelte con l'ordine di sempre ({@code Role.keep}), anche una sola. I giorni sono provvisori:
+     * li decide {@link MixedWeeks}, insieme a quelli delle altre discipline.
+     */
+    static List<Week> writeFor(Spec spec, int times) {
+        if (spec == null || spec.purpose() == null || spec.planStart() == null || spec.end() == null
+                || spec.end().isBefore(spec.planStart()) || times <= 0) {
+            return List.of();
+        }
+        List<Week> weeks = new ArrayList<>();
+        for (Frame frame : frames(spec)) {
+            weeks.add(fill(spec, frame, times));
         }
         return List.copyOf(weeks);
     }
@@ -458,7 +475,7 @@ public final class PlanWriter {
 
     // ---------------------------------------------------------------- una settimana
 
-    private static Week fill(Spec spec, Frame frame) {
+    private static Week fill(Spec spec, Frame frame, int times) {
         Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
         blocked.addAll(spec.unavailable() == null ? Set.of() : spec.unavailable());
         Set<LocalDate> taken = spec.taken() == null ? Set.of() : spec.taken();
@@ -475,7 +492,8 @@ public final class PlanWriter {
             }
         }
         List<Role> wanted = roles(spec, frame);
-        List<Role> kept = keep(wanted, Math.min(wanted.size(), 7 - blocked.size()));
+        int room = Math.min(wanted.size(), 7 - blocked.size());
+        List<Role> kept = keep(wanted, times > 0 ? Math.min(room, times) : room);
         if (kept.isEmpty()) {
             return new Week(frame.number(), frame.total(), frame.load(), List.of());
         }

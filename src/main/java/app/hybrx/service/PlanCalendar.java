@@ -234,6 +234,24 @@ public class PlanCalendar {
         int dropped;
         if (plan.isRaceBlock()) {
             dropped = raceBlock(userId, plan, today, taken, locale, rows);
+        } else if (plan.disciplineMix().isMixed()) {
+            // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno - in
+            // coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
+            PlanWriter.Spec spec = specOf(userId, plan, today, taken);
+            for (MixedWeeks.Week week : MixedWeeks.write(spec, plan.disciplineMix())) {
+                for (MixedWeeks.Placed placed : week.sessions()) {
+                    PlanWriter.Session one = placed.session();
+                    String note = note(one.workout(), one.args(), locale);
+                    if (placed.why() != null) {
+                        note = note + " " + say(placed.why(), locale);
+                        note = note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
+                    }
+                    rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(), one.minutes(), note));
+                }
+            }
+            int wanted = MixedWeeks.write(withoutTaken(spec), plan.disciplineMix()).stream()
+                    .mapToInt(week -> week.sessions().size()).sum();
+            dropped = Math.max(0, wanted - rows.size());
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken);
             for (PlanWriter.Week week : PlanWriter.write(spec)) {

@@ -7993,11 +7993,25 @@ document.addEventListener('toggle', function (event) {
     form.querySelectorAll('[data-plan-other-sport]').forEach(function (parte) {
       parte.hidden = disciplina !== 'ALTRO';
     });
+    // «Più discipline insieme» (31/10): la parte con le discipline, e senza la domanda delle sedute a settimana, che e'
+    // la somma delle volte. Le righe delle volte solo per le discipline spuntate, spente le altre.
+    form.querySelectorAll('[data-plan-mix]').forEach(function (parte) {
+      parte.hidden = disciplina !== 'MIX';
+      parte.querySelectorAll('[data-mix-row]').forEach(function (riga) {
+        var spunta = parte.querySelector('[data-mix-sport][value="' + riga.getAttribute('data-mix-row') + '"]');
+        var acceso = spunta !== null && spunta.checked;
+        riga.classList.toggle('is-off', !acceso);
+        riga.querySelectorAll('input, button').forEach(function (campo) { campo.disabled = !acceso; });
+      });
+    });
+    form.querySelectorAll('[data-plan-unless-mix]').forEach(function (parte) {
+      parte.hidden = disciplina === 'MIX';
+    });
     form.querySelectorAll('[data-plan-running]').forEach(function (parte) {
       parte.hidden = !(garaContata || (scelto !== '' && CORRONO.indexOf(disciplina) >= 0));
     });
     form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
-      campo.disabled = campo.closest('[hidden]') !== null;
+      campo.disabled = campo.closest('[hidden]') !== null || campo.closest('.is-off') !== null;
     });
   }
 
@@ -8006,7 +8020,7 @@ document.addEventListener('toggle', function (event) {
       if (form.dataset.planReady) return;
       form.dataset.planReady = '1';
       form.addEventListener('change', function (event) {
-        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal]')) {
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport]')) {
           aggiorna(form);
         }
       });

@@ -18940,3 +18940,21 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 
 /* Lo scheletro detto in cima alla carta del piano (31/10): una frase, nel testo secondario, sopra «Comincia il…». */
 .plan-skeleton-note { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+
+/* ---------- «Più discipline insieme» in «Nuovo piano» (31/10, il mock approvato, DA-FARE §55) ----------
+   Le discipline come pastiglie, poi una riga per disciplina con la sagoma, il nome e il − e + del peso target; le righe
+   delle discipline non spuntate le spegne lo script (is-off), e senza script si vedono tutte. */
+.plan-mix-sports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border: 0; padding: 0;
+  margin: 16px 0 0; }
+.plan-mix-sports legend { grid-column: 1 / -1; }
+.plan-mix-sports .programme-pill { min-width: 0; padding: 8px 4px; }
+.plan-mix-h { margin: 24px 0 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.plan-mix-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 16px; align-items: center;
+  padding: 8px 16px; margin: 8px 0 0; border: 1px solid var(--line-soft); border-radius: 12px; }
+@media (scripting: enabled) { .plan-mix-row.is-off { display: none; } }
+.plan-mix-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-text); }
+.plan-mix-ico .ico { width: 22px; height: 22px; display: block; }
+.plan-mix .plan-mix-name { margin: 0; text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--ink); }
+.plan-mix .goal-stepper { grid-template-columns: 44px 56px 44px; }
+.plan-mix .goal-step-value > input[type="text"] { width: 56px; height: 44px; padding: 0; font-size: 20px; }

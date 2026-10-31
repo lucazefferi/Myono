@@ -179,6 +179,36 @@ class TheProgrammeLandsOnTheCalendarTest {
                         java.time.DayOfWeek.FRIDAY, java.time.DayOfWeek.SUNDAY).contains(one.getPlannedOn().getDayOfWeek()));
     }
 
+    /**
+     * Un piano di più discipline (31/10, DA-FARE §55) scrive le sedute di ognuna, mai nei giorni «no», e il perché del giorno
+     * in coda alla nota: in testa diventava il titolo della riga del piano, che legge fino al primo « · ».
+     */
+    @Test
+    @DisplayName("un piano di più discipline: corsa, palestra e nuoto in calendario, mai nel fine settimana, il perché in coda")
+    void aMixedPlanLandsWithItsWhy() {
+        MacroCycle plan = new MacroCycle(ATHLETE, null, TODAY, TODAY.plusWeeks(4).minusDays(1));
+        plan.startFrom((short) 5, null, new BigDecimal("25"), (short) 330);
+        plan.describe(java.util.Set.of(app.hybrx.model.PlanPurpose.IMPROVE_SPORT), "Tre sport", SportType.RUNNING, null);
+        plan.setUnavailableDays("SATURDAY,SUNDAY");
+        plan.setDisciplineMix(app.hybrx.dto.DisciplineMix.read("RUNNING:2,STRENGTH:1,SWIMMING:1"));
+        when(cycles.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(words.getMessage(any(String.class), any(), any(String.class), any(Locale.class)))
+                .thenAnswer(call -> "[" + call.getArgument(0) + "]");
+
+        service().write(ATHLETE, plan.getId(), Locale.ITALIAN);
+
+        List<PlannedSession> sessions = written();
+        assertThat(sessions).extracting(PlannedSession::getSport)
+                .contains(SportType.RUNNING, SportType.STRENGTH, SportType.SWIMMING);
+        assertThat(sessions).noneMatch(one -> one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.SATURDAY
+                || one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.SUNDAY);
+        assertThat(sessions).filteredOn(one -> one.getNote().contains("[mixedPlan.why."))
+                .isNotEmpty()
+                .allSatisfy(one -> assertThat(one.getNote()).startsWith("[planWorkout."));
+    }
+
     /** Una settimana degli orari con un'ora ogni giorno, tranne quelli dati. */
     private void restOn(java.time.DayOfWeek... rest) {
         java.util.Set<java.time.DayOfWeek> off = java.util.Set.of(rest);

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -25,6 +26,7 @@ import app.hybrx.dto.WeekdayChoice;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.PlanPurpose;
 import app.hybrx.model.RaceGoal;
+import app.hybrx.dto.DisciplineMix;
 import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
@@ -57,6 +59,9 @@ public class PlanBookController {
     private final ProgrammeService programme;
     private final AthleteEventService events;
     private final PlannedSessionService planned;
+    /** Il valore del menu dello sport che apre «Più discipline insieme». */
+    static final String MIX = "MIX";
+
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final app.hybrx.util.RateLimiter rateLimiter;
@@ -158,8 +163,20 @@ public class PlanBookController {
             @RequestParam(required = false) String paceSec,
             @RequestParam(required = false) String start,
             @RequestParam(required = false) String conflitto,
+            @RequestParam(required = false) List<String> mix,
+            @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
+        // Le discipline di un piano di più discipline (31/10) e le volte di ognuna, «volte_RUNNING»: al più sette.
+        List<String> mixed = mix == null ? List.of() : mix.stream().limit(DisciplineMix.MIXABLE.size())
+                .map(PlanBookController::shortField).toList();
+        Map<String, String> times = new java.util.HashMap<>();
+        for (String chosen : mixed) {
+            String written = chosen == null ? null : shortField(all.get("volte_" + chosen));
+            if (written != null) {
+                times.put(chosen, written);
+            }
+        }
         // Tutto quello che torna nel modulo viaggia nella sessione: ogni campo tagliato alla sua misura.
         PlanDraft draft = new PlanDraft(shortField(scopo),
                 TextLimits.clip(titolo, TextLimits.TRAINING_PLAN_TITLE), shortField(disciplina),
@@ -168,7 +185,8 @@ public class PlanBookController {
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
                 shortField(goal), daysPerWeek,
                 off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
-                shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start));
+                shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), mixed,
+                Map.copyOf(times));
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", draft, redirect);
@@ -189,13 +207,27 @@ public class PlanBookController {
             return refused("trainingPlan.error.duration", draft, redirect);
         }
 
+        RaceGoal raceGoal = forARace ? RaceGoal.fromId(goal).orElse(null) : null;
+        // «Più discipline insieme» (31/10): le discipline spuntate con le loro volte. Non per maratona, mezza e Hyrox, che
+        // la disciplina ce l'hanno: lì la parte non si vede, e senza script il server la ignora.
+        DisciplineMix chosenMix = DisciplineMix.NONE;
+        SportType discipline = AthleteEventController.discipline(disciplina);
+        Short perWeek = daysPerWeek;
+        if (MIX.equals(disciplina) && raceGoal == null) {
+            chosenMix = DisciplineMix.fromForm(mixed, one -> times.get(one.name()));
+            if (chosenMix == null || !chosenMix.isMixed()) {
+                return refused("trainingPlan.error.mix", draft, redirect);
+            }
+            discipline = chosenMix.parts().get(0).sport();
+            perWeek = (short) chosenMix.total();
+        }
         var outcome = book.create(userId, new PlanBookService.Request(
-                purposes, titolo, AthleteEventController.discipline(disciplina),
+                purposes, titolo, discipline,
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
-                RaceGoal.fromId(goal).orElse(null), daysPerWeek, ProgrammeController.number(baselineKm),
+                RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
                         whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), ProgrammeController.daysOff(off),
-                PlanBookService.Choice.from(conflitto)));
+                PlanBookService.Choice.from(conflitto), chosenMix));
 
         if (outcome.asks()) {
             redirect.addFlashAttribute("draft", draft);
@@ -419,7 +451,26 @@ public class PlanBookController {
     public record PlanDraft(String purpose, String title, String discipline, String sport,
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, List<String> off, String baselineKm, String paceMin,
-            String paceSec, String start) implements Serializable {
+            String paceSec, String start, List<String> mix, Map<String, String> times) implements Serializable {
+
+        /** Senza le discipline di un piano di più discipline: com'era il modulo fino al 31/10. */
+        public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
+                String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
+                List<String> off, String baselineKm, String paceMin, String paceSec, String start) {
+            this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
+                    off, baselineKm, paceMin, paceSec, start, List.of(), Map.of());
+        }
+
+        /** Se la disciplina è spuntata fra quelle del piano di più discipline. */
+        public boolean mixes(String sport) {
+            return mix != null && mix.contains(sport);
+        }
+
+        /** Le volte a settimana scritte per una disciplina; una quando non c'è niente. */
+        public String timesOf(String sport) {
+            String written = times == null ? null : times.get(sport);
+            return written == null || written.isBlank() ? "1" : written;
+        }
 
         /**
          * Il modulo vuoto, con lo scopo che la data da cui si arriva suggerisce: una gara o un test

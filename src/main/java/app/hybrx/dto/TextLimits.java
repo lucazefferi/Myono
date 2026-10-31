@@ -219,6 +219,9 @@ public final class TextLimits {
      * di stile nasconde «2,5» anni fermava «Avanti» senza una parola ({@code OnboardingController.wholeUpTo}).
      */
     public static final int WHOLE_COUNT = 2;
+
+    /** Le volte a settimana di una disciplina in un piano di più discipline: una cifra, da 1 a 5 ({@link DisciplineMix}). */
+    public static final int MIX_TIMES = 1;
     /**
      * Una data scritta come la si dice, «14/05/1994»: dieci caratteri. La nascita nella piega del nome della
      * configurazione, di testo dal 03/10 (verifiche del taglio 10, regole 2.6): un campo data scritto a meta' fermava

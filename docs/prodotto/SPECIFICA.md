@@ -2083,6 +2083,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.322] (2026-10-31)** **I piani di più discipline**: in «Nuovo piano», «Più discipline insieme», le discipline e quante
+> volte a settimana ciascuna; il piano le incastra con le regole di carico (mai ripetute o lungo dopo gambe pesanti, mai
+> nuoto intenso dopo la palestra pesante, niente due sedute dure di fila) e dice perché, dove una regola ha deciso il giorno
+> (`macro_cycles.discipline_mix`, V189; `docs/DECISIONI.md`, 2026-10-31 (8)).
 > **[v4.321] (2026-10-31)** **I giorni «no» di un piano valgono sempre**, anche con gli orari (i loro riposi si aggiungono),
 > e **le sedute stanno al centro della settimana con un giorno di riposo fra loro** dove ci sta: tre sedute martedì, giovedì e
 > sabato, o lunedì, mercoledì e venerdì senza il fine settimana (`docs/DECISIONI.md`, 2026-10-31 (7)).

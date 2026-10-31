@@ -286,8 +286,11 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .filter(one -> one.getName().equals(handler))
                 .findFirst()
                 .orElseThrow();
+        // Una mappa di tutti i parametri (`@RequestParam Map`) non è un campo: legge per nome quelli che il modulo scrive con
+        // un nome fatto da un valore, come le volte di ogni disciplina di «Più discipline insieme» (31/10, «volte_RUNNING»).
         return Arrays.stream(method.getParameters())
                 .filter(parameter -> parameter.isAnnotationPresent(RequestParam.class))
+                .filter(parameter -> !java.util.Map.class.isAssignableFrom(parameter.getType()))
                 .map(AFormSendsWhatItsHandlerReadsTest::nameOf)
                 .collect(Collectors.toSet());
     }

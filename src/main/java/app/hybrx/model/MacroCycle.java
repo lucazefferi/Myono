@@ -153,6 +153,13 @@ public class MacroCycle {
     @Column(name = "unavailable_days", length = 70)
     private String unavailableDays;
 
+    /**
+     * Le discipline di un piano di più discipline, con quante volte a settimana ciascuna (V189, 31/10): la forma la
+     * scrive e la legge {@link app.hybrx.dto.DisciplineMix}. Null per un piano di una disciplina.
+     */
+    @Column(name = "discipline_mix", length = 160)
+    private String disciplineMix;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -476,5 +483,15 @@ public class MacroCycle {
 
     public String getUnavailableDays() {
         return unavailableDays;
+    }
+
+    /** Le discipline del piano con le loro volte; vuoto per un piano di una disciplina. */
+    public app.hybrx.dto.DisciplineMix disciplineMix() {
+        return app.hybrx.dto.DisciplineMix.read(disciplineMix);
+    }
+
+    public void setDisciplineMix(app.hybrx.dto.DisciplineMix mix) {
+        this.disciplineMix = mix == null || !mix.isMixed() ? null : mix.column();
+        touch();
     }
 }

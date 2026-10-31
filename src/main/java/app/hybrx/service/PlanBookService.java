@@ -139,7 +139,15 @@ public class PlanBookService {
     public record Request(Set<PlanPurpose> purposes, String title, SportType discipline,
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
-            boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice) {
+            boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.hybrx.dto.DisciplineMix mix) {
+
+        /** Un piano di una disciplina sola, com'erano tutti fino al 31/10. */
+        public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
+                LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
+                BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice) {
+            this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, pace, fromNextWeek, daysOff, choice, app.hybrx.dto.DisciplineMix.NONE);
+        }
     }
 
     /**
@@ -288,6 +296,10 @@ public class PlanBookService {
                 plan = plans.save(new MacroCycle(userId, null, start, end));
                 plan.startFrom(request.daysPerWeek(), null, request.baselineKm(), request.pace());
                 plan.setUnavailableDays(ProgrammeService.daysColumn(request.daysOff()));
+                // Più discipline (31/10): il mix, e le sedute a settimana sono la somma (MixedWeeks le incastra).
+                if (request.mix() != null && request.mix().isMixed()) {
+                    plan.setDisciplineMix(request.mix());
+                }
             }
             plan.describe(purposes, title, request.discipline(), sport);
         }

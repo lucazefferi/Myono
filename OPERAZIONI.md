@@ -1197,6 +1197,14 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**V189: i piani di più discipline** (31/10, DECISIONI 2026-10-31 (8)). Aggiunge a `macro_cycles` la colonna
+`discipline_mix VARCHAR(160)`, nullabile e senza default: istantanea. Null per ogni piano di una disciplina, cioè tutti quelli
+di prima. Niente da fare su Railway. Quanti piani di più discipline, in sola lettura:
+`SELECT count(*) FROM macro_cycles WHERE discipline_mix IS NOT NULL;`.
+
+**Annullare**: un'immagine di prima non legge la colonna, e un piano di più discipline scritto nel frattempo resta con le sue
+sedute in calendario; riscrivendolo con l'immagine di prima diventerebbe un piano della sola prima disciplina.
+
 **V188: «Due attività uguali di fila»** (30/10, DECISIONI 2026-10-30 (13)). Aggiunge a `users` la colonna
 `alike_days_apart BOOLEAN`, nullabile e senza default: istantanea. Null vuol dire «non l'ha detto», e vale «si può». Niente da
 fare su Railway. Chi ha scelto «Mai», in sola lettura: `SELECT count(*) FROM users WHERE alike_days_apart;`. **Luca**, che

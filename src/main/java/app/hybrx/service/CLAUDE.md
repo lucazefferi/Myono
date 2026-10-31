@@ -287,7 +287,10 @@ scritte (`macro_cycle_id`): riscrivere sostituisce. **I giorni «no» del piano 
 settimana tipo degli orari si aggiungono** (31/10, `WeekAvailabilityService.restForThePlan`: per qualche ora li sostituivano, e
 il «no sabato e domenica» di Luca spariva): chi scrive o mostra lo scheletro passa da lì, o la pagina del programma e il
 calendario dicono due settimane diverse. **E i giorni li sceglie `ProgrammeWriter.chooseDays`, al centro della settimana con
-un giorno di riposo fra due sedute dove ci sta** (Luca, 31/10): una regola sola per tutti i piani. Un piano nuovo non scrive sui giorni che hanno già una
+un giorno di riposo fra due sedute dove ci sta** (Luca, 31/10): una regola sola per tutti i piani. **Un piano di più
+discipline** (V189, `DisciplineMix`) prende le sedute di ognuna da `PlanWriter.writeFor` e le incastra in `MixedWeeks`: una
+regola di carico nuova fra discipline è un costo lì, con il perché e una chiave `mixedPlan.why.*` se va detta, e una riga in
+`AMixedPlanFitsTogetherTest`. Un piano nuovo non scrive sui giorni che hanno già una
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
 (30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
