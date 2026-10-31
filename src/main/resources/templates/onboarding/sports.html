@@ -200,14 +200,14 @@
 
                             <th:block th:if="${row.hyroxTimesAsked}">
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_TIME}"
+                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_TIME}"
                                            th:field="*{disciplines[__${i.index}__].hyroxFull}"
                                            th:attr="placeholder=#{field.hyroxFull.placeholder}, aria-label=#{field.hyroxFull}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.hyroxFull'}"
                                            th:text="#{field.hyroxFull}">Best HYROX time</label>
                                 </span>
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_TIME}"
+                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_TIME}"
                                            th:field="*{disciplines[__${i.index}__].hyroxHalf}"
                                            th:attr="placeholder=#{field.hyroxHalf.placeholder}, aria-label=#{field.hyroxHalf}">
                                     <label class="discipline-unit" th:for="${'disciplines' + i.index + '.hyroxHalf'}"

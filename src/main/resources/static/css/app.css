@@ -3508,6 +3508,8 @@ label.session-keep {
 }
 /* Narrow on purpose: a full-width box for "3" invites someone to type a sentence. */
 .discipline-target input { width: 84px; margin: 0; text-align: right; }
+/* Un tempo di gara, «1:25:00»: sette caratteri che in 84 punti uscivano tagliati («1:25:0», 31/10, i tempi di Hyrox). */
+.discipline-target input.discipline-time { width: 112px; }
 
 .discipline-unit {
   font-family: var(--cond);
