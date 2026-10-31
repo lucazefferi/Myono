@@ -1981,6 +1981,9 @@ input[type="file"] {
 .onboarding-hours-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .onboarding-hours-day { flex: 1 1 auto; justify-content: flex-start; min-width: 0; }
 .onboarding-hours-row select { flex: 0 0 auto; width: auto; margin: 0; }
+/* Le ore di un giorno non spuntato non valgono (il server le ignora): spente, o «Lunedì 1 h» sembrava un giorno libero
+   di un'ora. Sette righe e nessuna animazione: il :has() qui non costa. */
+.onboarding-hours-row:not(:has(input:checked)) select { opacity: 0.4; }
 
 /* The written-schedule card on the builder. Same shape as the camera card below it: one explanation,
    one control, one button. */
