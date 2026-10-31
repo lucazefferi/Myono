@@ -67,11 +67,16 @@ public class PlanBookController {
     private final app.hybrx.util.RateLimiter rateLimiter;
     private final long eventsPerHour;
 
+    /** La configurazione: un piano creato mentre è aperta torna alla sua sezione del piano (31/10). */
+    private final app.hybrx.service.OnboardingService onboarding;
+
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.hybrx.util.RateLimiter rateLimiter,
-            @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour) {
+            @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
+            app.hybrx.service.OnboardingService onboarding) {
+        this.onboarding = onboarding;
         this.book = book;
         this.programme = programme;
         this.events = events;
@@ -242,6 +247,11 @@ public class PlanBookController {
             return refused(outcome.error(), draft, redirect);
         }
         redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
+        // finirla. Senza, l'atleta restava sulla pagina del piano con la configurazione aperta alle spalle.
+        if (onboarding.isOpen(userId)) {
+            return "redirect:/welcome/" + app.hybrx.model.OnboardingStep.PLAN.id() + "#piano";
+        }
         // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
         // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
         if (programme.isAvailable()) {

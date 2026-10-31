@@ -37,22 +37,44 @@ class AMixedPlanIsReadFromTheFormTest {
     private static final UUID ATHLETE = UUID.randomUUID();
 
     private final PlanBookService book = mock(PlanBookService.class);
+    private final app.hybrx.service.OnboardingService onboarding = mock(app.hybrx.service.OnboardingService.class);
     private final PlanBookController controller;
 
     AMixedPlanIsReadFromTheFormTest() {
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, mock(ProgrammeService.class), mock(AthleteEventService.class),
-                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30);
+                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
+                onboarding);
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0));
     }
 
     private RedirectAttributesModelMap send(List<String> mix, Map<String, String> times) {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        controller.save("IMPROVE_SPORT", "Tre sport", "MIX", null, "settimane", "4", null, null, null, null, null,
+        sent(mix, times, redirect);
+        return redirect;
+    }
+
+    private String sent(List<String> mix, Map<String, String> times, RedirectAttributesModelMap redirect) {
+        return controller.save("IMPROVE_SPORT", "Tre sport", "MIX", null, "settimane", "4", null, null, null, null, null,
                 null, (short) 3, List.of("SATURDAY", "SUNDAY"), null, null, null, null, null, mix, times,
                 Locale.ITALIAN, redirect);
-        return redirect;
+    }
+
+    /**
+     * Dalla configurazione ancora aperta (31/10, «Il tuo allenamento»), il piano creato riporta alla sua sezione; a
+     * configurazione chiusa, alla pagina del piano come sempre.
+     */
+    @Test
+    @DisplayName("un piano creato con la configurazione aperta torna alla sezione del piano")
+    void aPlanFromTheSetupGoesBackToIt() {
+        when(onboarding.isOpen(ATHLETE)).thenReturn(true);
+        assertThat(sent(List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "2", "volte_STRENGTH", "2"),
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/plan#piano");
+
+        when(onboarding.isOpen(ATHLETE)).thenReturn(false);
+        assertThat(sent(List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "2", "volte_STRENGTH", "2"),
+                new RedirectAttributesModelMap())).startsWith("redirect:/piani/");
     }
 
     @Test

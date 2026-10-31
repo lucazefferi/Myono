@@ -190,3 +190,4 @@ V186__the_three_bilirubins.sql -1296182249
 V187__a_skipped_session_gives_its_volume_once.sql -1912803138
 V188__two_alike_days_in_a_row.sql 44955916
 V189__a_plan_of_several_disciplines.sql 1608714754
+V190__the_level_of_each_discipline.sql -199233880

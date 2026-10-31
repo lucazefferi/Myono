@@ -76,10 +76,9 @@ public class OnboardingController {
      * obiettivi» in the note, and on that screen the brand and the profile of the top bar
      * (verifiche del taglio 10, D-3). A link would leave the setup open, and the next sign-in would land
      * on {@code /welcome} again. A path from a request is exactly the shape of an open redirect, so it is
-     * matched against this list rather than validated: anything else is the dashboard. «Crea il tuo primo
-     * piano» (31/10) is the fourth, and the main button now.
+     * matched against this list rather than validated: anything else is the dashboard.
      */
-    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals", "/piani/nuovo");
+    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals");
 
     /**
      * How many lines one screenful may hand to the reader.
@@ -106,6 +105,8 @@ public class OnboardingController {
     /** Gli orari: il passo «Quando puoi allenarti» (31/10). */
     private final app.hybrx.service.WeekAvailabilityService weeks;
     private final app.hybrx.service.AthleteClock clock;
+    /** I piani aperti, sul passo «Il tuo allenamento» (31/10). */
+    private final app.hybrx.service.PlanBookService book;
     /** The scales of {@link ProfileForm}, asked of the body's numbers after their shape was read (D6). */
     private final jakarta.validation.Validator validator;
     private final app.hybrx.service.WeightGuardrail guardrail;
@@ -115,6 +116,7 @@ public class OnboardingController {
             LocaleResolver locales, GoalTextReader goalReader, app.hybrx.service.TrainingPlanService plans,
             GymPlanWriter gymWriter, SelfReportNotes selfReports,
             app.hybrx.service.WeekAvailabilityService weeks, app.hybrx.service.AthleteClock clock,
+            app.hybrx.service.PlanBookService book,
             jakarta.validation.Validator validator, app.hybrx.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
         this.users = users;
@@ -126,6 +128,7 @@ public class OnboardingController {
         this.selfReports = selfReports;
         this.weeks = weeks;
         this.clock = clock;
+        this.book = book;
         this.validator = validator;
         this.guardrail = guardrail;
     }
@@ -137,7 +140,7 @@ public class OnboardingController {
     static final List<String> BODY_FIELDS = List.of("displayName", "birthDate", "weightKg", "heightCm", "sex",
             "lifestyle");
 
-    /** Di quanti giorni puo' essere la scheda del passo della palestra: sei, come i giorni di «Nuova scheda». */
+    /** Di quanti giorni puo' essere la scheda della palestra, nel passo del piano: sei, come i giorni di «Nuova scheda». */
     static final int GYM_MOST_CARDS = 6;
 
     /** The constraints of {@link ProfileForm} the body answers to; the sixteen years are the service's. */
@@ -186,7 +189,7 @@ public class OnboardingController {
      */
     @GetMapping("/welcome/{step}")
     public String step(@PathVariable String step, @RequestParam(required = false) Integer giorni, Model model) {
-        // Di quanti giorni e' la scheda, dal passo della palestra (31/10): un numero da 1 a GYM_MOST_CARDS, il resto si ignora.
+        // Di quanti giorni e' la scheda della palestra (31/10): un numero da 1 a GYM_MOST_CARDS, il resto si ignora.
         if (giorni != null && giorni >= 1 && giorni <= GYM_MOST_CARDS) {
             model.addAttribute("gymCardDaysAsked", giorni);
         }
@@ -412,7 +415,7 @@ public class OnboardingController {
     }
 
     /**
-     * "Scrivila tu": the coach writes the gym schedule, on the step that asks for one.
+     * "Scrivila tu": the coach writes the gym schedule, in the plan section (31/10; it was a step of its own).
      *
      * <p>Reported by Davide, and it is the gap that made this step a dead end: it offered to photograph
      * a schedule or to type one in, and an athlete who has never had a schedule can do neither. They are
@@ -422,9 +425,9 @@ public class OnboardingController {
      * from, so the two agree. Each day becomes its own schedule, so the tracker has a card to open
      * on every gym day.
      *
-     * <p>On success the walk goes on: the step is answered, because the account now holds schedules.
+     * <p>On success back to the section, where the schedules are now listed and a plan can still be made.
      */
-    @PostMapping("/welcome/gym/ai")
+    @PostMapping("/welcome/plan/ai")
     public String writeGymPlan(
             @RequestParam(name = "days", required = false) Integer days,
             @RequestParam(name = "split", required = false) String split,
@@ -439,9 +442,9 @@ public class OnboardingController {
                 GymSplit.fromId(split), GymFocus.fromId(focus));
         if (written.failed()) {
             model.addAttribute("errorKey", written.errorKey());
-            return render(OnboardingStep.GYM, model);
+            return render(OnboardingStep.PLAN, model);
         }
-        return forward(userId, OnboardingStep.GYM);
+        return "redirect:/welcome/" + OnboardingStep.PLAN.id() + "#giorni-scheda";
     }
 
     /**
@@ -697,13 +700,11 @@ public class OnboardingController {
         // essentials are there. One rule each, so a body with its four figures and no lifestyle is in both - set
         // up, and with «Manca lo stile di vita» among what is left (D11) - which is what it is.
         model.addAttribute("setUp", progress.stream().filter(OnboardingService.StepState::essentialsDone).toList());
-        // "Step 3 of 7", counted over the steps this athlete is actually asked - the gym schedule is
-        // not one of them for somebody who only runs. A fixed total would promise a question that
-        // never comes.
+        // "Step 3 of 7", counted over the steps that ask something: the same seven for everybody since 31/10.
         model.addAttribute("stepCount", progress.size());
         model.addAttribute("stepNumber", numberOf(progress, step));
         // Whether this screen's own question is already answered, for the steps that can say so:
-        // "you already have a schedule", "your picture is set".
+        // "you already have a plan".
         model.addAttribute("stepDone", onboarding.isSatisfied(userId, step));
         // Il passo precedente, quando c'e': "devo poter fare anche indietro nei vari step della
         // configurazione". L'id e non il passo, perche' al template serve solo per costruire il
@@ -759,7 +760,12 @@ public class OnboardingController {
         model.addAttribute("gymSplits", GymSplit.values());
         model.addAttribute("gymFocuses", GymFocus.values());
         model.addAttribute("gymMostDays", GymPlanWriter.MOST_DAYS);
-        if (step == OnboardingStep.GYM) {
+        if (step == OnboardingStep.PLAN) {
+            // Il piano o i piani gia' fatti, e la palestra solo a chi l'ha dichiarata.
+            model.addAttribute("openPlans", book.openPlans(userId, org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+            model.addAttribute("gymAsked", onboarding.trainsInAGym(userId));
+        }
+        if (step == OnboardingStep.PLAN && onboarding.trainsInAGym(userId)) {
             // La scheda per giorni (31/10): quanti giorni dall'indirizzo, o quante schede ci sono gia', o i giorni dichiarati;
             // le schede di palestra gia' fatte sono i primi giorni, e i giorni che mancano hanno le loro foto.
             List<app.hybrx.dto.TrainingPlanView> cards = plans.library(userId).stream()

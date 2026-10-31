@@ -467,9 +467,7 @@ public class CoachPrompt {
         }
         if (!disciplines.isEmpty()) {
             context.append("- Trains: ").append(disciplines.stream()
-                    .map(discipline -> discipline.hasTarget()
-                            ? discipline.sport().id() + " (" + discipline.describeTarget() + ")"
-                            : discipline.sport().id())
+                    .map(CoachPrompt::trains)
                     .collect(Collectors.joining(", ")))
                     .append('\n');
         }
@@ -477,6 +475,23 @@ public class CoachPrompt {
         // Le note e le abitudini non stanno qui: AthleteNotes le scrive, in due blocchi, uguali per
         // ogni coach (03/10). Qui restava una terza forma, con la data ma senza il segno di eta'.
         return context.toString();
+    }
+
+    /**
+     * Una disciplina per il contesto: il bersaglio se c'e', e il livello dichiarato se l'atleta l'ha detto (31/10: anni,
+     * passi, massimali, tempi di Hyrox, livello a parole, chiesti in «Cosa alleni»). «declared», perché è quello che
+     * l'atleta dice di sé e non una misura.
+     */
+    private static String trains(AthleteDiscipline discipline) {
+        List<String> said = new java.util.ArrayList<>();
+        if (discipline.hasTarget()) {
+            said.add(discipline.describeTarget());
+        }
+        String level = discipline.level().describe();
+        if (level != null) {
+            said.add("declared: " + level);
+        }
+        return said.isEmpty() ? discipline.sport().id() : discipline.sport().id() + " (" + String.join("; ", said) + ")";
     }
 
     /**

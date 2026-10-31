@@ -49,7 +49,8 @@ class TheNewPlanSpeaksTheAthletesLanguageTest {
         PlannedSessionService planned = mock(PlannedSessionService.class);
         when(planned.thisWeek(athlete)).thenReturn(new WeekAtAGlance(List.of()));
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class),
-                mock(ProgrammeService.class), events, planned, users, now, new app.hybrx.util.RateLimiter(), 30);
+                mock(ProgrammeService.class), events, planned, users, now, new app.hybrx.util.RateLimiter(), 30,
+                mock(app.hybrx.service.OnboardingService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         controller.create(null, Locale.ITALIAN, model);

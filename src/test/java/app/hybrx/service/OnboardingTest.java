@@ -77,6 +77,7 @@ class OnboardingTest {
     private TrainingPlanService plans;
     private WeekAvailabilityService weeks;
     private MemoryService memory;
+    private app.hybrx.repository.MacroCycleRepository macroCycles;
     private OnboardingService onboarding;
     private UserAccount account;
 
@@ -89,8 +90,9 @@ class OnboardingTest {
         plans = mock(TrainingPlanService.class);
         weeks = mock(WeekAvailabilityService.class);
         memory = mock(MemoryService.class);
+        macroCycles = mock(app.hybrx.repository.MacroCycleRepository.class);
         onboarding = new OnboardingService(users, disciplines, goals, history, plans, weeks,
-                AthleteClockForTests.rome(), memory);
+                AthleteClockForTests.rome(), memory, macroCycles);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
@@ -137,10 +139,7 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SPORTS);
 
         declare(SportType.RUNNING, SportType.STRENGTH);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GYM);
-
-        when(plans.count(ATHLETE)).thenReturn(1L);
-        // After the schedule, the typical week (31/10), then the weight goal.
+        // After the disciplines, the typical week (31/10), then the weight goal; the plan is last.
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.HOURS);
 
         when(weeks.week(any(), any())).thenAnswer(ask -> new app.hybrx.dto.AvailableWeek(ask.getArgument(1),
@@ -154,6 +153,9 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SYNC);
 
         when(history.count(ATHLETE)).thenReturn(4L);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PLAN);
+
+        when(plans.count(ATHLETE)).thenReturn(1L);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.DONE);
     }
 
@@ -169,43 +171,44 @@ class OnboardingTest {
     void aSkippedAnswerDoesNotLoop() {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.BODY)).isEqualTo(OnboardingStep.SPORTS);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.HOURS)).isEqualTo(OnboardingStep.GOALS);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.DONE);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.PLAN);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.DONE);
     }
 
     /**
-     * The gym schedule is a question about equipment, and only for people who use it.
-     *
-     * <p>An athlete who ticked running and nothing else has no schedule to photograph, and asking them
-     * for one — then listing it as "still missing" on the closing screen — would be the setup nagging
-     * about something it invented.
+     * The plan section is answered by a plan or by a schedule (31/10): either is training the setup has seen made.
+     * And it shows the gym schedules only to an athlete who declared the gym.
      */
     @Test
-    @DisplayName("only an athlete who trains in a gym is asked for a schedule")
-    void theGymQuestionIsConditional() {
+    @DisplayName("the plan section: a plan or a schedule answers it, and only a gym athlete sees the schedules")
+    void thePlanSectionIsAnsweredByAPlanOrASchedule() {
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.PLAN)).isFalse();
+        when(macroCycles.countByUserIdAndStatus(ATHLETE, app.hybrx.model.CycleStatus.ACTIVE)).thenReturn(1L);
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.PLAN)).as("un piano aperto").isTrue();
+        when(macroCycles.countByUserIdAndStatus(ATHLETE, app.hybrx.model.CycleStatus.ACTIVE)).thenReturn(0L);
+        when(plans.count(ATHLETE)).thenReturn(2L);
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.PLAN)).as("una scheda").isTrue();
+
         declare(SportType.RUNNING);
-        assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isFalse();
-        // Straight to the week: a runner has no schedule to photograph.
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.HOURS);
-        assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS).stream().map(dot -> dot.step()))
-                .doesNotContain(OnboardingStep.GYM);
-
+        assertThat(onboarding.trainsInAGym(ATHLETE)).isFalse();
         declare(SportType.RUNNING, SportType.STRENGTH);
-        assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isTrue();
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.GYM);
+        assertThat(onboarding.trainsInAGym(ATHLETE)).isTrue();
     }
 
     /**
-     * The count does not grow under the athlete (31/10): «Passo 1 di 7» became «Passo 3 di 8» the moment the
-     * gym was ticked, because the schedule was counted only once it was known to apply. Before «Cosa alleni»
-     * is answered it counts.
+     * The count does not change under the athlete (31/10): «Passo 1 di 7» became «Passo 3 di 8» the moment the
+     * gym was ticked, because the schedule was a step of its own for gym athletes only. Now every athlete has the
+     * same seven, and the schedules sit inside the last one.
      */
     @Test
-    @DisplayName("before the disciplines are known, the gym schedule is in the count")
-    void theCountDoesNotGrowAfterTheDisciplines() {
+    @DisplayName("the count is the same seven before and after the disciplines, gym or not")
+    void theCountDoesNotChangeWithTheDisciplines() {
         int before = onboarding.progress(ATHLETE, OnboardingStep.BODY).size();
+        declare(SportType.RUNNING);
+        assertThat(onboarding.progress(ATHLETE, OnboardingStep.HOURS)).hasSize(before);
         declare(SportType.RUNNING, SportType.STRENGTH);
-        assertThat(onboarding.progress(ATHLETE, OnboardingStep.GYM)).hasSize(before);
-        assertThat(before).as("tu, cosa alleni, scheda, quando, peso, note, sincronizza").isEqualTo(7);
+        assertThat(onboarding.progress(ATHLETE, OnboardingStep.HOURS)).hasSize(before);
+        assertThat(before).as("tu, cosa alleni, quando, peso, note, sincronizza, piano").isEqualTo(7);
     }
 
     /**
@@ -383,10 +386,10 @@ class OnboardingTest {
         declare(SportType.RUNNING);
         var progress = onboarding.progress(ATHLETE, OnboardingStep.SPORTS);
 
-        // Six of the seven: no gym schedule for somebody who only runs.
-        assertThat(progress).hasSize(6);
+        // All seven for everybody (31/10): the gym schedules are inside the plan section.
+        assertThat(progress).hasSize(7);
         assertThat(progress.stream().map(dot -> dot.step()))
-                .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE, OnboardingStep.GYM);
+                .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE);
         assertThat(progress.get(0).satisfied()).as("the body figures are in").isTrue();
         assertThat(progress.get(1).current()).as("and the screen they are on is marked").isTrue();
     }
@@ -424,7 +427,7 @@ class OnboardingTest {
                 .as("and the forms are seeded, or a four-field screen writes null over the rest")
                 .contains("@ModelAttribute(\"bodyForm\")")
                 .contains("ProfileForm.from(users.getProfile(currentUser.get().id()))");
-        assertThat(Files.readString(TEMPLATES.resolve("gym.html"), StandardCharsets.UTF_8))
+        assertThat(Files.readString(TEMPLATES.resolve("plan.html"), StandardCharsets.UTF_8))
                 .as("and the schedule is read and created by the ordinary photo endpoint and its editor")
                 .contains("th:action=\"@{/plans/import(ritorno='welcome', giorni=${gymCardDays})}\"");
     }
@@ -499,10 +502,10 @@ class OnboardingTest {
      * path starting with a slash".
      */
     @Test
-    @DisplayName("the way out can only lead to one of four known pages")
+    @DisplayName("the way out can only lead to one of three known pages")
     void theExitIsNotAnOpenRedirect() throws IOException {
         assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
-                .contains("EXITS = List.of(\"/dashboard\", \"/profile\", \"/goals\", \"/piani/nuovo\")")
+                .contains("EXITS = List.of(\"/dashboard\", \"/profile\", \"/goals\")")
                 .contains("EXITS.contains(to) ? to : \"/dashboard\"");
     }
 
@@ -571,22 +574,18 @@ class OnboardingTest {
     }
 
     /**
-     * After the disciplines, the gym schedule for who trains in a gym, then the week for everybody (31/10).
-     *
-     * <p>Until 31/10 the schedule came after the goals; now the goals are the weight alone, and the schedule follows
-     * «Cosa alleni», which is where it is decided whether there is one.
+     * The plan is last, after everything a plan reads (31/10, Luca: «Alla fine metti sezione per creare un piano di
+     * allenamento»): the disciplines lead to the week, and the sync to the plan.
      */
     @Test
-    @DisplayName("the disciplines lead to the week, with only the gym schedule in between")
-    void theWeekFollowsTheDisciplines() {
+    @DisplayName("the disciplines lead to the week, and the plan comes last")
+    void thePlanComesLast() {
         fillTheProfile();
-        declare(SportType.RUNNING);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.HOURS);
-
         declare(SportType.RUNNING, SportType.STRENGTH);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.GYM);
-        when(plans.count(ATHLETE)).thenReturn(1L);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GYM)).isEqualTo(OnboardingStep.HOURS);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.HOURS);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.PLAN);
+        OnboardingStep[] all = OnboardingStep.values();
+        assertThat(all[all.length - 2]).isEqualTo(OnboardingStep.PLAN);
     }
 
     /** And the setup banners keep quiet while the setup itself is on screen. */

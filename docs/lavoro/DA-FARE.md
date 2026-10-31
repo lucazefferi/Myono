@@ -3504,6 +3504,26 @@ Cosa vuol dire farlo bene:
 Interfaccia: mock prima. Da decidere con Davide: le regole d'incastro e i loro pesi. **Se non si fa:** chi fa più sport
 crea un piano per sport, e i piani si evitano solo per giorno: la corsa veloce resta possibile il giorno dopo lo squat.
 
+## 56. Una nota per ogni dolore o infortunio, che si chiude da sola — *chiesto il 31/10, in lista*
+
+Luca, il 31/10, con la cattura della chat: *«Coach deve creare una nota diversa per ogni dolore o infortunio segnalato in
+modo da poterne poi chiudere una singolarmente e non tutti i dolori assieme»*. Nella cattura il ginocchio è passato e la
+spalla no: la proposta di chiudere il ginocchio chiuderebbe una nota che contiene anche la spalla, e il coach stesso dice
+di non confermarla. Così una cosa guarita resta aperta, o una ancora aperta si chiude con lei.
+
+Cosa vuol dire farlo bene:
+
+1. **Una nota per zona**: quando il coach scrive un dolore o un infortunio (le note lette dalla chat, `SelfReportNotes`, e
+   `reportPain`, che ha già zona e lato in elenchi chiusi), una riga per ogni zona e lato, mai due zone nella stessa frase.
+2. **Chiudere una sola**: la proposta di chiusura nomina una nota sola, e «Applica» chiude quella (come `healInjuryId` per
+   gli infortuni, che lo fanno già uno per uno).
+3. **Le note di prima**: una nota che oggi ne contiene due si divide alla prossima lettura, o la si propone divisa
+   all'atleta; da decidere.
+4. **La prova**: due dolori nello stesso messaggio fanno due note; chiuderne uno lascia l'altro.
+
+**Se non si fa:** un dolore guarito resta fra le note finché non guarisce anche l'altro, e il coach continua a dire «niente
+corsa domani» per un ginocchio passato, come nella cattura.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3543,6 +3563,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
 | **§55** | I piani multidisciplinari | fatta: il modulo, l'incastro (`MixedWeeks`), il perché; restano i pesi delle regole e la palestra gambe/busto | Davide: le regole d'incastro e i pesi | fatta il 31/10, regole da rivedere |
+| **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

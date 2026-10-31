@@ -237,6 +237,24 @@ class CoachPromptTest {
                 .doesNotContain("Calls themselves");
     }
 
+    /**
+     * Il livello dichiarato in «Cosa alleni» arriva al coach (31/10): prima il blocco diceva solo la disciplina e il suo
+     * bersaglio, e il passo, i massimali e i tempi chiesti all'iscrizione non li leggeva nessuno.
+     */
+    @Test
+    @DisplayName("the declared level of each discipline reaches the coach, marked as declared")
+    void theDeclaredLevelIsRead() {
+        String context = prompt.athleteContext(profile("Sam", null, null), List.of(
+                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING, null, 3,
+                        new app.hybrx.dto.AthleteDiscipline.Level(6, 220, 255, null, null)),
+                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.CROSSFIT, null, null,
+                        new app.hybrx.dto.AthleteDiscipline.Level(2, null, null, null, null, null, null, null,
+                                app.hybrx.model.SkillLevel.BEGINNER))), null, null);
+        assertThat(context)
+                .contains("RUNNING (3 sessions/week; declared: 6 years, 1 km at 3:40/km, 5 km at 4:15/km)")
+                .contains("CROSSFIT (declared: 2 years, beginner)");
+    }
+
     @Test
     @DisplayName("memories are dated, because context ages - in the shared block, not in this one")
     void includesMemoryDates() {

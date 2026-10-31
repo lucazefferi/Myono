@@ -41,7 +41,7 @@ class TheSchedulePhotosComeBackToTheSetupTest {
         when(server.photoLimit.blocks(GymPages.ATHLETE, PHOTOS)).thenReturn(true);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         assertThat(server.controller.importPlan(PHOTOS, "welcome", 3, redirect, new MockHttpServletRequest(),
-                new MockHttpServletResponse())).isEqualTo("redirect:/welcome/gym?giorni=3#giorni-scheda");
+                new MockHttpServletResponse())).isEqualTo("redirect:/welcome/plan?giorni=3#giorni-scheda");
         assertThat(redirect.getFlashAttributes().get("scanError")).isEqualTo("photo.error.tooMany");
 
         RedirectAttributesModelMap outOfRange = new RedirectAttributesModelMap();
@@ -82,7 +82,7 @@ class TheSchedulePhotosComeBackToTheSetupTest {
         when(server.plans.createStarted(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of(created));
 
         assertThat(server.controller.createStarted(new PlanSaveForm(), new GymBriefForm(), 2,
-                new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/gym?giorni=2#giorni-scheda");
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/plan?giorni=2#giorni-scheda");
         assertThat(server.controller.createStarted(new PlanSaveForm(), new GymBriefForm(), null,
                 new RedirectAttributesModelMap())).isEqualTo("redirect:/plans/" + created);
         assertThat(server.controller.createStarted(new PlanSaveForm(), new GymBriefForm(), 99,

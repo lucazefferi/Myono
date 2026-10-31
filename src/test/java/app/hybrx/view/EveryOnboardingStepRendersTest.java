@@ -83,7 +83,7 @@ class EveryOnboardingStepRendersTest {
             assertThat(main)
                     .as(step.id() + ": la barra in basso non ha niente da fare qui")
                     .doesNotContain("class=\"bottom-bar\"");
-            if (step == OnboardingStep.GYM) {
+            if (step == OnboardingStep.PLAN) {
                 // Stessa lezione della schermata delle discipline: un banco che non semina
                 // l'elenco rende un <select> vuoto ed è verde su un controllo senza scelte
                 // dentro. La prima voce è "decide il coach", che è anche il valore di partenza.
@@ -106,10 +106,14 @@ class EveryOnboardingStepRendersTest {
                         .contains("discipline-level")
                         .as("il titolo che rende il livello una sezione invece di due caselle")
                         .contains("Il tuo livello")
-                        .as("i due passi, che sono due domande diverse")
-                        .contains("3:40")
-                        .contains("4:15")
-                        .contains("110");
+                        .as("i due passi della corsa, che sono due domande diverse")
+                        .containsPattern("<input type=\"text\"[^>]*value=\"3:40\"")
+                        .containsPattern("<input type=\"text\"[^>]*value=\"4:15\"")
+                        .as("i massimali della palestra")
+                        .contains("110")
+                        .as("e per ogni altra disciplina il suo dato (31/10): nuoto, Hyrox, CrossFit, camminata")
+                        .contains("Passo sui 100 m").contains("Miglior tempo mezzo Hyrox").contains("Principiante")
+                        .contains("Km medi a settimana");
             }
 
             Files.writeString(OUT.resolve(step.id() + ".html"),

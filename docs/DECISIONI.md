@@ -418,7 +418,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (6) — Le schede della creazione guidata vanno in calendario con un piano di schede, e il piano dice che i suoi giorni sono di partenza
 - 2026-10-31 (7) — I giorni «no» del piano valgono sempre, e le sedute stanno al centro della settimana con un giorno di riposo fra loro
 - 2026-10-31 (8) — I piani di più discipline: le volte di ognuna, e l'incastro con le regole di carico
-- 2026-10-31 (9) — L'ingresso rifatto: sette passi, la settimana tipo, la scheda per giorni con le foto, il telefono, il primo piano
+- 2026-10-31 (9) — L'ingresso rifatto: sette passi, il livello di ogni disciplina, la settimana tipo, il telefono, il piano e le schede in fondo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39471,51 +39471,61 @@ riposo dove ci sta, i perché), vista rossa con le regole capovolte; `TheProgram
 (il perché in coda), `AMixedPlanIsReadFromTheFormTest` (il mix al servizio, i rifiuti), `ThePlansPagesRenderTest` (il modulo).
 Nel browser a 360: il modulo e un piano di corsa 2, palestra 2, nuoto 1 senza il fine settimana.
 
-## 2026-10-31 (9) — L'ingresso rifatto: sette passi, la settimana tipo, la scheda per giorni con le foto, il telefono, il primo piano
+## 2026-10-31 (9) — L'ingresso rifatto: sette passi, il livello di ogni disciplina, la settimana tipo, il telefono, il piano e le schede in fondo
 
 Luca, sulle catture dell'ingresso di un atleta che fa corsa e palestra: *«capiamo se ci sono passaggi ormai inutili o
-superflui»*; su «Cosa alleni» *«lascia solo selezione delle discipline (mettile tutte) e a che livello (chiediamo già quante
-volte nella creazione dei piani)»*; sulla sincronizzazione *«deve avere la selezione per scegliere di collegare Apple Health
-o Google Health … e non solo caricare i file fit»*; sulla scheda *«il comando per caricare le foto della scheda e vedere cosa
-ha raccolto, eventualmente modificarle utilizzando lo stesso identico editor … Dividilo per giorni»*; poi *«Fai tutte le
-selezioni che hai proposto in tabella. Sistema la numerazione degli step.»*
+superflui»*; sulla sincronizzazione *«deve avere la selezione per scegliere di collegare Apple Health o Google Health … e non
+solo caricare i file fit»*; sulla scheda *«il comando per caricare le foto della scheda e vedere cosa ha raccolto,
+eventualmente modificarle utilizzando lo stesso identico editor … Dividilo per giorni»*; *«Fai tutte le selezioni che hai
+proposto in tabella. Sistema la numerazione degli step.»*; viste le catture, *«Alla fine metti sezione per creare un piano di
+allenamento, upload foto o creazione schede palestra mettila in questa sezione»*; e su «Cosa alleni» *«deve chiedere anche
+passo sul km e sui 5 per corsa, le informazioni più appropriate anche per gli altri sport … il tempo per Hyrox … livello
+principiante intermedio e avanzato per CrossFit … tutti da quanti anni si praticano, km medi a settimana per camminata e
+trekking, trail running come per corsa»*. Alle domande: niente bici e calisthenics per ora, il nuoto con il passo sui 100 m,
+Hyrox con il tempo sull'intero e sul mezzo.
 
 Prima erano nove passi, e alcuni chiedevano cose che l'app chiede di nuovo altrove o non usa più: le misure col metro, la
 foto del profilo («non cambia niente di quello che Hybrx calcola»), «Che atleta sei» e la frequenza massima, sedute e km per
 disciplina (li chiede il piano), dodici scopi di allenamento (anche quelli li chiede il piano). La sincronizzazione diceva
 «Garmin, Apple Health e Google Fit stanno arrivando», e Salute e Health Connect c'erano già. La scheda della palestra era un
-nome e un bottone che portava fuori dall'ingresso. E il conto saliva sotto il dito: «Passo 1 di 7», spuntata la palestra,
-diventava «Passo 4 di 8».
+nome e un bottone che portava fuori dall'ingresso, e un passo solo di chi faceva palestra: il conto saliva sotto il dito,
+«Passo 1 di 7» diventava «Passo 4 di 8». Il livello chiedeva il passo sul km anche al nuoto e alla camminata, niente a Hyrox e
+CrossFit, e il coach non lo leggeva.
 
-Ora, in quest'ordine (`OnboardingStep`):
+Ora, in quest'ordine (`OnboardingStep`), sette passi per tutti:
 - **Tu**: nome, data, peso, altezza, sesso, stile di vita. Niente «Che atleta sei» e frequenza massima: stanno nel profilo.
-- **Cosa alleni**: tutte le discipline, con le icone dell'app, e il livello facoltativo (anni, passo, massimali). Sedute e km
-  viaggiano nascosti come gli obiettivi, così rifare l'ingresso non cancella quelli scritti in «Obiettivi»; dopo un rifiuto
-  tornano come sono arrivati.
-- **La tua scheda palestra** (solo a chi alza pesi): di quanti giorni è (da 1 a 6), e per ogni giorno le foto. Le foto
-  passano da `POST /plans/import` con il ritorno (`ritorno=welcome`, `giorni`), aprono l'editor di «Nuova scheda» con quello
-  che è stato letto, e «Crea scheda» riporta al passo (`TrainingPlanController.WELCOME_RETURN`, il campo `ritornoGiorni`).
-  Un rifiuto torna al passo con la frase. Il ritorno è un numero, e l'indirizzo lo scrive il server. «Scrivila tu, Hybrx»
-  resta.
+- **Cosa alleni**: tutte le discipline con le icone dell'app, e sotto ognuna spuntata il suo livello, facoltativo: gli anni a
+  tutte; corsa e trail il passo sul km secco e sui 5 km; camminata e trekking i km medi a settimana; nuoto il passo sui
+  100 m; palestra i massimali di squat e panca; Hyrox il miglior tempo sull'intero e sul mezzo; CrossFit e OCR principiante,
+  intermedio o avanzato. Quale dato a quale disciplina lo dice `DisciplineChoice` (`isPaceAsked` e compagni), e il server
+  tiene solo quello (`DisciplineChoice.level`); illeggibile vuol dire «non l'ha detto». Le colonne nuove sono di V190
+  (`SkillLevel` per il livello a parole). Le sedute a settimana viaggiano nascoste, come gli obiettivi.
 - **Quando puoi allenarti** (nuovo): i sette giorni con la spunta e le ore, scritti nella settimana tipo degli orari
-  (`WeekAvailabilityService.saveDay`, la settimana da impostare), da cui ogni piano parte. Nessun giorno spuntato è un
-  rifiuto; chi non lo sa ha «Lo inserisco dopo».
-- **Hai un obiettivo di peso?**: solo il peso (perdere, mettere muscolo, un peso da raggiungere) e la casella del testo; gli
-  altri obiettivi viaggiano nascosti.
+  (`WeekAvailabilityService.saveDay`), da cui ogni piano parte. Nessun giorno spuntato è un rifiuto.
+- **Hai un obiettivo di peso?**: solo il peso e la casella del testo; gli altri obiettivi viaggiano nascosti.
 - **Note**: la stessa casella, con due frasi più corte.
 - **Da dove arrivano i tuoi allenamenti?**: Salute di Apple, Health Connect e il file `.FIT`. Le due righe del telefono
-  portano alla carta «Dal telefono» di Sincronizzazioni, che ha il consenso e il ponte con l'app; «Indietro» di lì riporta qui.
-- **Tutto pronto**: il bottone pieno è «Crea il tuo primo piano» (`/piani/nuovo`, una quarta uscita dell'elenco chiuso
-  `EXITS`), «Vai alla home» sotto.
+  portano alla carta «Dal telefono» di Sincronizzazioni, che ha il consenso e il ponte con l'app.
+- **Il tuo allenamento**, l'ultimo, quando un piano trova già scritto tutto quello che legge: «Crea un piano di allenamento»
+  (`/piani/nuovo`) e i piani aperti; a chi ha spuntato la palestra anche le schede, scritte da Hybrx o fotografate un giorno
+  alla volta (di quanti giorni è, da 1 a 6; le foto passano da `POST /plans/import` e aprono l'editor di «Nuova scheda»;
+  «Crea scheda» e un rifiuto tornano qui: `TrainingPlanController.WELCOME_RETURN`, un numero, e l'indirizzo lo scrive il
+  server). Un piano creato con la configurazione ancora aperta torna qui (`PlanBookController.save`). Il passo è fatto con un
+  piano aperto o una scheda.
+- **Tutto pronto**: «Vai alla home».
 
-**La numerazione**: la scheda si conta finché «Cosa alleni» non ha risposto (`OnboardingService.appliesTo`). Chi corre
-soltanto vede il totale scendere di uno dopo le discipline: meno sbagliato di uno che cresce sotto chi fa palestra.
+**La numerazione**: nessun passo è più solo di qualcuno (`OnboardingService.appliesTo` non c'è più; `trainsInAGym` dice solo
+se mostrare le schede), quindi il conto è sette dall'inizio alla fine, per tutti.
 
-**Non fatto, di proposito**: le righe del telefono non si dividono ancora per sistema (Luca: *«per ora si mette sia Apple
-Health che Google Health, poi si dividerà in base all'app»*). Il benvenuto resta, e si può fondere con «Tu» in un secondo
-momento. Misure, foto, tipo di atleta e frequenza massima non spariscono dall'app: si scrivono dal profilo.
+**Il coach legge il livello**: nel contesto dell'atleta ogni disciplina porta quello dichiarato, segnato come tale
+(«RUNNING (3 sessions/week; declared: 6 years, 1 km at 3:40/km, …)», `AthleteDiscipline.Level.describe`).
 
-Prove: `TheSetupAsksTheWeekAndTheDaysTest` (la settimana scritta, i rifiuti, la scheda per giorni),
-`TheSchedulePhotosComeBackToTheSetupTest` (il rifiuto, l'editor e «Crea scheda» che tornano al passo),
-`OnboardingTest.theCountDoesNotGrowAfterTheDisciplines` e `theWeekFollowsTheDisciplines`, `EveryExitOfTheLastScreenClosesTest`;
-ognuna vista rossa togliendo la correzione.
+**Non fatto, di proposito**: bici e calisthenics (Luca: per ora no); le righe del telefono non si dividono ancora per sistema
+(*«poi si dividerà in base all'app»*); il benvenuto resta. I piani non leggono ancora i dati nuovi del livello (passo sui
+100 m, tempi di Hyrox, livello a parole): il generatore usa il passo della corsa come prima. Misure, foto, tipo di atleta e
+frequenza massima si scrivono dal profilo.
+
+Prove: `ALevelBelongsToItsDisciplineTest`, `TheLevelOfEachDisciplineIsKeptIT` (scritto, riletto, tenuto da «Obiettivi»),
+`CoachPromptTest.theDeclaredLevelIsRead`, `TheSetupAsksTheWeekAndTheDaysTest` (la settimana, la sezione del piano, la scheda
+per giorni), `TheSchedulePhotosComeBackToTheSetupTest`, `AMixedPlanIsReadFromTheFormTest.aPlanFromTheSetupGoesBackToIt`,
+`OnboardingTest` (l'ordine, il conto, il passo del piano); ognuna vista rossa togliendo la correzione.

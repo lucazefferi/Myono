@@ -84,6 +84,6 @@ class OnboardingExitTest {
         assertThat(service)
                 .contains("public Optional<OnboardingStep> previousBefore(UUID userId, OnboardingStep current)")
                 .as("indietro non salta un passo perche' e' gia' risposto: e' quello che si vuole rivedere")
-                .contains("if (all[i].asksSomething() && appliesTo(userId, all[i])) {");
+                .contains("if (all[i].asksSomething()) {");
     }
 }

@@ -88,6 +88,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             // Il controllo del mattino (V183): lo scrive MorningCheckRepository con name().
             Map.entry("week_adaptations.state", ids(app.hybrx.model.MorningCheckState.values(), Enum::name)),
             Map.entry("users.lifestyle", ids(Lifestyle.values(), Lifestyle::id)),
+            // Il livello di CrossFit e OCR (V190): lo scrive UserDisciplineRepository con name().
+            Map.entry("user_disciplines.skill_level", ids(app.hybrx.model.SkillLevel.values(), Enum::name)),
             Map.entry("users.athlete_type", ids(AthleteType.values(), AthleteType::id)),
             Map.entry("users.preferred_language", ids(SupportedLanguage.values(), SupportedLanguage::tag)),
             Map.entry("users.preferred_theme", ids(Theme.values(), Theme::id)),

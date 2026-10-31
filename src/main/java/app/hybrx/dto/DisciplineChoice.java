@@ -59,6 +59,18 @@ public class DisciplineChoice {
 
     private String bestBenchKg;
 
+    /** Il passo sui 100 m del nuoto, come si scrive: {@code 1:45} (V190). */
+    private String paceHundredM;
+
+    /** Il miglior tempo su Hyrox intero, come si scrive: {@code 1:25:00} (V190). */
+    private String hyroxFull;
+
+    /** Il miglior tempo su mezzo Hyrox, come si scrive: {@code 0:42:00} o {@code 42:00} (V190). */
+    private String hyroxHalf;
+
+    /** Il livello di CrossFit e OCR, il nome di {@link app.hybrx.model.SkillLevel} o vuoto (V190). */
+    private String skillLevel;
+
     public DisciplineChoice() {
         // Spring instantiates one per indexed field during binding.
     }
@@ -155,18 +167,55 @@ public class DisciplineChoice {
     /**
      * Il livello dichiarato, ripulito e tenuto solo dove vuol dire qualcosa.
      *
-     * <p>Il passo solo a una disciplina che si misura in chilometri, i massimali solo alla forza:
-     * un massimale di panca appeso al nuoto non e' un dato, e' un campo che qualcuno ha compilato
-     * perche' era li'. Tenerli fuori qui - e non in chi legge - e' quello che rende la regola vera
-     * ovunque invece che in chi se la ricorda.
+     * <p>Ogni dato alla disciplina che lo chiede (31/10, «le informazioni più appropriate» per ogni sport): il passo sul km
+     * a corsa e trail, quello sui 100 m al nuoto, i massimali alla forza, i tempi a Hyrox, il livello a parole a CrossFit e
+     * OCR. Un massimale di panca appeso al nuoto non e' un dato, e' un campo che qualcuno ha compilato perche' era li'.
+     * Tenerli fuori qui - e non in chi legge - e' quello che rende la regola vera ovunque invece che in chi se la ricorda.
      */
     private AthleteDiscipline.Level level(SportType type) {
         return new AthleteDiscipline.Level(
                 within(yearsTraining, 80),
-                type.isDistanceBased() ? paceInSeconds(paceOneKm) : null,
-                type.isDistanceBased() ? paceInSeconds(paceFiveKm) : null,
+                runs(type) ? paceInSeconds(paceOneKm) : null,
+                runs(type) ? paceInSeconds(paceFiveKm) : null,
                 type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,
-                type == SportType.STRENGTH ? decimal(bestBenchKg, 400) : null);
+                type == SportType.STRENGTH ? decimal(bestBenchKg, 400) : null,
+                type == SportType.SWIMMING ? secondsBetween(paceHundredM, 40, 600) : null,
+                type == SportType.HYROX ? secondsBetween(hyroxFull, 2700, 14400) : null,
+                type == SportType.HYROX ? secondsBetween(hyroxHalf, 1200, 9000) : null,
+                rated(type) ? app.hybrx.model.SkillLevel.fromForm(skillLevel) : null);
+    }
+
+    /** Corsa e trail: il passo sul km secco e sui cinque. */
+    private static boolean runs(SportType type) {
+        return type == SportType.RUNNING || type == SportType.TRAIL;
+    }
+
+    /** CrossFit e OCR: il livello a parole, perché non c'è un numero che lo misuri. */
+    private static boolean rated(SportType type) {
+        return type == SportType.CROSSFIT || type == SportType.OCR;
+    }
+
+    /**
+     * {@code 1:45}, {@code 42:00} o {@code 1:25:00} in secondi, se fra i due estremi (quelli dei {@code CHECK} di V190), o
+     * null: illeggibile vuol dire «non l'ha detto», come per il passo.
+     */
+    static Integer secondsBetween(String typed, int least, int most) {
+        if (typed == null || typed.isBlank() || !TextLimits.fits(typed, TextLimits.RACE_TIME)) {
+            return null;
+        }
+        java.util.regex.Matcher written = java.util.regex.Pattern
+                .compile("^\\s*(?:(\\d{1,2})[:.])?(\\d{1,2})[:.'](\\d{2})\\s*$").matcher(typed);
+        if (!written.matches()) {
+            return null;
+        }
+        int hours = written.group(1) == null ? 0 : Integer.parseInt(written.group(1));
+        int minutes = Integer.parseInt(written.group(2));
+        int seconds = Integer.parseInt(written.group(3));
+        if (seconds > 59 || (written.group(1) != null && minutes > 59)) {
+            return null;
+        }
+        int total = hours * 3600 + minutes * 60 + seconds;
+        return total >= least && total <= most ? total : null;
     }
 
     /**
@@ -212,6 +261,64 @@ public class DisciplineChoice {
     /** Vero solo per la forza: e' li' che i due massimali vogliono dire qualcosa. */
     public boolean isMaximalsAsked() {
         return SportType.normalize(sport) == SportType.STRENGTH;
+    }
+
+    /** Corsa e trail: i due passi sul km. */
+    public boolean isPaceAsked() {
+        return runs(SportType.normalize(sport));
+    }
+
+    /** Camminata e trekking: i km medi a settimana, come livello (31/10). */
+    public boolean isKmAsked() {
+        SportType type = SportType.normalize(sport);
+        return type == SportType.WALKING || type == SportType.HIKING;
+    }
+
+    /** Il nuoto: il passo sui 100 m. */
+    public boolean isSwimPaceAsked() {
+        return SportType.normalize(sport) == SportType.SWIMMING;
+    }
+
+    /** Hyrox: i tempi sull'intero e sul mezzo. */
+    public boolean isHyroxTimesAsked() {
+        return SportType.normalize(sport) == SportType.HYROX;
+    }
+
+    /** CrossFit e OCR: principiante, intermedio, avanzato. */
+    public boolean isSkillAsked() {
+        return rated(SportType.normalize(sport));
+    }
+
+    public String getPaceHundredM() {
+        return paceHundredM;
+    }
+
+    public void setPaceHundredM(String paceHundredM) {
+        this.paceHundredM = paceHundredM;
+    }
+
+    public String getHyroxFull() {
+        return hyroxFull;
+    }
+
+    public void setHyroxFull(String hyroxFull) {
+        this.hyroxFull = hyroxFull;
+    }
+
+    public String getHyroxHalf() {
+        return hyroxHalf;
+    }
+
+    public void setHyroxHalf(String hyroxHalf) {
+        this.hyroxHalf = hyroxHalf;
+    }
+
+    public String getSkillLevel() {
+        return skillLevel;
+    }
+
+    public void setSkillLevel(String skillLevel) {
+        this.skillLevel = skillLevel;
     }
 
     public Integer getYearsTraining() {

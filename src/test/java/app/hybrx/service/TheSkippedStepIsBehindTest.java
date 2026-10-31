@@ -46,7 +46,8 @@ class TheSkippedStepIsBehindTest {
         when(weeks.week(any(), any())).thenAnswer(ask -> app.hybrx.dto.AvailableWeek.neverSet(ask.getArgument(1)));
         OnboardingService onboarding = new OnboardingService(users, disciplines, goals,
                 mock(TrainingHistoryService.class), mock(TrainingPlanService.class), weeks,
-                AthleteClockForTests.rome(), memory);
+                AthleteClockForTests.rome(), memory,
+                mock(app.hybrx.repository.MacroCycleRepository.class));
         when(users.findById(ATHLETE)).thenReturn(Optional.of(
                 new UserAccount(ATHLETE, "a@example.com", "hash", "Giulia", Instant.now())));
 

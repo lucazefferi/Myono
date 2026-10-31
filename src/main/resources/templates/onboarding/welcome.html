@@ -52,14 +52,13 @@
 
         <div class="step-body">
             <!--/*
-              TRE RIGHE, non nove (T10-D7): i titoli fissi e sempre veri, e sotto i nomi dei passi che questo
-              atleta fara' davvero, dal server (welcomeRows): chi non alza pesi non legge «Scheda», e un
-              server senza modello non promette «Settimana» - la regola di prima, «promising them one here
-              would be a promise the walk does not keep». Il disco del numero da 40, la misura della casa.
+              TRE RIGHE, non sette (T10-D7): i titoli fissi e sempre veri, e sotto i nomi dei passi, dal server
+              (welcomeRows). Dal 31/10 i passi sono gli stessi per tutti: la scheda della palestra sta nella sezione del
+              piano, e solo li' si vede o no. Il disco del numero da 40, la misura della casa.
             */-->
             <div class="card profile-rows onboarding-rows">
                 <ol class="record-list">
-                    <li class="record-tile body-row" th:each="row, i : ${welcomeRows}" th:if="${!row.isEmpty()}">
+                    <li class="record-tile body-row" th:each="row, i : ${welcomeRows}">
                         <span class="record-open">
                             <span class="record-ico onboarding-number" aria-hidden="true" th:text="${i.count}">1</span>
                             <span class="record-head">

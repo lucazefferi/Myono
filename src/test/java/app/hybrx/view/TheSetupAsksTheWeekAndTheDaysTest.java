@@ -82,7 +82,7 @@ class TheSetupAsksTheWeekAndTheDaysTest {
                 new TrainingPlanView(push, "Push", null, List.of(), 0)));
 
         String page = LayoutPages.main(OnboardingPages.render(pages.perform(MockMvcRequestBuilders
-                .get("/welcome/gym").param("giorni", "3").locale(java.util.Locale.ITALIAN))));
+                .get("/welcome/plan").param("giorni", "3").locale(java.util.Locale.ITALIAN))));
 
         assertThat(page).contains("href=\"/plans/" + push + "\"").contains("Giorno 1 · nessun esercizio");
         assertThat(page.split("class=\"magic-fill-form onboarding-gym-day\"", -1).length - 1)
@@ -96,7 +96,30 @@ class TheSetupAsksTheWeekAndTheDaysTest {
     void tooManyDaysAreNotAsked() {
         OnboardingPages pages = new OnboardingPages();
         String page = LayoutPages.main(OnboardingPages.render(pages.perform(MockMvcRequestBuilders
-                .get("/welcome/gym").param("giorni", "40").locale(java.util.Locale.ITALIAN))));
+                .get("/welcome/plan").param("giorni", "40").locale(java.util.Locale.ITALIAN))));
         assertThat(page.split("class=\"magic-fill-form onboarding-gym-day\"", -1).length - 1).isBetween(1, 6);
+    }
+
+    /**
+     * La sezione dell'allenamento, l'ultima (31/10, Luca: «Alla fine metti sezione per creare un piano di allenamento,
+     * upload foto o creazione schede palestra mettila in questa sezione»): il piano per tutti, i piani aperti in elenco, e
+     * le schede della palestra solo a chi la fa.
+     */
+    @Test
+    @DisplayName("la sezione del piano: il piano per tutti, le schede della palestra solo a chi la fa")
+    void thePlanSectionIsForEverybody() {
+        OnboardingPages runner = new OnboardingPages();
+        runner.inTheGym = false;
+        UUID plan = UUID.randomUUID();
+        when(runner.book.openPlans(any(), any())).thenReturn(List.of(new app.hybrx.dto.PlanCard(plan, "Mezza di Roma",
+                List.of(), null, null, null, null, true, false, false, false, 1, 12, List.of())));
+        String page = LayoutPages.main(runner.page(OnboardingStep.PLAN));
+        assertThat(page).contains("Crea un piano di allenamento").contains("href=\"/piani/nuovo\"")
+                .contains("href=\"/piani/" + plan + "\"").contains("Mezza di Roma")
+                .doesNotContain("Le schede della palestra").doesNotContain("onboarding-gym-day");
+
+        String gym = LayoutPages.main(new OnboardingPages().page(OnboardingStep.PLAN));
+        assertThat(gym).contains("Crea un piano di allenamento").contains("Le schede della palestra")
+                .contains("onboarding-gym-day");
     }
 }

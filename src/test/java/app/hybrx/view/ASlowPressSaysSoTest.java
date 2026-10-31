@@ -46,7 +46,7 @@ class ASlowPressSaysSoTest {
      * markup. Una riga nuova qui è il prezzo di una funzione nuova che fa aspettare l'atleta.
      */
     private static final List<String> SLOW = List.of(
-            "/welcome/gym/ai",   // Hybrx scrive la scheda di palestra
+            "/welcome/plan/ai",  // Hybrx scrive la scheda di palestra, nella sezione del piano (31/10)
             "/plans/import",     // legge la foto di una scheda
             "/diet/scan");       // legge la foto di un piano alimentare
 

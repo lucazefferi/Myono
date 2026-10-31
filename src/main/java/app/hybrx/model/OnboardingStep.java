@@ -13,27 +13,29 @@ import java.util.Optional;
  * activities and no explanation — and the banners that patched it are a list of chores, not a welcome.
  *
  * <p>So: seven questions, in the order in which the answers become useful - who they are and what they train, then
- * when they can, then what they want, and then what the week does not need.
+ * when they can, then what they want, then what the week does not need, and last the plan itself.
  *
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
  *       without a birth date or a measured maximum there is no heart-rate zone and therefore no
  *       training load. This one first because everything else reads it. Its four essentials and the
  *       disciplines are the only answers the setup will not walk past;
- *   <li>{@link #SPORTS} — what they train, and at what level. This is the denominator of every percentage the
- *       application prints, so it is required too;
- *   <li>{@link #GYM} — a gym schedule, photographed or typed. Only asked of an athlete who declared a
- *       strength discipline: to everybody else it is a question about equipment they do not use;
+ *   <li>{@link #SPORTS} — what they train, and for the gym the maximals. This is the denominator of every
+ *       percentage the application prints, so it is required too;
  *   <li>{@link #HOURS} — when they can train, day by day: the typical week every plan starts from;
  *   <li>{@link #GOALS} — a weight goal, which is what the food figures read. Written in their own words if they
  *       prefer, and read back as ticks to confirm;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
- *   <li>{@link #SYNC} — where the workouts will come from: the phone's health data, or a file.
+ *   <li>{@link #SYNC} — where the workouts will come from: the phone's health data, or a file;
+ *   <li>{@link #PLAN} — the training itself, last, once everything a plan reads is known: a plan, and for a gym
+ *       athlete the schedules, photographed day by day or written by Hybrx.
  * </ul>
  *
  * <p>Until 09/10 a step {@code PLAN} sat after the schedule - the week the coach proposed, which read
- * every answer above it. It left with the proposed week (L7, decision 13: «si fa tutto tramite piani»): a
- * week now comes from a plan, made on {@code /piani/nuovo}.
+ * every answer above it. It left with the proposed week (L7, decision 13: «si fa tutto tramite piani»). Since
+ * 31/10 {@link #PLAN} is the section where the plan is made, on {@code /piani/nuovo}, and the gym schedules with
+ * it (Luca: «alla fine metti sezione per creare un piano di allenamento, upload foto o creazione schede palestra
+ * mettila in questa sezione»).
  *
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
  *
@@ -52,11 +54,8 @@ public enum OnboardingStep {
     /** Name, birth date, sex, weight, height and lifestyle (the maximum heart rate is in the profile since 31/10). */
     BODY("body", true),
 
-    /** The disciplines, and the level in each if they want to say it. */
+    /** The disciplines, and for the gym the maximals if they know them. */
     SPORTS("sports", true),
-
-    /** A gym schedule to train from. Asked only of athletes who train in a gym. */
-    GYM("gym", false),
 
     /**
      * When they can train, day by day: the typical week of «Stile di vita e orari» (31/10), on which every plan's
@@ -72,6 +71,9 @@ public enum OnboardingStep {
 
     /** The phone's health data (Apple Health, Health Connect), or a file from a watch. */
     SYNC("sync", false),
+
+    /** A training plan, and for a gym athlete the schedules: last, when what a plan reads is known (31/10). */
+    PLAN("plan", false),
 
     /** Finished: what the application can do now, and the way to the dashboard. */
     DONE("done", false);
@@ -105,14 +107,13 @@ public enum OnboardingStep {
     /**
      * Which of the three rows of the welcome screen this step belongs to (taglio 10, mock 40): who they are
      * and what they train - the two required questions are here -, what they want to get to, and the rest.
-     * Zero for the door and the way out. The rows' titles are fixed; the names under them are the steps this
-     * athlete will really be asked, so somebody who does not lift is not promised a schedule.
+     * Zero for the door and the way out. The rows' titles are fixed; the names under them are the steps.
      */
     public int welcomeRow() {
         return switch (this) {
-            case BODY, SPORTS, GYM, HOURS -> 1;
+            case BODY, SPORTS, HOURS -> 1;
             case GOALS -> 2;
-            case NOTES, SYNC -> 3;
+            case NOTES, SYNC, PLAN -> 3;
             case WELCOME, DONE -> 0;
         };
     }

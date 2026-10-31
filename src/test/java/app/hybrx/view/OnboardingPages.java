@@ -64,6 +64,7 @@ public final class OnboardingPages {
     public final GymPlanWriter gym = mock(GymPlanWriter.class);
     public final app.hybrx.service.TrainingPlanService plans = mock(app.hybrx.service.TrainingPlanService.class);
     public final app.hybrx.service.WeekAvailabilityService weeks = mock(app.hybrx.service.WeekAvailabilityService.class);
+    public final app.hybrx.service.PlanBookService book = mock(app.hybrx.service.PlanBookService.class);
     private final MockMvc mvc;
 
     /** Lo stato di ogni passo, come lo dice il servizio: di partenza, tutti senza risposta. */
@@ -71,8 +72,8 @@ public final class OnboardingPages {
 
     /** I passi fatti a metà: gli essenziali ci sono, il resto no (il corpo senza stile di vita). */
     public final java.util.Set<OnboardingStep> essentialsOnly = new java.util.HashSet<>();
-    /** I passi che a questa atleta non si chiedono (chi non alza pesi, un server senza modello). */
-    public final java.util.Set<OnboardingStep> notAsked = new java.util.HashSet<>();
+    /** Se l'atleta ha spuntato la palestra: la sezione del piano mostra allora le schede (31/10). */
+    public boolean inTheGym = true;
 
     public OnboardingPages() {
         this(giulia());
@@ -92,8 +93,7 @@ public final class OnboardingPages {
         when(onboarding.progress(any(), any())).thenAnswer(ask -> progress(ask.getArgument(1)));
         when(onboarding.nextAfter(any(), any())).thenAnswer(ask -> next(ask.getArgument(1)));
         when(onboarding.previousBefore(any(), any())).thenReturn(Optional.empty());
-        when(onboarding.appliesTo(any(), any())).thenAnswer(ask ->
-                !notAsked.contains((OnboardingStep) ask.getArgument(1)));
+        when(onboarding.trainsInAGym(any())).thenAnswer(ask -> inTheGym);
         when(onboarding.isSatisfied(any(), any())).thenAnswer(ask ->
                 satisfied.getOrDefault((OnboardingStep) ask.getArgument(1), false));
         when(reader.isAvailable()).thenReturn(true);
@@ -103,7 +103,7 @@ public final class OnboardingPages {
         when(athlete.profile()).thenReturn(Optional.of(profile));
         OnboardingController controller = new OnboardingController(onboarding, users, current,
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader, plans, gym, selfReports,
-                weeks, AthleteClockForTests.rome(), validator(), new app.hybrx.service.WeightGuardrail());
+                weeks, AthleteClockForTests.rome(), book, validator(), new app.hybrx.service.WeightGuardrail());
 
         FormattingConversionService conversions = new org.springframework.format.support.DefaultFormattingConversionService();
         // Il convertitore di LocaleConfig, lo stesso di ogni modulo dell'applicazione.
@@ -136,7 +136,7 @@ public final class OnboardingPages {
     private List<OnboardingService.StepState> progress(OnboardingStep current) {
         List<OnboardingService.StepState> all = new ArrayList<>();
         for (OnboardingStep step : OnboardingStep.values()) {
-            if (step.asksSomething() && !notAsked.contains(step)) {
+            if (step.asksSomething()) {
                 boolean done = satisfied.getOrDefault(step, false);
                 // La regola di «saltato» è quella del servizio, chiesta e non ricopiata (verifica delle prove, O6).
                 all.add(OnboardingService.StepState.on(step, current, done, done || essentialsOnly.contains(step)));

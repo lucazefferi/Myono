@@ -39,23 +39,35 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
      * e' un atleta con un massimale di zero.
      *
      * @param yearsTraining da quanti anni si allena in questa disciplina
-     * @param paceOneKm     il passo sul chilometro secco, in secondi. E' quello che chiunque corra
+     * @param paceOneKm     il passo sul chilometro secco, in secondi: corsa e trail. E' quello che chiunque corra
      *     sa piu' o meno dire, quindi e' la domanda principale
      * @param paceFiveKm    il passo sui cinque chilometri, in secondi. Lo sa chi l'ha misurato:
      *     facoltativo dichiarato, e la distanza fra i due dice se e' veloce o resistente
      * @param bestSquatKg   massimale di squat, solo per la forza
      * @param bestBenchKg   massimale di panca piana, solo per la forza
+     * @param paceHundredM  il passo sui 100 m, in secondi: il nuoto (V190, 31/10)
+     * @param hyroxFull     il miglior tempo su Hyrox intero, in secondi (V190)
+     * @param hyroxHalf     il miglior tempo su mezzo Hyrox, in secondi (V190)
+     * @param skill         il livello di CrossFit e OCR, che non hanno un numero che lo misuri (V190)
      */
     public record Level(Integer yearsTraining, Integer paceOneKm, Integer paceFiveKm,
-            BigDecimal bestSquatKg, BigDecimal bestBenchKg) {
+            BigDecimal bestSquatKg, BigDecimal bestBenchKg, Integer paceHundredM, Integer hyroxFull,
+            Integer hyroxHalf, app.hybrx.model.SkillLevel skill) {
 
         /** Chi non ha risposto. Non e' zero: e' che non lo sappiamo. */
         public static final Level NOTHING_DECLARED = new Level(null, null, null, null, null);
 
+        /** Il livello di corsa e palestra, la forma di prima di V190: niente nuoto, Hyrox o livello a parole. */
+        public Level(Integer yearsTraining, Integer paceOneKm, Integer paceFiveKm, BigDecimal bestSquatKg,
+                BigDecimal bestBenchKg) {
+            this(yearsTraining, paceOneKm, paceFiveKm, bestSquatKg, bestBenchKg, null, null, null, null);
+        }
+
         /** Vero quando c'e' almeno una risposta da cui si possa stimare qualcosa. */
         public boolean saysAnything() {
             return yearsTraining != null || paceOneKm != null || paceFiveKm != null
-                    || bestSquatKg != null || bestBenchKg != null;
+                    || bestSquatKg != null || bestBenchKg != null || paceHundredM != null
+                    || hyroxFull != null || hyroxHalf != null || skill != null;
         }
 
         /**
@@ -68,6 +80,48 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
         public static String asWritten(Integer seconds) {
             return seconds == null ? null
                     : seconds / 60 + ":" + String.format("%02d", seconds % 60);
+        }
+
+        /** Un tempo di gara come lo si scrive, {@code 1:25:00}, o null. */
+        public static String timeAsWritten(Integer seconds) {
+            return seconds == null ? null
+                    : seconds / 3600 + ":" + String.format("%02d:%02d", seconds % 3600 / 60, seconds % 60);
+        }
+
+        /**
+         * Il livello in una riga per il coach, in inglese come il resto del contesto, o null se non ha detto niente
+         * (31/10): le unità scritte per esteso, perché un numero nudo in un prompt il modello lo legge per un'altra cosa.
+         */
+        public String describe() {
+            java.util.List<String> said = new java.util.ArrayList<>();
+            if (yearsTraining != null) {
+                said.add(yearsTraining + " years");
+            }
+            if (paceOneKm != null) {
+                said.add("1 km at " + asWritten(paceOneKm) + "/km");
+            }
+            if (paceFiveKm != null) {
+                said.add("5 km at " + asWritten(paceFiveKm) + "/km");
+            }
+            if (paceHundredM != null) {
+                said.add(asWritten(paceHundredM) + "/100 m swimming");
+            }
+            if (bestSquatKg != null) {
+                said.add("squat 1RM " + bestSquatKg.stripTrailingZeros().toPlainString() + " kg");
+            }
+            if (bestBenchKg != null) {
+                said.add("bench 1RM " + bestBenchKg.stripTrailingZeros().toPlainString() + " kg");
+            }
+            if (hyroxFull != null) {
+                said.add("HYROX best " + timeAsWritten(hyroxFull));
+            }
+            if (hyroxHalf != null) {
+                said.add("half HYROX best " + timeAsWritten(hyroxHalf));
+            }
+            if (skill != null) {
+                said.add(skill.name().toLowerCase(java.util.Locale.ROOT));
+            }
+            return said.isEmpty() ? null : String.join(", ", said);
         }
 
         public String oneKmAsWritten() {

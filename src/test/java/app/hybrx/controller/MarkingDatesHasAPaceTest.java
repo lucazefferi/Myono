@@ -78,7 +78,8 @@ class MarkingDatesHasAPaceTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         RateLimiter limiter = new RateLimiter();
         PlanBookController plans = new PlanBookController(book, mock(ProgrammeService.class), events,
-                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), limiter, PER_HOUR);
+                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), limiter, PER_HOUR,
+                mock(app.hybrx.service.OnboardingService.class));
 
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {

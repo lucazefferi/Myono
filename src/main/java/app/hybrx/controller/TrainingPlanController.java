@@ -125,9 +125,9 @@ public class TrainingPlanController {
     private static final String PHOTO_REFUSED = "redirect:/plans/new?strada=foto#foto";
 
     /**
-     * I giorni della scheda chiesti dalla configurazione, quando le foto arrivano da lì (31/10, il passo «La tua scheda
-     * palestra» diviso per giorni): nel flash fino all'editor, e da lì nel modulo che crea la scheda, così che «Crea
-     * scheda» riporti a quel passo e non alla pagina della scheda.
+     * I giorni della scheda chiesti dalla configurazione, quando le foto arrivano da lì (31/10, la sezione «Il tuo
+     * allenamento», la scheda divisa per giorni): nel flash fino all'editor, e da lì nel modulo che crea la scheda, così che «Crea
+     * scheda» riporti a quella sezione e non alla pagina della scheda.
      */
     static final String WELCOME_RETURN = "welcomeReturn";
 
@@ -653,7 +653,7 @@ public class TrainingPlanController {
         return plans.createStarted(userId, form)
                 .map(id -> {
                     if (welcome != null) {
-                        return "redirect:/welcome/gym?giorni=" + welcome + "#giorni-scheda";
+                        return "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
                     }
                     GymBrief brief = gym.isGymCalendar()
                             ? gym.read(times -> builder.chooseDays(userId, times)).brief() : null;
@@ -1068,7 +1068,7 @@ public class TrainingPlanController {
      * della scheda, con la frase sopra ai giorni, e una lettura riuscita porta il ritorno fino all'editor.
      */
     private String imported(List<MultipartFile> photos, Integer welcome, RedirectAttributes redirect) {
-        String refusedTo = welcome == null ? PHOTO_REFUSED : "redirect:/welcome/gym?giorni=" + welcome + "#giorni-scheda";
+        String refusedTo = welcome == null ? PHOTO_REFUSED : "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
         UUID userId = currentUser.get().id();
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");

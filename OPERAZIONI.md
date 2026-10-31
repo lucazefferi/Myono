@@ -1197,6 +1197,15 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**V190: il livello di ogni disciplina** (31/10, DECISIONI 2026-10-31 (9)). Aggiunge a `user_disciplines` quattro colonne
+nullabili e senza default, con i loro `CHECK`: `pace_100m_s`, `hyrox_full_s`, `hyrox_half_s`, `skill_level`. Istantanea,
+le righe di prima restano null («non l'ha detto»). Niente da fare su Railway. Quanti l'hanno detto, in sola lettura:
+`SELECT count(*) FILTER (WHERE pace_100m_s IS NOT NULL), count(*) FILTER (WHERE hyrox_full_s IS NOT NULL OR hyrox_half_s IS
+NOT NULL), count(*) FILTER (WHERE skill_level IS NOT NULL) FROM user_disciplines;`.
+
+**Annullare**: un'immagine di prima non legge le colonne, e un salvataggio delle discipline fatto con lei le svuota (cancella
+e riscrive le righe senza di loro): i dati nuovi del livello si perdono, il resto no.
+
 **V189: i piani di più discipline** (31/10, DECISIONI 2026-10-31 (8)). Aggiunge a `macro_cycles` la colonna
 `discipline_mix VARCHAR(160)`, nullabile e senza default: istantanea. Null per ogni piano di una disciplina, cioè tutti quelli
 di prima. Niente da fare su Railway. Quanti piani di più discipline, in sola lettura:

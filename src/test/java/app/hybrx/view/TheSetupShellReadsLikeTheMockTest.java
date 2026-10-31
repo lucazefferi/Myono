@@ -38,12 +38,12 @@ class TheSetupShellReadsLikeTheMockTest {
         assertThat(count(pages.page(OnboardingStep.SPORTS))).isEqualTo("Passo 2 di 7");
         assertThat(count(pages.page(OnboardingStep.DONE))).isEqualTo("Fatto");
 
-        // Il passo segue le domande che si fanno: senza scheda sono sei (dal 31/10: misure e foto sono uscite).
-        OnboardingPages fewer = new OnboardingPages();
-        fewer.notAsked.add(OnboardingStep.GYM);
-        assertThat(count(fewer.page(OnboardingStep.WELCOME))).isEqualTo("Qualche domanda");
-        assertThat(count(fewer.page(OnboardingStep.SPORTS))).isEqualTo("Passo 2 di 6");
-        assertThat(fewer.page(OnboardingStep.WELCOME)).doesNotContain("Passo 0");
+        // Lo stesso conto per chi non fa palestra (31/10): le schede stanno nella sezione del piano, non in un passo.
+        OnboardingPages runner = new OnboardingPages();
+        runner.inTheGym = false;
+        assertThat(count(runner.page(OnboardingStep.SPORTS))).isEqualTo("Passo 2 di 7");
+        assertThat(count(runner.page(OnboardingStep.PLAN))).isEqualTo("Passo 7 di 7");
+        assertThat(runner.page(OnboardingStep.WELCOME)).doesNotContain("Passo 0");
     }
 
     @Test
@@ -55,9 +55,9 @@ class TheSetupShellReadsLikeTheMockTest {
         String bars = page.substring(page.indexOf("<ol class=\"dash-progress\""), page.indexOf("</ol>",
                 page.indexOf("<ol class=\"dash-progress\"")));
 
-        assertThat(bars).contains("aria-label=\"Passo 4 di 7\"");
+        assertThat(bars).contains("aria-label=\"Passo 3 di 7\"");
         assertThat(bar(bars, "Tu")).contains("is-done").contains("Tu, fatta");
-        assertThat(bar(bars, "Scheda")).contains("is-skipped").contains("Scheda, lasciata per dopo");
+        assertThat(bar(bars, "Allenamento")).contains("is-skipped").contains("Allenamento, lasciata per dopo");
         assertThat(bar(bars, "Quando")).contains("is-current").contains("aria-current=\"step\"")
                 .contains("Quando, questa");
         assertThat(bar(bars, "Obiettivi")).doesNotContain("is-").contains("Obiettivi, da fare");

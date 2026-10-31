@@ -71,7 +71,8 @@ class TheLastScreenSaysWhatIsMissingTest {
         when(memory.listAll(any())).thenReturn(List.of());
         return new OnboardingService(users, disciplines, goals,
                 mock(TrainingHistoryService.class), mock(TrainingPlanService.class), weeks(),
-                AthleteClockForTests.rome(), memory);
+                AthleteClockForTests.rome(), memory,
+                mock(app.hybrx.repository.MacroCycleRepository.class));
     }
 
     private static WeekAvailabilityService weeks() {

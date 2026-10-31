@@ -1,41 +1,65 @@
 <!DOCTYPE html>
 <!--
-  Question five, and only for an athlete who said they train in a gym.
+  L'ultima domanda, la sezione dell'allenamento (31/10, Luca: «Alla fine metti sezione per creare un piano di
+  allenamento, upload foto o creazione schede palestra mettila in questa sezione»).
 
-  A running plan is a distance and a pace, and Hybrx can propose one from the weekly target alone. A gym
-  session is exercises, sets, reps and loads, and no amount of context invents somebody's schedule: it is
-  either photographed off the sheet they already train from, or typed in. Which is why this step exists at
-  all - without a schedule, "gym" in a plan is a word with no session behind it, and the tracker has nothing
-  to tick.
+  Ultima di proposito: un piano legge tutto quello che c'e' prima - discipline, giorni e ore, peso, note - e qui lo
+  trova gia' scritto. Due parti.
 
-  Two ways in, one form. Naming the schedule and pressing the button creates it and opens the builder,
-  where the camera and the by-hand rows both live - so this screen deliberately does not have its own
-  copy of either. It posts to the ordinary POST /plans, the same endpoint the schedules page uses.
+  IL PIANO, per tutti: i piani aperti, se ce ne sono, e «Crea un piano di allenamento», che apre «Nuovo piano». Il piano
+  creato mentre la configurazione e' aperta torna qui (PlanBookController.save), non alla pagina del piano.
 
-  That does take the athlete out of the walk, and the screen says so rather than pretending otherwise:
-  the way back is the setup link in the menu, and the step will already be answered when they return.
+  LE SCHEDE DELLA PALESTRA, solo a chi ha spuntato la palestra: una sessione in palestra sono esercizi, serie e carichi,
+  e nessun contesto inventa la scheda di qualcuno. O la scrive Hybrx, o si fotografa quella che si usa gia', un giorno
+  alla volta. Fino al 31/10 era un passo suo, dopo le discipline, e solo a chi faceva palestra: il conto dei passi
+  cambiava sotto il dito.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{onboarding.gym.title}">Your gym schedule</title>
+    <title th:text="#{onboarding.plan.title}">Your training</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading" th:text="#{onboarding.gym.heading}">Your gym schedule</h1>
+        <h1 class="page-title step-heading" th:text="#{onboarding.plan.heading}">Your training</h1>
 
-        <p class="muted step-heading" th:text="#{onboarding.gym.intro}">
-            Photograph the sheet you already train from, or type it in. Hybrx cannot invent your
-            schedule.
+        <p class="muted step-heading" th:text="#{onboarding.plan.intro}">
+            A plan from everything you have told me, and your gym schedules.
         </p>
         <div class="step-body">
 
-            <!--/* Already has one. Said plainly, with the way to another: an athlete who trains two
-                 splits will want a second, and one who does not can walk on. */-->
-            <p class="muted" th:if="${stepDone}" th:text="#{onboarding.gym.already}">
-                You already have a schedule. You can add another or carry on.
-            </p>
+            <section class="onboarding-plan-part" id="piano">
+                <h2 class="page-section-h" th:text="#{onboarding.plan.planTitle}">Training plan</h2>
+                <div class="alert alert-success" role="status" data-arrive-here th:if="${successKey}"
+                     th:text="#{${successKey}}">Plan created.</div>
+                <ul class="record-list" th:if="${!openPlans.isEmpty()}">
+                    <li class="record-tile" th:each="open : ${openPlans}">
+                        <a class="record-open" th:href="@{'/piani/' + ${open.id()}}">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                            <span class="record-what">
+                                <span class="record-name" th:text="${open.title()}">Marathon</span>
+                            </span>
+                            <span class="record-state" th:text="#{onboarding.gym.edit}">Edit</span>
+                        </a>
+                    </li>
+                </ul>
+                <ul class="onboarding-routes">
+                    <li>
+                        <a class="onboarding-route" th:href="@{/piani/nuovo}">
+                            <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                            <span class="onboarding-route-text">
+                                <span class="onboarding-route-name" th:text="#{onboarding.plan.create}">Create a training plan</span>
+                                <span class="muted" th:text="#{onboarding.plan.createWhy}">From your disciplines, days and hours.</span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="onboarding-plan-part" th:if="${gymAsked}">
+            <h2 class="page-section-h" th:text="#{onboarding.gym.heading}">Your gym schedules</h2>
+            <p class="muted" th:text="#{onboarding.gym.intro}">Photograph the sheet, or have Hybrx write it.</p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
                 Not right now.
@@ -67,7 +91,7 @@
               della lettura di una foto di scheda e del piano alimentare, le altre due attese lunghe
               di questa applicazione.
             */-->
-            <form th:if="${gymWriteAvailable}" method="post" th:action="@{/welcome/gym/ai}"
+            <form th:if="${gymWriteAvailable}" method="post" th:action="@{/welcome/plan/ai}"
                   class="onboarding-gym-ai" data-waiting="gym-write-wait">
 
                 <!--/*
@@ -148,7 +172,7 @@
                 <p class="onboarding-gym-ask" th:text="#{onboarding.gym.daysAsk}">How many days is your schedule?</p>
                 <div class="onboarding-gym-count">
                     <a class="programme-pill" th:each="n : ${#numbers.sequence(1, gymMostCards)}"
-                       th:href="@{/welcome/gym(giorni=${n})} + '#giorni-scheda'"
+                       th:href="@{/welcome/plan(giorni=${n})} + '#giorni-scheda'"
                        th:classappend="${n == gymCardDays} ? 'is-on'" th:text="${n}">3</a>
                 </div>
                 <div class="alert alert-error" role="alert" data-arrive-here th:if="${scanError}"
@@ -187,7 +211,15 @@
                 </form>
                 <p class="muted" th:text="#{onboarding.gym.dayHint}">Each day opens the editor of «New schedule».</p>
             </section>
-            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, true)}"></div>
+            </section>
+
+            <!--/* Avanti e saltare sono lo stesso gesto, come sulla sincronizzazione: il piano e le schede si salvano
+                 dalle loro pagine, e qui non resta niente da mandare. */-->
+            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}" data-send-once>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, false)}"></div>
         </div>
     </div>
 </main>

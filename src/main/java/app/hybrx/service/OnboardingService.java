@@ -14,6 +14,7 @@ import app.hybrx.model.MemorySource;
 import app.hybrx.model.OnboardingStep;
 import app.hybrx.model.SportType;
 import app.hybrx.model.UserAccount;
+import app.hybrx.repository.MacroCycleRepository;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 import app.hybrx.repository.UserGoalRepository;
@@ -38,17 +39,17 @@ import app.hybrx.repository.UserGoalRepository;
  *
  * <ul>
  *   <li><b>a satisfied question is skipped</b>, never shown empty — the reason the step is derived;
- *   <li><b>a question that does not apply is not asked.</b> The gym schedule is a question about
- *       equipment an athlete who runs does not use: it is left out of the walk and out of the progress
- *       indicator, so nobody counts eight dots and answers seven;
+ *   <li><b>every athlete is asked the same questions</b> (since 31/10): the gym schedule, which only a gym athlete
+ *       was asked, is now part of the plan section at the end, where it shows only to whom it concerns - so the
+ *       count «Passo N di 7» never changes under the athlete;
  *   <li><b>two questions are required</b> — the body figures and the disciplines — and the setup will
  *       not jump past them, nor close before they are answered (DECISIONI 30/08, «Dalla configurazione non
  *       si esce più a metà»): every estimate reads the first, and every plan the second.
  * </ul>
  *
  * <p>Every optional step has «Lo inserisco dopo» on it, which moves on and leaves the setup running; what
- * skipping costs is said on the last screen, in the terms it costs: without a target there are no
- * percentages, without the three circumferences there is a BMI but no body-fat estimate.
+ * skipping costs is said on the last screen, in the terms it costs: without a plan the home has no
+ * session to propose, without a workout the dashboard is empty.
  */
 @Service
 public class OnboardingService {
@@ -62,6 +63,8 @@ public class OnboardingService {
     private final WeekAvailabilityService weeks;
     private final AthleteClock clock;
     private final MemoryService memory;
+    /** I piani aperti: il passo «Il tuo allenamento» (31/10) è fatto con un piano o una scheda. */
+    private final MacroCycleRepository macroCycles;
 
     /**
      * Its collaborators, and every one of them answers exactly one question: "has this already been
@@ -70,7 +73,7 @@ public class OnboardingService {
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
             WeekAvailabilityService weeks, AthleteClock clock,
-            MemoryService memory) {
+            MemoryService memory, MacroCycleRepository macroCycles) {
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
@@ -79,6 +82,7 @@ public class OnboardingService {
         this.weeks = weeks;
         this.clock = clock;
         this.memory = memory;
+        this.macroCycles = macroCycles;
     }
 
     /**
@@ -98,11 +102,10 @@ public class OnboardingService {
      * The first step that still has something to ask, or {@link OnboardingStep#DONE}.
      *
      * <p>Called with the step the athlete has just finished, so the answer is always <em>forwards</em>:
-     * a weight typed into step BODY leaves that step complete and the next unanswered one is SHAPE.
+     * a weight typed into step BODY leaves that step complete and the next unanswered one is SPORTS.
      * Passing WELCOME asks "where should this athlete start", which is the same question.
      *
-     * <p>Steps already satisfied are skipped rather than shown empty, and steps that do not apply to
-     * this athlete are skipped whether they are satisfied or not.
+     * <p>Steps already satisfied are skipped rather than shown empty.
      */
     @Transactional(readOnly = true)
     public OnboardingStep nextAfter(UUID userId, OnboardingStep current) {
@@ -111,7 +114,7 @@ public class OnboardingService {
             if (all[i] == OnboardingStep.DONE) {
                 return all[i];
             }
-            if (appliesTo(userId, all[i]) && !isSatisfied(userId, all[i])) {
+            if (!isSatisfied(userId, all[i])) {
                 return all[i];
             }
         }
@@ -127,9 +130,7 @@ public class OnboardingService {
      * nel profilo.
      *
      * <p>Lo specchio di {@link #nextAfter}, con una differenza sola e voluta: indietro non si salta un
-     * passo perche' e' gia' risposto - e' proprio quello che si vuole rivedere - si salta soltanto
-     * quello che a questo atleta non viene chiesto affatto. Chi non dichiara la palestra non deve
-     * ritrovarsi le schede tornando indietro, come non le ha viste andando avanti.
+     * passo perche' e' gia' risposto - e' proprio quello che si vuole rivedere.
      *
      * <p>Vuoto sul primo passo che fa una domanda: li' indietro c'e' solo il benvenuto, che non chiede
      * niente e non e' un posto dove tornare.
@@ -138,7 +139,7 @@ public class OnboardingService {
     public Optional<OnboardingStep> previousBefore(UUID userId, OnboardingStep current) {
         OnboardingStep[] all = OnboardingStep.values();
         for (int i = current.ordinal() - 1; i >= 0; i--) {
-            if (all[i].asksSomething() && appliesTo(userId, all[i])) {
+            if (all[i].asksSomething()) {
                 return Optional.of(all[i]);
             }
         }
@@ -161,7 +162,9 @@ public class OnboardingService {
             case BODY -> !AthleteProfile.from(require(userId)).isIncomplete();
             case SPORTS -> !disciplines.findFor(userId).isEmpty();
             case GOALS -> !goals.findFor(userId).isEmpty();
-            case GYM -> plans.count(userId) > 0;
+            // A plan in the book, or a schedule: either is training the setup has seen made.
+            case PLAN -> plans.count(userId) > 0
+                    || macroCycles.countByUserIdAndStatus(userId, app.hybrx.model.CycleStatus.ACTIVE) > 0;
             case HOURS -> weeks.week(userId, WeekAvailabilityService.weekToSet(clock.today(userId))).isSet();
             // Answered when something the athlete said is on file: since 03/10 what is typed here is
             // read for durable facts rather than stored as it is (no hand-written notes), so the row
@@ -181,27 +184,14 @@ public class OnboardingService {
     }
 
     /**
-     * Whether this athlete is asked this question at all.
-     *
-     * <p>One is conditional, the gym schedule: only for an athlete who declared a strength discipline, or who
-     * has not said yet. Somebody who ticked running and nothing else has no schedule to photograph. (Until 09/10 the coach's
-     * week was the second, offered only where a model was configured; the step left with the proposed
-     * week, L7.)
+     * Whether this athlete declared the gym: the plan section then shows the schedules, photographed day by day or
+     * written by Hybrx. Somebody who ticked running and nothing else has no schedule to photograph.
      */
     @Transactional(readOnly = true)
-    public boolean appliesTo(UUID userId, OnboardingStep step) {
-        return switch (step) {
-            case GYM -> {
-                // Before «Cosa alleni» is answered the schedule counts (31/10): left out, «Passo 1 di 7» became
-                // «Passo 3 di 8» the moment the gym was ticked. A count that may drop by one for a runner is the
-                // smaller lie than one that grows under somebody who trains in the gym.
-                var declared = disciplines.findFor(userId);
-                yield declared.isEmpty() || declared.stream()
-                        .map(AthleteDiscipline::sport)
-                        .anyMatch(sport -> sport == SportType.STRENGTH);
-            }
-            default -> true;
-        };
+    public boolean trainsInAGym(UUID userId) {
+        return disciplines.findFor(userId).stream()
+                .map(AthleteDiscipline::sport)
+                .anyMatch(sport -> sport == SportType.STRENGTH);
     }
 
     /**
@@ -279,7 +269,6 @@ public class OnboardingService {
     public List<StepState> progress(UUID userId, OnboardingStep current) {
         return java.util.Arrays.stream(OnboardingStep.values())
                 .filter(OnboardingStep::asksSomething)
-                .filter(step -> appliesTo(userId, step))
                 .map(step -> {
                     boolean satisfied = isSatisfied(userId, step);
                     boolean essentials = satisfied || (step.required() && requiredAnswerPresent(userId, step));

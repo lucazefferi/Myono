@@ -33,7 +33,8 @@ public class UserDisciplineRepository {
     public List<AthleteDiscipline> findFor(UUID userId) {
         return jdbc.query("""
                 SELECT discipline, weekly_km, weekly_sessions,
-                       years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg
+                       years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg,
+                       pace_100m_s, hyrox_full_s, hyrox_half_s, skill_level
                 FROM user_disciplines
                 WHERE user_id = ?
                 """, this::map, userId).stream()
@@ -84,12 +85,14 @@ public class UserDisciplineRepository {
             jdbc.update("""
                     INSERT INTO user_disciplines
                         (user_id, discipline, weekly_km, weekly_sessions,
-                         years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg,
+                         pace_100m_s, hyrox_full_s, hyrox_half_s, skill_level)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, userId, discipline.sport().id(),
                     discipline.weeklyKm(), discipline.weeklySessions(),
                     level.yearsTraining(), level.paceOneKm(), level.paceFiveKm(),
-                    level.bestSquatKg(), level.bestBenchKg());
+                    level.bestSquatKg(), level.bestBenchKg(), level.paceHundredM(), level.hyroxFull(),
+                    level.hyroxHalf(), level.skill() == null ? null : level.skill().name());
         }
     }
 
@@ -183,7 +186,7 @@ public class UserDisciplineRepository {
      *
      * <p><b>Il livello invece viene dalla disciplina di adesso</b>, con un {@code LEFT JOIN}: è
      * dell'atleta, non della settimana. Mancava (S-037): il mapper, condiviso con {@link #findFor},
-     * legge anche le cinque colonne del livello, e questa query non le selezionava. Appena un atleta
+     * legge anche le colonne del livello, e questa query non le selezionava. Appena un atleta
      * cambiava i bersagli a metà settimana, ogni lettura della settimana falliva e la home rispondeva
      * 500 fino al lunedì. {@code SharedMappersReadWhatTheQuerySelectsTest} lo rifiuta per ogni mapper
      * condiviso.
@@ -192,7 +195,8 @@ public class UserDisciplineRepository {
         List<AthleteDiscipline> frozen = jdbc.query("""
                 SELECT wt.discipline, wt.weekly_km, wt.weekly_sessions,
                        ud.years_training, ud.pace_1k_s_km, ud.pace_5k_s_km,
-                       ud.best_squat_kg, ud.best_bench_kg
+                       ud.best_squat_kg, ud.best_bench_kg,
+                       ud.pace_100m_s, ud.hyrox_full_s, ud.hyrox_half_s, ud.skill_level
                 FROM week_targets wt
                 LEFT JOIN user_disciplines ud
                        ON ud.user_id = wt.user_id AND ud.discipline = wt.discipline
@@ -214,6 +218,10 @@ public class UserDisciplineRepository {
                         rs.getObject("pace_1k_s_km", Integer.class),
                         rs.getObject("pace_5k_s_km", Integer.class),
                         rs.getBigDecimal("best_squat_kg"),
-                        rs.getBigDecimal("best_bench_kg")));
+                        rs.getBigDecimal("best_bench_kg"),
+                        rs.getObject("pace_100m_s", Integer.class),
+                        rs.getObject("hyrox_full_s", Integer.class),
+                        rs.getObject("hyrox_half_s", Integer.class),
+                        app.hybrx.model.SkillLevel.fromForm(rs.getString("skill_level"))));
     }
 }

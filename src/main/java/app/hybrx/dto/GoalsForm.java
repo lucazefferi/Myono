@@ -69,6 +69,10 @@ public class GoalsForm {
                 row.setPaceFiveKm(stored.level().fiveKmAsWritten());
                 row.setBestSquatKg(text(stored.level().bestSquatKg()));
                 row.setBestBenchKg(text(stored.level().bestBenchKg()));
+                row.setPaceHundredM(AthleteDiscipline.Level.asWritten(stored.level().paceHundredM()));
+                row.setHyroxFull(AthleteDiscipline.Level.timeAsWritten(stored.level().hyroxFull()));
+                row.setHyroxHalf(AthleteDiscipline.Level.timeAsWritten(stored.level().hyroxHalf()));
+                row.setSkillLevel(stored.level().skill() == null ? null : stored.level().skill().name());
             }
             form.disciplines.add(row);
         }
