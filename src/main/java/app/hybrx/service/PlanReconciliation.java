@@ -166,7 +166,12 @@ final class PlanReconciliation {
 
     /** Se è una seduta chiave: quella che apre «Il piano non torna» quando salta. La gara non salta mai. */
     static boolean isKey(Session session) {
-        return session.kind() == SessionKind.LONG_RUN || session.kind() == SessionKind.QUALITY;
+        return isKey(session.kind());
+    }
+
+    /** Se una seduta di questo tipo è chiave: il lungo e le ripetute. Una regola sola, anche per la carta in home. */
+    static boolean isKey(SessionKind kind) {
+        return kind == SessionKind.LONG_RUN || kind == SessionKind.QUALITY;
     }
 
     /**

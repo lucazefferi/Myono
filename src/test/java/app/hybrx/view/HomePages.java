@@ -106,7 +106,7 @@ final class HomePages {
                 comments, weights, users, plans, workouts,
                 currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
-                mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class));
+                mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class));
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

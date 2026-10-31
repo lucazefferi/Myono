@@ -78,6 +78,10 @@ public class LifestyleController {
         model.addAttribute("momentChoices", List.of(app.hybrx.model.DayMoment.values()));
         // Il piano messo nei giorni degli orari, finché la settimana non è confermata: confermata, l'atleta ha già scelto.
         model.addAttribute("adapted", week.isConfirmed() ? null : adaptedWeeks.of(userId, monday, locale).orElse(null));
+        // «Sistema la settimana» (31/10, F4): questa settimana o la prossima, le due che «Riorganizza» sa calcolare, passano dal
+        // passo 2 (/settimana) invece che dall'anteprima qui sotto. Il numero è quello di WeekRequestController.mondayFor.
+        model.addAttribute("setupWeek", monday.equals(thisMonday) ? Integer.valueOf(0)
+                : monday.equals(thisMonday.plusWeeks(1)) ? Integer.valueOf(1) : null);
         return "user/lifestyle";
     }
 

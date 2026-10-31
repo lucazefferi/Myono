@@ -47,7 +47,14 @@ class TheLifestylePageRendersTest {
     }
 
     static String render(AvailableWeek week, String openDay, String errorKey, AdaptedWeek adapted) throws Exception {
+        return render(week, openDay, errorKey, adapted, null);
+    }
+
+    /** Con {@code setupWeek}: questa settimana (0) o la prossima (1) passano da «Sistema la settimana». */
+    static String render(AvailableWeek week, String openDay, String errorKey, AdaptedWeek adapted, Integer setupWeek)
+            throws Exception {
         Map<String, Object> model = new HashMap<>();
+        model.put("setupWeek", setupWeek);
         model.put("adapted", adapted);
         model.put("week", week);
         model.put("weekIsNext", true);
@@ -78,7 +85,7 @@ class TheLifestylePageRendersTest {
         return page.substring(from, page.indexOf("</form>", from));
     }
 
-    private static AvailableWeek copied() {
+    static AvailableWeek copied() {
         return new AvailableWeek(MONDAY, days(), AvailableWeek.State.COPIED, MONDAY.minusWeeks(1));
     }
 
@@ -166,7 +173,7 @@ class TheLifestylePageRendersTest {
     }
 
     /** Le ripetute di martedì spostate a lunedì, la palestra di mercoledì dove è: il piano sopra, la settimana sotto. */
-    private static AdaptedWeek movedToMonday() {
+    static AdaptedWeek movedToMonday() {
         AdaptedWeek.Item quality = new AdaptedWeek.Item(SportType.RUNNING, new java.math.BigDecimal("8"), 50, "c0", false, false);
         AdaptedWeek.Item gym = new AdaptedWeek.Item(SportType.STRENGTH, null, 60, null, false, false);
         List<AdaptedWeek.Day> plan = new java.util.ArrayList<>();

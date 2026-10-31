@@ -2083,6 +2083,11 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.297] (2026-10-31)** **«Sistema la settimana»**: il piano è lo scheletro, e ogni settimana si smista sulla
+> disponibilità vera. La carta in home (domenica e lunedì) dice quante sedute del piano e quante chiave, e porta agli orari
+> (passo 1: i giorni, il tempo, «Qualcosa da dire?»); «Mostra la settimana» apre il passo 2 con le due file con le frecce di
+> «Riorganizza» e un sì solo, «Conferma la settimana», che sposta le sedute e conferma gli orari. «Riorganizza la settimana»
+> resta per gli imprevisti a metà settimana (`docs/DECISIONI.md`, 2026-10-31 (3)).
 > **[v4.296] (2026-10-26)** **«Attività programmate»: la settimana non si richiude**, la frase su come spostare è nel «?»
 > accanto al titolo, e sotto i giorni ci sono «+ Programma una seduta», «Come organizzi» e «Storico»; la carta delle righe
 > sotto la settimana non c'è più (`docs/DECISIONI.md`, 2026-10-26 (14)).

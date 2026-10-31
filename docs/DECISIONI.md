@@ -412,6 +412,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (12) — Gli orari a un tocco: i giorni con la spunta, le ore intere, sei momenti con «Indifferente», nessun foglio
 - 2026-10-30 (13) — «Organizza»: le regole della settimana in una pagina, e le regole di Davide su gare, gambe e attività uguali
 - 2026-10-31 (1) — Il cassetto: «Riorganizza la settimana» in «Organizza», niente grassetto, Home e Analisi allineate
+- 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39260,3 +39261,38 @@ loro disegno (le regole `.story-font-*` e le loro `@font-face`).
 **Un errore preso prima del commit**: lo script che portava i pesi a 400 aveva toccato anche le `@font-face` (il file del 600
 dichiarato come 400) e il carattere «pulito» della cartolina; rimessi com'erano, e la prova salta le une e l'altro come
 `TwoWeightsPerFontTest`. Prove spostate: `TheTwoFoodActionsAreOneSizeTest`, `TheSessionPanelIsTheSheetTest` (la nota a 400).
+
+## 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
+
+Luca, alla spiegazione di F2 (DA-FARE §49): *«L'idea è che il piano crei lo scheletro a lungo termine e ogni settimana l'utente
+in base ai suoi impegni e disponibilità (che non può sapere con settimane di anticipo) faccia smistare gli allenamenti nel modo
+più efficace possibile»*. Ai mock di F4: *«C'è già la schermata con le frecce che mostra come viene smistata la settimana,
+riutilizza quella»*, *«Va bene»*, e *«riorganizza la settimana lascialo in quanto serve per le variazioni impreviste durante
+la settimana»*.
+
+Prima, per la stessa settimana, c'erano tre strade con tre conferme: gli orari («Conferma e riformula la settimana»),
+l'anteprima sotto gli orari («Va bene così» / «Tieni il piano com'era») e «Riorganizza la settimana» (una frase e «Applica»).
+
+Ora **un rituale in due passi**:
+- **La carta in home** (la domenica per la settimana dopo, il lunedì per questa, finché non è confermata) dice, quando la
+  settimana ha sedute di un piano, quante sono e quante chiave, e porta agli orari: «Sistema la settimana». Senza un piano
+  resta la carta degli orari, perché non c'è niente da smistare.
+- **Passo 1, gli orari** di questa settimana o della prossima: i giorni e il tempo, e sotto «Qualcosa da dire?» con «Mostra
+  la settimana». Prende il posto dell'anteprima sotto gli orari per quelle due settimane; le settimane più avanti la tengono.
+- **Passo 2, `/settimana`**: lo stesso disegno di «Riorganizza», le due file con le frecce e i perché
+  (`fragments/replan-preview`, ora un frammento solo per le due pagine), e **un sì solo**, «Conferma la settimana», che sposta
+  le sedute e conferma la settimana degli orari. «Indietro» torna agli orari.
+
+Il calcolo è quello di «Riorganizza» (`WeekRequestController`, `AdaptedWeekService.ofRequest`/`applyRequest`) con
+`da=settimana`: **senza parole niente modello**, la settimana è quella degli orari; con le parole, una lettura sola, come
+«Riorganizza». Una settimana che va già bene si conferma e basta (`nulla=1`). «Riorganizza la settimana» resta in Attività
+programmate per gli imprevisti a metà settimana. La regola delle sedute chiave è una sola (`PlanReconciliation.isKey(kind)`),
+usata anche dal conto della carta.
+
+**Non fatto, di proposito**: F2 ridotto (lo scheletro su giorni di partenza presi dalla settimana tipo) resta in lista; e i
+giorni «no» del piano (`unavailable_days`) restano finché F2 non li toglie. **Una frase da rivedere**: con nessuna parola e
+niente da spostare il passo 2 dice «Con quello che mi hai detto la settimana va già bene», la frase di «Riorganizza».
+
+Prove: `TheWeekIsSortedOutPagesTest` (la carta, il passo 1, il passo 2) e in `TheWeekRequestComesBackToTheSheetTest` «Mostra la
+settimana» e «Conferma la settimana», viste rosse togliendo il passo 1 e la conferma degli orari. Nel browser a 390, con un piano
+di prova: passo 1, passo 2 con le due file, «Conferma la settimana» al calendario e la settimana confermata.

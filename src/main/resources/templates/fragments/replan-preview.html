@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--/*
+  L'anteprima di una settimana ripianificata e il modulo che la applica: le due file con le frecce (adapted-week :: rows), «Il
+  piano non torna» quando una seduta chiave salta, e l'elenco letto rimandato in campi nascosti, che il server ricontrolla.
+
+  Due pagine, un markup solo (31/10, F4 di DA-FARE §49): il foglio «Riorganizza la settimana» in Attività programmate, per gli
+  imprevisti durante la settimana, e il passo 2 di «Sistema la settimana» (training/week-setup.html), il rituale della
+  domenica. Luca, ai mock di F4: «C'è già la schermata con le frecce che mostra come viene smistata la settimana, riutilizza
+  quella». from dice da quale delle due si applica, e lì si torna; i comandi li mette chi include.
+
+  Fuori da ogni <main>: un frammento con parametri dentro al main che una pagina consegna al layout tronca la pagina.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="preview(anteprima, chiesto, testo, next, from)">
+    <section class="card adapt-card replan-preview" data-adapt>
+        <p class="eyebrow" th:text="#{replan.preview}">Preview</p>
+        <p class="adapt-summary" th:unless="${anteprima.possible()}" th:text="#{replan.notPossible}">No week
+            keeps your rules with that.</p>
+        <th:block th:if="${anteprima.possible()}">
+            <th:block th:replace="~{fragments/adapted-week :: rows(${anteprima.week()}, 'replan.same')}"></th:block>
+            <p class="adapt-summary replan-kept" th:if="${chiesto != null and chiesto.keepsTheHandMoved()}"
+               th:text="#{replan.handKept}">The sessions you moved by hand stay where they are.</p>
+            <th:block th:if="${anteprima.week().conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${anteprima.week().conflict()}, 'ripianifica-applica')}"></div></th:block>
+        </th:block>
+    </section>
+    <!--/* L'elenco letto, come la pagina lo rimanda: date, sedute, minuti, la settimana. Il server lo ricontrolla. */-->
+    <form id="ripianifica-applica" th:action="@{/planned/ripianifica/applica}" method="post" data-send-once>
+        <input type="hidden" name="visto" th:value="${anteprima.week().fingerprint()}">
+        <input type="hidden" name="settimana" value="1" th:if="${next}">
+        <input type="hidden" name="da" value="settimana" th:if="${from == 'settimana'}">
+        <input type="hidden" name="amano" value="lascia" th:if="${chiesto.keepsTheHandMoved()}">
+        <input type="hidden" name="testo" th:value="${testo}">
+        <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
+        <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"
+               th:value="${mossa.key} + ':' + ${mossa.value}">
+        <input type="hidden" name="minuti" th:each="giorno : ${chiesto.minutes().entrySet()}"
+               th:value="${giorno.key} + ':' + ${giorno.value}">
+    </form>
+</th:block>
+</body>
+</html>

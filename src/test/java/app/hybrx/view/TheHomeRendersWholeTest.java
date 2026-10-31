@@ -149,7 +149,7 @@ class TheHomeRendersWholeTest {
                 mock(TrainingPlanService.class), workouts,
                 currentUser, athlete, waiting, events, mock(MacroCycleService.class),
                 mock(HeavyLegs.class), mock(app.hybrx.service.PainFollowUp.class),
-                mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class));
+                mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class));
     }
 
     @Test

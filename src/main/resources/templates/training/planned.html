@@ -925,30 +925,7 @@
                 </form>
 
                 <th:block th:if="${anteprima != null}">
-                    <section class="card adapt-card replan-preview" data-adapt>
-                        <p class="eyebrow" th:text="#{replan.preview}">Preview</p>
-                        <p class="adapt-summary" th:unless="${anteprima.possible()}" th:text="#{replan.notPossible}">No week
-                            keeps your rules with that.</p>
-                        <th:block th:if="${anteprima.possible()}">
-                            <th:block th:replace="~{fragments/adapted-week :: rows(${anteprima.week()}, 'replan.same')}"></th:block>
-                            <p class="adapt-summary replan-kept" th:if="${replanRequest != null and replanRequest.keepsTheHandMoved()}"
-                               th:text="#{replan.handKept}">The sessions you moved by hand stay where they are.</p>
-                            <th:block th:if="${anteprima.week().conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${anteprima.week().conflict()}, 'ripianifica-applica')}"></div></th:block>
-                        </th:block>
-                    </section>
-                    <!--/* L'elenco letto, come la pagina lo rimanda: date, sedute, minuti, la settimana. Il server lo ricontrolla. */-->
-                    <form id="ripianifica-applica" th:action="@{/planned/ripianifica/applica}" method="post" data-send-once
-                          th:with="chiesto=${replanRequest}">
-                        <input type="hidden" name="visto" th:value="${anteprima.week().fingerprint()}">
-                        <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
-                        <input type="hidden" name="amano" value="lascia" th:if="${chiesto.keepsTheHandMoved()}">
-                        <input type="hidden" name="testo" th:value="${replanText}">
-                        <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
-                        <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"
-                               th:value="${mossa.key} + ':' + ${mossa.value}">
-                        <input type="hidden" name="minuti" th:each="giorno : ${chiesto.minutes().entrySet()}"
-                               th:value="${giorno.key} + ':' + ${giorno.value}">
-                    </form>
+                    <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true}, 'agenda')}"></th:block>
                 </th:block>
             </div>
 

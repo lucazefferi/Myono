@@ -17953,6 +17953,19 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .card.adapt-card .is-c1 { --arc: var(--accent-2); }
 .card.adapt-card .is-c2 { --arc: color-mix(in oklab, var(--accent-2) 72%, black); }
 .card.adapt-card .is-c3 { --arc: color-mix(in oklab, var(--accent-2) 52%, black); }
+/* «Sistema la settimana» (31/10, F4 di DA-FARE §49): il passo detto in alto, la frase sotto gli orari, e i comandi del passo 2
+   in una riga, «Indietro» stretto quanto la sua parola e il sì che prende il resto (come i fogli a passi). */
+.setup-step { margin: 0 0 8px; font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--accent-text); }
+.setup-say textarea { width: 100%; box-sizing: border-box; }
+.setup-home-count { margin: 8px 0 0; color: var(--ink); font-size: 17px; line-height: 1.4; }
+.setup-say .btn.setup-show { width: 100%; margin: 16px 0 0; }
+.week-setup .replan-preview { margin-top: 0; }
+.setup-foot { display: flex; gap: 8px; margin: 16px 0 0; }
+.setup-foot > .btn { margin: 0; }
+.setup-foot > .setup-back { flex: 0 0 auto; width: auto; }
+.setup-foot > .btn-primary { flex: 1 1 auto; min-width: 0; }
+
 .adapt-card .adapt-row-name { margin: 8px 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
 .adapt-card .adapt-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .adapt-card .adapt-mini { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center;

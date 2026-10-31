@@ -55,6 +55,29 @@ public class AdaptedWeekService {
     }
 
     /**
+     * Quante sedute di un piano ha la settimana del lunedì {@code monday}, e quante sono chiave (il lungo, le ripetute: {@link
+     * PlanReconciliation#isKey(app.hybrx.model.SessionKind)}): la carta «Sistema la settimana» in home (31/10, F4 di DA-FARE §49) lo dice prima di chiedere
+     * gli orari. Letta solo la domenica e il lunedì, quando la carta c'è.
+     */
+    @Transactional(readOnly = true)
+    public PlannedWeek plannedOf(UUID userId, LocalDate monday) {
+        LocalDate sunday = monday.plusDays(6);
+        List<app.hybrx.model.PlannedSession> ofThePlan = rearrangement.forTheWeek(userId, monday).rows().stream()
+                .filter(row -> row.getMacroCycleId() != null && !row.getPlannedOn().isBefore(monday)
+                        && !row.getPlannedOn().isAfter(sunday))
+                .toList();
+        int key = (int) ofThePlan.stream().filter(row -> PlanReconciliation.isKey(row.getSessionKind())).count();
+        return new PlannedWeek(ofThePlan.size(), key);
+    }
+
+    /** Le sedute di un piano in una settimana, e quante sono chiave. */
+    public record PlannedWeek(int sessions, int key) {
+        public boolean any() {
+            return sessions > 0;
+        }
+    }
+
+    /**
      * Il piano della settimana del lunedì {@code monday} e la stessa adattata, o vuoto quando non c'è niente da adattare: gli
      * orari mai impostati (nessun limite: «adattata ai tuoi orari» sarebbe falso), o nessuna seduta di un piano.
      */

@@ -3344,7 +3344,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   imparate in una pagina; il foglio di `/planned` e la voce in Account se ne vanno. Aspetta le quattro scelte di Luca: spostare
   o collegare; quali regole si scelgono («due uguali di fila: mai / si può», «sedute al giorno: 1 / 2»); «Quanto ti muovi» dal
   profilo; quali abitudini capite. *Se non si fa:* le regole restano in tre posti e nessuno sa dove cambiarle.
-- **F4 - La settimana in un foglio solo, il cuore dell'idea: prima di tutto** (31/10). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
+- ~~**F4 - La settimana in un foglio solo.**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (3): «Sistema la settimana», la carta in home, gli orari con «Qualcosa da dire?», il passo 2 con le frecce di «Riorganizza» e un sì solo). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
   toccabili, le parole e l'anteprima: una conferma sola invece di «Conferma e riformula» e «Va bene così».
 - **F5 - Una carta «Hybrx propone» in home**: mattino, dolore, gambe pesanti, seduta saltata, una riga ciascuna con «Applica» /
   «Lascia com'è»; le domande (check-up, «Come va?») a parte. Due verbi in tutta l'app: «Applica» e «Lascia com'è».
@@ -3357,7 +3357,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
   chiede, sopra «In programma».
 
-**L'ordine proposto**: F1 + M1 e F3 fatte; **F4** (mock prima, 31/10), poi F2 ridotto, F5 + F6, M2, M3, M5, M6.
+**L'ordine proposto**: F1 + M1, F3 e F4 fatte; poi F2 ridotto, F5 + F6, M2, M3, M5, M6.
 
 **Se non si fa.** La stessa richiesta continua a dare risposte diverse secondo dove la si scrive, il volume saltato si perde in
 silenzio, e le regole e le conferme restano sparse: l'adattività c'è, ma non si capisce chi decide cosa.

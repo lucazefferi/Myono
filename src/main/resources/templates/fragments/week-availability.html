@@ -10,7 +10,19 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 <th:block th:fragment="homeCard">
-<section class="card availability avail-home" th:if="${weekToSet != null}"
+<!--/* «Sistema la settimana» (31/10, F4 di DA-FARE §49; mock approvato da Luca): con le sedute di un piano la carta dice
+     quante sono e quante chiave, e porta al passo 1, gli orari di quella settimana con «Qualcosa da dire?». Senza un piano
+     resta la carta degli orari qui sotto: non c'è niente da smistare. */-->
+<section class="card avail-home setup-home"
+         th:if="${weekToSet != null and weekToSetPlan != null and weekToSetPlan.any()}"
+         th:with="monday=${weekToSet.monday()}">
+    <p class="eyebrow" th:text="${weekToSetIsNext} ? #{availability.home.eyebrow.SUNDAY} : #{availability.home.eyebrow.MONDAY}">Sunday · next week</p>
+    <p class="setup-home-count" th:text="#{setup.home.count(${weekToSetPlan.sessions()}, ${weekToSetPlan.key()})}">5 sessions planned, 2 key.</p>
+    <p class="avail-sub" th:text="#{setup.home.lead}">Tell me when you can.</p>
+    <a class="btn btn-primary avail-confirm" th:href="@{/orari(settimana=${monday})}" th:text="#{setup.title}">Sort out the week</a>
+</section>
+<section class="card availability avail-home"
+         th:if="${weekToSet != null and (weekToSetPlan == null or !weekToSetPlan.any())}"
          th:with="monday=${weekToSet.monday()}">
     <p class="eyebrow" th:text="${weekToSetIsNext} ? #{availability.home.eyebrow.SUNDAY} : #{availability.home.eyebrow.MONDAY}">Sunday · next week</p>
     <h2 class="avail-home-h" th:text="#{availability.home.heading}">What will your week look like?</h2>

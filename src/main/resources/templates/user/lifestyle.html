@@ -171,7 +171,22 @@
       Senza script i giorni sono ancore ai perche', che si leggono tutti. Le punte delle frecce stanno sulla colonna per
       classe (data-col), non con uno stile in linea: la Content-Security-Policy lo scarterebbe.
     */-->
-    <section class="card adapt-card" th:if="${adapted != null}" data-adapt>
+    <!--/* «Sistema la settimana», passo 1 (31/10, F4 di DA-FARE §49): per questa settimana e la prossima, con un piano, al posto
+         dell'anteprima qui sotto c'è «Qualcosa da dire?» e «Mostra la settimana», che porta al passo 2 (/settimana) con le due
+         file con le frecce e un sì solo. Senza parole niente si legge col modello: la settimana è quella degli orari. Le
+         settimane più avanti tengono l'anteprima qui, come prima. */-->
+    <section class="card setup-say" th:if="${adapted != null and setupWeek != null}">
+        <p class="setup-step" th:text="#{setup.step1}">Step 1 of 2 · When you can</p>
+        <form th:action="@{/settimana/mostra}" method="post" data-send-once>
+            <input type="hidden" name="settimana" value="1" th:if="${setupWeek == 1}">
+            <label for="setup-parole" th:text="#{setup.say}">Anything to add?</label>
+            <textarea id="setup-parole" name="testo" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_REQUEST}"
+                      th:attr="placeholder=#{setup.placeholder}"></textarea>
+            <button type="submit" class="btn btn-primary setup-show" th:text="#{setup.show}">Show the week</button>
+        </form>
+    </section>
+
+    <section class="card adapt-card" th:if="${adapted != null and setupWeek == null}" data-adapt>
         <p class="eyebrow" th:text="#{adapted.eyebrow}">The plan, fitted to your hours</p>
 
         <th:block th:replace="~{fragments/adapted-week :: rows(${adapted}, 'adapted.same')}"></th:block>

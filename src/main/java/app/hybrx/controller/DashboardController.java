@@ -113,6 +113,9 @@ public class DashboardController {
     /** La settimana da impostare, che la carta della home chiede la domenica e il lunedì (29/10). */
     private final app.hybrx.service.WeekAvailabilityService weekAvailability;
 
+    /** Le sedute del piano della settimana da sistemare, che la carta conta (31/10, F4). */
+    private final app.hybrx.service.AdaptedWeekService adaptedWeeks;
+
     public DashboardController(
             DashboardService dashboard,
             MemoryService memory,
@@ -138,8 +141,10 @@ public class DashboardController {
             app.hybrx.service.HeavyLegs heavyLegs,
             app.hybrx.service.PainFollowUp painFollowUp,
             app.hybrx.service.SchedulePlanService schedulePlans,
-            app.hybrx.service.WeekAvailabilityService weekAvailability) {
+            app.hybrx.service.WeekAvailabilityService weekAvailability,
+            app.hybrx.service.AdaptedWeekService adaptedWeeks) {
         this.weekAvailability = weekAvailability;
+        this.adaptedWeeks = adaptedWeeks;
         this.schedulePlans = schedulePlans;
         this.dashboard = dashboard;
         this.memory = memory;
@@ -223,6 +228,8 @@ public class DashboardController {
         weekAvailability.toAskOnTheHome(user.id(), dayOfTheCard).ifPresent(toSet -> {
             model.addAttribute("weekToSet", toSet);
             model.addAttribute("weekToSetIsNext", toSet.monday().isAfter(dayOfTheCard));
+            // «Sistema la settimana» (31/10, F4): quante sedute del piano e quante chiave, prima di chiedere gli orari.
+            model.addAttribute("weekToSetPlan", adaptedWeeks.plannedOf(user.id(), toSet.monday()));
         });
         trace.mark("summary");
         // A selected local weekday produces one top-level reminder until the weight row itself was

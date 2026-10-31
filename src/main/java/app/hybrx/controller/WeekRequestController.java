@@ -12,6 +12,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -21,6 +23,7 @@ import app.hybrx.dto.TextLimits;
 import app.hybrx.dto.WeekRequest;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AdaptedWeekService;
+import app.hybrx.service.WeekAvailabilityService;
 import app.hybrx.service.WeekRearrangementService;
 import app.hybrx.service.WeekRequestReader;
 
@@ -33,6 +36,14 @@ import app.hybrx.service.WeekRequestReader;
  * con le frecce; «Applica» rimanda lo stesso elenco nei campi nascosti, e il server ricalcola tutto da lì - senza il modello,
  * e solo se l'anteprima è ancora quella vista. Un elenco nei campi lo scrive il mittente, e per questo ogni data si ricontrolla
  * dentro la settimana e ogni seduta si legge con l'atleta nella query: al più ripianifica la sua settimana in un altro modo.
+ *
+ * <p><b>E il passo 2 di «Sistema la settimana»</b> (31/10, F4 di DA-FARE §49). Luca: <i>«L'idea è che il piano crei lo scheletro
+ * a lungo termine e ogni settimana l'utente in base ai suoi impegni e disponibilità [...] faccia smistare gli allenamenti nel
+ * modo più efficace possibile»</i>, e ai mock: <i>«C'è già la schermata con le frecce [...] riutilizza quella»</i>,
+ * <i>«riorganizza la settimana lascialo in quanto serve per le variazioni impreviste durante la settimana»</i>. Il passo 1 sono
+ * gli orari della settimana con «Qualcosa da dire?»; «Mostra la settimana» legge le parole come qui (o nessuna) e porta alla
+ * pagina {@code /settimana}, con la stessa anteprima e lo stesso «Applica» ({@code da=settimana}), che alla fine conferma anche
+ * la settimana degli orari: un sì solo, dove prima erano «Conferma e riformula» e «Va bene così».
  */
 @Controller
 public class WeekRequestController {
@@ -42,15 +53,24 @@ public class WeekRequestController {
     private final AdaptedWeekService adaptedWeeks;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
+    private final WeekAvailabilityService weeks;
 
     public WeekRequestController(WeekRequestReader reader, WeekRearrangementService rearrangement,
-            AdaptedWeekService adaptedWeeks, CurrentUserProvider currentUser, CurrentAthlete athlete) {
+            AdaptedWeekService adaptedWeeks, CurrentUserProvider currentUser, CurrentAthlete athlete,
+            WeekAvailabilityService weeks) {
         this.reader = reader;
         this.rearrangement = rearrangement;
         this.adaptedWeeks = adaptedWeeks;
         this.currentUser = currentUser;
         this.athlete = athlete;
+        this.weeks = weeks;
     }
+
+    /** Il valore di {@code da} che dice «da Sistema la settimana»: i ritorni vanno a {@code /settimana}, non al foglio. */
+    static final String FROM_THE_SETUP = "settimana";
+
+    /** Nessuna richiesta: la settimana com'è negli orari, senza parole da leggere. */
+    static final WeekRequest NOTHING_ASKED = new WeekRequest(Set.of(), Map.of(), Map.of(), null);
 
     /** Il lunedì della settimana di oggi. */
     static LocalDate mondayOf(LocalDate today) {
@@ -82,7 +102,12 @@ public class WeekRequestController {
             redirect.addFlashAttribute("replanError", "replan.error.long");
             return back(settimana);
         }
-        LocalDate monday = mondayFor(now.today(), settimana);
+        readInto(userId, now, mondayFor(now.today(), settimana), words, redirect);
+        return back(settimana);
+    }
+
+    /** Le parole lette una volta, in flash: l'elenco chiuso, o la chiave di cosa non va. */
+    private void readInto(UUID userId, AthleteNow now, LocalDate monday, String words, RedirectAttributes redirect) {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
         WeekRequestReader.Read read = reader.read(userId, now.today(), week.firstDay(), monday,
                 WeekRequestReader.slotsOf(week), words);
@@ -91,7 +116,51 @@ public class WeekRequestController {
         } else {
             redirect.addFlashAttribute("replanRequest", read.request());
         }
-        return back(settimana);
+    }
+
+    /**
+     * «Mostra la settimana», il passo 1 di «Sistema la settimana» (F4): le parole di «Qualcosa da dire?», lette come in
+     * «Riorganizza»; senza parole niente da leggere, e niente chiamata al modello - la settimana è quella degli orari. Si va al
+     * passo 2, con la richiesta in flash.
+     */
+    @PostMapping("/settimana/mostra")
+    public String show(@RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
+            RedirectAttributes redirect) {
+        AthleteNow now = athlete.now();
+        String words = testo == null ? "" : testo.strip();
+        redirect.addFlashAttribute("replanText", words.length() > TextLimits.WEEK_REQUEST
+                ? words.substring(0, TextLimits.WEEK_REQUEST) : words);
+        if (words.length() > TextLimits.WEEK_REQUEST) {
+            redirect.addFlashAttribute("replanError", "replan.error.long");
+        } else if (words.isEmpty()) {
+            redirect.addFlashAttribute("replanRequest", NOTHING_ASKED);
+        } else {
+            readInto(currentUser.get().id(), now, mondayFor(now.today(), settimana), words, redirect);
+        }
+        return toTheSetup(settimana);
+    }
+
+    /**
+     * Il passo 2 di «Sistema la settimana»: la settimana degli orari con quello che l'atleta ha detto, nelle due file con le
+     * frecce, e «Conferma la settimana». Si calcola a ogni apertura dalla richiesta in flash, o da nessuna (ricaricando, o
+     * arrivando senza il passo 1): il modello non si richiama.
+     */
+    @GetMapping("/settimana")
+    public String setup(@RequestParam(required = false) Integer settimana, Model model, Locale locale) {
+        UUID userId = currentUser.get().id();
+        LocalDate monday = mondayFor(athlete.now().today(), settimana);
+        WeekRequest request = model.getAttribute("replanRequest") instanceof WeekRequest asked ? asked : NOTHING_ASKED;
+        model.addAttribute("replanRequest", request);
+        model.addAttribute("setupMonday", monday);
+        model.addAttribute("setupNext", isNext(settimana));
+        if (!model.containsAttribute("replanError")) {
+            model.addAttribute("anteprima", adaptedWeeks.ofRequest(userId, monday, request, locale).orElse(null));
+        }
+        return "training/week-setup";
+    }
+
+    private static String toTheSetup(Integer settimana) {
+        return isNext(settimana) ? "redirect:/settimana?settimana=1" : "redirect:/settimana";
     }
 
     /**
@@ -108,9 +177,18 @@ public class WeekRequestController {
             @RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
             @RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
+            @RequestParam(required = false) String da, @RequestParam(required = false) String nulla,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
-        LocalDate monday = mondayFor(athlete.now().today(), settimana);
+        LocalDate today = athlete.now().today();
+        LocalDate monday = mondayFor(today, settimana);
+        boolean fromTheSetup = FROM_THE_SETUP.equals(da);
+        if (fromTheSetup && "1".equals(nulla)) {
+            // La settimana degli orari va già bene: niente da spostare, si conferma e basta.
+            weeks.confirm(userId, today, monday);
+            redirect.addFlashAttribute("successKey", "setup.done");
+            return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
+        }
         Boolean moveThem = "sposta".equals(risposta) ? Boolean.TRUE
                 : "lascia".equals(risposta) || "lascia".equals(amano) ? Boolean.FALSE : null;
         WeekRequest request = requestOf(monday, cannot, sposta, minuti).answering(moveThem);
@@ -119,9 +197,10 @@ public class WeekRequestController {
             // Niente si scrive: l'anteprima di prima le spostava, e quella nuova si guarda prima di applicarla.
             redirect.addFlashAttribute("replanRequest", request);
             redirect.addFlashAttribute("replanText", words);
-            return back(settimana);
+            return fromTheSetup ? toTheSetup(settimana) : back(settimana);
         }
-        String problem = request.asksAnything()
+        // Da «Sistema la settimana» anche senza parole: la settimana degli orari ha i suoi passi.
+        String problem = request.asksAnything() || fromTheSetup
                 ? adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale)
                 : "replan.error.changed";
         if (problem != null) {
@@ -134,9 +213,13 @@ public class WeekRequestController {
             }
             redirect.addFlashAttribute("replanRequest", request);
             redirect.addFlashAttribute("replanText", words);
-            return back(settimana);
+            return fromTheSetup ? toTheSetup(settimana) : back(settimana);
         }
-        redirect.addFlashAttribute("successKey", "replan.done");
+        if (fromTheSetup) {
+            // Un sì solo: le sedute sistemate, e la settimana degli orari confermata - la carta della domenica se ne va.
+            weeks.confirm(userId, today, monday);
+        }
+        redirect.addFlashAttribute("successKey", fromTheSetup ? "setup.done" : "replan.done");
         return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
     }
 
