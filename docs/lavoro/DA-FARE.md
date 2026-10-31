@@ -3533,6 +3533,50 @@ previsto, i recuperi, i tempi dei test. Oggi il coach ne legge i blocchi, non co
 e il coach legge una riga. **Se non si fa:** sulle ripetute il coach sa cosa c'era in programma ma non se l'atleta ci sta
 dentro.
 
+## 58. I riquadri della home leggono la scheda del giorno, come la chat — *seguito del 31/10, in lista*
+
+Dal 31/10 la chat ha la seduta di oggi e di domani con la scheda letta per intero: esercizi, note, andamento, distretti, e il
+conflitto fra i due giorni (`ScheduledSessions`, DECISIONI 2026-10-31 (10)). I commenti dei riquadri della home no: hanno
+ancora le sedute della settimana con il nome della scheda.
+
+**Cosa serve.** Lo stesso blocco nel prompt dei riquadri, come vuole la regola «un blocco del prompt in una classe sua, e una
+prova che ogni coach lo chiama» (`src/main/java/app/hybrx/service/CLAUDE.md`), con il suo peso in token misurato e la chiave
+della cache che cambia quando cambiano la scheda o le sue note. **Se non si fa:** la home può consigliare le ripetute di
+domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa.
+
+## 59. Le rifiniture dell'ingresso: il telefono per sistema, il benvenuto — *seguito del 31/10, in lista*
+
+Lasciate fuori di proposito dall'ingresso rifatto (DECISIONI 2026-10-31 (9)):
+1. **Le righe del telefono per sistema**: oggi «Collega il telefono» mostra sia Salute di Apple sia Health Connect. Luca: *«per
+   ora si mette sia Apple Health che Google Health, poi si dividerà in base all'app»*. Dentro all'app si mostra solo quella del
+   sistema (il ponte nativo lo sa già, `health-sync.js`); nel browser restano tutte e due.
+2. **Il benvenuto unito a «Tu»**: proposta della tabella dell'analisi, rimasta aperta. Un passo in meno, se Luca lo vuole.
+
+**Se non si fa:** chi ha un iPhone legge anche Health Connect, e viceversa; il benvenuto resta una schermata in più.
+
+## 60. I piani leggono il livello nuovo di ogni disciplina — *seguito del 31/10, in lista*
+
+Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina: il passo sui 100 m del nuoto, i tempi di Hyrox intero e mezzo,
+principiante, intermedio o avanzato per CrossFit e OCR, i km a settimana di camminata e trekking (V190, DECISIONI 2026-10-31
+(9)). Il coach lo legge; i generatori dei piani (`PlanWriter`, `ProgrammeWriter`) usano ancora solo il passo della corsa e
+gli anni.
+
+**Cosa serve.** Le sedute di nuoto con i tempi dal passo sui 100 m, le sedute Hyrox con il ritmo dal tempo dichiarato, il
+volume di CrossFit e OCR dal livello: costanti in `PlanWriter` con il perché, e righe in `APlanWritesEveryWeekTest`. Da far
+vedere a Davide. **Se non si fa:** un nuotatore che ha scritto 1:45 sui 100 m riceve gli stessi tempi di chi non ha scritto
+niente.
+
+## 61. La CI di GitHub non parte — *per Luca, dal 31/10*
+
+Dal 31/10 i job della CI su GitHub Actions non partono: il flusso resta in coda e si chiude senza eseguire niente, su ogni
+commit. Probabilmente la fatturazione o i minuti dell'account. Nel frattempo ogni commit su `main` è passato dalla suite
+intera in locale, con le prove d'integrazione su PostgreSQL vero (`mvn -o clean verify`), e il deploy di Railway, che non
+aspetta la CI, è andato `SUCCESS`.
+
+**Cosa serve.** Luca controlla su GitHub, nelle impostazioni di fatturazione dell'account o dell'organizzazione, i minuti di
+Actions e il metodo di pagamento. **Se non si fa:** nessuno controlla da fuori quello che va su `main`, e un difetto che la
+suite in locale non vede (un'altra versione, un altro sistema) arriva in produzione.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3570,10 +3614,15 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
+| **§53** | La scheda in esecuzione: la percentuale fatta, e il recupero più grande | la percentuale nella testata della seduta, e il recupero più grande in vista | — | in lista (27/10) |
 | **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
 | **§55** | I piani multidisciplinari | fatta: il modulo, l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
 | **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |
+| **§58** | I riquadri della home leggono la scheda del giorno | lo stesso blocco della chat (`ScheduledSessions`) nel prompt dei riquadri, con il suo peso e la chiave della cache | — | in lista (31/10) |
+| **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
+| **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
+| **§61** | La CI di GitHub non parte | i job in coda e chiusi senza eseguire: fatturazione o minuti di Actions | Luca | da controllare (31/10) |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
