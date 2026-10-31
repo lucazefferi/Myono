@@ -98,11 +98,21 @@ public class CoachPendingActions {
     /**
      * La proposta viva, con il suo tipo: da lui la chat sa quali bottoni mettere sotto (05/10, il dolore).
      */
-    public record Pending(String type, String summary, Instant createdAt) {
+    public record Pending(String type, String summary, Instant createdAt, String payload) {
+
+        /** Senza il contenuto: quello che conta per i bottoni è il tipo. */
+        public Pending(String type, String summary, Instant createdAt) {
+            this(type, summary, createdAt, null);
+        }
 
         static Pending of(ChatConversation conversation) {
             return new Pending(conversation.getPendingActionType(), conversation.getPendingActionSummary(),
-                    conversation.getPendingActionCreatedAt());
+                    conversation.getPendingActionCreatedAt(), conversation.getPendingActionPayload());
+        }
+
+        /** Una proposta che sposta sedute della settimana: sotto, le due file con le frecce e «Applica» / «Lascia com'è». */
+        public boolean movesSessions() {
+            return CoachOperations.WEEK_REARRANGE.equals(type);
         }
 
         public Instant expiresAt() {

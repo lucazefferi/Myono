@@ -63,7 +63,7 @@ public class CoachOperations {
     /** Una data che l'atleta ha nominato parlando: una gara, un test, un rientro, un intervento. */
     private static final String EVENT_CREATE = "EVENT_CREATE";
     /** Quello che resta della settimana, riorganizzato tutto insieme (vedi {@link WeekRearranger}). */
-    private static final String WEEK_REARRANGE = "WEEK_REARRANGE";
+    static final String WEEK_REARRANGE = "WEEK_REARRANGE";
 
     /**
      * «Quanto fa male adesso, da 0 a 10?»: la domanda del server dopo un dolore detto alla chat (05/10). Non è una
@@ -1617,6 +1617,23 @@ public class CoachOperations {
      * @param undo true quando riporta la settimana com'era: applicata, non lascia un altro inverso
      */
     public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps) {
+    }
+
+    /** La settimana di una proposta che sposta sedute, con le frecce (F6): vuota per ogni altra proposta. */
+    public Optional<app.hybrx.dto.AdaptedWeek> weekOf(UUID userId, CoachPendingActions.Pending proposal, Locale locale) {
+        return stepsOf(proposal).flatMap(steps -> adaptedWeeks.getObject().ofSteps(userId, steps, locale));
+    }
+
+    /** I passi di una proposta che riorganizza la settimana, per disegnarla (F6): vuoto per ogni altra proposta. */
+    public Optional<List<WeekRearrangementService.Step>> stepsOf(CoachPendingActions.Pending proposal) {
+        if (proposal == null || !proposal.movesSessions() || proposal.payload() == null) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.ofNullable(json.readValue(proposal.payload(), RearrangePayload.class).steps());
+        } catch (JacksonException corrupt) {
+            return Optional.empty();
+        }
     }
 
     /**

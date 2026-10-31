@@ -42,8 +42,8 @@ class ChatActionButtonsTest {
                 .contains("name=\"conversationId\"")
                 .contains("name=\"decision\" value=\"yes\"")
                 .contains("name=\"decision\" value=\"no\"")
-                .contains("th:text=\"#{chat.action.confirmYes}\"")
-                .contains("th:text=\"#{chat.action.confirmNo}\"");
+                .contains("#{chat.action.confirmYes}")
+                .contains("#{chat.action.confirmNo}");
     }
 
     @Test
@@ -51,8 +51,9 @@ class ChatActionButtonsTest {
     void controllerUsesTheBoundPendingAction() throws IOException {
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
         assertThat(controller)
-                .containsPattern("model\\.addAttribute\\(\"hasPendingAction\", live\\.isPresent\\(\\)\\s*"
-                        + "&& actionTurns\\.answerable\\(userId, conversationId, live\\.get\\(\\)\\)\\)")
+                .containsPattern("boolean answerable = live\\.isPresent\\(\\)\\s*"
+                        + "&& actionTurns\\.answerable\\(userId, conversationId, live\\.get\\(\\)\\);")
+                .contains("model.addAttribute(\"hasPendingAction\", answerable)")
                 .contains("actionTurns.current(userId, conversationId)");
     }
 
@@ -72,5 +73,39 @@ class ChatActionButtonsTest {
         assertThat(styles)
                 .contains(".chat-action-choices {")
                 .contains(".chat-action-choices .btn {");
+    }
+
+    /**
+     * F6 (DA-FARE §49, 31/10): una proposta che sposta sedute si disegna con le due file e le frecce di «Riorganizza», e si
+     * risponde «Applica» / «Lascia com'è»; le altre restano «Sì» / «No». Resa, non letta.
+     */
+    @Test
+    @DisplayName("una proposta che sposta sedute: le due file con le frecce, «Applica» e «Lascia com'è»")
+    void aProposalThatMovesIsDrawn() {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("messages", java.util.List.of());
+        model.put("chatDays", java.util.List.of());
+        model.put("hasPendingAction", true);
+        model.put("pendingAsksARating", false);
+        model.put("pendingOffersTwoWays", false);
+        model.put("pendingOffersAWorkoutChoice", false);
+        model.put("conversationId", java.util.UUID.randomUUID());
+        model.put("pendingWeek", TheLifestylePageRendersTest.movedToMonday());
+        model.put("pendingIsWeek", true);
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+
+        String drawn = TemplatePages.view("fragments/chat-messages :: thread", model);
+        assertThat(drawn).contains("class=\"adapt-card chat-week\"").contains("adapt-week-plan")
+                .contains("Da martedì a lunedì.").contains(">Applica<").contains(">Lascia com&#39;è<")
+                .doesNotContain(">Sì<");
+
+        model.put("pendingWeek", null);
+        String lighter = TemplatePages.view("fragments/chat-messages :: thread", model);
+        assertThat(lighter).as("una settimana alleggerita senza spostamenti: niente frecce, gli stessi due verbi")
+                .doesNotContain("chat-week").contains(">Applica<");
+
+        model.put("pendingIsWeek", false);
+        String said = TemplatePages.view("fragments/chat-messages :: thread", model);
+        assertThat(said).doesNotContain("chat-week").contains(">Sì<").contains(">No<");
     }
 }

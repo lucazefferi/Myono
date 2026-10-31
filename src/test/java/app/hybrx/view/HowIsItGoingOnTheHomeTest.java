@@ -85,17 +85,20 @@ class HowIsItGoingOnTheHomeTest {
     }
 
     @Test
-    @DisplayName("i DOMS sulla home: la riga sopra «In programma» con «Proponimelo in chat», che va in chat")
+    @DisplayName("i DOMS sulla home: una riga di «Hybrx propone», in «Oggi» con il posto del mattino, che va in chat")
     void theDomsLine() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.domsLine(any(), any(), any()))
                 .thenReturn(Optional.of("Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe)."));
 
         String page = home.render(Map.of());
-        String line = TemplatePages.element(page, "<div class=\"alert alert-notice home-pain home-doms\"");
-        assertThat(line).contains("hai segnato DOMS 4 su 5 (gambe).").contains("action=\"/chat/doms\"")
-                .contains(">Proponimelo in chat<");
-        assertThat(page.indexOf("home-doms")).isLessThan(page.indexOf(">In programma</h2>"));
+        // F5 (31/10): le proposte in una carta sola, il mattino dentro come prima proposta e le altre in righe.
+        String card = TemplatePages.element(page, "<section class=\"card proposals\"");
+        assertThat(card).contains("id=\"mattino\"").contains(">Hybrx propone<").contains(">Le altre<")
+                .contains("action=\"/chat/doms\"").contains(">DOMS: più leggere<")
+                .contains("aria-label=\"Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe).\"");
+        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf(">In programma</h2>"));
+        assertThat(page).as("il posto del mattino una volta sola").containsOnlyOnce("id=\"mattino\"");
 
         CoachPages.Chat chat = new CoachPages.Chat();
         when(chat.chat.domsFromHome(any())).thenReturn(ChatReply.answered(UUID.randomUUID()));
@@ -104,8 +107,8 @@ class HowIsItGoingOnTheHomeTest {
     }
 
     @Test
-    @DisplayName("le sedute aggiunte dopo un dolore: la riga sopra «In programma», con «Proponimelo in chat» verso"
-            + " /chat/pain/added; una zona scritta a mano non arriva al servizio")
+    @DisplayName("le sedute aggiunte dopo un dolore: una riga di «Hybrx propone» verso /chat/pain/added; una zona"
+            + " scritta a mano non arriva al servizio")
     void theAddedLine() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.addedFor(any(), any(), any(), any())).thenReturn(Optional.of(new PainFollowUp.Added(
@@ -113,13 +116,14 @@ class HowIsItGoingOnTheHomeTest {
                         + " aggiunto una seduta che carica la zona. Con questo dolore si fa più leggera.")));
 
         String page = home.render(Map.of());
-        String line = TemplatePages.element(page, "<div class=\"alert alert-notice home-pain home-pain-added\"");
-        assertThat(line).contains("hai aggiunto una seduta che carica la zona").contains("action=\"/chat/pain/added\"")
+        String card = TemplatePages.element(page, "<section class=\"card proposals\"");
+        assertThat(card).contains("hai aggiunto una seduta che carica la zona").contains("action=\"/chat/pain/added\"")
                 .contains("name=\"area\" value=\"KNEE\"").contains("name=\"side\" value=\"RIGHT\"")
-                .contains(">Proponimelo in chat<");
-        assertThat(page.indexOf("home-pain-added")).isLessThan(page.indexOf(">In programma</h2>"));
+                .contains(">Dolore: più leggere<");
+        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf(">In programma</h2>"));
         when(home.painFollowUp.addedFor(any(), any(), any(), any())).thenReturn(Optional.empty());
-        assertThat(home.render(Map.of())).doesNotContain("home-pain-added");
+        assertThat(home.render(Map.of())).as("senza righe il mattino è la carta da solo").doesNotContain("card proposals")
+                .containsOnlyOnce("id=\"mattino\"");
 
         CoachPages.Chat chat = new CoachPages.Chat();
         when(chat.chat.addedSessionsFromHome(any(), any(), any())).thenReturn(ChatReply.answered(UUID.randomUUID()));

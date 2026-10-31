@@ -131,6 +131,14 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
   (`--shadow-card`, `--shadow-tile`, `--shadow-button`) cade in basso a destra, lunga quanto la cosa
   e' alta.
 
+**Una proposta che cambia la settimana si risponde con due verbi, «Applica» e «Lascia com'è»** (`week.apply`, `week.keep`;
+F5, 31/10): il mattino, «Riorganizza» e in chat ogni proposta di settimana. Erano quattro modi di dire sì («Approva», «Va
+bene così», «Applica», «Sì»); restano fuori «Conferma la settimana» di «Sistema la settimana», il sì del rituale (F4), e
+l'anteprima sotto gli orari delle settimane più avanti («Va bene così / Tieni il piano com'era»), da allineare. E **una proposta che sposta sedute si disegna con le due file e le
+frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai passi salvati (`AdaptedWeekService.ofSteps`).
+In home le proposte stanno nella carta «Hybrx propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
+suo.
+
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava
 pieno nell'accento perché l'aspetto da spento l'aveva solo il salva dei fogli. Un bottone che si spegne non ha bisogno

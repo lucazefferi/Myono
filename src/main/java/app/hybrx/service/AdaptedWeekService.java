@@ -45,13 +45,15 @@ public class AdaptedWeekService {
     private final WeekAvailabilityService availability;
     private final PlanCalendar calendar;
     private final MessageSource messages;
+    private final app.hybrx.repository.PlannedSessionRepository sessions;
 
     public AdaptedWeekService(WeekRearrangementService rearrangement, WeekAvailabilityService availability,
-            PlanCalendar calendar, MessageSource messages) {
+            PlanCalendar calendar, MessageSource messages, app.hybrx.repository.PlannedSessionRepository sessions) {
         this.rearrangement = rearrangement;
         this.availability = availability;
         this.calendar = calendar;
         this.messages = messages;
+        this.sessions = sessions;
     }
 
     /**
@@ -342,6 +344,142 @@ public class AdaptedWeekService {
     /** I cambiamenti che la pagina mostra: nessuno quando il riorganizzatore non trova una settimana che tenga le regole. */
     private static List<Change> shown(WeekRearranger.Plan plan) {
         return plan.found() ? plan.changes() : List.of();
+    }
+
+    /**
+     * Le due file con le frecce di una proposta già calcolata, dai suoi passi: la chat (F6 di DA-FARE §49, 31/10, Luca: «Sì,
+     * come nel mock»). Ogni proposta che sposta sedute si disegna come «Riorganizza», non solo in una frase: la riorganizzazione
+     * del coach, la strada di un dolore, il ritorno indietro. Vuoto quando i passi non spostano niente, o escono dalla
+     * settimana di lunedì-domenica del primo (la seduta portata alla settimana dopo): lì resta la frase.
+     *
+     * <p>Il perché di ogni freccia è corto («Da martedì a lunedì.»): quello vero l'ha già detto il coach nel messaggio sopra.
+     */
+    @Transactional(readOnly = true)
+    public Optional<AdaptedWeek> ofSteps(UUID userId, List<WeekRearrangementService.Step> steps, Locale locale) {
+        if (steps == null || steps.stream().noneMatch(step -> "MOVE".equals(step.op()))
+                || steps.stream().anyMatch(step -> step.expectedDay() == null || "CARRY".equals(step.op()))) {
+            return Optional.empty();
+        }
+        LocalDate monday;
+        try {
+            monday = TrainingWeek.containing(LocalDate.parse(steps.get(0).expectedDay())).monday();
+            for (WeekRearrangementService.Step step : steps) {
+                if (!TrainingWeek.containing(LocalDate.parse(step.expectedDay())).monday().equals(monday)
+                        || (step.toDay() != null
+                                && !TrainingWeek.containing(LocalDate.parse(step.toDay())).monday().equals(monday))) {
+                    return Optional.empty();
+                }
+            }
+        } catch (java.time.format.DateTimeParseException unreadable) {
+            return Optional.empty();
+        }
+        List<PlannedSession> rows = sessions.between(userId, monday, monday.plusDays(6)).stream()
+                .filter(row -> row.getStatus() == app.hybrx.model.PlannedStatus.PLANNED
+                        || steps.stream().anyMatch(step -> row.getId().equals(step.sessionId())))
+                .toList();
+        Map<UUID, PlannedSession> byId = new HashMap<>();
+        rows.forEach(row -> byId.put(row.getId(), row));
+        if (steps.stream().anyMatch(step -> !byId.containsKey(step.sessionId()))) {
+            return Optional.empty();
+        }
+        // Gli spostamenti nell'ordine dei giorni di partenza, come in build: il primo ha la tinta più chiara.
+        List<WeekRearrangementService.Step> moves = steps.stream().filter(step -> "MOVE".equals(step.op()))
+                .sorted(Comparator.comparing(WeekRearrangementService.Step::expectedDay)
+                        .thenComparing(WeekRearrangementService.Step::toDay))
+                .toList();
+        Map<UUID, String> lookOf = new HashMap<>();
+        Map<UUID, LocalDate> dayOf = new HashMap<>();
+        for (int n = 0; n < moves.size(); n++) {
+            lookOf.put(moves.get(n).sessionId(), AdaptedWeek.LOOKS.get(n % AdaptedWeek.LOOKS.size()));
+            dayOf.put(moves.get(n).sessionId(), LocalDate.parse(moves.get(n).toDay()));
+        }
+        Map<UUID, BigDecimal> kmOf = new HashMap<>();
+        Map<UUID, Integer> minOf = new HashMap<>();
+        java.util.Set<UUID> longer = new java.util.HashSet<>();
+        java.util.Set<UUID> dropped = new java.util.HashSet<>();
+        List<AdaptedWeek.Change> drawn = new ArrayList<>();
+        for (WeekRearrangementService.Step move : moves) {
+            PlannedSession row = byId.get(move.sessionId());
+            LocalDate to = dayOf.get(row.getId());
+            drawn.add(new AdaptedWeek.Change(drawn.size(), AdaptedWeek.Op.MOVE, col(monday, row.getPlannedOn()),
+                    col(monday, to), lookOf.get(row.getId()), joined(name(row, locale), item(row, row.getDistanceKm(),
+                            null, false, false).label(locale)),
+                    word("adapted.why.moved", locale, dayName(row.getPlannedOn(), locale), dayName(to, locale))));
+        }
+        for (WeekRearrangementService.Step step : steps) {
+            PlannedSession row = byId.get(step.sessionId());
+            int at = col(monday, dayOf.getOrDefault(row.getId(), row.getPlannedOn()));
+            switch (step.op()) {
+                case "DROP" -> {
+                    dropped.add(row.getId());
+                    drawn.add(new AdaptedWeek.Change(drawn.size(), AdaptedWeek.Op.DROP, at, at, null,
+                            joined(name(row, locale), item(row, row.getDistanceKm(), null, false, false).label(locale)),
+                            word("adapted.why.proposed.drop", locale)));
+                }
+                case "SHORTEN", "RESIZE", "EXTEND" -> {
+                    boolean up = "EXTEND".equals(step.op());
+                    if (step.km() != null) {
+                        kmOf.put(row.getId(), step.km());
+                    }
+                    if (step.min() != null) {
+                        minOf.put(row.getId(), step.min());
+                    }
+                    if (up) {
+                        longer.add(row.getId());
+                    }
+                    AdaptedWeek.Item before = item(row, row.getDistanceKm(), null, false, false);
+                    AdaptedWeek.Item after = new AdaptedWeek.Item(row.getSport(), kmOf.getOrDefault(row.getId(),
+                            row.getDistanceKm()), minOf.getOrDefault(row.getId(), minutes(row)), null, false, false);
+                    drawn.add(new AdaptedWeek.Change(drawn.size(), up ? AdaptedWeek.Op.EXTEND : AdaptedWeek.Op.SHORTEN,
+                            at, at, null, joined(name(row, locale), before.label(locale) + " → " + after.label(locale)),
+                            word(up ? "adapted.why.proposed.longer" : "adapted.why.proposed.shorter", locale)));
+                }
+                default -> {
+                    // MOVE è sopra; un passo di un altro tipo (riaprire, recuperare) non ha un disegno suo.
+                }
+            }
+        }
+        List<AdaptedWeek.Day> plan = new ArrayList<>();
+        List<AdaptedWeek.Day> adapted = new ArrayList<>();
+        for (int c = 0; c < 7; c++) {
+            LocalDate date = monday.plusDays(c);
+            int at = c;
+            List<AdaptedWeek.Item> planned = rows.stream().filter(row -> row.getPlannedOn().equals(date))
+                    .map(row -> item(row, row.getDistanceKm(), lookOf.get(row.getId()), false, dropped.contains(row.getId())))
+                    .toList();
+            String leaving = planned.stream().map(AdaptedWeek.Item::look).filter(java.util.Objects::nonNull).findFirst()
+                    .orElse(null);
+            plan.add(new AdaptedWeek.Day(c, date, planned, leaving, touches(drawn, change -> change.from() == at), false,
+                    false));
+            List<AdaptedWeek.Item> there = rows.stream()
+                    .filter(row -> !dropped.contains(row.getId())
+                            && dayOf.getOrDefault(row.getId(), row.getPlannedOn()).equals(date))
+                    .map(row -> new AdaptedWeek.Item(row.getSport(), kmOf.getOrDefault(row.getId(), row.getDistanceKm()),
+                            minOf.getOrDefault(row.getId(), minutes(row)), lookOf.get(row.getId()),
+                            (kmOf.containsKey(row.getId()) || minOf.containsKey(row.getId())) && !longer.contains(row.getId()),
+                            false, longer.contains(row.getId())))
+                    .toList();
+            String arriving = rows.stream().filter(row -> date.equals(dayOf.get(row.getId())))
+                    .map(row -> lookOf.get(row.getId())).findFirst().orElse(null);
+            adapted.add(new AdaptedWeek.Day(c, date, there, arriving,
+                    touches(drawn, change -> change.to() == at || change.from() == at), false, false));
+        }
+        return Optional.of(new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(steps)));
+    }
+
+    private static int col(LocalDate monday, LocalDate day) {
+        return (int) java.time.temporal.ChronoUnit.DAYS.between(monday, day);
+    }
+
+    private static Integer minutes(PlannedSession row) {
+        return row.getDurationMin() == null ? null : row.getDurationMin().intValue();
+    }
+
+    /** «Il lungo», «Le ripetute», o la disciplina: come {@link #name(WeekRearranger.Session, Locale)}, da una riga. */
+    private String name(PlannedSession row, Locale locale) {
+        return row.getSessionKind() != null ? word("adapted.kind." + row.getSessionKind().name(), locale)
+                : row.getSport() == null ? word("adapted.kind.session", locale)
+                : word("sport." + row.getSport().name().toLowerCase(Locale.ROOT), locale);
     }
 
     /** L'impronta dei passi: corta, e la stessa per gli stessi passi. */

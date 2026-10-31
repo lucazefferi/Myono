@@ -279,6 +279,14 @@ public class CoachActionTurns {
                 : pending.current(userId, conversationId, Instant.now());
     }
 
+    /**
+     * La settimana che la proposta disegna sotto di sé, con le frecce di «Riorganizza» (F6 di DA-FARE §49, 31/10): solo per
+     * una proposta che sposta sedute dentro una settimana.
+     */
+    public Optional<app.hybrx.dto.AdaptedWeek> weekOf(UUID userId, CoachPendingActions.Pending proposal) {
+        return operations.weekOf(userId, proposal, language.of(userId).toLocale());
+    }
+
     /** A deterministic, localised first-turn response: exact summary, then one clear question. */
     public String confirmationPrompt(UUID userId, CoachPendingActions.Pending proposal) {
         // La domanda del dolore è già una domanda, e non chiede «Confermi?»; il dubbio di una foto nemmeno.

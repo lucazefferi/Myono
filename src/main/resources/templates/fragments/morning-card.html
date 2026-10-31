@@ -21,12 +21,13 @@
 <div th:fragment="slot" id="mattino" class="morning-slot"
      th:attr="hx-post=@{/oggi/mattino}" hx-trigger="load delay:200ms" hx-swap="outerHTML"></div>
 
-<div th:fragment="card" id="mattino" class="morning-slot">
+<!--/* has-proposal: dentro a «Hybrx propone» (F5) il foglio di stile sceglie da lui l'intestazione, «Le altre» o la sua. */-->
+<div th:fragment="card" id="mattino" class="morning-slot" th:classappend="${morning != null} ? 'has-proposal'">
     <div class="alert alert-success" role="status" th:if="${morningDone}" th:text="#{${morningDone}}">Done.</div>
     <div class="alert alert-error" data-arrive-here th:if="${morningError}" th:text="#{${morningError}}">Changed.</div>
 
     <section class="card morning-card" th:if="${morning != null}" aria-labelledby="mattino-titolo">
-        <p class="eyebrow" th:text="#{morning.eyebrow(${morning.condition()})}">Morning check · condition 42</p>
+        <p class="card-eyebrow" th:text="#{morning.eyebrow(${morning.condition()})}">Morning check · condition 42</p>
         <h3 class="morning-h" id="mattino-titolo" th:text="${morning.heading()}">Today I am easing one session</h3>
         <div class="morning-why" th:utext="${morning.whyHtml()}"><p>Why.</p></div>
 
@@ -58,12 +59,12 @@
             <form id="mattino-approva" th:action="@{/oggi/mattino/approva}" method="post" data-send-once
                   th:attr="hx-post=@{/oggi/mattino/approva}" hx-target="#mattino" hx-swap="outerHTML">
                 <input type="hidden" name="visto" th:value="${morning.fingerprint()}">
-                <button type="submit" class="btn btn-primary" th:text="#{morning.approve}">Approve</button>
+                <button type="submit" class="btn btn-primary" th:text="#{week.apply}">Approve</button>
             </form>
             <form th:action="@{/oggi/mattino/lascia}" method="post" data-send-once
                   th:attr="hx-post=@{/oggi/mattino/lascia}" hx-target="#mattino" hx-swap="outerHTML">
                 <input type="hidden" name="visto" th:value="${morning.fingerprint()}">
-                <button type="submit" class="btn btn-secondary" th:text="#{morning.keep}">Leave it</button>
+                <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
             </form>
         </div>
     </section>

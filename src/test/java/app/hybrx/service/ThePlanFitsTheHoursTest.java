@@ -109,7 +109,8 @@ class ThePlanFitsTheHoursTest {
                 mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class), mock(GymPain.class),
                 events, mock(app.hybrx.repository.DailyCheckInRepository.class),
                 mock(app.hybrx.repository.PlannedSessionEaseRepository.class), availability);
-        adapted = new AdaptedWeekService(rearrangement, availability, calendar, AStaleYesNeverReachesTheModelTest.bundle());
+        adapted = new AdaptedWeekService(rearrangement, availability, calendar, AStaleYesNeverReachesTheModelTest.bundle(),
+                repository);
     }
 
     private AdaptedWeek week() {

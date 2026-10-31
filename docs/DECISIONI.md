@@ -414,6 +414,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (1) — Il cassetto: «Riorganizza la settimana» in «Organizza», niente grassetto, Home e Analisi allineate
 - 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
 - 2026-10-31 (4) — Lo scheletro del piano parte dai riposi della settimana tipo, non dai giorni «no» detti alla sua nascita
+- 2026-10-31 (5) — «Hybrx propone» in home e le frecce in chat: una carta per le proposte, due verbi, un disegno solo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39330,3 +39331,43 @@ bene: non cambia niente», e «Con i tuoi orari e quello che mi hai detto…» q
 Prove: in `TheProgrammeLandsOnTheCalendarTest` lo scheletro sui giorni liberi degli orari, per `ProgrammeWriter` e per
 `PlanWriter`, e la settimana stretta che lascia i giorni del piano, viste rosse togliendo la lettura e il ripiego; in
 `TheWeekIsSortedOutPagesTest` la frase del passo 2, vista rossa con il frammento di prima.
+
+## 2026-10-31 (5) — «Hybrx propone» in home e le frecce in chat: una carta per le proposte, due verbi, un disegno solo
+
+F5 e F6 di DA-FARE §49. Ai mock, Luca ha scelto **B** per la home (*la prima proposta aperta nella carta, le altre in righe
+sotto*) e per la chat *«Sì, come nel mock»*.
+
+Prima le proposte in home erano tre cose in tre posti: il controllo del mattino sotto l'anello («Approva / Lascia com'è»),
+e sopra «In programma» due avvisi, i DOMS e le sedute aggiunte dopo un dolore, con «Proponimelo in chat»; in chat una
+proposta che spostava sedute era una frase e «Sì / No». Quattro modi di dire sì (il conflitto 8 di §49).
+
+Ora:
+- **Una carta «Hybrx propone» nella sezione «Oggi»**: il controllo del mattino è la prima proposta, aperta, e i DOMS e il
+  dolore sono righe sotto «Le altre» (titolo corto, la frase intera nell'`aria-label`), che aprono la proposta in chat.
+  Senza righe il mattino è la carta da solo, con l'occhiello «Hybrx propone · condizione N». Quale intestazione si vede lo
+  sceglie il foglio di stile da `has-proposal`, che il server scrive sul posto del mattino: niente `:has()`.
+- **Due verbi, «Applica» e «Lascia com'è»** (`week.apply`, `week.keep`): il mattino («Approva» non c'è più) e ogni
+  proposta di settimana in chat, anche quella che alleggerisce senza spostare (`Pending.movesSessions`). Le altre proposte
+  della chat (una gara, un obiettivo) restano «Sì / No».
+- **Le due file con le frecce di «Riorganizza» in chat** sotto una proposta che sposta sedute, disegnate dai passi salvati
+  (`AdaptedWeekService.ofSteps`): la riorganizzazione del coach, la strada di un dolore, il ritorno indietro. Il perché
+  di ogni freccia è corto («Da domenica a venerdì.»): quello vero l'ha detto il coach sopra.
+
+**Diverso dal mock, di proposito**:
+- il mattino non sposta sedute (alleggerisce o salta quelle di oggi), quindi nella carta resta il suo elenco e non le
+  frecce: le frecce arrivano dove una proposta sposta;
+- niente «1 di 3»: il mattino arriva dopo la pagina, e il server non sa quante saranno;
+- niente riga «Seduta saltata»: la ripresa al mattino è M1b, in lista;
+- le righe aprono la proposta in chat e non in home: lì si calcola e si disegna, con le frecce e i due verbi;
+- in chat le frecce si disegnano solo dentro una settimana: una seduta portata alla settimana dopo resta la frase. E il
+  tocco su un giorno in chat legge i perché tutti insieme quando la proposta arriva con uno scambio (il modulo di `app.js`
+  cerca la carta al caricamento della pagina).
+
+**L'occhiello del mattino non si vedeva come occhiello**: era `class="eyebrow"`, che da sola non disegna niente; ora è
+`card-eyebrow`, come le altre carte.
+
+Prove: `AProposalThatMovesIsDrawnTest` (le frecce dai passi; niente disegno senza uno spostamento o fuori dalla settimana),
+`ChatActionButtonsTest.aProposalThatMovesIsDrawn` (resa: le frecce, «Applica / Lascia com'è», e «Sì / No» per le altre),
+`HowIsItGoingOnTheHomeTest` (la carta con il posto del mattino e le righe, sopra «In programma»), viste rosse senza le
+modifiche. Nel browser a 360 e 390, con dati di prova: la carta con il mattino e la riga dei DOMS, la riga che apre la chat,
+e in chat una proposta con uno spostamento e un alleggerimento disegnati. Il nome della riga a 360: 133 punti su 156.

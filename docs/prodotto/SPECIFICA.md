@@ -2083,6 +2083,11 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.319] (2026-10-31)** **«Hybrx propone»**: in home, nella sezione «Oggi», le proposte stanno in una carta sola - il
+> controllo del mattino aperto, i DOMS e il dolore in righe sotto «Le altre», che aprono la proposta in chat - al posto dei
+> due avvisi con «Proponimelo in chat» sopra «In programma». Due verbi, «Applica» e «Lascia com'è», al mattino e per ogni
+> proposta di settimana in chat; in chat una proposta che sposta sedute si disegna con le due file e le frecce di
+> «Riorganizza» (`docs/DECISIONI.md`, 2026-10-31 (5)).
 > **[v4.318] (2026-10-31)** **Lo scheletro del piano parte dalla settimana tipo degli orari**: le sedute di un piano nuovo, o
 > riscritto, stanno sui giorni liberi dell'ultima settimana scritta negli orari, non più sui giorni «no» detti alla nascita del
 > piano (`unavailable_days`), che restano il ripiego senza orari o con meno giorni liberi delle sedute. Lo stesso nella pagina

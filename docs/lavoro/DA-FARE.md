@@ -3346,9 +3346,13 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   profilo; quali abitudini capite. *Se non si fa:* le regole restano in tre posti e nessuno sa dove cambiarle.
 - ~~**F4 - La settimana in un foglio solo.**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (3): «Sistema la settimana», la carta in home, gli orari con «Qualcosa da dire?», il passo 2 con le frecce di «Riorganizza» e un sì solo). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
   toccabili, le parole e l'anteprima: una conferma sola invece di «Conferma e riformula» e «Va bene così».
-- **F5 - Una carta «Hybrx propone» in home**: mattino, dolore, gambe pesanti, seduta saltata, una riga ciascuna con «Applica» /
-  «Lascia com'è»; le domande (check-up, «Come va?») a parte. Due verbi in tutta l'app: «Applica» e «Lascia com'è».
-- **F6 - Un disegno solo per ogni proposta che sposta sedute**: la doppia fila con le frecce anche in chat e al mattino.
+- ~~**F5 - Una carta «Hybrx propone» in home**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (5), mock B): il mattino
+  aperto, i DOMS e il dolore in righe che aprono la chat; «Applica» / «Lascia com'è» al mattino e per le proposte di
+  settimana. La riga «Seduta saltata» aspetta M1b.
+- ~~**F6 - Un disegno solo per ogni proposta che sposta sedute**~~ *Fatta il 31/10*: le due file con le frecce in chat. Al
+  mattino quando il mattino sposterà sedute (oggi alleggerisce o salta).
+- **F5b - I due verbi anche sotto gli orari**: l'anteprima delle settimane più avanti dice ancora «Va bene così / Tieni il
+  piano com'era». *Se non si fa:* resta un terzo modo di dire sì, solo lì.
 - **M2 - L'avviso sugli spostamenti a mano** che rompono una regola («Domenica hai la gara»), senza bloccare.
 - **M3 - La stanchezza delle zone anche per i giorni dopo**, come costo nel riorganizzatore (i giorni e il peso: Davide).
 - **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).
@@ -3357,7 +3361,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
   chiede, sopra «In programma».
 
-**L'ordine proposto**: F1 + M1, F3, F4 e F2 fatte; poi F5 + F6, M2, M3, M5, M6, F2b.
+**L'ordine proposto**: F1 + M1, F3, F4, F2, F5 e F6 fatte; poi M2, M3, M5, M6, F2b, M1b.
 
 **Se non si fa.** La stessa richiesta continua a dare risposte diverse secondo dove la si scrive, il volume saltato si perde in
 silenzio, e le regole e le conferme restano sparse: l'adattività c'è, ma non si capisce chi decide cosa.
@@ -3479,7 +3483,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
-| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 lo scheletro sulla settimana tipo (fatta), F3 «Organizza» (fatta), F4 la settimana in un foglio (fatta), F5 una carta in home, F6 un disegno solo, M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), F4 e F2 (31/10), il resto in lista |
+| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 lo scheletro sulla settimana tipo (fatta), F3 «Organizza» (fatta), F4 la settimana in un foglio (fatta), F5 una carta in home (fatta), F6 un disegno solo (fatta), M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), F4, F2, F5 e F6 (31/10), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

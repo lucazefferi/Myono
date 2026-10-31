@@ -604,8 +604,13 @@ public class ChatController {
                 : actionTurns.current(userId, conversationId);
         // I bottoni solo sotto la domanda della proposta: dopo un'altra risposta del coach un «Sì» o un «No» risponderebbe
         // a lei, non alla proposta (13/10). La proposta resta aperta, e un sì scritto la fa ripetere.
-        model.addAttribute("hasPendingAction", live.isPresent()
-                && actionTurns.answerable(userId, conversationId, live.get()));
+        boolean answerable = live.isPresent() && actionTurns.answerable(userId, conversationId, live.get());
+        model.addAttribute("hasPendingAction", answerable);
+        // Una proposta che sposta sedute si disegna con le frecce di «Riorganizza», sotto la domanda (F6, 31/10).
+        model.addAttribute("pendingWeek", answerable ? actionTurns.weekOf(userId, live.get()).orElse(null) : null);
+        // E i due verbi di tutta l'app, «Applica» / «Lascia com'è», su ogni proposta di settimana, anche quella che
+        // alleggerisce senza spostare (i DOMS, un dolore): F5, 31/10.
+        model.addAttribute("pendingIsWeek", answerable && live.get().movesSessions());
         // Quali bottoni sotto: le undici pillole del dolore, le sue due strade, o Sì e No (05/10).
         model.addAttribute("pendingAsksARating", live.map(app.hybrx.service.CoachPendingActions.Pending::asksARating)
                 .orElse(false));

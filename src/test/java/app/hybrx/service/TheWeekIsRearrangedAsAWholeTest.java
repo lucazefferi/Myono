@@ -141,7 +141,7 @@ class TheWeekIsRearrangedAsAWholeTest {
             WeekAvailabilityService availability, org.springframework.context.MessageSource messages) {
         ObjectProvider<AdaptedWeekService> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(new AdaptedWeekService(rearrangements, availability,
-                mock(PlanCalendar.class), messages));
+                mock(PlanCalendar.class), messages, mock(app.hybrx.repository.PlannedSessionRepository.class)));
         return provider;
     }
 

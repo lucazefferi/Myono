@@ -213,6 +213,11 @@
       E un allenamento letto da una foto, quando non è chiaro su quale allenamento vada (10/10): «Aggiungili a quello»,
       «È un altro allenamento», «No». Le stesse tre file di un dolore forte.
     */-->
+    <!--/* F6 (DA-FARE §49, 31/10, Luca: «Sì, come nel mock»): una proposta che sposta sedute si disegna con le due file e
+         le frecce di «Riorganizza», e si risponde con i due verbi di tutta l'app, «Applica» e «Lascia com'è». */-->
+    <section class="adapt-card chat-week" data-adapt th:if="${hasPendingAction == true and pendingWeek != null}">
+        <th:block th:replace="~{fragments/adapted-week :: rows(${pendingWeek}, 'replan.same')}"></th:block>
+    </section>
     <form class="chat-action-choices" th:if="${hasPendingAction}"
           th:classappend="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice} ? 'pain-choices'"
           th:hx-post="@{/chat/messages}"
@@ -242,9 +247,9 @@
         <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice}"
                   th:attr="aria-label=#{chat.action.confirmChoice}">
             <button type="submit" name="decision" value="yes" class="btn btn-primary btn-small"
-                    th:text="#{chat.action.confirmYes}">Yes</button>
+                    th:text="${pendingIsWeek == true} ? #{week.apply} : #{chat.action.confirmYes}">Yes</button>
             <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
-                    th:text="#{chat.action.confirmNo}">No</button>
+                    th:text="${pendingIsWeek == true} ? #{week.keep} : #{chat.action.confirmNo}">No</button>
         </fieldset>
     </form>
 

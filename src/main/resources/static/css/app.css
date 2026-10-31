@@ -17761,8 +17761,6 @@ h2.home-heading {
 .home-pain-ask-lead { margin: 0 0 4px; }
 .home-pain-ask-injury { margin: 16px 0 8px; }
 .home-pain-ask-wide { width: 100%; }
-.home-doms-text,
-.home-pain-added-text { margin: 0 0 8px; }
 
 /* ---------- «Stile di vita e orari», a sette giorni (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4) ----------
 
@@ -18911,3 +18909,31 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .lab-review-row > .lab-drop { position: relative; cursor: pointer; }
 .lab-review-row > .lab-drop input[type="checkbox"] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .lab-review-row:has(> .lab-drop input:checked) { opacity: .4; }
+
+/* ---------- «Hybrx propone» (F5 di DA-FARE §49, 31/10, il mock B) ----------
+   Una carta sola nella sezione «Oggi»: la prima proposta aperta (il controllo del mattino, che arriva dopo la pagina) e le
+   altre in righe sotto, «Le altre». Il mattino dentro la carta non ha una faccia sua: è il contenuto della carta. Quale
+   intestazione si vede lo dice has-proposal sul posto del mattino, scritto dal server: con il mattino «Le altre», senza
+   «Hybrx propone» (l'occhiello del mattino lo dice già). Le righe sono bottoni a forma di riga: niente metallo, nemmeno
+   alla pressione (la regola di button[class]:active). */
+.proposals { display: flex; flex-direction: column; margin-top: 16px; }
+.proposals .morning-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.proposals-others { display: none; margin: 24px 0 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--mut); }
+.morning-slot.has-proposal ~ .proposals-others { display: block; }
+.morning-slot.has-proposal ~ .proposals-head { display: none; }
+.proposals-head { margin: 0; }
+.proposal-form { margin: 8px 0 0; }
+.proposals .proposal-form > button.proposal-row,
+.proposals .proposal-form > button.proposal-row:active { display: grid; grid-template-columns: 40px minmax(0, 1fr) 24px;
+  column-gap: 16px; align-items: center; width: 100%; min-height: 64px; margin: 0; padding: 8px 16px;
+  border: 1px solid var(--line-soft); border-radius: 12px; background: none; box-shadow: none; color: var(--ink);
+  text-align: left; font: inherit; }
+.proposal-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-text); }
+.proposal-ico .ico { width: 22px; height: 22px; display: block; }
+.proposal-text { display: flex; flex-direction: column; min-width: 0; }
+.proposal-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; }
+.proposal-sub { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.proposal-chev { color: var(--mut); }
+.proposal-chev .ico { width: 20px; height: 20px; display: block; }

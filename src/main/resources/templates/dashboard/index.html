@@ -92,7 +92,41 @@
     <!--/* Il controllo del mattino (29/10, fase C): la carta arriva dopo la pagina, sotto l'anello, solo se oggi cambia qualcosa.
          Non finché «Come va?» chiede un dolore, come i consigli dei riquadri (Luca, 14/10: «evitiamo il doppio calcolo»):
          la carta legge i dolori, e detto il numero si calcola con quello dentro. */-->
-    <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
+    <!--/* «Hybrx propone» (F5 di DA-FARE §49, 31/10, mock B scelto da Luca): le proposte in una carta sola, la prima aperta
+         - il controllo del mattino, che arriva dopo la pagina - e le altre in righe sotto, «Le altre». Senza righe il
+         controllo del mattino è la carta da solo, con lo stesso occhiello. Le righe aprono la proposta in chat, dove si
+         disegna con le frecce e si risponde «Applica» / «Lascia com'è» (F6). Le domande («Come va?», il check-up) stanno a
+         parte. Quale delle due intestazioni si vede lo dice il foglio di stile, da has-proposal sul posto del mattino. */-->
+    <th:block th:if="${domsLine == null and painAdded == null and painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
+    <section class="card proposals" id="proposte" th:if="${domsLine != null or painAdded != null}" aria-labelledby="proposte-titolo">
+        <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
+        <p class="card-eyebrow proposals-head" id="proposte-titolo" th:text="#{home.proposals.eyebrow}">Hybrx suggests</p>
+        <p class="proposals-others" th:text="#{home.proposals.others}">The others</p>
+        <!--/* I DOMS del check-up su corsa, bici, nuoto, Hyrox (lotto 3, 06/10): la proposta in chat. */-->
+        <form class="proposal-form" th:if="${domsLine != null}" th:action="@{/chat/doms}" method="post">
+            <button type="submit" class="proposal-row" th:attr="aria-label=${domsLine}">
+                <span class="proposal-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('pulse')}"></span></span>
+                <span class="proposal-text">
+                    <span class="proposal-name" th:text="#{home.proposals.doms}">DOMS: lighter sessions</span>
+                    <span class="proposal-sub" th:text="#{home.proposals.doms.sub}">Check-up · in the chat</span>
+                </span>
+                <span class="proposal-chev" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+            </button>
+        </form>
+        <!--/* Le sedute aggiunte dopo l'ultimo numero di un dolore (06/10): la proposta per quelle sole, in chat. */-->
+        <form class="proposal-form" th:if="${painAdded != null}" th:action="@{/chat/pain/added}" method="post">
+            <input type="hidden" name="area" th:value="${painAdded.area()}">
+            <input type="hidden" name="side" th:value="${painAdded.side()}">
+            <button type="submit" class="proposal-row" th:attr="aria-label=${painAdded.line()}">
+                <span class="proposal-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('heart')}"></span></span>
+                <span class="proposal-text">
+                    <span class="proposal-name" th:text="#{home.proposals.pain}">Pain: lighter new sessions</span>
+                    <span class="proposal-sub" th:text="#{home.proposals.pain.sub}">New sessions · in the chat</span>
+                </span>
+                <span class="proposal-chev" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+            </button>
+        </form>
+    </section>
 
     <!--/*
       ---------- l'ordine di questa pagina (Luca, 30/09) ----------
@@ -187,29 +221,8 @@
     </p>
     <!--/* «Come va?» (lotto 3, 06/10) stava qui, sopra «In programma». Dal 14/10 sta in «Oggi», al posto di «Hybrx dice»:
          readiness-hero :: hero. */-->
-    <!--/* I DOMS del check-up su corsa, bici, nuoto, Hyrox (lotto 3, 06/10; Luca: «tutta questa logica deve funzionare
-         per tutti gli sport»): la riga, e la proposta in chat con Sì e No (L2). La palestra no: lì lo dice
-         l'allenamento, sopra l'esercizio. Nel mock approvato il 06/10. */-->
-    <div class="alert alert-notice home-pain home-doms" role="status" th:if="${domsLine != null}">
-        <p class="home-doms-text" th:text="${domsLine}">The check-up says your legs are sore.</p>
-        <form th:action="@{/chat/doms}" method="post">
-            <button type="submit" class="btn btn-secondary btn-small" th:text="#{home.doms.button}">Suggest it in the
-                chat</button>
-        </form>
-    </div>
-    <!--/* Le sedute aggiunte dopo l'ultimo numero di un dolore (06/10, Luca: «la home propone le sedute nuove»): la riga
-         come quella dei DOMS, e la proposta per quelle sole in chat, con Sì e No. Nei giorni di «Come va?» non c'è: il
-         numero nuovo le propone già tutte. */-->
-    <div class="alert alert-notice home-pain home-pain-added" role="status" th:if="${painAdded != null}">
-        <p class="home-pain-added-text" th:text="${painAdded.line()}">Knee, right side, 5 out of 10: since you rated it
-            you added a session that loads the area.</p>
-        <form th:action="@{/chat/pain/added}" method="post">
-            <input type="hidden" name="area" th:value="${painAdded.area()}">
-            <input type="hidden" name="side" th:value="${painAdded.side()}">
-            <button type="submit" class="btn btn-secondary btn-small" th:text="#{home.painAdded.button}">Suggest it in
-                the chat</button>
-        </form>
-    </div>
+    <!--/* I DOMS e le sedute aggiunte dopo un dolore stavano qui, due righe con «Proponimelo in chat»: dal 31/10 sono righe
+         di «Hybrx propone», nella sezione «Oggi» (F5). */-->
     <h2 class="home-heading" th:if="${dailyCheckIn == null or raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
     <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
