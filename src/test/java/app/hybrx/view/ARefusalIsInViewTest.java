@@ -48,14 +48,14 @@ class ARefusalIsInViewTest {
     }
 
     @Test
-    @DisplayName("configurazione: la frequenza fuori scala torna con la frase in vista")
+    @DisplayName("configurazione: il peso fuori scala torna con la frase in vista")
     void theBodyRefusalArrivesInView() {
         OnboardingPages pages = new OnboardingPages();
         String page = OnboardingPages.render(pages.post("/welcome/body", "displayName", "Giulia Rossi",
-                "birthDate", "1993-04-12", "weightKg", "62", "heightCm", "168", "sex", "female", "maxHr", "400"));
+                "birthDate", "1993-04-12", "weightKg", "900", "heightCm", "168", "sex", "female"));
 
         int arrive = page.indexOf("data-arrive-here");
-        assertThat(arrive).isNotNegative().isGreaterThan(page.indexOf("id=\"maxHr\""));
+        assertThat(arrive).isNotNegative().isGreaterThan(page.indexOf("id=\"weightKg\""));
     }
 
     /**

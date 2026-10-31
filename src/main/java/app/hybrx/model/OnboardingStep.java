@@ -12,28 +12,23 @@ import java.util.Optional;
  * cost of that landed on the first screen after login — a dashboard with no readiness, no load, no
  * activities and no explanation — and the banners that patched it are a list of chores, not a welcome.
  *
- * <p>So: nine questions, in the order in which the answers become useful - the ones the week is built
- * from, then the week, right after the goals, and then what the week does not need.
+ * <p>So: seven questions, in the order in which the answers become useful - who they are and what they train, then
+ * when they can, then what they want, and then what the week does not need.
  *
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
  *       without a birth date or a measured maximum there is no heart-rate zone and therefore no
  *       training load. This one first because everything else reads it. Its four essentials and the
  *       disciplines are the only answers the setup will not walk past;
- *   <li>{@link #SHAPE} — neck and waist, and the hip as well for a woman. Optional, and the one screen
- *       that has to say what it is for: these three are the body-fat estimate, which is a different
- *       figure from the BMI the height and weight already give;
- *   <li>{@link #SPORTS} — what they train and how much of it they mean to do each week. This is the
- *       denominator of every percentage the application prints, so it is required too;
- *   <li>{@link #GOALS} — what they are training for, which is what the coach reads before it says
- *       anything. Written in their own words if they prefer, and read back as ticks to confirm;
+ *   <li>{@link #SPORTS} — what they train, and at what level. This is the denominator of every percentage the
+ *       application prints, so it is required too;
  *   <li>{@link #GYM} — a gym schedule, photographed or typed. Only asked of an athlete who declared a
  *       strength discipline: to everybody else it is a question about equipment they do not use;
+ *   <li>{@link #HOURS} — when they can train, day by day: the typical week every plan starts from;
+ *   <li>{@link #GOALS} — a weight goal, which is what the food figures read. Written in their own words if they
+ *       prefer, and read back as ticks to confirm;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
- *   <li>{@link #PHOTO} — the profile picture. Late on purpose. It changes nothing the application can
- *       compute, and asking a stranger for their face on the second screen is how a setup starts
- *       feeling like a social network;
- *   <li>{@link #SYNC} — where the workouts will come from: a connected account, or a file.
+ *   <li>{@link #SYNC} — where the workouts will come from: the phone's health data, or a file.
  * </ul>
  *
  * <p>Until 09/10 a step {@code PLAN} sat after the schedule - the week the coach proposed, which read
@@ -42,6 +37,11 @@ import java.util.Optional;
  *
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
  *
+ * <p><b>31/10, the analysis of the whole setup</b> (Luca: «Fai tutte le selezioni che hai proposto»): the measures and the
+ * photo left the setup for the profile - one is the body-fat estimate, the other changes nothing Hybrx computes -,
+ * the weekly sessions and kilometres left the disciplines (a plan asks how many times), the goals kept the weight only
+ * (a plan asks what it is for), and {@link #HOURS} came in, before the goals.
+ *
  * <p>The id is the URL segment and the message-key suffix, which are the same string by design.
  */
 public enum OnboardingStep {
@@ -49,28 +49,28 @@ public enum OnboardingStep {
     /** Hello, and what the next few minutes are for. */
     WELCOME("welcome", false),
 
-    /** Birth date, sex, weight, height, and the maximum heart rate if they know it. */
+    /** Name, birth date, sex, weight, height and lifestyle (the maximum heart rate is in the profile since 31/10). */
     BODY("body", true),
 
-    /** Neck, waist and — for a woman, because the formula needs it — the hip. All optional. */
-    SHAPE("shape", false),
-
-    /** Disciplines and the weekly target for each. */
+    /** The disciplines, and the level in each if they want to say it. */
     SPORTS("sports", true),
-
-    /** What they are training for, in ticks or in their own words. */
-    GOALS("goals", false),
 
     /** A gym schedule to train from. Asked only of athletes who train in a gym. */
     GYM("gym", false),
 
+    /**
+     * When they can train, day by day: the typical week of «Stile di vita e orari» (31/10), on which every plan's
+     * skeleton starts and every week is sorted out.
+     */
+    HOURS("hours", false),
+
+    /** A weight goal, in ticks or in their own words (31/10: the other areas are a plan's purpose). */
+    GOALS("goals", false),
+
     /** Anything about them the coach should know: injuries, allergies, a shift pattern. */
     NOTES("notes", false),
 
-    /** The profile picture. */
-    PHOTO("photo", false),
-
-    /** A connected account, or a file from a watch. */
+    /** The phone's health data (Apple Health, Health Connect), or a file from a watch. */
     SYNC("sync", false),
 
     /** Finished: what the application can do now, and the way to the dashboard. */
@@ -110,9 +110,9 @@ public enum OnboardingStep {
      */
     public int welcomeRow() {
         return switch (this) {
-            case BODY, SHAPE, SPORTS -> 1;
-            case GOALS, GYM -> 2;
-            case NOTES, PHOTO, SYNC -> 3;
+            case BODY, SPORTS, GYM, HOURS -> 1;
+            case GOALS -> 2;
+            case NOTES, SYNC -> 3;
             case WELCOME, DONE -> 0;
         };
     }

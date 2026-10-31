@@ -125,6 +125,13 @@ public class TrainingPlanController {
     private static final String PHOTO_REFUSED = "redirect:/plans/new?strada=foto#foto";
 
     /**
+     * I giorni della scheda chiesti dalla configurazione, quando le foto arrivano da lì (31/10, il passo «La tua scheda
+     * palestra» diviso per giorni): nel flash fino all'editor, e da lì nel modulo che crea la scheda, così che «Crea
+     * scheda» riporti a quel passo e non alla pagina della scheda.
+     */
+    static final String WELCOME_RETURN = "welcomeReturn";
+
+    /**
      * La proposta di più schede del builder, fra «Proponimi le schede» e «Crea le N schede» (04/10).
      *
      * <p>In sessione e non nel modulo: le schede da creare sono quelle che Hybrx ha scritto e la pagina ha
@@ -639,10 +646,15 @@ public class TrainingPlanController {
     public String createStarted(
             @ModelAttribute PlanSaveForm form,
             @ModelAttribute("gymForm") GymBriefForm gym,
+            @RequestParam(name = "ritornoGiorni", required = false) Integer ritornoGiorni,
             RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
+        Integer welcome = welcomeDays(ritornoGiorni);
         return plans.createStarted(userId, form)
                 .map(id -> {
+                    if (welcome != null) {
+                        return "redirect:/welcome/gym?giorni=" + welcome + "#giorni-scheda";
+                    }
                     GymBrief brief = gym.isGymCalendar()
                             ? gym.read(times -> builder.chooseDays(userId, times)).brief() : null;
                     var put = brief == null ? null : builder.putOnTheCalendar(userId, List.of(id), brief);
@@ -999,9 +1011,19 @@ public class TrainingPlanController {
     @PostMapping("/plans/import")
     public String importPlan(
             @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            @RequestParam(required = false) String ritorno, @RequestParam(required = false) Integer giorni,
             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
         // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
-        return HtmxRedirect.answer(imported(photos, redirect), redirect, request, response);
+        Integer welcome = "welcome".equals(ritorno) ? welcomeDays(giorni) : null;
+        return HtmxRedirect.answer(imported(photos, welcome, redirect), redirect, request, response);
+    }
+
+    /**
+     * I giorni della scheda della configurazione, se sono fra quelli che il passo chiede; altrimenti nessun ritorno. Un
+     * numero, e l'indirizzo lo scrive il server: un percorso preso dalla richiesta sarebbe un rimando aperto.
+     */
+    static Integer welcomeDays(Integer giorni) {
+        return giorni != null && giorni >= 1 && giorni <= OnboardingController.GYM_MOST_CARDS ? giorni : null;
     }
 
     /**
@@ -1041,16 +1063,21 @@ public class TrainingPlanController {
         return "redirect:/plans/new?sport=" + sport.id() + "#blocchi";
     }
 
-    private String imported(List<MultipartFile> photos, RedirectAttributes redirect) {
+    /**
+     * Le foto lette, o il rifiuto. Dalla configurazione ({@code welcome}, i giorni della scheda) un rifiuto torna al passo
+     * della scheda, con la frase sopra ai giorni, e una lettura riuscita porta il ritorno fino all'editor.
+     */
+    private String imported(List<MultipartFile> photos, Integer welcome, RedirectAttributes redirect) {
+        String refusedTo = welcome == null ? PHOTO_REFUSED : "redirect:/welcome/gym?giorni=" + welcome + "#giorni-scheda";
         UUID userId = currentUser.get().id();
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");
-            return PHOTO_REFUSED;
+            return refusedTo;
         }
         // Una scheda che non potrebbe nascere non si legge: la lettura e' una chiamata al modello.
         if (plans.isFull(userId)) {
             redirect.addFlashAttribute("scanError", "plan.scan.error.full");
-            return PHOTO_REFUSED;
+            return refusedTo;
         }
 
         ScannedSchedule scanned = read(userId, photos);
@@ -1058,7 +1085,7 @@ public class TrainingPlanController {
             if (scanned.messageKey() != null) {
                 redirect.addFlashAttribute("scanError", scanned.messageKey());
             }
-            return PHOTO_REFUSED;
+            return refusedTo;
         }
 
         // Non si crea niente (19/10): la foto riempie il passo «Nome ed esercizi» di «La scrivo io», con il nome da
@@ -1066,11 +1093,14 @@ public class TrainingPlanController {
         return plans.scannedDraft(userId, scanned.exercises())
                 .map(draft -> {
                     redirect.addFlashAttribute(SCANNED_DRAFT, draft);
+                    if (welcome != null) {
+                        redirect.addFlashAttribute(WELCOME_RETURN, welcome);
+                    }
                     return "redirect:/plans/new?sport=" + SportType.STRENGTH.id() + "#plan-create-steps";
                 })
                 .orElseGet(() -> {
                     redirect.addFlashAttribute("scanError", "plan.scan.error.noExercises");
-                    return PHOTO_REFUSED;
+                    return refusedTo;
                 });
     }
 

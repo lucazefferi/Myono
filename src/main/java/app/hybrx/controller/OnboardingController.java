@@ -20,11 +20,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.LocaleResolver;
 
-import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.GoalsForm;
 import app.hybrx.dto.ProfileForm;
 import app.hybrx.model.AthleteGoal;
@@ -39,12 +37,12 @@ import app.hybrx.model.GymSplit;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.SelfReportNotes;
 import app.hybrx.service.OnboardingService;
-import app.hybrx.service.ProfilePhotoService;
 import app.hybrx.service.UserService;
 
 /**
- * The guided setup: nine questions, in the order in which the answers become useful, with the week of
- * training they are all for after the goals.
+ * The guided setup: seven questions, in the order in which the answers become useful, and at the end the
+ * way to the first plan (31/10: the measurements, the athlete type, the maximum heart rate and the picture
+ * left it - they live in the profile).
  *
  * <p>Every screen is a real page with a real form. No wizard state in the session, no step counter in
  * a hidden field: where the athlete is comes from the URL, and what to ask next is derived from what
@@ -55,8 +53,8 @@ import app.hybrx.service.UserService;
  * {@link GoalsForm} carry the validation, {@link UserService} does the writing, and this controller
  * only decides what to show and where to go next. A wizard with its own copy of "how to save a
  * profile" is a second definition of the rules, and the two drift the first time one of them changes.
- * The same goes for everything the later steps touch: the photograph goes through
- * {@link ProfilePhotoService}, the schedule through the ordinary {@code POST /plans}.
+ * The same goes for everything the later steps touch: the schedule's photos go through the ordinary
+ * {@code POST /plans/import} and its editor, the week through {@code WeekAvailabilityService}.
  *
  * <p>Both forms are seeded from what is already stored before the request binds over them. Without
  * that, a screen that asks for four of the profile's fifteen fields would write null over the other
@@ -78,9 +76,10 @@ public class OnboardingController {
      * obiettivi» in the note, and on that screen the brand and the profile of the top bar
      * (verifiche del taglio 10, D-3). A link would leave the setup open, and the next sign-in would land
      * on {@code /welcome} again. A path from a request is exactly the shape of an open redirect, so it is
-     * matched against this list rather than validated: anything else is the dashboard.
+     * matched against this list rather than validated: anything else is the dashboard. «Crea il tuo primo
+     * piano» (31/10) is the fourth, and the main button now.
      */
-    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals");
+    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals", "/piani/nuovo");
 
     /**
      * How many lines one screenful may hand to the reader.
@@ -99,46 +98,50 @@ public class OnboardingController {
     private final CurrentUserProvider currentUser;
     private final LocaleResolver locales;
     private final GoalTextReader goalReader;
-    private final ProfilePhotoService photos;
+    /** Le schede della palestra: i giorni gia' fatti del passo della scheda (31/10). */
+    private final app.hybrx.service.TrainingPlanService plans;
     private final GymPlanWriter gymWriter;
     /** Legge le righe di «Altro che dovrei sapere?» per i fatti durevoli, come il check-up (03/10). */
     private final SelfReportNotes selfReports;
-    private final PhotoUploadLimit photoLimit;
-    private final PhotoIntake intake;
+    /** Gli orari: il passo «Quando puoi allenarti» (31/10). */
+    private final app.hybrx.service.WeekAvailabilityService weeks;
+    private final app.hybrx.service.AthleteClock clock;
     /** The scales of {@link ProfileForm}, asked of the body's numbers after their shape was read (D6). */
     private final jakarta.validation.Validator validator;
     private final app.hybrx.service.WeightGuardrail guardrail;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser,
-            LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
+            LocaleResolver locales, GoalTextReader goalReader, app.hybrx.service.TrainingPlanService plans,
             GymPlanWriter gymWriter, SelfReportNotes selfReports,
-            PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator,
-            app.hybrx.service.WeightGuardrail guardrail) {
+            app.hybrx.service.WeekAvailabilityService weeks, app.hybrx.service.AthleteClock clock,
+            jakarta.validation.Validator validator, app.hybrx.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
         this.locales = locales;
         this.goalReader = goalReader;
-        this.photos = photos;
+        this.plans = plans;
         this.gymWriter = gymWriter;
         this.selfReports = selfReports;
-        this.photoLimit = photoLimit;
-        this.intake = intake;
+        this.weeks = weeks;
+        this.clock = clock;
         this.validator = validator;
         this.guardrail = guardrail;
     }
 
     /**
-     * What «Parlami di te» sends and writes: the four essentials, the name, and the three optional answers.
+     * What «Parlami di te» sends and writes: the four essentials, the name, and the optional lifestyle (31/10: athlete type and maximum heart rate left for the profile).
      * Only these: a step writes what it asked (taglio 10, D5), and a field it did not send is not erased.
      */
     static final List<String> BODY_FIELDS = List.of("displayName", "birthDate", "weightKg", "heightCm", "sex",
-            "athleteType", "lifestyle", "maxHr");
+            "lifestyle");
+
+    /** Di quanti giorni puo' essere la scheda del passo della palestra: sei, come i giorni di «Nuova scheda». */
+    static final int GYM_MOST_CARDS = 6;
 
     /** The constraints of {@link ProfileForm} the body answers to; the sixteen years are the service's. */
-    private static final List<String> BODY_CHECKED = List.of("displayName", "birthDate", "weightKg", "heightCm",
-            "maxHr");
+    private static final List<String> BODY_CHECKED = List.of("displayName", "birthDate", "weightKg", "heightCm");
 
     /**
      * The two forms, seeded from what is already stored, before any request binds over them.
@@ -182,7 +185,11 @@ public class OnboardingController {
      * figures and the disciplines, that week would be built on nothing.
      */
     @GetMapping("/welcome/{step}")
-    public String step(@PathVariable String step, Model model) {
+    public String step(@PathVariable String step, @RequestParam(required = false) Integer giorni, Model model) {
+        // Di quanti giorni e' la scheda, dal passo della palestra (31/10): un numero da 1 a GYM_MOST_CARDS, il resto si ignora.
+        if (giorni != null && giorni >= 1 && giorni <= GYM_MOST_CARDS) {
+            model.addAttribute("gymCardDaysAsked", giorni);
+        }
         return OnboardingStep.fromId(step)
                 .map(wanted -> gateOr(wanted, () -> render(wanted, model)))
                 .orElse("redirect:/welcome");
@@ -230,33 +237,7 @@ public class OnboardingController {
         return forward(user.id(), OnboardingStep.BODY);
     }
 
-    /**
-     * The three circumferences, through the same reading and the same service.
-     *
-     * <p>Optional, all of them, and the screen says what they buy: a body-fat percentage, which is a
-     * different figure from the BMI the height and weight already give. An empty field is not refused - an
-     * athlete who fills in the waist and not the neck has given us a measurement to keep and one question
-     * still open. What cannot be read as a measurement comes back as typed (D6).
-     *
-     * <p><b>Only the measures are written</b> (taglio 10, D5 with critica del server E6): the step bound the
-     * whole seeded form and wrote it all, so a {@code POST /welcome/shape} written by hand with a birth date
-     * wrote the date. The hip only where it is asked, or a man's step would write it empty.
-     */
-    @PostMapping("/welcome/shape")
-    public String saveShape(@RequestParam Map<String, String> typed, Model model) {
-        UUID userId = currentUser.get().id();
-        List<String> fields = users.getProfile(userId).sex() == Sex.FEMALE
-                ? List.of("neckCm", "waistCm", "hipCm") : List.of("neckCm", "waistCm");
-        ProfileForm form = bodyForm();
-        Map<String, String> errors = ProfileController.readFields(fields, fields, typed, form, validator);
-        if (!errors.isEmpty()) {
-            return refuseBody(OnboardingStep.SHAPE, fields, typed, errors, model);
-        }
-        users.updateProfile(userId, form, fields);
-        return forward(userId, OnboardingStep.SHAPE);
-    }
-
-    /** The body or measures step again, with what was typed in its fields and each sentence under its own. */
+    /** The body step again, with what was typed in its fields and each sentence under its own. */
     private String refuseBody(OnboardingStep step, List<String> fields, Map<String, String> typed,
             Map<String, String> errors, Model model) {
         Map<String, String> shown = new java.util.HashMap<>(
@@ -289,6 +270,42 @@ public class OnboardingController {
             return render(OnboardingStep.SPORTS, model);
         }
         return saveGoalsForm(OnboardingStep.SPORTS, form, binding, typed, model);
+    }
+
+    /**
+     * Quando puoi allenarti (31/10): i giorni spuntati con le loro ore, gli altri di riposo, nella settimana da impostare
+     * degli orari. Si legge tutto prima di scrivere: un giorno con le ore fuori dalla scala torna con la frase e non
+     * scrive niente. Nessun giorno spuntato e' un rifiuto, perche' una settimana tutta di riposo non e' una risposta: chi
+     * non lo sa ancora ha «Lo inserisco dopo».
+     */
+    @PostMapping("/welcome/hours")
+    public String saveHours(@RequestParam(required = false) List<String> giorno, @RequestParam Map<String, String> typed,
+            Model model) {
+        UUID userId = currentUser.get().id();
+        java.time.LocalDate today = clock.today(userId);
+        java.time.LocalDate monday = app.hybrx.service.WeekAvailabilityService.weekToSet(today);
+        Set<String> ticked = giorno == null ? Set.of() : Set.copyOf(giorno);
+        List<app.hybrx.dto.DayAvailability> days = new java.util.ArrayList<>();
+        for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
+            String minutes = ticked.contains(day.name()) ? typed.get("minuti_" + day.name()) : null;
+            if (ticked.contains(day.name()) && (minutes == null || minutes.isBlank())) {
+                minutes = String.valueOf(app.hybrx.dto.DayAvailability.FEWEST);
+            }
+            var read = app.hybrx.dto.DayAvailability.read(day, minutes, List.of(app.hybrx.dto.DayAvailability.ANY_TIME), null);
+            if (read.isEmpty()) {
+                model.addAttribute("errorKey", "onboarding.hours.error.time");
+                return render(OnboardingStep.HOURS, model);
+            }
+            days.add(read.get());
+        }
+        if (days.stream().noneMatch(app.hybrx.dto.DayAvailability::trains)) {
+            model.addAttribute("errorKey", "onboarding.hours.error.none");
+            return render(OnboardingStep.HOURS, model);
+        }
+        for (app.hybrx.dto.DayAvailability day : days) {
+            weeks.saveDay(userId, today, monday, day);
+        }
+        return forward(userId, OnboardingStep.HOURS);
     }
 
     /** What they are training for, and a target weight if they have one. Same form, other half. */
@@ -392,65 +409,6 @@ public class OnboardingController {
             return "redirect:/welcome/" + OnboardingStep.NOTES.id();
         }
         return forward(userId, OnboardingStep.NOTES);
-    }
-
-    /**
-     * The profile picture, through the same service as the profile page.
-     *
-     * <p>Its own handler rather than a reuse of {@code POST /profile/photo} for one reason: that one
-     * redirects to the profile ({@code /profile?foto=true#foto} since 27/09), and an athlete halfway through the setup would find
-     * themselves on the profile page with the wizard abandoned behind them. The saving is the service's;
-     * only where to go next is different.
-     *
-     * <p>The picture is also the one screen here that answers a refusal with a redirect.
-     *
-     * <p>Every other failure on this walk re-renders its own screen, which is right when the form has
-     * a dozen fields the athlete would otherwise lose. This one has a file input, and a file input
-     * cannot be refilled by the server anyway — so re-rendering bought nothing and cost the whole
-     * step: {@link #render} rebuilds the progress, the profile, the connector state and the schedule
-     * writer, and a load test measured 3,58 s at p95 with five concurrent requests, on
-     * the first path a new athlete ever takes, at the moment their photograph is being rejected.
-     *
-     * <p>Post/Redirect/Get instead. The reason travels as a flash attribute, the GET below draws the
-     * step once, and a reload does not repost the file.
-     */
-    @PostMapping("/welcome/photo")
-    public String savePhoto(MultipartFile photo, RedirectAttributes redirect, HttpServletRequest request,
-            HttpServletResponse response) {
-        // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
-        return HtmxRedirect.answer(photoSaved(photo, redirect), redirect, request, response);
-    }
-
-    private String photoSaved(MultipartFile photo, RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-
-        if (photo == null || photo.isEmpty()) {
-            return refusePhoto(redirect, "photo.error.missing");
-        }
-        // Prima di leggere il file, non dopo: vedi PhotoUploadLimit e PhotoIntake.
-        if (photoLimit.blocks(userId, java.util.List.of(photo))) {
-            return refusePhoto(redirect, "photo.error.tooMany");
-        }
-        PhotoIntake.Taken taken = intake.from(java.util.List.of(photo));
-        if (taken.refused()) {
-            return refusePhoto(redirect, taken.errorKey());
-        }
-        if (taken.images().isEmpty()) {
-            return refusePhoto(redirect, "photo.error.missing");
-        }
-
-        UploadedImage picture = taken.images().get(0);
-        String errorKey = photos.replace(userId, picture.contentType(), picture.content());
-        if (errorKey != null) {
-            return refusePhoto(redirect, errorKey);
-        }
-        return forward(userId, OnboardingStep.PHOTO);
-    }
-
-    /** Back to the question with the reason, without rebuilding the step to say it. */
-    private static String refusePhoto(RedirectAttributes redirect, String errorKey) {
-        redirect.addFlashAttribute("errorKey", errorKey);
-        return "redirect:/welcome/" + OnboardingStep.PHOTO.id();
     }
 
     /**
@@ -795,16 +753,32 @@ public class OnboardingController {
                 : profile.birthDate().format(java.time.format.DateTimeFormatter
                         .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
                         .withLocale(org.springframework.context.i18n.LocaleContextHolder.getLocale())));
-        // Only a woman is asked for the hip, because only her body-fat estimate uses it. Decided here
-        // rather than in the template: a comparison against an enum in a view is a rule living in the
-        // view, and this one is the formula's.
-        model.addAttribute("askHip", profile.sex() == Sex.FEMALE);
         model.addAttribute("goalTextAvailable", goalReader.isAvailable());
         model.addAttribute("gymWriteAvailable", gymWriter.isAvailable());
         model.addAttribute("gymWriteDays", gymWriter.suggestedDays(userId));
         model.addAttribute("gymSplits", GymSplit.values());
         model.addAttribute("gymFocuses", GymFocus.values());
         model.addAttribute("gymMostDays", GymPlanWriter.MOST_DAYS);
+        if (step == OnboardingStep.GYM) {
+            // La scheda per giorni (31/10): quanti giorni dall'indirizzo, o quante schede ci sono gia', o i giorni dichiarati;
+            // le schede di palestra gia' fatte sono i primi giorni, e i giorni che mancano hanno le loro foto.
+            List<app.hybrx.dto.TrainingPlanView> cards = plans.library(userId).stream()
+                    .filter(card -> card.sport() == app.hybrx.model.SportType.STRENGTH).toList();
+            Object asked = model.getAttribute("gymCardDaysAsked");
+            int days = asked instanceof Integer wanted ? wanted
+                    : Math.max(cards.size(), gymWriter.suggestedDays(userId));
+            days = Math.max(1, Math.min(GYM_MOST_CARDS, days));
+            model.addAttribute("gymCards", cards);
+            model.addAttribute("gymCardDays", days);
+            model.addAttribute("gymMostCards", GYM_MOST_CARDS);
+            model.addAttribute("gymMissingDays", java.util.stream.IntStream.rangeClosed(cards.size() + 1, days)
+                    .boxed().toList());
+        }
+        if (step == OnboardingStep.HOURS) {
+            java.time.LocalDate monday = app.hybrx.service.WeekAvailabilityService.weekToSet(clock.today(userId));
+            model.addAttribute("hoursWeek", weeks.week(userId, monday));
+            model.addAttribute("hourChoices", app.hybrx.dto.DayAvailability.choices());
+        }
         if (step == OnboardingStep.GOALS) {
             model.addAttribute("openCategories", openCategories(model));
             model.addAttribute("chosenPerArea", chosenPerArea(model));
@@ -816,7 +790,6 @@ public class OnboardingController {
         // read: the wizard asks the same questions in fewer words, never different ones.
         model.addAttribute("sexes", Sex.values());
         model.addAttribute("lifestyles", Lifestyle.values());
-        model.addAttribute("athleteTypes", app.hybrx.model.AthleteType.values());
         model.addAttribute("categories", AthleteGoal.Category.values());
         return "onboarding/" + step.id();
     }

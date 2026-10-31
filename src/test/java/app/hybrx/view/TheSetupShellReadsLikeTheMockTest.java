@@ -35,14 +35,14 @@ class TheSetupShellReadsLikeTheMockTest {
         assertThat(count(welcome)).isEqualTo("Qualche domanda");
         assertThat(LayoutPages.main(welcome)).contains("Circa cinque minuti, qualche domanda.")
                 .doesNotContainPattern("\\d+ domande");
-        assertThat(count(pages.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 8");
+        assertThat(count(pages.page(OnboardingStep.SPORTS))).isEqualTo("Passo 2 di 7");
         assertThat(count(pages.page(OnboardingStep.DONE))).isEqualTo("Fatto");
 
-        // Il passo segue le domande che si fanno: senza scheda sono sette (fino al 09/10 c'era anche la settimana).
+        // Il passo segue le domande che si fanno: senza scheda sono sei (dal 31/10: misure e foto sono uscite).
         OnboardingPages fewer = new OnboardingPages();
         fewer.notAsked.add(OnboardingStep.GYM);
         assertThat(count(fewer.page(OnboardingStep.WELCOME))).isEqualTo("Qualche domanda");
-        assertThat(count(fewer.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 7");
+        assertThat(count(fewer.page(OnboardingStep.SPORTS))).isEqualTo("Passo 2 di 6");
         assertThat(fewer.page(OnboardingStep.WELCOME)).doesNotContain("Passo 0");
     }
 
@@ -51,15 +51,15 @@ class TheSetupShellReadsLikeTheMockTest {
     void fourStatesAndTheirWords() {
         OnboardingPages pages = new OnboardingPages();
         pages.satisfied.put(OnboardingStep.BODY, true);
-        String page = pages.page(OnboardingStep.SPORTS);
+        String page = pages.page(OnboardingStep.HOURS);
         String bars = page.substring(page.indexOf("<ol class=\"dash-progress\""), page.indexOf("</ol>",
                 page.indexOf("<ol class=\"dash-progress\"")));
 
-        assertThat(bars).contains("aria-label=\"Passo 3 di 8\"");
+        assertThat(bars).contains("aria-label=\"Passo 4 di 7\"");
         assertThat(bar(bars, "Tu")).contains("is-done").contains("Tu, fatta");
-        assertThat(bar(bars, "Misure")).contains("is-skipped").contains("Misure, lasciata per dopo");
-        assertThat(bar(bars, "Allenamento")).contains("is-current").contains("aria-current=\"step\"")
-                .contains("Allenamento, questa");
+        assertThat(bar(bars, "Scheda")).contains("is-skipped").contains("Scheda, lasciata per dopo");
+        assertThat(bar(bars, "Quando")).contains("is-current").contains("aria-current=\"step\"")
+                .contains("Quando, questa");
         assertThat(bar(bars, "Obiettivi")).doesNotContain("is-").contains("Obiettivi, da fare");
     }
 
@@ -68,7 +68,7 @@ class TheSetupShellReadsLikeTheMockTest {
     void aRequiredStepLightsOnItsEssentials() {
         OnboardingPages pages = new OnboardingPages();
         pages.essentialsOnly.add(OnboardingStep.BODY);
-        String page = pages.page(OnboardingStep.SHAPE);
+        String page = pages.page(OnboardingStep.SPORTS);
         // E lo dice anche a chi non la vede: con la sola classe accesa lo screen reader leggeva «Tu, da fare» sotto
         // una barra piena (mutazione D11a2, 27/09).
         assertThat(bar(page.substring(page.indexOf("dash-progress")), "Tu")).contains("is-done")
@@ -81,7 +81,7 @@ class TheSetupShellReadsLikeTheMockTest {
         OnboardingPages pages = new OnboardingPages();
         String body = LayoutPages.main(pages.page(OnboardingStep.BODY));
         assertThat(body).contains("<header class=\"page-top\">").contains("Tu · obbligatoria");
-        assertThat(LayoutPages.main(pages.page(OnboardingStep.SHAPE))).contains("Misure · facoltativa");
+        assertThat(LayoutPages.main(pages.page(OnboardingStep.HOURS))).contains("Quando · facoltativa");
         // Il marchio lo porta la barra in alto: dentro al guscio non si ripete, e non c'è più la tessera.
         assertThat(body).doesNotContain("onboarding-mark").doesNotContain("onboarding-card")
                 .doesNotContain("fragments/brand");

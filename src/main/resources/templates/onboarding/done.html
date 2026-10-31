@@ -76,23 +76,14 @@
                                                           th:text="#{'sex.' + ${profile.sex().messageSuffix()}}">female</span>
                                                 </th:block>
                                                 <th:block th:case="'sports'">
+                                                    <!--/* Solo il nome: quante volte a settimana lo chiede il piano (31/10). */-->
                                                     <span th:each="row : ${goalsForm.disciplines}" th:if="${row.selected}"
                                                           th:with="sport=#{'sport.' + ${row.messageSuffix}}"
-                                                          th:text="${row.weeklySessions != null} ? #{onboarding.done.sessions(${sport}, ${row.weeklySessions})} : ${sport}">Running 3</span>
+                                                          th:text="${sport}">Running</span>
                                                 </th:block>
                                                 <th:block th:case="'goals'">
                                                     <span th:each="goal : ${goalsForm.selected()}"
                                                           th:text="#{'goals.goal.' + ${goal.messageSuffix()}}">Marathon</span>
-                                                </th:block>
-                                                <!--/* Le misure scritte, anche quando non sono tutte (D-6): sotto, in «Lasciate
-                                                     per dopo», la stessa riga dice cosa manca. */-->
-                                                <th:block th:case="'shape'">
-                                                    <span th:if="${profile.neckCm() != null}"
-                                                          th:text="#{onboarding.done.neck(${bodyTyped['neckCm']})}">Neck 34 cm</span>
-                                                    <span th:if="${profile.waistCm() != null}"
-                                                          th:text="#{onboarding.done.waist(${bodyTyped['waistCm']})}">Waist 80 cm</span>
-                                                    <span th:if="${profile.hipCm() != null}"
-                                                          th:text="#{onboarding.done.hip(${bodyTyped['hipCm']})}">Hip 95 cm</span>
                                                 </th:block>
                                                 <span th:case="*" th:text="#{onboarding.done.set.done}">Done</span>
                                             </span>
@@ -109,7 +100,7 @@
                   LASCIATE PER DOPO: il passo, quello che costa, e «Fallo ora» in coda alla riga piccola (il comando
                   in coda, non in una colonna); la riga intera porta al passo, e resta nella configurazione. Niente
                   qui insiste: l'atleta ha scelto di saltare, e questa e' la ricevuta. Un passo fatto a meta' dice
-                  cosa gli manca: il corpo senza lo stile di vita (D11), le misure non tutte (D-6).
+                  cosa gli manca: il corpo senza lo stile di vita (D11).
                 */-->
                 <th:block th:if="${!missing.isEmpty()}">
                     <h2 class="page-section-h" th:text="#{onboarding.done.later.title}">Left for later</h2>
@@ -150,7 +141,11 @@
                     </span>
                 </p>
 
-                <button class="btn btn-primary btn-block onboarding-go" type="submit"
+                <!--/* Il primo piano (31/10): la configurazione chiede chi sei, cosa alleni e quando puoi; il piano lo
+                     costruisce da lì, e questa è la strada che porta a farlo. Chiude come ogni uscita di qui. */-->
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" name="to" value="/piani/nuovo"
+                        th:text="#{onboarding.done.plan}">Create your first plan</button>
+                <button class="btn btn-secondary btn-block" type="submit"
                         th:text="#{onboarding.done.go}">Go to Home</button>
             </form>
         </div>

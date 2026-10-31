@@ -109,7 +109,9 @@ class EveryFormHasADoorTest {
         int query = clean.indexOf("}(");
         if (query < 0) {
             query = clean.lastIndexOf("(");
-            if (query > 0 && clean.indexOf(')', query) > 0 && clean.charAt(query - 1) == '\'') {
+            // Dopo una stringa ('/piani/' + ...) o dopo un indirizzo scritto per intero (/plans/import(ritorno=...)).
+            if (query > 0 && clean.indexOf(')', query) > 0
+                    && (clean.charAt(query - 1) == '\'' || clean.substring(0, query).matches("/[\\w/-]*"))) {
                 clean = clean.substring(0, query);
             }
         }

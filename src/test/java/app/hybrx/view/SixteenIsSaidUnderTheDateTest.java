@@ -48,22 +48,6 @@ class SixteenIsSaidUnderTheDateTest {
     }
 
     /**
-     * {@code POST /welcome/shape} scritto a mano con una data di nascita: le misure scrivono solo le misure. Con
-     * la data dentro, il seme del modulo più il binding scrivevano tutto quello che arrivava (E6).
-     */
-    @Test
-    @DisplayName("«Le misure» scritte a mano con una data: la data non si scrive")
-    void theShapeStepWritesOnlyTheMeasures() {
-        OnboardingPages pages = new OnboardingPages();
-        pages.post("/welcome/shape", "neckCm", "34", "waistCm", "72", "hipCm", "95", "birthDate", "2012-01-01");
-
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<Collection<String>> fields = ArgumentCaptor.forClass(Collection.class);
-        verify(pages.users).updateProfile(eq(OnboardingPages.ATHLETE), any(), fields.capture());
-        assertThat(fields.getValue()).containsExactlyInAnyOrder("neckCm", "waistCm", "hipCm");
-    }
-
-    /**
      * Il campo della data dice fino a quando: il selettore del telefono non lascia scegliere un rifiuto (D14). Sulla
      * registrazione, dove la data e' un campo in vista; nella configurazione la data sta nella piega della riga del
      * nome (mock 41), e li' non porta vincoli del browser - un max rifiutato in una piega chiusa ferma «Avanti»

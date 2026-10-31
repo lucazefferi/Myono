@@ -1964,6 +1964,24 @@ input[type="file"] {
 }
 .onboarding-gym-ai .muted { margin-top: 8px; font-size: 13px; }
 
+/* La scheda per giorni (31/10): i numeri dei giorni in fila, le schede gia' lette come righe d'elenco, e per ogni
+   giorno che manca il suo riquadro delle foto. Il numero scelto e' un collegamento, quindi acceso con la classe e non
+   con :has(input:checked), che vale per le pastiglie con la casella. */
+.onboarding-gym-days { margin-top: 16px; display: grid; gap: 16px; }
+.onboarding-gym-ask { margin: 0; }
+.onboarding-gym-count { display: flex; flex-wrap: wrap; gap: 8px; }
+.onboarding-gym-count .programme-pill { min-width: 44px; padding: 8px; text-decoration: none; color: inherit; }
+.onboarding-gym-count .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+.onboarding-gym-day { display: grid; gap: 8px; }
+.onboarding-gym-day-name { margin: 0; }
+
+/* Quando puoi allenarti (31/10): un giorno per riga, la pastiglia con il nome a sinistra e le ore a destra. La
+   pastiglia accesa e' il giorno di allenamento: la stessa forma dei giorni di «Orari». */
+.onboarding-hours { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+.onboarding-hours-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.onboarding-hours-day { flex: 1 1 auto; justify-content: flex-start; min-width: 0; }
+.onboarding-hours-row select { flex: 0 0 auto; width: auto; margin: 0; }
+
 /* The written-schedule card on the builder. Same shape as the camera card below it: one explanation,
    one control, one button. */
 /* The two warnings on the scanner, set apart from the explanation above them: they are the two

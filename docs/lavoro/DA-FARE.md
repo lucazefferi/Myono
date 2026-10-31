@@ -2469,6 +2469,12 @@ lega all'infortunio dello storico né chiede il via del medico (la proposta lo p
 
 ## 29. L'onboarding: la settimana tipo, «Che atleta sei» a più scelte, il passo in due caselle — *in lista (03/10), lavoro a metà su un ramo*
 
+> **31/10, superata in parte** dall'ingresso rifatto (DECISIONI 2026-10-31 (9)): la settimana tipo è un passo suo
+> («Quando puoi allenarti»), «Cosa alleni» resta con discipline e livello, alla fine c'è «Crea il tuo primo piano», e
+> «Che atleta sei» non è più nell'ingresso (solo nel profilo). **Resta aperto**: «Che atleta sei» a più scelte nel
+> profilo e il passo in due caselle, minuti e secondi. Il ramo `claude/sistemare-onboarding` non va più ripreso così:
+> parte da un ingresso che non c'è più.
+
 **Cos'è.** Chiesto da Luca il 03/10, con tre schermate: nell'onboarding «Cosa alleni?» diventa **«La tua settimana
 tipo»** (anche su «Obiettivi», `/goals`); sotto «Parlami di te» la domanda facoltativa **«Che atleta sei»** si risponde
 con **più scelte** insieme (oggi una sola); il **passo sul km secco** e il **passo sui 5 km** si scrivono in **due
@@ -3544,7 +3550,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§34** | ~~Accendere il ragionamento di gpt-6-luna (`medium`)~~ | fatta: la Responses API con un client nostro, per ogni chiamata da 400 token in su | la spesa dei primi giorni | fatta (16/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
-| **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |
+| **§29** | L'onboarding | ~~«La tua settimana tipo»~~ e ~~«Vuoi partire con un piano?»~~ fatti il 31/10 nell'ingresso rifatto; restano «Che atleta sei» a più scelte (nel profilo) e il passo in due caselle | il via di Luca | in lista (03/10), in parte fatta (31/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |

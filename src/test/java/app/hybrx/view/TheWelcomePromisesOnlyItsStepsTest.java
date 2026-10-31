@@ -25,7 +25,7 @@ class TheWelcomePromisesOnlyItsStepsTest {
     void everyStepHasItsRow() {
         String main = LayoutPages.main(new OnboardingPages().page(OnboardingStep.WELCOME));
         assertThat(main.split("class=\"record-tile body-row\"", -1).length - 1).isEqualTo(3);
-        assertThat(main).contains("Chi sei e cosa alleni").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
+        assertThat(main).contains("Chi sei, cosa alleni e quando").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
                 .contains("<span>Scheda</span>").doesNotContain("<span>Settimana</span>")
                 .doesNotContain("ti propone la tua prima settimana")
                 .contains("Alla fine Hybrx ti risponde con i tuoi numeri")
@@ -48,7 +48,6 @@ class TheWelcomePromisesOnlyItsStepsTest {
     void anEmptyRowIsNotDrawn() {
         OnboardingPages pages = new OnboardingPages();
         pages.notAsked.add(OnboardingStep.NOTES);
-        pages.notAsked.add(OnboardingStep.PHOTO);
         pages.notAsked.add(OnboardingStep.SYNC);
         String main = LayoutPages.main(pages.page(OnboardingStep.WELCOME));
         assertThat(main).doesNotContain("Il resto, se vuoi");

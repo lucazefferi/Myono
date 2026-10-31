@@ -194,6 +194,8 @@
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}"
               th:action="@{/plans/new}" method="post">
+            <!--/* Dalle foto di un giorno della configurazione (31/10): «Crea scheda» torna a quel passo. */-->
+            <input type="hidden" name="ritornoGiorni" th:if="${welcomeReturn != null}" th:value="${welcomeReturn}">
 
             <!--/* La barra dei passi a trattini, quella di tutta l'app (04/10, Luca: «le barre di avanzamento devono
                  essere tutte a trattini»). Sopra, «Passo 2 di 4 · Giorni»: lo scrive lo script da data-step-label,

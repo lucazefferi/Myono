@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <!--
-  Question seven: where the workouts will come from.
+  L'ultima domanda: da dove arriveranno gli allenamenti.
 
-  One door that works today: a file brings in what a watch has already recorded. Strava was the second
-  until 19/10, when it left the application (DECISIONI 2026-10-19 (9)).
+  Tre porte, e tutte e tre funzionano oggi (31/10, Luca: «deve avere la selezione per scegliere di collegare
+  Apple Health o Google Health ... e non solo caricare i file fit»): Salute sull'iPhone e Health Connect
+  su Android si collegano dalla carta «Dal telefono» di /connections, che ha il consenso, il ponte con l'app
+  e la frase giusta per un browser; il file .FIT dalla sua pagina. Per ora le due righe del telefono ci sono
+  tutte e due, anche dentro all'app di uno solo dei due sistemi: dividerle per sistema è il passo dopo.
 
-  The others are named as coming, not offered. Garmin, Apple Health and Google Fit are the three most
-  asked for and none of them is connected yet; listing them greyed out is the honest answer to "does it
-  work with my watch" - better than silence, which reads as "no", and better than a button that leads to
-  nothing. Written as a loop over a list of names so adding the fourth is one message key.
+  Fino al 31/10 sotto c'era «Garmin, Apple Health e Google Fit stanno arrivando»: Apple Health e Health
+  Connect c'erano già da settimane, e la frase diceva il falso.
 
-  Nothing here is a form field: the upload has its own page, so this step cannot wait for an answer. It
-  counts as answered when there is any workout at all, whichever way it arrived - so an athlete who has
-  one is not asked again next time.
+  Niente qui è un campo: il collegamento ha la sua pagina, e «Indietro» di quella riporta qui. Il passo è
+  fatto quando c'è almeno un allenamento, da qualunque strada.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -25,11 +25,29 @@
         <h1 class="page-title step-heading" th:text="#{onboarding.sync.heading}">Where does your training come from?</h1>
 
         <p class="muted step-heading" th:text="#{onboarding.sync.intro}">
-            Upload a file from your wearable. You can also do this later.
+            Connect your phone, or upload a file from your wearable. You can also do this later.
         </p>
         <div class="step-body">
 
             <ul class="onboarding-routes">
+                <li>
+                    <a class="onboarding-route" th:href="@{/connections#salute}">
+                        <span th:replace="~{fragments/icons :: icon('heart')}"></span>
+                        <span class="onboarding-route-text">
+                            <span class="onboarding-route-name" th:text="#{onboarding.sync.apple}">Apple Health</span>
+                            <span class="muted" th:text="#{onboarding.sync.appleWhy}">On iPhone.</span>
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a class="onboarding-route" th:href="@{/connections#salute}">
+                        <span th:replace="~{fragments/icons :: icon('pulse')}"></span>
+                        <span class="onboarding-route-text">
+                            <span class="onboarding-route-name" th:text="#{onboarding.sync.google}">Health Connect</span>
+                            <span class="muted" th:text="#{onboarding.sync.googleWhy}">On Android.</span>
+                        </span>
+                    </a>
+                </li>
                 <li>
                     <a class="onboarding-route" th:href="@{/import}">
                         <span th:replace="~{fragments/icons :: icon('upload')}"></span>
@@ -43,18 +61,12 @@
                 </li>
             </ul>
 
-            <p class="muted onboarding-aside" th:text="#{onboarding.sync.soon}">
-                Garmin, Apple Health and Google Fit are on the way.
-            </p>
-
-            <!--/* Continue and skip are the same act on this screen: there is nothing here to save, so
-                 one button posting to the skip handler rather than two that do the same thing. */-->
+            <!--/* Avanti e saltare sono lo stesso gesto qui: non c'è niente da salvare, quindi un bottone solo
+                 che manda al gestore del salto. */-->
             <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}" data-send-once>
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
-            <!--/* Nessun "lo inserisco dopo": qui avanti e saltare sono lo stesso gesto, ed e' il
-                 bottone qui sopra a farlo. Resta indietro. */-->
             <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, false)}"></div>
         </div>
     </div>

@@ -80,21 +80,6 @@ class TheSetupTakesACommaTest {
     }
 
     @Test
-    @DisplayName("le misure: «80,5» nell'addome si salva, «ottanta» torna scritto")
-    void theShapeTakesTheCommaToo() {
-        OnboardingPages pages = new OnboardingPages();
-        pages.post("/welcome/shape", "neckCm", "34", "waistCm", "80,5", "hipCm", "95");
-        ArgumentCaptor<ProfileForm> form = ArgumentCaptor.forClass(ProfileForm.class);
-        verify(pages.users).updateProfile(eq(OnboardingPages.ATHLETE), form.capture(), any());
-        assertThat(form.getValue().getWaistCm()).isEqualByComparingTo("80.5");
-
-        OnboardingPages again = new OnboardingPages();
-        String page = OnboardingPages.render(again.post("/welcome/shape", "neckCm", "34", "waistCm", "ottanta"));
-        verify(again.users, never()).updateProfile(any(), any(), any());
-        assertThat(OnboardingPages.field(page, "waistCm")).contains("type=\"text\"").contains("value=\"ottanta\"");
-    }
-
-    @Test
     @DisplayName("lo sport: «12,5» km su Corsa spuntata si salvano 12,5, per disciplina")
     void theKilometresTakeTheComma() {
         OnboardingPages pages = new OnboardingPages();
@@ -108,9 +93,12 @@ class TheSetupTakesACommaTest {
         assertThat(running.weeklyKm()).isEqualByComparingTo("12.5");
     }
 
-    /** I campi della disciplina stanno in una riga che si può nascondere: di testo, senza vincoli del browser. */
+    /**
+     * I campi della disciplina stanno in una riga che si può nascondere: di testo, senza vincoli del browser. Sedute e km
+     * dal 31/10 non si chiedono qui (li chiede il piano): viaggiano nascosti, così il salva non li cancella.
+     */
     @Test
-    @DisplayName("lo sport: sedute, anni e km di testo, senza pattern, min, max o step")
+    @DisplayName("lo sport: anni di testo, senza pattern, min, max o step; sedute e km nascosti")
     void theDisciplineFieldsCarryNoBrowserConstraint() {
         String page = new OnboardingPages().page(OnboardingStep.SPORTS);
         String list = TemplatePages.element(page, "class=\"discipline-list\"");
@@ -118,8 +106,8 @@ class TheSetupTakesACommaTest {
         assertThat(list).doesNotContain("type=\"number\"")
                 .doesNotContainPattern("<input[^>]*\\spattern=")
                 .doesNotContainPattern("<input[^>]*\\s(min|max|step)=");
-        assertThat(OnboardingPages.field(page, "disciplines0.weeklySessions")).contains("inputmode=\"numeric\"");
-        assertThat(OnboardingPages.field(page, "disciplines0.weeklyKm")).contains("inputmode=\"decimal\"");
+        assertThat(OnboardingPages.field(page, "disciplines0.weeklySessions")).contains("type=\"hidden\"");
+        assertThat(OnboardingPages.field(page, "disciplines0.weeklyKm")).contains("type=\"hidden\"");
     }
 
     /** Ventidue sedute su una disciplina spuntata: prima diventavano null in silenzio ({@code within}). */

@@ -102,10 +102,11 @@ class PhotoUploadLimitTest {
     @DisplayName("every photo endpoint checks the limit, and none reads an upload itself")
     void noEndpointIsLeftOut() throws IOException {
         // MemoryController left the list on 03/10: the memory page no longer takes a photo, since no note
-        // is written by hand any more (docs/DECISIONI.md 2026-10-03 (31)).
+        // is written by hand any more (docs/DECISIONI.md 2026-10-03 (31)). OnboardingController on 31/10: the
+        // picture step left the setup, and the schedule's photos go to TrainingPlanController.
         List<String> takingPhotos = List.of("ChatController", "DietPlanController",
                 "NutritionController", "TrainingPlanController",
-                "ProfilePhotoController", "OnboardingController");
+                "ProfilePhotoController");
 
         for (String controller : takingPhotos) {
             String source = Files.readString(

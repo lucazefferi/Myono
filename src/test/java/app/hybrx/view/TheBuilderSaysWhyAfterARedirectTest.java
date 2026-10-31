@@ -98,7 +98,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
         when(intake.from(List.of())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String view = controller.importPlan(List.of(), redirect, new org.springframework.mock.web.MockHttpServletRequest(),
+        String view = controller.importPlan(List.of(), null, null, redirect, new org.springframework.mock.web.MockHttpServletRequest(),
                 new org.springframework.mock.web.MockHttpServletResponse());
 
         assertThat(view).isEqualTo("redirect:/plans/new?strada=foto#foto");

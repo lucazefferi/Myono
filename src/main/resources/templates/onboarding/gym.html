@@ -136,22 +136,57 @@
             <p class="onboarding-or" th:if="${gymWriteAvailable}"
                th:text="#{onboarding.gym.or}">or</p>
 
-            <form th:action="@{/plans}" method="post" data-send-once>
-                <label for="planName" th:text="#{onboarding.gym.nameLabel}">Name it</label>
-                <input type="text" id="planName" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
-                       th:attr="placeholder=#{onboarding.gym.namePlaceholder}">
-                <p class="muted" th:text="#{onboarding.gym.nameHint}">
-                    "Push", "Gambe", "Full body" — whatever you call it.
-                </p>
-                <button class="btn btn-secondary btn-block mt-24" type="submit"
-                        th:text="#{onboarding.gym.create}">Create it and add the exercises</button>
-            </form>
-
-            <p class="muted onboarding-aside" th:text="#{onboarding.gym.comeBack}">
-                That opens the schedule builder. You can come back to the setup from the menu at any
-                time.
-            </p>
-
+            <!--/*
+              LA SCHEDA CHE HAI GIA', UN GIORNO ALLA VOLTA (31/10, Luca: «deve esserci anche lì il comando per caricare le foto
+              della scheda e vedere cosa ha raccolto, eventualmente modificarle utilizzando lo stesso identico editor [...]
+              Dividilo per giorni»). Di quanti giorni e' la scheda (un collegamento per numero, senza script come con); per ogni
+              giorno gia' fatto la sua scheda, con «Modifica»; per ogni giorno che manca le foto di quel giorno. Le foto vanno
+              alla strada di «Nuova scheda» (POST /plans/import), che le legge e apre lo stesso editor con quello che ha
+              raccolto; «Crea scheda» torna qui (ritorno=welcome), con il numero dei giorni.
+            */-->
+            <section class="onboarding-gym-days" id="giorni-scheda">
+                <p class="onboarding-gym-ask" th:text="#{onboarding.gym.daysAsk}">How many days is your schedule?</p>
+                <div class="onboarding-gym-count">
+                    <a class="programme-pill" th:each="n : ${#numbers.sequence(1, gymMostCards)}"
+                       th:href="@{/welcome/gym(giorni=${n})} + '#giorni-scheda'"
+                       th:classappend="${n == gymCardDays} ? 'is-on'" th:text="${n}">3</a>
+                </div>
+                <div class="alert alert-error" role="alert" data-arrive-here th:if="${scanError}"
+                     th:text="#{${scanError}}">That photo could not be read.</div>
+                <ul class="record-list" th:if="${!gymCards.isEmpty()}">
+                    <li class="record-tile" th:each="card, i : ${gymCards}" th:if="${i.index < gymCardDays}">
+                        <a class="record-open" th:href="@{'/plans/' + ${card.id()}}">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                            <span class="record-what">
+                                <span class="record-name" th:text="${card.name()}">Push</span>
+                                <span class="record-sub" th:text="#{onboarding.gym.dayRead(${i.count}, ${card.exercises().size()})}">Day 1 · 6 exercises</span>
+                            </span>
+                            <span class="record-state" th:text="#{onboarding.gym.edit}">Edit</span>
+                        </a>
+                    </li>
+                </ul>
+                <form class="magic-fill-form onboarding-gym-day" th:each="k : ${gymMissingDays}"
+                      th:action="@{/plans/import(ritorno='welcome', giorni=${gymCardDays})}" method="post"
+                      enctype="multipart/form-data"
+                      th:hx-post="@{/plans/import(ritorno='welcome', giorni=${gymCardDays})}"
+                      hx-encoding="multipart/form-data" hx-swap="none"
+                      th:attr="hx-indicator=${'#gym-day-wait-' + k}, data-photo-sending=#{photo.sending},
+                               data-photo-lost=#{photo.lost}"
+                      hx-disabled-elt="find button[type='submit']" data-photo-watch data-send-once>
+                    <p class="onboarding-gym-day-name" th:text="#{onboarding.gym.day(${k})}">Day 2</p>
+                    <label class="magic-fill-drop" th:for="${'gym-day-photo-' + k}">
+                        <input type="file" th:id="${'gym-day-photo-' + k}" name="photo" accept="image/*" multiple required>
+                        <span th:text="#{onboarding.gym.dayPhotos}">The photos of this day's schedule</span>
+                    </label>
+                    <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                    <div th:id="${'gym-day-error-' + k}" data-photo-lost-here></div>
+                    <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}">Analyse</button>
+                    <p class="magic-fill-status waiting-wrap htmx-indicator" th:id="${'gym-day-wait-' + k}">
+                        <th:block th:replace="~{fragments/waiting :: wait('runner', #{plan.scan.analyzing})}"></th:block>
+                    </p>
+                </form>
+                <p class="muted" th:text="#{onboarding.gym.dayHint}">Each day opens the editor of «New schedule».</p>
+            </section>
             <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, true)}"></div>
         </div>
     </div>

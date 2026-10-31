@@ -91,11 +91,20 @@
                   area that already holds a tick, so a screen re-drawn after a refused save - or after
                   the coach has read their sentence - never hides the ticks it just put there.
                 */-->
-                <div class="goal-group" th:each="category : ${categories}"
+                <!--/* SOLO IL PESO (31/10, Luca, con l'analisi dell'ingresso: «Fai tutte le selezioni che hai proposto»): corsa,
+                     palestra e Hyrox ripetevano lo scopo che chiede «Nuovo piano». Le loro spunte viaggiano nascoste, come le
+                     discipline: un ingresso rifatto non cancella quello che l'atleta ha scritto in «Obiettivi». */-->
+                <th:block th:each="row, i : *{goals}" th:if="${row.category != 'weight'}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].selected}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
+                </th:block>
+                <div class="goal-group" th:each="category : ${categories}" th:if="${category.messageSuffix() == 'weight'}"
                      th:with="suffix=${category.messageSuffix()},
                               chosen=${chosenPerArea.getOrDefault(category.messageSuffix(), 0)}">
-                    <input type="checkbox" class="goal-group-toggle" th:id="'group-' + ${suffix}"
-                           th:checked="${openCategories.contains(suffix)}">
+                    <input type="checkbox" class="goal-group-toggle" th:id="'group-' + ${suffix}" checked>
                     <!--/*
                       The row says three things: which area, how many goals are chosen in it, and that
                       it opens. The count is what makes closing safe - a closed area with an answer in

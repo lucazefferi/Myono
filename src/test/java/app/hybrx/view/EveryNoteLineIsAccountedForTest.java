@@ -38,7 +38,7 @@ class EveryNoteLineIsAccountedForTest {
         verify(pages.selfReports).readEveryLine(any(), eq("Turni di notte"), eq("onboarding"));
         verify(pages.selfReports).readEveryLine(any(), eq("Celiachia"), eq("onboarding"));
         verify(pages.selfReports, times(3)).readEveryLine(any(), anyString(), anyString());
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome/photo");
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome/sync");
         assertThat((Map<String, Object>) result.getFlashMap()).doesNotContainKey("notesText");
     }
 

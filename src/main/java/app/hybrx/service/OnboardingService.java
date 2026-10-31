@@ -12,7 +12,6 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.model.MemorySource;
 import app.hybrx.model.OnboardingStep;
-import app.hybrx.model.Sex;
 import app.hybrx.model.SportType;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
@@ -59,23 +58,26 @@ public class OnboardingService {
     private final UserGoalRepository goals;
     private final TrainingHistoryService history;
     private final TrainingPlanService plans;
-    private final ProfilePhotoService photos;
+    /** Gli orari: il passo «Quando puoi allenarti» (31/10) è fatto quando la settimana da impostare ha i suoi giorni. */
+    private final WeekAvailabilityService weeks;
+    private final AthleteClock clock;
     private final MemoryService memory;
 
     /**
-     * Nine collaborators, and every one of them answers exactly one question: "has this already been
+     * Its collaborators, and every one of them answers exactly one question: "has this already been
      * done?". None of the work is here — the setup owns no data of its own, which is the whole design.
      */
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
-            ProfilePhotoService photos,
+            WeekAvailabilityService weeks, AthleteClock clock,
             MemoryService memory) {
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
         this.history = history;
         this.plans = plans;
-        this.photos = photos;
+        this.weeks = weeks;
+        this.clock = clock;
         this.memory = memory;
     }
 
@@ -157,10 +159,10 @@ public class OnboardingService {
             // The same rule the setup banner uses: weight, height, sex, lifestyle, and a heart rate
             // it can either read or derive. One definition of "this profile can support an estimate".
             case BODY -> !AthleteProfile.from(require(userId)).isIncomplete();
-            case SHAPE -> hasCircumferences(userId);
             case SPORTS -> !disciplines.findFor(userId).isEmpty();
             case GOALS -> !goals.findFor(userId).isEmpty();
             case GYM -> plans.count(userId) > 0;
+            case HOURS -> weeks.week(userId, WeekAvailabilityService.weekToSet(clock.today(userId))).isSet();
             // Answered when something the athlete said is on file: since 03/10 what is typed here is
             // read for durable facts rather than stored as it is (no hand-written notes), so the row
             // that says "answered" is a SELF_REPORT - or a CHAT_NOTE from before. Not the goals
@@ -170,7 +172,6 @@ public class OnboardingService {
             case NOTES -> memory.listAll(userId).stream()
                     .anyMatch(note -> note.source() == MemorySource.SELF_REPORT
                             || note.source() == MemorySource.CHAT_NOTE);
-            case PHOTO -> photos.hasPhoto(userId);
             // Either door counts. A connected account will fill the history by itself in a minute or
             // two, and an uploaded file has already filled it — asking again in either case would be
             // asking about a decision the athlete has visibly made.
@@ -182,17 +183,23 @@ public class OnboardingService {
     /**
      * Whether this athlete is asked this question at all.
      *
-     * <p>One is conditional, the gym schedule: only for an athlete who declared a strength discipline.
-     * Somebody who ticked running and nothing else has no schedule to photograph. (Until 09/10 the coach's
+     * <p>One is conditional, the gym schedule: only for an athlete who declared a strength discipline, or who
+     * has not said yet. Somebody who ticked running and nothing else has no schedule to photograph. (Until 09/10 the coach's
      * week was the second, offered only where a model was configured; the step left with the proposed
      * week, L7.)
      */
     @Transactional(readOnly = true)
     public boolean appliesTo(UUID userId, OnboardingStep step) {
         return switch (step) {
-            case GYM -> disciplines.findFor(userId).stream()
-                    .map(AthleteDiscipline::sport)
-                    .anyMatch(sport -> sport == SportType.STRENGTH);
+            case GYM -> {
+                // Before «Cosa alleni» is answered the schedule counts (31/10): left out, «Passo 1 di 7» became
+                // «Passo 3 di 8» the moment the gym was ticked. A count that may drop by one for a runner is the
+                // smaller lie than one that grows under somebody who trains in the gym.
+                var declared = disciplines.findFor(userId);
+                yield declared.isEmpty() || declared.stream()
+                        .map(AthleteDiscipline::sport)
+                        .anyMatch(sport -> sport == SportType.STRENGTH);
+            }
             default -> true;
         };
     }
@@ -275,8 +282,7 @@ public class OnboardingService {
                 .filter(step -> appliesTo(userId, step))
                 .map(step -> {
                     boolean satisfied = isSatisfied(userId, step);
-                    boolean essentials = satisfied || (step.required()
-                            ? requiredAnswerPresent(userId, step) : answeredInPart(userId, step));
+                    boolean essentials = satisfied || (step.required() && requiredAnswerPresent(userId, step));
                     return StepState.on(step, current, satisfied, essentials);
                 })
                 .toList();
@@ -316,36 +322,6 @@ public class OnboardingService {
         require(userId).reopenOnboarding();
     }
 
-    /**
-     * Whether the three circumferences the body-fat estimate needs are on file.
-     *
-     * <p>The hip only for a woman, and that is the formula rather than a preference: the U.S. Navy
-     * estimate takes neck and waist for a man and neck, waist and hip for a woman. Asking every athlete
-     * for a measurement half of them will never have used, and then calling the step incomplete because
-     * it is missing, is how an optional question starts nagging.
-     */
-    private boolean hasCircumferences(UUID userId) {
-        AthleteProfile profile = AthleteProfile.from(require(userId));
-        if (profile.waistCm() == null || profile.neckCm() == null) {
-            return false;
-        }
-        return profile.sex() != Sex.FEMALE || profile.hipCm() != null;
-    }
-
-    /**
-     * Whether an optional step holds part of its answer: the measures, some of them and not all that the estimate
-     * needs. Collo e addome di una donna senza i fianchi leggevano «Misure, lasciata per dopo» sulla barra e «Senza
-     * misure c'è il BMI» alla fine, a misure scritte (verifiche del taglio 10, D-6): ora sono un passo fatto a meta',
-     * come il corpo senza lo stile di vita.
-     */
-    private boolean answeredInPart(UUID userId, OnboardingStep step) {
-        if (step != OnboardingStep.SHAPE) {
-            return false;
-        }
-        AthleteProfile profile = AthleteProfile.from(require(userId));
-        return profile.neckCm() != null || profile.waistCm() != null || profile.hipCm() != null;
-    }
-
     /** What a required step has to hold before the setup will go past it. */
     private boolean requiredAnswerPresent(UUID userId, OnboardingStep step) {
         return switch (step) {
@@ -368,10 +344,8 @@ public class OnboardingService {
      * @param current        whether this is the screen being looked at
      * @param essentialsDone whether what the setup cannot continue without is there: for the body, the four
      *                       figures of {@link #hasEssentials} even when the lifestyle is not (taglio 10, D11,
-     *                       27/09); for the measures, which are optional, any of them ({@link #answeredInPart},
-     *                       D-6). The bar lights on this, and the last screen says what is left of a step done by
-     *                       half - not «senza peso e altezza» to somebody who gave both, nor «senza misure» to
-     *                       somebody who wrote two. Its own field, because {@code satisfied} decides the road and
+     *                       27/09). The bar lights on this, and the last screen says what is left of a step done by
+     *                       half - not «senza peso e altezza» to somebody who gave both. Its own field, because {@code satisfied} decides the road and
      *                       must not move.
      * @param skipped        before the screen being looked at and not answered: left for later on the way here.
      *                       The bars say it apart from «still to come» (the mock's dashes, taglio 10), and the last

@@ -131,6 +131,11 @@ class AFormSendsWhatItsHandlerReadsTest {
         if (!sent.contains("withResult")) {
             read.removeAll(RESULT_IN_THE_EDIT);
         }
+        // Il ritorno alla configurazione (31/10) lo manda solo il passo della scheda, nell'indirizzo del suo modulo: la
+        // sua assenza vuol dire «resta nella creazione della scheda», non cancella niente.
+        if (pair.handler().equals("importPlan")) {
+            read.removeAll(Set.of("ritorno", "giorni"));
+        }
         assertThat(read)
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)
                 .isSubsetOf(sent);

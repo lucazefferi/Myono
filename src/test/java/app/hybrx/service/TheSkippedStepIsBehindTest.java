@@ -42,15 +42,17 @@ class TheSkippedStepIsBehindTest {
         when(goals.findFor(any())).thenReturn(List.of());
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
+        WeekAvailabilityService weeks = mock(WeekAvailabilityService.class);
+        when(weeks.week(any(), any())).thenAnswer(ask -> app.hybrx.dto.AvailableWeek.neverSet(ask.getArgument(1)));
         OnboardingService onboarding = new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class), memory);
+                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), weeks,
+                AthleteClockForTests.rome(), memory);
         when(users.findById(ATHLETE)).thenReturn(Optional.of(
                 new UserAccount(ATHLETE, "a@example.com", "hash", "Giulia", Instant.now())));
 
         Map<OnboardingStep, Boolean> skipped = onboarding.progress(ATHLETE, OnboardingStep.SPORTS).stream()
                 .collect(Collectors.toMap(OnboardingService.StepState::step, OnboardingService.StepState::skipped));
         assertThat(skipped.get(OnboardingStep.BODY)).isTrue();
-        assertThat(skipped.get(OnboardingStep.SHAPE)).isTrue();
         assertThat(skipped.get(OnboardingStep.SPORTS)).as("la schermata corrente non è saltata").isFalse();
         assertThat(skipped.get(OnboardingStep.GOALS)).as("una che viene dopo non è saltata").isFalse();
     }

@@ -48,8 +48,8 @@ class EveryExitOfTheLastScreenClosesTest {
         }
         // Le mete dell'elenco chiuso (OnboardingController.EXITS, provato in OnboardingExitTest); la home è il
         // bottone senza meta, che il controller manda alla home.
-        assertThat(targets).containsExactly("/profile", "/goals");
-        assertThat(closing).contains(">Vai alla home</button>");
+        assertThat(targets).containsExactly("/profile", "/goals", "/piani/nuovo");
+        assertThat(closing).contains(">Vai alla home</button>").contains(">Crea il tuo primo piano</button>");
 
         // Nessun collegamento esce dalla configurazione: gli unici <a> riaprono un passo.
         Matcher link = Pattern.compile("<a [^>]*href=\"([^\"]*)\"").matcher(main.substring(main.indexOf("class=\"onboarding\"")));

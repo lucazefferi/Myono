@@ -72,14 +72,6 @@ class APhotoFormAnswersHtmxTest {
         sameWay(htmx -> BodyPages.perform(mvc, send("/profile/photo", htmx)), "/profile?foto=true#foto");
     }
 
-    @Test
-    @DisplayName("la foto dell'ingresso: nessuna foto, con HTMX 204 e HX-Redirect al passo della foto")
-    void theWelcomePhoto() {
-        OnboardingPages pages = new OnboardingPages();
-
-        sameWay(htmx -> answer(pages.perform(send("/welcome/photo", htmx))), "/welcome/photo");
-    }
-
     /** Senza HTMX il redirect di sempre; con HTMX la stessa strada detta con HX-Redirect, e mai un Location. */
     private static void sameWay(Function<Boolean, BodyPages.Answer> post, String target) {
         BodyPages.Answer plain = post.apply(false);

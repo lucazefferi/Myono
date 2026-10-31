@@ -33,8 +33,6 @@ class WhatKindOfAthleteTest {
             Path.of("src/main/resources/db/migration/V105__what_kind_of_athlete.sql");
     private static final Path PROFILE =
             Path.of("src/main/resources/templates/user/profile.html");
-    private static final Path ONBOARDING =
-            Path.of("src/main/resources/templates/onboarding/body.html");
     private static final Path IT = Path.of("src/main/resources/messages_it.properties");
     private static final Path EN = Path.of("src/main/resources/messages.properties");
 
@@ -78,24 +76,13 @@ class WhatKindOfAthleteTest {
     }
 
     /**
-     * Il campo è nei due posti, e in tutte e due con la voce «non l'ho deciso» davanti.
-     *
-     * <p>Facoltativo davvero: chi non si riconosce in nessuna voce non deve inventarsi
-     * un'etichetta per salvare il profilo o per passare oltre la schermata. Nell'onboarding è un menu;
-     * nel profilo, dal taglio 9 (27/09), è il foglio «Che atleta sei» con una pastiglia per tipo, e si
-     * guarda sulla pagina resa: una pastiglia per ogni tipo dell'enum, la vuota per prima.
+     * Il campo sta nel profilo, con la voce «non l'ho deciso» davanti: il foglio «Che atleta sei» con una pastiglia per
+     * tipo (taglio 9, 27/09), guardato sulla pagina resa. Facoltativo davvero: chi non si riconosce in nessuna voce non
+     * deve inventarsi un'etichetta. Fino al 31/10 era anche un menu dell'ingresso: è uscito con la revisione dei passi.
      */
     @Test
-    @DisplayName("il menu sta nel profilo e nell'onboarding, e si puo' non rispondere")
-    void itIsOnBothScreens() throws IOException {
-        String onboarding = read(ONBOARDING).replaceAll("(?s)<!--.*?-->", "");
-        assertThat(onboarding)
-                .as("onboarding: il menu")
-                .contains("name=\"athleteType\"")
-                .contains("${athleteTypes}")
-                .as("onboarding: e la voce vuota, prima di tutte")
-                .contains("<option value=\"\" th:text=\"#{field.athleteType.unset}\">");
-
+    @DisplayName("il tipo sta nel profilo, e si puo' non rispondere")
+    void itIsOnTheProfile() {
         String sheet = app.hybrx.view.TemplatePages.element(
                 new app.hybrx.view.AccountPages.Profile().page(java.util.Map.of()), "id=\"tipo\"");
         Matcher choice = Pattern.compile("name=\"athleteType\" value=\"([a-z]*)\"").matcher(sheet);

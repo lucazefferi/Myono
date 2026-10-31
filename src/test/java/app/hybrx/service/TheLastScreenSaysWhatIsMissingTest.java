@@ -62,36 +62,6 @@ class TheLastScreenSaysWhatIsMissingTest {
                 .isEqualTo(OnboardingStep.BODY);
     }
 
-    /**
-     * Le misure a metà (verifiche del taglio 10, D-6): collo e addome di una donna, senza i fianchi. Prima la barra
-     * diceva «Misure, lasciata per dopo» e la fine «Senza misure c'è il BMI», a chi le misure le aveva scritte.
-     */
-    @Test
-    @DisplayName("le misure con collo e addome e senza fianchi: fatte a metà, non lasciate per dopo")
-    void theMeasuresAreHalfDone() {
-        UserAccountRepository users = mock(UserAccountRepository.class);
-        OnboardingService onboarding = service(users);
-
-        UserAccount account = new UserAccount(ATHLETE, "a@example.com", "hash", "Nora", Instant.now());
-        account.setSex(Sex.FEMALE);
-        account.setNeckCm(new BigDecimal("31"));
-        account.setWaistCm(new BigDecimal("72.5"));
-        when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
-
-        OnboardingService.StepState shape = onboarding.progress(ATHLETE, OnboardingStep.DONE).stream()
-                .filter(state -> state.step() == OnboardingStep.SHAPE).findFirst().orElseThrow();
-        assertThat(shape.satisfied()).as("la stima vuole anche i fianchi").isFalse();
-        assertThat(shape.partly()).as("ma due misure ci sono").isTrue();
-        assertThat(shape.skipped()).isFalse();
-
-        account.setNeckCm(null);
-        account.setWaistCm(null);
-        OnboardingService.StepState none = onboarding.progress(ATHLETE, OnboardingStep.DONE).stream()
-                .filter(state -> state.step() == OnboardingStep.SHAPE).findFirst().orElseThrow();
-        assertThat(none.partly()).as("nessuna misura: lasciate per dopo").isFalse();
-        assertThat(none.skipped()).isTrue();
-    }
-
     private static OnboardingService service(UserAccountRepository users) {
         UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
         when(disciplines.findFor(any())).thenReturn(List.of());
@@ -100,7 +70,14 @@ class TheLastScreenSaysWhatIsMissingTest {
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
         return new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class), memory);
+                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), weeks(),
+                AthleteClockForTests.rome(), memory);
+    }
+
+    private static WeekAvailabilityService weeks() {
+        WeekAvailabilityService weeks = mock(WeekAvailabilityService.class);
+        when(weeks.week(any(), any())).thenAnswer(ask -> app.hybrx.dto.AvailableWeek.neverSet(ask.getArgument(1)));
+        return weeks;
     }
 
     @Test
@@ -115,15 +92,5 @@ class TheLastScreenSaysWhatIsMissingTest {
         String sports = pages.page(OnboardingStep.SPORTS);
         String bars = sports.substring(sports.indexOf("class=\"dash-progress\""));
         assertThat(bars.substring(0, bars.indexOf("</ol>"))).containsPattern("<li class=\"is-done\"");
-    }
-
-    @Test
-    @DisplayName("la fine dice cosa manca delle misure a chi ne ha scritte alcune, non «Senza misure»")
-    void theLastScreenNamesTheMissingMeasures() {
-        OnboardingPages pages = new OnboardingPages();
-        pages.essentialsOnly.add(OnboardingStep.SHAPE);
-
-        String done = LayoutPages.main(pages.page(OnboardingStep.DONE));
-        assertThat(done).doesNotContain("Senza misure").contains("Ne hai scritte alcune");
     }
 }

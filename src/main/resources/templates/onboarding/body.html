@@ -166,24 +166,12 @@
                    th:text="#{${bodyErrors['sex']}}">Choose one.</p>
                 <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
 
-                <!--/* Le tre facoltative sotto un divisore, sulla stessa schermata (T10-D2): il mock le mette su
-                     una seconda schermata dello stesso passo, cioe' una schermata in piu' da cui uscire. */-->
+                <!--/* La facoltativa sotto un divisore, sulla stessa schermata (T10-D2). */-->
                 <p class="onboarding-or" th:text="#{onboarding.body.optional}">Optional</p>
 
-                <label for="athleteType">
-                    <span th:text="#{field.athleteType}">What kind of athlete</span>
-                    <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
-                </label>
-                <select id="athleteType" name="athleteType">
-                    <option value="" th:text="#{field.athleteType.unset}">Not stated</option>
-                    <option th:each="option : ${athleteTypes}" th:value="${option.id()}"
-                            th:selected="${bodyTyped['athleteType'] == option.id()}"
-                            th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</option>
-                </select>
-                <p class="muted" th:text="#{profile.athleteTypeHint}">
-                    It sets the tone of what the coach tells you.
-                </p>
-
+                <!--/* «Che atleta sei» e la frequenza massima non si chiedono piu' qui (31/10, l'analisi dell'ingresso): il
+                     primo diceva «Corridore» a chi spunta corsa e palestra al passo dopo, la seconda si stima dall'eta'.
+                     Restano nel profilo. */-->
                 <label for="lifestyle">
                     <span th:text="#{field.lifestyle}">Lifestyle</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
@@ -194,21 +182,6 @@
                             th:selected="${bodyTyped['lifestyle'] == option.id()}"
                             th:text="#{'lifestyle.' + ${option.messageSuffix()}}">Active</option>
                 </select>
-
-                <!--/* Optional, and said so: an athlete who has never had it measured should skip this
-                     rather than invent a number the training load would then be computed from. Text, a whole
-                     number: in a number field «187,5» was 1875 (the profile's rule, MAX_HR_PATTERN). */-->
-                <label for="maxHr">
-                    <span th:text="#{field.maxHr}">Max heart rate (bpm)</span>
-                    <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
-                </label>
-                <input type="text" inputmode="numeric" autocomplete="off" id="maxHr" name="maxHr"
-                       th:pattern="${T(app.hybrx.controller.ProfileController).MAX_HR_PATTERN}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).HEART_RATE}"
-                       th:title="#{profile.error.wholeNumber}" th:value="${bodyTyped['maxHr']}">
-                <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
-                <p class="field-error" data-arrive-here th:if="${bodyErrors['maxHr']}"
-                   th:text="#{${bodyErrors['maxHr']}}">Between 100 and 230.</p>
 
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>

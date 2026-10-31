@@ -230,14 +230,14 @@ class TheBuilderShowsEveryCardFirstTest {
 
         GymBriefForm unticked = askingFor("one", 2);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        server.controller.createStarted(new PlanSaveForm(), unticked, redirect);
+        server.controller.createStarted(new PlanSaveForm(), unticked, null, redirect);
         verify(server.builder, never()).putOnTheCalendar(any(), any(), any());
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan");
 
         GymBriefForm ticked = askingFor("one", 2);
         ticked.setGymCalendar(true);
         redirect = new RedirectAttributesModelMap();
-        server.controller.createStarted(new PlanSaveForm(), ticked, redirect);
+        server.controller.createStarted(new PlanSaveForm(), ticked, null, redirect);
         verify(server.builder).putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)),
                 eq(ticked.read(GymPages::chosenDays).brief()));
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan.calendar");
