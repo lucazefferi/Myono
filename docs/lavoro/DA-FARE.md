@@ -3331,14 +3331,20 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 
 **In lista.**
 
-- **F2 - Il piano scrive già negli orari.** `PlanCalendar` legge riposi e minuti della settimana tipo; `unavailable_days` si
-  toglie in un rilascio dopo (la regola del `DROP`). *Se non si fa:* la carta degli orari corregge il piano ogni settimana, e i
-  giorni di riposo restano in due posti.
+- **L'idea, detta da Luca il 31/10** (alla spiegazione di F2): *«L'idea è che il piano crei lo scheletro a lungo termine e
+  ogni settimana l'utente in base ai suoi impegni e disponibilità (che non può sapere con settimane di anticipo) faccia
+  smistare gli allenamenti nel modo più efficace possibile»*. Il piano è lo scheletro (quante sedute, quali chiave, i km e la
+  crescita fino alla gara) e i suoi giorni sono di partenza; il rituale della settimana li sistema sulla disponibilità vera.
+  Da qui l'ordine nuovo: **F4 prima**, F2 ridotto.
+- **F2 - Lo scheletro su giorni di partenza ragionevoli** (ridotto il 31/10). Non «il piano legge gli orari» - gli orari di fra
+  tre settimane non si sanno: `PlanCalendar` mette le sedute sui giorni della settimana tipo, se c'è, come partenza, e il
+  rituale della settimana (F4) le sistema. `unavailable_days` si toglie in un rilascio dopo (la regola del `DROP`). *Se non si
+  fa:* lo scheletro parte da giorni a caso, e il rituale ha più da spostare.
 - **F3 - «Organizza»**, la voce del menu sotto Home (il mock del 30/10, nome scelto da Luca): orari, regole, abitudini dette e
   imparate in una pagina; il foglio di `/planned` e la voce in Account se ne vanno. Aspetta le quattro scelte di Luca: spostare
   o collegare; quali regole si scelgono («due uguali di fila: mai / si può», «sedute al giorno: 1 / 2»); «Quanto ti muovi» dal
   profilo; quali abitudini capite. *Se non si fa:* le regole restano in tre posti e nessuno sa dove cambiarle.
-- **F4 - La settimana in un foglio solo.** La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
+- **F4 - La settimana in un foglio solo, il cuore dell'idea: prima di tutto** (31/10). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
   toccabili, le parole e l'anteprima: una conferma sola invece di «Conferma e riformula» e «Va bene così».
 - **F5 - Una carta «Hybrx propone» in home**: mattino, dolore, gambe pesanti, seduta saltata, una riga ciascuna con «Applica» /
   «Lascia com'è»; le domande (check-up, «Come va?») a parte. Due verbi in tutta l'app: «Applica» e «Lascia com'è».
@@ -3351,7 +3357,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
   chiede, sopra «In programma».
 
-**L'ordine proposto**: F1 + M1 (in corso), F2, F3 + F4, F5 + F6, poi M2, M3, M5, M6.
+**L'ordine proposto**: F1 + M1 e F3 fatte; **F4** (mock prima, 31/10), poi F2 ridotto, F5 + F6, M2, M3, M5, M6.
 
 **Se non si fa.** La stessa richiesta continua a dare risposte diverse secondo dove la si scrive, il volume saltato si perde in
 silenzio, e le regole e le conferme restano sparse: l'adattività c'è, ma non si capisce chi decide cosa.
