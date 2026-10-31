@@ -63,7 +63,8 @@ class FeedbackChangesThePlanTest {
 
     private ProgrammeService service() {
         return new ProgrammeService(new MacroCycleService(repository, clock, true), repository,
-                notes, agenda, mock(PlannedSessionService.class), clock);
+                notes, agenda, mock(PlannedSessionService.class), clock,
+                new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)));
     }
 
     /** La quarta settimana, letta come la legge la pagina: dall'elenco intero del programma. */
@@ -186,7 +187,8 @@ class FeedbackChangesThePlanTest {
     void offMeansNoProgramme() {
         open(RaceGoal.MARATHON);
         var off = new ProgrammeService(new MacroCycleService(repository, clock, false), repository,
-                notes, agenda, mock(PlannedSessionService.class), clock);
+                notes, agenda, mock(PlannedSessionService.class), clock,
+                new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)));
 
         assertThat(off.isAvailable()).isFalse();
         assertThat(off.programme(ATHLETE)).isEmpty();

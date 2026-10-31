@@ -18,7 +18,11 @@
         <p class="adapt-summary" th:unless="${anteprima.possible()}" th:text="#{replan.notPossible}">No week
             keeps your rules with that.</p>
         <th:block th:if="${anteprima.possible()}">
-            <th:block th:replace="~{fragments/adapted-week :: rows(${anteprima.week()}, 'replan.same')}"></th:block>
+            <!--/* Dal passo 2 di «Sistema la settimana» la settimana è letta dagli orari, e le parole possono mancare. */-->
+            <th:block th:with="same=${from != 'settimana' ? 'replan.same'
+                    : (testo == null or #strings.isEmpty(#strings.trim(testo)) ? 'setup.same' : 'setup.sameSaid')}">
+                <th:block th:replace="~{fragments/adapted-week :: rows(${anteprima.week()}, ${same})}"></th:block>
+            </th:block>
             <p class="adapt-summary replan-kept" th:if="${chiesto != null and chiesto.keepsTheHandMoved()}"
                th:text="#{replan.handKept}">The sessions you moved by hand stay where they are.</p>
             <th:block th:if="${anteprima.week().conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${anteprima.week().conflict()}, 'ripianifica-applica')}"></div></th:block>

@@ -55,6 +55,8 @@ class TheProgrammeLandsOnTheCalendarTest {
     private final MacroCycleRepository cycles = mock(MacroCycleRepository.class);
     private final PlannedSessionRepository agenda = mock(PlannedSessionRepository.class);
     private final AthleteClock clock = mock(AthleteClock.class);
+    private final app.hybrx.repository.WeekAvailabilityRepository orari =
+            mock(app.hybrx.repository.WeekAvailabilityRepository.class);
     private final org.springframework.context.MessageSource words =
             mock(org.springframework.context.MessageSource.class);
 
@@ -84,7 +86,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     private PlanCalendar calendar(boolean on, PlannedSessionService theAgenda) {
         return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, on), agenda, theAgenda,
                 mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
-                mock(TrainingPlanService.class), clock, words);
+                mock(TrainingPlanService.class), new WeekAvailabilityService(orari), clock, words);
     }
 
     /**
@@ -132,6 +134,63 @@ class TheProgrammeLandsOnTheCalendarTest {
             assertThat(one.getSport()).isNotNull();
             assertThat(one.getPlannedOn()).isNotNull().isAfterOrEqualTo(TODAY);
         });
+    }
+
+    /**
+     * F2 (DA-FARE §49, 31/10): lo scheletro parte dai riposi della settimana tipo degli orari, e non dai giorni detti alla
+     * nascita del piano. Prima la carta degli orari spostava ogni lunedì le stesse sedute che il piano aveva appena scritto.
+     */
+    @Test
+    @DisplayName("con gli orari, lo scheletro sta sui giorni liberi della settimana tipo")
+    void theSkeletonStartsFromTheTypicalWeek() {
+        open();
+        restOn(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
+
+        service().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        assertThat(written()).as("nessuna seduta il lunedì o il venerdì, i riposi degli orari").isNotEmpty()
+                .noneMatch(one -> one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.MONDAY
+                        || one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.FRIDAY);
+    }
+
+    @Test
+    @DisplayName("anche un piano di PlanWriter parte dai riposi della settimana tipo")
+    void theOtherPlansStartFromTheTypicalWeekToo() {
+        MacroCycle plan = open();
+        restOn(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
+
+        assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).unavailable())
+                .containsExactlyInAnyOrder(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
+    }
+
+    @Test
+    @DisplayName("orari con meno giorni liberi delle sedute del piano: lo scheletro tiene i suoi giorni")
+    void aShortWeekDoesNotShrinkTheSkeleton() {
+        open();
+        // Cinque sedute a settimana e tre giorni liberi: il piano non perde due sedute, la settimana stretta la sistema
+        // il rituale della domenica.
+        restOn(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.WEDNESDAY, java.time.DayOfWeek.FRIDAY,
+                java.time.DayOfWeek.SUNDAY);
+
+        service().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        assertThat(written()).as("i giorni del piano: anche il lunedì, il mercoledì, il venerdì o la domenica")
+                .anyMatch(one -> java.util.Set.of(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.WEDNESDAY,
+                        java.time.DayOfWeek.FRIDAY, java.time.DayOfWeek.SUNDAY).contains(one.getPlannedOn().getDayOfWeek()));
+    }
+
+    /** Una settimana degli orari con un'ora ogni giorno, tranne quelli dati. */
+    private void restOn(java.time.DayOfWeek... rest) {
+        java.util.Set<java.time.DayOfWeek> off = java.util.Set.of(rest);
+        List<app.hybrx.dto.DayAvailability> days = new ArrayList<>();
+        for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
+            days.add(off.contains(day) ? app.hybrx.dto.DayAvailability.rest(day)
+                    : new app.hybrx.dto.DayAvailability(day, 60, java.util.Set.of(app.hybrx.model.DayMoment.values()[0]),
+                            null));
+        }
+        when(orari.inForce(eq(ATHLETE), any())).thenReturn(Optional.of(
+                new app.hybrx.repository.WeekAvailabilityRepository.Stored(TODAY.with(java.time.DayOfWeek.MONDAY), true,
+                        days)));
     }
 
     /**

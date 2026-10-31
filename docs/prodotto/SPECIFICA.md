@@ -2083,7 +2083,12 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
-> **[v4.297] (2026-10-31)** **«Sistema la settimana»**: il piano è lo scheletro, e ogni settimana si smista sulla
+> **[v4.318] (2026-10-31)** **Lo scheletro del piano parte dalla settimana tipo degli orari**: le sedute di un piano nuovo, o
+> riscritto, stanno sui giorni liberi dell'ultima settimana scritta negli orari, non più sui giorni «no» detti alla nascita del
+> piano (`unavailable_days`), che restano il ripiego senza orari o con meno giorni liberi delle sedute. Lo stesso nella pagina
+> del programma. Il passo 2 di «Sistema la settimana» senza niente da spostare dice «Con i tuoi orari la settimana va già
+> bene» (`docs/DECISIONI.md`, 2026-10-31 (4)).
+> **[v4.317] (2026-10-31)** **«Sistema la settimana»**: il piano è lo scheletro, e ogni settimana si smista sulla
 > disponibilità vera. La carta in home (domenica e lunedì) dice quante sedute del piano e quante chiave, e porta agli orari
 > (passo 1: i giorni, il tempo, «Qualcosa da dire?»); «Mostra la settimana» apre il passo 2 con le due file con le frecce di
 > «Riorganizza» e un sì solo, «Conferma la settimana», che sposta le sedute e conferma gli orari. «Riorganizza la settimana»

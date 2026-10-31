@@ -413,6 +413,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (13) — «Organizza»: le regole della settimana in una pagina, e le regole di Davide su gare, gambe e attività uguali
 - 2026-10-31 (1) — Il cassetto: «Riorganizza la settimana» in «Organizza», niente grassetto, Home e Analisi allineate
 - 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
+- 2026-10-31 (4) — Lo scheletro del piano parte dai riposi della settimana tipo, non dai giorni «no» detti alla sua nascita
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39291,8 +39292,41 @@ usata anche dal conto della carta.
 
 **Non fatto, di proposito**: F2 ridotto (lo scheletro su giorni di partenza presi dalla settimana tipo) resta in lista; e i
 giorni «no» del piano (`unavailable_days`) restano finché F2 non li toglie. **Una frase da rivedere**: con nessuna parola e
-niente da spostare il passo 2 dice «Con quello che mi hai detto la settimana va già bene», la frase di «Riorganizza».
+niente da spostare il passo 2 dice «Con quello che mi hai detto la settimana va già bene», la frase di «Riorganizza» (F2 e la
+frase: 2026-10-31 (4)).
 
 Prove: `TheWeekIsSortedOutPagesTest` (la carta, il passo 1, il passo 2) e in `TheWeekRequestComesBackToTheSheetTest` «Mostra la
 settimana» e «Conferma la settimana», viste rosse togliendo il passo 1 e la conferma degli orari. Nel browser a 390, con un piano
 di prova: passo 1, passo 2 con le due file, «Conferma la settimana» al calendario e la settimana confermata.
+
+## 2026-10-31 (4) — Lo scheletro del piano parte dai riposi della settimana tipo, non dai giorni «no» detti alla sua nascita
+
+F2 ridotto (DA-FARE §49), dopo l'idea di Luca: *«il piano crei lo scheletro a lungo termine e ogni settimana l'utente in base ai
+suoi impegni e disponibilità (che non può sapere con settimane di anticipo) faccia smistare gli allenamenti»*.
+
+Prima `PlanCalendar` scriveva le sedute sui giorni liberi del piano, quelli che l'atleta aveva detto nel modulo alla sua nascita
+(`unavailable_days`), e non guardava gli orari: la carta degli orari, e dal 31/10 «Sistema la settimana», spostavano ogni
+settimana le stesse sedute che il piano aveva appena messo sui giorni sbagliati.
+
+Ora **i giorni di partenza sono i riposi della settimana tipo**: l'ultima settimana scritta negli orari (quella in vigore
+all'ultimo lunedì che si può impostare, `WeekAvailabilityService.restForThePlan`). Valgono per i due generatori
+(`ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per il resto) e per la pagina del programma, che li legge dallo
+stesso metodo: lo scheletro mostrato e quello scritto non si separano. Il rituale della settimana li sistema poi sulla
+disponibilità vera.
+
+**Il ripiego sono i giorni del piano**: senza orari, o quando gli orari hanno meno giorni liberi delle sedute a settimana del
+piano. Di proposito: un generatore con meno giorni toglie sedute (`ProgrammeSetup.usableDays`), e lo scheletro tiene il suo
+numero; una settimana stretta la sistema il rituale, che sa dire cosa resta fuori. Non tocca i piani di schede, che hanno i
+giorni scelti scheda per scheda.
+
+**Non fatto, di proposito**: `unavailable_days` resta, come ripiego, e il modulo del piano lo chiede ancora; si toglie in un
+rilascio dopo, con la regola del `DROP` (`src/main/resources/db/CLAUDE.md`), quando il modulo non lo chiederà più. Un piano già
+scritto non si riscrive da solo: i giorni nuovi valgono alla prossima scrittura (un piano nuovo, «Metti in calendario», una
+ripianificazione).
+
+E la frase lasciata aperta da 2026-10-31 (3): il passo 2 senza niente da spostare dice «Con i tuoi orari la settimana va già
+bene: non cambia niente», e «Con i tuoi orari e quello che mi hai detto…» quando ci sono parole (`setup.same`, `setup.sameSaid`).
+
+Prove: in `TheProgrammeLandsOnTheCalendarTest` lo scheletro sui giorni liberi degli orari, per `ProgrammeWriter` e per
+`PlanWriter`, e la settimana stretta che lascia i giorni del piano, viste rosse togliendo la lettura e il ripiego; in
+`TheWeekIsSortedOutPagesTest` la frase del passo 2, vista rossa con il frammento di prima.

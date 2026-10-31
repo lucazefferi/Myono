@@ -283,7 +283,9 @@ ce l'ha. Le sedute fatte e quelle passate restano sempre.
 **Ogni piano scrive le sue settimane da `PlanCalendar`, e un giorno ha le sedute di un piano solo.** Le
 settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
 e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
-scritte (`macro_cycle_id`): riscrivere sostituisce. Un piano nuovo non scrive sui giorni che hanno già una
+scritte (`macro_cycle_id`): riscrivere sostituisce. **I giorni di partenza sono i riposi della settimana tipo degli
+orari** (31/10, `WeekAvailabilityService.restForThePlan`), con i giorni «no» del piano come ripiego: chi scrive o mostra lo
+scheletro passa da lì, o la pagina del programma e il calendario dicono due settimane diverse. Un piano nuovo non scrive sui giorni che hanno già una
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
 (30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e

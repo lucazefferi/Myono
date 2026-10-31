@@ -35,6 +35,11 @@ public record ProgrammeSetup(
         /** I giorni in cui l'atleta ha detto che non può. La seduta si sposta, non sparisce. */
         Set<DayOfWeek> unavailable) {
 
+    /** Lo stesso, con altri giorni in cui non si può: quelli di riposo degli orari, per lo scheletro del piano. */
+    public ProgrammeSetup withUnavailable(Set<DayOfWeek> days) {
+        return new ProgrammeSetup(daysPerWeek, baselineKmPerWeek, baselinePaceSecPerKm, volumeFactor, days);
+    }
+
     /** Quanti giorni di allenamento ci stanno davvero, tolti quelli occupati. */
     public int usableDays() {
         return Math.max(1, Math.min(daysPerWeek, 7 - unavailable.size()));

@@ -3336,10 +3336,10 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   smistare gli allenamenti nel modo più efficace possibile»*. Il piano è lo scheletro (quante sedute, quali chiave, i km e la
   crescita fino alla gara) e i suoi giorni sono di partenza; il rituale della settimana li sistema sulla disponibilità vera.
   Da qui l'ordine nuovo: **F4 prima**, F2 ridotto.
-- **F2 - Lo scheletro su giorni di partenza ragionevoli** (ridotto il 31/10). Non «il piano legge gli orari» - gli orari di fra
-  tre settimane non si sanno: `PlanCalendar` mette le sedute sui giorni della settimana tipo, se c'è, come partenza, e il
-  rituale della settimana (F4) le sistema. `unavailable_days` si toglie in un rilascio dopo (la regola del `DROP`). *Se non si
-  fa:* lo scheletro parte da giorni a caso, e il rituale ha più da spostare.
+- ~~**F2 - Lo scheletro su giorni di partenza ragionevoli**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (4)): le
+  sedute di un piano partono dai riposi dell'ultima settimana scritta negli orari, con i giorni del piano come ripiego.
+- **F2b - Togliere `unavailable_days`**, in un rilascio dopo (la regola del `DROP`): prima il modulo del piano smette di
+  chiedere i giorni «no», poi la colonna. *Se non si fa:* il modulo chiede una cosa che conta solo per chi non ha gli orari.
 - **F3 - «Organizza»**, la voce del menu sotto Home (il mock del 30/10, nome scelto da Luca): orari, regole, abitudini dette e
   imparate in una pagina; il foglio di `/planned` e la voce in Account se ne vanno. Aspetta le quattro scelte di Luca: spostare
   o collegare; quali regole si scelgono («due uguali di fila: mai / si può», «sedute al giorno: 1 / 2»); «Quanto ti muovi» dal
@@ -3357,7 +3357,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
   chiede, sopra «In programma».
 
-**L'ordine proposto**: F1 + M1, F3 e F4 fatte; poi F2 ridotto, F5 + F6, M2, M3, M5, M6.
+**L'ordine proposto**: F1 + M1, F3, F4 e F2 fatte; poi F5 + F6, M2, M3, M5, M6, F2b.
 
 **Se non si fa.** La stessa richiesta continua a dare risposte diverse secondo dove la si scrive, il volume saltato si perde in
 silenzio, e le regole e le conferme restano sparse: l'adattività c'è, ma non si capisce chi decide cosa.
@@ -3479,7 +3479,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
-| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 il piano negli orari, F3 «Organizza» (fatta), F4 la settimana in un foglio, F5 una carta in home, F6 un disegno solo, M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), il resto in lista |
+| **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 lo scheletro sulla settimana tipo (fatta), F3 «Organizza» (fatta), F4 la settimana in un foglio (fatta), F5 una carta in home, F6 un disegno solo, M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), F4 e F2 (31/10), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

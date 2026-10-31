@@ -3,7 +3,9 @@ package app.hybrx.service;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,6 +91,30 @@ public class WeekAvailabilityService {
         }
         weeks.save(userId, monday, now.days(), true);
         return Optional.of(week(userId, monday));
+    }
+
+    /**
+     * I giorni di riposo della settimana tipo, per lo scheletro di un piano (DA-FARE §49 F2, 31/10): l'ultima settimana
+     * scritta negli orari, cioè quella in vigore all'ultimo lunedì che si può impostare. Il piano non sa gli impegni di fra
+     * tre settimane (Luca: <i>«il piano crei lo scheletro a lungo termine e ogni settimana l'utente in base ai suoi impegni
+     * e disponibilità faccia smistare gli allenamenti»</i>): questi sono i giorni di partenza, e il rituale della domenica
+     * li sistema. Fino ad allora il piano scriveva sui giorni che non si potevano dire alla sua nascita
+     * ({@code unavailable_days}), e la carta degli orari spostava le stesse sedute ogni lunedì.
+     *
+     * <p>Vale {@code planDays} quando gli orari non ci sono, o quando i loro giorni liberi sono meno delle sedute del
+     * piano: lo scheletro tiene il suo numero di sedute, e una settimana stretta la sistema il rituale, non il piano.
+     *
+     * @param sessions quante sedute a settimana chiede il piano
+     * @param planDays i giorni in cui il piano dice che l'atleta non può, il ripiego
+     */
+    @Transactional(readOnly = true)
+    public Set<DayOfWeek> restForThePlan(UUID userId, LocalDate today, int sessions, Set<DayOfWeek> planDays) {
+        LocalDate furthest = TrainingWeek.containing(today).monday().plusWeeks(WEEKS_AHEAD);
+        return weeks.inForce(userId, furthest)
+                .map(stored -> stored.days().stream().filter(day -> !day.trains()).map(DayAvailability::day)
+                        .collect(Collectors.toUnmodifiableSet()))
+                .filter(rest -> 7 - rest.size() >= sessions)
+                .orElse(planDays);
     }
 
     /**

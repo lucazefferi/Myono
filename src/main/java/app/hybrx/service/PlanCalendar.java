@@ -78,12 +78,13 @@ public class PlanCalendar {
     private final UserDisciplineRepository disciplines;
     private final MacroCycleDayRepository days;
     private final TrainingPlanService schedules;
+    private final WeekAvailabilityService orari;
     private final AthleteClock clock;
     private final MessageSource messages;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
-            TrainingPlanService schedules, AthleteClock clock, MessageSource messages) {
+            TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages) {
         this.plans = plans;
         this.cycles = cycles;
         this.sessions = sessions;
@@ -91,6 +92,7 @@ public class PlanCalendar {
         this.disciplines = disciplines;
         this.days = days;
         this.schedules = schedules;
+        this.orari = orari;
         this.clock = clock;
         this.messages = messages;
     }
@@ -467,7 +469,9 @@ public class PlanCalendar {
      */
     private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken, Locale locale,
             List<PlannedSession> rows) {
-        var setup = ProgrammeService.setupOf(plan);
+        var planned = ProgrammeService.setupOf(plan);
+        var setup = planned.withUnavailable(
+                orari.restForThePlan(userId, today, planned.daysPerWeek(), planned.unavailable()));
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup);
         Set<LocalDate> used = new HashSet<>();
@@ -587,10 +591,12 @@ public class PlanCalendar {
                 : running != null && running.level() != null ? running.level().paceOneKm() : null;
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
+        int sessions = Math.max(2, Math.min(7, perWeek));
         return new PlanWriter.Spec(purpose, discipline, family, plan.periodisedFrom(),
                 plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today, plan.getRaceOn(),
-                purpose == PlanPurpose.RACE ? plan.getRaceOn() : null, Math.max(2, Math.min(7, perWeek)),
-                ProgrammeService.readDays(plan.getUnavailableDays()), taken, weeklyKm,
+                purpose == PlanPurpose.RACE ? plan.getRaceOn() : null, sessions,
+                orari.restForThePlan(userId, today, sessions, ProgrammeService.readDays(plan.getUnavailableDays())),
+                taken, weeklyKm,
                 pace == null ? 300 : pace, novice);
     }
 

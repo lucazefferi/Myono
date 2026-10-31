@@ -103,7 +103,8 @@ class TheServerStopsWhereThePageStopsTest {
         when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
         ProgrammeService programme = new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles,
                 notes, mock(app.hybrx.repository.PlannedSessionRepository.class),
-                mock(PlannedSessionService.class), clock);
+                mock(PlannedSessionService.class), clock,
+                new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)));
 
         programme.applyFeedback(ATHLETE, 1, ProgrammeAdjustment.values()[0], "f".repeat(5000));
 

@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.hybrx.dto.AdaptedWeek;
 import app.hybrx.dto.WeekRequest;
 import app.hybrx.service.AdaptedWeekService;
 
@@ -81,5 +83,27 @@ class TheWeekIsSortedOutPagesTest {
         String foot = TemplatePages.element(page, "class=\"setup-foot\"");
         assertThat(foot).contains(">Conferma la settimana<").contains("form=\"ripianifica-applica\"")
                 .contains("href=\"/orari?settimana=2026-11-02\"").contains(">Indietro<").doesNotContain("name=\"nulla\"");
+    }
+    @Test
+    @DisplayName("il passo 2 senza niente da spostare dice degli orari, non di «quello che mi hai detto»")
+    void stepTwoWithNothingToMove() {
+        // 31/10: senza parole il passo 2 diceva «Con quello che mi hai detto la settimana va già bene», la frase di
+        // «Riorganizza», a chi non aveva detto niente.
+        AdaptedWeek moved = TheLifestylePageRendersTest.movedToMonday();
+        AdaptedWeek still = new AdaptedWeek(moved.monday(), moved.plan(), moved.plan(), List.of(), "abc123");
+        Map<String, Object> model = new HashMap<>();
+        model.put("setupMonday", MONDAY);
+        model.put("setupNext", true);
+        model.put("replanRequest", new WeekRequest(Set.of(), Map.of(), Map.of(), null));
+        model.put("anteprima", new AdaptedWeekService.Preview(still, true));
+        model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
+
+        model.put("replanText", "");
+        assertThat(TemplatePages.main("training/week-setup", model))
+                .contains("Con i tuoi orari la settimana va già bene: non cambia niente.")
+                .doesNotContain("Con quello che mi hai detto");
+        model.put("replanText", "cena giovedì");
+        assertThat(TemplatePages.main("training/week-setup", model))
+                .contains("Con i tuoi orari e quello che mi hai detto la settimana va già bene: non cambia niente.");
     }
 }
