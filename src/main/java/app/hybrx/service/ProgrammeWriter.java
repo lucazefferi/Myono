@@ -384,14 +384,6 @@ public final class ProgrammeWriter {
      * distribuire in parti uguali su quelli che restano: è peggio della tabella e meglio di
      * ammucchiare, ed è comunque una settimana che l'atleta ha disegnato dicendo quando non può.
      */
-    private static final Map<Integer, int[]> PREFERRED_DAYS = Map.of(
-            2, new int[] {3, 7},
-            3, new int[] {2, 4, 7},
-            4, new int[] {1, 3, 5, 7},
-            5, new int[] {1, 2, 4, 5, 7},
-            6, new int[] {1, 2, 3, 5, 6, 7},
-            7, new int[] {1, 2, 3, 4, 5, 6, 7});
-
     private static Map<DayOfWeek, SessionKind> place(List<SessionKind> shape,
             ProgrammeSetup setup) {
         List<DayOfWeek> days = chooseDays(shape.size(), setup.unavailable());
@@ -405,39 +397,86 @@ public final class ProgrammeWriter {
     /**
      * I giorni di una settimana con {@code sessions} sedute, saltando quelli che non si possono usare.
      *
-     * <p>Lo usa anche {@link PlanWriter}: la tabella dei giorni preferiti e' una sola, e due tabelle
-     * metterebbero il lungo di un piano di corsa e quello di un piano per migliorare in due giorni diversi
-     * per la stessa persona.
+     * <p><b>Al centro della settimana, con un giorno di riposo fra due sedute dove ci sta</b> (Luca, 31/10: *«deve ogni
+     * volta per quanto possibile smistare i giorni nel centro della settimana con un giorno di riposo tra loro»*). Fino a
+     * quel giorno c'era una tabella di giorni preferiti con il lungo la domenica, e con un giorno chiuso le sedute si
+     * spargevano dal primo all'ultimo giorno libero: tre sedute di palestra finivano il venerdì, il sabato e la domenica.
+     * Ora si provano tutte le scelte possibili fra i giorni liberi (al più 128) e vince quella che costa meno
+     * ({@link #cost}): prima i giorni attaccati, poi la distanza dal giovedì, il centro della settimana.
+     *
+     * <p>Lo usa anche {@link PlanWriter}: la regola dei giorni e' una sola, e due regole metterebbero lo stesso piano in
+     * giorni diversi per la stessa persona. L'ordine dei giorni resta quello della settimana: la prima seduta della forma
+     * va nel primo giorno scelto, il lungo nell'ultimo.
      */
     static List<DayOfWeek> chooseDays(int sessions, java.util.Set<DayOfWeek> unavailable) {
-        int[] preferred = PREFERRED_DAYS.get(Math.min(7, Math.max(2, sessions)));
-        List<DayOfWeek> wanted = new ArrayList<>();
-        for (int day : preferred) {
-            wanted.add(DayOfWeek.of(day));
-        }
-        if (unavailable.stream().noneMatch(wanted::contains)) {
-            return wanted;
-        }
-
-        List<DayOfWeek> free = new ArrayList<>();
+        List<Integer> free = new ArrayList<>();
         for (int day = 1; day <= 7; day++) {
             if (!unavailable.contains(DayOfWeek.of(day))) {
-                free.add(DayOfWeek.of(day));
+                free.add(day);
             }
         }
-        if (free.isEmpty()) {
+        int take = Math.min(Math.max(0, sessions), free.size());
+        if (take == 0) {
             return List.of();
         }
-        int take = Math.min(sessions, free.size());
-        List<DayOfWeek> spread = new ArrayList<>(take);
-        for (int i = 0; i < take; i++) {
-            int index = take == 1 ? free.size() - 1
-                    : (int) Math.round((double) i * (free.size() - 1) / (take - 1));
-            spread.add(free.get(index));
+        int best = -1;
+        double bestCost = Double.MAX_VALUE;
+        for (int mask = 0; mask < (1 << free.size()); mask++) {
+            if (Integer.bitCount(mask) != take) {
+                continue;
+            }
+            List<Integer> days = new ArrayList<>(take);
+            for (int i = 0; i < free.size(); i++) {
+                if ((mask & (1 << i)) != 0) {
+                    days.add(free.get(i));
+                }
+            }
+            double cost = cost(days);
+            if (cost < bestCost) {
+                bestCost = cost;
+                best = mask;
+            }
         }
-        return spread;
+        List<DayOfWeek> chosen = new ArrayList<>(take);
+        for (int i = 0; i < free.size(); i++) {
+            if ((best & (1 << i)) != 0) {
+                chosen.add(DayOfWeek.of(free.get(i)));
+            }
+        }
+        return chosen;
     }
 
+    /** Il giorno al centro della settimana, dal lunedì 1 alla domenica 7: il giovedì. */
+    private static final int MIDWEEK = 4;
+
+    /**
+     * Quanto costa una scelta di giorni, in ordine dal lunedì: ogni fila di giorni attaccati lunga {@code L} costa 10 per
+     * ogni giorno attaccato e 20 per il quadrato di quelli oltre il secondo, cosi' due file da tre costano meno di una da
+     * quattro (le sedute stanno larghe quanto si può, {@code ProgrammeWriterTest}); la domenica attaccata al lunedì della
+     * settimana dopo 5 (pesa meno: c'è la notte del cambio di settimana); poi la distanza di ogni giorno dal giovedì, e a
+     * parità quanto il loro centro si allontana dal giovedì.
+     */
+    static double cost(List<Integer> days) {
+        double cost = 0;
+        int run = 1;
+        for (int i = 1; i <= days.size(); i++) {
+            if (i < days.size() && days.get(i) - days.get(i - 1) == 1) {
+                run++;
+                continue;
+            }
+            cost += 10 * (run - 1) + 20 * Math.pow(Math.max(0, run - 2), 2);
+            run = 1;
+        }
+        if (days.size() > 1 && days.get(0) == 1 && days.get(days.size() - 1) == 7) {
+            cost += 5;
+        }
+        double sum = 0;
+        for (int day : days) {
+            cost += Math.abs(day - MIDWEEK);
+            sum += day;
+        }
+        return cost + Math.abs(sum / days.size() - MIDWEEK) / 10;
+    }
 
     /**
      * Come si spartiscono i chilometri della settimana.

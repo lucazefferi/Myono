@@ -416,6 +416,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (4) — Lo scheletro del piano parte dai riposi della settimana tipo, non dai giorni «no» detti alla sua nascita
 - 2026-10-31 (5) — «Hybrx propone» in home e le frecce in chat: una carta per le proposte, due verbi, un disegno solo
 - 2026-10-31 (6) — Le schede della creazione guidata vanno in calendario con un piano di schede, e il piano dice che i suoi giorni sono di partenza
+- 2026-10-31 (7) — I giorni «no» del piano valgono sempre, e le sedute stanno al centro della settimana con un giorno di riposo fra loro
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39404,3 +39405,29 @@ messa in calendario a mano da sola, perché nel database non si distinguono.
 Prove: `TheGymBuilderTest` (la richiesta del piano di schede, il rifiuto detto), `AGymCardDoesNotLandOnARunTest` spostata
 sul piano di schede, `ThePlansPagesRenderTest` (la carta e la frase), `TheLooseCardsAreFoundIT` su PostgreSQL, viste rosse
 senza le modifiche.
+
+## 2026-10-31 (7) — I giorni «no» del piano valgono sempre, e le sedute stanno al centro della settimana con un giorno di riposo fra loro
+
+Luca, con un piano di palestra da tre sedute creato con «no sabato e domenica», e le sedute in calendario anche di domenica e
+di sabato: *«Ho detto no sabato e domenica e mette le domeniche! Inoltre deve ogni volta per quanto possibile smistare i
+giorni nel centro della settimana con un giorno di riposo tra loro, capisci perché sbaglia così e risolvi»*.
+
+**Perché sbagliava**, due cause:
+- **I giorni «no» erano sostituiti dagli orari** (errore di 2026-10-31 (4), lo stesso giorno): con gli orari scritti il
+  piano prendeva i riposi della settimana tipo *al posto* dei giorni detti nel modulo. Gli orari di Luca avevano il fine
+  settimana libero, e il «no sabato e domenica» spariva. Ora i giorni «no» valgono sempre e i riposi degli orari si
+  aggiungono (`WeekAvailabilityService.restForThePlan`); se insieme lasciano meno giorni delle sedute, valgono i soli
+  giorni «no».
+- **La scelta dei giorni non cercava il centro**: una tabella di giorni preferiti con il lungo la domenica, e con un giorno
+  chiuso le sedute sparse dal primo all'ultimo giorno libero. Ora `ProgrammeWriter.chooseDays` prova tutte le scelte fra i
+  giorni liberi e prende quella che costa meno: prima i giorni attaccati (una fila lunga costa più di due corte), poi la
+  distanza dal giovedì. Tre sedute: martedì, giovedì e sabato; con «no sabato e domenica», lunedì, mercoledì e venerdì. Due:
+  mercoledì e venerdì. Vale per tutti i piani del generatore, corsa compresa: il lungo va nell'ultimo giorno scelto, che non
+  è più per forza la domenica.
+
+**Non fatto**: i piani già scritti non si riscrivono da soli; per i giorni nuovi il piano si ricrea (o si riscrive, dove la
+pagina lo permette). Il lungo della domenica era una scelta di casa, non di Davide: se per la corsa la vuole, è un'eccezione
+da scrivere in `chooseDays`.
+
+Prove: `TheDaysSitMidweekTest` (il centro, i giorni «no», mai tre di fila se si può evitare, i giorni «no» con gli orari),
+vista rossa con il codice di prima; `ProgrammeWriterTest.theSessionsAreSpreadOutAcrossTheWeek` resta verde.

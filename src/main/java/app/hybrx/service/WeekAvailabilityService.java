@@ -101,7 +101,10 @@ public class WeekAvailabilityService {
      * li sistema. Fino ad allora il piano scriveva sui giorni che non si potevano dire alla sua nascita
      * ({@code unavailable_days}), e la carta degli orari spostava le stesse sedute ogni lunedì.
      *
-     * <p>Vale {@code planDays} quando gli orari non ci sono, o quando i loro giorni liberi sono meno delle sedute del
+     * <p><b>I giorni «no» del piano valgono sempre</b>, e i riposi degli orari si aggiungono. Fino al 31/10 pomeriggio li
+     * sostituivano: Luca aveva detto «no sabato e domenica» a un piano di palestra, gli orari avevano il fine settimana
+     * libero, e il piano metteva le sedute la domenica (*«Ho detto no sabato e domenica e mette le domeniche!»*). Solo i
+     * giorni del piano quando gli orari non ci sono, o quando con i loro riposi i giorni liberi sono meno delle sedute del
      * piano: lo scheletro tiene il suo numero di sedute, e una settimana stretta la sistema il rituale, non il piano.
      *
      * @param sessions quante sedute a settimana chiede il piano
@@ -110,11 +113,16 @@ public class WeekAvailabilityService {
     @Transactional(readOnly = true)
     public Set<DayOfWeek> restForThePlan(UUID userId, LocalDate today, int sessions, Set<DayOfWeek> planDays) {
         LocalDate furthest = TrainingWeek.containing(today).monday().plusWeeks(WEEKS_AHEAD);
+        Set<DayOfWeek> said = planDays == null ? Set.of() : planDays;
         return weeks.inForce(userId, furthest)
-                .map(stored -> stored.days().stream().filter(day -> !day.trains()).map(DayAvailability::day)
-                        .collect(Collectors.toUnmodifiableSet()))
+                .map(stored -> {
+                    Set<DayOfWeek> both = java.util.EnumSet.noneOf(DayOfWeek.class);
+                    both.addAll(said);
+                    stored.days().stream().filter(day -> !day.trains()).map(DayAvailability::day).forEach(both::add);
+                    return Set.copyOf(both);
+                })
                 .filter(rest -> 7 - rest.size() >= sessions)
-                .orElse(planDays);
+                .orElse(said);
     }
 
     /**

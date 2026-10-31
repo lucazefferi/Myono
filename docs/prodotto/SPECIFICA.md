@@ -2083,6 +2083,9 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.321] (2026-10-31)** **I giorni «no» di un piano valgono sempre**, anche con gli orari (i loro riposi si aggiungono),
+> e **le sedute stanno al centro della settimana con un giorno di riposo fra loro** dove ci sta: tre sedute martedì, giovedì e
+> sabato, o lunedì, mercoledì e venerdì senza il fine settimana (`docs/DECISIONI.md`, 2026-10-31 (7)).
 > **[v4.320] (2026-10-31)** **Le schede della creazione guidata in calendario sono un piano di schede**: compare in «Piani di
 > allenamento» e si chiude o si elimina come gli altri; con un piano di schede già aperto le schede si salvano e non vanno
 > in calendario. Quelle messe in calendario prima, senza piano, si tolgono da «Piani di allenamento» («Schede in calendario
