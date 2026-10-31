@@ -3475,6 +3475,29 @@ Cosa vuol dire farlo bene:
 Da decidere con Luca: quali gesti restano solo a mano (eliminare l'account, i consensi, i pagamenti). **Se non si fa:** il
 coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta gli ha chiesto.
 
+## 55. I piani multidisciplinari: le discipline, quante volte, e il piano che le incastra — *chiesto il 31/10, in lista*
+
+Luca, il 31/10: *«Deve essere possibile creare piani multidisciplinari (utente sceglie le discipline e quanti giorni
+settimana in media, il piano deve incastrare tutti con logica, mai ripetute dopo squat pesanti, mai nuoto intenso dopo
+upper body pesante ecc)»*. Oggi un piano ha una disciplina (`PlanWriter`, `ProgrammeWriter`) o è fatto di schede, e due
+piani insieme si evitano solo per giorno occupato: non sanno cosa carica l'altro.
+
+Cosa vuol dire farlo bene:
+
+1. **Il modulo**: le discipline, per ognuna quante volte a settimana in media (e il livello, che il profilo ha già); lo scopo
+   come oggi. Un piano solo, non tre piani che si scavalcano.
+2. **L'incastro lo fa Java, con regole scritte**: le sedute di ogni disciplina dalla sua regola, poi i giorni dal
+   riorganizzatore (`WeekRearranger`), con costi che conoscono cosa carica ogni seduta (`PainAdaptation.loadedBy`, le zone
+   della palestra di `GymPain`): niente qualità di corsa il giorno dopo gambe pesanti, niente nuoto intenso dopo un upper
+   body pesante, i giorni duri separati. Le regole e i pesi li rivede Davide, come §49.
+3. **Lo scheletro e il rituale**: i giorni sono di partenza (F2), e la domenica «Sistema la settimana» li sistema sulla
+   disponibilità vera (F4).
+4. **La prova**: un atleta tipo per combinazione (corsa+palestra, nuoto+palestra, tre discipline) in una prova come
+   `APlanWritesEveryWeekTest`, che controlla le regole d'incastro su ogni settimana.
+
+Interfaccia: mock prima. Da decidere con Davide: le regole d'incastro e i loro pesi. **Se non si fa:** chi fa più sport
+crea un piano per sport, e i piani si evitano solo per giorno: la corsa veloce resta possibile il giorno dopo lo squat.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3513,6 +3536,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
+| **§55** | I piani multidisciplinari | il modulo con le discipline e le volte a settimana, l'incastro in Java con le regole di carico, lo scheletro e il rituale, la prova per combinazione | Davide: le regole d'incastro | chiesto il 31/10, in lista |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
