@@ -6802,11 +6802,15 @@ window.hybrxSchermoAcceso = (function () {
   var tiro = 0;
   var pronto = false;
 
-  /** Se la pagina e' aperta nell'app: il ponte di Capacitor lo dice. Nel browser il gesto e' del browser. */
+  /**
+   * Se la pagina e' aperta nell'app: il ponte di Capacitor lo dice. Nel browser il gesto e' del browser. Anche per gli altri
+   * file (01/11, «Salva l'immagine» della cartolina in story.js): una domanda, una risposta.
+   */
   function nellApp() {
     var capacitor = window.Capacitor;
     return !!(capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform());
   }
+  window.hybrxNellApp = nellApp;
 
   /**
    * Se la pagina ha un lavoro che un ricaricamento butterebbe: un foglio o il menu aperti, un campo in cui si sta

@@ -40,8 +40,9 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.equal(info.ITSAppUsesNonExemptEncryption, false);
     // Scan S-095: the pages offer "take a photo" in ten places and dictation on the bar. Without
     // these iOS closes the app at the camera and refuses the microphone on every tap.
+    // E la cartolina salvata in Foto dal foglio di sistema (01/11): senza la frase iOS chiude l'app al tocco su «Salva immagine».
     for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription',
-      'NSSpeechRecognitionUsageDescription']) {
+      'NSSpeechRecognitionUsageDescription', 'NSPhotoLibraryAddUsageDescription']) {
       assert.equal(typeof info[key], 'string', key);
       assert.ok(info[key].length > 20, `${key} says what it is for`);
     }

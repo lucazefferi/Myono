@@ -599,6 +599,13 @@
   /*
    * Ogni tela di un pezzo al suo posto: spostata del suo scarto e ingrandita attorno al proprio centro. In percentuale della
    * tela, che e' grande quanto la cartolina: cosi' non serve sapere quanto e' grande sullo schermo.
+   *
+   * Lo scarto sta nella proprieta' `translate` e la misura in `transform`, non tutti e due in `transform`: il browser applica
+   * `translate` per prima, quindi ogni ingrandimento - questo e lo `scale` del cestino nel foglio di stile - si fa attorno al
+   * centro del pezzo DOVE STA ORA. Con lo scarto dentro a `transform`, lo `scale` di una classe si faceva attorno al posto di
+   * partenza e moltiplicava anche lo scarto: il pezzo preso, alzato a 1,04, finiva il 4% dello scarto piu' in la' del dito, e
+   * al rilascio ci tornava (Luca, 01/11: «quando rilasciate scartano verso il basso di qualche pixel», 15 px su 380 di
+   * trascinamento, misurati col dito).
    */
   function posa(nome) {
     (nome ? [nome] : PEZZI).forEach(function (n) {
@@ -613,8 +620,8 @@
         return;
       }
       tela.style.transformOrigin = (c.x / G.W * 100) + "% " + (c.y / G.H * 100) + "%";
-      tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) scale("
-        + (o.s / (disegnata[n] || 1)) + ")";
+      tela.style.translate = (o.x / G.W * 100) + "% " + (o.y / G.H * 100) + "%";
+      tela.style.transform = "scale(" + (o.s / (disegnata[n] || 1)) + ")";
     });
   }
 
@@ -644,8 +651,8 @@
     o.via = true;
     if (tela && c && verso) {
       tela.classList.add("is-trashing");
-      tela.style.transform = "translate(" + ((verso.x - c.x) / G.W * 100) + "%, " + ((verso.y - c.y) / G.H * 100)
-        + "%) scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
+      tela.style.translate = ((verso.x - c.x) / G.W * 100) + "% " + ((verso.y - c.y) / G.H * 100) + "%";
+      tela.style.transform = "scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
       setTimeout(function () {
         tela.classList.remove("is-trashing");
         o.x = 0;
@@ -783,15 +790,16 @@
       tieni();
     }
 
-    /* Il pezzo preso si alza un poco, e compare il cestino. La foto no: non va nel cestino, la cambia «Cambia foto». */
+    /*
+     * Il pezzo preso compare il cestino. La foto no: non va nel cestino, la cambia «Cambia foto». Il pezzo resta grande com'e':
+     * si alzava ingrandendosi del 4% (08/10), e Luca l'ha letto come un difetto (01/11: «quando selezionate cambiano
+     * dimensione»). Sotto al dito si sa gia' quale pezzo si tiene.
+     */
     function tieni() {
       if (preso.nome === FOTO) {
         return;
       }
       cornice.classList.add("is-dragging");
-      if (strati[preso.nome]) {
-        strati[preso.nome].classList.add("is-held");
-      }
     }
 
     function muovi(clientX, clientY, secondo) {
@@ -942,7 +950,7 @@
         cestino.classList.remove("is-hot");
       }
       if (strati[nome]) {
-        strati[nome].classList.remove("is-held", "is-over-trash");
+        strati[nome].classList.remove("is-over-trash");
       }
       if (preso.mosso) {
         appenaTrascinato = true;
@@ -1792,30 +1800,50 @@
     return tela;
   }
 
+  /*
+   * L'immagine, subito e non in una promessa: toDataURL e non toBlob. Il foglio di condivisione di sistema si apre solo dentro
+   * al tocco che l'ha chiesto, e toBlob risponde dopo, fuori da quel tocco - dove iOS puo' rifiutare navigator.share. Il
+   * prezzo e' un fotogramma fermo al tocco, una volta.
+   */
   function immagine() {
-    return new Promise(function (risolvi) {
-      composta().toBlob(risolvi, "image/jpeg", 0.92);
-    });
+    var dati = atob(composta().toDataURL("image/jpeg", 0.92).split(",")[1]);
+    var byte = new Uint8Array(dati.length);
+    for (var i = 0; i < dati.length; i++) {
+      byte[i] = dati.charCodeAt(i);
+    }
+    return new Blob([byte], { type: "image/jpeg" });
   }
 
+  /*
+   * «Salva l'immagine». Nel browser e' un file scaricato. NELL'APP NO: la vista web dell'app (Capacitor) non scarica niente,
+   * un <a download> lo ignora senza un errore, e il tasto era morto da quando la cartolina si apre nell'app (Luca, 01/11:
+   * «Salva immagine non funziona più»). Li' l'immagine va al foglio di sistema, che su iPhone ha «Salva immagine» e la mette
+   * in Foto; e' anche l'unica strada che una pagina ha per arrivarci.
+   */
   function salva() {
-    immagine().then(function (blob) {
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "hybrx.jpg";
-      a.click();
-      // Rilasciato subito: un object URL vive finche' vive il documento, e un atleta che prova
-      // cinque foto ne lascerebbe cinque interi in memoria.
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    });
+    var blob = immagine();
+    if (window.hybrxNellApp && window.hybrxNellApp() && navigator.canShare
+        && navigator.canShare({ files: [nuovoFile(blob)] })) {
+      alFoglio(blob);
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "hybrx.jpg";
+    a.click();
+    // Rilasciato dopo un minuto e non subito: Safari su iPhone chiede «Vuoi scaricare…?», e l'indirizzo deve esserci ancora
+    // quando si risponde. Un object URL vive finche' vive il documento, e cinque foto provate ne lascerebbero cinque in memoria.
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
 
   function condividiNativo() {
-    immagine().then(function (blob) {
-      navigator.share({ files: [nuovoFile(blob)] }).catch(function () {
-        // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
-      });
+    alFoglio(immagine());
+  }
+
+  function alFoglio(blob) {
+    navigator.share({ files: [nuovoFile(blob)] }).catch(function () {
+      // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
     });
   }
 })();

@@ -63,12 +63,48 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
     @DisplayName("l'immagine salvata compone la cartolina e i pezzi riscritti alla loro misura, senza quelli nel cestino")
     void theSavedImageIsComposed() throws IOException {
         String script = read(SCRIPT);
-        assertThat(function(script, "immagine")).contains("composta().toBlob(");
+        assertThat(function(script, "immagine")).as("subito, dentro al tocco: toBlob risponde fuori")
+                .contains("composta().toDataURL(").doesNotContain("toBlob(");
         assertThat(function(script, "composta"))
                 .contains("o.via")
                 .contains("c.scale(o.s, o.s)")
                 .as("riscritto, non ingrandito: ingrandita tre volte la tela del pezzo era sfocata")
                 .doesNotContain("drawImage(strati[");
+    }
+
+    /**
+     * Preso, il pezzo resta sotto al dito e grande com'era, e lasciato resta dove l'ha lasciato (Luca, 01/11: <i>«quando
+     * selezionate cambiano dimensione e quando rilasciate scartano verso il basso di qualche pixel»</i>). Lo scarto stava in
+     * {@code transform} con la misura, e lo {@code scale: 1.04} della presa si faceva attorno al posto di partenza: 15 px di
+     * salto su 380 di trascinamento, misurati col dito (CDP) a 390 punti, e 0 con lo scarto in {@code translate}
+     * (DECISIONI 2026-11-01 (4)).
+     */
+    @Test
+    @DisplayName("lo scarto in translate, la misura in transform, e nessun ingrandimento alla presa")
+    void aHeldPieceStaysUnderTheFinger() throws IOException {
+        String posa = function(read(SCRIPT), "posa");
+        assertThat(posa).contains("tela.style.translate = ").contains("tela.style.transform = \"scale(")
+                .as("lo scarto non torna in transform").doesNotContain("\"translate(");
+        String css = read(Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).doesNotContain(".story-layer.is-held");
+        assertThat(read(SCRIPT)).doesNotContain("is-held");
+    }
+
+    /**
+     * «Salva l'immagine» nell'app: la vista web di Capacitor ignora un {@code <a download>} senza un errore, e il tasto era
+     * morto (Luca, 01/11: <i>«Salva immagine non funziona più»</i>). Li' l'immagine va al foglio di sistema, che su iPhone
+     * la salva in Foto. Guardato in Chromium col ponte simulato: nel browser un file scaricato, nell'app un JPEG al foglio,
+     * dentro al tocco (DECISIONI 2026-11-01 (4)).
+     */
+    @Test
+    @DisplayName("nell'app «Salva l'immagine» apre il foglio di sistema, nel browser scarica")
+    void savingInTheAppGoesToTheSystemSheet() throws IOException {
+        String salva = function(read(SCRIPT), "salva");
+        assertThat(salva.indexOf("window.hybrxNellApp()")).as("prima chiede se e' l'app")
+                .isPositive().isLessThan(salva.indexOf("a.download"));
+        assertThat(salva).contains("alFoglio(blob)");
+        assertThat(read(Path.of("src/main/resources/static/js/app.js"))).as("una domanda sola, quella di app.js")
+                .contains("window.hybrxNellApp = nellApp;");
     }
 
     /**

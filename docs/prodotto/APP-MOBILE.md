@@ -205,6 +205,11 @@ there needs no new build.
 `NSHealthUpdateUsageDescription` says it never writes. App Store Connect refuses an app with the HealthKit entitlement
 without both (the other 409 of the first upload).
 
+**A sentence for adding to Photos, and none for reading them** (01/11). The workout card's «Salva l'immagine» hands the
+picture to the system share sheet in the app, because the WebView downloads nothing; the sheet's «Salva immagine» writes
+to Photos, and without `NSPhotoLibraryAddUsageDescription` iOS closes the app on that tap. It arrives with the next build.
+The Android WebView has no `navigator.share`, so there the card cannot leave the page yet (DECISIONI 2026-11-01 (4)).
+
 **Manual signing, on purpose.** Xcode's automatic signing would need no certificate made by hand,
 but it wants an App Store Connect key with the **Admin** role inside the build, which is the job that
 runs third-party code. Here the certificate and the profile are made once in the browser, and the key

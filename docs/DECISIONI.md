@@ -705,6 +705,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (3) — La settimana della home ha una distanza sola fra le tessere: il gap della pila, 16
 - 2026-10-31 (2) — Il grassetto solo ai titoli, a 500: righe, etichette, bottoni e cifre al peso del testo
 - 2026-11-01 (1) — Una tendina mostra solo le schede della sua disciplina, anche su iPhone
+- 2026-11-01 (4) — La cartolina: «Salva l'immagine» nell'app va al foglio di sistema, e il pezzo preso non salta più
 
 ### Mobile e integrazioni
 
@@ -39675,3 +39676,42 @@ un recupero solo; il foglio «Sostituisci per oggi» ha il suo recupero, uno.
 Visto in Chromium a 360: «90/120» e «60/90» stanno nella scatola della scheda, il secondo scritto a mano si salva e torna
 uguale; con «Esegui» la seduta dice «90-120» sopra a 90. `ARestCanBeARangeTest` (la lettura della foto) e
 `ARestRangeReachesTheSessionIT` (la copia nella seduta) sono rosse senza la correzione.
+
+## 2026-11-01 (4) — La cartolina: «Salva l'immagine» nell'app va al foglio di sistema, e il pezzo preso non salta più
+
+Luca, con la cattura del foglio aperto nell'app e «Salva l'immagine» sottolineato: *«Salva immagine non funziona più, le
+informazioni spostate quando selezionate cambiano dimensione e quando rilasciate scartano verso il basso di qualche pixel»*.
+
+**«Salva l'immagine».** Il salvataggio era un `<a download>` con l'indirizzo di un blob, che nel browser scarica il file. Da
+quando la cartolina si apre nell'app (TestFlight, 20/10) la pagina gira nella vista web di Capacitor, che non scarica niente:
+né su iOS né su Android c'è chi raccolga un download (controllato sui sorgenti di `@capacitor/ios` e `@capacitor/android`
+8.5.2), e il clic non dà nessun errore. Il tasto era morto senza dirlo. Nell'app ora l'immagine va al foglio di sistema
+(`navigator.share` con il file), dove su iPhone c'è «Salva immagine» che la mette in Foto: è l'unica strada di una pagina
+per arrivare alla libreria. Nel browser resta il file scaricato. La domanda «sono nell'app?» è quella di `app.js`
+(`window.hybrxNellApp`), non una copia.
+- L'immagine si compone **dentro al tocco** (`toDataURL`, non `toBlob`): il foglio di sistema si apre solo durante il gesto
+  che l'ha chiesto, e `toBlob` risponde dopo. Vale anche per «Condividi».
+- L'indirizzo del file scaricato si rilascia dopo un minuto e non dopo un secondo: Safari su iPhone chiede «Vuoi
+  scaricare…?», e l'indirizzo deve esserci ancora quando si risponde.
+- **La frase `NSPhotoLibraryAddUsageDescription`** entra in `mobile/scripts/prepare.mjs`: senza, iOS chiude l'app al tocco
+  su «Salva immagine» del foglio di sistema - anche da «Condividi», che quindi aveva lo stesso guasto in agguato. Arriva sui
+  telefoni con la prossima build di TestFlight; fino ad allora, nell'app di adesso, quella voce del foglio va evitata.
+- **Non fatto: Android.** La vista web di Android non ha `navigator.share`, quindi nell'app Android né «Salva» né
+  «Condividi» possono uscire dalla pagina. Serve un pezzo nativo (salvare in galleria, o il foglio di condivisione di
+  Android); resta aperto, da decidere.
+
+**Il pezzo preso.** Lo scarto di un pezzo stava in `transform` insieme alla sua misura, con l'origine nel centro del posto
+di partenza; la presa aggiungeva `scale: 1.04`, che il browser applica attorno a quella stessa origine, e quindi
+moltiplicava anche lo scarto. Il pezzo cresceva del 4% e finiva il 4% dello scarto più in là del dito; al rilascio la scala
+tornava a 1 e lui ci tornava. Misurato col dito (CDP) a 390 punti, trascinando i numeri di 380 pixel in su: tela da 324 a
+337 punti, 15 pixel sopra al dito, e al rilascio 15 pixel in giù - il «verso il basso» della segnalazione. Ora:
+- lo scarto sta nella proprietà `translate`, la misura in `transform` e il cestino in `scale`: `translate` si applica per
+  prima, quindi ogni ingrandimento si fa attorno al centro del pezzo dove sta ora. Anche il rimpicciolirsi sopra al cestino,
+  che prima scivolava verso il posto di partenza;
+- alla presa il pezzo resta grande com'è (via `is-held`): l'alzata dell'08/10 era letta come un difetto.
+
+Con la correzione, stesso gesto: 0 pixel dal dito tenuto, 0 al rilascio, tela sempre 324. Guardati anche il pizzico sul
+titolo, i numeri sul cestino, «Rimetti tutto com'era» e l'immagine salvata (1080 per 1920, senza il pezzo tolto); e nel
+browser «Salva» scarica, con il ponte di Capacitor simulato manda un JPEG al foglio di sistema, dentro al tocco. Il foglio
+vero di iOS non si prova qui: va riprovato sul telefono dopo il deploy. `TheStoryPiecesMoveOnTheirOwnLayersTest` tiene le
+forme (rossa sul codice di prima), `native-projects.test.mjs` la frase di iOS.

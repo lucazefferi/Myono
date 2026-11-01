@@ -14784,8 +14784,12 @@ button.plan-create-remove-exercise.badge-delete {
   ascolta la cornice (story.js, trascina). La cornice taglia quello che esce, come una storia; la mezzeria e il cestino
   compaiono solo mentre si trascina, e nessuno dei due finisce nell'immagine.
 
-  Alzata e cestino con la proprieta' `scale` e non con `transform`, che e' gia' la posizione: le due si compongono. Le durate
-  e le curve sono quelle del vocabolario del movimento. La cornice taglia (overflow, nella sua regola sopra).
+  Tre proprieta', una per cosa (01/11): lo scarto in `translate`, la misura del pezzo in `transform` (le scrive story.js,
+  posa), e il cestino in `scale`. Il browser applica `translate` per prima, quindi `scale` stringe il pezzo attorno al suo
+  centro DOVE STA ORA; con lo scarto dentro a `transform` lo stringeva attorno al posto di partenza. Preso, il pezzo resta
+  grande com'e': il 4% in piu' dell'08/10 l'ha letto come un difetto Luca, «quando selezionate cambiano dimensione», e al
+  rilascio scartava di qualche pixel. Le durate e le curve sono quelle del vocabolario del movimento. La cornice taglia
+  (overflow, nella sua regola sopra).
 */
 .story-layer {
   position: absolute;
@@ -14796,10 +14800,16 @@ button.plan-create-remove-exercise.badge-delete {
   will-change: transform;
   transition: scale var(--motion-tap) var(--ease-snap), opacity var(--motion-tap) ease;
 }
-.story-layer.is-held { scale: 1.04; }
 .story-layer.is-over-trash { scale: .55; opacity: .55; }
-.story-layer.is-settling { transition: transform var(--motion-big) var(--ease-snap), scale var(--motion-tap) var(--ease-snap); }
-.story-layer.is-trashing { transition: transform var(--motion-in) var(--ease-exit), opacity var(--motion-in) ease; opacity: 0; }
+.story-layer.is-settling {
+  transition: translate var(--motion-big) var(--ease-snap), transform var(--motion-big) var(--ease-snap),
+    scale var(--motion-tap) var(--ease-snap);
+}
+.story-layer.is-trashing {
+  transition: translate var(--motion-in) var(--ease-exit), transform var(--motion-in) var(--ease-exit),
+    opacity var(--motion-in) ease;
+  opacity: 0;
+}
 .story-guide {
   position: absolute;
   top: 0;

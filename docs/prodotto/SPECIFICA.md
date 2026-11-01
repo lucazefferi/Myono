@@ -1412,6 +1412,9 @@ informativo senza vendor lock-in.
   > dove non arriva resta il fondo scuro, sotto ai veli. Ne tiene sempre almeno un quarto di cartolina per lato. Non va nel
   > cestino; «Rimetti tutto com'era» la rimette, e una foto nuova riparte com'era. L'immagine salvata la ha dove l'ha
   > lasciata il dito. Con una foto il foglio scorre da sopra e da sotto la cartolina. `docs/DECISIONI.md`, 2026-10-12 (8).
+  > **[v4.327]** (2026-11-01) **«Salva l'immagine» nell'app apre il foglio di sistema**, da cui «Salva immagine» la mette
+  > in Foto (nel browser resta il file scaricato; nell'app Android non esce ancora dalla pagina). Un pezzo preso resta grande
+  > com'è e sotto al dito, e lasciato resta lì. `docs/DECISIONI.md`, 2026-11-01 (4).
 > **[v4.235]** (2026-10-19) **Quello che si apre si fa vedere fino in fondo**, e si muove solo se il fondo esce da sotto: allora
 > il fondo va dodici punti sopra la barra, o la cima sotto la testata se è più alto dello spazio, mai verso l'alto. Vale per
 > le pieghe e per quello che compare dopo un tocco (un elemento che perde `hidden` e comincia sullo schermo), e dentro un
