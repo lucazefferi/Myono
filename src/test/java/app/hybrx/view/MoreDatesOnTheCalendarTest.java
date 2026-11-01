@@ -35,8 +35,6 @@ class MoreDatesOnTheCalendarTest {
     private static final Locale IT = Locale.of("it");
     private static final Path STRIP =
             Path.of("src/main/resources/templates/fragments/week-strip.html");
-    private static final Path TODAY_CARD =
-            Path.of("src/main/resources/templates/fragments/home-today.html");
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 14);
 
     private static String read(Path path) throws IOException {
@@ -109,9 +107,6 @@ class MoreDatesOnTheCalendarTest {
         assertThat(today)
                 .as("e tutte le altre")
                 .contains("~{fragments/week-strip :: eventRow(${event}, 'dashboard')}");
-        assertThat(withoutMarkupComments(read(TODAY_CARD)))
-                .as("e «Oggi» non ne disegna una sua")
-                .doesNotContain("eventRow(");
     }
 
     /** Il frammento delle date sotto la settimana, dal suo tag d'apertura alla fine del file. */

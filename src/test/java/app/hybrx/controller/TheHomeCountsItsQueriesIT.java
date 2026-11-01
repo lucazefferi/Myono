@@ -121,7 +121,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // («Hybrx propone», «Sistema la settimana», DECISIONI 2026-10-31 (3) e (5)), e per farlo legge le sedute delle due
         // settimane, cosa caricano le loro schede, le abitudini imparate, gli orari e le gare. Misurato: 56 su main e 56 con il
         // ramo dei distretti (2026-10-31 (10)), che quindi non aggiunge letture.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
+        // Il 01/11 una in più, 57, quando nella striscia c'è una gara già arrivata (qui la «Mezza di ieri»): le corse dei
+        // giorni delle gare, per dire quale gara una corsa ha corso (AthleteEventService.racesRun, DECISIONI 2026-11-01 (5)).
+        // Una query per tutte le gare delle tre settimane, e nessuna senza gare.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(57);
     }
 
     /**

@@ -129,12 +129,6 @@ class OneWeekVerdictTest {
                 .as("al suo posto la prossima data segnata")
                 .contains("~{fragments/week-strip :: nextDates}")
                 .contains("eventRow(${nextEvent}, 'dashboard')");
-        String today = Files.readString(
-                Path.of("src/main/resources/templates/fragments/home-today.html"),
-                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", " ");
-        assertThat(today)
-                .as("e non anche in «Oggi»: la stessa data due volte sulla stessa schermata")
-                .doesNotContain("nextEvent");
     }
 
     /** And the card below prints no second one. */

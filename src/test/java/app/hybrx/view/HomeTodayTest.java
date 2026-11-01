@@ -36,8 +36,9 @@ import app.hybrx.model.SportType;
  * «Oggi», la carta nuova della home (mock 01, taglio 2 del 26/09): quello che c'è da fare oggi,
  * come elenco.
  *
- * <p>Dentro ci sono due cose: il check-up finché non è fatto, e «Com'è andata?» per la gara appena
- * corsa. <b>La seduta di oggi no</b>: resta nel riquadro del giorno sotto la settimana, che la dice
+ * <p>Dentro c'erano due cose: il check-up finché non era fatto, e «Com'è andata?» per la gara appena
+ * corsa. Dall'08/10 il check-up è una carta in «In programma», e dal 01/11 anche la gara: la carta «Risultati» con le
+ * medaglie (Luca: «troppo anonima»), e «Oggi» non c'è più. <b>La seduta di oggi no</b>: resta nel riquadro del giorno sotto la settimana, che la dice
  * con la nota, il riscaldamento e il defaticamento (<i>«continua a parlare di 8 km di corsa oggi ma
  * in realtà ho previsto 4 km di ripetute»</i>), e una seconda riga che la ripetesse sarebbe la stessa
  * seduta detta due volte. <b>E nemmeno la prossima data</b>: stava qui nel primo taglio, come nel
@@ -53,15 +54,6 @@ import app.hybrx.model.SportType;
 class HomeTodayTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 26);
-
-    @Test
-    @DisplayName("il check-up non è più in «Oggi»: è una carta in «In programma», e «Oggi» non si disegna senza gare da raccontare")
-    void theCheckUpIsNotInToday() {
-        String html = render(context -> context.setVariable("dailyCheckIn", null));
-
-        assertThat(html).as("senza gare da raccontare la carta non c'è, anche con il check-up da fare")
-                .doesNotContain("id=\"oggi\"").doesNotContain("data-checkin-open").doesNotContain("Check-up giornaliero");
-    }
 
     /**
      * <b>La carta del check-up</b> (Luca, 08/10: «il check-up deve essere indicato che è da fare e crea anche una scheda come quelle
@@ -86,72 +78,19 @@ class HomeTodayTest {
     }
 
     @Test
-    @DisplayName("fatto il check-up e senza gare da raccontare, la carta non c'è: una carta vuota ogni giorno si impara a saltarla")
-    void nothingToDoNoCard() {
-        AthleteEventView hyrox = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
-        String html = render(context -> {
-            context.setVariable("dailyCheckIn", org.mockito.Mockito.mock(DailyCheckInView.class));
-            context.setVariable("nextEvent", hyrox);
-            context.setVariable("upcomingEvents", List.of(hyrox));
-        });
-
-        assertThat(html)
-                .as("una data segnata non basta a disegnarla: le date stanno sotto la settimana")
-                .doesNotContain("id=\"oggi\"")
-                .doesNotContain("data-checkin-open")
-                .doesNotContain("Hyrox Milano");
-    }
-
-    @Test
-    @DisplayName("la gara appena corsa chiede com'è andata, e porta dove il risultato si scrive")
+    @DisplayName("la gara appena corsa è la carta «Risultati» con le medaglie, che porta dove il risultato si scrive")
     void theRaceJustRunAsksHowItWent() {
         UUID race = UUID.randomUUID();
-        String html = render(context -> {
-            context.setVariable("dailyCheckIn", null);
-            context.setVariable("racesWaiting", List.of(new ResultPrompt(race, "Mezza di Verona")));
-        });
+        String html = render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting",
+                List.of(new ResultPrompt(race, "10k Chiavari", TODAY, 0))));
 
-        assertThat(html)
-                .contains("href=\"/programma?risultato=" + race + "#gare\"")
-                .contains("Mezza di Verona")
-                .contains("Com&#39;è andata?");
-        int row = html.indexOf("/programma?risultato=");
-        assertThat(html.substring(row, html.indexOf("</li>", row)))
-                .as("e a destra «Da fare», come la riga del check-up: una colonna vuota si legge come "
-                        + "un difetto, e «senza tempo» su una riga sola a 360 punti si prendeva il nome")
-                .contains(">Da fare</span>");
-        assertThat(html).as("il check-up non è più qui: è una carta in «In programma»").doesNotContain("data-checkin-open");
-    }
-
-    /**
-     * <b>Il check-up fatto sparisce dalla riga, resa.</b> Con una gara da raccontare la carta c'è, e
-     * la riga del check-up no: la condizione sta dentro al frammento della riga, e una prova che la
-     * cercava solo nel sorgente non vedeva la riga rimasta a check-up fatto.
-     */
-    @Test
-    @DisplayName("fatto il check-up, con una gara da raccontare: la carta c'è, la riga del check-up no")
-    void aDoneCheckUpLeavesTheRow() {
-        UUID race = UUID.randomUUID();
-        String html = render(context -> {
-            context.setVariable("dailyCheckIn", org.mockito.Mockito.mock(DailyCheckInView.class));
-            context.setVariable("racesWaiting", List.of(new ResultPrompt(race, "Mezza di Verona")));
-        });
-
-        assertThat(html).contains("id=\"oggi\"").contains("Mezza di Verona");
-        assertThat(html).doesNotContain("data-checkin-open").doesNotContain("Check-up giornaliero");
-    }
-
-    @Test
-    @DisplayName("le date segnate non entrano in «Oggi»: stanno sotto la settimana")
-    void theDatesAreNotInToday() {
-        AthleteEventView hyrox = on(TODAY.plusDays(16), EventKind.RACE, "Hyrox Milano");
-        String html = render(context -> {
-            context.setVariable("dailyCheckIn", null);
-            context.setVariable("nextEvent", hyrox);
-            context.setVariable("upcomingEvents", List.of(hyrox));
-        });
-
-        assertThat(html).doesNotContain("id=\"oggi\"").doesNotContain("event-row").doesNotContain("Hyrox Milano");
+        assertThat(html).contains("result-card").contains("data-photo=\"race\"")
+                .contains(">Risultati<").contains(">oggi<").contains("10k Chiavari").contains(">26<").contains(">SET<")
+                .contains("href=\"/programma?risultato=" + race + "#gare\"").contains("Scrivi com&#39;è andata");
+        assertThat(render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting",
+                List.of(new ResultPrompt(race, "10k Chiavari", TODAY.minusDays(1), 1))))).contains(">1 giorno fa<");
+        assertThat(render("fragments/week-strip", "resultCards", context -> context.setVariable("racesWaiting", List.of())))
+                .as("senza gare da raccontare, nessuna carta").doesNotContain("result-card");
     }
 
     @Test
@@ -333,9 +272,6 @@ class HomeTodayTest {
     }
 
     /** «Oggi», resa con addosso solo quello che le serve: il resto a null, come per chi non ha niente. */
-    private static String render(Consumer<WebContext> model) {
-        return render("fragments/home-today", "today", model);
-    }
 
     /** Le date segnate sotto la settimana, con la X che torna sulla home. */
     private static String renderDates(Consumer<WebContext> model) {

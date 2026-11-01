@@ -226,21 +226,4 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return startsAt == null ? null : startsAt.getHour() + ":" + String.format(Locale.ROOT, "%02d", startsAt.getMinute());
     }
 
-    /** La foto della carta della gara, come quella della seduta della stessa disciplina; null senza una foto. */
-    public String photo() {
-        if (sport == null) {
-            return null;
-        }
-        return switch (sport) {
-            case RUNNING -> "run";
-            case SWIMMING -> "swim";
-            case WALKING -> "walk";
-            case HIKING -> "trek";
-            case TRAIL -> "trail";
-            case HYROX -> "hyrox";
-            case OCR -> "ocr";
-            case CROSSFIT -> "crossfit";
-            default -> null;
-        };
-    }
 }

@@ -361,8 +361,17 @@ public class DashboardController {
           settimana - e vuoto per chi non sta preparando niente, che e' la pagina di sempre.
         */
         List<app.hybrx.dto.CycleWeek> block = cycles.blockFor(user.id());
-        List<WeekAtAGlance> window = planned.weeksAround(user.id(), centre - 1, centre + 1).stream()
-                .map(seven -> seven.withEvents(marked).inCycle(block))
+        List<WeekAtAGlance> bare = planned.weeksAround(user.id(), centre - 1, centre + 1);
+        // E le gare già corse da una corsa registrata (01/11): sono fatte, e la corsa è la gara, non un'attività in più.
+        // Solo quelle dei giorni che la striscia mostra: le date della home arrivano a sessanta giorni indietro.
+        java.time.LocalDate firstShown = bare.isEmpty() ? null : bare.get(0).monday();
+        java.time.LocalDate lastShown = bare.isEmpty() ? null : bare.get(bare.size() - 1).monday().plusDays(6);
+        java.util.Set<java.util.UUID> racesRun = firstShown == null ? java.util.Set.of()
+                : athleteEvents.racesRun(user.id(), marked.stream()
+                        .filter(event -> !event.eventOn().isBefore(firstShown) && !event.eventOn().isAfter(lastShown))
+                        .toList(), athlete.now().today());
+        List<WeekAtAGlance> window = bare.stream()
+                .map(seven -> seven.withEvents(marked, racesRun).inCycle(block))
                 .toList();
         model.addAttribute("weekOffset", centre);
         model.addAttribute("weekWindow", window);

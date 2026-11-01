@@ -53,7 +53,8 @@ class TheRaceHasItsCardTest {
         model.put("raceCard", race);
         String card = TemplatePages.view("fragments/week-strip :: raceCard", model);
 
-        assertThat(card).containsPattern("class=\"card next-planned week-plan race-card\"\\s+data-photo=\"run\"")
+        assertThat(card).as("le medaglie, per ogni gara (01/11)")
+                .containsPattern("class=\"card next-planned week-plan race-card\"\\s+data-photo=\"race\"")
                 .contains("class=\"race-card-day\"").contains("<b>4</b>").contains(">OTT<")
                 .contains("race-card-flag").contains(">Gara<").contains("fra 1 giorno")
                 .contains(">10k Sestri Levante<").contains(">Corsa<").contains("alle 9:30").contains("~55 min")

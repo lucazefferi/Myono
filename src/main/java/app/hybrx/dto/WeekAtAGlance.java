@@ -110,7 +110,25 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
      *     was for, and the count belongs to the history card that has room for it
      */
     public record Day(LocalDate day, List<Sport> sports, State state,
-            List<AthleteEventView> events, List<String> skipNotes) {
+            List<AthleteEventView> events, List<String> skipNotes, java.util.Set<java.util.UUID> racesRun) {
+
+        /** Una colonna senza gare corse: la settimana prima che le date le attacchi {@link WeekAtAGlance#withEvents}. */
+        public Day(LocalDate day, List<Sport> sports, State state, List<AthleteEventView> events, List<String> skipNotes) {
+            this(day, sports, state, events, skipNotes, java.util.Set.of());
+        }
+
+        /**
+         * Se su questo giorno una gara è stata corsa: una corsa registrata è la sua (01/11). Il cerchio la dice fatta con la
+         * bandierina, e la sua disciplina non si ripete sotto come una data ancora da arrivare.
+         */
+        public boolean raceRun() {
+            return events.stream().anyMatch(this::ran);
+        }
+
+        /** Se questa data del giorno è una gara già corsa. */
+        public boolean ran(AthleteEventView event) {
+            return racesRun.contains(event.id());
+        }
 
         /** Una colonna senza le parole di una seduta saltata, com'era prima di V129. */
         public Day(LocalDate day, List<Sport> sports, State state, List<AthleteEventView> events) {
@@ -267,16 +285,41 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
      *     non trovano una colonna e semplicemente non compaiono
      */
     public WeekAtAGlance withEvents(List<AthleteEventView> marked) {
+        return withEvents(marked, java.util.Set.of());
+    }
+
+    /**
+     * Le date, e quali gare una corsa registrata ha già corso ({@code AthleteEventService.racesRun}, 01/11): in quel giorno
+     * la disciplina della gara va nel cerchio, fatta, e la colonna non la mostra una seconda volta come una data da venire.
+     */
+    public WeekAtAGlance withEvents(List<AthleteEventView> marked, java.util.Set<java.util.UUID> racesRun) {
         if (marked == null || marked.isEmpty()) {
             return this;
         }
+        java.util.Set<java.util.UUID> run = racesRun == null ? java.util.Set.of() : racesRun;
         return new WeekAtAGlance(days.stream()
-                .map(day -> new Day(day.day(), day.sports(), day.state(),
-                        marked.stream()
-                                .filter(event -> event.eventOn().equals(day.day()))
-                                .toList(),
-                        day.skipNotes()))
+                .map(day -> {
+                    List<AthleteEventView> ofTheDay = marked.stream()
+                            .filter(event -> event.eventOn().equals(day.day()))
+                            .toList();
+                    return new Day(day.day(), raceFirst(day.sports(), ofTheDay, run), day.state(), ofTheDay,
+                            day.skipNotes(), run);
+                })
                 .toList(), cycle);
+    }
+
+    /** La disciplina di una gara corsa per prima, cioè nel cerchio: è la corsa che è stata la gara. */
+    private static List<Sport> raceFirst(List<Sport> sports, List<AthleteEventView> ofTheDay,
+            java.util.Set<java.util.UUID> run) {
+        return ofTheDay.stream()
+                .filter(event -> run.contains(event.id()) && event.sportSuffix() != null)
+                .findFirst()
+                .map(race -> {
+                    List<Sport> ordered = new java.util.ArrayList<>(sports);
+                    ordered.sort(java.util.Comparator.comparing(sport -> !sport.name().equals(race.sportSuffix())));
+                    return List.copyOf(ordered);
+                })
+                .orElse(sports);
     }
 
     /**

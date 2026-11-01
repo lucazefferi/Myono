@@ -422,6 +422,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (10) — Il coach legge ogni scheda: i distretti, le note, l'andamento; la palestra pesante divisa; il carico con «Applica»
 - 2026-11-01 (2) — Più discipline in «Nuovo piano»: un «+» sotto «Quale sport», e i giorni di ognuna con le pastiglie
 - 2026-11-01 (3) — Il primo tester: dieci foto al giorno, le ripetizioni con la barra, il recupero «90/120»
+- 2026-11-01 (5) — Una corsa all'ora della gara è la gara, e la gara e i suoi risultati hanno una carta con le medaglie
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39701,3 +39702,37 @@ disegno degli aloni (`aloni()`, i veli, il marchio con il cerchio e il claim) re
 maschera sola il tocco sui fianchi non fa niente, e la cornice non mostra le due mani né «tocca per cambiare maschera».
 
 `TheStoryOnThePhoneTest` è rossa sul codice di prima per tutti e tre.
+
+## 2026-11-01 (5) — Una corsa all'ora della gara è la gara, e la gara e i suoi risultati hanno una carta con le medaglie
+
+Luca, con la settimana di domenica cerchiata e la riga «10k Chiavari · Com'è andata? · Da fare»: *«Nonostante abbia
+registrato attività di corsa nell'orario previsto per la gara, anziché contarla come gara e dare conclusa la gara segna una
+nuova attività di corsa chiusa e lascia la gara come non completata nella settimana, risolvi. Inoltre, la scheda per
+registrare risultato gara è troppo anonima, usa l'immagine allegata per creare una scheda sia per "gara" che per la scheda di
+inserimento risultati gara (chiamala "risultati") da inserire sempre in "in programma oggi"»*, e la foto delle medaglie: *«la
+scheda, creala sempre con la logica per cui l'immagine in bianco e nero sta sul lato destro della scheda e poi sfuma verso il
+lato sinistro»*.
+
+**La causa.** Quale corsa è la gara lo sapeva già `RaceRuns` (04/10: entro tre ore dalla partenza, o quella scelta nel foglio
+del risultato), e lo usavano il foglio, l'ultima seduta e il coach. La settimana della home no: contava la corsa come un
+allenamento qualunque, nel cerchio con la spunta, e disegnava la gara sotto con la sua disciplina, nel colore delle date ancora
+da venire.
+
+**Ora**:
+- **La settimana**: `AthleteEventService.racesRun` chiede a `RaceRuns` quali gare già arrivate hanno la loro corsa (una query,
+  nessuna senza gare), e `WeekAtAGlance.withEvents` mette nel cerchio la gara, con la bandierina e la spunta, senza ripeterla
+  sotto. Una gara senza corsa resta com'era.
+- **La carta «Risultati»** (`week-strip :: resultCards`): una per gara finita e senza risultato (`RacesWaitingForAResult`, fino
+  a tre giorni dopo), in «In programma» sopra la carta della gara, con il giorno, «Risultati · oggi» (o «1 giorno fa»), il nome
+  e «Scrivi com'è andata» verso il foglio del risultato, che il tempo della corsa collegata lo propone già. Era una riga in
+  «Oggi», che non aveva altro e non c'è più (`fragments/home-today.html` tolto).
+- **Le medaglie** sulla carta della gara e su quella dei risultati, per ogni disciplina: `gara-medaglie.webp`, ritagliata a
+  mano attorno alle tre medaglie (non c'è una persona da inquadrare) e passata con la sfumatura di tutte, come il check-up.
+  Prima la carta della gara aveva la foto della sua disciplina, e una gara senza disciplina nessuna.
+
+**Non fatto**: il risultato non si scrive da solo dalla corsa (il foglio lo propone, l'atleta lo salva); il calendario del mese
+e «Attività programmate» non segnano ancora la gara corsa come la home.
+
+Visto in Chromium a 360 e 390 con una gara di oggi alle 9:30 e una corsa alle 9:33: la domenica con la bandierina e la
+spunta, la carta «Risultati» e quella della gara fra quattro giorni con le medaglie. `ARaceRunIsTheRaceTest` è rossa senza il
+cambio della settimana.

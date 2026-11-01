@@ -29,8 +29,8 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
    `[data-variant="N"]` per le altre (scelte a caso, `PhotoDeck`, che sa quante sono). **Se la foto mostra una donna**, il suo numero va in
    `PhotoDeck.WITH_A_WOMAN`: un'atleta vede quelle, un atleta le altre (03/10). Le prove che nominano i file:
    `TheRunCardHasItsPhotoTest`, `TheRunPhotoChangesTest`.
-5. **Guardarla nelle due carte**, quella di una seduta (si vede il 62% alto della foto) e quella della gara
-   (l'87%), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.
+5. **Guardarla nelle due carte**, quella di una seduta chiusa (si vede il 62% alto della foto) e quella aperta (l'87%;
+   era la carta della gara, che dal 01/11 ha le medaglie per ogni disciplina, `gara-medaglie.webp`), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.
    **E la testa in cima alla carta chiusa** (Luca, 08/10, con i ritagli di palestra e corsa): la cima della testa a circa 5 punti dal
    bordo alto, intera. Si regola con `--foto-y` nella regola della foto (quanto la foto scorre in su nella sua casella: 0% ferma, 100%
    52 punti a 390), una per foto, perché le teste non stanno tutte alla stessa altezza; dove sopra la testa c'è il gesto (la palla, il

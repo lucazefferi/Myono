@@ -257,8 +257,10 @@
   Prima la home la saltava: la carta apriva il primo giorno con una SEDUTA, e una gara e' una data segnata.
 */-->
 <th:block th:fragment="raceCard">
-<div class="card next-planned week-plan race-card" th:if="${raceCard != null}"
-     th:attr="data-photo=${raceCard.photo()},data-variant=${photoDeck?.next(raceCard.photo())}">
+<!--/* La foto delle medaglie (01/11, Luca: «usa l'immagine allegata per creare una scheda sia per "gara" che per la scheda di
+     inserimento risultati»): la stessa per ogni gara, di qualunque disciplina, e per la carta «Risultati» qui sotto. Era la
+     foto della disciplina, come una seduta. */-->
+<div class="card next-planned week-plan race-card" th:if="${raceCard != null}" data-photo="race">
     <span class="race-card-day" aria-hidden="true">
         <b th:text="${raceCard.dayNumber()}">4</b>
         <span th:text="${raceCard.monthLabel(#locale)}">OTT</span>
@@ -295,6 +297,39 @@
            th:text="#{race.card.edit}">Change the race</a>
     </details>
 </div>
+</th:block>
+
+<!--/*
+  LA CARTA «RISULTATI» (01/11, Luca: «la scheda per registrare risultato gara e' troppo anonima, usa l'immagine allegata per
+  creare una scheda [...] per la scheda di inserimento risultati gara (chiamala "risultati") da inserire sempre in "in
+  programma oggi"»). Una per gara finita e senza risultato (RacesWaitingForAResult: fino a tre giorni dopo), in «In
+  programma», con le medaglie a destra come la carta della gara. Era una riga in «Oggi», «Com'e' andata?» accanto a «da
+  fare». Porta al foglio del risultato, sulla pagina del programma, che il tempo della corsa collegata lo propone gia'.
+*/-->
+<th:block th:fragment="resultCards">
+<th:block th:if="${racesWaiting != null}">
+<div class="card next-planned week-plan race-card result-card" data-photo="race" th:each="race : ${racesWaiting}">
+    <span class="race-card-day" aria-hidden="true">
+        <b th:text="${race.dayNumber()}">1</b>
+        <span th:text="${race.monthLabel(#locale)}">NOV</span>
+    </span>
+    <div class="card-head">
+        <span class="card-eyebrow next-planned-head">
+            <span class="next-planned-eyebrow"><span class="race-card-flag"
+                  th:insert="~{fragments/icons :: icon('record')}"></span><th:block
+                  th:text="#{result.card.eyebrow}">Results</th:block></span>
+            <span class="next-planned-when">
+                <span th:if="${race.daysAgo() == 0}" th:text="#{event.away.today}">today</span>
+                <span th:unless="${race.daysAgo() == 0}" th:text="#{event.away.past(${race.daysAgo()})}">1 day ago</span>
+            </span>
+        </span>
+        <h3 class="next-planned-title" th:text="${race.title()}">10k Chiavari</h3>
+        <span class="race-card-facts"><span th:text="#{result.open.sub}">Time, distance, heart rate</span></span>
+        <a class="next-planned-edit result-card-go" th:href="@{/programma(risultato=${race.eventId()})} + '#gare'"
+           th:text="#{result.card.go}">Write how it went</a>
+    </div>
+</div>
+</th:block>
 </th:block>
 
 <!--/*
@@ -795,7 +830,14 @@
               fragments/icons.html per il perche'. E' qui dentro che si vede se hanno funzionato -
               questo cerchio e' la misura piu' piccola a cui vengono disegnate.
             */-->
-            <th:block th:if="${col.primary() != null}">
+            <!--/* Una gara corsa (01/11): la corsa registrata e' la gara, e il cerchio la dice con la bandierina, fatta.
+                 Era la scarpa della corsa, con la gara ancora da fare sotto: «segna una nuova attivita' di corsa chiusa e
+                 lascia la gara come non completata». */-->
+            <th:block th:if="${col.primary() != null and col.raceRun()}">
+                <span class="week-disc-icon"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
+                <span class="sr-only" th:text="#{race.card.eyebrow}">Race</span>
+            </th:block>
+            <th:block th:if="${col.primary() != null and !col.raceRun()}">
                 <span class="week-disc-icon" th:switch="${col.primary().name()}">
                     <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                     <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
@@ -874,7 +916,7 @@
           marca il giorno anche quando la disciplina non c'e' (un intervento non ne ha una).
         */-->
         <span class="week-event-sport" th:each="event : ${col.events()}"
-              th:if="${event.sportSuffix() != null}">
+              th:if="${event.sportSuffix() != null and !col.ran(event)}">
             <span th:switch="${event.sportSuffix()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>

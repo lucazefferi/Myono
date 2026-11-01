@@ -225,7 +225,7 @@ class TheHomeRendersWholeTest {
         assertInOrder(main,
                 "id=\"load\"",             // l'anello
                 "id=\"numeri\"",           // e i numeri, che dall'anello non si staccano
-                "id=\"oggi\"",
+                "result-card",              // «Risultati», in «In programma» dal 01/11 (era una riga in «Oggi»)
                 "id=\"next\"",
                 "id=\"date-segnate\"");
 
@@ -237,14 +237,14 @@ class TheHomeRendersWholeTest {
         assertThat(hero).contains("running-workout");
         assertInOrder(hero, "gauge-hero", "readiness-state", "running-workout", "readiness-note");
 
-        int from = main.indexOf("id=\"oggi\"");
-        String oggi = main.substring(from, main.indexOf("</section>", from));
+        int from = main.indexOf("result-card");
+        String oggi = main.substring(from, main.indexOf("id=\"next\"", from));
         assertThat(count(oggi, "Mezza di Verona"))
-                .as("la sera della gara: «Com'e' andata?», una volta")
+                .as("la sera della gara: la carta «Risultati», una volta")
                 .isEqualTo(1);
         assertThat(oggi)
                 .contains("/programma?risultato=" + today.id())
-                .as("e le date non stanno in «Oggi»")
+                .as("e le date non stanno nella carta")
                 .doesNotContain("event-row");
 
         int dates = main.indexOf("id=\"date-segnate\"");

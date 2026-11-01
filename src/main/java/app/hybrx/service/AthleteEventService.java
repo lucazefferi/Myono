@@ -366,6 +366,31 @@ public class AthleteEventService {
     }
 
     /**
+     * Le gare e i test che una corsa registrata ha già corso: quelli di oggi o passati fra le date date, con l'attività che
+     * {@link RaceRuns} collega (scelta dall'atleta o trovata dalla regola, entro tre ore dalla partenza). La settimana
+     * della home li disegna fatti, e la corsa è la gara e non un'attività in più (01/11, Luca: <i>«nonostante abbia
+     * registrato attività di corsa nell'orario previsto per la gara, anziché contarla come gara e dare conclusa la gara segna
+     * una nuova attività di corsa chiusa e lascia la gara come non completata nella settimana»</i>). Una query, e nessuna
+     * quando fra le date non c'è una gara già arrivata.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> racesRun(UUID userId, List<AthleteEventView> marked, LocalDate today) {
+        if (marked == null || marked.isEmpty()) {
+            return java.util.Set.of();
+        }
+        List<AthleteEventView> arrived = marked.stream()
+                .filter(event -> event.kind() != null && event.kind().canHaveAResult() && !event.eventOn().isAfter(today))
+                .toList();
+        if (arrived.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return raceRuns.forRaces(userId, arrived).entrySet().stream()
+                .filter(race -> race.getValue().linked() != null)
+                .map(Map.Entry::getKey)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    /**
      * Com'è andata una gara o un test già corsi, in coda alla loro riga: il risultato che l'atleta ha scritto,
      * e la corsa che l'orologio ha registrato per la gara, una seduta scritta come le altre. Quando non c'è né
      * l'uno né l'altra lo dice: un coach che non sa com'è andata deve saperlo, non riempire il vuoto.

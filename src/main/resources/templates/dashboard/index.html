@@ -185,13 +185,8 @@
         </p>
     </section>
 
-    <!--/*
-      «Oggi»: il check-up finche' non e' fatto, «Com'e' andata?» per la gara appena corsa. Un
-      frammento e non markup qui dentro per poterlo RENDERE in una prova (HomeTodayTest). Non si
-      disegna quando non ha niente da dire. Le date segnate stanno sotto la settimana, nella carta
-      qui sotto.
-    */-->
-    <div th:replace="~{fragments/home-today :: today}"></div>
+    <!--/* «Com'e' andata?» stava qui, una riga in «Oggi»: dal 01/11 e' la carta «Risultati» in «In programma»
+         (week-strip :: resultCards). */-->
     </section>
     <!--/* «INIZIA UN ALLENAMENTO», GRANDE, FRA «OGGI» E «IN PROGRAMMA» (Luca, 11/10, cerchiando il posto: «inizia un
          allenamento grosso in home per qualsiasi attivita' autonoma scelta da un utente, rimanda all'azione rapida»): la
@@ -223,10 +218,12 @@
          readiness-hero :: hero. */-->
     <!--/* I DOMS e le sedute aggiunte dopo un dolore stavano qui, due righe con «Proponimelo in chat»: dal 31/10 sono righe
          di «Hybrx propone», nella sezione «Oggi» (F5). */-->
-    <h2 class="home-heading" th:if="${dailyCheckIn == null or raceCard != null or weekPlans != null}"
+    <h2 class="home-heading" th:if="${dailyCheckIn == null or raceCard != null or weekPlans != null
+            or (racesWaiting != null and !#lists.isEmpty(racesWaiting))}"
         th:text="#{home.heading.planned}">In programma</h2>
     <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
     <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
+    <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la

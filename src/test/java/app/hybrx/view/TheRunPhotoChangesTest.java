@@ -121,21 +121,16 @@ class TheRunPhotoChangesTest {
     }
 
     @Test
-    @DisplayName("la carta della gara di corsa porta il numero della sua foto")
-    void theRaceCardCarriesItsVariant() {
+    @DisplayName("la carta della gara ha le medaglie, per ogni disciplina, e non pesca dal mazzo delle corse (01/11)")
+    void theRaceCardCarriesTheMedals() {
         var race = new app.hybrx.dto.AthleteEventView(java.util.UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 4),
                 app.hybrx.model.EventKind.RACE, "10k", null, app.hybrx.model.SportType.RUNNING, 1, null, null, null, false);
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("raceCard", race);
-        // Un giorno in cui il mazzo parte dalla seconda foto.
-        UUID athlete = UUID.randomUUID();
-        LocalDate day = DAY;
-        while (!"2".equals(new PhotoDeck(athlete, day).next("run"))) {
-            day = day.plusDays(1);
-        }
-        model.put("photoDeck", new PhotoDeck(athlete, day));
+        model.put("photoDeck", new PhotoDeck(UUID.randomUUID(), DAY));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model))
-                .containsPattern("data-photo=\"run\"\\s+data-variant=\"2\"");
+                .contains("data-photo=\"race\"").doesNotContain("data-variant");
+        assertThat(Path.of("src/main/resources/static/img/home/gara-medaglie.webp")).exists();
     }
 
     @Test

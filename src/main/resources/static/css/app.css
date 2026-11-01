@@ -924,34 +924,6 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   text-decoration: none;
 }
 
-/* Oggi: una silhouette di montagna molto discreta sul fondo della carta, senza coprire il contenuto. */
-.home-today {
-  overflow: hidden;
-}
-.home-today::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: -8%;
-  right: -8%;
-  bottom: -8%;
-  height: 64%;
-  pointer-events: none;
-  opacity: .62;
-  background:
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--accent) 24%, transparent),
-      color-mix(in srgb, var(--surface) 42%, transparent));
-  clip-path: polygon(
-    0 100%, 0 78%, 12% 66%, 22% 78%, 34% 42%, 43% 58%,
-    55% 20%, 67% 58%, 77% 38%, 88% 68%, 100% 50%, 100% 100%
-  );
-}
-.home-today > * {
-  position: relative;
-  z-index: 1;
-}
-
 /* ---------- cards ---------- */
 .card {
   position: relative;
@@ -11672,7 +11644,6 @@ body.is-dragging-session * {
 
    `.record-tile.event-row` e non `.event-row`: le regole di .record-tile stanno mille righe piu' giu',
    e a parita' di peso vince chi viene dopo - la riga delle date teneva il suo margine sulla tessera. */
-.home-today .record-tile,
 .record-tile.event-row,
 .record-tile.agenda-row,
 .record-tile.plan-row,
@@ -11683,7 +11654,6 @@ body.is-dragging-session * {
 .record-tile.memory-row,
 .record-tile.injury-row,
 .record-tile.pr-row { padding: 0; gap: 0; }
-.home-today .record-tile > .record-open,
 .record-tile.event-row > .record-open,
 .record-tile.agenda-row > .record-open,
 .record-tile.history-tile > .record-open,
@@ -11864,16 +11834,6 @@ body.is-dragging-session * {
    verso l'interno, con translate, che non cambia l'impaginazione. */
 .record-tile.event-row .orb-x,
 .record-tile.agenda-row > .record-erase .orb-x { translate: -8px 0; }
-
-/* A destra nelle righe di «Oggi»: lo stato, «Da fare» su tutte e due. Piu' piccolo dello stato delle
-   altre righe e senza la sua larghezza minima da 62, perche' a 360 punti quella misura si prendeva
-   il nome del check-up; UN MINIMO pero' ce l'ha, quanto la parola, cosi' i bordi destri cadono
-   nello stesso punto, e non va a capo. */
-.home-today .record-state {
-  min-width: 44px;
-  font-size: 10px;
-  letter-spacing: .4px;
-}
 
 /* ---------- le date segnate dietro la prima ----------
 
@@ -17291,6 +17251,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); --foto-y: 31%; }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="checkup"]::before { background-image: url('/img/home/check-up-fogli.webp'); --foto-y: 0%; }
+/* La gara e i suoi risultati (01/11, la foto delle medaglie di Luca): ritagliata a mano attorno alle tre medaglie e passata
+   con la sfumatura di tutte (foto-carta --solo-sfumatura: non c'e' una persona da inquadrare). */
+.week-plan[data-photo="race"]::before { background-image: url('/img/home/gara-medaglie.webp'); --foto-y: 0%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 39%; }

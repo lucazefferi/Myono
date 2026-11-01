@@ -61,7 +61,7 @@ public class RacesWaitingForAResult {
                     LocalDateTime ended = event.endsAt();
                     return ended != null && !ended.isAfter(moment);
                 })
-                .map(ResultPrompt::of)
+                .map(event -> ResultPrompt.of(event, now.today()))
                 .toList();
     }
 }

@@ -589,7 +589,8 @@ informativo senza vendor lock-in.
 > dicono altro. Dall'alto: la data e il saluto come testata; l'anello della condizione in una carta,
 > con accanto cosa misura, lo stato e la porta del check-up, e sotto la lettura del coach con il suo
 > campo, e fra i due l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in
-> allenamento, passi, sonno); «Oggi» («Com'è andata?» per la gara appena corsa; il check-up da fare è una carta di «In programma» [v4.162]);
+> allenamento, passi, sonno); ~~«Oggi» («Com'è andata?» per la gara appena corsa~~ (**[v4.328]** dal 01/11 la carta
+> «Risultati» in «In programma», e «Oggi» non c'è più); il check-up da fare è una carta di «In programma» [v4.162]);
 > la settimana, con sotto la prossima data segnata e «+ altre N», e il giorno aperto; e poi, come
 > prima, «Perché hai
 > saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, i sette giorni, il
@@ -2088,6 +2089,12 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.328] (2026-11-01)** **Una corsa registrata all'ora della gara è la gara**: nella settimana della home il giorno ha
+> la bandierina nel cerchio, fatta, e la gara non resta sotto come una data ancora da venire (la corsa la trova la stessa
+> regola del foglio del risultato: entro tre ore dalla partenza, o quella scelta dall'atleta). **La carta «Risultati»**: una
+> gara finita e senza risultato è una carta in «In programma», con il giorno, «Risultati · oggi», il nome, e «Scrivi com'è
+> andata» verso il foglio del risultato; era una riga in «Oggi». La carta «Gara» e quella «Risultati» hanno la foto delle
+> medaglie, in bianco e nero a destra che sfuma verso sinistra, per ogni disciplina (`docs/DECISIONI.md`, 2026-11-01 (5)).
 > **[v4.326] (2026-11-01)** **Il recupero di una serie di una scheda può essere un intervallo**, «90/120» o «90-120»: si
 > scrive nella scheda e nell'editor, la foto lo legge, la seduta parte dal più corto e dice «90-120» sopra la scatola
 > (V191). Le ripetizioni dell'editor della scheda nuova si scrivono con la tastiera intera («8/10»). Le foto al giorno per
