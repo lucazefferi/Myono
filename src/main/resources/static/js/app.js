@@ -4837,13 +4837,26 @@ window.hybrxSchermoAcceso = (function () {
       gruppo.hidden = !serve;
       gruppo.querySelectorAll('input, select, textarea').forEach(function (campo) { campo.disabled = !serve; });
     });
-    // Le schede della disciplina scelta, e nessun'altra (V149, 09/10): una corsa si lega a una scheda di corsa. Una
-    // scheda scelta di un altro sport torna a «Nessuna»; il server lo rifiuta comunque (planned.error.planSport).
-    modulo.querySelectorAll('select[name="planId"] option[data-sport]').forEach(function (voce) {
-      var sua = voce.getAttribute('data-sport') === sport;
-      voce.hidden = !sua;
-      voce.disabled = !sua;
-      if (!sua && voce.selected) voce.parentNode.value = '';
+    // Le schede della disciplina scelta, e nessun'altra (V149, 09/10): una corsa si lega a una scheda di corsa. Le voci
+    // delle altre discipline si TOLGONO dalla tendina, non si nascondono: Safari su iPhone ignora `hidden` su un <option>
+    // e le mostra nella sua lista (01/11, Luca: «per la palestra non esiste che vedo le schede anche delle ripetute»).
+    // Le voci tolte restano da parte sulla tendina, e tornano se la disciplina cambia. Una scheda scelta di un altro
+    // sport torna a «Nessuna»; il server lo rifiuta comunque (planned.error.planSport).
+    modulo.querySelectorAll('select[name="planId"]').forEach(function (tendina) {
+      if (!tendina.hybrxSchede) {
+        tendina.hybrxSchede = Array.prototype.slice.call(tendina.querySelectorAll('option[data-sport]'));
+      }
+      var scelta = tendina.value;
+      tendina.hybrxSchede.forEach(function (voce) {
+        if (voce.parentNode) voce.parentNode.removeChild(voce);
+      });
+      var resta = false;
+      tendina.hybrxSchede.forEach(function (voce) {
+        if (voce.getAttribute('data-sport') !== sport) return;
+        tendina.appendChild(voce);
+        if (voce.value === scelta) resta = true;
+      });
+      tendina.value = resta ? scelta : '';
     });
   }
   function inizia() {

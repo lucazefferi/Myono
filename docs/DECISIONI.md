@@ -702,6 +702,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (2) — La penna e la X della gara sulla home si misurano dalla riga: stesso filo, metà carta ciascuna
 - 2026-10-30 (3) — La settimana della home ha una distanza sola fra le tessere: il gap della pila, 16
 - 2026-10-31 (2) — Il grassetto solo ai titoli, a 500: righe, etichette, bottoni e cifre al peso del testo
+- 2026-11-01 (1) — Una tendina mostra solo le schede della sua disciplina, anche su iPhone
 
 ### Mobile e integrazioni
 
@@ -39581,3 +39582,19 @@ Prove: `WhatASessionLoadsTest`, `HeavyLegsBeforeAHardRunTest` (la dose decide; i
 `AMixedPlanFitsTogetherTest.theHeavyGymIsSplit`, `TheTrendIsComputedNotGuessedTest`, `TheTrendOfAnExerciseIsReadWholeIT`,
 `TheCoachReadsTheScheduleOfTodayTest`, `TheRecentTrainingIsTheAthletesDataTest`, `TheCoachProposesALoadTest`,
 `CoachOperationsTest.aLoadChangeIsProposedThenApplied`; ognuna vista rossa togliendo la correzione.
+
+## 2026-11-01 (1) — Una tendina mostra solo le schede della sua disciplina, anche su iPhone
+
+Luca, con la cattura del foglio «Allenamento» di una seduta di palestra, da iPhone: *«Se apro per selezionare una scheda,
+devo vedere solo ed esclusivamente le schede disponibili per quella disciplina. Quindi in questo caso per la palestra non
+esiste che vedo le schede anche delle ripetute.»*
+
+**La causa.** La regola c'era dal 09/10: lo script dei campi della disciplina (`app.js`) teneva nella tendina solo le schede
+dello sport scelto, ma lo faceva con `hidden` sulle voci delle altre. Chromium le toglie dalla lista; **Safari su iPhone
+ignora `hidden` su un `<option>`** e le mostra nella sua lista nativa. Il server rifiutava comunque una scheda di un altro
+sport (`planned.error.planSport`), quindi niente di sbagliato si salvava: si poteva solo sceglierla e prendere un rifiuto.
+
+**Ora** le voci delle altre discipline si tolgono dalla tendina e restano da parte sull'elemento, e tornano quando la
+disciplina cambia. Visto nel browser: la seduta di palestra con le cinque schede di palestra, la stessa passata a corsa con
+la sola scheda di corsa; con il codice di prima, nella tendina restavano anche la corsa e Hyrox. `AnOptionIsTakenOutNotHiddenTest`
+tiene fuori da ogni script la forma che lo rompe, ed è rossa con il codice di prima.

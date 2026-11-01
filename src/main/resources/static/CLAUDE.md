@@ -290,6 +290,10 @@ quello scritto a metà (12/10, il menu del catalogo). Chi chiude qualcosa su `fo
 aspetta il click; e il banco rifà l'ordine di WebKit, perché il dito vero di Chromium sceglie anche sul codice rotto
 (DECISIONI 2026-10-12 (5)).
 
+**Una voce di una tendina si toglie, non si nasconde** (01/11): Safari su iPhone ignora `hidden` (e `display: none`) su un
+`<option>` e la mostra nella sua lista nativa; Chromium no, quindi nel banco sembra giusto. Lo script la toglie e la tiene da
+parte sull'elemento, per rimetterla (`app.js`, i campi della disciplina; `AnOptionIsTakenOutNotHiddenTest`).
+
 **Due `function` con lo stesso nome nello stesso modulo: vince la seconda, anche dove si voleva la prima.** La pillola del
 recupero aveva `orologio` per scrivere «1:27» e `orologio` per leggere «1:30»: contava «87» e a zero scriveva «NaN VAI»
 (12/10). `NoScriptDeclaresAFunctionTwiceTest` lo rifiuta.
