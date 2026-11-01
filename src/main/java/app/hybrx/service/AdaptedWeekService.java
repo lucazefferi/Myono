@@ -28,7 +28,7 @@ import app.hybrx.service.WeekRearranger.Op;
 /**
  * La settimana del piano a lungo termine messa nei giorni e nei minuti di «Stile di vita e orari», e la sua conferma (Luca,
  * 29/10: «La settimana deve di default [essere] caricata con le attività previste dal piano a lungo termine, modificata in
- * base alle disponibilità dell'utente», con «Va bene così» sempre; docs/lavoro/SETTIMANA-ADATTIVA.md §3.8, fase B2).
+ * base alle disponibilità dell'utente», con «Applica» sempre (era «Va bene così» fino al 01/11); docs/lavoro/SETTIMANA-ADATTIVA.md §3.8, fase B2).
  *
  * <p>Una responsabilità che nessuna classe aveva: <b>dire alla pagina degli orari come il piano sta nei suoi giorni</b>. Il
  * calendario lo calcola {@link WeekRearranger} attraverso {@link WeekRearrangementService#forTheWeek}, con le regole di
@@ -202,7 +202,7 @@ public class AdaptedWeekService {
     }
 
     /**
-     * «Va bene così» ({@code adapt}) o «Tieni il piano com'era»: la settimana degli orari diventa confermata, e con il primo
+     * «Applica» ({@code adapt}) o «Lascia com'è»: la settimana degli orari diventa confermata, e con il primo
      * i cambiamenti si applicano tutti o nessuno ({@link WeekRearrangementService#apply(UUID, List, LocalDate)}).
      *
      * <p>I passi non arrivano dalla pagina: si ricalcolano qui, e si applicano solo se sono quelli che la pagina mostrava

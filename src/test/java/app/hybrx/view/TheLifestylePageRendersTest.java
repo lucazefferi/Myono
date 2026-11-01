@@ -190,7 +190,7 @@ class TheLifestylePageRendersTest {
     }
 
     @Test
-    @DisplayName("il piano negli orari: due file, un collegamento con la sua tinta e la punta sulla colonna, il perché, «Va bene così»")
+    @DisplayName("il piano negli orari: due file, un collegamento con la sua tinta e la punta sulla colonna, il perché, «Applica» e «Lascia com'è» (F5b, 01/11)")
     void thePlanFittedToTheHours() throws Exception {
         String page = render(copied(), null, null, movedToMonday());
         String card = page.substring(page.indexOf("data-adapt"), page.indexOf("</section>", page.indexOf("data-adapt")));
@@ -209,12 +209,13 @@ class TheLifestylePageRendersTest {
                 .contains("id=\"perche-0\"").contains("Da martedì a lunedì. Martedì non ti alleni.")
                 .contains(">8 km<").contains("1 spostata").contains("tocca un giorno per sapere perché.");
         assertThat(card).contains("action=\"/orari/adatta\"").contains("name=\"visto\" value=\"abc123\"")
-                .containsPattern("value=\"adatta\">Va bene così<").containsPattern("value=\"piano\">Tieni il piano com&#39;era<");
+                .containsPattern("value=\"adatta\">Applica<").containsPattern("value=\"piano\">Lascia com&#39;è<")
+                .doesNotContain("Va bene così").doesNotContain("Tieni il piano");
         assertThat(page).as("la conferma sta sotto la carta del piano, non due volte").doesNotContain("action=\"/orari/conferma\"");
     }
 
     @Test
-    @DisplayName("«Il piano non torna»: il motivo, le soluzioni legate a «Va bene così», la prima scelta; e un lento allungato")
+    @DisplayName("«Il piano non torna»: il motivo, le soluzioni legate a «Applica», la prima scelta; e un lento allungato")
     void thePlanThatDoesNotAddUp() throws Exception {
         AdaptedWeek moved = movedToMonday();
         List<AdaptedWeek.Day> adapted = new java.util.ArrayList<>(moved.adapted());
@@ -242,7 +243,7 @@ class TheLifestylePageRendersTest {
     }
 
     @Test
-    @DisplayName("un piano che ci sta già: la tua settimana sola, e «Va bene così» e basta")
+    @DisplayName("un piano che ci sta già: la tua settimana sola, e «Applica» e basta")
     void aPlanThatAlreadyFits() throws Exception {
         AdaptedWeek moved = movedToMonday();
         AdaptedWeek same = new AdaptedWeek(MONDAY, moved.plan(), moved.plan(), List.of(), "0");
@@ -251,7 +252,7 @@ class TheLifestylePageRendersTest {
 
         assertThat(card).contains("Il piano ci sta già nei tuoi orari").contains(">La tua settimana<")
                 .doesNotContain("adapt-mini").doesNotContain("adapt-arc").doesNotContain("Tieni il piano")
-                .contains("Va bene così");
+                .contains(">Applica<");
     }
 
     @Test

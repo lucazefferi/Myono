@@ -27,7 +27,7 @@ import app.hybrx.service.WeekAvailabilityService;
 /**
  * «Stile di vita e orari», a sette giorni (Luca, 29/10; il mock approvato lo stesso giorno, docs/lavoro/SETTIMANA-ADATTIVA.md
  * §4): la settimana in alto, un giorno si tocca e si apre il suo foglio, e «Conferma e riformula la settimana». Con le sedute
- * di un piano, sotto c'è il piano messo nei giorni, e la conferma è «Va bene così» o «Tieni il piano com'era» (29/10, fase B2,
+ * di un piano, sotto c'è il piano messo nei giorni, e la conferma è «Applica» o «Lascia com'è» (29/10, fase B2; i due verbi di ogni proposta dal 01/11, F5b;
  * {@link #adapt}).
  *
  * <p>Fino al 29/10 era la griglia a fasce di due ore (V126). Un foglio per giorno, scritto dal server con la pagina; senza
@@ -143,7 +143,7 @@ public class LifestyleController {
     }
 
     /**
-     * «Va bene così» ({@code scelta=adatta}: i cambiamenti si applicano, tutti o nessuno) o «Tieni il piano com'era»: la
+     * «Applica» ({@code scelta=adatta}: i cambiamenti si applicano, tutti o nessuno) o «Lascia com'è»: la
      * settimana diventa confermata. {@code visto} è l'impronta dei cambiamenti che la pagina mostrava: se la settimana è
      * cambiata nel frattempo, si torna alla pagina con la settimana com'è adesso, e niente si scrive. {@code soluzione} è la
      * scelta di «Il piano non torna», quando la pagina lo mostrava: un codice dell'elenco chiuso, che il server ricalcola.

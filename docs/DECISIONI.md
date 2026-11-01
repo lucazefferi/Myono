@@ -428,6 +428,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (8) — Uno spostamento a mano dice quale regola della settimana rompe, e la seduta resta dove l'atleta l'ha messa (M2)
 - 2026-11-01 (9) — I compromessi della settimana proposta si dicono nell'anteprima, non solo in chat (M5)
 - 2026-11-01 (10) — Una gara dice il suo sport: il foglio, la correzione e la chat non la segnano senza (M6)
+- 2026-11-01 (11) — Sotto gli orari «Applica» e «Lascia com'è», come in ogni proposta che cambia la settimana (F5b)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39863,3 +39864,16 @@ del piano, e non è toccata.
 Provato: `ARaceSaysItsSportTest` (l'aggiunta rifiutata senza sport, un evento senza va bene; la correzione tiene lo sport e
 rifiuta la gara che resterebbe senza; rossa senza i controlli), `CoachOperationsTest.aRaceNeedsItsSport` (rossa senza il
 controllo), e la mezza di Verona proposta in chat con «Sport: Corsa.».
+
+## 2026-11-01 (11) — Sotto gli orari «Applica» e «Lascia com'è», come in ogni proposta che cambia la settimana (F5b)
+
+F5 (31/10) aveva portato a due verbi le proposte che cambiano la settimana, e lasciato fuori l'anteprima sotto gli orari delle
+settimane più avanti: lì si leggeva ancora «Va bene così / Tieni il piano com'era», un terzo modo di dire sì. **Ora** sono
+`week.apply` e `week.keep`, le chiavi del mattino e di «Riorganizza»; le due di prima (`adapted.keep`, `adapted.planAsItWas`)
+non le usa più nessuno e sono tolte. Quello che fanno non cambia: «Applica» sposta e conferma, «Lascia com'è» conferma senza
+spostare.
+
+**Non fatto**: «Conferma la settimana» di «Sistema la settimana» resta com'è, perché è il sì del rituale (F4) e non risponde a
+una proposta.
+
+Provato: `TheLifestylePageRendersTest` (i due verbi sotto la carta, e niente «Va bene così»; rossa con il template di prima).

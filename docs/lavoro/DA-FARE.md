@@ -3355,8 +3355,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   settimana. La riga «Seduta saltata» aspetta M1b.
 - ~~**F6 - Un disegno solo per ogni proposta che sposta sedute**~~ *Fatta il 31/10*: le due file con le frecce in chat. Al
   mattino quando il mattino sposterà sedute (oggi alleggerisce o salta).
-- **F5b - I due verbi anche sotto gli orari**: l'anteprima delle settimane più avanti dice ancora «Va bene così / Tieni il
-  piano com'era». *Se non si fa:* resta un terzo modo di dire sì, solo lì.
+- ~~**F5b - I due verbi anche sotto gli orari**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (11)): «Applica» e «Lascia
+  com'è» anche lì.
 - ~~**M2 - L'avviso sugli spostamenti a mano**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (8)): dopo lo spostamento
   una riga per regola rotta («Domenica hai la gara»), senza bloccare.
 - ~~**M3 - La stanchezza delle zone anche per i giorni dopo**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (7)): i DOMS

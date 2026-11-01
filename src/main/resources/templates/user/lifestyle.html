@@ -152,7 +152,7 @@
                 th:with="raceKey=${'availability.total.' + race.kind().name()}, raceDay=${when.formatDate(race.eventOn(), 'EEEE d')}"
                 th:text="#{${raceKey}(${race.title()}, ${raceDay})}">race: 10k Sunday 9</span></th:block>
         </p>
-        <!--/* Con il piano messo nei giorni la conferma sta sotto la sua carta: «Va bene così» o «Tieni il piano com'era». */-->
+        <!--/* Con il piano messo nei giorni la conferma sta sotto la sua carta: «Applica» o «Lascia com'è» (F5b, 01/11). */-->
         <form th:if="${week.isSet() and adapted == null}" th:action="@{/orari/conferma}" method="post" data-send-once>
             <input type="hidden" name="settimana" th:value="${monday}">
             <button type="submit" class="btn btn-primary avail-confirm" th:text="#{availability.confirm}">Confirm and reshape the week</button>
@@ -191,15 +191,15 @@
 
         <th:block th:replace="~{fragments/adapted-week :: rows(${adapted}, 'adapted.same')}"></th:block>
 
-        <!--/* Una seduta chiave salta: «Il piano non torna», con le soluzioni che partono con «Va bene così» (fase B2). */-->
+        <!--/* Una seduta chiave salta: «Il piano non torna», con le soluzioni che partono con «Applica» (fase B2). */-->
         <th:block th:if="${adapted.conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${adapted.conflict()}, 'adatta')}"></div></th:block>
 
         <form class="adapt-actions" id="adatta" th:action="@{/orari/adatta}" method="post" data-send-once>
             <input type="hidden" name="settimana" th:value="${monday}">
             <input type="hidden" name="visto" th:value="${adapted.fingerprint()}">
-            <button type="submit" class="btn btn-primary" name="scelta" value="adatta" th:text="#{adapted.keep}">Looks good</button>
+            <button type="submit" class="btn btn-primary" name="scelta" value="adatta" th:text="#{week.apply}">Apply</button>
             <button type="submit" class="btn btn-secondary" name="scelta" value="piano" th:unless="${adapted.changesNothing()}"
-                    th:text="#{adapted.planAsItWas}">Keep the plan as it was</button>
+                    th:text="#{week.keep}">Leave it as it is</button>
         </form>
     </section>
 

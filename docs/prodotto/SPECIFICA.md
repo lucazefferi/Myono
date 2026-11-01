@@ -2029,8 +2029,8 @@ informativo senza vendor lock-in.
 > seduta accorciata la freccia in basso, una che salta è barrata nel piano. Toccando un giorno restano accesi solo i suoi
 > cambiamenti e sotto si legge il perché, a parole («Martedì non ti alleni. Lunedì hai 1 h 30′: sera.»); all'apertura le sedute
 > spostate scendono dal piano al giorno nuovo. Si spostano solo le sedute di un piano, mai quelle scritte a mano, e i minuti di
-> un giorno valgono per tutte le sue sedute insieme. **«Va bene così»** sposta tutto e conferma la settimana, **«Tieni il piano
-> com'era»** la conferma senza spostare niente; una settimana cambiata nel frattempo torna sulla pagina com'è, senza scrivere
+> un giorno valgono per tutte le sue sedute insieme. **«Applica»** sposta tutto e conferma la settimana, **«Lascia
+> com'è»** la conferma senza spostare niente (*dal [v4.331]: erano «Va bene così» e «Tieni il piano com'era»*); una settimana cambiata nel frattempo torna sulla pagina com'è, senza scrivere
 > niente. Senza sedute di un piano resta «Conferma e riformula la settimana» (sotto, [v4.300]). `docs/DECISIONI.md`,
 > 2026-10-29 (5).
 > **[v4.311] (2026-10-30)** **La chat riorganizza la settimana come «Riorganizza»**: stessa richiesta, stessi passi, i km persi
@@ -2051,7 +2051,7 @@ informativo senza vendor lock-in.
 > settimana nuova parte copiata dall'ultima scritta prima, e **non confermata vale come quella copiata**; «Conferma e riformula
 > la settimana» la segna confermata e torna all'agenda (dal 30/10, [v4.311]: fino ad allora apriva la chat con la richiesta
 > già scritta) (con le sedute di un piano la conferma è
-> «Va bene così» o «Tieni il piano com'era» sotto la carta del piano, [v4.301]). La domenica e il lunedì, finché la settimana
+> «Applica» o «Lascia com'è» sotto la carta del piano, [v4.301] e [v4.331]). La domenica e il lunedì, finché la settimana
 > non è confermata, la home lo chiede in cima («Come sarà la tua settimana?»). I coach leggono i sette giorni di questa
 > settimana e della prossima, e la chat non propone una seduta su un giorno di riposo né più lunga dei minuti del suo giorno.
 > Sostituisce la griglia a fasce di due ore con il lavoro, i due modi («Sempre uguali», «Turni che cambiano») e il calendario
@@ -2090,6 +2090,9 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.331] (2026-11-01)** **Sotto gli orari, «Applica» e «Lascia com'è»**, come in ogni altra proposta che cambia la
+> settimana (il mattino, «Riorganizza», la chat): erano «Va bene così» e «Tieni il piano com'era». Quello che fanno non cambia
+> (`docs/DECISIONI.md`, 2026-11-01 (11)).
 > **[v4.330] (2026-11-01)** **Una gara dice il suo sport**: nel foglio «Fissa una gara o un evento», con il tipo «Gara», la
 > disciplina è obbligatoria («Nessuna in particolare» resta per un test o un rientro); correggendo una gara lo sport che aveva
 > resta, e una gara segnata prima senza sport lo chiede alla prima correzione. In chat il coach chiede di che sport è prima di

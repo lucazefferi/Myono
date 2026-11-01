@@ -200,7 +200,7 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("«Va bene così» sposta e conferma, ma solo se la settimana è quella che la pagina mostrava")
+    @DisplayName("«Applica» sposta e conferma, ma solo se la settimana è quella che la pagina mostrava")
     void itAppliesWhatWasSeen() {
         String seen = week().fingerprint();
 
@@ -237,7 +237,7 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("«Tieni il piano com'era» conferma la settimana e non sposta niente")
+    @DisplayName("«Lascia com'è» conferma la settimana e non sposta niente")
     void keepingThePlanMovesNothing() {
         assertThat(adapted.confirm(ATHLETE, TODAY, MON, false, null, null, Locale.ITALIAN)).isNull();
 
