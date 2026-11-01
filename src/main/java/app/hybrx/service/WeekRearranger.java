@@ -112,6 +112,21 @@ public final class WeekRearranger {
      */
     static final double SAME_TWO_DAYS_RUNNING = 1.45;
 
+    /**
+     * Una seduta che carica una zona che l'atleta ha detto stanca (M3, 01/11; DA-FARE §49): i DOMS del check-up valgono il
+     * giorno in cui li ha detti e tutto il giorno dopo, salvo un check-up nuovo che dica altro (Davide: «testa stanca per tutto
+     * il giorno dopo salvo diverse comunicazioni da utente o da check-up»). Fino al 01/11 contavano solo per oggi, nel
+     * controllo del mattino, e «Riorganizza» o gli orari mettevano il giorno dopo una corsa sulle gambe di oggi.
+     *
+     * <p>Più di uno spostamento di qualche giorno, e sotto il far saltare un lento ({@link Weight#dropCost}, 3): la seduta va
+     * in un altro giorno se c'è, e resta, con il controllo del mattino che la alleggerisce, se non c'è.
+     */
+    static final double TIRED_ZONE = 2.5;
+
+    /** Gli sport che caricano il busto anche senza una scheda: il nuoto e le gare a stazioni. */
+    private static final Set<SportType> UPPER_SPORTS = EnumSet.of(SportType.SWIMMING, SportType.HYROX, SportType.OCR,
+            SportType.CROSSFIT);
+
     /** Gli sport che pesano sulle gambe sempre, per il giorno dopo una gara (Davide, 30/10). La palestra dipende dalla scheda. */
     private static final Set<SportType> LEGS_SPORTS = EnumSet.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
             SportType.SWIMMING, SportType.HYROX, SportType.OCR, SportType.CROSSFIT);
@@ -264,6 +279,20 @@ public final class WeekRearranger {
             return LEGS_SPORTS.contains(sport) || tiresTheLegs();
         }
 
+        /** Se carica il busto (M3): il nuoto e le gare a stazioni sempre, la palestra se la scheda lo carica o non si sa. */
+        boolean loadsTheUpper() {
+            return UPPER_SPORTS.contains(sport) || tiresTheUpper();
+        }
+
+        /** Se carica quel distretto: le gambe o il busto. Il core lo caricano tutte un po', e non decide un giorno. */
+        boolean loads(SessionLoads.Region region) {
+            return switch (region) {
+                case LOWER -> loadsTheLegs();
+                case UPPER -> loadsTheUpper();
+                case CORE -> false;
+            };
+        }
+
         Weight weight() {
             return weightOf(kind, sport);
         }
@@ -341,12 +370,28 @@ public final class WeekRearranger {
      *                    dopo con regole loro ({@link Search#onTheEve}, {@link Search#afterARace})
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
-            Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
+            Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races,
+            Map<LocalDate, Set<SessionLoads.Region>> tired) {
 
         public Ask {
             pins = pins == null ? Map.of() : Map.copyOf(pins);
             minutes = minutes == null ? Map.of() : minutes;
             races = races == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races));
+            tired = tired == null ? Map.of() : Map.copyOf(tired);
+        }
+
+        /** Senza zone stanche: com'era fino al 01/11. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
+                Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
+            this(firstDay, lastDay, unavailable, pins, minutes, races, Map.of());
+        }
+
+        /**
+         * La stessa richiesta, con i distretti stanchi giorno per giorno (M3): una seduta che li carica in quel giorno costa
+         * {@link #TIRED_ZONE}.
+         */
+        public Ask withTired(Map<LocalDate, Set<SessionLoads.Region>> days) {
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days);
         }
 
         /** Le gare senza il loro sport: valgono come gare di corsa. */
@@ -727,6 +772,7 @@ public final class WeekRearranger {
             for (LocalDate day = from; !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
                 List<Session> today = at(day, chosen);
                 cost += dayCost(today, day.isBefore(ask.firstDay()));
+                cost += tiredCost(today, day);
                 List<Session> next = at(day.plusDays(1), chosen);
                 // Una gara è un giorno duro per i suoi vicini (30/10): la domenica prima della settimana compresa.
                 boolean hardToday = today.stream().anyMatch(Session::isHard) || raceOn(day);
@@ -770,6 +816,17 @@ public final class WeekRearranger {
                 }
             }
             return false;
+        }
+
+        /** Le sedute di un giorno che caricano un distretto stanco quel giorno (M3): una volta per seduta. */
+        private double tiredCost(List<Session> there, LocalDate day) {
+            Set<SessionLoads.Region> tired = ask.tired().getOrDefault(day, Set.of());
+            if (tired.isEmpty() || day.isBefore(ask.firstDay())) {
+                return 0.0;
+            }
+            return TIRED_ZONE * there.stream()
+                    .filter(session -> session.weight() != Weight.RACE && tired.stream().anyMatch(session::loads))
+                    .count();
         }
 
         /** Quello che costa un giorno da solo. Il giorno prima del primo conta solo come suo vicino. */

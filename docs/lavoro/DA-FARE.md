@@ -3332,7 +3332,7 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **La vigilia: diminuire l'intensità, in lista.** Davide: *«consigliare di spostarlo o diminuire intensità o annullarlo»*. Oggi
   si sposta o salta; accorciarla o farla più leggera va deciso con Davide (quanto, per quali sedute). *Se non si fa:* una corsa
   facile della vigilia si perde invece di diventare una sgambata.
-- **M3 ha la sua risposta, e resta da fare.** Davide: *«testa stanca per tutto il giorno dopo salvo diverse comunicazioni da
+- ~~**M3 ha la sua risposta, e resta da fare.**~~ *Fatta il 01/11*. Davide: *«testa stanca per tutto il giorno dopo salvo diverse comunicazioni da
   utente o da check-up»*. La zona stanca vale tutto il giorno dopo, salvo che l'atleta o il check-up dicano altro.
 
 **In lista.**
@@ -3358,7 +3358,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **F5b - I due verbi anche sotto gli orari**: l'anteprima delle settimane più avanti dice ancora «Va bene così / Tieni il
   piano com'era». *Se non si fa:* resta un terzo modo di dire sì, solo lì.
 - **M2 - L'avviso sugli spostamenti a mano** che rompono una regola («Domenica hai la gara»), senza bloccare.
-- **M3 - La stanchezza delle zone anche per i giorni dopo**, come costo nel riorganizzatore (i giorni e il peso: Davide).
+- ~~**M3 - La stanchezza delle zone anche per i giorni dopo**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (7)): i DOMS
+  del check-up valgono il giorno e il giorno dopo, come costo nel riorganizzatore.
 - **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).
 - **M5 - I compromessi detti nell'anteprima** («Restano due corse vicine: non c'era un altro giorno»), non solo in chat.
 - **M6 - Lo sport obbligatorio quando si segna una gara**: oggi una gara senza sport vale come corsa.

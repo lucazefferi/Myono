@@ -230,7 +230,8 @@ public class WeekRearrangementService {
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
                 asSessions(weekAfter, heavy), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes(),
-                        raceDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1))));
+                        raceDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1)))
+                        .withTired(tiredDays(userId)));
         return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
 
@@ -394,7 +395,8 @@ public class WeekRearrangementService {
         Set<LocalDate> races = raceSports.keySet().stream().filter(day -> !day.isBefore(week.monday()))
                 .collect(Collectors.toSet());
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(), raceSports));
+                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(), raceSports)
+                        .withTired(tiredDays(userId)));
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
         // Le corse di un piano saltate in settimana, da riprendere (M1, 30/10, DA-FARE §49): fino a qui un lento saltato martedì
@@ -507,6 +509,33 @@ public class WeekRearrangementService {
                 .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
                 .toList();
         return PainAdaptation.week(area, intensity, today, planned, loads, races);
+    }
+
+    /**
+     * I distretti stanchi giorno per giorno, per il riorganizzatore (M3, 01/11): i DOMS dell'ultimo check-up valgono il suo
+     * giorno e tutto il giorno dopo; un check-up nuovo senza DOMS li chiude (Davide: «salvo diverse comunicazioni da utente o
+     * da check-up»). Vuoto senza DOMS che contano ({@link PainAdaptation.Sore#of}).
+     */
+    private Map<LocalDate, Set<SessionLoads.Region>> tiredDays(UUID userId) {
+        return tiredDays(PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), java.time.Instant.now()));
+    }
+
+    static Map<LocalDate, Set<SessionLoads.Region>> tiredDays(java.util.Optional<PainAdaptation.Sore> sore) {
+        if (sore.isEmpty()) {
+            return Map.of();
+        }
+        Set<SessionLoads.Region> regions = java.util.EnumSet.noneOf(SessionLoads.Region.class);
+        sore.get().parts().forEach(part -> regions.add(regionOf(part)));
+        return Map.of(sore.get().day(), regions, sore.get().day().plusDays(1), regions);
+    }
+
+    /** Il distretto di una zona del corpo: le gambe, il busto, o il core (la schiena bassa con lui). */
+    static SessionLoads.Region regionOf(app.hybrx.model.BodyArea area) {
+        return switch (area) {
+            case HIP, GLUTES, QUADS, HAMSTRINGS, KNEE, CALF, ANKLE_FOOT -> SessionLoads.Region.LOWER;
+            case CORE, LOWER_BACK -> SessionLoads.Region.CORE;
+            case NECK, SHOULDER, CHEST, UPPER_BACK, BICEPS, TRICEPS, ELBOW, WRIST -> SessionLoads.Region.UPPER;
+        };
     }
 
     /**

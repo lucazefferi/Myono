@@ -424,6 +424,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (3) — Il primo tester: dieci foto al giorno, le ripetizioni con la barra, il recupero «90/120»
 - 2026-11-01 (5) — Una corsa all'ora della gara è la gara, e la gara e i suoi risultati hanno una carta con le medaglie
 - 2026-11-01 (6) — Gli screenshot completano un allenamento di un dispositivo; la percentuale della lettura; il giorno della seduta la ricalibra l'app
+- 2026-11-01 (7) — La zona stanca vale anche il giorno dopo, nel riorganizzatore (M3)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39772,3 +39773,26 @@ Provato: `CoachOperationsTest` (la proposta su un allenamento di Salute, e il «
 `AWorkoutFromAPhotoGivesWayToTheWatchIT` (sul database: le cifre del telefono restano, cadenza, potenza, calorie e giri
 aggiunti; rossa senza la correzione), `TheReadingShowsAPercentTest`, `TheAppRecalibratesOnTheDayTest` (rossa senza la regola).
 Nel browser con la rete rallentata e tre foto: «Sto inviando le foto… 1 di 3, 2 di 3», poi «Leggo lo screenshot… 0%… 22%».
+
+## 2026-11-01 (7) — La zona stanca vale anche il giorno dopo, nel riorganizzatore (M3)
+
+Luca, 01/11, sull'elenco di quello che restava del §49: *«Fai tutti i punti nell'ordine migliore»*. M3 per primo perché la
+regola c'era già, di Davide: *«testa stanca per tutto il giorno dopo salvo diverse comunicazioni da utente o da check-up»*.
+
+**Prima** i DOMS del check-up contavano solo per oggi, nel controllo del mattino; «Riorganizza» e la settimana degli orari
+lasciavano il giorno dopo una corsa sulle gambe indolenzite di oggi.
+
+**Ora** `WeekRearrangementService.tiredDays` legge i DOMS dell'ultimo check-up (`PainAdaptation.Sore`: da 4 su 5, con una zona,
+nelle 48 ore) e li dà al riorganizzatore per il giorno del check-up e il giorno dopo, nei loro distretti (gambe, busto, core:
+`regionOf`). Un check-up nuovo senza DOMS li chiude: è l'ultimo che conta. In `WeekRearranger` una seduta che carica un
+distretto stanco quel giorno costa `TIRED_ZONE` (2,5): più di uno spostamento di qualche giorno, meno che far saltare un lento,
+quindi va in un altro giorno se c'è, e se non c'è resta, e il controllo del mattino la alleggerisce. Le gambe le caricano la
+corsa, il trail, la bici, il nuoto, Hyrox, OCR, CrossFit e la palestra con le gambe (`loadsTheLegs`); il busto il nuoto, le gare
+a stazioni e la palestra con il busto (`loadsTheUpper`); il core non sposta niente. La regola è scritta in «Organizza», fra
+quelle che valgono sempre.
+
+**Non fatto**: le zone lavorate ieri senza DOMS dichiarati non contano per il riorganizzatore (le conta il controllo del mattino,
+per oggi); i giorni e il peso li rivede Davide.
+
+`ATiredZoneWaitsADayTest`: gambe stanche lunedì, la corsa di martedì va in un giorno libero; il busto sposta il nuoto e non la
+corsa; rossa senza il costo.
