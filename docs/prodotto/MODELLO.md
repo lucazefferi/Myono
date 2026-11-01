@@ -35,6 +35,13 @@ sedute con il loro giorno (più d'una, dal 30/10), giorni con i minuti - e la se
 coach in chat. Al modello vanno i giorni con le date e le sedute con un codice, mai il testo scritto sulle sedute; quello che non
 sta nella settimana o fra le sedute elencate si butta.
 
+**Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
+ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il
+test» senza dire chi). È la regola 8e di `DashboardCommentService.COMMENT_RULES`, per ogni riquadro: quando il coach consiglia
+di alleggerire, accorciare o saltare una seduta che deve venire, chiude dicendo che quel giorno il controllo del mattino e la
+schermata della seduta propongono il cambio; mai «adattala tu». È una regola del prompt, non un controllo del server: dire
+quando una frase consiglia di cambiare una seduta è una lettura del significato (2026-11-01 (6)).
+
 **Dal 01/11 la scheda di palestra fotografata legge anche un recupero scritto come intervallo**, «90/120» o «1'30-2'»: il
 più corto in `restSeconds` e il più lungo in `restUpToSeconds`. Java tiene il secondo solo sopra al primo
 (`GymExercisesJson`), e il timer della seduta parte dal più corto (`docs/DECISIONI.md`, 2026-11-01 (3)).
@@ -927,7 +934,10 @@ della stessa corsa va sopra alla prima (2026-10-10 (12)). **Dal «+» di un alle
 riga di un allenamento sulla home arriva in chat con una riga scritta dal server («Ecco i dati del mio orologio per
 l'allenamento di Trail running: uniscili a quello.», non letta per le note), e lo strumento riceve l'id di quell'allenamento
 nel contesto (`CoachTools.ONTO_KEY`), mai dal modello: la lettura va su di lui se è scritto a mano o letto da una foto,
-senza cercarlo per giorno e orario; se l'ha misurato un dispositivo vince lui, e un id che non è dell'atleta non conta. Il
+senza cercarlo per giorno e orario; se l'ha misurato un dispositivo vincono i suoi numeri (**dal 01/11 la foto aggiunge
+quello che il dispositivo ha lasciato vuoto** - battito, cadenza, potenza, dislivello, calorie, dinamica di corsa, i giri se
+non ne ha, i grafici se non ha una serie - con la domanda «Aggiungo…?», `WorkoutFromPhoto.missingFrom`, 2026-11-01 (6)), e
+un id che non è dell'atleta non conta. Il
 modello non sa niente di nuovo e non ha istruzioni nuove: il prompt e la sua impronta non cambiano (2026-10-13 (9)). Da lì
 gli screen sono fino a dieci (`MAX_WORKOUT_PHOTOS`; in chat cinque): una richiesta più pesante, ma una domanda sola nel
 conto delle foto. Solo per l'abbonamento quando sarà vero (DA-FARE §41).

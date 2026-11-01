@@ -104,6 +104,12 @@ public class TelemetryIntake {
         return take(userId, activityId, start, durationSeconds, samples, false);
     }
 
+    /** Whether the activity already has a series of its own, measured or estimated: a screenshot's charts would not fill it. */
+    @Transactional(readOnly = true)
+    public boolean hasSeries(UUID userId, UUID activityId) {
+        return telemetry.hasSamples(activityId, userId);
+    }
+
     /**
      * Takes the series rebuilt from a screenshot's charts (14/10): the shapes and the values as the model read them
      * off the image, approximate. Written only where no device has written one; and the first device series to arrive

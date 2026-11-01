@@ -2089,6 +2089,11 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.329] (2026-11-01)** **Gli screenshot completano un allenamento di un dispositivo**: dal «+» di un allenamento che il
+> telefono o l'orologio hanno già, la foto aggiunge quello che gli manca (battito, cadenza, potenza, dislivello, calorie,
+> dinamica di corsa, giri, grafici) dopo il «sì», e i numeri del dispositivo restano. Mentre il coach legge più screenshot la
+> frase dice una percentuale indicativa, «Leggo lo screenshot… 37%». I commenti che consigliano di cambiare una seduta che
+> deve venire dicono che quel giorno sarà l'app a ricalibrarla (`docs/DECISIONI.md`, 2026-11-01 (6)).
 > **[v4.328] (2026-11-01)** **Una corsa registrata all'ora della gara è la gara**: nella settimana della home il giorno ha
 > la bandierina nel cerchio, fatta, e la gara non resta sotto come una data ancora da venire (la corsa la trova la stessa
 > regola del foglio del risultato: entro tre ore dalla partenza, o quella scelta dall'atleta). **La carta «Risultati»**: una

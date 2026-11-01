@@ -49,6 +49,7 @@ class WorkoutFromPhotoTest {
     private ActivityService writer;
     private WorkoutFromPhoto photos;
     private TelemetryIntake intake;
+    private ActivityLapRepository laps;
 
     @BeforeEach
     void setUp() {
@@ -56,7 +57,7 @@ class WorkoutFromPhotoTest {
         writer = mock(ActivityService.class);
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.zoneOf(any(UUID.class))).thenReturn(ROME);
-        photos = new WorkoutFromPhoto(activities, writer, mock(ActivityLapRepository.class),
+        photos = new WorkoutFromPhoto(activities, writer, laps = mock(ActivityLapRepository.class),
                 new TrainingLoadCalculator(), new ManualEffort(new TrainingLoadCalculator()), mock(UserService.class),
                 clock, messages(), mock(ApplicationEventPublisher.class), intake = mock(TelemetryIntake.class));
     }
@@ -337,5 +338,37 @@ class WorkoutFromPhotoTest {
 
         verify(writer).recordRunningForm(ATHLETE, created, read.form());
         verify(intake).acceptEstimate(eq(ATHLETE), eq(created), any(), eq(2292), anyList());
+    }
+
+    // ---------- su un allenamento di un dispositivo: solo quello che manca (01/11) ----------
+
+    /**
+     * Luca, 01/11, con la corsa di HealthKit e gli screenshot dell'orologio: <i>«ho caricato screen ma non ha voluto
+     * integrare i dati mancanti solo perché alcuni lo aveva già»</i>. Il dispositivo ha la distanza, il tempo e il battito;
+     * gli mancano la cadenza, i giri e i grafici. La foto porta solo quelli.
+     */
+    @Test
+    @DisplayName("al dispositivo manca la cadenza, i giri e i grafici: la foto porta solo quelli, il suo battito resta")
+    void onlyWhatTheDeviceLacks() {
+        Activity fromHealth = new Activity(UUID.randomUUID(), ATHLETE, Instant.parse("2026-10-10T16:30:00Z"), "running");
+        fromHealth.setSource("HEALTHKIT");
+        fromHealth.setAvgHr((short) 160);
+        fromHealth.setMaxHr((short) 181);
+        when(laps.withLaps(eq(ATHLETE), any())).thenReturn(java.util.Set.of());
+        when(intake.hasSeries(ATHLETE, fromHealth.getId())).thenReturn(false);
+
+        WorkoutFromPhoto.Read missing = photos.missingFrom(ATHLETE, fromHealth, theRun());
+        assertThat(missing.avgHr()).as("il battito del dispositivo resta").isNull();
+        assertThat(missing.maxHr()).isNull();
+        assertThat(missing.cadence()).isEqualTo(172);
+        assertThat(missing.laps()).hasSize(3);
+        assertThat(WorkoutFromPhoto.addsSomething(missing)).isTrue();
+        assertThat(photos.describeTheExtras(missing, ITALIAN)).contains("cadenza 172").contains("3 giri")
+                .doesNotContain("battito");
+
+        when(laps.withLaps(eq(ATHLETE), any())).thenReturn(java.util.Set.of(fromHealth.getId()));
+        fromHealth.setAvgCadence((short) 86);
+        assertThat(WorkoutFromPhoto.addsSomething(photos.missingFrom(ATHLETE, fromHealth, theRun())))
+                .as("con giri e cadenza gia' suoi non c'e' niente da aggiungere").isFalse();
     }
 }

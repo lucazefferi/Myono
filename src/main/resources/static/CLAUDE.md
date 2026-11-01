@@ -277,6 +277,9 @@ pagina: il server risponde `HtmxRedirect.answer` (§35). Il lato e' quello di `I
 `data-photo-one-by-one`, e `app.js` manda una foto per richiesta (`batch`, `part`, `of`) che il server tiene fino
 all'ultima (`PhotoBatches`), con le frasi `data-photo-sending-many` e `data-photo-lost-many` (`%N%`, `%OF%`). Un
 modulo che manda piu' foto si segna cosi', e il suo handler legge i tre numeri (`ChatController.screenshotOnto`).
+**E la lettura dopo l'invio si stima a tempo** (01/11): un modulo con `data-read-seconds` (i secondi a foto) mostra «Leggo… 37%»
+fino a 95, con una foto e con piu' foto, da una funzione sola (`letturaATempo`). Una percentuale che non misura niente, e lo dice
+solo il commento: chi la usa per una lettura che ha un avanzamento vero la sostituisce.
 
 **Un campo che sceglie un esercizio dal catalogo porta `data-catalog-field`, e accanto, nello stesso contenitore, un
 campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolta sul documento e non chiede altro;

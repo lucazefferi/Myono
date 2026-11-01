@@ -340,6 +340,37 @@ public class ActivityService {
         return true;
     }
 
+    /**
+     * I numeri di una foto su un allenamento che un dispositivo ha misurato (01/11, Luca: <i>«ho caricato screen ma non ha
+     * voluto integrare i dati mancanti solo perché alcuni lo aveva già»</i>): solo quello che il dispositivo ha lasciato
+     * vuoto - il battito, la cadenza, la potenza, il dislivello, la dinamica di corsa - e mai una sua cifra. La foto resta
+     * fra le fonti, sotto al dispositivo ({@code DuplicateWorkoutMerge.enrich}: una foto non lo supera).
+     *
+     * @return false quando nessun dispositivo l'ha misurato: allora vale {@link #takeThePhoto}
+     */
+    @Transactional
+    public boolean fillFromPhoto(UUID userId, UUID activityId, NewActivity read, RunningForm form) {
+        Activity activity = requireOwned(activityId, userId);
+        if (!measuredBySomething(userId, activityId)) {
+            return false;
+        }
+        DuplicateWorkoutMerge.enrich(activity, read);
+        if (form != null) {
+            if (activity.getAvgVerticalOscillationMm() == null && form.verticalOscillationMm() != null) {
+                activity.setAvgVerticalOscillationMm(form.verticalOscillationMm());
+            }
+            if (activity.getAvgVerticalRatio() == null && form.verticalRatioPercent() != null) {
+                activity.setAvgVerticalRatio(form.verticalRatioPercent());
+            }
+            if (activity.getAvgGroundContactMs() == null && form.groundContactMs() != null) {
+                activity.setAvgGroundContactMs(form.groundContactMs());
+            }
+        }
+        sources.record(userId, activityId, read);
+        changed(userId, activity);
+        return true;
+    }
+
     /** L'id dell'osservazione che una foto ha già portato a questo allenamento, o null: la lettura nuova la riscrive. */
     public String photoObservationOf(UUID userId, UUID activityId) {
         return sources.findForActivity(userId, activityId).stream()

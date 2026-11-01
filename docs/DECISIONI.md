@@ -423,6 +423,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (2) — Più discipline in «Nuovo piano»: un «+» sotto «Quale sport», e i giorni di ognuna con le pastiglie
 - 2026-11-01 (3) — Il primo tester: dieci foto al giorno, le ripetizioni con la barra, il recupero «90/120»
 - 2026-11-01 (5) — Una corsa all'ora della gara è la gara, e la gara e i suoi risultati hanno una carta con le medaglie
+- 2026-11-01 (6) — Gli screenshot completano un allenamento di un dispositivo; la percentuale della lettura; il giorno della seduta la ricalibra l'app
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39736,3 +39737,38 @@ e «Attività programmate» non segnano ancora la gara corsa come la home.
 Visto in Chromium a 360 e 390 con una gara di oggi alle 9:30 e una corsa alle 9:33: la domenica con la bandierina e la
 spunta, la carta «Risultati» e quella della gara fra quattro giorni con le medaglie. `ARaceRunIsTheRaceTest` è rossa senza il
 cambio della settimana.
+
+## 2026-11-01 (6) — Gli screenshot completano un allenamento di un dispositivo; la percentuale della lettura; il giorno della seduta la ricalibra l'app
+
+Luca, con la corsa di HealthKit, gli screenshot dell'orologio e la risposta del coach («i dettagli aggiuntivi dello
+screenshot non sono stati uniti»): *«Ho caricato screen ma non ha voluto integrare i dati mancanti solo perché alcuni lo aveva
+già, inoltre durante caricamento dovrebbe vederci il numero crescente delle foto analizzate»*. Poi, sulla percentuale: *«B»*,
+una lettura per foto, e subito dopo *«Anzi metti una percentuale fittizia di analisi»*. E con «Hybrx dice» che scriveva «non
+fare prove massimali [...] fai adattare il test»: *«Deve SEMPRE ricordare all'utente che il giorno della scheda sarà l'app a
+dirgli come ricalibrare l'allenamento»*.
+
+**I dati che mancano.** Su un allenamento misurato da un dispositivo la lettura di una foto si scartava intera (`ALREADY_RECORDED`:
+«vince il dispositivo, non si salva niente»), anche quando il telefono aveva solo distanza, tempo e battito e lo screen portava
+giri, cadenza, potenza, dinamica e grafici. Ora `WorkoutFromPhoto.missingFrom` toglie dalla lettura quello che il dispositivo ha
+già, e se resta qualcosa il coach lo propone (««Corsa» delle 10:00, 10,0 km in 47:41 viene da Salute: i suoi numeri restano. Dalla foto aggiungo solo quello che
+gli manca: …»); al «sì» `ActivityService.fillFromPhoto` scrive solo i campi vuoti (`DuplicateWorkoutMerge.enrich`: una foto non
+supera un dispositivo; le calorie solo se mancano, perché per `enrich` una foto le misura), la dinamica dove manca, i giri se non
+ce ne sono, i grafici se non c'è una serie. L'ora, la fonte e le cifre del dispositivo restano, e la foto resta fra le fonti, sotto
+di lui. Se non manca niente, come prima, non si propone niente.
+
+**La percentuale.** Il coach legge tutti gli screenshot in una chiamata sola, che non dice a che punto è: un «3 di 10 analizzate»
+vero vorrebbe una lettura per foto, che Luca ha scelto e poi lasciato per una percentuale indicativa. Era già quella della foto
+sola (`data-read-seconds`, le analisi): ora una funzione sola (`letturaATempo`) per le due strade, e con più foto parte dopo
+l'ultima, al posto di «Leggo lo screenshot…» fermo. Sale con il tempo atteso (otto secondi più quattro a foto) e si ferma a 95.
+
+**Il giorno della seduta.** La regola 8e dei commenti: un consiglio che cambia una seduta da venire finisce dicendo che quel giorno
+sarà l'app a ricalibrarla - il controllo del mattino con i suoi bottoni, la schermata della seduta con i carichi - mai «adattala»
+o «falla adattare». Entra nell'impronta del prompt, quindi i commenti scritti prima si riscrivono.
+
+**Non fatto**: la regola 8e è una regola del prompt e non un controllo del server (riconoscere una frase che consiglia di cambiare
+una seduta è leggerne il significato); la chat non l'ha, perché lì il coach le sedute le cambia da sé con la proposta.
+
+Provato: `CoachOperationsTest` (la proposta su un allenamento di Salute, e il «sì»), `WorkoutFromPhotoTest` (cosa manca),
+`AWorkoutFromAPhotoGivesWayToTheWatchIT` (sul database: le cifre del telefono restano, cadenza, potenza, calorie e giri
+aggiunti; rossa senza la correzione), `TheReadingShowsAPercentTest`, `TheAppRecalibratesOnTheDayTest` (rossa senza la regola).
+Nel browser con la rete rallentata e tre foto: «Sto inviando le foto… 1 di 3, 2 di 3», poi «Leggo lo screenshot… 0%… 22%».

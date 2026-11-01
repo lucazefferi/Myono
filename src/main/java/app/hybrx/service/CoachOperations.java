@@ -1427,6 +1427,18 @@ public class CoachOperations {
         WorkoutFromPhoto.Found found = photos.find(userId, read, chosen);
         Locale locale = localeFor(userId);
         String figures = photos.describe(read, locale);
+        // Un dispositivo l'ha già (01/11): la foto aggiunge quello che gli manca - il battito, i giri, la dinamica, i
+        // grafici - con la domanda; solo se non gli manca niente non c'è niente da proporre.
+        if (found.where() == WorkoutFromPhoto.Where.ALREADY_RECORDED) {
+            WorkoutFromPhoto.Read missing = photos.missingFrom(userId, found.activity(), read);
+            if (WorkoutFromPhoto.addsSomething(missing)) {
+                return storePending(userId, conversationId, WORKOUT_PHOTO,
+                        WorkoutPhotoPayload.of(found.activity().getId(), read),
+                        message(locale, "chat.action.summary.workoutFill", photos.describe(found.activity(), locale),
+                                sourceName(found.activity().getSource(), locale),
+                                photos.describeTheExtras(missing, locale)));
+            }
+        }
         return switch (found.where()) {
             case ALREADY_RECORDED -> Map.of("status", "already_recorded",
                     "source", String.valueOf(found.activity().getSource()),
@@ -1445,6 +1457,12 @@ public class CoachOperations {
                     message(locale, "workout.photo.choice", figures, photos.describe(found.activity(), locale),
                             photos.origin(found.activity(), locale)));
         };
+    }
+
+    /** Il nome della fonte come lo legge l'atleta: «Salute», «Strava», «File .FIT». */
+    private String sourceName(String source, Locale locale) {
+        String key = "source." + String.valueOf(source).toLowerCase(Locale.ROOT);
+        return messages.getMessage(key, null, String.valueOf(source), locale);
     }
 
     /**

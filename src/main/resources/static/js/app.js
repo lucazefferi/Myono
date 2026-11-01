@@ -2472,6 +2472,32 @@ window.hybrxSchermoAcceso = (function () {
     unaAllaVolta(form, campo.name, foto, testata.content, token.content);
   }, true);
 
+  /*
+   * La lettura a tempo, dopo l'invio: «Leggo lo screenshot… 37%». Il modello legge tutte le foto in una chiamata sola, che non
+   * dice a che punto e', quindi la percentuale sale con il tempo che una lettura di quelle foto prende di solito
+   * (LETTURA_BASE_S piu' data-read-seconds a foto) e si ferma a 95: il 100 non lo dice mai, la risposta porta via la pagina.
+   * Una per tutte e due le strade, la foto sola con htmx e piu' foto una alla volta (01/11, Luca: «metti una percentuale
+   * fittizia di analisi»: per piu' foto restava «Leggo lo screenshot…» fermo, anche quaranta secondi).
+   *
+   * @return la funzione che la ferma e rimette la frase di sempre
+   */
+  function letturaATempo(form, etichetta, quante) {
+    var perFoto = Number(form.getAttribute('data-read-seconds'));
+    var diSempre = etichetta ? etichetta.textContent : null;
+    if (!etichetta || diSempre === null || !(perFoto > 0)) return function () {};
+    var durata = (LETTURA_BASE_S + perFoto * Math.max(1, quante)) * 1000;
+    var inizio = Date.now();
+    etichetta.textContent = diSempre + ' 0%';
+    var stima = setInterval(function () {
+      var fatto = Math.min(95, Math.floor(95 * (Date.now() - inizio) / durata));
+      etichetta.textContent = diSempre + ' ' + fatto + '%';
+    }, 400);
+    return function () {
+      clearInterval(stima);
+      etichetta.textContent = diSempre;
+    };
+  }
+
   function unaAllaVolta(form, nome, foto, testata, token) {
     var indirizzo = form.getAttribute('hx-post') || form.action;
     var raccolta = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID()
@@ -2483,12 +2509,14 @@ window.hybrxSchermoAcceso = (function () {
     var etichetta = attesa ? attesa.querySelector('.waiting-label') : null;
     var diSempre = etichetta ? etichetta.textContent : null;
     var frase = form.getAttribute('data-photo-sending-many') || '';
+    var fermaLettura = function () {};
     if (attesa) attesa.classList.add('htmx-request');
 
     function conta(testo, n) {
       return testo.replace('%N%', String(n)).replace('%OF%', String(foto.length));
     }
     function finito() {
+      fermaLettura();
       if (attesa) attesa.classList.remove('htmx-request');
       if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
     }
@@ -2527,7 +2555,9 @@ window.hybrxSchermoAcceso = (function () {
         // (17/10, i 499 nei log di Luca). E la frase torna a dire che si legge.
         xhr.upload.addEventListener('load', function () {
           clearTimeout(ferma);
-          if (i + 1 === foto.length && etichetta && diSempre !== null) etichetta.textContent = diSempre;
+          if (i + 1 !== foto.length) return;
+          if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
+          fermaLettura = letturaATempo(form, etichetta, foto.length);
         });
       }
       xhr.addEventListener('loadend', function () {
@@ -2599,26 +2629,17 @@ window.hybrxSchermoAcceso = (function () {
       scrivi(e.lengthComputable && e.total ? Math.floor(e.loaded * 100 / e.total) : null);
       arma();
     });
-    var stima = null;
+    var fermaLettura = function () {};
     xhr.upload.addEventListener('load', function () {
       clearTimeout(ferma);
       if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
-      var perFoto = Number(form.getAttribute('data-read-seconds'));
-      if (etichetta && diSempre !== null && perFoto > 0) {
-        var dati = detail.requestConfig && detail.requestConfig.formData;
-        var foto = dati && dati.getAll ? dati.getAll('photo').filter(function (f) { return f && f.size; }).length : 1;
-        var durata = (LETTURA_BASE_S + perFoto * Math.max(1, foto)) * 1000;
-        var inizio = Date.now();
-        etichetta.textContent = diSempre + ' 0%';
-        stima = setInterval(function () {
-          var fatto = Math.min(95, Math.floor(95 * (Date.now() - inizio) / durata));
-          etichetta.textContent = diSempre + ' ' + fatto + '%';
-        }, 400);
-      }
+      var dati = detail.requestConfig && detail.requestConfig.formData;
+      var foto = dati && dati.getAll ? dati.getAll('photo').filter(function (f) { return f && f.size; }).length : 1;
+      fermaLettura = letturaATempo(form, etichetta, foto);
     });
     xhr.addEventListener('loadend', function () {
       clearTimeout(ferma);
-      clearInterval(stima);
+      fermaLettura();
       if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
       var frase = form.getAttribute('data-photo-lost');
       if (persa && posto && frase && window.htmx) {

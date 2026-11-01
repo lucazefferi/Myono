@@ -467,7 +467,7 @@
                           th:action="@{'/chat/onto/' + ${sid}}"
                           th:hx-post="@{'/chat/onto/' + ${sid}}" hx-encoding="multipart/form-data" hx-swap="none"
                           th:hx-indicator="${'#carica-wait-' + sid}"
-                          data-photo-watch data-photo-one-by-one
+                          data-photo-watch data-photo-one-by-one data-read-seconds="4"
                           th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost},data-photo-sending-many=#{photo.sending.many},data-photo-lost-many=#{photo.lost.many}">
                         <label class="record-open" th:for="${'carica-foto-' + sid}">
                             <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>

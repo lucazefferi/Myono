@@ -1097,15 +1097,51 @@ class CoachOperationsTest {
         verify(photos, never()).find(any(), any(), any());
     }
 
+    /** Una lettura senza niente oltre a distanza e durata: quello che resta quando il dispositivo ha già tutto. */
+    private static WorkoutFromPhoto.Read nothingMore() {
+        return new WorkoutFromPhoto.Read(app.hybrx.model.SportType.RUNNING, java.time.LocalDate.of(2026, 8, 26), null,
+                2292, new java.math.BigDecimal("7.47"), null, null, null, null, null, null, null, List.of(), null, null);
+    }
+
     @Test
-    @DisplayName("un allenamento che un dispositivo ha già: vince lui, e non si propone niente")
+    @DisplayName("un allenamento che un dispositivo ha già, con tutto quello che lo screen porta: vince lui, niente da proporre")
     void theDeviceWinsBeforeTheQuestion() {
         app.hybrx.model.Activity fromStrava = typedRun();
         fromStrava.setSource("STRAVA");
         theReadingSays(WorkoutFromPhoto.Where.ALREADY_RECORDED, fromStrava);
+        when(photos.missingFrom(eq(athlete), any(), any())).thenReturn(nothingMore());
 
         assertThat(proposeTheRun(withAPhoto("guarda"))).containsEntry("status", "already_recorded");
         assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    /**
+     * Il difetto del 01/11 (Luca, con la corsa di HealthKit e gli screenshot dell'orologio: <i>«ho caricato screen ma non ha
+     * voluto integrare i dati mancanti solo perché alcuni lo aveva già»</i>): al dispositivo mancano il battito e i giri, e la
+     * foto li propone, con la domanda; al «sì» vanno su quell'allenamento, dove {@code WorkoutFromPhoto.attach} scrive solo
+     * quello che manca.
+     */
+    @Test
+    @DisplayName("al dispositivo manca il battito e i giri: la foto li propone, e al «sì» vanno su di lui")
+    void whatTheDeviceLacksIsAdded() {
+        app.hybrx.model.Activity fromHealth = typedRun();
+        fromHealth.setSource("HEALTHKIT");
+        theReadingSays(WorkoutFromPhoto.Where.ALREADY_RECORDED, fromHealth);
+        WorkoutFromPhoto.Read missing = new WorkoutFromPhoto.Read(app.hybrx.model.SportType.RUNNING,
+                java.time.LocalDate.of(2026, 8, 26), null, 2292, new java.math.BigDecimal("7.47"), 158, 176, null, null,
+                null, null, null, List.of(new WorkoutFromPhoto.Lap(1700, 600), new WorkoutFromPhoto.Lap(800, 220)), null, null);
+        when(photos.missingFrom(eq(athlete), any(), any())).thenReturn(missing);
+        when(photos.describeTheExtras(eq(missing), any())).thenReturn("battito medio 158, massimo 176, 2 giri");
+
+        Map<String, Object> proposed = proposeTheRun(withAPhoto("guarda"));
+        assertThat(proposed.get("summary").toString()).contains("viene da Salute", "i suoi numeri restano",
+                "battito medio 158, massimo 176, 2 giri");
+        assertThat(conversation.getPendingActionType()).isEqualTo("WORKOUT_PHOTO");
+        verify(photos, never()).attach(any(), any(), any());
+
+        when(photos.attach(eq(athlete), eq(fromHealth.getId()), any())).thenReturn(true);
+        assertThat(operations.confirmPendingChange(context("sì"))).containsEntry("action", "workout_attached");
+        verify(photos).attach(eq(athlete), eq(fromHealth.getId()), any(WorkoutFromPhoto.Read.class));
     }
 
     @Test

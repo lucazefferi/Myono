@@ -113,6 +113,37 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
                 Integer.class, read)).isEqualTo(1);
     }
 
+    /**
+     * Luca, 01/11, con la corsa di HealthKit e gli screenshot dell'orologio: <i>«ho caricato screen ma non ha voluto integrare
+     * i dati mancanti solo perché alcuni lo aveva già»</i>. Il telefono ha distanza, tempo e battito, e nient'altro: la foto
+     * aggiunge la cadenza, la potenza, le calorie e i giri, e le cifre del telefono restano.
+     */
+    @Test
+    @DisplayName("una corsa del telefono senza cadenza, potenza e giri: la foto li aggiunge, e i numeri del telefono restano")
+    void thePhotoFillsWhatThePhoneLeftEmpty() {
+        Instant ran = today.minusDays(1).atTime(10, 0).atZone(ZoneId.of("Europe/Rome")).toInstant();
+        UUID fromThePhone = activities.createWithResult(athlete, new NewActivity(ran, "RUNNING", 2861, 2858, 10000.0, 169,
+                null, 286.1, null, null, null, 26.0, null, null, "hk-1", "HEALTHKIT"), null).activityId();
+
+        WorkoutFromPhoto.Read screen = theScreen(ran);
+        assertThat(photos.find(athlete, screen, fromThePhone).where()).isEqualTo(WorkoutFromPhoto.Where.ALREADY_RECORDED);
+        assertThat(WorkoutFromPhoto.addsSomething(photos.missingFrom(athlete,
+                photos.find(athlete, screen, fromThePhone).activity(), screen))).isTrue();
+        assertThat(photos.attach(athlete, fromThePhone, screen)).isTrue();
+
+        assertThat(jdbc.queryForMap("SELECT source, duration_s, avg_hr, max_hr, avg_cadence, avg_power_w, calories "
+                + "FROM activities WHERE id = ?", fromThePhone))
+                .as("le cifre del telefono restano").containsEntry("source", "HEALTHKIT").containsEntry("duration_s", 2861)
+                .containsEntry("avg_hr", 169)
+                .as("e la foto porta quello che mancava").containsEntry("max_hr", 176).containsEntry("avg_cadence", 86)
+                .containsEntry("avg_power_w", 348).containsEntry("calories", 315);
+        assertThat(jdbc.queryForObject("SELECT distance_m FROM activities WHERE id = ?", java.math.BigDecimal.class,
+                fromThePhone)).isEqualByComparingTo("10000");
+        assertThat(jdbc.queryForObject("SELECT start_time FROM activities WHERE id = ?", java.sql.Timestamp.class,
+                fromThePhone).toInstant()).as("l'ora del telefono").isEqualTo(ran);
+        assertThat(laps.find(fromThePhone, athlete)).hasSize(5);
+    }
+
     @Test
     @DisplayName("poi arriva Strava con la stessa corsa: vince Strava, numeri e giri")
     void theWatchArrivesLaterAndWins() {

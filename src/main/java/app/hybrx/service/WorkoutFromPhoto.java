@@ -133,7 +133,10 @@ public class WorkoutFromPhoto {
 
     /** Dove va la foto. */
     public enum Where {
-        /** Un dispositivo ha già quell'allenamento: vince lui, e non si scrive niente. */
+        /**
+         * Un dispositivo ha già quell'allenamento: vincono i suoi numeri, e la foto aggiunge solo quello che gli manca
+         * ({@link #missingFrom}, dal 01/11); se non gli manca niente, non si scrive niente.
+         */
         ALREADY_RECORDED,
         /** Uno scritto a mano, o letto da una foto di prima, che torna: la foto va su quello. */
         ON_THE_ONE_WRITTEN,
@@ -456,6 +459,9 @@ public class WorkoutFromPhoto {
         if (written == null) {
             return false;
         }
+        if (writer.measuredBySomething(userId, activityId)) {
+            return fill(userId, written, missingFrom(userId, written, read));
+        }
         Instant start = startOf(userId, read, written.getStartTime());
         String observation = writer.photoObservationOf(userId, activityId);
         if (!writer.takeThePhoto(userId, activityId, asImport(userId, read, start,
@@ -465,6 +471,56 @@ public class WorkoutFromPhoto {
         writeTheLaps(userId, activityId, read);
         writeTheCharts(userId, activityId, read, start);
         log.info("Put the figures of a photo on hand-written activity {} for user {}", activityId, userId);
+        return true;
+    }
+
+    /**
+     * Quello che manca a un allenamento che un dispositivo ha misurato, dalla foto (01/11, Luca: <i>«ho caricato screen ma
+     * non ha voluto integrare i dati mancanti solo perché alcuni lo aveva già»</i>): la lettura con dentro solo le cifre
+     * che il dispositivo non ha - il battito, la cadenza, il dislivello, le calorie, la potenza, la dinamica di corsa - i
+     * giri se non ne ha, e i grafici se non ha una serie sua. Distanza, durata e giorno restano quelli della lettura, ma
+     * scrivendo non prendono il posto dei suoi ({@code DuplicateWorkoutMerge.enrich}).
+     */
+    public Read missingFrom(UUID userId, Activity measured, Read read) {
+        RunningForm form = read.form();
+        RunningForm missingForm = new RunningForm(
+                measured.getAvgVerticalOscillationMm() == null ? form.verticalOscillationMm() : null,
+                measured.getAvgVerticalRatio() == null ? form.verticalRatioPercent() : null,
+                measured.getAvgGroundContactMs() == null ? form.groundContactMs() : null);
+        boolean hasLaps = laps.withLaps(userId, List.of(measured.getId())).contains(measured.getId());
+        boolean hasSeries = intake.hasSeries(userId, measured.getId());
+        return new Read(read.sport(), read.day(), read.start(), read.durationSeconds(), read.km(),
+                measured.getAvgHr() == null ? read.avgHr() : null,
+                measured.getMaxHr() == null ? read.maxHr() : null,
+                measured.getAvgCadence() == null ? read.cadence() : null,
+                measured.getElevationGainMeters() == null ? read.elevationM() : null,
+                measured.getCalories() == null ? read.kcal() : null,
+                measured.getAvgPowerWatts() == null ? read.avgWatts() : null,
+                measured.getMaxPowerWatts() == null ? read.maxWatts() : null,
+                hasLaps ? List.of() : read.laps(), missingForm, hasSeries ? List.of() : read.curves());
+    }
+
+    /** Se la lettura porta qualcosa oltre a distanza e durata: quello che {@link #missingFrom} lascia da aggiungere. */
+    public static boolean addsSomething(Read read) {
+        return read.avgHr() != null || read.maxHr() != null || read.cadence() != null || read.elevationM() != null
+                || read.kcal() != null || read.avgWatts() != null || read.maxWatts() != null || read.laps().size() >= 2
+                || !read.form().isEmpty() || !read.curves().isEmpty();
+    }
+
+    /** Quello che manca, scritto su un allenamento del dispositivo: i suoi numeri restano, l'inizio resta il suo. */
+    private boolean fill(UUID userId, Activity measured, Read missing) {
+        if (!addsSomething(missing)) {
+            return false;
+        }
+        String observation = writer.photoObservationOf(userId, measured.getId());
+        NewActivity row = asImport(userId, missing, measured.getStartTime(),
+                observation != null ? observation : UUID.randomUUID().toString());
+        if (!writer.fillFromPhoto(userId, measured.getId(), row, missing.form())) {
+            return false;
+        }
+        writeTheLaps(userId, measured.getId(), missing);
+        writeTheCurves(userId, measured.getId(), missing, measured.getStartTime());
+        log.info("Filled what a device left empty on activity {} for user {} from a photo", measured.getId(), userId);
         return true;
     }
 
@@ -548,6 +604,11 @@ public class WorkoutFromPhoto {
      */
     private void writeTheCharts(UUID userId, UUID activityId, Read read, Instant start) {
         writer.recordRunningForm(userId, activityId, read.form());
+        writeTheCurves(userId, activityId, read, start);
+    }
+
+    /** I grafici soli: su un allenamento che un dispositivo ha misurato la dinamica la scrive {@link #fill}, solo dove manca. */
+    private void writeTheCurves(UUID userId, UUID activityId, Read read, Instant start) {
         List<ParsedSample> samples = samplesOf(read, start);
         if (!samples.isEmpty()) {
             TelemetryIntake.Result taken = intake.acceptEstimate(userId, activityId, start, read.durationSeconds(),
@@ -566,6 +627,18 @@ public class WorkoutFromPhoto {
                 ? message(locale, "workout.photo.distance", kmLabel(read.km(), locale), time,
                         Pace.perKm(read.durationSeconds() / read.km().doubleValue()))
                 : message(locale, "workout.photo.time", time);
+        StringBuilder text = new StringBuilder(message(locale, "workout.photo.head",
+                sportName(read.sport(), locale), dayLabel(read.day(), locale), main));
+        extras(read, locale).forEach(piece -> text.append(", ").append(piece));
+        return text.toString();
+    }
+
+    /** Quello che una lettura aggiunge a distanza e durata, «battito medio 169, massimo 183, 10 giri…»: per la domanda. */
+    public String describeTheExtras(Read read, Locale locale) {
+        return String.join(", ", extras(read, locale));
+    }
+
+    private List<String> extras(Read read, Locale locale) {
         List<String> more = new ArrayList<>();
         if (read.avgHr() != null && read.maxHr() != null) {
             more.add(message(locale, "workout.photo.heart", read.avgHr(), read.maxHr()));
@@ -606,10 +679,7 @@ public class WorkoutFromPhoto {
         if (!read.curves().isEmpty()) {
             more.add(message(locale, "workout.photo.charts", read.curves().size()));
         }
-        StringBuilder text = new StringBuilder(message(locale, "workout.photo.head",
-                sportName(read.sport(), locale), dayLabel(read.day(), locale), main));
-        more.forEach(piece -> text.append(", ").append(piece));
-        return text.toString();
+        return more;
     }
 
     /** «Corsa delle 21:29, 7,5 km in 38:00»: lo scritto a mano, come l'atleta lo riconosce. */
