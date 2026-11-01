@@ -3364,7 +3364,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).
 - ~~**M5 - I compromessi detti nell'anteprima**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (9)): sotto i perché, con
   le frasi della chat.
-- **M6 - Lo sport obbligatorio quando si segna una gara**: oggi una gara senza sport vale come corsa.
+- ~~**M6 - Lo sport obbligatorio quando si segna una gara**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (10)): il
+  foglio, la correzione e la chat non segnano una gara senza sport; quelle di prima lo prendono alla prima correzione.
 - **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
   chiede, sopra «In programma».
 

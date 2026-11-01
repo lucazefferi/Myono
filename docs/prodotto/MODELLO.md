@@ -399,7 +399,12 @@ stava, e fino al 24/09 il nome del farmaco arrivava al modello da lì (giro 3, S
 dati dell'atleta.
 
 **Una data segnata proposta in chat** mostra nel riassunto anche la nota che si salverà, e una nota
-che il controllo non mostrerebbe non si propone (S-127).
+che il controllo non mostrerebbe non si propone (S-127). **E una gara dice il suo sport** (M6, 01/11): `proposeAthleteEvent`
+prende `sport`, uno degli sport dichiarabili, detto dall'atleta o dal nome della gara («la mezza» è corsa); senza, il server
+risponde `sport_required` e il coach chiede quale. Il riassunto a cui l'atleta dice sì lo mostra («Sport: Corsa.»). Fino al
+01/11 la data si scriveva senza sport, perché uno indovinato dal modello sarebbe finito nel calendario come un fatto: una gara
+senza sport valeva come una corsa per il riorganizzatore e per il controllo del mattino. Un tipo che non ne ha uno (un
+intervento, un'altra data) non lo salva, qualunque cosa passi il modello.
 
 ## 5. Di cosa parla, e di cosa no (chat)
 

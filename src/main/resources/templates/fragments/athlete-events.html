@@ -324,7 +324,7 @@
         */-->
         <div data-event-sport>
             <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
-            <select name="sport" th:id="${idPrefix} + 'sport'">
+            <select name="sport" th:id="${idPrefix} + 'sport'" th:attr="data-missing-message=#{event.error.sport}">
                 <option value="" th:text="#{event.sport.none}">Not one in particular</option>
                 <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
                         th:value="${s.name()}"
@@ -440,7 +440,7 @@
                         */-->
                         <div data-event-sport>
                             <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
-                            <select name="sport" th:id="${idPrefix} + 'sport'">
+                            <select name="sport" th:id="${idPrefix} + 'sport'" th:attr="data-missing-message=#{event.error.sport}">
                                 <option value="" th:text="#{event.sport.none}">Not one in particular</option>
                                 <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
                                                     th:value="${s.name()}"

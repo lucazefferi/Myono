@@ -1628,7 +1628,8 @@ informativo senza vendor lock-in.
 > «Riorganizza», gli orari o il coach spostano una seduta, non la mettono accanto a una della stessa attività (due corse, due
 > palestre, lo stesso sport) *(dal [v4.315] solo per chi sceglie «Mai» in «Organizza»; la vigilia e il giorno dopo una gara
 > valgono per tutti)*; e il giorno dopo una gara, anche quella della domenica prima,
-> niente del suo sport (una gara senza sport vale come una di corsa) *(dal [v4.315] niente che pesi sulle gambe)*, nemmeno la
+> niente del suo sport (una gara senza sport vale come una di corsa; *dal [v4.330] una gara nuova lo dice sempre, e valgono
+> così solo quelle segnate prima*) *(dal [v4.315] niente che pesi sulle gambe)*, nemmeno la
 > seduta che il programma aveva messo lì. Quello che l'atleta chiede in un giorno ci va lo
 > stesso. **E sul piano**: due attività uguali in giorni consecutivi che il piano ha scritto così si separano dove c'è un
 > giorno libero (sotto gli orari, in «Riorganizza», al mattino, nel coach); dove non c'è restano vicine, e nessuna seduta salta
@@ -2089,6 +2090,11 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.330] (2026-11-01)** **Una gara dice il suo sport**: nel foglio «Fissa una gara o un evento», con il tipo «Gara», la
+> disciplina è obbligatoria («Nessuna in particolare» resta per un test o un rientro); correggendo una gara lo sport che aveva
+> resta, e una gara segnata prima senza sport lo chiede alla prima correzione. In chat il coach chiede di che sport è prima di
+> proporla, e il riassunto lo dice. Quelle già segnate senza sport valgono come una corsa finché non si correggono
+> (`docs/DECISIONI.md`, 2026-11-01 (10)).
 > **[v4.329] (2026-11-01)** **Gli screenshot completano un allenamento di un dispositivo**: dal «+» di un allenamento che il
 > telefono o l'orologio hanno già, la foto aggiunge quello che gli manca (battito, cadenza, potenza, dislivello, calorie,
 > dinamica di corsa, giri, grafici) dopo il «sì», e i numeri del dispositivo restano. Mentre il coach legge più screenshot la

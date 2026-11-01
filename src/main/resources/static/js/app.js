@@ -5146,6 +5146,10 @@ window.hybrxSchermoAcceso = (function () {
     if (tipo === null) return;
     var campo = modulo.querySelector('[data-event-sport]');
     if (campo) campo.hidden = CON_DISCIPLINA.indexOf(tipo) < 0;
+    // Una gara dice il suo sport (M6, 01/11): obbligatorio solo per la gara, e lo scrive lo script perche' il tipo si
+    // cambia nel foglio. Senza script lo chiede il server, con la frase.
+    var sport = campo && campo.querySelector('select[name="sport"]');
+    if (sport) sport.required = tipo === 'RACE';
     var orario = modulo.querySelector('[data-event-timing]');
     if (orario) orario.hidden = CON_ORARIO.indexOf(tipo) < 0;
   }

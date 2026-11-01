@@ -427,6 +427,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (7) — La zona stanca vale anche il giorno dopo, nel riorganizzatore (M3)
 - 2026-11-01 (8) — Uno spostamento a mano dice quale regola della settimana rompe, e la seduta resta dove l'atleta l'ha messa (M2)
 - 2026-11-01 (9) — I compromessi della settimana proposta si dicono nell'anteprima, non solo in chat (M5)
+- 2026-11-01 (10) — Una gara dice il suo sport: il foglio, la correzione e la chat non la segnano senza (M6)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39834,3 +39835,31 @@ ha già scritti nel testo della proposta, sopra.
 
 Provato: `TheReplanSheetRendersTest.theCompromiseIsSaid` (la frase sotto i perché, niente elenco senza compromessi, e ogni
 compromesso ha la sua frase in italiano; rossa senza il template).
+
+## 2026-11-01 (10) — Una gara dice il suo sport: il foglio, la correzione e la chat non la segnano senza (M6)
+
+**Prima** una gara si segnava con «Nessuno in particolare» come sport, e la chat la scriveva sempre senza. Una gara senza sport
+vale come una corsa per tutti - la vigilia e il giorno dopo nel riorganizzatore, la corsa all'ora della gara
+(`RaceRuns.canBe`: «di tutti»), il controllo del mattino - quindi una traversata a nuoto spostava le corse del sabato.
+
+**Ora**, sulle tre strade che segnano una gara:
+
+- **Il foglio** «Fissa una gara o un evento»: con il tipo «Gara» lo sport è obbligatorio (lo script mette `required` sulla
+  tendina quando il tipo cambia, e la validazione di casa apre «Altri dettagli» e scrive sotto al campo la frase del server,
+  `data-missing-message`); senza script lo rifiuta il server, con la stessa frase `event.error.sport` nel foglio. Visto a 360
+  in Chromium: «Fissa la data» non parte, e la frase compare sotto «Di quale disciplina?»; con «Altro» il campo non è più
+  obbligatorio.
+- **La correzione** di una data: un modulo che non manda lo sport tiene quello che la gara aveva (`AthleteEventService.change`,
+  la regola del campo che non arriva); una gara che resterebbe senza risponde `Change.NO_SPORT`, e il foglio di quella gara
+  torna con la frase. Le gare segnate prima senza sport lo prendono così, alla prima correzione.
+- **La chat**: `proposeAthleteEvent` prende lo sport, e senza risponde `sport_required` - il coach chiede quale invece di
+  indovinarlo. Il riassunto lo mostra prima del sì (`docs/prodotto/MODELLO.md` §5).
+
+**Non fatto**: le gare già segnate senza sport restano come sono (nessuna migrazione: lo sport non si indovina dal nome) e
+continuano a valere come una corsa finché l'atleta non le corregge. Senza script, il rifiuto del foglio d'aggiunta perde il
+nome e il giorno scritti, come già il rifiuto della durata (DA-FARE §23). La gara che «Nuovo piano» segna da sé prende lo sport
+del piano, e non è toccata.
+
+Provato: `ARaceSaysItsSportTest` (l'aggiunta rifiutata senza sport, un evento senza va bene; la correzione tiene lo sport e
+rifiuta la gara che resterebbe senza; rossa senza i controlli), `CoachOperationsTest.aRaceNeedsItsSport` (rossa senza il
+controllo), e la mezza di Verona proposta in chat con «Sport: Corsa.».

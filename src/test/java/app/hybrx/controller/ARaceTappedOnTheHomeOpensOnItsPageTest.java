@@ -99,12 +99,12 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
         // Dal 03/10 la domanda e' «colleghi questa data a un piano?», e un piano di rientro si collega
         // anche a un rientro di oggi: la regola e' «non ancora passata», non «da domani».
         RedirectAttributesModelMap tonight = new RedirectAttributesModelMap();
-        controller.add(today, "RACE", "5k del parco", null, null, null, null, null, null, tonight);
+        controller.add(today, "RACE", "5k del parco", null, "RUNNING", null, null, null, null, tonight);
         assertThat(tonight.getFlashAttributes().get("linkEvent")).isEqualTo(race);
         assertThat(tonight.getFlashAttributes().get("linkEventKind")).isEqualTo("race");
 
         RedirectAttributesModelMap yesterday = new RedirectAttributesModelMap();
-        controller.add(today.minusDays(1), "RACE", "5k del parco", null, null, null, null, null, null, yesterday);
+        controller.add(today.minusDays(1), "RACE", "5k del parco", null, "RUNNING", null, null, null, null, yesterday);
         assertThat(yesterday.getFlashAttributes()).as("una data passata serve solo allo storico")
                 .doesNotContainKey("linkEvent");
     }

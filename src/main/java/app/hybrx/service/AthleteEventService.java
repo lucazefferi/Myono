@@ -275,7 +275,9 @@ public class AthleteEventService {
         /** Manca il giorno o il nome. */
         INCOMPLETE,
         /** Non c'è, o non è dell'atleta: la stessa risposta, come {@link #remove}. */
-        NOT_FOUND
+        NOT_FOUND,
+        /** Una gara che resterebbe senza sport (M6, 01/11): né scelto nel modulo, né quello che aveva. */
+        NO_SPORT
     }
 
     /** La stessa, con l'ora e la durata. */
@@ -287,9 +289,15 @@ public class AthleteEventService {
             return Change.INCOMPLETE;
         }
         return events.findByIdAndUserId(eventId, userId).map(event -> {
+            // Una gara tiene il suo sport (M6, 01/11): un modulo che non lo manda non lo toglie, e una gara che resterebbe
+            // senza non si salva. Le gare segnate prima senza sport lo prendono alla prima correzione.
+            SportType kept = kind == EventKind.RACE && sport == null ? event.getSport() : sport;
+            if (kind == EventKind.RACE && kept == null) {
+                return Change.NO_SPORT;
+            }
             String name = trimmed(title, TextLimits.EVENT_TITLE);
             String extra = note == null || note.isBlank() ? null : trimmed(note, TextLimits.EVENT_NOTE);
-            event.correct(when, kind, name, extra, sport);
+            event.correct(when, kind, name, extra, kept);
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
                 dashboard.invalidate(userId);
             return Change.CHANGED;

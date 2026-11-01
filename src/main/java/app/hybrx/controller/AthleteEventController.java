@@ -108,6 +108,11 @@ public class AthleteEventController {
             return addRefused("event.error.duration", fromHistory, plan, redirect);
         }
         EventKind what = EventKind.from(kind);
+        // Una gara dice il suo sport (M6, 01/11): senza, valeva come una corsa per tutti - la vigilia, il giorno dopo, la
+        // corsa all'ora della gara - e una gara di nuoto spostava le corse. Il campo lo chiede lo script; questo e' il confine.
+        if (what == EventKind.RACE && discipline(sport) == null) {
+            return addRefused("event.error.sport", fromHistory, plan, redirect);
+        }
         var saved = events.add(userId, eventOn, what, title, note,
                 discipline(sport), startsAt, duration.inMinutes());
 
@@ -242,6 +247,7 @@ public class AthleteEventController {
         return switch (changed) {
             case CHANGED -> backTo(from, page);
             case INCOMPLETE -> editRefused(eventId, "event.error.incomplete", from, page, redirect);
+            case NO_SPORT -> editRefused(eventId, "event.error.sport", from, page, redirect);
             case NOT_FOUND -> gone(from, page, redirect);
         };
     }

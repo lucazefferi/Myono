@@ -485,9 +485,11 @@ public class CoachOperations {
      * @param kind RACE, TEST, RETURN, SURGERY oppure OTHER
      * @param title come la chiama l'atleta, con le sue parole
      * @param note quello che ha aggiunto, se ha aggiunto qualcosa
+     * @param sport lo sport di una gara, come l'ha detto l'atleta (M6, 01/11): obbligatorio per una gara, che senza valeva
+     *              come una corsa; ignorato per gli altri tipi che non ne hanno uno
      */
     public Map<String, Object> proposeAthleteEvent(String isoDate, String kind, String title,
-            String note, ToolContext context) {
+            String note, String sport, ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         Locale locale = localeFor(userId);
@@ -505,6 +507,16 @@ public class CoachOperations {
         }
 
         EventKind what = EventKind.from(kind);
+        // Una gara dice il suo sport (M6, 01/11): senza, il coach chiede quale invece di indovinarlo. Il riassunto a cui
+        // l'atleta dice sì lo mostra, quindi quello che si salva è quello che ha visto.
+        SportType discipline = declarableSport(sport);
+        if (what == EventKind.RACE && discipline == null) {
+            return Map.of("status", "rejected", "reason", "sport_required",
+                    "instruction", "Ask the athlete which sport the race is, then propose it again with that sport.");
+        }
+        if (what != EventKind.RACE && what != EventKind.TEST && what != EventKind.RETURN) {
+            discipline = null;
+        }
         String name = title.strip();
         String theirNote = note == null || note.isBlank() ? null : note.strip();
         // The model writes both, and the note goes onto the calendar and into every prompt as
@@ -514,9 +526,9 @@ public class CoachOperations {
         if (!topicPolicy.passes(theirNote == null ? name : name + "\n" + theirNote, "marked date")) {
             return Map.of("status", "rejected", "reason", "not_allowed");
         }
-        var payload = new AthleteEventPayload(day.toString(), what, name, theirNote);
+        var payload = new AthleteEventPayload(day.toString(), what, name, theirNote, discipline);
         return storePending(userId, conversationId, EVENT_CREATE, payload,
-                eventSummary(what, day, name, theirNote, locale));
+                eventSummary(what, day, name, theirNote, discipline, locale));
     }
 
     /**
@@ -2041,8 +2053,14 @@ public class CoachOperations {
      * tipo che Jackson potrebbe serializzare in tre modi diversi a seconda della configurazione e'
      * un tipo che un giorno si rilegge sbagliato. Una stringa ISO si rilegge in un modo solo.
      */
-    public record AthleteEventPayload(String isoDay, EventKind kind, String title, String note) {
+    public record AthleteEventPayload(String isoDay, EventKind kind, String title, String note, SportType sport) {
+
+        /** Senza sport: le proposte salvate prima del 01/11 (M6), e i tipi che non ne hanno uno. */
+        public AthleteEventPayload(String isoDay, EventKind kind, String title, String note) {
+            this(isoDay, kind, title, note, null);
+        }
     }
+
 
     /** L'infortunio proposto, e quello da segnare guarito quando ne aveva già dieci aperti. */
     public record InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId, String area,
@@ -2216,11 +2234,11 @@ public class CoachOperations {
         if (day == null) {
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
-        // Senza disciplina: il coach propone una data, non sceglie di che sport e'. La si aggiunge
-        // dal menu del modulo, dove c'e' l'atleta a saperlo - e una disciplina indovinata dal
-        // modello finirebbe disegnata nella striscia come se fosse un fatto.
+        // Lo sport che l'atleta ha visto nel riassunto (M6, 01/11), e solo quello. Fino al 01/11 la data si scriveva
+        // senza: una disciplina indovinata dal modello sarebbe finita nella striscia come un fatto, e una gara senza sport
+        // valeva come una corsa. Ora il coach la chiede, e il riassunto la mostra prima del sì.
         boolean saved = events.add(userId, day, payload.kind(), payload.title(), payload.note(),
-                null).isPresent();
+                payload.sport()).isPresent();
         return saved ? Map.of("status", "applied", "action", "event_created")
                 : Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
     }
@@ -2303,10 +2321,14 @@ public class CoachOperations {
      * dentro questa settimana e "giovedi'" basta, un evento puo' essere fra cinque mesi e "domenica"
      * non direbbe quale.
      */
-    private String eventSummary(EventKind kind, LocalDate day, String title, String note,
+    private String eventSummary(EventKind kind, LocalDate day, String title, String note, SportType sport,
             Locale locale) {
         String summary = message(locale, "chat.action.summary.eventCreate",
                 message(locale, "event.kind." + kind.messageSuffix()), title, fullDay(day, locale));
+        if (sport != null) {
+            summary += " " + message(locale, "chat.action.summary.eventSport",
+                    message(locale, "sport." + sport.name().toLowerCase(Locale.ROOT)));
+        }
         return note == null ? summary
                 : summary + " " + message(locale, "chat.action.summary.eventNote", note);
     }

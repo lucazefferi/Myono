@@ -382,7 +382,10 @@ public class AiCoachToolCatalog {
             + "date yourself from what they said and today's date, and pass it as isoDate "
             + "(YYYY-MM-DD, today or later). kind is RACE, TEST, RETURN, SURGERY or OTHER. title is "
             + "what THEY call it, in their own words. note is anything they added about it, or "
-            + "null. Do not invent a date you were not told: if the day is unclear, ask them for it "
+            + "null. sport is required for a RACE: the discipline THEY said or that its name says "
+            + "('la mezza', 'la maratona' are RUNNING), one of RUNNING, TRAIL, STRENGTH, WALKING, HIKING, "
+            + "SWIMMING, HYROX, OCR, CROSSFIT; if it is unclear, ask them which sport instead of guessing. "
+            + "Do not invent a date you were not told: if the day is unclear, ask them for it "
             + "instead of calling this. After proposing, show the returned summary and ask them to "
             + "confirm; it is written only when they confirm in their next message, by the "
             + "application.")
@@ -392,9 +395,12 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "What the athlete calls it, in their own words") String title,
             @ToolParam(description = "Anything they added about it, or null", required = false)
             String note,
+            @ToolParam(description = "For a RACE (required) or a TEST: RUNNING, TRAIL, STRENGTH, WALKING, HIKING, "
+                    + "SWIMMING, HYROX, OCR or CROSSFIT, as the athlete said it; null otherwise", required = false)
+            String sport,
             ToolContext context) {
         requireAthlete(context);
-        return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
+        return operations.proposeAthleteEvent(isoDate, kind, title, note, sport, context);
     }
 
     @Tool(description = "The history of ONE gym exercise, by name: the last two sessions it was "

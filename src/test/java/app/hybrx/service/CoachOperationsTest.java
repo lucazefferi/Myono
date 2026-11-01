@@ -434,13 +434,13 @@ class CoachOperationsTest {
 
         Map<String, Object> proposed = operations.proposeAthleteEvent(
                 raceDay.toString(), "RACE", "Mezza di Verona", "voglio stare sotto l'ora e trenta",
-                context("fra tre settimane e mezza ho la mezza di Verona"));
+                "RUNNING", context("fra tre settimane e mezza ho la mezza di Verona"));
 
         assertThat(proposed).containsEntry("status", "confirmation_required");
         assertThat(proposed.get("summary").toString())
-                .as("il riassunto dice che cosa si sta per segnare, con le parole dell'atleta")
+                .as("il riassunto dice che cosa si sta per segnare, con le parole dell'atleta, e lo sport")
                 .contains("Mezza di Verona")
-                .contains("Gara");
+                .contains("Gara").contains("Sport: Corsa.");
         assertThat(conversation.getPendingActionType()).isEqualTo("EVENT_CREATE");
         verify(events, never()).add(any(), any(), any(), any(), any(), any());
 
@@ -450,10 +450,34 @@ class CoachOperationsTest {
 
         assertThat(applied).containsEntry("status", "applied")
                 .containsEntry("action", "event_created");
-        // Senza disciplina: il coach propone una data, non sceglie di che sport e'. Si aggiunge dal
-        // menu del modulo, dove c'e' l'atleta a saperlo.
+        // Lo sport che il riassunto ha mostrato (M6, 01/11): fino ad allora la gara si scriveva senza, e valeva come una corsa.
         verify(events).add(athlete, raceDay, app.hybrx.model.EventKind.RACE, "Mezza di Verona",
-                "voglio stare sotto l'ora e trenta", null);
+                "voglio stare sotto l'ora e trenta", app.hybrx.model.SportType.RUNNING);
+    }
+
+    /**
+     * Una gara senza sport non si propone (M6, 01/11): il coach chiede quale, invece di indovinarlo. Un intervento non ne
+     * ha uno, e lo sport che il modello passasse non si salva.
+     */
+    @Test
+    @DisplayName("una gara senza sport non si propone: il coach chiede quale; un intervento non ne porta uno")
+    void aRaceNeedsItsSport() {
+        Map<String, Object> proposed = operations.proposeAthleteEvent(
+                TODAY.plusDays(10).toString(), "RACE", "Gara di domenica", null, null, context("domenica ho una gara"));
+        assertThat(proposed).containsEntry("status", "rejected").containsEntry("reason", "sport_required");
+        assertThat(conversation.getPendingActionType()).isNull();
+        assertThat(operations.proposeAthleteEvent(TODAY.plusDays(10).toString(), "RACE", "Gara", null, "SCACCHI",
+                context("domenica ho una gara di scacchi"))).as("uno sport che non c'è è come nessuno")
+                .containsEntry("reason", "sport_required");
+
+        Map<String, Object> surgery = operations.proposeAthleteEvent(TODAY.plusDays(12).toString(), "SURGERY",
+                "Menisco", null, "RUNNING", context("il 12 mi opero al menisco"));
+        assertThat(surgery).containsEntry("status", "confirmation_required");
+        assertThat(surgery.get("summary").toString()).doesNotContain("Sport:");
+        when(events.add(any(), any(), any(), any(), any(), any()))
+                .thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
+        operations.confirmPendingChange(context("Sì"));
+        verify(events).add(athlete, TODAY.plusDays(12), app.hybrx.model.EventKind.SURGERY, "Menisco", null, null);
     }
 
     /**
@@ -469,7 +493,7 @@ class CoachOperationsTest {
     void aDayAlreadyGoneIsRefused() {
         Map<String, Object> proposed = operations.proposeAthleteEvent(
                 TODAY.minusDays(1).toString(), "RACE", "Gara 5 km", null,
-                context("ieri ho fatto una gara da 5 km"));
+                "RUNNING", context("ieri ho fatto una gara da 5 km"));
 
         assertThat(proposed).containsEntry("status", "rejected")
                 .containsEntry("reason", "day_not_in_the_future");
@@ -482,7 +506,7 @@ class CoachOperationsTest {
     @DisplayName("senza il nome non c'è niente da segnare")
     void aNamelessEventIsRefused() {
         Map<String, Object> proposed = operations.proposeAthleteEvent(
-                TODAY.plusDays(10).toString(), "RACE", "   ", null, context("ho una gara"));
+                TODAY.plusDays(10).toString(), "RACE", "   ", null, "RUNNING", context("ho una gara"));
 
         assertThat(proposed).containsEntry("status", "rejected")
                 .containsEntry("reason", "title_required");
@@ -500,7 +524,7 @@ class CoachOperationsTest {
         Map<String, Object> proposed = operations.proposeAthleteEvent(
                 TODAY.plusDays(23).toString(), "RACE", "Mezza di Verona",
                 "voglio stare sotto l'ora e trenta",
-                context("fra tre settimane ho la mezza di Verona, voglio stare sotto l'ora e trenta"));
+                "RUNNING", context("fra tre settimane ho la mezza di Verona, voglio stare sotto l'ora e trenta"));
 
         assertThat(proposed.get("summary").toString())
                 .contains("Mezza di Verona")
@@ -514,7 +538,7 @@ class CoachOperationsTest {
         Map<String, Object> proposed = operations.proposeAthleteEvent(
                 TODAY.plusDays(4).toString(), "RACE", "Mezza di Verona",
                 "Sera prima pasta in bianco, al mattino un Oki",
-                context("domenica ho la mezza di Verona"));
+                "RUNNING", context("domenica ho la mezza di Verona"));
 
         assertThat(proposed).containsEntry("status", "rejected")
                 .containsEntry("reason", "not_allowed");
