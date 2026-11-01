@@ -575,7 +575,9 @@ public class AdaptedWeekService {
         app.hybrx.dto.PlanConflict conflict = reconciled.key() == null ? null
                 : PlanReconciliation.conflict(reconciled.key(), reconciled.asks(), reconciled.without(),
                         reconciled.solutions(), messages, locale);
-        return new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(reconciled.steps()), conflict);
+        // I compromessi (M5, 01/11): «Restano due corse vicine», detto nell'anteprima e non solo in chat. Le stesse frasi.
+        List<String> compromises = week.plan().compromises().stream().map(WeekRearranger.Compromise::messageKey).toList();
+        return new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(reconciled.steps()), conflict, compromises);
     }
 
     private static AdaptedWeek.Item longer(PlannedSession row, PlanReconciliation.Extension extension) {

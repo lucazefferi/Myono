@@ -23,9 +23,17 @@ import app.hybrx.model.SportType;
  * @param changes     i cambiamenti, nell'ordine in cui la pagina li disegna
  * @param fingerprint i passi che la pagina mostra, in breve: la conferma ricalcola e applica solo se sono ancora quelli
  * @param conflict    «Il piano non torna», quando una seduta chiave salta (fase B2, seconda parte); null se no
+ * @param compromises le regole che anche la settimana migliore non rispetta, come chiavi della frase (M5, 01/11): dette sotto i
+ *                    perché, come in chat; vuoto quando le rispetta tutte
  */
 public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes,
-        String fingerprint, PlanConflict conflict) {
+        String fingerprint, PlanConflict conflict, List<String> compromises) {
+
+    /** Senza i compromessi: com'era fino al 01/11. */
+    public AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes, String fingerprint,
+            PlanConflict conflict) {
+        this(monday, plan, adapted, changes, fingerprint, conflict, List.of());
+    }
 
     /** Senza il riquadro: la settimana che il piano tiene intera. */
     public AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, List<Change> changes, String fingerprint) {
@@ -39,6 +47,7 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         plan = List.copyOf(plan);
         adapted = List.copyOf(adapted);
         changes = List.copyOf(changes);
+        compromises = compromises == null ? List.of() : List.copyOf(compromises);
     }
 
     /** Che cambiamento è. */

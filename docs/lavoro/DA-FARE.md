@@ -3362,7 +3362,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - ~~**M3 - La stanchezza delle zone anche per i giorni dopo**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (7)): i DOMS
   del check-up valgono il giorno e il giorno dopo, come costo nel riorganizzatore.
 - **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).
-- **M5 - I compromessi detti nell'anteprima** («Restano due corse vicine: non c'era un altro giorno»), non solo in chat.
+- ~~**M5 - I compromessi detti nell'anteprima**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (9)): sotto i perché, con
+  le frasi della chat.
 - **M6 - Lo sport obbligatorio quando si segna una gara**: oggi una gara senza sport vale come corsa.
 - **UI**: la carta del mattino e quella della settimana con lo stesso disegno; in home al più una carta che propone e una che
   chiede, sopra «In programma».

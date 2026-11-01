@@ -1721,8 +1721,7 @@ public class CoachOperations {
             text.append("\n\n").append(rules);
         }
         for (WeekRearranger.Compromise broken : proposal.plan().compromises()) {
-            text.append("\n").append(message(locale,
-                    "chat.action.summary.rearrangeCompromise." + broken.name().toLowerCase(Locale.ROOT)));
+            text.append("\n").append(message(locale, broken.messageKey()));
         }
         return text.toString();
     }

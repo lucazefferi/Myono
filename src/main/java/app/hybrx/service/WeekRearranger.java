@@ -459,7 +459,12 @@ public final class WeekRearranger {
     public enum Compromise {
         HARD_BACK_TO_BACK,
         RUN_AND_GYM_SAME_DAY,
-        SAME_DISCIPLINE_TWICE
+        SAME_DISCIPLINE_TWICE;
+
+        /** La frase che lo dice, la stessa in chat e nell'anteprima (M5, 01/11): una chiave sola, scritta qui. */
+        public String messageKey() {
+            return "chat.action.summary.rearrangeCompromise." + name().toLowerCase(java.util.Locale.ROOT);
+        }
     }
 
     /**

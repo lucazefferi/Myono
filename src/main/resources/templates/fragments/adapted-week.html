@@ -79,6 +79,10 @@
                 <span th:text="${c.why()}">From Saturday to Sunday.</span>
             </li>
         </ul>
+        <!--/* Quello che anche la settimana migliore non rispetta (M5, 01/11): con le frasi della chat, dove si diceva gia'. */-->
+        <ul class="adapt-compromises" th:unless="${#lists.isEmpty(adapted.compromises())}">
+            <li th:each="key : ${adapted.compromises()}" th:text="#{${key}}">A compromise remains: two hard days close together.</li>
+        </ul>
 </th:block>
 
 </body>

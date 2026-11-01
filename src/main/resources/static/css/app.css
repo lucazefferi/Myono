@@ -18010,6 +18010,9 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .adapt-card .adapt-whys { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .adapt-card .adapt-why { padding: 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.45; }
 .adapt-card .adapt-why strong { display: block; font-weight: 400; }
+/* I compromessi (M5, 01/11): sotto i perché, una riga ciascuno, con il filo dei perché nell'ambra degli avvisi. */
+.adapt-card .adapt-compromises { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.adapt-card .adapt-compromises li { padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--line)); border-radius: 12px; font-size: 14px; line-height: 1.45; }
 .adapt-card .adapt-actions { display: grid; gap: 8px; margin-top: 16px; }
 .adapt-card .adapt-actions .btn { width: 100%; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */

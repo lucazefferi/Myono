@@ -426,6 +426,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (6) — Gli screenshot completano un allenamento di un dispositivo; la percentuale della lettura; il giorno della seduta la ricalibra l'app
 - 2026-11-01 (7) — La zona stanca vale anche il giorno dopo, nel riorganizzatore (M3)
 - 2026-11-01 (8) — Uno spostamento a mano dice quale regola della settimana rompe, e la seduta resta dove l'atleta l'ha messa (M2)
+- 2026-11-01 (9) — I compromessi della settimana proposta si dicono nell'anteprima, non solo in chat (M5)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39817,3 +39818,19 @@ script, con le regole scritte due volte); e non propone dove metterla - per quel
 Provato: `AHandMoveSaysWhatItBreaksTest` (la gara: il suo giorno, la vigilia, il giorno dopo; due duri di fila, due uguali per
 chi ha scelto «Mai», una zona stanca; rossa con il controllo spento), `TheMoveWarningIsSaidTest` (una riga per regola rotta sotto
 la conferma, e niente quando non ne rompe).
+
+## 2026-11-01 (9) — I compromessi della settimana proposta si dicono nell'anteprima, non solo in chat (M5)
+
+**Prima** quando anche la settimana migliore lasciava due giorni duri vicini, o corsa e palestra nello stesso giorno, lo diceva
+solo la chat («Resta un compromesso: …»). L'anteprima di «Riorganizza» e quella sotto gli orari mostravano la settimana con le
+frecce e i perché, e niente del compromesso: chi applicava da lì lo scopriva guardando i giorni.
+
+**Ora** `AdaptedWeek` porta i compromessi come chiavi della frase, e `fragments/adapted-week :: rows` li scrive sotto i perché,
+una riga ciascuno con il filo nell'ambra degli avvisi (`.adapt-compromises`). La frase è la stessa della chat: la chiave la dà
+`WeekRearranger.Compromise.messageKey()`, una volta sola per le due strade.
+
+**Non fatto**: le proposte in chat ridisegnate dai passi salvati (`ofSteps`) non li ripetono sotto le frecce, perché la chat li
+ha già scritti nel testo della proposta, sopra.
+
+Provato: `TheReplanSheetRendersTest.theCompromiseIsSaid` (la frase sotto i perché, niente elenco senza compromessi, e ogni
+compromesso ha la sua frase in italiano; rossa senza il template).

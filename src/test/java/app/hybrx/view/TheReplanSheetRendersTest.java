@@ -98,6 +98,35 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("un compromesso che la settimana migliore non evita: detto sotto i perché, con la frase della chat")
+    void theCompromiseIsSaid() {
+        // M5, 01/11: «Resta un compromesso» lo diceva solo la chat; l'anteprima mostrava la settimana senza dirlo.
+        AdaptedWeek moved = longRunToSunday();
+        AdaptedWeek week = new AdaptedWeek(MONDAY, moved.plan(), moved.adapted(), moved.changes(), "abc123", null,
+                List.of("chat.action.summary.rearrangeCompromise.hard_back_to_back"));
+        String sheet = sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(week, true)));
+
+        assertThat(sheet).contains("class=\"adapt-compromises\"")
+                .contains("Resta un compromesso: due giorni duri vicini, perché non c&#39;era un altro posto.");
+        assertThat(sheet.indexOf("adapt-compromises")).as("sotto i perché").isGreaterThan(sheet.indexOf("adapt-whys"));
+        assertThat(sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true))))
+                .as("nessun compromesso, nessun elenco").doesNotContain("adapt-compromises");
+
+        for (app.hybrx.service.WeekRearranger.Compromise each : app.hybrx.service.WeekRearranger.Compromise.values()) {
+            AdaptedWeek one = new AdaptedWeek(MONDAY, moved.plan(), moved.adapted(), moved.changes(), "abc123", null,
+                    List.of(each.messageKey()));
+            assertThat(sheet(Map.of("replanText", "x", "replanRequest",
+                    new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                    "replanPreview", new AdaptedWeekService.Preview(one, true))))
+                    .as(each + " ha la sua frase").contains("Resta un compromesso").doesNotContain("??");
+        }
+    }
+
+    @Test
     @DisplayName("una gara segnata domenica: la bandiera nelle due file, e sotto «gara», non «riposo»")
     void theRaceShows() {
         AdaptedWeek moved = longRunToSunday();
