@@ -429,6 +429,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (9) — I compromessi della settimana proposta si dicono nell'anteprima, non solo in chat (M5)
 - 2026-11-01 (10) — Una gara dice il suo sport: il foglio, la correzione e la chat non la segnano senza (M6)
 - 2026-11-01 (11) — Sotto gli orari «Applica» e «Lascia com'è», come in ogni proposta che cambia la settimana (F5b)
+- 2026-11-01 (12) — «Nuovo piano» non chiede più i giorni in cui non ti alleni: li dicono gli orari (F2b, primo rilascio)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39877,3 +39878,26 @@ spostare.
 una proposta.
 
 Provato: `TheLifestylePageRendersTest` (i due verbi sotto la carta, e niente «Va bene così»; rossa con il template di prima).
+
+## 2026-11-01 (12) — «Nuovo piano» non chiede più i giorni in cui non ti alleni: li dicono gli orari (F2b, primo rilascio)
+
+Luca, 31/10: *«il piano crei lo scheletro a lungo termine e ogni settimana l'utente in base ai suoi impegni e disponibilità
+(che non può sapere con settimane di anticipo) faccia smistare gli allenamenti»*. Da F2 (2026-10-31 (4)) le sedute di un piano
+partono dai riposi della settimana degli orari, e i giorni «no» detti alla nascita del piano erano il ripiego per chi gli orari
+non li ha: **il modulo chiedeva una cosa che conta solo per pochi**, e che non si sa con settimane di anticipo.
+
+**Ora** «Nuovo piano» non ha più la fila «I giorni in cui non puoi allenarti»: sotto i giorni a settimana una frase dice che
+le sedute partono dai giorni liberi di «Stile di vita e orari». L'handler perde il parametro `off` nello stesso commit (la regola
+del campo che il modulo non manda), la bozza perde i suoi giorni, e con loro `ProgrammeController.daysOff`, la pagina i giorni
+della settimana e la frase `programme.days.heading`. La prova che i giorni seguono la lingua della richiesta si sposta sul piano a
+calendario, l'ultima pagina con le pastiglie dei giorni (`TheWeekdaysSpeakTheAthletesLanguageTest`).
+
+**Non fatto, di proposito**: la colonna `macro_cycles.unavailable_days` resta, e i piani nati prima tengono i loro giorni «no»
+(valgono ancora, 2026-10-31 (7)). Si toglie nel rilascio dopo, con quello che la legge (`PlanBookService.Request.daysOff`,
+`ProgrammeService.setUnavailable` e `readDays`, il ripiego di `restForThePlan`): la regola del `DROP` vuole prima un rilascio
+che smette di leggerla. Chi non ha mai scritto gli orari ha un piano senza giorni di riposo detti: le sedute le distribuisce
+il generatore nella settimana intera (`restForThePlan` senza orari dà i giorni del piano, ora vuoti), e il rituale della
+settimana le sistema.
+
+Provato: `ThePlansPagesRenderTest` (niente campo `off` né la sua domanda, la frase nuova), `AFormSendsWhatItsHandlerReadsTest`
+(il modulo non manda `off`), `TheWeekdaysSpeakTheAthletesLanguageTest` (rossa con la lingua del server).

@@ -2090,6 +2090,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.332] (2026-11-01)** **«Nuovo piano» non chiede più i giorni in cui non ti alleni**: li dice la settimana di «Stile di
+> vita e orari», scritta settimana per settimana, e le sedute del piano partono dai suoi giorni liberi (sotto la domanda dei
+> giorni a settimana lo dice la frase d'aiuto). I piani nati prima tengono i loro giorni «no» ([v4.321]); la colonna se ne va
+> in un rilascio dopo (`docs/DECISIONI.md`, 2026-11-01 (12)).
 > **[v4.331] (2026-11-01)** **Sotto gli orari, «Applica» e «Lascia com'è»**, come in ogni altra proposta che cambia la
 > settimana (il mattino, «Riorganizza», la chat): erano «Va bene così» e «Tieni il piano com'era». Quello che fanno non cambia
 > (`docs/DECISIONI.md`, 2026-11-01 (11)).
@@ -2133,7 +2137,8 @@ informativo senza vendor lock-in.
 > disciplina», e i giorni di ognuna con le pastiglie); il piano le incastra con le regole di carico (mai ripetute o lungo dopo gambe pesanti, mai
 > nuoto intenso dopo la palestra pesante, niente due sedute dure di fila) e dice perché, dove una regola ha deciso il giorno
 > (`macro_cycles.discipline_mix`, V189; `docs/DECISIONI.md`, 2026-10-31 (8)).
-> **[v4.321] (2026-10-31)** **I giorni «no» di un piano valgono sempre**, anche con gli orari (i loro riposi si aggiungono),
+> **[v4.321] (2026-10-31)** **I giorni «no» di un piano valgono sempre**, anche con gli orari (i loro riposi si aggiungono)
+> *(dal [v4.332] un piano nuovo non li chiede più: valgono per quelli nati prima)*,
 > e **le sedute stanno al centro della settimana con un giorno di riposo fra loro** dove ci sta: tre sedute martedì, giovedì e
 > sabato, o lunedì, mercoledì e venerdì senza il fine settimana (`docs/DECISIONI.md`, 2026-10-31 (7)).
 > **[v4.320] (2026-10-31)** **Le schede della creazione guidata in calendario sono un piano di schede**: compare in «Piani di
@@ -2148,7 +2153,8 @@ informativo senza vendor lock-in.
 > «Riorganizza» (`docs/DECISIONI.md`, 2026-10-31 (5)).
 > **[v4.318] (2026-10-31)** **Lo scheletro del piano parte dalla settimana tipo degli orari**: le sedute di un piano nuovo, o
 > riscritto, stanno sui giorni liberi dell'ultima settimana scritta negli orari, non più sui giorni «no» detti alla nascita del
-> piano (`unavailable_days`), che restano il ripiego senza orari o con meno giorni liberi delle sedute. Lo stesso nella pagina
+> piano (`unavailable_days`), che restano il ripiego senza orari o con meno giorni liberi delle sedute *(dal [v4.332] solo per i
+> piani nati prima: il modulo non li chiede più)*. Lo stesso nella pagina
 > del programma. Il passo 2 di «Sistema la settimana» senza niente da spostare dice «Con i tuoi orari la settimana va già
 > bene» (`docs/DECISIONI.md`, 2026-10-31 (4)).
 > **[v4.317] (2026-10-31)** **«Sistema la settimana»**: il piano è lo scheletro, e ogni settimana si smista sulla

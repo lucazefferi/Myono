@@ -3344,8 +3344,10 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   Da qui l'ordine nuovo: **F4 prima**, F2 ridotto.
 - ~~**F2 - Lo scheletro su giorni di partenza ragionevoli**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (4)): le
   sedute di un piano partono dai riposi dell'ultima settimana scritta negli orari, con i giorni del piano come ripiego.
-- **F2b - Togliere `unavailable_days`**, in un rilascio dopo (la regola del `DROP`): prima il modulo del piano smette di
-  chiedere i giorni «no», poi la colonna. *Se non si fa:* il modulo chiede una cosa che conta solo per chi non ha gli orari.
+- **F2b - Togliere `unavailable_days`**: *il primo rilascio è fatto il 01/11* (`docs/DECISIONI.md` 2026-11-01 (12)): il modulo
+  del piano non chiede più i giorni «no». **Resta il secondo**, dopo che il primo è in produzione: la colonna, con quello che la
+  legge (`PlanBookService.Request.daysOff`, `ProgrammeService.setUnavailable` e `readDays`, il ripiego di `restForThePlan`). *Se
+  non si fa:* i piani nati prima tengono i loro giorni «no», e il codice porta un ripiego che nessun piano nuovo usa.
 - ~~**F3 - «Organizza»**~~ *Fatta il 30/10* (vedi sopra, `docs/DECISIONI.md` 2026-10-30 (13)): resta M4, le regole scelte
   lì che diventano abitudini del riorganizzatore.
 - ~~**F4 - La settimana in un foglio solo.**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (3): «Sistema la settimana», la carta in home, gli orari con «Qualcosa da dire?», il passo 2 con le frecce di «Riorganizza» e un sì solo). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari

@@ -133,7 +133,7 @@ class ThePlansPagesRenderTest {
     void theNewPlanFormRenders() {
         String html = render("training/plan-new", model -> {
             model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
-                    "settimane", "8", null, null, null, null, null, null, (short) 5, List.of(), null, null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 5, null, null,
                     null, null));
             model.setVariable("purposes", PlanPurpose.values());
             model.setVariable("disciplines", SportType.declarable());
@@ -175,7 +175,9 @@ class ThePlansPagesRenderTest {
                 .contains("indipendente dal nome della gara")
                 .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
                 .contains("data-plan-sport-part").contains("plan-week-part")
-                .contains("in questi giorni")
+                .contains("partono dai giorni liberi della tua settimana")
+                .as("i giorni in cui non si allena li dicono gli orari, dal 01/11 (F2b)")
+                .doesNotContain("name=\"off\"").doesNotContain("I giorni in cui non puoi allenarti")
                 .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
                 .contains("data-plan-running")
                 .contains("name=\"gara\" value=\"" + RACE + "\"")
@@ -202,7 +204,7 @@ class ThePlansPagesRenderTest {
         String html = render("training/plan-new", model -> {
             model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
                     "settimane", "8", null, null, "nuova", "Mezza di Firenze", "16/11/2026", "HALF_MARATHON",
-                    (short) 5, List.of(), null, null, null, null));
+                    (short) 5, null, null, null, null));
             model.setVariable("conflict", marathon());
             model.setVariable("purposes", PlanPurpose.values());
             model.setVariable("disciplines", SportType.declarable());

@@ -124,9 +124,6 @@ public class PlanBookController {
         model.addAttribute("disciplines", SportType.declarable());
         model.addAttribute("goals", RaceGoal.values());
         model.addAttribute("generatorOn", programme.isAvailable());
-        // La lingua della richiesta, non quella del server: con Locale.getDefault() i giorni uscivano «MON, TUE»
-        // su una pagina in italiano (verifica del 03/10).
-        model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("weekAlreadyPlanned", !planned.thisWeek(user.id()).isEmpty());
         model.addAttribute("mostWeeks", PlanBookService.MOST_WEEKS);
         // Le gare e i test davanti, per «Quale gara»: le piu' vicine, quante ne offre il foglio.
@@ -159,7 +156,6 @@ public class PlanBookController {
             @RequestParam(required = false) String giornoGara,
             @RequestParam(required = false) String goal,
             @RequestParam(required = false) Short daysPerWeek,
-            @RequestParam(required = false) List<String> off,
             @RequestParam(required = false) String baselineKm,
             @RequestParam(required = false) String paceMin,
             @RequestParam(required = false) String paceSec,
@@ -189,9 +185,7 @@ public class PlanBookController {
                 TextLimits.clip(sport, TextLimits.TRAINING_PLAN_SPORT), shortField(durata),
                 shortField(settimane), shortField(fine), shortField(evento), shortField(gara),
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
-                shortField(goal), daysPerWeek,
-                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
-                shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
+                shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
                 Map.copyOf(times));
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
@@ -233,7 +227,7 @@ public class PlanBookController {
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
-                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), ProgrammeController.daysOff(off),
+                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.of(),
                 PlanBookService.Choice.from(conflitto), chosenMix));
 
         if (outcome.asks()) {
@@ -462,15 +456,15 @@ public class PlanBookController {
      */
     public record PlanDraft(String purpose, String title, String discipline, String sport,
             String mode, String weeks, String until, String event, String race, String raceName,
-            String raceOn, String goal, Short daysPerWeek, List<String> off, String baselineKm, String paceMin,
+            String raceOn, String goal, Short daysPerWeek, String baselineKm, String paceMin,
             String paceSec, String start, List<String> others, Map<String, String> times) implements Serializable {
 
         /** Senza le altre discipline: com'era il modulo fino al 31/10. */
         public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
                 String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
-                List<String> off, String baselineKm, String paceMin, String paceSec, String start) {
+                String baselineKm, String paceMin, String paceSec, String start) {
             this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
-                    off, baselineKm, paceMin, paceSec, start, List.of(), Map.of());
+                    baselineKm, paceMin, paceSec, start, List.of(), Map.of());
         }
 
         /**
@@ -501,15 +495,11 @@ public class PlanBookController {
                 case OTHER -> null;
             };
             return new PlanDraft(purpose, null, null, null, "settimane", "8", null, null, null, null,
-                    null, null, (short) 5, List.of(), null, null, null, null);
+                    null, null, (short) 5, null, null, null, null);
         }
 
         public boolean is(String wanted) {
             return wanted.equals(purpose);
-        }
-
-        public boolean isOff(String day) {
-            return off.contains(day);
         }
 
         public boolean byDate() {

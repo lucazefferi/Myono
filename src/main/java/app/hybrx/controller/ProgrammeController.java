@@ -257,32 +257,6 @@ public class ProgrammeController {
         return "redirect:/programma";
     }
 
-    /** I giorni spuntati, quelli che si riconoscono. Li legge anche «Nuovo piano» ({@code PlanBookController}). */
-    static Set<DayOfWeek> daysOff(List<String> off) {
-        return off == null ? Set.of()
-                : off.stream().map(ProgrammeController::weekday).filter(day -> day != null)
-                        .collect(Collectors.toUnmodifiableSet());
-    }
-
-    /**
-     * Un giorno della settimana, da una casella spuntata.
-     *
-     * <p>Nullo invece di un'eccezione quando non si riconosce: il valore arriva da un modulo, e la
-     * regola di questa applicazione per i valori che arrivano da un modulo è che uno inatteso si
-     * ignora - mai salvato e mai rimandato indietro. Una casella manomessa non può far fallire il
-     * salvataggio delle altre sei.
-     */
-    private static DayOfWeek weekday(String name) {
-        if (name == null || name.isBlank()) {
-            return null;
-        }
-        try {
-            return DayOfWeek.valueOf(name.trim().toUpperCase(java.util.Locale.ROOT));
-        } catch (IllegalArgumentException notADay) {
-            return null;
-        }
-    }
-
     /**
      * I chilometri, da quello che l'atleta ha battuto.
      *
