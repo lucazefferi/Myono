@@ -8006,34 +8006,117 @@ document.addEventListener('toggle', function (event) {
     form.querySelectorAll('[data-plan-other-sport]').forEach(function (parte) {
       parte.hidden = disciplina !== 'ALTRO';
     });
-    // «Più discipline insieme» (31/10): la parte con le discipline, e senza la domanda delle sedute a settimana, che e'
-    // la somma delle volte. Le righe delle volte solo per le discipline spuntate, spente le altre.
-    form.querySelectorAll('[data-plan-mix]').forEach(function (parte) {
-      parte.hidden = disciplina !== 'MIX';
-      parte.querySelectorAll('[data-mix-row]').forEach(function (riga) {
-        var spunta = parte.querySelector('[data-mix-sport][value="' + riga.getAttribute('data-mix-row') + '"]');
-        var acceso = spunta !== null && spunta.checked;
-        riga.classList.toggle('is-off', !acceso);
-        riga.querySelectorAll('input, button').forEach(function (campo) { campo.disabled = !acceso; });
-      });
-    });
-    form.querySelectorAll('[data-plan-unless-mix]').forEach(function (parte) {
-      parte.hidden = disciplina === 'MIX';
-    });
+    var tutte = piuDiscipline(form, scelto !== '' && !garaContata ? disciplina : '');
     form.querySelectorAll('[data-plan-running]').forEach(function (parte) {
-      parte.hidden = !(garaContata || (scelto !== '' && CORRONO.indexOf(disciplina) >= 0));
+      // Il passo anche quando a correre e' un'altra disciplina del piano.
+      var corre = [disciplina].concat(tutte).some(function (una) { return CORRONO.indexOf(una) >= 0; });
+      parte.hidden = !(garaContata || (scelto !== '' && corre));
     });
     form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
-      campo.disabled = campo.closest('[hidden]') !== null || campo.closest('.is-off') !== null;
+      campo.disabled = campo.closest('[hidden]') !== null;
     });
+  }
+
+  /*
+   * Più discipline (01/11, Luca: «per quale sport deve esserci un più», e i giorni di ognuna con le pastiglie): la parte
+   * dei menu delle altre si vede quando la prima disciplina si mescola, cioè quando è fra le voci dello stampo
+   * (DisciplineMix.MIXABLE, scritte dal server: qui nessun elenco). Ogni menu perde le discipline scelte negli altri -
+   * tolte e tenute da parte, non nascoste: Safari su iPhone mostra un <option> nascosto -, il «+» se ne va quando non ne
+   * resta nessuna, e con due discipline o più al posto di «Quanti allenamenti a settimana?» ci sono le loro file di
+   * giorni, nell'ordine in cui sono scelte, con il totale. Dice le discipline del piano, quando sono più d'una.
+   */
+  function piuDiscipline(form, prima) {
+    var parte = form.querySelector('[data-plan-mix]');
+    var stampo = form.querySelector('template[data-mix-stencil]');
+    if (!parte || !stampo) return [];
+    var mescola = Array.prototype.map.call(stampo.content.querySelectorAll('option'), function (voce) {
+      return voce.value;
+    }).filter(function (valore) { return valore !== ''; });
+    var si = mescola.indexOf(prima) >= 0;
+    parte.hidden = !si;
+    var menu = Array.prototype.slice.call(parte.querySelectorAll('[data-mix-other] select'));
+    var altre = [];
+    menu.forEach(function (uno) {
+      if (uno.value === prima || altre.indexOf(uno.value) >= 0) uno.value = '';
+      if (si && uno.value !== '') altre.push(uno.value);
+    });
+    var tutte = altre.length ? [prima].concat(altre) : [];
+    // Prese anche con un menu solo ancora su «Scegli»: quello appena aggiunto non offre la prima disciplina.
+    var prese = si ? [prima].concat(altre) : [];
+    var principale = form.querySelector('[data-plan-sport]');
+    [principale].concat(menu).forEach(function (uno) {
+      if (!uno) return;
+      var suo = uno.value;
+      lasciaLeLibere(uno, prese.filter(function (presa) { return presa !== suo; }));
+    });
+    var aggiungi = parte.querySelector('[data-mix-add]');
+    if (aggiungi) {
+      aggiungi.hidden = mescola.filter(function (una) { return una !== prima && altre.indexOf(una) < 0; }).length === 0;
+    }
+    var misto = tutte.length > 1;
+    form.querySelectorAll('[data-plan-unless-mix]').forEach(function (domanda) { domanda.hidden = misto; });
+    var giorni = form.querySelector('[data-mix-days]');
+    if (!giorni) return tutte;
+    var totale = giorni.querySelector('[data-mix-total]');
+    giorni.querySelectorAll('[data-mix-row]').forEach(function (riga) {
+      riga.hidden = tutte.indexOf(riga.getAttribute('data-mix-row')) < 0;
+    });
+    var somma = 0;
+    tutte.forEach(function (sport) {
+      var riga = giorni.querySelector('[data-mix-row="' + sport + '"]');
+      if (!riga) return;
+      giorni.insertBefore(riga, totale);
+      var acceso = riga.querySelector('input:checked');
+      somma += acceso ? parseInt(acceso.value, 10) || 0 : 0;
+    });
+    if (!totale) return tutte;
+    totale.hidden = !misto;
+    var troppi = somma > (parseInt(totale.getAttribute('data-mix-most'), 10) || 7);
+    totale.classList.toggle('is-too-many', troppi);
+    totale.textContent = (totale.getAttribute(troppi ? 'data-mix-too-many' : 'data-mix-total-text') || '')
+      .replace('%N%', String(somma));
+    return tutte;
+  }
+
+  /* Le voci di un menu meno quelle prese altrove, nell'ordine di sempre; la scelta resta se c'è ancora. */
+  function lasciaLeLibere(menu, prese) {
+    if (!menu.hybrxVoci) menu.hybrxVoci = Array.prototype.slice.call(menu.options);
+    var scelta = menu.value;
+    menu.hybrxVoci.forEach(function (voce) { if (voce.parentNode) voce.parentNode.removeChild(voce); });
+    menu.hybrxVoci.forEach(function (voce) {
+      if (voce.value === '' || prese.indexOf(voce.value) < 0) menu.appendChild(voce);
+    });
+    menu.value = prese.indexOf(scelta) < 0 ? scelta : '';
   }
 
   function prepara() {
     document.querySelectorAll('form.plan-form').forEach(function (form) {
       if (form.dataset.planReady) return;
       form.dataset.planReady = '1';
+      // Il menu vuoto è per chi non ha lo script, che non ha il «+»: qui si toglie, e il «+» ne aggiunge uno.
+      form.querySelectorAll('[data-mix-other]').forEach(function (riga) {
+        var menu = riga.querySelector('select');
+        if (menu && menu.value === '') riga.remove();
+      });
       form.addEventListener('change', function (event) {
-        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport]')) {
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input')) {
+          aggiorna(form);
+        }
+      });
+      form.addEventListener('click', function (event) {
+        var aggiungi = event.target.closest && event.target.closest('[data-mix-add]');
+        var togli = event.target.closest && event.target.closest('[data-mix-remove]');
+        if (aggiungi) {
+          var stampo = form.querySelector('template[data-mix-stencil]');
+          if (!stampo) return;
+          var nuovo = stampo.content.firstElementChild.cloneNode(true);
+          aggiungi.parentNode.insertBefore(nuovo, aggiungi);
+          aggiorna(form);
+          var menu = nuovo.querySelector('select');
+          if (menu) menu.focus();
+        } else if (togli) {
+          var riga = togli.closest('[data-mix-other]');
+          if (riga) riga.remove();
           aggiorna(form);
         }
       });

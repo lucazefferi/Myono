@@ -146,11 +146,18 @@ class ThePlansPagesRenderTest {
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
-        assertThat(html).as("«Più discipline insieme» (31/10): la voce del menu, le discipline, le volte con − e +")
-                .contains("<option value=\"MIX\">Più discipline insieme</option>")
-                .contains("name=\"mix\" value=\"SWIMMING\"").contains("name=\"volte_STRENGTH\"")
-                .contains("data-goal-step=\"1\"").contains("data-plan-unless-mix")
-                .doesNotContain("name=\"mix\" value=\"CYCLING\"");
+        assertThat(html).as("più discipline (01/11): un menu per le altre e il «+», niente voce «MIX» nel menu dello sport")
+                .doesNotContain("value=\"MIX\"")
+                .containsPattern("<select name=\"altra\" data-mix-sport aria-label=\"Altra disciplina\">")
+                .contains("<option value=\"SWIMMING\">Nuoto</option>").contains("data-mix-add")
+                .contains(">Aggiungi un&#39;altra disciplina<").contains("data-mix-stencil")
+                .contains("data-plan-unless-mix");
+        String days = html.substring(html.indexOf("data-mix-days"));
+        assertThat(days).as("i giorni di ogni disciplina con le pastiglie, da uno a cinque, e non con − e +")
+                .contains("Palestra, quanti giorni a settimana?").contains("Corsa, quanti giorni a settimana?")
+                .contains("name=\"volte_STRENGTH\" value=\"5\"").doesNotContain("name=\"volte_STRENGTH\" value=\"6\"")
+                .contains("data-mix-total-text=\"Totale: %N% giorni a settimana.").contains("data-mix-most=\"7\"")
+                .doesNotContain("data-goal-step").doesNotContain("volte_CYCLING");
         assertThat(html)
                 .contains("action=\"/piani\"")
                 .as("lo scopo e' un menu a tendina con quattro voci, una sola scelta (Luca, 03/10)")

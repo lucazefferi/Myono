@@ -3479,7 +3479,7 @@ Cosa vuol dire farlo bene:
 Da decidere con Luca: quali gesti restano solo a mano (eliminare l'account, i consensi, i pagamenti). **Se non si fa:** il
 coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta gli ha chiesto.
 
-## 55. ~~I piani multidisciplinari: le discipline, quante volte, e il piano che le incastra~~ — *fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (8) e (10): la palestra pesante divisa e i pesi dalla letteratura)
+## 55. ~~I piani multidisciplinari: le discipline, quante volte, e il piano che le incastra~~ — *fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (8) e (10): la palestra pesante divisa e i pesi dalla letteratura; il 01/11 il modulo con il «+» e le pastiglie, 2026-11-01 (2))
 
 Luca, il 31/10: *«Deve essere possibile creare piani multidisciplinari (utente sceglie le discipline e quanti giorni
 settimana in media, il piano deve incastrare tutti con logica, mai ripetute dopo squat pesanti, mai nuoto intenso dopo
@@ -3614,7 +3614,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | **§53** | La scheda in esecuzione: la percentuale fatta, e il recupero più grande | la percentuale nella testata della seduta, e il recupero più grande in vista | — | in lista (27/10) |
 | **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
-| **§55** | I piani multidisciplinari | fatta: il modulo, l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
+| **§55** | I piani multidisciplinari | fatta: il modulo (dal 01/11 il «+» sotto «Quale sport» e i giorni con le pastiglie, DECISIONI 2026-11-01 (2)), l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
 | **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |
 | **§58** | I riquadri della home leggono la scheda del giorno | lo stesso blocco della chat (`ScheduledSessions`) nel prompt dei riquadri, con il suo peso e la chiave della cache | — | in lista (31/10) |

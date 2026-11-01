@@ -420,6 +420,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (8) — I piani di più discipline: le volte di ognuna, e l'incastro con le regole di carico
 - 2026-10-31 (9) — L'ingresso rifatto: sette passi, il livello di ogni disciplina, la settimana tipo, il telefono, il piano e le schede in fondo
 - 2026-10-31 (10) — Il coach legge ogni scheda: i distretti, le note, l'andamento; la palestra pesante divisa; il carico con «Applica»
+- 2026-11-01 (2) — Più discipline in «Nuovo piano»: un «+» sotto «Quale sport», e i giorni di ognuna con le pastiglie
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39446,7 +39447,7 @@ Prima un piano aveva una disciplina, e due piani si evitavano solo per giorno oc
 giorno dopo lo squat.
 
 Ora:
-- **Il modulo**: nel menu dello sport «Più discipline insieme»; sotto, le discipline (corsa, nuoto, camminata, trekking,
+- **Il modulo** (rifatto il 01/11: 2026-11-01 (2)): nel menu dello sport «Più discipline insieme»; sotto, le discipline (corsa, nuoto, camminata, trekking,
   palestra, Hyrox, CrossFit) e quante volte a settimana ciascuna, con il − e il + del peso target. Al più cinque volte per
   disciplina e sette sedute in tutto, una al giorno; il server rifiuta con la frase (`DisciplineMix.fromForm`). La domanda
   delle sedute a settimana non si vede: è la somma.
@@ -39598,3 +39599,42 @@ sport (`planned.error.planSport`), quindi niente di sbagliato si salvava: si pot
 disciplina cambia. Visto nel browser: la seduta di palestra con le cinque schede di palestra, la stessa passata a corsa con
 la sola scheda di corsa; con il codice di prima, nella tendina restavano anche la corsa e Hyrox. `AnOptionIsTakenOutNotHiddenTest`
 tiene fuori da ogni script la forma che lo rompe, ed è rossa con il codice di prima.
+
+## 2026-11-01 (2) — Più discipline in «Nuovo piano»: un «+» sotto «Quale sport», e i giorni di ognuna con le pastiglie
+
+Luca, con le catture di «Nuovo piano»: *«Nella sezione per creare i piani di allenamento non è ancora possibile selezionare
+un piano multidisciplinare. Sopra, per quale sport deve esserci un più, oppure sotto un campo vuoto con scritto altre
+discipline con un più [...] E nella sezione quanti giorni a settimana devo selezionare per ogni disciplina quanti giorni alla
+settimana voglio fare»*. Al primo mock, con il − e il + del 31/10: *«Per ogni disciplina scelta nel piano di allenamento si
+riapplica quel form lì con i giorni della settimana selezionabili. Palestra, quanti giorni a settimana? Corsa, quanti giorni
+a settimana? È più intuitivo che il numero più più meno meno che fa schifo.»* Al secondo, *«Fai nuovo piano con più
+discipline»*.
+
+**Prima** (2026-10-31 (8)) il piano di più discipline era una voce in fondo al menu dello sport, «Più discipline insieme»,
+che apriva sette caselle da spuntare e un − e + per disciplina: chi sceglieva «Palestra» non vedeva nessun modo di
+aggiungere la corsa.
+
+**Ora**:
+- **«Quale sport» è la prima disciplina**, e sotto **«Aggiungi un'altra disciplina»** apre un menu con la X accanto, uno per
+  ogni disciplina in più. Si vede quando la prima si mescola (`DisciplineMix.MIXABLE`: corsa, nuoto, camminata, trekking,
+  palestra, Hyrox, CrossFit); ogni menu perde le discipline già scelte negli altri (tolte, non nascoste: 2026-11-01 (1)), e
+  il «+» se ne va quando non ne resta nessuna.
+- **I giorni**: con due discipline o più, al posto di «Quanti allenamenti a settimana?» una fila di pastiglie per
+  disciplina, «Palestra, quanti giorni a settimana?», da 1 a 5, nell'ordine in cui sono scelte, e sotto il totale («Totale:
+  5 giorni a settimana»), rosso sopra i sette. Il server rifiuta lo stesso con la frase.
+- **Il server**: la prima disciplina da `disciplina`, le altre da `altra` (un menu lasciato su «Scegli» non conta), i giorni
+  da `volte_<DISCIPLINA>`. Il resto non cambia: `DisciplineMix.fromForm`, la somma come sedute a settimana, `MixedWeeks`.
+- **Il passo sul chilometro** si chiede anche quando a correre è una disciplina aggiunta, non solo la prima.
+
+**Senza script** c'è un menu vuoto per una seconda disciplina, e le file di giorni di tutte; il «+» e le X non si vedono, e il
+server legge solo i giorni delle discipline scelte.
+
+**Diverso dal mock**: le pastiglie vanno da 1 a 5 e non da 2 a 7, perché una disciplina sta da una a cinque volte a settimana
+(`DisciplineMix.MOST_PER_DISCIPLINE`); la fila di sempre, da 2 a 7, resta con una disciplina sola. Una fila nuova parte da 2.
+
+**Non fatto**: maratona, mezza e Hyrox come gara restano di una disciplina (hanno il loro generatore); un modulo aperto prima
+del rilascio con «Più discipline insieme» scelto viene rifiutato con la frase, e si rifà.
+
+Visto in Chromium a 360: palestra 3 e corsa 2 salvano «STRENGTH:3,RUNNING:2» e cinque sedute a settimana, 5 e 3 dicono «8
+giorni sono troppi» in rosso, e senza script nuoto 2 e corsa 3 salvano il loro mix. `AMixedPlanIsReadFromTheFormTest` e
+`ThePlansPagesRenderTest` sono rosse con il codice di prima.

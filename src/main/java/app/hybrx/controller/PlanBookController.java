@@ -59,9 +59,6 @@ public class PlanBookController {
     private final ProgrammeService programme;
     private final AthleteEventService events;
     private final PlannedSessionService planned;
-    /** Il valore del menu dello sport che apre «Più discipline insieme». */
-    static final String MIX = "MIX";
-
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final app.hybrx.util.RateLimiter rateLimiter;
@@ -168,13 +165,17 @@ public class PlanBookController {
             @RequestParam(required = false) String paceSec,
             @RequestParam(required = false) String start,
             @RequestParam(required = false) String conflitto,
-            @RequestParam(required = false) List<String> mix,
+            @RequestParam(required = false) List<String> altra,
             @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
-        // Le discipline di un piano di più discipline (31/10) e le volte di ognuna, «volte_RUNNING»: al più sette.
-        List<String> mixed = mix == null ? List.of() : mix.stream().limit(DisciplineMix.MIXABLE.size())
-                .map(PlanBookController::shortField).toList();
+        // Le altre discipline del piano (01/11, Luca: «per quale sport deve esserci un più»): un menu per ognuna sotto
+        // «Quale sport», e per ognuna i giorni a settimana, «volte_RUNNING». Un menu lasciato su «Scegli» non conta.
+        List<String> others = altra == null ? List.of() : altra.stream().filter(one -> one != null && !one.isBlank())
+                .limit(DisciplineMix.MIXABLE.size()).map(PlanBookController::shortField).toList();
+        List<String> mixed = others.isEmpty() ? List.of()
+                : java.util.stream.Stream.concat(java.util.stream.Stream.of(shortField(disciplina)), others.stream())
+                        .toList();
         Map<String, String> times = new java.util.HashMap<>();
         for (String chosen : mixed) {
             String written = chosen == null ? null : shortField(all.get("volte_" + chosen));
@@ -190,7 +191,7 @@ public class PlanBookController {
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
                 shortField(goal), daysPerWeek,
                 off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
-                shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), mixed,
+                shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
                 Map.copyOf(times));
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
@@ -213,12 +214,13 @@ public class PlanBookController {
         }
 
         RaceGoal raceGoal = forARace ? RaceGoal.fromId(goal).orElse(null) : null;
-        // «Più discipline insieme» (31/10): le discipline spuntate con le loro volte. Non per maratona, mezza e Hyrox, che
-        // la disciplina ce l'hanno: lì la parte non si vede, e senza script il server la ignora.
+        // Più discipline (dal 31/10; dal 01/11 la prima è quella di «Quale sport» e le altre dai menu sotto): con le loro
+        // volte, e la somma come sedute a settimana. Non per maratona, mezza e Hyrox, che la disciplina ce l'hanno: lì la
+        // parte non si vede, e senza script il server la ignora.
         DisciplineMix chosenMix = DisciplineMix.NONE;
         SportType discipline = AthleteEventController.discipline(disciplina);
         Short perWeek = daysPerWeek;
-        if (MIX.equals(disciplina) && raceGoal == null) {
+        if (!others.isEmpty() && raceGoal == null) {
             chosenMix = DisciplineMix.fromForm(mixed, one -> times.get(one.name()));
             if (chosenMix == null || !chosenMix.isMixed()) {
                 return refused("trainingPlan.error.mix", draft, redirect);
@@ -461,9 +463,9 @@ public class PlanBookController {
     public record PlanDraft(String purpose, String title, String discipline, String sport,
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, List<String> off, String baselineKm, String paceMin,
-            String paceSec, String start, List<String> mix, Map<String, String> times) implements Serializable {
+            String paceSec, String start, List<String> others, Map<String, String> times) implements Serializable {
 
-        /** Senza le discipline di un piano di più discipline: com'era il modulo fino al 31/10. */
+        /** Senza le altre discipline: com'era il modulo fino al 31/10. */
         public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
                 String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
                 List<String> off, String baselineKm, String paceMin, String paceSec, String start) {
@@ -471,15 +473,18 @@ public class PlanBookController {
                     off, baselineKm, paceMin, paceSec, start, List.of(), Map.of());
         }
 
-        /** Se la disciplina è spuntata fra quelle del piano di più discipline. */
-        public boolean mixes(String sport) {
-            return mix != null && mix.contains(sport);
+        /**
+         * I menu delle altre discipline da rimettere nel modulo: quelle scelte, o un menu vuoto. Il vuoto serve a chi non
+         * ha lo script, che senza il «+» non potrebbe aggiungerne nessuna; con lo script si toglie.
+         */
+        public List<String> otherMenus() {
+            return others == null || others.isEmpty() ? java.util.Collections.singletonList("") : others;
         }
 
-        /** Le volte a settimana scritte per una disciplina; una quando non c'è niente. */
+        /** I giorni a settimana scelti per una disciplina; due quando non c'è niente, la pastiglia accesa all'inizio. */
         public String timesOf(String sport) {
             String written = times == null ? null : times.get(sport);
-            return written == null || written.isBlank() ? "1" : written;
+            return written == null || written.isBlank() ? "2" : written;
         }
 
         /**

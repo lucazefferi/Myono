@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,8 +30,9 @@ import app.hybrx.service.ProgrammeService;
 import app.hybrx.util.RateLimiter;
 
 /**
- * «Più discipline insieme» nel modulo «Nuovo piano» (31/10, DA-FARE §55): il server legge le discipline spuntate e le loro
- * volte, passa il mix al servizio con la somma come sedute a settimana, e rifiuta con la frase quello che non torna.
+ * Più discipline nel modulo «Nuovo piano» (31/10, DA-FARE §55; dal 01/11 la prima è quella di «Quale sport» e le altre
+ * arrivano dai menu sotto, «altra»): il server legge le discipline e i loro giorni, passa il mix al servizio con la somma
+ * come sedute a settimana, e rifiuta con la frase quello che non torna. Un menu lasciato su «Scegli» non fa un mix.
  */
 class AMixedPlanIsReadFromTheFormTest {
 
@@ -49,16 +51,17 @@ class AMixedPlanIsReadFromTheFormTest {
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0));
     }
 
-    private RedirectAttributesModelMap send(List<String> mix, Map<String, String> times) {
+    private RedirectAttributesModelMap send(List<String> sports, Map<String, String> times) {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        sent(mix, times, redirect);
+        sent(sports, times, redirect);
         return redirect;
     }
 
-    private String sent(List<String> mix, Map<String, String> times, RedirectAttributesModelMap redirect) {
-        return controller.save("IMPROVE_SPORT", "Tre sport", "MIX", null, "settimane", "4", null, null, null, null, null,
-                null, (short) 3, List.of("SATURDAY", "SUNDAY"), null, null, null, null, null, mix, times,
-                Locale.ITALIAN, redirect);
+    /** La prima disciplina va in «disciplina», le altre in «altra», come le manda il modulo. */
+    private String sent(List<String> sports, Map<String, String> times, RedirectAttributesModelMap redirect) {
+        return controller.save("IMPROVE_SPORT", "Tre sport", sports.get(0), null, "settimane", "4", null, null, null, null,
+                null, null, (short) 3, List.of("SATURDAY", "SUNDAY"), null, null, null, null, null,
+                sports.subList(1, sports.size()), times, Locale.ITALIAN, redirect);
     }
 
     /**
@@ -78,6 +81,29 @@ class AMixedPlanIsReadFromTheFormTest {
     }
 
     @Test
+    @DisplayName("palestra 3 e corsa 2: il mix al servizio, cinque sedute a settimana, la prima disciplina come quella del piano")
+    void theFirstMenuAndTheOtherMake() {
+        send(List.of("STRENGTH", "RUNNING"), Map.of("volte_STRENGTH", "3", "volte_RUNNING", "2"));
+
+        ArgumentCaptor<PlanBookService.Request> asked = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(book).create(eq(ATHLETE), asked.capture());
+        assertThat(asked.getValue().mix().column()).isEqualTo("STRENGTH:3,RUNNING:2");
+        assertThat(asked.getValue().daysPerWeek()).isEqualTo((short) 5);
+        assertThat(asked.getValue().discipline()).isEqualTo(SportType.STRENGTH);
+    }
+
+    @Test
+    @DisplayName("un menu di un'altra disciplina lasciato su «Scegli»: un piano di una disciplina, con i suoi giorni")
+    void anEmptyMenuIsNotAMix() {
+        send(Arrays.asList("STRENGTH", "", null), Map.of("volte_STRENGTH", "3"));
+
+        ArgumentCaptor<PlanBookService.Request> asked = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(book).create(eq(ATHLETE), asked.capture());
+        assertThat(asked.getValue().mix().isMixed()).isFalse();
+        assertThat(asked.getValue().daysPerWeek()).as("i giorni della domanda di sempre").isEqualTo((short) 3);
+    }
+
+    @Test
     @DisplayName("corsa 2 e palestra 2: il mix al servizio, quattro sedute a settimana, la prima disciplina come quella del piano")
     void theMixReachesTheService() {
         send(List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "2", "volte_STRENGTH", "2"));
@@ -90,10 +116,11 @@ class AMixedPlanIsReadFromTheFormTest {
     }
 
     @Test
-    @DisplayName("una disciplina sola, sei volte, o più di sette sedute: la frase, e niente piano")
+    @DisplayName("sei volte, più di sette sedute, una disciplina che non si mescola o ripetuta: la frase, e niente piano")
     void whatDoesNotAddUpIsRefused() {
         for (var wrong : List.of(
-                new Object[] {List.of("RUNNING"), Map.of("volte_RUNNING", "2")},
+                new Object[] {List.of("RUNNING", "RUNNING"), Map.of("volte_RUNNING", "2")},
+                new Object[] {List.of("ALTRO", "RUNNING"), Map.of("volte_RUNNING", "2")},
                 new Object[] {List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "6", "volte_STRENGTH", "1")},
                 new Object[] {List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "5", "volte_STRENGTH", "3")},
                 new Object[] {List.of("RUNNING", "CYCLING"), Map.of("volte_RUNNING", "2", "volte_CYCLING", "2")})) {

@@ -2083,6 +2083,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.325] (2026-11-01)** **Più discipline in «Nuovo piano» si scelgono con un «+»**: «Quale sport» è la prima, e
+> «Aggiungi un'altra disciplina» aggiunge un menu per ognuna in più; i giorni di ognuna si scelgono con le pastiglie, da 1 a
+> 5 («Palestra, quanti giorni a settimana?»), con il totale sotto. Sostituisce «Più discipline insieme» del menu dello sport
+> e il − e + (`docs/DECISIONI.md`, 2026-11-01 (2)).
 > **[v4.324] (2026-10-31)** **Il coach legge ogni scheda in calendario**, chiunque l'abbia scritta: esercizi, serie, note
 > della scheda e scritte durante le sedute, l'andamento di ogni esercizio e i distretti caricati; dice quando la seduta di
 > domani vuole freschi i distretti che oggi carica pesante, e propone un carico nuovo con «Applica». I piani di più
@@ -2094,8 +2098,9 @@ informativo senza vendor lock-in.
 > Connect / `.FIT`, e per ultimo Il tuo allenamento: il piano, e a chi fa palestra le schede per giorni con le foto lette
 > dall'editor di «Nuova scheda». Misure, foto, tipo di atleta e frequenza massima si scrivono dal profilo
 > (`docs/DECISIONI.md`, 2026-10-31 (9)).
-> **[v4.322] (2026-10-31)** **I piani di più discipline**: in «Nuovo piano», «Più discipline insieme», le discipline e quante
-> volte a settimana ciascuna; il piano le incastra con le regole di carico (mai ripetute o lungo dopo gambe pesanti, mai
+> **[v4.322] (2026-10-31)** **I piani di più discipline**: in «Nuovo piano», ~~«Più discipline insieme», le discipline e quante
+> volte a settimana ciascuna~~ (**[v4.325]** dal 01/11 la prima disciplina in «Quale sport», le altre con «Aggiungi un'altra
+> disciplina», e i giorni di ognuna con le pastiglie); il piano le incastra con le regole di carico (mai ripetute o lungo dopo gambe pesanti, mai
 > nuoto intenso dopo la palestra pesante, niente due sedute dure di fila) e dice perché, dove una regola ha deciso il giorno
 > (`macro_cycles.discipline_mix`, V189; `docs/DECISIONI.md`, 2026-10-31 (8)).
 > **[v4.321] (2026-10-31)** **I giorni «no» di un piano valgono sempre**, anche con gli orari (i loro riposi si aggiungono),

@@ -78,7 +78,7 @@ public record DisciplineMix(List<Part> parts) {
     }
 
     /**
-     * Dal modulo: le discipline spuntate e, per ognuna, le volte scritte. Null quando qualcosa non va - una disciplina
+     * Dal modulo: le discipline scelte e, per ognuna, i giorni a settimana. Null quando qualcosa non va - una disciplina
      * che non si mescola, le volte fuori da uno a cinque, più di sette sedute - e chi chiama rifiuta con la frase.
      */
     public static DisciplineMix fromForm(List<String> sports, java.util.function.Function<SportType, String> times) {
@@ -95,9 +95,6 @@ public record DisciplineMix(List<Part> parts) {
                 return null;
             }
             String written = times.apply(sport);
-            if (written != null && written.trim().length() > TextLimits.MIX_TIMES) {
-                return null;
-            }
             int n;
             try {
                 n = written == null || written.isBlank() ? 1 : Integer.parseInt(written.trim());

@@ -71,48 +71,47 @@
                         th:with="key=${'sport.' + sport.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
                 <option value="ALTRO" th:selected="${draft.discipline() == 'ALTRO'}"
                         th:text="#{trainingPlan.form.sport.other}">Another sport</option>
-                <option value="MIX" th:selected="${draft.discipline() == 'MIX'}"
-                        th:text="#{trainingPlan.form.mix}">Several disciplines together</option>
             </select>
             <!--/*
-              «Più discipline insieme» (31/10, il mock approvato da Luca, DA-FARE §55): le discipline e quante volte a
-              settimana ciascuna; il piano le incastra (MixedWeeks). Le righe delle volte si vedono per le discipline
-              spuntate (lo script le spegne, is-off); senza script si vedono tutte, e il server legge solo quelle
-              spuntate. Il − e il + sono quelli del peso target (app.js, «Il peso target con − e +»), di uno.
+              Le altre discipline del piano (01/11, Luca: «per quale sport deve esserci un più [...] per selezionare più
+              discipline diverse in un singolo piano»; dal 31/10 era una voce del menu, «Più discipline insieme»): un
+              menu per ognuna, con la X, e «Aggiungi un'altra disciplina». I giorni di ognuna stanno sotto, nella
+              settimana. Il piano le incastra (MixedWeeks). La parte si vede quando la prima disciplina si mescola
+              (DisciplineMix.MIXABLE: lo script lo legge dalle voci dello stampo, non da un elenco suo).
+
+              Senza script c'e' un menu vuoto, da lasciare su «Scegli» per una disciplina sola, e il «+» e le X non si
+              vedono; con lo script il menu vuoto si toglie e il «+» ne aggiunge uno dallo stampo.
             */-->
-            <div class="plan-part plan-mix" data-plan-mix>
-                <fieldset class="plan-mix-sports">
-                    <legend th:text="#{trainingPlan.form.mix.which}">Which disciplines</legend>
-                    <label class="programme-pill" th:each="one : ${T(app.hybrx.dto.DisciplineMix).MIXABLE}">
-                        <input type="checkbox" name="mix" th:value="${one.name()}" data-mix-sport
-                               th:checked="${draft.mixes(one.name())}">
-                        <span th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</span>
-                    </label>
-                </fieldset>
-                <p class="plan-mix-h" th:text="#{trainingPlan.form.mix.times}">How many times a week, on average</p>
-                <div class="plan-mix-row" th:each="one : ${T(app.hybrx.dto.DisciplineMix).MIXABLE}"
-                     th:attr="data-mix-row=${one.name()}">
-                    <span class="plan-mix-ico" aria-hidden="true"><span
-                            th:replace="~{fragments/icons :: icon(${'sport-' + one.name().toLowerCase()})}"></span></span>
-                    <label class="plan-mix-name" th:for="${'volte-' + one.name()}"
-                           th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</label>
-                    <span class="goal-stepper" data-step-round="1" data-step-from="1">
-                        <button class="orb-x goal-step" type="button" data-goal-step="-1"
-                                th:attr="aria-label=#{trainingPlan.form.mix.less}">
-                            <span th:replace="~{fragments/icons :: icon('minus')}"></span>
-                        </button>
-                        <span class="goal-step-value">
-                            <input type="text" th:id="${'volte-' + one.name()}" th:name="${'volte_' + one.name()}"
-                                   inputmode="numeric" autocomplete="off"
-                                   th:maxlength="${T(app.hybrx.dto.TextLimits).MIX_TIMES}"
-                                   th:value="${draft.timesOf(one.name())}">
-                        </span>
-                        <button class="orb-x goal-step" type="button" data-goal-step="1"
-                                th:attr="aria-label=#{trainingPlan.form.mix.more}">
-                            <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                        </button>
-                    </span>
+            <div class="plan-part plan-mix" data-plan-mix
+                 th:with="mixable=${T(app.hybrx.dto.DisciplineMix).MIXABLE}">
+                <div class="plan-mix-other" th:each="other : ${draft.otherMenus()}" data-mix-other>
+                    <select name="altra" data-mix-sport th:attr="aria-label=#{trainingPlan.form.mix.other}">
+                        <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
+                        <option th:each="one : ${mixable}" th:value="${one.name()}" th:selected="${one.name() == other}"
+                                th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
+                    </select>
+                    <button class="orb-x" type="button" data-mix-remove
+                            th:attr="aria-label=#{trainingPlan.form.mix.remove}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
                 </div>
+                <template data-mix-stencil>
+                    <div class="plan-mix-other" data-mix-other>
+                        <select name="altra" data-mix-sport th:attr="aria-label=#{trainingPlan.form.mix.other}">
+                            <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
+                            <option th:each="one : ${mixable}" th:value="${one.name()}"
+                                    th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
+                        </select>
+                        <button class="orb-x" type="button" data-mix-remove
+                                th:attr="aria-label=#{trainingPlan.form.mix.remove}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </div>
+                </template>
+                <button class="btn btn-secondary btn-block plan-mix-add" type="button" data-mix-add>
+                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                    <span th:text="#{trainingPlan.form.mix.add}">Add another discipline</span>
+                </button>
                 <p class="programme-help" th:text="#{trainingPlan.form.mix.help}">Hybrx fits them together.</p>
             </div>
             <div class="plan-part" data-plan-other-sport>
@@ -232,7 +231,7 @@
           server legge quello che gli serve.
         */-->
         <div class="plan-part plan-week-part" th:if="${generatorOn}">
-            <!--/* Con più discipline le sedute a settimana sono la somma delle loro volte: la domanda non si vede. */-->
+            <!--/* Con più discipline le sedute a settimana sono la somma dei giorni di ognuna: la domanda non si vede. */-->
             <fieldset class="programme-days-choice" data-plan-unless-mix>
                 <legend th:text="#{programme.setup.days}">Days a week</legend>
                 <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
@@ -241,6 +240,30 @@
                     <span th:text="${n}">5</span>
                 </label>
             </fieldset>
+            <!--/*
+              I giorni di ogni disciplina (01/11, Luca: «Palestra, quanti giorni a settimana? Corsa, quanti giorni a
+              settimana? È più intuitivo che il numero più più meno meno»): la fila di pastiglie della domanda di sempre,
+              da uno a cinque (DisciplineMix.MOST_PER_DISCIPLINE). Lo script mostra quelle delle discipline scelte,
+              nell'ordine in cui sono scelte, e scrive il totale; senza script si vedono tutte, e il server legge solo
+              quelle delle discipline scelte.
+            */-->
+            <div class="plan-mix-days" data-mix-days
+                 th:with="mixable=${T(app.hybrx.dto.DisciplineMix).MIXABLE},
+                          most=${T(app.hybrx.dto.DisciplineMix).MOST_PER_DISCIPLINE},
+                          mostInAWeek=${T(app.hybrx.dto.DisciplineMix).MOST_IN_A_WEEK}">
+                <fieldset class="programme-days-choice" th:each="one : ${mixable}" th:attr="data-mix-row=${one.name()}"
+                          th:with="sportName=${#messages.msg('sport.' + one.name().toLowerCase())}">
+                    <legend th:text="#{trainingPlan.form.mix.days(${sportName})}">Running, how many days a week?</legend>
+                    <label class="programme-pill" th:each="n : ${#numbers.sequence(1, most)}">
+                        <input type="radio" th:name="${'volte_' + one.name()}" th:value="${n}"
+                               th:checked="${#strings.toString(n) == draft.timesOf(one.name())}">
+                        <span th:text="${n}">2</span>
+                    </label>
+                </fieldset>
+                <p class="programme-help plan-mix-total" data-mix-total hidden th:data-mix-most="${mostInAWeek}"
+                   th:attr="data-mix-total-text=#{trainingPlan.form.mix.total},
+                            data-mix-too-many=#{trainingPlan.form.mix.tooMany}"></p>
+            </div>
             <fieldset class="programme-days-off">
                 <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
                 <label th:each="d : ${weekdays}" class="programme-pill">
