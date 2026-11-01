@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  Le regole che uno spostamento a mano rompe (M2, 01/11; DA-FARE §49): sotto «Spostata», nel calendario e sulla home, una riga
+  per regola. Non blocca niente - la seduta resta dove l'atleta l'ha messa - e non chiede niente: dice. Un frammento per i due
+  posti, che leggono lo stesso flash (moveWarnings, chiavi planned.broken.*, AdaptedWeekService.brokenByHand).
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="warnings" class="alert alert-notice move-warnings" role="status" th:if="${moveWarnings != null}">
+    <p th:text="#{planned.broken.heading}">Moved, but it breaks a rule of your week:</p>
+    <ul>
+        <li th:each="key : ${moveWarnings}" th:text="#{${key}}">There is a race that day.</li>
+    </ul>
+</div>
+</body>
+</html>

@@ -3357,7 +3357,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   mattino quando il mattino sposterà sedute (oggi alleggerisce o salta).
 - **F5b - I due verbi anche sotto gli orari**: l'anteprima delle settimane più avanti dice ancora «Va bene così / Tieni il
   piano com'era». *Se non si fa:* resta un terzo modo di dire sì, solo lì.
-- **M2 - L'avviso sugli spostamenti a mano** che rompono una regola («Domenica hai la gara»), senza bloccare.
+- ~~**M2 - L'avviso sugli spostamenti a mano**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (8)): dopo lo spostamento
+  una riga per regola rotta («Domenica hai la gara»), senza bloccare.
 - ~~**M3 - La stanchezza delle zone anche per i giorni dopo**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (7)): i DOMS
   del check-up valgono il giorno e il giorno dopo, come costo nel riorganizzatore.
 - **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).

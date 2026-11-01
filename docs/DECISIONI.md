@@ -425,6 +425,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (5) — Una corsa all'ora della gara è la gara, e la gara e i suoi risultati hanno una carta con le medaglie
 - 2026-11-01 (6) — Gli screenshot completano un allenamento di un dispositivo; la percentuale della lettura; il giorno della seduta la ricalibra l'app
 - 2026-11-01 (7) — La zona stanca vale anche il giorno dopo, nel riorganizzatore (M3)
+- 2026-11-01 (8) — Uno spostamento a mano dice quale regola della settimana rompe, e la seduta resta dove l'atleta l'ha messa (M2)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39796,3 +39797,23 @@ per oggi); i giorni e il peso li rivede Davide.
 
 `ATiredZoneWaitsADayTest`: gambe stanche lunedì, la corsa di martedì va in un giorno libero; il busto sposta il nuoto e non la
 corsa; rossa senza il costo.
+
+## 2026-11-01 (8) — Uno spostamento a mano dice quale regola della settimana rompe, e la seduta resta dove l'atleta l'ha messa (M2)
+
+Il secondo punto del §49 rimasto, dopo M3. **Prima** «Sposta a» e il trascinamento nel calendario mettevano la palestra sul
+giorno della gara, o due corse dure di fila, senza una parola: le regole le conosceva solo il riorganizzatore, che uno
+spostamento a mano non interroga.
+
+**Ora** `WeekRearranger.breaks` guarda il giorno scelto con le regole del riorganizzatore - il giorno della gara, la vigilia
+dello stesso sport, il giorno dopo, due duri di fila, due sedute uguali di fila per chi ha scelto «Mai», la zona stanca del
+check-up (M3) - e `WeekRearrangementService.breaksOfAHandMove` gliele passa con le abitudini dell'atleta. Dopo lo spostamento
+(`moveMany`, e «Sposta» dal foglio della seduta saltata) la pagina dice sotto la conferma una riga per regola rotta
+(`fragments/move-warnings`, in `/planned` e in home). **Non blocca**: la seduta resta dove l'atleta l'ha messa, perché la
+settimana è sua e il riorganizzatore non sa tutto quello che sa lui (un giorno libero dal lavoro, un compagno di allenamento).
+
+**Non fatto**: l'avviso arriva dopo lo spostamento, non prima di lasciare la seduta sul giorno (sarebbe un controllo nello
+script, con le regole scritte due volte); e non propone dove metterla - per quello c'è «Riorganizza».
+
+Provato: `AHandMoveSaysWhatItBreaksTest` (la gara: il suo giorno, la vigilia, il giorno dopo; due duri di fila, due uguali per
+chi ha scelto «Mai», una zona stanca; rossa con il controllo spento), `TheMoveWarningIsSaidTest` (una riga per regola rotta sotto
+la conferma, e niente quando non ne rompe).

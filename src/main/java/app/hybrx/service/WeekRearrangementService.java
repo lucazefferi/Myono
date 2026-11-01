@@ -236,6 +236,34 @@ public class WeekRearrangementService {
     }
 
     /**
+     * Le regole che una seduta spostata a mano rompe nel giorno dove sta adesso (M2, 01/11): la gara quel giorno, la vigilia,
+     * il giorno dopo, due giorni duri di fila, due uguali di fila per chi ha scelto «mai», una zona stanca. Si dicono e basta:
+     * la seduta resta dove l'atleta l'ha messa ({@link WeekRearranger#breaks}). Vuoto per una seduta che non è sua o già fatta.
+     */
+    @Transactional(readOnly = true)
+    public Set<WeekRearranger.Broken> breaksOfAHandMove(UUID userId, UUID sessionId) {
+        PlannedSession row = sessions.findByIdAndUserId(sessionId, userId).orElse(null);
+        if (row == null || row.getStatus() != PlannedStatus.PLANNED) {
+            return Set.of();
+        }
+        LocalDate day = row.getPlannedOn();
+        List<PlannedSession> around = sessions.between(userId, day.minusDays(1), day.plusDays(1)).stream()
+                .filter(s -> s.getStatus() != PlannedStatus.SKIPPED).toList();
+        Map<UUID, SessionLoads.Load> heavy = heavyLegs.loadsOf(userId, around.stream()
+                .map(PlannedSession::getPlanId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        List<WeekRearranger.Session> read = asSessions(around, heavy);
+        WeekRearranger.Session moved = read.stream().filter(s -> s.id().equals(sessionId)).findFirst().orElse(null);
+        if (moved == null) {
+            return Set.of();
+        }
+        WeekRearranger.Habits habits = WeekRearranger.Habits.none()
+                .alikeApart(users.getWeekPreferences(userId).neverAlikeBackToBack());
+        WeekRearranger.Ask ask = new WeekRearranger.Ask(day, day, Set.of(), Map.of(), Map.of(),
+                raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId));
+        return WeekRearranger.breaks(moved, day, read, habits, ask);
+    }
+
+    /**
      * Le abitudini con cui si riorganizza: corsa e palestra e le attività uguali di fila come le ha scelte in «Organizza», i
      * giorni in cui non si allena dagli orari di quella settimana ({@link app.hybrx.dto.AvailableWeek#restDays}, una cosa
      * sola dal 29/10),

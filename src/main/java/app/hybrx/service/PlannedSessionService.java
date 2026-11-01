@@ -987,6 +987,7 @@ public class PlannedSessionService {
         }
         int moved = 0;
         String firstProblem = null;
+        List<UUID> movedIds = new java.util.ArrayList<>();
         for (Map.Entry<UUID, LocalDate> wanted : days.entrySet()) {
             LocalDate was = sessions.findByIdAndUserId(wanted.getKey(), userId)
                     .map(PlannedSession::getPlannedOn)
@@ -996,9 +997,10 @@ public class PlannedSessionService {
                 firstProblem = firstProblem == null ? errorKey : firstProblem;
             } else if (!wanted.getValue().equals(was)) {
                 moved++;
+                movedIds.add(wanted.getKey());
             }
         }
-        return new Rearranged(moved, firstProblem);
+        return new Rearranged(moved, firstProblem, List.copyOf(movedIds));
     }
 
     /**
@@ -1007,7 +1009,12 @@ public class PlannedSessionService {
      * @param moved   how many sessions changed day
      * @param errorKey the first refusal, or null when everything asked for was allowed
      */
-    public record Rearranged(int moved, String errorKey) {
+    public record Rearranged(int moved, String errorKey, List<UUID> movedIds) {
+
+        /** Senza le sedute spostate: un rifiuto, o una prova scritta prima del 01/11. */
+        public Rearranged(int moved, String errorKey) {
+            this(moved, errorKey, List.of());
+        }
 
         public boolean movedNothing() {
             return moved == 0;

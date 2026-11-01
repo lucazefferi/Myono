@@ -47,6 +47,18 @@ public class AdaptedWeekService {
     private final MessageSource messages;
     private final app.hybrx.repository.PlannedSessionRepository sessions;
 
+    /**
+     * Le regole della settimana che le sedute spostate a mano rompono adesso (M2, 01/11), come chiavi della frase
+     * ({@code planned.broken.*}): dette sotto «Spostata», senza spostare niente. Una per regola, nell'ordine dell'elenco.
+     */
+    public List<String> brokenByHand(UUID userId, java.util.Collection<UUID> moved) {
+        java.util.Set<WeekRearranger.Broken> broken = java.util.EnumSet.noneOf(WeekRearranger.Broken.class);
+        for (UUID id : moved) {
+            broken.addAll(rearrangement.breaksOfAHandMove(userId, id));
+        }
+        return broken.stream().map(rule -> "planned.broken." + rule.name()).toList();
+    }
+
     public AdaptedWeekService(WeekRearrangementService rearrangement, WeekAvailabilityService availability,
             PlanCalendar calendar, MessageSource messages, app.hybrx.repository.PlannedSessionRepository sessions) {
         this.rearrangement = rearrangement;

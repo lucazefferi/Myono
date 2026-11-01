@@ -47,6 +47,7 @@
         <p class="muted" th:text="#{planned.intro}">A workout on the right day closes the session by itself.</p>
     </header>
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+    <div th:replace="~{fragments/move-warnings :: warnings}"></div>
     <div class="alert alert-error" data-arrive-here th:if="${plannedError}" th:text="#{${plannedError}}">
         Something was wrong.
     </div>

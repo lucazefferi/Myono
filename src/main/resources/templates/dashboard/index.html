@@ -69,6 +69,7 @@
          l'attività spariva senza una parola (26/09, taglio 5, D5). */-->
     <div class="alert alert-success" role="status" th:if="${successKey}"
          th:text="#{${successKey}}">Deleted.</div>
+    <div th:replace="~{fragments/move-warnings :: warnings}"></div>
     <!--/* «Approva» del controllo del mattino rifiutato senza script: la giornata era cambiata. */-->
     <div class="alert alert-error" th:if="${morningError}" th:text="#{${morningError}}">The day changed.</div>
 

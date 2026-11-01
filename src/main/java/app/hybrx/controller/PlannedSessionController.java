@@ -637,8 +637,13 @@ public class PlannedSessionController {
     public String moveMany(@RequestParam java.util.Map<String, String> fields,
             RedirectAttributes redirect) {
 
-        PlannedSessionService.Rearranged done =
-                planned.moveAll(currentUserProvider.get().id(), daysIn(fields));
+        UUID userId = currentUserProvider.get().id();
+        PlannedSessionService.Rearranged done = planned.moveAll(userId, daysIn(fields));
+        // Le regole che lo spostamento rompe (M2, 01/11): si dicono sotto «Spostata», e le sedute restano dove sono.
+        List<String> broken = adaptedWeeks.brokenByHand(userId, done.movedIds());
+        if (!broken.isEmpty()) {
+            redirect.addFlashAttribute("moveWarnings", broken);
+        }
         if (done.errorKey() != null) {
             redirect.addFlashAttribute("plannedError", done.errorKey());
             return "redirect:" + agendaWhereItWas();
@@ -667,8 +672,15 @@ public class PlannedSessionController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate moveTo,
             RedirectAttributes redirect) {
 
-        boolean saved = planned.explainSkip(currentUserProvider.get().id(), sessionId,
-                SkipReason.from(why), note, moveTo);
+        UUID userId = currentUserProvider.get().id();
+        boolean saved = planned.explainSkip(userId, sessionId, SkipReason.from(why), note, moveTo);
+        if (saved && SkipReason.from(why) == SkipReason.MOVED) {
+            // «Sposta a» rompe una regola (M2): si dice, sulla home, sotto la frase che conferma.
+            List<String> broken = adaptedWeeks.brokenByHand(userId, List.of(sessionId));
+            if (!broken.isEmpty()) {
+                redirect.addFlashAttribute("moveWarnings", broken);
+            }
+        }
         /*
           ALLA HOME, NON ALL'AGENDA.
 

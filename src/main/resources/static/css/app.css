@@ -18946,3 +18946,7 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .plan-mix-days .programme-days-choice { margin: 0 0 16px; }
 .plan-mix-total.is-too-many { color: var(--danger); }
 @media (scripting: none) { .plan-mix-add, .plan-mix-other .orb-x { display: none; } }
+
+/* Le regole che uno spostamento a mano rompe (M2, 01/11): la frase e una riga per regola, nell'avviso di sempre. */
+.move-warnings p { margin: 0; }
+.move-warnings ul { margin: 8px 0 0; padding-left: 16px; }

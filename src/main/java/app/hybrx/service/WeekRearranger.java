@@ -476,6 +476,67 @@ public final class WeekRearranger {
         }
     }
 
+    // ---------- uno spostamento a mano (M2, 01/11) ----------
+
+    /** Una regola che uno spostamento fatto a mano rompe: si dice, e la seduta resta dove l'atleta l'ha messa. */
+    public enum Broken {
+        /** Nel giorno di una gara segnata. */
+        RACE_DAY,
+        /** Il giorno prima di una gara dello stesso sport. */
+        RACE_EVE,
+        /** Il giorno dopo una gara, e pesa sulle gambe o è dello stesso sport. */
+        AFTER_RACE,
+        /** Dura, accanto a un'altra seduta dura o a una gara. */
+        HARD_BACK_TO_BACK,
+        /** Accanto a una seduta della stessa disciplina, per chi ha scelto «mai» in «Organizza». */
+        SAME_TWO_DAYS_RUNNING,
+        /** Su un distretto che il check-up dice stanco quel giorno (M3). */
+        TIRED_ZONE
+    }
+
+    /**
+     * Le regole che una seduta messa a mano in un giorno rompe (M2, 01/11; DA-FARE §49: «"Sposta a" e il trascinamento
+     * mettono la palestra sulla gara o due corse di fila senza una parola»). Le stesse del riorganizzatore, guardate su un
+     * giorno solo: l'atleta ha deciso, quindi non si sposta niente, si dice soltanto. Le gare stanno in {@link Ask#races}, i
+     * distretti stanchi in {@link Ask#tired}; {@code others} sono le sedute da fare e fatte dei giorni intorno.
+     */
+    public static Set<Broken> breaks(Session moved, LocalDate day, List<Session> others, Habits habits, Ask ask) {
+        Set<Broken> broken = EnumSet.noneOf(Broken.class);
+        Session there = new Session(moved.id(), moved.sport(), moved.kind(), day, moved.km(), moved.open(),
+                moved.heavyLegs(), moved.minutes(), moved.heavyUpper());
+        java.util.function.Function<LocalDate, Session> race = on -> ask.races().containsKey(on)
+                ? new Session(new UUID(0L, on.toEpochDay()), ask.races().get(on) == null ? SportType.RUNNING
+                        : ask.races().get(on), SessionKind.RACE, on, null, false)
+                : null;
+        if (race.apply(day) != null) {
+            broken.add(Broken.RACE_DAY);
+        }
+        Session eve = race.apply(day.plusDays(1));
+        if (eve != null && Search.sameDiscipline(eve, there)) {
+            broken.add(Broken.RACE_EVE);
+        }
+        Session after = race.apply(day.minusDays(1));
+        if (after != null && (Search.sameDiscipline(after, there) || there.loadsTheLegs())) {
+            broken.add(Broken.AFTER_RACE);
+        }
+        List<Session> near = others.stream()
+                .filter(other -> !other.id().equals(moved.id()))
+                .filter(other -> other.day().equals(day.minusDays(1)) || other.day().equals(day.plusDays(1)))
+                .toList();
+        if (there.isHard() && (near.stream().anyMatch(Session::isHard)
+                || race.apply(day.minusDays(1)) != null || race.apply(day.plusDays(1)) != null)) {
+            broken.add(Broken.HARD_BACK_TO_BACK);
+        }
+        if (habits.alikeApart() && there.weight() != Weight.LIGHT && near.stream()
+                .anyMatch(other -> other.weight() != Weight.LIGHT && Search.sameDiscipline(other, there))) {
+            broken.add(Broken.SAME_TWO_DAYS_RUNNING);
+        }
+        if (ask.tired().getOrDefault(day, Set.of()).stream().anyMatch(there::loads)) {
+            broken.add(Broken.TIRED_ZONE);
+        }
+        return broken;
+    }
+
     // ---------- la ricerca ----------
 
     /**
