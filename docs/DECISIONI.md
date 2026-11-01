@@ -705,6 +705,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (3) — La settimana della home ha una distanza sola fra le tessere: il gap della pila, 16
 - 2026-10-31 (2) — Il grassetto solo ai titoli, a 500: righe, etichette, bottoni e cifre al peso del testo
 - 2026-11-01 (1) — Una tendina mostra solo le schede della sua disciplina, anche su iPhone
+- 2026-11-01 (4) — La cartolina: «Salva l'immagine» arriva nelle Foto, le scritte prese non si ingrandiscono né saltano, gli aloni nascosti
 
 ### Mobile e integrazioni
 
@@ -39675,3 +39676,28 @@ un recupero solo; il foglio «Sostituisci per oggi» ha il suo recupero, uno.
 Visto in Chromium a 360: «90/120» e «60/90» stanno nella scatola della scheda, il secondo scritto a mano si salva e torna
 uguale; con «Esegui» la seduta dice «90-120» sopra a 90. `ARestCanBeARangeTest` (la lettura della foto) e
 `ARestRangeReachesTheSessionIT` (la copia nella seduta) sono rosse senza la correzione.
+
+## 2026-11-01 (4) — La cartolina: «Salva l'immagine» arriva nelle Foto, le scritte prese non si ingrandiscono né saltano, gli aloni nascosti
+
+Luca, dall'iPhone, con la cattura del foglio «Condividi»: *«Salva immagine, non permette di salvare l'immagine nel telefono,
+non la fa scaricare. Inoltre, le informazioni presenti nella maschera, quando selezionate per spostarsi, vengono ridimensionate e
+nel momento in cui rilascio la selezione, fanno uno scarto in basso di alcuni pixel. Annulla tutti questi difetti.»* E mentre ci
+lavoravo: *«Per ora nascondi la maschera con gli aloni colorati, rendila inaccessibile a tutti ma non eliminarla dal codice»*.
+
+**Salvare.** «Salva l'immagine» era un `<a download>`: nell'app (Capacitor, WKWebView) non succede niente, e in Safari su
+iPhone l'immagine finisce, se ci arriva, fra i file scaricati e non nelle Foto. Su iPhone, iPad e nell'app ora apre il foglio di
+condivisione del telefono con il file, che ha «Salva immagine» in cima; sul computer e su Android nel browser scarica come prima
+(`story.js`, `salvaDalFoglio`). Lì «Salva» e «Condividi» aprono lo stesso foglio: è l'unica strada dalla pagina alle Foto.
+**Non fatto**: nell'app Android il WebView non sa condividere un file, e lo scaricamento non è stato provato su un telefono.
+
+**Lo scarto.** La causa: la scritta presa si «alzava» con `scale: 1.04` sulla sua tela, che è grande quanto la cartolina e ha
+la posizione nel `transform`. Le due proprietà si compongono attorno al centro della scritta **al suo posto**, non dove il dito
+l'ha portata: presa, era grande il 4% in più e il 4% più lontana del dito (208 punti per 200 di strada); lasciata, tornava di 8
+punti. Misurato in Chromium col dito vero (CDP) a 390, prima e dopo. Ora la scritta presa resta com'è; sopra al cestino si stringe
+nel `transform` che scrive `posa`, attorno a dove sta (con la stessa `scale` scappava dal dito verso il suo posto di partenza).
+
+**Gli aloni.** `MASCHERE` in `story.js` è l'elenco delle maschere che si possono scegliere, e ora ha solo «trasparente»: il
+disegno degli aloni (`aloni()`, i veli, il marchio con il cerchio e il claim) resta, e torna rimettendola nell'elenco. Con una
+maschera sola il tocco sui fianchi non fa niente, e la cornice non mostra le due mani né «tocca per cambiare maschera».
+
+`TheStoryOnThePhoneTest` è rossa sul codice di prima per tutti e tre.

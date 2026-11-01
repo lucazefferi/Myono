@@ -1,5 +1,9 @@
 # Le maschere della cartolina, senza foto
 
+> **[01/11]** La maschera con gli aloni è nascosta, per tutti (Luca: «Per ora nascondi la maschera con gli aloni colorati,
+> rendila inaccessibile a tutti ma non eliminarla dal codice»): la cartolina ha solo quella senza veli. Il disegno degli
+> aloni resta in `story.js` e torna rimettendo «aloni» in `MASCHERE`. `docs/DECISIONI.md`, 2026-11-01 (4).
+
 > **[01/10]** Le immagini qui sotto sono di prima del 01/10: mostrano la frequenza media e la
 > pastiglia del record, che la cartolina non disegna più. Ora ci sono il nome dell'allenamento e la
 > coppa, un quarto colore (Vomer Green) e una seconda maschera senza veli; il banco

@@ -167,9 +167,17 @@
    * Le due maschere (Luca, 01/10): «aloni», quella di sempre - i veli, gli aloni d'angolo, il marchio con il cerchio e il
    * claim - e «trasparente»: la foto e basta, senza veli ne' aloni di nessun colore, il marchio solo con la parola «Hybrx»,
    * senza cerchio e senza claim, e una vignettatura. Si passa dall'una all'altra toccando un fianco della cartolina.
+   *
+   * Questo elenco e' quelle che si possono scegliere. «aloni» e' nascosta dal 01/11, per tutti (Luca: «Per ora nascondi la
+   * maschera con gli aloni colorati, rendila inaccessibile a tutti ma non eliminarla dal codice»): il suo disegno resta
+   * (aloni(), i veli, il marchio con il cerchio e il claim), e torna rimettendola qui davanti. Con una maschera sola il tocco
+   * sui fianchi non fa niente, e la cornice non mostra le due mani ne' «tocca per cambiare maschera» (has-one-mask).
    */
-  var MASCHERE = ["aloni", "trasparente"];
-  var maschera = "aloni";
+  var MASCHERE = ["trasparente"];
+
+  /* Quanto si stringe un pezzo tenuto sopra al cestino, attorno a dove sta (posa). */
+  var SOPRA_IL_CESTINO = 0.55;
+  var maschera = MASCHERE[0];
   /*
    * Le informazioni e il titolo si spostano col dito (Luca, 01/10: «e' possibile rendere informazioni e titolo spostabili […]
    * come con i testi nelle storie IG?», e poi «basta spostarle toccando normalmente»). Due pezzi, ognuno col suo scarto dal
@@ -307,7 +315,7 @@
         disegna();
       });
     });
-    maschera = "aloni";
+    maschera = MASCHERE[0];
     spostamenti = nuoviSpostamenti();
     strati = {};
     disegnata = {};
@@ -527,9 +535,14 @@
     if (!cornice) {
       return;
     }
+    cornice.dataset.maschera = maschera;
+    cornice.classList.toggle("has-one-mask", MASCHERE.length < 2);
     cornice.addEventListener("click", function (event) {
       if (appenaTrascinato) {
         appenaTrascinato = false;
+        return;
+      }
+      if (MASCHERE.length < 2) {
         return;
       }
       var r = cornice.getBoundingClientRect();
@@ -612,9 +625,12 @@
       if (!c) {
         return;
       }
+      // Sopra al cestino si stringe qui, nel transform, attorno a dove sta: con la proprieta' `scale` si stringeva attorno al
+      // suo posto di partenza, e scappava dal dito.
+      var stretto = tela.classList.contains("is-over-trash") ? SOPRA_IL_CESTINO : 1;
       tela.style.transformOrigin = (c.x / G.W * 100) + "% " + (c.y / G.H * 100) + "%";
       tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) scale("
-        + (o.s / (disegnata[n] || 1)) + ")";
+        + (o.s / (disegnata[n] || 1) * stretto) + ")";
     });
   }
 
@@ -783,15 +799,15 @@
       tieni();
     }
 
-    /* Il pezzo preso si alza un poco, e compare il cestino. La foto no: non va nel cestino, la cambia «Cambia foto». */
+    /*
+     * Il pezzo preso compare il cestino, e resta com'e' sotto al dito: si alzava del 4%, e l'alzata lo spostava e lo faceva
+     * tornare giu' lasciandolo (01/11, app.css, .story-layer). La foto no: non va nel cestino, la cambia «Cambia foto».
+     */
     function tieni() {
       if (preso.nome === FOTO) {
         return;
       }
       cornice.classList.add("is-dragging");
-      if (strati[preso.nome]) {
-        strati[preso.nome].classList.add("is-held");
-      }
     }
 
     function muovi(clientX, clientY, secondo) {
@@ -942,7 +958,7 @@
         cestino.classList.remove("is-hot");
       }
       if (strati[nome]) {
-        strati[nome].classList.remove("is-held", "is-over-trash");
+        strati[nome].classList.remove("is-over-trash");
       }
       if (preso.mosso) {
         appenaTrascinato = true;
@@ -1798,17 +1814,38 @@
     });
   }
 
+  /*
+   * «Salva l'immagine» (01/11, Luca dall'iPhone: «non permette di salvare l'immagine nel telefono, non la fa scaricare»). Un
+   * <a download> non porta l'immagine fra le foto: nell'app (Capacitor) non succede niente, e in Safari su iPhone finisce, se
+   * ci arriva, fra i file scaricati. Su iPhone e iPad e nell'app si salva dal foglio di condivisione del telefono, che ha
+   * «Salva immagine» in cima e la mette nelle Foto; altrove (il computer, Android nel browser) lo scaricamento di sempre.
+   */
   function salva() {
+    if (salvaDalFoglio()) {
+      condividiNativo();
+      return;
+    }
     immagine().then(function (blob) {
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
       a.download = "hybrx.jpg";
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       // Rilasciato subito: un object URL vive finche' vive il documento, e un atleta che prova
       // cinque foto ne lascerebbe cinque interi in memoria.
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
+  }
+
+  /* Dove si salva dal foglio di condivisione: iPhone e iPad (anche quelli che si dicono Mac), e l'app, se sa condividere un file. */
+  function salvaDalFoglio() {
+    var capacitor = window.Capacitor;
+    var nellApp = !!(capacitor && typeof capacitor.isNativePlatform === "function" && capacitor.isNativePlatform());
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return (nellApp || ios) && !!navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] });
   }
 
   function condividiNativo() {

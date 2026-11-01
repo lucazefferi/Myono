@@ -1396,7 +1396,7 @@ informativo senza vendor lock-in.
   > **[v3.17]** (2026-10-01) i colori sono quattro, con Vomer Green (verde-blu del tema neon della
   > home); le maschere sono due, «aloni» e «senza veli» (niente veli né aloni, il marchio solo la
   > parola «Hybrx», con una vignettatura), e si cambiano toccando il fianco sinistro o destro della
-  > cartolina. Il blocco delle cifre sta in basso, il piede a 40 px dal fondo come il marchio dalla
+  > cartolina (**[v4.327]** dal 01/11 gli aloni sono nascosti: resta «senza veli»). Il blocco delle cifre sta in basso, il piede a 40 px dal fondo come il marchio dalla
   > cima. Un campo sotto alla cartolina dà un
   > nome all'allenamento, scritto centrato sotto alle cifre e mai mandato al server; il record è una
   > coppa sotto al nome, e la frequenza media non c'è più. `docs/DECISIONI.md`, 2026-10-01.
@@ -1412,6 +1412,11 @@ informativo senza vendor lock-in.
   > dove non arriva resta il fondo scuro, sotto ai veli. Ne tiene sempre almeno un quarto di cartolina per lato. Non va nel
   > cestino; «Rimetti tutto com'era» la rimette, e una foto nuova riparte com'era. L'immagine salvata la ha dove l'ha
   > lasciata il dito. Con una foto il foglio scorre da sopra e da sotto la cartolina. `docs/DECISIONI.md`, 2026-10-12 (8).
+  > **[v4.327]** (2026-11-01) **La maschera con gli aloni è nascosta, per tutti**: la cartolina ha la sola maschera senza
+  > veli, il tocco sui fianchi non la cambia e il segno del tocco dice solo che le scritte si trascinano (il disegno degli
+  > aloni resta nel codice). Una scritta presa resta grande com'è e sotto al dito, e lasciata non si sposta. **«Salva
+  > l'immagine»** su iPhone, iPad e nell'app apre il foglio di condivisione del telefono, da cui «Salva immagine» la mette
+  > nelle Foto; sul computer la scarica. `docs/DECISIONI.md`, 2026-11-01 (4).
 > **[v4.235]** (2026-10-19) **Quello che si apre si fa vedere fino in fondo**, e si muove solo se il fondo esce da sotto: allora
 > il fondo va dodici punti sopra la barra, o la cima sotto la testata se è più alto dello spazio, mai verso l'alto. Vale per
 > le pieghe e per quello che compare dopo un tocco (un elemento che perde `hidden` e comincia sullo schermo), e dentro un

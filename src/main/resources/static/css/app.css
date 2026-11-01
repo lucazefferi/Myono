@@ -14746,6 +14746,11 @@ button.plan-create-remove-exercise.badge-delete {
 .story-hint-text { font-size: 11px; line-height: 1.25; text-align: center; }
 /* La riga del trascinamento sotto quella del tocco, un poco piu' spenta: e' la seconda cosa da sapere. */
 .story-hint-drag { display: block; margin-top: 4px; opacity: .78; }
+/* Con una maschera sola (01/11, gli aloni nascosti: story.js, MASCHERE) il tocco sui fianchi non cambia niente: niente mani e
+   niente «tocca per cambiare maschera», resta la riga del trascinamento, in mezzo. */
+.story-frame.has-one-mask .story-hint { justify-content: center; }
+.story-frame.has-one-mask .story-hint-hand, .story-frame.has-one-mask .story-hint-tap { display: none; }
+.story-frame.has-one-mask .story-hint-drag { margin-top: 0; }
 /* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, nel colore del testo del foglio - bianco nel tema scuro
    (Luca, 01/10: «solo un bordo bianco, interno trasparente, testo e placeholder in bianco»; era una pillola bianca piena).
    Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva. */
@@ -14784,8 +14789,12 @@ button.plan-create-remove-exercise.badge-delete {
   ascolta la cornice (story.js, trascina). La cornice taglia quello che esce, come una storia; la mezzeria e il cestino
   compaiono solo mentre si trascina, e nessuno dei due finisce nell'immagine.
 
-  Alzata e cestino con la proprieta' `scale` e non con `transform`, che e' gia' la posizione: le due si compongono. Le durate
-  e le curve sono quelle del vocabolario del movimento. La cornice taglia (overflow, nella sua regola sopra).
+  NIENTE `scale` SULLA TELA DI UN PEZZO (01/11, Luca: «quando selezionate per spostarsi, vengono ridimensionate e nel momento in
+  cui rilascio la selezione, fanno uno scarto in basso di alcuni pixel»). La tela e' grande quanto la cartolina, e `scale` si
+  compone sopra a `transform` attorno al centro del pezzo AL SUO POSTO, non dove il dito l'ha portato: l'alzata del 4% lo
+  ingrandiva e lo spostava del 4% della strada fatta (8 punti su 200), e lasciandolo tornava giu'. Il pezzo sotto al dito resta
+  com'e'; sopra al cestino si stringe nel transform che scrive story.js (posa), attorno al punto dove sta. Le durate e le curve
+  sono quelle del vocabolario del movimento. La cornice taglia (overflow, nella sua regola sopra).
 */
 .story-layer {
   position: absolute;
@@ -14794,11 +14803,10 @@ button.plan-create-remove-exercise.badge-delete {
   height: 100%;
   pointer-events: none;
   will-change: transform;
-  transition: scale var(--motion-tap) var(--ease-snap), opacity var(--motion-tap) ease;
+  transition: opacity var(--motion-tap) ease;
 }
-.story-layer.is-held { scale: 1.04; }
-.story-layer.is-over-trash { scale: .55; opacity: .55; }
-.story-layer.is-settling { transition: transform var(--motion-big) var(--ease-snap), scale var(--motion-tap) var(--ease-snap); }
+.story-layer.is-over-trash { opacity: .55; }
+.story-layer.is-settling { transition: transform var(--motion-big) var(--ease-snap); }
 .story-layer.is-trashing { transition: transform var(--motion-in) var(--ease-exit), opacity var(--motion-in) ease; opacity: 0; }
 .story-guide {
   position: absolute;

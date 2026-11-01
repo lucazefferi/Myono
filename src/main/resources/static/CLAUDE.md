@@ -290,6 +290,10 @@ quello scritto a metà (12/10, il menu del catalogo). Chi chiude qualcosa su `fo
 aspetta il click; e il banco rifà l'ordine di WebKit, perché il dito vero di Chromium sceglie anche sul codice rotto
 (DECISIONI 2026-10-12 (5)).
 
+**`scale` e `translate` si compongono sopra a `transform`, attorno al `transform-origin`** (01/11, la cartolina): su un elemento
+che porta la posizione nel `transform` con l'origine al suo posto di partenza, una `scale` ingrandisce anche la strada fatta, e
+l'elemento scappa dal dito e salta quando la si toglie. Una misura che deve seguire la posizione va nello stesso `transform`.
+
 **Una voce di una tendina si toglie, non si nasconde** (01/11): Safari su iPhone ignora `hidden` (e `display: none`) su un
 `<option>` e la mostra nella sua lista nativa; Chromium no, quindi nel banco sembra giusto. Lo script la toglie e la tiene da
 parte sull'elemento, per rimetterla (`app.js`, i campi della disciplina; `AnOptionIsTakenOutNotHiddenTest`).
