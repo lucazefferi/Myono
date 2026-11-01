@@ -712,9 +712,11 @@ public class TrainingPlanService {
                       fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da' per
                       scelta. Buttarle via voleva dire consegnare all'atleta la meta' vuota.
                     */
+                    // Il recupero come il carico: quello che non si legge e' niente, e la forma della pagina lo
+                    // ferma prima. Un intervallo, «90/120», e' 90 fino a 120 (01/11).
+                    app.hybrx.dto.SetFields.Rest typedRest = planRestOrNone(set.getRestSeconds());
                     added.addSet(ids.newId(), clean(set.getReps(), null, TextLimits.SET_REPS),
-                            app.hybrx.dto.SetFields.weightKg(set.getWeightKg()),
-                            app.hybrx.dto.SetFields.restSeconds(set.getRestSeconds()));
+                            app.hybrx.dto.SetFields.weightKg(set.getWeightKg()), typedRest.seconds(), typedRest.upTo());
                     addedSets++;
                 }
             }
@@ -774,11 +776,12 @@ public class TrainingPlanService {
                     if (SetFields.unreadableWeight(set.getWeightKg())) {
                         return new EditedCard(null, List.of(), "plan.refused.weight");
                     }
-                    if (SetFields.unreadableRest(set.getRestSeconds())) {
+                    if (SetFields.unreadablePlanRest(set.getRestSeconds())) {
                         return new EditedCard(null, List.of(), "plan.refused.rest");
                     }
+                    SetFields.Rest typedRest = SetFields.planRest(set.getRestSeconds());
                     sets.add(new ScannedSet(clean(set.getReps(), null, TextLimits.SET_REPS),
-                            SetFields.weightKg(set.getWeightKg()), SetFields.restSeconds(set.getRestSeconds())));
+                            SetFields.weightKg(set.getWeightKg()), typedRest.seconds(), typedRest.upTo()));
                 }
                 if (sets.isEmpty()) {
                     sets.add(new ScannedSet(null, null, null));
@@ -865,7 +868,8 @@ public class TrainingPlanService {
                     // Il carico c'e' solo dal builder, quando l'atleta l'ha scritto lui con «Modifica o integra questa
                     // scheda» (14/10): Hybrx non ne propone mai. La chat no, come prima.
                     added.addSet(ids.newId(), reps, keepTheWords ? set.weightKg() : null,
-                            rest.fillIfMissing(reps, set.restSeconds()));
+                            rest.fillIfMissing(reps, set.restSeconds()),
+                            set.restSeconds() == null ? null : set.restUpToSeconds());
                 }
                 exerciseCount++;
             }
@@ -1143,7 +1147,7 @@ public class TrainingPlanService {
             if (app.hybrx.dto.SetFields.unreadableWeight(set.getWeightKg())) {
                 return Optional.of("plan.refused.weight");
             }
-            if (app.hybrx.dto.SetFields.unreadableRest(set.getRestSeconds())) {
+            if (app.hybrx.dto.SetFields.unreadablePlanRest(set.getRestSeconds())) {
                 return Optional.of("plan.refused.rest");
             }
         }
@@ -1195,9 +1199,9 @@ public class TrainingPlanService {
                     }
                     String reps = clean(setRow.getReps(), null, TextLimits.SET_REPS);
                     BigDecimal weight = app.hybrx.dto.SetFields.weightKg(setRow.getWeightKg());
-                    Short seconds = app.hybrx.dto.SetFields.restSeconds(setRow.getRestSeconds());
-                    item.set(setRow.getId()).ifPresent(value ->
-                            value.update(reps, weight, rest.fillIfMissing(reps, seconds)));
+                    app.hybrx.dto.SetFields.Rest typedRest = planRestOrNone(setRow.getRestSeconds());
+                    item.set(setRow.getId()).ifPresent(value -> value.update(reps, weight,
+                            rest.fillIfMissing(reps, typedRest.seconds()), typedRest.upTo()));
                 }
                 if (NEW_EXERCISE_NAME.equals(before) && !NEW_EXERCISE_NAME.equals(item.getName())) {
                     // «+ Aggiungi esercizio» ha preso un nome: se l'esercizio è già stato fatto, i chili dell'ultima
@@ -1254,7 +1258,8 @@ public class TrainingPlanService {
                     continue;
                 }
                 String reps = clean(set.reps(), null, TextLimits.SET_REPS);
-                sets.add(new ScannedSet(reps, set.weightKg(), rest.fillIfMissing(reps, set.restSeconds())));
+                sets.add(new ScannedSet(reps, set.weightKg(), rest.fillIfMissing(reps, set.restSeconds()),
+                        set.restSeconds() == null ? null : set.restUpToSeconds()));
             }
             if (sets.isEmpty()) {
                 sets.add(new ScannedSet(null, null, null));
@@ -1295,7 +1300,8 @@ public class TrainingPlanService {
                     // rep count is what makes the tracker's countdown work on a scanned card at all.
                     String reps = clean(set.reps(), null, TextLimits.SET_REPS);
                     added.addSet(ids.newId(), reps, set.weightKg(),
-                            rest.fillIfMissing(reps, set.restSeconds()));
+                            rest.fillIfMissing(reps, set.restSeconds()),
+                            set.restSeconds() == null ? null : set.restUpToSeconds());
                 }
             }
             exercisesWritten(userId);
@@ -1363,11 +1369,20 @@ public class TrainingPlanService {
                                 .toList(), block.getRecoveryMeasure())).toList());
     }
 
+    /**
+     * Il recupero di una serie come scritto, o nessuno se non si legge: per chi scrive una serie che non c'era, dove il
+     * rifiuto l'ha gia' fatto la pagina o {@code refusalOf}.
+     */
+    private static app.hybrx.dto.SetFields.Rest planRestOrNone(String typed) {
+        app.hybrx.dto.SetFields.Rest read = app.hybrx.dto.SetFields.planRest(typed);
+        return read == null ? app.hybrx.dto.SetFields.Rest.NONE : read;
+    }
+
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {
         return new PlanExerciseView(exercise.getId(), exercise.getName(), exercise.getNotes(),
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
-                                set.getWeightKg(), set.getRestSeconds()))
+                                set.getWeightKg(), set.getRestSeconds(), set.getRestUpToSeconds()))
                         .toList(), exercise.getCatalogId());
     }
 

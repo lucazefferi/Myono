@@ -341,7 +341,8 @@ class PlanCreateWizardTest {
                 .as("le ripetizioni si salvano: sono la meta' utile di una proposta di Hybrx")
                 .contains("clean(set.getReps(), null, TextLimits.SET_REPS)")
                 .contains("SetFields.weightKg(set.getWeightKg())")
-                .contains("SetFields.restSeconds(set.getRestSeconds())")
+                .as("e il recupero, anche come intervallo «90/120» (01/11)")
+                .contains("planRestOrNone(set.getRestSeconds())")
                 .contains("clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES)");
     }
 }

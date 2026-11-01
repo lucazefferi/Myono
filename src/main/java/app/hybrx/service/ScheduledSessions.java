@@ -197,7 +197,8 @@ public class ScheduledSessions {
             String one = (first.reps() == null || first.reps().isBlank() ? "?" : first.reps().strip())
                     + (first.weightKg() == null || first.weightKg().signum() == 0 ? ""
                             : " @ " + first.weightKg().stripTrailingZeros().toPlainString() + " kg")
-                    + (first.restSeconds() == null ? "" : ", rest " + first.restSeconds() + "s");
+                    + (first.restSeconds() == null ? "" : ", rest " + first.restSeconds()
+                            + (first.restUpToSeconds() == null ? "" : "-" + first.restUpToSeconds()) + "s");
             groups.add(same + " x " + one);
             i += same;
         }
@@ -208,7 +209,8 @@ public class ScheduledSessions {
         return java.util.Objects.equals(one.reps(), other.reps())
                 && (one.weightKg() == null ? other.weightKg() == null
                         : other.weightKg() != null && one.weightKg().compareTo(other.weightKg()) == 0)
-                && java.util.Objects.equals(one.restSeconds(), other.restSeconds());
+                && java.util.Objects.equals(one.restSeconds(), other.restSeconds())
+                && java.util.Objects.equals(one.restUpToSeconds(), other.restUpToSeconds());
     }
 
     private static String regionName(SessionLoads.Region region) {

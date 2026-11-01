@@ -151,6 +151,8 @@ public final class TextLimits {
      * dal 26/09, come il carico: in un campo numerico «1,5» diventava 15 ({@code SetFields.REST_PATTERN}).
      */
     public static final int SET_REST = 4;
+    /** The rest of a set of a plan, which can be a range: «3600 / 3600» ({@link SetFields#PLAN_REST_PATTERN}). */
+    public static final int PLAN_SET_REST = 11;
     /**
      * Quante serie di un esercizio, come si scrive nel foglio «Sostituisci per oggi»: due cifre, da 1 a 20
      * ({@code WorkoutSessionService.MAX_SETS_PER_EXERCISE}).

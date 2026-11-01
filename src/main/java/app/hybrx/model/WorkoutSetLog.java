@@ -67,6 +67,10 @@ public class WorkoutSetLog {
     @Column(name = "planned_rest_seconds", updatable = false)
     private Short plannedRestSeconds;
 
+    /** The longer end of the planned rest when the schedule wrote a range, «90/120» (V191, 01/11); null otherwise. */
+    @Column(name = "planned_rest_up_to_seconds", updatable = false)
+    private Short plannedRestUpToSeconds;
+
     @Column(name = "reps", length = 20)
     private String reps;
 
@@ -260,6 +264,16 @@ public class WorkoutSetLog {
 
     public Short getPlannedRestSeconds() {
         return plannedRestSeconds;
+    }
+
+    public Short getPlannedRestUpToSeconds() {
+        return plannedRestUpToSeconds;
+    }
+
+    /** The planned rest's longer end, copied from the schedule with the rest, before the row is written. */
+    void planUpTo(Short upTo) {
+        this.plannedRestUpToSeconds = plannedRestSeconds == null || upTo == null || upTo <= plannedRestSeconds
+                ? null : upTo;
     }
 
     public String getReps() {

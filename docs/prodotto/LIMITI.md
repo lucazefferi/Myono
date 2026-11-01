@@ -22,13 +22,13 @@ corsie separate.
 | Funzione | Dove nell'app | Nel registro | Corsia e limite al giorno | Al minuto | Risposta al massimo (token) |
 |---|---|---|---|---|---|
 | Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **25** | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
-| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **5** invii (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
+| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **10** invii (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande: nelle 25; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 400` |
-| Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 5 | 10 | come sopra |
-| Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 5 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
-| Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto: nelle 5 | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |
-| Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 5 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
-| Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 5 | 10 | come sopra |
+| Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 10 | 10 | come sopra |
+| Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 10 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
+| Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto: nelle 10 | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |
+| Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 10 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
+| Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 10 | 10 | come sopra |
 | Scheda scritta dal coach | Nuova scheda | `gym-plan` | domande: nelle 25 | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |
 | Lettura delle richieste per la scheda («spalle ogni giorno») | Nuova scheda | `gym-words` | domande: nelle 25 | 10 | `GymWordsReader.MAX_REPLY_TOKENS = 700` |
 | Lettura di «Ripianifica la settimana» (30/10) | Attività programmate | `week-request` | domande: nelle 25; una per «Mostra l'anteprima», nessuna per l'anteprima e «Applica» | 10 | `WeekRequestReader.MAX_REPLY_TOKENS = 300` |
@@ -51,7 +51,7 @@ I valori delle corsie:
 |---|---|---|
 | Domande al giorno | `app.ai.daily-user-call-cap = 25` | 25 |
 | Commenti della home al giorno | `app.ai.daily-box-advice-cap = 16` | 16 |
-| Foto al giorno | `app.ai.daily-photo-cap = 5` | 5 |
+| Foto al giorno | `app.ai.daily-photo-cap = 10` | 10 |
 | Riletture per le note al giorno | `app.ai.daily-note-read-cap = 30` | 30 |
 | Token al giorno, per atleta, tutte le corsie insieme | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |

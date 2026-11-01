@@ -421,6 +421,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (9) — L'ingresso rifatto: sette passi, il livello di ogni disciplina, la settimana tipo, il telefono, il piano e le schede in fondo
 - 2026-10-31 (10) — Il coach legge ogni scheda: i distretti, le note, l'andamento; la palestra pesante divisa; il carico con «Applica»
 - 2026-11-01 (2) — Più discipline in «Nuovo piano»: un «+» sotto «Quale sport», e i giorni di ognuna con le pastiglie
+- 2026-11-01 (3) — Il primo tester: dieci foto al giorno, le ripetizioni con la barra, il recupero «90/120»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -3576,7 +3577,7 @@ limitavano quindi il **numero di richieste** e non il conto — chi mandava solo
 volte chi scriveva soltanto, e dall'interno del tetto nessuno dei due sembrava fare niente di strano.
 
 **La correzione.** Un terzo contatore, sullo schema di quello dell'advice: prefisso `photo:`, tetto
-suo (`app.ai.daily-photo-cap`, cinque), escluso dal conteggio delle venticinque. Tre categorie ci
+suo (`app.ai.daily-photo-cap`, cinque; dieci dal 01/11, 2026-11-01 (3)), escluso dal conteggio delle venticinque. Tre categorie ci
 passano — `photo-read`, `diet-scan`, `gym-scan` — piu' una quarta che era il punto piu' facile da
 sbagliare.
 
@@ -39638,3 +39639,39 @@ del rilascio con «Più discipline insieme» scelto viene rifiutato con la frase
 Visto in Chromium a 360: palestra 3 e corsa 2 salvano «STRENGTH:3,RUNNING:2» e cinque sedute a settimana, 5 e 3 dicono «8
 giorni sono troppi» in rosso, e senza script nuoto 2 e corsa 3 salvano il loro mix. `AMixedPlanIsReadFromTheFormTest` e
 `ThePlansPagesRenderTest` sono rosse con il codice di prima.
+
+## 2026-11-01 (3) — Il primo tester: dieci foto al giorno, le ripetizioni con la barra, il recupero «90/120»
+
+Nilo, tester, dopo aver caricato la sua scheda dalle foto: *«dopo averne caricate 3 da galleria foto mi diceva di aver
+raggiunto il limite di foto [...] prima di salvarla definitivamente, nella sezione ripetizioni da il limite di scrivere solo
+numeri, quindi non da la possibilità di inserire "/" caratteri speciali, mentre sui recuperi che si segnano in modo automatico,
+sembra non ci stia il recupero segnato tipo così "90/120"»*. Luca: *«1 tetto 10 foto al giorno, 2 ok, 3 ok»*.
+
+**Le foto.** Il tetto era di cinque invii al giorno per atleta, per tutto quello che passa dal modello con una foto (schede,
+pasti, chat, analisi; 2026-09-06 (2), la corsia delle foto), e una lettura conta anche quando non riesce. Fotografare le proprie
+schede la prima volta lo esauriva. Ora è **dieci** (`app.ai.daily-photo-cap`), per tutti e due i piani; resta una corsia sola,
+non una per le schede: è stata la scelta di Luca fra le due.
+
+**Le ripetizioni.** Nell'editor della scheda nuova, quello che si apre dopo le foto, il campo era di testo e il server
+salvava «8/10», ma portava `inputmode="numeric"`: su iPhone il tastierino delle cifre, senza la barra. Ora la tastiera è
+quella intera, come nella scheda salvata, che l'aveva già. Il tracker tiene il tastierino: lì si scrive quante se ne sono
+fatte (`TheRepsTakeASlashTest`).
+
+**Il recupero.** Non era lo spazio: il recupero era un numero solo di secondi, perché il timer deve sapere da dove partire, e
+un «90/120» sulla foto diventava un numero o niente. Ora una serie di una scheda ha anche **il recupero più lungo**
+(`training_plan_sets.rest_up_to_seconds`, V191):
+- **si scrive** «90/120» o «90-120» nella scheda e nell'editor (`SetFields.PLAN_REST_PATTERN`, la stessa forma per la pagina
+  e il server; con la tastiera intera, per la barra), e un intervallo al rovescio o fuori dall'ora si rifiuta con la frase;
+- **la foto lo legge** (`restUpToSeconds` nella risposta, tenuto solo sopra al recupero: `GymExercisesJson`);
+- **la seduta parte dal più corto**: la scatola e il timer dicono 90, e sopra la scatola si legge «90-120»
+  (`workout_set_logs.planned_rest_up_to_seconds`, copiato all'inizio come il resto del piano);
+- **il coach lo legge** «rest 90-120s» nella scheda di oggi e nella seduta;
+- un carico riportato sulla scheda a fine seduta, o la scala di un carico, **non lo cancella**; un recupero nuovo scritto da
+  solo sì (`TrainingPlanSet.update`).
+
+**Non fatto**: il recupero preso in seduta resta un numero (è quello che è passato); le schede scritte da Hybrx danno ancora
+un recupero solo; il foglio «Sostituisci per oggi» ha il suo recupero, uno.
+
+Visto in Chromium a 360: «90/120» e «60/90» stanno nella scatola della scheda, il secondo scritto a mano si salva e torna
+uguale; con «Esegui» la seduta dice «90-120» sopra a 90. `ARestCanBeARangeTest` (la lettura della foto) e
+`ARestRangeReachesTheSessionIT` (la copia nella seduta) sono rosse senza la correzione.

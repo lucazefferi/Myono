@@ -1334,13 +1334,14 @@
                     <span class="session-cell"
                           th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
                                           + (${set.restDiffers()} ? 'is-changed' : '')">
+                        <!--/* «90-120» quando la scheda dice un intervallo (01/11): il timer parte dal primo. */-->
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedRestSeconds() != null}"
-                              th:text="${set.plannedRestSeconds()}">90</span>
+                              th:text="${set.plannedRestLabel()}">90</span>
                         <span class="session-plan is-none" aria-hidden="true"
                               th:unless="${set.plannedRestSeconds() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedRestSeconds() != null}"
-                              th:text="#{session.set.planned} + ' ' + ${set.plannedRestSeconds()}">Piano 90</span>
+                              th:text="#{session.set.planned} + ' ' + ${set.plannedRestLabel()}">Piano 90</span>
                         <input class="session-box" type="text" th:name="'rest-' + ${set.id()}" th:readonly="${locked}"
                                inputmode="numeric" autocomplete="off"
                                th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"

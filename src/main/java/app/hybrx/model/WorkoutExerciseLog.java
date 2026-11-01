@@ -235,6 +235,16 @@ public class WorkoutExerciseLog {
     }
 
     /**
+     * Appends one logged set copied from a template set whose rest is a range, «90/120»: the timer starts from the
+     * shorter, and the tracker says the range above the box (01/11).
+     */
+    public WorkoutSetLog addSet(UUID id, String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
+        WorkoutSetLog set = addSet(id, reps, weightKg, restSeconds);
+        set.planUpTo(restUpToSeconds);
+        return set;
+    }
+
+    /**
      * Appends an empty set the schedule never asked for, for the athlete to fill in.
      *
      * <p>Its planned columns stay empty, which is the whole difference: a set nobody planned has

@@ -1197,6 +1197,18 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**V191: il recupero a intervallo** (01/11, DECISIONI 2026-11-01 (3)). Aggiunge `training_plan_sets.rest_up_to_seconds` e
+`workout_set_logs.planned_rest_up_to_seconds`, nullabili e senza default, con i loro `CHECK` (il primo più lungo del
+recupero della serie). Le colonne sono istantanee; i due `CHECK` leggono le tabelle una volta, sotto il `lock_timeout` di
+cinque secondi: se la migrazione cade lì, il deploy non parte e si rilancia. Niente da fare su Railway. Quante serie con un
+intervallo, in sola lettura: `SELECT count(*) FROM training_plan_sets WHERE rest_up_to_seconds IS NOT NULL;`.
+
+**Annullare**: un'immagine di prima non legge le colonne; una serie salvata con lei perde il «fino a» solo se le cambia il
+recupero, e la seduta mostra il recupero solo.
+
+**Il tetto delle foto è dieci al giorno dal 01/11** (`app.ai.daily-photo-cap`, era cinque): il costo per atleta delle foto
+può raddoppiare. Si guarda nel registro delle chiamate, le righe `photo:`.
+
 **V190: il livello di ogni disciplina** (31/10, DECISIONI 2026-10-31 (9)). Aggiunge a `user_disciplines` quattro colonne
 nullabili e senza default, con i loro `CHECK`: `pace_100m_s`, `hyrox_full_s`, `hyrox_half_s`, `skill_level`. Istantanea,
 le righe di prima restano null («non l'ha detto»). Niente da fare su Railway. Quanti l'hanno detto, in sola lettura:
@@ -1311,7 +1323,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | --- | --- |
 | `PRIVACY_EMAIL` | Optional, `info@hybrx.it` by default (27/09/2026, taglio 9). The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
 | `AI_DAILY_BOX_ADVICE_CAP` | `16`: the dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`). |
-| `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
+| `AI_DAILY_PHOTO_CAP` | `10` (5 until 01/11): photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
 | `AI_DAILY_ATHLETE_TOKEN_CAP` | `500000` by default (23/10, S-251): **tokens per athlete per window, every lane together**, on top of the counters. A typical day is about 230,000 and a chat question with tools 43,000-65,000, so it bites only on heavy use; it is what keeps one athlete from tripping the platform's token ceiling for everybody. `0` switches it off. Unlimited accounts are exempt. Refusals show in `ai.refusals` as `athlete_token_cap`. Nothing to set on Railway: the default is the decided value. |
 | `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
@@ -1753,8 +1765,8 @@ The AI caps are per plan. Every one falls back to the single cap that existed be
 | `app.ai.paid.daily-box-advice-cap` | `AI_PAID_DAILY_BOX_ADVICE_CAP` | `app.ai.daily-box-advice-cap` (16) |
 | `app.ai.free.daily-user-call-cap` | `AI_FREE_DAILY_USER_CALL_CAP` | `app.ai.daily-user-call-cap` (25) |
 | `app.ai.free.daily-box-advice-cap` | `AI_FREE_DAILY_BOX_ADVICE_CAP` | `app.ai.daily-box-advice-cap` (16) |
-| `app.ai.paid.daily-photo-cap` | `AI_PAID_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (5) |
-| `app.ai.free.daily-photo-cap` | `AI_FREE_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (5) |
+| `app.ai.paid.daily-photo-cap` | `AI_PAID_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (10) |
+| `app.ai.free.daily-photo-cap` | `AI_FREE_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (10) |
 
 One more lane sits outside the plans: `app.ai.daily-note-read-cap` (`AI_DAILY_NOTE_READ_CAP`, 30),
 the reading of what an athlete writes for a note to remember. It used to be counted among the

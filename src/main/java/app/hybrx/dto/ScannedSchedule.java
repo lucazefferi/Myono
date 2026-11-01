@@ -55,9 +55,20 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
 
     /**
      * One set. Every field is optional because real schedules leave them out — "Panca piana 4x8"
-     * says nothing about weight, and a bodyweight exercise never will.
+     * says nothing about weight, and a bodyweight exercise never will. A rest can be a range, «90/120»
+     * ({@code restUpToSeconds}, the longer end; 01/11).
      */
-    public record ScannedSet(String reps, BigDecimal weightKg, Short restSeconds) {
+    public record ScannedSet(String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
+
+        /** A set with one rest, or none: the coach's writers and every set before 01/11. */
+        public ScannedSet(String reps, BigDecimal weightKg, Short restSeconds) {
+            this(reps, weightKg, restSeconds, null);
+        }
+
+        /** Il recupero nella scatola della creazione guidata: «90», o «90/120» per un intervallo; null senza. */
+        public String restForInput() {
+            return new SetFields.Rest(restSeconds, restUpToSeconds).forInput();
+        }
 
         /**
          * Il carico nella scatola della creazione guidata, come nella scheda e nel tracker: «62,5» in italiano, senza

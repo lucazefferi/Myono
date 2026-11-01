@@ -455,7 +455,7 @@
   numero della serie, tre scatole (input.session-box) e la X nella colonna da 44 - le classi del
   tracker, non copie: dove il disegno e' lo stesso, la regola e' una sola. Il carico con la virgola
   della lingua (ScannedSet.weightForInput, come la scheda e il tracker), il recupero un campo di
-  testo con la forma del server (REST_PATTERN: era un type="number", e «1,5» diventava 15).
+  testo con la forma del server (PLAN_REST_PATTERN dal 01/11, anche un intervallo «90/120»: era un type="number", e «1,5» diventava 15).
 
   I PARAMETRI SONO NOMINALI e questo frammento viene incluso da dentro a una pagina, mai restituito
   da un controller: un nome di vista con dei parametri e' un 500 (vedi CLAUDE.md). prefix a null
@@ -464,9 +464,11 @@
 <th:block th:fragment="setRow(prefix, set, number, total)">
     <span class="session-row-n" th:text="${number}">1</span>
     <!--/* Le ripetizioni per prime: su una proposta di Hybrx sono l'unica delle tre che arriva gia'
-         scritta - i carichi non li da' per scelta. */-->
+         scritta - i carichi non li da' per scelta. Con la tastiera intera, come nella scheda salvata: si
+         scrivono come sul foglio, «8/10», e il tastierino delle cifre di iPhone la barra non ce l'ha (01/11,
+         TheRepsTakeASlashTest). */-->
     <input class="session-box" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}"
-           autocomplete="off" inputmode="numeric" data-plan-create-field="reps"
+           autocomplete="off" data-plan-create-field="reps"
            th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null, aria-label=#{plan.field.reps}"
            th:value="${set?.reps()}">
     <input class="session-box" type="text" inputmode="decimal" autocomplete="off"
@@ -475,12 +477,14 @@
            th:title="#{plan.field.weightFormat}" data-plan-create-field="weight"
            th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null, aria-label=#{plan.field.weight}"
            th:value="${set?.weightForInput(#locale)}">
-    <input class="session-box" type="text" inputmode="numeric" autocomplete="off"
-           th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
-           th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}"
-           th:title="#{plan.field.restFormat}" data-plan-create-field="rest"
+    <!--/* Il recupero, anche come intervallo letto dalla foto o scritto, «90/120» (01/11): tastiera intera, come le
+         ripetizioni. */-->
+    <input class="session-box" type="text" autocomplete="off"
+           th:pattern="${T(app.hybrx.dto.SetFields).PLAN_REST_PATTERN}"
+           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_SET_REST}"
+           th:title="#{plan.field.planRestFormat}" data-plan-create-field="rest"
            th:attr="name=${prefix} != null ? ${prefix} + 'restSeconds' : null, aria-label=#{plan.field.rest}"
-           th:value="${set?.restSeconds()}">
+           th:value="${set?.restForInput()}">
     <button class="orb-x plan-create-remove-set" type="button" data-plan-create-remove-set
             th:attr="hidden=${total} le 1 ? 'hidden' : null,
                      aria-label=#{plan.createWizard.removeSet}">

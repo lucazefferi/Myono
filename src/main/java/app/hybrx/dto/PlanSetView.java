@@ -11,8 +11,15 @@ import java.util.UUID;
  *
  * @param reps     text, not a number: "8-10", "max", "30s per side" are all real
  * @param weightKg null when bodyweight, or when the athlete has not decided yet
+ * @param restUpToSeconds the longer end of a rest written as a range, «90/120»; null for one rest
  */
-public record PlanSetView(UUID id, short position, String reps, BigDecimal weightKg, Short restSeconds) {
+public record PlanSetView(UUID id, short position, String reps, BigDecimal weightKg, Short restSeconds,
+        Short restUpToSeconds) {
+
+    /** A set with one rest. */
+    public PlanSetView(UUID id, short position, String reps, BigDecimal weightKg, Short restSeconds) {
+        this(id, position, reps, weightKg, restSeconds, null);
+    }
 
     /**
      * Il carico nella sua scatola: «60» e «62,5», non «60.00» né «62.5».
@@ -26,8 +33,8 @@ public record PlanSetView(UUID id, short position, String reps, BigDecimal weigh
         return SetDescription.kg(weightKg, locale);
     }
 
-    /** Il recupero nella sua scatola, in secondi; null senza recupero. */
+    /** Il recupero nella sua scatola, in secondi: «90», o «90/120» per un intervallo (01/11); null senza recupero. */
     public String restForInput() {
-        return restSeconds == null ? null : restSeconds.toString();
+        return new SetFields.Rest(restSeconds, restUpToSeconds).forInput();
     }
 }

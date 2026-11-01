@@ -158,6 +158,64 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
             java.util.regex.Pattern.compile(REST_PATTERN);
 
     /**
+     * The rest of a set of a plan: one rest, or a range written as on the sheet, «90/120» or «90-120», the shorter
+     * first (01/11, a tester: «sembra non ci stia il recupero segnato tipo così "90/120"»). The timer starts from the
+     * shorter; the session says the range above the box. Only the plan takes a range: the tracker's rest is the one
+     * that was taken, one number ({@link #REST_PATTERN}).
+     *
+     * <p>The separators are outside a character class on purpose: the page's {@code pattern} is compiled with the
+     * {@code v} flag, where a {@code /} or a {@code -} inside brackets must be escaped and is otherwise an invalid
+     * pattern - which the browser ignores, silently.
+     */
+    public static final String PLAN_REST_PATTERN =
+            "(" + REST_PATTERN + ")( *(/|-) *(" + REST_PATTERN + "))?";
+
+    private static final java.util.regex.Pattern PLAN_REST_SHAPE =
+            java.util.regex.Pattern.compile(PLAN_REST_PATTERN);
+
+    /**
+     * A rest of a plan: from how long, and up to how long, or null for one rest.
+     *
+     * @param seconds the rest the timer starts from
+     * @param upTo    the longer end of a range, longer than {@code seconds}; null for one rest
+     */
+    public record Rest(Short seconds, Short upTo) {
+
+        public static final Rest NONE = new Rest(null, null);
+
+        /** As it is written back in a box: «90/120», «90», or empty. */
+        public String forInput() {
+            return seconds == null ? null : upTo == null ? seconds.toString() : seconds + "/" + upTo;
+        }
+    }
+
+    /**
+     * The rest of a set of a plan as typed ({@link #PLAN_REST_PATTERN}), or null when something was typed that is not
+     * one: a range the wrong way round, or out of bounds. Blank is {@link Rest#NONE}. The same range twice is one rest.
+     */
+    public static Rest planRest(String value) {
+        if (value == null || value.isBlank()) {
+            return Rest.NONE;
+        }
+        String typed = value.strip();
+        java.util.regex.Matcher shape = PLAN_REST_SHAPE.matcher(typed);
+        if (typed.length() > TextLimits.PLAN_SET_REST || !shape.matches()) {
+            return null;
+        }
+        int from = Integer.parseInt(shape.group(1));
+        Integer to = shape.group(4) == null ? null : Integer.parseInt(shape.group(4));
+        if (from > MAX_REST_SECONDS || (to != null && (to > MAX_REST_SECONDS || to < from))) {
+            return null;
+        }
+        return new Rest((short) from, to == null || to == from ? null : to.shortValue());
+    }
+
+    /** Something was typed, and it is not a rest of a plan this server writes. Empty is not unreadable. */
+    public static boolean unreadablePlanRest(String typed) {
+        return planRest(typed) == null;
+    }
+
+    /**
      * A weight, or null - for a set of a session and a set of a plan alike.
      *
      * <p>Empty is null, and "no weight" is exactly what that means: a bodyweight set. Anything that

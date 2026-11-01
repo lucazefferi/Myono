@@ -56,6 +56,10 @@ public class TrainingPlanSet {
     @Column(name = "rest_seconds")
     private Short restSeconds;
 
+    /** The longer end of a rest written as a range, «90/120» (V191, 01/11); null for one rest. */
+    @Column(name = "rest_up_to_seconds")
+    private Short restUpToSeconds;
+
     protected TrainingPlanSet() {
         // for JPA
     }
@@ -68,6 +72,12 @@ public class TrainingPlanSet {
         this.reps = reps;
         this.weightKg = weightKg;
         this.restSeconds = restSeconds;
+    }
+
+    TrainingPlanSet(UUID id, TrainingPlanExercise exercise, short position, String reps,
+            BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
+        this(id, exercise, position, reps, weightKg, restSeconds);
+        this.restUpToSeconds = upToOf(restSeconds, restUpToSeconds);
     }
 
     /**
@@ -83,10 +93,24 @@ public class TrainingPlanSet {
      * by feel.
      */
     public void update(String reps, BigDecimal weightKg, Short restSeconds) {
+        // Chi non scrive un intervallo (i carichi che una seduta riporta, la scala di un carico) non lo cancella: lo tiene
+        // finché il recupero resta quello da cui parte. Un recupero nuovo, scritto da solo, è un recupero solo.
+        update(reps, weightKg, restSeconds,
+                java.util.Objects.equals(restSeconds, this.restSeconds) ? restUpToSeconds : null);
+    }
+
+    /** Changes what this set asks for, with a rest that can be a range: «90/120» is 90 up to 120. */
+    public void update(String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
         this.reps = reps;
         this.weightKg = weightKg;
         this.restSeconds = restSeconds;
+        this.restUpToSeconds = upToOf(restSeconds, restUpToSeconds);
         exercise.touchPlan();
+    }
+
+    /** The column's {@code CHECK}: a longer end only above a rest, and longer than it. */
+    private static Short upToOf(Short from, Short upTo) {
+        return from == null || upTo == null || upTo <= from ? null : upTo;
     }
 
     public UUID getId() {
@@ -107,5 +131,9 @@ public class TrainingPlanSet {
 
     public Short getRestSeconds() {
         return restSeconds;
+    }
+
+    public Short getRestUpToSeconds() {
+        return restUpToSeconds;
     }
 }

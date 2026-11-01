@@ -474,11 +474,13 @@
        th:title="#{plan.field.weightFormat}"
        th:attr="hx-swap-oob=${oob} ? 'true' : null, aria-label=#{plan.field.weight}"
        th:value="${set.weightForInput(#locale)}">
-<input th:fragment="restField(row, oob)" class="session-box" type="text" inputmode="numeric" autocomplete="off"
+<!--/* Il recupero di una scheda puo' essere un intervallo, «90/120» (01/11, SetFields.PLAN_REST_PATTERN): con la tastiera
+     intera, perche' il tastierino delle cifre di iPhone non ha la barra. */-->
+<input th:fragment="restField(row, oob)" class="session-box" type="text" autocomplete="off"
        th:name="${row} + '.restSeconds'" th:id="'set-' + ${set.id()} + '-rest'"
-       th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
-       th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}"
-       th:title="#{plan.field.restFormat}"
+       th:pattern="${T(app.hybrx.dto.SetFields).PLAN_REST_PATTERN}"
+       th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_SET_REST}"
+       th:title="#{plan.field.planRestFormat}"
        th:attr="hx-swap-oob=${oob} ? 'true' : null, aria-label=#{plan.field.rest}" th:value="${set.restForInput()}">
 
 <!--/* La miniatura della carta (26/10), in un contenitore con il suo id come la porta di «Sostituisci» qui sotto: segue il

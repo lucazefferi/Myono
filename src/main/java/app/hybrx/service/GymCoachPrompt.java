@@ -207,7 +207,7 @@ public class GymCoachPrompt {
         for (WorkoutSetLog set : exercise.getSets()) {
             context.append("- Set ").append(set.getPosition()).append(": planned ")
                     .append(describe(set.getPlannedReps(), set.getPlannedWeightKg(),
-                            set.getPlannedRestSeconds()));
+                            set.getPlannedRestSeconds(), set.getPlannedRestUpToSeconds()));
             // A set nobody ticked has no "actual" worth printing. The logged columns are seeded
             // from the plan when the workout starts, so an untouched set reads back as an exact
             // copy of what was planned - and thirty-one lines of "actual 12 reps, 65 kg (as
@@ -216,7 +216,7 @@ public class GymCoachPrompt {
             // one line, against thirty-one lines saying the opposite.
             if (set.isCompleted()) {
                 context.append(", actual ")
-                        .append(describe(set.getReps(), set.getWeightKg(), set.getRestSeconds()))
+                        .append(describe(set.getReps(), set.getWeightKg(), set.getRestSeconds(), null))
                         .append(set.isDeviated() ? " (changed)" : " (as planned)");
             } else {
                 context.append(" - NOT DONE");
@@ -293,7 +293,8 @@ public class GymCoachPrompt {
         return context.toString();
     }
 
-    private String describe(String reps, BigDecimal weightKg, Short restSeconds) {
+    /** One set in words; a planned rest written as a range reads «90-120s rest» (01/11). */
+    private String describe(String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
         List<String> parts = new java.util.ArrayList<>();
         if (reps != null) {
             parts.add(reps + " reps");
@@ -302,7 +303,7 @@ public class GymCoachPrompt {
             parts.add(weightKg.stripTrailingZeros().toPlainString() + " kg");
         }
         if (restSeconds != null) {
-            parts.add(restSeconds + "s rest");
+            parts.add(restSeconds + (restUpToSeconds == null ? "" : "-" + restUpToSeconds) + "s rest");
         }
         return parts.isEmpty() ? "unspecified" : String.join(", ", parts);
     }

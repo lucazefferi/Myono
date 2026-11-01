@@ -2083,6 +2083,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.326] (2026-11-01)** **Il recupero di una serie di una scheda può essere un intervallo**, «90/120» o «90-120»: si
+> scrive nella scheda e nell'editor, la foto lo legge, la seduta parte dal più corto e dice «90-120» sopra la scatola
+> (V191). Le ripetizioni dell'editor della scheda nuova si scrivono con la tastiera intera («8/10»). Le foto al giorno per
+> atleta sono dieci (`docs/DECISIONI.md`, 2026-11-01 (3)).
 > **[v4.325] (2026-11-01)** **Più discipline in «Nuovo piano» si scelgono con un «+»**: «Quale sport» è la prima, e
 > «Aggiungi un'altra disciplina» aggiunge un menu per ognuna in più; i giorni di ognuna si scelgono con le pastiglie, da 1 a
 > 5 («Palestra, quanti giorni a settimana?»), con il totale sotto. Sostituisce «Più discipline insieme» del menu dello sport

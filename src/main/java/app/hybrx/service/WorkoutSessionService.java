@@ -298,8 +298,8 @@ public class WorkoutSessionService {
             WorkoutExerciseLog exerciseLog =
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
             exerciseLog.linkToCatalog(exercise.getCatalogId());
-            exercise.getSets().forEach(set ->
-                    exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
+            exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
+                    set.getRestSeconds(), set.getRestUpToSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
@@ -2207,6 +2207,7 @@ public class WorkoutSessionService {
     private static WorkoutSetLogView toView(WorkoutSetLog set, boolean replaced) {
         return new WorkoutSetLogView(set.getId(),
                 set.getPlannedReps(), replaced ? null : set.getPlannedWeightKg(), set.getPlannedRestSeconds(),
-                set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted(), set.isAddedDuringSession());
+                set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted(), set.isAddedDuringSession(),
+                set.getPlannedRestUpToSeconds());
     }
 }

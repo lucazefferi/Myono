@@ -148,13 +148,13 @@ public class AiBudgetGuard {
                     long paidCallsPerDay,
             @Value("${app.ai.paid.daily-box-advice-cap:${app.ai.daily-box-advice-cap:16}}")
                     long paidAdvicePerDay,
-            @Value("${app.ai.paid.daily-photo-cap:${app.ai.daily-photo-cap:5}}")
+            @Value("${app.ai.paid.daily-photo-cap:${app.ai.daily-photo-cap:10}}")
                     long paidPhotosPerDay,
             @Value("${app.ai.free.daily-user-call-cap:${app.ai.daily-user-call-cap:25}}")
                     long freeCallsPerDay,
             @Value("${app.ai.free.daily-box-advice-cap:${app.ai.daily-box-advice-cap:16}}")
                     long freeAdvicePerDay,
-            @Value("${app.ai.free.daily-photo-cap:${app.ai.daily-photo-cap:5}}")
+            @Value("${app.ai.free.daily-photo-cap:${app.ai.daily-photo-cap:10}}")
                     long freePhotosPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls,

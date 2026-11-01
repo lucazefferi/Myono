@@ -139,7 +139,13 @@ public class TrainingPlanExercise {
 
     /** Appends a set. Every field is optional: a plan half written down is still a plan. */
     public TrainingPlanSet addSet(UUID id, String reps, BigDecimal weightKg, Short restSeconds) {
-        TrainingPlanSet set = new TrainingPlanSet(id, this, nextPosition(), reps, weightKg, restSeconds);
+        return addSet(id, reps, weightKg, restSeconds, null);
+    }
+
+    /** Appends a set whose rest can be a range, «90/120»: {@code restUpToSeconds} is the longer end, or null. */
+    public TrainingPlanSet addSet(UUID id, String reps, BigDecimal weightKg, Short restSeconds, Short restUpToSeconds) {
+        TrainingPlanSet set = new TrainingPlanSet(id, this, nextPosition(), reps, weightKg, restSeconds,
+                restUpToSeconds);
         sets.add(set);
         plan.touch();
         return set;

@@ -35,6 +35,10 @@ sedute con il loro giorno (più d'una, dal 30/10), giorni con i minuti - e la se
 coach in chat. Al modello vanno i giorni con le date e le sedute con un codice, mai il testo scritto sulle sedute; quello che non
 sta nella settimana o fra le sedute elencate si butta.
 
+**Dal 01/11 la scheda di palestra fotografata legge anche un recupero scritto come intervallo**, «90/120» o «1'30-2'»: il
+più corto in `restSeconds` e il più lungo in `restUpToSeconds`. Java tiene il secondo solo sopra al primo
+(`GymExercisesJson`), e il timer della seduta parte dal più corto (`docs/DECISIONI.md`, 2026-11-01 (3)).
+
 **Dal 09/10 si fotografa anche una scheda degli altri sport** (Luca: *«se scelgo qualsiasi altro sport devo avere solo due
 opzioni abilitate, la scrivo io, e fotografa una scheda»*). `ScheduleVisionService.readBlocks` trascrive la seduta in
 blocchi - tipo, ripetizioni, distanza o tempo, ritmo, recupero, e la stazione solo su Hyrox - con lo sport scelto

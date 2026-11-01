@@ -10,10 +10,31 @@ import java.util.UUID;
  * @param plannedReps the reps snapshotted from the template when the workout started
  * @param reps        what the athlete actually did, editable in real time on the tracker
  * @param added       la serie è stata aggiunta in seduta, non viene dalla scheda
+ * @param plannedRestUpToSeconds il recupero più lungo, quando la scheda l'ha scritto come intervallo («90/120»); null
+ *                    per un recupero solo
  */
 public record WorkoutSetLogView(UUID id,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
-        String reps, BigDecimal weightKg, Short restSeconds, boolean completed, boolean added) {
+        String reps, BigDecimal weightKg, Short restSeconds, boolean completed, boolean added,
+        Short plannedRestUpToSeconds) {
+
+    /** Una serie con un recupero solo: le viste costruite prima del 01/11, nelle prove. */
+    public WorkoutSetLogView(UUID id, String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
+            String reps, BigDecimal weightKg, Short restSeconds, boolean completed, boolean added) {
+        this(id, plannedReps, plannedWeightKg, plannedRestSeconds, reps, weightKg, restSeconds, completed, added, null);
+    }
+
+    /**
+     * Il recupero previsto come si legge sopra la scatola: «90», o «90-120» quando la scheda dice un intervallo (01/11). Il
+     * timer parte dal primo, che è anche quello della scatola.
+     */
+    public String plannedRestLabel() {
+        if (plannedRestSeconds == null) {
+            return null;
+        }
+        return plannedRestUpToSeconds == null ? plannedRestSeconds.toString()
+                : plannedRestSeconds + "-" + plannedRestUpToSeconds;
+    }
 
     /** Una serie della scheda, non aggiunta in seduta: le viste costruite prima, nelle prove. */
     public WorkoutSetLogView(UUID id, String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,

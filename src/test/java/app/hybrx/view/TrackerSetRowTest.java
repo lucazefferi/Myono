@@ -59,7 +59,7 @@ class TrackerSetRowTest {
         // (TheLoadInTheBoxSavesAsItWasTest lo rende e lo salva).
         for (String planned : new String[] {
                 "${set.plannedReps()}", "${set.plannedWeightForDisplay(#locale)}",
-                "${set.plannedRestSeconds()}" }) {
+                "${set.plannedRestLabel()}" }) {
             assertThat(grid).as("il piano di QUESTA serie, colonna per colonna").contains(planned);
         }
         for (String actual : new String[] {

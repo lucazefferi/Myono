@@ -69,10 +69,14 @@ final class GymExercisesJson {
             if (sets.size() >= MAX_SETS_PER_EXERCISE) {
                 break;
             }
+            // Un recupero scritto come intervallo, «90/120» (01/11): il più lungo vale solo sopra al più corto, come
+            // nella colonna; altrimenti il recupero è uno.
+            Short rest = rest(set.path("restSeconds"));
+            Short upTo = rest(set.path("restUpToSeconds"));
             sets.add(new ScannedSet(
                     text(set.path("reps"), MAX_REPS_LENGTH),
                     weight(set.path("weightKg")),
-                    rest(set.path("restSeconds"))));
+                    rest, rest == null || upTo == null || upTo <= rest ? null : upTo));
         }
         return sets;
     }
