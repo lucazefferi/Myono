@@ -3346,10 +3346,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   sedute di un piano partono dai riposi dell'ultima settimana scritta negli orari, con i giorni del piano come ripiego.
 - **F2b - Togliere `unavailable_days`**, in un rilascio dopo (la regola del `DROP`): prima il modulo del piano smette di
   chiedere i giorni «no», poi la colonna. *Se non si fa:* il modulo chiede una cosa che conta solo per chi non ha gli orari.
-- **F3 - «Organizza»**, la voce del menu sotto Home (il mock del 30/10, nome scelto da Luca): orari, regole, abitudini dette e
-  imparate in una pagina; il foglio di `/planned` e la voce in Account se ne vanno. Aspetta le quattro scelte di Luca: spostare
-  o collegare; quali regole si scelgono («due uguali di fila: mai / si può», «sedute al giorno: 1 / 2»); «Quanto ti muovi» dal
-  profilo; quali abitudini capite. *Se non si fa:* le regole restano in tre posti e nessuno sa dove cambiarle.
+- ~~**F3 - «Organizza»**~~ *Fatta il 30/10* (vedi sopra, `docs/DECISIONI.md` 2026-10-30 (13)): resta M4, le regole scelte
+  lì che diventano abitudini del riorganizzatore.
 - ~~**F4 - La settimana in un foglio solo.**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (3): «Sistema la settimana», la carta in home, gli orari con «Qualcosa da dire?», il passo 2 con le frecce di «Riorganizza» e un sì solo). La carta della domenica apre «Riorganizza» su «La prossima», con i giorni degli orari
   toccabili, le parole e l'anteprima: una conferma sola invece di «Conferma e riformula» e «Va bene così».
 - ~~**F5 - Una carta «Hybrx propone» in home**~~ *Fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (5), mock B): il mattino
