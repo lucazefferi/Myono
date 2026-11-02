@@ -581,4 +581,32 @@ class WeekRearrangerTest {
     private static Session gym(LocalDate day, Boolean heavyLegs) {
         return new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, day, null, true, heavyLegs);
     }
+
+    /**
+     * Luca, 02/11, con l'anteprima che teneva le tre corse e faceva saltare due palestre su tre: «Non è equilibrato [...] entrambe
+     * devono avere lo stesso peso come importanza». Lunedì palestra (oggi, ferma), martedì-giovedì non può, venerdì due ore,
+     * sabato e domenica tre: quattro giorni per sei sedute. Saltano una palestra e il lento, e restano due e due.
+     */
+    @Test
+    @DisplayName("una settimana di corsa e palestra con poco posto: saltano una per disciplina, non due palestre")
+    void bothDisciplinesLoseTheSameShare() {
+        Session gymMon = open(SportType.STRENGTH, SessionKind.STRENGTH, MON, null);
+        Session qualityTue = open(SportType.RUNNING, SessionKind.QUALITY, TUE, "9");
+        Session gymWed = open(SportType.STRENGTH, SessionKind.STRENGTH, WED, null);
+        Session easyThu = open(SportType.RUNNING, SessionKind.EASY_RUN, THU, "6");
+        Session gymFri = open(SportType.STRENGTH, SessionKind.STRENGTH, FRI, null);
+        Session longSat = open(SportType.RUNNING, SessionKind.LONG_RUN, SAT, "9");
+        List<Session> week = List.of(gymMon, qualityTue, gymWed, easyThu, gymFri, longSat);
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(), new Ask(MON, SUN, Set.of(TUE, WED, THU),
+                Map.of(gymMon.id(), MON), Map.of(MON, 120, FRI, 120, SAT, 180, SUN, 180), Map.of()));
+
+        Map<LocalDate, List<Session>> after = after(week, plan);
+        long gyms = after.values().stream().flatMap(List::stream).filter(s -> s.sport() == SportType.STRENGTH).count();
+        long runs = after.values().stream().flatMap(List::stream).filter(s -> s.sport() == SportType.RUNNING).count();
+        assertThat(gyms).as("palestre che restano").isEqualTo(2);
+        assertThat(runs).as("corse che restano").isEqualTo(2);
+        assertThat(after.values().stream().flatMap(List::stream).map(Session::id))
+                .as("il lungo e le ripetute restano: sono le sedute chiave").contains(qualityTue.id(), longSat.id());
+    }
 }

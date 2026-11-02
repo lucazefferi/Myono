@@ -61,7 +61,7 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
 5. **Documentare nello stesso commit**, con la tabella qui sopra.
 6. **Un ramo nuovo da `main` per ogni sviluppo nuovo**; una richiesta semplice o legata alla precedente resta sul ramo
    in corso. Prima del merge, rebase su `main` e conflitti risolti in locale (Luca, 08/10; procedura: skill `rilascio`).
-   **Commit, push, CI verde, deploy `SUCCESS`**; un `main` rosso non aspetta. **Un lavoro finito si committa subito** sul
+   **Commit, push, CI verde, deploy `SUCCESS`**, che arriva a webapp, iOS e Android (skill `rilascio`, passo 7); un `main` rosso non aspetta. **Un lavoro finito si committa subito** sul
    suo ramo (27/09); su `main` quando Luca lo dice. **Un'interfaccia nuova si mostra prima** (30/09: *«attendi mia
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
 7. **Rispondere sempre e solo in italiano** (Luca, 09/10: *«Scrivi in italiano, metti la regola»*): ogni frase, le domande

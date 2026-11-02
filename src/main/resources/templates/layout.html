@@ -883,8 +883,9 @@
 <nav class="actions-bar" id="actions-bar" th:if="${chrome == true and duringSetup == null}"
      th:attr="aria-label=#{nav.actions}">
     <!--/* Il pasto: la piega del pasto nel monitor della home, con il testo e la foto (Luca: «inserisci un pasto > rimanda
-         a scheda per inserire testo o foto del pasto»). */-->
-    <a class="mic-fab actions-tile" th:href="@{/dashboard(pasto='')} + '#pasto'"
+         a scheda per inserire testo o foto del pasto»), aperta e con sopra le quattro caselle di oggi (#macro-oggi):
+         «Registra un pasto deve aprire esattamente questa schermata così, sempre» (02/11). */-->
+    <a class="mic-fab actions-tile" th:href="@{/dashboard(pasto='')} + '#macro-oggi'"
        th:attr="aria-label=#{nav.actions.meal},title=#{nav.actions.meal}">
         <span th:replace="~{fragments/icons :: icon('meal')}"></span>
     </a>

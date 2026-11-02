@@ -659,7 +659,15 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.339] (2026-11-02)** Il microfono era al centro della barra in basso; ora c'è il «+» (`docs/DECISIONI.md`,
+  > **[v4.342] (2026-11-02)** **«Riorganizza» non ricarica la pagina**: toccando i giorni, la spunta e le ore il foglio resta
+> aperto e l'anteprima si aggiorna; dopo «Riorganizza» il foglio porta all'anteprima con le frecce (`docs/DECISIONI.md`,
+> 2026-11-02 (12)).
+> **[v4.341] (2026-11-02)** **«Riorganizza» tiene in equilibrio corsa e palestra**: quando delle sedute devono saltare, con più
+> discipline ognuna cede la stessa parte; il lungo e le ripetute restano per ultimi (`docs/DECISIONI.md`, 2026-11-02 (11)).
+> **[v4.340] (2026-11-02)** **Il pasto mentre si stima e da dove si arriva**: con una foto la stima dice la percentuale, e dopo
+> 20 secondi che il pasto è arrivato e non serve rimandarlo; «Pasto» della barra delle azioni apre la home sulle caselle di
+> oggi con la piega del pasto aperta, sempre (`docs/DECISIONI.md`, 2026-11-02 (10)).
+> **[v4.339] (2026-11-02)** Il microfono era al centro della barra in basso; ora c'è il «+» (`docs/DECISIONI.md`,
   > 2026-11-02 (9)).
 - **[v4.247]** **Si detta sempre nella chat.** Premuto su un'altra pagina, il microfono comincia ad ascoltare e porta alla
   chat senza ricaricare, e quello che si dice compare nella casella; da una pagina fuori dalla barra la chat arriva intera

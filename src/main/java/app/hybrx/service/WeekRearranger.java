@@ -131,6 +131,18 @@ public final class WeekRearranger {
      */
     static final double AFTER_HARD_DONE = 2.5;
 
+    /**
+     * Quando delle sedute saltano in una settimana di più discipline, le discipline perdono la stessa parte (02/11). Luca, con
+     * «Riorganizza» che teneva le tre corse e faceva saltare due palestre su tre: «Non è equilibrato [...] Un piano di
+     * allenamento multidisciplinare che prevede sia corsa che palestra, entrambe devono avere lo stesso peso come importanza».
+     * Ogni seduta che salta in una disciplina (corsa, palestra, o lo stesso sport; camminate e gare no) costa in più questo
+     * per la parte della disciplina già saltata prima di lei: la prima niente, la seconda di tre palestre 12 × 1/3 = 4, la
+     * terza 8. Così la seconda palestra costa più del lento al suo posto, e saltare una seduta in più non conviene mai (la
+     * prima stesura misurava la differenza fra le parti, e far saltare anche l'altra la azzerava). Le sedute chiave - lungo e
+     * ripetute ({@link Weight#HARD}, 40) - restano più care: l'equilibrio si fa fra le altre. Con una disciplina sola, niente.
+     */
+    static final double DISCIPLINE_BALANCE = 12.0;
+
     /** La sgambata della vigilia di una gara: al più questi minuti, al passo della seduta, dove la sua durata si sa (02/11). */
     static final int EVE_SHAKEOUT_MINUTES = 20;
 
@@ -668,6 +680,8 @@ public final class WeekRearranger {
         private final Ask ask;
         /** Se tutte le sedute della settimana sono di una disciplina sola, camminate e gare escluse (02/11). */
         private final boolean oneDiscipline;
+        /** Quante sedute ha ogni disciplina nella settimana, camminate e gare escluse ({@link #DISCIPLINE_BALANCE}). */
+        private final Map<String, Integer> inTheWeek = new java.util.HashMap<>();
         private final List<List<Choice>> options = new ArrayList<>();
         private final Choice[] current;
         private Choice[] best;
@@ -687,6 +701,10 @@ public final class WeekRearranger {
             all.addAll(fixed);
             List<Session> real = all.stream().filter(s -> s.weight() != Weight.LIGHT && s.weight() != Weight.RACE).toList();
             this.oneDiscipline = real.stream().allMatch(s -> sameDiscipline(s, real.get(0)));
+            // Le sedute di ogni disciplina nella settimana, per l'equilibrio di quelle che saltano (DISCIPLINE_BALANCE).
+            for (Session session : real) {
+                inTheWeek.merge(family(session), 1, Integer::sum);
+            }
             this.current = new Choice[movable.size()];
             for (Session session : movable) {
                 options.add(optionsFor(session, slots));
@@ -756,7 +774,7 @@ public final class WeekRearranger {
                 return;
             }
             if (index == movable.size()) {
-                double total = partial + layoutCost(current);
+                double total = partial + layoutCost(current) + balanceCost(current);
                 if (total < bestCost) {
                     bestCost = total;
                     best = current.clone();
@@ -938,6 +956,35 @@ public final class WeekRearranger {
             Session doneBefore = afterADoneOne(session, choice.day());
             if (oneDiscipline && doneBefore != null && doneBefore.isHard()) {
                 cost += AFTER_HARD_DONE;
+            }
+            return cost;
+        }
+
+        /** La disciplina di una seduta per l'equilibrio: la corsa, la palestra, o il suo sport. */
+        private static String family(Session session) {
+            return session.isRun() ? "run" : session.isGym() ? "gym" : String.valueOf(session.sport());
+        }
+
+        /**
+         * Quanto costa in più che saltino più sedute della stessa disciplina ({@link #DISCIPLINE_BALANCE}): per una disciplina
+         * con {@code n} sedute di cui ne saltano {@code d}, 0 + 1 + ... + (d - 1) volte la sua parte 1/n. Zero in una settimana di
+         * una disciplina sola, e sempre in aumento con una seduta saltata in più.
+         */
+        private double balanceCost(Choice[] chosen) {
+            if (inTheWeek.size() < 2) {
+                return 0.0;
+            }
+            Map<String, Integer> dropped = new java.util.HashMap<>();
+            for (int i = 0; i < chosen.length; i++) {
+                Session session = movable.get(i);
+                if (chosen[i] != null && chosen[i].drop() && inTheWeek.containsKey(family(session))) {
+                    dropped.merge(family(session), 1, Integer::sum);
+                }
+            }
+            double cost = 0.0;
+            for (Map.Entry<String, Integer> family : dropped.entrySet()) {
+                int d = family.getValue();
+                cost += DISCIPLINE_BALANCE * (d * (d - 1) / 2.0) / inTheWeek.get(family.getKey());
             }
             return cost;
         }

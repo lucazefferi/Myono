@@ -2725,6 +2725,44 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * L'attesa lunga dice che il modulo e' arrivato (02/11, il pasto).
+ *
+ * Un modulo con data-slow-after (secondi) scopre la frase [data-slow-note] del suo hx-indicator quando la risposta
+ * tarda piu' di cosi'. Il conto parte quando il corpo e' partito tutto (xhr.upload «load»), non al tocco: con una foto
+ * su una rete lenta l'invio ha gia' la sua percentuale, e dire «e' arrivato» mentre parte sarebbe falso. La frase la
+ * scrive il server; qui si scopre e si nasconde soltanto. Nata da una stima di 53 secondi con il modello lento, il
+ * 02/11, sotto un «Sto stimando…» che sembrava fermo.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+  document.body.addEventListener('htmx:beforeSend', function (event) {
+    var form = event.target;
+    var xhr = event.detail && event.detail.xhr;
+    if (!(form instanceof HTMLFormElement) || !xhr) return;
+    var secondi = Number(form.getAttribute('data-slow-after'));
+    var indicatore = form.getAttribute('hx-indicator');
+    var attesa = indicatore ? document.querySelector(indicatore) : null;
+    var frase = attesa ? attesa.querySelector('[data-slow-note]') : null;
+    if (!(secondi > 0) || !frase) return;
+    var conto = null;
+    function parti() {
+      clearTimeout(conto);
+      conto = setTimeout(function () { frase.hidden = false; }, secondi * 1000);
+    }
+    frase.hidden = true;
+    if (xhr.upload) {
+      xhr.upload.addEventListener('load', parti);
+    } else {
+      parti();
+    }
+    xhr.addEventListener('loadend', function () {
+      clearTimeout(conto);
+      frase.hidden = true;
+    });
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Un modulo che parte quando si sceglie il file (13/10, il «+» di un allenamento).
  *
  * Le due righe del foglio «Carica i dati dell'allenamento» sono etichette di un campo file: scelto il file non c'e'
@@ -2964,8 +3002,43 @@ window.hybrxSchermoAcceso = (function () {
     window.addEventListener('load', mostraLErrore);
   }
 
+  /*
+    E UN'ANCORA SEGNATA VINCE SUL PIXEL DI PRIMA (02/11). «Pasto» della barra delle azioni porta a
+    /dashboard?pasto#macro-oggi, e dalla home stessa il percorso e' lo stesso: la pagina tornava dov'era,
+    non sul pasto. Luca, con la cattura della schermata giusta: «Registra un pasto deve aprire esattamente
+    questa schermata così, sempre». L'elemento che lo vuole porta data-anchor-wins (non ogni ancora: i
+    rimandi dell'agenda portano un'ancora e vogliono il pixel di prima, qui sopra). Ci si va di colpo, e di
+    nuovo a caratteri pronti, a pagina caricata e a ogni scambio HTMX - sopra, la home riempie le sue carte
+    dopo, e la spingerebbe giu' - finche' l'atleta non tocca lo schermo.
+  */
+  var ancora = null;
+  if (!daVedere && window.location.hash.length > 1) {
+    try {
+      ancora = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    } catch (indirizzoStrano) {
+      ancora = null;
+    }
+    if (ancora && !ancora.hasAttribute('data-anchor-wins')) ancora = null;
+  }
+  function portaAllAncora() {
+    if (ancora && !suo && ancora.getClientRects().length) {
+      ancora.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+  if (ancora) {
+    portaAllAncora();
+    window.addEventListener('DOMContentLoaded', portaAllAncora);
+    window.addEventListener('load', portaAllAncora);
+    document.addEventListener('htmx:afterSettle', portaAllAncora);
+    try {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(portaAllAncora);
+    } catch (senzaCaratteri) {
+      /* Il carattere di sistema non sposta niente. */
+    }
+  }
+
   var era = leggi();
-  if (!daVedere && era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
+  if (!daVedere && !ancora && era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
     meta = era.y;
     var radice = document.documentElement;
     radice.style.minHeight = (meta + window.innerHeight) + 'px';
@@ -7257,85 +7330,169 @@ window.hybrxSchermoAcceso = (function () {
 (function () {
   "use strict";
 
-  var carta = document.querySelector('[data-adapt]');
-  if (!carta) return;
-  carta.classList.add('has-script');
-  var lista = carta.querySelector('.adapt-whys');
+  /* Una funzione per carta (02/11): il foglio «Riorganizza» ridisegna la sua anteprima senza ricaricare, e la carta nuova
+     si prepara qui come quella arrivata con la pagina (window.hybrxAnteprima). */
+  function prepara(carta) {
+    if (!carta || carta.classList.contains('has-script')) return;
+    carta.classList.add('has-script');
+    var lista = carta.querySelector('.adapt-whys');
 
-  function spegni() {
-    carta.querySelectorAll('.is-on').forEach(function (acceso) { acceso.classList.remove('is-on'); });
-    carta.classList.remove('is-focus');
-    if (lista) lista.classList.remove('is-open');
-  }
+    function spegni() {
+      carta.querySelectorAll('.is-on').forEach(function (acceso) { acceso.classList.remove('is-on'); });
+      carta.classList.remove('is-focus');
+      if (lista) lista.classList.remove('is-open');
+    }
 
-  function accendi(giorno) {
-    var era = giorno.classList.contains('is-on');
-    spegni();
-    if (era) return;
-    var numeri = (giorno.getAttribute('data-adapt-touch') || '').split(' ').filter(Boolean);
-    if (!numeri.length) return;
-    giorno.classList.add('is-on');
-    carta.classList.add('is-focus');
-    numeri.forEach(function (k) {
-      carta.querySelectorAll('[data-adapt-k="' + k + '"]').forEach(function (parte) { parte.classList.add('is-on'); });
+    function accendi(giorno) {
+      var era = giorno.classList.contains('is-on');
+      spegni();
+      if (era) return;
+      var numeri = (giorno.getAttribute('data-adapt-touch') || '').split(' ').filter(Boolean);
+      if (!numeri.length) return;
+      giorno.classList.add('is-on');
+      carta.classList.add('is-focus');
+      numeri.forEach(function (k) {
+        carta.querySelectorAll('[data-adapt-k="' + k + '"]').forEach(function (parte) { parte.classList.add('is-on'); });
+      });
+      if (lista) lista.classList.add('is-open');
+    }
+
+    carta.addEventListener('click', function (event) {
+      var giorno = event.target.closest && event.target.closest('[data-adapt-touch]');
+      if (!giorno || !carta.contains(giorno)) return;
+      event.preventDefault();
+      accendi(giorno);
     });
-    if (lista) lista.classList.add('is-open');
+
+    // L'arrivo: una sagoma per spostamento, dal centro della casella del piano a quello della sagoma nel giorno nuovo.
+    var punte = carta.querySelectorAll('.adapt-head[data-adapt-from]');
+    var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (lento || !punte.length || typeof carta.animate !== 'function') return;
+    carta.classList.add('is-arriving');
+
+    function centro(cosa) {
+      var r = cosa.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    function vola() {
+      var base = carta.getBoundingClientRect();
+      var voli = [];
+      punte.forEach(function (punta, n) {
+        var mini = carta.querySelector('.adapt-mini[data-adapt-from="' + punta.getAttribute('data-adapt-from') + '"]');
+        var giorno = carta.querySelector('.adapt-day[data-adapt-to="' + punta.getAttribute('data-col') + '"]');
+        var sagoma = mini && mini.querySelector('svg');
+        if (!sagoma || !giorno) return;
+        var da = centro(mini), a = centro(giorno.querySelector('.adapt-ico') || giorno);
+        var volo = document.createElement('span');
+        volo.className = 'adapt-fly ' + Array.prototype.filter.call(punta.classList, function (c) { return /^is-c\d$/.test(c); }).join(' ');
+        volo.appendChild(sagoma.cloneNode(true));
+        carta.appendChild(volo);
+        // Il punto di partenza sta nell'animazione, non in uno stile scritto sull'elemento: fill 'both' la tiene ferma sulla
+        // casella del piano finché il suo turno non arriva.
+        var x = (da.x - base.left) + 'px', y = (da.y - base.top) + 'px';
+        var animazione = volo.animate([
+          { left: x, top: y, transform: 'translate(0, 0)' },
+          { left: x, top: y, transform: 'translate(' + (a.x - da.x) + 'px, ' + (a.y - da.y) + 'px)' }
+        ], { duration: 700, delay: n * 120, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' });
+        voli.push(animazione.finished.then(function () { volo.remove(); }, function () { volo.remove(); }));
+      });
+      Promise.all(voli).then(function () { carta.classList.remove('is-arriving'); });
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      vola();
+      return;
+    }
+    var guarda = new IntersectionObserver(function (voci) {
+      if (voci.some(function (voce) { return voce.isIntersecting; })) {
+        guarda.disconnect();
+        vola();
+      }
+    }, { threshold: 0.35 });
+    guarda.observe(carta);
   }
 
-  carta.addEventListener('click', function (event) {
-    var giorno = event.target.closest && event.target.closest('[data-adapt-touch]');
-    if (!giorno || !carta.contains(giorno)) return;
+  window.hybrxAnteprima = prepara;
+  prepara(document.querySelector('[data-adapt]'));
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il foglio «Riorganizza» resta aperto mentre si toccano i giorni (02/11).
+ *
+ * Luca: «Quando seleziono e deseleziono un giorno ricarica tutta la pagina, no deve rimanere la stessa schermata senza
+ * ricaricare», e «Quando premo riorganizza deve mostrare la schermata coi grafici delle sedute spostate». Ogni tocco sui
+ * giorni salvava con un invio normale (gli orari a un tocco, qui sopra), e il server rispondeva con la pagina intera: il
+ * foglio si chiudeva, si riapriva e tornava in cima.
+ *
+ * Qui, dentro al foglio, il tocco su un giorno, le ore, la spunta, le due settimane e «Riorganizza» partono in sottofondo, e
+ * della risposta - la stessa pagina che arriverebbe ricaricando - si prende il contenuto del foglio e si mette al posto di
+ * quello di prima: il foglio resta aperto e il corpo resta dov'era. Dopo «Riorganizza» il corpo scorre fino all'anteprima,
+ * con le frecce delle sedute spostate (o fino all'errore, se il server ne ha scritto uno). L'anteprima nuova si prepara come
+ * quella arrivata con la pagina. Senza script, o se la richiesta non va, resta la strada di prima: la pagina intera.
+ * Le richieste sono quelle dei moduli, con il loro gettone: nessun indirizzo nuovo sul server.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function innesta(html, dopo) {
+    var arrivato = new DOMParser().parseFromString(html, 'text/html').getElementById('ripianifica');
+    var foglio = document.getElementById('ripianifica');
+    var vecchio = foglio && foglio.querySelector('.checkin-form');
+    var nuovo = arrivato && arrivato.querySelector('.checkin-form');
+    if (!vecchio || !nuovo) return false;
+    var corpoDiPrima = vecchio.querySelector('.record-sheet-body');
+    var dovEra = corpoDiPrima ? corpoDiPrima.scrollTop : 0;
+    var qui = document.importNode(nuovo, true);
+    vecchio.replaceWith(qui);
+    if (window.htmx && typeof window.htmx.process === 'function') window.htmx.process(qui);
+    var anteprima = qui.querySelector('[data-adapt]');
+    if (anteprima && typeof window.hybrxAnteprima === 'function') window.hybrxAnteprima(anteprima);
+    var corpo = qui.querySelector('.record-sheet-body');
+    if (corpo) corpo.scrollTop = dovEra;
+    var errore = qui.querySelector('[data-arrive-here]');
+    if (errore) {
+      errore.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } else if (dopo === 'anteprima' && anteprima) {
+      anteprima.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    return true;
+  }
+
+  function vai(indirizzo, opzioni, dopo, riserva) {
+    opzioni.credentials = 'same-origin';
+    fetch(indirizzo, opzioni).then(function (risposta) {
+      if (!risposta.ok || risposta.redirected && /\/login/.test(risposta.url)) throw new Error('no');
+      return risposta.text();
+    }).then(function (html) {
+      if (!innesta(html, dopo)) riserva();
+    }).catch(riserva);
+  }
+
+  document.addEventListener('click', function (event) {
+    var collegamento = event.target.closest
+        && event.target.closest('#ripianifica a.avail-day[href], #ripianifica a.replan-week[href]');
+    if (!collegamento || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    accendi(giorno);
+    vai(collegamento.href, {}, null, function () { window.location.href = collegamento.href; });
   });
 
-  // L'arrivo: una sagoma per spostamento, dal centro della casella del piano a quello della sagoma nel giorno nuovo.
-  var punte = carta.querySelectorAll('.adapt-head[data-adapt-from]');
-  var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (lento || !punte.length || typeof carta.animate !== 'function') return;
-  carta.classList.add('is-arriving');
-
-  function centro(cosa) {
-    var r = cosa.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }
-
-  function vola() {
-    var base = carta.getBoundingClientRect();
-    var voli = [];
-    punte.forEach(function (punta, n) {
-      var mini = carta.querySelector('.adapt-mini[data-adapt-from="' + punta.getAttribute('data-adapt-from') + '"]');
-      var giorno = carta.querySelector('.adapt-day[data-adapt-to="' + punta.getAttribute('data-col') + '"]');
-      var sagoma = mini && mini.querySelector('svg');
-      if (!sagoma || !giorno) return;
-      var da = centro(mini), a = centro(giorno.querySelector('.adapt-ico') || giorno);
-      var volo = document.createElement('span');
-      volo.className = 'adapt-fly ' + Array.prototype.filter.call(punta.classList, function (c) { return /^is-c\d$/.test(c); }).join(' ');
-      volo.appendChild(sagoma.cloneNode(true));
-      carta.appendChild(volo);
-      // Il punto di partenza sta nell'animazione, non in uno stile scritto sull'elemento: fill 'both' la tiene ferma sulla
-      // casella del piano finché il suo turno non arriva.
-      var x = (da.x - base.left) + 'px', y = (da.y - base.top) + 'px';
-      var animazione = volo.animate([
-        { left: x, top: y, transform: 'translate(0, 0)' },
-        { left: x, top: y, transform: 'translate(' + (a.x - da.x) + 'px, ' + (a.y - da.y) + 'px)' }
-      ], { duration: 700, delay: n * 120, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' });
-      voli.push(animazione.finished.then(function () { volo.remove(); }, function () { volo.remove(); }));
-    });
-    Promise.all(voli).then(function () { carta.classList.remove('is-arriving'); });
-  }
-
-  if (!('IntersectionObserver' in window)) {
-    vola();
-    return;
-  }
-  var guarda = new IntersectionObserver(function (voci) {
-    if (voci.some(function (voce) { return voce.isIntersecting; })) {
-      guarda.disconnect();
-      vola();
-    }
-  }, { threshold: 0.35 });
-  guarda.observe(carta);
+  document.addEventListener('submit', function (event) {
+    var modulo = event.target;
+    if (!(modulo instanceof HTMLFormElement) || event.defaultPrevented) return;
+    if ((modulo.id !== 'ripianifica-giorno' && modulo.id !== 'ripianifica-testo') || !modulo.closest('#ripianifica')) return;
+    if (typeof window.hybrxRefuses === 'function' && window.hybrxRefuses(modulo, event.submitter)) return;
+    event.preventDefault();
+    // I campi del modulo, anche quelli fuori che lo nominano con form= (la spunta del giorno), e il bottone premuto.
+    var campi = new URLSearchParams();
+    new FormData(modulo).forEach(function (valore, nome) { campi.append(nome, valore); });
+    if (event.submitter && event.submitter.name) campi.append(event.submitter.name, event.submitter.value);
+    vai(modulo.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: campi.toString()
+    }, modulo.id === 'ripianifica-testo' ? 'anteprima' : null, function () { modulo.submit(); });
+  });
 })();
 
 /* ---------------------------------------------------------------------------

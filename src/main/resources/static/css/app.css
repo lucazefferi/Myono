@@ -4698,6 +4698,10 @@ fieldset.pain-rating {
 /* In flight: flex, so the animation and its sentence sit on one line. */
 .htmx-request .waiting-wrap.htmx-indicator,
 .htmx-request.waiting-wrap.htmx-indicator { display: flex; }
+/* La frase di un'attesa lunga (02/11, il pasto): sotto all'animazione e alla sua frase, su una riga sua. Solo dove
+   l'attesa la porta (has-slow-note): andare a capo altrove manderebbe sotto all'animazione una frase lunga. */
+.waiting-wrap.has-slow-note { flex-wrap: wrap; }
+.waiting-slow { flex: 1 0 100%; font-size: 13.5px; color: var(--mut); }
 /* 36 per lato, come nell'artifact approvato: i tre disegni sono quasi quadrati, e a 52x26 l'omino era
    alto la meta'. */
 .waiting {
@@ -5011,6 +5015,7 @@ html { scroll-behavior: smooth; }
 section[id],
 dialog[id],
 details#pasto,
+#macro-oggi,
 #checkin-errore,
 #chat-errore,
 #chat-ultimo,

@@ -231,7 +231,7 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
         assertThat(restore).contains("document.querySelector('[data-arrive-here]')")
                 .containsPattern("scrollIntoView\\(\\{[^}]*block: 'center'")
                 .as("e il pixel di prima non si rimette sopra all'errore")
-                .containsPattern("if \\(!daVedere && era && era\\.p === qui");
+                .containsPattern("if \\(!daVedere && !ancora && era && era\\.p === qui");
         String remember = js.substring(js.indexOf("function remember(fold)"), js.indexOf("function bind()"));
         assertThat(remember).contains("fold.hasAttribute('data-remember-open-now')");
     }

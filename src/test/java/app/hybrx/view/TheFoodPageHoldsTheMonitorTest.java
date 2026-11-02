@@ -95,7 +95,7 @@ class TheFoodPageHoldsTheMonitorTest {
                 .doesNotContainPattern("(?<![\\w-])hx-disabled-elt(?![\\w-])");
         String today = TemplatePages.element(monitor, "class=\"nutrition-today\"");
         assertThat(today).contains("class=\"nutrition-head\"").contains("Calorie assunte")
-                .contains("class=\"macro-list\" data-when-seen").contains("macro-kcal");
+                .contains("class=\"macro-list\"").contains("data-when-seen").contains("macro-kcal");
     }
 
     @Test

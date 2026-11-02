@@ -39,4 +39,11 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
    passa il traffico; il vecchio chiude le richieste in corso in 45 secondi. Si controlla, in sola
    lettura, che l'ultimo deploy del servizio `Hybrx` sia `SUCCESS`. Un commit di soli documenti fa
    partire lo stesso CI e deploy.
-7. **Dirlo** nella risposta: cosa è in produzione da adesso, e cosa l'utente può provare.
+7. **Tutte le build: webapp, iOS e Android** (Luca, 02/11: *«Le modifiche che facciamo qua devono andare su tutte le build,
+   iOS Android e webapp TASSATIVAMENTE»*). Le app iOS e Android caricano il sito dal server (`server.url` in
+   `mobile/scripts/configure.mjs`): il deploy su Railway arriva a tutte e tre, senza una build nuova delle app. Una modifica in
+   `mobile/` (il contenitore nativo: permessi, plugin, icone) arriva sui telefoni solo con il workflow `mobile` lanciato da `main`
+   (`docs/prodotto/APP-MOBILE.md`), e nella risposta si dice che serve. Un'interfaccia si guarda alla larghezza del telefono più
+   piccolo (360) e a quella di un iPhone di oggi (402, l'iPhone 17), con `nativeApp` dove la pagina cambia nell'app (skill
+   `controllo-ui`).
+8. **Dirlo** nella risposta: cosa è in produzione da adesso, e cosa l'utente può provare, sul sito e nelle app.

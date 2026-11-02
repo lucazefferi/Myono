@@ -439,6 +439,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (7) — «Riorganizza» parte dagli orari: i giorni e le ore nel foglio, l'anteprima sempre, e gli orari valgono per ogni seduta
 - 2026-11-02 (8) — «I tuoi ultimi sette giorni» lascia la home: una riga dello storico allenamenti apre il grafico
 - 2026-11-02 (9) — La barra «Azioni»: il «+» al centro apre una seconda barra con il pasto, il microfono e l'allenamento
+- 2026-11-02 (10) — Il pasto: l'attesa che si legge, e «Pasto» che arriva sempre sulle caselle di oggi
+- 2026-11-02 (11) — «Riorganizza» con corsa e palestra: quando qualcosa salta, ogni disciplina cede la stessa parte
+- 2026-11-02 (12) — Il foglio «Riorganizza» resta aperto: i giorni senza ricaricare, e dopo «Riorganizza» l'anteprima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40158,3 +40161,89 @@ Provato: `TheActionsBarTest` (le due barre e i loro comandi, la casella fissa), 
 `SameGlyphEverywhereTest.theActionIconsAreTheFiles`, `TheBarHasNoLinkMenuTest` (il microfono e le tessere senza il menu del
 collegamento anche nella seconda barra): ognuna rossa senza il suo pezzo. Nel browser a 360: aperta, chiusa toccando fuori
 e con Esc, le due tessere ai loro fogli.
+
+## 2026-11-02 (10) — Il pasto: l'attesa che si legge, e «Pasto» che arriva sempre sulle caselle di oggi
+
+Luca, 02/11, con la cattura di «Sto stimando…» e il bottone spento: *«dimmi perché è bloccato così»*. Non era bloccato: la
+stima di quella foto ha preso 53 secondi (di solito 3-10, il più lento degli ultimi quattro giorni 18), perché il modello era
+lento per tutti in quel momento - i quattro commenti della home partiti insieme ci hanno messo da 20 a 51 secondi. Prima ancora,
+il primo invio era stato rimandato all'accesso: il rilascio delle 12:31 aveva chiuso la sessione (stanno in memoria). Scelta
+*«Attesa che si legge»*; e poi, con la cattura della home giusta: *«Registra un pasto deve aprire esattamente questa schermata
+così, sempre»*.
+
+**Ora**:
+
+- **La percentuale a tempo** con una foto: «Sto stimando… 37%», la stessa della lettura degli screenshot (`letturaATempo`), con
+  `data-read-seconds="2"` (8 secondi fissi più 2 a foto: una foto arriva al 95 in 10 secondi, e lì si ferma).
+- **Dopo 20 secondi una frase sotto**, con la foto o senza: «Ci sta mettendo più del solito. Il pasto è arrivato: non serve
+  rimandarlo.» (`nutrition.log.slow`). Rimandarlo sarebbe una seconda stima pagata. Il conto parte quando il modulo è partito
+  tutto, non al tocco, così «è arrivato» è vero; un modulo nuovo la prende con `data-slow-after` e uno `[data-slow-note]` nel
+  suo `hx-indicator`.
+- **«Pasto» della barra delle azioni porta a `/dashboard?pasto#macro-oggi`**: le caselle di oggi sotto la barra in alto, poi
+  gli obiettivi, la piega del pasto aperta e «Come sto andando finora?». E ci arriva sempre: dalla home stessa il percorso è
+  lo stesso, e il modulo che rimette la pagina dov'era (app.js) la riportava al punto di prima. L'ancora porta
+  `data-anchor-wins`, e vince sul pixel di prima; la si rimette a caratteri pronti, a pagina caricata e a ogni scambio HTMX
+  (la home riempie le sue carte sopra, dopo), fino al primo tocco.
+
+**Non fatto**: la percentuale per un pasto scritto senza foto (si stima in pochi secondi, e la frase dei 20 secondi c'è anche lì);
+e le sessioni che si chiudono a ogni rilascio, che restano in memoria per scelta (una proposta a Luca).
+
+Provato: `TheMealArrivesAndWaitsInTheOpenTest` (i due lati di ciascun legame), rossa senza l'ancora e senza `data-slow-after`.
+Nel browser, con un fornitore finto che risponde dopo 30 secondi: una foto a 11%, 34%, 83%, 95% e la frase a 22 secondi; un
+pasto scritto con la frase sola; «Pasto» da una home scorsa a 400 punti con le caselle a 90 punti dall'alto, a 1,5, 7,5 e 34
+secondi.
+
+## 2026-11-02 (11) — «Riorganizza» con corsa e palestra: quando qualcosa salta, ogni disciplina cede la stessa parte
+
+Luca, 02/11, con l'anteprima: orari con lunedì due ore, martedì-giovedì riposo, venerdì due, sabato e domenica tre; sei sedute
+(palestra lunedì, mercoledì e venerdì; ripetute martedì, lento giovedì, lungo sabato). L'anteprima teneva le tre corse e faceva
+saltare due palestre su tre: *«Non è equilibrato, come vedi, annulla troppe sessioni di palestra per preservare la corsa,
+invece deve esserci più equilibrio. Un piano di allenamento multidisciplinare che prevede sia corsa che palestra, entrambe
+devono avere lo stesso peso come importanza»*.
+
+**Perché**: far saltare una seduta costava per lei sola - la palestra 4, il lento 3, il lungo e le ripetute 40 - e due palestre
+(8) contro una palestra e il lento (7, più la palestra il giorno prima del lungo, 2) finivano quasi pari: vinceva la settimana
+con le corse vicine.
+
+**Ora** (`WeekRearranger.DISCIPLINE_BALANCE`, 12): in una settimana di più discipline, ogni seduta che salta costa in più la
+parte della sua disciplina già saltata prima di lei - la seconda di tre palestre 12 × 1/3 = 4, la terza 8. Nella settimana di
+Luca restano due e due: palestra lunedì e sabato, ripetute venerdì, lungo domenica; saltano la palestra di mercoledì e il lento.
+Il costo cresce sempre con una seduta saltata in più: la prima stesura misurava la differenza fra le parti, e far saltare
+anche l'altra disciplina la azzerava (lo ha trovato `twoSessionsFitTogetherOrNot`, che faceva saltare tutte e due). È una
+regola che vale sempre, nell'elenco di «Organizza» (`organize.fixed.balance`).
+
+**Non fatto, di proposito**: il lungo e le ripetute restano più cari di qualunque squilibrio (40): l'equilibrio si fa fra il
+lento e la palestra. Se anche una palestra deve valere quanto una seduta chiave della corsa, è una regola di allenamento da
+chiedere a Davide.
+
+Provato: `WeekRearrangerTest.bothDisciplinesLoseTheSameShare` (la settimana di Luca), rossa con il costo a zero; le 144 prove
+del riorganizzatore e di chi lo usa, verdi.
+
+## 2026-11-02 (12) — Il foglio «Riorganizza» resta aperto: i giorni senza ricaricare, e dopo «Riorganizza» l'anteprima
+
+Luca, 02/11: *«Quando seleziono e deseleziono un giorno ricarica tutta la pagina, no deve rimanere la stessa schermata senza
+ricaricare. Quando premo riorganizza deve mostrare la schermata coi grafici delle sedute spostate»*. E, con un iPhone 17 di un
+tester: *«Le modifiche che facciamo qua devono andare su tutte le build, iOS Android e webapp TASSATIVAMENTE»*.
+
+**Perché ricaricava**: ogni tocco sui giorni salvava con un invio normale («Gli orari a un tocco») verso `/orari/giorno`, che
+rimanda a `/planned?ripianifica&giorno=…`: la pagina intera, il foglio chiuso e riaperto, il corpo in cima. «Riorganizza» lo
+stesso, e l'anteprima restava sotto ai giorni e alle parole.
+
+**Ora** (app.js, «Il foglio «Riorganizza» resta aperto»): dentro al foglio, il tocco su un giorno, la spunta, le ore, le due
+settimane e «Riorganizza» partono in sottofondo, con le stesse richieste e lo stesso gettone dei moduli; della risposta - la
+pagina che arriverebbe ricaricando - si prende il contenuto del foglio e si mette al posto di quello di prima. Il foglio resta
+aperto e il corpo dov'era; dopo «Riorganizza» il corpo scorre fino all'anteprima con le frecce (o fino all'errore). L'anteprima
+nuova si prepara come quella della pagina: la sua preparazione è diventata una funzione (`window.hybrxAnteprima`), che prima
+girava una volta sola al caricamento. Senza script, o con una richiesta che non va, resta la pagina intera.
+
+**Tutte le build**: le app iOS e Android caricano il sito dal server (`server.url`), quindi questo e ogni rilascio arrivano a
+webapp, iOS e Android insieme. Una build nuova delle app serve solo per un cambio del contenitore nativo (`mobile/`), con il
+workflow `mobile`. La regola è nella skill `rilascio` (passo 7), con il controllo alla larghezza di un iPhone di oggi.
+
+**Non fatto**: le differenze di posizione sulla home dell'iPhone 17 del tester non le ho viste: servono le sue catture. La
+carta con le frecce sulla home («Hybrx propone») compare solo quando c'è una proposta per quell'atleta, quindi la sua assenza su
+un altro account può non essere un difetto.
+
+Provato: `TheReplanSheetStaysOpenTest` (i nomi che lo script cerca sono quelli del foglio), rossa con un nome sbagliato. Nel
+browser a 390: nessuna navigazione toccando un giorno, la spunta e le ore, con il foglio aperto e le spunte salvate; dopo
+«Riorganizza» l'anteprima in cima al corpo, con le frecce.

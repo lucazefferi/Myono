@@ -206,7 +206,11 @@
 
              OLTRE L'OBIETTIVO la barra resta piena e il numero diventa arancione (macro-over), per tutte
              e quattro: la regola e' una, NutritionDay.Bar, e qui si legge soltanto (Davide, 25/09). */-->
-        <ul class="macro-list" data-when-seen>
+        <!--/* id e data-anchor-wins: «Pasto» della barra delle azioni porta qui, con la piega del pasto aperta, e ci
+             deve arrivare sempre (Luca, 02/11, con la cattura: le quattro caselle in cima, poi gli obiettivi, la piega e
+             «Come sto andando finora?»). Vedi app.js, «la pagina si ricorda dov'era»: un'ancora segnata cosi' vince sulla
+             posizione di prima. */-->
+        <ul class="macro-list" id="macro-oggi" data-anchor-wins data-when-seen>
             <!--/*
               LE CALORIE, sopra le tre dei macronutrienti: "aggiungere qua una barra con tracking delle
               calorie sul target come i macro" (Davide, 25/09). Il numero e' il netto, lo stesso della
@@ -550,7 +554,8 @@
       th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data" hx-target="#nutrition" hx-swap="outerHTML"
       th:hx-disabled-elt="${folded} ? 'find .meal-send, find .meal-analyse' : 'find .meal-log-save, find .meal-analyse'"
       hx-indicator="#meal-status"
-      data-photo-watch th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+      data-photo-watch data-read-seconds="2" data-slow-after="20"
+      th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
     <input type="hidden" name="back" th:value="${foodPage}">
     <header class="checkin-dialog-head" th:unless="${folded}">
         <div>
@@ -631,8 +636,14 @@
         <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
             Each meal logged uses one AI interaction.
         </p>
-        <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
+        <!--/* L'attesa che si legge (02/11, Luca: «Attesa che si legge»): con una foto «Sto stimando… 37%», a tempo
+             (data-read-seconds: una foto si stima di solito in 3-10 secondi), e dopo data-slow-after secondi la frase
+             sotto, con la foto o senza. Il 02/11 una stima ha preso 53 secondi con il modello lento, e lo schermo diceva
+             solo «Sto stimando…»: sembrava fermo. La frase dice anche di non rimandarlo, che sarebbe una seconda stima
+             pagata. */-->
+        <p class="magic-fill-status htmx-indicator waiting-wrap has-slow-note" id="meal-status">
             <th:block th:replace="~{fragments/waiting :: wait('wok', #{nutrition.log.estimating})}"></th:block>
+            <span class="waiting-slow" data-slow-note hidden th:text="#{nutrition.log.slow}">Taking longer than usual.</span>
         </p>
     </div>
     <div class="checkin-save-row" th:unless="${folded}">

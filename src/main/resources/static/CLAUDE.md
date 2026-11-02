@@ -236,6 +236,12 @@ scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. I
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
 che uno script legge a ogni richiesta va copiata anche lei.
 
+**Un'ancora che deve vincere sulla posizione di prima porta `data-anchor-wins`** (02/11). Il modulo che rimette la pagina
+dov'era (app.js, «la pagina si ricorda dov'era») lo fa a ogni caricamento dello stesso percorso, ancora o no: e' voluto per i
+rimandi dell'agenda, che portano un'ancora e vogliono il pixel di prima. «Pasto» della barra delle azioni, toccato dalla home,
+tornava al punto di prima invece che alle caselle di oggi. Un indirizzo che e' una destinazione segna il suo elemento, e lo
+script ce lo tiene fino al primo tocco (`TheMealArrivesAndWaitsInTheOpenTest`).
+
 **Un `:has()` che non è l'ultimo pezzo del selettore costa caro, su una pagina che si anima.** `.box-comment:has(.advice-more[open])
 .ai-feedback` faceva ricalcolare al browser lo stile di ~870 elementi della Home a ogni fotogramma delle animazioni d'arrivo, 25 ms
 l'uno su un telefono simulato (01/10, «il cambio di pagina è troppo lento», `docs/DECISIONI.md` 2026-10-01 (6)). Uno stato che
