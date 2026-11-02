@@ -124,7 +124,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Il 01/11 una in più, 57, quando nella striscia c'è una gara già arrivata (qui la «Mezza di ieri»): le corse dei
         // giorni delle gare, per dire quale gara una corsa ha corso (AthleteEventService.racesRun, DECISIONI 2026-11-01 (5)).
         // Una query per tutte le gare delle tre settimane, e nessuna senza gare.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(57);
+        // Il 02/11, un lunedì, una in più, 58: la settimana proposta legge la zona stanca dell'ultimo check-up (M3, DECISIONI
+        // 2026-11-01 (7)), solo la domenica e il lunedì, quando la home la propone. Misurato: senza quella lettura, 57.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(58);
     }
 
     /**
