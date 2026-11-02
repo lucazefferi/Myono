@@ -1218,7 +1218,8 @@ commenti restano, in sola lettura:
 
 **V193: le schede dell'atleta in un piano** (02/11, DECISIONI 2026-11-02 (40)). Crea la tabella vuota `macro_cycle_cards`
 (piano, scheda, posizione, `hybrx_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in
-`ON DELETE CASCADE`, i due indici da `user_id` e il trigger di `updated_at`: istantanea, nessuna tabella esistente riscritta.
+`ON DELETE CASCADE`, i due indici da `user_id` e il trigger di `updated_at`: istantanea, nessuna tabella esistente riscritta. Il
+reset dei dati la svuota (`AccountResetRepository`) e l'export di un atleta la porta (`scripts/export-athlete.sql`).
 Niente da fare su Railway. Da guardare dopo il rilascio: `TrainingPlanService.delete` legge ora una query nativa
 (`MacroCycleDayRepository.usedByAnOpenPlan`, due `EXISTS`) - una scheda che non si elimina più quando dovrebbe è lì. Quante
 schede sono dentro un piano aperto, in sola lettura:

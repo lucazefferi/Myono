@@ -41491,7 +41491,9 @@ Stacco rumeno, Pressa e altri 3 esercizi: la tua scheda.», prima della spiegazi
 
 **Una scheda dentro un piano aperto non si elimina**, come una di un piano di schede: `MacroCycleDayRepository.usedByAnOpenPlan`
 guarda anche `macro_cycle_cards` (una query nativa con due `EXISTS`). Chiuso il piano, la scheda si elimina e la sua riga se ne
-va con lei.
+va con lei. La tabella è nel reset dei dati (`AccountResetRepository`), nell'export di un atleta
+(`scripts/export-athlete.sql`) e nelle prove dell'account (`account-deletion/one-row-per-table.sql`): la prima corsa
+pulita di `verify` le ha trovate rosse senza.
 
 **Non fatto, di proposito.** La scheda in esecuzione non applica il 70%: lo dice la nota, e il tracker propone i carichi di
 sempre (da decidere se applicarlo). Il blocco verso maratona, mezza e Hyrox non usa le schede (passo 5). Le schede che mancano
