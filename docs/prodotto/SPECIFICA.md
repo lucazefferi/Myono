@@ -658,12 +658,20 @@ informativo senza vendor lock-in.
   > risposta, e un rifiuto è una risposta riuscita. Chi arrivava al tetto perdeva la domanda,
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
-  il pasto, il microfono e l'allenamento; il microfono detta come prima. **Ogni dettatura, finita in qualunque modo, lascia
-  il microfono del telefono** (e la musica delle altre app torna comandabile): la freccia del microfono, il dito spostato
-  via, il messaggio o il pasto mandati con la loro freccia mentre si detta, un'altra pagina, l'app che va dietro. Il dito
-  tenuto sul microfono fuori da Home, Calendario e Chat porta alla chat senza ascoltare; un microfono che ascolta apre la
-  barra delle azioni.
-  > **[v4.361] (2026-11-02)** Mandare il pasto o il messaggio mentre si dettava lasciava il microfono acceso, e così l'app
+  il pasto, il microfono e l'allenamento. **Il microfono toccato trascrive sempre, da ogni pagina**: comincia ad ascoltare
+  nel tocco e porta alla chat senza ricaricare, dove compare quello che si dice; **ritoccato smette** e manda quello che ha
+  capito, come la freccia che disegna; **dimenticato acceso si spegne da solo** dopo cinque secondi senza parole, e quello che
+  ha capito resta nella casella, senza partire. Il dito tenuto sul microfono dal «+» ascolta anche lui da ogni pagina, e
+  finché resta giù il silenzio non lo spegne. Lo stesso per il microfono della casella del pasto: ritoccato smette, cinque
+  secondi di silenzio lo spengono, il testo resta. **Ogni dettatura, finita in qualunque modo, lascia il microfono del
+  telefono** (e la musica delle altre app torna comandabile): la freccia del microfono, il dito spostato via, il messaggio o il
+  pasto mandati con la loro freccia mentre si detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che
+  ascolta apre la barra delle azioni.
+  > **[v4.364] (2026-11-02)** Fuori da Home, Calendario e Chat il tocco sul microfono portava alla chat ricaricando, e la chat
+> nuova provava ad accendere il microfono da sola, senza un dito: sull'iPhone non partiva, e il tocco «annullava totalmente la
+> cattura e la trascrizione». Il dito tenuto da quelle pagine portava alla chat senza ascoltare, e un microfono dimenticato
+> restava acceso finché non lo si toccava (`docs/DECISIONI.md`, 2026-11-02 (33)).
+> **[v4.361] (2026-11-02)** Mandare il pasto o il messaggio mentre si dettava lasciava il microfono acceso, e così l'app
 > che andava dietro e il dito tenuto fuori dalle tre pagine (la chat ricaricata ascoltava da sola, staccata dal dito, con
 > la barra chiusa): la musica di Spotify restava ferma e non ripartiva dalle cuffie (`docs/DECISIONI.md`, 2026-11-02 (30)).
 > **[v4.360] (2026-11-02)** **Il coach non spiega più la regola dietro una proposta** (Luca: *«all'utente non interessano
@@ -754,10 +762,12 @@ informativo senza vendor lock-in.
 > oggi con la piega del pasto aperta, sempre (`docs/DECISIONI.md`, 2026-11-02 (10)).
 > **[v4.339] (2026-11-02)** Il microfono era al centro della barra in basso; ora c'è il «+» (`docs/DECISIONI.md`,
   > 2026-11-02 (9)).
-- **[v4.247]** **Si detta sempre nella chat.** Premuto su un'altra pagina, il microfono comincia ad ascoltare e porta alla
-  chat senza ricaricare, e quello che si dice compare nella casella; da una pagina fuori dalla barra la chat arriva intera
-  e prova a cominciare da sola, o chiede di toccare il microfono. Mentre ascolta lo schermo resta acceso (nell'app e nel
-  browser), e si libera quando la dettatura finisce. Una domanda arriva a **4.000 caratteri**.
+- **[v4.247]** **Si detta sempre nella chat.** Premuto su un'altra pagina, qualunque (dal [v4.364]), il microfono comincia
+  ad ascoltare e porta alla chat senza ricaricare, e quello che si dice compare nella casella. Mentre ascolta lo schermo
+  resta acceso (nell'app e nel browser), e si libera quando la dettatura finisce. Una domanda arriva a **4.000 caratteri**.
+  > **[v4.364] (2026-11-02)** Diceva «da una pagina fuori dalla barra la chat arriva intera e prova a cominciare da sola, o
+  > chiede di toccare il microfono»: sull'iPhone non cominciava, e ora la chat arriva senza ricaricare da ogni pagina
+  > (`docs/DECISIONI.md`, 2026-11-02 (33)).
   > **[v4.247] (2026-10-23)** Sulla home il microfono dettava nella riga «chiedi a Hybrx», un telefono lasciato fermo
   > si bloccava a metà dettatura e la perdeva, e il tetto della domanda era 2.000 caratteri, che una dettatura lunga
   > superava (`docs/DECISIONI.md`, 2026-10-23).
@@ -4792,9 +4802,11 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
   Trascrizione dal vivo con `continuous = true` e `interimResults = true`; il pezzo
   provvisorio viene sostituito a ogni correzione del riconoscitore, quello definitivo
   resta. Safari chiude comunque la sessione dopo qualche secondo di silenzio: la si
-  riapre finché il microfono è acceso, e si smette quando lo spegne l'atleta.
+  riapre finché il microfono è acceso, e si smette quando lo spegne l'atleta, o dopo cinque secondi senza un risultato
+  nuovo contati dalla prima partenza e non dalle riaperture ([v4.364]: `hybrxSilenzio`, non col dito tenuto sul «+»).
 - **[v4.247]** Il riconoscimento parte dentro al tocco anche fuori dalla chat, e la chat arriva senza ricaricare la
-  pagina, così la sessione resta viva. Mentre ascolta, lo schermo si tiene acceso con la strada della corsa dal vivo
+  pagina, così la sessione resta viva; da ogni pagina con il guscio dal [v4.364] (prima solo da Home e Calendario, e
+  dalle altre la chat ricaricata provava a cominciare da sola, senza un tocco). Mentre ascolta, lo schermo si tiene acceso con la strada della corsa dal vivo
   (`hybrxSchermoAcceso`: `keepScreenOn` nell'app, il Wake Lock nel browser).
 
 ## 10.5 UX di base, accessibilità, i18n

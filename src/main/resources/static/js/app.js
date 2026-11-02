@@ -1075,14 +1075,47 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Un microfono dimenticato acceso si spegne da solo (02/11).
+ *
+ * Luca: «il microfono toccato deve sempre avviare trascrizione ovunque, ritoccato smettere di registrare, se dimenticato
+ * acceso dopo 5 secondi si disattiva da solo». Dimenticato vuol dire che non arriva piu' niente: SILENZIO_MS senza un
+ * risultato nuovo del riconoscimento, contati da quando ascolta davvero (l'evento 'start': prima puo' esserci la domanda
+ * del permesso, che non e' silenzio) o dall'ultimo risultato, anche provvisorio - mentre si parla ne arriva uno ogni
+ * poche decine di millisecondi. Ogni modulo che detta passa la sua chiusura, quella delle altre uscite (smetti, chiudi):
+ * il microfono del telefono si libera, e quello che si e' capito resta nella casella, senza mandare niente.
+ * hybrxSilenzio(chiudi) da' { ancora, basta }: ancora() riparte da capo, basta() non chiude piu'.
+ * ------------------------------------------------------------------------- */
+window.hybrxSilenzio = (function () {
+  "use strict";
+  var SILENZIO_MS = 5000;
+  return function (chiudi) {
+    var attesa = 0;
+    function basta() {
+      window.clearTimeout(attesa);
+      attesa = 0;
+    }
+    return {
+      ancora: function () {
+        basta();
+        attesa = window.setTimeout(function () {
+          attesa = 0;
+          chiudi();
+        }, SILENZIO_MS);
+      },
+      basta: basta
+    };
+  };
+})();
+
+/* ---------------------------------------------------------------------------
  * Dettare in una casella: il microfono dentro al campo del pasto (05/10).
  *
  * Luca, sulla piega «Registra un pasto» con la tastiera aperta: «Manca la possibilità di inserimento vocale qua».
  * Un bottone [data-dictate] dentro al contenitore del campo: si accende solo dove il browser sa trascrivere (nasce
  * hidden, e senza Web Speech API resta cosi'), e detta nella casella accanto finche' non lo si preme di nuovo, o finche'
- * il pasto non parte o la pagina non va dietro (chiudi, sotto). Non manda niente: il pasto parte con la sua freccia, dopo
- * averlo riletto - un'interazione col modello e' un costo, e una parola capita male si corregge prima. Come la chat: il
- * riconoscimento sta nel browser, al server arriva il testo.
+ * il pasto non parte, la pagina non va dietro (chiudi, sotto) o nessuno parla per cinque secondi (hybrxSilenzio). Non
+ * manda niente: il pasto parte con la sua freccia, dopo averlo riletto - un'interazione col modello e' un costo, e una
+ * parola capita male si corregge prima. Come la chat: il riconoscimento sta nel browser, al server arriva il testo.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
@@ -1105,8 +1138,10 @@ window.hybrxSchermoAcceso = (function () {
 
   let ascolto = null;  // la sessione in corso, una sola per pagina
   let acceso = null;   // il bottone che l'ha aperta
+  const silenzio = window.hybrxSilenzio(chiudi); // dimenticato acceso, si chiude da solo
 
   function spegni() {
+    silenzio.basta();
     if (acceso) {
       acceso.classList.remove('is-listening');
       acceso.setAttribute('aria-label', acceso.dataset.idleLabel || acceso.getAttribute('aria-label'));
@@ -1136,7 +1171,9 @@ window.hybrxSchermoAcceso = (function () {
     ascolto.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
     ascolto.continuous = true;
     ascolto.interimResults = true;
+    ascolto.onstart = () => silenzio.ancora();
     ascolto.onresult = (e) => {
+      silenzio.ancora();
       let provvisorio = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const pezzo = e.results[i][0].transcript.trim();
@@ -1264,8 +1301,9 @@ window.hybrxSchermoAcceso = (function () {
         versoLaChat = false;
         chiudi();
       }
-      // E comincia ad ascoltare, la barra si apre: il microfono che ascolta si vede, con la freccia che lo chiude. Arrivati
-      // alla chat ricaricando (?detta=1) ascoltava con la barra chiusa, e niente diceva che il microfono era acceso (02/11).
+      // E comincia ad ascoltare, la barra si apre: il microfono che ascolta si vede, con la freccia che lo chiude. La chat
+      // arrivata ricaricando (?detta=1, fino al 02/11) ascoltava con la barra chiusa, e niente diceva che il microfono era
+      // acceso; resta per ogni ascolto che parte con la barra chiusa.
       if (!eraInAscolto && ora) {
         casella.checked = true;
       }
@@ -1505,7 +1543,8 @@ window.hybrxSchermoAcceso = (function () {
   let detto = '';        // le parti gia' definitive di questa dettatura
   let definitive = 0;    // quante ne sono gia' finite in "detto", per non contarle due volte
   let riprese = 0;       // quante volte il browser ha chiuso da solo e siamo ripartiti
-  let daSolo = false;    // l'ascolto e' partito senza un tocco (?detta): se il telefono dice no, si chiede il tocco
+  let tenuto = false;    // l'ascolto l'ha aperto il dito tenuto sul «+» (parla): finche' e' giu', non e' dimenticato
+  const silenzio = window.hybrxSilenzio(smetti); // dimenticato acceso, si chiude da solo
 
   // The upgrade, in three lines: it announces itself as a button, says "dictate" instead of
   // "ask the coach", and from here on the click dictates rather than following the href. The
@@ -1546,6 +1585,7 @@ window.hybrxSchermoAcceso = (function () {
    * o mandato il messaggio, «il microfono rimane attivato, quindi la musica si spegne e non posso riattivarla dal tasto
    * rapido delle cuffiette»). Finche' il riconoscimento e' aperto il telefono tiene il microfono, e la musica delle altre
    * app resta ferma. abort e non stop: le parole che arriverebbero dopo andrebbero in una casella gia' mandata o rimessa.
+   * Anche il microfono dimenticato (hybrxSilenzio, 02/11): quello che si era capito resta nella casella, e non parte.
    */
   function smetti() {
     if (!dettando) {
@@ -1585,12 +1625,16 @@ window.hybrxSchermoAcceso = (function () {
     }
   }
 
-  /** Comincia ad ascoltare: dove il campo c'e' gia', o mentre la chat arriva. */
-  function ascolta(dove) {
+  /**
+   * Comincia ad ascoltare: dove il campo c'e' gia', o mentre la chat arriva. conIlDito: lo apre il dito tenuto sul «+»,
+   * e finche' resta giu' il silenzio non lo chiude - lo chiude il dito, alzato (manda) o spostato (lascia).
+   */
+  function ascolta(dove, conIlDito) {
     partenza = dove ? dove.value.trim() : null;
     detto = '';
     riprese = 0;
     inviare = false;
+    tenuto = !!conIlDito;
     dettando = true;
     try {
       recognition.start();
@@ -1645,23 +1689,25 @@ window.hybrxSchermoAcceso = (function () {
   button.addEventListener('click', (event) => {
     if (!dettando && !campo()) {
       /*
-       * Non siamo nella chat (23/10): l'ascolto parte adesso, dentro al tocco - un telefono non lascia accendere il
-       * microfono senza - e la chat arriva senza ricaricare, cosi' la sessione resta viva e la trascrizione compare
-       * li'. Dove la chat non puo' arrivare cosi' (una pagina fuori dalla barra) si va alla chat intera, che prova a
-       * cominciare da sola (?detta).
+       * Non siamo nella chat (23/10): l'ascolto parte adesso, dentro al tocco, e la chat arriva senza ricaricare, cosi'
+       * la sessione resta viva e la trascrizione compare li'. Da ogni pagina, dal 02/11: fuori da Home, Calendario e
+       * Chat la chat arrivava ricaricando con ?detta=1, e la pagina nuova accendeva il microfono senza un dito - su
+       * iPhone il tocco «annulla totalmente la cattura e la trascrizione audio» (Luca). Senza la strada senza ricaricare
+       * (un browser senza fetch) il tocco porta alla chat, e li' si tocca di nuovo.
        */
       event.preventDefault();
       if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
         ascolta(null);
       } else {
-        window.location.href = button.getAttribute('href') + '?detta=1';
+        window.location.href = button.getAttribute('href');
       }
       return;
     }
     event.preventDefault();
     if (dettando) {
-      // La freccia: chiude l'ascolto e manda. L'invio vero e' nel gestore di "end", perche' le
-      // ultime parole possono ancora arrivare fra lo stop e la chiusura della sessione.
+      // Ritoccato smette (Luca, 02/11), con la freccia che disegna (23/10): chiude l'ascolto e manda quello che si e'
+      // capito, se c'e'. L'invio vero e' nel gestore di "end", perche' le ultime parole possono ancora arrivare fra lo
+      // stop e la chiusura della sessione.
       inviare = true;
       dettando = false;
       recognition.stop();
@@ -1672,10 +1718,9 @@ window.hybrxSchermoAcceso = (function () {
 
   /*
    * Tieni premuto per parlare (02/11, Luca, del gesto sul «+»: «Microfono tieni premuto per parlare»). Il dito che dal
-   * «+» arriva sul microfono comincia ad ascoltare, come il primo tocco (dalla Home e dal Calendario anche la strada
-   * verso la chat e' la stessa; dalle altre pagine porta alla chat senza ascoltare, vedi parla); alzato li' manda, come
-   * la freccia; spostato via lascia perdere, senza mandare niente. Lo usa il gesto della barra delle azioni, qui sopra
-   * nel file.
+   * «+» arriva sul microfono comincia ad ascoltare, come il primo tocco e per la stessa strada verso la chat, da ogni
+   * pagina; alzato li' manda, come la freccia; spostato via lascia perdere, senza mandare niente. Finche' il dito e' giu'
+   * il silenzio non lo chiude (ascolta, conIlDito). Lo usa il gesto della barra delle azioni, qui sopra nel file.
    */
   window.hybrxMicrofono = {
     parla: function () {
@@ -1683,15 +1728,12 @@ window.hybrxSchermoAcceso = (function () {
         return;
       }
       if (campo()) {
-        ascolta(campo());
+        ascolta(campo(), true);
       } else if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
-        ascolta(null);
+        ascolta(null, true);
       } else {
-        /*
-         * Fuori da Home, Calendario e Chat la chat arriva ricaricando, e la pagina nuova non sa niente del dito: con
-         * ?detta=1 cominciava ad ascoltare da sola, e spostare il dito o alzarlo non la raggiungeva piu' - il microfono
-         * restava acceso, con la barra chiusa (02/11). Il dito tenuto porta alla chat, e li' si tiene di nuovo.
-         */
+        // Senza la strada senza ricaricare la pagina nuova non sa niente del dito: porta alla chat, e li' si tiene di
+        // nuovo (un ascolto che nessun dito puo' fermare non parte, 2026-11-02 (30)).
         window.location.href = button.getAttribute('href');
       }
     },
@@ -1717,16 +1759,6 @@ window.hybrxSchermoAcceso = (function () {
     }
   };
 
-  /*
-   * Arrivati alla chat da una pagina fuori dalla barra con il microfono (?detta): si prova a cominciare da soli. Un
-   * telefono puo' non permetterlo senza un tocco, e allora la riga sotto il campo dice di premere il microfono.
-   */
-  if (campo() && /[?&]detta=1/.test(window.location.search)) {
-    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
-    daSolo = true;
-    ascolta(campo());
-  }
-
   // A link answers Enter on its own; role="button" promises Space as well, and only a
   // keyboard user would ever notice the difference.
   button.addEventListener('keydown', (event) => {
@@ -1739,7 +1771,11 @@ window.hybrxSchermoAcceso = (function () {
   recognition.addEventListener('start', () => {
     // Ogni sessione numera i propri risultati da zero, comprese quelle riaperte da sole.
     definitive = 0;
-    daSolo = false;
+    // Il silenzio si conta dalla prima partenza, non da ogni ripartenza da sola: Safari chiude dopo qualche secondo di
+    // silenzio e si riparte (sotto), e ricominciare il conto a ogni giro terrebbe acceso un microfono dimenticato.
+    if (riprese === 0 && !tenuto) {
+      silenzio.ancora();
+    }
     // Mentre si parla lo schermo non si spegne: con il telefono bloccato la dettatura si fermava e il messaggio non
     // partiva (23/10). Anche a ogni ripartenza da sola: accenderlo due volte non costa niente.
     schermo(true);
@@ -1769,6 +1805,7 @@ window.hybrxSchermoAcceso = (function () {
       }
     }
     dettando = false;
+    silenzio.basta();
     schermo(false);
     button.classList.remove('listening');
     comando();
@@ -1794,16 +1831,14 @@ window.hybrxSchermoAcceso = (function () {
     // Niente riaperture dopo un errore, e niente invio: un permesso negato non e' una domanda.
     dettando = false;
     inviare = false;
+    silenzio.basta();
     schermo(false);
     button.classList.remove('listening');
     // «aborted» e' la chiusura chiesta da smetti (Chrome la manda come un errore): niente da dire.
     if (!status || event.error === 'aborted') {
       return;
     }
-    // Partito da solo e fermato dal telefono: non e' un permesso negato, manca il tocco.
-    const reason = (daSolo && status.dataset.errorTap)
-        || status.dataset['error' + errorSuffix(event.error)] || status.dataset.errorGeneric;
-    daSolo = false;
+    const reason = status.dataset['error' + errorSuffix(event.error)] || status.dataset.errorGeneric;
     status.textContent = reason || '';
     status.hidden = !reason;
     // Cleared after a few seconds: it is a transient notice, not a state.
@@ -1834,6 +1869,9 @@ window.hybrxSchermoAcceso = (function () {
      * Il campo non prende il fuoco: su un telefono aprirebbe la tastiera sopra a meta' schermo
      * proprio mentre si sta parlando.
      */
+    if (dettando && !tenuto) {
+      silenzio.ancora(); // qualcuno parla: il microfono non e' dimenticato
+    }
     let provvisorio = '';
     for (let i = event.resultIndex; i < event.results.length; i += 1) {
       const testo = event.results[i][0].transcript.trim();
@@ -8691,10 +8729,15 @@ document.addEventListener('toggle', function (event) {
    * Alla chat senza ricaricare, per il microfono (23/10): la dettatura parte al tocco e deve restare viva mentre la chat
    * arriva. Anche dalla home con la lettura della salute, che per i tocchi della barra si ricarica intera: lasciarla
    * cosi' non rompe niente (lo script della lettura resta caricato su un elemento che non c'e' piu', e al ritorno la home
-   * si ricarica intera come sempre). Falso fuori dalle tre pagine: li' la chat arriva come pagina intera.
+   * si ricarica intera come sempre). E dal 02/11 da ogni pagina con il guscio, non solo dalle tre (Luca: «il microfono
+   * toccato deve sempre avviare trascrizione ovunque»): fuori dalle tre la chat arrivava come pagina intera, che
+   * spegneva l'ascolto acceso dal tocco e doveva riaccenderlo senza un dito - su iPhone non partiva. Gli script della
+   * pagina di partenza restano caricati come quelli della lettura della salute, su elementi che non ci sono piu'; e
+   * «indietro» dalla chat torna alla pagina di partenza ricaricandola intera (popstate, sotto), come ogni pagina fuori
+   * dalle tre. Falso solo senza il guscio: li' la chat arriva come pagina intera.
    */
   window.hybrxVersoLaChat = function () {
-    if (!suaPagina(window.location.pathname) || !document.querySelector('main.app-shell')) return false;
+    if (!document.querySelector('main.app-shell')) return false;
     vai(new URL('/chat', window.location.href).href, true);
     return true;
   };
