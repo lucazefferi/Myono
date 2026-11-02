@@ -5756,7 +5756,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  /* Otto punti sopra la zona sicura del telefono (02/11, Luca: «Sposta barra un pelo più in basso [...] occhio che non sia
+     troppo bassa rischiando di triggerare chiusura schede di iOS»): erano diciotto, e sotto restava una striscia di pagina.
+     La zona sicura (env(safe-area-inset-bottom)) e' dove iOS ascolta il gesto che chiude l'app, e la barra resta sopra. */
+  bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 30;
   /* Larga quanto la pagina meno ventidue punti per lato, e non di piu' di 460: sul telefono e' quasi tutta la larghezza, su
      uno schermo largo resta una pastiglia. */
@@ -6009,7 +6012,7 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   margin-inline: auto;
   /* Sopra la barra in basso: il suo fondo, la sua altezza (62: il tasto da 46 piu' 8 sopra e sotto) e dodici di aria,
      come nel mock. Si sposta con la tastiera come lei (--viewport-bottom). */
-  bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 62px + 12px);
+  bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 62px + 12px);
   z-index: 30;
   align-items: center;
   gap: 16px;
@@ -6033,12 +6036,12 @@ label.actions-fab { margin: 0; cursor: pointer; }
    discendenti sotto di se'). */
 .actions-tile .ico { display: block; width: 26px; height: 26px; }
 /* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
-.actions-toggle:checked ~ .mic-status { bottom: 166px; }
+.actions-toggle:checked ~ .mic-status { bottom: 156px; }
 
 .mic-status {
   position: fixed;
   left: 50%;
-  bottom: 92px;
+  bottom: 82px;
   transform: translateX(-50%);
   z-index: 31;
   padding: 4px 16px;
@@ -17338,7 +17341,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 56%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
 .week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 40%; }
-/* «Dettagli alimentazione» (02/11): una tessera del bento sotto i due comandi, con la scritta centrata e la V che apre (Luca,
+/* «Dettagli alimentazione» (02/11): una tessera del bento sopra i due comandi, con la scritta centrata e la V che apre (Luca,
    dal mock a 402 punti); dentro i pasti di oggi, lo storico e gli obiettivi. La V e' quella di «Registra un pasto», due fili
    dell'accento, rovesciata da aperta. Dentro, i pasti e le righe stanno sul filo della tessera, come stavano sul filo della
    carta con la padella dove erano prima: con il margine dei pasti (18) il nome dei sette giorni si tagliava a 390. */
@@ -17838,6 +17841,17 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
+/* Lo stacco fra le sezioni della home che non hanno un titolo fuori (02/11, Luca: «La card alimentazione deve avere stesso
+   distacco che c'è tra alimentazione e attività recenti», e il titolo «Attività recenti» dentro la carta «lasciando invariata
+   la distanza dalla scheda sopra»). 69 punti: era la distanza dall'ultima tessera del cibo alla carta, con in mezzo il titolo
+   (24 d'aria, 29 di scritta, 16 fino alla carta) - una misura ricavata, scritta una volta. La carta con la padella ne toglie
+   i 16 del monitor che la contiene. */
+:root { --stacco-sezione: 69px; }
+#sezione-allenamenti { margin-top: var(--stacco-sezione); }
+/* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
+   prendeva l'accento dell'occhiello di «Oggi». */
+#sezione-allenamenti > h2.home-section-title { color: var(--ink); }
+.nutrition-today > .nutrition-details { margin-top: calc(var(--stacco-sezione) - 16px); }
 /* I titoli fra le carte (Luca, 03/10, dal mock del 22/09: «Allenamento di oggi», «Le tue statistiche»): fuori dalle carte,
    bianchi e grandi quanto il titolo di una carta, con piu' aria sopra che sotto, cosi' stanno con le carte che vengono dopo. */
 h2.home-heading {

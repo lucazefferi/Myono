@@ -659,7 +659,10 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.344] (2026-11-02)** **«Alimentazione» sulla home**: niente titoletto, la carta con la padella è il titolo; sotto le cifre
+  > **[v4.345] (2026-11-02)** **La barra in basso più vicina al fondo** (8 punti sopra la zona sicura del telefono), e sulla home
+> «Attività recenti» dentro la sua carta, bianco, con lo stesso stacco della carta «Alimentazione»; «Dettagli alimentazione» sta
+> sopra i due comandi (`docs/DECISIONI.md`, 2026-11-02 (15)).
+> **[v4.344] (2026-11-02)** **«Alimentazione» sulla home**: niente titoletto, la carta con la padella è il titolo; sotto le cifre
 > «Registra un pasto» e «Come sto andando oggi?», uguali, e in fondo la tessera «Dettagli alimentazione» con i pasti, lo storico
 > e gli obiettivi (`docs/DECISIONI.md`, 2026-11-02 (14)).
 > **[v4.343] (2026-11-02)** **Una domanda a «Come sto andando finora?» che si interrompe** (l'app in secondo piano) resta in

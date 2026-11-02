@@ -56,7 +56,7 @@ class BottomBarAndSavedTest {
         String css = read(CSS);
 
         assertThat(css).contains(
-                "bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));");
+                "bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));");
         // I due si muovono INSIEME: il salva galleggia sopra la barra, e alzare solo la barra
         // gliela porterebbe addosso. E' la cosa che questo test sorveglia davvero.
         //

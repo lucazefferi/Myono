@@ -186,7 +186,7 @@ class TheHomeHoldsTheMonitorTest {
         // Dal 30/09 sulla home i pasti e le due righe stanno nella piega di «Dettagli alimentazione»: tolta la carta che li
         // avvolge, quello che c'e' dentro e' quello di /diet.
         // Dal 02/11 la carta con la padella è la testata «Alimentazione», e i pasti, le due righe e gli obiettivi stanno nella
-        // tessera «Dettagli alimentazione» sotto i due comandi: tolte la testata e la tessera, il resto è quello di /diet.
+        // tessera «Dettagli alimentazione» sopra i due comandi: tolte la testata e la tessera, il resto è quello di /diet.
         String header = TemplatePages.element(home, "class=\"card next-planned week-plan nutrition-details\"");
         String details = TemplatePages.element(home, "<details class=\"nutrition-fold\"");
         assertThat(details).contains("Dettagli alimentazione").contains("id=\"pasti\"").contains("data-sheet-open=\"settimana\"");

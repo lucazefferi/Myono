@@ -50,7 +50,7 @@
 
         <!--/* La testata della sezione sulla home: la carta con la padella, che dal 02/11 si chiama «Alimentazione» e fa da
              titolo (Luca: «togli il titoletto [...] intestazione l'immagine che ora è "dettagli alimentazione" ma col titolo
-             Alimentazione»). Non si apre più: i pasti stanno nella tessera «Dettagli alimentazione», sotto i due comandi. Dal
+             Alimentazione»). Non si apre più: i pasti stanno nella tessera «Dettagli alimentazione», sopra i due comandi. Dal
              12/10 al 02/11 era la piega «Dettagli alimentazione», sotto il titoletto della home. */-->
         <div class="card next-planned week-plan nutrition-details" data-photo="food" th:if="${foodPage == '/dashboard'}">
             <div class="card-head">
@@ -320,6 +320,21 @@
              quando c'e' (dal 30/09: il bottone resta, e il parere sta sotto; vedi box-comment :: ask). Fino ad allora il
              bottone stava dentro al parere, e una classe `quiet` scritta qui nascondeva il parere vuoto; ora lo nasconde il
              foglio di stile quando non ha niente dentro. */-->
+        <!--/*
+          ---------- «Dettagli alimentazione», una tessera sopra i due comandi (02/11) ----------
+          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
+          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
+          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script. Per qualche ora è stata
+          sotto i due comandi, e poi Luca: «dettagli alimentazione, riportalo sopra i bottoni».
+        */-->
+        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
+            <summary class="nutrition-fold-sum">
+                <span th:text="#{nutrition.details.title}">Food details</span>
+                <span class="nutrition-fold-v" aria-hidden="true"></span>
+            </summary>
+            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
+            <th:block th:replace="~{fragments/nutrition-card :: targetsRow}"></th:block>
+        </details>
         <div class="nutrition-actions">
         <details class="meal-log" id="pasto" th:if="${mealFold}"
                  th:attr="open=${openSheet == 'pasto'} ? 'open' : null">
@@ -371,20 +386,6 @@
         <th:block th:unless="${foodPage == '/dashboard'}">
             <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
         </th:block>
-        <!--/*
-          ---------- «Dettagli alimentazione», una tessera sotto i due comandi (02/11) ----------
-          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
-          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
-          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script.
-        */-->
-        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
-            <summary class="nutrition-fold-sum">
-                <span th:text="#{nutrition.details.title}">Food details</span>
-                <span class="nutrition-fold-v" aria-hidden="true"></span>
-            </summary>
-            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
-            <th:block th:replace="~{fragments/nutrition-card :: targetsRow}"></th:block>
-        </details>
     </section>
 
     <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ----------

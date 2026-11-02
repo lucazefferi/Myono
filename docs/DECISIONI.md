@@ -444,6 +444,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (12) — Il foglio «Riorganizza» resta aperto: i giorni senza ricaricare, e dopo «Riorganizza» l'anteprima
 - 2026-11-02 (13) — «Come sto andando finora?»: l'icona che si legge, e la risposta interrotta che si va a riprendere
 - 2026-11-02 (14) — «Alimentazione» sulla home: la carta con la padella fa da titolo, e «Dettagli alimentazione» è una tessera
+- 2026-11-02 (15) — La barra in basso più giù, gli stacchi della home a 69 punti, e «Dettagli alimentazione» sopra i due comandi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40307,3 +40308,29 @@ Provato: le prove della home e del monitor riscritte sulla disposizione nuova (`
 `TheHomeHoldsTheMonitorTest`, `TheHomeHasHeadingsBetweenItsCardsTest`), `TheTwoFoodActionsAreOneSizeTest` con lo
 stiramento e `TheActionsBarTest.theIconsAreAsSharpAsTheTiles`, rosse senza il loro pezzo. Nel browser a 402 e 360: l'ordine,
 i due bottoni uguali, la tessera aperta con le calorie del pasto lontane dalla X.
+
+## 2026-11-02 (15) — La barra in basso più giù, gli stacchi della home a 69 punti, e «Dettagli alimentazione» sopra i due comandi
+
+Luca, 02/11, con le catture della home nell'app: *«Sposta barra un pelo più in basso [...] (occhio che non sia troppo bassa
+rischiando di triggerare chiusura schede di iOS)»*; *«La card alimentazione deve avere stesso distacco che c'è tra alimentazione e
+attività recenti. Scritta attività recenti portala dentro la card lasciando invariata la distanza dalla scheda sopra»*.
+
+**Ora**:
+
+- La barra in basso sta a 8 punti sopra la zona sicura del telefono (`env(safe-area-inset-bottom)`), non più a 18: sotto
+  restava una striscia di pagina. La zona sicura è dove iOS ascolta il gesto che chiude l'app, e la barra resta sopra. Con lei
+  scendono la barra delle azioni e la riga «Ti ascolto»; il salva e i fogli che galleggiano sopra si misurano dall'altezza della
+  barra e restano dove sono. Il fondo della barra non cambia.
+- «Attività recenti» è il titolo dentro la sua carta, come «Oggi» (era fuori dal 03/10), ma bianco: *«il titolo attività recenti
+  deve essere bianco»*; «Oggi» resta nell'accento.
+- Uno stacco solo, `--stacco-sezione`, 69 punti: la distanza che c'era dall'ultima tessera del cibo alla carta, con in mezzo
+  il titolo. Ce l'hanno la carta «Attività recenti» sotto il cibo e la carta «Alimentazione» sotto quella di sopra (era 32).
+  Misurati nel browser a 402 punti: 69 e 69.
+- «Dettagli alimentazione» torna sopra i due comandi, subito sotto le quattro caselle (*«dettagli alimentazione, riportalo sopra i
+  bottoni»*): la sezione (14) l'aveva messa in fondo, dal mock.
+
+**Non fatto**: gli altri titoli fuori dalle carte («In programma», «Piano di allenamento») restano come sono.
+
+Provato: `BottomBarAndSavedTest` con lo scarto nuovo, `TheHomeHasHeadingsBetweenItsCardsTest.theWorkoutsHeadingIsInside` e
+`theWorkoutsHeadingIsWhite` (rossa senza la regola), `TheFoodDetailsComeFirstTest` con il nuovo ordine; nel
+browser la barra a 8 punti dal fondo e la barra delle azioni a 12 sopra, e i due stacchi a 69.

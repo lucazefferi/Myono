@@ -21,7 +21,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     private static final Pattern HEADING = Pattern.compile("<h2 class=\"home-heading\"[^>]*>([^<]+)</h2>");
 
     @Test
-    @DisplayName("«In programma», «Piano di allenamento», «Attività recenti», ognuno sopra le sue carte")
+    @DisplayName("«In programma» e «Piano di allenamento», ognuno sopra le sue carte")
     void eachHeadingSitsOverItsCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -33,7 +33,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»). E dal
         // 06/10 «Attività recenti» c'è anche su questa home senza storico: dentro c'è «Registra un allenamento».
         // Dal 02/11 «Alimentazione» non è un titoletto: lo dice la carta con la padella in testa al monitor.
-        assertThat(headings).containsExactly("In programma", "Piano di allenamento", "Attività recenti");
+        assertThat(headings).as("dal 02/11 «Attività recenti» è dentro la sua carta").containsExactly("In programma", "Piano di allenamento");
 
         int planned = main.indexOf(">In programma</h2>");
         int food = main.indexOf("<div id=\"nutrition\"");
@@ -49,8 +49,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         assertThat(main.indexOf("week-plans")).as("i giorni da toccare, sotto la settimana").isGreaterThan(plan);
         assertThat(plan).isLessThan(main.indexOf("id=\"sezione-programma\""));
         assertThat(main.indexOf("id=\"sezione-programma\"")).isLessThan(food);
-        assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf(">Attività recenti</h2>"));
-        assertThat(main.indexOf(">Attività recenti</h2>")).isLessThan(main.indexOf("id=\"sezione-allenamenti\""));
+        assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf("id=\"sezione-allenamenti\""));
 
         String programme = TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-programma\"");
         assertThat(programme).as("la carta del programma non ripete il suo nome").doesNotContain("home-section-title");
@@ -62,18 +61,32 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     }
 
     /**
-     * «Allenamenti» fuori anche lui (Luca, 03/10: <i>«titolo oggi in carta, allenamento fuori»</i>). Sul modello della prova
-     * la sezione non si disegna, perche' l'atleta non ha allenamenti: e' il foglio che lo dice, sopra alla sezione e fuori.
+     * «Attività recenti» dentro la sua carta, come «Oggi» (Luca, 02/11: <i>«Scritta attività recenti portala dentro la card
+     * lasciando invariata la distanza dalla scheda sopra»</i>). Era fuori dal 03/10 (<i>«titolo oggi in carta, allenamento
+     * fuori»</i>).
      */
     @Test
-    @DisplayName("«Allenamenti» e' un titolo fuori dalla sua carta, e la carta non lo ripete")
-    void theWorkoutsHeadingIsOutside() throws Exception {
+    @DisplayName("«Attività recenti» è il titolo dentro la sua carta, come «Oggi»")
+    void theWorkoutsHeadingIsInside() throws Exception {
         String page = java.nio.file.Files.readString(java.nio.file.Path.of(
                 "src/main/resources/templates/dashboard/index.html")).replaceAll("(?s)<!--.*?-->", "");
-        int heading = page.indexOf("<h2 class=\"home-heading\" id=\"sezione-allenamenti-titolo\"");
         int section = page.indexOf("<section class=\"card home-section\" id=\"sezione-allenamenti\"");
-        assertThat(heading).isPositive().isLessThan(section);
+        assertThat(section).isPositive();
         assertThat(page.substring(section, page.indexOf("</section>", section)))
-                .doesNotContain("home-section-title");
+                .contains("<h2 class=\"home-section-title\" id=\"sezione-allenamenti-titolo\"");
+        assertThat(page).doesNotContain("<h2 class=\"home-heading\" id=\"sezione-allenamenti-titolo\"");
+    }
+
+    /** Luca, 02/11: «il titolo attività recenti deve essere bianco» - dentro la carta prendeva l'accento di «Oggi». */
+    @Test
+    @DisplayName("«Attività recenti» è bianco dentro la sua carta, «Oggi» resta nell'accento")
+    void theWorkoutsHeadingIsWhite() throws Exception {
+        Cascade css = Cascade.app();
+        Cascade.Winner recent = css.winner(Cascade.chain("html", "body", "main", "section#sezione-allenamenti.card.home-section",
+                "h2#sezione-allenamenti-titolo.home-section-title"), "color", Cascade.Context.PHONE);
+        Cascade.Winner today = css.winner(Cascade.chain("html", "body", "main", "section#sezione-oggi.card.home-section",
+                "h2#sezione-oggi-titolo.home-section-title"), "color", Cascade.Context.PHONE);
+        assertThat(recent.value()).isEqualTo("var(--ink)");
+        assertThat(today.value()).isEqualTo("var(--accent-text)");
     }
 }
