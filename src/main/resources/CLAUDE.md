@@ -94,14 +94,17 @@ Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
   in ombra del taglio (intorno al 70%), e il fianco parte al 64 (poi 53, 45, 38; in chiaro 83, 79, 75,
   72).
 
-**I bottoni cliccabili sono metallo bombato, con il bordo tagliato e quattro pixel di spessore** (dal
-27/09). Parole di Luca: *«Nuova regola: tutti i bottoni cliccabili devono avere effetto metallico,
+**I bottoni cliccabili sono metallo, con il bordo tagliato e lo spessore** (dal 27/09), **e dal 02/11 non piu' bombati**
+(Luca: *«Togli l'effetto bombato da tutti i bottoni e lascia solo effetto rilievo e metallico»*): la faccia e' una lastra
+come i riquadri, e il rilievo lo fanno il taglio e il fianco. Quello che segue fino ai «due pixel» e' la regola del 27/09,
+con la bombatura che non c'e' piu'. Parole di Luca: *«Nuova regola: tutti i bottoni cliccabili devono avere effetto metallico,
 superficie lievemente bombata, tridimensionalita' e bordo tagliato con spessore di 6px con
 ombreggiatura e illuminazione coerente»*, e poche ore dopo *«Bottoni principali 4px spessore, schede ecc
 2px»*, *«Tutti i bottoni cliccabili»*. Sostituisce la tessera da quattro del 25/09, che era la stessa
 dei riquadri: un bottone e un riquadro con la stessa faccia e lo stesso spessore non dicono quale si
 preme - e con quattro contro due la distanza resta. Tutti, pieni nell'accento compresi:
-`--button-face` (una radiale col colmo di luce al 40% e al 22%, che si spegne verso i bordi),
+`--button-face` (dal 02/11 una luce lineare a 168 gradi come i riquadri, in percentuale; fino ad allora una radiale col colmo
+di luce al 40% e al 22%, che si spegne verso i bordi),
 `--button-bevel` (il taglio: una faccetta chiara da due pixel in alto a sinistra e una scura in basso a
 destra), `--button-edge` (quattro gradini dal `--solid` del bottone), `--shadow-button`, e nessun
 movimento alla pressione. La regola sta una volta sola, in `button[class], .btn,
@@ -146,7 +149,7 @@ piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingres
 pieno nell'accento perché l'aspetto da spento l'aveva solo il salva dei fogli. Un bottone che si spegne non ha bisogno
 di una regola sua (`ADisabledButtonDoesNotLookPressableTest`).
 
-**Ogni icona che si preme poggia su una tessera bombata da due pixel** (dal 27/09). Luca, cerchiando
+**Ogni icona che si preme poggia su una tessera da due pixel** (dal 27/09; bombata fino al 02/11, poi piatta come i bottoni). Luca, cerchiando
 condividi, grafici e X sulla carta dell'ultima sessione: *«Queste tre icone includile in riquadri e
 rendili bombati con spessore ma da 2px anziche' 4 (tutte le icone cliccabili devono avere spessore 2px
 e bombatura, ombre luci e bordi)»*. Fino ad allora i segni (`+`, `×`, condividi, la penna) erano solo il
@@ -165,7 +168,7 @@ disegna gia' un suo cerchio) e le frecce delle settimane - *«? e frecce senza t
 
 `DominoTileStyleTest`, `ButtonDominoStyleTest` e `OrbXStyleTest` tengono i numeri — due gradini fino a
 `2px 2px` per i riquadri e le pastiglie, quattro fino a `4px 4px` per i bottoni, due per i segni, la
-luce in pixel della faccia dei riquadri e la radiale di quella dei bottoni, la faccia senza luce delle
+luce in pixel della faccia dei riquadri e la lineare di quella dei bottoni (niente radiale dal 02/11), la faccia senza luce delle
 cose corte, in tutti e due i temi, e che bottone e riquadro non abbiano lo stesso spessore — ma i
 numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**, in tema
 scuro e in tema chiaro e nei sette accenti, perche' su fondo bianco una rampa che regge sul nero diventa

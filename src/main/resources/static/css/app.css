@@ -563,28 +563,29 @@
     linear-gradient(var(--solid), var(--solid));
 
   /*
-    ---------- la faccia dei bottoni: metallo lievemente bombato ----------
+    ---------- la faccia dei bottoni: metallo piatto, con il suo rilievo ----------
 
-    "Superficie lievemente bombata." Una superficie convessa sotto una luce in alto a sinistra ha il
-    colmo di luce poco sopra e a sinistra del centro, e si spegne verso i bordi, dove si volta: e' una
-    radiale e non una lineare, perche' una lineare e' una lastra inclinata. Il colmo sta al 40% della
-    larghezza e al 22% dell'altezza. LIEVEMENTE: al colmo un bianco al 16%, al bordo un nero al 16%.
+    DAL 02/11 NON E' PIU' BOMBATA (Luca, cerchiando condividi, grafici, X e le matite delle gare: «Togli l'effetto bombato
+    da tutti i bottoni e lascia solo effetto rilievo e metallico»). Era una radiale con il colmo di luce al 40% e al 22%,
+    chiara al centro alto e scura ai bordi: un cuscino. Ora e' una lastra di metallo come i riquadri - una luce lineare
+    dall'angolo in alto a sinistra, a 168 gradi come la loro, che si spegne verso il basso a destra - e il rilievo lo fanno
+    il bordo tagliato (--button-bevel) e lo spessore (--button-edge), che restano.
 
-    IN PERCENTUALE, E QUI VA BENE. Il riflesso dei riquadri era in pixel perche' su una carta alta
-    seicento pixel una sfumatura in percentuale diventava "scolorito e slavato"; un bottone e' alto
-    44, e una bombatura e' una frazione dell'oggetto: un cuscino largo e' bombato quanto uno stretto.
+    IN PERCENTUALE, E QUI VA BENE. Il riflesso dei riquadri e' in pixel perche' su una carta alta seicento pixel una
+    sfumatura in percentuale diventava "scolorito e slavato"; un bottone e' alto 44, e la luce di una lastra cosi' corta
+    copre tutta la faccia: in pixel sarebbe la stessa cosa, ma un bottone largo e uno stretto avrebbero luci diverse.
 
     La spazzolatura e --solid sono quelli dei riquadri: per un bottone pieno --solid e' l'accento,
     per uno distruttivo una tinta del rosso. Il bordo tagliato e' --button-bevel (in :root, perche'
     non legge --solid) e lo spessore --button-edge.
   */
   --button-face:
-    radial-gradient(
-      ellipse farthest-corner at 40% 22%,
-      rgba(255, 255, 255, .16) 0,
-      rgba(255, 255, 255, .05) 34%,
-      rgba(255, 255, 255, 0) 56%,
-      rgba(0, 0, 0, .16) 100%),
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .10) 0,
+      rgba(255, 255, 255, .03) 45%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(0, 0, 0, .10) 100%),
     repeating-linear-gradient(
       168deg,
       rgba(255, 255, 255, .02) 0 1px,

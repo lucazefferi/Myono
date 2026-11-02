@@ -139,22 +139,18 @@ class ButtonDominoStyleTest {
     }
 
     /**
-     * Lievemente bombata: una luce ellittica al centro alto, spostata verso la luce, che si spegne verso i
-     * bordi. Una sfumatura lineare è una lastra; una radiale che scurisce al bordo è una superficie che
-     * si volta.
+     * Metallo piatto, non bombato (02/11, Luca: «Togli l'effetto bombato da tutti i bottoni e lascia solo effetto rilievo e
+     * metallico»): una luce lineare dall'alto a sinistra, come i riquadri, e nessuna radiale. Il rilievo lo fanno il taglio e
+     * lo spessore, provati sotto. Fino al 02/11 era una radiale chiara al centro alto e scura ai bordi.
      */
     @Test
-    @DisplayName("la faccia del bottone è bombata: chiara al centro alto, scura verso i bordi")
-    void theButtonFaceIsDomed() throws IOException {
+    @DisplayName("la faccia del bottone è metallo piatto: una luce lineare dall'alto a sinistra, niente bombatura")
+    void theButtonFaceIsFlatMetal() throws IOException {
         String css = css();
         String faccia = token(perElementBlock(css), "--button-face");
-        Matcher dome = Pattern.compile("radial-gradient\\(\\s*ellipse[^,]*at (\\d+)% (\\d+)%,\\s*rgba\\(255, 255, 255, \\.(\\d+)\\)[^()]*"
-                + "(?:\\([^()]*\\)[^()]*)*?rgba\\(0, 0, 0, \\.(\\d+)\\) 100%\\)").matcher(faccia);
-        assertThat(dome.find()).as("una radiale chiara al centro e scura al bordo in «%s»", faccia).isTrue();
-        assertThat(Integer.parseInt(dome.group(1))).as("la luce viene da sinistra: il colmo sta a sinistra del centro")
-                .isBetween(30, 50);
-        assertThat(Integer.parseInt(dome.group(2))).as("e dall'alto: il colmo sta nella metà alta")
-                .isBetween(10, 40);
+        assertThat(faccia).as("niente bombatura").doesNotContain("radial-gradient(");
+        assertThat(faccia).as("la luce di una lastra, a 168 gradi come i riquadri")
+                .containsPattern("^\\s*linear-gradient\\(\\s*168deg,\\s*rgba\\(255, 255, 255,");
         assertThat(faccia).as("metallo: la spazzolatura").contains("repeating-linear-gradient(");
         assertThat(faccia).as("e il colore del bottone sotto").endsWith("linear-gradient(var(--solid), var(--solid))");
     }
@@ -209,15 +205,15 @@ class ButtonDominoStyleTest {
         assertThat(carta).contains("var(--lift-edge)").doesNotContain("--button-edge");
         assertThat(bottone).contains("var(--button-edge)").doesNotContain("--lift-edge");
         // E la faccia: tutte e due di metallo, dal 27/09 anche la carta con la sua luce («le schede
-        // contenenti informazioni prima avevano effetto metallico ora sono piatte, adeguare»), ma bombata
-        // solo quella del bottone.
+        // contenenti informazioni prima avevano effetto metallico ora sono piatte, adeguare»). Dal 02/11 anche il
+        // bottone e' piatto: li distinguono il taglio e lo spessore.
         List<Cascade.El> cartaVera = Cascade.chain("html", "body", "main.app-shell", "section.card");
         assertThat(sheet.winner(cartaVera, "--metal-face", Cascade.Context.PHONE).value())
                 .as("la luce della carta, una lineare dall'alto a sinistra")
                 .containsPattern("(?<!repeating-)linear-gradient\\(\\s*168deg")
                 .doesNotContain("radial-gradient(");
         assertThat(sheet.winner(BOTTONI.get(0), "--button-face", Cascade.Context.PHONE).value())
-                .contains("radial-gradient(");
+                .doesNotContain("radial-gradient(");
     }
 
     /**

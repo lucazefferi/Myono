@@ -659,7 +659,9 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.355] (2026-11-02)** **Sulla home «Piano di allenamento» sta attaccato alle carte in programma** (gare, risultati,
+  > **[v4.356] (2026-11-02)** **I bottoni non sono più bombati**: metallo piatto, con il bordo tagliato e lo spessore
+> (`docs/DECISIONI.md`, 2026-11-02 (25)).
+> **[v4.355] (2026-11-02)** **Sulla home «Piano di allenamento» sta attaccato alle carte in programma** (gare, risultati,
 > sedute), alla stessa distanza che hanno fra di loro (`docs/DECISIONI.md`, 2026-11-02 (24)).
 > **[v4.354] (2026-11-02)** **«Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta**, sopra alle alternative,
 > con il nome da scrivere dentro: in un modulo a parte, sotto, con quattro alternative non si raggiungeva

@@ -454,6 +454,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (22) — Il recupero resta tornando alla seduta, ed è più grande; meno vuoto sopra «Trend carichi»
 - 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
 - 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
+- 2026-11-02 (25) — I bottoni non sono più bombati: metallo piatto, con il taglio e lo spessore
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40597,3 +40598,17 @@ due margini si sovrappongono.
 
 Provato: `TheHomeHasHeadingsBetweenItsCardsTest.theGapsStay`, rossa sul foglio di prima; nel browser a 402 punti: 69 sotto «Inizia
 un allenamento», poi 16, 16, 16 fra le carte e 16 fino al piano.
+
+## 2026-11-02 (25) — I bottoni non sono più bombati: metallo piatto, con il taglio e lo spessore
+
+Luca, 02/11, cerchiando condividi, grafici e la X dell'ultima sessione e la matita e la X di una gara: *«Togli l'effetto bombato
+da tutti i bottoni e lascia solo effetto rilievo e metallico»*. Sostituisce la «superficie lievemente bombata» del 27/09.
+
+**Ora** `--button-face`, la faccia di tutti i bottoni (pieni, secondari, i segni a icona, il «+» della barra), è una lastra di
+metallo: una luce lineare dall'angolo in alto a sinistra a 168 gradi, come i riquadri, che si spegne verso il basso a destra, sulla
+spazzolatura e il colore del bottone. Era una radiale con il colmo al 40% e al 22%, chiara al centro alto e scura ai bordi: un
+cuscino. **Il rilievo resta**: il bordo tagliato (`--button-bevel`) e lo spessore (`--button-edge`), che sono quello che distingue
+un bottone da un riquadro. In percentuale e non in pixel, perché un bottone è corto e la luce copre tutta la faccia.
+
+Provato: `ButtonDominoStyleTest.theButtonFaceIsFlatMetal` (era `theButtonFaceIsDomed`) e `aButtonIsNotABox`, rosse sul foglio di
+prima; guardato nel browser a 402 punti. La regola in `src/main/resources/CLAUDE.md` dice da quando.
