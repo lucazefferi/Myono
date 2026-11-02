@@ -438,6 +438,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (6) — «Questa settimana»: la percentuale del programma e una colonnina per seduta, senza il carico totale
 - 2026-11-02 (7) — «Riorganizza» parte dagli orari: i giorni e le ore nel foglio, l'anteprima sempre, e gli orari valgono per ogni seduta
 - 2026-11-02 (8) — «I tuoi ultimi sette giorni» lascia la home: una riga dello storico allenamenti apre il grafico
+- 2026-11-02 (9) — La barra «Azioni»: il «+» al centro apre una seconda barra con il pasto, il microfono e l'allenamento
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40120,3 +40121,40 @@ ma non è stato chiesto.
 Provato: `TheSevenDaysHaveTheirPageTest` (la riga dello storico porta alla pagina, la pagina rende il grafico e il vuoto),
 `DashboardShapeTest.theSevenDaysAreNotFolded` (la home senza `id="days"`, il frammento non piegato),
 `TheHomeRendersWholeTest` (nessun `day-bars` nella home): rosse con il grafico rimesso nella home.
+
+## 2026-11-02 (9) — La barra «Azioni»: il «+» al centro apre una seconda barra con il pasto, il microfono e l'allenamento
+
+Luca, 02/11, cerchiando il microfono al centro della barra: *«Il bottone al centro diventa "azioni" e cliccandolo apre una
+seconda barra sopra con azioni disponibili»*, poi il mock (DA-FARE §62) e *«committa la seconda barra»*.
+
+**Ora**:
+
+- **Il «+» al centro della barra in basso** (`label.actions-fab`, la tessera e la misura del microfono di prima, quindi la
+  campana e il conto delle larghezze non cambiano) apre **la seconda barra** (`nav.actions-bar`): sopra, più corta e centrata,
+  con la stessa superficie della barra (il `::before` scritto una volta per le due: il raggio 18, il filo, l'ombra), senza la
+  campana. Il «+» si accende nell'accento mentre è aperta.
+- **Tre tessere**: **Pasto** (la piega del pasto della home, `/dashboard?pasto#pasto`), **il microfono** al centro, che è lo
+  stesso `#mic-button` di prima con la sua dettatura, **Allenamento** (il foglio «Che attività aggiungi?»,
+  `/dashboard?aggiungi`). Le icone sono quelle mandate da Luca, ridisegnate: `meal` e `add-activity` in
+  `fragments/icons.html`, con le copie da sole in `docs/lavoro/mock-mobile/azioni/` tenute uguali da
+  `SameGlyphEverywhereTest`.
+- **«Che attività aggiungi?» ha una quarta riga**: «Aggiungi una gara o un evento», al foglio delle date di `/programma`.
+- **Si apre senza script**, con una casella come il cassetto (`#actions-toggle`, prima delle due barre perché `~` guarda solo
+  avanti). Lo script aggiunge le chiusure: toccando fuori, con Esc, cambiando pagina; **non mentre il microfono ascolta**,
+  perché il secondo tocco - la freccia che manda - deve trovarlo dov'era, e nemmeno al cambio di pagina che il microfono
+  stesso provoca portando alla chat. Smesso di ascoltare, la barra si chiude.
+- **La casella è fissa**, non assoluta come quella del cassetto: la `<label>` le dà il fuoco, il browser porta in vista quello
+  che ha il fuoco, e in fondo al documento il «+» faceva scorrere la pagina fino al nero dopo il piè di pagina (visto nel
+  browser alla prima prova).
+
+**Deciso da me, da cambiare in un punto**: si chiude anche toccando fuori, e non ci sono parole sotto le icone (le dicono
+`aria-label` e `title`), come nella barra di oggi.
+
+**Non fatto**: nessuna animazione d'apertura. La barra è fissa, e un `transform` per farla salire la consegnerebbe al
+compositore, che sul telefono la riposiziona in ritardo mentre si scorre (`BottomBarAndSavedTest`); un'entrata in sola
+opacità si può aggiungere, misurata su Android.
+
+Provato: `TheActionsBarTest` (le due barre e i loro comandi, la casella fissa), `TheAddActivityAsksFirstTest.aRaceOrAnEvent`,
+`SameGlyphEverywhereTest.theActionIconsAreTheFiles`, `TheBarHasNoLinkMenuTest` (il microfono e le tessere senza il menu del
+collegamento anche nella seconda barra): ognuna rossa senza il suo pezzo. Nel browser a 360: aperta, chiusa toccando fuori
+e con Esc, le due tessere ai loro fogli.

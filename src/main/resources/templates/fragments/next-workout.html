@@ -234,6 +234,17 @@
                             </span>
                         </a>
                     </li>
+                    <!--/* La quarta (02/11, con la barra «Azioni»: Luca, «con aggiunta di "aggiungo una gara o un evento"»): una
+                         data da segnare, nel foglio delle date di «Gare, eventi e obiettivi». */-->
+                    <li class="record-tile">
+                        <a class="record-open" th:href="@{/programma(aggiungi=true)} + '#evento'">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{home.plan.add.event}">Add a race or an event</span>
+                                <span class="record-sub" th:text="#{home.plan.add.event.sub}">A date: race, test, return</span>
+                            </span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>

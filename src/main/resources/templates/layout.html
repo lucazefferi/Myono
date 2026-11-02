@@ -726,6 +726,10 @@
   variabile step": un nome generico letto dal guscio e' una condizione che si accende il giorno che
   una pagina qualunque mette nel modello una variabile chiamata allo stesso modo.
 */-->
+<!--/* La casella della barra delle azioni (02/11): prima delle due barre, perche' «~» guarda solo avanti - accende il «+»
+     nella barra in basso e mostra la seconda barra dopo. Fuori schermo e non hidden, come quella del cassetto. */-->
+<input type="checkbox" id="actions-toggle" class="actions-toggle" aria-controls="actions-bar"
+       th:if="${chrome == true and duringSetup == null}">
 <nav class="bottom-bar" th:if="${chrome == true and duringSetup == null}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home},aria-current=${currentPath == '/dashboard'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
@@ -783,58 +787,23 @@
     </a>
 
     <!--/*
-      Dictation where dictation is possible, and the way to the coach everywhere else.
+      ---------- il «+» al centro: «Azioni» (02/11) ----------
 
-      It used to be a <button> hidden until app.js confirmed the browser could transcribe, and
-      that one decision carried two defects. The bar is five slots wide, so a hidden middle slot
-      left the four icons packed to the left with a gap on the right; and on the pages with no
-      chat field - the Tracker, the schedules, the history - the script bailed out early, so on
-      the browsers that *did* light the button up it was inert. Tapping it did nothing.
+      Luca: «Il bottone al centro diventa "azioni" e cliccandolo apre una seconda barra sopra con azioni disponibili»,
+      poi «Al centro usa icona del +». Il microfono non se ne va: sta al centro della seconda barra, dove il pollice
+      arriva con un tocco in piu'.
 
-      A link is the honest default: it always leads somewhere, from every page, with no script at
-      all. app.js upgrades it in place on the pages that have a chat field, and only then does it
-      start listening instead of navigating - which is why it carries both labels.
+      Una <label> per la casella actions-toggle, come il cassetto: la seconda barra si apre e si chiude senza una riga di
+      script. Lo script aggiunge solo la chiusura toccando fuori, con Esc e cambiando pagina (app.js, «La barra delle
+      azioni»). Stessa tessera e stessa misura del microfono di prima (.mic-fab), cosi' la campana sotto le icone e il
+      conto delle larghezze restano quelli (TheBellIsWholeUnderEveryIconTest).
     */-->
-    <!--/*
-      To /chat, and it has to be: the href was /dashboard#coach, an anchor on the card that used to
-      carry three suggested questions. That card was removed when the home went from five ways to
-      talk to the coach down to one - and nothing updated the link. So the middle button of the
-      bottom bar, the biggest tap target in the application, navigated to an id that no longer
-      exists: on the dashboard it did nothing at all, which is how it was reported.
-    */-->
-    <!--/*
-      Due icone, una sola visibile per volta.
-
-      "Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
-      l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo
-      deve inviare la domanda." Quindi il bottone ha due stati e li disegna tutti e due qui: mentre
-      ascolta e' il comando che manda quello che ha appena scritto, e dirlo con la stessa freccia
-      che manda i messaggi e' piu' onesto che lasciare un microfono acceso che in realta' spedisce.
-
-      Nel markup e non disegnate da app.js: costruire un SVG in JavaScript significa costruirlo bene
-      su ogni percorso di uscita, e qui basta che il foglio di stile ne nasconda una.
-    */-->
-    <a id="mic-button" class="mic-fab" th:href="@{/chat}"
-       th:attr="aria-label=#{chat.open},title=#{chat.open},
-                data-dictate-label=#{chat.dictate},data-send-label=#{chat.send}">
-        <svg class="mic-fab-mic" viewBox="0 0 24 24" width="26" height="26" fill="none"
-             stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-            <rect x="9" y="2" width="6" height="12" rx="3"/>
-            <path d="M5 11a7 7 0 0 0 14 0"/>
-            <path d="M12 18v4M8 22h8"/>
+    <label for="actions-toggle" class="mic-fab actions-fab" th:attr="aria-label=#{nav.actions},title=#{nav.actions}">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
         </svg>
-        <!--/* La stessa freccia del bottone di invio della chat, disegnata invece che presa da un
-             carattere: qui sta dentro a un cerchio pieno e deve avere lo stesso spessore di tratto
-             delle altre icone della barra. */-->
-        <svg class="mic-fab-send" viewBox="0 0 24 24" width="26" height="26" fill="none"
-             stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-            <path d="M12 20V5"/>
-            <path d="M5.5 11.5 12 4.5l6.5 7"/>
-        </svg>
-        <span class="mic-pulse" aria-hidden="true"></span>
-    </a>
+    </label>
 
     <!--/*
       The coach, from wherever the athlete is. Without it the chat was reachable only from the
@@ -902,6 +871,84 @@
             <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
     </label>
+</nav>
+
+<!--/*
+  ---------- la seconda barra: le azioni (02/11) ----------
+
+  Dal mock approvato (docs/lavoro/DA-FARE.md §62): sopra la barra in basso, piu' corta e centrata, la stessa superficie
+  (il ::before con il raggio e il filo della barra) e senza la campana, perche' non e' una pagina. Tre azioni su tre
+  tessere: il pasto, il microfono al centro com'era, l'allenamento. Collegamenti veri, che funzionano senza script.
+*/-->
+<nav class="actions-bar" id="actions-bar" th:if="${chrome == true and duringSetup == null}"
+     th:attr="aria-label=#{nav.actions}">
+    <!--/* Il pasto: la piega del pasto nel monitor della home, con il testo e la foto (Luca: «inserisci un pasto > rimanda
+         a scheda per inserire testo o foto del pasto»). */-->
+    <a class="mic-fab actions-tile" th:href="@{/dashboard(pasto='')} + '#pasto'"
+       th:attr="aria-label=#{nav.actions.meal},title=#{nav.actions.meal}">
+        <span th:replace="~{fragments/icons :: icon('meal')}"></span>
+    </a>
+
+    <!--/*
+      Dictation where dictation is possible, and the way to the coach everywhere else.
+
+      It used to be a <button> hidden until app.js confirmed the browser could transcribe, and
+      that one decision carried two defects. The bar is five slots wide, so a hidden middle slot
+      left the four icons packed to the left with a gap on the right; and on the pages with no
+      chat field - the Tracker, the schedules, the history - the script bailed out early, so on
+      the browsers that *did* light the button up it was inert. Tapping it did nothing.
+
+      A link is the honest default: it always leads somewhere, from every page, with no script at
+      all. app.js upgrades it in place on the pages that have a chat field, and only then does it
+      start listening instead of navigating - which is why it carries both labels.
+    */-->
+    <!--/*
+      To /chat, and it has to be: the href was /dashboard#coach, an anchor on the card that used to
+      carry three suggested questions. That card was removed when the home went from five ways to
+      talk to the coach down to one - and nothing updated the link. So the middle button of the
+      bottom bar, the biggest tap target in the application, navigated to an id that no longer
+      exists: on the dashboard it did nothing at all, which is how it was reported.
+    */-->
+    <!--/*
+      Due icone, una sola visibile per volta.
+
+      "Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
+      l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo
+      deve inviare la domanda." Quindi il bottone ha due stati e li disegna tutti e due qui: mentre
+      ascolta e' il comando che manda quello che ha appena scritto, e dirlo con la stessa freccia
+      che manda i messaggi e' piu' onesto che lasciare un microfono acceso che in realta' spedisce.
+
+      Nel markup e non disegnate da app.js: costruire un SVG in JavaScript significa costruirlo bene
+      su ogni percorso di uscita, e qui basta che il foglio di stile ne nasconda una.
+    */-->
+    <a id="mic-button" class="mic-fab" th:href="@{/chat}"
+       th:attr="aria-label=#{chat.open},title=#{chat.open},
+                data-dictate-label=#{chat.dictate},data-send-label=#{chat.send}">
+        <svg class="mic-fab-mic" viewBox="0 0 24 24" width="26" height="26" fill="none"
+             stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v4M8 22h8"/>
+        </svg>
+        <!--/* La stessa freccia del bottone di invio della chat, disegnata invece che presa da un
+             carattere: qui sta dentro a un cerchio pieno e deve avere lo stesso spessore di tratto
+             delle altre icone della barra. */-->
+        <svg class="mic-fab-send" viewBox="0 0 24 24" width="26" height="26" fill="none"
+             stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M12 20V5"/>
+            <path d="M5.5 11.5 12 4.5l6.5 7"/>
+        </svg>
+        <span class="mic-pulse" aria-hidden="true"></span>
+    </a>
+
+    <!--/* L'allenamento: il foglio «Che attività aggiungi?» della home - inizia, programma, registra, e una gara o un
+         evento. */-->
+    <a class="mic-fab actions-tile" th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'"
+       th:attr="aria-label=#{nav.actions.workout},title=#{nav.actions.workout}">
+        <span th:replace="~{fragments/icons :: icon('add-activity')}"></span>
+    </a>
 </nav>
 <!--/* The messages app.js needs, as data attributes so they stay translated: a
      script cannot read the message bundle, and hardcoding English strings in

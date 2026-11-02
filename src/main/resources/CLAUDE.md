@@ -523,6 +523,10 @@ tardi durante lo scorrimento — la barra si vede arrancare. La decorazione che 
 transform va su `.bottom-bar::before`, che non e' fissa. (`BottomBarTest`, `BottomBarAndSavedTest`.)
 E il filo con la campana sotto la pagina accesa (01/10) si muove cambiando l'attributo `d` del suo tracciato SVG, mai con un
 transform: e' la sola cosa della barra che si anima.
+**E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
+transform, la superficie scritta una volta per le due (`.bottom-bar::before, .actions-bar::before`). Si apre con una casella
+come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
+documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 
 **Un elenco si sfoglia, e dieci righe sono una pagina.** Gare, record, infortuni e allenamenti
 usano lo stesso numero (`HistoryAndRecordsService.A_PAGE`) e lo stesso pager

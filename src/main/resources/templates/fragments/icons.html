@@ -422,6 +422,50 @@
         <path d="M12 2L14.7 8.68L21.89 9.19L16.37 13.82L18.11 20.81L12 17L5.89 20.81L7.63 13.82L2.11 9.19L9.3 8.68Z"/>
     </svg>
 
+    <!--/*
+      Le due azioni della barra «Azioni» (02/11), ridisegnate dalle due icone mandate da Luca: «Icone da usare per registra
+      pasto e aggiungi attività, ricreare in svg in modo da poterle riutilizzare». Le copie da sole, da riusare fuori dalla
+      pagina, sono in docs/lavoro/mock-mobile/azioni/ (icona-pasto.svg, icona-attivita.svg), e SameGlyphEverywhereTest
+      tiene i tracciati uguali. Le forme stanno in unita' da 800 e il gruppo le porta nel riquadro 0..24, come il CrossFit.
+
+      Il pasto: il piatto fra la forchetta e il coltello, con il bordo che si interrompe attorno alle posate. La maschera
+      ha un id per ogni copia (due copie con lo stesso id prenderebbero la maschera della prima, e se quella sta in una
+      parte nascosta non si disegna niente).
+    */-->
+    <svg th:case="'meal'" class="ico" viewBox="0 0 24 24" aria-hidden="true"
+         th:with="m=${'pasto-' + #strings.randomAlphanumeric(8)}">
+        <defs>
+            <mask th:id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+                <rect width="1000" height="1000" fill="#fff"/>
+                <g fill="#000" stroke="#000" stroke-width="90" stroke-linejoin="round">
+                    <path d="M98 87a22 22 0 0 1 44 0V225H188V87a22 22 0 0 1 44 0V225H278V87a22 22 0 0 1 44 0V300a60 60 0 0 1-60 60H158a60 60 0 0 1-60-60ZM165 405H255V768a45 45 0 0 1-90 0Z"/>
+                    <path d="M865 78Q865 40 832 56C752 100 688 190 688 300V515Q688 540 712 540H775V768a45 45 0 0 0 90 0Z"/>
+                </g>
+            </mask>
+        </defs>
+        <g transform="scale(0.03) translate(-82 -28)" fill="currentColor">
+            <g th:attr="mask=|url(#${m})|">
+                <circle cx="481" cy="430" r="295" fill="none" stroke="currentColor" stroke-width="90"/>
+                <circle cx="481" cy="430" r="205"/>
+            </g>
+            <path d="M98 87a22 22 0 0 1 44 0V225H188V87a22 22 0 0 1 44 0V225H278V87a22 22 0 0 1 44 0V300a60 60 0 0 1-60 60H158a60 60 0 0 1-60-60ZM165 405H255V768a45 45 0 0 1-90 0Z"/>
+            <path d="M865 78Q865 40 832 56C752 100 688 190 688 300V515Q688 540 712 540H775V768a45 45 0 0 0 90 0Z"/>
+        </g>
+    </svg>
+    <!--/* Aggiungere un'attivita': l'atleta che corre, con le tre righe della velocita'. Busto e testa sono forme, braccia,
+         gambe e righe tratti con le punte tonde. */-->
+    <svg th:case="'add-activity'" class="ico" viewBox="0 0 24 24" aria-hidden="true">
+        <g transform="scale(0.03) translate(-85 -12)" fill="currentColor" stroke="currentColor"
+           stroke-linecap="round" stroke-linejoin="round">
+            <path d="M165 158H240M120 288H215M148 416H255" fill="none" stroke-width="46"/>
+            <circle cx="648" cy="170" r="88" stroke="none"/>
+            <path d="M305 232 420 117 498 193" fill="none" stroke-width="88"/>
+            <path d="M442 332 548 232Q574 214 600 240L668 306 555 447Z" stroke="none"/>
+            <path d="M628 290 712 405 822 300" fill="none" stroke-width="90"/>
+            <path d="M152 688 412 428 576 588 482 686" fill="none" stroke-width="100" stroke-linejoin="miter"/>
+        </g>
+    </svg>
+
     <!--/* La bandiera a scacchi: una gara fissata, davanti al suo nome nella riga della home (Luca,
          28/09: «Le gare fissate in home devono avere un bordino accentato e questa icona prima del
          nome»). Piena, come il disegno che ha mandato: l'asta, la bandiera che ondeggia, e le sei

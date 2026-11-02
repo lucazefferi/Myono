@@ -43,6 +43,26 @@ class SameGlyphEverywhereTest {
                 .contains(PERSONA);
     }
 
+    /**
+     * Le due icone della barra delle azioni (02/11) stanno anche da sole, da riusare fuori dalla pagina (Luca: «ricreare in
+     * svg in modo da poterle riutilizzare»): ogni tracciato del file è quello dell'icona del frammento.
+     */
+    @Test
+    @DisplayName("il pasto e l'attività del frammento sono i due file SVG")
+    void theActionIconsAreTheFiles() throws IOException {
+        String icone = Files.readString(ICONE, StandardCharsets.UTF_8);
+        for (String[] pair : new String[][] {{"meal", "icona-pasto.svg"}, {"add-activity", "icona-attivita.svg"}}) {
+            String file = Files.readString(Path.of("docs/lavoro/mock-mobile/azioni", pair[1]), StandardCharsets.UTF_8);
+            java.util.regex.Matcher d = java.util.regex.Pattern.compile("\\sd=\"([^\"]+)\"").matcher(file);
+            int paths = 0;
+            while (d.find()) {
+                paths++;
+                assertThat(caso(icone, pair[0])).as("%s: %s", pair[1], d.group(1)).contains(d.group(1));
+            }
+            assertThat(paths).as(pair[1]).isGreaterThan(1);
+        }
+    }
+
     private static String caso(String icone, String nome) {
         int at = icone.indexOf("th:case=\"'" + nome + "'\"");
         assertThat(at).as("l'icona " + nome + " esiste").isPositive();

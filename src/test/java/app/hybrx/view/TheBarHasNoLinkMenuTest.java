@@ -22,22 +22,29 @@ import app.hybrx.view.Cascade.Winner;
  */
 class TheBarHasNoLinkMenuTest {
 
-    private static final List<String> BAR = List.of("html", "body", "nav.bottom-bar");
+    /**
+     * Ogni comando con la barra che lo porta: le icone nella barra in basso, il microfono e le due tessere nella barra
+     * delle azioni (dal 02/11 il microfono e' li', e il «+» ha preso il suo posto).
+     */
+    private static final List<List<String>> COMMANDS = List.of(
+            List.of("nav.bottom-bar", "a.bar-icon"),
+            List.of("nav.actions-bar", "a#mic-button.mic-fab"),
+            List.of("nav.actions-bar", "a.mic-fab.actions-tile"));
 
-    private static List<El> in(String element) {
-        return Cascade.chain(BAR.get(0), BAR.get(1), BAR.get(2), element);
+    private static List<El> in(String bar, String element) {
+        return Cascade.chain("html", "body", bar, element);
     }
 
     @Test
     @DisplayName("il microfono e le icone della barra non hanno il menu né il testo da selezionare")
     void noCalloutOnTheBar() throws IOException {
         Cascade css = Cascade.app();
-        for (String element : List.of("a#mic-button.mic-fab", "a.bar-icon")) {
+        for (List<String> command : COMMANDS) {
             for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
                 for (String property : List.of("-webkit-touch-callout", "-webkit-user-select", "user-select")) {
-                    Winner winner = css.winner(in(element), property, context);
+                    Winner winner = css.winner(in(command.get(0), command.get(1)), property, context);
                     assertThat(winner == null ? null : winner.value())
-                            .as("%s, %s", element, property)
+                            .as("%s, %s", command, property)
                             .isEqualTo("none");
                 }
             }

@@ -1172,6 +1172,76 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * La barra delle azioni (02/11, DA-FARE §62).
+ *
+ * Il «+» al centro della barra in basso apre la seconda barra (il pasto, il microfono, l'allenamento). Si apre e si
+ * chiude da sola, con la casella actions-toggle e il foglio di stile, anche senza script; qui ci sono le tre chiusure
+ * che una casella non sa fare: toccando fuori dalle due barre, con Esc, e cambiando pagina (Home, Calendario e Chat
+ * cambiano senza ricaricare, e le barre restano). Tranne mentre il microfono ascolta: e' nella seconda barra, e il
+ * secondo tocco - la freccia che manda - deve trovarlo dov'era. Quando smette di ascoltare la barra si chiude.
+ * ------------------------------------------------------------------------ */
+(function () {
+  const casella = document.getElementById('actions-toggle');
+  if (!casella) {
+    return;
+  }
+  const microfono = () => document.getElementById('mic-button');
+  const ascolta = () => {
+    const mic = microfono();
+    return !!mic && mic.classList.contains('listening');
+  };
+  // Il microfono premuto fuori dalla chat porta alla chat mentre comincia ad ascoltare, e il cambio di pagina puo'
+  // arrivare prima che il browser dica «sto ascoltando»: quel cambio di pagina, uno solo, non chiude la barra.
+  let versoLaChat = false;
+  function chiudi(perLaPagina) {
+    if (!casella.checked || ascolta()) {
+      return;
+    }
+    if (perLaPagina === true && versoLaChat) {
+      versoLaChat = false;
+      return;
+    }
+    casella.checked = false;
+  }
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('#mic-button')) {
+      versoLaChat = true;
+    }
+  }, true);
+  // In cattura: un tocco fuori chiude prima che qualunque altra cosa lo usi, e il tocco va comunque dove andava.
+  document.addEventListener('pointerdown', (event) => {
+    if (!casella.checked || !(event.target instanceof Element)) {
+      return;
+    }
+    if (event.target.closest('.actions-bar, .actions-fab')) {
+      return; // il «+» la chiude da se', e le tessere portano dove portano
+    }
+    chiudi();
+  }, true);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      chiudi();
+    }
+  });
+  window.hybrxPagina.quando(() => chiudi(true));
+  // Finito di ascoltare (mandata la domanda, o fermato), la barra non serve piu'.
+  const mic = microfono();
+  if (mic && 'MutationObserver' in window) {
+    // Solo il passaggio da «ascolta» a «non ascolta»: la classe cambia anche per il battito del tocco (is-tapped-icon),
+    // e chiudere a ogni cambio chiudeva la barra sotto al dito che premeva il microfono.
+    let eraInAscolto = ascolta();
+    new MutationObserver(() => {
+      const ora = ascolta();
+      if (eraInAscolto && !ora) {
+        versoLaChat = false;
+        chiudi();
+      }
+      eraInAscolto = ora;
+    }).observe(mic, { attributes: true, attributeFilter: ['class'] });
+  }
+})();
+
+/* ---------------------------------------------------------------------------
  * Voice dictation for the chat (RF-10).
  *
  * Progressive enhancement, and note which way round it goes: the control in the

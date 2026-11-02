@@ -37,6 +37,16 @@ class TheAddActivityAsksFirstTest {
     }
 
     @Test
+    @DisplayName("la quarta riga segna una gara o un evento, nel foglio delle date (02/11, con la barra delle azioni)")
+    void aRaceOrAnEvent() throws Exception {
+        String sheet = choice(new HomePages().render(Map.of()));
+        String event = TemplatePages.element(sheet, "href=\"/programma?aggiungi=true#evento\"");
+        assertThat(event).contains("Aggiungi una gara o un evento").contains("Una data: gara, test, rientro");
+        assertThat(sheet.indexOf("/programma?aggiungi=true#evento"))
+                .as("dopo le altre tre").isGreaterThan(sheet.indexOf("/dashboard?inserisci="));
+    }
+
+    @Test
     @DisplayName("chiuso di norma; ?aggiungi lo manda aperto, con il parametro da togliere e la X-collegamento")
     void opensWhereAsked() throws Exception {
         HomePages home = new HomePages();

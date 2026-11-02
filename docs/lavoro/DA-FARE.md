@@ -3584,7 +3584,7 @@ aspetta la CI, è andato `SUCCESS`.
 Actions e il metodo di pagamento. **Se non si fa:** nessuno controlla da fuori quello che va su `main`, e un difetto che la
 suite in locale non vede (un'altra versione, un altro sistema) arriva in produzione.
 
-## 62. La barra in basso con «Azioni» — *mock del 02/11, in lista*
+## 62. ~~La barra in basso con «Azioni»~~ — *fatta il 02/11* (`docs/DECISIONI.md`, 2026-11-02 (9))
 
 Luca, 02/11, cerchiando il microfono al centro della barra: *«Il bottone al centro diventa "azioni" e cliccandolo apre una
 seconda barra sopra con azioni disponibili: inserisci un pasto [...], microfono [...] porta alla chat come ora, allenamento
@@ -3611,9 +3611,10 @@ modo da poterle riutilizzare»*. E *«Fai mockup e salva in da fare, non committ
   date.
 - **Pasto** apre il foglio del pasto (`/dashboard?pasto`): testo o foto.
 
-**Da decidere prima di costruirlo**: se la seconda barra si chiude toccando fuori o
-solo con il «+»; se le due voci laterali hanno una parola sotto l'icona (la barra di oggi non ne ha). **Se non si fa:** pasto e
-allenamento restano raggiungibili dalla home e dal cassetto, a due tocchi in più.
+**Costruita il 02/11** (Luca: *«committa la seconda barra»*), com'è nel mock. Le due cose che restavano da decidere le ho
+decise io, e si cambiano in un punto: la seconda barra **si chiude con il «+», toccando fuori, con Esc e cambiando pagina**
+(resta aperta mentre il microfono ascolta, perché il secondo tocco manda); **nessuna parola sotto le icone**, come la barra
+di oggi (le dicono `aria-label` e `title`).
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -3661,7 +3662,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
-| **§62** | La barra con «Azioni» | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | Luca: come si chiude, le parole sotto le icone | mock (02/11) |
+| ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

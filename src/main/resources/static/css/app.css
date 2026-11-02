@@ -5113,7 +5113,8 @@ nav.top button.rbtn:active {
   takes it out of hit-testing and out of the tab order, which `opacity: 0` alone
   would not.
 */
-.menu-toggle {
+.menu-toggle,
+.actions-toggle {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -5782,7 +5783,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   padding: 8px 34px;
 }
 /* La superficie: dritta, con il filo neon (sotto). */
-.bottom-bar::before {
+.bottom-bar::before,
+.actions-bar::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -5802,7 +5804,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
-.bottom-bar > * { position: relative; z-index: 1; }
+.bottom-bar > *,
+.actions-bar > * { position: relative; z-index: 1; }
 /* Il filo con la campana sotto la pagina in cui si e' (Luca, 01/10): lo disegna app.js in un SVG, con lo stesso gradiente e
    lo stesso spessore del bordo qui sopra, e solo allora quel bordo perde il gradiente (`has-wave`). Senza script resta il
    bordo. Sopra la faccia e sotto le icone, e non prende il dito. */
@@ -5946,7 +5949,8 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
    (23/10, sul microfono: «tenendo premuto il tasto del microfono chiede di aprire link e apre una pagina web»). Le
    icone della barra sono collegamenti tutte, e sono comandi: niente menu, niente anteprima, niente testo da
    selezionare, nel browser e nell'app. */
-.bottom-bar a {
+.bottom-bar a,
+.actions-bar a {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -5980,6 +5984,49 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   .mic-fab.listening .mic-pulse { animation: none; border-color: var(--accent-text); }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- la barra delle azioni (02/11, DA-FARE §62) ----------
+
+   Il «+» al centro della barra in basso apre una seconda barra sopra: il pasto, il microfono, l'allenamento. La apre la
+   casella actions-toggle, come il cassetto, quindi senza script; app.js la chiude anche toccando fuori, con Esc e
+   cambiando pagina. Stessa superficie della barra (il ::before qui sopra: il raggio, il filo, l'ombra; Luca: «Seconda
+   barra deve avere lo stesso angolo dello stesso raggio della principale»), senza la campana, piu' corta e centrata.
+   Centrata con i margini automatici e non con un transform: e' fissa come la barra, e un transform la consegnerebbe al
+   compositore, che sul telefono la riposiziona in ritardo mentre si scorre (BottomBarAndSavedTest). */
+.actions-bar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
+  /* Sopra la barra in basso: il suo fondo, la sua altezza (62: il tasto da 46 piu' 8 sopra e sotto) e dodici di aria,
+     come nel mock. Si sposta con la tastiera come lei (--viewport-bottom). */
+  bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 62px + 12px);
+  z-index: 30;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+}
+/* Fissa, non assoluta come quella del cassetto: la <label> premuta da' il fuoco alla casella, e il browser porta in vista
+   quello che ha il fuoco. Quella del cassetto sta in cima al documento; questa sta in fondo, e il «+» faceva scorrere la
+   pagina fino a li', sul nero dopo il pie' di pagina (visto nel browser, 02/11). Fissa e' sempre gia' in vista. */
+.actions-toggle { position: fixed; bottom: 0; left: 0; }
+.actions-toggle:checked ~ .actions-bar { display: flex; }
+/* Il «+» e' una <label>: la regola dei campi dei moduli gli darebbe il margine sopra e sotto, e lo spingerebbe fuori
+   dalla riga delle icone (la stessa trappola del cassetto, .bar-menu). Aperto, prende l'accento: dice che la barra
+   sopra e' sua. */
+label.actions-fab { margin: 0; cursor: pointer; }
+.actions-toggle:checked ~ .bottom-bar .actions-fab { color: var(--accent-text); }
+.actions-toggle:focus-visible ~ .bottom-bar .actions-fab {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Le icone delle tessere come il microfono: 26 punti, fuori dalla riga di testo (un svg in linea tiene lo spazio delle
+   discendenti sotto di se'). */
+.actions-tile .ico { display: block; width: 26px; height: 26px; }
+/* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
+.actions-toggle:checked ~ .mic-status { bottom: 166px; }
 
 .mic-status {
   position: fixed;

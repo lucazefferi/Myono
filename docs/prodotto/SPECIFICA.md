@@ -657,6 +657,10 @@ informativo senza vendor lock-in.
   > dettato)». Non era così: la casella si svuotava alla partenza e di nuovo all'arrivo di ogni
   > risposta, e un rifiuto è una risposta riuscita. Chi arrivava al tetto perdeva la domanda,
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
+- **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
+  il pasto, il microfono e l'allenamento; il microfono detta come prima.
+  > **[v4.339] (2026-11-02)** Il microfono era al centro della barra in basso; ora c'è il «+» (`docs/DECISIONI.md`,
+  > 2026-11-02 (9)).
 - **[v4.247]** **Si detta sempre nella chat.** Premuto su un'altra pagina, il microfono comincia ad ascoltare e porta alla
   chat senza ricaricare, e quello che si dice compare nella casella; da una pagina fuori dalla barra la chat arriva intera
   e prova a cominciare da sola, o chiede di toccare il microfono. Mentre ascolta lo schermo resta acceso (nell'app e nel
@@ -2092,6 +2096,9 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.339] (2026-11-02)** **La barra «Azioni»**: al centro della barra in basso il «+», che apre sopra una seconda barra
+> con il pasto, il microfono e l'allenamento; «Che attività aggiungi?» ha anche «Aggiungi una gara o un evento»
+> (`docs/DECISIONI.md`, 2026-11-02 (9)).
 > **[v4.338] (2026-11-02)** **«I tuoi ultimi sette giorni» non è più nella home**: si apre da una riga in cima allo storico
 > allenamenti, ed è una pagina sua con lo stesso grafico (`docs/DECISIONI.md`, 2026-11-02 (8)).
 > **[v4.337] (2026-11-02)** **«Riorganizza la settimana» parte dai tuoi giorni**: in cima al foglio i sette giorni degli orari, con
