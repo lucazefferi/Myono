@@ -452,6 +452,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (20) — Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»: resta il commento alla fine
 - 2026-11-02 (21) — Il gesto sul «+» provato sul telefono: il microfono dopo un secondo, la barra che non si chiude sotto al dito, le tessere ad arco
 - 2026-11-02 (22) — Il recupero resta tornando alla seduta, ed è più grande; meno vuoto sopra «Trend carichi»
+- 2026-11-02 (23) — «Sostituisci per oggi»: «Un altro esercizio» è l'ultima carta, perché il nome scritto a mano non si raggiungeva
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40557,3 +40558,25 @@ carichi»: *«Elimina questo spazio vuoto, è inutile»*.
 
 Provato: `TheRestSurvivesLeavingThePageTest`, nuova, rossa sul codice di prima; nel browser: spuntata una serie (1:28), la home per
 tre secondi, di nuovo la seduta (1:23, che scorre); lo spazio misurato, 16.
+
+## 2026-11-02 (23) — «Sostituisci per oggi»: «Un altro esercizio» è l'ultima carta, perché il nome scritto a mano non si raggiungeva
+
+Luca, 02/11, con il foglio di «Calf raise in piedi» e le sue quattro alternative: *«Alcuni esercizi non posso scriverli io»*.
+
+**Perché**: il nome scritto a mano c'era (08/10, *«qualsiasi momento devo poter inserire esercizi che non hai in archivio»*), ma
+in un secondo modulo, sotto al bottone «Sostituisci per oggi» del primo. Il foglio non scorre (`.checkin-dialog`, `overflow:
+hidden`, alto al più il 92% dello schermo): con quattro carte il primo modulo lo riempiva, e il secondo restava sotto il bordo.
+C'era, e non ci si arrivava. Senza alternative il foglio è corto, e lì si vedeva: per questo nelle prove era verde.
+
+**Ora**: dove ci sono le alternative, l'ultima carta dell'elenco è **«Un altro esercizio»**, con il campo del nome dentro (e il
+menu del catalogo), nello stesso modulo e prima del bottone. Toccare il campo sceglie la carta, e scelta quella il nome serve
+(`app.js`, «Sostituisci per oggi: un altro esercizio»). Il server prende il nome solo con quella scelta
+(`WorkoutSessionController.SWAP_OTHER`): il campo parte anche quando si sceglie una carta, vuoto, e allora vale la carta. Dove le
+alternative non ci sono resta il modulo del nome da solo, come prima.
+
+**Non fatto**: il foglio continua a non scorrere come un tutto; con un elenco più lungo di quattro carte il problema tornerebbe sul
+bottone. Le alternative sono al più quattro.
+
+Provato: `ASwapForTodayIsOfferedUnderEveryExerciseTest`, rossa con il foglio di prima (il nome fuori dal primo modulo) e con il
+percorso di prima (la carta scelta con il nome vuoto andava al nome); le altre prove del foglio e dei campi verdi. Non guardato
+nel browser con le alternative: il database di prova non ha esercizi collegati al catalogo.

@@ -100,10 +100,17 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
                 .contains("Solo per oggi: la scheda non cambia")
                 .doesNotContain("/plans/")
                 .doesNotContain("name=\"undo\"");
-        assertThat(sheet.split("name=\"catalogId\"", -1)).hasSize(CANDIDATES.similarTo(SQUAT).size() + 1);
-        assertThat(sheet).as("e sempre il nome scritto a mano, anche con le alternative")
-                .contains("name=\"name\"").contains("data-catalog-field").contains("name=\"pickedId\"")
-                .contains("Usa questo esercizio");
+        // Le alternative e, ultima, «Un altro esercizio» con il nome da scrivere: una scelta in più dello stesso elenco.
+        assertThat(sheet.split("name=\"catalogId\"", -1)).hasSize(CANDIDATES.similarTo(SQUAT).size() + 2);
+        // NELLO STESSO MODULO, prima di «Sostituisci per oggi» (02/11, Luca, con le quattro alternative: «Alcuni esercizi non
+        // posso scriverli io»): il nome scritto a mano stava in un secondo modulo sotto al primo, che con quattro carte
+        // riempiva il foglio - c'era, sotto il bordo, e non ci si arrivava.
+        String first = sheet.substring(0, sheet.indexOf("</form>"));
+        assertThat(first).as("e sempre il nome scritto a mano, anche con le alternative")
+                .contains("value=\"" + WorkoutSessionController.SWAP_OTHER + "\"").contains("Un altro esercizio")
+                .contains("name=\"name\"").contains("data-catalog-field").contains("name=\"pickedId\"");
+        assertThat(first.indexOf("name=\"name\"")).isLessThan(first.indexOf("Sostituisci per oggi</button>"));
+        assertThat(sheet).as("un modulo solo per scegliere: non c'è più il secondo sotto").doesNotContain("Usa questo esercizio");
         assertThat(sheet).as("con i numeri di oggi, già scritti come sono sulla carta, e la frase che dice dove restano")
                 .contains("name=\"sets\"").contains("name=\"reps\"").contains("name=\"kg\"").contains("name=\"rest\"")
                 .contains("value=\"3\"").contains("value=\"8\"").contains("value=\"90\"")
@@ -169,6 +176,17 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         pages.controllerSwapNamed(workout.id(), exercise, "La mia macchina", "Barbell_Squat", true);
         verify(pages.sessions).swapTodayToName(TrackerPages.ATHLETE, workout.id(), exercise, "La mia macchina",
                 "Barbell_Squat", new app.hybrx.service.WorkoutSessionService.TodayFigures("4", "10", "40", "60"));
+
+        // Il modulo unico: una carta scelta parte con il nome vuoto, e vale la carta; «Un altro esercizio» vale il nome.
+        TrackerPages one = new TrackerPages().with(workout);
+        one.controllerSwapChosen(workout.id(), exercise, SQUAT, "", true);
+        verify(one.sessions).swapToday(eq(TrackerPages.ATHLETE), eq(workout.id()), eq(exercise), eq(SQUAT), anyString(), any());
+        verify(one.sessions, never()).swapTodayToName(any(), any(), any(), any(), any(), any());
+        TrackerPages other = new TrackerPages().with(workout);
+        other.controllerSwapChosen(workout.id(), exercise, WorkoutSessionController.SWAP_OTHER, "La mia macchina", true);
+        verify(other.sessions).swapTodayToName(eq(TrackerPages.ATHLETE), eq(workout.id()), eq(exercise), eq("La mia macchina"),
+                eq(""), any());
+        verify(other.sessions, never()).swapToday(any(), any(), any(), any(), any(), any());
 
         TrackerPages nothing = new TrackerPages().with(workout);
         nothing.controllerSwap(workout.id(), exercise, null, null, true);

@@ -178,6 +178,12 @@ final class TrackerPages {
                 "4", "10", "40", "60", htmx ? "true" : null, model, flash, response));
     }
 
+    /** Il modulo unico del foglio con le alternative (02/11): la scelta e il nome scritto partono insieme, anche vuoto. */
+    Answer controllerSwapChosen(UUID sessionId, UUID exerciseId, String catalogId, String name, boolean htmx) {
+        return answer((model, flash, response) -> controller.swapToday(sessionId, exerciseId, catalogId, null, name, "",
+                "4", "10", "40", "60", htmx ? "true" : null, model, flash, response));
+    }
+
     /** Il salvataggio di un blocco di una seduta a blocchi: i campi, la spunta, «+ Aggiungi ripetuta» (09/10). */
     Answer saveBlock(UUID sessionId, UUID blockId, UUID toggle, boolean addRep, Map<String, String> fields,
             boolean htmx) {

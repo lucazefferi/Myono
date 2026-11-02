@@ -144,6 +144,27 @@
            th:text="#{session.swap.none}">Nessuna alternativa.</p>
 
         <div th:replace="~{fragments/replace-exercise :: options(${todaySwap.swap().options()}, ${todaySwap.language()})}"></div>
+        <!--/*
+          «UN ALTRO ESERCIZIO», l'ultima carta delle alternative, con il nome da scrivere dentro (02/11, Luca, con quattro
+          alternative sullo schermo: «Alcuni esercizi non posso scriverli io»). Il nome scritto a mano stava in un secondo
+          modulo, sotto al bottone di questo: con quattro carte il primo riempiva il foglio, che non scorre, e il secondo
+          restava sotto al bordo - c'era, e non ci si arrivava. Ora e' una scelta come le altre, prima del bottone. Toccare il
+          campo sceglie la carta (app.js, «Sostituisci per oggi: un altro esercizio»), e scelta la carta il nome serve; il
+          server prende il nome solo con questa scelta (WorkoutSessionController.SWAP_OTHER).
+        */-->
+        <label class="plan-create-choice-card replace-other" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
+            <input type="radio" name="catalogId" required
+                   th:value="${T(app.hybrx.controller.WorkoutSessionController).SWAP_OTHER}" data-swap-other-choice>
+            <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
+            <span class="plan-create-choice-body">
+                <span class="plan-create-choice-title" th:text="#{session.swap.other}">Un altro esercizio</span>
+                <input type="text" name="name" autocomplete="off" data-swap-other
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
+                       th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                data-catalog-suggest=#{exercise.catalog.suggest}">
+                <input type="hidden" name="pickedId" data-catalog-id value="">
+            </span>
+        </label>
         <th:block th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
             <div th:replace="~{fragments/replace-exercise :: figures(${todaySwap.swap()})}"></div>
         </th:block>
@@ -156,12 +177,15 @@
 
     <!--/*
       Un esercizio che non c'è nell'elenco (Luca, 08/10: «qualsiasi momento devo poter inserire esercizi che non hai in
-      archivio, inserendo il nome con box di testo»): c'è SEMPRE, anche quando le alternative non ci sono, perche' un foglio
-      che finisce con «non conosco» e' un vicolo cieco. Un modulo suo, perche' il radio sopra e' obbligatorio. Il menu a
+      archivio, inserendo il nome con box di testo»): c'è SEMPRE. Dove le alternative non ci sono e' questo modulo, perche'
+      un foglio che finisce con «non conosco» e' un vicolo cieco; dove ci sono, dal 02/11, e' l'ultima carta del modulo
+      sopra, «Un altro esercizio», perche' qui sotto non ci si arrivava. Il menu a
       tendina del catalogo (data-catalog-field) offre il nome standard se c'e'; scritto a mano resta un esercizio a se'
       (CatalogLink). Serie, ripetizioni e recuperi restano sulla carta, dove si cambiano - e «Aggiungi serie» e' li'.
     */-->
+    <!--/* Solo dove le alternative non ci sono: con le alternative il nome e' l'ultima carta del modulo sopra (02/11). */-->
     <form class="plan-edit-sheet checkin-form replace-custom" method="post" data-sheet-closes-after
+          th:if="${#lists.isEmpty(todaySwap.swap().options())}"
           th:action="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
           th:hx-post="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
           th:hx-target="'#session-exercise-' + ${todaySwap.exerciseId()}" hx-swap="outerHTML">

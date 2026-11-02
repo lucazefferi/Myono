@@ -611,7 +611,14 @@ public class WorkoutSessionController {
     }
 
     /**
-     * Mette per oggi l'alternativa scelta nel foglio, il nome che l'atleta ha scritto (anche fuori dal catalogo), o con
+     * Il valore della scelta «Un altro esercizio» nel foglio con le alternative (02/11, Luca: «Alcuni esercizi non posso
+     * scriverli io»): il nome scritto a mano sta nello stesso modulo delle carte, e parte anche quando si sceglie una carta,
+     * vuoto. Vale il nome solo con questa scelta, o senza scelta (il modulo del foglio che le alternative non le ha).
+     */
+    public static final String SWAP_OTHER = "altro";
+
+    /**
+     * Mette per oggi l'alternativa scelta nel foglio, il nome che l'atleta ha scritto (anche fuori dal catalogo, con la scelta {@link #SWAP_OTHER}), o con
      * {@code undo} rimette l'esercizio della scheda. Solo questa seduta: la scheda non cambia. L'id lo controlla il servizio contro le stesse alternative; un id che non lo
      * è non scrive niente. Torna la carta, come per il dolore.
      */
@@ -631,9 +638,9 @@ public class WorkoutSessionController {
         WorkoutSessionService.TodayFigures figures = new WorkoutSessionService.TodayFigures(sets, reps, kg, rest);
         if (undo != null) {
             sessions.swapToday(reader, sessionId, exerciseId, null, language(), WorkoutSessionService.TodayFigures.NONE);
-        } else if (name != null) {
+        } else if (name != null && (catalogId == null || SWAP_OTHER.equals(catalogId))) {
             sessions.swapTodayToName(reader, sessionId, exerciseId, name, pickedId, figures);
-        } else if (catalogId != null) {
+        } else if (catalogId != null && !SWAP_OTHER.equals(catalogId)) {
             sessions.swapToday(reader, sessionId, exerciseId, catalogId, language(), figures);
         }
         return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);

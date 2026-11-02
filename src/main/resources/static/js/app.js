@@ -7602,6 +7602,49 @@ window.hybrxSchermoAcceso = (function () {
 
 
 /* ---------------------------------------------------------------------------
+ * «Sostituisci per oggi»: un altro esercizio (02/11).
+ *
+ * L'ultima carta del foglio con le alternative ha il nome da scrivere dentro (fragments/replace-exercise :: today). Il campo
+ * sta dentro all'etichetta della carta, ma un tocco su un campo non sceglie la sua etichetta: lo sceglie qui, al fuoco e a
+ * ogni lettera. E scelta quella carta, il nome serve; scelta un'altra, no - o il browser fermerebbe l'invio su un campo
+ * che con quella scelta non conta. Senza script il server prende il nome solo con quella scelta.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function sceltaDi(campo) {
+    var carta = campo.closest('.replace-other');
+    return carta ? carta.querySelector('[data-swap-other-choice]') : null;
+  }
+
+  function richiesto(modulo) {
+    var altro = modulo.querySelector('[data-swap-other-choice]');
+    var nome = modulo.querySelector('[data-swap-other]');
+    if (altro && nome) {
+      nome.required = altro.checked;
+    }
+  }
+
+  document.addEventListener('focusin', function (event) {
+    var campo = event.target;
+    if (!(campo instanceof Element) || !campo.matches('[data-swap-other]')) return;
+    var scelta = sceltaDi(campo);
+    if (scelta && !scelta.checked) {
+      scelta.checked = true;
+      richiesto(campo.form);
+    }
+  });
+
+  document.addEventListener('change', function (event) {
+    var scelta = event.target;
+    if (scelta instanceof Element && scelta.matches('input[name="catalogId"]') && scelta.form) {
+      richiesto(scelta.form);
+    }
+  });
+})();
+
+
+/* ---------------------------------------------------------------------------
  * «Stile di vita e orari», gli orari a un tocco (30/10, il mock approvato da Luca: «selezionare tutto al primo tocco senza
  * dover aprire menu a tendina»).
  *
