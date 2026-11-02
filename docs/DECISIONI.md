@@ -40033,7 +40033,8 @@ chat:
   settimana il riorganizzatore non mette la stessa disciplina; con una disciplina sola si può, ma dopo una seduta pesante costa
   (`AFTER_HARD_DONE`, 2,5, come la zona stanca), quindi va in un altro giorno se c'è. La gara ha già la sua regola.
 - **I compromessi in evidenza**: le frasi sotto l'anteprima, e la domanda, hanno il fondo e la barra a sinistra nell'ambra
-  degli avvisi e il testo nel colore pieno, non spento (senza grassetto: è solo dei titoli, `NothingIsBoldButTitlesTest`).
+  degli avvisi e il testo pieno, in grassetto. Il grassetto era solo dei titoli (31/10, `NothingIsBoldButTitlesTest`); Luca, lo
+  stesso giorno: *«Va bene grassetto su avvisi importanti»* - la prova li elenca uno per uno, come i titoli.
 - «Organizza» lo dice fra le regole che valgono sempre.
 
 **Non fatto**: la chat non fa la domanda (il coach propone la settimana senza doppie, e l'atleta può chiedere di affiancarle a

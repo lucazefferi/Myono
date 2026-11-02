@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
  * DA-FARE §50; e ai mock, «1 no, 2 senza grassetto»: nemmeno i bottoni pieni e le cifre grandi). Ogni peso sopra 400, in
  * ogni foglio di stile, sta su una regola dell'elenco qui sotto: i titoli della pagina, delle carte, dei fogli e delle
  * sezioni, e il nome di una scheda o di un esercizio in testa alla sua carta. Una regola nuova che mette il grassetto a
- * una riga, a un'etichetta o a un bottone va rossa; un titolo nuovo si aggiunge all'elenco.
+ * una riga, a un'etichetta o a un bottone va rossa; un titolo nuovo si aggiunge all'elenco. Dal 02/11 anche gli avvisi
+ * importanti (Luca: «Va bene grassetto su avvisi importanti»), scritti nell'elenco uno per uno.
  */
 class NothingIsBoldButTitlesTest {
 
@@ -35,7 +36,10 @@ class NothingIsBoldButTitlesTest {
             ".week-plan .next-planned-title", ".week-head-title",
             "h2.home-section-title", "h2.home-heading", ".plan-line-name select.plan-block-kind-name", ".checkin-today-title",
             ".lp h1, .lp h2", ".lp h3", ".lp-phone__brand", ".live-draft-title", ".live-today-title", ".start-card-name",
-            ".live-run-title", ".live-iv-notice-title");
+            ".live-run-title", ".live-iv-notice-title",
+            // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di
+            // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
+            ".adapt-card .adapt-compromises li, .replan-doubles p");
 
     private static final Pattern BOLD = Pattern.compile("font-weight:\\s*(500|600|650|700|750|800|900|bold|bolder)\\b");
 
