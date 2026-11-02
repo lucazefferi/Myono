@@ -39309,6 +39309,11 @@ loro disegno (le regole `.story-font-*` e le loro `@font-face`).
 dichiarato come 400) e il carattere «pulito» della cartolina; rimessi com'erano, e la prova salta le une e l'altro come
 `TwoWeightsPerFontTest`. Prove spostate: `TheTwoFoodActionsAreOneSizeTest`, `TheSessionPanelIsTheSheetTest` (la nota a 400).
 
+**Il 02/11, una sfuggita**: il totale dentro l'anello di «Bruciate oggi» era ancora a 700 - Luca: *«quella cifra lì continua
+ad essere grassettata grossa come prima»*. Il peso stava nella scorciatoia `font: 700 10px`, e la pulizia e la prova cercavano
+solo `font-weight`. Ora `NothingIsBoldButTitlesTest` legge anche il peso dentro `font:` (rossa su quella regola sola), e il
+totale è a 400 e a 8,5 unità dell'anello invece di 10.
+
 ## 2026-10-31 (3) — «Sistema la settimana»: il piano è lo scheletro, la settimana si smista ogni volta, con le frecce di «Riorganizza» e un sì solo
 
 Luca, alla spiegazione di F2 (DA-FARE §49): *«L'idea è che il piano crei lo scheletro a lungo termine e ogni settimana l'utente

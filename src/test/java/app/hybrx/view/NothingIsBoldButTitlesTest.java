@@ -41,7 +41,10 @@ class NothingIsBoldButTitlesTest {
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
             ".adapt-card .adapt-compromises li, .replan-doubles p");
 
-    private static final Pattern BOLD = Pattern.compile("font-weight:\\s*(500|600|650|700|750|800|900|bold|bolder)\\b");
+    // Anche la scorciatoia `font:`, dove il peso viene prima della misura: il 1846 dentro l'anello di «Bruciate oggi» era
+    // `font: 700 10px` e la pulizia del 31/10, che cercava solo `font-weight`, l'ha lasciato in grassetto (Luca, 02/11).
+    private static final Pattern BOLD = Pattern.compile(
+            "(?:font-weight:\\s*|\\bfont:\\s*(?:(?:italic|oblique|normal|small-caps)\\s+)*)(500|600|650|700|750|800|900|bold|bolder)\\b");
 
     /** Le regole di un foglio con il loro selettore, senza commenti; un blocco che ne contiene altri (@media) non conta. */
     static List<String[]> rules(String css) {
@@ -99,6 +102,11 @@ class NothingIsBoldButTitlesTest {
             assertThat(BOLD.matcher(".x { font-weight: " + weight + "; }").find()).as(weight).isTrue();
         }
         assertThat(BOLD.matcher(".x { font-weight: 400; }").find()).isFalse();
+        for (String shorthand : new String[] {"font: 700 10px var(--sans)", "font: bold 12px serif", "font: italic 600 13px/1.2 x"}) {
+            assertThat(BOLD.matcher(".x { " + shorthand + "; }").find()).as(shorthand).isTrue();
+        }
+        assertThat(BOLD.matcher(".x { font: 400 10px var(--sans); }").find()).isFalse();
+        assertThat(BOLD.matcher(".x { font-size: 700px; }").find()).isFalse();
         assertThat(rules("/* .a { font-weight: 600 } */ @media (x) { .b { font-weight: 600; } }"))
                 .extracting(r -> r[0]).containsExactly(".b");
     }

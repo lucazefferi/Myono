@@ -17048,7 +17048,10 @@ label.error-page-menu {
 .kcal-ring-active { stroke: var(--kcal-active); }
 .kcal-stop-active { stop-color: var(--kcal-active); }
 .kcal-stop-basal { stop-color: var(--kcal-basal); }
-.kcal-ring-total { font: 700 10px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
+/* Il totale al peso delle altre cifre, non in grassetto (31/10, «Togli il grassetto...»; la scorciatoia `font:` era sfuggita
+   alla pulizia, Luca 02/11: «quella cifra lì continua ad essere grassettata grossa come prima»), e piu' piccolo: 8,5 unita'
+   dell'anello sono la misura delle cifre accanto. */
+.kcal-ring-total { font: 400 8.5px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
 .kcal-legend { display: flex; justify-self: end; align-self: stretch; flex-direction: column;
   justify-content: space-between; align-items: flex-start; gap: 0; }
 .kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1; }
