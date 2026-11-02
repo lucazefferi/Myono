@@ -71,7 +71,7 @@ class ThePlanNudgeIsOnTheHomeTest {
 
         mvc.perform(post("/dashboard/imposta-piano").param("userId", java.util.UUID.randomUUID().toString()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/piani?crea=#crea"));
+                .andExpect(redirectedUrl("/piani/nuovo"));
 
         verify(home.planNudge).tapped(BodyPages.ATHLETE, BodyPages.NOW);
     }

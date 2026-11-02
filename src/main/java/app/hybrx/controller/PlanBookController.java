@@ -91,10 +91,7 @@ public class PlanBookController {
 
     /** L'elenco: gli aperti in cima, i chiusi sotto a pagine di dieci. */
     @GetMapping("/piani")
-    public String list(@RequestParam(required = false) String pagina, @RequestParam(required = false) String crea,
-            Locale locale, Model model) {
-        // «Crea un piano» apre la scelta fra le schede dell'atleta e il piano di Hybrx; senza script ci arriva ?crea.
-        model.addAttribute("createOpen", crea != null);
+    public String list(@RequestParam(required = false) String pagina, Locale locale, Model model) {
         int page = Pages.within(Pages.read(pagina));
         var mine = book.book(currentUser.get().id(), page, locale);
         model.addAttribute("openPlans", mine.open());

@@ -22,15 +22,17 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.SchedulePlanService;
 
 /**
- * <b>Solo «Metti in calendario» scrive</b> (DA-FARE §37 L2): gli altri comandi della pagina che compone un piano di schede
- * rimandano la pagina com'era. Il primo bottone del modulo e' un «resta» nascosto, quello che preme Invio nel titolo, e
- * senza script «+ Aggiungi una scheda a un giorno» e' un bottone del modulo («apri»): la prima stesura li prendeva tutti e
- * due per «crea», e Invio nel nome metteva il piano in calendario.
+ * <b>Solo «Salva il piano» scrive</b> (DA-FARE §37 L2): gli altri comandi della pagina di un piano di schede rimandano la
+ * pagina com'era. Il primo bottone del modulo e' un «resta» nascosto, quello che preme Invio nel titolo, e senza script «+
+ * Aggiungi una scheda a un giorno» e' un bottone del modulo («apri»): la prima stesura li prendeva tutti e due per «crea», e
+ * Invio nel nome metteva il piano in calendario. <b>E dal 02/11 la pagina che componeva un piano nuovo non crea niente</b>
+ * (DA-FARE §65, una strada sola): un suo comando, da una pagina aperta prima del rilascio, porta a «Nuovo piano».
  */
 class OnlyPutOnTheCalendarWritesTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final String MONDAY = "MONDAY:" + UUID.randomUUID();
+    private static final UUID PLAN = UUID.randomUUID();
 
     private final SchedulePlanService plans = mock(SchedulePlanService.class);
     private final SchedulePlanController controller;
@@ -45,32 +47,40 @@ class OnlyPutOnTheCalendarWritesTest {
     @DisplayName("Invio nel titolo e «Aggiungi» senza script non creano niente, e la pagina torna com'era")
     void otherCommandsKeepThePage() {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(controller.command("resta", "Base", List.of(MONDAY), "8", null, null, null, null,
+        assertThat(controller.editCommand(PLAN, "resta", "Base", List.of(MONDAY), "8", null, null, null, null,
                 new MockHttpSession(), redirect))
-                .isEqualTo("redirect:/piani/schede/nuovo");
+                .isEqualTo("redirect:/piani/" + PLAN + "/modifica");
         RedirectAttributesModelMap open = new RedirectAttributesModelMap();
-        assertThat(controller.command("apri", "Base", List.of(MONDAY), "8", null, null, null, null,
+        assertThat(controller.editCommand(PLAN, "apri", "Base", List.of(MONDAY), "8", null, null, null, null,
                 new MockHttpSession(), open))
                 .endsWith("#aggiungi");
         assertThat(open.getFlashAttributes().get("addOpen")).isEqualTo(true);
-        verify(plans, never()).create(any(), any());
+        verify(plans, never()).edit(any(), any(), any());
         assertThat(((SchedulePlanController.Draft) redirect.getFlashAttributes().get("draft")).entries())
                 .containsExactly(MONDAY);
     }
 
     @Test
-    @DisplayName("«Aggiungi» mette la scheda nel giorno; «Metti in calendario» crea e porta al piano")
-    void addThenCreate() {
+    @DisplayName("«Aggiungi» mette la scheda nel giorno; «Salva il piano» lo riscrive e porta al piano")
+    void addThenSave() {
         UUID schedule = UUID.randomUUID();
         RedirectAttributesModelMap added = new RedirectAttributesModelMap();
-        controller.command("aggiungi", null, List.of(MONDAY), "8", null, null, "TUESDAY", schedule.toString(),
+        controller.editCommand(PLAN, "aggiungi", null, List.of(MONDAY), "8", null, null, "TUESDAY", schedule.toString(),
                 new MockHttpSession(), added);
         assertThat(((SchedulePlanController.Draft) added.getFlashAttributes().get("draft")).entries())
                 .containsExactly(MONDAY, "TUESDAY:" + schedule);
 
-        UUID plan = UUID.randomUUID();
-        when(plans.create(eq(ATHLETE), any())).thenReturn(new SchedulePlanService.Outcome(plan, null, 8, 0, 0));
-        assertThat(controller.command("crea", null, List.of(MONDAY), "8", null, null, null, null,
-                new MockHttpSession(), new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/" + plan);
+        when(plans.edit(eq(ATHLETE), eq(PLAN), any())).thenReturn(new SchedulePlanService.Outcome(PLAN, null, 8, 0, 0));
+        assertThat(controller.editCommand(PLAN, "salva", null, List.of(MONDAY), "8", null, null, null, null,
+                new MockHttpSession(), new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/" + PLAN);
+    }
+
+    /** Una strada sola (02/11): la pagina che componeva un piano di schede nuovo porta a «Nuovo piano», e non crea niente. */
+    @Test
+    @DisplayName("la pagina di un piano di schede nuovo, aperta o comandata, porta a «Nuovo piano» e non crea niente")
+    void theOldComposerLeadsToTheOneWay() {
+        assertThat(controller.compose()).isEqualTo("redirect:/piani/nuovo");
+        assertThat(controller.command()).isEqualTo("redirect:/piani/nuovo");
+        verify(plans, never()).create(any(), any());
     }
 }

@@ -18307,6 +18307,8 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* Sedici punti sopra (24/10, mock A): toccava la carta delle gare, zero punti fra le due. */
 .programme-to-plans { display: block; margin: 16px 0 16px; text-align: center; }
 .plans-cap { margin: -6px 0 16px; }
+/* Sotto «Crea un piano di allenamento», la riga che dice dove sono andate le schede (02/11, una strada sola). */
+.plans-new-help { margin: 0 0 16px; }
 
 /* Il modulo: una colonna, le parti che lo script nasconde spariscono davvero (una parte flex con
    [hidden] resterebbe un buco). */
@@ -18882,10 +18884,6 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   text-underline-offset: 3px;
 }
 .schedule-plan-foot { margin: 16px 4px 0; text-align: center; font-size: 13px; }
-/* Le due strade di «Crea un piano» vanno a capo invece dei puntini: e' la scelta da leggere, e non c'e' una pagina
-   dietro che la dica intera. */
-.schedule-plan-choose .record-what,
-.schedule-plan-choose .record-sub { white-space: normal; overflow: visible; text-overflow: clip; }
 /* «Carico che cresce» (mock 3): una riga con l'interruttore a destra, acceso nell'accento. La casella e' sopra
    all'interruttore, trasparente: il tocco e la tastiera sono suoi. */
 .schedule-plan-grows {

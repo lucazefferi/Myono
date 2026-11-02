@@ -86,6 +86,10 @@ class ThePlansPagesRenderTest {
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).as("una strada sola (02/11): «Crea un piano» va dritto a «Nuovo piano», senza il foglio delle due strade")
+                .contains("<a class=\"btn btn-primary programme-add\" href=\"/piani/nuovo\">Crea un piano di allenamento</a>")
+                .contains("Lo scrive Hybrx dal tuo obiettivo. Se fai palestra, può usare le tue schede.")
+                .doesNotContain("id=\"crea\"").doesNotContain("Come lo vuoi costruire").doesNotContain("/piani/schede/nuovo");
         assertThat(html)
                 .contains("href=\"/piani/nuovo\"")
                 .contains("Aperti · 4")
@@ -389,9 +393,11 @@ class ThePlansPagesRenderTest {
                             1000, null, "4:45/km", 90, null)));
 
     @Test
-    @DisplayName("«Nuovo piano» con le schede (mock 3): la settimana, il foglio, le durate con le loro date, le gare")
+    @DisplayName("un piano con le schede (mock 3): la settimana, il foglio, le durate con le loro date, le gare")
     void theSchedulePlanFormRenders() {
         UUID race = UUID.randomUUID();
+        // Dal 02/11 la pagina è solo «Modifica il piano»: un piano di schede nuovo non si compone più (DA-FARE §65).
+        UUID editing = UUID.randomUUID();
         String html = render("training/plan-schedules-new", model -> {
             model.setVariable("draft", new app.hybrx.controller.SchedulePlanController.Draft("Verso Hyrox Milano",
                     List.of("MONDAY:" + LEGS.id(), "TUESDAY:" + INTERVALS.id()), "8", race.toString(), true));
@@ -408,15 +414,16 @@ class ThePlansPagesRenderTest {
             model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
             model.setVariable("mostEntries", 14);
             model.setVariable("addOpen", false);
-            model.setVariable("formAction", "/piani/schede/nuovo");
+            model.setVariable("editing", editing);
+            model.setVariable("formAction", "/piani/" + editing + "/modifica");
             sheet(model, null, List.of(LEGS, INTERVALS));
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
-                .contains("action=\"/piani/schede/nuovo\"").contains("value=\"sempre\"").contains(">Sempre<")
+                .contains("action=\"/piani/" + editing + "/modifica\"").contains("value=\"sempre\"").contains(">Sempre<")
                 .contains("data-from-sempre=\"12 ottobre\"").contains("«Sempre»: finché non lo fermi.")
-                .contains("Nuovo piano").contains(">Verso Hyrox Milano<")
+                .contains("Modifica il piano").contains(">Verso Hyrox Milano<")
                 .contains("value=\"MONDAY:" + LEGS.id() + "\"").contains("value=\"togli-1\"")
                 .contains("Palestra · ").contains("Corsa · 6 km")
                 .contains("+ Aggiungi una scheda a un giorno").contains("data-sheet-open=\"aggiungi\"")
@@ -425,12 +432,12 @@ class ThePlansPagesRenderTest {
                 .contains("sab 12 dicembre · il piano finisce lì").contains("data-from-8=\"19 ottobre\"")
                 .contains("Carico che cresce").contains("+7% a settimana, scarico ogni 4ª")
                 .contains("name=\"cresce\" value=\"on\" role=\"switch\" checked")
-                .contains("Metti in calendario")
+                .contains("Salva il piano").doesNotContain("Metti in calendario")
                 .as("il foglio: i giorni e le schede appartengono al modulo per attributo")
                 .contains("name=\"giorno\" form=\"schedule-plan\"").contains("name=\"scheda\" form=\"schedule-plan\"")
                 .contains("value=\"aggiungi\"");
-        assertThat(html.indexOf("value=\"resta\"")).as("Invio nel titolo non mette niente in calendario")
-                .isLessThan(html.indexOf("value=\"crea\""));
+        assertThat(html.indexOf("value=\"resta\"")).as("Invio nel titolo non riscrive il piano")
+                .isPositive().isLessThan(html.indexOf("value=\"salva\""));
         assertThat(html).as("con le gare segnate, nessun «+ Segna una gara o un test»")
                 .doesNotContain("value=\"gara\"").doesNotContain("Segna una gara o un test");
 

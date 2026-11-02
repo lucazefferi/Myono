@@ -469,6 +469,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
 - 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
 - 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
+- 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41544,3 +41545,35 @@ sbagliato e con le sedute di prima nel messaggio) e `TheAthletesCardsInAPlanIT.t
 PostgreSQL, con il ripiego di Java (la scheda nella libreria, attaccata dopo quella dell'atleta e segnata di Hybrx, nessuna
 palestra del generatore rimasta, «Scritta da Hybrx» nella sua settimana, e una scheda già nel piano che non entra due volte -
 rossa con la scheda non segnata e con le settimane non riscritte).
+
+## 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
+
+Luca, 02/11, alla prima domanda del progetto: *una strada sola*, «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
+schede» (i piani `SCHEDULES` di V150, `docs/lavoro/DA-FARE.md` §65 passo F). Dopo (40) e (41) il piano scritto da Hybrx usa le
+schede dell'atleta e scrive quelle che mancano: la seconda strada non serviva più, e chi la prendeva perdeva il generatore
+(le fasi, lo scarico, la gara, le altre discipline).
+
+**Ora.** Su «Piani di allenamento» «Crea un piano di allenamento» è un collegamento a «Nuovo piano», con sotto «Lo scrive
+Hybrx dal tuo obiettivo. Se fai palestra, può usare le tue schede.» (il mock 1). Il foglio «Come vuoi costruirlo?» non c'è
+più, con le sue chiavi (`schedulePlan.choose.*`) e la sua regola di stile; `?crea` non apre più niente. **La carta «Imposta il
+tuo piano» della home** (31) porta a `/piani/nuovo` (`DashboardController.PLAN_EDITOR`). **`/piani/schede/nuovo`**, in
+`GET` e in `POST` - un segnalibro, o una pagina aperta prima del rilascio con il suo «Metti in calendario» -, porta a «Nuovo
+piano» e non crea niente; la composizione di un piano nuovo è uscita da `SchedulePlanController` (il ramo `crea`, la
+pagina vuota) e dal template, che è solo «Modifica il piano» (le chiavi `schedulePlan.new.title`, `.eyebrow`, `.lead`,
+`.submit` tolte). Un foglio «Fissa una gara» partito da quella pagina torna ancora lì (`from=piano`), e quindi a «Nuovo
+piano».
+
+**I piani di schede che ci sono restano com'erano finché finiscono**: la loro pagina (`/piani/{id}/schede`), «Modifica il
+piano», la pausa e la ripresa, la finestra mobile della notte (`SchedulePlanService.topUp`), e le loro schede che non si
+eliminano. Nessuna migrazione: la colonna `kind` e l'indice di un piano di schede aperto restano.
+
+**Non fatto, di proposito.** Il builder delle schede («Nuova scheda» → «Me la scrive Hybrx») con «Mettila anche in
+calendario» crea ancora un piano di schede (`GymBuilder.putOnTheCalendar`, 31/10): è un'altra porta, dentro la creazione di
+una scheda e non dei piani, e se debba diventare un piano scritto da Hybrx con quelle schede lo decide Luca (DA-FARE §65).
+
+Provato, viste rosse rimettendo la strada di prima: `ThePlansPagesRenderTest.theBookRenders` (il comando dritto a «Nuovo
+piano», la riga sotto, niente foglio), `OnlyPutOnTheCalendarWritesTest.theOldComposerLeadsToTheOneWay` (la pagina vecchia e il
+suo comando portano a «Nuovo piano» e non creano niente), `ThePlanNudgeIsOnTheHomeTest` e `ThePlanNudgeCardIT` (la carta
+della home). Le prove della pagina di composizione - la bozza messa da parte per segnare una gara, i comandi che non
+scrivono, i giorni nella lingua dell'atleta, la pagina resa - sono state **spostate** su «Modifica il piano», che ha gli
+stessi comandi, e non cancellate.

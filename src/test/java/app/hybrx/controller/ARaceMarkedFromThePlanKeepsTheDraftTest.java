@@ -34,6 +34,8 @@ class ARaceMarkedFromThePlanKeepsTheDraftTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final String MONDAY = "MONDAY:" + UUID.randomUUID();
+    /** Dal 02/11 un piano di schede nuovo non si compone più (DA-FARE §65): la pagina è «Modifica il piano». */
+    private static final UUID PLAN = UUID.randomUUID();
 
     private final SchedulePlanService plans = mock(SchedulePlanService.class);
     private final SchedulePlanController controller;
@@ -43,6 +45,8 @@ class ARaceMarkedFromThePlanKeepsTheDraftTest {
         when(users.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Atleta", Role.USER));
         when(plans.composer(any(), any(), any(), anyBoolean(), any(), any(), anyInt(), any()))
                 .thenReturn(new SchedulePlanComposer(List.of(), List.of(), List.of(), List.of(), "a", "b", "a"));
+        when(plans.edited(ATHLETE, PLAN)).thenReturn(java.util.Optional.of(new SchedulePlanService.Edited("Base",
+                List.of(), false, 8, false, null, java.time.LocalDate.of(2026, 11, 2), 0)));
         controller = new SchedulePlanController(plans, users, new app.hybrx.util.RateLimiter(), 30);
     }
 
@@ -52,8 +56,8 @@ class ARaceMarkedFromThePlanKeepsTheDraftTest {
         MockHttpSession session = new MockHttpSession();
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        assertThat(controller.command("gara", "Verso Hyrox", List.of(MONDAY), "8", null, "on", null, null, session,
-                redirect)).isEqualTo("redirect:/piani/schede/nuovo#event-sheet");
+        assertThat(controller.editCommand(PLAN, "gara", "Verso Hyrox", List.of(MONDAY), "8", null, "on", null, null,
+                session, redirect)).isEqualTo("redirect:/piani/" + PLAN + "/modifica#event-sheet");
 
         assertThat(redirect.getFlashAttributes().get("raceOpen")).isEqualTo(true);
         assertThat(session.getAttribute(SchedulePlanController.RACE_DRAFT))
@@ -64,12 +68,13 @@ class ARaceMarkedFromThePlanKeepsTheDraftTest {
     @DisplayName("tornando con ?gara= la bozza e' quella di prima, con la gara come obiettivo, ed esce dalla sessione")
     void theRaceComesBackChosen() {
         MockHttpSession session = new MockHttpSession();
-        controller.command("gara", "Verso Hyrox", List.of(MONDAY), "8", null, null, null, null, session,
+        controller.editCommand(PLAN, "gara", "Verso Hyrox", List.of(MONDAY), "8", null, null, null, null, session,
                 new RedirectAttributesModelMap());
         UUID race = UUID.randomUUID();
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller.compose(null, race.toString(), null, session, Locale.ITALIAN, model);
+        controller.edit(PLAN, null, race.toString(), null, session, Locale.ITALIAN, model,
+                new RedirectAttributesModelMap());
 
         assertThat(model.get("draft"))
                 .isEqualTo(new SchedulePlanController.Draft("Verso Hyrox", List.of(MONDAY), "8", race.toString(), false));
@@ -81,17 +86,17 @@ class ARaceMarkedFromThePlanKeepsTheDraftTest {
     @DisplayName("un rifiuto del foglio (?bozza) riprende la bozza e la tiene, per il prossimo tentativo")
     void aRefusalKeepsTheDraft() {
         MockHttpSession session = new MockHttpSession();
-        controller.command("gara", "Verso Hyrox", List.of(MONDAY), "8", null, null, null, null, session,
+        controller.editCommand(PLAN, "gara", "Verso Hyrox", List.of(MONDAY), "8", null, null, null, null, session,
                 new RedirectAttributesModelMap());
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller.compose(null, null, "1", session, Locale.ITALIAN, model);
+        controller.edit(PLAN, null, null, "1", session, Locale.ITALIAN, model, new RedirectAttributesModelMap());
 
         assertThat(((SchedulePlanController.Draft) model.get("draft")).entries()).containsExactly(MONDAY);
         assertThat(session.getAttribute(SchedulePlanController.RACE_DRAFT)).isNotNull();
-        assertThat(model.get("eventFrom")).isEqualTo("piano");
+        assertThat(model.get("eventFrom")).isEqualTo("piano:" + PLAN);
         assertThat(model.get("eventSheetClose")).as("la X senza script torna con la bozza")
-                .isEqualTo("/piani/schede/nuovo?bozza=1");
+                .isEqualTo("/piani/" + PLAN + "/modifica?bozza=1");
     }
 
     @Test

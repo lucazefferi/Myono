@@ -2,6 +2,7 @@ package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -41,11 +42,15 @@ class TheWeekdaysSpeakTheAthletesLanguageTest {
         SchedulePlanService plans = mock(SchedulePlanService.class);
         when(plans.composer(any(), any(), any(), anyBoolean(), any(), any(), anyInt(), any()))
                 .thenReturn(new SchedulePlanComposer(List.of(), List.of(), List.of(), List.of(), "a", "b", "a"));
+        UUID plan = UUID.randomUUID();
+        when(plans.edited(any(), eq(plan))).thenReturn(java.util.Optional.of(new SchedulePlanService.Edited("Base",
+                List.of(), false, 8, false, null, java.time.LocalDate.of(2026, 11, 2), 0)));
         SchedulePlanController controller = new SchedulePlanController(plans, users,
                 new app.hybrx.util.RateLimiter(), 30);
 
         ExtendedModelMap model = new ExtendedModelMap();
-        controller.compose(null, null, null, new MockHttpSession(), Locale.ITALIAN, model);
+        controller.edit(plan, null, null, null, new MockHttpSession(), Locale.ITALIAN, model,
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         @SuppressWarnings("unchecked")
         List<WeekdayChoice> days = (List<WeekdayChoice>) model.getAttribute("weekdays");

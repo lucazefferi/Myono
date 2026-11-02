@@ -311,7 +311,7 @@ palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono 
 `MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
-(la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150) non ha generatore: le sue righe le scrive
+(la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150; dal 02/11 non se ne crea uno nuovo, una strada sola: restano quelli che ci sono) non ha generatore: le sue righe le scrive
 `PlanCalendar.writeSchedules` dalla settimana tipo, i giorni con una seduta da fare d'altro - scritta a mano compresa - si
 saltano e si contano (`ScheduleWeeks`), e la gara scarica con `LoadGrowth`. Un piano di schede non passa mai da `PlanWriter`
 né da `merge`. Tiene in calendario al più quattro settimane (`PlanCalendar.WINDOW_DAYS`): il resto lo aggiungono la notte e

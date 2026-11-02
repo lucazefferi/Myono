@@ -3654,7 +3654,7 @@ segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX
 Luca, poi si rilancia il workflow. Il conto dei minuti: un giro completo costa circa 35-40 centesimi dei $12 al mese del piano
 gratuito, quasi tutti per la build su Mac.
 
-## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0 e 1 fatti, il resto aspetta i mock*
+## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11 (il 4 senza la forma che manca); resta il 5*
 
 Luca, 02/11: *«bisogna fare in modo che la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le
 identifica i distretti muscolari colpiti e che tipo di schede sono, e le integra a loro volta dentro il piano. Cioè, se l'utente
@@ -3696,7 +3696,7 @@ multiplo di 30).
 | **3** | «Uso le mie» | la domanda nel modulo del piano quando il piano ha la palestra e l'atleta ha schede di palestra (le etichette del passo 1); una migrazione `macro_cycle_cards` (piano, scheda, posizione); il carico vero in `PlanWriter.Session` e in `MixedWeeks` al posto di «palestra di cui non si sa niente»; le righe scritte con `plan_id`. La scheda pesante (`Card.heavy`) prende il posto di `GYM_HEAVY` | **fatto (02/11)**: V193, la domanda e le righe, «Due attività uguali di fila» nel modulo, lo scarico al 70% nella nota, la pagina del piano; le schede che mancano restano del generatore fino al passo 4. DECISIONI 2026-11-02 (40) |
 | **4** | Hybrx scrive le schede che mancano | con «Nuove», o con meno schede che sedute: la forma che manca (ha GAMBE → scrive PARTE ALTA) dallo scheletro (`GymSkeleton`), il modello sceglie fra i candidati come oggi, e le schede nuove si attaccano al piano | **fatto in parte (02/11)**: scritte come schede vere dopo il piano (`GymBuilder.writeForAPlan`, corsia `gym-plan`) e attaccate, «Scritta da Hybrx». Manca la forma che manca: lo scheletro sceglie dal numero, come il builder. DECISIONI 2026-11-02 (41) |
 | **5** | Hyrox, CrossFit e i blocchi verso una gara | i giorni di forza di `ProgrammeWriter` prendono le schede come il passo 3 | da fare |
-| **F** | Una strada sola | «Lo compongo con le mie schede» sparisce dentro «Me lo scrive Hybrx»; i piani `SCHEDULES` che ci sono si leggono come prima (`ScheduleWeeks`, `GymBuilder.putOnTheCalendar`), e uno nuovo non nasce più | da fare, dopo il 3 |
+| **F** | Una strada sola | «Lo compongo con le mie schede» sparisce dentro «Me lo scrive Hybrx»; i piani `SCHEDULES` che ci sono si leggono come prima (`ScheduleWeeks`, `GymBuilder.putOnTheCalendar`), e uno nuovo non nasce più | **fatto (02/11)**: niente foglio, `/piani/schede/nuovo` porta a «Nuovo piano», la carta della home anche; «Modifica il piano» resta per quelli che ci sono. Resta un'altra porta che crea un piano di schede: «Mettila in calendario» del builder delle schede (`GymBuilder.putOnTheCalendar`), da decidere con Luca. DECISIONI 2026-11-02 (42) |
 | **R** | La rotazione A/B | più schede che sedute: la settimana A ne usa una parte e la B il resto, nell'ordine scelto; la nota del giorno dice quale | **fatto (02/11)**, con il 3: A le prime, B le seguenti ricominciando dalla prima, al più il doppio delle palestre; la nota non dice «A» o «B», dice la scheda |
 
 **Da mostrare prima** (i mock, 30/09: *«prima voglio i mockup»*): la domanda nel modulo («Hai già 4 schede di palestra: uso
@@ -3725,8 +3725,14 @@ piano con le sedute a mano contate; una settimana A e una B.
 - **Per Davide**: le soglie della forma, che sono di Claude (un lato sotto un quarto delle serie è un complemento; spinta o
   trazione da sette decimi del busto); il core, il polso e il gomito tolti dal pesante (due esercizi di addominali ci sono in quasi
   ogni scheda); `STRENGTH` e `TRAINING` come la stessa disciplina per il piano di palestra.
-- **Per Luca**: quando due schede sono pesanti, quale prende il giorno pesante (la proposta: quella con più distretti doppi, poi
-  con più serie); il massimo dei recuperi.
+- **Per Luca**: ~~quando due schede sono pesanti, quale prende il giorno pesante~~ (deciso il 02/11: più distretti doppi, poi
+  più serie); ~~il massimo dei recuperi~~ (300, 02/11); ~~il «no» di default~~ (deciso il 02/11: per il piano il vuoto vale «no»,
+  e il modulo lo chiede). Restano: se il campo del recupero della scheda deve rifiutare o arrotondare un recupero fuori
+  griglia invece di proporla; se «Mettila in calendario» del builder delle schede debba creare un piano scritto da Hybrx invece
+  di un piano di schede; se la scheda in esecuzione debba applicare da sola il 70% della settimana di scarico (oggi lo dice la
+  nota).
+- **Da fare**: la forma che manca nelle schede che scrive Hybrx (ha gambe → scrive parte alta), che chiede allo scheletro una
+  scelta delle sedute che parta da quelle che ci sono; il passo 5 (Hyrox, CrossFit e i blocchi verso una gara).
 
 **Se non si fa:** chi ha già le sue schede e crea un piano di palestra si vede scrivere sedute «Palestra pesante» senza scheda,
 accanto alle sue schede che restano fuori dal piano; le sue sedute scritte a mano occupano il giorno ma il piano ne aggiunge
@@ -3779,7 +3785,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
 | **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); Android aspetta i segreti della firma su GitHub | Luca: i segreti Android | a metà (02/11) |
-| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | passi 0 (la query delle sedute a mano) e 1 (che scheda è) fatti; poi le sedute a mano contate, «Uso le mie», le schede che mancano scritte da Hybrx, Hyrox e gare, una strada sola, la rotazione A/B | Luca: i mock, il giorno pesante fra due schede, il massimo dei recuperi, il «no» di default; Davide: le soglie della forma | passi 0-1 fatti (02/11), il resto dopo i mock |
+| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Hybrx, una strada sola. Restano: la forma che manca nelle schede di Hybrx, Hyrox e le gare (passo 5), il 70% applicato dal tracker | Luca: il campo del recupero (proporre o rifiutare), «Mettila in calendario» del builder, il 70% nel tracker; Davide: le soglie della forma, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11); il 5 in lista |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |

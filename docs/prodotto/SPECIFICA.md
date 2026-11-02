@@ -675,7 +675,13 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Hybrx** (Luca: *«Le schede "Nuove", o quelle che mancano, le
+  > **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
+> schede»): «Crea un piano di allenamento» porta dritto a «Nuovo piano», con sotto «Lo scrive Hybrx dal tuo obiettivo. Se fai
+> palestra, può usare le tue schede.»; il foglio «Come vuoi costruirlo?» non c'è più, e nemmeno la pagina che componeva un
+> piano di schede (`/piani/schede/nuovo` porta a «Nuovo piano»). La carta «Imposta il tuo piano» della home porta anche lei a
+> «Nuovo piano». I piani di schede che ci sono restano com'erano finché finiscono: la loro pagina, «Modifica il piano», la
+> pausa e la ripresa (`docs/DECISIONI.md`, 2026-11-02 (42)).
+> **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Hybrx** (Luca: *«Le schede "Nuove", o quelle che mancano, le
 > scrive Hybrx come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
 > riceve da Hybrx le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
 > sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta. Prendono le palestre del piano
@@ -737,7 +743,8 @@ informativo senza vendor lock-in.
 > ancora da fare, da oggi in poi - fino ad allora no) la home mostra, sotto il
 > saluto e sopra a tutto il resto, una carta grande con il filo nell'accento: «Imposta il tuo piano», «Non hai ancora impostato il
 > piano di allenamento. Impostalo, così Hybrx può aiutarti ad allenarti e a gestire allenamento e carichi.» e «Imposta il piano».
-> Toccata (il bottone o la carta intera) porta a «Piani di allenamento» con «Come vuoi costruirlo?» aperto, e sparisce anche se
+> Toccata (il bottone o la carta intera) porta a «Nuovo piano» (dal [v4.372]; prima a «Piani di allenamento» con «Come vuoi
+> costruirlo?» aperto), e sparisce anche se
 > il piano non viene creato; se il piano continua a non esserci torna sette giorni esatti dopo il tocco (`docs/DECISIONI.md`,
 > 2026-11-02 (31)).
 > **[v4.361] (2026-11-02)** Mandare il pasto o il messaggio mentre si dettava lasciava il microfono acceso, e così l'app
@@ -1942,7 +1949,9 @@ informativo senza vendor lock-in.
 > Hybrx». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara
 > scarica e i due giorni prima sono facili. Un piano di schede aperto per volta; una scheda di un piano aperto non si elimina
-> (`/piani/schede/nuovo`, V150; `docs/DECISIONI.md`, 2026-10-09 (3)).
+> (`/piani/schede/nuovo`, V150; `docs/DECISIONI.md`, 2026-10-09 (3)). **[v4.372]** Dal 02/11 un piano di schede nuovo non
+> nasce più: «Crea un piano» va dritto a «Nuovo piano», che usa le schede dell'atleta; quelli che ci sono restano finché
+> finiscono.
 > **[v4.169] (2026-10-09)** **«Carico che cresce»** in un piano di schede: +7% a settimana sulla distanza o la durata della scheda,
 > la quarta di scarico, un tetto a +25% (+30% in vasca); la palestra resta con la progressione per esercizio. La pagina del piano dice
 > il carico della settimana e il «(+1)» di ogni seduta (V151; `docs/DECISIONI.md`, 2026-10-09 (4)).
