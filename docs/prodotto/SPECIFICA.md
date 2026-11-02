@@ -659,7 +659,17 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
+  > **[v4.365] (2026-11-02)** **Sulla home «In programma» torna, come carta** (sostituisce «In programma non c'è» del
+> [v4.346]): sopra il check-up, i risultati, la gara e le sedute del giorno, con il calendario, l'occhiello «Settimana» e una
+> riga scritta dal server su cosa c'è sotto - al più due pezzi fra la gara di oggi, le sedute del giorno delle carte («Oggi la
+> corsa», «Domani la corsa e la palestra», «Giovedì 3 sedute»), la gara della settimana, i risultati da scrivere e il
+> check-up: «Oggi la corsa · la gara fra 3 giorni». C'è solo quando sotto c'è una carta. Le carte sotto sono rientrate di 16
+> punti per lato, con il nome più piccolo, e nell'angolo in alto a destra un triangolo pieno del loro colore dentro al bordo:
+> nero la seduta, giallo la gara, arancione il risultato, azzurro il check-up, in ogni tavolozza. Nella carta «Piano di
+> allenamento» il coach in bianco e nero nell'angolo in alto a destra, sfumato; la testata della settimana è più bassa (131 →
+> 119 punti), con «Questa settimana» e l'intervallo a metà fra il titolo e il bordo, e i giorni più bassi (131 → 107)
+> (`docs/DECISIONI.md`, 2026-11-02 (34)).
+> **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
 > di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
 > suoi carichi (una macchina salita di cinque sale di cinque; **i manubri sempre di 2 kg**, o di 4 se ha sempre saltato di
 > più); si sale solo dopo **due sedute di fila chiuse** al carico di adesso e non prima del suo ritmo fra un aumento e l'altro
@@ -712,7 +722,7 @@ informativo senza vendor lock-in.
 > barra si stringe subito, senza la partenza lenta di prima (`docs/DECISIONI.md`, 2026-11-02 (16)).
 > **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
 > piccola scorrendo in giù e di nuovo intera scorrendo in su**; la barra delle azioni sono le sue tre tessere, con il bordino
-> nell'accento (dal [v4.347]) e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è, «Piano di allenamento»
+> nell'accento (dal [v4.347]) e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è (dal [v4.365] è una carta), «Piano di allenamento»
 > sta dentro la sua carta, gli stacchi restano (`docs/DECISIONI.md`, 2026-11-02 (16)).
 > **[v4.345] (2026-11-02)** **La barra in basso più vicina al fondo** (8 punti sopra la zona sicura del telefono), e sulla home
 > «Attività recenti» dentro la sua carta, bianco, con lo stesso stacco della carta «Alimentazione»; «Dettagli alimentazione» sta

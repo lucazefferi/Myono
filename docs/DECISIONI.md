@@ -742,6 +742,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-31 (2) — Il grassetto solo ai titoli, a 500: righe, etichette, bottoni e cifre al peso del testo
 - 2026-11-01 (1) — Una tendina mostra solo le schede della sua disciplina, anche su iPhone
 - 2026-11-01 (4) — La cartolina: «Salva l'immagine» arriva nelle Foto, le scritte prese non si ingrandiscono né saltano, gli aloni nascosti
+- 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
 
 ### Mobile e integrazioni
 
@@ -40793,3 +40794,71 @@ nome, la frase con «2»), `TheRaiseFollowsTheAthletesOwnHistoryTest` (dalla fin
 scheda insegna +2, il trend in calo dal repository trattiene) e `TheRaiseReadsTheExerciseFromEveryPlanIT` su PostgreSQL. Viste
 rosse togliendo ognuna delle parti: la griglia dei manubri, le due sedute, il ritmo, il trend, il pavimento della griglia, la
 lettura da ogni scheda, il confronto senza maiuscole nella query.
+
+## 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
+
+Luca ha approvato quattro cambi della home dai mock del 02/11 (iniettati nella home vera, varianti B).
+
+**1. La testata «In programma».** Il titolo bianco era stato tolto la mattina (2026-11-02 (16)); torna come carta, sopra il
+check-up, i «Risultati», la gara e le sedute del giorno: il calendario sulla scrivania a destra, l'occhiello «Settimana», il
+titolo a 24 e una riga che dice cosa c'è sotto. Fra le due varianti Luca ha scelto la B, la riga che riassume, e non la frase
+fissa della A («Oggi, domani e le prossime gare»). La riga la scrive Java (`ComingUpLine`) dai fatti delle carte
+(`ComingUp.of`): il check-up quando oggi non c'è, le gare che aspettano il risultato, la gara della carta
+(`AthleteEventView.raceCardOf`), il giorno aperto della striscia senza le sedute fatte. Gli stessi valori che i frammenti
+leggono, così **la testata c'è solo quando sotto c'è una carta**: senza, il modello ha `comingUp` nullo e la carta non si
+disegna. Le regole, al più due pezzi separati da «·», nell'ordine:
+
+| Pezzo | Quando | Come si scrive |
+|---|---|---|
+| La gara di oggi | la gara della carta è oggi | «oggi la gara»; le sedute di oggi allora non si nominano |
+| Le sedute | il giorno delle carte | quando: «oggi», «domani», il nome del giorno fino a sei giorni, poi «fra 9 giorni»; cosa: una col suo articolo («la corsa», «il nuoto», «l'Hyrox»), due di discipline diverse con «e», altrimenti «3 sedute» |
+| La gara | da sette giorni prima | «la gara domani», «la gara fra 3 giorni» |
+| I risultati | gare finite senza risultato | «il risultato da scrivere», «2 risultati da scrivere» |
+| Il check-up | non fatto oggi | «il check-up da fare» |
+
+Esempi: «Oggi la corsa · la gara fra 3 giorni» (il mock), «Domani la palestra · il check-up da fare», «Il check-up da
+fare», «Oggi la gara · il check-up da fare», «Giovedì 3 sedute · la gara fra 5 giorni». In inglese l'ordine è suo, «A run
+today · the race in 3 days» (`home.comingUp.*`, con un articolo per disciplina in `home.comingUp.the.*`).
+
+**Le carte sotto «un pelino più piccole»**: 16 punti di rientro per lato e il nome a 0,92 em, come nel mock (fa 14,7 punti
+contro i 21 di prima: il mock approvato li mostrava così). Il passo fra le carte resta 16. Sotto la settimana, dentro il
+piano, le carte del giorno toccato restano com'erano.
+
+**2. L'angolo del colore.** Luca: *«l'angolo resta e diventa un triangolo pieno del colore, però il triangolo pieno non copre
+il bordo esterno dell'angolo anteriore destro, cioè deve rimanere un sottilissimo [filo], spesso più o meno come il bordo
+della barra, e dello stesso colore della card»*. Fra le due prove ha scelto quella dentro al bordo: un `::after` a un punto
+dal bordo, 28 per 28, tagliato in diagonale, con il raggio della carta meno due, così il bordo e l'angolo tondo restano interi
+e fra il bordo e il triangolo resta un punto del colore della carta. **Nera la seduta, gialla la gara, arancione il risultato
+da scrivere, azzurro il check-up**: quattro gettoni in `:root` (`--corner-*`), che nessuna tavolozza cambia - come il semaforo
+della corsa, un codice che cambia con l'accento non è un codice. Il `::before` di quelle carte è la foto, il `::after` era
+libero.
+
+**3. Il coach nel piano.** Nell'angolo in alto a destra della carta «Piano di allenamento», largo il 70%, dietro al contenuto
+(la carta isolata e la foto a `z-index: -1`: i figli non cambiano posizione) e sfumato in ogni direzione da un'ellisse con il
+centro a tre quarti verso destra. In bianco e nero e scura come le altre: misurata sulla parte che si vede, nero 2, mediana
+70, luci 183, nella fascia delle foto delle carte (gara-medaglie 7, 75, 183). Non è passata da `foto-carta.py`, che prende
+solo il formato 480×282 con il soggetto al 72% e la sfumatura a sinistra.
+
+**4. La settimana compatta.** Otto punti sopra il titolo, i giorni con quattro sopra e sotto e la loro tessera con otto. Il
+mock B metteva la pastiglia e l'intervallo su una riga; Luca l'ha corretto: *«Questa settimana deve essere così centrato, con
+la pastiglia che dice questa settimana al centro e sotto l'intervallo delle date. La pastiglia e l'intervallo delle date
+formano un blocco unico che deve stare a metà strada tra il titolo sopra e il bordo della scheda inferiore»*. Quindi il blocco
+resta una colonna e prende quattro punti sopra: la riga del titolo è già alta quanto il bersaglio di «Il mese», e sotto il
+titolo restano 14 punti. **Misurato nel browser a 360 e a 402**, sulla settimana di oggi: il fondo del titolo a 39 dalla cima
+della testata, il blocco da 57 a 102, la testata alta 119 (era 131): **18 sopra il blocco, 17 sotto**. Le frecce da 36 con il
+centro a 80, quello del blocco a 79,5 (`top: 62px`). I giorni 107 (erano 131).
+
+**Il titolo resta a 17, ed è una scoperta.** La regola diceva 22, e il mock 20: tutte e due scritte su `.week-head-title`,
+che pesa meno di `.card h3` da quando il piano è una carta. Il titolo era a 17 da allora, anche nella cattura approvata. La
+regola ora ha la testata davanti e dice la misura vera, 17; portarlo a 20 avrebbe cambiato quello che Luca ha visto e le
+misure qui sopra.
+
+**Non fatto, di proposito.** Il calendario non è rifatto con lo script: il buio sopra (22 righe su 282, il `--fino-a` mette il
+buio sopra il punto più alto) lo porta fuori `--foto-y: 34%`, che regge a 360 (la striscia è il 31% della corsa) e a 402. La
+riga non dice il nome della gara né quello della scheda: due pezzi, e le carte sotto li dicono.
+
+Provato: `ComingUpLineTest` (le regole caso per caso, le due lingue, ogni disciplina con il suo articolo, i fatti dalle carte),
+`TheComingUpHeadTest` (la home resa con la riga, la testata sopra le carte; dalla cascata il triangolo di ogni carta, il
+rientro, il nome a 0,92 em, i gettoni dichiarati una volta), `TheWeekIsABentoTest` (la testata compatta e il coach, dalla
+cascata). Viste rosse con il foglio e la home di prima e con tre pezzi nella riga. `Cascade` legge ora anche le corte logiche
+(`margin-inline`, `padding-block`).

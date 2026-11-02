@@ -27,6 +27,11 @@ dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigu
 **E i tipi dei blocchi di una scheda** (26/10, Luca: *«riscaldamento azzurro, lavoro arancione, recupero bianco,
 defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
 tavolozza; lo script lo cambia quando cambia la tendina del tipo.
+**E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
+nero la seduta, giallo la gara, arancione il risultato da scrivere, azzurro il check-up, dai gettoni `--corner-*` di `:root`
+che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheComingUpHeadTest`). **Una carta nuova
+sotto la testata** prende il suo gettone, e un posto in `ComingUp` e in `ComingUpLine`: la testata c'è solo se sotto c'è una
+carta, e la sua riga dice quello che le carte mostrano, dagli stessi valori.
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul

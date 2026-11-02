@@ -162,6 +162,13 @@
   */
   --tiffany: #2ee6df;
   --tiffany-line: rgba(46, 230, 223, .45);
+  /* L'angolo delle carte sotto «In programma» (Luca, 02/11: «l'angolo resta e diventa un triangolo pieno del colore»): un
+     colore per cosa e' la carta, uguale in ogni tavolozza - come il semaforo della corsa, un codice che cambia con l'accento
+     non e' un codice. Nera la seduta, gialla la gara, arancione il risultato da scrivere, azzurro il check-up. */
+  --corner-plan: #000;
+  --corner-race: #f5c518;
+  --corner-result: #ff7a1a;
+  --corner-checkup: #4fc3f7;
 
   /* ---------- il fondo scuro e' blu navy, per tutte le tavolozze ----------
 
@@ -11122,7 +11129,8 @@ body.is-dragging-session * {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 8px 4px 8px;
+  /* Quattro sopra e sotto dal 02/11 (la settimana compatta, mock B): erano otto. */
+  padding: 4px 4px 4px;
   border-radius: 12px;
   border: 1px solid var(--week-outline);
   --solid: var(--field);
@@ -17252,6 +17260,41 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan.checkup-card .next-planned-when { color: var(--accent-text); }
 .week-plan.checkup-card .next-planned-title { padding-right: 0; }
 
+/* LA TESTATA «IN PROGRAMMA» E LE CARTE SOTTO (Luca, 02/11, mock B). Una carta con il calendario, l'occhiello «Settimana», il
+   titolo e la riga che il server scrive su cosa c'e' sotto (ComingUpLine); sotto, il check-up, i risultati, la gara e le sedute
+   del giorno «un pelino piu' piccole»: 16 punti di rientro per lato e il nome a 0,92 em. Il passo fra le carte resta quello. */
+.week-plan.coming-up { min-height: 132px; }
+.week-plan.coming-up .next-planned-title { font-size: 24px; }
+.coming-up-line { position: relative; margin: 4px 0 0; font-size: 15px; color: var(--mut); }
+.app-shell > .checkup-card,
+.app-shell > .race-card,
+.app-shell > .week-today { margin-inline: 16px; }
+.checkup-card .next-planned-title,
+.race-card .next-planned-title,
+.week-today .next-planned-title { font-size: .92em; }
+/* IL TRIANGOLO NELL'ANGOLO, del colore di cosa e' la carta (i gettoni --corner-*): «il triangolo pieno non copre il bordo
+   esterno dell'angolo anteriore destro, cioe' deve rimanere un sottilissimo [filo]» - un punto dentro al bordo, con il raggio
+   della carta meno due, cosi' il bordo e l'angolo tondo restano interi tutto intorno. Il `::after` e' libero: il `::before`
+   di queste carte e' la foto. Sopra alla foto e al testo, e non prende il dito. */
+.checkup-card::after,
+.race-card::after,
+.week-today .week-plan::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border-top-right-radius: calc(var(--r) - 2px);
+  background: var(--corner-plan);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+.checkup-card::after { background: var(--corner-checkup); }
+.race-card::after { background: var(--corner-race); }
+.race-card.result-card::after { background: var(--corner-result); }
+
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e
    al posto della V un disco pieno dell'accento con la spunta, che apre la piega come la V. Il disco sta nel bersaglio da 44 della
@@ -17402,6 +17445,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* La gara e i suoi risultati (01/11, la foto delle medaglie di Luca): ritagliata a mano attorno alle tre medaglie e passata
    con la sfumatura di tutte (foto-carta --solo-sfumatura: non c'e' una persona da inquadrare). */
 .week-plan[data-photo="race"]::before { background-image: url('/img/home/gara-medaglie.webp'); --foto-y: 0%; }
+/* Il calendario della testata «In programma» (02/11): foto-carta --fino-a, che sopra il calendario mette il buio (22 righe su
+   282). --foto-y lo porta sopra la carta a ogni larghezza: a 360 la striscia e' il 31% della corsa, a 402 il 24. */
+.week-plan[data-photo="calendar"]::before { background-image: url('/img/home/programma-calendario-scrivania.webp'); --foto-y: 34%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 39%; }
@@ -17673,17 +17719,27 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .next-workout > .btn.week-replan { margin: 0; }
 .next-workout .week-dates > .record-list { margin-top: 0; }
 
-/* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati. */
-.week-head { padding: 16px 16px 16px; }
+/* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati.
+   COMPATTA DAL 02/11 (Luca, mock B, e poi: «la pastiglia e l'intervallo delle date formano un blocco unico che deve stare a
+   meta' strada tra il titolo sopra e il bordo della scheda inferiore»): otto punti sopra il titolo, e il
+   blocco della pastiglia con l'intervallo centrato in colonna, con la stessa aria sopra e sotto (misurata nel browser,
+   docs/DECISIONI.md 2026-11-02 (34); TheWeekIsABentoTest). */
+.week-head { padding: 8px 16px 16px; }
 .week-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.week-head-title { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 500; }
+/* Il titolo a 17, quello che si vede dal 02/11 e che il mock approvato mostrava: da quando il piano e' una carta, `.card h3`
+   (0,1,1) batteva il 22 scritto qui per `.week-head-title` (0,1,0), e il 20 del mock era scritto nello stesso modo. Con la
+   testata davanti la regola vince, e dice la misura vera. */
+.week-head .week-head-title { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 500; }
 .week-head-month { font-family: var(--cond); font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
-.week-head .week-panel-when { margin: 16px 0 0; }
-/* Le frecce sono due tessere di bottone, sulla riga della settimana: 40 punti, faccia bombata, taglio e fianco. */
+/* Quattro sopra: la riga del titolo e' gia' alta quanto il bersaglio di «Il mese», e sotto il titolo restano 14 punti d'aria.
+   Misurato a 360 e a 402: 18 fra il fondo del titolo e la pastiglia, 17 fra l'intervallo e il bordo; testata 131 -> 119. */
+.week-head .week-panel-when { margin: 4px 0 0; }
+/* Le frecce sono due tessere di bottone, ai due lati del blocco della settimana e centrate sulla sua meta': 36 punti, il
+   centro a 80 dalla cima della testata e quello del blocco a 79,5. */
 .week-carousel .week-nav {
   top: 62px;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 12px;
   --solid: var(--surface-2);
   background: var(--button-face);
@@ -17692,7 +17748,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-carousel .week-nav-prev { left: 12px; }
 .week-carousel .week-nav-next { right: 12px; }
 .week-carousel .week-nav .ico { width: 20px; height: 20px; }
-.week-panel > .week-strip { margin: 0; padding: 16px 8px; }
+.week-panel > .week-strip { margin: 0; padding: 8px 8px; }
 /* I pannelli della pista sono alti uguali (la pista li stira), e la tessera dei giorni prende quello che resta: una settimana con
    due discipline al giorno non e' piu' alta delle altre, e le colonne di ognuna partono dallo stesso punto. */
 .week-carousel .week-panel > .week-strip { flex: 1 1 auto; }
@@ -17936,7 +17992,26 @@ h2.home-section-title {
    le schede che andranno lì, come le prossime gare o l'inserimento di un risultato di gara o le attività programmate, devono
    stare a distanza ridotta per far capire che sono correlati al piano di allenamento, alla settimana»): un gruppo solo. Senza
    carte sopra lo stacco resta quello di «Inizia un allenamento» (--stacco-sezione), perche' i due margini si sovrappongono. */
-#sezione-programma { margin-top: 16px; }
+#sezione-programma { margin-top: 16px; isolation: isolate; }
+/* IL COACH NELL'ANGOLO DEL PIANO (Luca, 02/11, mock B: «nell'angolo in alto a destra della scheda, anche un po' piu' piccola, con
+   la sfumatura che oltre ad andare verso sinistra va anche verso destra [...] piu' o meno a tre quarti a destra sull'asse X»).
+   Larga il 70% della carta, dietro al contenuto (z-index -1 nella carta isolata: i figli non cambiano posizione), sfumata in
+   ogni direzione da un'ellisse. In bianco e nero e scura come le foto delle carte. Il raggio e' quello della carta meno il
+   bordo, perche' nell'angolo la foto e' ancora piena a un terzo. */
+#sezione-programma::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 600 / 355;
+  border-top-right-radius: calc(var(--r) - 1px);
+  background: url('/img/home/piano-allenatore-cappello.webp') center / cover no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 62% 30%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 70% at 62% 30%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
 /* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
    prendeva l'accento dell'occhiello di «Oggi». */
 #sezione-allenamenti > h2.home-section-title,

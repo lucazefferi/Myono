@@ -221,7 +221,21 @@
          di «Hybrx propone», nella sezione «Oggi» (F5). */-->
     <!--/* Il titolo «In programma» stava qui, fra «Inizia un allenamento» e le carte: dal 02/11 non c'è (Luca, sulla cattura:
          «titolo in programma cancellalo [...] lascia invariati gli spazi tra le card»). Ogni carta lo dice gia' nel suo
-         occhiello («In programma · oggi»), e lo stacco che occupava lo tiene «Inizia un allenamento» (--stacco-sezione). */-->
+         occhiello («In programma · oggi»), e lo stacco che occupava lo tiene «Inizia un allenamento» (--stacco-sezione). Lo
+         stesso giorno torna, ma come carta e con la riga di cosa c'e' sotto: la testata qui sotto (mock B). */-->
+    <!--/* LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): una carta con il calendario sopra le carte di oggi - il check-up, i
+         risultati, la gara, le sedute del giorno - che dice in una riga cosa c'e' sotto. La riga la scrive il server
+         (ComingUpLine), e la testata c'e' solo quando sotto c'e' una carta (comingUp non nullo). Le carte sotto stanno
+         rientrate di 16 per lato, con il nome piu' piccolo e il triangolo del loro colore nell'angolo (app.css, «In programma»). */-->
+    <div class="card next-planned week-plan coming-up" data-photo="calendar" th:if="${comingUp != null}">
+        <div class="card-head">
+            <span class="card-eyebrow next-planned-head day-lit">
+                <span class="next-planned-eyebrow" th:text="#{home.comingUp.eyebrow}">Week</span>
+            </span>
+            <h2 class="next-planned-title" th:text="#{home.comingUp.title}">Coming up</h2>
+            <p class="coming-up-line" th:unless="${#strings.isEmpty(comingUp)}" th:text="${comingUp}">Today a run</p>
+        </div>
+    </div>
     <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
     <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>

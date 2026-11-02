@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
@@ -82,6 +83,74 @@ class TheWeekIsABentoTest {
         int cycle = css.indexOf(".week-cycle {");
         assertThat(css.substring(cycle, css.indexOf('}', cycle))).contains("min-height: 64px;");
         assertThat(css).contains(".week-carousel .week-panel > .week-strip { flex: 1 1 auto; }");
+    }
+
+    /**
+     * La settimana compatta (Luca, 02/11, mock B, e poi: <i>«la pastiglia e l'intervallo delle date formano un blocco unico
+     * che deve stare a metà strada tra il titolo sopra e il bordo della scheda inferiore»</i>). Misurato nel browser a 360 e a
+     * 402, sulla settimana di oggi, con il titolo a 17: il fondo del titolo a 39 dalla cima della testata, il blocco da 57 a 102, la testata alta
+     * 119 (era 131) - 18 punti sopra il blocco e 17 sotto; il centro delle frecce a 80, quello del blocco a 79,5; i giorni
+     * 107 (erano 131). Qui i numeri che lo fanno, chiesti alla cascata sulla catena vera.
+     */
+    @Test
+    @DisplayName("la testata compatta: il blocco della settimana a meta' fra titolo e bordo, le frecce sul suo centro")
+    void theHeadIsCompact() throws IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = Cascade.Context.PHONE;
+        List<Cascade.El> panel = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
+                "section.next-workout", "div.week-carousel", "div.week-track", "section.week-panel");
+        List<Cascade.El> head = with(panel, "div.week-head");
+        assertThat(css.winner(head, "padding-top", phone).value()).isEqualTo("8px");
+        assertThat(css.winner(head, "padding-bottom", phone).value()).isEqualTo("16px");
+        assertThat(css.winner(with(head, "div.week-head-row", "h3.week-head-title"), "font-size", phone).value())
+                .as("il titolo che si vede: `.card h3` batteva la regola del titolo, e il 20 del mock non si e' mai visto")
+                .isEqualTo("17px");
+        List<Cascade.El> when = with(head, "p.week-panel-when");
+        assertThat(css.winner(when, "margin-top", phone).value()).isEqualTo("4px");
+        assertThat(css.winner(when, "flex-direction", phone).value()).as("la pastiglia sopra, l'intervallo sotto")
+                .isEqualTo("column");
+        List<Cascade.El> arrow = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
+                "section.next-workout", "div.week-carousel", "a.week-nav.week-nav-next");
+        assertThat(css.winner(arrow, "top", phone).value()).isEqualTo("62px");
+        assertThat(css.winner(arrow, "width", phone).value()).isEqualTo("36px");
+        assertThat(css.winner(arrow, "height", phone).value()).isEqualTo("36px");
+        List<Cascade.El> strip = with(panel, "ul.week-strip");
+        assertThat(css.winner(strip, "padding-top", phone).value()).isEqualTo("8px");
+        assertThat(css.winner(strip, "padding-bottom", phone).value()).isEqualTo("8px");
+        List<Cascade.El> day = with(strip, "li.week-day");
+        assertThat(css.winner(day, "padding-top", phone).value()).isEqualTo("4px");
+        assertThat(css.winner(day, "padding-bottom", phone).value()).isEqualTo("4px");
+    }
+
+    /**
+     * Il coach nell'angolo del piano (Luca, 02/11, mock B): largo il 70% della carta, dietro al contenuto, sfumato in ogni
+     * direzione da un'ellisse che ha il centro a tre quarti verso destra.
+     */
+    @Test
+    @DisplayName("il piano ha il coach nell'angolo in alto a destra, dietro al contenuto e sfumato tutto intorno")
+    void thePlanHasTheCoach() throws IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = Cascade.Context.PHONE;
+        List<Cascade.El> section = Cascade.chain("html", "body", "main.app-shell", "section#sezione-programma.card.home-section");
+        assertThat(css.winner(section, "isolation", phone).value()).isEqualTo("isolate");
+        java.util.function.Function<String, String> photo = property -> css.winner(section, property, phone, "::before").value();
+        assertThat(photo.apply("background")).contains("url('/img/home/piano-allenatore-cappello.webp')");
+        assertThat(photo.apply("position")).isEqualTo("absolute");
+        assertThat(photo.apply("top")).isEqualTo("0");
+        assertThat(photo.apply("right")).isEqualTo("0");
+        assertThat(photo.apply("width")).isEqualTo("70%");
+        assertThat(photo.apply("z-index")).isEqualTo("-1");
+        assertThat(photo.apply("mask-image"))
+                .isEqualTo("radial-gradient(ellipse 62% 70% at 62% 30%, #000 35%, transparent 100%)");
+        assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
+    }
+
+    private static List<Cascade.El> with(List<Cascade.El> chain, String... more) {
+        List<Cascade.El> longer = new java.util.ArrayList<>(chain);
+        for (String one : more) {
+            longer.add(Cascade.El.of(one));
+        }
+        return longer;
     }
 
     /**

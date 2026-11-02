@@ -93,7 +93,7 @@ import app.hybrx.service.WorkoutSessionService;
  * tentazione sarebbe togliere il foglio dalla prova. Solo {@code <main>}: il telaio chiede
  * {@code #authorization}, e non è la pagina che si sta guardando.
  */
-class TheHomeRendersWholeTest {
+public class TheHomeRendersWholeTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate SATURDAY = LocalDate.of(2026, 9, 26);
@@ -149,7 +149,8 @@ class TheHomeRendersWholeTest {
                 mock(TrainingPlanService.class), workouts,
                 currentUser, athlete, waiting, events, mock(MacroCycleService.class),
                 mock(HeavyLegs.class), mock(app.hybrx.service.PainFollowUp.class),
-                mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class));
+                mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class),
+                app.hybrx.view.TheHomeRendersWholeTest.comingUpLine());
     }
 
     @Test
@@ -402,6 +403,15 @@ class TheHomeRendersWholeTest {
      * <p>Il resolver e non il motore nudo: è lui che mette nel contesto il {@code RequestContext}, e
      * senza quello {@code th:field} non ha un {@code BindStatus} e il foglio del check-up muore.
      */
+    /** La riga sotto «In programma» con i pacchetti veri, per chi costruisce il controller della home a mano. */
+    public static app.hybrx.service.ComingUpLine comingUpLine() {
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+        return new app.hybrx.service.ComingUpLine(messages);
+    }
+
     static String renderMain(String view, Map<String, Object> model) throws Exception {
         MockServletContext servletContext = new MockServletContext();
         GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
