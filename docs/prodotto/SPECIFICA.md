@@ -675,7 +675,12 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.368] (2026-11-02)** **Le sedute scritte a mano contano nel piano** (Luca: *«se l'utente crea un piano di
+  > **[v4.369] (2026-11-02)** **I recuperi delle schede stanno sulla griglia da 60 a 300 secondi, ogni 30** (Luca: *«I rest
+> nelle schede devono sempre andare a intervalli di 30 secondi»*): le schede che scrive Hybrx li prendono dalle ripetizioni -
+> fino a 7 ripetizioni 180, a 8 150, 9-10 120, 11-12 90, oltre 12 e gli esercizi a tempo 60 - e la scheda scritta dalla chat li
+> porta sul più vicino; il campo del recupero di una scheda propone 60, 90 … 300, e accetta ancora un recupero scritto a mano.
+> Con poco tempo, tolti gli accessori, una serie in meno al principale più lungo (`docs/DECISIONI.md`, 2026-11-02 (39)).
+> **[v4.368] (2026-11-02)** **Le sedute scritte a mano contano nel piano** (Luca: *«se l'utente crea un piano di
 > allenamento deve integrare quelle sedute se sono della stessa disciplina del piano»*): un piano scritto da Hybrx (non il
 > blocco di maratona, mezza e Hyrox) conta le sedute da fare che l'atleta ha messo in calendario nelle sue discipline - la
 > palestra è «Palestra» soltanto -, e quella settimana ne scrive di meno; le lascia sul loro giorno, non le prende e non le

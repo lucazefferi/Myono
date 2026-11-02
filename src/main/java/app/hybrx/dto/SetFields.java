@@ -2,6 +2,7 @@ package app.hybrx.dto;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -156,6 +157,33 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
 
     private static final java.util.regex.Pattern REST_SHAPE =
             java.util.regex.Pattern.compile(REST_PATTERN);
+
+    /**
+     * I recuperi di una scheda, sulla griglia di Luca (02/11: <i>«I rest nelle schede devono sempre andare a intervalli di
+     * 30 secondi, da un minimo di 60 a un massimo di</i> [300] <i>secondi»</i>): da {@value #LEAST_GRID_REST} a
+     * {@value #MOST_GRID_REST}, ogni {@value #GRID_REST_STEP}. Li scrivono così le schede di Hybrx ({@code GymSkeleton},
+     * {@code GymPlanWriter}) e li propone il campo del recupero della scheda; il server ne legge comunque uno qualunque
+     * ({@link #planRest}), perché una scheda fotografata o di prima ne può avere un altro.
+     */
+    public static final int LEAST_GRID_REST = 60;
+    public static final int MOST_GRID_REST = 300;
+    public static final int GRID_REST_STEP = 30;
+
+    /** I recuperi della griglia, dal più corto: quelli che il campo propone. */
+    public static List<Integer> restGrid() {
+        List<Integer> grid = new java.util.ArrayList<>();
+        for (int seconds = LEAST_GRID_REST; seconds <= MOST_GRID_REST; seconds += GRID_REST_STEP) {
+            grid.add(seconds);
+        }
+        return List.copyOf(grid);
+    }
+
+    /** Il recupero della griglia più vicino, a pari distanza il più lungo: 45 è 60, 75 è 90, 400 è 300. */
+    public static int onTheRestGrid(int seconds) {
+        int clamped = Math.max(LEAST_GRID_REST, Math.min(MOST_GRID_REST, seconds));
+        int steps = Math.round((clamped - LEAST_GRID_REST) / (float) GRID_REST_STEP);
+        return LEAST_GRID_REST + steps * GRID_REST_STEP;
+    }
 
     /**
      * The rest of a set of a plan: one rest, or a range written as on the sheet, «90/120» or «90-120», the shorter

@@ -46,6 +46,12 @@ quando una frase consiglia di cambiare una seduta è una lettura del significato
 più corto in `restSeconds` e il più lungo in `restUpToSeconds`. Java tiene il secondo solo sopra al primo
 (`GymExercisesJson`), e il timer della seduta parte dal più corto (`docs/DECISIONI.md`, 2026-11-01 (3)).
 
+**Dal 02/11 i recuperi della scheda scritta dalla chat stanno sulla griglia delle schede** (Luca: *«I rest nelle schede
+devono sempre andare a intervalli di 30 secondi»*, da 60 a 300): la regola 5 del prompt di `GymPlanWriter` lo chiede, e il
+server lo fa vero comunque (`SetFields.onTheRestGrid`: 45 è 60, 75 è 90, 400 è 300), come toglie i carichi. La scheda del
+builder non chiede i recuperi al modello: li scrive Java dalle ripetizioni (`GymSkeleton.restFor`). Una scheda fotografata
+tiene il recupero che c'è scritto: è dell'atleta (`docs/DECISIONI.md`, 2026-11-02 (39)).
+
 **Dal 09/10 si fotografa anche una scheda degli altri sport** (Luca: *«se scelgo qualsiasi altro sport devo avere solo due
 opzioni abilitate, la scrivo io, e fotografa una scheda»*). `ScheduleVisionService.readBlocks` trascrive la seduta in
 blocchi - tipo, ripetizioni, distanza o tempo, ritmo, recupero, e la stazione solo su Hyrox - con lo sport scelto

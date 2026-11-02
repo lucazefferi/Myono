@@ -3683,7 +3683,8 @@ una scheda pesante. Lo scarico con le tue schede si può fare in modo che la tua
 Due sedute medie sullo stesso distretto possono stare in giorni vicini? Sì, ma solo se in fase di creazione di piano di
 allenamento l'utente ha scelto che due discipline uguali possono stare in due giorni consecutivi [...] se ha accettato sì, se non
 ha accettato no.»* Poi: *«L'otto sta nella forza.»* E, per le schede: *«I rest nelle schede devono sempre andare a intervalli di
-30 secondi, da un minimo di 60 a un massimo di 320 secondi»* (il massimo è da chiarire con lui: 320 non è un multiplo di 30).
+30 secondi, da un minimo di 60 a un massimo di 320 secondi»*; il massimo, chiesto a lui il 02/11, è 300 (320 non è un
+multiplo di 30).
 
 ### Come si fa: i passi
 
@@ -3715,6 +3716,9 @@ piano con le sedute a mano contate; una settimana A e una B.
 - **I recuperi delle schede che scrive Hybrx** sulla griglia di 30 secondi, da 60 al massimo che Luca conferma, e quelli per
   scopo delle sue parole (forza 150 a 8 ripetizioni e 180 sotto, massa 90-150, tenuta 60-90). Oggi `GymSkeleton.dosage` ne scrive
   fuori griglia (75, 105, 45) e la forza da 5 con 150: si corregge lì, con l'editor delle schede che propone la stessa griglia.
+  **Fatto il 02/11** (DECISIONI 2026-11-02 (39)): il massimo è 300 (Luca), i recuperi dalle ripetizioni sulla griglia, la
+  scheda dalla chat portata sulla griglia dal server, il campo che la propone. Resta per Luca: se il campo deve rifiutare (o
+  arrotondare) un recupero fuori griglia, invece di proporla soltanto.
 
 **Domande ancora aperte:**
 

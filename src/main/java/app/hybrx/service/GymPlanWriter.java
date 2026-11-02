@@ -316,7 +316,8 @@ public class GymPlanWriter {
                    the loads in on the first session.
                 3. "4x8" means four sets of eight: write four set objects, not one.
                 4. "reps" is text, because a schedule writes "8", "8-10", "max", "30s per side".
-                5. "restSeconds" is a whole number of seconds. Give one for every set: it is what the
+                5. "restSeconds" is a whole number of seconds, from 60 to 300 in steps of 30 (60, 90, 120...
+                   300). Give one for every set: it is what the
                    tracker's countdown between sets runs on.
                 6. Five to eight exercises a day, compound movements first while they are fresh.
                 7. Match what they are training for and how often they train, both given below. A
@@ -472,7 +473,7 @@ public class GymPlanWriter {
     }
 
     /**
-     * Every load removed, whatever the reply said.
+     * Every load removed, whatever the reply said - and, since 02/11, every rest on the 30-second grid of the cards.
      *
      * <p>The contract tells the model to leave them empty and this is what makes that true. Checked in
      * the browser against a stub that sent one anyway: 30 kg landed on a shoulder press for an athlete
@@ -488,7 +489,10 @@ public class GymPlanWriter {
         for (ScannedExercise exercise : exercises) {
             List<ScannedSet> sets = new ArrayList<>();
             for (ScannedSet set : exercise.sets()) {
-                sets.add(new ScannedSet(set.reps(), null, set.restSeconds()));
+                // E ogni recupero sulla griglia delle schede (Luca, 02/11: «I rest nelle schede devono sempre andare a
+                // intervalli di 30 secondi»): il modello lo sa dal prompt, e lo fa vero il server.
+                sets.add(new ScannedSet(set.reps(), null, set.restSeconds() == null ? null
+                        : (short) app.hybrx.dto.SetFields.onTheRestGrid(set.restSeconds())));
             }
             cleaned.add(new ScannedExercise(exercise.name(), sets, exercise.notes()));
         }

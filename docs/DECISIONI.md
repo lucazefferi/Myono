@@ -466,6 +466,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (36) — Il piano userà le schede dell'atleta: che scheda è, e le sedute scritte a mano trovate con una query
 - 2026-11-02 (37) — Il microfono come in un'app di messaggi: tenuto manda all'alzata, toccato si ferma e aspetta la freccia, il secondo giro aggiunge
 - 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
+- 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41389,3 +41390,47 @@ senza la regola e con il carico della scheda ignorato); `AHandWrittenSessionCoun
 contata e non toccata, rossa senza la lettura; la settimana del piano con la sua «Scritta da te» e senza la palestra, rossa
 senza il filtro); `ThePlansPagesRenderTest.thePlanRendersWithTheQuestion` (la riga e il conto sulla pagina, rossa senza
 l'etichetta). Le prove di prima di `MixedWeeks` e `PlanWriter` restano verdi: senza fissate le settimane sono le stesse.
+
+## 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
+
+Luca, 02/11: *«I rest nelle schede devono sempre andare a intervalli di 30 secondi, da un minimo di 60 a un massimo di 320
+secondi»*, poi il massimo corretto a 300; e le regole: *«forza [...] per 8 rep deve avere 150 secondi di rest, sotto le 8 rep
+180 secondi di rest. Per ipertrofia dei rest che vanno dai 90 secondi ai 150 secondi, condizionamento dai 60 ai 90»*, con
+*«L'otto sta nella forza»*. Il progetto intero è `docs/lavoro/DA-FARE.md` §65.
+
+**Cosa non andava.** `GymSkeleton.dosage` scriveva i recuperi per scopo, e quattro su dieci erano fuori griglia: 75 (gli
+accessori della forza, il rientro, la condizione), 105 (i principali della massa), 45 (gli accessori del dimagrire); e la forza
+da 5 ripetizioni aveva 150, che per Luca è il recupero delle 8. La scheda scritta dalla chat (`GymPlanWriter`) scriveva il
+recupero che il modello sceglieva. Il campo del recupero della scheda era di testo libero senza proposte.
+
+**Ora.**
+
+- **Una griglia sola**, `SetFields.restGrid`: 60, 90 … 300. La leggono lo scheletro, il server della chat e la pagina.
+- **Il recupero dalle ripetizioni** (`GymSkeleton.restFor`), non più dallo scopo: fino a 7 ripetizioni 180, a 8 150, 9-10
+  120, 11-12 90, oltre 12 60 - le regole di Luca, con la scelta di Claude dentro la fascia dell'ipertrofia (120 fino a 10, 90
+  a 11 e 12, perché il recupero scende con il carico). Un esercizio a tempo o a metri, che è condizionamento, 60
+  (`GymSkeleton.Slot.rest`, che sceglie il candidato). Quindi: forza 180 e 150 (erano 150 e 75), massa 150 e 90 (105 e 60),
+  dimagrire 120 e 60 (60 e 45), rientro 120 e 90 (75 e 60), condizione 150 e 90 (75 e 60), principiante 120 e 90 (90 e 60).
+- **I minuti**: con i recuperi più lunghi due principali da quattro serie (massa, mezz'ora) non stavano nei minuti anche senza
+  accessori. Tolti gli accessori, ora si toglie una serie al più lungo, mai sotto due (`GymSkeleton.oneSetLess`); non quando
+  l'atleta ha chiesto quanti esercizi almeno, perché lì la richiesta vince sui minuti (14/10). Con un'ora la scheda di chi non
+  sceglie ha un accessorio in meno di prima.
+- **La scheda dalla chat**: la regola 5 del prompt chiede i recuperi sulla griglia, e il server li porta comunque sul più
+  vicino (`SetFields.onTheRestGrid`, a pari distanza il più lungo: 45 è 60, 75 è 90, 400 è 300), accanto a dove toglie i
+  carichi (`GymPlanWriter.withoutWeights`).
+- **Il campo del recupero propone la griglia**: un `<datalist>` per pagina (`fragments/plan-builder :: restGrid`), nominato
+  da ogni campo del recupero della scheda e della creazione guidata. **Una proposta, non un vincolo**: il campo resta di testo,
+  e il server legge ancora un recupero qualunque fino a 3600 o un intervallo «90/120». Rifiutare quello che non è sulla griglia
+  avrebbe reso non salvabile ogni carta di una scheda fotografata o di prima con un recupero da 45 o da 75 (il salva di una
+  carta rimanda tutte le sue serie): se il campo deve rifiutare, o arrotondare, è una domanda per Luca.
+
+**Non fatto, di proposito.** Le schede già scritte non si riscrivono: tengono i loro recuperi. Il recupero del tracker (quello
+fatto, non quello della scheda) non ha la griglia. La tabella della §5.5 di `docs/lavoro/CATALOGO-ESERCIZI.md` resta la fonte
+delle ripetizioni, con una nota datata per i recuperi.
+
+Provato, viste rosse togliendo il pezzo: `AGymWeekIsWrittenLikeATrainerWouldTest.everyRestFollowsTheRepsOnTheGrid` (le
+ripetizioni e la griglia, rossa con 105 alle 8 e con il recupero dello spazio a un esercizio a tempo) e `massFiveDays` (150 a
+8 ripetizioni); `theMinutes` rossa senza la serie tolta; `GymPlanWriterTest.everyRestIsOnTheGrid` rossa senza la griglia del
+server; `TheRestsOfACardAreOnTheGridTest` sulla scheda e sulla creazione guidata resa (l'elenco uno solo con i nove valori, e
+ogni campo del recupero che lo nomina), rossa senza l'elenco e senza il legame. `oneCardAndAShorterSessionForWhoSkips` ora usa
+novanta minuti: con un'ora i minuti toglievano già l'accessorio che toglie chi salta spesso, e la prova non diceva più niente.

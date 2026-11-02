@@ -193,7 +193,7 @@ public class GymCandidates {
                 continue;
             }
             today.add(exercise.id());
-            chosen.add(new Chosen(exercise, slot.slot().sets(), slot.slot().dose(exercise), slot.slot().restSeconds()));
+            chosen.add(new Chosen(exercise, slot.slot().sets(), slot.slot().dose(exercise), slot.slot().rest(exercise)));
         }
         return new ChosenCard(card.kind(), card.days(), List.copyOf(chosen));
     }
