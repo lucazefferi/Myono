@@ -658,8 +658,15 @@ informativo senza vendor lock-in.
   > risposta, e un rifiuto è una risposta riuscita. Chi arrivava al tetto perdeva la domanda,
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
-  il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
+  il pasto, il microfono e l'allenamento; il microfono detta come prima. **Ogni dettatura, finita in qualunque modo, lascia
+  il microfono del telefono** (e la musica delle altre app torna comandabile): la freccia del microfono, il dito spostato
+  via, il messaggio o il pasto mandati con la loro freccia mentre si detta, un'altra pagina, l'app che va dietro. Il dito
+  tenuto sul microfono fuori da Home, Calendario e Chat porta alla chat senza ascoltare; un microfono che ascolta apre la
+  barra delle azioni.
+  > **[v4.361] (2026-11-02)** Mandare il pasto o il messaggio mentre si dettava lasciava il microfono acceso, e così l'app
+> che andava dietro e il dito tenuto fuori dalle tre pagine (la chat ricaricata ascoltava da sola, staccata dal dito, con
+> la barra chiusa): la musica di Spotify restava ferma e non ripartiva dalle cuffie (`docs/DECISIONI.md`, 2026-11-02 (30)).
+> **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
 > di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
 > suoi carichi (una macchina salita di cinque sale di cinque; **i manubri sempre di 2 kg**, o di 4 se ha sempre saltato di
 > più); si sale solo dopo **due sedute di fila chiuse** al carico di adesso e non prima del suo ritmo fra un aumento e l'altro

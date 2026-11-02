@@ -458,6 +458,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
 - 2026-11-02 (26) — Nella seduta, la stanchezza dei giorni prima abbassa il carico come un dolore
 - 2026-11-02 (28) — Il coach alza il carico come l'atleta l'ha sempre alzato: il suo passo, i suoi tempi, il trend
+- 2026-11-02 (30) — Ogni dettatura finita lascia il microfono: il pasto e il messaggio mandati, il dito spostato, l'app dietro
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40807,3 +40808,63 @@ nome, la frase con «2»), `TheRaiseFollowsTheAthletesOwnHistoryTest` (dalla fin
 scheda insegna +2, il trend in calo dal repository trattiene) e `TheRaiseReadsTheExerciseFromEveryPlanIT` su PostgreSQL. Viste
 rosse togliendo ognuna delle parti: la griglia dei manubri, le due sedute, il ritmo, il trend, il pavimento della griglia, la
 lettura da ogni scheda, il confronto senza maiuscole nella query.
+
+## 2026-11-02 (30) — Ogni dettatura finita lascia il microfono: il pasto e il messaggio mandati, il dito spostato, l'app dietro
+
+Luca, 02/11, dall'app su iPhone, due volte. Dalla barra delle azioni: *«Se io trascino il dito sul microfono e poi lo sposto
+fuori in modo che il microfono si disattiva, se sto ascoltando musica, ad esempio io sto ascoltando Spotify, il microfono rimane
+attivato, quindi la musica si spegne e non posso riattivarla dal tasto rapido delle cuffiette, devo riattivarla
+dall'applicazione»*. E dalla casella del pasto sulla home: *«Se io schiaccio il tasto invia, viene inviata la trascrizione di ciò
+che ho detto, ma il microfono rimane attivo e rimane l'icona di microfono attivo. Nel momento in cui invio ciò che è stato
+trascritto, deve automaticamente staccarsi il microfono»* (con la cattura: il segno arancione del microfono nella barra di stato
+dopo l'invio).
+
+**Perché.** Finché il riconoscimento della voce del browser è aperto, il telefono tiene il microfono: l'app resta padrona
+dell'audio, Spotify resta interrotto e il tasto delle cuffie va a Hybrx, che non suona niente. E la dettatura si chiudeva **solo
+dal suo microfono** - ripremuto, o nel gesto sul «+» il dito alzato o spostato sulla stessa pagina. Le altre uscite non la
+raggiungevano, e il riconoscimento è continuo (`continuous`), quindi non smette da solo; quello della chat, chiuso da Safari dopo
+un silenzio, riparte da solo fino a venti volte:
+
+- **la freccia che manda il pasto** (il modulo della casella che si detta): il pasto partiva, lo scambio di htmx toglieva la
+  casella, e il riconoscimento restava acceso a scrivere in una casella che non c'era più;
+- **la freccia del modulo della chat** (o Invio) mentre si detta, la stessa cosa, e le parole dopo tornavano nella casella appena
+  svuotata;
+- **l'app che va dietro** (un'altra app, lo schermo bloccato a mano): niente la chiudeva;
+- **il dito tenuto sul microfono fuori da Home, Calendario e Chat**: la chat arriva ricaricando, con `?detta=1`, e la pagina nuova
+  cominciava ad ascoltare da sola. Il gesto era rimasto nella pagina di prima: spostare il dito o alzarlo non raggiungeva più
+  niente, e con la barra delle azioni chiusa nessun segno sullo schermo diceva che il microfono era acceso - è il «si disattiva»
+  visto da Luca. Sulla Home e sul Calendario, dove la chat arriva senza ricaricare, il dito spostato chiudeva già.
+
+**Ora** (`app.js`):
+
+- **Una chiusura per modulo, e ogni uscita passa da lì**: `smetti()` per il microfono della chat (il dito spostato, `lascia`,
+  un'altra pagina, il messaggio mandato, l'app dietro) e `chiudi()` per la casella che si detta (un'altra pagina, il pasto
+  mandato, l'app dietro). Tutte e due con `abort` e non `stop`: dopo `stop` il riconoscitore può ancora consegnare le ultime
+  parole, e le scriverebbe in una casella già mandata o rimessa com'era. La freccia del microfono resta `stop`, perché lei aspetta
+  le ultime parole e poi manda.
+- **Il modulo mandato chiude la dettatura della sua casella**: un ascolto di `submit` sul documento, in cattura, quindi prima di
+  htmx; parte quello che c'è scritto in quel momento. Solo il modulo della casella che si detta: un altro modulo mandato non tocca
+  la dettatura.
+- **La pagina nascosta** (`visibilitychange` a `hidden`) chiude: il testo detto fin lì resta nella casella, non si manda niente.
+- **Il dito tenuto fuori dalle tre pagine porta alla chat senza ascoltare** (`hybrxMicrofono.parla`, senza `?detta=1`): un ascolto
+  che nessun dito può più fermare non parte, e lì si tiene di nuovo. Il **tocco** sul microfono da quelle pagine resta com'era
+  ([v4.247]: la chat intera, che prova a cominciare da sola), perché lì si chiude toccando la freccia; e perché la freccia si veda,
+  **un microfono che comincia ad ascoltare apre la barra delle azioni**: arrivato ricaricando ascoltava con la barra chiusa.
+- **La chiusura chiesta non è un errore**: un `abort` può finire con l'errore `aborted` (Chrome lo manda), e la riga sotto la
+  chat l'avrebbe detto come un microfono che non funziona, dopo ogni dito spostato.
+
+**Non c'è niente da cambiare nell'app nativa**: la dettatura è il riconoscimento della voce di WebKit dentro alla WebView, il
+pezzo nativo (`mobile/health-plugin`) non tocca l'audio, e l'app carica il sito vivo - la correzione arriva con il deploy, senza
+una build nuova. Chi apre e chiude la sessione audio (`AVAudioSession`) è WebKit: letto il suo sorgente, `stop` e `abort` chiudono
+la cattura allo stesso modo, quindi la differenza la faceva solo chi chiamava la chiusura e chi no.
+
+**Non verificato**: sul telefono. Il banco è Chromium con un riconoscimento finto; che sull'iPhone il segno arancione si spenga e
+Spotify riparta dal tasto delle cuffie dopo ognuna delle uscite va guardato da Luca dopo il deploy. Se il segno si spegne e la
+musica non riparte da sola, è iOS: un'app interrotta riprende da sola solo se lo decide lei, e il tasto delle cuffie la fa ripartire.
+
+Provato: `EveryWayOutLetsGoOfTheMicTest`, nuova, rossa in tutte e sei le prove sul codice di prima; nel browser col dito vero di
+Chromium (CDP), le pagine della barra con il vero `app.js`, il vero `app.css` e htmx, e un riconoscimento finto che tiene il conto
+del microfono acceso: sul codice di prima restava acceso in cinque uscite su nove (il pasto mandato, il messaggio mandato con la
+freccia del modulo, la chat e il pasto con la pagina nascosta, il dito tenuto dal profilo), dopo in nessuna; il pasto e il
+messaggio partono con il testo detto, tenuto e alzato sul microfono manda ancora, e il tocco dal profilo arriva alla chat che
+ascolta con la barra aperta.
