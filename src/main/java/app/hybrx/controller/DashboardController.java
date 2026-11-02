@@ -119,6 +119,8 @@ public class DashboardController {
 
     /** «Imposta il tuo piano», la carta grande in cima per chi non ha un piano (02/11). */
     private final app.hybrx.service.PlanNudge planNudge;
+    /** La riga sotto «In programma», dalle carte che la home mette sotto (02/11). */
+    private final app.hybrx.service.ComingUpLine comingUpLine;
 
     public DashboardController(
             DashboardService dashboard,
@@ -147,8 +149,10 @@ public class DashboardController {
             app.hybrx.service.SchedulePlanService schedulePlans,
             app.hybrx.service.WeekAvailabilityService weekAvailability,
             app.hybrx.service.AdaptedWeekService adaptedWeeks,
-            app.hybrx.service.PlanNudge planNudge) {
+            app.hybrx.service.PlanNudge planNudge,
+            app.hybrx.service.ComingUpLine comingUpLine) {
         this.planNudge = planNudge;
+        this.comingUpLine = comingUpLine;
         this.weekAvailability = weekAvailability;
         this.adaptedWeeks = adaptedWeeks;
         this.schedulePlans = schedulePlans;
@@ -283,10 +287,11 @@ public class DashboardController {
           ventuno i riquadri. Passarle anche qui vorrebbe dire la stessa giornata letta due volte e
           due posti in cui puo' diventare diversa.
         */
-        model.addAttribute("openDay", planned.next(user.id()).stream()
+        LocalDate openDay = planned.next(user.id()).stream()
                 .map(app.hybrx.dto.PlannedSessionView::plannedOn)
                 .findFirst()
-                .orElse(null));
+                .orElse(null);
+        model.addAttribute("openDay", openDay);
         /*
           La seduta di cui chiedere il perche', o null.
 
@@ -351,7 +356,8 @@ public class DashboardController {
         // Dalla stessa lista gia' letta, non da una seconda interrogazione - vedi il commento sopra.
         model.addAttribute("upcomingEvents", AthleteEventView.upcomingOf(ahead));
         // La gara della settimana ha la sua carta sopra «In programma», da sette giorni prima (Luca, 03/10).
-        model.addAttribute("raceCard", AthleteEventView.raceCardOf(ahead));
+        AthleteEventView raceCard = AthleteEventView.raceCardOf(ahead);
+        model.addAttribute("raceCard", raceCard);
         /*
           La striscia, e le due settimane che le stanno accanto.
 
@@ -415,6 +421,15 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList();
         model.addAttribute("weekPlans", weekPlans);
+        /*
+          LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): sopra il check-up, i risultati, la gara e le sedute del giorno, con
+          una riga che dice cosa c'e' sotto. Dagli stessi valori che le carte leggono - il check-up di oggi, le gare che
+          aspettano il risultato, la gara della carta, il giorno aperto e i suoi ventuno vicini - letti una volta sopra: la
+          testata c'e' solo quando sotto c'e' una carta (null), e la riga la scrive ComingUpLine.
+        */
+        model.addAttribute("comingUp", comingUpLine.of(app.hybrx.dto.ComingUp.of(athlete.now().today(),
+                dailyCheckIn == null, waiting, raceCard, openDay, weekPlans),
+                org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // Le colonnine di «Questa settimana» (02/11): una per seduta di questa settimana, dalle stesse sedute.
         java.time.LocalDate monday = athlete.now().today()
                 .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));

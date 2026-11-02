@@ -109,7 +109,8 @@ final class HomePages {
                 currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
                 mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class),
-                planNudge);
+                planNudge,
+                app.hybrx.view.TheHomeRendersWholeTest.comingUpLine());
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

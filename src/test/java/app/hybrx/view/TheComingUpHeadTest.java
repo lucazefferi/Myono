@@ -1,0 +1,156 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+
+/**
+ * La testata «In programma» e le carte sotto (Luca, 02/11, mock B): la carta con il calendario e la riga che il server
+ * scrive, sopra il check-up, i risultati, la gara e le sedute del giorno; le carte sotto rientrate di 16 per lato con il nome
+ * a 0,92 em; e nell'angolo di ognuna il triangolo del suo colore, dentro al bordo - nero la seduta, giallo la gara, arancione
+ * il risultato, azzurro il check-up, uguali in ogni tavolozza. Le misure e i colori si chiedono alla cascata.
+ */
+class TheComingUpHeadTest {
+
+    @AfterEach
+    void forgetTheLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
+
+    @Test
+    @DisplayName("la testata sta sopra le carte, con la riga scritta dal server da quello che le carte mostrano")
+    void theHeadSaysWhatIsBelow() throws Exception {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        HomePages home = new HomePages();
+        LocalDate today = BodyPages.NOW.today();
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null, null, null,
+                null, null, null, PlannedStatus.PLANNED, null, null);
+        when(home.planned.next(any())).thenReturn(List.of(run));
+        when(home.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(run));
+
+        String main = home.render(Map.of());
+        String head = TemplatePages.element(main, "class=\"card next-planned week-plan coming-up\"");
+        assertThat(head).as("la testata c'e', con il calendario").contains("data-photo=\"calendar\"")
+                .contains("In programma").contains("Settimana")
+                .contains("<p class=\"coming-up-line\">Oggi la corsa · il check-up da fare</p>");
+        int at = main.indexOf("coming-up\"");
+        assertThat(at).as("sopra il check-up e le sedute di oggi")
+                .isLessThan(main.indexOf("checkup-card")).isLessThan(main.indexOf("class=\"week-today\""))
+                .isGreaterThan(main.indexOf("home-start-workout"));
+    }
+
+    private static List<Cascade.El> card(String card) {
+        return Cascade.chain("html", "body", "main.app-shell", card);
+    }
+
+    private static List<Cascade.El> planned() {
+        return Cascade.chain("html", "body", "main.app-shell", "div.week-today", "div.week-plan-day",
+                "div.card.next-planned.week-plan");
+    }
+
+    private static String afterOf(List<Cascade.El> chain, String property) throws IOException {
+        Cascade.Winner winner = Cascade.app().winner(chain, property, Cascade.Context.PHONE, "::after");
+        return winner == null ? null : winner.value();
+    }
+
+    @Test
+    @DisplayName("il triangolo: dentro al bordo, 28 per 28, tagliato in diagonale, del colore di cosa e' la carta")
+    void theCornerIsTheKindsColour() throws IOException {
+        Map<String, List<Cascade.El>> cards = Map.of(
+                "var(--corner-checkup)", card("a.card.next-planned.week-plan.checkup-card"),
+                "var(--corner-result)", card("div.card.next-planned.week-plan.race-card.result-card"),
+                "var(--corner-race)", card("div.card.next-planned.week-plan.race-card"),
+                "var(--corner-plan)", planned());
+        for (var each : cards.entrySet()) {
+            List<Cascade.El> chain = each.getValue();
+            assertThat(afterOf(chain, "background")).as(each.getKey()).isEqualTo(each.getKey());
+            assertThat(afterOf(chain, "position")).isEqualTo("absolute");
+            assertThat(afterOf(chain, "top")).isEqualTo("1px");
+            assertThat(afterOf(chain, "right")).isEqualTo("1px");
+            assertThat(afterOf(chain, "width")).isEqualTo("28px");
+            assertThat(afterOf(chain, "height")).isEqualTo("28px");
+            assertThat(afterOf(chain, "clip-path")).isEqualTo("polygon(0 0, 100% 0, 100% 100%)");
+            assertThat(afterOf(chain, "border-top-right-radius")).isEqualTo("calc(var(--r) - 2px)");
+            assertThat(afterOf(chain, "pointer-events")).isEqualTo("none");
+        }
+        assertThat(afterOf(Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
+                "section.next-workout", "div.week-plans", "div.week-plan-day", "div.card.next-planned.week-plan"), "content"))
+                .as("sotto la settimana le carte del giorno non hanno il triangolo").isNull();
+    }
+
+    @Test
+    @DisplayName("i quattro colori sono gettoni scritti una volta, in :root, e nessuna tavolozza li cambia")
+    void theColoursAreFixed() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        Map<String, String> wanted = Map.of("--corner-plan", "#000", "--corner-race", "#f5c518",
+                "--corner-result", "#ff7a1a", "--corner-checkup", "#4fc3f7");
+        String root = css.substring(css.indexOf(":root {"), css.indexOf('}', css.indexOf(":root {")));
+        for (var token : wanted.entrySet()) {
+            Matcher declared = Pattern.compile("(?<![\\w-])" + token.getKey() + "\\s*:").matcher(css);
+            int count = 0;
+            while (declared.find()) {
+                count++;
+            }
+            assertThat(count).as(token.getKey() + " dichiarato una volta sola").isEqualTo(1);
+            assertThat(root).contains(token.getKey() + ": " + token.getValue() + ";");
+        }
+    }
+
+    @Test
+    @DisplayName("le carte sotto la testata: 16 per lato, il nome a 0,92 em; la testata col titolo a 24")
+    void theCardsBelowAreALittleSmaller() throws IOException {
+        Cascade css = Cascade.app();
+        for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
+                card("div.card.next-planned.week-plan.race-card"),
+                Cascade.chain("html", "body", "main.app-shell", "div.week-today"))) {
+            assertThat(css.winner(chain, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("16px");
+            assertThat(css.winner(chain, "margin-right", Cascade.Context.PHONE).value()).isEqualTo("16px");
+        }
+        for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
+                card("div.card.next-planned.week-plan.race-card"), planned())) {
+            List<Cascade.El> title = new java.util.ArrayList<>(chain);
+            title.add(Cascade.El.of("div.card-head"));
+            title.add(Cascade.El.of("h3.next-planned-title"));
+            assertThat(css.winner(title, "font-size", Cascade.Context.PHONE).value()).isEqualTo(".92em");
+        }
+        List<Cascade.El> head = Cascade.chain("html", "body", "main.app-shell", "div.card.next-planned.week-plan.coming-up",
+                "div.card-head", "h2.next-planned-title");
+        assertThat(css.winner(head, "font-size", Cascade.Context.PHONE).value()).isEqualTo("24px");
+        assertThat(css.winner(Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
+                "section.next-workout", "div.week-plans", "div.week-plan-day", "div.card.next-planned.week-plan",
+                "div.card-head", "h3.next-planned-title"), "font-size", Cascade.Context.PHONE).value())
+                .as("sotto la settimana il nome resta quello di sempre").isEqualTo("21px");
+    }
+
+    @Test
+    @DisplayName("le due foto nuove hanno un nome nuovo, e il file c'e'")
+    void theNewPhotos() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        for (String photo : List.of("programma-calendario-scrivania.webp", "piano-allenatore-cappello.webp")) {
+            assertThat(css).contains("url('/img/home/" + photo + "')");
+            assertThat(Path.of("src/main/resources/static/img/home", photo)).exists();
+        }
+    }
+}

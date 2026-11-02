@@ -106,7 +106,8 @@ class TheHomeBannersAreLitTest {
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
                 mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs, painFollowUp,
                 mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class),
-                mock(app.hybrx.service.PlanNudge.class));
+                mock(app.hybrx.service.PlanNudge.class),
+                app.hybrx.view.TheHomeRendersWholeTest.comingUpLine());
     }
 
     @Test

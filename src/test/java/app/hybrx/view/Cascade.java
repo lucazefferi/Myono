@@ -216,6 +216,14 @@ final class Cascade {
                         && SIDES.contains(property.substring(box.length() + 1))) {
                     found = side(value, SIDES.indexOf(property.substring(box.length() + 1)));
                 }
+                // Le corte logiche (02/11, le carte sotto «In programma»): `margin-inline` da' sinistra e destra,
+                // `padding-block` sopra e sotto - una o due misure, l'inizio e la fine (in una lingua da sinistra a destra).
+                String side = property.startsWith(box + "-") ? property.substring(box.length() + 1) : "";
+                boolean inline = name.equals(box + "-inline") && (side.equals("left") || side.equals("right"));
+                boolean block = name.equals(box + "-block") && (side.equals("top") || side.equals("bottom"));
+                if (inline || block) {
+                    found = side(value, side.equals("left") || side.equals("top") ? 0 : 1);
+                }
             }
             if (name.equals("flex") && property.equals("flex-basis")) {
                 found = basis(value);

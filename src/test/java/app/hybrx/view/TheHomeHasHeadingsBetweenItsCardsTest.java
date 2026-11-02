@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
  * card qua con testo bianco come in esempio "in programma" "alimentazione" "piano di allenamento"»</i>); il 02/11 sono entrati
  * uno per volta: «Alimentazione» e' la carta con la padella, «Attività recenti» e «Piano di allenamento» sono il titolo dentro
  * la carta, bianchi, e «In programma» non c'e' piu' (ogni carta lo dice nel suo occhiello). Gli stacchi restano quelli che
- * davano i titoli: --stacco-sezione.
+ * davano i titoli: --stacco-sezione. La sera stessa «In programma» torna, ma come carta: la testata con il calendario e la
+ * riga di cosa c'e' sotto (mock B, {@link TheComingUpHeadTest}), e il suo titolo sta dentro di lei.
  */
 class TheHomeHasHeadingsBetweenItsCardsTest {
 
@@ -21,8 +22,11 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     void noHeadingOutsideTheCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
-        // Luca, 02/11: «titolo in programma cancellalo», e «Piani di allenamento portalo dentro la card».
-        assertThat(main).doesNotContain("class=\"home-heading\"").doesNotContain(">In programma</h2>");
+        // Luca, 02/11: «titolo in programma cancellalo», e «Piani di allenamento portalo dentro la card». Torna come carta
+        // (mock B): il titolo c'e' una volta, ed e' quello della testata.
+        assertThat(main).doesNotContain("class=\"home-heading\"").containsOnlyOnce(">In programma</h2>");
+        assertThat(TemplatePages.element(main, "class=\"card next-planned week-plan coming-up\""))
+                .contains(">In programma</h2>");
 
         int start = main.indexOf("class=\"home-start-workout\"");
         int plan = main.indexOf("id=\"sezione-programma\"");
@@ -95,6 +99,6 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         String foglio = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
         assertThat(foglio).contains("#sezione-allenamenti { margin-top: var(--stacco-sezione); }")
                 // Dal 02/11 il piano sta a sedici dalle carte in programma, come loro fra di loro: un gruppo solo.
-                .contains("#sezione-programma { margin-top: 16px; }");
+                .contains("#sezione-programma { margin-top: 16px; isolation: isolate; }");
     }
 }
