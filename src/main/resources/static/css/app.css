@@ -17228,8 +17228,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .checkup-card .next-planned-title,
 .race-card .next-planned-title,
 .week-today .next-planned-title { font-size: .92em; }
-/* IL TRIANGOLO NELL'ANGOLO, del colore di cosa e' la carta (i gettoni --corner-*): «il triangolo pieno non copre il bordo
-   esterno dell'angolo anteriore destro, cioe' deve rimanere un sottilissimo [filo]» - un punto dentro al bordo, con il raggio
+/* IL TRIANGOLO NELL'ANGOLO (in basso a sinistra dal 02/11 sera, prima in alto a destra), del colore di cosa e' la carta (i
+   gettoni --corner-*): «il triangolo pieno non copre il bordo esterno dell'angolo, cioe' deve rimanere un sottilissimo [filo]» - un punto dentro al bordo, con il raggio
    della carta meno due, cosi' il bordo e l'angolo tondo restano interi tutto intorno. Il `::after` e' libero: il `::before`
    di queste carte e' la foto. Sopra alla foto e al testo, e non prende il dito. */
 .checkup-card::after,
@@ -17237,18 +17237,19 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-today .week-plan::after {
   content: "";
   position: absolute;
-  top: 1px;
-  right: 1px;
+  /* In basso a sinistra (Luca, 02/11 sera: «i triangoli portali in basso a sinistra [...] anziché in alto a destra»). */
+  bottom: 1px;
+  left: 1px;
   z-index: 1;
   width: 28px;
   height: 28px;
-  border-top-right-radius: calc(var(--r) - 2px);
+  border-bottom-left-radius: calc(var(--r) - 2px);
   background-color: var(--corner-plan);
   /* L'ombra della carta sul triangolo (Luca, 02/11: «come se la card fosse stata tagliata una fetta e si intravedesse il
      colore sotto. Quindi la card proietta un'ombra lieve sul triangolo», mock A): scura sul taglio, sfuma verso l'angolo.
      Il colore per tipo si scrive con background-color, o la scorciatoia `background` cancellerebbe l'ombra. */
-  background-image: linear-gradient(to top right, transparent 50%, rgb(0 0 0 / .55) 50%, rgb(0 0 0 / 0) 72%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background-image: linear-gradient(to bottom left, transparent 50%, rgb(0 0 0 / .55) 50%, rgb(0 0 0 / 0) 72%);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
   pointer-events: none;
 }
 .checkup-card::after { background-color: var(--corner-checkup); }

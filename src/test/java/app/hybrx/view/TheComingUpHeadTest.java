@@ -75,7 +75,7 @@ class TheComingUpHeadTest {
     }
 
     @Test
-    @DisplayName("il triangolo: dentro al bordo, 28 per 28, tagliato in diagonale, del colore di cosa e' la carta")
+    @DisplayName("il triangolo: in basso a sinistra, dentro al bordo, 28 per 28, tagliato in diagonale, del colore di cosa e' la carta")
     void theCornerIsTheKindsColour() throws IOException {
         Map<String, List<Cascade.El>> cards = Map.of(
                 "var(--corner-checkup)", card("a.card.next-planned.week-plan.checkup-card"),
@@ -88,14 +88,14 @@ class TheComingUpHeadTest {
             // L'ombra della carta sul triangolo, come una fetta tagliata (Luca, 02/11, mock A «lieve»): sopra al colore, e non la
             // cancella una regola di colore scritta con la scorciatoia `background`.
             assertThat(afterOf(chain, "background-image")).as(each.getKey())
-                    .isEqualTo("linear-gradient(to top right, transparent 50%, rgb(0 0 0 / .55) 50%, rgb(0 0 0 / 0) 72%)");
+                    .isEqualTo("linear-gradient(to bottom left, transparent 50%, rgb(0 0 0 / .55) 50%, rgb(0 0 0 / 0) 72%)");
             assertThat(afterOf(chain, "position")).isEqualTo("absolute");
-            assertThat(afterOf(chain, "top")).isEqualTo("1px");
-            assertThat(afterOf(chain, "right")).isEqualTo("1px");
+            assertThat(afterOf(chain, "bottom")).isEqualTo("1px");
+            assertThat(afterOf(chain, "left")).isEqualTo("1px");
             assertThat(afterOf(chain, "width")).isEqualTo("28px");
             assertThat(afterOf(chain, "height")).isEqualTo("28px");
-            assertThat(afterOf(chain, "clip-path")).isEqualTo("polygon(0 0, 100% 0, 100% 100%)");
-            assertThat(afterOf(chain, "border-top-right-radius")).isEqualTo("calc(var(--r) - 2px)");
+            assertThat(afterOf(chain, "clip-path")).isEqualTo("polygon(0 0, 0 100%, 100% 100%)");
+            assertThat(afterOf(chain, "border-bottom-left-radius")).isEqualTo("calc(var(--r) - 2px)");
             assertThat(afterOf(chain, "pointer-events")).isEqualTo("none");
         }
         assertThat(afterOf(Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
