@@ -437,15 +437,15 @@ class WeekRearrangerTest {
     }
 
     @Test
-    @DisplayName("la vigilia di una gara niente della sua disciplina: si sposta o salta, salvo che l'atleta la voglia lì")
+    @DisplayName("la vigilia di una gara niente di duro della sua disciplina: si sposta o salta, salvo che l'atleta la voglia lì")
     void notTheEveOfARace() {
         // Davide, 30/10: «Vigilia di gara sempre non consigliare allenamento della stessa disciplina, se è presente
         // consigliare di spostarlo o diminuire intensità o annullarlo».
-        Session runSat = open(SportType.RUNNING, SessionKind.EASY_RUN, SAT, "6");
+        Session runSat = open(SportType.RUNNING, SessionKind.QUALITY, SAT, "6");
         Ask raceOnSunday = new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(SUN, SportType.RUNNING));
 
         Plan plan = WeekRearranger.rearrange(List.of(runSat), List.of(), Habits.none(), raceOnSunday);
-        assertThat(plan.changes()).as("la corsa lascia il sabato").anyMatch(c -> c.session().equals(runSat)
+        assertThat(plan.changes()).as("le ripetute lasciano il sabato").anyMatch(c -> c.session().equals(runSat)
                 && (c.op() == Op.DROP || (c.op() == Op.MOVE && !SAT.equals(c.to()))));
         assertThat(WeekRearranger.rearrange(List.of(gym(SAT, true)), List.of(), Habits.none(), raceOnSunday).changes())
                 .as("la palestra non è la disciplina della gara, e la vigilia resta").isEmpty();
@@ -457,8 +457,39 @@ class WeekRearrangerTest {
         Session runThu = open(SportType.RUNNING, SessionKind.EASY_RUN, THU, "6");
         Plan moved = WeekRearranger.rearrange(List.of(runThu), List.of(), Habits.none(),
                 new Ask(MON, SUN, Set.of(THU, FRI), Map.of(), Map.of(), Map.of(SUN, SportType.RUNNING)));
-        assertThat(moved.changes()).as("una corsa spostata non arriva sulla vigilia")
+        assertThat(moved.changes()).as("una corsa spostata non arriva sulla vigilia, nemmeno facile")
                 .noneMatch(c -> c.op() == Op.MOVE && SAT.equals(c.to()));
+    }
+
+    @Test
+    @DisplayName("la corsa facile della vigilia resta e diventa una sgambata: al più 4 km, e al più 20 minuti dove si sa")
+    void theEveKeepsAShakeout() {
+        // Davide, 30/10: «diminuire intensità». I numeri li propone Claude (02/11, Luca: «Proponi valori, Davide rivede»).
+        Ask raceOnSunday = new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(SUN, SportType.RUNNING));
+        Session easy = open(SportType.RUNNING, SessionKind.EASY_RUN, SAT, "8");
+
+        Plan plan = WeekRearranger.rearrange(List.of(easy), List.of(), Habits.none(), raceOnSunday);
+        assertThat(plan.changes()).singleElement().satisfies(c -> {
+            assertThat(c.op()).isEqualTo(Op.SHORTEN);
+            assertThat(c.km()).isEqualByComparingTo("4");
+        });
+        assertThat(plan.eveShakeouts()).containsExactly(easy.id());
+
+        Session timed = new Session(UUID.randomUUID(), SportType.RUNNING, SessionKind.EASY_RUN, SAT, new BigDecimal("6"),
+                true, null, 36, null);
+        assertThat(WeekRearranger.rearrange(List.of(timed), List.of(), Habits.none(), raceOnSunday).changes())
+                .as("6 km in 36 minuti: in 20 minuti sono 3").singleElement()
+                .satisfies(c -> assertThat(c.km()).isEqualByComparingTo("3"));
+
+        Session already = open(SportType.RUNNING, SessionKind.EASY_RUN, SAT, "3");
+        assertThat(WeekRearranger.rearrange(List.of(already), List.of(), Habits.none(), raceOnSunday).changes())
+                .as("già corta: resta com'è").isEmpty();
+        assertThat(WeekRearranger.rearrange(List.of(easy), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), Map.of(easy.id(), SAT), Map.of(), Map.of(SUN, SportType.RUNNING))).changes())
+                .as("«la corsa sabato la voglio»: com'è").isEmpty();
+        assertThat(WeekRearranger.rearrange(List.of(easy), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(SUN, SportType.SWIMMING))).changes())
+                .as("la vigilia di una gara di nuoto la corsa non cambia").isEmpty();
     }
 
     private static Session gym(LocalDate day, Boolean heavyLegs) {

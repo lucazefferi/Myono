@@ -123,6 +123,13 @@ public final class WeekRearranger {
      */
     static final double TIRED_ZONE = 2.5;
 
+    /** La sgambata della vigilia di una gara di corsa: al più questi km (02/11, valori da far rivedere a Davide). */
+    static final BigDecimal EVE_SHAKEOUT_KM = BigDecimal.valueOf(4);
+    /** E al più questi minuti, al passo della seduta, dove la sua durata si sa. */
+    static final int EVE_SHAKEOUT_MINUTES = 20;
+    /** E mai sotto questi km: una sgambata più corta non è una corsa. */
+    static final BigDecimal EVE_SHAKEOUT_LEAST_KM = BigDecimal.valueOf(2);
+
     /** Gli sport che caricano il busto anche senza una scheda: il nuoto e le gare a stazioni. */
     private static final Set<SportType> UPPER_SPORTS = EnumSet.of(SportType.SWIMMING, SportType.HYROX, SportType.OCR,
             SportType.CROSSFIT);
@@ -473,8 +480,15 @@ public final class WeekRearranger {
      * @param found false quando nessuna disposizione rispetta le regole che non si violano - per
      *     esempio la seduta chiesta in un giorno dove c'è già la palestra, per chi le tiene separate.
      *     Si dice, invece di proporre una settimana che l'atleta ha già detto di non volere.
+     * @param eveShakeouts le corse facili accorciate a sgambata perché sono la vigilia di una gara (02/11): l'anteprima dice
+     *     perché, e quei km non si riprendono sugli altri lenti della settimana della gara
      */
-    public record Plan(List<Change> changes, Set<Compromise> compromises, boolean found) {
+    public record Plan(List<Change> changes, Set<Compromise> compromises, boolean found, Set<UUID> eveShakeouts) {
+
+        /** Senza sgambate della vigilia. */
+        public Plan(List<Change> changes, Set<Compromise> compromises, boolean found) {
+            this(changes, compromises, found, Set.of());
+        }
 
         public boolean changesNothing() {
             return changes.isEmpty();
@@ -755,12 +769,26 @@ public final class WeekRearranger {
         /**
          * Una seduta dello sport della gara il giorno prima, se non l'ha chiesta lì l'atleta (30/10). Davide: «Vigilia di gara
          * sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o diminuire
-         * intensità o annullarlo». Qui si sposta o salta, anche quella che il programma aveva messo lì; accorciarla al posto di
-         * toglierla non c'è ancora (DA-FARE §49).
+         * intensità o annullarlo». Qui si sposta o salta, anche quella che il programma aveva messo lì; tranne una corsa facile
+         * già nel suo giorno, che resta e diventa una sgambata (02/11, {@link #shakeoutsOnTheEve}).
          */
         private boolean onTheEve(Session session, LocalDate day) {
+            // Una corsa facile che è già lì resta, e diventa una sgambata (shakeoutsOnTheEve, 02/11): «diminuire intensità».
+            // Non ci arriva da un altro giorno: lì il programma non l'aveva messa.
+            if (isAnEasyRun(session) && day.equals(session.day())) {
+                return false;
+            }
+            return isEve(session, day);
+        }
+
+        /** Il giorno prima di una gara della stessa disciplina, e non l'ha chiesto l'atleta. */
+        private boolean isEve(Session session, LocalDate day) {
             return !isPinned(session, day) && races.stream()
                     .anyMatch(race -> race.day().minusDays(1).equals(day) && sameDiscipline(race, session));
+        }
+
+        private static boolean isAnEasyRun(Session session) {
+            return session.weight() == Weight.EASY && session.isRun() && session.km() != null;
         }
 
         /**
@@ -957,7 +985,44 @@ public final class WeekRearranger {
                 }
             }
             shortenTheEasyRunsBeforeAHardDay(changes);
-            return new Plan(List.copyOf(changes), compromises(), true);
+            Set<UUID> shakeouts = shakeoutsOnTheEve(changes);
+            return new Plan(List.copyOf(changes), compromises(), true, Set.copyOf(shakeouts));
+        }
+
+        /**
+         * La corsa facile della vigilia di una gara di corsa diventa una sgambata (02/11). Davide, 30/10: «Vigilia di gara
+         * sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o diminuire
+         * intensità o annullarlo». Le sedute dure si spostano o saltano ({@link #onTheEve}); una facile che il programma
+         * aveva messo lì resta, più corta: al più {@link #EVE_SHAKEOUT_KM} km, e al più {@link #EVE_SHAKEOUT_MINUTES}
+         * minuti al suo passo dove la durata si sa, mai sotto {@link #EVE_SHAKEOUT_LEAST_KM}. I numeri li ha proposti
+         * Claude e li rivede Davide (DA-FARE §49). Un accorciamento più forte già deciso resta.
+         */
+        private Set<UUID> shakeoutsOnTheEve(List<Change> changes) {
+            Set<UUID> shakeouts = new java.util.HashSet<>();
+            for (int i = 0; i < best.length; i++) {
+                Session session = movable.get(i);
+                Choice choice = best[i];
+                if (choice.drop() || choice.replaces() != null || choice.day() == null || !isAnEasyRun(session)
+                        || !isEve(session, choice.day())) {
+                    continue;
+                }
+                BigDecimal target = EVE_SHAKEOUT_KM;
+                if (session.minutes() != null && session.minutes() > 0) {
+                    target = target.min(session.km().multiply(BigDecimal.valueOf(EVE_SHAKEOUT_MINUTES))
+                            .divide(BigDecimal.valueOf(session.minutes()), 0, RoundingMode.DOWN));
+                }
+                target = target.max(EVE_SHAKEOUT_LEAST_KM);
+                BigDecimal already = changes.stream()
+                        .filter(c -> c.op() == Op.SHORTEN && c.session().id().equals(session.id()))
+                        .map(Change::km).findFirst().orElse(session.km());
+                if (target.compareTo(already) >= 0) {
+                    continue;
+                }
+                changes.removeIf(c -> c.op() == Op.SHORTEN && c.session().id().equals(session.id()));
+                changes.add(new Change(Op.SHORTEN, session, null, target));
+                shakeouts.add(session.id());
+            }
+            return shakeouts;
         }
 
         /**

@@ -432,6 +432,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (12) — «Nuovo piano» non chiede più i giorni in cui non ti alleni: li dicono gli orari (F2b, primo rilascio)
 - 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
 - 2026-11-02 (2) — Un lento accorciato dura meno, e l'annulla gli rimette i minuti; il segno «spostata» era già a posto
+- 2026-11-02 (3) — La corsa facile della vigilia di una gara resta e diventa una sgambata (valori da far rivedere a Davide)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39942,3 +39943,29 @@ giorno): la voce in DA-FARE era rimasta indietro. Si chiude.
 
 Provato: `TheWeekIsRearrangedAsAWholeTest.aShortenedRunTakesLessTime` (10 km e 50 minuti, accorciato a 7: 35 minuti; l'annulla
 rimette 10 e 50; rossa senza la correzione).
+
+## 2026-11-02 (3) — La corsa facile della vigilia di una gara resta e diventa una sgambata (valori da far rivedere a Davide)
+
+Davide, 30/10: *«Vigilia di gara sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di
+spostarlo o diminuire intensità o annullarlo»*. Dal 30/10 il riorganizzatore faceva le prime due cose e non la terza: una corsa
+facile del sabato, con la gara di corsa la domenica, si spostava o saltava. Luca, 02/11, alla domanda su come procedere:
+*«Proponi valori, Davide rivede»*.
+
+**Ora** (`WeekRearranger.shakeoutsOnTheEve`) una corsa facile che il programma aveva messo la vigilia di una gara di corsa
+**resta e si accorcia a una sgambata**: al più **4 km** (`EVE_SHAKEOUT_KM`), e al più **20 minuti** al suo passo dove la durata
+si sa (`EVE_SHAKEOUT_MINUTES`: 6 km in 36 minuti diventano 3 km), mai sotto **2 km** (`EVE_SHAKEOUT_LEAST_KM`); una già corta
+resta com'è. I minuti scendono con i km (2026-11-02 (2)). Le sedute dure della disciplina della gara si spostano o saltano come
+prima, e una corsa facile non **arriva** sulla vigilia da un altro giorno: resta solo quella che c'era. Una seduta che l'atleta
+ha chiesto in quel giorno resta com'è. Il piano dice quali accorciamenti sono sgambate (`Plan.eveShakeouts`): l'anteprima scrive
+«Domani c'è la gara: una sgambata» (`adapted.why.eve`), e quei km non si contano fra quelli da riprendere sugli altri lenti, che
+la settimana della gara non vuole. «Organizza» lo dice fra le regole che valgono sempre.
+
+**Da far rivedere a Davide**: i tre numeri, e se la sgambata vale anche per altre discipline (oggi solo la corsa). Sono
+costanti con il perché accanto, in un posto solo.
+
+**Non fatto**: il controllo del mattino della vigilia non accorcia da sé; lo fa il riorganizzatore («Riorganizza», gli orari, la
+chat, «Sistema la settimana»).
+
+Provato: `WeekRearrangerTest.theEveKeepsAShakeout` (8 km → 4; 6 km in 36 minuti → 3; 3 km resta; chiesta lì resta; la vigilia di
+una gara di nuoto non tocca la corsa; rossa senza la sgambata), `notTheEveOfARace` (le ripetute lasciano il sabato, una corsa
+non arriva sulla vigilia).

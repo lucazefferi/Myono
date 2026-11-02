@@ -2090,6 +2090,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.333] (2026-11-02)** **La corsa facile della vigilia di una gara di corsa resta, come sgambata**: al più 4 km e al più
+> 20 minuti al suo passo, mai sotto 2 km; l'anteprima dice «Domani c'è la gara: una sgambata». Le sedute dure si spostano o
+> saltano come prima (valori da far rivedere a Davide; `docs/DECISIONI.md`, 2026-11-02 (3)). **E un lento accorciato dura
+> meno**: i minuti scendono con i km, e l'annulla li rimette (2026-11-02 (2)).
 > **[v4.332] (2026-11-01)** **«Nuovo piano» non chiede più i giorni in cui non ti alleni**: li dice la settimana di «Stile di
 > vita e orari», scritta settimana per settimana, e le sedute del piano partono dai suoi giorni liberi (sotto la domanda dei
 > giorni a settimana lo dice la frase d'aiuto). I piani nati prima tengono i loro giorni «no» ([v4.321]); la colonna se ne va
@@ -2466,7 +2470,7 @@ informativo senza vendor lock-in.
 > il foglio «Come organizzi» del calendario, che ora porta qui) e **«Due attività uguali di fila: Si può / Mai»**: il default è
 > «Si può» (Davide: «una settimana può reggerne 7»), e solo con «Mai» la riorganizzazione separa due corse o due palestre di
 > fila. Sotto, le regole che valgono per tutti: **la vigilia di una gara niente della sua disciplina** (si sposta o salta, salvo
-> che l'atleta la voglia lì), **il giorno dopo una gara niente che pesi sulle gambe** - corsa, trail, bici, nuoto, Hyrox, OCR,
+> che l'atleta la voglia lì; *dal [v4.333] una corsa facile resta, accorciata a una sgambata*), **il giorno dopo una gara niente che pesi sulle gambe** - corsa, trail, bici, nuoto, Hyrox, OCR,
 > CrossFit e la palestra con esercizi di gambe -, mai due giorni duri di fila. E il coach in chat, prima di giudicare o
 > consigliare una seduta, legge i giorni prima e quelli dopo nel dettaglio e dice il collegamento che trova.
 > `docs/DECISIONI.md`, 2026-10-30 (13).

@@ -306,7 +306,8 @@ public class AdaptedWeekService {
                 case MOVE -> after.computeIfPresent(was.id(), (id, s) -> with(s, change.to(), s.km(), s.minutes()));
                 case SHORTEN -> {
                     after.computeIfPresent(was.id(), (id, s) -> with(s, s.day(), change.km(), s.minutes()));
-                    if (run && change.km() != null) {
+                    // La sgambata della vigilia (02/11) non è un km perso: la settimana della gara non lo riprende altrove.
+                    if (run && change.km() != null && !week.plan().eveShakeouts().contains(was.id())) {
                         lost = lost.add(was.km().subtract(change.km()));
                     }
                 }
@@ -613,7 +614,8 @@ public class AdaptedWeekService {
         String why = switch (op) {
             case MOVE -> word("adapted.why.moved", locale, dayName(session.day(), locale), dayName(change.to(), locale))
                     + " " + leaving(session, week, request, locale) + arriving(change.to(), week.days(), locale);
-            case SHORTEN -> word("adapted.why.shorter", locale);
+            case SHORTEN -> word(week.plan().eveShakeouts().contains(session.id()) ? "adapted.why.eve"
+                    : "adapted.why.shorter", locale);
             case EXTEND -> word("adapted.why.longer", locale);
             case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week.days())
                     ? "adapted.why.drop.time" : "adapted.why.drop", locale,

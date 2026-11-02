@@ -3330,9 +3330,9 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 - ~~**Le regole di Davide nel motore.**~~ *Fatte*: la vigilia di una gara niente della sua disciplina; il giorno dopo niente che
   pesi sulle gambe (corsa, trail, bici, nuoto, Hyrox, OCR, CrossFit, palestra con le gambe). E il coach in chat legge i giorni
   prima e dopo, nel dettaglio, e dice il collegamento.
-- **La vigilia: diminuire l'intensità, in lista.** Davide: *«consigliare di spostarlo o diminuire intensità o annullarlo»*. Oggi
-  si sposta o salta; accorciarla o farla più leggera va deciso con Davide (quanto, per quali sedute). *Se non si fa:* una corsa
-  facile della vigilia si perde invece di diventare una sgambata.
+- ~~**La vigilia: diminuire l'intensità.**~~ *Fatta il 02/11* (`docs/DECISIONI.md` 2026-11-02 (3)): la corsa facile della
+  vigilia resta e diventa una sgambata. **Da far rivedere a Davide**: al più 4 km, al più 20 minuti al suo passo, mai sotto 2
+  km (`WeekRearranger.EVE_SHAKEOUT_*`), e se vale anche per altre discipline.
 - ~~**M3 ha la sua risposta, e resta da fare.**~~ *Fatta il 01/11*. Davide: *«testa stanca per tutto il giorno dopo salvo diverse comunicazioni da
   utente o da check-up»*. La zona stanca vale tutto il giorno dopo, salvo che l'atleta o il check-up dicano altro.
 
