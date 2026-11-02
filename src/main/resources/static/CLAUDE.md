@@ -335,6 +335,13 @@ dichiarata un numero con le migliaia resta fermo: lo script non indovina la ling
 del pezzo nativo, nel browser il Wake Lock. La usano la corsa dal vivo (`run.js`) e il microfono mentre ascolta; una pagina
 nuova che non deve spegnersi la chiama, e la lascia quando ha finito (`TheMicTakesYouToTheChatTest`).
 
+**Una dettatura si chiude da ogni uscita, non solo dal suo microfono** (02/11): finché il riconoscimento è aperto il telefono
+tiene il microfono, e su iPhone la musica delle altre app resta ferma - *«il microfono rimane attivato [...] non posso riattivarla
+dal tasto rapido delle cuffiette»*. Ogni modulo che detta ha una chiusura sola con `abort` (`smetti` per la chat, `chiudi` per la
+casella del pasto), e la chiamano il modulo della sua casella mandato (`submit` in cattura, prima di htmx), la pagina nascosta e
+la pagina che cambia. Un campo nuovo che si detta passa da lì; e una pagina che arriva ricaricando non comincia ad ascoltare per
+un dito che è rimasto nella pagina di prima (`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30)).
+
 **Quello che si apre si fa vedere fino in fondo, e lo fa un modulo solo di `app.js`** (19/10, DECISIONI 2026-10-19 (2)): un
 `<details>` aperto o un elemento che perde `hidden` dopo un tocco, solo se il fondo esce da sotto, nella pagina o nel corpo di
 un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e non va inseguito con uno `scrollIntoView` suo.
