@@ -108,6 +108,12 @@ public class WeekRequestController {
             redirect.addFlashAttribute("replanError", "replan.error.long");
             return back(settimana);
         }
+        if (words.isEmpty()) {
+            // Senza parole la settimana è quella degli orari (Luca, 02/11: «Il campo di selezione dei giorni e delle ore
+            // disponibili deve sempre essere prioritario»): niente da leggere, e niente chiamata al modello.
+            redirect.addFlashAttribute("replanRequest", NOTHING_ASKED);
+            return back(settimana);
+        }
         readInto(userId, now, mondayFor(now.today(), settimana), words, redirect);
         return back(settimana);
     }
@@ -210,16 +216,14 @@ public class WeekRequestController {
             redirect.addFlashAttribute("replanText", words);
             return fromTheSetup ? toTheSetup(settimana) : back(settimana);
         }
-        if ("lascia".equals(risposta) && request.asksAnything()) {
+        if ("lascia".equals(risposta)) {
             // Niente si scrive: l'anteprima di prima le spostava, e quella nuova si guarda prima di applicarla.
             redirect.addFlashAttribute("replanRequest", request);
             redirect.addFlashAttribute("replanText", words);
             return fromTheSetup ? toTheSetup(settimana) : back(settimana);
         }
-        // Da «Sistema la settimana» anche senza parole: la settimana degli orari ha i suoi passi.
-        String problem = request.asksAnything() || fromTheSetup
-                ? adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale)
-                : "replan.error.changed";
+        // Anche senza parole: la settimana degli orari ha i suoi passi (02/11), e l'impronta vista li ricontrolla.
+        String problem = adaptedWeeks.applyRequest(userId, monday, request, visto == null ? "" : visto, soluzione, locale);
         if (problem != null) {
             boolean asks = AdaptedWeekService.HAND_MOVED.equals(problem);
             redirect.addFlashAttribute(asks ? "replanAskHand" : "replanError", asks ? Boolean.TRUE : problem);

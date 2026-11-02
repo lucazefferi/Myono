@@ -113,12 +113,13 @@ class TheWeekRequestComesBackToTheSheetTest {
         assertThat(flashOf(refused)).containsEntry("replanError", "replan.error.changed")
                 .containsEntry("replanText", "sabato").containsKey("replanRequest");
 
+        // Niente chiesto a parole: si applica la settimana degli orari (Luca, 02/11: le disponibilità prima di tutto), e
+        // l'impronta vista la ricontrolla.
         RedirectAttributesModelMap nothing = new RedirectAttributesModelMap();
-        controller.apply(null, null, null, "abc", null, null, null, null, null, null, null, null, Locale.ITALIAN, nothing);
-        assertThat(flashOf(nothing)).as("niente chiesto, niente da applicare")
-                .containsEntry("replanError", "replan.error.changed");
-        verify(adaptedWeeks, never()).applyRequest(any(), any(), eq(new WeekRequest(Set.of(), Map.of(), Map.of())),
-                anyString(), any(), any());
+        assertThat(controller.apply(null, null, null, "abc", null, null, null, null, null, null, null, null, Locale.ITALIAN,
+                nothing)).isEqualTo("redirect:/planned");
+        verify(adaptedWeeks).applyRequest(any(), any(), org.mockito.ArgumentMatchers.argThat(r -> !r.asksAnything()),
+                eq("abc"), any(), any());
     }
 
     @Test

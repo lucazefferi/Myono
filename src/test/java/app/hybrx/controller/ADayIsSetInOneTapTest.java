@@ -54,9 +54,19 @@ class ADayIsSetInOneTapTest {
     }
 
     @Test
+    @DisplayName("dal foglio «Riorganizza» si torna al foglio, sullo stesso giorno e con l'anteprima ricalcolata")
+    void fromTheReplanSheetBackToIt() {
+        // Luca, 02/11: i giorni e le ore stanno anche nel foglio «Riorganizza la settimana», e ogni tocco torna lì.
+        String next = controller.saveDay(MONDAY, "TUESDAY", "120", null, null, "si", "1", "ripianifica",
+                new RedirectAttributesModelMap());
+        assertThat(next).startsWith("redirect:/planned?ripianifica").contains("giorno=TUESDAY")
+                .endsWith("#ripianifica-giorni");
+    }
+
+    @Test
     @DisplayName("le ore toccate si salvano, con «Indifferente» finché non c'è un momento, e si torna sul giorno")
     void theHoursAreSaved() {
-        String next = controller.saveDay(MONDAY, "TUESDAY", "120", null, null, "si", "1", new RedirectAttributesModelMap());
+        String next = controller.saveDay(MONDAY, "TUESDAY", "120", null, null, "si", "1", null, new RedirectAttributesModelMap());
 
         assertThat(next).isEqualTo("redirect:/orari?settimana=2026-11-02&giorno=TUESDAY#orari-giorni");
         assertThat(saved().minutes()).isEqualTo(120);
@@ -66,7 +76,7 @@ class ADayIsSetInOneTapTest {
     @Test
     @DisplayName("la spunta tolta fa del giorno un riposo, anche con le ore rimaste nel modulo")
     void untickedIsARest() {
-        controller.saveDay(MONDAY, "TUESDAY", "120", List.of("EVENING"), null, null, "1", new RedirectAttributesModelMap());
+        controller.saveDay(MONDAY, "TUESDAY", "120", List.of("EVENING"), null, null, "1", null, new RedirectAttributesModelMap());
 
         assertThat(saved()).isEqualTo(DayAvailability.rest(DayOfWeek.TUESDAY));
     }
@@ -74,7 +84,7 @@ class ADayIsSetInOneTapTest {
     @Test
     @DisplayName("la spunta messa senza le ore non salva niente: aspetta le ore")
     void tickedWithoutHoursWaits() {
-        String next = controller.saveDay(MONDAY, "TUESDAY", null, null, null, "si", "1", new RedirectAttributesModelMap());
+        String next = controller.saveDay(MONDAY, "TUESDAY", null, null, null, "si", "1", null, new RedirectAttributesModelMap());
 
         assertThat(next).endsWith("giorno=TUESDAY#orari-giorni");
         verify(weeks, never()).saveDay(any(), any(), any(), any());
@@ -86,7 +96,7 @@ class ADayIsSetInOneTapTest {
         when(weeks.saveDay(any(), any(), any(), any())).thenReturn(true);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String next = controller.saveDay(MONDAY, "TUESDAY", "90", List.of("EVENING"), null, "si", "1", redirect);
+        String next = controller.saveDay(MONDAY, "TUESDAY", "90", List.of("EVENING"), null, "si", "1", null, redirect);
 
         assertThat(next).endsWith("giorno=TUESDAY#orari-giorni");
         assertThat(redirect.getFlashAttributes().get("dayErrorKey")).isEqualTo("availability.error.refused");

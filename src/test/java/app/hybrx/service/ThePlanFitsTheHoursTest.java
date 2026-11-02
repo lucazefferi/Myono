@@ -415,10 +415,12 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("una seduta scritta a mano si sposta solo se la richiesta tocca il suo giorno")
-    void theHandWrittenMovesOnlyWhenAsked() {
+    @DisplayName("una seduta scritta a mano su un riposo degli orari lascia il suo giorno, anche se la richiesta non lo nomina")
+    void theHandWrittenFollowsTheHours() {
+        // Fino al 02/11 restava, se la richiesta non nominava il suo giorno. Luca: «Ora sembra che le disponibilità in stile di
+        // vita e orari non vengano considerate»: con una richiesta - anche senza parole - gli orari valgono per tutte.
         assertThat(adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(2)), Locale.ITALIAN).orElseThrow().week().changes())
-                .as("giovedì è un riposo degli orari, ma la richiesta parla di mercoledì").noneMatch(c -> c.from() == 3);
+                .as("giovedì è un riposo degli orari: la camminata lo lascia").anyMatch(c -> c.from() == 3);
         assertThat(adapted.ofRequest(ATHLETE, MON, cannot(MON.plusDays(3)), Locale.ITALIAN).orElseThrow().week().changes())
                 .as("«giovedì non posso»: la camminata lascia giovedì - salta, la prima cosa che cede")
                 .anyMatch(c -> c.from() == 3 && c.op() == AdaptedWeek.Op.DROP);

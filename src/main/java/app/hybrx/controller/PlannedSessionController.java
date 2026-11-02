@@ -61,14 +61,17 @@ public class PlannedSessionController {
     private static final int FURTHEST_MONTH = 12;
 
     private final app.hybrx.service.AdaptedWeekService adaptedWeeks;
+    /** Gli orari della settimana del foglio «Riorganizza»: i giorni e le ore, con cui si riorganizza (02/11). */
+    private final app.hybrx.service.WeekAvailabilityService availability;
     private final CurrentAthlete athlete;
 
     public PlannedSessionController(PlannedSessionService planned,
             TrainingPlanService plans,
             AthleteEventService events, app.hybrx.service.ProgrammeService programme,
             CurrentUserProvider currentUserProvider, app.hybrx.service.AdaptedWeekService adaptedWeeks,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete, app.hybrx.service.WeekAvailabilityService availability) {
         this.adaptedWeeks = adaptedWeeks;
+        this.availability = availability;
         this.athlete = athlete;
         this.planned = planned;
         this.plans = plans;
@@ -104,7 +107,8 @@ public class PlannedSessionController {
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) String nuova,
             @RequestParam(required = false) String da,
-            @RequestParam(required = false) String ripianifica, java.util.Locale locale, Model model) {
+            @RequestParam(required = false) String ripianifica, @RequestParam(required = false) String giorno,
+            java.util.Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
           LA SEDUTA DA CUI SI ARRIVA, se si arriva da un riquadro della home.
@@ -147,7 +151,12 @@ public class PlannedSessionController {
                 ? foglio + "-" + open
                 : newSession ? "new-session"
                 : replan ? "replan" : null);
-        replanSheet(user.id(), settimana, locale, model);
+        if ("replan".equals(model.getAttribute("openSheet"))) {
+            replanSheet(user.id(), settimana, giorno, locale, model);
+        } else {
+            model.addAttribute("replanMonday", WeekRequestController.mondayFor(athlete.now().today(), settimana));
+            model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
+        }
         newSessionSheet(nuova, da, model);
         /*
           DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
@@ -390,17 +399,43 @@ public class PlannedSessionController {
     }
 
     /**
-     * «Ripianifica la settimana» (30/10): la settimana di oggi, o la prossima con {@code settimana=1}, la stessa che l'agenda
-     * mostra dietro al foglio; e l'anteprima quando la richiesta letta arriva in flash da
-     * {@link WeekRequestController}. L'anteprima si calcola qui, a ogni apertura, dall'elenco chiuso: il modello ha letto le
-     * parole una volta sola, e ricaricare la pagina non lo richiama.
+     * Il foglio «Riorganizza la settimana», aperto (30/10): la settimana di oggi, o la prossima con {@code settimana=1}, la
+     * stessa che l'agenda mostra dietro al foglio. L'anteprima si calcola qui, a ogni apertura, dall'elenco chiuso che arriva
+     * in flash da {@link WeekRequestController}: il modello ha letto le parole una volta sola, e ricaricare la pagina non lo
+     * richiama. Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
+     * ore disponibili oltre al campo di testo [...] utente deve percepire che app riceve le sue disponibilità e adatta settimana
+     * in base a quello (mostrare sempre grafico con linee di sedute spostate)». Quindi i sette giorni degli orari di quella
+     * settimana, con il giorno toccato ({@code giorno}) e le sue ore, e l'anteprima sempre: dalle parole lette, se ci sono, o
+     * dagli orari soli.
      */
-    private void replanSheet(java.util.UUID userId, Integer settimana, java.util.Locale locale, Model model) {
+    private void replanSheet(java.util.UUID userId, Integer settimana, String giorno, java.util.Locale locale, Model model) {
         java.time.LocalDate monday = WeekRequestController.mondayFor(athlete.now().today(), settimana);
         model.addAttribute("replanMonday", monday);
         model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
-        if (model.getAttribute("replanRequest") instanceof app.hybrx.dto.WeekRequest request && request.asksAnything()) {
+        app.hybrx.dto.AvailableWeek days = availability.week(userId, monday);
+        model.addAttribute("replanDays", days);
+        java.time.DayOfWeek open = dayOf(giorno);
+        model.addAttribute("replanOpenDay", open == null ? null : open.name());
+        model.addAttribute("replanChosenDay", open == null ? null
+                : days.days().stream().filter(d -> d.day() == open).findFirst().orElse(null));
+        model.addAttribute("minuteChoices", app.hybrx.dto.DayAvailability.choices());
+        app.hybrx.dto.WeekRequest request = model.getAttribute("replanRequest") instanceof app.hybrx.dto.WeekRequest asked
+                ? asked : WeekRequestController.NOTHING_ASKED;
+        model.addAttribute("replanRequest", request);
+        if (!model.containsAttribute("replanError")) {
             model.addAttribute("replanPreview", adaptedWeeks.ofRequest(userId, monday, request, locale).orElse(null));
+        }
+    }
+
+    /** Un giorno della settimana dal nome, o null. */
+    private static java.time.DayOfWeek dayOf(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        try {
+            return java.time.DayOfWeek.valueOf(name.strip().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            return null;
         }
     }
 

@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -75,7 +76,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         controller = new PlannedSessionController(planned,
                 mock(TrainingPlanService.class), mock(AthleteEventService.class),
                 mock(ProgrammeService.class), current, adaptedWeeks,
-                PlannedSessionTestAthlete.today());
+                PlannedSessionTestAthlete.today(), mock(app.hybrx.service.WeekAvailabilityService.class));
     }
 
     @AfterEach
@@ -123,7 +124,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .doesNotContainKey("newSessionBack");
 
         ExtendedModelMap elsewhere = arriving();
-        controller.agenda(null, null, null, null, null, "2026-10-08", "/altrove", null, java.util.Locale.ITALIAN, elsewhere);
+        controller.agenda(null, null, null, null, null, "2026-10-08", "/altrove", null, null, java.util.Locale.ITALIAN, elsewhere);
         assertThat(elsewhere.getAttribute("newSessionBack")).isNull();
         assertThat(elsewhere.getAttribute("newSessionClose")).as("dall'agenda la X chiude il foglio e basta").isNull();
     }
@@ -173,21 +174,21 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .containsEntry("newSessionBack", "dashboard");
 
         ExtendedModelMap fromHome = arriving();
-        controller.agenda(null, null, null, null, null, "", "dashboard", null, java.util.Locale.ITALIAN, fromHome);
+        controller.agenda(null, null, null, null, null, "", "dashboard", null, null, java.util.Locale.ITALIAN, fromHome);
         assertThat(fromHome.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(fromHome.getAttribute("newSessionBack")).isEqualTo("dashboard");
         assertThat(fromHome.getAttribute("newSessionClose")).isEqualTo("/dashboard#sezione-programma");
         ExtendedModelMap refusedArrives = arriving();
         refusedArrives.addAttribute("newSessionError", "planned.error.distance");
         refusedArrives.addAttribute("newSessionBack", "dashboard");
-        controller.agenda(null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, refusedArrives);
+        controller.agenda(null, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, refusedArrives);
         assertThat(refusedArrives.getAttribute("newSessionClose")).as("respinta, la X riporta ancora alla home")
                 .isEqualTo("/dashboard#sezione-programma");
         ExtendedModelMap plain = arriving();
-        controller.agenda(null, null, null, null, null, "", null, null, java.util.Locale.ITALIAN, plain);
+        controller.agenda(null, null, null, null, null, "", null, null, null, java.util.Locale.ITALIAN, plain);
         assertThat(plain.getAttribute("newSessionClose")).as("dall'agenda stessa la X chiude e basta").isNull();
         ExtendedModelMap noSheet = arriving();
-        controller.agenda(null, null, null, null, null, null, "dashboard", null, java.util.Locale.ITALIAN, noSheet);
+        controller.agenda(null, null, null, null, null, null, "dashboard", null, null, java.util.Locale.ITALIAN, noSheet);
         assertThat(noSheet.getAttribute("newSessionBack")).as("?da senza il foglio non vale niente").isNull();
     }
 
@@ -207,7 +208,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("respinta, torna alla settimana e al mese che si guardavano")
     void aRefusedSessionKeepsTheWeekBehindTheSheet() {
-        controller.agenda(1, 2, null, null, null, "2026-10-21", null, null, java.util.Locale.ITALIAN, arriving());
+        controller.agenda(1, 2, null, null, null, "2026-10-21", null, null, null, java.util.Locale.ITALIAN, arriving());
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
 
         assertThat(add("2026-10-21")).isEqualTo("redirect:/planned?settimana=2&mese=1#new-session");
@@ -220,7 +221,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         model.addAttribute("newSessionError", "planned.error.distance");
         model.addAttribute("chosenDay", "2026-10-08");
 
-        assertThat(controller.agenda(null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, model))
+        assertThat(controller.agenda(null, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, model))
                 .isEqualTo("training/planned");
         assertThat(model.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(model.getAttribute("chosenDay"))
@@ -232,22 +233,22 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @DisplayName("?nuova=GIORNO apre il foglio su quel giorno; un giorno storto lo apre vuoto; senza, resta chiuso")
     void theLinkOfADayOpensTheSheetOnIt() {
         ExtendedModelMap onADay = arriving();
-        controller.agenda(null, null, null, null, null, "2026-10-08", null, null, java.util.Locale.ITALIAN, onADay);
+        controller.agenda(null, null, null, null, null, "2026-10-08", null, null, null, java.util.Locale.ITALIAN, onADay);
         assertThat(onADay.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(onADay.getAttribute("chosenDay")).isEqualTo("2026-10-08");
 
         ExtendedModelMap bare = arriving();
-        controller.agenda(null, null, null, null, null, "", null, null, java.util.Locale.ITALIAN, bare);
+        controller.agenda(null, null, null, null, null, "", null, null, null, java.util.Locale.ITALIAN, bare);
         assertThat(bare.getAttribute("openSheet")).as("la riga senza giorno").isEqualTo("new-session");
         assertThat(bare.getAttribute("chosenDay")).isNull();
 
         ExtendedModelMap crooked = arriving();
-        controller.agenda(null, null, null, null, null, "abc", null, null, java.util.Locale.ITALIAN, crooked);
+        controller.agenda(null, null, null, null, null, "abc", null, null, null, java.util.Locale.ITALIAN, crooked);
         assertThat(crooked.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(crooked.getAttribute("chosenDay")).isNull();
 
         ExtendedModelMap plain = arriving();
-        controller.agenda(null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, plain);
+        controller.agenda(null, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, plain);
         assertThat(plain.getAttribute("openSheet")).as("dal menu la pagina arriva quieta").isNull();
     }
 
@@ -256,10 +257,10 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void oneSheetAtATime() {
         UUID session = UUID.randomUUID();
         ExtendedModelMap withASession = arriving();
-        controller.agenda(null, null, session, "quando", null, "", null, null, java.util.Locale.ITALIAN, withASession);
+        controller.agenda(null, null, session, "quando", null, "", null, null, null, java.util.Locale.ITALIAN, withASession);
         assertThat(withASession.getAttribute("openSheet")).isEqualTo("quando-" + session);
         ExtendedModelMap withAPanel = arriving();
-        controller.agenda(null, null, session, null, null, "", null, null, java.util.Locale.ITALIAN, withAPanel);
+        controller.agenda(null, null, session, null, null, "", null, null, null, java.util.Locale.ITALIAN, withAPanel);
         assertThat(withAPanel.getAttribute("openSheet"))
                 .as("il pannello della seduta aperto, e sopra il foglio modale: due cose aperte insieme")
                 .isNull();
@@ -267,17 +268,18 @@ class ANewSessionComesBackWhereItWasWrittenTest {
 
     /**
      * «Ripianifica la settimana» (30/10): ?ripianifica apre il foglio, e la richiesta letta che arriva in flash diventa
-     * l'anteprima, calcolata qui dalla settimana di oggi; senza richiesta niente anteprima, e niente da calcolare.
+     * l'anteprima, calcolata qui dalla settimana di oggi; senza richiesta l'anteprima c'è lo stesso, dagli orari (Luca, 02/11:
+     * «mostrare sempre grafico con linee di sedute spostate»).
      */
     @Test
-    @DisplayName("?ripianifica apre il foglio; la richiesta letta in flash diventa l'anteprima della settimana di oggi")
+    @DisplayName("?ripianifica apre il foglio con l'anteprima degli orari; la richiesta letta in flash diventa la sua anteprima")
     void theReplanSheet() {
         ExtendedModelMap asked = new ExtendedModelMap();
-        controller.agenda(null, null, null, null, null, null, null, "", java.util.Locale.ITALIAN, asked);
+        controller.agenda(null, null, null, null, null, null, null, "", null, java.util.Locale.ITALIAN, asked);
         assertThat(asked.getAttribute("openSheet")).isEqualTo("replan");
         assertThat(asked.getAttribute("replanMonday")).isEqualTo(LocalDate.of(2026, 10, 26));
-        assertThat(asked.getAttribute("replanPreview")).isNull();
-        org.mockito.Mockito.verifyNoInteractions(adaptedWeeks);
+        verify(adaptedWeeks).ofRequest(ATHLETE, LocalDate.of(2026, 10, 26), WeekRequestController.NOTHING_ASKED,
+                java.util.Locale.ITALIAN);
 
         app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(java.util.Set.of(LocalDate.of(2026, 10, 31)),
                 java.util.Map.of(), java.util.Map.of());
@@ -286,7 +288,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .thenReturn(java.util.Optional.of(preview));
         ExtendedModelMap read = new ExtendedModelMap();
         read.addAttribute("replanRequest", request);
-        controller.agenda(null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, read);
+        controller.agenda(null, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, read);
         assertThat(read.getAttribute("openSheet")).as("tornando con la richiesta, il foglio arriva aperto").isEqualTo("replan");
         assertThat(read.getAttribute("replanPreview")).isSameAs(preview);
     }
@@ -315,7 +317,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(planned.weekOffsetOf(ATHLETE, session)).thenReturn(java.util.Optional.of(0));
         when(planned.week(ATHLETE, 0)).thenReturn(weekWith(session, MONDAY.plusDays(3)));
         ExtendedModelMap model = arriving();
-        controller.agenda(null, null, session, "allenamento", null, null, null, null, java.util.Locale.ITALIAN, model);
+        controller.agenda(null, null, session, "allenamento", null, null, null, null, null, java.util.Locale.ITALIAN, model);
         assertThat(model.getAttribute("openSession"))
                 .as("la pagina che arriva non la riscrive a null: il pannello nasce aperto")
                 .isEqualTo(session);
@@ -332,7 +334,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         model.addAttribute("openSession", gone);
         model.addAttribute("sessionError", "planned.error.gone");
 
-        controller.agenda(null, null, gone, null, null, null, null, null, java.util.Locale.ITALIAN, model);
+        controller.agenda(null, null, gone, null, null, null, null, null, null, java.util.Locale.ITALIAN, model);
 
         assertThat(model.getAttribute("plannedError"))
                 .as("la seduta non c'e' piu': senza questa riga la frase non si leggeva da nessuna parte")
@@ -343,7 +345,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         ExtendedModelMap past = arriving();
         past.addAttribute("openSession", yesterday);
         past.addAttribute("sessionError", "planned.error.distance");
-        controller.agenda(null, 0, null, null, null, null, null, null, java.util.Locale.ITALIAN, past);
+        controller.agenda(null, 0, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, past);
         assertThat(past.getAttribute("plannedError"))
                 .as("un giorno passato della griglia non ha il pannello")
                 .isEqualTo("planned.error.distance");
@@ -356,7 +358,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         ExtendedModelMap listed = arriving();
         listed.addAttribute("openSession", outside);
         listed.addAttribute("sessionError", "planned.error.distance");
-        controller.agenda(null, 0, null, null, null, null, null, null, java.util.Locale.ITALIAN, listed);
+        controller.agenda(null, 0, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, listed);
         assertThat(listed.getAttribute("plannedError"))
                 .as("una seduta fuori settimana ha il pannello nella sua riga")
                 .isNull();
@@ -398,19 +400,19 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         for (String sheet : new String[] {"quando", "allenamento", "nota"}) {
             ExtendedModelMap asked = arriving();
-            controller.agenda(null, null, session, sheet, null, null, null, null, java.util.Locale.ITALIAN, asked);
+            controller.agenda(null, null, session, sheet, null, null, null, null, null, java.util.Locale.ITALIAN, asked);
             assertThat(asked.getAttribute("openSheet")).as(sheet).isEqualTo(sheet + "-" + session);
         }
         ExtendedModelMap crooked = arriving();
-        controller.agenda(null, null, session, "seduta", null, null, null, null, java.util.Locale.ITALIAN, crooked);
+        controller.agenda(null, null, session, "seduta", null, null, null, null, null, java.util.Locale.ITALIAN, crooked);
         assertThat(crooked.getAttribute("openSheet")).as("un nome qualunque non apre niente").isNull();
 
         ExtendedModelMap alone = arriving();
-        controller.agenda(null, null, null, "quando", null, null, null, null, java.util.Locale.ITALIAN, alone);
+        controller.agenda(null, null, null, "quando", null, null, null, null, null, java.util.Locale.ITALIAN, alone);
         assertThat(alone.getAttribute("openSheet")).as("senza la seduta non c'è il foglio di nessuno").isNull();
 
         ExtendedModelMap both = arriving();
-        controller.agenda(null, null, session, "nota", null, null, null, null, java.util.Locale.ITALIAN, both);
+        controller.agenda(null, null, session, "nota", null, null, null, null, null, java.util.Locale.ITALIAN, both);
         assertThat(both.getAttribute("openSheet")).as("con ?abitudini vince la seduta: un foglio solo")
                 .isEqualTo("nota-" + session);
     }
@@ -418,7 +420,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("il rifiuto porta con sé il mese che si stava guardando")
     void aRefusalKeepsTheMonth() {
-        controller.agenda(2, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, arriving());
+        controller.agenda(2, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, arriving());
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.gone");
 
@@ -431,7 +433,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void theSessionWinsOverTheHabits() {
         UUID session = UUID.randomUUID();
         ExtendedModelMap both = arriving();
-        controller.agenda(null, null, session, null, null, null, null, null, java.util.Locale.ITALIAN, both);
+        controller.agenda(null, null, session, null, null, null, null, null, null, java.util.Locale.ITALIAN, both);
 
         assertThat(both.getAttribute("openSession")).isEqualTo(session);
         assertThat(both.getAttribute("openSheet"))
@@ -484,7 +486,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .mapToObj(day -> new PlannedSessionService.AgendaDay(MONDAY.plusDays(14 + day), List.of()))
                 .toList());
 
-        controller.agenda(null, 2, null, null, null, null, null, null, java.util.Locale.ITALIAN, arriving());
+        controller.agenda(null, 2, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, arriving());
 
         org.mockito.Mockito.verify(planned).outsideTheWeek(ATHLETE, MONDAY.plusDays(14));
     }

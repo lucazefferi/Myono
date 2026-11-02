@@ -905,10 +905,81 @@
                 <p class="alert alert-notice replan-ask" role="alert" data-arrive-here th:if="${replanAskHand == true}"
                    th:text="#{replan.ask.handMoved}">You moved some sessions by hand: move them, or leave them as they are?</p>
 
+                <!--/*
+                  I TUOI GIORNI, PRIMA DELLE PAROLE (Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
+                  ore disponibili oltre al campo di testo [...] Il campo di selezione dei giorni e delle ore disponibili deve sempre
+                  essere prioritario»). Gli stessi orari di «Stile di vita e orari» di questa settimana, con lo stesso disegno: la
+                  casella dice «mi alleno», sotto le ore del giorno toccato. Ogni tocco salva negli orari (app.js, «Gli orari a un
+                  tocco», con data-avail-autosave) e torna qui con l'anteprima ricalcolata; i momenti e la disciplina del giorno
+                  restano com'erano, nei campi nascosti.
+                */-->
+                <!--/* «availability» porta le regole dei giorni di «Stile di vita e orari»: lo stesso disegno, non una copia. */-->
+                <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}"
+                         th:with="d=${replanChosenDay}">
+                    <p class="replan-days-h" th:text="#{replan.days}">Your days</p>
+                    <div class="avail-week">
+                        <th:block th:each="g : ${replanDays.days()}"
+                                  th:with="date=${replanMonday.plusDays(g.day().value - 1)}, name=${g.day().name()},
+                                           chosen=${replanOpenDay == name}">
+                            <label class="avail-day is-on" th:if="${chosen}" th:for="'rip-allena-' + ${name}"
+                                   th:classappend="${g.trains()} ? 'is-set'">
+                                <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+                                <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
+                                <input class="avail-box-input" type="checkbox" name="allena" value="si" form="ripianifica-giorno"
+                                       th:id="'rip-allena-' + ${name}" th:checked="${g.trains()}"
+                                       th:attr="aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
+                                <span class="avail-box" aria-hidden="true">&#10003;</span>
+                                <span class="avail-t" th:text="${g.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
+                            </label>
+                            <a class="avail-day" th:unless="${chosen}" th:classappend="${g.trains()} ? 'is-set'"
+                               th:href="${replanNext == true} ? @{/planned(ripianifica='', settimana=1, giorno=${name})} + '#ripianifica-giorni'
+                                        : @{/planned(ripianifica='', giorno=${name})} + '#ripianifica-giorni'"
+                               th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
+                                <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
+                                <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
+                                <span class="avail-box" aria-hidden="true" th:text="${g.trains()} ? '✓' : ''">&#10003;</span>
+                                <span class="avail-t" th:text="${g.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
+                            </a>
+                        </th:block>
+                    </div>
+                    <form class="avail-panel" id="ripianifica-giorno" th:action="@{/orari/giorno}" method="post"
+                          data-avail-autosave th:if="${d != null}">
+                        <input type="hidden" name="settimana" th:value="${replanMonday}">
+                        <input type="hidden" name="giorno" th:value="${replanOpenDay}">
+                        <input type="hidden" name="spunta" value="1">
+                        <input type="hidden" name="da" value="ripianifica">
+                        <th:block th:if="${d.trains()}">
+                            <input type="hidden" name="momento" th:if="${d.isAnyTime()}"
+                                   th:value="${T(app.hybrx.dto.DayAvailability).ANY_TIME}">
+                            <th:block th:unless="${d.isAnyTime()}">
+                                <input type="hidden" name="momento" th:each="m : ${d.moments()}" th:value="${m.name()}">
+                            </th:block>
+                            <input type="hidden" name="sport" th:if="${d.sport() != null}" th:value="${d.sport().name()}">
+                        </th:block>
+                        <fieldset class="avail-step">
+                            <legend class="avail-step-h"
+                                    th:text="#{availability.hours.of(${#strings.capitalize(when.formatDate(replanMonday.plusDays(d.day().value - 1), 'EEE d'))})}">How many hours?</legend>
+                            <div class="avail-hours">
+                                <th:block th:each="m : ${minuteChoices}">
+                                    <input class="avail-input" type="radio" name="minuti" th:id="'rip-ore-' + ${m}" th:value="${m}"
+                                           th:checked="${d.trains() and d.minutes() == m}">
+                                    <label class="avail-chip" th:for="'rip-ore-' + ${m}">
+                                        <b th:text="${m / 60}">1</b><small th:text="#{availability.hours.unit(${m / 60})}">hour</small>
+                                    </label>
+                                </th:block>
+                            </div>
+                            <p class="avail-hint" th:text="#{availability.rest.how}">Untick the day for a rest.</p>
+                        </fieldset>
+                        <button class="btn btn-secondary avail-save" type="submit" th:text="#{availability.save}">Save</button>
+                    </form>
+                    <p class="replan-hint" th:text="#{replan.days.hint}">Tap a day: the tick is a training day, then the hours. The
+                        preview below follows your days.</p>
+                </section>
+
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
                     <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                     <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
-                    <textarea id="ripianifica-parole" name="testo" rows="3" required
+                    <textarea id="ripianifica-parole" name="testo" rows="3"
                               th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_REQUEST}"
                               th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
                     <p class="replan-hint" th:text="#{replan.hint}">I read the days you cannot train, a session to move and

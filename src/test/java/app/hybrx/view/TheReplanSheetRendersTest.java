@@ -146,6 +146,28 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("i tuoi giorni prima delle parole: i sette giorni degli orari, e il giorno toccato con le sue ore, che salvano qui")
+    void theDaysComeFirst() {
+        // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e ore disponibili oltre al campo di testo».
+        java.util.List<app.hybrx.dto.DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
+                .map(day -> day == java.time.DayOfWeek.MONDAY
+                        ? new app.hybrx.dto.DayAvailability(day, 120, Set.of(app.hybrx.model.DayMoment.EVENING), null)
+                        : app.hybrx.dto.DayAvailability.rest(day))
+                .toList();
+        app.hybrx.dto.AvailableWeek week = new app.hybrx.dto.AvailableWeek(MONDAY, days,
+                app.hybrx.dto.AvailableWeek.State.CONFIRMED, null);
+        String sheet = sheet(Map.of("replanDays", week, "replanOpenDay", "MONDAY", "replanChosenDay", days.get(0),
+                "minuteChoices", app.hybrx.dto.DayAvailability.choices()));
+
+        assertThat(sheet).contains("I tuoi giorni").contains("id=\"ripianifica-giorni\"")
+                .containsPattern("action=\"/orari/giorno\"[^>]*data-avail-autosave")
+                .contains("name=\"da\" value=\"ripianifica\"").contains("name=\"momento\" value=\"EVENING\"")
+                .contains("href=\"/planned?ripianifica=&amp;giorno=TUESDAY#ripianifica-giorni\"")
+                .doesNotContain("required");
+        assertThat(sheet.indexOf("ripianifica-giorni")).as("prima delle parole").isLessThan(sheet.indexOf("ripianifica-parole"));
+    }
+
+    @Test
     @DisplayName("una gara segnata domenica: la bandiera nelle due file, e sotto «gara», non «riposo»")
     void theRaceShows() {
         AdaptedWeek moved = longRunToSunday();

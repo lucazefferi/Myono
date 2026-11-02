@@ -2092,6 +2092,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.337] (2026-11-02)** **«Riorganizza la settimana» parte dai tuoi giorni**: in cima al foglio i sette giorni degli orari, con
+> la spunta e le ore del giorno toccato, che salvano negli orari; sotto le parole, facoltative; e l'anteprima con le frecce
+> sempre, anche senza parole. Una seduta scritta a mano su un giorno di riposo degli orari si sposta anche lei
+> (`docs/DECISIONI.md`, 2026-11-02 (7)).
 > **[v4.336] (2026-11-02)** **«Questa settimana» in home**: la percentuale del programma e sotto una colonnina per seduta della
 > settimana - fatta nel colore di dettaglio, quella di oggi nell'accento e più alta, le altre grigie e più basse. Il carico
 > totale non c'è più (`docs/DECISIONI.md`, 2026-11-02 (6)).

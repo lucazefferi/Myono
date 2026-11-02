@@ -415,8 +415,14 @@ public class WeekRearrangementService {
             // sposta o salta solo se oggi è un giorno in cui non può, o se la richiesta la nomina.
             boolean todayStays = row.getPlannedOn().equals(today) && !limits.cannot().contains(today)
                     && !(request != null && request.asksToMove(row.getId()));
+            // Le disponibilità degli orari valgono anche per le sedute scritte a mano (Luca, 02/11: «Ora sembra che le
+            // disponibilità in stile di vita e orari non vengano considerate»): con una richiesta - «Riorganizza», «Sistema la
+            // settimana», la chat - una seduta su un giorno di riposo degli orari, o più lunga del suo tempo, si sposta anche lei.
+            boolean outOfTheHours = request != null && (limits.cannot().contains(session.day())
+                    || (session.minutes() != null && limits.minutes().containsKey(session.day())
+                            && session.minutes() > limits.minutes().get(session.day())));
             boolean movable = session.open() && !kept && !todayStays
-                    && (row.getMacroCycleId() != null || asks(request, session));
+                    && (row.getMacroCycleId() != null || asks(request, session) || outOfTheHours);
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
                     session.day(), session.km(), false, session.heavyLegs(), session.minutes(), session.heavyUpper()));
         }

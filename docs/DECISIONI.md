@@ -436,6 +436,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)
 - 2026-11-02 (5) — «Riorganizza»: oggi resta, mai due sedute nello stesso giorno senza il sì, il giorno dopo una seduta fatta; compromessi in evidenza
 - 2026-11-02 (6) — «Questa settimana»: la percentuale del programma e una colonnina per seduta, senza il carico totale
+- 2026-11-02 (7) — «Riorganizza» parte dagli orari: i giorni e le ore nel foglio, l'anteprima sempre, e gli orari valgono per ogni seduta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40061,3 +40062,37 @@ l'ultima frase il contrario (completate nel dettaglio, oggi nell'accento e più 
 
 Provato: `WeekColumnsTest` (l'esempio del mock: due fatte, oggi, una mancata, nell'ordine dei giorni), `LoadTilesTest.thePlanAndItsSessions`
 (la casella resa con le colonnine e senza il carico totale; rossa con la casella di prima). Nel browser a 360 punti.
+
+## 2026-11-02 (7) — «Riorganizza» parte dagli orari: i giorni e le ore nel foglio, l'anteprima sempre, e gli orari valgono per ogni seduta
+
+Luca, 02/11, con l'agenda (sedute martedì, mercoledì e giovedì), gli orari confermati (martedì-giovedì riposo) e il foglio
+che rispondeva «Non ho capito cosa cambiare» a «In base alle disponibilità che ho inserito»: *«Riorganizza la settimana deve
+sempre offrire menù settimana con giorni da selezionare e ore disponibili oltre al campo di testo [...] Il campo di selezione
+dei giorni e delle ore disponibili deve sempre essere prioritario nella riorganizzazione, utente deve percepire che app riceve
+le sue disponibilità e adatta settimana in base a quello (mostrare sempre grafico con linee di sedute spostate). Ora sembra
+che le disponibilità in stile di vita e orari non vengano considerate»*.
+
+**Perché sembrava così.** Due cose. Il riorganizzatore spostava solo le sedute di un piano, o quelle di un giorno nominato dalla
+richiesta: una seduta scritta a mano su un riposo degli orari restava lì (deciso il 30/10, «le sedute scritte a mano restano
+dove l'atleta le ha messe»). E «Riorganizza» senza parole non calcolava niente: «Non ho capito cosa cambiare».
+
+**Ora**:
+
+- **I tuoi giorni nel foglio, prima delle parole** (`training/planned.html`, `.replan-days`): i sette giorni degli orari di quella
+  settimana, con lo stesso disegno di «Stile di vita e orari» (le sue regole, `.availability`), la casella «mi alleno» e le ore
+  del giorno toccato. Ogni tocco salva negli orari (`POST /orari/giorno` con `da=ripianifica`, lo script «Gli orari a un
+  tocco») e torna al foglio sullo stesso giorno; i momenti e la disciplina del giorno restano com'erano.
+- **L'anteprima sempre**: aperto il foglio, le due file con le frecce si calcolano dagli orari (`NOTHING_ASKED`), o dalle parole
+  lette con gli orari; senza parole niente chiamata al modello, e «Applica» applica la settimana degli orari.
+- **Gli orari valgono per ogni seduta**: con una richiesta (il foglio, «Sistema la settimana», la chat) una seduta scritta a mano
+  su un giorno di riposo degli orari, o più lunga del tempo del giorno, si sposta anche lei. Senza richiesta - la carta degli
+  orari, «Il piano, adattato ai tuoi orari» - resta la regola di prima: il piano si adatta, le sedute a mano no.
+- Le parole sono facoltative: «Qualcos'altro da dire? (facoltativo)».
+
+**Non fatto**: lo stesso selettore nella pagina degli orari resta com'è (con i momenti e la disciplina); qui solo i giorni e le
+ore, perché sono quelli che decidono dove va una seduta.
+
+Provato: `TheReplanSheetRendersTest.theDaysComeFirst` (i giorni prima delle parole, il modulo che salva qui, niente `required`),
+`ADayIsSetInOneTapTest.fromTheReplanSheetBackToIt`, `ThePlanFitsTheHoursTest.theHandWrittenFollowsTheHours` (la camminata scritta
+a mano lascia il riposo degli orari), `ANewSessionComesBackWhereItWasWrittenTest.theReplanSheet` (l'anteprima degli orari senza
+richiesta), `TheWeekRequestComesBackToTheSheetTest.applyComesBack` («Applica» senza parole): ognuna rossa senza il suo pezzo.

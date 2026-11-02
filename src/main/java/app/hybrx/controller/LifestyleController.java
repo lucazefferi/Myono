@@ -94,19 +94,28 @@ public class LifestyleController {
     public String saveDay(@RequestParam String settimana, @RequestParam String giorno,
             @RequestParam(required = false) String minuti, @RequestParam(name = "momento", required = false) List<String> momenti,
             @RequestParam(required = false) String sport, @RequestParam(required = false) String allena,
-            @RequestParam(required = false) String spunta, RedirectAttributes redirect) {
+            @RequestParam(required = false) String spunta, @RequestParam(required = false) String da,
+            RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
         LocalDate monday = date(settimana);
         DayOfWeek day = day(giorno);
-        UriComponentsBuilder back = UriComponentsBuilder.fromPath("/orari");
-        if (monday != null) {
+        // Dal foglio «Riorganizza la settimana» (02/11): i giorni e le ore stanno anche lì, e si torna lì, con l'anteprima
+        // ricalcolata sugli orari appena salvati. La settimana dopo è settimana=1, come le sue pastiglie.
+        boolean fromTheSheet = "ripianifica".equals(da);
+        UriComponentsBuilder back = UriComponentsBuilder.fromPath(fromTheSheet ? "/planned" : "/orari");
+        if (fromTheSheet) {
+            back.queryParam("ripianifica", "");
+            if (monday != null && monday.equals(WeekRequestController.mondayFor(today, 1))) {
+                back.queryParam("settimana", 1);
+            }
+        } else if (monday != null) {
             back.queryParam("settimana", monday);
         }
         if (day != null) {
             back.queryParam("giorno", day.name());
         }
-        String there = "redirect:" + back.build().toUriString() + "#orari-giorni";
+        String there = "redirect:" + back.build().toUriString() + (fromTheSheet ? "#ripianifica-giorni" : "#orari-giorni");
         boolean rest = spunta != null && allena == null;
         if (!rest && allena != null && (minuti == null || minuti.isBlank())) {
             return there;
