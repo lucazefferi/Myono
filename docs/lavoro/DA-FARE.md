@@ -3307,7 +3307,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
 7. **Le regole in tre posti** (→ F3): il foglio di `/planned`, «Osservazioni AI», il codice.
 8. **Quattro modi di dire sì** (→ F5): «Approva / Lascia com'è», «Va bene così / Tieni il piano com'era», «Applica», «Sì / No».
 9. **Fino a otto carte in home che chiedono o propongono** (→ F5).
-10. Già noti: l'annulla del coach non rimette `moved_by_hand`; i lenti accorciati tengono i minuti di prima.
+10. ~~Già noti: l'annulla del coach non rimette `moved_by_hand`; i lenti accorciati tengono i minuti di prima.~~ *Chiusi il
+    02/11* (`docs/DECISIONI.md` 2026-11-02 (2)): il primo era corretto dal 22/10, il secondo ora.
 
 **Fatte il 30/10: F1 e M1**, sul ramo `adattivita-un-motore` (M1b resta in lista).
 

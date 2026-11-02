@@ -204,13 +204,13 @@ class TheWeekIsRearrangedAsAWholeTest {
         UUID skipped = UUID.randomUUID();
         var forth = List.of(new WeekRearrangementService.Step("RECOVERED", skipped, MON.toString(), null, null, null));
 
-        var back = WeekRearrangementService.inverseOf(forth, Map.of());
+        var back = WeekRearrangementService.inverseOf(forth, Map.of(), Map.of());
 
         assertThat(back).singleElement().satisfies(step -> {
             assertThat(step.op()).isEqualTo("UNRECOVER");
             assertThat(step.sessionId()).isEqualTo(skipped);
         });
-        assertThat(WeekRearrangementService.inverseOf(back, Map.of()).get(0).op()).isEqualTo("RECOVERED");
+        assertThat(WeekRearrangementService.inverseOf(back, Map.of(), Map.of()).get(0).op()).isEqualTo("RECOVERED");
     }
 
     @Test
@@ -329,6 +329,30 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(quality.getDistanceKm()).isEqualByComparingTo("8");
         assertThat(rows.get(5).getDistanceKm()).isEqualByComparingTo("14");
+    }
+
+    /**
+     * Uno dei due difetti già noti dello scan dell'adattività (DA-FARE §49, punto 10): un lento accorciato cambiava i km e
+     * teneva i minuti di prima, «6 km · 60′», e un giorno da 45 minuti lo rifiutava ancora. I minuti scendono con i km, allo
+     * stesso passo, e l'annulla rimette quelli di prima, non un conto all'indietro che arrotonda.
+     */
+    @Test
+    @DisplayName("un lento di 10 km in 50 minuti accorciato a 7 km dura 35 minuti, e l'annulla lo rimette a 10 km e 50")
+    void aShortenedRunTakesLessTime() {
+        PlannedSession easy = new PlannedSession(ATHLETE);
+        easy.describe(SportType.RUNNING, THU, null, new BigDecimal("10"), (short) 50, null, null);
+        easy.classify(SessionKind.EASY_RUN);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(easy));
+
+        var applied = rearrangements.apply(ATHLETE, List.of(new WeekRearrangementService.Step("SHORTEN", easy.getId(),
+                THU.toString(), new BigDecimal("10"), null, new BigDecimal("7"))));
+
+        assertThat(applied.problem()).isNull();
+        assertThat(easy.getDistanceKm()).isEqualByComparingTo("7");
+        assertThat(easy.getDurationMin()).isEqualTo((short) 35);
+        assertThat(rearrangements.apply(ATHLETE, applied.inverse()).problem()).isNull();
+        assertThat(easy.getDistanceKm()).isEqualByComparingTo("10");
+        assertThat(easy.getDurationMin()).isEqualTo((short) 50);
     }
 
     @Test

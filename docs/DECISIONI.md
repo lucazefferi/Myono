@@ -431,6 +431,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (11) — Sotto gli orari «Applica» e «Lascia com'è», come in ogni proposta che cambia la settimana (F5b)
 - 2026-11-01 (12) — «Nuovo piano» non chiede più i giorni in cui non ti alleni: li dicono gli orari (F2b, primo rilascio)
 - 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
+- 2026-11-02 (2) — Un lento accorciato dura meno, e l'annulla gli rimette i minuti; il segno «spostata» era già a posto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39923,3 +39924,21 @@ legge «Organizza»: è lo scheletro, e la settimana vera la sistema il rituale,
 
 Provato: `AHandMoveSaysWhatItBreaksTest.runAndGymApart` e `TheWeekIsRearrangedAsAWholeTest.theAlikeChoiceIsSaid`, rosse con i
 pezzi spenti.
+
+## 2026-11-02 (2) — Un lento accorciato dura meno, e l'annulla gli rimette i minuti; il segno «spostata» era già a posto
+
+I due difetti «già noti» dello scan dell'adattività (DA-FARE §49, punto 10).
+
+**I lenti accorciati tenevano i minuti di prima.** «Riorganizza», la chat, il dolore e «Il piano non torna» accorciano un lento
+con lo stesso passo (`SHORTEN`), che cambiava i km e lasciava la durata: un 10 km da 50 minuti diventava «7 km · 50′», e il
+limite dei minuti di un giorno lo leggeva ancora da 50. **Ora** in `WeekRearrangementService.apply` i minuti scendono con i km,
+allo stesso passo (arrotondati al minuto, almeno uno); e l'inverso porta i minuti com'erano, letti prima di toccare la seduta
+come il segno «spostata» - un conto all'indietro da 35 minuti e 7 km arrotonderebbe. È l'unica strada che accorcia i km.
+
+**L'annulla del coach e il segno «spostata»** era già corretto dal 22/10 (`undoGivesBackTheMovedMark`, la revisione di quel
+giorno): la voce in DA-FARE era rimasta indietro. Si chiude.
+
+**Non fatto**: una seduta con i minuti e senza km (un Hyrox) si accorcia con il suo passo dei minuti, come prima.
+
+Provato: `TheWeekIsRearrangedAsAWholeTest.aShortenedRunTakesLessTime` (10 km e 50 minuti, accorciato a 7: 35 minuti; l'annulla
+rimette 10 e 50; rossa senza la correzione).

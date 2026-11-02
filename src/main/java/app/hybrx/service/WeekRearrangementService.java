@@ -706,6 +706,9 @@ public class WeekRearrangementService {
         // Il segno «spostata» di prima, per l'inverso: dopo il ciclo qui sotto non si sa più (revisione del 22/10).
         Map<UUID, Boolean> movedBefore = rows.values().stream()
                 .collect(Collectors.toMap(PlannedSession::getId, PlannedSession::isMoved));
+        // E i minuti di prima, per l'inverso di un accorciamento: un conto all'indietro arrotonderebbe (02/11).
+        Map<UUID, Short> minutesBefore = new java.util.HashMap<>();
+        rows.values().forEach(row -> minutesBefore.put(row.getId(), row.getDurationMin()));
         Map<UUID, Ease> known = eases.of(userId, rows.keySet());
         // La lingua delle note, per la virgola dei km che una seduta accorciata riscrive (13/10).
         app.hybrx.model.SupportedLanguage speaks = users.getPreferredLanguage(userId);
@@ -725,6 +728,14 @@ public class WeekRearrangementService {
                 }
                 case "SHORTEN", "RESIZE" -> {
                     row.resize(step.km(), notes);
+                    // I minuti seguono i km (02/11, DA-FARE §49 punto 10): un lento accorciato teneva quelli di prima,
+                    // «6 km · 60′». Allo stesso passo; l'inverso porta i minuti com'erano.
+                    if (step.min() != null) {
+                        row.resizeMinutes(step.min());
+                    } else if ("SHORTEN".equals(step.op()) && minWas != null && kmWas != null && kmWas.signum() > 0) {
+                        row.resizeMinutes(Math.max(1, BigDecimal.valueOf(minWas).multiply(step.km())
+                                .divide(kmWas, 0, java.math.RoundingMode.HALF_UP).intValue()));
+                    }
                     remember(userId, row, known.get(row.getId()), kmWas, minWas);
                 }
                 case "SHORTEN_MIN", "RESIZE_MIN" -> {
@@ -747,7 +758,7 @@ public class WeekRearrangementService {
             }
         }
         planned.agendaChanged(userId);
-        return new Applied(null, inverseOf(steps, movedBefore));
+        return new Applied(null, inverseOf(steps, movedBefore, minutesBefore));
     }
 
     /**
@@ -768,6 +779,11 @@ public class WeekRearrangementService {
             return;
         }
         eases.remember(userId, row.getId(), kmBefore, minBefore, row.getDistanceKm(), row.getDurationMin());
+    }
+
+    /** I minuti di una seduta come li porta un passo. */
+    private static Integer toInteger(Short minutes) {
+        return minutes == null ? null : minutes.intValue();
     }
 
     /** Perché questo passo non si può applicare, o null. */
@@ -862,9 +878,10 @@ public class WeekRearrangementService {
      *
      * <p>Ogni passo inverso parte da dove il passo lo ha lasciato: una seduta spostata a giovedì si
      * rimette a mercoledì solo se è ancora a giovedì, per la stessa regola del tutti o nessuno. E con il segno
-     * «spostata» che aveva prima ({@code movedBefore}, letto da {@link #apply} prima di toccarla).
+     * «spostata» che aveva prima ({@code movedBefore}, letto da {@link #apply} prima di toccarla), e un accorciamento con i
+     * minuti che aveva ({@code minutesBefore}, 02/11).
      */
-    static List<Step> inverseOf(List<Step> applied, Map<UUID, Boolean> movedBefore) {
+    static List<Step> inverseOf(List<Step> applied, Map<UUID, Boolean> movedBefore, Map<UUID, Short> minutesBefore) {
         // Dove sta ogni seduta DOPO i passi: un lento spostato e accorciato si riallunga dove e'
         // finito, non dove era.
         Map<UUID, String> landed = new java.util.HashMap<>();
@@ -877,7 +894,7 @@ public class WeekRearrangementService {
                         null, step.expectedDay(), null, null, null, movedBefore.get(step.sessionId())));
                 case "SHORTEN", "RESIZE" -> back.add(new Step("RESIZE", step.sessionId(),
                         landed.getOrDefault(step.sessionId(), step.expectedDay()), step.km(), null,
-                        step.expectedKm()));
+                        step.expectedKm(), null, toInteger(minutesBefore.get(step.sessionId())), null));
                 case "SHORTEN_MIN", "RESIZE_MIN" -> back.add(Step.minutes("RESIZE_MIN", step.sessionId(),
                         step.expectedDay(), step.min(), step.expectedMin()));
                 case "EXTEND" -> back.add(new Step("EXTEND", step.sessionId(), step.expectedDay(), step.km(), null,
