@@ -432,7 +432,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (12) — «Nuovo piano» non chiede più i giorni in cui non ti alleni: li dicono gli orari (F2b, primo rilascio)
 - 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
 - 2026-11-02 (2) — Un lento accorciato dura meno, e l'annulla gli rimette i minuti; il segno «spostata» era già a posto
-- 2026-11-02 (3) — La corsa facile della vigilia di una gara resta e diventa una sgambata (valori da far rivedere a Davide)
+- 2026-11-02 (3) — La seduta facile della vigilia di una gara resta e diventa una sgambata, in ogni disciplina (valori da far rivedere a Davide)
 - 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)
 
 ### Nutrizione, peso, check-up e salute
@@ -39945,7 +39945,7 @@ giorno): la voce in DA-FARE era rimasta indietro. Si chiude.
 Provato: `TheWeekIsRearrangedAsAWholeTest.aShortenedRunTakesLessTime` (10 km e 50 minuti, accorciato a 7: 35 minuti; l'annulla
 rimette 10 e 50; rossa senza la correzione).
 
-## 2026-11-02 (3) — La corsa facile della vigilia di una gara resta e diventa una sgambata (valori da far rivedere a Davide)
+## 2026-11-02 (3) — La seduta facile della vigilia di una gara resta e diventa una sgambata, in ogni disciplina (valori da far rivedere a Davide)
 
 Davide, 30/10: *«Vigilia di gara sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di
 spostarlo o diminuire intensità o annullarlo»*. Dal 30/10 il riorganizzatore faceva le prime due cose e non la terza: una corsa
@@ -39961,14 +39961,20 @@ ha chiesto in quel giorno resta com'è. Il piano dice quali accorciamenti sono s
 «Domani c'è la gara: una sgambata» (`adapted.why.eve`), e quei km non si contano fra quelli da riprendere sugli altri lenti, che
 la settimana della gara non vuole. «Organizza» lo dice fra le regole che valgono sempre.
 
-**Da far rivedere a Davide**: i tre numeri, e se la sgambata vale anche per altre discipline (oggi solo la corsa). Sono
-costanti con il perché accanto, in un posto solo.
+**In ogni disciplina facile** (Luca, lo stesso giorno: *«Sgambata vale anche per altre discipline»*): trail, bici e nuoto come
+la corsa, la vigilia di una gara della loro disciplina. La regola dei 20 minuti al passo della seduta vale per tutte; dove la
+durata non si sa vale il tetto della disciplina (`WeekRearranger.EVE_SHAKEOUT`): corsa e trail 4 km (mai sotto 2), bici 10 km
+(mai sotto 5), nuoto 1 km a un decimo (mai sotto 0,5). La palestra, l'Hyrox e il CrossFit non sono sedute facili: la vigilia
+di una loro gara si spostano o saltano come prima.
+
+**Da far rivedere a Davide**: i tetti di ogni disciplina e i 20 minuti. Sono costanti con il perché accanto, in un posto solo.
 
 **Non fatto**: il controllo del mattino della vigilia non accorcia da sé; lo fa il riorganizzatore («Riorganizza», gli orari, la
 chat, «Sistema la settimana»).
 
 Provato: `WeekRearrangerTest.theEveKeepsAShakeout` (8 km → 4; 6 km in 36 minuti → 3; 3 km resta; chiesta lì resta; la vigilia di
-una gara di nuoto non tocca la corsa; rossa senza la sgambata), `notTheEveOfARace` (le ripetute lasciano il sabato, una corsa
+una gara di nuoto non tocca la corsa; rossa senza la sgambata), `theEveShakeoutIsForEveryDiscipline` (nuoto 2,5 km → 1; 1,5 km
+in 40 minuti → 0,7; bici 40 km in 90 minuti → 8; rossa con la sola corsa), `notTheEveOfARace` (le ripetute lasciano il sabato, una corsa
 non arriva sulla vigilia).
 
 ## 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)

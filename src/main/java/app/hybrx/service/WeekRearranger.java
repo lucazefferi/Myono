@@ -123,12 +123,25 @@ public final class WeekRearranger {
      */
     static final double TIRED_ZONE = 2.5;
 
-    /** La sgambata della vigilia di una gara di corsa: al più questi km (02/11, valori da far rivedere a Davide). */
-    static final BigDecimal EVE_SHAKEOUT_KM = BigDecimal.valueOf(4);
-    /** E al più questi minuti, al passo della seduta, dove la sua durata si sa. */
+    /** La sgambata della vigilia di una gara: al più questi minuti, al passo della seduta, dove la sua durata si sa (02/11). */
     static final int EVE_SHAKEOUT_MINUTES = 20;
-    /** E mai sotto questi km: una sgambata più corta non è una corsa. */
-    static final BigDecimal EVE_SHAKEOUT_LEAST_KM = BigDecimal.valueOf(2);
+
+    /**
+     * La sgambata di una disciplina: al più {@code mostKm} (anche senza la durata), mai sotto {@code leastKm}, a
+     * {@code decimals} cifre dopo la virgola - il nuoto a un decimo, il resto a chilometri interi.
+     */
+    record Shakeout(BigDecimal mostKm, BigDecimal leastKm, int decimals) {
+    }
+
+    /**
+     * Le discipline facili che la vigilia di una loro gara diventano una sgambata (02/11; Luca: «Sgambata vale anche per altre
+     * discipline»), con i loro tetti. Proposti da Claude, da far rivedere a Davide (DA-FARE §49).
+     */
+    static final Map<SportType, Shakeout> EVE_SHAKEOUT = Map.of(
+            SportType.RUNNING, new Shakeout(BigDecimal.valueOf(4), BigDecimal.valueOf(2), 0),
+            SportType.TRAIL, new Shakeout(BigDecimal.valueOf(4), BigDecimal.valueOf(2), 0),
+            SportType.CYCLING, new Shakeout(BigDecimal.valueOf(10), BigDecimal.valueOf(5), 0),
+            SportType.SWIMMING, new Shakeout(BigDecimal.ONE, new BigDecimal("0.5"), 1));
 
     /** Gli sport che caricano il busto anche senza una scheda: il nuoto e le gare a stazioni. */
     private static final Set<SportType> UPPER_SPORTS = EnumSet.of(SportType.SWIMMING, SportType.HYROX, SportType.OCR,
@@ -480,7 +493,7 @@ public final class WeekRearranger {
      * @param found false quando nessuna disposizione rispetta le regole che non si violano - per
      *     esempio la seduta chiesta in un giorno dove c'è già la palestra, per chi le tiene separate.
      *     Si dice, invece di proporre una settimana che l'atleta ha già detto di non volere.
-     * @param eveShakeouts le corse facili accorciate a sgambata perché sono la vigilia di una gara (02/11): l'anteprima dice
+     * @param eveShakeouts le sedute facili accorciate a sgambata perché sono la vigilia di una gara (02/11): l'anteprima dice
      *     perché, e quei km non si riprendono sugli altri lenti della settimana della gara
      */
     public record Plan(List<Change> changes, Set<Compromise> compromises, boolean found, Set<UUID> eveShakeouts) {
@@ -769,13 +782,13 @@ public final class WeekRearranger {
         /**
          * Una seduta dello sport della gara il giorno prima, se non l'ha chiesta lì l'atleta (30/10). Davide: «Vigilia di gara
          * sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o diminuire
-         * intensità o annullarlo». Qui si sposta o salta, anche quella che il programma aveva messo lì; tranne una corsa facile
+         * intensità o annullarlo». Qui si sposta o salta, anche quella che il programma aveva messo lì; tranne una seduta facile
          * già nel suo giorno, che resta e diventa una sgambata (02/11, {@link #shakeoutsOnTheEve}).
          */
         private boolean onTheEve(Session session, LocalDate day) {
-            // Una corsa facile che è già lì resta, e diventa una sgambata (shakeoutsOnTheEve, 02/11): «diminuire intensità».
+            // Una seduta facile che è già lì resta, e diventa una sgambata (shakeoutsOnTheEve, 02/11): «diminuire intensità».
             // Non ci arriva da un altro giorno: lì il programma non l'aveva messa.
-            if (isAnEasyRun(session) && day.equals(session.day())) {
+            if (canShakeOut(session) && day.equals(session.day())) {
                 return false;
             }
             return isEve(session, day);
@@ -787,8 +800,9 @@ public final class WeekRearranger {
                     .anyMatch(race -> race.day().minusDays(1).equals(day) && sameDiscipline(race, session));
         }
 
-        private static boolean isAnEasyRun(Session session) {
-            return session.weight() == Weight.EASY && session.isRun() && session.km() != null;
+        /** Una seduta facile con i suoi km, di una disciplina che ha una sgambata. */
+        private static boolean canShakeOut(Session session) {
+            return session.weight() == Weight.EASY && session.km() != null && EVE_SHAKEOUT.containsKey(session.sport());
         }
 
         /**
@@ -990,11 +1004,12 @@ public final class WeekRearranger {
         }
 
         /**
-         * La corsa facile della vigilia di una gara di corsa diventa una sgambata (02/11). Davide, 30/10: «Vigilia di gara
+         * La seduta facile della vigilia di una gara della stessa disciplina diventa una sgambata (02/11): corsa, trail, bici
+         * e nuoto (Luca: «Sgambata vale anche per altre discipline»). Davide, 30/10: «Vigilia di gara
          * sempre non consigliare allenamento della stessa disciplina, se è presente consigliare di spostarlo o diminuire
          * intensità o annullarlo». Le sedute dure si spostano o saltano ({@link #onTheEve}); una facile che il programma
-         * aveva messo lì resta, più corta: al più {@link #EVE_SHAKEOUT_KM} km, e al più {@link #EVE_SHAKEOUT_MINUTES}
-         * minuti al suo passo dove la durata si sa, mai sotto {@link #EVE_SHAKEOUT_LEAST_KM}. I numeri li ha proposti
+         * aveva messo lì resta, più corta: al più {@link #EVE_SHAKEOUT_MINUTES} minuti al suo passo dove la durata si sa, e
+         * comunque al più il tetto della sua disciplina, mai sotto il suo minimo ({@link #EVE_SHAKEOUT}). I numeri li ha proposti
          * Claude e li rivede Davide (DA-FARE §49). Un accorciamento più forte già deciso resta.
          */
         private Set<UUID> shakeoutsOnTheEve(List<Change> changes) {
@@ -1002,16 +1017,17 @@ public final class WeekRearranger {
             for (int i = 0; i < best.length; i++) {
                 Session session = movable.get(i);
                 Choice choice = best[i];
-                if (choice.drop() || choice.replaces() != null || choice.day() == null || !isAnEasyRun(session)
+                if (choice.drop() || choice.replaces() != null || choice.day() == null || !canShakeOut(session)
                         || !isEve(session, choice.day())) {
                     continue;
                 }
-                BigDecimal target = EVE_SHAKEOUT_KM;
+                Shakeout limits = EVE_SHAKEOUT.get(session.sport());
+                BigDecimal target = limits.mostKm();
                 if (session.minutes() != null && session.minutes() > 0) {
                     target = target.min(session.km().multiply(BigDecimal.valueOf(EVE_SHAKEOUT_MINUTES))
-                            .divide(BigDecimal.valueOf(session.minutes()), 0, RoundingMode.DOWN));
+                            .divide(BigDecimal.valueOf(session.minutes()), limits.decimals(), RoundingMode.DOWN));
                 }
-                target = target.max(EVE_SHAKEOUT_LEAST_KM);
+                target = target.max(limits.leastKm());
                 BigDecimal already = changes.stream()
                         .filter(c -> c.op() == Op.SHORTEN && c.session().id().equals(session.id()))
                         .map(Change::km).findFirst().orElse(session.km());

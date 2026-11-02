@@ -492,6 +492,32 @@ class WeekRearrangerTest {
                 .as("la vigilia di una gara di nuoto la corsa non cambia").isEmpty();
     }
 
+    @Test
+    @DisplayName("la sgambata vale per ogni disciplina facile: il nuoto e la bici della vigilia, al più 20 minuti o il loro tetto")
+    void theEveShakeoutIsForEveryDiscipline() {
+        // Luca, 02/11: «Sgambata vale anche per altre discipline». I tetti senza durata li rivede Davide.
+        Session swim = new Session(UUID.randomUUID(), SportType.SWIMMING, null, SAT, new BigDecimal("2.5"), true, null,
+                null, null);
+        Ask swimRace = new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(SUN, SportType.SWIMMING));
+        Plan swimPlan = WeekRearranger.rearrange(List.of(swim), List.of(), Habits.none(), swimRace);
+        assertThat(swimPlan.changes()).as("2,5 km a nuoto senza durata: il tetto del nuoto").singleElement()
+                .satisfies(c -> assertThat(c.km()).isEqualByComparingTo("1"));
+        assertThat(swimPlan.eveShakeouts()).containsExactly(swim.id());
+
+        Session timedSwim = new Session(UUID.randomUUID(), SportType.SWIMMING, null, SAT, new BigDecimal("1.5"), true,
+                null, 40, null);
+        assertThat(WeekRearranger.rearrange(List.of(timedSwim), List.of(), Habits.none(), swimRace).changes())
+                .as("1,5 km in 40 minuti: in 20 minuti sono 0,7").singleElement()
+                .satisfies(c -> assertThat(c.km()).isEqualByComparingTo("0.7"));
+
+        Session ride = new Session(UUID.randomUUID(), SportType.CYCLING, null, SAT, new BigDecimal("40"), true, null, 90,
+                null);
+        assertThat(WeekRearranger.rearrange(List.of(ride), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(SUN, SportType.CYCLING))).changes())
+                .as("40 km in 90 minuti: in 20 minuti sono 8").singleElement()
+                .satisfies(c -> assertThat(c.km()).isEqualByComparingTo("8"));
+    }
+
     private static Session gym(LocalDate day, Boolean heavyLegs) {
         return new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, day, null, true, heavyLegs);
     }
