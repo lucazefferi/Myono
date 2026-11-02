@@ -73,6 +73,12 @@ deployment. Four, and not one, so that no single mistake removes them all.
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
   internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
+- **Come decide Hybrx resta dentro, su ogni superficie che consiglia** (Luca, 02/11: *«li considero segreti
+  industriali»*): la regola è una, `SecureCoachPrompt.HOW_HYBRX_DECIDES`, subito prima di `HEALTH_BOUNDARY` - nella chat, in
+  `OneShotCoach` e nelle due schede di palestra. Una superficie nuova che consiglia l'atleta la aggiunge
+  (`EveryCoachKeepsTheHealthBoundaryTest`), e una frase nuova di Java su una proposta dice cosa e la causa a parole, mai la
+  percentuale, la soglia o la finestra che l'hanno decisa (`TheCoachKeepsItsRulesTest`). Le regole al modello arrivano come
+  dati: non si tolgono, è l'istruzione che gli impedisce di ripeterle.
 - **A rule that must hold is enforced by the server, on every surface, not only written in the
   prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
   seven-day plan. So every answer the model writes for the athlete goes through

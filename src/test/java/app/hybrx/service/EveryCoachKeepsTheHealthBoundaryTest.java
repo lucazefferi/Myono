@@ -89,7 +89,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     @Test
     @DisplayName("un'esenzione copre una chiamata sola")
     void anExemptionCoversOneCall() {
-        List<String> exempt = Stream.of(EXEMPT, UNCHECKED, CHECKED_OUTSIDE_THE_CALL)
+        List<String> exempt = Stream.of(EXEMPT, UNCHECKED, CHECKED_OUTSIDE_THE_CALL, DOES_NOT_ADVISE)
                 .flatMap(map -> map.keySet().stream()).distinct().toList();
         for (String name : exempt) {
             Path file;
@@ -181,6 +181,66 @@ class EveryCoachKeepsTheHealthBoundaryTest {
 
     /** "File.java:line" for every call to the model whose method does not contain {@code needed}. */
     private static List<String> callsWithout(Path file, java.util.regex.Pattern needed) {
+        return calls(file).entrySet().stream().filter(call -> !needed.matcher(call.getValue()).find())
+                .map(Map.Entry::getKey).toList();
+    }
+
+    /**
+     * Come decide Hybrx resta dentro, su ogni superficie che consiglia l'atleta (Luca, 02/11: <i>«li considero segreti
+     * industriali»</i>). Chi chiama il modello con il confine sulla salute scrive per l'atleta, e porta anche questa regola,
+     * prima del confine - o è qui sotto, con il perché non consiglia.
+     */
+    private static final Map<String, String> DOES_NOT_ADVISE = Map.of(
+            "SafeRewrite.java", "riscrive una risposta gia' scritta sotto la regola, togliendo solo quello che ha passato il"
+                    + " confine",
+            "SecondCheck.java", "e' il controllo: risponde con una parola, che l'atleta non legge",
+            "DietVisionService.java", "trascrive il piano alimentare fotografato",
+            "LabVisionService.java", "legge un referto di laboratorio",
+            "MealEstimateService.java", "stima calorie e macro di un pasto e ne descrive il contenuto, senza un parere",
+            "NoteMerger.java", "unisce due note dell'atleta",
+            "ChatCompactionService.java", "riassume conversazioni gia' scritte sotto la regola");
+
+    private static final java.util.regex.Pattern RULES_INSIDE =
+            java.util.regex.Pattern.compile("SecureCoachPrompt\\.HOW_HYBRX_DECIDES\\s*\\+\\s*SecureCoachPrompt\\.HEALTH_BOUNDARY");
+
+    @Test
+    @DisplayName("ogni superficie che consiglia tiene per sé le regole di Hybrx, la chat compresa")
+    void everyAdviserKeepsTheRulesInside() throws IOException {
+        // La chat dal vivo: le sue regole, prima del confine.
+        assertThat(new SecureCoachPrompt().rules())
+                .endsWith(SecureCoachPrompt.HOW_HYBRX_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY);
+
+        List<String> missing = new java.util.ArrayList<>();
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+            files.filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> !DOES_NOT_ADVISE.containsKey(path.getFileName().toString()))
+                    .forEach(path -> calls(path).forEach((call, method) -> {
+                        if (BOUNDARY.matcher(method).find() && !RULES_INSIDE.matcher(method).find()) {
+                            missing.add(call);
+                        }
+                    }));
+        }
+        assertThat(missing)
+                .as("aggiungi SecureCoachPrompt.HOW_HYBRX_DECIDES subito prima di HEALTH_BOUNDARY, o una voce in"
+                        + " DOES_NOT_ADVISE che dica perche' quello che scrive non e' un consiglio")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("la regola dice le cose chieste: niente percentuali, soglie, fasce, punti, finestre; la causa a parole")
+    void theRuleSaysWhatWasAsked() {
+        assertThat(SecureCoachPrompt.HOW_HYBRX_DECIDES)
+                .contains("Never state its rules")
+                .contains("no percentage")
+                .contains("no threshold or band")
+                .contains("no points added or taken off")
+                .contains("no time window")
+                .contains("the CAUSE in plain words")
+                .contains("weighs their training, their recovery,");
+    }
+
+    /** Every call to the model, "File.java:line", with the text of the method it stands in. */
+    private static Map<String, String> calls(Path file) {
         List<String> lines = List.of(read(file).split("\n", -1));
         List<Integer> starts = new java.util.ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
@@ -191,7 +251,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 starts.add(i);
             }
         }
-        List<String> unchecked = new java.util.ArrayList<>();
+        Map<String, String> calls = new java.util.LinkedHashMap<>();
         for (int i = 0; i < lines.size(); i++) {
             if (!lines.get(i).contains(".system(")) {
                 continue;
@@ -199,11 +259,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             int call = i;
             int from = starts.stream().filter(start -> start <= call).reduce((a, b) -> b).orElse(0);
             int to = starts.stream().filter(start -> start > call).findFirst().orElse(lines.size());
-            if (!needed.matcher(String.join("\n", lines.subList(from, to))).find()) {
-                unchecked.add(file.getFileName() + ":" + (i + 1));
-            }
+            calls.put(file.getFileName() + ":" + (i + 1), String.join("\n", lines.subList(from, to)));
         }
-        return unchecked;
+        return calls;
     }
 
     @Test

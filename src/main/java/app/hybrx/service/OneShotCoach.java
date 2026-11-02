@@ -182,7 +182,9 @@ public class OneShotCoach {
               non ti sia stato dato" - resta esattamente dov'era.
             */
             ChatResponse response = client.prompt()
-                    .system(speak + systemPrompt + SecureCoachPrompt.HEALTH_BOUNDARY + language.registerFor(speaks) + speak)
+                    // Come decide Hybrx resta dentro (02/11): la home, il riepilogo della seduta e il mattino consigliano.
+                    .system(speak + systemPrompt + SecureCoachPrompt.HOW_HYBRX_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
+                            + language.registerFor(speaks) + speak)
                     .user(context)
                     .options(ChatOptions.builder()
                             .maxTokens(ROOM_TO_EXPLAIN)

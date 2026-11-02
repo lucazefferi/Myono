@@ -86,7 +86,8 @@ public class PainFollowUp {
 
     /**
      * I DOMS del check-up sulle altre discipline (lotto 3, 06/10): la riga della home quando caricano una seduta di oggi
-     * o del giorno dopo il check-up che si può alleggerire, o vuoto. La proposta con le sedute la scrive la chat.
+     * o del giorno dopo il check-up che si può alleggerire, o vuoto. La proposta con le sedute la scrive la chat. Dal 02/11
+     * senza il livello, le 48 ore e il 20%: la causa a parole, non la regola (Luca: «segreti industriali»).
      */
     @Transactional(readOnly = true)
     public Optional<String> domsLine(UUID userId, AthleteNow now, Locale locale) {
@@ -94,8 +95,7 @@ public class PainFollowUp {
                 .filter(week -> !week.rows().isEmpty())
                 .map(week -> messages.getMessage("home.doms", new Object[] {
                         CoachOperations.dayLabel(week.sore().day(), locale),
-                        PainAdaptation.soreLabel(messages, week.sore(), locale), week.sore().level(),
-                        week.rows().size()}, locale));
+                        PainAdaptation.soreLabel(messages, week.sore(), locale), week.rows().size()}, locale));
     }
 
     /**

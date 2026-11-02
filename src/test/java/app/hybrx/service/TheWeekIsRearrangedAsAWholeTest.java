@@ -630,8 +630,8 @@ class TheWeekIsRearrangedAsAWholeTest {
         CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
 
         assertThat(turn.said()).isEqualTo("DOMS (gambe): proponimi le sedute più leggere.");
-        assertThat(turn.answered()).contains("Nel check-up di mercoledì 23/09 hai segnato DOMS 4 su 5 (gambe)")
-                .contains("mercoledì 23/09: 6 km. Perché: con i DOMS da 4 su 5 si carica il 20% in meno")
+        assertThat(turn.answered()).contains("Nel check-up di mercoledì 23/09 hai segnato i muscoli indolenziti (gambe).")
+                .contains("mercoledì 23/09: 6 km.\n").doesNotContain("Perché").doesNotContain("48 ore")
                 .contains("giovedì 24/09: la seduta è già corta e la lascio com'è. Se fa male, valuta di saltarla.")
                 .doesNotContain("Forza").endsWith("Confermi?");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");

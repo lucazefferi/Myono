@@ -56,6 +56,7 @@ class TheMorningCheckTest {
     private final OneShotCoach coach = mock(OneShotCoach.class);
     private final PlanCalendar calendar = mock(PlanCalendar.class);
     private final DashboardSummary summary = mock(DashboardSummary.class);
+    private final PainReportRepository pains = mock(PainReportRepository.class);
     private PainAdaptation.Planned quality;
     private MorningCheck morning;
 
@@ -78,7 +79,6 @@ class TheMorningCheckTest {
                 .thenReturn(GymCoachReply.answered(WHY));
         DailyCheckInRepository checkIns = mock(DailyCheckInRepository.class);
         when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(Optional.empty());
-        PainReportRepository pains = mock(PainReportRepository.class);
         when(pains.openFor(ATHLETE)).thenReturn(List.of());
         ExerciseCatalog catalog = mock(ExerciseCatalog.class);
         when(catalog.find(any())).thenReturn(Optional.empty());
@@ -104,10 +104,26 @@ class TheMorningCheckTest {
             assertThat(change.day()).isEqualTo("Oggi · giovedì 29");
             assertThat(change.before()).isEqualTo("8 km");
             assertThat(change.after()).isEqualTo("6 km");
-            assertThat(change.badge()).isEqualTo("−20%");
+            assertThat(change.badge()).as("la percentuale era la regola (Luca, 02/11)").isEqualTo("più corta");
             assertThat(change.sub()).isEqualTo("Allenato ieri: gambe · condizione 42");
         });
         verify(store).propose(eq(ATHLETE), eq(TODAY), eq(card.fingerprint()), eq(WHY));
+    }
+
+    /**
+     * Un dolore detto ieri al polpaccio: la riga sotto la seduta dice il dolore a parole, non il numero accanto a «più
+     * corta» (Luca, 02/11: la fascia che decide è un segreto industriale). Il numero resta in «Cosa ho guardato», dove è
+     * quello che l'atleta ha detto.
+     */
+    @Test
+    @DisplayName("un dolore: la riga dice dove fa male, senza il numero")
+    void aPainIsSaidInWords() {
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT, 5, TODAY.minusDays(1),
+                TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
+
+        assertThat(card().changes()).singleElement().satisfies(change -> assertThat(change.sub())
+                .isEqualTo("Dolore: polpaccio · condizione 42"));
     }
 
     @Test
@@ -121,11 +137,11 @@ class TheMorningCheckTest {
                 MorningCard.State.WEIGHS, MorningCard.State.WEIGHS, MorningCard.State.WEIGHS, MorningCard.State.OK,
                 MorningCard.State.MISSING, MorningCard.State.OK);
         assertThat(looked.get(0).text()).isEqualTo("ieri corsa");
-        assertThat(looked.get(2).text()).isEqualTo("meno di 6 ore stanotte");
+        assertThat(looked.get(2).text()).as("le ore erano la soglia (02/11)").isEqualTo("molto poco sonno stanotte");
         assertThat(looked.get(5).text()).isEqualTo("ieri non registrati");
         assertThat(looked).extracting(MorningCard.Looked::text)
                 .noneMatch(text -> text.contains("vale come") || text.contains("soglia") || text.contains("%")
-                        || text.contains("(−"));
+                        || text.contains("(−") || text.contains(" ore") || text.contains("su 5"));
     }
 
     @Test
@@ -265,11 +281,13 @@ class TheMorningCheckTest {
         String facts = morning.forTheModel(morning.facts(ATHLETE, NOW).orElseThrow(), Locale.ITALIAN);
 
         assertThat(facts).contains("Condition today: 42 out of 100.").contains("Trained yesterday: running.")
-                .contains("slept under 6 hours last night, fatigue 4 out of 5").contains("Not known today: eating.")
-                .contains("already decided").contains("20% shorter (8 km -> 6 km)");
-        assertThat(facts).as("i punti tolti e il tetto sono la regola, e al modello non arrivano")
-                .doesNotContain("takes off").doesNotContain("(-10)").doesNotContain("at most 30");
-        assertThat(MorningCheck.RULES).contains("Never mention a rule, a threshold");
+                .contains("slept very little last night, tired, says the check-up").contains("Not known today: eating.")
+                .contains("already decided").contains("shorter (8 km -> 6 km)");
+        assertThat(facts).as("i punti tolti, il tetto, le soglie e la percentuale sono la regola, e al modello non arrivano")
+                .doesNotContain("takes off").doesNotContain("(-10)").doesNotContain("at most 30")
+                .doesNotContain("under 6 hours").doesNotContain("4 out of 5").doesNotContain("%");
+        assertThat(MorningCheck.RULES).as("il divieto di dire la regola è quello di ogni superficie, non una copia")
+                .doesNotContain("Never mention a rule");
     }
 
     /**

@@ -64,6 +64,8 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + (String) read("JUDGE_BY_EXERCISES")
                 + EnergyBalanceFacts.INSTRUCTIONS
                 + RecoveryFacts.INSTRUCTIONS
+                // Le regole che restano dentro (02/11): un riquadro scritto prima poteva ancora citarne una.
+                + SecureCoachPrompt.HOW_HYBRX_DECIDES
                 + SecureCoachPrompt.HEALTH_BOUNDARY
                 + DashboardCommentService.SPLIT_IS_THE_PLAN + DashboardCommentService.NO_HEADING
                 + DashboardCommentService.TALK_ABOUT_WHAT_WAS_RUN
