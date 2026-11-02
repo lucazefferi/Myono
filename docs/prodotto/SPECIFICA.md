@@ -658,16 +658,27 @@ informativo senza vendor lock-in.
   > risposta, e un rifiuto è una risposta riuscita. Chi arrivava al tetto perdeva la domanda,
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
-  il pasto, il microfono e l'allenamento. **Il microfono toccato trascrive sempre, da ogni pagina**: comincia ad ascoltare
-  nel tocco e porta alla chat senza ricaricare, dove compare quello che si dice; **ritoccato smette** e manda quello che ha
-  capito, come la freccia che disegna; **dimenticato acceso si spegne da solo** dopo cinque secondi senza parole, e quello che
-  ha capito resta nella casella, senza partire. Il dito tenuto sul microfono dal «+» ascolta anche lui da ogni pagina, e
-  finché resta giù il silenzio non lo spegne. Lo stesso per il microfono della casella del pasto: ritoccato smette, cinque
-  secondi di silenzio lo spengono, il testo resta. **Ogni dettatura, finita in qualunque modo, lascia il microfono del
-  telefono** (e la musica delle altre app torna comandabile): la freccia del microfono, il dito spostato via, il messaggio o il
-  pasto mandati con la loro freccia mentre si detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che
-  ascolta apre la barra delle azioni.
-  > **[v4.364] (2026-11-02)** Fuori da Home, Calendario e Chat il tocco sul microfono portava alla chat ricaricando, e la chat
+  il pasto, il microfono e l'allenamento. **Il microfono funziona come in un'app di messaggi**, quello della chat e quello
+  della casella del pasto allo stesso modo, da ogni pagina (quello della chat porta alla chat senza ricaricare, dove compare
+  quello che si dice):
+  - **toccato** comincia ad ascoltare e continua senza il dito; **ritoccato smette**, e quello che ha capito resta nella
+    casella e aspetta la freccia: non parte niente;
+  - **dimenticato acceso**, dopo cinque secondi in cui non capisce niente si ferma da solo, come ritoccato: il testo resta e
+    aspetta la freccia;
+  - **tenuto premuto** (più di mezzo secondo) ascolta finché il dito è giù, anche zitto, e **alzato manda** da solo: il
+    messaggio, o il pasto come la sua freccia; spostato via prima di alzarlo lascia perdere, e la casella torna com'era.
+    Lo stesso dal «+»: il dito portato sul microfono ascolta dopo un secondo, alzato manda;
+  - **un secondo giro aggiunge**: riacceso dopo una pausa, quello che si dice si mette dopo quello che c'era, e tenuto e alzato
+    manda tutto.
+
+  Mentre ascolta il microfono della chat resta un microfono, acceso e con l'anello che si allarga (non più la freccia
+  dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
+  comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
+  detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
+  > **[v4.367] (2026-11-02)** Il secondo tocco sul microfono della chat mandava il messaggio (mentre ascoltava era la freccia
+> dell'invio), il silenzio lo chiudeva senza aspettare le ultime parole, e il microfono del pasto non si teneva premuto per
+> mandare (`docs/DECISIONI.md`, 2026-11-02 (37)).
+> **[v4.364] (2026-11-02)** Fuori da Home, Calendario e Chat il tocco sul microfono portava alla chat ricaricando, e la chat
 > nuova provava ad accendere il microfono da sola, senza un dito: sull'iPhone non partiva, e il tocco «annullava totalmente la
 > cattura e la trascrizione». Il dito tenuto da quelle pagine portava alla chat senza ascoltare, e un microfono dimenticato
 > restava acceso finché non lo si toccava (`docs/DECISIONI.md`, 2026-11-02 (33)).
@@ -4810,7 +4821,8 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
   provvisorio viene sostituito a ogni correzione del riconoscitore, quello definitivo
   resta. Safari chiude comunque la sessione dopo qualche secondo di silenzio: la si
   riapre finché il microfono è acceso, e si smette quando lo spegne l'atleta, o dopo cinque secondi senza un risultato
-  nuovo contati dalla prima partenza e non dalle riaperture ([v4.364]: `hybrxSilenzio`, non col dito tenuto sul «+»).
+  nuovo contati dalla prima partenza e non dalle riaperture ([v4.364]: `hybrxSilenzio`, non col dito giù sul microfono;
+  dal [v4.367] si ferma con `stop`, che consegna ancora le ultime parole, e non manda).
 - **[v4.247]** Il riconoscimento parte dentro al tocco anche fuori dalla chat, e la chat arriva senza ricaricare la
   pagina, così la sessione resta viva; da ogni pagina con il guscio dal [v4.364] (prima solo da Home e Calendario, e
   dalle altre la chat ricaricata provava a cominciare da sola, senza un tocco). Mentre ascolta, lo schermo si tiene acceso con la strada della corsa dal vivo

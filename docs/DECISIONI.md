@@ -462,6 +462,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (30) — Ogni dettatura finita lascia il microfono: il pasto e il messaggio mandati, il dito spostato, l'app dietro
 - 2026-11-02 (31) — «Imposta il tuo piano»: la carta grande in home per chi non ha un piano, spenta dal tocco per sette giorni
 - 2026-11-02 (33) — Il microfono toccato trascrive da ogni pagina, ritoccato smette, dimenticato si spegne dopo cinque secondi
+- 2026-11-02 (37) — Il microfono come in un'app di messaggi: tenuto manda all'alzata, toccato si ferma e aspetta la freccia, il secondo giro aggiunge
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41073,3 +41074,56 @@ dito tenuto dal profilo che ascolta e manda, il pasto zitto per cinque secondi. 
 Chat, il pasto ritoccato, il dito tenuto zitto per 6,5 secondi che non si spegne) erano già veri, e i pezzi che li tengono sono
 stati visti rossi togliendoli uno alla volta: senza il risultato che ricomincia il conto chi parla veniva spento, senza `!tenuto`
 il dito tenuto veniva spento, senza `riprese === 0` il microfono zitto restava acceso.
+
+## 2026-11-02 (37) — Il microfono come in un'app di messaggi: tenuto manda all'alzata, toccato si ferma e aspetta la freccia, il secondo giro aggiunge
+
+Luca, 02/11, dopo (33): *«Il microfono si ferma dopo 5 secondi se non rileva niente da trascrivere e l'utente non lo stacca
+manualmente, se lo dimentica. Se invece io parlo col microfono tenendo premuto, nel momento in cui rilascio il microfono parte
+automaticamente il messaggio»*; e poi la regola intera: *«Fondamentalmente il microfono deve funzionare esattamente come funziona
+in questa chat. Se io tengo premuto, quando mollo parte in automatico l'invio della trascrizione. Se io schiaccio una volta parte
+la cattura e dopo 5 secondi di silenzio totale parte e viene trascritta e attende l'invio. Oppure nel momento che lo schiaccio di
+nuovo smette di ascoltare e devo mandare io l'invio. Monitor nutrizionale deve funzionare allo stesso identico modo.»* E: *«nel
+caso in cui l'utente si fosse fermato per pensare e parte automaticamente la trascrizione, deve poter riavviare una seconda volta
+il microfono senza sovrascrivere ma aggiungendo.»*
+
+**Cosa non andava.** Il secondo tocco sul microfono della chat **mandava** il messaggio: dal 23/10, mentre ascoltava, il microfono
+era la freccia dell'invio (*«premendo di nuovo deve inviare la domanda»*), e (33) l'aveva tenuto così. Il silenzio di cinque
+secondi chiudeva con `abort`, e le ultime parole che il riconoscitore consegna dopo la chiusura andavano perse. Il microfono del
+pasto non si poteva tenere premuto per mandare, e quello della chat solo arrivandoci dal «+».
+
+**Ora** (`app.js`), per i due microfoni, con una regola sola per il dito (`window.hybrxDito`):
+
+- **Toccato** comincia ad ascoltare e continua senza il dito. **Ritoccato smette** (`ferma`: `stop`, non `abort`), e quello che ha
+  capito resta nella casella ad aspettare la freccia: **non parte niente**.
+- **Dimenticato** (cinque secondi senza un risultato nuovo, `hybrxSilenzio`, da (33)) si ferma per la stessa strada del secondo
+  tocco: il testo resta, le ultime parole arrivano, niente parte.
+- **Tenuto premuto più di `TIENI_MS`** (500 ms, la soglia del tocco lungo di iPhone e Android: un tocco dura meno di due decimi)
+  ascolta finché il dito è giù, anche zitto, e **alzato manda**: il messaggio con `manda` (come il dito tenuto dal «+»), il pasto
+  con `requestSubmit` del suo modulo, cioè come la sua freccia, quando arrivano le ultime parole. **Spostato via** prima di
+  alzarlo lascia perdere, e la casella torna com'era. L'ascolto comincia **al dito giù**, non all'alzata: chi tiene premuto
+  parla dal primo istante, e la durata decide solo cosa succede all'alzata. Il gesto sul «+» tiene il suo secondo prima di
+  ascoltare (`MICROFONO_MS`), perché lì il dito passa sopra al microfono per arrivare alle altre due tessere.
+- Il click che il browser manda dopo il dito si mangia una volta (e si disarma al dito dopo, o dopo 600 ms); un click senza dito
+  (la tastiera) è un tocco. I due microfoni hanno `touch-action: none` (un dito che si muove di un pelo diventava uno
+  scorrimento, e la dettatura tenuta si annullava), e su quello della barra, che è un collegamento, niente menu di Android.
+- **Il secondo giro aggiunge**: era già così nei due moduli (la casella si legge alla partenza, e quello che si dice va dopo uno
+  spazio), ed è ora sul banco; tenuto e alzato dopo una pausa manda tutto, il primo giro e il secondo.
+- **Il microfono della chat, mentre ascolta, resta un microfono**: acceso, con l'anello che si allarga, come quello del pasto. La
+  freccia dell'invio non c'è più (`mic-fab-send`): avrebbe promesso un invio che il tocco non fa più. Le parole lette ad alta
+  voce dicono cosa fa il prossimo tocco, «Detta» e «Smetti di dettare» (`chat.dictateStop`, era `chat.send`).
+
+Le altre uscite restano quelle di (30): il messaggio o il pasto mandati con la loro freccia, l'app dietro, un'altra pagina e il
+dito spostato via chiudono con `abort`, perché lì le parole che arriverebbero dopo andrebbero in una casella già mandata o
+rimessa com'era.
+
+**Non verificato**: sull'iPhone. L'ascolto comincia al dito giù (`pointerdown`), mentre prima cominciava al click: WebKit non
+chiede un gesto a `start()` (letto in (33)), ma che il tocco lungo sul microfono della barra non apra niente di suo e che il dito
+tenuto mandi all'alzata va provato da Luca dopo il deploy. Il banco è Chromium con il dito vero via CDP.
+
+Provato: `EveryWayOutLetsGoOfTheMicTest` (`aTapWaitsAHoldSends` nuova, e il silenzio che ferma con `stop`),
+`TheMicTakesYouToTheChatTest` e `BottomBarTest` (il microfono che resta un microfono), rosse sul codice di prima. Il banco: trenta
+casi. Rossi sul codice di prima dodici: il secondo tocco che manda (dal profilo, dalla Home, dalla Chat), il microfono della chat
+tenuto premuto (dal profilo, dalla chat, zitto 6,5 secondi), il secondo giro della chat che al ritocco mandava, il dito tenuto dopo
+il silenzio che manda «primo secondo» (chat e pasto), il pasto tenuto che manda, e le ultime parole dopo il silenzio (chat e
+pasto). Gli altri erano già veri, e i pezzi che li tengono sono stati visti rossi togliendoli: senza il «via» della chat e del
+pasto il dito spostato lasciava il microfono acceso, senza la casella letta alla partenza il secondo giro scriveva sopra al primo.
