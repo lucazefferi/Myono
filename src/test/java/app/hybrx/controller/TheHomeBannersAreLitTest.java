@@ -120,8 +120,9 @@ class TheHomeBannersAreLitTest {
     void theWeightReminder() {
         when(weights.reminderDue(ATHLETE)).thenReturn(true);
 
-        assertThat(bannersOnTheHome()).extracting(SetupBanner::messageKey)
-                .containsExactly("dashboard.weightReminder");
+        List<SetupBanner> banners = bannersOnTheHome();
+        assertThat(banners).extracting(SetupBanner::messageKey).containsExactly("dashboard.weightReminder");
+        assertThat(banners.get(0).href()).as("il foglio della pesata, aperto").isEqualTo("/weight?pesa=true#pesa");
     }
 
     @Test
@@ -129,8 +130,10 @@ class TheHomeBannersAreLitTest {
     void noGoalsYet() {
         when(users.getGoals(ATHLETE)).thenReturn(List.of());
 
-        assertThat(bannersOnTheHome()).extracting(SetupBanner::messageKey)
-                .containsExactly("dashboard.noGoals");
+        List<SetupBanner> banners = bannersOnTheHome();
+        assertThat(banners).extracting(SetupBanner::messageKey).containsExactly("dashboard.noGoals");
+        // Dritto agli obiettivi (02/11): «Cosa alleni?», dove stanno, aperta dal server (TheGoalsPageTest).
+        assertThat(banners.get(0).href()).isEqualTo("/goals?obiettivi#disciplines");
     }
 
     @Test

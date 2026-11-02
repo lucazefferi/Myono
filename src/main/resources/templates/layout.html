@@ -620,8 +620,8 @@
 
 <!--/*
   Setup banners: what is still missing before the application can do its job, most consequential
-  first. Each whole strip is the link, so there is no small target to aim at on a phone and no
-  ambiguity about what is clickable, and each disappears on its own once its thing is done.
+  first. Each whole card leads where its button does, so there is no small target to aim at on a phone,
+  and each disappears on its own once its thing is done.
   ProfileSetupAdvice decides which appear; an empty list renders nothing at all.
 */-->
 <!--/*
@@ -635,17 +635,25 @@
   proprie: erano due gruppi disegnati in due punti diversi, con due larghezze e due passi, e per chi
   guarda sono sempre stati una pila sola.
 
-  th:each sul th:block e non sull'<a>: qui non c'e' inclusione da far correre prima, ma il ciclo
-  resta fuori dall'elemento cosi' come sta nelle altre liste di questo file.
+  DAL 02/11 OGNI AVVISO E' UNA CARTA COME «IMPOSTA IL TUO PIANO» (Luca: «Gli avvisi rendili delle carte come quella del
+  piano con link diretto alla sezione appropriata»): erano scatolette con il filo, la frase e «Apri il profilo ›». Ora
+  il titolo, la frase e il bottone pieno a tutta larghezza, con le regole della carta del piano (.nudge-card, una sola).
+  Il bottone porta dove la cosa si fa - il foglio del profilo che manca, gli obiettivi aperti, il foglio della pesata -
+  e la carta intera con lui: un collegamento vuoto steso sotto al bottone, fuori dal tab e dai lettori di schermo,
+  perche' il bottone c'e' gia' (la carta del piano fa lo stesso con un'etichetta: li' il comando e' un modulo).
 */-->
 <div class="setup-banners" th:if="${fullScreen == null and !#lists.isEmpty(setupBanners)}">
-    <a class="setup-banner" th:each="banner : ${setupBanners}" th:href="@{${banner.href()}}">
+    <th:block th:each="banner : ${setupBanners}">
+    <div class="card nudge-card">
+        <h2 class="nudge-card-title" th:text="#{${banner.titleKey()}}">Finish setting up</h2>
         <!--/* msgWithParams e non #{...(...)}: gli argomenti sono gia' testo (il nome di una scheda)
              e un #{} dentro agli argomenti di un altro #{} tronca la pagina a meta'. */-->
-        <span class="setup-banner-text"
-              th:text="${#messages.msgWithParams(banner.messageKey(), banner.args().toArray())}">Finish setting up.</span>
-        <span class="setup-banner-cta" th:text="#{${banner.ctaKey()}}">Open</span>
-    </a>
+        <p class="nudge-card-text"
+           th:text="${#messages.msgWithParams(banner.messageKey(), banner.args().toArray())}">Finish setting up.</p>
+        <a class="nudge-card-hit" th:href="@{${banner.href()}}" tabindex="-1" aria-hidden="true"></a>
+        <a class="btn btn-primary nudge-card-go" th:href="@{${banner.href()}}" th:text="#{${banner.ctaKey()}}">Open</a>
+    </div>
+    </th:block>
 </div>
 
 <main class="app-shell" th:replace="${content}">

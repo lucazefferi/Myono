@@ -217,9 +217,9 @@ public class DashboardController {
         trace.leaveOn(request);
 
         model.addAttribute("displayName", user.displayName());
-        // «Imposta il tuo piano» (Luca, 02/11): la carta grande sotto il saluto, a chi non ha un piano aperto, finché non la
-        // tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è ancora (PlanNudge). Una query: la riga
-        // dell'account e un EXISTS sui piani. Letto solo dal template.
+        // «Imposta il tuo piano» (Luca, 02/11): la carta grande sotto il saluto, a chi non ha un piano aperto né una seduta
+        // scritta a mano ancora davanti, finché non la tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è
+        // ancora (PlanNudge). Una query: la riga dell'account e un EXISTS sui piani e uno sulle sedute. Letto solo dal template.
         model.addAttribute("planNudge", planNudge.showsFor(user.id(), athlete.now()));
         // La data e l'ora dell'atleta, in cima alla pagina. Chiesta dopo una sera in cui i coach
         // hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
@@ -679,16 +679,19 @@ public class DashboardController {
             existing.forEach(banner -> banners.add((SetupBanner) banner));
         }
         if (Boolean.TRUE.equals(model.getAttribute("weightReminderDue"))) {
-            banners.add(new SetupBanner("dashboard.weightReminder",
+            banners.add(new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
                     "dashboard.weightReminder.action", "/weight?pesa=true#pesa"));
         }
+        // Dritto agli obiettivi (02/11): stanno nella piega di ogni disciplina dentro «Cosa alleni?», che per chi ha già
+        // risposto è chiusa; ?obiettivi la fa mandare aperta dal server (GoalsController.open).
         if (Boolean.TRUE.equals(model.getAttribute("nothingChosenYet"))) {
-            banners.add(new SetupBanner("dashboard.noGoals", "dashboard.noGoals.action", "/goals"));
+            banners.add(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals", "dashboard.noGoals.action",
+                    "/goals?obiettivi#disciplines"));
         }
         // «Il coach deve avvisare in home»: la scheda di oggi carica le gambe e la corsa dura è domani
         // o oggi. Porta alla scheda, dove «Esegui» apre la seduta con il riquadro delle proposte.
         if (model.getAttribute("heavyLegsToday") instanceof app.hybrx.service.HeavyLegs.Warning legs) {
-            banners.add(new SetupBanner("dashboard.heavyLegs." + legs.keySuffix(),
+            banners.add(new SetupBanner("dashboard.heavyLegs.title", "dashboard.heavyLegs." + legs.keySuffix(),
                     "dashboard.heavyLegs.action", "/plans/" + legs.planId(),
                     List.of(legs.planName(), legs.names())));
         }

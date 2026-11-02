@@ -461,6 +461,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (28) — Il coach alza il carico come l'atleta l'ha sempre alzato: il suo passo, i suoi tempi, il trend
 - 2026-11-02 (30) — Ogni dettatura finita lascia il microfono: il pasto e il messaggio mandati, il dito spostato, l'app dietro
 - 2026-11-02 (31) — «Imposta il tuo piano»: la carta grande in home per chi non ha un piano, spenta dal tocco per sette giorni
+- 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40965,6 +40966,10 @@ messe in calendario senza un piano dalla creazione guidata di prima del 31/10: s
 di allenamento» che la home chiede di impostare, e la sezione «Piano di allenamento» della home le mostra lo stesso.
 `ThePlanNudgeIT` confronta la query con `isOpen` su nove forme di piano.
 
+> **[02/11, (35)]** Non più per le sedute scritte a mano: Luca, vista la carta, *«Le sedute scritte a mano devono contare come
+> piano»*. Conta anche una seduta da fare, da oggi in poi, che nessun piano ha scritto (`macro_cycle_id` nullo), e con lei le
+> schede messe in calendario senza un piano; le schede di palestra da sole no. La regola è nella sezione (35).
+
 **Dove porta.** A `/piani?crea=#crea`: «Piani di allenamento» con il foglio «Come vuoi costruirlo?» già aperto (le mie schede, o
 il piano di Hybrx), che è il primo passo dell'editor di un piano. **Non a `/programma`**: quella pagina è «Gare ed eventi» (il
 menu la chiama così) e un piano non lo crea; ci arriva da lì solo il blocco verso una gara.
@@ -41002,6 +41007,9 @@ peso 500 come ogni titolo) e la frase a 16 sono quelli del mock.
 le schede o le sedute scritte a mano come un piano (sopra); non si vede sulle altre pagine né nella pila degli avvisi piccoli
 (`setupBanners`), che ha un'altra misura e un altro disegno.
 
+> **[02/11, (35)]** Le sedute scritte a mano ora contano, e gli avvisi piccoli sono diventati carte con le regole di questa
+> (`.nudge-card`): la carta del piano resta della sola home e resta un modulo, gli avvisi sono collegamenti (sezione (35)).
+
 Provato: `PlanNudgeTest` (mai toccata → si vede; 6 giorni e 23 ore → no; 7 giorni esatti → sì; con un piano → mai), rossa con
 `isAfter` al posto di «non prima» e senza il controllo del piano; `ThePlanNudgeIT` su PostgreSQL (la query contro `isOpen` su
 nove forme, e il tocco e il piano di un altro atleta che non contano per me), rossa senza la gara del generatore nella query e
@@ -41010,3 +41018,79 @@ niente carta quando il servizio dice no; il tocco scrive l'atleta della sessione
 condizione sempre vera, sempre falsa, il rimando a `/programma` e senza la scrittura; `ThePlanNudgeCardIT` sulla catena vera
 (gettone CSRF nel modulo, senza gettone non si scrive, con il gettone sì, sparisce, torna a sette giorni, un piano la toglie),
 rossa con la carta spenta. Nel browser a 402 punti, sulla home vera.
+
+## 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
+
+Luca, 02/11, vista la carta della sezione (31): *«Gli avvisi rendili delle carte come quella del piano con link diretto alla
+sezione appropriata»* e *«Le sedute scritte a mano devono contare come piano»*. Nello stesso messaggio chiedeva anche di
+integrare le sedute a mano e le schede che l'atleta ha già in un piano nuovo: quella parte si sta disegnando a parte, e qui non
+c'è.
+
+**Gli avvisi erano scatolette.** La pila sopra al `<main>` (`setupBanners`: la configurazione a metà, il profilo incompleto o
+senza frequenza massima, e sulla home il peso di oggi, nessun obiettivo, le gambe cariche) era fatta di collegamenti con il
+filo nell'accento, la frase a 14 e «Apri il profilo ›» in piccolo; tutti quelli del profilo portavano a `/profile` in cima, e
+l'atleta cercava la riga da sé. **Ora ognuno è una carta come quella del piano**: `.card` con il bordo nell'accento da 1,5, un
+titolo corto (una chiave nuova per avviso: «Finisci la configurazione», «Aggiungi la data di nascita», «Completa il profilo»,
+«Pesati oggi», «Scegli un obiettivo», «Attenzione alle gambe»), la frase di prima a 16, e il bottone pieno a tutta larghezza
+con il testo di prima. **Le regole sono quelle della carta del piano, scritte una volta**: le classi `plan-nudge-*` sono
+diventate `nudge-card-*`, la carta del piano e gli avvisi le portano tutte e due, e il bordo ha un selettore per contenitore
+(`.app-shell > .card.nudge-card`, `.setup-banners > .card.nudge-card`) perché `.app-shell > .card` di `footer.css` lo
+batteva nella colonna. Le regole della scatoletta (`.setup-banner`, `-text`, `-cta`, e `.app-shell > .setup-banner`, che
+nessun template rendeva più) sono uscite.
+
+**Dove porta ciascuno** (`SetupBanner.href`, il più a fondo che risponde all'avviso):
+
+| Avviso | Titolo | Prima | Ora |
+|---|---|---|---|
+| configurazione a metà | Finisci la configurazione | `/welcome` | `/welcome` |
+| né data di nascita né frequenza massima | Aggiungi la data di nascita | `/profile` | `/profile?eta=true#eta` |
+| profilo incompleto | Completa il profilo | `/profile` | il foglio del primo che la frase nomina: `?corpo` (peso, altezza), `?eta` (sesso), `?attivita` (quanto ti muovi) |
+| il peso di oggi | Pesati oggi | `/weight?pesa=true#pesa` | uguale |
+| nessun obiettivo | Scegli un obiettivo | `/goals` | `/goals?obiettivi#disciplines` |
+| gambe cariche | Attenzione alle gambe | `/plans/{id}` | uguale |
+
+Gli obiettivi stanno nella piega di ogni disciplina dentro «Cosa alleni?», che per chi ha già risposto è chiusa: con
+`?obiettivi` (qualunque valore) `GoalsController.open` la fa mandare aperta dal server, come un rifiuto dei km. Il profilo senza
+frequenza massima va su «Età e sesso» e non su «Frequenza cardiaca»: la frase dice prima la data di nascita, che tutti sanno, e
+la riga della frequenza è subito sotto. **La configurazione resta sulla sua porta** (`/welcome`, che mostra ogni passo con il suo
+stato): sapere qui il passo aperto costerebbe le query della configurazione su ogni pagina di chi non l'ha finita.
+
+**La carta intera porta dove porta il bottone.** Nella carta del piano lo fa un'etichetta stesa sotto al bottone, perché lì il
+comando è un modulo; un avviso è un collegamento, e un `<a>` non si può mettere dentro un altro `<a>`, quindi lo fa un secondo
+collegamento vuoto steso sotto al bottone, con `tabindex="-1"` e `aria-hidden` (per la tastiera e per chi legge con la voce
+resta il bottone). Toccando la carta fuori dal bottone il bottone non batte: la carta sta ferma, come la carta del piano.
+
+**La pila** sta dove stava, su ogni pagina che mostra gli avvisi, fuori dallo shell nella sua scatola (520, 16 di lato). Fra due
+carte 16, il passo delle carte della colonna (erano 8 fra le scatolette): il `gap` della pila, con il margine della carta a zero,
+che sopra alla prima si sarebbe sommato ai 16 della pila. Lo script che cambia pagina senza ricaricare sostituisce sempre il
+contenitore `.setup-banners`, quindi non è cambiato.
+
+**Le sedute scritte a mano contano come piano.** Nei dati una seduta «scritta a mano» è una riga di `planned_sessions` che
+nessun piano ha scritto: `macro_cycle_id` nullo. Ci arrivano «Aggiungi attività» della home e del calendario
+(`PlannedSessionService.schedule`), una scheda messa in calendario senza un piano, e una seduta proposta dal coach e confermata
+in chat (`adopt`); le sedute di un piano - del generatore o di schede - portano il suo id, anche quando il piano si chiude
+(V84: chiuderlo toglie solo quelle da fare). `touched` e `moved_by_hand` non dicono chi l'ha scritta: dicono che l'atleta ha
+toccato una seduta che esisteva già. **La finestra è «da fare, da oggi in poi»**: `status = 'PLANNED'` e `planned_on >= oggi`
+dell'atleta. È la stessa forma della fine di un piano «da oggi in poi»: chi si scrive le sedute a mano ha un piano finché ne ha
+una davanti. Non «le ultime N settimane»: chi ha smesso di programmare un mese fa non ha un piano, e la carta glielo deve dire;
+una seduta passata è la storia, una fatta o saltata non è più davanti. Il bordo è oggi: la seduta di oggi ancora da fare conta,
+quella di ieri no.
+
+**Una query sola, come prima**: la riga dell'account con due `EXISTS`, i piani aperti e le sedute a mano, quest'ultimo
+sull'indice `(user_id, planned_on)` di `planned_sessions`; l'atleta è in tutti e due. `TheHomeCountsItsQueriesIT` resta a 59.
+
+**Non fatto, di proposito.** Le schede di palestra da sole non contano (una scheda senza un giorno non è un programma);
+integrare le sedute a mano e le schede che ci sono in un piano nuovo è il lavoro che si sta disegnando a parte; gli avvisi non
+si chiudono con una X (spariscono quando la cosa è fatta, come prima).
+
+Provato, viste rosse prima: `ThePlanNudgeIT.aHandWrittenSessionIsAPlan` su PostgreSQL (a mano domani, fra tre settimane e oggi
+contano; ieri, fatta oggi, saltata, di un piano chiuso no; quella di un altro atleta non è la mia), rossa sulla query di prima;
+`TheIncompleteBannerSaysWhatIsMissingTest.eachBannerOpensItsSheet` e `TheHomeBannersAreLitTest` (gli indirizzi), rosse con
+`/profile` e `/goals`; `TheGoalsPageTest.openFromTheHomeBanner`, rossa senza `?obiettivi`; `TheBannersAreCardsTest` alla cascata
+(lo stesso bordo dalla stessa regola nei due contenitori, titolo 22, frase 16, bottone al 100%, la pila a 16), rossa sul foglio
+di prima; `TheHeavyLegsCardRendersTest.theBannerIsACard` (titolo, frase, collegamento steso e bottone con lo stesso indirizzo),
+rossa con il layout di prima. Spostate e non tolte: `ThePlanNudgeIsOnTheHomeTest` sulle classi `nudge-card-*`. Nel browser a
+402 punti, scuro, con un'atleta senza peso, senza obiettivi e nel giorno della pesata: sulla home tre carte sopra al saluto, a
+16 l'una dall'altra, larghe come la carta del piano (370, il bottone 336) e con lo stesso bordo; sul calendario la sola carta
+del profilo. Un dito vero (CDP) sul titolo di «Completa il profilo», fuori dal bottone, segue il collegamento del foglio «Corpo»; `?obiettivi` arriva
+con «Cosa alleni?» aperta; con una seduta a mano per domani «Imposta il tuo piano» non c'è più.

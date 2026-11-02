@@ -14,7 +14,8 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.SetupBanner;
 
 /**
- * Builds the "still to do" banners the layout shows above every page.
+ * Builds the "still to do" banners the layout shows above every page: since 02/11 cards like «Imposta il tuo piano», each
+ * with a title and a button that goes straight to where the thing is done.
  *
  * <p>Registration asks only for an email and a password, deliberately: nobody should have to fill a
  * form about their body before seeing what the product does. The cost lands later — a new athlete
@@ -87,8 +88,10 @@ public class ProfileSetupAdvice {
         // hands them over to real pages (the builder, the importer) and the only
         // way back was the menu entry, which is behind the hamburger. This is the way back, on every
         // page, for as long as the setup is unfinished.
+        // /welcome and not the step where they stopped: the door of the setup shows every step with its state, and
+        // knowing the open one here would cost the setup's queries on every page of whoever has not finished it.
         if (profile.onboardingPending()) {
-            banners.add(new SetupBanner(
+            banners.add(new SetupBanner("setup.banner.onboarding.title",
                     "setup.banner.onboarding", "setup.banner.action.onboarding", "/welcome"));
         }
 
@@ -98,11 +101,37 @@ public class ProfileSetupAdvice {
         boolean onProfilePage = request.getRequestURI().startsWith(request.getContextPath() + "/profile");
         if (profile.isIncomplete() && !onProfilePage) {
             banners.add(profile.cannotComputeTrainingLoad()
-                    ? new SetupBanner("setup.banner.noMaxHr", "setup.banner.action.profile", "/profile")
-                    : new SetupBanner("setup.banner.incomplete", "setup.banner.action.profile", "/profile",
-                            List.of(missing(profile))));
+                    ? new SetupBanner("setup.banner.noMaxHr.title", "setup.banner.noMaxHr",
+                            "setup.banner.action.profile", sheet(ProfileSheet.ETA))
+                    : new SetupBanner("setup.banner.incomplete.title", "setup.banner.incomplete",
+                            "setup.banner.action.profile", sheet(firstMissing(profile)), List.of(missing(profile))));
         }
         return banners;
+    }
+
+    /**
+     * Dove porta l'avviso del profilo: il foglio di quello che manca, aperto dal server ({@code ?corpo=true#corpo}, come
+     * le righe del profilo), e non la pagina in cima (Luca, 02/11: <i>«con link diretto alla sezione appropriata»</i>).
+     * Senza data di nascita né frequenza massima, il foglio dell'età: la frase dice prima la data di nascita, che tutti
+     * sanno, e la riga della frequenza è subito sotto.
+     */
+    private static String sheet(ProfileSheet sheet) {
+        return "/profile?" + sheet.id() + "=true#" + sheet.id();
+    }
+
+    /**
+     * Il foglio del primo che manca fra quelli che la frase nomina, nel suo ordine ({@link #missing}): il peso e l'altezza
+     * sono «Corpo», il sesso «Età e sesso», quanto ti muovi «Attività». Chiamato solo con il profilo incompleto e la
+     * frequenza massima calcolabile, quindi uno dei quattro manca.
+     */
+    private static ProfileSheet firstMissing(AthleteProfile profile) {
+        if (profile.weightKg() == null || profile.heightCm() == null) {
+            return ProfileSheet.CORPO;
+        }
+        if (profile.sex() == null) {
+            return ProfileSheet.ETA;
+        }
+        return ProfileSheet.ATTIVITA;
     }
 
     /**

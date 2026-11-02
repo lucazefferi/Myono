@@ -22,7 +22,8 @@ import app.hybrx.repository.PlanNudgeRepository;
 
 /**
  * La query dell'avviso «Imposta il tuo piano» (V192) su PostgreSQL: «ha un piano» è la stessa regola degli «Aperti» di
- * «Piani di allenamento» ({@link PlanBookService#isOpen}), su ogni forma di piano; e il tocco è dell'atleta che l'ha fatto.
+ * «Piani di allenamento» ({@link PlanBookService#isOpen}), su ogni forma di piano, oppure una seduta scritta a mano ancora
+ * da fare da oggi in poi (02/11); e il tocco è dell'atleta che l'ha fatto.
  */
 @SpringBootTest
 @RequiresDocker
@@ -86,6 +87,63 @@ class ThePlanNudgeIT extends DatabaseIntegrationTestBase {
         for (UUID athlete : athletes) {
             jdbc.update("DELETE FROM users WHERE id = ?", athlete);
         }
+    }
+
+    /**
+     * Le sedute scritte a mano contano come piano (Luca, 02/11: <i>«Le sedute scritte a mano devono contare come piano»</i>):
+     * una seduta da fare, da oggi in poi, che nessun piano ha scritto ({@code macro_cycle_id} nullo). Il bordo è oggi; una
+     * passata, una fatta, una di un piano chiuso e una di un altro atleta non contano.
+     */
+    @Test
+    @DisplayName("una seduta scritta a mano da fare da oggi in poi è un piano; passata, fatta, d'un piano o d'altri no")
+    void aHandWrittenSessionIsAPlan() {
+        record Session(String name, int inDays, String status, boolean fromAPlan, boolean counts) {
+        }
+        List<Session> sessions = List.of(
+                new Session("a mano, domani", 1, "PLANNED", false, true),
+                new Session("a mano, fra tre settimane", 21, "PLANNED", false, true),
+                new Session("a mano, oggi", 0, "PLANNED", false, true),
+                new Session("a mano, ieri", -1, "PLANNED", false, false),
+                new Session("a mano, oggi ma già fatta", 0, "DONE", false, false),
+                new Session("a mano, domani ma saltata", 1, "SKIPPED", false, false),
+                new Session("di un piano chiuso, domani", 1, "PLANNED", true, false));
+        List<UUID> athletes = new ArrayList<>();
+        for (Session session : sessions) {
+            UUID athlete = ItUsers.insert(jdbc, "avviso-mano");
+            athletes.add(athlete);
+            UUID plan = null;
+            if (session.fromAPlan()) {
+                plan = UUID.randomUUID();
+                jdbc.update("""
+                        INSERT INTO macro_cycles (id, user_id, race_on, started_on, status)
+                        VALUES (?, ?, ?, ?, 'ABANDONED')
+                        """, plan, athlete, java.sql.Date.valueOf(TODAY.plusDays(30)),
+                        java.sql.Date.valueOf(TODAY.minusDays(30)));
+            }
+            handWritten(athlete, TODAY.plusDays(session.inDays()), session.status(), plan);
+
+            assertThat(nudges.of(athlete, TODAY).orElseThrow().hasPlan()).as(session.name()).isEqualTo(session.counts());
+        }
+
+        UUID mine = ItUsers.insert(jdbc, "avviso-mano-mio");
+        UUID theirs = ItUsers.insert(jdbc, "avviso-mano-altrui");
+        athletes.add(mine);
+        athletes.add(theirs);
+        handWritten(theirs, TODAY.plusDays(2), "PLANNED", null);
+        assertThat(nudges.of(mine, TODAY).orElseThrow().hasPlan()).as("la seduta di un altro non è il mio piano")
+                .isFalse();
+        assertThat(nudges.of(theirs, TODAY).orElseThrow().hasPlan()).as("la sua sì").isTrue();
+
+        for (UUID athlete : athletes) {
+            jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+        }
+    }
+
+    private void handWritten(UUID athlete, LocalDate on, String status, UUID plan) {
+        jdbc.update("""
+                INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, status, macro_cycle_id)
+                VALUES (?, ?, 'RUNNING', ?, ?, ?)
+                """, UUID.randomUUID(), athlete, java.sql.Date.valueOf(on), status, plan);
     }
 
     @Test

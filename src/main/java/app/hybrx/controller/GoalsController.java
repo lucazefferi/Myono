@@ -54,10 +54,15 @@ public class GoalsController {
         this.athlete = athlete;
     }
 
+    /**
+     * La pagina. Con {@code ?obiettivi} - qualunque valore - «Cosa alleni?» arriva aperta anche a chi ha già risposto: è
+     * dove stanno gli obiettivi di ogni disciplina, e ci porta l'avviso «Scegli un obiettivo» della home (02/11).
+     */
     @GetMapping("/goals")
-    public String open(Model model) {
+    public String open(@RequestParam(name = "obiettivi", required = false) String goalsAsked, Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("form", users.getGoalsForm(userId));
+        model.addAttribute("disciplinesAsked", goalsAsked != null);
         addContext(model, userId);
         return "user/goals";
     }
