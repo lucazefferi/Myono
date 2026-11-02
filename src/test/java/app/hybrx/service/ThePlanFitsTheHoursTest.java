@@ -392,16 +392,25 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("«venerdì ho solo mezz'ora»: il lento da 40 minuti lascia venerdì, e il perché lo dice")
+    @DisplayName("«venerdì ho solo mezz'ora»: il lento da 40 minuti lascia venerdì; senza un giorno libero salta, e si chiede")
     void aDayWithLessTime() {
         rows.add(row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(4), "6", 40, true));
         app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), java.util.Map.of(),
                 java.util.Map.of(MON.plusDays(4), 30));
 
-        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+        AdaptedWeekService.Preview preview = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow();
+        AdaptedWeek week = preview.week();
 
         assertThat(week.adapted().get(4).items()).as("venerdì non tiene un lento da 40").isEmpty();
-        assertThat(week.changes()).filteredOn(c -> c.from() == 4 && c.op() == AdaptedWeek.Op.MOVE).singleElement()
+        // Luca, 02/11: «non va bene mettere due sedute assieme nello stesso giorno, doveva sacrificarne una», e la domanda.
+        assertThat(week.changes()).as("nessun giorno libero: salta, invece di finire accanto a un'altra seduta")
+                .anyMatch(c -> c.from() == 4 && c.op() == AdaptedWeek.Op.DROP);
+        assertThat(preview.doublesWouldKeep()).as("con due sedute in un giorno resterebbe: si chiede").isEqualTo(1);
+
+        AdaptedWeekService.Preview together = adapted.ofRequest(ATHLETE, MON, request.doubling(true), Locale.ITALIAN)
+                .orElseThrow();
+        assertThat(together.doublesWouldKeep()).as("risposto: non si chiede più").isZero();
+        assertThat(together.week().changes()).filteredOn(c -> c.from() == 4 && c.op() == AdaptedWeek.Op.MOVE).singleElement()
                 .satisfies(move -> assertThat(move.why()).contains("Venerdì hai solo 30′, me l'hai detto."));
     }
 

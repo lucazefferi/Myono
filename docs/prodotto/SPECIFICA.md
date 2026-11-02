@@ -2091,6 +2091,11 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.335] (2026-11-02)** **«Riorganizza» lascia oggi com'è e non mette due sedute nello stesso giorno**: la seduta di oggi
+> resta, salvo che oggi sia un giorno in cui non puoi; una seduta che non ha posto salta invece di finire accanto a un'altra, e
+> quando due nello stesso giorno ne salverebbero qualcuna l'anteprima chiede «Lascia saltare» o «Due nello stesso giorno». Il
+> giorno dopo una seduta fatta non arriva la stessa disciplina (con un piano di una disciplina sola sì, ma non dopo una
+> pesante). I compromessi sotto l'anteprima sono in evidenza (`docs/DECISIONI.md`, 2026-11-02 (5)).
 > **[v4.334] (2026-11-02)** **Una seduta chiave saltata apre «Il piano non torna»**: il lungo o le ripetute saltate in settimana
 > non si riprendono più come km sui lenti; il riquadro dice quale seduta è saltata e propone di rifarla nel giorno libero più
 > vicino o di accettare la settimana più leggera (e ripianificare, dove si può). Sceglie l'atleta (`docs/DECISIONI.md`,

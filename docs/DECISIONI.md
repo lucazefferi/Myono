@@ -434,6 +434,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (2) — Un lento accorciato dura meno, e l'annulla gli rimette i minuti; il segno «spostata» era già a posto
 - 2026-11-02 (3) — La seduta facile della vigilia di una gara resta e diventa una sgambata, in ogni disciplina (valori da far rivedere a Davide)
 - 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)
+- 2026-11-02 (5) — «Riorganizza»: oggi resta, mai due sedute nello stesso giorno senza il sì, il giorno dopo una seduta fatta; compromessi in evidenza
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39998,3 +39999,46 @@ dirlo lì vuol dire una riga in più sulla home, che è il lavoro della carta UI
 
 Provato: `ThePlanFitsTheHoursTest.aSkippedKeySessionAsks` e `aSkippedKeySessionCanBeLetGo` (rosse prima del codice),
 `TheWeekIsRearrangedAsAWholeTest.theRecoveredMarkHasItsInverse` (l'inverso della riapertura).
+
+## 2026-11-02 (5) — «Riorganizza»: oggi resta, mai due sedute nello stesso giorno senza il sì, il giorno dopo una seduta fatta; compromessi in evidenza
+
+Luca, 02/11, con lo screenshot dell'anteprima (palestra lunedì, mercoledì e venerdì, corsa martedì, giovedì e sabato; «Martedì
+mercoledì e giovedì non potrò allenarmi»): la palestra di oggi saltava, e venerdì e domenica avevano corsa e palestra insieme.
+*«Non va bene oggi non ho detto che non posso allenarmi e doveva lasciarlo, non va bene mettere due sedute assieme nello stesso
+giorno, doveva sacrificarne una. Aggiungere possibilità in quella sezione di ricevere domande dal coach tipo "preferisci
+sacrificare delle sedute o mettere due volte corsa e palestra assieme?"»*; poi *«evidenzia maggiormente i messaggi sotto sui
+compromessi»*, *«Se la domenica c'è una disciplina o gara completata non deve rimettere stessa disciplina al lunedì dopo»* e
+*«In caso di piani di allenamento di una sola disciplina è consentito mettere stessa disciplina più giorni consecutivi ma
+possibilmente non dopo attività pesanti»*.
+
+**Perché succedeva.** Due sedute nello stesso giorno erano un costo piccolo (`DOUBLE_DAY`, 0,5), e far saltare una seduta uno
+grande (3-4): il riorganizzatore preferiva sempre affiancarle. E la seduta di oggi era una seduta come le altre: per far posto
+alle ripetute di martedì, la palestra di lunedì - oggi - saltava.
+
+**Ora**, in `WeekRearranger` e `WeekRearrangementService.forTheWeek`, per «Riorganizza», gli orari, «Sistema la settimana» e la
+chat:
+
+- **Oggi resta**: una seduta di oggi non si sposta e non salta, salvo che oggi sia fra i giorni in cui non può o che la
+  richiesta la nomini.
+- **Mai due sedute nello stesso giorno senza il sì** (`Ask.withDoubles`): una seduta spostata dal riorganizzatore non arriva
+  dove ce n'è un'altra, e nessuna resta dove ne è arrivata una spostata; quelle che il piano aveva già scritto insieme, o che
+  chiede l'atleta, restano. Se una non ha posto, salta.
+- **La domanda nell'anteprima** (`replan-preview`, come «Hai spostato manualmente delle sedute»): quando due sedute nello stesso
+  giorno salverebbero delle sedute, «Per non far saltare 2 sedute dovrei metterne due nello stesso giorno, per esempio corsa e
+  palestra insieme. Cosa preferisci?» con **«Lascia saltare»** e **«Due nello stesso giorno»**. La risposta torna all'anteprima
+  ricalcolata senza scrivere niente, e viaggia nel campo nascosto `doppie` fino ad «Applica» (`WeekRequest.doubles`). La chiede
+  solo «Riorganizza» (e il passo 2 di «Sistema la settimana»); gli orari e la chat sacrificano senza chiedere.
+- **Il giorno dopo una seduta fatta** (`Search.afterADoneOne`, con le sedute fatte in `Ask.withDone`): con più discipline nella
+  settimana il riorganizzatore non mette la stessa disciplina; con una disciplina sola si può, ma dopo una seduta pesante costa
+  (`AFTER_HARD_DONE`, 2,5, come la zona stanca), quindi va in un altro giorno se c'è. La gara ha già la sua regola.
+- **I compromessi in evidenza**: le frasi sotto l'anteprima, e la domanda, hanno il fondo e la barra a sinistra nell'ambra
+  degli avvisi e il testo pieno.
+- «Organizza» lo dice fra le regole che valgono sempre.
+
+**Non fatto**: la chat non fa la domanda (il coach propone la settimana senza doppie, e l'atleta può chiedere di affiancarle a
+parole); gli spostamenti a mano restano liberi (li avvisa M2). Da far rivedere a Davide il costo dopo una seduta pesante.
+
+Provato: `WeekRearrangerTest.twoOnADayOnlyWhenAllowed` (la settimana dello screenshot: senza il sì nessun giorno con due
+sedute), `notTheSameTheDayAfterADoneOne`, `TheWeekIsRearrangedAsAWholeTest.todayStays`, `ThePlanFitsTheHoursTest.aDayWithLessTime`
+(salta, si chiede, con il sì si sposta), `TheReplanSheetRendersTest.theDoublesQuestion`,
+`TheWeekRequestComesBackToTheSheetTest.theDoublesAnswerComesBack`: ognuna rossa senza il suo pezzo.

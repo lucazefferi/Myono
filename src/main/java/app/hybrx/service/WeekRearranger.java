@@ -123,6 +123,14 @@ public final class WeekRearranger {
      */
     static final double TIRED_ZONE = 2.5;
 
+    /**
+     * Una seduta spostata il giorno dopo una seduta pesante già fatta della stessa disciplina, in una settimana di una
+     * disciplina sola (02/11, Luca: «In caso di piani di allenamento di una sola disciplina è consentito mettere stessa
+     * disciplina più giorni consecutivi ma possibilmente non dopo attività pesanti»): un costo, come la zona stanca - va
+     * altrove se c'è posto. Con più discipline non ci va affatto ({@link Search#afterADoneOne}).
+     */
+    static final double AFTER_HARD_DONE = 2.5;
+
     /** La sgambata della vigilia di una gara: al più questi minuti, al passo della seduta, dove la sua durata si sa (02/11). */
     static final int EVE_SHAKEOUT_MINUTES = 20;
 
@@ -391,9 +399,10 @@ public final class WeekRearranger {
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
             Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races,
-            Map<LocalDate, Set<SessionLoads.Region>> tired) {
+            Map<LocalDate, Set<SessionLoads.Region>> tired, boolean doubles, Set<UUID> done) {
 
         public Ask {
+            done = done == null ? Set.of() : Set.copyOf(done);
             pins = pins == null ? Map.of() : Map.copyOf(pins);
             minutes = minutes == null ? Map.of() : minutes;
             races = races == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races));
@@ -403,7 +412,7 @@ public final class WeekRearranger {
         /** Senza zone stanche: com'era fino al 01/11. */
         public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
                 Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
-            this(firstDay, lastDay, unavailable, pins, minutes, races, Map.of());
+            this(firstDay, lastDay, unavailable, pins, minutes, races, Map.of(), false, Set.of());
         }
 
         /**
@@ -411,7 +420,25 @@ public final class WeekRearranger {
          * {@link #TIRED_ZONE}.
          */
         public Ask withTired(Map<LocalDate, Set<SessionLoads.Region>> days) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days, doubles, done);
+        }
+
+        /**
+         * La stessa richiesta, con il permesso di mettere due sedute nello stesso giorno (02/11). Senza, il riorganizzatore non
+         * ne affianca mai due: ne sacrifica una. Luca, con «Riorganizza» che metteva corsa e palestra insieme venerdì e domenica:
+         * «non va bene mettere due sedute assieme nello stesso giorno, doveva sacrificarne una»; il permesso lo dà l'atleta,
+         * alla domanda dell'anteprima.
+         */
+        public Ask withDoubles(boolean allowed) {
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, allowed, done);
+        }
+
+        /**
+         * La stessa richiesta, con le sedute già fatte (02/11): il giorno dopo una di loro il riorganizzatore non mette la stessa
+         * disciplina ({@link Search#afterADoneOne}).
+         */
+        public Ask withDone(Set<UUID> ids) {
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, ids);
         }
 
         /** Le gare senza il loro sport: valgono come gare di corsa. */
@@ -639,6 +666,8 @@ public final class WeekRearranger {
         private final List<LocalDate> days;
         private final Habits habits;
         private final Ask ask;
+        /** Se tutte le sedute della settimana sono di una disciplina sola, camminate e gare escluse (02/11). */
+        private final boolean oneDiscipline;
         private final List<List<Choice>> options = new ArrayList<>();
         private final Choice[] current;
         private Choice[] best;
@@ -653,6 +682,11 @@ public final class WeekRearranger {
             this.days = days;
             this.habits = habits;
             this.ask = ask;
+            // Una settimana di una disciplina sola (02/11): ogni seduta che non è una camminata è della stessa disciplina.
+            List<Session> all = new ArrayList<>(movable);
+            all.addAll(fixed);
+            List<Session> real = all.stream().filter(s -> s.weight() != Weight.LIGHT && s.weight() != Weight.RACE).toList();
+            this.oneDiscipline = real.stream().allMatch(s -> sameDiscipline(s, real.get(0)));
             this.current = new Choice[movable.size()];
             for (Session session : movable) {
                 options.add(optionsFor(session, slots));
@@ -672,7 +706,8 @@ public final class WeekRearranger {
                 return choices;
             }
             days.stream()
-                    .filter(day -> usable(day) && arrivesOn(session, day) && fits(session, day))
+                    .filter(day -> usable(day) && arrivesOn(session, day) && fits(session, day)
+                            && (oneDiscipline || afterADoneOne(session, day) == null))
                     .sorted(Comparator.comparingLong((LocalDate d) ->
                             Math.abs(ChronoUnit.DAYS.between(session.day(), d)))
                             .thenComparing(d -> d))
@@ -682,6 +717,20 @@ public final class WeekRearranger {
             }
             choices.add(Choice.dropped());
             return choices;
+        }
+
+        /**
+         * La seduta già fatta della stessa disciplina il giorno prima, o null (02/11, Luca: «Se la domenica c'è una disciplina o
+         * gara completata non deve rimettere stessa disciplina al lunedì dopo»). Vale per quello che sposta il riorganizzatore:
+         * con più discipline non ci va ({@link #optionsFor}), con una sola costa solo dopo una pesante ({@link #AFTER_HARD_DONE}).
+         * La gara ha la sua regola ({@link #afterARace}). Le camminate non contano.
+         */
+        private Session afterADoneOne(Session session, LocalDate day) {
+            if (session.weight() == Weight.LIGHT || day.equals(session.day())) {
+                return null;
+            }
+            return fixed.stream().filter(other -> ask.done().contains(other.id()) && other.day().equals(day.minusDays(1))
+                    && other.weight() != Weight.LIGHT && sameDiscipline(other, session)).findFirst().orElse(null);
         }
 
         /** Se la seduta può stare in quel giorno: un giorno di gara solo se c'era già. */
@@ -746,6 +795,14 @@ public final class WeekRearranger {
                 return false;
             }
             Session session = movable.get(index);
+            // Due sedute nello stesso giorno solo con il permesso dell'atleta (Ask#withDoubles, 02/11): una che spostiamo noi
+            // non arriva dove ce n'è già una, e nessuna resta dove ne abbiamo portata un'altra. Quelle che il piano aveva già
+            // scritto insieme restano, e quelle che chiede l'atleta pure. La ricerca le guarda una alla volta, e la seconda
+            // vede la prima: per questo il controllo è in tutte e due le direzioni.
+            if (!ask.doubles() && !sameDay.isEmpty() && (placedByUs(session, choice.day())
+                    || sameDay.stream().anyMatch(other -> placedByUs(other, choice.day())))) {
+                return false;
+            }
             // I minuti del giorno valgono per tutte le sue sedute insieme (29/10): un lento da 45 e una palestra da 60 non
             // stanno in un giorno da 90, anche se ognuno da solo ci starebbe. Una seduta di cui non si sa la durata non conta.
             Integer room = ask.minutes().get(choice.day());
@@ -877,6 +934,10 @@ public final class WeekRearranger {
                     * Math.abs(ChronoUnit.DAYS.between(session.day(), choice.day()));
             if (habits.oftenSkipped().contains(choice.day().getDayOfWeek())) {
                 cost += OFTEN_SKIPPED_DAY;
+            }
+            Session doneBefore = afterADoneOne(session, choice.day());
+            if (oneDiscipline && doneBefore != null && doneBefore.isHard()) {
+                cost += AFTER_HARD_DONE;
             }
             return cost;
         }

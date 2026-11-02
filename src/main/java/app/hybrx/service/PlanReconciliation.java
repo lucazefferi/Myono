@@ -268,16 +268,18 @@ final class PlanReconciliation {
     static app.hybrx.dto.PlanConflict conflict(Session key, BigDecimal asks, BigDecimal without, List<Solution> solutions,
             org.springframework.context.MessageSource messages, java.util.Locale locale) {
         String kind = key.kind().name();
+        // I km si dicono solo se mancano (02/11): ripresi tutti sui lenti, «arrivi a 28,5 km, e il piano ne chiede 28,5» non
+        // diceva niente. Allora resta la frase senza numeri: la seduta chiave conta lo stesso.
         // Una seduta già saltata (M1b, 02/11) lo dice con il suo giorno, e si rifà invece di spostarsi.
         String skipped = key.open() ? "" : "skipped.";
         Object[] dayOf = {dayName(key.day(), locale)};
         String why = !key.open()
-                ? (asks.signum() > 0 && key.km() != null
+                ? (asks.signum() > 0 && key.km() != null && without.compareTo(asks) < 0
                         ? messages.getMessage("conflict.why.skipped.km." + kind, new Object[] {dayOf[0],
                                 app.hybrx.dto.PlannedSessionView.kilometres(without, locale),
                                 app.hybrx.dto.PlannedSessionView.kilometres(asks, locale)}, locale)
                         : messages.getMessage("conflict.why.skipped." + kind, dayOf, locale))
-                : asks.signum() > 0 && key.km() != null
+                : asks.signum() > 0 && key.km() != null && without.compareTo(asks) < 0
                 ? messages.getMessage("conflict.why.km." + kind, new Object[] {
                         app.hybrx.dto.PlannedSessionView.kilometres(without, locale),
                         app.hybrx.dto.PlannedSessionView.kilometres(asks, locale)}, locale)

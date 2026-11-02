@@ -318,16 +318,18 @@ public class WeekRearrangementService {
      * @param races    i giorni delle gare segnate fino a {@link PlanReconciliation#TAPER_DAYS} dopo la domenica: lo scarico
      * @param skipped  le corse di un piano saltate in questa settimana, i cui km nessuno ha ancora ripreso (M1, 30/10): la
      *                 riconciliazione li conta fra quelli persi, una volta sola ({@link PlannedSession#isVolumeRecovered})
+     * @param doublesWouldKeep quante sedute in meno salterebbero con due sedute nello stesso giorno (02/11): l'anteprima lo
+     *                 chiede quando è più di zero; zero quando la richiesta ha già la risposta, o non c'è una richiesta
      */
     public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
             List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
-            Set<LocalDate> races, List<WeekRearranger.Session> skipped) {
+            Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep) {
 
         /** Senza sedute saltate da recuperare. */
         public ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
                 List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
                 Set<LocalDate> races) {
-            this(rows, plan, days, sessions, firstDay, minutes, races, List.of());
+            this(rows, plan, days, sessions, firstDay, minutes, races, List.of(), 0);
         }
 
         /** Se la seduta è di un piano, cioè una che la riconciliazione può toccare. */
@@ -409,7 +411,12 @@ public class WeekRearrangementService {
             // «Lasciale così» (30/10): una seduta spostata a mano resta dove l'atleta l'ha messa, se la richiesta non la nomina.
             boolean kept = request != null && request.keepsTheHandMoved() && row.isMovedByHand()
                     && !request.asksToMove(row.getId());
-            boolean movable = session.open() && !kept && (row.getMacroCycleId() != null || asks(request, session));
+            // Oggi resta (Luca, 02/11: «oggi non ho detto che non posso allenarmi e doveva lasciarlo»): una seduta di oggi si
+            // sposta o salta solo se oggi è un giorno in cui non può, o se la richiesta la nomina.
+            boolean todayStays = row.getPlannedOn().equals(today) && !limits.cannot().contains(today)
+                    && !(request != null && request.asksToMove(row.getId()));
+            boolean movable = session.open() && !kept && !todayStays
+                    && (row.getMacroCycleId() != null || asks(request, session));
             asked.add(movable ? session : new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
                     session.day(), session.km(), false, session.heavyLegs(), session.minutes(), session.heavyUpper()));
         }
@@ -424,9 +431,20 @@ public class WeekRearrangementService {
                 week.sunday().plusDays(PlanReconciliation.TAPER_DAYS));
         Set<LocalDate> races = raceSports.keySet().stream().filter(day -> !day.isBefore(week.monday()))
                 .collect(Collectors.toSet());
-        WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits,
-                new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(), raceSports)
-                        .withTired(tiredDays(userId)));
+        // Le sedute già fatte (02/11): il giorno dopo una di loro non si mette la stessa disciplina.
+        Set<UUID> done = around.stream().filter(s -> s.getStatus() == PlannedStatus.DONE).map(PlannedSession::getId)
+                .collect(Collectors.toSet());
+        WeekRearranger.Ask ask = new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(),
+                raceSports).withTired(tiredDays(userId)).withDone(done);
+        boolean together = request != null && request.allowsDoubles();
+        WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits, ask.withDoubles(together));
+        // La domanda dell'anteprima (Luca, 02/11): se saltano sedute che due nello stesso giorno terrebbero, si chiede. Solo a
+        // chi scrive una richiesta e non ha ancora risposto; la chat e gli orari sacrificano senza chiedere.
+        long doublesWouldKeep = 0;
+        if (request != null && request.doubles() == null && dropsOf(plan) > 0) {
+            doublesWouldKeep = dropsOf(plan)
+                    - dropsOf(WeekRearranger.rearrange(asked, List.of(), habits, ask.withDoubles(true)));
+        }
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
         // Le corse di un piano saltate in settimana, da riprendere (M1, 30/10, DA-FARE §49): fino a qui un lento saltato martedì
@@ -439,7 +457,13 @@ public class WeekRearrangementService {
                         s.getDistanceKm(), false))
                 .toList();
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
-                plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races), skipped);
+                plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races), skipped,
+                Math.max(0, doublesWouldKeep));
+    }
+
+    /** Quante sedute una settimana fa saltare. */
+    private static long dropsOf(WeekRearranger.Plan plan) {
+        return plan.found() ? plan.changes().stream().filter(c -> c.op() == WeekRearranger.Op.DROP).count() : 0;
     }
 
     /**

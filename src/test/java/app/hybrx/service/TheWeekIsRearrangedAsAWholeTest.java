@@ -199,6 +199,30 @@ class TheWeekIsRearrangedAsAWholeTest {
     }
 
     @Test
+    @DisplayName("oggi resta: la seduta di oggi non si sposta né salta, se l'atleta non dice che oggi non può")
+    void todayStays() {
+        // Luca, 02/11, con «Riorganizza» che toglieva la palestra di oggi: «oggi non ho detto che non posso allenarmi e
+        // doveva lasciarlo». Oggi (mercoledì) la palestra; giovedì le ripetute, e giovedì-domenica no: l'unico posto per le
+        // ripetute sarebbe oggi, al posto della palestra.
+        PlannedSession gymToday = row(SportType.STRENGTH, SessionKind.STRENGTH, WED, null, null);
+        PlannedSession intervals = row(SportType.RUNNING, SessionKind.QUALITY, THU, "8", null);
+        UUID cycle = UUID.randomUUID();
+        gymToday.writtenBy(cycle);
+        intervals.writtenBy(cycle);
+        List<PlannedSession> week = List.of(gymToday, intervals);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
+        var request = new app.hybrx.dto.WeekRequest(java.util.Set.of(THU, THU.plusDays(1), THU.plusDays(2), THU.plusDays(3)),
+                Map.of(), Map.of());
+
+        assertThat(rearrangements.forTheRequest(ATHLETE, MON, request).plan().changes())
+                .as("la palestra di oggi resta").noneMatch(c -> c.session().id().equals(gymToday.getId()));
+        var saidToday = new app.hybrx.dto.WeekRequest(java.util.Set.of(WED, THU), Map.of(), Map.of());
+        assertThat(rearrangements.forTheRequest(ATHLETE, MON, saidToday).plan().changes())
+                .as("«oggi non posso»: oggi si sposta o salta").anyMatch(c -> c.session().id().equals(gymToday.getId()));
+    }
+
+    @Test
     @DisplayName("il segno dei km ripresi torna indietro con l'annulla: RECOVERED e UNRECOVER sono l'uno l'inverso dell'altro")
     void theRecoveredMarkHasItsInverse() {
         UUID skipped = UUID.randomUUID();

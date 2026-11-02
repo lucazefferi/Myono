@@ -18,9 +18,12 @@ import java.util.UUID;
  * @param handMoved la risposta a «Hai spostato manualmente delle sedute» (Luca, 30/10): null finché non è stata chiesta, vero
  *                  per «Spostale», falso per «Lasciale così» - e allora le sedute spostate a mano restano ferme, tranne
  *                  quelle che la richiesta nomina
+ * @param doubles   la risposta a «Per non far saltare delle sedute dovrei metterne due nello stesso giorno» (Luca, 02/11): null
+ *                  finché non è stata chiesta, vero per «Due nello stesso giorno», falso per «Lascia saltare». Senza il vero il
+ *                  riorganizzatore non affianca mai due sedute
  */
 public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
-        Boolean handMoved) {
+        Boolean handMoved, Boolean doubles) {
 
     /** Pochi minuti non fanno un allenamento: sotto, il giorno vale come uno in cui non si può. */
     public static final int LEAST_MINUTES = 15;
@@ -36,12 +39,28 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** Prima della domanda sulle sedute spostate a mano. */
     public WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes) {
-        this(cannot, moves, minutes, null);
+        this(cannot, moves, minutes, null, null);
+    }
+
+    /** Prima della domanda sulle due sedute nello stesso giorno. */
+    public WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
+            Boolean handMoved) {
+        this(cannot, moves, minutes, handMoved, null);
     }
 
     /** La stessa richiesta con la risposta sulle sedute spostate a mano. */
     public WeekRequest answering(Boolean moveThem) {
-        return new WeekRequest(cannot, moves, minutes, moveThem);
+        return new WeekRequest(cannot, moves, minutes, moveThem, doubles);
+    }
+
+    /** La stessa richiesta con la risposta sulle due sedute nello stesso giorno. */
+    public WeekRequest doubling(Boolean together) {
+        return new WeekRequest(cannot, moves, minutes, handMoved, together);
+    }
+
+    /** Se l'atleta ha detto che due sedute nello stesso giorno vanno bene: «Due nello stesso giorno». */
+    public boolean allowsDoubles() {
+        return Boolean.TRUE.equals(doubles);
     }
 
     /** Se le sedute spostate a mano restano dove sono: «Lasciale così». */

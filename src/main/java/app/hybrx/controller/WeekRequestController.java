@@ -72,6 +72,12 @@ public class WeekRequestController {
     /** Nessuna richiesta: la settimana com'è negli orari, senza parole da leggere. */
     static final WeekRequest NOTHING_ASKED = new WeekRequest(Set.of(), Map.of(), Map.of(), null);
 
+    /** «Due nello stesso giorno», alla domanda dell'anteprima (02/11). */
+    static final String DOUBLES_YES = "doppie-si";
+
+    /** «Lascia saltare», alla stessa domanda. */
+    static final String DOUBLES_NO = "doppie-no";
+
     /** Il lunedì della settimana di oggi. */
     static LocalDate mondayOf(LocalDate today) {
         return today.with(DayOfWeek.MONDAY);
@@ -177,6 +183,7 @@ public class WeekRequestController {
             @RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
             @RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
+            @RequestParam(required = false) String doppie,
             @RequestParam(required = false) String da, @RequestParam(required = false) String nulla,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -191,8 +198,18 @@ public class WeekRequestController {
         }
         Boolean moveThem = "sposta".equals(risposta) ? Boolean.TRUE
                 : "lascia".equals(risposta) || "lascia".equals(amano) ? Boolean.FALSE : null;
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti).answering(moveThem);
+        // La domanda sulle due sedute nello stesso giorno (Luca, 02/11): i bottoni mandano risposta, e la scelta viaggia poi nel
+        // campo nascosto doppie fino ad «Applica».
+        Boolean together = DOUBLES_YES.equals(risposta) || "si".equals(doppie) ? Boolean.TRUE
+                : DOUBLES_NO.equals(risposta) || "no".equals(doppie) ? Boolean.FALSE : null;
+        WeekRequest request = requestOf(monday, cannot, sposta, minuti).answering(moveThem).doubling(together);
         String words = testo == null ? "" : testo;
+        if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta)) {
+            // Niente si scrive: la settimana con la risposta si guarda prima di applicarla.
+            redirect.addFlashAttribute("replanRequest", request);
+            redirect.addFlashAttribute("replanText", words);
+            return fromTheSetup ? toTheSetup(settimana) : back(settimana);
+        }
         if ("lascia".equals(risposta) && request.asksAnything()) {
             // Niente si scrive: l'anteprima di prima le spostava, e quella nuova si guarda prima di applicarla.
             redirect.addFlashAttribute("replanRequest", request);

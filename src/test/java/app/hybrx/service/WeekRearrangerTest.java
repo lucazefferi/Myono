@@ -518,6 +518,66 @@ class WeekRearrangerTest {
                 .satisfies(c -> assertThat(c.km()).isEqualByComparingTo("8"));
     }
 
+    @Test
+    @DisplayName("due sedute nello stesso giorno solo con il permesso: di base una salta; con il sì si affiancano")
+    void twoOnADayOnlyWhenAllowed() {
+        // Luca, 02/11, con lo screenshot di «Riorganizza»: palestra lunedì, mercoledì e venerdì, corsa martedì, giovedì e
+        // sabato, e martedì-giovedì no. Venerdì e domenica uscivano con corsa e palestra insieme: «non va bene mettere due
+        // sedute assieme nello stesso giorno, doveva sacrificarne una».
+        List<Session> week = List.of(gym(MON, true), open(SportType.RUNNING, SessionKind.QUALITY, TUE, "8"), gym(WED, true),
+                open(SportType.RUNNING, SessionKind.EASY_RUN, THU, "8"), gym(FRI, true),
+                open(SportType.RUNNING, SessionKind.LONG_RUN, SAT, "14"));
+        Ask ask = new Ask(MON, SUN, Set.of(TUE, WED, THU), Map.of(), Map.of(), Map.of());
+
+        Plan alone = WeekRearranger.rearrange(week, List.of(), Habits.none(), ask);
+        assertThat(alone.changes()).as("qualcosa salta").anyMatch(c -> c.op() == Op.DROP);
+        assertThat(daysWithTwo(week, alone)).as("nessun giorno con due sedute").isEmpty();
+
+        Plan together = WeekRearranger.rearrange(week, List.of(), Habits.none(), ask.withDoubles(true));
+        assertThat(together.changes().stream().filter(c -> c.op() == Op.DROP).count())
+                .as("con il sì saltano meno sedute").isLessThan(alone.changes().stream().filter(c -> c.op() == Op.DROP).count());
+        assertThat(daysWithTwo(week, together)).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("il giorno dopo una seduta fatta: con più discipline la stessa non ci arriva; con una sola si può, ma non dopo una pesante")
+    void notTheSameTheDayAfterADoneOne() {
+        // Luca, 02/11: «Se la domenica c'è una disciplina o gara completata non deve rimettere stessa disciplina al lunedì
+        // dopo», e poi «In caso di piani di allenamento di una sola disciplina è consentito mettere stessa disciplina più giorni
+        // consecutivi ma possibilmente non dopo attività pesanti».
+        Session sundayRun = done(SportType.RUNNING, SessionKind.EASY_RUN, MON.minusDays(1));
+        Session easy = open(SportType.RUNNING, SessionKind.EASY_RUN, TUE, "8");
+        Ask tuesdayNo = new Ask(MON, SUN, Set.of(TUE), Map.of(), Map.of(), Map.of()).withDone(Set.of(sundayRun.id()));
+
+        Plan mixed = WeekRearranger.rearrange(List.of(sundayRun, easy, gym(THU, true)), List.of(), Habits.none(), tuesdayNo);
+        assertThat(mixed.changes()).as("con la palestra nella settimana, la corsa non va lunedì dopo la corsa di domenica")
+                .noneMatch(c -> c.op() == Op.MOVE && MON.equals(c.to()));
+
+        Plan single = WeekRearranger.rearrange(List.of(sundayRun, easy), List.of(), Habits.none(), tuesdayNo);
+        assertThat(single.changes()).as("di sola corsa, lunedì si può").anyMatch(c -> c.op() == Op.MOVE && MON.equals(c.to()));
+
+        Session sundayLong = done(SportType.RUNNING, SessionKind.LONG_RUN, MON.minusDays(1));
+        Plan afterHard = WeekRearranger.rearrange(List.of(sundayLong, easy), List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(TUE), Map.of(), Map.of(), Map.of()).withDone(Set.of(sundayLong.id())));
+        assertThat(afterHard.changes()).as("dopo il lungo fatto, la corsa va in un altro giorno libero")
+                .noneMatch(c -> c.op() == Op.MOVE && MON.equals(c.to()));
+    }
+
+    /** I giorni che restano con due sedute aperte. */
+    private static List<LocalDate> daysWithTwo(List<Session> week, Plan plan) {
+        Map<UUID, LocalDate> day = new java.util.HashMap<>();
+        week.forEach(s -> day.put(s.id(), s.day()));
+        plan.changes().forEach(c -> {
+            if (c.op() == Op.DROP) {
+                day.remove(c.session().id());
+            } else if (c.op() == Op.MOVE) {
+                day.put(c.session().id(), c.to());
+            }
+        });
+        return day.values().stream().collect(java.util.stream.Collectors.groupingBy(d -> d, java.util.stream.Collectors.counting()))
+                .entrySet().stream().filter(e -> e.getValue() > 1).map(Map.Entry::getKey).toList();
+    }
+
     private static Session gym(LocalDate day, Boolean heavyLegs) {
         return new Session(UUID.randomUUID(), SportType.STRENGTH, SessionKind.STRENGTH, day, null, true, heavyLegs);
     }

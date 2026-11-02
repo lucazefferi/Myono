@@ -127,6 +127,25 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("due sedute nello stesso giorno ne salverebbero: la domanda, i due bottoni, e la risposta nel campo nascosto")
+    void theDoublesQuestion() {
+        WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of());
+        String asking = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true, 2)));
+
+        assertThat(asking).contains("Per non far saltare 2 sedute dovrei metterne due nello stesso giorno")
+                .containsPattern("form=\"ripianifica-applica\"\\s+name=\"risposta\"\\s+value=\"doppie-no\"")
+                .contains(">Lascia saltare<").contains(">Due nello stesso giorno<").doesNotContain("name=\"doppie\"");
+        assertThat(sheet(Map.of("replanText", "x", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true, 1))))
+                .contains("Per non far saltare una seduta");
+
+        String answered = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request.doubling(true),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true, 0)));
+        assertThat(answered).doesNotContain("replan-doubles").contains("name=\"doppie\" value=\"si\"");
+    }
+
+    @Test
     @DisplayName("una gara segnata domenica: la bandiera nelle due file, e sotto «gara», non «riposo»")
     void theRaceShows() {
         AdaptedWeek moved = longRunToSunday();

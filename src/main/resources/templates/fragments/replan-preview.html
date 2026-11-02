@@ -26,6 +26,19 @@
             <p class="adapt-summary replan-kept" th:if="${chiesto != null and chiesto.keepsTheHandMoved()}"
                th:text="#{replan.handKept}">The sessions you moved by hand stay where they are.</p>
             <th:block th:if="${anteprima.week().conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${anteprima.week().conflict()}, 'ripianifica-applica')}"></div></th:block>
+            <!--/* La domanda di Luca (02/11): «preferisci sacrificare delle sedute o mettere due volte corsa e palestra assieme?».
+                 Solo quando due sedute nello stesso giorno ne salverebbero qualcuna; la risposta torna all'anteprima ricalcolata,
+                 e niente si scrive prima di «Applica». */-->
+            <div class="replan-doubles" th:if="${anteprima.doublesWouldKeep() > 0}">
+                <p th:text="#{replan.doubles.ask(${anteprima.doublesWouldKeep()})}">To keep a session I would put two on
+                    one day.</p>
+                <div class="replan-doubles-actions">
+                    <button type="submit" class="btn btn-secondary" form="ripianifica-applica" name="risposta"
+                            value="doppie-no" th:text="#{replan.doubles.no}">Let it go</button>
+                    <button type="submit" class="btn btn-secondary" form="ripianifica-applica" name="risposta"
+                            value="doppie-si" th:text="#{replan.doubles.yes}">Two on one day</button>
+                </div>
+            </div>
         </th:block>
     </section>
     <!--/* L'elenco letto, come la pagina lo rimanda: date, sedute, minuti, la settimana. Il server lo ricontrolla. */-->
@@ -34,6 +47,7 @@
         <input type="hidden" name="settimana" value="1" th:if="${next}">
         <input type="hidden" name="da" value="settimana" th:if="${from == 'settimana'}">
         <input type="hidden" name="amano" value="lascia" th:if="${chiesto.keepsTheHandMoved()}">
+        <input type="hidden" name="doppie" th:if="${chiesto.doubles() != null}" th:value="${chiesto.allowsDoubles() ? 'si' : 'no'}">
         <input type="hidden" name="testo" th:value="${testo}">
         <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
         <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"
