@@ -510,8 +510,8 @@ allenamenti, e il coach commentava un migliore che nei record non era il miglior
 **Cosa vede il coach della chat, e dove (25/09).** Nel prompt c'è un ritratto di adesso, con un tetto
 a ogni pezzo: il profilo, **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
 questa settimana e la prossima a intervalli di due ore, dal 03/10; anche nei riquadri della home e nel
-ritratto di chi scrive un piano, `LifestyleHours`; **dal 29/10 i sette giorni**: per ogni giorno i minuti, i momenti e la
-disciplina preferita, o «rest», con lo stato della settimana - confermata, da confermare, copiata da quella del tal giorno - e
+ritratto di chi scrive un piano, `LifestyleHours`; **dal 29/10 i sette giorni**: per ogni giorno i minuti e la disciplina
+preferita (i momenti del giorno fino al 02/11, quando la pagina ha smesso di chiederli), o «rest», con lo stato della settimana - confermata, da confermare, copiata da quella del tal giorno - e
 due regole scritte nel blocco: un giorno senza tempo è un riposo e niente più lungo dei suoi minuti; la disciplina preferita è
 un desiderio, non una regola), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso (con la distanza dall'obiettivo già calcolata

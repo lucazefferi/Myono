@@ -111,6 +111,24 @@ test('iOS vibrates through haptic, for the trusted page only, with a closed list
   assert.match(body, /case "pause": times = 1/);
   assert.match(body, /case "resume": times = 2/);
   assert.match(body, /case "target": times = 3/);
+  assert.match(body, /case "tap": times = 0/, 'the light tick of every tap, since 02/11');
   assert.match(body, /default: call\.reject/);
   assert.doesNotMatch(body, /getInt|getDouble|getFloat/, 'no duration or rhythm comes from the page');
+});
+
+/*
+ * 02/11, Luca: «implementa tutte le vibrazioni nelle app che avevamo messo (ora non va)». Su Android il tic passava da
+ * navigator.vibrate(8), che su molti telefoni non muove il motore: ora c'e' il comando haptic anche li', con gli stessi
+ * stili dell'iPhone, solo per la pagina fidata e senza una durata dalla pagina.
+ */
+test('Android vibrates through haptic too, for the trusted page only, with the same closed list of styles', () => {
+  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt',
+      import.meta.url), 'utf8');
+  const body = kotlin.split('fun haptic(call: PluginCall)')[1].split('@PluginMethod')[0];
+  assert.match(body, /trustedPage\(\)/);
+  for (const style of ['tap', 'pause', 'resume', 'target']) {
+    assert.match(body, new RegExp(`"${style}" ->`), style);
+  }
+  assert.match(body, /else -> \{ call\.reject/);
+  assert.doesNotMatch(body, /getInt|getDouble|getFloat|getLong/, 'no duration or rhythm comes from the page');
 });

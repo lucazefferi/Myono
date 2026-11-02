@@ -1239,6 +1239,134 @@ window.hybrxSchermoAcceso = (function () {
       eraInAscolto = ora;
     }).observe(mic, { attributes: true, attributeFilter: ['class'] });
   }
+
+  /*
+   * IL GESTO SUL «+» (02/11, Luca: «premendo il più appaiono e lasciandolo scompaiono, mentre sono attive disattivo scroll
+   * e utente può spostare il dito su una icona, questa si espande per segnalare che è selezionata e utente rilasciando
+   * attiva l'icona come se la cliccasse»; e alle domande: tocco veloce come prima, il microfono si tiene premuto per
+   * parlare, una vibrazione, l'icona a 1,2).
+   *
+   * - Il dito sul «+» apre la seconda barra subito. Finche' resta giu' la pagina non scorre: il «+» ha touch-action: none
+   *   (app.css), quindi il browser non prende il gesto per se', e il dito e' catturato dal «+» (setPointerCapture).
+   * - Dove sta il dito lo dice elementFromPoint: la tessera sotto si ingrandisce (`is-chosen`, 1,2 in app.css) con un tic
+   *   (hybrxTic).
+   * - Alzato su una tessera, la tessera si tocca (click). Il microfono no: si tiene premuto per parlare - comincia ad
+   *   ascoltare appena il dito ci arriva, alzato li' manda, spostato via lascia perdere (hybrxMicrofono). Dove la
+   *   dettatura non c'e' (Firefox), il microfono e' un collegamento alla chat come le altre tessere.
+   * - Alzato altrove si chiude. Alzato sul «+» senza aver scelto niente e presto (TOCCO_MS) e' il tocco veloce di
+   *   sempre: la barra resta aperta, e un tocco sul «+» con la barra aperta la chiude.
+   * - Il click che il browser manda alla <label> dopo il rilascio la riaprirebbe o chiuderebbe una seconda volta: lo si
+   *   mangia, una volta. Un ascolto che aspetta un evento che puo' non arrivare si disarma da solo
+   *   (src/main/resources/static/CLAUDE.md): al pointerdown dopo, e dopo MANGIA_MS.
+   */
+  const piu = document.querySelector('label.actions-fab');
+  const barra = document.getElementById('actions-bar');
+  const TOCCO_MS = 350;
+  const MANGIA_MS = 600;
+  let gesto = null;       // { id, inizio, eraAperta, scelta, mossa }
+  let mangiaClick = 0;    // fino a quando il click sulla <label> va mangiato
+  if (piu && barra) {
+    const tessere = () => barra.querySelectorAll(':scope > .mic-fab');
+    const dettatura = () => window.hybrxMicrofono && document.getElementById('mic-button');
+
+    function scegli(tessera) {
+      if (!gesto || gesto.scelta === tessera) {
+        return;
+      }
+      const mic = dettatura();
+      if (gesto.scelta) {
+        gesto.scelta.classList.remove('is-chosen');
+        if (mic && gesto.scelta === mic) {
+          window.hybrxMicrofono.lascia();
+        }
+      }
+      gesto.scelta = tessera;
+      if (!tessera) {
+        return;
+      }
+      gesto.mossa = true;
+      tessera.classList.add('is-chosen');
+      if (typeof window.hybrxTic === 'function') {
+        window.hybrxTic();
+      }
+      if (mic && tessera === mic) {
+        versoLaChat = true;
+        window.hybrxMicrofono.parla();
+      }
+    }
+
+    function sotto(event) {
+      const qui = document.elementFromPoint(event.clientX, event.clientY);
+      const tessera = qui && qui.closest ? qui.closest('.actions-bar > .mic-fab') : null;
+      return tessera && barra.contains(tessera) ? tessera : null;
+    }
+
+    piu.addEventListener('pointerdown', (event) => {
+      if (event.button > 0) {
+        return;
+      }
+      gesto = { id: event.pointerId, inizio: Date.now(), eraAperta: casella.checked, scelta: null, mossa: false };
+      casella.checked = true;
+      try {
+        piu.setPointerCapture(event.pointerId);
+      } catch (e) {
+        // senza cattura i movimenti arrivano lo stesso finche' il dito resta sulla pagina
+      }
+    });
+
+    piu.addEventListener('pointermove', (event) => {
+      if (!gesto || event.pointerId !== gesto.id) {
+        return;
+      }
+      scegli(sotto(event));
+    });
+
+    function fine(event, annullato) {
+      if (!gesto || event.pointerId !== gesto.id) {
+        return;
+      }
+      const g = gesto;
+      const tessera = annullato ? null : sotto(event);
+      if (g.scelta && g.scelta !== tessera) {
+        scegli(null);
+      }
+      gesto = null;
+      mangiaClick = Date.now() + MANGIA_MS;
+      tessere().forEach((t) => t.classList.remove('is-chosen'));
+      const mic = dettatura();
+      if (tessera && mic && tessera === mic) {
+        window.hybrxMicrofono.manda();
+        return; // la barra si chiude da se' quando smette di ascoltare
+      }
+      if (tessera) {
+        casella.checked = false;
+        tessera.click();
+        return;
+      }
+      const sulPiu = !annullato && piu.contains(document.elementFromPoint(event.clientX, event.clientY));
+      if (sulPiu && !g.mossa && Date.now() - g.inizio < TOCCO_MS) {
+        // Il tocco veloce: apre e resta aperta; con la barra gia' aperta, la chiude.
+        casella.checked = !g.eraAperta;
+        return;
+      }
+      casella.checked = false;
+    }
+    piu.addEventListener('pointerup', (event) => fine(event, false));
+    piu.addEventListener('pointercancel', (event) => fine(event, true));
+
+    // Il click della <label> dopo il gesto: il gesto ha gia' deciso. Lo si mangia una volta, e il tocco dopo lo disarma.
+    piu.addEventListener('click', (event) => {
+      if (Date.now() < mangiaClick) {
+        mangiaClick = 0;
+        event.preventDefault();
+      }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('label.actions-fab')) {
+        mangiaClick = 0;
+      }
+    }, true);
+  }
 })();
 
 /* ---------------------------------------------------------------------------
@@ -1452,6 +1580,53 @@ window.hybrxSchermoAcceso = (function () {
     }
     ascolta(campo());
   });
+
+  /*
+   * Tieni premuto per parlare (02/11, Luca, del gesto sul «+»: «Microfono tieni premuto per parlare»). Il dito che dal
+   * «+» arriva sul microfono comincia ad ascoltare, come il primo tocco (anche la strada verso la chat e' la stessa);
+   * alzato li' manda, come la freccia; spostato via lascia perdere, senza mandare niente. Lo usa il gesto della barra
+   * delle azioni, qui sopra nel file.
+   */
+  window.hybrxMicrofono = {
+    parla: function () {
+      if (dettando) {
+        return;
+      }
+      if (campo()) {
+        ascolta(campo());
+      } else if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
+        ascolta(null);
+      } else {
+        window.location.href = button.getAttribute('href') + '?detta=1';
+      }
+    },
+    manda: function () {
+      if (!dettando) {
+        return;
+      }
+      inviare = true;
+      dettando = false;
+      recognition.stop();
+    },
+    lascia: function () {
+      if (!dettando) {
+        return;
+      }
+      dettando = false;
+      inviare = false;
+      try {
+        recognition.abort();
+      } catch (e) {
+        // gia' chiusa
+      }
+      // Quello che si era gia' capito se ne va con lei: il campo torna com'era prima di parlare.
+      const dove = campo();
+      if (dove && partenza !== null) {
+        dove.value = partenza;
+        dove.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  };
 
   /*
    * Arrivati alla chat da una pagina fuori dalla barra con il microfono (?detta): si prova a cominciare da soli. Un
@@ -6576,6 +6751,40 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Lo schermo acceso per tutta la scheda in esecuzione.
+ *
+ * Luca, 02/11: «Durante il riposo l'app non deve mai andare in standby e il telefono non deve calare luminosità e bloccarsi
+ * autonomamente», e subito dopo: «deve rimanere acceso sempre durante la scheda di esecuzione, non solo nel riposo». In
+ * palestra il telefono sta sul pavimento o sulla panca: a schermo spento non si vedono il recupero ne' la serie dopo.
+ * Finche' la pagina ha la testata di una seduta che corre (`.session-top .session-counter[data-session-running]`, il
+ * tracker: non la carta «in corso» della home, che porta lo stesso segno), lo schermo resta acceso per la strada di casa
+ * (hybrxSchermoAcceso: nell'app il pezzo nativo, nel browser il Wake Lock); «Termina» rimpiazza il tracker con il
+ * riepilogo e lo lascia. Il browser toglie il Wake Lock quando la pagina va dietro: tornando, si richiede.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  if (typeof window.hybrxSchermoAcceso !== 'function') {
+    return;
+  }
+  var acceso = false;
+  function guarda() {
+    var corre = !!document.querySelector('.session-top .session-counter[data-session-running]');
+    if (corre !== acceso) {
+      acceso = corre;
+      window.hybrxSchermoAcceso(corre);
+    }
+  }
+  guarda();
+  document.body.addEventListener('htmx:afterSwap', guarda);
+  window.hybrxPagina.quando(guarda);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && acceso) {
+      window.hybrxSchermoAcceso(true);
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il recupero parte da solo quando spunti la serie.
  *
  * "Farei partire un mini timer quando spunti la check, dopo 3/5 secondi, con tempo di recupero
@@ -6656,10 +6865,11 @@ window.hybrxSchermoAcceso = (function () {
       if (serie && finita) {
         serie.textContent = finita;
       }
-      // Una vibrazione corta dove c'e': in palestra il telefono sta sul pavimento e la pillola non
-      // la guarda nessuno. Dove non c'e' non succede niente, ed e' tutto quello che serve.
-      if (navigator.vibrate) {
-        navigator.vibrate(120);
+      // Una vibrazione dove c'e': in palestra il telefono sta sul pavimento e la pillola non la guarda
+      // nessuno. Dal 02/11 per la strada di casa (hybrxVibra), che nell'app passa dal pezzo nativo: con
+      // navigator.vibrate nell'app su iPhone non vibrava niente. Dove non c'e' non succede niente.
+      if (typeof window.hybrxVibra === 'function') {
+        window.hybrxVibra(1);
       }
       // E poi se ne va da sola: una pillola ferma su "Vai" per il resto della seduta copre una riga
       // di serie senza piu' dire niente.
@@ -7095,16 +7305,19 @@ window.hybrxSchermoAcceso = (function () {
  *    (Luca, 29/09: «togliere dai box, lasciale solo su icone singole e scritte»): ne' la carta ne' la tessera che li
  *    contiene. Non battono la barra in basso come riquadro, e niente di quello che sta nel menu laterale (`NEVER_MOVES`).
  *    La vibrazione c'e' anche li'.
- *  - LA VIBRAZIONE, in ordine: `navigator.vibrate` (Android); e su iPhone, dove quella API non esiste, il tick di un
- *    `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Il plugin Haptics di Capacitor non
- *    c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`), e il suo ramo e' uscito il 03/10. Va sul
- *    `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
- *    dell'utente.
+ *  - LA VIBRAZIONE, in ordine: nell'app, il comando `haptic` del plugin di casa con lo stile "tap", su iPhone e su
+ *    Android (02/11, Luca: «implementa tutte le vibrazioni nelle app che avevamo messo (ora non va)»: nell'app su iPhone
+ *    il tic passava dal trucco dell'interruttore, che in WKWebView non vibra, e su Android da navigator.vibrate(8), che su
+ *    molti telefoni non muove il motore); nel browser `navigator.vibrate` (Android, 15 ms); e su iPhone, dove quella API
+ *    non esiste, il tick di un `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Il plugin
+ *    Haptics di Capacitor non c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`). Va sul `click` e non sul
+ *    `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto dell'utente. Un'app installata
+ *    prima del 02/11 non ha "tap" (o non ha `haptic`, su Android): rifiuta, e si ricade sulla strada del browser.
  *  - LE VIBRAZIONI CHE DICONO QUALCOSA (lotto 1b dei moduli in esecuzione, 10/10): `window.hybrxVibra(volte)`, una per
  *    PAUSA, due per RIPRENDI, tre per il bersaglio raggiunto della corsa dal vivo - Luca: «un tocco in tasca ferma il
- *    tempo in silenzio». Su Android `navigator.vibrate` con il suo ritmo (l'app dichiara VIBRATE: senza, la WebView
- *    non vibrava mai, nemmeno il tic); nell'app su iPhone il comando `haptic` del plugin di casa, con lo stile da un
- *    elenco chiuso; nel browser dell'iPhone il tic dell'interruttore, una volta e solo dentro a un tocco - PAUSA e
+ *    tempo in silenzio» - e una alla fine del recupero della scheda. Nell'app il comando `haptic` del plugin di casa, su
+ *    iPhone e dal 02/11 anche su Android, con lo stile da un elenco chiuso; nel browser di Android `navigator.vibrate` con
+ *    il suo ritmo (l'app dichiara VIBRATE); nel browser dell'iPhone il tic dell'interruttore, una volta e solo dentro a un tocco - PAUSA e
  *    RIPRENDI; il bersaglio arriva senza un tocco e li' non vibra (scan del lotto 1b) -, mai verificato su un telefono. Un
  *    bottone che vibra da se' porta `data-haptic-own`, e il tic di casa lo salta: su iPhone i due si sommavano, e un
  *    tocco nei 400 ms di quiete della corsa avrebbe vibrato senza che succedesse niente.
@@ -7224,13 +7437,41 @@ window.hybrxSchermoAcceso = (function () {
     return window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent);
   }
 
-  function tick() {
+  /* Il comando nativo, nell'app; null nel browser. Il ponte risponde a qualunque nome, quindi «c'e'» vuol dire solo che
+     l'app c'e': un'app vecchia rifiuta, e chi chiama ricade sulla strada del browser. */
+  function nativo() {
+    var capacitor = window.Capacitor;
+    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+    return plugin && typeof plugin.haptic === 'function' ? plugin : null;
+  }
+
+  function browserTick() {
     if (navigator.vibrate) {
-      navigator.vibrate(8);
+      navigator.vibrate(15);
     } else if (iPhoneBrowser()) {
       iosTick();
     }
   }
+
+  function tick() {
+    var app = nativo();
+    if (app) {
+      app.haptic({ style: 'tap' }).catch(function () {
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (ignored) { /* niente */ }
+      });
+      return;
+    }
+    browserTick();
+  }
+
+  /* Il tic leggero da chi lo vuole fuori da un tocco su un comando: una tessera scelta col dito nel gesto del «+». */
+  window.hybrxTic = function () {
+    try {
+      tick();
+    } catch (ignored) {
+      /* un telefono che non vibra non e' un errore */
+    }
+  };
 
   /* I ritmi delle vibrazioni che dicono qualcosa: una lunga, due corte, tre corte. E i nomi per il plugin, un elenco
      chiuso: dalla pagina non arriva mai una durata. */
@@ -7243,15 +7484,16 @@ window.hybrxSchermoAcceso = (function () {
       return;
     }
     try {
-      if (navigator.vibrate) {
-        navigator.vibrate(PATTERNS[times]);
+      var app = nativo();
+      if (app) {
+        /* Un'app Android installata prima del 02/11 non ha il comando, e rifiuta: li' la WebView vibra da se'. */
+        app.haptic({ style: STYLES[times] }).catch(function () {
+          try { if (navigator.vibrate) navigator.vibrate(PATTERNS[times]); } catch (ignored) { /* niente */ }
+        });
         return;
       }
-      var capacitor = window.Capacitor;
-      var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
-      if (plugin && typeof plugin.haptic === 'function') {
-        /* Un'app installata prima del comando lo rifiuta (il ponte risponde a qualunque nome): niente vibrazione. */
-        plugin.haptic({ style: STYLES[times] }).catch(function () {});
+      if (navigator.vibrate) {
+        navigator.vibrate(PATTERNS[times]);
         return;
       }
       if (iPhoneBrowser()) {
@@ -7285,8 +7527,7 @@ window.hybrxSchermoAcceso = (function () {
  * «Stile di vita e orari», gli orari a un tocco (30/10, il mock approvato da Luca: «selezionare tutto al primo tocco senza
  * dover aprire menu a tendina»).
  *
- * Ogni scelta del giorno si salva da sola, e la pagina torna sullo stesso giorno. «Indifferente» spegne gli altri momenti, e
- * un altro momento spegne «Indifferente» («è indifferente deseleziona automaticamente gli altri»). Le ore mettono la spunta
+ * Ogni scelta del giorno si salva da sola, e la pagina torna sullo stesso giorno. Le ore mettono la spunta
  * al giorno; togliere la spunta fa del giorno un riposo, e le ore se ne vanno; mettere la spunta senza le ore non salva
  * niente, aspetta le ore. Senza script si tocca tutto e salva il bottone in fondo.
  * ------------------------------------------------------------------------- */
@@ -7297,12 +7538,6 @@ window.hybrxSchermoAcceso = (function () {
     var scelta = event.target;
     var modulo = scelta.form;
     if (!modulo || !modulo.hasAttribute('data-avail-autosave')) return;
-    if (scelta.name === 'momento' && scelta.checked) {
-      modulo.querySelectorAll('input[name="momento"]').forEach(function (altro) {
-        var tutti = altro.value === 'ALL';
-        if (altro !== scelta && (scelta.value === 'ALL' ? !tutti : tutti)) altro.checked = false;
-      });
-    }
     if (scelta.name === 'minuti') {
       var spunta = document.querySelector('input[name="allena"][form="' + modulo.id + '"]');
       if (spunta) spunta.checked = true;

@@ -69,9 +69,13 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Una vibrazione della corsa dal vivo (lotto 1b, 10/10): una a PAUSA, due a RIPRENDI, tre al bersaglio, con il
     /// telefono in tasca. WKWebView non ha navigator.vibrate. Lo stile viene da un elenco chiuso: dalla pagina non arriva
     /// mai una durata ne' un ritmo, e niente vibra per una pagina che non e' la nostra.
+    /// E "tap" (02/11), il tic leggero di ogni tocco e di una tessera scelta col dito: nell'app passava dal trucco
+    /// dell'interruttore del browser, che in WKWebView non vibra (Luca: «implementa tutte le vibrazioni nelle app [...]
+    /// ora non va»).
     @objc func haptic(_ call: CAPPluginCall) {
         let times: Int
         switch call.getString("style") {
+        case "tap": times = 0
         case "pause": times = 1
         case "resume": times = 2
         case "target": times = 3
@@ -79,6 +83,12 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            if times == 0 {
+                let tick = UIImpactFeedbackGenerator(style: .light)
+                tick.impactOccurred()
+                call.resolve()
+                return
+            }
             let generator = UIImpactFeedbackGenerator(style: times == 1 ? .heavy : .medium)
             generator.prepare()
             for beat in 0..<times {

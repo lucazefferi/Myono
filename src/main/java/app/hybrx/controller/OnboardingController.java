@@ -294,7 +294,7 @@ public class OnboardingController {
             if (ticked.contains(day.name()) && (minutes == null || minutes.isBlank())) {
                 minutes = String.valueOf(app.hybrx.dto.DayAvailability.FEWEST);
             }
-            var read = app.hybrx.dto.DayAvailability.read(day, minutes, List.of(app.hybrx.dto.DayAvailability.ANY_TIME), null);
+            var read = app.hybrx.dto.DayAvailability.read(day, minutes, null);
             if (read.isEmpty()) {
                 model.addAttribute("errorKey", "onboarding.hours.error.time");
                 return render(OnboardingStep.HOURS, model);

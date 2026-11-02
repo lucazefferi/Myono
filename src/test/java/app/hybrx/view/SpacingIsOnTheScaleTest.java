@@ -41,6 +41,8 @@ class SpacingIsOnTheScaleTest {
             "padding: 8px 34px",
             // Il pallino del colore da 34 nel bersaglio da 44.
             "padding: 5px",
+            // Il filo delle tessere delle azioni (02/11): lo spessore del filo della barra in basso, 1,5 come il suo bordo.
+            "padding: 1.5px",
             // Le righe dello storico: la cifra nello stesso punto su ogni riga, dalla colonna da 44 (44 + 8, 44 - 8; 88 - 8 = 80 e' in scala),
             // e condividi che tiene il posto della X che manca (44).
             "padding-right: 52px", "padding-right: 36px", "padding-right: 44px",

@@ -910,8 +910,8 @@
                   ore disponibili oltre al campo di testo [...] Il campo di selezione dei giorni e delle ore disponibili deve sempre
                   essere prioritario»). Gli stessi orari di «Stile di vita e orari» di questa settimana, con lo stesso disegno: la
                   casella dice «mi alleno», sotto le ore del giorno toccato. Ogni tocco salva negli orari (app.js, «Gli orari a un
-                  tocco», con data-avail-autosave) e torna qui con l'anteprima ricalcolata; i momenti e la disciplina del giorno
-                  restano com'erano, nei campi nascosti.
+                  tocco», con data-avail-autosave) e torna qui con l'anteprima ricalcolata; la disciplina del giorno
+                  resta com'era, nel campo nascosto.
                 */-->
                 <!--/* «availability» porta le regole dei giorni di «Stile di vita e orari»: lo stesso disegno, non una copia. */-->
                 <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}"
@@ -949,11 +949,6 @@
                         <input type="hidden" name="spunta" value="1">
                         <input type="hidden" name="da" value="ripianifica">
                         <th:block th:if="${d.trains()}">
-                            <input type="hidden" name="momento" th:if="${d.isAnyTime()}"
-                                   th:value="${T(app.hybrx.dto.DayAvailability).ANY_TIME}">
-                            <th:block th:unless="${d.isAnyTime()}">
-                                <input type="hidden" name="momento" th:each="m : ${d.moments()}" th:value="${m.name()}">
-                            </th:block>
                             <input type="hidden" name="sport" th:if="${d.sport() != null}" th:value="${d.sport().name()}">
                         </th:block>
                         <fieldset class="avail-step">

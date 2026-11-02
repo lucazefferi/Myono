@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.AdaptedWeek;
 import app.hybrx.dto.DayAvailability;
-import app.hybrx.model.DayMoment;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
@@ -76,10 +75,10 @@ class ThePlanFitsTheHoursTest {
     /** Lunedì 90′ la sera, martedì no, mercoledì 2 h, giovedì no, venerdì 1 h, sabato 3 h il mattino, domenica no. */
     private static List<DayAvailability> theHours() {
         return Arrays.stream(DayOfWeek.values()).map(day -> switch (day) {
-            case MONDAY -> new DayAvailability(day, 90, Set.of(DayMoment.EVENING), null);
-            case WEDNESDAY -> new DayAvailability(day, 120, Set.of(DayMoment.MORNING, DayMoment.EVENING), null);
-            case FRIDAY -> new DayAvailability(day, 60, Set.of(DayMoment.AFTERNOON), null);
-            case SATURDAY -> new DayAvailability(day, 180, Set.of(DayMoment.MORNING), null);
+            case MONDAY -> new DayAvailability(day, 90, null);
+            case WEDNESDAY -> new DayAvailability(day, 120, null);
+            case FRIDAY -> new DayAvailability(day, 60, null);
+            case SATURDAY -> new DayAvailability(day, 180, null);
             default -> DayAvailability.rest(day);
         }).toList();
     }
@@ -139,12 +138,12 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
-    @DisplayName("il giorno d'arrivo dice il suo tempo e quando: le ripetute a lunedì, «Lunedì hai 1 h 30′: sera.»")
+    @DisplayName("il giorno d'arrivo dice il suo tempo: le ripetute a lunedì, «Lunedì hai 1 h 30′.» (il «quando» fino al 02/11)")
     void theDayItLandsOnSaysItsTime() {
         AdaptedWeek.Change move = week().moves().get(0);
 
         assertThat(move.to()).as("il giorno più vicino con il tempo, e senza la palestra").isZero();
-        assertThat(move.why()).isEqualTo("Da martedì a lunedì. Martedì non ti alleni. Lunedì hai 1 h 30′: sera.");
+        assertThat(move.why()).isEqualTo("Da martedì a lunedì. Martedì non ti alleni. Lunedì hai 1 h 30′.");
     }
 
     @Test
@@ -507,7 +506,7 @@ class ThePlanFitsTheHoursTest {
         when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any())).thenReturn(List.of(race));
         // Domenica ha due ore negli orari, come nella settimana di Luca: senza la gara il lungo di sabato ci andrebbe.
         List<DayAvailability> withSunday = theHours().stream().map(day -> day.day() == DayOfWeek.SUNDAY
-                ? new DayAvailability(DayOfWeek.SUNDAY, 120, Set.of(DayMoment.MORNING), null) : day).toList();
+                ? new DayAvailability(DayOfWeek.SUNDAY, 120, null) : day).toList();
         when(hours.inForce(eq(ATHLETE), any()))
                 .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, withSunday)));
 
@@ -547,7 +546,7 @@ class ThePlanFitsTheHoursTest {
             return from.isAfter(MON.minusDays(1)) ? List.of() : List.of(race);
         });
         List<DayAvailability> everyDay = Arrays.stream(DayOfWeek.values())
-                .map(day -> new DayAvailability(day, 180, Set.of(DayMoment.MORNING), null)).toList();
+                .map(day -> new DayAvailability(day, 180, null)).toList();
         when(hours.inForce(eq(ATHLETE), any()))
                 .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, everyDay)));
 

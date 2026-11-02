@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +20,6 @@ import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
 import app.hybrx.dto.AvailableWeek;
 import app.hybrx.dto.DayAvailability;
-import app.hybrx.model.DayMoment;
 import app.hybrx.model.SportType;
 import app.hybrx.service.WeekAvailabilityService;
 
@@ -42,7 +40,7 @@ class WeekAvailabilityRepositoryIT extends DatabaseIntegrationTestBase {
     private static List<DayAvailability> eveningsAndRest() {
         return java.util.Arrays.stream(DayOfWeek.values())
                 .map(day -> day == DayOfWeek.SUNDAY ? DayAvailability.rest(day)
-                        : new DayAvailability(day, 90, Set.of(DayMoment.EVENING, DayMoment.MORNING),
+                        : new DayAvailability(day, 90,
                                 day == DayOfWeek.TUESDAY ? SportType.STRENGTH : null))
                 .toList();
     }

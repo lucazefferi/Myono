@@ -446,6 +446,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (14) — «Alimentazione» sulla home: la carta con la padella fa da titolo, e «Dettagli alimentazione» è una tessera
 - 2026-11-02 (15) — La barra in basso più giù, gli stacchi della home a 69 punti, e «Dettagli alimentazione» sopra i due comandi
 - 2026-11-02 (16) — La barra in basso all'altezza di Instagram e che si stringe scorrendo, la barra delle azioni senza sfondo, e la home senza titoli fuori dalle carte
+- 2026-11-02 (17) — Il gesto sul «+»: tieni premuto, scegli col dito, rilascia; il microfono si tiene premuto per parlare
+- 2026-11-02 (18) — Nell'app le vibrazioni passano dal telefono, e durante la scheda in esecuzione lo schermo resta acceso
+- 2026-11-02 (19) — «Stile di vita e orari» senza le fasce del giorno
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40379,3 +40382,88 @@ riscritta (nessun titolo fuori, i due titoli dentro bianchi, gli stacchi); `Bott
 `HowIsItGoingOnTheHomeTest`, `TheHomeHoldsTheMonitorTest`, `ThePlanSaysWhereItHurtsTest` sul nuovo segno. Nel browser a 402 e 360
 punti, con la zona sicura simulata: la barra a 21 dal fondo, stretta scorrendo giù e intera scorrendo su, le tessere delle azioni
 con il bordino.
+
+## 2026-11-02 (17) — Il gesto sul «+»: tieni premuto, scegli col dito, rilascia; il microfono si tiene premuto per parlare
+
+Luca, 02/11: *«Logica delle icone secondarie: premendo il più appaiono e lasciandolo scompaiono, mentre sono attive disattivo
+scroll e utente può spostare il dito su una icona, questa si espande per segnalare che è selezionata e utente rilasciando attiva
+l'icona come se la cliccasse»*. Alle quattro domande: *«Tocco veloce ok»*, *«Microfono tieni premuto per parlare»*, *«Vibrazione
+ok»*, *«Icona ok 1.2»*. Poi, sulle tessere: *«Icone secondarie seguono gradiente della barra principale»*.
+
+**Ora** (`app.js`, «IL GESTO SUL «+»», dentro il modulo della barra delle azioni):
+
+- **Il dito sul «+» apre subito la seconda barra**, e finché resta giù la pagina non scorre: il «+» ha `touch-action: none`, e il
+  dito è catturato (`setPointerCapture`). La tessera sotto il dito la trova `elementFromPoint`: si ingrandisce a 1,2 (`is-chosen`,
+  con lo scatto di casa) e il telefono dà un tic (`hybrxTic`).
+- **Rilasciato su una tessera, la tessera si tocca**: il pasto apre il foglio del pasto, l'allenamento «Che attività aggiungi?».
+  Rilasciato altrove la barra si chiude. **Un tocco veloce** (sotto i 350 ms, senza muoversi) è quello di sempre: apre e resta
+  aperta, e con la barra aperta la chiude.
+- **Il microfono si tiene premuto per parlare**: il dito che ci arriva comincia ad ascoltare (dalla home porta alla chat, come il
+  tocco), alzato lì manda, spostato via lascia perdere e rimette il campo com'era (`hybrxMicrofono.parla`, `manda`, `lascia`). Il
+  tocco sul microfono a barra aperta resta quello di prima: tocca per parlare, tocca per mandare.
+- Il click che la `<label>` del «+» riceve dopo il rilascio riaprirebbe o richiuderebbe la barra: si mangia una volta, e
+  l'ascolto si disarma al tocco dopo o dopo 600 ms (la regola di `src/main/resources/static/CLAUDE.md`).
+- **Le tre tessere hanno il filo della barra in basso**: lo stesso gradiente dall'accento al dettaglio, spesso 1,5 come il
+  suo, steso sulle tre come se fossero una (`background-size: 300%`, una terza parte per tessera). È un `::before` con una
+  maschera che lascia solo l'anello: un bordo vero non prende un gradiente con gli angoli tondi. Al primo giro il bordino era
+  nel colore di dettaglio, poi nell'accento (16); il fondo scuro senza bordo, provato su richiesta, è tornato via (*«Anzi no
+  niente sfondo scuro»*).
+
+**Non verificato**: il microfono che comincia ad ascoltare mentre il dito è ancora giù. Su iPhone il riconoscimento della voce
+può chiedere un tocco finito (WebKit decide quali eventi contano come gesto); se non parte, la riga sotto lo dice come per ogni
+rifiuto, e va guardato sul telefono.
+
+Provato: `TheHoldOnThePlusTest`, nuova, rossa senza il gesto e senza il foglio; nel browser a 402 punti con il dito vero di
+Chromium (CDP): tocco veloce apre e il secondo chiude, tenuto premuto la pagina non scorre (600 → 600), il dito sul pasto lo
+sceglie, spostato sull'allenamento sceglie lui, rilasciato apre «Che attività aggiungi?», rilasciato fuori chiude.
+
+## 2026-11-02 (18) — Nell'app le vibrazioni passano dal telefono, e durante la scheda in esecuzione lo schermo resta acceso
+
+Luca, 02/11: *«Vibrazione ok e implementa tutte le vibrazioni nelle app che avevamo messo (ora non va)»*; con la cattura della
+scheda in esecuzione, *«Durante il riposo l'app non deve mai andare in standby e il telefono non deve calare luminosità e
+bloccarsi autonomamente»*, poi *«deve rimanere acceso sempre durante la scheda di esecuzione, non solo nel riposo»*; e
+cerchiando la serie da fare, *«Schiarisci i bordi dei bottoni»*.
+
+**Perché non vibrava**: nell'app su iPhone il tic dei tocchi passava dal trucco dell'interruttore (`<input switch>`), che in
+WKWebView non vibra; su Android da `navigator.vibrate(8)`, e otto millisecondi su molti telefoni non muovono il motore. La fine del
+recupero usava `navigator.vibrate(120)`, che su iPhone non c'è.
+
+**Ora**:
+
+- **Il comando `haptic` del plugin di casa ha lo stile `tap`** (un tic leggero, `UIImpactFeedbackGenerator(.light)`) ed **esiste
+  anche su Android** (`EFFECT_TICK`, e i tre ritmi della corsa come `VibrationEffect`), solo per la pagina fidata e da un elenco
+  chiuso, come su iPhone. Nell'app il tic di ogni tocco e `hybrxVibra` passano da lì prima di tutto; un'app di prima rifiuta, e si
+  ricade sul browser (`navigator.vibrate`, ora 15 ms). **Serve l'app nuova** (`OPERAZIONI.md`).
+- La fine del recupero vibra per la stessa strada (`hybrxVibra(1)`).
+- **Lo schermo resta acceso per tutta la scheda in esecuzione**: finché la pagina ha la testata di una seduta che corre
+  (`.session-top .session-counter[data-session-running]`), `hybrxSchermoAcceso(true)`; «Termina» la rimpiazza con il riepilogo e
+  lo lascia. Non la carta «in corso» della home, che porta lo stesso segno. Nel browser il Wake Lock cade quando la pagina va
+  dietro, e si richiede quando torna. Al primo giro era solo durante il recupero, e Luca l'ha allargato.
+- **Le caselle e la spunta della serie da fare hanno il bordo all'inchiostro al 28%**, non `--line` (9%): sparivano nella carta. La
+  serie fatta tiene il suo, nel colore di dettaglio.
+
+**Non verificato su un telefono**: le vibrazioni native (si compilano nel workflow `mobile`, non qui) e lo schermo acceso in app.
+
+Provato: `EveryTapIsFeltTest.inTheAppTheVibrationIsNative` e `TheRestKeepsTheScreenOnTest`, nuove, rosse senza il cambio;
+`mobile/tests/run-native.test.mjs` con lo stile `tap` e il comando su Android.
+
+## 2026-11-02 (19) — «Stile di vita e orari» senza le fasce del giorno
+
+Luca, 02/11, cerchiando «Quando?» con le sei caselle: *«Elimina selezione fascia, non la usiamo e non ci interessa per ora»*, e
+*«Verifica che la rimozione della fascia orario non causi problemi di codice o logiche prima di eliminarla»*.
+
+**La verifica, prima di togliere**: le fasce non entravano in nessuna regola. Il riorganizzatore, i piani (`PlanWriter`,
+`ProgrammeWriter`, `chooseDays`), le schede in calendario e gli avvisi leggono i minuti del giorno, non le fasce. Le leggevano
+solo dei testi: la riga degli orari nel prompt del coach (`LifestyleHours`, «Mon 90 min, evening 19-22»), l'etichetta dei giorni
+nel costruttore delle schede («1h30 · 19–22»), il perché della settimana riorganizzata («Lunedì hai 1 h 30′: sera.»), l'elenco
+in fondo alla pagina, e i campi nascosti del foglio «Riorganizza».
+
+**Ora**: `DayAvailability` è il giorno, i minuti e la disciplina; `DayMoment` non c'è più, e con lui «Indifferente», il suo
+script, le chiavi `availability.when` e `availability.moment.*`. I testi dicono solo le ore. **La colonna resta**:
+`athlete_week_days.moments` ha un vincolo (zero sul riposo, almeno una fascia con le ore), e l'applicazione ci scrive 31 - tutte,
+cioè «Indifferente» - e non la legge. Le fasce scelte prima restano nel database: toglierle, o togliere la colonna, è una
+cancellazione di dati e la decide Luca (`OPERAZIONI.md`).
+
+Provato: le prove degli orari riscritte senza le fasce (`TheWeekIsSevenDaysTest`, `TheLifestylePageRendersTest`, rossa con il
+modulo di prima, `ADayIsSetInOneTapTest`, `EveryCoachKnowsTheHoursTest`, `TheReplanSheetRendersTest`, `ThePlanFitsTheHoursTest`);
+compilazione pulita.

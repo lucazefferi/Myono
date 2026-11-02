@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 import java.time.DayOfWeek;
 
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +17,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import app.hybrx.dto.AvailableWeek;
 import app.hybrx.dto.DayAvailability;
-import app.hybrx.model.DayMoment;
 import app.hybrx.model.SportType;
 
 /**
@@ -37,14 +35,14 @@ class EveryCoachKnowsTheHoursTest {
     /** Lunedì 90 minuti la sera con la corsa, martedì un'ora il mattino o la sera, il resto riposo. */
     private static List<DayAvailability> aWeek() {
         return java.util.Arrays.stream(DayOfWeek.values()).map(day -> switch (day) {
-            case MONDAY -> new DayAvailability(day, 90, Set.of(DayMoment.EVENING), SportType.RUNNING);
-            case TUESDAY -> new DayAvailability(day, 60, Set.of(DayMoment.EVENING, DayMoment.MORNING), null);
+            case MONDAY -> new DayAvailability(day, 90, SportType.RUNNING);
+            case TUESDAY -> new DayAvailability(day, 60, null);
             default -> DayAvailability.rest(day);
         }).toList();
     }
 
     @Test
-    @DisplayName("la settimana si legge per giorno, con i minuti e i momenti; il riposo è detto, la disciplina è un desiderio")
+    @DisplayName("la settimana si legge per giorno, con i minuti; il riposo è detto, la disciplina è un desiderio")
     void aWeekIsWrittenByDay() {
         String block = LifestyleHours.render(List.of(
                 new AvailableWeek(MONDAY, aWeek(), AvailableWeek.State.CONFIRMED, null),
@@ -53,8 +51,9 @@ class EveryCoachKnowsTheHoursTest {
         assertThat(block)
                 .contains("a day without time is a REST day")
                 .contains("A preferred discipline is a wish, not a rule")
-                .contains("Week of 2026-10-05 (this week, confirmed by them): Mon 90 min, evening 19-22 (prefers RUNNING);"
-                        + " Tue 60 min, morning 6-10, evening 19-22; Wed rest")
+                // Senza i momenti della giornata dal 02/11 (Luca: «Elimina selezione fascia»).
+                .contains("Week of 2026-10-05 (this week, confirmed by them): Mon 90 min (prefers RUNNING);"
+                        + " Tue 60 min; Wed rest")
                 .contains("Week of 2026-10-12 (next week, copied from the week of 2026-10-05, which counts until they"
                         + " change it): Mon 90 min");
     }

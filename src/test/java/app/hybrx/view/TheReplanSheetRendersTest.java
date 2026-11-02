@@ -151,7 +151,7 @@ class TheReplanSheetRendersTest {
         // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e ore disponibili oltre al campo di testo».
         java.util.List<app.hybrx.dto.DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
                 .map(day -> day == java.time.DayOfWeek.MONDAY
-                        ? new app.hybrx.dto.DayAvailability(day, 120, Set.of(app.hybrx.model.DayMoment.EVENING), null)
+                        ? new app.hybrx.dto.DayAvailability(day, 120, null)
                         : app.hybrx.dto.DayAvailability.rest(day))
                 .toList();
         app.hybrx.dto.AvailableWeek week = new app.hybrx.dto.AvailableWeek(MONDAY, days,
@@ -161,7 +161,7 @@ class TheReplanSheetRendersTest {
 
         assertThat(sheet).contains("I tuoi giorni").contains("id=\"ripianifica-giorni\"")
                 .containsPattern("action=\"/orari/giorno\"[^>]*data-avail-autosave")
-                .contains("name=\"da\" value=\"ripianifica\"").contains("name=\"momento\" value=\"EVENING\"")
+                .contains("name=\"da\" value=\"ripianifica\"").doesNotContain("name=\"momento\"")
                 .contains("href=\"/planned?ripianifica=&amp;giorno=TUESDAY#ripianifica-giorni\"")
                 .doesNotContain("required");
         assertThat(sheet.indexOf("ripianifica-giorni")).as("prima delle parole").isLessThan(sheet.indexOf("ripianifica-parole"));

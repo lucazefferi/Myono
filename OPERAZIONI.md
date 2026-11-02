@@ -1197,6 +1197,17 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**Un'app nuova da pubblicare, per le vibrazioni** (02/11, DECISIONI 2026-11-02 (18)): il comando `haptic` ha lo stile `tap` su
+iPhone ed esiste anche su Android. Arriva ai telefoni solo con il workflow `mobile` lanciato a mano da `main` (TestFlight con la
+casella spuntata, l'APK nella release pilota). Con l'app di prima tutto funziona come prima: su iPhone il tic dei tocchi non
+vibra, su Android vibra la WebView.
+
+**Gli orari senza le fasce del giorno** (02/11, DECISIONI 2026-11-02 (19)): `athlete_week_days.moments` resta, con il suo vincolo;
+l'applicazione ci scrive 31 (tutte e cinque le fasce, cioè «Indifferente») su un giorno con le ore e 0 sul riposo, e non la
+legge più. Le fasce scritte prima restano nel database: toglierle, o togliere la colonna con una migrazione, lo decide Luca.
+Quante righe hanno ancora una fascia scelta, in sola lettura:
+`SELECT count(*) FROM athlete_week_days WHERE minutes IS NOT NULL AND moments <> 31;`.
+
 **V191: il recupero a intervallo** (01/11, DECISIONI 2026-11-01 (3)). Aggiunge `training_plan_sets.rest_up_to_seconds` e
 `workout_set_logs.planned_rest_up_to_seconds`, nullabili e senza default, con i loro `CHECK` (il primo più lungo del
 recupero della serie). Le colonne sono istantanee; i due `CHECK` leggono le tabelle una volta, sotto il `lock_timeout` di

@@ -215,7 +215,7 @@ class TheProgrammeLandsOnTheCalendarTest {
         List<app.hybrx.dto.DayAvailability> days = new ArrayList<>();
         for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
             days.add(off.contains(day) ? app.hybrx.dto.DayAvailability.rest(day)
-                    : new app.hybrx.dto.DayAvailability(day, 60, java.util.Set.of(app.hybrx.model.DayMoment.values()[0]),
+                    : new app.hybrx.dto.DayAvailability(day, 60,
                             null));
         }
         when(orari.inForce(eq(ATHLETE), any())).thenReturn(Optional.of(

@@ -5,7 +5,7 @@
 
   La settimana in alto, una casella per giorno con la sagoma della disciplina preferita (o quella generica) e il tempo, o
   «riposo». Toccando un giorno si apre il suo foglio: quanto tempo (60-600 minuti, o «Non mi alleno questo giorno»), in che
-  momenti (da uno a tutti: una piega con le caselle, che si legge come una tendina), e la disciplina preferita, in un riquadro
+  momenti (fino al 02/11, poi tolti: sotto), e la disciplina preferita, in un riquadro
   tratteggiato che dice «facoltativo» (Luca: «evidente che sia facoltativo inserirlo e non vincolante»).
 
   Un foglio per giorno, scritti dal server con la pagina (src/main/resources/CLAUDE.md, «il contenuto lo scrive il server»):
@@ -52,8 +52,9 @@
         <!--/*
           Gli orari a un tocco (Luca, 30/10, il mock approvato: «L'obiettivo è permettere a utente di selezionare tutto al primo
           tocco senza dover aprire menu a tendina»). In alto i sette giorni: la casella sotto il giorno dice «mi alleno», e il
-          giorno toccato si accende nel colore dettaglio (uno alla volta). Sotto, per quel giorno, le ore intere da 1 a 6 e i sei
-          momenti, «Indifferente» compreso; la disciplina resta una tendina («disciplina preferita va bene menu a tendina»).
+          giorno toccato si accende nel colore dettaglio (uno alla volta). Sotto, per quel giorno, le ore intere da 1 a 6; la
+          disciplina resta una tendina («disciplina preferita va bene menu a tendina»). I sei momenti, «Indifferente» compreso,
+          stavano fra le due fino al 02/11 (Luca: «Elimina selezione fascia, non la usiamo e non ci interessa per ora»).
           Togliere la spunta fa del giorno un riposo. Ogni tocco salva (app.js, «Gli orari a un tocco»), e si torna sullo stesso
           giorno; senza script salva il bottone in fondo. Le righe sotto restano spente finché la riga sopra non ha una scelta.
           Fino al 30/10 c'era un foglio per giorno, con il tempo e i momenti in due tendine.
@@ -105,27 +106,8 @@
                 <p class="avail-hint" th:text="#{availability.rest.how}">Untick the day for a rest.</p>
             </fieldset>
 
-            <fieldset class="avail-step" th:disabled="${d == null}"
-                      th:classappend="${d == null or !d.trains()} ? 'is-off'">
-                <legend class="avail-step-h" th:text="#{availability.when}">When?</legend>
-                <div class="avail-moments">
-                    <th:block th:each="m : ${momentChoices}">
-                        <input class="avail-input" type="checkbox" name="momento" th:id="'momento-' + ${m.name()}"
-                               th:value="${m.name()}"
-                               th:checked="${d != null and d.trains() and !d.isAnyTime() and d.moments().contains(m)}">
-                        <label class="avail-chip" th:for="'momento-' + ${m.name()}">
-                            <b th:text="#{'availability.moment.' + ${m.name()}}">Morning</b><small th:text="${m.hours()}">6–10</small>
-                        </label>
-                    </th:block>
-                    <input class="avail-input" type="checkbox" name="momento" id="momento-ALL"
-                           th:value="${T(app.hybrx.dto.DayAvailability).ANY_TIME}"
-                           th:checked="${d != null and d.trains() and d.isAnyTime()}">
-                    <label class="avail-chip" for="momento-ALL">
-                        <b th:text="#{availability.moment.ALL}">Any time</b><small th:text="#{availability.moment.ALL.hours}">any hour</small>
-                    </label>
-                </div>
-            </fieldset>
-
+            <!--/* «Quando?», le cinque fasce del giorno e «Indifferente», stava qui fino al 02/11 (Luca: «Elimina selezione
+                 fascia, non la usiamo e non ci interessa per ora»): nessuna regola la leggeva, solo i testi. */-->
             <fieldset class="avail-step" th:disabled="${d == null}"
                       th:classappend="${d == null or !d.trains()} ? 'is-off'">
                 <label class="avail-step-h" for="orari-sport">
@@ -203,7 +185,7 @@
         </form>
     </section>
 
-    <!--/* I giorni con il tempo, uno per riga: la sagoma, il nome, i momenti e il tempo. */-->
+    <!--/* I giorni con il tempo, uno per riga: la sagoma, il nome e il tempo (i momenti del giorno fino al 02/11). */-->
     <section class="card avail-card" th:if="${week.trainingDays() > 0}">
         <p class="eyebrow" th:text="#{availability.list}">The week</p>
         <ul class="avail-rows">
@@ -211,9 +193,7 @@
                 th:with="icon=${T(app.hybrx.model.SportType).iconFor(d.sport() == null ? null : d.sport().name())}">
                 <span class="avail-row-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
                 <span class="avail-row-name" th:text="${#strings.capitalize(when.formatDate(monday.plusDays(d.day().value - 1), 'EEEE'))}">Monday</span>
-                <span class="avail-row-sub"><th:block th:each="m, at : ${d.momentsInOrder()}"
-                        th:text="#{'availability.moment.' + ${m.name()}} + (${at.last} ? '' : ', ')">Evening</th:block> · <th:block
-                        th:text="${T(app.hybrx.dto.DayAvailability).longLabel(d.minutes())}">1 h 30′</th:block></span>
+                <span class="avail-row-sub" th:text="${T(app.hybrx.dto.DayAvailability).longLabel(d.minutes())}">1 h 30′</span>
             </li>
         </ul>
     </section>

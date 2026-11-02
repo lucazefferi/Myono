@@ -119,7 +119,7 @@ class EveryTapIsFeltTest {
         assertThat(js.substring(click, js.indexOf("}, true);", click))).contains("el.closest('[data-haptic-own]')");
         assertThat(js).contains("window.hybrxVibra = function (times)")
                 .contains("var PATTERNS = { 1: [220], 2: [70, 120, 70], 3: [70, 100, 70, 100, 70] };")
-                .contains("plugin.haptic({ style: STYLES[times] })");
+                .contains("app.haptic({ style: STYLES[times] })");
 
         String run = Files.readString(Path.of("src/main/resources/static/js/run.js"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
@@ -128,6 +128,29 @@ class EveryTapIsFeltTest {
         assertThat(run.substring(run.indexOf("function resumeRun()"), run.indexOf("function stop()")))
                 .contains("vibrate(2);");
         assertThat(run).contains("vibrate(3);").doesNotContain("navigator.vibrate");
+    }
+
+    /**
+     * Nell'app le vibrazioni passano dal pezzo nativo (02/11, Luca: «implementa tutte le vibrazioni nelle app che avevamo
+     * messo (ora non va)»): su iPhone il tic passava dal trucco dell'interruttore, che in WKWebView non vibra, e su Android
+     * da navigator.vibrate(8). Il tic chiede "tap" al comando haptic prima di tutto, e i ritmi pure; il browser viene dopo.
+     * E la fine del recupero vibra per la stessa strada, non con navigator.vibrate.
+     */
+    @Test
+    @DisplayName("nell'app il tic e i ritmi passano dal comando nativo, prima del browser; la fine del recupero anche")
+    void inTheAppTheVibrationIsNative() throws IOException {
+        String js = js();
+        String tick = js.substring(js.indexOf("function tick()"), js.indexOf("window.hybrxTic"));
+        assertThat(tick.indexOf("app.haptic({ style: 'tap' })")).as("prima il comando nativo").isPositive()
+                .isLessThan(tick.indexOf("browserTick()"));
+        String vibra = js.substring(js.indexOf("window.hybrxVibra = function (times)"));
+        vibra = vibra.substring(0, vibra.indexOf("document.addEventListener('click'"));
+        assertThat(vibra.indexOf("app.haptic(")).isPositive().isLessThan(vibra.indexOf("navigator.vibrate(PATTERNS[times]);\n        return;"));
+        // Senza i commenti di riga anche: quello accanto dice perche' navigator.vibrate non c'e' piu'.
+        String all = ScriptSource.code(ScriptSource.APP);
+        String rest = all.substring(all.indexOf("var pillola = document.querySelector('[data-rest-timer]');"));
+        rest = rest.substring(0, rest.indexOf("function parti("));
+        assertThat(rest).contains("window.hybrxVibra(1);").doesNotContain("navigator.vibrate");
     }
 
     @Test

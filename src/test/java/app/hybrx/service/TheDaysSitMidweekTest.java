@@ -62,7 +62,7 @@ class TheDaysSitMidweekTest {
         List<app.hybrx.dto.DayAvailability> days = new java.util.ArrayList<>();
         for (DayOfWeek day : DayOfWeek.values()) {
             days.add(day == TUE ? app.hybrx.dto.DayAvailability.rest(day)
-                    : new app.hybrx.dto.DayAvailability(day, 60, Set.of(app.hybrx.model.DayMoment.values()[0]), null));
+                    : new app.hybrx.dto.DayAvailability(day, 60, null));
         }
         org.mockito.Mockito.when(repository.inForce(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.Optional.of(new app.hybrx.repository.WeekAvailabilityRepository.Stored(monday, true,

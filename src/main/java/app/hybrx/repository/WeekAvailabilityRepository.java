@@ -12,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import app.hybrx.dto.DayAvailability;
-import app.hybrx.model.DayMoment;
 import app.hybrx.model.SportType;
 
 /**
@@ -21,6 +20,15 @@ import app.hybrx.model.SportType;
  */
 @Repository
 public class WeekAvailabilityRepository {
+
+    /**
+     * La colonna {@code moments} (V180) resta, e con lei il suo vincolo: zero sul riposo, almeno un momento su un giorno con
+     * le ore. Dal 02/11 i momenti non si scelgono piu' (Luca: «Elimina selezione fascia, non la usiamo e non ci interessa
+     * per ora»): si scrivono tutti e cinque, che volevano dire «Indifferente», e non si leggono. Quelli scritti prima restano
+     * nel database finche' Luca non decide di toglierli con la colonna.
+     */
+    private static final int EVERY_MOMENT = 31;
+
 
     /**
      * L'ultima settimana scritta fino a un lunedì, con i suoi giorni.
@@ -64,7 +72,7 @@ public class WeekAvailabilityRepository {
             }
             DayOfWeek day = DayOfWeek.of((Integer) row[2]);
             days[day.getValue() - 1] = row[3] == null ? DayAvailability.rest(day)
-                    : new DayAvailability(day, (Integer) row[3], DayMoment.of((Integer) row[4]),
+                    : new DayAvailability(day, (Integer) row[3],
                             row[5] == null ? null : SportType.valueOf((String) row[5]));
         }
         List<DayAvailability> week = new ArrayList<>(7);
@@ -93,7 +101,7 @@ public class WeekAvailabilityRepository {
                     statement.setDate(2, Date.valueOf(monday));
                     statement.setInt(3, day.day().getValue());
                     statement.setObject(4, day.minutes(), java.sql.Types.SMALLINT);
-                    statement.setInt(5, DayMoment.maskOf(day.moments()));
+                    statement.setInt(5, day.trains() ? EVERY_MOMENT : 0);
                     statement.setString(6, day.sport() == null ? null : day.sport().name());
                 });
     }

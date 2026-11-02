@@ -659,6 +659,18 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
+  > **[v4.348] (2026-11-02)** **La barra delle azioni si usa anche tenendo premuto il «+»**: compaiono le tre tessere, la
+> pagina non scorre, la tessera sotto il dito si ingrandisce con una vibrazione e rilasciando si apre; rilasciando altrove si
+> chiude, e un tocco veloce la lascia aperta come prima. Il microfono si tiene premuto per parlare: manda quando si alza il
+> dito, e spostandosi via lascia perdere. Le tre tessere hanno il filo della barra in basso, dall'accento al dettaglio
+> (`docs/DECISIONI.md`, 2026-11-02 (17)).
+> **[v4.349] (2026-11-02)** **Nell'app le vibrazioni passano dal telefono**, su iPhone e su Android: il tic di ogni tocco, i
+> ritmi della corsa e la fine del recupero (che prima non vibrava nell'app su iPhone). Serve l'app nuova. **Durante la scheda in
+> esecuzione lo schermo resta acceso**, senza calare la luminosità né bloccarsi; le caselle e la spunta della serie da fare
+> hanno il bordo più chiaro (`docs/DECISIONI.md`, 2026-11-02 (18)).
+> **[v4.350] (2026-11-02)** **«Stile di vita e orari» non chiede più «Quando?»**: niente fasce del giorno, solo le ore e la
+> disciplina preferita. Il coach, le caselle del costruttore delle schede e il perché della settimana riorganizzata dicono solo
+> le ore (`docs/DECISIONI.md`, 2026-11-02 (19)).
   > **[v4.347] (2026-11-02)** Il bordino delle tre tessere delle azioni è nell'accento, non più nel colore di dettaglio, e la
 > barra si stringe subito, senza la partenza lenta di prima (`docs/DECISIONI.md`, 2026-11-02 (16)).
 > **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
@@ -2073,8 +2085,8 @@ informativo senza vendor lock-in.
 >
 > **[v4.300] (2026-10-29)** **«Stile di vita e orari» è una settimana di sette giorni, non più una griglia**: in alto i
 > giorni L M M G V S D, ognuno con la sua spunta e il tempo; toccandone uno si accende, e sotto si scelgono le ore (intere da 1
-> a 6), i momenti (da uno a tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16, Pomeriggio 16-19 e Sera
-> 19-22, o «Indifferente») e la disciplina preferita, «facoltativo» e non vincolante; senza spunta il giorno è di riposo (dal
+> a 6), i momenti (fino al 02/11, [v4.350]: da uno a tutti, fra Mattino 6-10, Tarda mattinata 10-13, Primo pomeriggio 13-16,
+> Pomeriggio 16-19 e Sera 19-22, o «Indifferente») e la disciplina preferita, «facoltativo» e non vincolante; senza spunta il giorno è di riposo (dal
 > 30/10, [v4.314]: fino ad allora un foglio per giorno, con il tempo da 60 a 600 minuti a mezz'ore e i momenti in tendine). La settimana si imposta settimana per settimana, da questa a un mese avanti: una
 > settimana nuova parte copiata dall'ultima scritta prima, e **non confermata vale come quella copiata**; «Conferma e riformula
 > la settimana» la segna confermata e torna all'agenda (dal 30/10, [v4.311]: fino ad allora apriva la chat con la richiesta
@@ -2511,7 +2523,8 @@ informativo senza vendor lock-in.
 > di un altro piano, e la corsa finiva sopra la palestra. `docs/DECISIONI.md`, 2026-10-30 (11).
 > **[v4.314] (2026-10-30)** **Gli orari a un tocco** (Luca, dal mock): in «Stile di vita e orari» niente più fogli né
 > tendine per il tempo e i momenti. Sotto i sette giorni (il giorno toccato si accende nel colore dettaglio, la spunta dice «mi
-> alleno») ci sono le ore intere da 1 a 6 in sei caselle, i sei momenti in tre righe da due («Indifferente» spegne gli altri) e
+> alleno») ci sono le ore intere da 1 a 6 in sei caselle, i sei momenti in tre righe da due («Indifferente» spegne gli altri;
+> tolti il 02/11, [v4.350]) e
 > la disciplina preferita in una tendina. Ogni tocco salva e si resta sul giorno; senza spunta il giorno è di riposo. Le righe
 > sotto restano spente finché quella sopra non ha una scelta. In cima una frase sola dice come si usa.
 > `docs/DECISIONI.md`, 2026-10-30 (12).
@@ -3956,7 +3969,7 @@ Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
 il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
 questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; dal 29/10 i sette giorni, con i minuti, i
-momenti e la disciplina preferita, **[v4.300]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.90]**, 2026-10-04 (3); e **gli ultimi quattro allenamenti con una frequenza, una cadenza, una potenza o un dislivello**, una riga ciascuno con tutte le cifre, **[v4.91]**, 2026-10-04 (4)); (3) sezione
+momenti (fino al 02/11, **[v4.350]**) e la disciplina preferita, **[v4.300]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.90]**, 2026-10-04 (3); e **gli ultimi quattro allenamenti con una frequenza, una cadenza, una potenza o un dislivello**, una riga ciascuno con tutte le cifre, **[v4.91]**, 2026-10-04 (4)); (3) sezione
 "Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
 con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
 cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a

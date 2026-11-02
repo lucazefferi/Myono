@@ -3,6 +3,10 @@ package app.hybrx.health
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.WindowManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.health.connect.client.HealthConnectClient
@@ -183,6 +187,41 @@ class HybrxHealthPlugin : Plugin() {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
             screenOn(call.getBoolean("on") ?: false)
+            call.resolve()
+        }
+    }
+
+    /**
+     * Le vibrazioni, come su iPhone (02/11, Luca: «implementa tutte le vibrazioni nelle app che avevamo messo (ora non
+     * va)»): "tap", il tic di ogni tocco e di una tessera scelta col dito, e i tre ritmi della corsa dal vivo - una a PAUSA,
+     * due a RIPRENDI, tre al bersaglio. Prima passavano da navigator.vibrate, e gli 8 ms del tic su molti telefoni non
+     * muovono il motore. Uno stile da un elenco chiuso: dalla pagina non arriva mai una durata, e niente vibra per una
+     * pagina che non e' la nostra. Il permesso VIBRATE e' gia' nel manifesto.
+     */
+    @PluginMethod
+    fun haptic(call: PluginCall) {
+        val effect = when (call.getString("style")) {
+            "tap" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
+            } else {
+                VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE)
+            }
+            "pause" -> VibrationEffect.createWaveform(longArrayOf(0, 220), -1)
+            "resume" -> VibrationEffect.createWaveform(longArrayOf(0, 70, 120, 70), -1)
+            "target" -> VibrationEffect.createWaveform(longArrayOf(0, 70, 100, 70, 100, 70), -1)
+            else -> { call.reject("Unknown style", "STYLE"); return }
+        }
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            try {
+                val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+                }
+                vibrator.vibrate(effect)
+            } catch (_: Exception) { /* un telefono che non vibra non e' un errore */ }
             call.resolve()
         }
     }

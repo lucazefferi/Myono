@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 
 import app.hybrx.dto.AvailableWeek;
 import app.hybrx.dto.DayAvailability;
-import app.hybrx.model.DayMoment;
 
 /**
  * Quando l'atleta può allenarsi, scritto per il coach - in un posto solo, per ogni coach.
@@ -68,7 +67,7 @@ public class LifestyleHours {
     }
 
     private static String keyOf(DayAvailability day) {
-        return day.trains() ? day.minutes() + "/" + DayMoment.maskOf(day.moments()) + "/" + day.sport() : "0";
+        return day.trains() ? day.minutes() + "/" + day.sport() : "0";
     }
 
     /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */
@@ -103,23 +102,20 @@ public class LifestyleHours {
         };
     }
 
-    /** «Mon 90 min, evening 19-22 (prefers STRENGTH)», o «Tue rest». */
+    /** «Mon 90 min (prefers STRENGTH)», o «Tue rest». Senza i momenti della giornata dal 02/11: non si scelgono piu'. */
     private static String dayLine(DayAvailability day) {
         String name = day.day().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
         if (!day.trains()) {
             return name + " rest";
         }
-        String moments = day.momentsInOrder().stream()
-                .map(moment -> moment.name().toLowerCase(Locale.ROOT).replace('_', ' ') + " "
-                        + moment.from() + "-" + moment.until())
-                .collect(Collectors.joining(", "));
-        return name + " " + day.minutes() + " min, " + moments
+        return name + " " + day.minutes() + " min"
                 + (day.sport() == null ? "" : " (prefers " + day.sport().name() + ")");
     }
 
     /**
-     * Quando ci si può allenare ogni giorno di una settimana, da lunedì: «1h30 · 19–22», o null dove non c'è tempo o la
-     * settimana non è mai stata impostata. Per le caselle dei giorni del builder delle schede.
+     * Quanto ci si può allenare ogni giorno di una settimana, da lunedì: «1h30», o null dove non c'è tempo o la settimana non
+     * è mai stata impostata. Per le caselle dei giorni del builder delle schede. Fino al 02/11 c'erano anche le ore del giorno
+     * («1h30 · 19–22»): i momenti non si scelgono piu'.
      */
     public List<String> trainingWindows(UUID userId, LocalDate monday) {
         AvailableWeek week = weeks.week(userId, monday);
@@ -127,8 +123,7 @@ public class LifestyleHours {
         for (DayOfWeek day : DayOfWeek.values()) {
             DayAvailability available = week.day(day);
             windows.add(!week.isSet() || !available.trains() ? null
-                    : DayAvailability.shortLabel(available.minutes()) + " · " + available.momentsInOrder().stream()
-                            .map(DayMoment::hours).collect(Collectors.joining(", ")));
+                    : DayAvailability.shortLabel(available.minutes()));
         }
         return windows;
     }

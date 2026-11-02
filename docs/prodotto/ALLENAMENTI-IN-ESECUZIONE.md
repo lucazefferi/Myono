@@ -208,10 +208,14 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
 
 ### Come funziona
 
-- **La vibrazione** passa da `window.hybrxVibra(volte)` in `app.js`: su Android `navigator.vibrate` con il suo ritmo (l'app
-  dichiara `VIBRATE`), nell'app su iPhone il comando `haptic` del plugin di casa (stile da un elenco chiuso, solo per la
-  pagina fidata), nel browser dell'iPhone il tic dell'interruttore, che scatta solo dentro a un gesto. PAUSA e RIPRENDI
-  portano `data-haptic-own`, e il tic di casa li salta.
+- **La vibrazione** passa da `window.hybrxVibra(volte)` in `app.js`: nell'app, su iPhone e dal 02/11 anche su Android, il
+  comando `haptic` del plugin di casa (stile da un elenco chiuso, solo per la pagina fidata; un'app di prima rifiuta, e
+  Android ricade su `navigator.vibrate`); nel browser di Android `navigator.vibrate` con il suo ritmo (l'app dichiara
+  `VIBRATE`), nel browser dell'iPhone il tic dell'interruttore, che scatta solo dentro a un gesto. PAUSA e RIPRENDI
+  portano `data-haptic-own`, e il tic di casa li salta. Dal 02/11 vibra cosi' anche la fine del recupero della scheda.
+- **Lo schermo resta acceso per tutta la scheda in esecuzione** (02/11, Luca: *«deve rimanere acceso sempre durante la scheda
+  di esecuzione, non solo nel riposo»*): finche' la pagina ha la testata di una seduta che corre, `hybrxSchermoAcceso(true)`
+  (nell'app il pezzo nativo, nel browser il Wake Lock, richiesto di nuovo quando la pagina torna davanti).
 - **La riga della home** la scrive `run.js`, caricato anche sulla home (una volta per documento, `SCRIPT_NOTI`; la parte
   che chiede la posizione parte solo sulla pagina della corsa). L'impronta dell'atleta sta dentro al contenuto della pagina,
   non nella testata: uno scambio senza ricarica cambia il contenuto, e dopo un cambio d'account la testata avrebbe portato

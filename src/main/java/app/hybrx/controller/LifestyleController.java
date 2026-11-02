@@ -3,7 +3,6 @@ package app.hybrx.controller;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -75,7 +74,6 @@ public class LifestyleController {
         model.addAttribute("chosenDay", day(giorno) == null ? null : week.day(day(giorno)));
         model.addAttribute("minuteChoices", DayAvailability.choices());
         model.addAttribute("sportChoices", app.hybrx.model.SportType.selectable());
-        model.addAttribute("momentChoices", List.of(app.hybrx.model.DayMoment.values()));
         // Il piano messo nei giorni degli orari, finché la settimana non è confermata: confermata, l'atleta ha già scelto.
         model.addAttribute("adapted", week.isConfirmed() ? null : adaptedWeeks.of(userId, monday, locale).orElse(null));
         // «Sistema la settimana» (31/10, F4): questa settimana o la prossima, le due che «Riorganizza» sa calcolare, passano dal
@@ -86,13 +84,13 @@ public class LifestyleController {
     }
 
     /**
-     * Un giorno degli orari, a ogni tocco (30/10, «Gli orari a un tocco»): le ore, i momenti, la disciplina. La casella sotto il
+     * Un giorno degli orari, a ogni tocco (30/10, «Gli orari a un tocco»): le ore e la disciplina. La casella sotto il
      * giorno dice «mi alleno»: tolta ({@code spunta} senza {@code allena}), il giorno è di riposo; messa senza le ore non c'è
      * ancora niente da salvare. Si torna sempre sullo stesso giorno, e un rifiuto lo dice sopra le ore.
      */
     @PostMapping("/orari/giorno")
     public String saveDay(@RequestParam String settimana, @RequestParam String giorno,
-            @RequestParam(required = false) String minuti, @RequestParam(name = "momento", required = false) List<String> momenti,
+            @RequestParam(required = false) String minuti,
             @RequestParam(required = false) String sport, @RequestParam(required = false) String allena,
             @RequestParam(required = false) String spunta, @RequestParam(required = false) String da,
             RedirectAttributes redirect) {
@@ -121,7 +119,7 @@ public class LifestyleController {
             return there;
         }
         Optional<DayAvailability> read = day == null ? Optional.empty()
-                : DayAvailability.read(day, rest ? null : minuti, momenti, sport);
+                : DayAvailability.read(day, rest ? null : minuti, sport);
         boolean saved = monday != null && read.isPresent() && weeks.saveDay(userId, today, monday, read.get());
         if (!saved) {
             redirect.addFlashAttribute("dayErrorKey", "availability.error.refused");

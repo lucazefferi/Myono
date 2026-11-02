@@ -56,10 +56,12 @@ gia' il suo. La carta o la tessera che contiene il comando sta ferma. **Tranne l
 (23/10, le quattro della home cerchiate e le medie dell'andamento): un collegamento steso sopra (`a.tile-open`) fa battere
 la casella che lo porta, del 10%. «Questa settimana» no (*«Questa settimana togli effetto battito»*): il tocco su tutta la
 casella apre la sua «V», e battono il «?» e la «V». Le voci del menu laterale e il suo pannello non si muovono mai
-(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione (`navigator.vibrate` su Android,
-su iOS il tick di un `<input switch>`, non verificato senza un telefono; non il plugin di Capacitor, che l'app nativa non porta). **Una vibrazione
-che dice qualcosa passa da `window.hybrxVibra(volte)`** (lotto 1b, 10/10: una a PAUSA, due a RIPRENDI, tre al bersaglio della corsa), che sa
-quale strada ha il telefono - nell'app su iPhone il comando `haptic` del plugin di casa -, e il bottone che vibra da se' porta
+(`NEVER_MOVES`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione: **nell'app, su iPhone e su Android,
+il comando `haptic` del plugin di casa con lo stile `tap`** (02/11: il tick dell'interruttore in WKWebView non vibra, e gli 8 ms di
+`navigator.vibrate` su molti Android non muovono il motore - *«ora non va»*); nel browser `navigator.vibrate` su Android e su iOS il tick di un
+`<input switch>`; non il plugin di Capacitor, che l'app nativa non porta. Il tic fuori da un tocco su un comando e' `window.hybrxTic()`. **Una vibrazione
+che dice qualcosa passa da `window.hybrxVibra(volte)`** (lotto 1b, 10/10: una a PAUSA, due a RIPRENDI, tre al bersaglio della corsa, e dal 02/11 una
+alla fine del recupero), che sa quale strada ha il telefono - nell'app il comando `haptic` -, e il bottone che vibra da se' porta
 `data-haptic-own`, o il tic di casa si somma al suo. Un ascolto solo sul
 documento, mai un gancio per bottone: gli elementi che arrivano con uno scambio HTMX ce l'hanno gia'. Con «riduci movimento»
 niente. Un comando nuovo e' coperto se e' un `button`, un `.btn`, un `summary`, uno dei segni o una riga che apre
@@ -525,7 +527,10 @@ E il filo con la campana sotto la pagina accesa (01/10) si muove cambiando l'att
 transform. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11): cambiano larghezza, altezza e margini, il fondo resta
 fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
-transform. Senza superficie: solo le tre tessere, con il bordino nell'accento. Si apre con una casella
+transform. Senza superficie: solo le tre tessere, con il filo della barra in basso (il suo gradiente, steso sulle tre). **E si
+apre anche tenendo premuto il «+»** (02/11): la pagina non scorre (`touch-action: none` sul «+»), il dito sceglie una tessera
+(`elementFromPoint`, ingrandita a 1,2 con un tic) e rilasciando la tocca; il microfono si tiene premuto per parlare. Il click che la
+`<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). Si apre con una casella
 come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
 documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 

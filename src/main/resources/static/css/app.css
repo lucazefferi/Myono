@@ -2605,7 +2605,9 @@ input.session-box {
   height: 56px;
   margin: 0;
   padding: 16px 4px 0;
-  border: 1px solid var(--line);
+  /* Il bordo all'inchiostro al 28%, non --line (9%): sulla serie da fare le caselle e la spunta sparivano nella carta
+     (02/11, Luca, cerchiando la terza serie: «Schiarisci i bordi dei bottoni»). La serie fatta ha il suo, nel dettaglio. */
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
   border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--ink);
@@ -2680,7 +2682,8 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   align-self: start;
   justify-self: center;
   padding: 0;
-  border: 1.5px solid var(--line);
+  /* Come le caselle della sua serie (02/11, sopra): all'inchiostro al 28%, non --line. */
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
   border-radius: var(--r-sm);
   color: var(--mut);
   font-size: 21px;
@@ -6060,6 +6063,21 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
    dalla riga delle icone (la stessa trappola del cassetto, .bar-menu). Aperto, prende l'accento: dice che la barra
    sopra e' sua. */
 label.actions-fab { margin: 0; cursor: pointer; }
+/* Il gesto sul «+» (02/11, app.js «IL GESTO SUL «+»»): tenuto premuto, il dito sceglie una tessera. Il browser non prende
+   il gesto per scorrere la pagina (touch-action: none), e su iPhone il dito fermo non apre il menu del testo. */
+label.actions-fab {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* La tessera sotto il dito si ingrandisce di 1,2 (Luca: «Icona ok 1.2»), con lo scatto di casa. `scale`, non `transform`:
+   la tessera non e' fissa, e il battito del tocco usa la stessa proprieta'. */
+.actions-bar > .mic-fab { transition: scale var(--motion-tap) var(--ease-snap); }
+.actions-bar > .mic-fab.is-chosen { scale: 1.2; }
+@media (prefers-reduced-motion: reduce) {
+  .actions-bar > .mic-fab { transition: none; }
+}
 .actions-toggle:checked ~ .bottom-bar .actions-fab { color: var(--accent-text); }
 .actions-toggle:focus-visible ~ .bottom-bar .actions-fab {
   outline: 2px solid var(--accent);
@@ -6068,10 +6086,29 @@ label.actions-fab { margin: 0; cursor: pointer; }
 /* Le icone delle tessere come il microfono: 26 punti, fuori dalla riga di testo (un svg in linea tiene lo spazio delle
    discendenti sotto di se'). */
 .actions-tile .ico { display: block; width: 26px; height: 26px; }
-/* Il bordino nell'accento sulle tre tessere (02/11, sopra; al primo giro nel colore di dettaglio, poi Luca: «Bordo icone colore
-   accento non dettaglio»): senza la faccia della barra sono loro il contorno. L'ombra resta, ed e' quella che le stacca dalla
-   pagina che scorre sotto. */
-.actions-bar > .mic-fab { border-color: var(--accent); }
+/* Il bordino delle tre tessere e' il filo della barra in basso (02/11, Luca: «Icone secondarie seguono gradiente della barra
+   principale»; prima nel colore di dettaglio, poi nell'accento): lo stesso gradiente, dall'accento al dettaglio, steso sulle
+   tre come se fossero una - la prima ne ha il terzo dell'accento, l'ultima quello del dettaglio. Senza la faccia della barra
+   sono loro il contorno; l'ombra resta, ed e' quella che le stacca dalla pagina che scorre sotto. Il filo e' un ::before con
+   una maschera che lascia solo l'anello (il bordo vero, trasparente, tiene la misura): un bordo non prende un gradiente con
+   gli angoli tondi. */
+.actions-bar > .mic-fab { border-color: transparent; }
+.actions-bar > .mic-fab::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent)));
+  background-size: 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.actions-bar > .mic-fab:nth-child(1)::before { background-position: 0% 0; }
+.actions-bar > .mic-fab:nth-child(2)::before { background-position: 50% 0; }
+.actions-bar > .mic-fab:nth-child(3)::before { background-position: 100% 0; }
 /* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
 .actions-toggle:checked ~ .mic-status { bottom: calc(var(--barra-giu) + 62px + 12px + 62px + 12px); }
 

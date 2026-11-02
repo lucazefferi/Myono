@@ -673,17 +673,14 @@ public class AdaptedWeekService {
         return word("adapted.why.balance", locale);
     }
 
-    /** Il tempo del giorno d'arrivo e quando, se la settimana degli orari lo dice. */
+    /** Il tempo del giorno d'arrivo, se la settimana degli orari lo dice (fino al 02/11 anche quando: i momenti). */
     private String arriving(LocalDate day, AvailableWeek days, Locale locale) {
         DayAvailability there = days.day(day.getDayOfWeek());
         if (!there.trains()) {
             return "";
         }
-        String moments = there.momentsInOrder().stream()
-                .map(m -> word("availability.moment." + m.name(), locale).toLowerCase(locale))
-                .collect(Collectors.joining(", "));
         return " " + word("adapted.why.there", locale, capitalized(dayName(day, locale), locale),
-                DayAvailability.longLabel(there.minutes()), moments);
+                DayAvailability.longLabel(there.minutes()));
     }
 
     /** Se c'è almeno un giorno della settimana con il tempo che la seduta chiede. */

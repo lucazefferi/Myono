@@ -10,7 +10,6 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
@@ -20,13 +19,12 @@ import app.hybrx.controller.LifestyleController;
 import app.hybrx.dto.AdaptedWeek;
 import app.hybrx.dto.AvailableWeek;
 import app.hybrx.dto.DayAvailability;
-import app.hybrx.model.DayMoment;
 import app.hybrx.model.SportType;
 
 /**
  * «Stile di vita e orari» a sette giorni resa intera, con il layout (29/10, il mock approvato): la settimana in sette caselle, lo
  * stato della settimana, «Conferma e riformula»; e dal 30/10 gli orari a un tocco: il giorno toccato acceso, sotto le ore intere
- * da 1 a 6, i sei momenti con «Indifferente» e la disciplina in una tendina, nessun foglio. La pagina resa finisce anche in
+ * da 1 a 6 e la disciplina in una tendina, nessun foglio (i sei momenti con «Indifferente» fino al 02/11). La pagina resa finisce anche in
  * {@code target/orari/}, per guardarla.
  */
 class TheLifestylePageRendersTest {
@@ -35,9 +33,9 @@ class TheLifestylePageRendersTest {
 
     private static List<DayAvailability> days() {
         return java.util.Arrays.stream(DayOfWeek.values()).map(day -> switch (day) {
-            case MONDAY -> new DayAvailability(day, 90, Set.of(DayMoment.EVENING), SportType.RUNNING);
-            case WEDNESDAY -> new DayAvailability(day, 120, Set.of(DayMoment.EVENING, DayMoment.MORNING), null);
-            case SATURDAY -> new DayAvailability(day, 180, Set.of(DayMoment.values()), null);
+            case MONDAY -> new DayAvailability(day, 90, SportType.RUNNING);
+            case WEDNESDAY -> new DayAvailability(day, 120, null);
+            case SATURDAY -> new DayAvailability(day, 180, null);
             default -> DayAvailability.rest(day);
         }).toList();
     }
@@ -65,7 +63,6 @@ class TheLifestylePageRendersTest {
         model.put("chosenDay", openDay == null ? null : week.day(DayOfWeek.valueOf(openDay)));
         model.put("minuteChoices", DayAvailability.choices());
         model.put("sportChoices", SportType.selectable());
-        model.put("momentChoices", List.of(DayMoment.values()));
         if (errorKey != null) {
             model.put("dayErrorKey", errorKey);
         }
@@ -111,7 +108,7 @@ class TheLifestylePageRendersTest {
     }
 
     @Test
-    @DisplayName("il giorno scelto: acceso con la spunta, le ore intere da 1 a 6, i sei momenti, la disciplina in una tendina")
+    @DisplayName("il giorno scelto: acceso con la spunta, le ore intere da 1 a 6, la disciplina in una tendina, niente momenti")
     void theChosenDay() throws Exception {
         String page = render(copied(), "WEDNESDAY", null);
         String panel = panel(page);
@@ -123,25 +120,21 @@ class TheLifestylePageRendersTest {
                 .containsPattern("name=\"minuti\" id=\"ore-120\" value=\"120\" checked")
                 .contains("value=\"360\"").doesNotContain("value=\"90\"").doesNotContain("value=\"420\"")
                 .contains(">1</b><small>ora</small>").contains(">6</b><small>ore</small>")
-                .containsPattern("value=\"MORNING\" checked").containsPattern("value=\"EVENING\" checked")
-                .doesNotContainPattern("value=\"AFTERNOON\" checked").doesNotContainPattern("value=\"ALL\" checked")
-                .contains("Tarda mattinata").contains(">Indifferente<")
+                // «Quando?» non c'è dal 02/11 (Luca: «Elimina selezione fascia, non la usiamo e non ci interessa per ora»).
+                .doesNotContain("name=\"momento\"").doesNotContain("Tarda mattinata").doesNotContain(">Indifferente<")
                 .contains("<select id=\"orari-sport\" name=\"sport\">").contains("Nessuna preferenza");
-        assertThat(Pattern.compile("name=\"momento\"").matcher(panel).results().count()).isEqualTo(6);
         assertThat(panel).doesNotContain("is-off");
     }
 
     @Test
-    @DisplayName("un giorno con tutti i momenti è «Indifferente»; un giorno di riposo scelto ha le ore accese e il resto spento")
-    void anyTimeAndRest() throws Exception {
-        assertThat(panel(render(copied(), "SATURDAY", null))).containsPattern("value=\"ALL\" checked")
-                .doesNotContainPattern("value=\"MORNING\" checked");
+    @DisplayName("un giorno di riposo scelto ha le ore accese e la disciplina spenta")
+    void aRestDay() throws Exception {
         String rest = render(copied(), "TUESDAY", "availability.error.refused");
         assertThat(rest).containsPattern("<input class=\"avail-box-input\" type=\"checkbox\" name=\"allena\" value=\"si\" form=\"orari-giorno\"\\s+id=\"allena-TUESDAY\" aria-label=\"[^\"]*\">");
         String panel = panel(rest);
         assertThat(panel).contains("Questa scelta non si poteva leggere").doesNotContainPattern("name=\"minuti\"[^>]*checked");
         assertThat(Pattern.compile("<fieldset class=\"avail-step is-off\">").matcher(panel).results().count())
-                .as("i momenti e la disciplina, spenti finché non ci sono le ore").isEqualTo(2);
+                .as("la disciplina, spenta finché non ci sono le ore").isEqualTo(1);
     }
 
     @Test
