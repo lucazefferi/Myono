@@ -405,6 +405,11 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList();
         model.addAttribute("weekPlans", weekPlans);
+        // Le colonnine di «Questa settimana» (02/11): una per seduta di questa settimana, dalle stesse sedute.
+        java.time.LocalDate monday = athlete.now().today()
+                .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        model.addAttribute("weekColumns", app.hybrx.dto.WeekColumns.of(byDay.values().stream().flatMap(List::stream).toList(),
+                monday, athlete.now().today()));
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
                 summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
         // «Inizia l'attivita'» sulle sedute di oggi, dalle sedute gia' lette: la corsa che la corsa salvata chiude (lotto

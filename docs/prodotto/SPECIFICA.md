@@ -1721,7 +1721,8 @@ informativo senza vendor lock-in.
 > calendario, o più sedute del previsto) alza la settimana oltre il 100% solo quando tutto il programma è fatto; finché manca
 > una seduta programmata la percentuale è la media delle programmate, ognuna al più il suo 100%. Corregge il [v4.150]: 1/2 corse,
 > 2/2 palestra e due camminate erano 125%, ora 75% (`docs/DECISIONI.md`, 2026-10-08 (12)).
-> **[v4.161] (2026-10-08)** **«Questa settimana» in due righe** quando c'è un calendario: «programma» (accento) e «carico totale»
+> **[v4.161] (2026-10-08)** **«Questa settimana» in due righe** *(dal [v4.336] una riga sola, il programma, con le colonnine
+> delle sedute)* quando c'è un calendario: «programma» (accento) e «carico totale»
 > (colore del dettaglio), ognuna con la sua barra; una «V» senza scritte apre i contatori per sport; aprendoli la tessera delle
 > calorie non si allunga e la freccia di chiusura resta sul bordo basso, aperta o chiusa; con passi e sonno la testata e le cifre si stringono e niente esce dalla tessera. Senza calendario il numero resta uno. Sostituisce il numero unico del [v4.150] e del [v4.160]
 > (`docs/DECISIONI.md`, 2026-10-08 (13)).
@@ -2091,6 +2092,9 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.336] (2026-11-02)** **«Questa settimana» in home**: la percentuale del programma e sotto una colonnina per seduta della
+> settimana - fatta nel colore di dettaglio, quella di oggi nell'accento e più alta, le altre grigie e più basse. Il carico
+> totale non c'è più (`docs/DECISIONI.md`, 2026-11-02 (6)).
 > **[v4.335] (2026-11-02)** **«Riorganizza» lascia oggi com'è e non mette due sedute nello stesso giorno**: la seduta di oggi
 > resta, salvo che oggi sia un giorno in cui non puoi; una seduta che non ha posto salta invece di finire accanto a un'altra, e
 > quando due nello stesso giorno ne salverebbero qualcuna l'anteprima chiede «Lascia saltare» o «Due nello stesso giorno». Il

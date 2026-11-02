@@ -406,11 +406,11 @@
                      attaccato mentre il numero sale - lo script conta la cifra e rimette quello che
                      le sta intorno. */-->
                 <!--/*
-                  SDOPPIATA (Luca, 08/10): sul calendario la tessera dice due cose, una sotto l'altra, e la misura e' quella di
-                  prima. Sopra il PROGRAMMA nell'accento - quanto del calendario e' fatto, al piu' 100 - e sotto il CARICO
-                  TOTALE nel colore di dettaglio: il programma piu' quello fatto in piu', anche oltre il 100. Ognuno con la sua
-                  barra. Le attivita' non stanno piu' sotto in due righe: una «V» in basso a destra le apre (e le tiene tutte,
-                  anche «2 Camminata in piu'»). Senza calendario resta la cifra sola, della settimana tipo.
+                  IL PROGRAMMA E LE SUE SEDUTE (Luca, 02/11, mock approvato: «Togli carico totale e lascia solo percentuale del
+                  programma, metti una stanghetta verticale per ogni seduta programmata»): sopra la percentuale del programma,
+                  sotto una colonnina per seduta di questa settimana - fatta nel colore di dettaglio e alta tre quarti, quella
+                  di oggi nell'accento e alta tutta, le altre grigie e alte metà (WeekColumns). Dall'08/10 al 02/11 sotto c'era
+                  il carico totale, con la sua barra. Senza calendario resta la cifra sola, della settimana tipo.
                 */-->
                 <th:block th:if="${summary.isAgainstPlan()}">
                     <span class="tile-value week-split">
@@ -419,17 +419,9 @@
                                 <b data-countup th:text="${summary.weekProgrammePercent()} + '%'">75%</b>
                                 <em th:text="#{dashboard.load.week.programme}">programma</em>
                             </span>
-                            <span class="macro-track tile-bar" aria-hidden="true">
-                                <span class="macro-fill" th:classappend="'fill-' + ${summary.weekProgrammeBar().fill()}"></span>
-                            </span>
-                        </span>
-                        <span class="week-row is-total">
-                            <span class="week-line">
-                                <b data-countup th:text="${summary.weekTotalPercent()} + '%'">125%</b>
-                                <em th:text="#{dashboard.load.week.total}">carico totale</em>
-                            </span>
-                            <span class="macro-track tile-bar" aria-hidden="true">
-                                <span class="macro-fill" th:classappend="'fill-' + ${summary.weekTotalBar().fill()}"></span>
+                            <span class="week-cols" aria-hidden="true" th:if="${weekColumns != null and weekColumns.any()}">
+                                <span th:each="state : ${weekColumns.states()}" class="week-col"
+                                      th:classappend="'is-' + ${state}"></span>
                             </span>
                         </span>
                     </span>

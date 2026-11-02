@@ -656,23 +656,6 @@ public record DashboardSummary(
         return isAgainstPlan() ? (int) Math.round(plannedWeek.programmeRatio() * 100) : null;
     }
 
-    /** Il carico totale, la seconda cifra: il programma più quello fatto in più, anche oltre il 100. */
-    public Integer weekTotalPercent() {
-        return isAgainstPlan() ? (int) Math.round(plannedWeek.totalRatio() * 100) : null;
-    }
-
-    /** La barra del programma, come {@link #weekBar()}. */
-    public NutritionDay.Bar weekProgrammeBar() {
-        Integer percent = weekProgrammePercent();
-        return percent == null ? null : NutritionDay.Bar.of(percent, 100);
-    }
-
-    /** La barra del carico totale, piena da 100 in su. */
-    public NutritionDay.Bar weekTotalBar() {
-        Integer percent = weekTotalPercent();
-        return percent == null ? null : NutritionDay.Bar.of(percent, 100);
-    }
-
     /** Top of the range where load matches what the body has adapted to. */
     private static final double ADAPTED_MAX = 1.3;
 

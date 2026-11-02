@@ -16961,9 +16961,12 @@ label.error-page-menu {
 .condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 400; letter-spacing: -.01em; line-height: 1; }
 .condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
-.condition-numbers .tile-week .tile-value.week-split .week-row.is-total b { font-size: 15px; color: var(--accent-2-text, var(--accent-2)); }
-.condition-numbers .tile-week .week-row .tile-bar { display: block; width: 100%; height: 3px; margin: 4px 0 0; }
-.condition-numbers .tile-week .week-row.is-total .tile-bar .macro-fill { background: var(--accent-2); }
+/* Le colonnine delle sedute (02/11, mock approvato da Luca): una per seduta di questa settimana. Fatta nel colore di dettaglio
+   a tre quarti, oggi nell'accento a tutta altezza, le altre grigie a metà (WeekColumns). */
+.condition-numbers .tile-week .week-cols { display: flex; align-items: flex-end; gap: 4px; height: 28px; margin-top: 8px; }
+.condition-numbers .tile-week .week-col { flex: 0 0 8px; height: 50%; border-radius: 4px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.condition-numbers .tile-week .week-col.is-done { height: 75%; background: var(--accent-2); }
+.condition-numbers .tile-week .week-col.is-today { height: 100%; background: var(--accent); }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
@@ -16993,9 +16996,7 @@ label.error-page-menu {
 .condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary::after { content: ""; position: absolute; inset: -16px -4px -16px -4px; }
 .condition-numbers .tiles-with-pair .tile-week .tile-value.week-split { gap: 4px; margin-top: 0; }
 .condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 19px; }
-.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-row.is-total b { font-size: 13px; }
 .condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-line em { font-size: 8px; }
-.condition-numbers .tiles-with-pair .tile-week .week-row .tile-bar { margin: 4px 0 0; }
 .condition-numbers .tiles-with-pair .tile-week .week-more { min-height: 14px; }
 .condition-numbers .tiles-with-pair .tile-week .week-more > summary { min-height: 14px; bottom: 7px; }
 .condition-numbers .tiles-with-pair .tile-week .week-more > summary::after { inset: -15px 0; }

@@ -435,6 +435,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (3) — La seduta facile della vigilia di una gara resta e diventa una sgambata, in ogni disciplina (valori da far rivedere a Davide)
 - 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)
 - 2026-11-02 (5) — «Riorganizza»: oggi resta, mai due sedute nello stesso giorno senza il sì, il giorno dopo una seduta fatta; compromessi in evidenza
+- 2026-11-02 (6) — «Questa settimana»: la percentuale del programma e una colonnina per seduta, senza il carico totale
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40042,3 +40043,20 @@ Provato: `WeekRearrangerTest.twoOnADayOnlyWhenAllowed` (la settimana dello scree
 sedute), `notTheSameTheDayAfterADoneOne`, `TheWeekIsRearrangedAsAWholeTest.todayStays`, `ThePlanFitsTheHoursTest.aDayWithLessTime`
 (salta, si chiede, con il sì si sposta), `TheReplanSheetRendersTest.theDoublesQuestion`,
 `TheWeekRequestComesBackToTheSheetTest.theDoublesAnswerComesBack`: ognuna rossa senza il suo pezzo.
+
+## 2026-11-02 (6) — «Questa settimana»: la percentuale del programma e una colonnina per seduta, senza il carico totale
+
+Luca, 02/11, con la casella cerchiata: *«Togli carico totale e lascia solo percentuale del programma, metti una stanghetta
+verticale per ogni seduta programmata (tipo minicolonne)»*, con i colori e le altezze, e dopo il mock *«Questa settimana ok»*.
+
+**Ora** la casella dice la percentuale del programma e sotto una colonnina per ogni seduta di questa settimana, nell'ordine dei
+giorni (`WeekColumns`, dalle sedute che la home legge già per i riquadri dei giorni): **fatta** nel colore di dettaglio e alta
+tre quarti, **quella di oggi** nell'accento e alta tutta, **le altre** - da fare o mancate - grigie e alte metà. Il carico totale
+(dall'08/10: il programma più quello fatto in più, con la sua barra) se ne va, con la barra del programma e le loro regole; il
+conto resta dentro alla percentuale, dove la spiegazione del «?» lo dice.
+
+**Una lettura dei colori**: il messaggio diceva prima «completate color accento, il giorno color dettaglio», poi l'esempio e
+l'ultima frase il contrario (completate nel dettaglio, oggi nell'accento e più alta). Vale il secondo, che è il mock approvato.
+
+Provato: `WeekColumnsTest` (l'esempio del mock: due fatte, oggi, una mancata, nell'ordine dei giorni), `LoadTilesTest.thePlanAndItsSessions`
+(la casella resa con le colonnine e senza il carico totale; rossa con la casella di prima). Nel browser a 360 punti.

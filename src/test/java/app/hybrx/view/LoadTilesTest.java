@@ -68,19 +68,29 @@ class LoadTilesTest {
     }
 
     /**
-     * <b>Due cifre, una sotto l'altra</b> (Luca, 08/10): il programma e il carico totale, ognuno con la sua barra, e il colore di
-     * dettaglio per il secondo.
+     * <b>Il programma e le sue sedute</b> (Luca, 02/11, mock approvato): la percentuale del programma e sotto una colonnina per
+     * seduta; il carico totale, che dall'08/10 stava sotto con la sua barra, non c'è più. Resa con il modello, non letta.
      */
     @Test
-    @DisplayName("the tile says the plan and the total load, each with its bar")
-    void thePlanAndTheTotalLoad() throws IOException {
-        String hero = read(HERO).replaceAll("(?s)<!--.*?-->", "");
-        String tile = hero.substring(hero.indexOf("tile tile-wide tile-photo tile-week"), hero.indexOf("tile tile-wide tile-photo tile-burn"));
-        assertThat(tile).contains("summary.weekProgrammePercent()").contains("summary.weekTotalPercent()")
-                .contains("dashboard.load.week.programme").contains("dashboard.load.week.total")
-                .contains("summary.weekProgrammeBar().fill()").contains("summary.weekTotalBar().fill()");
-        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".week-row.is-total .tile-bar .macro-fill { background: var(--accent-2); }");
+    @DisplayName("the tile says the plan and draws a column per session: done, today and the rest")
+    void thePlanAndItsSessions() {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("today", java.time.LocalDate.of(2026, 11, 4));
+        model.put("summary", new app.hybrx.dto.DashboardSummary(0, 1.0, java.util.List.of(),
+                java.util.List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)), java.util.List.of(),
+                new app.hybrx.dto.DashboardSummary.PlannedWeek(java.util.List.of(new app.hybrx.dto.DashboardSummary.DisciplineProgress(
+                        app.hybrx.model.SportType.RUNNING, app.hybrx.dto.DashboardSummary.DisciplineProgress.Unit.SESSIONS, 2, 4))),
+                app.hybrx.dto.ConditionToday.none()));
+        model.put("weekColumns", new app.hybrx.dto.WeekColumns(java.util.List.of("done", "done", "today", "todo")));
+        model.put("checkInForm", new app.hybrx.dto.DailyCheckInForm());
+        model.put("energy", new app.hybrx.dto.DailyEnergy(0, false, 0));
+        model.put("healthEnabled", false);
+        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+        String tile = TemplatePages.element(page, "tile-week");
+
+        assertThat(tile).contains(">50%<").contains("programma").doesNotContain("carico totale").doesNotContain("macro-track");
+        assertThat(java.util.regex.Pattern.compile("class=\"week-col is-(\\w+)\"").matcher(tile).results()
+                .map(m -> m.group(1)).toList()).containsExactly("done", "done", "today", "todo");
     }
 
     /**
