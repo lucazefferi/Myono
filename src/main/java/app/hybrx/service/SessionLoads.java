@@ -21,7 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.dto.CatalogExercise.Muscle;
 import app.hybrx.event.UnreadExercisesSeen;
+import app.hybrx.model.BodyArea;
 import app.hybrx.model.ExerciseLoad;
+import app.hybrx.model.GymFocus;
 import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
 import app.hybrx.model.TrainingPlanExercise;
@@ -51,6 +53,37 @@ import app.hybrx.repository.TrainingPlanExerciseRepository;
  *   <li><b>Medio</b> da {@value #LOWER_MODERATE_SETS} serie per le gambe e {@value #UPPER_MODERATE_SETS} per busto e
  *       core: si sente, ma non è un motivo per spostare una seduta.</li>
  * </ul>
+ *
+ * <p><b>Che scheda è</b> ({@link #ofCards}, 02/11, Luca: «la creazione del piano di allenamento riconosce le schede già
+ * caricate dall'utente, le identifica i distretti muscolari colpiti e che tipo di schede sono»): la forma ({@link Shape})
+ * dalla parte delle serie che va alle gambe, alle spinte e alle tirate, lo scopo ({@link GymFocus}) dalle ripetizioni, e
+ * se è pesante dai distretti. Lo scopo e il pesante li ha detti Luca il 02/11 (`docs/lavoro/DA-FARE.md` §65); le soglie
+ * della forma sono di Claude, da rivedere con Davide:
+ * <ul>
+ *   <li><b>Total body</b> quando gambe e busto hanno ciascuno almeno la frazione {@value #MINOR_SIDE_SHARE} delle serie
+ *       che vanno all'uno o all'altro; sotto, il lato più piccolo è un complemento e decide l'altro. Le schede total body
+ *       che scrive Hybrx ({@link GymSkeleton.Kind}) danno a ogni lato due o tre spazi su cinque, la scheda di gambe con un
+ *       esercizio di braccia ne darebbe uno su sei.</li>
+ *   <li><b>Spinta</b> o <b>trazione</b> quando una delle due ha almeno la frazione {@value #ONE_DIRECTION_SHARE} delle
+ *       serie del busto, altrimenti <b>parte alta</b>: la trazione di Hybrx ne ha quattro su cinque, la parte alta tre su
+ *       sei. Un esercizio scritto a mano e letto solo come «busto» ({@link ExerciseLoad#UPPER}) non dice da che parte
+ *       lavora, e conta per la parte alta.</li>
+ *   <li><b>Lo scopo</b>, «principalmente sul numero di rep»: la mediana delle ripetizioni dei multiarticolari (di tutte le
+ *       serie, se non ce ne sono) - fino a {@value #STRENGTH_MOST_REPS} forza, fino a {@value #HYPERTROPHY_MOST_REPS}
+ *       massa, oltre tenuta («forza viaggia fino a massimo 8 rep, ipertrofia da 8 a 12 rep e condizionamento sopra le 12
+ *       rep», e poi «L'otto sta nella forza»: a 8 il recupero è quello della forza, 150 secondi). E tenuta comunque quando
+ *       almeno la frazione {@value #BREATH_SHARE} delle serie è «a corpo libero», a tempo o a metri, o di esercizi di
+ *       fiato (il core no: un plank chiude anche una scheda di forza, e non dice a cosa serve). Senza ripetizioni, dal
+ *       recupero: oltre {@value #STRENGTH_REST_ABOVE} secondi forza, sotto {@value #CONDITIONING_REST_BELOW} tenuta («per
+ *       ipertrofia dei rest che vanno dai 90 secondi ai 150 secondi, condizionamento dai 60 ai 90»). Il carico vicino al
+ *       massimale non si legge a parte: con più di otto ripetizioni non ci si arriva, e con otto o meno è già forza.</li>
+ *   <li><b>Pesante</b> quando almeno {@value #HEAVY_EXERCISES_ON_ONE_AREA} esercizi lavorano sullo stesso distretto
+ *       ({@link BodyArea}, dai muscoli principali del catalogo): «una scheda che presenta due o più esercizi su un singolo
+ *       distretto muscolare si può considerare una scheda pesante». Il core, il polso e il gomito non contano: due
+ *       esercizi di addominali in fondo, o la presa, ci sono in quasi ogni scheda. Due esercizi scritti a mano letti come
+ *       gambe sono pesanti anche senza sapere su quale distretto.</li>
+ * </ul>
+ * Niente modello: una scheda si riconosce dagli stessi esercizi da cui si conta il carico.
  */
 @Service
 public class SessionLoads {
@@ -71,6 +104,82 @@ public class SessionLoads {
     static final int UPPER_MODERATE_SETS = 4;
     static final int LOW_REPS = 6;
     static final int HEAVY_LOW_REP_SETS = 3;
+    static final double MINOR_SIDE_SHARE = 0.25;
+    static final double ONE_DIRECTION_SHARE = 0.70;
+    static final int STRENGTH_MOST_REPS = 8;
+    static final int HYPERTROPHY_MOST_REPS = 12;
+    static final double BREATH_SHARE = 0.5;
+    static final int STRENGTH_REST_ABOVE = 150;
+    static final int CONDITIONING_REST_BELOW = 90;
+    static final int HEAVY_EXERCISES_ON_ONE_AREA = 2;
+
+    /** I distretti che non fanno pesante una scheda: il core e la presa ci sono quasi sempre. */
+    private static final Set<BodyArea> NOT_A_HEAVY_AREA = EnumSet.of(BodyArea.CORE, BodyArea.WRIST, BodyArea.ELBOW);
+
+    /** «A corpo libero»: l'attrezzo del catalogo quando non c'è un peso da caricare. */
+    private static final Set<CatalogExercise.Equipment> BODYWEIGHT = EnumSet.of(CatalogExercise.Equipment.BODY_ONLY,
+            CatalogExercise.Equipment.NONE);
+
+    /** Le gambe, nella forma di una scheda: anche gli isolamenti, perché qui si chiede dove va la seduta, non quanto pesa. */
+    private static final Set<CatalogExercise.Pattern> LEGS = EnumSet.of(CatalogExercise.Pattern.SQUAT,
+            CatalogExercise.Pattern.HINGE, CatalogExercise.Pattern.SINGLE_LEG, CatalogExercise.Pattern.KNEE_ISOLATION,
+            CatalogExercise.Pattern.CALVES);
+
+    /** Le spinte: petto, spalle e tricipiti, come la seduta {@code PUSH} di {@link GymSkeleton}. */
+    private static final Set<CatalogExercise.Pattern> PUSHES = EnumSet.of(CatalogExercise.Pattern.HORIZONTAL_PUSH,
+            CatalogExercise.Pattern.VERTICAL_PUSH, CatalogExercise.Pattern.CHEST_ISOLATION,
+            CatalogExercise.Pattern.SHOULDER_ISOLATION, CatalogExercise.Pattern.TRICEPS);
+
+    /** Le tirate: schiena e bicipiti, come la seduta {@code PULL}. Core, trasporti, potenza e fiato non spostano la forma. */
+    private static final Set<CatalogExercise.Pattern> PULLS = EnumSet.of(CatalogExercise.Pattern.HORIZONTAL_PULL,
+            CatalogExercise.Pattern.VERTICAL_PULL, CatalogExercise.Pattern.BICEPS);
+
+    /** Una serie scritta a tempo o a metri: «40″», «30 s», «25 m», «1'». */
+    private static final Pattern TIME_OR_DISTANCE = Pattern.compile("^\\s*\\d+[.,]?\\d*\\s*(″|\"|'|’|s|sec|min|m|km)\\s*$",
+            Pattern.CASE_INSENSITIVE);
+
+    /**
+     * La forma di una scheda. Il nome è quello delle schede che scrive Hybrx ({@code plan.fixed.name.*}): una scheda di
+     * gambe dell'atleta e una di Hybrx si chiamano allo stesso modo, e una chiave sola le dice tutte e due.
+     */
+    public enum Shape {
+        FULL, UPPER, LEGS, PUSH, PULL;
+
+        /** La chiave del nome, nelle due lingue. */
+        public String key() {
+            return "plan.fixed.name." + name();
+        }
+    }
+
+    /**
+     * Che scheda è: quello che carica, la forma, lo scopo, se è pesante e quanti esercizi ha. Il modulo del piano la
+     * mostrerà come «GAMBE · FORZA · 6 ESERCIZI», con le chiavi di {@link #shapeKey}, {@link #focusKey} e
+     * {@code plan.exerciseCount}; gli esercizi non ancora letti sono quelli del carico ({@link Load#notYetRead}). Nessuna
+     * soglia arriva a chi legge.
+     *
+     * @param shape     null quando niente nella scheda va alle gambe o al busto: solo core, solo fiato, o niente di letto
+     * @param focus     forza, massa o tenuta; null quando nessuna serie dice ripetizioni, tempo, metri o recupero
+     * @param exercises tutti, letti o no
+     * @param heavy     due o più esercizi sullo stesso distretto: la scheda che può prendere il giorno pesante
+     * @param heavyOn   i distretti con due o più esercizi; vuoto anche per una pesante quando i due esercizi sono scritti
+     *                  a mano e letti solo come «gambe»
+     */
+    public record Card(Load load, Shape shape, GymFocus focus, int exercises, boolean heavy, Set<BodyArea> heavyOn) {
+
+        public Card {
+            heavyOn = heavyOn.isEmpty() ? Set.of() : Set.copyOf(heavyOn);
+        }
+
+        /** La chiave della forma, o null. */
+        public String shapeKey() {
+            return shape == null ? null : shape.key();
+        }
+
+        /** La chiave dello scopo, quella breve del modulo della scheda ({@code gym.focus.short.*}), o null. */
+        public String focusKey() {
+            return focus == null ? null : "gym.focus.short." + focus.id();
+        }
+    }
 
     /** Gli schemi multiarticolari: le serie basse di questi sono quelle che pesano il giorno dopo. */
     private static final Set<CatalogExercise.Pattern> COMPOUND = EnumSet.of(CatalogExercise.Pattern.SQUAT,
@@ -133,15 +242,24 @@ public class SessionLoads {
         this.events = events;
     }
 
-    /**
-     * Cosa carica ogni scheda, per id: una lettura sola per tutte. Una scheda con esercizi non letti chiede di leggerli
-     * ({@link UnreadExercisesSeen}, al più una volta ogni mezz'ora per atleta).
-     */
+    /** Cosa carica ogni scheda, per id: il carico di {@link #ofCards}, dalla stessa lettura sola. */
     @Transactional(readOnly = true)
     public Map<UUID, Load> ofPlans(UUID userId, Collection<UUID> planIds) {
         Map<UUID, Load> loads = new HashMap<>();
+        ofCards(userId, planIds).forEach((id, card) -> loads.put(id, card.load()));
+        return loads;
+    }
+
+    /**
+     * Che scheda è ognuna, per id e nell'ordine dato: una lettura sola per tutte, esercizi e serie insieme. Solo le schede
+     * dell'atleta: l'id di un altro torna come una scheda vuota. Una scheda con esercizi non letti chiede di leggerli
+     * ({@link UnreadExercisesSeen}, al più una volta ogni mezz'ora per atleta).
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Card> ofCards(UUID userId, Collection<UUID> planIds) {
+        Map<UUID, Card> cards = new LinkedHashMap<>();
         if (planIds == null || planIds.isEmpty()) {
-            return loads;
+            return cards;
         }
         Map<UUID, List<TrainingPlanExercise>> byPlan = new LinkedHashMap<>();
         planIds.forEach(id -> byPlan.put(id, new ArrayList<>()));
@@ -150,14 +268,143 @@ public class SessionLoads {
         }
         boolean toRead = false;
         for (Map.Entry<UUID, List<TrainingPlanExercise>> plan : byPlan.entrySet()) {
-            Load load = ofExercises(plan.getValue(), catalog);
-            toRead |= !load.notYetRead().isEmpty();
-            loads.put(plan.getKey(), load);
+            Card card = cardOf(plan.getValue(), catalog);
+            toRead |= !card.load().notYetRead().isEmpty();
+            cards.put(plan.getKey(), card);
         }
         if (toRead) {
             events.publishEvent(new UnreadExercisesSeen(userId));
         }
-        return loads;
+        return cards;
+    }
+
+    /**
+     * La scheda vera, senza database. Gli esercizi non ancora letti contano fra gli esercizi e non spostano né la forma, né
+     * lo scopo, né il pesante: non si sa dove vanno. Nemmeno la riga «Nuovo esercizio» appena aggiunta, che non si chiede
+     * di leggere ({@link HeavyLegs#unread}) ma non è ancora un esercizio: le sue serie non dicono a cosa serve la scheda.
+     */
+    static Card cardOf(List<TrainingPlanExercise> all, ExerciseCatalog catalog) {
+        double legs = 0;
+        double pushes = 0;
+        double pulls = 0;
+        double upperUnsaid = 0;
+        int sets = 0;
+        int breath = 0;
+        int typedLegs = 0;
+        List<Integer> compoundReps = new ArrayList<>();
+        List<Integer> anyReps = new ArrayList<>();
+        List<Integer> rests = new ArrayList<>();
+        Map<BodyArea, Integer> exercisesOnArea = new EnumMap<>(BodyArea.class);
+        for (TrainingPlanExercise exercise : all) {
+            if (exercise.needsReading()) {
+                continue;
+            }
+            CatalogExercise linked = exercise.getCatalogId() == null ? null
+                    : catalog.find(exercise.getCatalogId()).orElse(null);
+            CatalogExercise.Pattern pattern = linked == null ? null : linked.pattern();
+            ExerciseLoad read = exercise.getMuscleLoad();
+            boolean compound = linked != null ? COMPOUND.contains(pattern) : read == ExerciseLoad.HEAVY_LEGS;
+            // Il plank si tiene per secondi ed è a corpo libero, e non è fiato: il core non sposta lo scopo.
+            boolean core = linked != null ? pattern == CatalogExercise.Pattern.CORE : read == ExerciseLoad.CORE;
+            boolean breathing = linked != null
+                    ? pattern == CatalogExercise.Pattern.CONDITIONING || !core && BODYWEIGHT.contains(linked.equipment())
+                    : read == ExerciseLoad.CONDITIONING;
+            if (linked != null) {
+                EnumSet<BodyArea> areas = EnumSet.noneOf(BodyArea.class);
+                linked.primaryMuscles().forEach(muscle -> areas.addAll(muscle.areas()));
+                areas.removeAll(NOT_A_HEAVY_AREA);
+                areas.forEach(area -> exercisesOnArea.merge(area, 1, Integer::sum));
+            } else if (read == ExerciseLoad.HEAVY_LEGS || read == ExerciseLoad.LIGHT_LEGS) {
+                typedLegs++;
+            }
+            for (TrainingPlanSet set : exercise.getSets()) {
+                if (set.getRestSeconds() != null) {
+                    rests.add(set.getRestSeconds().intValue());
+                }
+                sets++;
+                if (linked != null ? LEGS.contains(pattern)
+                        : read == ExerciseLoad.HEAVY_LEGS || read == ExerciseLoad.LIGHT_LEGS) {
+                    legs++;
+                } else if (linked != null && PUSHES.contains(pattern)) {
+                    pushes++;
+                } else if (linked != null && PULLS.contains(pattern)) {
+                    pulls++;
+                } else if (linked == null && read == ExerciseLoad.UPPER) {
+                    upperUnsaid++;
+                }
+                Integer reps = repsOf(set.getReps());
+                boolean timed = !core && (linked != null ? linked.dose() != CatalogExercise.Dose.REPS
+                        : set.getReps() != null && TIME_OR_DISTANCE.matcher(set.getReps()).matches());
+                if (breathing || timed) {
+                    breath++;
+                }
+                if (reps != null) {
+                    anyReps.add(reps);
+                    if (compound) {
+                        compoundReps.add(reps);
+                    }
+                }
+            }
+        }
+        Set<BodyArea> heavyOn = EnumSet.noneOf(BodyArea.class);
+        exercisesOnArea.forEach((area, count) -> {
+            if (count >= HEAVY_EXERCISES_ON_ONE_AREA) {
+                heavyOn.add(area);
+            }
+        });
+        return new Card(ofExercises(all, catalog), shapeOf(legs, pushes, pulls, upperUnsaid),
+                focusOf(sets, breath, compoundReps.isEmpty() ? anyReps : compoundReps, rests), all.size(),
+                !heavyOn.isEmpty() || typedLegs >= HEAVY_EXERCISES_ON_ONE_AREA, heavyOn);
+    }
+
+    /** La forma dalle serie per lato: un lato sotto {@link #MINOR_SIDE_SHARE} è un complemento, e decide l'altro. */
+    static Shape shapeOf(double legs, double pushes, double pulls, double upperUnsaid) {
+        double body = pushes + pulls + upperUnsaid;
+        double sides = legs + body;
+        if (sides == 0) {
+            return null;
+        }
+        if (body / sides < MINOR_SIDE_SHARE) {
+            return Shape.LEGS;
+        }
+        if (legs / sides >= MINOR_SIDE_SHARE) {
+            return Shape.FULL;
+        }
+        if (pushes / body >= ONE_DIRECTION_SHARE) {
+            return Shape.PUSH;
+        }
+        return pulls / body >= ONE_DIRECTION_SHARE ? Shape.PULL : Shape.UPPER;
+    }
+
+    /**
+     * Lo scopo: tenuta quando il fiato è almeno {@link #BREATH_SHARE} delle serie; se no dalla mediana delle ripetizioni,
+     * e senza ripetizioni da quella dei recuperi.
+     */
+    static GymFocus focusOf(int sets, int breath, List<Integer> reps, List<Integer> rests) {
+        if (sets > 0 && breath >= sets * BREATH_SHARE) {
+            return GymFocus.CONDITIONING;
+        }
+        if (!reps.isEmpty()) {
+            double median = median(reps);
+            if (median <= STRENGTH_MOST_REPS) {
+                return GymFocus.STRENGTH;
+            }
+            return median <= HYPERTROPHY_MOST_REPS ? GymFocus.HYPERTROPHY : GymFocus.CONDITIONING;
+        }
+        if (rests.isEmpty()) {
+            return null;
+        }
+        double rest = median(rests);
+        if (rest > STRENGTH_REST_ABOVE) {
+            return GymFocus.STRENGTH;
+        }
+        return rest < CONDITIONING_REST_BELOW ? GymFocus.CONDITIONING : GymFocus.HYPERTROPHY;
+    }
+
+    private static double median(List<Integer> values) {
+        List<Integer> sorted = values.stream().sorted().toList();
+        int half = sorted.size() / 2;
+        return sorted.size() % 2 == 1 ? sorted.get(half) : (sorted.get(half - 1) + sorted.get(half)) / 2.0;
     }
 
     /** I muscoli di un esercizio: primari a 1, secondari a ½. Vuoto quando non è nel catalogo. */

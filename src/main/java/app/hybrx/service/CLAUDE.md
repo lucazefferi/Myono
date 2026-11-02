@@ -313,7 +313,8 @@ gliela riscrive sopra.
 del nome, con le soglie scritte lì e le loro fonti; una seduta senza scheda dal suo tipo. L'avviso delle gambe pesanti
 (`HeavyLegs`), il riorganizzatore (gambe e busto), il blocco del coach (`ScheduledSessions`) la leggono da lì: una regola di
 compatibilità nuova è un distretto o una soglia lì, non un elenco di nomi di esercizi altrove. E quello che il coach legge di
-una scheda - esercizi, note, andamento (`ExerciseTrends`) - lo conta Java: il modello cita, non ricalcola.
+una scheda - esercizi, note, andamento (`ExerciseTrends`) - lo conta Java: il modello cita, non ricalcola. **Anche che scheda è**
+(02/11): forma, scopo e se è pesante li dice `SessionLoads.ofCards`, con le regole di Luca, e chi li mostra usa le sue chiavi.
 
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul

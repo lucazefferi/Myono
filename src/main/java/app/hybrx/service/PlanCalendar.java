@@ -52,9 +52,11 @@ import app.hybrx.repository.UserDisciplineRepository;
  * scritta cosi' che riscrivere sostituisca invece di aggiungere.
  *
  * <p><b>Un giorno ha le sedute di un piano solo.</b> Un piano nuovo non scrive sui giorni che hanno gia'
- * una seduta di un altro piano: il suo generatore li tratta come giorni in cui l'atleta non c'e', e il
- * blocco di una gara sposta la seduta su un giorno libero della stessa settimana, o la lascia fuori. Quante
- * restano fuori lo dice la pagina. Le sedute scritte a mano non contano: sono una scelta dell'atleta.
+ * una seduta da fare che non e' sua - di un altro piano, o scritta a mano (dal 30/10, {@link #takenByOthers}): il suo
+ * generatore li tratta come giorni in cui l'atleta non c'e', e il blocco di una gara sposta la seduta su un giorno
+ * libero della stessa settimana, o la lascia fuori. Quante restano fuori lo dice la pagina. Una seduta scritta a mano
+ * occupa il suo giorno ma non conta ancora fra le sedute del piano, nemmeno della stessa disciplina: contarla e'
+ * il passo 2 di `docs/lavoro/DA-FARE.md` §65 ({@code PlannedSessionRepository.handWrittenBetween} la trova).
  *
  * <p><b>Un piano fatto di schede</b> (DA-FARE §37 L2) non ha generatore: le sue settimane sono la settimana tipo
  * dell'atleta ({@link #writeSchedules}), e per lui un giorno con una seduta scritta a mano e' occupato come quello di
