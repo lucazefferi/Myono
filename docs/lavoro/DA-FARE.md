@@ -3633,7 +3633,7 @@ stringe scorrendo in giù. **Per riprovarla**: rebase del ramo su `main`, poi le
 `TheBellIsWholeUnderEveryIconTest` con la sua misura in `SpacingIsOnTheScaleTest`), i documenti e le catture. **Se non si
 fa:** resta la barra di sempre, con la campana.
 
-## 64. Lanciare il workflow `mobile` per l'app nuova — *chiesto il 02/11, da fare a mano*
+## 64. Lanciare il workflow `mobile` per l'app nuova — *iPhone fatto il 02/11 (build 55 su TestFlight); Android aspetta i segreti della firma*
 
 Dal 02/11 (`docs/DECISIONI.md`, 2026-11-02 (18)) le vibrazioni nell'app passano dal pezzo nativo: il comando `haptic` ha lo stile
 `tap` su iPhone ed esiste anche su Android. Il sito è già in produzione, ma il pezzo nativo arriva ai telefoni solo con un'app
@@ -3646,6 +3646,13 @@ tic dei tocchi, la vibrazione alla fine del recupero, e il tic della tessera sce
 
 **Se non si fa:** con l'app di prima tutto funziona, ma su iPhone i tocchi non vibrano, e su Android vibra solo la WebView, che
 su molti telefoni non si sente.
+
+**Il 02/11, lanciato** (Luca: *«Allora lancia anche workflow mobile in main»*). Il primo giro si è fermato su `npm audit` (`glob` e
+`minimatch` con avvisi nuovi: due override esatti, `docs/prodotto/APP-MOBILE.md`); il secondo ha caricato la build 55 (0.1.55,
+commit `07cd7484`) su TestFlight. **Resta Android**: la pubblicazione dell'APK firmato si è fermata perché su GitHub mancano i
+segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`): li aggiunge
+Luca, poi si rilancia il workflow. Il conto dei minuti: un giro completo costa circa 35-40 centesimi dei $12 al mese del piano
+gratuito, quasi tutti per la build su Mac.
 
 ## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0 e 1 fatti, il resto aspetta i mock*
 
@@ -3767,7 +3774,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
-| **§64** | Il workflow `mobile` per l'app nuova | lanciarlo a mano da `main` con «testflight»: le vibrazioni native su iPhone e Android | Luca: lanciarlo | da fare (02/11) |
+| **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); Android aspetta i segreti della firma su GitHub | Luca: i segreti Android | a metà (02/11) |
 | **§65** | Il piano usa le schede dell'atleta e le sedute a mano | passi 0 (la query delle sedute a mano) e 1 (che scheda è) fatti; poi le sedute a mano contate, «Uso le mie», le schede che mancano scritte da Hybrx, Hyrox e gare, una strada sola, la rotazione A/B | Luca: i mock, il giorno pesante fra due schede, il massimo dei recuperi, il «no» di default; Davide: le soglie della forma | passi 0-1 fatti (02/11), il resto dopo i mock |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
