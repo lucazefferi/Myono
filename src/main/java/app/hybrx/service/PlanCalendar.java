@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.DisciplineMix;
 import app.hybrx.dto.PlanWeekView;
 import app.hybrx.dto.PlannedDay;
 import app.hybrx.model.CycleStatus;
@@ -35,6 +36,7 @@ import app.hybrx.model.SportType;
 import app.hybrx.repository.MacroCycleDayRepository;
 import app.hybrx.repository.MacroCycleRepository;
 import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 
 /**
@@ -54,9 +56,15 @@ import app.hybrx.repository.UserDisciplineRepository;
  * <p><b>Un giorno ha le sedute di un piano solo.</b> Un piano nuovo non scrive sui giorni che hanno gia'
  * una seduta da fare che non e' sua - di un altro piano, o scritta a mano (dal 30/10, {@link #takenByOthers}): il suo
  * generatore li tratta come giorni in cui l'atleta non c'e', e il blocco di una gara sposta la seduta su un giorno
- * libero della stessa settimana, o la lascia fuori. Quante restano fuori lo dice la pagina. Una seduta scritta a mano
- * occupa il suo giorno ma non conta ancora fra le sedute del piano, nemmeno della stessa disciplina: contarla e'
- * il passo 2 di `docs/lavoro/DA-FARE.md` §65 ({@code PlannedSessionRepository.handWrittenBetween} la trova).
+ * libero della stessa settimana, o la lascia fuori. Quante restano fuori lo dice la pagina.
+ *
+ * <p><b>Una seduta scritta a mano della stessa disciplina conta fra le sedute del piano</b> (02/11, Luca: <i>«Le sedute
+ * scritte a mano devono contare come piano, e se l'utente crea un piano di allenamento deve integrare quelle sedute se
+ * sono della stessa disciplina del piano»</i>; `docs/lavoro/DA-FARE.md` §65, passo 2): un piano del generatore (non il blocco
+ * di una gara) le legge con {@code PlannedSessionRepository.handWrittenBetween} e le passa a {@link MixedWeeks} come
+ * fissate - quella settimana ne scrive di meno, le lascia sul loro giorno e le regole fra i giorni le vedono. Non le
+ * adotta e non le cancella mai: restano di nessun piano, e la pagina del piano le mostra «Scritta da te» ({@link #week}).
+ * La palestra e' {@code STRENGTH} soltanto: {@code TRAINING} come la stessa disciplina e' una domanda per Davide.
  *
  * <p><b>Un piano fatto di schede</b> (DA-FARE §37 L2) non ha generatore: le sue settimane sono la settimana tipo
  * dell'atleta ({@link #writeSchedules}), e per lui un giorno con una seduta scritta a mano e' occupato come quello di
@@ -83,10 +91,15 @@ public class PlanCalendar {
     private final WeekAvailabilityService orari;
     private final AthleteClock clock;
     private final MessageSource messages;
+    private final SessionLoads loads;
+    private final UserAccountRepository users;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
-            TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages) {
+            TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
+            SessionLoads loads, UserAccountRepository users) {
+        this.loads = loads;
+        this.users = users;
         this.plans = plans;
         this.cycles = cycles;
         this.sessions = sessions;
@@ -99,10 +112,17 @@ public class PlanCalendar {
         this.messages = messages;
     }
 
-    /** Quante sedute sono entrate, e quante sono rimaste fuori perche' i giorni erano di un altro piano. */
-    public record Written(int written, int dropped) {
+    /**
+     * Quante sedute sono entrate, quante sono rimaste fuori perche' i giorni erano di un altro piano, e quante scritte a
+     * mano dall'atleta il piano ha contato fra le sue.
+     */
+    public record Written(int written, int dropped, int counted) {
 
-        static final Written NOTHING = new Written(0, 0);
+        static final Written NOTHING = new Written(0, 0, 0);
+
+        Written(int written, int dropped) {
+            this(written, dropped, 0);
+        }
     }
 
     /**
@@ -234,42 +254,104 @@ public class PlanCalendar {
 
         List<PlannedSession> rows = new ArrayList<>();
         int dropped;
+        int counted = 0;
         if (plan.isRaceBlock()) {
             dropped = raceBlock(userId, plan, today, taken, locale, rows);
-        } else if (plan.disciplineMix().isMixed()) {
-            // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno - in
-            // coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
-            PlanWriter.Spec spec = specOf(userId, plan, today, taken);
-            for (MixedWeeks.Week week : MixedWeeks.write(spec, plan.disciplineMix())) {
-                for (MixedWeeks.Placed placed : week.sessions()) {
-                    PlanWriter.Session one = placed.session();
-                    String note = note(one.workout(), one.args(), locale);
-                    if (placed.why() != null) {
-                        note = note + " " + say(placed.why(), locale);
-                        note = note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
-                    }
-                    rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(), one.minutes(), note));
-                }
-            }
-            int wanted = MixedWeeks.write(withoutTaken(spec), plan.disciplineMix()).stream()
-                    .mapToInt(week -> week.sessions().size()).sum();
-            dropped = Math.max(0, wanted - rows.size());
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken);
-            for (PlanWriter.Week week : PlanWriter.write(spec)) {
-                for (PlanWriter.Session one : week.sessions()) {
-                    rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
-                            one.minutes(), note(one.workout(), one.args(), locale)));
+            // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
+            // lo stesso conto, con una parte sola (02/11, DA-FARE §65).
+            DisciplineMix mix = plan.disciplineMix().isMixed() ? plan.disciplineMix()
+                    : spec.discipline() == null ? DisciplineMix.NONE
+                    : new DisciplineMix(List.of(new DisciplineMix.Part(spec.discipline(), spec.sessionsPerWeek())));
+            List<PlanWriter.Session> pinned = pinned(userId, mix, today, plan.getRaceOn());
+            if (plan.disciplineMix().isMixed() || !pinned.isEmpty()) {
+                // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
+                // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
+                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId));
+                for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
+                    counted += week.counted();
+                    for (MixedWeeks.Placed placed : week.sessions()) {
+                        PlanWriter.Session one = placed.session();
+                        String note = note(one.workout(), one.args(), locale);
+                        if (placed.why() != null) {
+                            note = note + " " + say(placed.why(), locale);
+                            note = note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
+                        }
+                        rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(), one.minutes(),
+                                note));
+                    }
                 }
+                int wanted = MixedWeeks.write(withoutTaken(spec), mix).stream()
+                        .mapToInt(week -> week.sessions().size()).sum();
+                dropped = Math.max(0, wanted - rows.size() - counted);
+            } else {
+                for (PlanWriter.Week week : PlanWriter.write(spec)) {
+                    for (PlanWriter.Session one : week.sessions()) {
+                        rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
+                                one.minutes(), note(one.workout(), one.args(), locale)));
+                    }
+                }
+                dropped = Math.max(0, count(PlanWriter.write(withoutTaken(spec))) - rows.size());
             }
-            dropped = Math.max(0, count(PlanWriter.write(withoutTaken(spec))) - rows.size());
         }
         sessions.saveAll(rows);
         // Oggi e' stato cancellato e riscritto: se la seduta di oggi era gia' fatta, la riga nuova lo deve
         // sapere, o la home la chiamerebbe saltata (S-079).
         agenda.closeIfAlreadyDone(userId, today);
         agenda.agendaChanged(userId);
-        return new Written(rows.size(), dropped);
+        return new Written(rows.size(), dropped, counted);
+    }
+
+    /**
+     * Le sedute scritte a mano nelle discipline del piano, da oggi alla fine, come le legge {@link MixedWeeks}: il giorno,
+     * la disciplina, il tipo, e per la palestra il carico della sua scheda - o «non si sa», senza scheda. Una query per le
+     * sedute e una per tutte le loro schede.
+     */
+    private List<PlanWriter.Session> pinned(UUID userId, DisciplineMix mix, LocalDate from, LocalDate to) {
+        if (mix.parts().isEmpty() || to.isBefore(from)) {
+            return List.of();
+        }
+        List<SportType> sports = mix.parts().stream().map(DisciplineMix.Part::sport).toList();
+        List<PlannedSession> mine = sessions.handWrittenBetween(userId, from, to, sports);
+        if (mine.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> cards = mine.stream().filter(one -> one.getSport() == SportType.STRENGTH && one.getPlanId() != null)
+                .map(PlannedSession::getPlanId).collect(Collectors.toSet());
+        java.util.Map<UUID, SessionLoads.Load> read = cards.isEmpty() ? java.util.Map.of() : loads.ofPlans(userId, cards);
+        return mine.stream().map(one -> {
+            SessionLoads.Load load = one.getSport() != SportType.STRENGTH ? null
+                    : one.getPlanId() == null ? SessionLoads.Load.UNKNOWN
+                    : read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN);
+            return new PlanWriter.Session(one.getPlannedOn(), one.getSport(), one.getSessionKind(),
+                    MixedWeeks.workoutOf(one.getSport(), one.getSessionKind()), one.getDistanceKm(),
+                    one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(), load,
+                    one.getPlanId());
+        }).toList();
+    }
+
+    /**
+     * Se due palestre medie sullo stesso distretto possono stare in giorni di fila: solo se l'atleta ha detto «Si può»
+     * (Luca, 02/11: <i>«se ha accettato sì, se non ha accettato no»</i>). Vuoto vale «no» per il piano; per la settimana
+     * riorganizzata resta «si può», la regola di Davide del 30/10 ({@code UserService.WeekPreferences}).
+     */
+    private boolean alikeInARow(UUID userId) {
+        return users.findById(userId).map(account -> Boolean.FALSE.equals(account.getAlikeDaysApart())).orElse(false);
+    }
+
+    /**
+     * Le discipline di un piano del generatore le cui sedute scritte a mano il piano conta fra le sue: quelle del mix, o la
+     * sua. Nessuna per il blocco di una gara e per un piano di schede, che non le contano.
+     */
+    static Set<SportType> sportsOf(MacroCycle plan) {
+        if (plan.isRaceBlock() || plan.isOfSchedules()) {
+            return Set.of();
+        }
+        if (plan.disciplineMix().isMixed()) {
+            return plan.disciplineMix().parts().stream().map(DisciplineMix.Part::sport).collect(Collectors.toSet());
+        }
+        return plan.getDiscipline() == null ? Set.of() : Set.of(plan.getDiscipline());
     }
 
     /**
@@ -468,9 +550,12 @@ public class PlanCalendar {
                     : (int) Math.min(total, ChronoUnit.WEEKS.between(firstMonday, today.with(DayOfWeek.MONDAY)) + 1);
             int shown = wanted == null || wanted < 1 || wanted > total ? current : wanted;
             LocalDate monday = firstMonday.plusWeeks(shown - 1);
-            List<PlanWeekView.Row> rows = sessions.findByUserIdAndMacroCycleIdAndPlannedOnBetweenOrderByPlannedOnAscIdAsc(
-                            userId, planId, monday, monday.plusDays(6)).stream()
-                    .map(one -> rowOf(one, locale))
+            // Le sue, e quelle scritte a mano nelle sue discipline, che conta fra le sue: una query sulla settimana.
+            Set<SportType> sports = sportsOf(plan);
+            List<PlanWeekView.Row> rows = sessions.between(userId, monday, monday.plusDays(6)).stream()
+                    .filter(one -> planId.equals(one.getMacroCycleId())
+                            || one.getMacroCycleId() == null && sports.contains(one.getSport()))
+                    .map(one -> rowOf(one, planId.equals(one.getMacroCycleId()), locale))
                     .toList();
             DateTimeFormatter format = DateTimeFormatter.ofPattern("d MMM", locale);
             return new PlanWeekView(shown, total, current, format.format(monday), format.format(monday.plusDays(6)),
@@ -703,7 +788,11 @@ public class PlanCalendar {
         return messages.getMessage(key, null, key, locale);
     }
 
-    private static PlanWeekView.Row rowOf(PlannedSession one, Locale locale) {
+    /**
+     * Una seduta della settimana sulla pagina del piano. Una scritta a mano ({@code ours} falso) dice chi l'ha scritta al
+     * posto della disciplina, e cosa ne fa il piano al posto della spiegazione; senza nota, il titolo e' la disciplina.
+     */
+    private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, Locale locale) {
         String note = one.getNote() == null ? "" : one.getNote();
         int cut = note.indexOf(" · ");
         String title = cut > 0 ? note.substring(0, cut) : note;
@@ -711,8 +800,16 @@ public class PlanCalendar {
         String day = one.getPlannedOn().getDayOfWeek().getDisplayName(TextStyle.SHORT, locale) + " "
                 + one.getPlannedOn().getDayOfMonth();
         String sport = one.getSport() == null ? null : one.getSport().name().toLowerCase(Locale.ROOT);
+        String tag = null;
+        if (!ours) {
+            tag = "trainingPlan.weeks.byYou";
+            how = say("trainingPlan.weeks.byYou.how", locale);
+            if (title.isBlank() && sport != null) {
+                title = say("sport." + sport, locale);
+            }
+        }
         return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport), title, how,
-                one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED);
+                one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag);
     }
 
 }

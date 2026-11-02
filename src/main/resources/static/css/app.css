@@ -18331,6 +18331,8 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-weeks-label { margin: 0 0 8px; color: var(--ink-2); font-weight: 400; }
 .record-tile.plan-session-row { align-items: flex-start; }
 .plan-session-how { white-space: normal; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+/* Chi ha scritto la seduta, al posto della disciplina (02/11, mock «piano con le tue schede»): nell'accento del testo. */
+.plan-session-row .plan-session-tag { color: var(--accent-text); }
 .plan-weeks .programme-steps { margin-top: 16px; }
 .plan-weeks .btn { display: block; width: 100%; margin-top: 16px; text-align: center; }
 .plan-actions .btn { width: 100%; }

@@ -675,7 +675,16 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.367] (2026-11-02)** Il secondo tocco sul microfono della chat mandava il messaggio (mentre ascoltava era la freccia
+  > **[v4.368] (2026-11-02)** **Le sedute scritte a mano contano nel piano** (Luca: *«se l'utente crea un piano di
+> allenamento deve integrare quelle sedute se sono della stessa disciplina del piano»*): un piano scritto da Hybrx (non il
+> blocco di maratona, mezza e Hyrox) conta le sedute da fare che l'atleta ha messo in calendario nelle sue discipline - la
+> palestra è «Palestra» soltanto -, e quella settimana ne scrive di meno; le lascia sul loro giorno, non le prende e non le
+> cancella mai, e le regole fra i giorni le vedono (le ripetute non vanno il giorno dopo una palestra pesante, anche se la
+> palestra è dell'atleta; una palestra senza scheda vale pesante). Due palestre medie sullo stesso distretto in giorni di fila
+> solo se l'atleta ha detto «Si può» in «Organizza»; per il piano, finché non risponde, vale «no». La pagina del piano le
+> mostra nella settimana con «Scritta da te», e dopo «Crea il piano» dice quante ne ha contate (`docs/DECISIONI.md`,
+> 2026-11-02 (38)).
+> **[v4.367] (2026-11-02)** Il secondo tocco sul microfono della chat mandava il messaggio (mentre ascoltava era la freccia
 > dell'invio), il silenzio lo chiudeva senza aspettare le ultime parole, e il microfono del pasto non si teneva premuto per
 > mandare (`docs/DECISIONI.md`, 2026-11-02 (37)).
 > **[v4.366] (2026-11-02)** **Gli avvisi in cima alle pagine sono carte come «Imposta il tuo piano»**, e portano dritti al

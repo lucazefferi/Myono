@@ -253,6 +253,7 @@ public class PlanBookController {
         if (programme.isAvailable()) {
             redirect.addFlashAttribute("writtenCount", outcome.written());
             redirect.addFlashAttribute("droppedCount", outcome.dropped());
+            redirect.addFlashAttribute("countedCount", outcome.counted());
         }
         return "redirect:/piani/" + outcome.planId() + "?collega=true";
     }

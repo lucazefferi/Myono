@@ -465,6 +465,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 - 2026-11-02 (36) — Il piano userà le schede dell'atleta: che scheda è, e le sedute scritte a mano trovate con una query
 - 2026-11-02 (37) — Il microfono come in un'app di messaggi: tenuto manda all'alzata, toccato si ferma e aspetta la freccia, il secondo giro aggiunge
+- 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41328,3 +41329,63 @@ tenuto premuto (dal profilo, dalla chat, zitto 6,5 secondi), il secondo giro del
 il silenzio che manda «primo secondo» (chat e pasto), il pasto tenuto che manda, e le ultime parole dopo il silenzio (chat e
 pasto). Gli altri erano già veri, e i pezzi che li tengono sono stati visti rossi togliendoli: senza il «via» della chat e del
 pasto il dito spostato lasciava il microfono acceso, senza la casella letta alla partenza il secondo giro scriveva sopra al primo.
+
+## 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
+
+Luca, 02/11: *«Le sedute scritte a mano devono contare come piano, e se l'utente crea un piano di allenamento deve integrare
+quelle sedute se sono della stessa disciplina del piano»*, e alla quarta domanda del progetto: *contano da sole*, quella
+settimana il piano ne mette di meno, le lascia sul loro giorno, non le adotta né le cancella mai. È il passo 2 di
+`docs/lavoro/DA-FARE.md` §65; la query (`PlannedSessionRepository.handWrittenBetween`) è del passo 0, sezione (36).
+
+**Cosa non andava.** Dal 30/10 una seduta scritta a mano occupava il suo giorno (`PlanCalendar.takenByOthers`), ma il piano
+non la contava: chi aveva una corsa sua il sabato e chiedeva tre corse a settimana se ne trovava quattro. E le regole fra i
+giorni non la vedevano: una palestra scritta a mano il martedì poteva avere le ripetute del piano il mercoledì.
+
+**Ora** (`PlanCalendar.writeFrom`, `MixedWeeks`), per un piano del generatore - non il blocco di maratona, mezza e Hyrox, che
+è il passo 5:
+
+- Le sedute a mano da fare, da oggi alla fine del piano, nelle discipline del piano, si leggono in una query, e per la
+  palestra il carico della loro scheda in un'altra (`SessionLoads.ofPlans`); una palestra senza scheda vale «non si sa» e
+  costa come se caricasse (`SessionLoads.Load.UNKNOWN`). Entrano in `MixedWeeks` come **fissate** (`MixedWeeks.Extras`): per
+  ogni settimana la disciplina ne scrive tante di meno quante sono le sue (al più le sue volte), scelte con l'ordine di sempre
+  di `PlanWriter.writeFor` - via la seduta che il piano terrebbe per ultima, non a caso.
+- **Le regole fra i giorni le vedono**: la settimana si compone con le fissate al loro posto, e il costo di ogni disposizione
+  le conta come le altre (gambe pesanti il giorno prima delle ripetute, busto pesante prima del nuoto duro, due dure di fila,
+  lo stesso distretto pesante). Con una fissata i giorni non li sceglie più `ProgrammeWriter.chooseDays`, che non la vede: si
+  provano tutti i giorni liberi (al più 720 disposizioni), e il riposo fra due sedute diventa un costo piccolo
+  (`BACK_TO_BACK`, 2). Senza fissate tutto resta com'era, permutazione per permutazione.
+- **Un piano di una disciplina** che ha sedute a mano da contare passa dallo stesso conto con una parte sola; senza, resta
+  `PlanWriter.write` com'era. La palestra pesante si divide in gambe e busto solo in un piano di più discipline, come prima.
+- **Una palestra con il suo carico** (`PlanWriter.Session.load`, nuovo, insieme a `scheduleId` per il passo 3) si legge dai
+  distretti, non dal tipo: pesante sulle gambe o sul busto da `Load.heavyOrUnknown`, quindi una scheda con esercizi non ancora
+  letti vale pesante finché non si sa.
+- **Due palestre medie sullo stesso distretto in giorni di fila** (Luca, 02/11: *«Sì, ma solo se in fase di creazione di piano
+  di allenamento l'utente ha scelto che due discipline uguali possono stare in due giorni consecutivi [...] se ha accettato sì,
+  se non ha accettato no»*): un costo nuovo, `ALIKE_REGION_AGAIN` (20, come lo stesso distretto pesante: è una regola
+  dell'atleta, non una preferenza), fra due palestre almeno medie su gambe o busto, che sparisce solo con il sì. **Il sì è
+  `users.alike_days_apart` falso** («Si può» di «Organizza», V188). **Per il piano il vuoto vale «no»**: sostituisce, per
+  il piano soltanto, la regola di Davide del 30/10 (*«una settimana può reggerne 7»*, vuoto = «si può»), per decisione di
+  Luca. La settimana riorganizzata (`WeekRearranger`) e il coach restano con «vuoto = si può». Il modulo del piano chiederà la
+  domanda (passo 3); fino ad allora la risposta si dà in «Organizza».
+- **La pagina del piano** mostra nella settimana anche le sedute a mano delle sue discipline, con «Scritta da te» al posto
+  della disciplina (nell'accento) e «L'hai messa tu in calendario: il piano la conta fra le sue sedute, e resta tua.» al posto
+  della spiegazione: una query sola sulla settimana (`between`), al posto di quella delle sole sedute del piano. Dopo «Crea il
+  piano» una riga dice quante ne ha contate («Una seduta che avevi scritto tu conta nel piano: quella settimana ne mette una in
+  meno, e la tua resta dov'è»), e quelle contate non finiscono fra le «non ci stavano».
+
+**Le sedute a mano restano dell'atleta**: `macro_cycle_id` resta vuoto, e riscrivere il piano, «Sostituisci», «Chiudi» ed
+«Elimina» toccano solo le righe con l'id del piano (`forgetTheRest`, `dropSessionsOf`), come prima. Una seduta a mano scritta
+dopo la creazione del piano compare nella sua settimana, ma il piano la conta solo quando riscrive le sue settimane.
+
+**Non fatto, di proposito.** Il blocco verso maratona, mezza e Hyrox (`ProgrammeWriter`) non le conta ancora: tiene il giorno
+occupato e sposta la sua seduta, come dal 30/10 (passo 5). `TRAINING` non conta come palestra (`STRENGTH` soltanto): se
+sono la stessa disciplina lo decide Davide. Due sedute a mano nello stesso giorno contano tutte e due, ma le regole fra i
+giorni guardano la prima.
+
+Provato, viste rosse togliendo il pezzo che le tiene: `AMixedPlanFitsTogetherTest` (una corsa a mano il sabato: una corsa in
+meno quella settimana e mai il sabato, rossa senza il conto; una palestra a mano senza scheda il martedì: niente ripetute né
+lungo il mercoledì, rossa con le fissate fuori dalla settimana delle regole; due palestre medie di fila solo con il sì, rossa
+senza la regola e con il carico della scheda ignorato); `AHandWrittenSessionCountsInThePlanTest` su `PlanCalendar` (la corsa
+contata e non toccata, rossa senza la lettura; la settimana del piano con la sua «Scritta da te» e senza la palestra, rossa
+senza il filtro); `ThePlansPagesRenderTest.thePlanRendersWithTheQuestion` (la riga e il conto sulla pagina, rossa senza
+l'etichetta). Le prove di prima di `MixedWeeks` e `PlanWriter` restano verdi: senza fissate le settimane sono le stesse.

@@ -232,9 +232,12 @@ class ThePlansPagesRenderTest {
     private static PlanWeekView week() {
         return new PlanWeekView(2, 8, 1, "12 ott", "18 ott", List.of(
                 new PlanWeekView.Row(UUID.randomUUID(), "mar 13", "swimming", "sport-swimming", "Nuoto a ritmo",
-                        "10×100 m con 15\" di recupero · Lo stesso tempo su tutte le 100.", true, false),
+                        "10×100 m con 15\" di recupero · Lo stesso tempo su tutte le 100.", true, false, null),
                 new PlanWeekView.Row(UUID.randomUUID(), "gio 15", "strength", "sport-strength", "Rinforzo",
-                        "30' · Esercizi per la zona infortunata.", false, true)));
+                        "30' · Esercizi per la zona infortunata.", false, true, null),
+                new PlanWeekView.Row(UUID.randomUUID(), "sab 17", "swimming", "sport-swimming", "Nuoto al lago",
+                        "L'hai messa tu in calendario: il piano la conta fra le sue sedute, e resta tua.", false, false,
+                        "trainingPlan.weeks.byYou")));
     }
 
     @Test
@@ -249,9 +252,16 @@ class ThePlansPagesRenderTest {
             model.setVariable("successKey", "trainingPlan.created");
             model.setVariable("writtenCount", 24);
             model.setVariable("droppedCount", 2);
+            model.setVariable("countedCount", 1);
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).as("una seduta scritta a mano che il piano conta: chi l'ha scritta al posto della disciplina (02/11)")
+                .contains("Una seduta che avevi scritto tu conta nel piano: quella settimana ne mette una in meno, e la tua"
+                        + " resta dov&#39;è.")
+                .contains("<span class=\"plan-session-tag\"> · Scritta da te</span>");
+        String byYou = html.substring(html.indexOf("sab 17"), html.indexOf("plan-session-how", html.indexOf("sab 17")));
+        assertThat(byYou).contains("Scritta da te").doesNotContain(" · Nuoto");
         assertThat(html)
                 .contains("Migliorare in uno sport").contains("Nuoto")
                 .as("le settimane sono gia' scritte: niente «Proponi la settimana» (Luca, 03/10)")

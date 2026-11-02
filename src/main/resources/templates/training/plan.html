@@ -35,6 +35,9 @@
          th:text="#{trainingPlan.created.written(${writtenCount})}">Plan created: 48 sessions on your calendar.</div>
     <div class="alert alert-notice" role="status" th:if="${droppedCount != null and droppedCount > 0}"
          th:text="#{trainingPlan.created.dropped(${droppedCount})}">3 sessions did not fit.</div>
+    <!--/* E quante sedute scritte a mano dall'atleta il piano ha contato fra le sue (02/11, DA-FARE §65). */-->
+    <div class="alert alert-success" role="status" th:if="${countedCount != null and countedCount > 0}"
+         th:text="#{trainingPlan.created.counted(${countedCount})}">2 sessions you wrote count in the plan.</div>
     <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
         That plan is gone.
     </div>
@@ -90,8 +93,12 @@
                     <span class="record-what" th:text="${row.title()}">Threshold</span>
                     <span class="record-sub">
                         <span th:text="${row.day()}">Tue 14</span>
-                        <span th:if="${row.sportKey() != null}" th:with="sport=${'sport.' + row.sportKey()}"
+                        <span th:if="${row.sportKey() != null and row.tag() == null}" th:with="sport=${'sport.' + row.sportKey()}"
                               th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
+                        <!--/* Chi l'ha scritta, al posto della disciplina (mock del 02/11): una seduta scritta a mano che il
+                             piano conta fra le sue. */-->
+                        <span class="plan-session-tag" th:if="${row.tag() != null}"
+                              th:text="' · ' + ${#messages.msg(row.tag())}"> · Written by you</span>
                         <span th:if="${row.done()}" th:text="' · ' + #{trainingPlan.weeks.done}"> · done</span>
                         <span th:if="${row.skipped()}" th:text="' · ' + #{trainingPlan.weeks.skipped}"> · skipped</span>
                     </span>

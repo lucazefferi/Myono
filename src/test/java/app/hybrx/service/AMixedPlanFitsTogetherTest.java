@@ -136,4 +136,90 @@ class AMixedPlanFitsTogetherTest {
         assertThat(one).extracting(PlanWriter.Session::workout).as("una palestra sola resta intera")
                 .containsExactly(PlanWriter.Workout.GYM_HEAVY);
     }
+
+    // ---------- le sedute scritte a mano (02/11, DA-FARE §65 passo 2) ----------
+
+    private static PlanWriter.Session handWritten(LocalDate day, SportType sport, SessionLoads.Load load) {
+        return new PlanWriter.Session(day, sport, null, MixedWeeks.workoutOf(sport, null), null, null, List.of(), load,
+                null);
+    }
+
+    private static PlanWriter.Spec takenOn(LocalDate... days) {
+        PlanWriter.Spec base = spec(Set.of());
+        return new PlanWriter.Spec(base.purpose(), base.discipline(), base.family(), base.planStart(), base.writeFrom(),
+                base.end(), base.raceDay(), base.sessionsPerWeek(), base.unavailable(), Set.of(days), base.weeklyKm(),
+                base.flatPace(), base.novice());
+    }
+
+    /**
+     * Luca, 02/11: «Le sedute scritte a mano devono contare come piano»; quella settimana il piano ne mette di meno, le lascia
+     * sul loro giorno, e non le scrive.
+     */
+    @Test
+    @DisplayName("una corsa scritta a mano il sabato della prima settimana: quella settimana il piano scrive una corsa in meno, mai il sabato")
+    void aHandWrittenRunCountsAndStays() {
+        LocalDate saturday = MONDAY.plusDays(5);
+        DisciplineMix running = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.RUNNING, 3)));
+        List<MixedWeeks.Week> weeks = MixedWeeks.write(takenOn(saturday), running,
+                new MixedWeeks.Extras(List.of(handWritten(saturday, SportType.RUNNING, null)), false));
+
+        assertThat(weeks.get(0).counted()).isEqualTo(1);
+        assertThat(weeks.get(0).sessions()).as("la settimana con la corsa dell'atleta").hasSize(2)
+                .noneMatch(placed -> placed.session().day().equals(saturday));
+        assertThat(weeks.subList(1, weeks.size())).as("le altre settimane le hanno tutte")
+                .allSatisfy(week -> assertThat(week.sessions()).hasSize(3))
+                .allSatisfy(week -> assertThat(week.counted()).isZero());
+    }
+
+    @Test
+    @DisplayName("due palestre a settimana e una palestra scritta a mano senza scheda il martedì: il mercoledì niente ripetute né lungo")
+    void aHandWrittenGymIsSeenByTheRules() {
+        LocalDate tuesday = MONDAY.plusDays(1);
+        List<MixedWeeks.Week> weeks = MixedWeeks.write(takenOn(tuesday), MIX,
+                new MixedWeeks.Extras(List.of(handWritten(tuesday, SportType.STRENGTH, SessionLoads.Load.UNKNOWN)), false));
+
+        List<PlanWriter.Session> first = weeks.get(0).sessions().stream().map(MixedWeeks.Placed::session).toList();
+        assertThat(weeks.get(0).counted()).isEqualTo(1);
+        assertThat(first.stream().filter(one -> one.sport() == SportType.STRENGTH)).as("una palestra in meno").hasSize(1);
+        assertThat(first).filteredOn(one -> one.day().equals(tuesday.plusDays(1)))
+                .noneMatch(one -> MixedWeeks.WANTS_FRESH_LEGS.contains(one.workout()));
+    }
+
+    /**
+     * Luca, 02/11: «Due sedute medie sullo stesso distretto possono stare in giorni vicini? Sì, ma solo se [...] l'utente ha
+     * scelto che due discipline uguali possono stare in due giorni consecutivi».
+     */
+    @Test
+    @DisplayName("una palestra media di gambe scritta a mano: un'altra palestra di gambe il giorno dopo solo con il sì dell'atleta")
+    void twoMediumGymDaysInARowOnlyWithTheYes() {
+        SessionLoads.Load mediumLegs = new SessionLoads.Load(Map.of(SessionLoads.Region.LOWER, SessionLoads.Intensity.MODERATE),
+                Map.of(), List.of(), true);
+        PlanWriter.Session mine = handWritten(MONDAY.plusDays(2), SportType.STRENGTH, mediumLegs);
+        assertThat(MixedWeeks.alikeAgain(mine, new PlanWriter.Session(MONDAY.plusDays(3), SportType.STRENGTH,
+                app.hybrx.model.SessionKind.STRENGTH, PlanWriter.Workout.GYM_VOLUME, null, 55, List.of(55, 3))))
+                .as("una palestra di volume carica le gambe anche lei").isTrue();
+        assertThat(MixedWeeks.alikeAgain(mine, handWritten(MONDAY.plusDays(3), SportType.RUNNING, null)))
+                .as("solo fra due palestre").isFalse();
+        assertThat(MixedWeeks.alikeAgain(handWritten(MONDAY.plusDays(2), SportType.STRENGTH, SessionLoads.Load.UNKNOWN),
+                handWritten(MONDAY.plusDays(3), SportType.STRENGTH, mediumLegs)))
+                .as("una palestra senza scheda, o con esercizi non ancora letti, vale pesante finché non si sa").isTrue();
+
+        PlanWriter.Session[] week = new PlanWriter.Session[8];
+        week[3] = mine;
+        week[4] = new PlanWriter.Session(MONDAY.plusDays(3), SportType.STRENGTH, app.hybrx.model.SessionKind.STRENGTH,
+                PlanWriter.Workout.GYM_VOLUME, null, 55, List.of(55, 3));
+        assertThat(MixedWeeks.cost(week, false, false) - MixedWeeks.cost(week, true, false))
+                .as("senza il sì costa come lo stesso distretto pesante").isEqualTo(MixedWeeks.ALIKE_REGION_AGAIN);
+
+        DisciplineMix gym = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.STRENGTH, 3)));
+        for (MixedWeeks.Week one : MixedWeeks.write(takenOn(MONDAY.plusDays(2)), gym,
+                new MixedWeeks.Extras(List.of(mine), false))) {
+            if (one.number() > 1) {
+                break;
+            }
+            assertThat(one.sessions()).extracting(placed -> placed.session().day())
+                    .as("senza il sì, nessuna palestra media o pesante attaccata a quella dell'atleta")
+                    .doesNotContain(MONDAY.plusDays(1), MONDAY.plusDays(3));
+        }
+    }
 }

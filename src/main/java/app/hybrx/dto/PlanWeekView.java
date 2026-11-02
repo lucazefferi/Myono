@@ -22,9 +22,11 @@ public record PlanWeekView(int number, int total, int current, String fromLabel,
      * @param sportKey il suffisso della chiave {@code sport.*}
      * @param icon il nome dell'icona, o il segno generico
      * @param how i numeri e cosa fare: la nota dopo il titolo
+     * @param tag la chiave di chi l'ha scritta, al posto della disciplina - «Scritta da te» per una seduta scritta a mano
+     *     che il piano conta fra le sue (02/11) - o null per una seduta del piano
      */
     public record Row(UUID id, String day, String sportKey, String icon, String title, String how,
-            boolean done, boolean skipped) {
+            boolean done, boolean skipped, String tag) {
     }
 
     public boolean hasPrevious() {

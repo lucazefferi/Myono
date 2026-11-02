@@ -48,7 +48,7 @@ class AMixedPlanIsReadFromTheFormTest {
         controller = new PlanBookController(book, mock(ProgrammeService.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
                 onboarding);
-        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0));
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0, 0));
     }
 
     private RedirectAttributesModelMap send(List<String> sports, Map<String, String> times) {

@@ -157,12 +157,14 @@ public class PlanBookService {
      * @param error la chiave della frase di rifiuto, o null
      * @param conflict il blocco aperto che la pagina deve nominare chiedendo «collegali o
      *     sostituisci?», o null
+     * @param counted le sedute scritte a mano dall'atleta che il piano conta fra le sue (DA-FARE §65)
      */
-    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped) {
+    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted) {
 
         public Outcome(UUID planId, String error, PlanCard conflict) {
-            this(planId, error, conflict, 0, 0);
+            this(planId, error, conflict, 0, 0, 0);
         }
+
 
         static Outcome refused(String key) {
             return new Outcome(null, key, null);
@@ -319,7 +321,7 @@ public class PlanBookService {
             }
         }
         PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
-        return new Outcome(plan.getId(), null, null, written.written(), written.dropped());
+        return new Outcome(plan.getId(), null, null, written.written(), written.dropped(), written.counted());
     }
 
     /** Una settimana del piano come la mostra la sua pagina: vedi {@link PlanCalendar#week}. */
