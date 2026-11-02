@@ -2125,6 +2125,11 @@ input[type="file"] {
   text-transform: uppercase;
   color: var(--mut2);
 }
+/* Sulla pagina sua (02/11) la carta sta nella colonna della pagina, larga 328 a 360: sette colonne da 38,6 e «RIPOSO»
+   da 47,8, che toccava quello accanto («RIPOSORIPOSO»). La carta tiene 8 di margine dentro e la parola stringe le
+   lettere: colonne da 41,1, parola da 38. */
+.seven-days-page #days { padding-inline: 8px; }
+.seven-days-page .day-rest-word { font-size: 11px; letter-spacing: 0; }
 
 .scan-warning {
   margin: 8px 0 0;

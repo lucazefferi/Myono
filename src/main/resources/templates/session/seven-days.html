@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{dashboard.days.heading}">The last seven days</title>
+</head>
+<body>
+<!--/* «I tuoi ultimi sette giorni», aperto dalla sua riga nello storico allenamenti (02/11). Senza allenamenti il grafico non
+     c'è, e la pagina lo dice e porta a registrarne uno. */-->
+<main class="app-shell seven-days-page">
+    <div th:replace="~{fragments/back-link :: back(@{/sessions})}">Back.</div>
+    <header class="page-top has-sign">
+        <h1 class="page-title" th:text="#{dashboard.days.heading}">The last seven days</h1>
+        <details class="explain page-top-explain">
+            <summary>
+                <span class="explain-mark" aria-hidden="true">?</span>
+                <span class="sr-only" th:text="#{sessions.days.explain}">How to read the chart</span>
+            </summary>
+            <p th:text="#{explain.days}">Explanation.</p>
+        </details>
+    </header>
+    <th:block th:replace="~{fragments/seven-days :: chart}"></th:block>
+    <p class="muted" th:unless="${summary.hasData()}">
+        <span th:text="#{sessions.days.empty}">Nothing in the last seven days yet.</span>
+        <a th:href="@{/sessions(inserisci='')}" th:text="#{sessions.days.empty.link}">Record a workout</a>
+    </p>
+</main>
+</body>
+</html>

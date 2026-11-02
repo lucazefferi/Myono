@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!--/*
+  «I tuoi ultimi sette giorni»: il grafico dei sette giorni, una colonna per giorno con le fasce delle discipline, e la legenda
+  con le icone. Stava nella home, sotto «Attività recenti»; dal 02/11 ha una pagina sua, aperta da una riga dello storico
+  allenamenti (Luca: «toglilo dalla home e metti solo una voce in storico allenamento che apre il grafico»). Legge summary
+  (il riassunto della home) e today.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<th:block th:fragment="chart">
+    <!--/*
+      ---------- the last seven days ----------
+
+      Asked for by Davide: the weekly chart, but by day, with what was actually done on each - and
+      "riposo" where there was nothing. The weekly bars answer "how has the month gone"; this answers
+      "what have I done", which is the question an athlete asks on a Thursday evening. Neither answers
+      the other, which is why both are here and this one comes first: it is about this week.
+
+      A row per day, all seven, whether anything happened on them or not. Rest becomes visible by
+      construction - an empty row IS a rest day, and nothing can claim otherwise.
+
+      Rows and not columns. Seven bars across a 390px phone leaves 40px a column, and the workouts have
+      to be readable beside their day: "Corsa 8,2 km · Pesi 45 min" does not fit under a bar. Sideways,
+      the bar is as long as the day was and the words sit next to it.
+    */-->
+    <section class="card" id="days" th:if="${summary.hasData()}">
+        <!--/* Il titolo e il «?» sono nella testata della pagina (02/11): sulla pagina sua la carta ripeteva il titolo
+             della pagina. */-->
+
+        <!--/*
+          Not folded. It was, briefly, and Davide asked for this one back open and not collapsible
+          at all: it is this week, which is what the dashboard is for.
+        */-->
+
+        <!--/*
+          What each column carries: the bar (how long that day was, against the longest day on
+          screen, in bands of the disciplines' colours since 06/10), the weekday and date, and then the
+          workouts themselves in the discipline's own colour. Sixty pixels a column is enough for "8,2 km" on its own line but not for the
+          sport's name, so the colour says which sport and the legend under the chart names it.
+        */-->
+        <!--/* data-when-seen: le colonne crescono dal basso quando il grafico e' circa a meta'
+             schermo, e una volta sola per apertura. Fuori dallo schermo l'animazione finirebbe
+             prima che l'occhio ci arrivi, e ripeterla a ogni passaggio la trasformerebbe da
+             ingresso a tic. */-->
+        <ul class="day-bars" data-when-seen>
+            <li th:each="row : ${summary.lastSevenDays()}" class="day-col"
+                th:classappend="(${row.isRest()} ? 'day-rest ' : '')
+                        + (${row.isToday(today)} ? 'day-today' : '')">
+
+                <!--/* Una fascia per disciplina, nel suo colore e alta quanto il suo sforzo del giorno (Luca, 06/10: «Le
+                     colonne devono prendere il colore della disciplina»): la colonna era dell'accento per tutti, sopra a
+                     un «5,0 km» rosa. */-->
+                <span class="day-bar">
+                    <span class="day-fill" th:unless="${row.isRest()}"
+                          th:classappend="${row.heightClass()}"><span th:each="band : ${row.bands()}" class="day-band"
+                          th:classappend="${band.colourClass()} + ' ' + ${band.heightClass()}"></span></span>
+                </span>
+
+                <span class="day-label">
+                    <span class="day-weekday" th:text="${row.dayName(#locale)}">gio</span>
+                    <span class="day-date" th:text="${row.dayLabel()}">11/08</span>
+                </span>
+
+                <span class="day-figures">
+                    <span th:if="${row.isRest()}" class="day-rest-word"
+                          th:text="#{dashboard.days.rest}">Rest</span>
+                    <span th:each="entry : ${row.entries()}" class="day-figure"
+                          th:classappend="${entry.colourClass()}"
+                          th:attr="title=#{'sport.' + ${entry.sportSuffix()}}"
+                          th:text="${entry.amount()}">8,2 km</span>
+                </span>
+            </li>
+        </ul>
+
+        <!--/*
+          Which colour is which discipline, under the chart that uses it first.
+
+          It lived under the weekly volume, which is where it was written and the wrong place once
+          this chart arrived above it: the seven-day columns are coloured by sport too, so the reader
+          met the colours here and the key two cards later.
+        */-->
+        <!--/*
+          LE ICONE, NON I NOMI. "Sostituisci le scritte corsa palestra camminata con una legenda con
+          le icone delle discipline allenate coi rispettivi colori, come e' sotto."
+
+          "Come e' sotto" e' la chiave: sotto ogni colonna del volume settimanale c'erano gia' queste
+          icone, in questi colori, ed erano la stessa cosa disegnata due volte in due modi. Una chiave
+          che spiega dei disegni con delle parole chiede di imparare una traduzione; una chiave fatta
+          degli stessi disegni non chiede niente - si riconosce la scarpa, non si legge "CORSA".
+
+          Il nome resta per chi non vede l'icona: .sr-only, che e' testo vero per un lettore di
+          schermo e niente per gli altri. Un titolo su uno span non basta, ed e' quello che c'era.
+        */-->
+        <ul class="volume-legend volume-legend-icons" th:if="${summary.hasLegend()}">
+            <li th:each="bar : ${summary.disciplineLegend()}">
+                <span class="volume-swatch" th:classappend="${bar.colourClass()}">
+                    <!--/* La condizione su un blocco ESTERNO all'inclusione: th:replace vale 100 e
+                         th:if vale 300, quindi sullo stesso tag l'inclusione parte per prima e la
+                         condizione non decide niente - senza errori. FragmentPrecedenceTest lo
+                         sorveglia, e mi ha preso in fallo su questa riga. */-->
+                    <th:block th:if="${bar.hasIcon()}">
+                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${bar.messageSuffix()})}"></th:block>
+                    </th:block>
+                </span>
+                <!--/* Senza sagoma resta la parola, visibile: la bicicletta e' dichiarabile e non ha
+                     un disegno, e una riga di sola icona senza icona e' una riga invisibile. */-->
+                <span th:classappend="${bar.hasIcon()} ? 'sr-only' : null"
+                      th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
+            </li>
+            <!--/*
+              And the sports that are not this athlete's training but happened anyway - a walk, a
+              hike. They have a colour of their own precisely so a walk is not read as a run, and a
+              colour nobody names is a colour that means nothing.
+
+              Il nome corto per il lettore di schermo: sport.walking per esteso e' "Camminata
+              (passeggiata, tragitti)", scritto per essere inequivocabile in un elenco di discipline
+              da scegliere, e tre volte troppo lungo per una chiave di colori.
+            */-->
+            <li th:each="other : ${summary.incidentalLegend()}">
+                <span class="volume-swatch" th:classappend="${other.colourClass()}">
+                    <th:block th:if="${other.hasIcon()}">
+                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${other.sportSuffix()})}"></th:block>
+                    </th:block>
+                </span>
+                <span th:classappend="${other.hasIcon()} ? 'sr-only' : null"
+                      th:text="#{'sport.short.' + ${other.sportSuffix()}}">Camminata</span>
+            </li>
+        </ul>
+    </section>
+</th:block>
+</body>
+</html>

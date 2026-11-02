@@ -49,6 +49,21 @@
     </div>
 
     <!--/* Le pastiglie e la carta dell'elenco stanno nel frammento (24/10): la X ridisegna tutte e due. */-->
+    <!--/* La voce del grafico dei sette giorni (02/11, Luca: «toglilo dalla home e metti solo una voce in storico allenamento
+         che apre il grafico»): una riga dell'account, con la freccia. */-->
+    <ul class="card profile-rows history-days">
+        <li class="record-tile body-row">
+            <a class="record-open" th:href="@{/sessions/settimana}">
+                <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('volume')}"></span></span>
+                <span class="record-head">
+                    <span class="record-what" th:text="#{dashboard.days.heading}">The last seven days</span>
+                    <span class="record-sub" th:text="#{sessions.days.row}">the chart, day by day</span>
+                </span>
+                <span class="record-state" aria-hidden="true">&#8250;</span>
+            </a>
+        </li>
+    </ul>
+
     <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
 
     <!--/*

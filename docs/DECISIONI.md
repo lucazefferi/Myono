@@ -437,6 +437,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (5) — «Riorganizza»: oggi resta, mai due sedute nello stesso giorno senza il sì, il giorno dopo una seduta fatta; compromessi in evidenza
 - 2026-11-02 (6) — «Questa settimana»: la percentuale del programma e una colonnina per seduta, senza il carico totale
 - 2026-11-02 (7) — «Riorganizza» parte dagli orari: i giorni e le ore nel foglio, l'anteprima sempre, e gli orari valgono per ogni seduta
+- 2026-11-02 (8) — «I tuoi ultimi sette giorni» lascia la home: una riga dello storico allenamenti apre il grafico
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40096,3 +40097,26 @@ Provato: `TheReplanSheetRendersTest.theDaysComeFirst` (i giorni prima delle paro
 `ADayIsSetInOneTapTest.fromTheReplanSheetBackToIt`, `ThePlanFitsTheHoursTest.theHandWrittenFollowsTheHours` (la camminata scritta
 a mano lascia il riposo degli orari), `ANewSessionComesBackWhereItWasWrittenTest.theReplanSheet` (l'anteprima degli orari senza
 richiesta), `TheWeekRequestComesBackToTheSheetTest.applyComesBack` («Applica» senza parole): ognuna rossa senza il suo pezzo.
+
+## 2026-11-02 (8) — «I tuoi ultimi sette giorni» lascia la home: una riga dello storico allenamenti apre il grafico
+
+Luca, 02/11, con la home cerchiata: *«I tuoi ultimi sette giorni toglilo dalla home e metti solo una voce in storico
+allenamento che apre il grafico»*.
+
+**Ora**:
+
+- La home non ha più il grafico. In cima allo storico allenamenti (`/sessions`) una riga dell'account (`.record-tile.body-row`,
+  la sagoma del volume, «I tuoi ultimi sette giorni» e sotto «il grafico, giorno per giorno», la freccia) apre
+  `/sessions/settimana` (`SevenDaysController`).
+- La pagina ha il titolo e il «?» nella testata, nell'angolo come le pagine nuove, e il grafico è lo stesso frammento della home
+  (`fragments/seven-days :: chart`) sullo stesso riassunto (`DashboardService.summaryFor`). Senza allenamenti nei sette giorni
+  il grafico non c'è, e la pagina dice di registrarne uno, con il collegamento.
+- Sulla pagina la carta ha 8 di margine dentro e «Riposo» lettere più strette: a 360 le colonne erano da 38,6 e la parola da
+  47,8, e «RIPOSORIPOSO» si toccavano. Ora 40,9 e 38,3, misurato nel browser.
+
+**Non fatto**: il grafico resta quello della home, con le stesse colonne; una pagina sua potrebbe mostrare più di sette giorni,
+ma non è stato chiesto.
+
+Provato: `TheSevenDaysHaveTheirPageTest` (la riga dello storico porta alla pagina, la pagina rende il grafico e il vuoto),
+`DashboardShapeTest.theSevenDaysAreNotFolded` (la home senza `id="days"`, il frammento non piegato),
+`TheHomeRendersWholeTest` (nessun `day-bars` nella home): rosse con il grafico rimesso nella home.

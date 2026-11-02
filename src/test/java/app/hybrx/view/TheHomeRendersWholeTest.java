@@ -282,12 +282,12 @@ class TheHomeRendersWholeTest {
         String main = home();
 
         assertThat(main).endsWith("</main>").doesNotContain("??").doesNotContain("dashboard-empty");
-        assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"", "id=\"days\"");
+        assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"");
         int numbers = main.indexOf("id=\"numeri\"");
         assertThat(main.substring(numbers, main.indexOf("</section>", numbers)))
                 .as("la casella di quanto e' costato l'allenamento, accanto all'anello (28/09)")
                 .contains("tile-burn");
-        assertThat(main).contains("class=\"day-bars\"");
+        assertThat(main).as("i sette giorni hanno la loro pagina dal 02/11").doesNotContain("class=\"day-bars\"");
     }
 
     private AthleteEventView event(LocalDate day, String title) {

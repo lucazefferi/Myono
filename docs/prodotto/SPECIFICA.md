@@ -593,7 +593,7 @@ informativo senza vendor lock-in.
 > «Risultati» in «In programma», e «Oggi» non c'è più); il check-up da fare è una carta di «In programma» [v4.162]);
 > la settimana, con sotto la prossima data segnata e «+ altre N», e il giorno aperto; e poi, come
 > prima, «Perché hai
-> saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, i sette giorni, il
+> saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, ~~i sette giorni~~ (**[v4.338]** dal 02/11 nello storico allenamenti), il
 > volume, le note e le righe dei collegamenti. Le ultime 5 attività stanno nella carta dell'ultima
 > seduta e nello storico, non in un widget a sé. Il passaggio qui sopra («Widget: carico… ultime 5
 > attività, prossimo suggerimento del coach») è corretto di conseguenza.
@@ -2092,6 +2092,8 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.338] (2026-11-02)** **«I tuoi ultimi sette giorni» non è più nella home**: si apre da una riga in cima allo storico
+> allenamenti, ed è una pagina sua con lo stesso grafico (`docs/DECISIONI.md`, 2026-11-02 (8)).
 > **[v4.337] (2026-11-02)** **«Riorganizza la settimana» parte dai tuoi giorni**: in cima al foglio i sette giorni degli orari, con
 > la spunta e le ore del giorno toccato, che salvano negli orari; sotto le parole, facoltative; e l'anteprima con le frecce
 > sempre, anche senza parole. Una seduta scritta a mano su un giorno di riposo degli orari si sposta anche lei

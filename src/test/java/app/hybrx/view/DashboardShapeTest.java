@@ -72,8 +72,7 @@ class DashboardShapeTest {
                 "next-workout :: nextWorkout",  // cosa tiene la settimana
                 "nutrition-card :: nutritionCard", // cosa ho mangiato: l'azione ripetuta piu' spesso (30/09)
                 "id=\"sezione-allenamenti\"",
-                "last-session :: lastSession",  // what did I just do
-                "id=\"days\"",                  // what has this week been: dentro «Allenamenti», sotto l'ultima seduta
+                "last-session :: lastSession",  // what did I just do (i sette giorni hanno una pagina loro dal 02/11)
                 "memory-card",                  // what has it noticed
                 "class=\"sync-line\"");         // set up once
 
@@ -126,7 +125,9 @@ class DashboardShapeTest {
     @Test
     @DisplayName("i sette giorni non stanno dentro una piega")
     void theSevenDaysAreNotFolded() throws IOException {
-        String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
+        // Dal 02/11 il grafico sta nella sua pagina (Luca: «toglilo dalla home e metti solo una voce in storico allenamento»).
+        assertThat(read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "")).doesNotContain("id=\"days\"");
+        String page = read(Path.of("src/main/resources/templates/fragments/seven-days.html")).replaceAll("(?s)<!--.*?-->", "");
         int days = page.indexOf("id=\"days\"");
         assertThat(days).isGreaterThan(-1);
         String card = page.substring(days, page.indexOf("</section>", days));
