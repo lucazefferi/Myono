@@ -527,9 +527,10 @@ E il filo con la campana sotto la pagina accesa (01/10) si muove cambiando l'att
 transform. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11): cambiano larghezza, altezza e margini, il fondo resta
 fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
-transform. Senza superficie: solo le tre tessere, con il filo della barra in basso (il suo gradiente, steso sulle tre). **E si
+transform. Un box scuro senza bordo (il fondo e il raggio della barra in basso), e sopra le tre tessere con il filo della barra in
+basso (il suo gradiente, steso sulle tre). **E si
 apre anche tenendo premuto il «+»** (02/11): la pagina non scorre (`touch-action: none` sul «+»), il dito sceglie una tessera
-(`elementFromPoint`, ingrandita a 1,5 con un tic, le tre ad arco) e rilasciando la tocca; il microfono si tiene premuto per parlare,
+(`elementFromPoint`, ingrandita a 1,5 con un tic; le tre dritte, in fila, su un box scuro senza bordo) e rilasciando la tocca; il microfono si tiene premuto per parlare,
 e ascolta solo dopo un secondo di dito fermo (`MICROFONO_MS`: passandoci sopra partiva); finché il dito è giù la barra non si chiude da
 sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
 `<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). Si apre con una casella

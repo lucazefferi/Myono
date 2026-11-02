@@ -76,10 +76,13 @@ class TheBarShrinksWhenScrollingTest {
     }
 
     @Test
-    @DisplayName("la barra delle azioni non ha superficie, e le tre tessere hanno il filo della barra in basso")
+    @DisplayName("la barra delle azioni è un box scuro senza bordo, e le tre tessere hanno il filo della barra in basso")
     void theActionsBarIsJustItsTiles() throws IOException {
         String css = css();
-        assertThat(css.replaceAll("(?s)/\\*.*?\\*/", "")).doesNotContain(".actions-bar::before");
+        // Un box scuro senza bordo (02/11, Luca: «mettigli un box scuro di sfondo senza bordo»): il fondo della barra, niente filo.
+        String box = css.substring(css.indexOf("\n.actions-bar::before {"));
+        box = box.substring(0, box.indexOf('}'));
+        assertThat(box).contains("background: var(--bar);").doesNotContain("border:").doesNotContain("border-box");
         Winner border = Cascade.app().winner(Cascade.chain("html", "body", "nav.actions-bar", "a.mic-fab.actions-tile"),
                 "border-color", Context.PHONE);
         // Il filo della barra in basso, steso sulle tre (Luca, 02/11: «Icone secondarie seguono gradiente della barra

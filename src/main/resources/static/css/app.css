@@ -6034,9 +6034,10 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 
    Il «+» al centro della barra in basso apre una seconda barra sopra: il pasto, il microfono, l'allenamento. La apre la
    casella actions-toggle, come il cassetto, quindi senza script; app.js la chiude anche toccando fuori, con Esc e
-   cambiando pagina. SENZA SUPERFICIE, DAL 02/11 (Luca: «barra secondaria togli tutto lo sfondo e lascia solo le tre icone
-   con bordino»; il bordino nell'accento, sotto): fino ad allora aveva la faccia della barra in basso, con il suo raggio e
-   il suo filo.
+   cambiando pagina. UN BOX SCURO SENZA BORDO, DAL 02/11: fino ad allora aveva la faccia della barra in basso, con il suo
+   raggio e il suo filo; poi per qualche ora niente («barra secondaria togli tutto lo sfondo e lascia solo le tre icone con
+   bordino»); poi, con le tessere dritte, «mettigli un box scuro di sfondo senza bordo». Il fondo e l'ombra della barra in
+   basso e il suo raggio, senza il filo: il filo ce l'hanno le tre tessere (sotto).
    Centrata con i margini automatici e non con un transform: e' fissa come la barra, e un transform la consegnerebbe al
    compositore, che sul telefono la riposiziona in ritardo mentre si scorre (BottomBarAndSavedTest). */
 .actions-bar {
@@ -6055,6 +6056,14 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
      sceglie passandoci sopra, e la tessera scelta a 1,5, a sedici si toccavano. */
   gap: 32px;
   padding: 8px 16px;
+}
+.actions-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: var(--bar);
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / .65);
 }
 /* Fissa, non assoluta come quella del cassetto: la <label> premuta da' il fuoco alla casella, e il browser porta in vista
    quello che ha il fuoco. Quella del cassetto sta in cima al documento; questa sta in fondo, e il «+» faceva scorrere la
@@ -6075,13 +6084,9 @@ label.actions-fab {
 }
 /* La tessera sotto il dito si ingrandisce di 1,5 (Luca, 02/11: «Icona ok 1.2», poi «il tocco le ingrandisce di 1.5 volte»), con
    lo scatto di casa. `scale`, non `transform`: la tessera non e' fissa, e il battito del tocco usa la stessa proprieta'.
-   AD ARCO (Luca: «quella del microfono mettila un po' più alta (come fossero messe ad arco) e inclina le due laterali»): il
-   microfono sale di dodici punti, le due ai lati si inclinano di dodici gradi verso l'esterno. Con `translate` e `rotate`, che
-   si compongono con `scale` senza toccarsi: la tessera scelta resta inclinata e si ingrandisce sul suo posto. */
+   In fila, dritte e alla stessa altezza: per un giro sono state ad arco, con il microfono dodici punti piu' su e le due ai
+   lati inclinate di dodici gradi, poi Luca (02/11): «rimettile dritte», «microfono alto come le altre». */
 .actions-bar > .mic-fab { transition: scale var(--motion-tap) var(--ease-snap); }
-.actions-bar > .mic-fab:nth-child(1) { rotate: -12deg; }
-.actions-bar > .mic-fab:nth-child(2) { translate: 0 -12px; }
-.actions-bar > .mic-fab:nth-child(3) { rotate: 12deg; }
 .actions-bar > .mic-fab.is-chosen { scale: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .actions-bar > .mic-fab { transition: none; }

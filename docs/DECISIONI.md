@@ -40523,9 +40523,12 @@ barra delle azioni chiude la barra quando l'ascolto finisce - con il dito ancora
   non parte niente. Partito, un tic lo dice. Alzato prima del secondo, non succede niente e la barra si chiude.
 - **Finché il dito è giù la barra non si chiude da sola** (`chiudi` guarda il gesto): annullata la dettatura, il pasto e
   l'allenamento si scelgono come prima.
-- **Le tre tessere ad arco**: trentadue punti fra l'una e l'altra (erano sedici), il microfono dodici punti più su, le due ai lati
-  inclinate di dodici gradi verso l'esterno; la tessera scelta si ingrandisce di 1,5 (era 1,2). Con `translate`, `rotate` e
-  `scale`, che si compongono senza toccarsi.
+- **Le tre tessere più distanti**: trentadue punti fra l'una e l'altra (erano sedici); la tessera scelta si ingrandisce di 1,5
+  (era 1,2). Per un giro sono state ad arco, con il microfono dodici punti più su e le due ai lati inclinate; viste, Luca: *«Le
+  icone secondarie rimettile dritte, mettigli un box scuro di sfondo senza bordo»*, *«microfono alto come le altre»*. Quindi
+  dritte, in fila, e dietro **un box scuro senza bordo**: il fondo, il raggio e l'ombra della barra in basso, senza il suo filo
+  (`.actions-bar::before`), che resta sulle tre tessere. È il terzo disegno della barra delle azioni in un giorno: con la faccia
+  della barra, senza niente (16), e ora il box.
 
 **Non verificato**: il microfono che parte da un attesa e non da un tocco. Su iPhone il riconoscimento della voce può chiedere che
 parta dentro a un gesto dell'utente, e un secondo dopo il gesto è un'attesa; se non parte, la riga sotto lo dice, e va guardato

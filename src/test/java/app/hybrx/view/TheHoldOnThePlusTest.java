@@ -85,17 +85,17 @@ class TheHoldOnThePlusTest {
     }
 
     @Test
-    @DisplayName("il «+» non lascia scorrere la pagina, la tessera scelta è a 1,5, e le tre stanno ad arco, distanziate")
+    @DisplayName("il «+» non lascia scorrere la pagina, la tessera scelta è a 1,5, le tre dritte, in fila e distanziate")
     void theStylesheetHoldsThePage() throws IOException {
         Cascade css = Cascade.app();
         Winner touch = css.winner(Cascade.chain("html", "body", "nav.bottom-bar", "label.mic-fab.actions-fab"),
                 "touch-action", Context.PHONE);
         assertThat(touch == null ? null : touch.value()).isEqualTo("none");
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(sheet).contains(".actions-bar > .mic-fab.is-chosen { scale: 1.5; }")
-                .contains(".actions-bar > .mic-fab:nth-child(1) { rotate: -12deg; }")
-                .contains(".actions-bar > .mic-fab:nth-child(2) { translate: 0 -12px; }")
-                .contains(".actions-bar > .mic-fab:nth-child(3) { rotate: 12deg; }");
+        assertThat(sheet).contains(".actions-bar > .mic-fab.is-chosen { scale: 1.5; }");
+        // Dritte e alla stessa altezza di nuovo (02/11, Luca: «rimettile dritte», «microfono alto come le altre»).
+        assertThat(sheet.replaceAll("(?s)/\\*.*?\\*/", "")).doesNotContain("rotate: -12deg").doesNotContain("rotate: 12deg")
+                .doesNotContain(".actions-bar > .mic-fab:nth-child(2) { translate");
         Winner gap = css.winner(Cascade.chain("html", "body", "nav.actions-bar"), "gap", Context.PHONE);
         assertThat(gap == null ? null : gap.value()).isEqualTo("32px");
     }

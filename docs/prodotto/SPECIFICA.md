@@ -660,9 +660,9 @@ informativo senza vendor lock-in.
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
   > **[v4.352] (2026-11-02)** **Il gesto sul «+» dopo la prova sul telefono**: il microfono ascolta dopo un secondo di dito
-> fermo sopra (passandoci sopra non parte), annullata la dettatura le altre due tessere si scelgono ancora, e le tre stanno ad
-> arco, più distanti, con il microfono più in alto e le due ai lati inclinate; la tessera scelta si ingrandisce di 1,5
-> (`docs/DECISIONI.md`, 2026-11-02 (21)).
+> fermo sopra (passandoci sopra non parte), annullata la dettatura le altre due tessere si scelgono ancora, e le tre stanno
+> più distanti, dritte e in fila, su un box scuro senza bordo (per un giro erano ad arco, con il microfono più in alto e le due ai
+> lati inclinate); la tessera scelta si ingrandisce di 1,5 (`docs/DECISIONI.md`, 2026-11-02 (21)).
 > **[v4.353] (2026-11-02)** **Il recupero non sparisce più andando alla home e tornando alla seduta**: riparte da dove è
 > arrivato. Il tempo è più grande, e sopra «Trend carichi» c'è meno vuoto (`docs/DECISIONI.md`, 2026-11-02 (22)).
 > **[v4.351] (2026-11-02)** **Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»**, e nemmeno sotto i
