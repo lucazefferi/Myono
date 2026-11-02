@@ -37,8 +37,6 @@ class SpacingIsOnTheScaleTest {
 
     /** Le misure fuori scala, ricavate e non scelte: «proprieta': valore», con il perche' accanto. */
     private static final Set<String> RICAVATE = Set.of(
-            // La barra in basso: a 32 la campana a 360 punti resta tagliata, a 40 le cinque icone non ci stanno.
-            "padding: 8px 34px",
             // Il pallino del colore da 34 nel bersaglio da 44.
             "padding: 5px",
             // Le righe dello storico: la cifra nello stesso punto su ogni riga, dalla colonna da 44 (44 + 8, 44 - 8; 88 - 8 = 80 e' in scala),

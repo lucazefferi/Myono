@@ -448,7 +448,10 @@
      tutto un widget. */
   --r: 18px;
   --r-sm: 13px;
-  --bar-h: 70px;
+  /* La barra in basso (02/11, stile Instagram): alta 56, e il suo fondo a 21 punti dal bordo dello schermo su un iPhone -
+     la zona sicura (34) meno 13 -, a 8 dove la zona sicura non c'e'. Chi sta sopra alla barra si misura da qui. */
+  --bar-h: 56px;
+  --barra-giu: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px));
   /*
     I due caratteri, con un nome ciascuno.
 
@@ -5756,19 +5759,21 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   position: fixed;
   left: 0;
   right: 0;
-  /* Otto punti sopra la zona sicura del telefono (02/11, Luca: «Sposta barra un pelo più in basso [...] occhio che non sia
-     troppo bassa rischiando di triggerare chiusura schede di iOS»): erano diciotto, e sotto restava una striscia di pagina.
-     La zona sicura (env(safe-area-inset-bottom)) e' dove iOS ascolta il gesto che chiude l'app, e la barra resta sopra. */
-  bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  /* ALL'ALTEZZA DELLA BARRA DI INSTAGRAM (02/11, Luca con la cattura: «Fai barra stile Instagram e mettila alla stessa identica
+     altezza»): misurata su un iPhone 17, il suo fondo sta a 21 punti dal bordo dello schermo, cioe' 13 dentro la zona sicura
+     di 34, con la lineetta del gesto sotto di lei. Quindi la zona sicura meno 13; e dove non c'e' (il browser, un telefono
+     senza), otto punti dal fondo. Prima stava a otto punti sopra la zona sicura (la mattina del 02/11, «un pelo più in basso»)
+     e prima ancora a diciotto. */
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));
   z-index: 30;
-  /* Larga quanto la pagina meno ventidue punti per lato, e non di piu' di 460: sul telefono e' quasi tutta la larghezza, su
-     uno schermo largo resta una pastiglia. */
-  width: calc(100% - 44px);
+  /* Larga quanto la pagina meno ventuno punti per lato, come quella di Instagram, e non di piu' di 460: su uno schermo largo
+     resta una pastiglia. */
+  width: calc(100% - 42px);
   max-width: 460px;
   margin-inline: auto;
   /* LA SUPERFICIE LA DISEGNA UNO PSEUDO-ELEMENTO, non questa barra: un transform su un elemento fisso lo consegna al compositore,
      che sui browser mobili viene riposizionato in ritardo durante lo scorrimento e la barra balla (BottomBarAndSavedTest lo
-     sorveglia). Il filo, lo sfondo e le ombre stanno su ::before. */
+     sorveglia). Lo sfondo, il filo e l'ombra stanno su ::before. */
   /* Two icons, the microphone, two icons. Symmetry is the requirement, not the aesthetic:
      the microphone is the one control that has to be hittable without aiming, so it sits
      dead centre, and an odd number of icons around it puts it off centre.
@@ -5779,32 +5784,22 @@ input[type="file"]:hover { border-color: var(--accent-line); }
      empty column on the right. Flex distributes whatever children are actually there, so
      the bar cannot end up lopsided again if one of them ever goes away. */
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
-  /* Trentaquattro ai lati, non diciotto: e' lo spazio che serve perche' sotto la Home e sotto il cassetto la campana stia
-     intera prima della curva dell'angolo (Davide, 06/10: «la campana sulla home e' asimmetrica, lato sx poi chiuso, falla
-     IDENTICA alla campana sulle altre schede»). Con diciotto la meta' verso l'angolo era 29,8 punti contro 42 a 390, e 26,8
-     contro 39 a 360. La larghezza la decide app.js («Il filo della barra in basso»), uguale per tutte le icone: se questo
-     spazio si stringe, la campana si stringe ovunque, e resta identica. E' una delle misure fuori dalla scala degli 8
-     (29/10), perche' e' ricavata e non scelta: a 32 la campana a 360 punti resta tagliata, a 40 le cinque icone non ci
-     stanno (TheBellIsWholeUnderEveryIconTest). */
-  padding: 8px 34px;
+  /* Alta 56 come quella di Instagram: otto sopra e sotto, e le voci da 40. */
+  padding: 8px 4px;
 }
-/* La superficie: dritta, con il filo neon (sotto). */
+/* La superficie: una pastiglia scura con un filo appena piu' chiaro, come la barra di Instagram (02/11). Era un rettangolo con
+   gli angoli da 18 e il filo neon dall'accento al dettaglio (mock del 29/09), con la campana sotto l'icona accesa (01/10). La
+   seconda barra, delle azioni, ha la stessa (Luca: «stesso stile», «stesso raggio»). */
 .bottom-bar::before,
 .actions-bar::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 18px;
-  /* DAL MOCK DEL 29/09 (Luca: «modifica anche la bar centrale»): un rettangolo dritto e arrotondato, scuro, con un filo
-     neon dal rosa dell'accento al celeste - due sfondi, uno nel riquadro e uno sotto il bordo - e un alone dell'accento.
-     Niente inclinazione, niente fianco da sei punti, niente tinta piena: la barra e' un contorno acceso, e l'icona della
-     pagina in cui si e' e' l'unica accesa. Tutto su ::before perche' la barra e' fissa e non puo' avere un transform. */
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--bar), var(--bar)) padding-box,
-    linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) border-box;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--bar);
   /* Niente sfocatura di quello che c'e' dietro (29/09, `NothingBlursWhatIsBehindItTest`): la faccia e' piena, e su una superficie
      fissa la sfocatura costava un passaggio di resa in piu' a ogni fotogramma di scorrimento. */
   box-shadow: 0 12px 28px -10px rgb(0 0 0 / .65);
@@ -5814,27 +5809,16 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
 .bottom-bar > *,
 .actions-bar > * { position: relative; z-index: 1; }
-/* Il filo con la campana sotto la pagina in cui si e' (Luca, 01/10): lo disegna app.js in un SVG, con lo stesso gradiente e
-   lo stesso spessore del bordo qui sopra, e solo allora quel bordo perde il gradiente (`has-wave`). Senza script resta il
-   bordo. Sopra la faccia e sotto le icone, e non prende il dito. */
-.bottom-bar > .bar-wave {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.bar-wave-a { stop-color: var(--accent); }
-.bar-wave-b { stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--accent)); }
-/* Il bagliore sotto la cima della campana (02/10): l'accento a un terzo, che sfuma a niente. Leggero: e' una luce sotto al
-   filo, non una macchia dietro all'icona. */
-.bar-wave-glow-a { stop-color: var(--accent); stop-opacity: .34; }
-.bar-wave-glow-b { stop-color: var(--accent); stop-opacity: 0; }
-.bottom-bar.has-wave::before { background: linear-gradient(var(--bar), var(--bar)) border-box; }
+/* Stretta, mentre si scorre in giu' (app.js, «La barra in basso si stringe»): piu' corta e piu' bassa, e torna com'era
+   scorrendo in su, gradualmente (la transizione e' con le voci, sotto). Mentre la barra delle azioni e' aperta resta com'e',
+   perche' quella si misura su di lei. */
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small { width: calc(100% - 120px); padding: 4px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon { flex-basis: 48px; width: 48px; height: 36px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon[aria-current="page"] { flex-basis: 60px; width: 60px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .mic-fab { flex-basis: 48px; width: 48px; height: 36px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small svg { width: 20px; height: 20px; }
 /* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
-   scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
+   scattare. Solo opacita', sul <main> e mai sulla barra. */
 /* LA PAGINA ENTRA DAL LATO DELL'ICONA (Luca, 02/10, il gruppo «transizioni» dei mock «Hybrx in movimento»): fra Home,
    Calendario e Chat il contenuto nuovo arriva da destra se l'icona toccata sta a destra di quella di prima, da sinistra
    se sta a sinistra, con lo scatto del sistema. Lo dice app.js con data-arrive-from; senza (indietro, un'altra strada)
@@ -5866,31 +5850,54 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
    attenuate, perche' destinazioni e non comandi; dal 02/11 hanno il contrasto delle icone della barra delle azioni (sotto). */
 .bar-icon {
   position: relative;
-  width: 46px;
-  height: 44px;
+  /* Voci da 40, larghe 64 e mai meno di 44, a pastiglia come quelle di Instagram (02/11). */
+  flex: 0 1 64px;
+  width: 64px;
+  min-width: 44px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: 999px;
   /* Al 78%, come le icone sulle tessere della barra delle azioni (02/11, Luca con la cattura delle due barre: «Le icone sopra
      sono più nitide di quelle sotto, rendi quelle sotto uguali»): al 62% si leggevano sfocate accanto a quelle. */
   color: color-mix(in srgb, var(--ink) 78%, transparent);
 }
-/* La pagina in cui si e' (aria-current, scritto dal server): l'icona nell'accento e, sotto, la barretta del mock. */
-.bar-icon[aria-current="page"] { color: var(--accent-text); }
-.bar-icon[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 1px;
-  width: 18px;
-  height: 3px;
-  margin-left: -9px;
-  border-radius: 999px;
-  background: var(--accent);
+/* La pagina in cui si e' (aria-current, scritto dal server): una pastiglia nel colore di dettaglio, con l'icona scura sopra,
+   come quella grigia di Instagram (Luca: «icona della pagina evidenziata come in foto ma con color dettaglio»), e un pelo piu'
+   larga delle altre (78, la sua: «falli un pelo allargati lateralmente»). Prima l'icona era nell'accento, con la barretta
+   sotto e la campana del filo. */
+.bar-icon[aria-current="page"] {
+  flex: 0 0 78px;
+  width: 78px;
+  background: var(--accent-2);
+  color: var(--bg);
 }
 .bar-icon:hover { color: var(--ink); text-decoration: none; }
-.bar-icon[aria-current="page"]:hover { color: var(--accent-text); }
+.bar-icon[aria-current="page"]:hover { color: var(--bg); }
+/* Il «+» al centro: la tessera del microfono di prima, a pastiglia e alta come le voci. */
+.bottom-bar > .mic-fab {
+  flex: 0 1 64px;
+  width: 64px;
+  min-width: 44px;
+  height: 40px;
+  border-radius: 999px;
+}
+/* Il ridimensionamento quando si scorre e' graduale (Luca, 02/11: «con animazione graduale di ridimensionamento»): larghezza,
+   altezza e margini, non un transform, che sulla barra fissa la farebbe arrancare scorrendo. Con «riduci movimento», di colpo. */
+.bottom-bar,
+.bottom-bar > .bar-icon,
+.bottom-bar > .mic-fab,
+.bottom-bar svg {
+  transition: width var(--motion-in) var(--ease-exit), height var(--motion-in) var(--ease-exit),
+      padding var(--motion-in) var(--ease-exit), flex-basis var(--motion-in) var(--ease-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-bar,
+  .bottom-bar > .bar-icon,
+  .bottom-bar > .mic-fab,
+  .bottom-bar svg { transition: none; }
+}
 /* Il cassetto si apre da una <label>, che e' il trucco che lo fa funzionare senza JavaScript - e
    che quindi si prende la regola globale dei <label> dei moduli, "margin: 16px 0 8px". Dentro una
    riga di cinque icone allineate al centro, un margine verticale asimmetrico spinge questa sola di
@@ -6010,9 +6017,9 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   right: 0;
   width: fit-content;
   margin-inline: auto;
-  /* Sopra la barra in basso: il suo fondo, la sua altezza (62: il tasto da 46 piu' 8 sopra e sotto) e dodici di aria,
-     come nel mock. Si sposta con la tastiera come lei (--viewport-bottom). */
-  bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 62px + 12px);
+  /* Sopra la barra in basso: il suo fondo, la sua altezza (--bar-h) e dodici di aria, come nel mock. Si sposta con la tastiera
+     come lei (--viewport-bottom). */
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + var(--bar-h) + 12px);
   z-index: 30;
   align-items: center;
   gap: 16px;
@@ -6036,12 +6043,12 @@ label.actions-fab { margin: 0; cursor: pointer; }
    discendenti sotto di se'). */
 .actions-tile .ico { display: block; width: 26px; height: 26px; }
 /* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
-.actions-toggle:checked ~ .mic-status { bottom: 156px; }
+.actions-toggle:checked ~ .mic-status { bottom: calc(var(--barra-giu) + var(--bar-h) + 12px + 62px + 16px); }
 
 .mic-status {
   position: fixed;
   left: 50%;
-  bottom: 82px;
+  bottom: calc(var(--barra-giu) + var(--bar-h) + 16px);
   transform: translateX(-50%);
   z-index: 31;
   padding: 4px 16px;
@@ -6067,7 +6074,7 @@ label.actions-fab { margin: 0; cursor: pointer; }
   Riportato guardando la home: "quando arrivi in fondo alla home... far finire correttamente la
   home". Adesso il guscio tiene solo il respiro che gli serve per staccarsi dal pie'.
 
-  --bar-h e' l'altezza vera della barra (10 + 44 + 14 piu' il bordo), e l'inserto di sicurezza copre
+  --bar-h e' l'altezza vera della barra (8 + 40 + 8, dal 02/11), e l'inserto di sicurezza copre
   la barretta di casa su iOS.
 */
 .app-shell { padding-bottom: 56px; }

@@ -7742,247 +7742,44 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Il filo della barra in basso, con la campana sotto la pagina in cui si e'.
+ * La barra in basso si stringe scorrendo in giù e torna com'era scorrendo in su (02/11, Luca: «Fai barra stile Instagram»,
+ * e nel mock: «quando scorro in basso si rimpicciolisce, quando scorro in alto torna normale»).
  *
- * Luca, 01/10, con una barra di riferimento: il bordino che sale «a campana» attorno all'icona accesa e che si sposta,
- * scorrendo, da quella di prima a quella nuova; il contorno intero resta (risposta alla domanda: «contorno intero piu'
- * campana»), e dove nessuna icona e' accesa il filo e' piatto. Stesso gradiente e stesso spessore del filo di prima, che
- * era il bordo del `::before`: lo script gli toglie il gradiente (`has-wave`) solo dopo aver disegnato questo, quindi senza
- * script il filo di prima resta com'era.
- *
- * Un tracciato solo, rifatto da due numeri: dove sta la campana (cx) e quanto e' alta (h). I centri delle icone si misurano
- * sulla pagina, mai scritti qui. Fra Home, Calendario e Chat la pagina non si ricarica («Le tre pagine della barra», in
- * fondo al file) e la campana parte al tocco (hybrxOnda.vai); arrivando da un'altra pagina, che si carica intera, quella
- * di prima lascia scritto dove stava la campana (sessionStorage) e la nuova la fa scorrere da li'. Nessun transform:
- * la barra e' fissa (vedi `.bottom-bar` in app.css), e qui cambia solo l'attributo `d` di un tracciato dentro di lei.
- * Con «riduci movimento» la campana e' gia' al suo posto.
+ * Una classe sola, `is-small`, decisa dal verso dello scorrimento: lo fa il foglio di stile, e mentre la barra delle azioni
+ * è aperta la barra resta com'è (la seconda barra si misura su di lei). Un passo per fotogramma, e niente sotto gli otto
+ * punti, o il dito che si ferma la farebbe tremare; in cima alla pagina è sempre normale. Fra Home, Calendario e Chat la
+ * barra resta, e una pagina che arriva la riporta normale. Prende il posto della campana sotto l'icona accesa (01/10-02/11):
+ * la pagina in cui si è la dice la pastiglia nel colore di dettaglio.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  var bar = document.querySelector('.bottom-bar');
-  if (!bar || !document.createElementNS) return;
+  var barra = document.querySelector('nav.bottom-bar');
+  if (!barra) return;
+  /** Quanto scorrere prima di cambiare, in punti: sotto, è un dito fermo che trema. */
+  var SOGLIA = 8;
+  /** Fino a qui dalla cima la barra resta normale. */
+  var CIMA = 64;
+  var prima = window.scrollY;
+  var inCoda = false;
 
-  var NS = 'http://www.w3.org/2000/svg';
-  var CHIAVE = 'hybrxBarWave';
-  var RAGGIO = 18;      // il border-radius della barra (`.bottom-bar::before`)
-  var FILO = 1.5;       // lo spessore del filo di prima
-  var DURATA = 420;
-
-  var svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'bar-wave');
-  svg.setAttribute('aria-hidden', 'true');
-  var defs = document.createElementNS(NS, 'defs');
-  var sfumatura = document.createElementNS(NS, 'linearGradient');
-  sfumatura.setAttribute('id', 'bar-wave-ink');
-  sfumatura.setAttribute('gradientUnits', 'userSpaceOnUse');
-  // I colori dei due capi li mette il foglio di stile (.bar-wave-a, .bar-wave-b): sono variabili del tema e
-  // dell'accento, e uno stile scritto qui sarebbe uno stile in linea, che la CSP non lascia passare.
-  ['a', 'b'].forEach(function (capo, i) {
-    var tappa = document.createElementNS(NS, 'stop');
-    tappa.setAttribute('offset', String(i));
-    tappa.setAttribute('class', 'bar-wave-' + capo);
-    sfumatura.appendChild(tappa);
-  });
-  defs.appendChild(sfumatura);
-  // Il bagliore sotto la cima (Luca, 01/10: «il leggero glow sotto la cima dell'onda, in un secondo passaggio»; fatto il
-  // 02/10). Un'ellisse con una sfumatura radiale, che dal colore dell'accento al centro sfuma a niente: nessun filtro di
-  // sfocatura, che si ridipinge a ogni fotogramma della corsa (vedi `backdrop-filter` in src/main/resources/static/CLAUDE.md). I colori li
-  // mette il foglio di stile (.bar-wave-glow-a, -b), come quelli del filo.
-  var alone = document.createElementNS(NS, 'radialGradient');
-  alone.setAttribute('id', 'bar-wave-glow');
-  ['a', 'b'].forEach(function (capo, i) {
-    var tappa = document.createElementNS(NS, 'stop');
-    tappa.setAttribute('offset', String(i));
-    tappa.setAttribute('class', 'bar-wave-glow-' + capo);
-    alone.appendChild(tappa);
-  });
-  defs.appendChild(alone);
-  svg.appendChild(defs);
-  var bagliore = document.createElementNS(NS, 'ellipse');
-  bagliore.setAttribute('class', 'bar-wave-glow');
-  bagliore.setAttribute('fill', 'url(#bar-wave-glow)');
-  svg.appendChild(bagliore);
-  var filo = document.createElementNS(NS, 'path');
-  filo.setAttribute('fill', 'none');
-  filo.setAttribute('stroke', 'url(#bar-wave-ink)');
-  filo.setAttribute('stroke-width', String(FILO));
-  filo.setAttribute('stroke-linejoin', 'round');
-  svg.appendChild(filo);
-  bar.insertBefore(svg, bar.firstChild);
-
-  var attiva = bar.querySelector('.bar-icon[aria-current="page"]');
-  var ora = { cx: 0, h: 0 };
-
-  function misure() {
-    return { w: bar.clientWidth, hb: bar.clientHeight };
-  }
-
-  /* Dove sta la campana e quanto e' larga: il centro dell'icona accesa, e la larghezza del suo posto nella fila. */
-  function bersaglio() {
-    var m = misure();
-    if (!attiva) return { cx: ora.cx || m.w / 2, h: 0 };
-    var r = bar.getBoundingClientRect();
-    var a = attiva.getBoundingClientRect();
-    // Il tetto a meta' strada fra la cima del disegno dell'icona e il filo di sopra (Luca, 01/10, al terzo giro: «troppo alto,
-    // a meta' strada tra fine icone e bordo superiore»). Misurato sul disegno, non sul bersaglio da 44 che lo contiene.
-    var disegno = (attiva.querySelector('svg') || attiva).getBoundingClientRect();
-    var cima = disegno.top - r.top;
-    var tetto = FILO / 2 + (cima - FILO / 2) / 2;
-    return { cx: a.left - r.left + a.width / 2, h: Math.max(0, m.hb - FILO / 2 - tetto) };
-  }
-
-  /*
-   * La larghezza della campana, la stessa sotto ogni icona: quella del suo posto nella fila, ma non piu' di quanto lasciano le
-   * icone agli estremi prima della curva dell'angolo. Fino al 06/10 sotto la Home la meta' verso l'angolo si accorciava
-   * fino all'inizio della curva, e la campana era storta (Davide: «asimmetrica (lato sx poi chiuso), falla IDENTICA alla
-   * campana sulle altre schede»). Ora le icone agli estremi hanno lo spazio (il padding di `.bottom-bar`), e questo tetto
-   * tiene identiche le campane anche il giorno che lo spazio non bastasse. Misurata una volta per disposizione, non a ogni
-   * fotogramma della corsa.
-   */
-  var larghezza = 84;
-  function misuraCampana() {
-    var m = misure();
-    var icone = bar.querySelectorAll('.bar-icon, .mic-fab');
-    var larga = icone.length ? Math.min(100, (m.w - 36) / icone.length + 22) : 84;
-    var r = bar.getBoundingClientRect();
-    Array.prototype.forEach.call(icone, function (icona) {
-      if (!icona.getClientRects().length) return;   // il microfono nascosto non occupa un posto
-      var b = icona.getBoundingClientRect();
-      var c = b.left - r.left + b.width / 2;
-      larga = Math.min(larga, 2 * (c - RAGGIO), 2 * (m.w - RAGGIO - c));
+  window.addEventListener('scroll', function () {
+    if (inCoda) return;
+    inCoda = true;
+    window.requestAnimationFrame(function () {
+      inCoda = false;
+      var adesso = window.scrollY;
+      var passo = adesso - prima;
+      if (Math.abs(passo) < SOGLIA && adesso > CIMA) return;
+      barra.classList.toggle('is-small', passo > 0 && adesso > CIMA);
+      prima = adesso;
     });
-    larghezza = Math.max(0, larga);
-  }
-  function larghezzaCampana() {
-    return larghezza;
-  }
+  }, { passive: true });
 
-  /*
-   * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana: due curve
-   * a S con la cima tonda. Per un giro ha avuto il tetto piatto con gli angoli smussati, e Luca l'ha rimessa tonda tenendo
-   * l'altezza nuova (01/10: «lascia il tetto a meta' strada ma rimetti tetto tutto tondo»). Larga uguale sotto ogni icona
-   * (larghezzaCampana), e dal 06/10 intera anche sotto la Home.
-   */
-  function tracciato(cx, h) {
-    var m = misure();
-    var i = FILO / 2;
-    var w = m.w;
-    var hb = m.hb;
-    var r = RAGGIO - i;
-    cx = Math.max(RAGGIO + 12, Math.min(w - RAGGIO - 12, cx));
-    // Larga come sotto il Calendario, su tutte le icone (Luca, 02/10: «campana di home troppo stretta, uguale a quella su
-    // calendario, identica, e raccorda con bordo barra»). Il 02/10 il lato verso l'angolo si accorciava fino all'inizio
-    // della curva (RAGGIO), e sotto la Home la campana restava storta; dal 06/10 ci sta intera (larghezzaCampana), e i due
-    // limiti qui sotto restano solo per una campana che parte da dove l'aveva lasciata una pagina con un'altra misura.
-    var meta = larghezzaCampana() / 2;
-    var destra = Math.min(cx + meta, w - RAGGIO);
-    var sinistra = Math.max(cx - meta, RAGGIO);
-    var giu = hb - i;
-    var su = giu - h;
-    function n(v) { return Math.round(v * 100) / 100; }
-    return 'M' + RAGGIO + ' ' + i
-      + ' L' + (w - RAGGIO) + ' ' + i
-      + ' A' + r + ' ' + r + ' 0 0 1 ' + (w - i) + ' ' + RAGGIO
-      + ' L' + (w - i) + ' ' + (hb - RAGGIO)
-      + ' A' + r + ' ' + r + ' 0 0 1 ' + (w - RAGGIO) + ' ' + giu
-      + ' L' + n(destra) + ' ' + giu
-      + ' C' + n(cx + (destra - cx) * 0.4) + ' ' + giu + ' ' + n(cx + (destra - cx) * 0.8) + ' ' + n(su) + ' ' + n(cx) + ' ' + n(su)
-      + ' C' + n(cx - (cx - sinistra) * 0.8) + ' ' + n(su) + ' ' + n(cx - (cx - sinistra) * 0.4) + ' ' + giu + ' '
-      + n(sinistra) + ' ' + giu
-      + ' L' + RAGGIO + ' ' + giu
-      + ' A' + r + ' ' + r + ' 0 0 1 ' + i + ' ' + (hb - RAGGIO)
-      + ' L' + i + ' ' + RAGGIO
-      + ' A' + r + ' ' + r + ' 0 0 1 ' + RAGGIO + ' ' + i + ' Z';
-  }
-
-  function disegna(stato) {
-    var m = misure();
-    svg.setAttribute('viewBox', '0 0 ' + m.w + ' ' + m.hb);
-    sfumatura.setAttribute('x1', '0');
-    sfumatura.setAttribute('x2', String(m.w));
-    filo.setAttribute('d', tracciato(stato.cx, stato.h));
-    // Appena sotto la cima, largo poco meno della campana e alto un terzo di lei; con la campana a terra non c'e'.
-    var giu = m.hb - FILO / 2;
-    var meta = larghezzaCampana() / 2;
-    var cx = Math.max(RAGGIO + 12, Math.min(m.w - RAGGIO - 12, stato.cx));
-    bagliore.setAttribute('cx', String(Math.round(cx * 100) / 100));
-    bagliore.setAttribute('cy', String(Math.round((giu - stato.h + stato.h * 0.32) * 100) / 100));
-    bagliore.setAttribute('rx', String(Math.round(meta * 0.62 * 100) / 100));
-    bagliore.setAttribute('ry', String(Math.round(stato.h * 0.42 * 100) / 100));
-    ora = stato;
-  }
-
-  function ricorda() {
-    try {
-      var m = misure();
-      sessionStorage.setItem(CHIAVE, JSON.stringify({ cx: ora.cx / m.w, h: ora.h / m.hb }));
-    } catch (e) { /* senza memoria la prossima pagina parte gia' al suo posto */ }
-  }
-
-  function prima() {
-    try {
-      var v = JSON.parse(sessionStorage.getItem(CHIAVE) || 'null');
-      var m = misure();
-      if (v && isFinite(v.cx) && isFinite(v.h)) return { cx: v.cx * m.w, h: v.h * m.hb };
-    } catch (e) { /* idem */ }
-    return null;
-  }
-
-  var corsa = 0;
-  function scorri(da, a) {
-    var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Dal piatto la campana sale sul posto, e verso il piatto scende dove stava: scorrere a terra non si vedrebbe.
-    if (da.h === 0) da = { cx: a.cx, h: 0 };
-    if (a.h === 0) a = { cx: da.cx, h: 0 };
-    if (lento || (Math.abs(da.cx - a.cx) < 0.5 && Math.abs(da.h - a.h) < 0.5)) {
-      disegna(a);
-      return;
-    }
-    var inizio = null;
-    var mia = ++corsa;
-    function passo(t) {
-      if (mia !== corsa) return;
-      if (inizio === null) inizio = t;
-      var p = Math.min(1, (t - inizio) / DURATA);
-      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
-      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e });
-      if (p < 1) requestAnimationFrame(passo);
-    }
-    requestAnimationFrame(passo);
-  }
-
-  misuraCampana();
-  var arrivo = bersaglio();
-  scorri(prima() || arrivo, arrivo);
-  bar.classList.add('has-wave');
-
-  // La barra cambia larghezza ruotando il telefono: si rifa' tutto al suo posto, senza corsa. Solo se la misura e' cambiata
-  // davvero: l'osservatore chiama anche appena acceso, e fermerebbe la corsa d'arrivo.
-  var misurata = misure();
-  if (window.ResizeObserver) {
-    new ResizeObserver(function () {
-      var m = misure();
-      if (m.w === misurata.w && m.hb === misurata.hb) return;
-      misurata = m;
-      corsa++;
-      misuraCampana();
-      disegna(bersaglio());
-    }).observe(bar);
-  }
-  window.addEventListener('pagehide', function () {
-    ora = bersaglio();
-    ricorda();
+  window.hybrxPagina.quando(function () {
+    barra.classList.remove('is-small');
+    prima = window.scrollY;
   });
-
-  // Per le pagine che arrivano senza ricaricare (in fondo al file): la campana parte verso l'icona toccata
-  // subito, al tocco, mentre il contenuto e' ancora per strada.
-  window.hybrxOnda = {
-    vai: function (icona) {
-      attiva = icona;
-      scorri(ora, bersaglio());
-    }
-  };
 })();
 
 /*
@@ -8114,17 +7911,14 @@ document.addEventListener('toggle', function (event) {
   }
 
   function accendi(percorso) {
-    var icona = null;
     bar.querySelectorAll('.bar-icon').forEach(function (una) {
       var sua = una.getAttribute('href') && percorsoDi(una.getAttribute('href')) === percorso;
       if (sua) {
         una.setAttribute('aria-current', 'page');
-        icona = una;
       } else {
         una.removeAttribute('aria-current');
       }
     });
-    if (window.hybrxOnda) window.hybrxOnda.vai(icona);
   }
 
   function interaPagina(url) {
