@@ -3632,6 +3632,20 @@ stringe scorrendo in giù. **Per riprovarla**: rebase del ramo su `main`, poi le
 `TheBellIsWholeUnderEveryIconTest` con la sua misura in `SpacingIsOnTheScaleTest`), i documenti e le catture. **Se non si
 fa:** resta la barra di sempre, con la campana.
 
+## 64. Lanciare il workflow `mobile` per l'app nuova — *chiesto il 02/11, da fare a mano*
+
+Dal 02/11 (`docs/DECISIONI.md`, 2026-11-02 (18)) le vibrazioni nell'app passano dal pezzo nativo: il comando `haptic` ha lo stile
+`tap` su iPhone ed esiste anche su Android. Il sito è già in produzione, ma il pezzo nativo arriva ai telefoni solo con un'app
+nuova. Luca: *«Memorizza il lancio del workflow mobile in da fare»*.
+
+**Cosa serve.** Su GitHub, Actions, il workflow `mobile` («Mobile validation»), lanciato a mano da `main` con la casella
+**testflight** spuntata: firma e carica la build iOS su TestFlight, e pubblica l'APK firmato nella release pilota di Android
+(`docs/prodotto/APP-MOBILE.md`, «TestFlight»; `OPERAZIONI.md`). Poi, sul telefono, si installa la versione nuova e si prova: il
+tic dei tocchi, la vibrazione alla fine del recupero, e il tic della tessera scelta tenendo premuto il «+».
+
+**Se non si fa:** con l'app di prima tutto funziona, ma su iPhone i tocchi non vibrano, e su Android vibra solo la WebView, che
+su molti telefoni non si sente.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3678,6 +3692,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
+| **§64** | Il workflow `mobile` per l'app nuova | lanciarlo a mano da `main` con «testflight»: le vibrazioni native su iPhone e Android | Luca: lanciarlo | da fare (02/11) |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
