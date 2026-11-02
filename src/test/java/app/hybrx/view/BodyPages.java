@@ -180,6 +180,12 @@ public final class BodyPages {
             return perform(mvc, org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/goals"));
         }
 
+        /** La pagina chiesta con un parametro senza valore, come la apre l'avviso della home ({@code ?obiettivi}). */
+        public Answer getAsking(String parameter) {
+            return perform(mvc, org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/goals")
+                    .param(parameter, ""));
+        }
+
         /**
          * Il modulo com'è sulla pagina di Giulia (la corsa spuntata con i suoi km e le sue sedute), con
          * i valori dati a coppie che sostituiscono o aggiungono.

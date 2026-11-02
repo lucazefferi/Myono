@@ -37,14 +37,14 @@ class ThePlanNudgeIsOnTheHomeTest {
         assertThat(form.find()).as("la carta").isTrue();
         String tag = form.group().substring(0, form.group().indexOf('>') + 1);
         assertThat(tag).contains("method=\"post\"").contains("action=\"/dashboard/imposta-piano\"")
-                .containsPattern("class=\"[^\"]*\\bcard\\b[^\"]*\\bplan-nudge\\b");
+                .containsPattern("class=\"[^\"]*\\bcard\\b[^\"]*\\bnudge-card\\b");
         assertThat(form.group(1)).contains("Imposta il tuo piano")
                 .contains("Non hai ancora impostato il piano di allenamento. Impostalo, così Hybrx può aiutarti ad allenarti"
                         + " e a gestire allenamento e carichi.")
-                .containsPattern("<button type=\"submit\" class=\"btn btn-primary plan-nudge-go\" id=\"imposta-piano-go\">"
+                .containsPattern("<button type=\"submit\" class=\"btn btn-primary nudge-card-go\" id=\"imposta-piano-go\">"
                         + "Imposta il piano</button>")
                 // La carta intera preme il bottone: l'etichetta stesa sotto di lui lo nomina.
-                .containsPattern("<label class=\"plan-nudge-hit\" for=\"imposta-piano-go\" aria-hidden=\"true\"></label>");
+                .containsPattern("<label class=\"nudge-card-hit\" for=\"imposta-piano-go\" aria-hidden=\"true\"></label>");
         int greeting = page.indexOf("page-top-hero");
         int card = form.start();
         assertThat(greeting).as("il saluto").isPositive();
@@ -60,7 +60,7 @@ class ThePlanNudgeIsOnTheHomeTest {
         HomePages home = new HomePages();
         when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(false);
 
-        assertThat(home.render(Map.of())).doesNotContain("imposta-piano").doesNotContain("plan-nudge");
+        assertThat(home.render(Map.of())).doesNotContain("imposta-piano").doesNotContain("nudge-card");
     }
 
     @Test

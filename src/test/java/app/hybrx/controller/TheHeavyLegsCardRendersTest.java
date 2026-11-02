@@ -117,7 +117,7 @@ class TheHeavyLegsCardRendersTest {
     @Test
     @DisplayName("l'avviso della home si rende con la scheda e i nomi, in tutte e due le lingue")
     void theBannerCarriesItsArguments() {
-        SetupBanner banner = new SetupBanner("dashboard.heavyLegs.tomorrow.quality",
+        SetupBanner banner = new SetupBanner("dashboard.heavyLegs.title", "dashboard.heavyLegs.tomorrow.quality",
                 "dashboard.heavyLegs.action", "/plans/x", List.of("Gambe A", "Squat, Stacco"));
 
         assertThat(banners(Locale.ITALIAN, banner))
@@ -125,18 +125,41 @@ class TheHeavyLegsCardRendersTest {
                 .contains("Apri la scheda");
         // Con più di tre nomi la lista finisce con «…» (HeavyLegs.firstNames), e il punto subito dopo faceva
         // «Leg press….» (06/10): i nomi stanno fra parentesi, come nella riga del dolore della home.
-        SetupBanner many = new SetupBanner("dashboard.heavyLegs.today.long_run", "dashboard.heavyLegs.action",
-                "/plans/x", List.of("Gambe A", "Squat, Stacco, Leg press…"));
+        SetupBanner many = new SetupBanner("dashboard.heavyLegs.title", "dashboard.heavyLegs.today.long_run",
+                "dashboard.heavyLegs.action", "/plans/x", List.of("Gambe A", "Squat, Stacco, Leg press…"));
         assertThat(banners(Locale.ITALIAN, many)).contains("carica le gambe (Squat, Stacco, Leg press…).")
                 .doesNotContain("….");
         assertThat(banners(Locale.ENGLISH, many)).contains("(Squat, Stacco, Leg press…).").doesNotContain("….");
         assertThat(banners(Locale.ENGLISH, banner))
                 .as("l'apostrofo di today's sopravvive a MessageFormat")
                 .contains("today&#39;s plan").contains("Squat, Stacco");
-        assertThat(banners(Locale.ITALIAN, new SetupBanner("dashboard.weightReminder",
+        assertThat(banners(Locale.ITALIAN, new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
                 "dashboard.weightReminder.action", "/weight")))
                 .as("e quelli senza argomenti restano come erano")
                 .contains("Oggi è uno dei giorni scelti per registrare il peso.");
+    }
+
+    /**
+     * Ogni avviso è una carta come «Imposta il tuo piano» (Luca, 02/11: <i>«Gli avvisi rendili delle carte come quella del
+     * piano con link diretto alla sezione appropriata»</i>): erano un collegamento con la frase e «Apri la scheda ›». Ora
+     * il titolo, la frase e il bottone pieno che porta all'indirizzo dell'avviso, e la carta intera con lui - un
+     * collegamento steso, fuori dal tab e dai lettori di schermo. Le misure le chiede alla cascata
+     * {@code TheBannersAreCardsTest}.
+     */
+    @Test
+    @DisplayName("l'avviso è una carta: titolo, frase, e il bottone pieno che porta dove dice")
+    void theBannerIsACard() {
+        String html = banners(Locale.ITALIAN, new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
+                "dashboard.weightReminder.action", "/weight?pesa=true#pesa"));
+
+        java.util.regex.Matcher card = java.util.regex.Pattern
+                .compile("(?s)<div class=\"card nudge-card\">(.*?)</div>").matcher(html);
+        assertThat(card.find()).as("la carta").isTrue();
+        assertThat(card.group(1).strip()).containsPattern("^<h2 class=\"nudge-card-title\">Pesati oggi</h2>\\s*"
+                + "<p class=\"nudge-card-text\">Oggi è uno dei giorni scelti per registrare il peso.</p>\\s*"
+                + "<a class=\"nudge-card-hit\" href=\"/weight\\?pesa=true#pesa\" tabindex=\"-1\" aria-hidden=\"true\"></a>\\s*"
+                + "<a class=\"btn btn-primary nudge-card-go\" href=\"/weight\\?pesa=true#pesa\">Inserisci peso</a>$");
+        assertThat(html).as("la scatoletta di prima").doesNotContainPattern("\\bsetup-banner\\b");
     }
 
     // ---------- rendering ----------

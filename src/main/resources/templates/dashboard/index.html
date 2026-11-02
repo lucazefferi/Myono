@@ -75,13 +75,15 @@
 
       Un modulo e non un collegamento: il tocco si scrive sul server, e un GET che scrive non si fa. Il gettone CSRF lo
       mette th:action; l'atleta è quello della sessione, il modulo non manda altro.
+
+      Dal 02/11 gli avvisi in cima alle pagine sono carte come questa (layout.html): le regole sono le stesse, .nudge-card.
     */-->
-    <form class="card plan-nudge" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
+    <form class="card nudge-card" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
           method="post" aria-labelledby="imposta-piano-titolo">
-        <h2 class="plan-nudge-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
-        <p class="plan-nudge-text" th:text="#{home.planNudge.text}">You have not set up your training plan yet.</p>
-        <label class="plan-nudge-hit" for="imposta-piano-go" aria-hidden="true"></label>
-        <button type="submit" class="btn btn-primary plan-nudge-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
+        <h2 class="nudge-card-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
+        <p class="nudge-card-text" th:text="#{home.planNudge.text}">You have not set up your training plan yet.</p>
+        <label class="nudge-card-hit" for="imposta-piano-go" aria-hidden="true"></label>
+        <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
     </form>
 
     <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->

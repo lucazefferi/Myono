@@ -38,8 +38,9 @@ public class PlanNudge {
     }
 
     /**
-     * La regola, senza database: si vede a chi non ha un piano aperto, se non l'ha mai toccata o se dal tocco sono passati
-     * {@link #COMES_BACK_AFTER}. Con un piano non si vede mai, toccata o no.
+     * La regola, senza database: si vede a chi non ha un piano (aperto, o di sedute scritte a mano ancora davanti: lo dice
+     * {@link PlanNudgeRepository#of}), se non l'ha mai toccata o se dal tocco sono passati {@link #COMES_BACK_AFTER}. Con un
+     * piano non si vede mai, toccata o no.
      */
     static boolean shows(boolean hasPlan, Instant tappedAt, Instant now) {
         if (hasPlan) {
@@ -49,7 +50,8 @@ public class PlanNudge {
     }
 
     /**
-     * Se la home di questo atleta disegna la carta, adesso. Una query (la riga dell'account e un {@code EXISTS} sui piani);
+     * Se la home di questo atleta disegna la carta, adesso. Una query (la riga dell'account e un {@code EXISTS} sui piani e
+     * uno sulle sedute scritte a mano);
      * un account che non c'è non la vede.
      */
     public boolean showsFor(UUID userId, AthleteNow now) {

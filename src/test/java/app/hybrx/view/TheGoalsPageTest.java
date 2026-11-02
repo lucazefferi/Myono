@@ -47,6 +47,20 @@ class TheGoalsPageTest {
     }
 
     /**
+     * L'avviso «Scegli un obiettivo» della home porta dritto agli obiettivi (Luca, 02/11: <i>«con link diretto alla sezione
+     * appropriata»</i>): gli obiettivi stanno nella piega di ogni disciplina dentro «Cosa alleni?», che per chi ha già
+     * risposto è chiusa. Con {@code ?obiettivi} il server la manda aperta.
+     */
+    @Test
+    @DisplayName("dall'avviso della home, ?obiettivi: «Cosa alleni?» arriva aperta anche a chi ha già risposto")
+    void openFromTheHomeBanner() {
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().getAsking("obiettivi").model());
+
+        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
+                .contains("open");
+    }
+
+    /**
      * Il peso piu' adatto al telefono (24/10, Luca: <i>«Anche questo piu mobile friendly fai mock»</i>, e dai mock la A): le
      * quattro direzioni in tessere due per due con la loro sagoma - restano caselle, e lo script delle direzioni le tiene
      * una sola, come il server -, il peso target con − e + di mezzo chilo che partono dal peso di adesso, e «Salva

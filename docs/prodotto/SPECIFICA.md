@@ -667,7 +667,18 @@ informativo senza vendor lock-in.
   telefono** (e la musica delle altre app torna comandabile): la freccia del microfono, il dito spostato via, il messaggio o il
   pasto mandati con la loro freccia mentre si detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che
   ascolta apre la barra delle azioni.
-  > **[v4.365] (2026-11-02)** **Sulla home «In programma» torna, come carta** (sostituisce «In programma non c'è» del
+  > **[v4.366] (2026-11-02)** **Gli avvisi in cima alle pagine sono carte come «Imposta il tuo piano»**, e portano dritti al
+> posto giusto (Luca: *«Gli avvisi rendili delle carte come quella del piano con link diretto alla sezione appropriata»*). Erano
+> scatolette con la frase e «Apri il profilo ›»; ora ognuno ha un titolo («Finisci la configurazione», «Aggiungi la data di
+> nascita», «Completa il profilo», «Pesati oggi», «Scegli un obiettivo», «Attenzione alle gambe»), la frase di prima e il bottone
+> pieno a tutta larghezza con il testo di prima, e la carta intera porta dove porta il bottone. Il profilo si apre sul foglio di
+> quello che manca (il peso e l'altezza su «Corpo», il sesso e la data di nascita su «Età e sesso», quanto ti muovi su
+> «Attività»), gli obiettivi con «Cosa alleni?» aperta (`/goals?obiettivi`), il peso sul foglio della pesata; la configurazione
+> sulla sua porta e le gambe sulla scheda, come prima. Stanno dove stavano, a 16 l'una dall'altra. **E le sedute scritte a mano
+> contano come piano** (*«Le sedute scritte a mano devono contare come piano»*): «Imposta il tuo piano» non si vede a chi ha
+> almeno una seduta da fare, da oggi in poi, che nessun piano ha scritto - «Aggiungi attività», una scheda messa in calendario,
+> una seduta del coach confermata in chat (`docs/DECISIONI.md`, 2026-11-02 (35)).
+> **[v4.365] (2026-11-02)** **Sulla home «In programma» torna, come carta** (sostituisce «In programma non c'è» del
 > [v4.346]): sopra il check-up, i risultati, la gara e le sedute del giorno, con il calendario, l'occhiello «Settimana» e una
 > riga scritta dal server su cosa c'è sotto - al più due pezzi fra la gara di oggi, le sedute del giorno delle carte («Oggi la
 > corsa», «Domani la corsa e la palestra», «Giovedì 3 sedute»), la gara della settimana, i risultati da scrivere e il
@@ -682,7 +693,8 @@ informativo senza vendor lock-in.
 > cattura e la trascrizione». Il dito tenuto da quelle pagine portava alla chat senza ascoltare, e un microfono dimenticato
 > restava acceso finché non lo si toccava (`docs/DECISIONI.md`, 2026-11-02 (33)).
 > **[v4.362] (2026-11-02)** **«Imposta il tuo piano» in cima alla home**: a chi non ha un piano di allenamento aperto (in
-> «Piani di allenamento»: in corso o in pausa; le schede da sole e le sedute scritte a mano non contano) la home mostra, sotto il
+> «Piani di allenamento»: in corso o in pausa; le schede da sole non contano; dal [v4.366] conta anche una seduta scritta a mano
+> ancora da fare, da oggi in poi - fino ad allora no) la home mostra, sotto il
 > saluto e sopra a tutto il resto, una carta grande con il filo nell'accento: «Imposta il tuo piano», «Non hai ancora impostato il
 > piano di allenamento. Impostalo, così Hybrx può aiutarti ad allenarti e a gestire allenamento e carichi.» e «Imposta il piano».
 > Toccata (il bottone o la carta intera) porta a «Piani di allenamento» con «Come vuoi costruirlo?» aperto, e sparisce anche se

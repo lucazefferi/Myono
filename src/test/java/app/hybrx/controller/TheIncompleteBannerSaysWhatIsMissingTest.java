@@ -57,6 +57,47 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
         assertThat(banner(missing, Locale.ENGLISH)).contains("Add your weight, your height and how active you are.");
     }
 
+    /**
+     * Ogni avviso del profilo porta dritto al foglio di quello che manca (Luca, 02/11: <i>«con link diretto alla sezione
+     * appropriata»</i>): prima tutti a {@code /profile}, e l'atleta cercava la riga. Il foglio è il primo di quelli che la
+     * frase nomina, nel suo ordine; senza data di nascita né frequenza massima, quello della data di nascita, che la frase
+     * dice per prima e che tutti sanno.
+     */
+    @Test
+    @DisplayName("ogni avviso del profilo apre il foglio di quello che manca")
+    void eachBannerOpensItsSheet() {
+        AthleteProfile g = AccountPages.Profile.giulia();
+        assertThat(only(withoutLifestyle(g)).href()).as("quanto ti muovi").isEqualTo("/profile?attivita=true#attivita");
+        assertThat(only(with(g, g.birthDate(), null, g.heightCm(), g.declaredMaxHr(), g.sex(), null)).href())
+                .as("il peso e quanto ti muovi: il primo, il peso").isEqualTo("/profile?corpo=true#corpo");
+        assertThat(only(with(g, g.birthDate(), g.weightKg(), null, g.declaredMaxHr(), g.sex(), g.lifestyle())).href())
+                .as("l'altezza").isEqualTo("/profile?corpo=true#corpo");
+        assertThat(only(with(g, g.birthDate(), g.weightKg(), g.heightCm(), g.declaredMaxHr(), null, g.lifestyle())).href())
+                .as("il sesso").isEqualTo("/profile?eta=true#eta");
+        SetupBanner noMaxHr = only(with(g, null, g.weightKg(), g.heightCm(), null, g.sex(), g.lifestyle()));
+        assertThat(noMaxHr.messageKey()).isEqualTo("setup.banner.noMaxHr");
+        assertThat(noMaxHr.href()).as("né la data di nascita né la frequenza massima").isEqualTo("/profile?eta=true#eta");
+    }
+
+    /** L'unico avviso del profilo per questo atleta, su una pagina qualunque che non sia il profilo. */
+    private static SetupBanner only(AthleteProfile profile) {
+        CurrentAthlete athlete = mock(CurrentAthlete.class);
+        when(athlete.profile()).thenReturn(Optional.of(profile));
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        var banners = new ProfileSetupAdvice(athlete, messages).setupBanners(new MockHttpServletRequest("GET", "/dashboard"));
+        assertThat(banners).hasSize(1);
+        return banners.get(0);
+    }
+
+    private static AthleteProfile with(AthleteProfile p, java.time.LocalDate birthDate, java.math.BigDecimal weightKg,
+            java.math.BigDecimal heightCm, Short maxHr, app.hybrx.model.Sex sex, app.hybrx.model.Lifestyle lifestyle) {
+        return new AthleteProfile(p.displayName(), p.email(), birthDate, weightKg, heightCm, maxHr,
+                p.preferredLanguage(), p.preferredTheme(), p.preferredAccent(), sex, lifestyle, p.athleteType(), p.waistCm(),
+                p.neckCm(), p.hipCm(), p.timeZone(), p.onboardingPending());
+    }
+
     private static String banner(AthleteProfile profile, Locale locale) {
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
         messages.setBasename("messages");
