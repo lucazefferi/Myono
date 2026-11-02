@@ -522,9 +522,10 @@ barra**: e' CSS corretto e la consegna al compositore, che i browser mobili ripo
 tardi durante lo scorrimento — la barra si vede arrancare. La decorazione che ha bisogno di un
 transform va su `.bottom-bar::before`, che non e' fissa. (`BottomBarTest`, `BottomBarAndSavedTest`.)
 E il filo con la campana sotto la pagina accesa (01/10) si muove cambiando l'attributo `d` del suo tracciato SVG, mai con un
-transform: e' la sola cosa della barra che si anima.
+transform. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11): cambiano larghezza, altezza e margini, il fondo resta
+fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
-transform, la superficie scritta una volta per le due (`.bottom-bar::before, .actions-bar::before`). Si apre con una casella
+transform. Senza superficie: solo le tre tessere, con il bordino nel colore di dettaglio. Si apre con una casella
 come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
 documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 

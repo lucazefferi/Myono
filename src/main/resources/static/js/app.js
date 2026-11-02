@@ -7985,6 +7985,41 @@ window.hybrxSchermoAcceso = (function () {
   };
 })();
 
+/* -------------------------------------------------------------------------
+ * La barra in basso si stringe scorrendo in giu' e torna com'era scorrendo in su.
+ *
+ * Luca, 02/11: «deve rimpicciolirsi quando scorro giù e tornare normale quando scorro su con animazione graduale di
+ * ridimensionamento». Qui solo la classe `is-small`; le misure e la corsa graduale le scrive app.css (`.bottom-bar.is-small`),
+ * e la campana la ridisegna da se' il suo ResizeObserver, qui sopra. Un passo sotto gli otto punti non conta (il dito che
+ * trema), e in cima alla pagina la barra e' sempre intera. Una pagina nuova (Home, Calendario, Chat senza ricaricare) la
+ * riapre intera.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  var barra = document.querySelector('nav.bottom-bar');
+  if (!barra) return;
+  var SOGLIA = 8;
+  var CIMA = 64;
+  var prima = window.scrollY;
+  var inCoda = false;
+  window.addEventListener('scroll', function () {
+    if (inCoda) return;
+    inCoda = true;
+    window.requestAnimationFrame(function () {
+      inCoda = false;
+      var adesso = window.scrollY;
+      var passo = adesso - prima;
+      if (Math.abs(passo) < SOGLIA && adesso > CIMA) return;
+      barra.classList.toggle('is-small', passo > 0 && adesso > CIMA);
+      prima = adesso;
+    });
+  }, { passive: true });
+  window.hybrxPagina.quando(function () {
+    barra.classList.remove('is-small');
+    prima = window.scrollY;
+  });
+})();
+
 /*
  * «Leggi tutto» sotto un parere della Home: la piega aperta si segna sul suo contenitore, e il foglio
  * di stile toglie il taglio a tre righe e unisce il riquadro alla riga per rispondere

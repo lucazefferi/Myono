@@ -659,7 +659,11 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.345] (2026-11-02)** **La barra in basso più vicina al fondo** (8 punti sopra la zona sicura del telefono), e sulla home
+  > **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
+> piccola scorrendo in giù e di nuovo intera scorrendo in su**; la barra delle azioni sono le sue tre tessere, con il bordino nel
+> colore di dettaglio e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è, «Piano di allenamento»
+> sta dentro la sua carta, gli stacchi restano (`docs/DECISIONI.md`, 2026-11-02 (16)).
+> **[v4.345] (2026-11-02)** **La barra in basso più vicina al fondo** (8 punti sopra la zona sicura del telefono), e sulla home
 > «Attività recenti» dentro la sua carta, bianco, con lo stesso stacco della carta «Alimentazione»; «Dettagli alimentazione» sta
 > sopra i due comandi (`docs/DECISIONI.md`, 2026-11-02 (15)).
 > **[v4.344] (2026-11-02)** **«Alimentazione» sulla home**: niente titoletto, la carta con la padella è il titolo; sotto le cifre
@@ -4012,7 +4016,7 @@ con quei nomi — e cinque sono nate dopo.
 > mano resta «non so cosa carica». `docs/DECISIONI.md` 2026-10-06 (9).
 >
 > **[v4.133] (2026-10-06)** La home e la pagina della scheda dicono quali esercizi caricano dove fa male: sulla home una
-> riga sopra il titolo «In programma», nel giorno di palestra e finché la seduta è da fare (i primi tre nomi); sulla
+> riga sopra il titolo «In programma» (dal 02/11 sopra le carte in programma: il titolo non c'è più, [v4.346]), nel giorno di palestra e finché la seduta è da fare (i primi tre nomi); sulla
 > scheda una riga sotto «Esegui scheda», ogni giorno, con tutti i nomi. I chili restano dell'allenamento
 > (`docs/DECISIONI.md` 2026-10-06 (11)).
 >

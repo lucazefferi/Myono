@@ -449,6 +449,10 @@
   --r: 18px;
   --r-sm: 13px;
   --bar-h: 70px;
+  /* Quanto sta la barra in basso dal fondo dello schermo (02/11, Luca: «mettila alla stessa identica altezza» della barra di
+     Instagram, misurata su una cattura di iPhone 17: 21 punti dal fondo, cioe' 13 dentro la zona sicura da 34). Senza zona
+     sicura (un browser sul computer, un Android con i tasti) otto punti. */
+  --barra-giu: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px));
   /*
     I due caratteri, con un nome ciascuno.
 
@@ -5756,10 +5760,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   position: fixed;
   left: 0;
   right: 0;
-  /* Otto punti sopra la zona sicura del telefono (02/11, Luca: «Sposta barra un pelo più in basso [...] occhio che non sia
-     troppo bassa rischiando di triggerare chiusura schede di iOS»): erano diciotto, e sotto restava una striscia di pagina.
-     La zona sicura (env(safe-area-inset-bottom)) e' dove iOS ascolta il gesto che chiude l'app, e la barra resta sopra. */
-  bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  /* All'altezza della barra di Instagram (--barra-giu, 02/11): 21 punti dal fondo su iPhone 17. Prima era otto punti sopra
+     la zona sicura (Luca: «Sposta barra un pelo più in basso [...] occhio che non sia troppo bassa rischiando di triggerare
+     chiusura schede di iOS»), poi «mettila alla stessa identica altezza» di Instagram, che entra di 13 punti nella zona
+     sicura e lascia gli altri 21 alla barretta del gesto. */
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));
   z-index: 30;
   /* Larga quanto la pagina meno ventidue punti per lato, e non di piu' di 460: sul telefono e' quasi tutta la larghezza, su
      uno schermo largo resta una pastiglia. */
@@ -5791,8 +5796,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   padding: 8px 34px;
 }
 /* La superficie: dritta, con il filo neon (sotto). */
-.bottom-bar::before,
-.actions-bar::before {
+.bottom-bar::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -5897,6 +5901,33 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
    quattro pixel piu' in basso delle altre quattro. E' la stessa trappola che l'hamburger aveva gia'
    pagato quando stava in testata; si e' portata dietro anche il trasloco. */
 .bar-menu { margin: 0; cursor: pointer; }
+/* LA BARRA SI STRINGE SCORRENDO IN GIU' E TORNA COM'ERA SCORRENDO IN SU (02/11, Luca: «deve rimpicciolirsi quando scorro giù
+   e tornare normale quando scorro su con animazione graduale di ridimensionamento»). La classe la mette app.js («La barra in
+   basso si stringe»). Piu' stretta, piu' bassa (46 invece di 62) e con le icone piu' piccole, sempre dove sta: e' il fondo
+   che resta fermo, e la barra si accorcia verso il basso. Non con le azioni aperte: la seconda barra si appoggia sui 62.
+   E' L'ECCEZIONE ALLA REGOLA DEL MOVIMENTO (src/main/resources/static/CLAUDE.md): qui si animano larghezza, altezza e
+   margini, non transform e opacity, perche' un transform sulla barra fissa la consegna al compositore e la fa arrancare
+   mentre si scorre (BottomBarAndSavedTest). E' un elemento piccolo, e la campana segue da sola (il suo ResizeObserver). */
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small { width: calc(100% - 96px); padding: 4px 24px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon { width: 40px; height: 36px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .mic-fab { width: 48px; height: 38px; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon svg,
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .mic-fab svg { width: 20px; height: 20px; }
+.bottom-bar,
+.bottom-bar > .bar-icon,
+.bottom-bar > .mic-fab,
+.bottom-bar > .bar-icon svg,
+.bottom-bar > .mic-fab svg {
+  transition: width var(--motion-in) var(--ease-exit), height var(--motion-in) var(--ease-exit),
+    padding var(--motion-in) var(--ease-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-bar,
+  .bottom-bar > .bar-icon,
+  .bottom-bar > .mic-fab,
+  .bottom-bar > .bar-icon svg,
+  .bottom-bar > .mic-fab svg { transition: none; }
+}
 
 /* ---------- e le icone restano PIATTE, dopo tre tentativi di darle un volume ----------
 
@@ -5999,8 +6030,8 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 
    Il «+» al centro della barra in basso apre una seconda barra sopra: il pasto, il microfono, l'allenamento. La apre la
    casella actions-toggle, come il cassetto, quindi senza script; app.js la chiude anche toccando fuori, con Esc e
-   cambiando pagina. Stessa superficie della barra (il ::before qui sopra: il raggio, il filo, l'ombra; Luca: «Seconda
-   barra deve avere lo stesso angolo dello stesso raggio della principale»), senza la campana, piu' corta e centrata.
+   cambiando pagina. SENZA SUPERFICIE, DAL 02/11 (Luca: «barra secondaria togli tutto lo sfondo e lascia solo le tre icone
+   con bordino color dettaglio»): fino ad allora aveva la faccia della barra in basso, con il suo raggio e il suo filo.
    Centrata con i margini automatici e non con un transform: e' fissa come la barra, e un transform la consegnerebbe al
    compositore, che sul telefono la riposiziona in ritardo mentre si scorre (BottomBarAndSavedTest). */
 .actions-bar {
@@ -6012,7 +6043,7 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   margin-inline: auto;
   /* Sopra la barra in basso: il suo fondo, la sua altezza (62: il tasto da 46 piu' 8 sopra e sotto) e dodici di aria,
      come nel mock. Si sposta con la tastiera come lei (--viewport-bottom). */
-  bottom: calc(8px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 62px + 12px);
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 62px + 12px);
   z-index: 30;
   align-items: center;
   gap: 16px;
@@ -6035,13 +6066,16 @@ label.actions-fab { margin: 0; cursor: pointer; }
 /* Le icone delle tessere come il microfono: 26 punti, fuori dalla riga di testo (un svg in linea tiene lo spazio delle
    discendenti sotto di se'). */
 .actions-tile .ico { display: block; width: 26px; height: 26px; }
+/* Il bordino nel colore di dettaglio sulle tre tessere (02/11, sopra): senza la faccia della barra sono loro il contorno.
+   L'ombra resta, ed e' quella che le stacca dalla pagina che scorre sotto. */
+.actions-bar > .mic-fab { border-color: var(--accent-2); }
 /* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
-.actions-toggle:checked ~ .mic-status { bottom: 156px; }
+.actions-toggle:checked ~ .mic-status { bottom: calc(var(--barra-giu) + 62px + 12px + 62px + 12px); }
 
 .mic-status {
   position: fixed;
   left: 50%;
-  bottom: 82px;
+  bottom: calc(var(--barra-giu) + 62px + 12px);
   transform: translateX(-50%);
   z-index: 31;
   padding: 4px 16px;
@@ -17238,7 +17272,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .next-planned-run .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .next-planned-run .btn .ico { width: 14px; height: 14px; }
 /* «Inizia un allenamento», il grande della home, fra la carta «Oggi» e «In programma» (11/10): a tutta riga. */
-.home-start-workout { margin: 0 0 8px; }
+/* Sotto, lo stacco fra le sezioni (02/11): era il titolo «In programma», che non c'e' piu' (Luca: «lascia invariati gli spazi
+   tra le card»). */
+.home-start-workout { margin: 0 0 var(--stacco-sezione); }
 .home-start-workout .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; }
 .home-start-workout .btn .ico { width: 16px; height: 16px; }
 .week-plan .next-planned-plan {
@@ -17847,21 +17883,13 @@ h2.home-section-title {
    (24 d'aria, 29 di scritta, 16 fino alla carta) - una misura ricavata, scritta una volta. La carta con la padella ne toglie
    i 16 del monitor che la contiene. */
 :root { --stacco-sezione: 69px; }
-#sezione-allenamenti { margin-top: var(--stacco-sezione); }
+#sezione-allenamenti,
+#sezione-programma { margin-top: var(--stacco-sezione); }
 /* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
    prendeva l'accento dell'occhiello di «Oggi». */
-#sezione-allenamenti > h2.home-section-title { color: var(--ink); }
+#sezione-allenamenti > h2.home-section-title,
+#sezione-programma > h2.home-section-title { color: var(--ink); }
 .nutrition-today > .nutrition-details { margin-top: calc(var(--stacco-sezione) - 16px); }
-/* I titoli fra le carte (Luca, 03/10, dal mock del 22/09: «Allenamento di oggi», «Le tue statistiche»): fuori dalle carte,
-   bianchi e grandi quanto il titolo di una carta, con piu' aria sopra che sotto, cosi' stanno con le carte che vengono dopo. */
-h2.home-heading {
-  margin: 24px 4px 8px;
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
 /* «Come va?» (lotto 3 del dolore, 06/10), con le pillole della chat (pain-pills :: scale, che porta con sé le sue
    regole). Dal 14/10 sta in «Oggi», al posto di «Hybrx dice» (readiness-hero), finché il numero non è detto: non è più
    una carta sua ma una parte della carta di «Oggi», con lo stacco del commento che sostituisce.

@@ -94,8 +94,9 @@ class ThePlanSaysWhereItHurtsTest {
                 + " 10). Quando apri l&#39;allenamento ti dico come alleggerire gli esercizi che caricano la zona"
                 + " (Squat, Affondi).");
         int line = page.indexOf("home-pain");
-        assertThat(line).as("sopra il titolo «In programma»").isPositive()
-                .isLessThan(page.indexOf(">In programma</h2>"));
+        // Sopra le carte in programma; il titolo «In programma» sopra cui stava non c'e' dal 02/11.
+        assertThat(line).as("sopra le carte in programma").isPositive()
+                .isLessThan(page.indexOf("id=\"sezione-programma\""));
 
         when(home.workouts.painOfPlan(any(), any(), any(), any())).thenReturn(Optional.empty());
         assertThat(home.render(Map.of())).doesNotContain("home-pain");

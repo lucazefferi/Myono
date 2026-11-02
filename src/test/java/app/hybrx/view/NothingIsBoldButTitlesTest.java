@@ -34,7 +34,7 @@ class NothingIsBoldButTitlesTest {
             ".agenda-sheet .agenda-sheet-title", ".plan-create-choice-title", ".plan-create-step-title",
             ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2",
             ".week-plan .next-planned-title", ".week-head-title",
-            "h2.home-section-title", "h2.home-heading", ".plan-line-name select.plan-block-kind-name", ".checkin-today-title",
+            "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".checkin-today-title",
             ".lp h1, .lp h2", ".lp h3", ".lp-phone__brand", ".live-draft-title", ".live-today-title", ".start-card-name",
             ".live-run-title", ".live-iv-notice-title",
             // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di

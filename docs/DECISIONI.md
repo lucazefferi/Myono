@@ -445,6 +445,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (13) — «Come sto andando finora?»: l'icona che si legge, e la risposta interrotta che si va a riprendere
 - 2026-11-02 (14) — «Alimentazione» sulla home: la carta con la padella fa da titolo, e «Dettagli alimentazione» è una tessera
 - 2026-11-02 (15) — La barra in basso più giù, gli stacchi della home a 69 punti, e «Dettagli alimentazione» sopra i due comandi
+- 2026-11-02 (16) — La barra in basso all'altezza di Instagram e che si stringe scorrendo, la barra delle azioni senza sfondo, e la home senza titoli fuori dalle carte
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40334,3 +40335,44 @@ attività recenti. Scritta attività recenti portala dentro la card lasciando in
 Provato: `BottomBarAndSavedTest` con lo scarto nuovo, `TheHomeHasHeadingsBetweenItsCardsTest.theWorkoutsHeadingIsInside` e
 `theWorkoutsHeadingIsWhite` (rossa senza la regola), `TheFoodDetailsComeFirstTest` con il nuovo ordine; nel
 browser la barra a 8 punti dal fondo e la barra delle azioni a 12 sopra, e i due stacchi a 69.
+
+## 2026-11-02 (16) — La barra in basso all'altezza di Instagram e che si stringe scorrendo, la barra delle azioni senza sfondo, e la home senza titoli fuori dalle carte
+
+Luca, 02/11, con una cattura della barra di Instagram: *«Fai barra stile Instagram e mettila alla stessa identica altezza»*, *«E
+ricordati che deve rimpicciolirsi quando scorro giù e tornare normale quando scorro su con animazione graduale di
+ridimensionamento»*. Vista la barra nuova: *«Annulla lo stile Instagram (ma memorizzalo per provarlo poi) lascia abbassamento e
+ridimensionamento durante scroll, barra secondaria togli tutto lo sfondo e lascia solo le tre icone con bordino color
+dettaglio»*. E sulla home: *«Piani di allenamento portalo dentro la card, titolo in programma cancellalo, lascia invariati gli
+spazi tra le card»*.
+
+**Ora**:
+
+- **La barra in basso sta dove sta quella di Instagram**: 21 punti dal fondo dello schermo su iPhone 17, misurati sulla
+  cattura (`--barra-giu`, cioè la zona sicura meno 13; otto punti dove la zona sicura non c'è). Il giro prima, (15), l'aveva
+  messa 8 punti *sopra* la zona sicura: ora ci entra di 13 punti, come Instagram, e i 21 sotto restano alla barretta del gesto
+  di iOS. La barra delle azioni e «Ti ascolto» la seguono.
+- **Scorrendo in giù si stringe, scorrendo in su torna intera**, in 240 ms (`--motion-in`): da 62 a 46 di altezza, 52 punti
+  più stretta, le icone da 24 a 20; in cima alla pagina è sempre intera, e con le azioni aperte non si stringe (la seconda
+  barra poggia sui 62). Lo script mette solo la classe `is-small` («La barra in basso si stringe», `app.js`); la campana la
+  ridisegna il suo `ResizeObserver`, fotogramma per fotogramma, e resta intera. Misurato nel browser a 402 e 360 punti: 62, a
+  metà corsa 60, poi 46, e di nuovo 62 scorrendo su.
+- **È l'eccezione alla regola del movimento** (`src/main/resources/static/CLAUDE.md`): si animano larghezza, altezza e margini,
+  non `transform` e `opacity`. Un `transform` sulla barra fissa la consegnerebbe al compositore, che la fa arrancare mentre si
+  scorre (`BottomBarAndSavedTest`); la barra è piccola, e il ricalcolo costa poco. **Da guardare su un Android vero**, come
+  ogni animazione nuova.
+- **La barra delle azioni non ha più la superficie**: niente faccia, filo e ombra della barra in basso, solo le tre tessere,
+  con il bordino nel colore di dettaglio (`--accent-2`) e la loro ombra, che le stacca dalla pagina che scorre sotto.
+- **Sulla home nessun titolo fuori dalle carte**: «In programma» non c'è più (ogni carta lo dice nel suo occhiello, «In
+  programma · oggi»), e «Piano di allenamento» è il titolo dentro la sua carta, bianco come «Attività recenti». Gli stacchi
+  restano quelli dei titoli, 69 punti (`--stacco-sezione`): sotto «Inizia un allenamento» e sopra la carta del piano. Misurati
+  nel browser prima e dopo: 69 e 69. Con loro se ne vanno la regola `h2.home-heading` e il testo `home.heading.planned`, che
+  nessuno usava più.
+
+**Non fatto, di proposito**: lo stile Instagram intero (la pastiglia scura, la pagina accesa su una pastiglia nel colore di
+dettaglio, niente campana) è sul ramo `barra-instagram`, da riprovare (`docs/lavoro/DA-FARE.md` §63).
+
+Provato: `TheBarShrinksWhenScrollingTest`, nuova, rossa senza il foglio e lo script nuovi; `TheHomeHasHeadingsBetweenItsCardsTest`
+riscritta (nessun titolo fuori, i due titoli dentro bianchi, gli stacchi); `BottomBarAndSavedTest`, `TheMenuCameDownToTheBarTest`,
+`HowIsItGoingOnTheHomeTest`, `TheHomeHoldsTheMonitorTest`, `ThePlanSaysWhereItHurtsTest` sul nuovo segno. Nel browser a 402 e 360
+punti, con la zona sicura simulata: la barra a 21 dal fondo, stretta scorrendo giù e intera scorrendo su, le tessere delle azioni
+con il bordino.

@@ -97,7 +97,7 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(card).contains("id=\"mattino\"").contains(">Hybrx propone<").contains(">Le altre<")
                 .contains("action=\"/chat/doms\"").contains(">DOMS: più leggere<")
                 .contains("aria-label=\"Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe).\"");
-        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf(">In programma</h2>"));
+        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"home-start-workout\""));
         assertThat(page).as("il posto del mattino una volta sola").containsOnlyOnce("id=\"mattino\"");
 
         CoachPages.Chat chat = new CoachPages.Chat();
@@ -120,7 +120,7 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(card).contains("hai aggiunto una seduta che carica la zona").contains("action=\"/chat/pain/added\"")
                 .contains("name=\"area\" value=\"KNEE\"").contains("name=\"side\" value=\"RIGHT\"")
                 .contains(">Dolore: più leggere<");
-        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf(">In programma</h2>"));
+        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"home-start-workout\""));
         when(home.painFollowUp.addedFor(any(), any(), any(), any())).thenReturn(Optional.empty());
         assertThat(home.render(Map.of())).as("senza righe il mattino è la carta da solo").doesNotContain("card proposals")
                 .containsOnlyOnce("id=\"mattino\"");

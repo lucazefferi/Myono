@@ -119,8 +119,8 @@ class TheMenuCameDownToTheBarTest {
 
         assertThat(css).doesNotContain(".bar-icon > svg { transform: skewX(-8deg); }")
                 .doesNotContain(".mic-fab > svg { transform: skewX(8deg); }");
-        // La superficie e' scritta una volta per le due barre (la barra delle azioni, 02/11).
-        for (String rule : new String[] {".bottom-bar::before,\n.actions-bar::before {", "\n.mic-fab {", "\n.bar-icon {"}) {
+        // Dal 02/11 la barra delle azioni non ha superficie: il ::before e' della barra in basso sola.
+        for (String rule : new String[] {".bottom-bar::before {", "\n.mic-fab {", "\n.bar-icon {"}) {
             int at = css.indexOf(rule);
             assertThat(at).as(rule).isGreaterThan(-1);
             assertThat(css.substring(at, css.indexOf('}', at))).as(rule).doesNotContain("skew");

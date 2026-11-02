@@ -260,7 +260,9 @@ movimento»: un sistema per tutta l'app, carattere energico). `--motion-tap` 120
 arriva (scatta e rimbalza un poco), `--ease-exit` per quello che se ne va (secco). Un'animazione nuova li usa
 invece di scrivere i suoi millisecondi, si spegne con «riduci movimento», anima solo `transform` e `opacity`, e
 si misura su Android prima di andare su `main` (la home che scattava, `docs/DECISIONI.md` 2026-09-29 (7)). Non
-si anima mai la barra in basso (tranne la campana) né un testo mentre lo si legge. Il primo uso: la seduta
+si anima mai un testo mentre lo si legge, e della barra in basso solo due cose: la campana, e **la barra che si stringe
+scorrendo** (Luca, 02/11), l'unica eccezione al «solo `transform` e `opacity`» - larghezza, altezza e margini, perché un
+`transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). Il primo uso: la seduta
 trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). Il secondo, le transizioni:
 fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), e un foglio
 sale dal fondo. **Su una cosa attaccata a un bordo il rimbalzo si scrive in punti nei passi, non con `--ease-snap`**:

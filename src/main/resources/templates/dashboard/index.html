@@ -204,10 +204,10 @@
          giorno, si tocca per partire (vedi l'ordine, sotto).
          I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->
     <!--/* I TITOLI FRA LE CARTE (Luca, 03/10: «Separa le card qua con testo bianco come in esempio "in programma"
-         "alimentazione" "piano di allenamento"», dal mock del 22/09 con «Allenamento di oggi» e «Le tue statistiche»):
-         fuori dalle carte, bianchi, e dicono di che cosa sono le carte sotto. Il titolo delle sedute solo quando ce n'e'
-         una da mostrare. */-->
-    <!--/* Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Sopra il titolo «In programma» e non fra
+         "alimentazione" "piano di allenamento"») stavano fuori dalle carte, bianchi. Dal 02/11 non ce n'e' piu' nessuno: o
+         sono il titolo dentro la loro carta («Piano di allenamento», «Attività recenti»), o non ci sono («In programma»,
+         «Alimentazione»). Gli stacchi che davano restano: --stacco-sezione. */-->
+    <!--/* Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Sopra le carte in programma (fino al 02/11 sopra il loro titolo) e non fra
          gli avvisi in cima alla pagina - Luca, sulle catture: «non mi piacciono molto gli avvisi lì in alto [...] oppure
          sopra il titolo in programma». Solo finché la seduta è da fare (DashboardController); i chili li propone
          l'allenamento, sopra ogni esercizio. */-->
@@ -219,9 +219,9 @@
          readiness-hero :: hero. */-->
     <!--/* I DOMS e le sedute aggiunte dopo un dolore stavano qui, due righe con «Proponimelo in chat»: dal 31/10 sono righe
          di «Hybrx propone», nella sezione «Oggi» (F5). */-->
-    <h2 class="home-heading" th:if="${dailyCheckIn == null or raceCard != null or weekPlans != null
-            or (racesWaiting != null and !#lists.isEmpty(racesWaiting))}"
-        th:text="#{home.heading.planned}">In programma</h2>
+    <!--/* Il titolo «In programma» stava qui, fra «Inizia un allenamento» e le carte: dal 02/11 non c'è (Luca, sulla cattura:
+         «titolo in programma cancellalo [...] lascia invariati gli spazi tra le card»). Ogni carta lo dice gia' nel suo
+         occhiello («In programma · oggi»), e lo stacco che occupava lo tiene «Inizia un allenamento» (--stacco-sezione). */-->
     <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
     <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
@@ -231,10 +231,11 @@
          settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
          il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli
          allenamenti odierni»): il cibo resta comunque sotto a «In programma», solo una carta piu' giu'. */-->
-    <!--/* Il titolo fuori dalla carta prende il posto dell'occhiello «Programma» che c'era dentro: due nomi per la stessa
-         carta, uno sopra l'altro, erano uno di troppo. */-->
-    <h2 class="home-heading" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
+    <!--/* Il titolo dentro la carta dal 02/11, come «Attività recenti» (Luca: «Piani di allenamento portalo dentro la card [...]
+         lascia invariati gli spazi tra le card»): la carta comincia dove cominciava il titolo, a --stacco-sezione dalla carta
+         sopra. Uno solo: l'occhiello «Programma» che c'era dentro fino al 03/10 non torna. */-->
     <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
+    <h2 class="home-section-title" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
     <div th:replace="~{fragments/skip-box :: skipBox}"></div>
     </section>
@@ -295,8 +296,8 @@
          all for an athlete with no workouts yet; the empty-state card above covers that case. Only
          the newest discipline's figures are open - see the fragment for why that is one and not all
          of them. */-->
-    <!--/* Il titolo fuori dalla carta, bianco come «In programma», «Alimentazione» e «Piano di allenamento» (Luca, 03/10:
-         «titolo oggi in carta, allenamento fuori»): «Oggi» tiene il suo occhiello dentro. */-->
+    <!--/* Dal 03/10 al 02/11 il titolo stava fuori dalla carta (Luca: «titolo oggi in carta, allenamento fuori»); ora e'
+         dentro, sotto. */-->
     <!--/* «Attività recenti» (04/10, era «Allenamenti»): dentro ci sono anche le gare finite, e una sezione
          con le sole gare - chi ha corso la mezza e non ha un orologio - si disegna lo stesso. */-->
     <!--/* SEMPRE, DAL 06/10: dentro c'e' «Registra un allenamento», che serve anche a chi non ha ancora niente - ed e'

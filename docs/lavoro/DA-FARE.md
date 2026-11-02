@@ -3616,6 +3616,22 @@ decise io, e si cambiano in un punto: la seconda barra **si chiude con il «+»,
 (resta aperta mentre il microfono ascolta, perché il secondo tocco manda); **nessuna parola sotto le icone**, come la barra
 di oggi (le dicono `aria-label` e `title`).
 
+## 63. La barra in basso in stile Instagram — *provata il 02/11, messa da parte da riprovare*
+
+Luca, 02/11, con una cattura della barra di Instagram: *«Fai barra stile Instagram e mettila alla stessa identica altezza»*,
+*«I bottoni color accento nella barra falli un pelo allargati lateralmente»*; poi, vista: *«Annulla lo stile Instagram (ma
+memorizzalo per provarlo poi) lascia abbassamento e ridimensionamento durante scroll»*.
+
+**Com'era** (ramo `barra-instagram`, un commit sopra la skill `rilascio` del 02/11): una pastiglia scura alta 56 con un filo
+chiaro, senza la campana e senza il filo dall'accento al dettaglio; le icone su posti da 64×40; **la pagina in cui si è su una
+pastiglia da 78 nel colore di dettaglio** (`--accent-2`), con l'icona nel colore del fondo; il «+» una pastiglia come le altre.
+Misure prese dalla cattura di Instagram su iPhone 17: barra alta 56, margini di 21 ai lati, pastiglia accesa 78×41.
+
+**Cosa è rimasto** in `main` (DECISIONI 2026-11-02 (16)): l'altezza dal fondo (21 punti su iPhone 17) e la barra che si
+stringe scorrendo in giù. **Per riprovarla**: rebase del ramo su `main`, poi le prove (la campana non c'è, quindi va tolta
+`TheBellIsWholeUnderEveryIconTest` con la sua misura in `SpacingIsOnTheScaleTest`), i documenti e le catture. **Se non si
+fa:** resta la barra di sempre, con la campana.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3662,6 +3678,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
+| **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
