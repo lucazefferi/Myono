@@ -659,7 +659,14 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
+  > **[v4.362] (2026-11-02)** **«Imposta il tuo piano» in cima alla home**: a chi non ha un piano di allenamento aperto (in
+> «Piani di allenamento»: in corso o in pausa; le schede da sole e le sedute scritte a mano non contano) la home mostra, sotto il
+> saluto e sopra a tutto il resto, una carta grande con il filo nell'accento: «Imposta il tuo piano», «Non hai ancora impostato il
+> piano di allenamento. Impostalo, così Hybrx può aiutarti ad allenarti e a gestire allenamento e carichi.» e «Imposta il piano».
+> Toccata (il bottone o la carta intera) porta a «Piani di allenamento» con «Come vuoi costruirlo?» aperto, e sparisce anche se
+> il piano non viene creato; se il piano continua a non esserci torna sette giorni esatti dopo il tocco (`docs/DECISIONI.md`,
+> 2026-11-02 (31)).
+> **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
 > di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
 > suoi carichi (una macchina salita di cinque sale di cinque; **i manubri sempre di 2 kg**, o di 4 se ha sempre saltato di
 > più); si sale solo dopo **due sedute di fila chiuse** al carico di adesso e non prima del suo ritmo fra un aumento e l'altro

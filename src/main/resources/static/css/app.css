@@ -18050,6 +18050,22 @@ h2.home-section-title {
 .availability .avail-week-mini .avail-day { min-height: 76px; }
 .avail-home .avail-confirm { display: block; text-align: center; }
 
+/* ---------- «Imposta il tuo piano» sulla home (02/11, mock A di Luca) ----------
+
+   Una carta come le altre, con il filo nell'accento da 1,5 (il bordino delle tessere delle azioni) e il bottone pieno a tutta
+   larghezza. L'imbottitura è quella di ogni carta, 24 e 16: il mock diceva 20, che non è sulla scala degli 8
+   (SpacingIsOnTheScaleTest). Il titolo è un h2 di carta (500, la regola dei titoli) a 22.
+   TUTTA LA CARTA PREME IL BOTTONE: un'etichetta vuota per il bottone, stesa su tutta la carta (.card è relative) e sotto al
+   bottone, che resta sopra per battere al suo tocco. Il margine a zero: la regola globale delle etichette gliene darebbe 16
+   sopra, e il velo scenderebbe. Non un ::after del bottone: con il battito (`scale`) il bottone diventa il contenitore del
+   velo, e il velo si stringe sul bottone mentre il dito è ancora giù. */
+/* Con il contenitore davanti: .app-shell > .card riscrive il colore del bordo di ogni carta della colonna, e lo batteva. */
+.app-shell > .card.plan-nudge { border: 1.5px solid var(--accent); }
+.plan-nudge .plan-nudge-title { margin: 0 0 8px; font-size: 22px; }
+.plan-nudge .plan-nudge-text { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.plan-nudge .plan-nudge-go { position: relative; z-index: 1; width: 100%; }
+.plan-nudge .plan-nudge-hit { position: absolute; inset: 0; margin: 0; border-radius: var(--r); cursor: pointer; }
+
 /* ---------- Il controllo del mattino sulla home (29/10, fase C della settimana adattiva; il mock approvato con «Fai B e C») ----------
 
    Una carta nella sezione «Oggi», sotto l'anello, solo quando oggi cambia qualcosa. Il perché a parole, le sedute che

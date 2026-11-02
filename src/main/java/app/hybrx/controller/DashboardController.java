@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import app.hybrx.dto.DailyCheckInForm;
@@ -116,6 +117,9 @@ public class DashboardController {
     /** Le sedute del piano della settimana da sistemare, che la carta conta (31/10, F4). */
     private final app.hybrx.service.AdaptedWeekService adaptedWeeks;
 
+    /** «Imposta il tuo piano», la carta grande in cima per chi non ha un piano (02/11). */
+    private final app.hybrx.service.PlanNudge planNudge;
+
     public DashboardController(
             DashboardService dashboard,
             MemoryService memory,
@@ -142,7 +146,9 @@ public class DashboardController {
             app.hybrx.service.PainFollowUp painFollowUp,
             app.hybrx.service.SchedulePlanService schedulePlans,
             app.hybrx.service.WeekAvailabilityService weekAvailability,
-            app.hybrx.service.AdaptedWeekService adaptedWeeks) {
+            app.hybrx.service.AdaptedWeekService adaptedWeeks,
+            app.hybrx.service.PlanNudge planNudge) {
+        this.planNudge = planNudge;
         this.weekAvailability = weekAvailability;
         this.adaptedWeeks = adaptedWeeks;
         this.schedulePlans = schedulePlans;
@@ -211,6 +217,10 @@ public class DashboardController {
         trace.leaveOn(request);
 
         model.addAttribute("displayName", user.displayName());
+        // «Imposta il tuo piano» (Luca, 02/11): la carta grande sotto il saluto, a chi non ha un piano aperto, finché non la
+        // tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è ancora (PlanNudge). Una query: la riga
+        // dell'account e un EXISTS sui piani. Letto solo dal template.
+        model.addAttribute("planNudge", planNudge.showsFor(user.id(), athlete.now()));
         // La data e l'ora dell'atleta, in cima alla pagina. Chiesta dopo una sera in cui i coach
         // hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
         // corrente". Serve a chi legge - la settimana di allenamento finisce domenica notte, e
@@ -684,6 +694,24 @@ public class DashboardController {
         }
         model.addAttribute("setupBanners", List.copyOf(banners));
     }
+
+    /**
+     * Il tocco sulla carta «Imposta il tuo piano»: la spegne per sette giorni, anche se il piano non viene creato, e porta
+     * alla creazione del piano - «Piani di allenamento» con la scelta «Come vuoi costruirlo?» aperta, cioè il primo passo
+     * dell'editor (Luca, 02/11: <i>«Una volta toccato questo messaggio, rimanda direttamente all'editor del piano di
+     * allenamento e quando l'utente lo tocca sparisce»</i>).
+     *
+     * <p>Un modulo semplice, senza htmx: il rimando lo segue il browser ({@code src/main/resources/templates/CLAUDE.md}).
+     * L'atleta è quello della sessione; il modulo non manda niente oltre al gettone.
+     */
+    @PostMapping("/dashboard/imposta-piano")
+    public String planNudgeTapped() {
+        planNudge.tapped(currentUserProvider.get().id(), athlete.now());
+        return "redirect:" + PLAN_EDITOR;
+    }
+
+    /** Dove porta la carta: «Crea un piano» su {@code /piani}, aperto dal server anche senza script ({@code ?crea}). */
+    static final String PLAN_EDITOR = "/piani?crea=#crea";
 
     /**
      * Il foglio del «+» di un allenamento, da {@code ?dati=id} (13/10): «carica-» e l'id, se l'id e' un id. Che sia

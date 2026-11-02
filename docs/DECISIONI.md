@@ -458,6 +458,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
 - 2026-11-02 (26) — Nella seduta, la stanchezza dei giorni prima abbassa il carico come un dolore
 - 2026-11-02 (28) — Il coach alza il carico come l'atleta l'ha sempre alzato: il suo passo, i suoi tempi, il trend
+- 2026-11-02 (31) — «Imposta il tuo piano»: la carta grande in home per chi non ha un piano, spenta dal tocco per sette giorni
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40793,3 +40794,66 @@ nome, la frase con «2»), `TheRaiseFollowsTheAthletesOwnHistoryTest` (dalla fin
 scheda insegna +2, il trend in calo dal repository trattiene) e `TheRaiseReadsTheExerciseFromEveryPlanIT` su PostgreSQL. Viste
 rosse togliendo ognuna delle parti: la griglia dei manubri, le due sedute, il ritmo, il trend, il pavimento della griglia, la
 lettura da ogni scheda, il confronto senza maiuscole nella query.
+
+## 2026-11-02 (31) — «Imposta il tuo piano»: la carta grande in home per chi non ha un piano, spenta dal tocco per sette giorni
+
+Luca, 02/11: *«Voglio che metti un avviso grosso in home page a tutti i nuovi iscritti o comunque a chiunque sia iscritto
+all'applicazione e non abbia messo un piano di allenamento [...] Una volta toccato questo messaggio, rimanda direttamente
+all'editor del piano di allenamento e quando l'utente lo tocca sparisce, anche se l'utente non crea un piano di allenamento. Se
+l'utente continua a non aver creato il piano di allenamento, dopo 7 giorni esatti da quando lui l'ha toccato, glielo fai
+riapparire.»* Ha scelto il mock A: una carta scura con il filo nell'accento, sotto il saluto e sopra a tutto il resto, il titolo
+«Imposta il tuo piano», la frase, e «Imposta il piano» pieno a tutta larghezza.
+
+**Cosa vuol dire «ha un piano».** Un piano **aperto** fra i «Piani di allenamento» (`macro_cycles`), la stessa regola della
+pagina `/piani` (`PlanBookService.isOpen`): in pausa (un piano di schede), o in corso e - verso una gara del generatore (resta
+aperto anche dopo la gara, finché lo chiude il blocco dopo), senza fine, o con la fine da oggi in poi. Un piano finito,
+abbandonato o fuso in un altro non conta. **Non contano** le schede di palestra da sole, le sedute scritte a mano e le schede
+messe in calendario senza un piano dalla creazione guidata di prima del 31/10: sono cose che l'atleta ha, ma nessuna è «il piano
+di allenamento» che la home chiede di impostare, e la sezione «Piano di allenamento» della home le mostra lo stesso.
+`ThePlanNudgeIT` confronta la query con `isOpen` su nove forme di piano.
+
+**Dove porta.** A `/piani?crea=#crea`: «Piani di allenamento» con il foglio «Come vuoi costruirlo?» già aperto (le mie schede, o
+il piano di Hybrx), che è il primo passo dell'editor di un piano. **Non a `/programma`**: quella pagina è «Gare ed eventi» (il
+menu la chiama così) e un piano non lo crea; ci arriva da lì solo il blocco verso una gara.
+
+**Lo stato sul server.** Una colonna nuova, `users.plan_nudge_tapped_at` (V192, `TIMESTAMPTZ` nullabile, senza default): null
+vuol dire mai toccata. Una colonna della riga dell'account e non una tabella, come `onboarding_done_at` (V40) e
+`alike_days_apart` (V188): un valore per atleta, che va via con l'account; il reset dei dati la lascia, come le altre
+preferenze della riga. Non la mappa `UserAccount`: la scrive un gesto solo, con un `UPDATE` suo (`PlanNudgeRepository`), e
+nessun salvataggio dell'account la può riscrivere. L'esportazione la porta da sola (`to_jsonb` della riga di `users`).
+
+**La regola** (`PlanNudge.shows`): la carta si vede se non c'è un piano aperto e (mai toccata, oppure adesso ≥ tocco + 7
+giorni). **Sette giorni esatti** sono 168 ore dall'istante del tocco (`Duration.ofDays(7)`, `PlanNudge.COMES_BACK_AFTER`), al
+minuto come `AthleteNow`, non sette giorni di calendario: nella notte del cambio d'ora la carta torna un'ora prima o dopo
+dell'ora del tocco, e va bene. Il momento è quello della richiesta (`CurrentAthlete.now()`), letto una volta. Un tocco nuovo
+riscrive l'istante.
+
+**Il tocco** è un modulo POST (`POST /dashboard/imposta-piano`, `DashboardController.planNudgeTapped`) con il gettone CSRF di
+`th:action` e nient'altro: l'atleta è quello della sessione. Niente htmx, quindi il `redirect:` lo segue il browser (le regole
+di `src/main/resources/templates/CLAUDE.md` valgono per le richieste htmx). **Tutta la carta preme il bottone**: un `<label for>` vuoto, steso su
+tutta la carta sotto al bottone, che un tocco sull'etichetta preme (`aria-hidden`: per chi legge con la voce resta il bottone).
+Prima era il `::after` del bottone, e col dito vero in Chromium non funzionava: al tocco il bottone batte con `scale`, un
+elemento scalato diventa il contenitore dei suoi figli assoluti, e il velo si stringeva sul bottone mentre il dito era ancora
+giù - il dito alzato sul titolo premeva il titolo. Toccando la carta fuori dal bottone il bottone non batte: la carta sta
+ferma, come ogni tessera che contiene un comando.
+
+**Quanto costa.** Una query a ogni apertura della home: la riga dell'account con un `EXISTS` sui piani dell'atleta, sull'indice
+di `macro_cycles` per atleta (`PlanNudgeRepository.of`). `TheHomeCountsItsQueriesIT` sale da 58 a 59, misurato tutte e due le
+volte un lunedì.
+
+**Uno scostamento dal mock, detto**: l'imbottitura è quella di ogni carta (24 sopra e sotto, 16 ai lati) e non 20, perché 20 non
+è sulla scala degli 8 di Luca del 29/10 (`SpacingIsOnTheScaleTest`). Il filo da 1,5 nell'accento, il titolo a 22 (un h2 di carta,
+peso 500 come ogni titolo) e la frase a 16 sono quelli del mock.
+
+**Non fatto, di proposito.** La carta non si chiude con una X (il tocco è il solo modo, ed è quello che chiede Luca); non conta
+le schede o le sedute scritte a mano come un piano (sopra); non si vede sulle altre pagine né nella pila degli avvisi piccoli
+(`setupBanners`), che ha un'altra misura e un altro disegno.
+
+Provato: `PlanNudgeTest` (mai toccata → si vede; 6 giorni e 23 ore → no; 7 giorni esatti → sì; con un piano → mai), rossa con
+`isAfter` al posto di «non prima» e senza il controllo del piano; `ThePlanNudgeIT` su PostgreSQL (la query contro `isOpen` su
+nove forme, e il tocco e il piano di un altro atleta che non contano per me), rossa senza la gara del generatore nella query e
+con l'atleta tolto dall'`EXISTS`; `ThePlanNudgeIsOnTheHomeTest` (la carta sotto il saluto e sopra a «Oggi», modulo POST, testo;
+niente carta quando il servizio dice no; il tocco scrive l'atleta della sessione e porta a `/piani?crea=#crea`), rossa con la
+condizione sempre vera, sempre falsa, il rimando a `/programma` e senza la scrittura; `ThePlanNudgeCardIT` sulla catena vera
+(gettone CSRF nel modulo, senza gettone non si scrive, con il gettone sì, sparisce, torna a sette giorni, un piano la toglie),
+rossa con la carta spenta. Nel browser a 402 punti, sulla home vera.

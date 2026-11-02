@@ -61,6 +61,29 @@
         <h1 class="page-title" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
     </header>
 
+    <!--/*
+      «Imposta il tuo piano» (Luca, 02/11, mock A): «un avviso grosso in home page a tutti i nuovi iscritti o comunque a
+      chiunque [...] non abbia messo un piano di allenamento». Sotto il saluto e sopra a tutto il resto, una carta come le
+      altre con il filo nell'accento. Toccata - il bottone, o la carta intera - porta a «Crea un piano» e sparisce, anche se
+      il piano non viene creato; torna sette giorni esatti dopo il tocco se il piano non c'è ancora (PlanNudge,
+      DashboardController.planNudgeTapped).
+
+      LA CARTA INTERA è un'etichetta vuota stesa sotto al bottone, che il bottone lo preme lei (un tocco su un <label for>
+      attiva il bottone che nomina). Non il ::after del bottone: al tocco il bottone batte con `scale`, e un elemento
+      scalato diventa il contenitore dei suoi figli assoluti - il velo si stringeva sul bottone sotto al dito, e il dito
+      alzato sul titolo non premeva niente (visto in Chromium col dito vero, 02/11).
+
+      Un modulo e non un collegamento: il tocco si scrive sul server, e un GET che scrive non si fa. Il gettone CSRF lo
+      mette th:action; l'atleta è quello della sessione, il modulo non manda altro.
+    */-->
+    <form class="card plan-nudge" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
+          method="post" aria-labelledby="imposta-piano-titolo">
+        <h2 class="plan-nudge-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
+        <p class="plan-nudge-text" th:text="#{home.planNudge.text}">You have not set up your training plan yet.</p>
+        <label class="plan-nudge-hit" for="imposta-piano-go" aria-hidden="true"></label>
+        <button type="submit" class="btn btn-primary plan-nudge-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
+    </form>
+
     <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
