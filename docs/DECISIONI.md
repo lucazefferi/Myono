@@ -433,6 +433,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
 - 2026-11-02 (2) — Un lento accorciato dura meno, e l'annulla gli rimette i minuti; il segno «spostata» era già a posto
 - 2026-11-02 (3) — La corsa facile della vigilia di una gara resta e diventa una sgambata (valori da far rivedere a Davide)
+- 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39969,3 +39970,25 @@ chat, «Sistema la settimana»).
 Provato: `WeekRearrangerTest.theEveKeepsAShakeout` (8 km → 4; 6 km in 36 minuti → 3; 3 km resta; chiesta lì resta; la vigilia di
 una gara di nuoto non tocca la corsa; rossa senza la sgambata), `notTheEveOfARace` (le ripetute lasciano il sabato, una corsa
 non arriva sulla vigilia).
+
+## 2026-11-02 (4) — Una seduta chiave saltata apre «Il piano non torna»: rifarla in un giorno libero, o la settimana più leggera (M1b)
+
+**Prima** (M1, 2026-10-30 (10)) una corsa del piano saltata si riprendeva come km sui lenti della settimana, anche quando era il
+lungo o le ripetute: *«un lungo saltato si riprende solo come km sparsi sui lenti»* (DA-FARE §49). Era da decidere se riaprire
+la seduta in un altro giorno o accettare la settimana più leggera; Luca, 02/11: *«Tutte e due»*, nel riquadro, e sceglie
+l'atleta.
+
+**Ora** in `AdaptedWeekService.reconcile` una seduta chiave saltata in settimana (`PlanReconciliation.isKey`: il lungo, le
+ripetute), non ancora ripresa, apre «Il piano non torna» quando la settimana non ne ha già una: «Le ripetute di martedì sono
+saltate, e sono una seduta chiave della settimana: senza, arrivi a 12 km, e il piano ne chiede 20», con **«Rifarle giovedì»**
+(il giorno libero più vicino, con le regole di «Il piano non torna»: niente riposi, niente seduta dura accanto, niente gare),
+**«Accettare la settimana più leggera»**, e «Ripianificare il resto del blocco» dove si può. Accorciarla in un altro giorno no:
+sarebbe un'altra seduta. I suoi km non vanno più sui lenti. «Rifarle» la riapre nel giorno scelto (`REOPEN` con il giorno, e
+l'annulla la rimette al suo giorno, saltata); «Accettare» la segna ripresa (`RECOVERED`), e non si chiede più. Vale dove la
+riconciliazione c'è: «Riorganizza», sotto gli orari, «Sistema la settimana», la chat.
+
+**Non fatto**: la carta del mattino che propone la ripresa (l'altra metà di M1b): il mattino guarda solo le sedute di oggi, e
+dirlo lì vuol dire una riga in più sulla home, che è il lavoro della carta UI (DA-FARE §49, «UI»). Resta in lista.
+
+Provato: `ThePlanFitsTheHoursTest.aSkippedKeySessionAsks` e `aSkippedKeySessionCanBeLetGo` (rosse prima del codice),
+`TheWeekIsRearrangedAsAWholeTest.theRecoveredMarkHasItsInverse` (l'inverso della riapertura).

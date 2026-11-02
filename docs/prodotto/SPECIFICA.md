@@ -2038,7 +2038,8 @@ informativo senza vendor lock-in.
 > coach manda all'anteprima di «Riorganizza», dove si sceglie la soluzione; non porta più le ripetute alla settimana dopo.
 > **«Conferma e riformula la settimana» senza un piano** conferma e torna all'agenda della settimana, senza aprire la chat
 > ([v4.300] diceva il contrario). `docs/DECISIONI.md`, 2026-10-30 (9).
-> **[v4.312] (2026-10-30)** **Una corsa del piano saltata si riprende**: i suoi km vanno sugli altri lenti del piano della
+> **[v4.312] (2026-10-30)** **Una corsa del piano saltata si riprende** *(dal [v4.334] non il lungo né le ripetute: aprono «Il piano
+> non torna»)*: i suoi km vanno sugli altri lenti del piano della
 > settimana (al più un quinto in più ciascuno, nei minuti del giorno, mai prima di un giorno duro né nello scarico), e
 > l'anteprima lo dice come per i km che toglie la riorganizzazione. Una volta sola: dopo «Applica» quei km non si ricontano.
 > `docs/DECISIONI.md`, 2026-10-30 (10).
@@ -2090,6 +2091,10 @@ informativo senza vendor lock-in.
 > camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
+> **[v4.334] (2026-11-02)** **Una seduta chiave saltata apre «Il piano non torna»**: il lungo o le ripetute saltate in settimana
+> non si riprendono più come km sui lenti; il riquadro dice quale seduta è saltata e propone di rifarla nel giorno libero più
+> vicino o di accettare la settimana più leggera (e ripianificare, dove si può). Sceglie l'atleta (`docs/DECISIONI.md`,
+> 2026-11-02 (4)).
 > **[v4.333] (2026-11-02)** **La corsa facile della vigilia di una gara di corsa resta, come sgambata**: al più 4 km e al più
 > 20 minuti al suo passo, mai sotto 2 km; l'anteprima dice «Domani c'è la gara: una sgambata». Le sedute dure si spostano o
 > saltano come prima (valori da far rivedere a Davide; `docs/DECISIONI.md`, 2026-11-02 (3)). **E un lento accorciato dura

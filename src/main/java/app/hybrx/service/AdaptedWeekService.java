@@ -327,6 +327,16 @@ public class AdaptedWeekService {
                 }
             }
         }
+        // Una seduta chiave saltata (M1b, 02/11, DA-FARE §49): non km sparsi sui lenti, ma «Il piano non torna», con rifarla in un
+        // giorno libero o la settimana più leggera - sceglie l'atleta (Luca: «Tutte e due»).
+        if (key == null) {
+            WeekRearranger.Session skippedKey = week.skipped().stream().filter(PlanReconciliation::isKey).findFirst().orElse(null);
+            if (skippedKey != null) {
+                key = skippedKey;
+                recovered.remove(skippedKey);
+                lost = lost.subtract(skippedKey.km());
+            }
+        }
         java.util.Set<UUID> touched = changes.stream().map(c -> c.session().id()).collect(Collectors.toSet());
         java.util.Set<UUID> movable = after.values().stream()
                 .filter(s -> s.open() && week.ofAPlan(s.id()) && !touched.contains(s.id())
@@ -340,6 +350,10 @@ public class AdaptedWeekService {
         List<PlanReconciliation.Solution> solutions = key == null ? List.of()
                 : PlanReconciliation.solutions(key, List.copyOf(after.values()), week.minutes(), week.firstDay(), sunday,
                         false, calendar.canReplan(userId, week.planOf(key.id()), monday), week.races());
+        if (key != null && !key.open()) {
+            // Una seduta già saltata si rifà intera o si lascia: accorciata in un altro giorno sarebbe un'altra seduta.
+            solutions = solutions.stream().filter(s -> s.kind() != PlanReconciliation.Kind.SHORTEN).toList();
+        }
         return new Reconciled(changes, extensions, key, solutions, asks, without, List.copyOf(recovered));
     }
 

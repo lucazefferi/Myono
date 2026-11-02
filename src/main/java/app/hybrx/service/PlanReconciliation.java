@@ -268,7 +268,16 @@ final class PlanReconciliation {
     static app.hybrx.dto.PlanConflict conflict(Session key, BigDecimal asks, BigDecimal without, List<Solution> solutions,
             org.springframework.context.MessageSource messages, java.util.Locale locale) {
         String kind = key.kind().name();
-        String why = asks.signum() > 0 && key.km() != null
+        // Una seduta già saltata (M1b, 02/11) lo dice con il suo giorno, e si rifà invece di spostarsi.
+        String skipped = key.open() ? "" : "skipped.";
+        Object[] dayOf = {dayName(key.day(), locale)};
+        String why = !key.open()
+                ? (asks.signum() > 0 && key.km() != null
+                        ? messages.getMessage("conflict.why.skipped.km." + kind, new Object[] {dayOf[0],
+                                app.hybrx.dto.PlannedSessionView.kilometres(without, locale),
+                                app.hybrx.dto.PlannedSessionView.kilometres(asks, locale)}, locale)
+                        : messages.getMessage("conflict.why.skipped." + kind, dayOf, locale))
+                : asks.signum() > 0 && key.km() != null
                 ? messages.getMessage("conflict.why.km." + kind, new Object[] {
                         app.hybrx.dto.PlannedSessionView.kilometres(without, locale),
                         app.hybrx.dto.PlannedSessionView.kilometres(asks, locale)}, locale)
@@ -279,8 +288,8 @@ final class PlanReconciliation {
                     : messages.getMessage("conflict.room", new Object[] {app.hybrx.dto.DayAvailability.longLabel(solution.room())},
                             locale);
             String text = switch (solution.kind()) {
-                case MOVE -> messages.getMessage("conflict.move." + kind, new Object[] {dayName(solution.day(), locale),
-                        room}, locale);
+                case MOVE -> messages.getMessage("conflict." + (skipped.isEmpty() ? "move." : "redo.") + kind,
+                        new Object[] {dayName(solution.day(), locale), room}, locale);
                 case SHORTEN -> messages.getMessage("conflict.shorten." + kind, new Object[] {
                         new app.hybrx.dto.AdaptedWeek.Item(key.sport(), solution.km(), solution.minutes(), null, false,
                                 false).label(locale),
@@ -312,6 +321,12 @@ final class PlanReconciliation {
      */
     static List<WeekRearrangementService.Step> stepsOf(Session key, Solution solution) {
         String day = key.day().toString();
+        if (!key.open()) {
+            // Già saltata (M1b, 02/11): rifarla la riapre nel giorno nuovo; lasciarla la segna ripresa, e non si chiede più.
+            return List.of(solution.kind() == Kind.MOVE
+                    ? new WeekRearrangementService.Step("REOPEN", key.id(), day, key.km(), solution.day().toString(), null)
+                    : new WeekRearrangementService.Step("RECOVERED", key.id(), day, null, null, null));
+        }
         return switch (solution.kind()) {
             case MOVE -> List.of(new WeekRearrangementService.Step("MOVE", key.id(), day, key.km(),
                     solution.day().toString(), null));

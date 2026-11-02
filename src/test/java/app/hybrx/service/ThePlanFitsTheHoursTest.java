@@ -292,6 +292,41 @@ class ThePlanFitsTheHoursTest {
         assertThat(week().changes()).extracting(AdaptedWeek.Change::op).containsExactly(AdaptedWeek.Op.DROP);
     }
 
+    /**
+     * M1b (DA-FARE §49, 02/11): una seduta chiave saltata si riprendeva solo come km sparsi sui lenti. Luca: le due soluzioni
+     * nel riquadro, e sceglie l'atleta - rifarla in un giorno libero della settimana, o accettare la settimana più leggera.
+     */
+    @Test
+    @DisplayName("le ripetute saltate: «Il piano non torna», rifarle in un giorno libero o accettare la settimana più leggera")
+    void aSkippedKeySessionAsks() {
+        quality.skip(app.hybrx.model.SkipReason.CHOSE_NOT_TO);
+        AdaptedWeek week = week();
+
+        assertThat(week.conflict()).isNotNull();
+        assertThat(week.conflict().why()).startsWith("Le ripetute di martedì sono saltate");
+        assertThat(week.conflict().options()).extracting(app.hybrx.dto.PlanConflict.Option::code)
+                .as("rifarle, o la settimana più leggera; accorciarle no").contains("move", "accept")
+                .doesNotContain("shorten");
+        assertThat(week.conflict().options().get(0).text()).startsWith("Rifarle ");
+        assertThat(week.changes()).as("i loro km non vanno sui lenti").noneMatch(c -> c.op() == AdaptedWeek.Op.EXTEND);
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "move", Locale.ITALIAN)).isNull();
+        assertThat(quality.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.PLANNED);
+        assertThat(quality.getPlannedOn()).isNotEqualTo(MON.plusDays(1));
+    }
+
+    @Test
+    @DisplayName("le ripetute saltate, «Accettare la settimana più leggera»: restano saltate, e non si chiede più")
+    void aSkippedKeySessionCanBeLetGo() {
+        quality.skip(app.hybrx.model.SkipReason.CHOSE_NOT_TO);
+        AdaptedWeek week = week();
+
+        assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "accept", Locale.ITALIAN)).isNull();
+        assertThat(quality.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.SKIPPED);
+        assertThat(quality.isVolumeRecovered()).isTrue();
+        assertThat(week().conflict()).as("non si chiede una seconda volta").isNull();
+    }
+
     @Test
     @DisplayName("il lungo che non sta in nessun giorno: «Il piano non torna», con i km e le soluzioni che tengono le regole")
     void theLongRunThatDoesNotFit() {

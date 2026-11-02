@@ -3317,10 +3317,10 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   «Conferma e riformula» senza un piano non manda più un messaggio al modello.
 - ~~**M1 - La seduta saltata si recupera.**~~ *Fatta il 30/10* (`docs/DECISIONI.md` 2026-10-30 (10), V187): i km delle corse
   di un piano saltate si riprendono sui lenti, una volta sola, nell'anteprima di «Riorganizza», sotto gli orari e in chat.
-- **M1b - Il resto di M1, in lista.** La carta del mattino che propone la ripresa (oggi guarda solo le sedute di oggi); e la
-  seduta chiave saltata che apre «Il piano non torna», con le soluzioni per una seduta già passata (da decidere: riaprirla in
-  un altro giorno, o accettare la settimana più leggera). *Se non si fa:* chi non apre «Riorganizza» o gli orari non vede la
-  ripresa, e un lungo saltato si riprende solo come km sparsi sui lenti.
+- **M1b - Il resto di M1.** ~~La seduta chiave saltata che apre «Il piano non torna»~~ *fatta il 02/11* (`docs/DECISIONI.md`
+  2026-11-02 (4)): rifarla in un giorno libero, o accettare la settimana più leggera. **Resta** la carta del mattino che propone
+  la ripresa (oggi guarda solo le sedute di oggi), da fare con la carta UI qui sotto. *Se non si fa:* chi non apre
+  «Riorganizza» o gli orari non vede la ripresa.
 
 **Fatte il 30/10, sul ramo `organizza`: F3 e le regole di Davide** (`docs/DECISIONI.md` 2026-10-30 (13), V188).
 

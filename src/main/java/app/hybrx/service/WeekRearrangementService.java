@@ -750,8 +750,20 @@ public class WeekRearrangementService {
                         row.resizeMinutes(step.min());
                     }
                 }
-                case "DROP" -> row.skip(SkipReason.CHOSE_NOT_TO);
-                case "REOPEN" -> row.reopen();
+                case "DROP" -> {
+                    // L'inverso di una seduta chiave rifatta in un altro giorno (M1b, 02/11) la rimette al suo giorno, saltata.
+                    if (step.toDay() != null) {
+                        row.moveTo(LocalDate.parse(step.toDay()));
+                    }
+                    row.skip(SkipReason.CHOSE_NOT_TO);
+                }
+                case "REOPEN" -> {
+                    row.reopen();
+                    // Una seduta chiave saltata, rifatta in un giorno libero («Il piano non torna», M1b, 02/11).
+                    if (step.toDay() != null) {
+                        row.moveTo(LocalDate.parse(step.toDay()));
+                    }
+                }
                 case "RECOVERED" -> row.markVolumeRecovered(true);
                 case "UNRECOVER" -> row.markVolumeRecovered(false);
                 default -> throw new IllegalStateException("validated above");
@@ -835,8 +847,18 @@ public class WeekRearrangementService {
                     return "invalid_stored_proposal";
                 }
             }
-            case "DROP", "REOPEN" -> {
-                // Niente da controllare oltre al giorno e allo stato.
+            case "REOPEN" -> {
+                // Rifatta in un altro giorno (M1b, 02/11): da oggi all'ultimo giorno di chi chiama, come uno spostamento.
+                LocalDate to = step.toDay() == null ? null : parse(step.toDay());
+                if (step.toDay() != null && (to == null || to.isBefore(today) || to.isAfter(lastDay))) {
+                    return "day_not_this_week_or_next";
+                }
+            }
+            case "DROP" -> {
+                // L'inverso di una riapertura in un altro giorno torna al giorno di prima, che può essere passato.
+                if (step.toDay() != null && parse(step.toDay()) == null) {
+                    return "invalid_stored_proposal";
+                }
             }
             default -> {
                 return "invalid_stored_proposal";
@@ -899,10 +921,10 @@ public class WeekRearrangementService {
                         step.expectedDay(), step.min(), step.expectedMin()));
                 case "EXTEND" -> back.add(new Step("EXTEND", step.sessionId(), step.expectedDay(), step.km(), null,
                         step.expectedKm(), step.min(), step.expectedMin(), null));
-                case "DROP" -> back.add(new Step("REOPEN", step.sessionId(), step.expectedDay(),
-                        null, null, null));
-                case "REOPEN" -> back.add(new Step("DROP", step.sessionId(), step.expectedDay(),
-                        null, null, null));
+                case "DROP" -> back.add(new Step("REOPEN", step.sessionId(), step.toDay() != null ? step.toDay()
+                        : step.expectedDay(), null, step.toDay() != null ? step.expectedDay() : null, null));
+                case "REOPEN" -> back.add(new Step("DROP", step.sessionId(), step.toDay() != null ? step.toDay()
+                        : step.expectedDay(), null, step.toDay() != null ? step.expectedDay() : null, null));
                 case "RECOVERED" -> back.add(new Step("UNRECOVER", step.sessionId(), step.expectedDay(),
                         null, null, null));
                 case "UNRECOVER" -> back.add(new Step("RECOVERED", step.sessionId(), step.expectedDay(),

@@ -211,6 +211,14 @@ class TheWeekIsRearrangedAsAWholeTest {
             assertThat(step.sessionId()).isEqualTo(skipped);
         });
         assertThat(WeekRearrangementService.inverseOf(back, Map.of(), Map.of()).get(0).op()).isEqualTo("RECOVERED");
+
+        // Una seduta chiave saltata lunedì e rifatta giovedì (M1b, 02/11): l'annulla la rimette a lunedì, saltata.
+        var redone = List.of(new WeekRearrangementService.Step("REOPEN", skipped, MON.toString(), null, THU.toString(), null));
+        assertThat(WeekRearrangementService.inverseOf(redone, Map.of(), Map.of())).singleElement().satisfies(step -> {
+            assertThat(step.op()).isEqualTo("DROP");
+            assertThat(step.expectedDay()).isEqualTo(THU.toString());
+            assertThat(step.toDay()).isEqualTo(MON.toString());
+        });
     }
 
     @Test
