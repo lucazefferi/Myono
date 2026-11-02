@@ -3647,6 +3647,80 @@ tic dei tocchi, la vibrazione alla fine del recupero, e il tic della tessera sce
 **Se non si fa:** con l'app di prima tutto funziona, ma su iPhone i tocchi non vibrano, e su Android vibra solo la WebView, che
 su molti telefoni non si sente.
 
+## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0 e 1 fatti, il resto aspetta i mock*
+
+Luca, 02/11: *«bisogna fare in modo che la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le
+identifica i distretti muscolari colpiti e che tipo di schede sono, e le integra a loro volta dentro il piano. Cioè, se l'utente
+crea un piano di allenamento per la palestra e ha già le sue schede di palestra, deve chiedergli se vuole creare delle nuove schede
+o se vuole usare le schede che ha già presenti salvate.»* E: *«Le sedute scritte a mano devono contare come piano, e se l'utente
+crea un piano di allenamento deve integrare quelle sedute se sono della stessa disciplina del piano.»*
+
+**Le quattro risposte di Luca** (02/11, alle domande del progetto):
+
+1. **Una strada sola**: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie schede» (i piani `SCHEDULES`, V150).
+2. **Le schede «Nuove», o quelle che mancano, le scrive Hybrx come schede vere** dal primo rilascio: una chiamata al modello,
+   nella corsia della scheda di palestra (`GymPlanFromCatalog`, sotto `AiBudgetGuard`).
+3. **Più schede che sedute di palestra**: le schede **ruotano**, settimana A e settimana B.
+4. **Le sedute scritte a mano della stessa disciplina contano da sole**: quella settimana il piano ne mette di meno, le lascia
+   sul loro giorno, e non le adotta né le cancella mai.
+
+**Le regole di allenamento**, Luca il 02/11, testuali: *«Le soglie per dire forza, ipertrofia o condizionamento si basano
+principalmente sul numero di rep e sui carichi utilizzati. Carichi vicini o massimali, cioè vicini al massimale dell'utente o i
+carichi massimi che l'utente ha nella scheda, sono forza con basse rep. Ipertrofia invece è una via di mezzo, diciamo che forza
+viaggia fino a massimo 8 rep, ipertrofia da 8 a 12 rep e condizionamento sopra le 12 rep oppure esercizio a corpo libero. Per
+quanto riguarda i rest, forza deve avere dei rest che vanno in base al numero delle rep. Diciamo che per 8 rep deve avere 150
+secondi di rest, sotto le 8 rep 180 secondi di rest. Per ipertrofia dei rest che vanno dai 90 secondi ai 150 secondi,
+condizionamento dai 60 ai 90 secondi. La scheda che prende il giorno pesante deve analizzarlo al coach e capirlo in base a quello
+che è lo scibile umano. Di norma una scheda che presenta due o più esercizi su un singolo distretto muscolare si può considerare
+una scheda pesante. Lo scarico con le tue schede si può fare in modo che la tua scheda con lo scarico si porta i carichi al 70%.
+Due sedute medie sullo stesso distretto possono stare in giorni vicini? Sì, ma solo se in fase di creazione di piano di
+allenamento l'utente ha scelto che due discipline uguali possono stare in due giorni consecutivi [...] se ha accettato sì, se non
+ha accettato no.»* Poi: *«L'otto sta nella forza.»* E, per le schede: *«I rest nelle schede devono sempre andare a intervalli di
+30 secondi, da un minimo di 60 a un massimo di 320 secondi»* (il massimo è da chiarire con lui: 320 non è un multiplo di 30).
+
+### Come si fa: i passi
+
+| | Passo | Cosa serve | Stato |
+|---|---|---|---|
+| **0** | La frase falsa e la query delle sedute a mano | il javadoc di `PlanCalendar` diceva «Le sedute scritte a mano non contano» mentre dal 30/10 occupano il loro giorno; `PlannedSessionRepository.handWrittenBetween` (da fare, di nessun piano, nella finestra, nelle discipline date), con `TheHandWrittenSessionsAreCountedIT` | **fatto (02/11)** |
+| **1** | Che scheda è | `SessionLoads.ofCards`: per ogni scheda il carico, la forma (total body, parte alta, gambe, spinta, trazione), lo scopo (forza, massa, tenuta) e se è pesante, con una query per tutte; l'etichetta «GAMBE · FORZA · 6 ESERCIZI» con le chiavi che ci sono già (`plan.fixed.name.*`, `gym.focus.short.*`, `plan.exerciseCount`). Nessuno la chiama ancora: la legge il passo 3 | **fatto (02/11)** |
+| **2** | Le sedute a mano contano e restano | `PlanCalendar.write` legge `handWrittenBetween` per le discipline del piano (la palestra è `STRENGTH` e `TRAINING`), e `PlanWriter.Spec` / `MixedWeeks` ricevono per ogni settimana le sedute già fissate: ne scrivono di meno, il giorno resta loro, `macro_cycle_id` resta vuoto. La pagina del piano dice «2 sedute tue contano nel piano». Righe in `APlanWritesEveryWeekTest` e `AMixedPlanFitsTogetherTest` | da fare |
+| **3** | «Uso le mie» | la domanda nel modulo del piano quando il piano ha la palestra e l'atleta ha schede di palestra (le etichette del passo 1); una migrazione `macro_cycle_cards` (piano, scheda, posizione); il carico vero in `PlanWriter.Session` e in `MixedWeeks` al posto di «palestra di cui non si sa niente»; le righe scritte con `plan_id`. La scheda pesante (`Card.heavy`) prende il posto di `GYM_HEAVY` | da fare |
+| **4** | Hybrx scrive le schede che mancano | con «Nuove», o con meno schede che sedute: la forma che manca (ha GAMBE → scrive PARTE ALTA) dallo scheletro (`GymSkeleton`), il modello sceglie fra i candidati come oggi, e le schede nuove si attaccano al piano | da fare |
+| **5** | Hyrox, CrossFit e i blocchi verso una gara | i giorni di forza di `ProgrammeWriter` prendono le schede come il passo 3 | da fare |
+| **F** | Una strada sola | «Lo compongo con le mie schede» sparisce dentro «Me lo scrive Hybrx»; i piani `SCHEDULES` che ci sono si leggono come prima (`ScheduleWeeks`, `GymBuilder.putOnTheCalendar`), e uno nuovo non nasce più | da fare, dopo il 3 |
+| **R** | La rotazione A/B | più schede che sedute: la settimana A ne usa una parte e la B il resto, nell'ordine scelto; la nota del giorno dice quale | da fare, con il 3 |
+
+**Da mostrare prima** (i mock, 30/09: *«prima voglio i mockup»*): la domanda nel modulo («Hai già 4 schede di palestra: uso
+quelle, ne scrivo di nuove, o le tue più quelle che mancano?»); l'elenco delle schede con l'etichetta e la spunta; la pagina del
+piano con le sedute a mano contate; una settimana A e una B.
+
+**Deciso da Luca, da fare nei passi 3-4:**
+
+- **Lo scopo e il pesante** sono nel passo 1 (`SessionLoads`, le costanti con le sue parole). **Il carico vicino al massimale non
+  si legge a parte**: con più di otto ripetizioni non ci si arriva (un 8RM è circa l'80% del massimale), e con otto o meno è già
+  forza dalle ripetizioni. Il recupero decide solo quando le serie non dicono ripetizioni.
+- **Lo scarico con le schede dell'atleta**: la settimana di scarico porta i carichi al 70%.
+- **Due sedute medie sullo stesso distretto in giorni vicini** solo se l'atleta ha detto sì a «Due attività uguali di fila».
+  Oggi quella scelta è in «Organizza» (`users.alike_days_apart`, V188; `UserService...neverAlikeBackToBack`, le scelte «Si può» e
+  «Mai»), non nel modulo del piano, e **vuota vale «si può»** (Davide, 30/10: *«una settimana può reggerne 7»*). Luca dice «se non
+  ha accettato no»: da chiedergli se il vuoto diventa «no» e se il modulo del piano deve chiederlo.
+- **I recuperi delle schede che scrive Hybrx** sulla griglia di 30 secondi, da 60 al massimo che Luca conferma, e quelli per
+  scopo delle sue parole (forza 150 a 8 ripetizioni e 180 sotto, massa 90-150, tenuta 60-90). Oggi `GymSkeleton.dosage` ne scrive
+  fuori griglia (75, 105, 45) e la forza da 5 con 150: si corregge lì, con l'editor delle schede che propone la stessa griglia.
+
+**Domande ancora aperte:**
+
+- **Per Davide**: le soglie della forma, che sono di Claude (un lato sotto un quarto delle serie è un complemento; spinta o
+  trazione da sette decimi del busto); il core, il polso e il gomito tolti dal pesante (due esercizi di addominali ci sono in quasi
+  ogni scheda); `STRENGTH` e `TRAINING` come la stessa disciplina per il piano di palestra.
+- **Per Luca**: quando due schede sono pesanti, quale prende il giorno pesante (la proposta: quella con più distretti doppi, poi
+  con più serie); il massimo dei recuperi.
+
+**Se non si fa:** chi ha già le sue schede e crea un piano di palestra si vede scrivere sedute «Palestra pesante» senza scheda,
+accanto alle sue schede che restano fuori dal piano; le sue sedute scritte a mano occupano il giorno ma il piano ne aggiunge
+altrettante, e la settimana ha una palestra in più di quelle che ha chiesto.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3694,6 +3768,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
 | **§64** | Il workflow `mobile` per l'app nuova | lanciarlo a mano da `main` con «testflight»: le vibrazioni native su iPhone e Android | Luca: lanciarlo | da fare (02/11) |
+| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | passi 0 (la query delle sedute a mano) e 1 (che scheda è) fatti; poi le sedute a mano contate, «Uso le mie», le schede che mancano scritte da Hybrx, Hyrox e gare, una strada sola, la rotazione A/B | Luca: i mock, il giorno pesante fra due schede, il massimo dei recuperi, il «no» di default; Davide: le soglie della forma | passi 0-1 fatti (02/11), il resto dopo i mock |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |

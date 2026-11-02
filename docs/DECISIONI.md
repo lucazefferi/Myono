@@ -463,6 +463,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (31) — «Imposta il tuo piano»: la carta grande in home per chi non ha un piano, spenta dal tocco per sette giorni
 - 2026-11-02 (33) — Il microfono toccato trascrive da ogni pagina, ritoccato smette, dimenticato si spegne dopo cinque secondi
 - 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
+- 2026-11-02 (36) — Il piano userà le schede dell'atleta: che scheda è, e le sedute scritte a mano trovate con una query
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41226,3 +41227,50 @@ rossa con il layout di prima. Spostate e non tolte: `ThePlanNudgeIsOnTheHomeTest
 16 l'una dall'altra, larghe come la carta del piano (370, il bottone 336) e con lo stesso bordo; sul calendario la sola carta
 del profilo. Un dito vero (CDP) sul titolo di «Completa il profilo», fuori dal bottone, segue il collegamento del foglio «Corpo»; `?obiettivi` arriva
 con «Cosa alleni?» aperta; con una seduta a mano per domani «Imposta il tuo piano» non c'è più.
+
+## 2026-11-02 (36) — Il piano userà le schede dell'atleta: che scheda è, e le sedute scritte a mano trovate con una query
+
+Luca, 02/11: *«la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le identifica i distretti
+muscolari colpiti e che tipo di schede sono, e le integra a loro volta dentro il piano»*, e *«Le sedute scritte a mano devono
+contare come piano»*. Il progetto intero, con le sue quattro risposte e le sue regole di allenamento testuali, è in
+`docs/lavoro/DA-FARE.md` §65: una strada sola («Me lo scrive Hybrx» assorbe i piani di schede), le schede che mancano scritte da
+Hybrx come schede vere, la rotazione A/B quando le schede sono più delle sedute, le sedute a mano della stessa disciplina contate
+e lasciate dove sono. **L'interfaccia aspetta i mock**; in questo giro le due parti invisibili.
+
+**Cosa non andava.** Oggi una palestra di un piano generato non ha scheda (`PlanWriter` scrive «Palestra pesante» e
+`SessionLoads.ofSession` la dice «non si sa»), e le schede dell'atleta entrano in un piano solo dalla creazione guidata. E il
+javadoc di `PlanCalendar` diceva *«Le sedute scritte a mano non contano»*: dal 30/10 occupano il loro giorno; quello che ancora
+non fanno è contare fra le sedute del piano. Ora la frase dice tutte e due le cose.
+
+**Passo 0.** `PlannedSessionRepository.handWrittenBetween`: le sedute da fare di nessun piano (`macro_cycle_id` vuoto, con o
+senza scheda), in una finestra di giorni con gli estremi compresi e nelle discipline date, in una query. È separata da quella
+dell'invito della home, che chiede un'altra cosa (se c'è qualcosa in programma). Nessuno la chiama ancora: la legge il passo 2.
+
+**Passo 1.** `SessionLoads.ofCards` dice che scheda è ognuna, con la stessa lettura sola di esercizi e serie di `ofPlans` (che ora
+ne prende il carico, invece di ripetere il giro): `Card` con il carico, la **forma** (total body, parte alta, gambe, spinta,
+trazione), lo **scopo** (forza, massa, tenuta), se è **pesante** e su quali distretti, e gli esercizi. Le regole:
+
+| | La regola | Da chi |
+|---|---|---|
+| Lo scopo | la mediana delle ripetizioni dei multiarticolari: fino a 8 forza, 9-12 massa, oltre tenuta; tenuta anche quando metà delle serie è a corpo libero, a tempo, a metri o di fiato (il core no); senza ripetizioni il recupero (oltre 150 secondi forza, sotto 90 tenuta) | Luca, 02/11: «forza viaggia fino a massimo 8 rep», «L'otto sta nella forza» |
+| Pesante | due o più esercizi sullo stesso distretto (`BodyArea`, dai muscoli principali del catalogo), il core e la presa esclusi; due esercizi scritti a mano letti come gambe | Luca, 02/11: «due o più esercizi su un singolo distretto muscolare» |
+| La forma | un lato (gambe o busto) sotto un quarto delle serie è un complemento; spinta o trazione da sette decimi del busto; un esercizio scritto a mano e letto solo come «busto» non è né spinta né trazione | Claude, da rivedere con Davide; ogni seduta che scrive `GymSkeleton` si riconosce per quello che è |
+
+L'etichetta del modulo («GAMBE · FORZA · 6 ESERCIZI») usa chiavi che ci sono già: il nome delle schede di Hybrx
+(`plan.fixed.name.*`), lo scopo breve del modulo della scheda (`gym.focus.short.*`) e `plan.exerciseCount`. Una scheda di gambe
+dell'atleta e una di Hybrx si chiamano allo stesso modo, e nessuna soglia arriva a chi legge. Un esercizio non ancora letto, o la
+riga «Nuovo esercizio» appena aggiunta, conta fra gli esercizi e non sposta niente.
+
+**Non fatto, di proposito.** Il carico vicino al massimale non si legge a parte: con più di otto ripetizioni non ci si arriva, e
+con otto o meno è già forza. Nessuno chiama ancora `ofCards`: è il passo 3, dopo i mock; le chiavi dell'etichetta sono vive per
+le schede di Hybrx, e quindi nessuna guardia delle chiavi la tiene in piedi da sola. Lo scarico al 70%, le due sedute medie vicine
+solo con «Due attività uguali di fila» (che oggi sta in «Organizza» e vuota vale «si può»), e i recuperi sulla griglia di 30
+secondi sono regole per i passi dopo, scritte nella §65.
+
+Provato: `ACardSaysWhatItIsTest` (spinta, trazione, gambe, total body, parte alta, i nomi scritti a mano, la tenuta a metri, a
+tempo e oltre le 12, a corpo libero, l'8 nella forza, il recupero senza ripetizioni, il pesante, i non letti e la riga nuova, ogni
+seduta di `GymSkeleton` riconosciuta, una lettura sola per tre schede) e `TheHandWrittenSessionsAreCountedIT` su PostgreSQL. Viste
+rosse togliendo: l'8 dalla forza, il core dal pesante, il recupero, il corpo libero, la soglia del complemento, la lettura sola, la
+riga nuova; e nella query, uno per volta, il piano vuoto, gli estremi, la disciplina, lo stato e l'atleta. Sulle schede di prova
+del database locale: «Gambe» è GAMBE · FORZA · 6 ESERCIZI, pesante sui quadricipiti (squat e pressa); le altre quattro hanno solo
+esercizi non ancora letti («Esercizio 1»…), e dicono solo quanti sono.

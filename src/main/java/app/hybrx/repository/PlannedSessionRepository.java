@@ -63,6 +63,26 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     List<PlannedSession> looseCards(UUID userId, LocalDate from);
 
     /**
+     * Le sedute scritte a mano ancora da fare, in una finestra di giorni e nelle discipline date: quelle che un piano nuovo
+     * della stessa disciplina conta fra le sue (Luca, 02/11: *«Le sedute scritte a mano devono contare come piano, e se
+     * l'utente crea un piano di allenamento deve integrare quelle sedute se sono della stessa disciplina del piano»*;
+     * `docs/lavoro/DA-FARE.md` §65, passo 0).
+     *
+     * <p>«A mano» vuol dire di nessun piano ({@code macro_cycle_id} vuoto), con o senza una scheda: una scheda messa in
+     * calendario dalla creazione guidata prima del 31/10 è una seduta che l'atleta ha già, come una scritta nel foglio. Solo
+     * {@code PLANNED}: una fatta o saltata non occupa più niente. Una query sola sulla finestra, non {@link #between}
+     * filtrata in Java: chi conta le sedute di dodici settimane le legge tutte insieme.
+     */
+    @Query("""
+            select p from PlannedSession p
+            where p.userId = :userId and p.status = app.hybrx.model.PlannedStatus.PLANNED
+              and p.macroCycleId is null and p.plannedOn between :from and :to and p.sport in :sports
+            order by p.plannedOn asc, p.plannedAt asc nulls first, p.id asc
+            """)
+    List<PlannedSession> handWrittenBetween(UUID userId, LocalDate from, LocalDate to,
+            java.util.Collection<SportType> sports);
+
+    /**
      * The next few still open, soonest first.
      *
      * <p>From a day rather than from an instant: a session planned for this morning is still the next
