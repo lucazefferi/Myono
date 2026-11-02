@@ -32,31 +32,21 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  */
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-        List<WorkoutBlockRepView> reps, String aiFeedback, app.hybrx.model.TrainingPlanBlock.Recovery recovery,
-        Integer recoveryM) {
-
-    /** Senza il commento del coach: le viste costruite prima di «Chiedi al coach» sul blocco, nelle prove. */
-    public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
-            Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-            List<WorkoutBlockRepView> reps) {
-        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null, null,
-                null);
-    }
+        List<WorkoutBlockRepView> reps, app.hybrx.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM) {
 
     /** Senza il modo del recupero (V178): un blocco di prima, o di una scheda che non lo dice. */
     public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
             Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-            List<WorkoutBlockRepView> reps, String aiFeedback) {
-        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, aiFeedback,
-                null, null);
+            List<WorkoutBlockRepView> reps) {
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null, null);
     }
 
     /** Con il modo ma senza i metri del recupero (V179): un recupero a tempo. */
     public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
             Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-            List<WorkoutBlockRepView> reps, String aiFeedback, app.hybrx.model.TrainingPlanBlock.Recovery recovery) {
-        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, aiFeedback,
-                recovery, null);
+            List<WorkoutBlockRepView> reps, app.hybrx.model.TrainingPlanBlock.Recovery recovery) {
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, recovery,
+                null);
     }
 
     /** Una casella della riga: cosa misura, e se si scrive o si calcola. */

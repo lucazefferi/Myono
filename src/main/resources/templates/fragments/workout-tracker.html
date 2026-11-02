@@ -26,8 +26,8 @@
 
     <!--/* I rifiuti della seduta - la data, la durata, il coach di fine seduta, una seduta gia'
          chiusa sotto la pagina - stanno qui in cima. Quelli di un esercizio (un numero che il server
-         non prende, il coach dell'esercizio) stanno nella sua carta, accanto a quello che si e'
-         appena toccato (errorExerciseId). Senza script la frase si vede perche' il redirect di questi
+         non prende) stanno nella sua carta, accanto a quello che si e' appena toccato
+         (errorExerciseId). Senza script la frase si vede perche' il redirect di questi
          rifiuti non ha ancora e atterra in cima. data-arrive-here la porta in vista al caricamento di
          una pagina intera e dopo uno scambio del tracker (app.js): la seduta chiusa da un'altra
          scheda lasciava la frase 616 punti sopra lo schermo, sulla coda del riepilogo (26/09).
@@ -254,7 +254,8 @@
 
       First after the head, because on a finished workout this is what the athlete opened it for - and
       since 25/09 the only account of the exercises: the per-exercise cards are not drawn once the
-      workout is finished, and each exercise here carries its load trend and the coach's comment.
+      workout is finished, and each exercise here carries its load trend. The coach speaks about the
+      whole session, in its summary further down (02/11: no comment under each exercise any more).
 
       La pagina 10 del mock, come righe: il disco con il numero, il nome (che va a capo: qui nessun
       foglio lo mostra intero), a destra il massimo; sotto, un segno per serie fatta. Il numero va da 1
@@ -308,7 +309,7 @@
     </section>
     </th:block>
 
-    <!--/* One card per exercise: its sets, then the note and the coach's comment. The card itself is a
+    <!--/* One card per exercise: its sets, then the note. The card itself is a
          fragment, because every action on it swaps that card alone rather than the whole tracker -
          see the fragment for the measurements. */-->
     <!--/* Solo il primo aperto: "quando clicco esegui scheda solo il primo esercizio deve essere
@@ -1583,50 +1584,6 @@
                   th:attr="data-confirm=#{session.exercise.deleteConfirm}">
                 <button class="btn btn-danger btn-small" type="submit"
                         th:text="#{session.exercise.delete}">Remove exercise</button>
-            </form>
-        </div>
-
-
-        <!--/*
-          ---------- il commento del coach su questo esercizio ----------
-
-          SOTTO OGNI ESERCIZIO, e per un giro non e' stato cosi': compariva solo dove qualcosa si
-          era scostato dal piano. Cioe' su una scheda eseguita alla lettera - che e' il caso
-          normale, ed e' quello che si vede nelle fotografie - sotto la tabella non c'era niente e
-          il comando sembrava sparito: "perche' hai tolto chiedi a Hybrx sotto l'esercizio?".
-
-          La condizione era difendibile e sbagliata lo stesso: nasceva per non spendere una
-          chiamata dove "non c'e' niente da commentare", ma chi chiede non sta chiedendo cosa e'
-          cambiato - chiede se andava bene cosi', se il carico e' giusto, se la prossima volta si
-          sale. E il piano rispettato e' una risposta, non il silenzio. Il costo lo tiene
-          AiBudgetGuard, che e' il posto in cui si decide quante chiamate si pagano.
-
-          Chiesto una volta sola: la risposta resta scritta sull'esercizio e da li' in poi si
-          rilegge quella, invece di spendere un'altra chiamata per ridire la stessa cosa.
-        */-->
-        <div class="ai-feedback">
-            <div class="ai-feedback-body" th:if="${exercise.aiFeedback() != null}"
-                 th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
-            <!--/* Il rifiuto del coach, accanto al bottone che l'ha chiesto: anche su un esercizio
-                 tolto per oggi, che il modulo delle serie non ce l'ha. Con lo script la risposta e'
-                 questa carta, che la frase in cima non la disegnava: il rifiuto non si vedeva affatto
-                 (26/09). Senza, il redirect porta qui e non in cima a una carta alta 859 punti. */-->
-            <p class="alert alert-error session-refusal" role="alert" data-arrive-here
-               th:if="${gymError != null and errorExerciseId == exercise.id() and errorAt == 'coach'}"
-               th:id="'session-coach-refusal-' + ${exercise.id()}"
-               th:text="#{${gymError}}">The coach could not answer.</p>
-            <!--/* Non a seduta finita: da li' il coach parla della seduta intera, nel suo riepilogo (25/09). */-->
-            <form th:if="${exercise.aiFeedback() == null and !workout.isFinished()}"
-                  th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
-                  method="post"
-                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
-                  th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
-                  hx-indicator="find .ai-feedback-wait">
-                <button class="btn btn-secondary btn-small" type="submit"
-                        th:text="#{session.exercise.askCoach}">Ask the coach</button>
-                <span class="htmx-indicator ai-feedback-wait muted waiting-wrap">
-                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{session.exercise.asking})}"></th:block>
-                </span>
             </form>
         </div>
     </details>

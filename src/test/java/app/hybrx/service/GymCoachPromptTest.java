@@ -80,7 +80,8 @@ class GymCoachPromptTest {
     @DisplayName("and the rules forbid congratulating an athlete for work they did not do")
     void theRulesSaySo() {
         assertThat(prompt.systemPrompt(app.hybrx.model.SupportedLanguage.ITALIAN))
-                .contains("NOT DONE")
-                .contains("unless every set is done");
+                .contains("commenting on one gym workout. Reply in Italian.")
+                .contains("5. A set that says \"NOT DONE\" was not performed.")
+                .contains("unless every set is done, never describe unperformed sets as");
     }
 }

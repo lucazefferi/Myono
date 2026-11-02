@@ -8,15 +8,18 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.GymCoachReply;
-import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
 
 /**
- * The gym coach's two comments: one exercise's deviations, and a whole session's.
+ * The gym coach's comment on a whole session, after «Termina».
+ *
+ * <p>Era due commenti: anche quello su un esercizio, chiesto con «Chiedi al coach» sotto ogni carta del tracker. Tolto
+ * il 02/11 (Luca: <i>«Elimina chiedi al coach sotto ogni esercizio, lascia solo commento alla fine»</i>), con quello
+ * sotto un blocco di una seduta a blocchi.
  *
  * <p>A separate service from {@link ChatService} rather than a mode of it, because there is no
- * conversation here to append to and no thread to store — each comment is generated once, cached
- * on the exercise or session it is about, and never replayed as history to a later call. What it
+ * conversation here to append to and no thread to store — the comment is generated once, cached
+ * on the session it is about, and never replayed as history to a later call. What it
  * shares with the chat is everything that keeps a call to an external provider safe: the same
  * {@link AiBudgetGuard} ledger, the same concurrency limit, and the same sanitising step before
  * anything reaches a page (spec §7.8, §9.9, §9.10).
@@ -65,60 +68,6 @@ public class GymCoachService {
     }
 
     /**
-     * Comments on one exercise: quello che era previsto contro quello che è stato fatto.
-     *
-     * <p>Rifiutava di spendere una chiamata quando niente si era scostato dal piano, e il tracker
-     * offriva il bottone solo lì. Su una scheda eseguita alla lettera — il caso normale — sotto la
-     * tabella non c'era più niente: <i>"perché hai tolto chiedi a Hybrx sotto l'esercizio?"</i>.
-     * Chi lo preme non sta chiedendo cosa è cambiato: chiede se andava bene così, e «il piano l'hai
-     * rispettato» è una risposta. Quante chiamate si pagano lo decide {@code AiBudgetGuard}, che è
-     * il posto in cui si decide, e non una condizione sparsa qui.
-     *
-     * <p>Riceve la fotografia di {@link #exerciseContext}, non l'esercizio: nessuna entità JPA
-     * resta viva mentre il modello risponde.
-     */
-    public GymCoachReply exerciseFeedback(UUID userId, String context) {
-        return ask(userId, "gym-feedback", context);
-    }
-
-    /**
-     * Il commento su un blocco di una seduta a blocchi (09/10): la stessa porta del commento sull'esercizio - i tetti di
-     * {@code AiBudgetGuard}, il registro con l'etichetta {@code block-feedback}, il controllo della risposta, gli
-     * infortuni e le note in fondo - con le regole scritte per quello sport e per le ripetute.
-     */
-    public GymCoachReply blockFeedback(UUID userId, app.hybrx.model.SportType sport, String context) {
-        var language = users.getProfile(userId).preferredLanguage();
-        return ask(userId, "block-feedback",
-                prompt.systemPrompt(language, GymCoachPrompt.workoutOf(sport), "repeat", "repeats"), context);
-    }
-
-    /**
-     * La fotografia di un blocco, dentro una transazione corta prima della chiamata, con la volta prima: la media della
-     * seduta piu' recente PRIMA di questa sullo stesso blocco della stessa scheda (la stessa lettura del trend). Niente
-     * per un blocco aggiunto in seduta o senza misura, e per una seduta senza scheda: per lui e' la prima volta.
-     */
-    String blockContext(WorkoutSession session, app.hybrx.dto.WorkoutBlockLogView block) {
-        Integer lastValue = null;
-        java.time.Instant lastWhen = null;
-        if (session.getPlanId() != null && !block.added() && (block.distanceM() != null || block.durationS() != null)) {
-            java.util.List<Object[]> rows = block.distanceM() != null
-                    ? sessions.timesOfBlock(session.getUserId(), session.getPlanId(), (short) block.number(),
-                            block.kind().name(), block.distanceM(), LAST_TIME_ROWS)
-                    : sessions.distancesOfBlock(session.getUserId(), session.getPlanId(), (short) block.number(),
-                            block.kind().name(), block.durationS(), LAST_TIME_ROWS);
-            for (Object[] columns : rows) {
-                app.hybrx.dto.BlockTrendView.Row row = app.hybrx.dto.BlockTrendView.Row.of(columns);
-                if (row.when().isBefore(session.getStartedAt())) {
-                    lastValue = row.value();
-                    lastWhen = row.when();
-                    break;
-                }
-            }
-        }
-        return prompt.blockContext(block, lastValue, lastWhen, clock.zoneOf(session.getUserId()));
-    }
-
-    /**
      * Executes a previously snapshotted session request, with no JPA entity kept alive, and with what the athlete ate
      * today and yesterday: il riepilogo diceva di non avere i dati dell'alimentazione, con il monitor pieno (Luca, 28/10;
      * vedi {@link EatingFigures}). Letti qui, dopo la transazione della fotografia: sono due letture brevi, ognuna con
@@ -128,13 +77,6 @@ public class GymCoachService {
         StringBuilder withEating = new StringBuilder(context);
         eating.appendTo(withEating, userId);
         return ask(userId, "gym-summary", withEating.toString());
-    }
-
-    /** Pure snapshot used inside a short transaction before an exercise AI call, with its last time. */
-    String exerciseContext(WorkoutExerciseLog exercise) {
-        WorkoutSession session = exercise.getSession();
-        return prompt.exerciseContext(exercise,
-                lastTimes(session).get(exercise.getPlanExerciseId()), clock.zoneOf(session.getUserId()));
     }
 
     /** Pure snapshot used inside a short transaction before a session AI call, with every last time. */
@@ -187,12 +129,8 @@ public class GymCoachService {
      * released slot or an unsanitised reply wrong.
      */
     private GymCoachReply ask(UUID userId, String feature, String context) {
-        var language = users.getProfile(userId).preferredLanguage();
-        return ask(userId, feature, prompt.systemPrompt(language), context);
-    }
-
-    private GymCoachReply ask(UUID userId, String feature, String system, String context) {
-        // In fondo al contesto della seduta, per ogni commento: un esercizio fatto su una spalla che
+        String system = prompt.systemPrompt(users.getProfile(userId).preferredLanguage());
+        // In fondo al contesto della seduta: un esercizio fatto su una spalla che
         // l'atleta ha segnato come infortunata non si giudica come lo stesso esercizio su una spalla
         // sana. Vedi OpenInjuries (scan di produzione S-059).
         StringBuilder withInjuries = new StringBuilder(context);

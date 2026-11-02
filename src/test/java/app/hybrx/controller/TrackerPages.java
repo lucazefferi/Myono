@@ -18,7 +18,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
-import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
@@ -72,13 +71,6 @@ final class TrackerPages {
     /** Una seduta sparita: eliminata da un'altra scheda, o dalla spazzata. */
     TrackerPages gone(UUID sessionId) {
         when(sessions.find(ATHLETE, sessionId)).thenReturn(Optional.empty());
-        return this;
-    }
-
-    /** Il coach risponde con questo rifiuto (in locale non c'è il modello). */
-    TrackerPages coachRefuses(WorkoutSessionView workout, UUID exerciseId, String key) {
-        when(sessions.requestExerciseFeedback(ATHLETE, workout.id(), exerciseId))
-                .thenReturn(Optional.of(GymCoachReply.unavailable(key)));
         return this;
     }
 
@@ -149,11 +141,6 @@ final class TrackerPages {
                 htmx ? "true" : null, model, flash, response));
     }
 
-    Answer feedback(UUID sessionId, UUID exerciseId, boolean htmx) {
-        return answer((model, flash, response) -> controller.requestFeedback(sessionId, exerciseId,
-                htmx ? "true" : null, model, flash, response));
-    }
-
     Answer confirmRaise(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.confirmRaise(sessionId, exerciseId,
                 htmx ? "true" : null, model, flash, response));
@@ -201,12 +188,6 @@ final class TrackerPages {
     /** «Trend tempi» di un blocco: il foglio per {@code #trend-slot}. */
     Answer blockTrend(UUID sessionId, UUID blockId) {
         return answer((model, flash, response) -> controller.blockTrend(sessionId, blockId, model));
-    }
-
-    /** «Chiedi al coach» sotto un blocco. */
-    Answer blockFeedback(UUID sessionId, UUID blockId, boolean htmx) {
-        return answer((model, flash, response) -> controller.requestBlockFeedback(sessionId, blockId,
-                htmx ? "true" : null, model, flash, response));
     }
 
     Answer sessionNote(UUID sessionId, boolean htmx) {
@@ -261,12 +242,12 @@ final class TrackerPages {
         for (int i = 0; i < sets; i++) {
             rows.add(serie(false));
         }
-        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, rows);
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, false, null, false, rows);
     }
 
     /** Concluso dalla spunta dell'ultima serie (24/10; era «Concludi e salva esercizio»): le serie non si toccano più. */
     static WorkoutExerciseLogView concluso(WorkoutExerciseLogView open) {
-        return new WorkoutExerciseLogView(open.id(), open.exerciseName(), open.note(), open.aiFeedback(),
+        return new WorkoutExerciseLogView(open.id(), open.exerciseName(), open.note(),
                 open.addedDuringSession(), open.coachRaiseStepKg(), open.coachRaisePending(), open.sets(), open.leftOut(),
                 open.replacedFrom(), open.offersToKeep(), open.keepInPlan(), open.catalogId(), open.planExerciseId(),
                 open.painEased(), true);
@@ -274,13 +255,13 @@ final class TrackerPages {
 
     /** Tolto per oggi dalle gambe pesanti: la carta senza il modulo delle serie. */
     static WorkoutExerciseLogView toltoPerOggi(String name) {
-        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false,
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, false, null, false,
                 List.of(), true, null);
     }
 
     /** Un esercizio aggiunto in palestra, con una serie vuota. */
     static WorkoutExerciseLogView aggiunto() {
-        return new WorkoutExerciseLogView(UUID.randomUUID(), "Nuovo esercizio", null, null, true, null,
+        return new WorkoutExerciseLogView(UUID.randomUUID(), "Nuovo esercizio", null, true, null,
                 false, List.of(new WorkoutSetLogView(UUID.randomUUID(), null, null, null,
                         null, null, null, false)));
     }
@@ -307,7 +288,7 @@ final class TrackerPages {
     }
 
     static WorkoutExerciseLogView esercizio(String name, List<WorkoutSetLogView> sets) {
-        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, sets);
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, false, null, false, sets);
     }
 
     /**
@@ -342,7 +323,7 @@ final class TrackerPages {
      */
     static WorkoutSessionView finita() {
         WorkoutExerciseLogView croci = new WorkoutExerciseLogView(UUID.randomUUID(), "Croci ai cavi",
-                null, null, true, null, false, List.of(serie("12", "15", true)));
+                null, true, null, false, List.of(serie("12", "15", true)));
         return new WorkoutSessionView(UUID.randomUUID(), "Forza A — spinta",
                 Instant.parse("2026-09-23T18:30:00Z"), Instant.parse("2026-09-23T19:25:00Z"),
                 "Seduta buona.", "<p>Squat su di 2,5 kg.</p>",

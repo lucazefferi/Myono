@@ -62,9 +62,9 @@ class UnescapedOutputTest {
      *   <li>{@code boxAdvice.html()} — written by {@code DashboardCommentService} from
      *       {@code GymCoachReply.safeHtml()}.
      *   <li>{@code message.content()} — the chat, same source.
-     *   <li>{@code exercise.aiFeedback()} and {@code workout.aiSummary()} — the tracker, stored by
-     *       {@code WorkoutSessionService} from {@code reply.safeHtml()} and never written elsewhere.
-     *   <li>{@code block.aiFeedback()} — the block of a block workout (09/10, V155), the same path.
+     *   <li>{@code workout.aiSummary()} — the tracker, stored by {@code WorkoutSessionService} from
+     *       {@code reply.safeHtml()} and never written elsewhere. ({@code exercise.aiFeedback()} and
+     *       {@code block.aiFeedback()}, the comments under each card, left with «Chiedi al coach» on 02/11.)
      *   <li>{@code morning.whyHtml()} — the morning check on the home (29/10, V183): the model's paragraph is
      *       {@code reply.safeHtml()} from {@code OneShotCoach}, stored as it came, and Java's fixed sentence is
      *       {@code HtmlUtils.htmlEscape} inside a {@code <p>} ({@code MorningCheck.fallback}).
@@ -77,8 +77,6 @@ class UnescapedOutputTest {
     private static final Set<String> SANITISED_AT_SOURCE = Set.of(
             "${boxAdvice.html()}",
             "${message.content()}",
-            "${exercise.aiFeedback()}",
-            "${block.aiFeedback()}",
             "${morning.whyHtml()}",
             "${workout.aiSummary()}");
 
@@ -113,20 +111,21 @@ class UnescapedOutputTest {
 
     /**
      * The writers that sanitise before storing still do. A fact about the source - the exact call -
-     * which is what a source check is for: three of the four fields are safe only because their
+     * which is what a source check is for: the fields are safe only because their
      * caller remembers {@code safeHtml()}. (Moved here from {@code UnescapedHtmlTest}, which guarded
      * the same list with the same weak pattern: two guards on one list is two lists that drift, S-128.)
      *
      * <p><b>Every call, not one</b> (scan, giro 3, S-184): the test used to look for the one right
      * call with {@code contains}, so a second writer that forgot {@code safeHtml()} passed green - and
      * a second writer did arrive, the withheld box ({@code BoxAdvice.WITHHELD}, a constant). Now each
-     * call to the three writers must pass either {@code reply.safeHtml()} or a constant named here.
+     * call to the writers must pass either {@code reply.safeHtml()} or a constant named here. (The
+     * comment under an exercise or a block, {@code recordFeedback}, went on 02/11.)
      */
     @Test
-    @DisplayName("every call to the three writers sanitised on write passes safe HTML")
+    @DisplayName("every call to the writers sanitised on write passes safe HTML")
     void theWritersStillSanitise() throws IOException {
         Pattern writer = Pattern.compile(
-                "(comments\\.write\\(userId, box, day, |\\.recordFeedback\\(|\\.recordSummary\\()([^,()]+(?:\\(\\))?)");
+                "(comments\\.write\\(userId, box, day, |\\.recordSummary\\()([^,()]+(?:\\(\\))?)");
         List<String> unsafe = new ArrayList<>();
         int calls = 0;
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
@@ -144,7 +143,7 @@ class UnescapedOutputTest {
                 }
             }
         }
-        assertThat(calls).as("the writers are still found: the pattern has not gone stale").isGreaterThanOrEqualTo(4);
+        assertThat(calls).as("the writers are still found: the pattern has not gone stale").isGreaterThanOrEqualTo(3);
         assertThat(unsafe)
                 .as("pass reply.safeHtml() - or a constant with no markup from the model, named in"
                         + " SAFE_TO_WRITE with the reason")
@@ -158,7 +157,7 @@ class UnescapedOutputTest {
             "BoxAdvice.WITHHELD");
 
     /**
-     * The chat sanitises on read, in {@code ChatHistoryService}: the net under the other three,
+     * The chat sanitises on read, in {@code ChatHistoryService}: the net under the others,
      * because it covers every row already on disk, including one written by a path that did not
      * sanitise at the time.
      */

@@ -96,10 +96,10 @@ class TheStatedDurationSitsUnderTheDateTest {
                 new WorkoutSetLogView(UUID.randomUUID(), "8", null, (short) 90,
                         "8", null, (short) 90, false));
         WorkoutExerciseLogView one = new WorkoutExerciseLogView(UUID.randomUUID(),
-                "Distensioni sopra la testa con manubri", "Spalla destra un po' tesa.", null,
+                "Distensioni sopra la testa con manubri", "Spalla destra un po' tesa.",
                 false, null, false, sets);
         WorkoutExerciseLogView two = new WorkoutExerciseLogView(UUID.randomUUID(),
-                "Piegamenti sulle braccia", null, null, false, null, false, sets);
+                "Piegamenti sulle braccia", null, false, null, false, sets);
         context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                 Instant.parse("2026-09-20T17:00:00Z"), finishedAt, null, null,
                 List.of(one, two), statedMinutes));

@@ -15,7 +15,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Chat con il coach** | risposte, proposte di modifica (sedute, la settimana riorganizzata, schede, obiettivi); dal 09/10 non scrive più settimane intere | `CoachPrompt` + `SecureCoachPrompt` |
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
 | **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori, cosa manca - e la decisione «already decided», con l'istruzione di non nominare mai una regola, una soglia o un punteggio. Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
-| **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 09/10 sera anche il commento di un blocco** («Chiedi al coach» sotto il blocco, V155, etichetta `block-feedback` nel registro): le stesse regole con lo sport al posto di «gym» e la ripetuta al posto della serie (il testo della palestra resta parola per parola), lo stesso controllo, gli infortuni e le note in fondo; il contesto lo scrive Java - ogni ripetuta con il tempo, il passo già calcolato e il recupero, quelle non fatte, e la volta prima sullo stesso blocco della stessa scheda con la differenza già fatta (`GymCoachPrompt.blockContext`); dal V157, con le serie diverse, ogni ripetuta dice anche il piano della sua serie, e la media di oggi e quella della volta prima contano le sole ripetute della misura della prima serie. Chiesto una volta, resta scritto sul blocco | `GymCoachPrompt` → `OneShotCoach` |
+| **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 02/11 il coach della palestra parla solo a fine seduta**: «Chiedi al coach» sotto ogni esercizio (`gym-feedback`) e sotto ogni blocco di una seduta a blocchi (`block-feedback`, dal 09/10, V155) non c'è più (Luca: *«lascia solo commento alla fine»*, `docs/DECISIONI.md` 2026-11-02 (20)); di una seduta a blocchi si parla con il coach dalla riga in fondo alla pagina, che apre la chat | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
 | **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati (dal 10/10 ognuno con i suoi muscoli principali, scritti nel catalogo), il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10) | `GymPlanFromCatalog`; `GymPlanWriter` |
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
@@ -702,8 +702,7 @@ mangiato di oggi fin qui con gli obiettivi, e il totale di ieri, dal monitor del
 alle 04:00); un giorno senza niente scritto si dice «nothing logged». La regola che lo accompagna: sono i suoi numeri,
 non dire mai che mancano; niente scritto non vuol dire niente mangiato; e se il cibo non aggiunge niente alla seduta, se ne
 tace. Prima diceva «non ho i dati sull'alimentazione», con il monitor pieno: aveva fra le note l'abitudine delle proteine e
-nessun numero. Solo il riepilogo: il commento a un esercizio o a un blocco non lo riceve. `docs/DECISIONI.md` 2026-10-29
-(1).
+nessun numero. `docs/DECISIONI.md` 2026-10-29 (1).
 
 **La condizione che i coach leggono è quella completa (29/10).** L'anello toglie al carico fino a 30 punti per il sonno, il
 check-up, i passi e i pasti di ieri (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
@@ -1051,11 +1050,9 @@ risposto all'inizio di ottobre) e il cambio è fisso, 1,124 dollari per euro, le
 qualche ora, i token di ogni azione erano a schermo per tutti, con un avviso e sotto le risposte: tolti
 (`docs/DECISIONI.md` 2026-10-04 (14) e (18)).
 
-**«Chiedi al coach» di un esercizio si paga solo su una seduta aperta (26/09).** Da una pagina lasciata
-aperta su una seduta chiusa altrove - un'altra scheda, la chiusura automatica - la chiamata partiva e il
-commento si scriveva; adesso `WorkoutSessionService.requestExerciseFeedback` guarda la seduta prima della
-chiamata, e la pagina dice che la seduta è già chiusa. Il rifiuto del coach (il tetto, il fornitore giù)
-si legge nella carta dell'esercizio, sopra al bottone.
+**«Chiedi al coach» di un esercizio non c'è più (02/11).** Dal 26/09 si pagava solo su una seduta aperta, e il
+rifiuto si leggeva nella carta; il 02/11 è stato tolto, con quello sotto un blocco: il coach della palestra
+scrive solo il riepilogo a fine seduta (`docs/DECISIONI.md` 2026-11-02 (20)).
 
 **Il parere sul cibo si paga su «Alimentazione», non sulla home (26/09, taglio 6).** Il riquadro del cibo
 è passato dalla home a `/diet` insieme al monitor, e con lui il parere del mattino: si scrive la prima

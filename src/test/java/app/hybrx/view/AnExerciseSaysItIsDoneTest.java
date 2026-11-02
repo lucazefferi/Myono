@@ -41,7 +41,7 @@ class AnExerciseSaysItIsDoneTest {
     }
 
     private static WorkoutExerciseLogView exercise(WorkoutSetLogView... sets) {
-        return new WorkoutExerciseLogView(UUID.randomUUID(), "Panca piana", null, null, false,
+        return new WorkoutExerciseLogView(UUID.randomUUID(), "Panca piana", null, false,
                 null, false, List.of(sets));
     }
 

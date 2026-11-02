@@ -138,7 +138,7 @@ class AnExerciseShowsItsPhotosTest {
     @DisplayName("nell'allenamento: la miniatura nella testa, anche sulla carta scambiata da una spunta")
     void theWorkoutCardHasItsPhotos() {
         WorkoutExerciseLogView squat = new WorkoutExerciseLogView(UUID.randomUUID(), "Squat con bilanciere", null,
-                null, false, null, false, List.of(TrackerPages.serie("5", "100", false)), false, null, false, false,
+                false, null, false, List.of(TrackerPages.serie("5", "100", false)), false, null, false, false,
                 SQUAT);
         WorkoutExerciseLogView mine = TrackerPages.esercizio("Il mio circuito",
                 List.of(TrackerPages.serie("10", null, false)));

@@ -31,8 +31,8 @@ import app.hybrx.repository.WorkoutSessionRepository;
  * «Esegui scheda» su una scheda di corsa, da capo a fondo su PostgreSQL (09/10, V154): la seduta nasce con i blocchi
  * della scheda e una riga per ripetuta, le righe si scrivono e si spuntano, un valore illeggibile non scrive niente, e
  * «Termina» la porta nello storico come una corsa - lo sport, i metri delle ripetute spuntate - e non come palestra.
- * E la seduta dimenticata aperta si chiude guardando le ripetute, come guarda le serie. E «Trend tempi» e il coach del
- * blocco leggono le sedute prima, sullo stesso blocco della stessa scheda (09/10).
+ * E la seduta dimenticata aperta si chiude guardando le ripetute, come guarda le serie. E «Trend tempi» legge le sedute
+ * prima, sullo stesso blocco della stessa scheda (09/10).
  */
 @SpringBootTest
 @RequiresDocker
@@ -42,7 +42,6 @@ class ABlockWorkoutReachesTheHistoryIT extends DatabaseIntegrationTestBase {
     @Autowired private WorkoutSessionService workouts;
     @Autowired private TrainingHistoryRepository history;
     @Autowired private WorkoutSessionRepository sessions;
-    @Autowired private GymCoachService coach;
 
     private UUID athlete;
     private UUID plan;
@@ -248,25 +247,5 @@ class ABlockWorkoutReachesTheHistoryIT extends DatabaseIntegrationTestBase {
         UUID added = workouts.addBlock(athlete, today).orElseThrow();
         assertThat(workouts.blockTrend(athlete, today, added).orElseThrow().hasTrend())
                 .as("un blocco aggiunto in seduta non ha un posto nella scheda").isFalse();
-    }
-
-    @Test
-    @DisplayName("il coach del blocco: la volta prima e' la seduta piu' recente prima di questa, con la differenza")
-    void theCoachReadsTheLastTime() {
-        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        aSession(now.minus(8, ChronoUnit.DAYS), null, true, "4:40", "4:36", "4:38");
-        aSession(now.minus(1, ChronoUnit.DAYS), null, true, "4:30", "4:28");
-        UUID today = aSession(now.minus(10, ChronoUnit.MINUTES), null, false, "4:25", "4:27");
-        WorkoutBlockLogView block = workouts.find(athlete, today).orElseThrow().blocks().get(0);
-
-        String context = coach.blockContext(sessions.findByIdAndUserId(today, athlete).orElseThrow(), block);
-        assertThat(context).contains("average 4:29 per repeat; today's average 4:26 (-0:03, faster)")
-                .contains("Repeats done: 2 of 3");
-
-        // Le altre sedute spostate dopo questa: nessuna viene prima, ed e' la prima volta.
-        jdbc.update("UPDATE workout_sessions SET started_at = ? WHERE user_id = ? AND id <> ?",
-                Timestamp.from(now.plus(1, ChronoUnit.DAYS)), athlete, today);
-        assertThat(coach.blockContext(sessions.findByIdAndUserId(today, athlete).orElseThrow(), block))
-                .contains("FIRST TIME on this block in this schedule");
     }
 }

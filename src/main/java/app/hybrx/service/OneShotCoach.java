@@ -15,8 +15,8 @@ import app.hybrx.model.SupportedLanguage;
 /**
  * One question, one answer, no conversation.
  *
- * <p>Several features want exactly this: a comment on an exercise's deviations, on a finished
- * session, on a dashboard section. None of them has a thread to append to or history to replay —
+ * <p>Several features want exactly this: a comment on a finished session, on a dashboard section,
+ * the morning check. None of them has a thread to append to or history to replay —
  * each is generated once, stored against the thing it is about, and never sent back to the model.
  *
  * <p>Extracted because the second such feature was about to copy forty lines of it. What is shared

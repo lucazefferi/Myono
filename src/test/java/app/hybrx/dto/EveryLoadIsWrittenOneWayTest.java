@@ -62,7 +62,7 @@ class EveryLoadIsWrittenOneWayTest {
     }
 
     private static WorkoutExerciseLogView exercise(BigDecimal kg, BigDecimal raise) {
-        return new WorkoutExerciseLogView(UUID.randomUUID(), "Panca", null, null, false, raise, false,
+        return new WorkoutExerciseLogView(UUID.randomUUID(), "Panca", null, false, raise, false,
                 List.of(log(kg)));
     }
 

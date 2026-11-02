@@ -26,7 +26,7 @@ import app.hybrx.dto.NutritionHistoryDay;
  * <p>Luca, 28/10, con il riepilogo di una seduta di palestra: <i>«Perché dice che non ha i dati di alimentazione? Il
  * monitor nutrizionale c'è»</i>. Il prompt aveva la seduta, gli infortuni e le note - fra le note l'abitudine delle
  * proteine sotto l'obiettivo - e nessun numero del monitor. Scelta la B il 29/10: oggi e ieri, nel blocco
- * {@link EatingFigures}. Il commento a un esercizio non lo riceve: parla di un esercizio.
+ * {@link EatingFigures}.
  */
 class TheSessionSummaryKnowsWhatWasEatenTest {
 
@@ -94,15 +94,5 @@ class TheSessionSummaryKnowsWhatWasEatenTest {
                 .contains("- Today: nothing logged yet")
                 .contains("- Yesterday: nothing logged")
                 .contains("Nothing logged is not nothing eaten");
-    }
-
-    @Test
-    @DisplayName("il commento a un esercizio non riceve il cibo")
-    void anExerciseDoesNotGetIt() {
-        GymCoachService coach = coach(eaten(List.of(meal(650, "38")), NutritionHistoryDay.of(TODAY.minusDays(1), List.of())));
-
-        coach.exerciseFeedback(athlete, "EXERCISE: Panca piana, 4x8");
-
-        assertThat(sentFor("gym-feedback")).doesNotContain("EATING");
     }
 }

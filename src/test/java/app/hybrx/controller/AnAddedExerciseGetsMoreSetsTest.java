@@ -58,7 +58,7 @@ class AnAddedExerciseGetsMoreSetsTest {
         assertThat(card(page, planned)).as("della scheda, senza serie in piu'")
                 .doesNotContain("name=\"keep\"").doesNotContain("name=\"keepAsked\"");
 
-        WorkoutExerciseLogView grown = new WorkoutExerciseLogView(planned.id(), planned.exerciseName(), null, null,
+        WorkoutExerciseLogView grown = new WorkoutExerciseLogView(planned.id(), planned.exerciseName(), null,
                 false, null, false, planned.sets(), false, null, true, true, null);
         WorkoutSessionView withGrown = new WorkoutSessionView(workout.id(), workout.planName(), workout.startedAt(),
                 null, null, null, List.of(grown), null);
@@ -86,7 +86,7 @@ class AnAddedExerciseGetsMoreSetsTest {
         for (int i = 0; i < app.hybrx.service.WorkoutSessionService.MAX_SETS_PER_EXERCISE; i++) {
             full.add(TrackerPages.serie(false));
         }
-        WorkoutExerciseLogView fullOne = new WorkoutExerciseLogView(UUID.randomUUID(), "Curl", null, null,
+        WorkoutExerciseLogView fullOne = new WorkoutExerciseLogView(UUID.randomUUID(), "Curl", null,
                 true, null, false, full);
         WorkoutSessionView session = new WorkoutSessionView(UUID.randomUUID(), "Forza B",
                 java.time.Instant.parse("2026-09-29T17:00:00Z"), null, null, null, List.of(fullOne), null);

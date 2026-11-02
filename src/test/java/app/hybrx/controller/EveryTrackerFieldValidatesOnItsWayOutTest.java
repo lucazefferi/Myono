@@ -44,7 +44,7 @@ class EveryTrackerFieldValidatesOnItsWayOutTest {
     private WorkoutSessionView withOddValues() {
         WorkoutSetLogView twenty = new WorkoutSetLogView(UUID.randomUUID(), "8",
                 new BigDecimal("61.25"), (short) 20, "8", new BigDecimal("61.25"), (short) 20, false);
-        WorkoutExerciseLogView squat = new WorkoutExerciseLogView(UUID.randomUUID(), "Squat", null, null,
+        WorkoutExerciseLogView squat = new WorkoutExerciseLogView(UUID.randomUUID(), "Squat", null,
                 false, null, false, List.of(twenty, TrackerPages.serie(false)));
         return new WorkoutSessionView(UUID.randomUUID(), "Forza B", java.time.Instant.parse("2026-09-26T09:00:00Z"),
                 null, null, null, List.of(squat, TrackerPages.aggiunto()), null);

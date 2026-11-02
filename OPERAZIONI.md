@@ -833,8 +833,8 @@ nessuno esegue una scheda a blocchi):
 **V155: il commento del coach su un blocco** (09/10, DECISIONI 2026-10-09 (13)). Aggiunge `workout_blocks.ai_feedback`, una
 colonna `TEXT` vuota: si aggiunge senza riscrivere la tabella, con il lucchetto per un istante. Si annulla senza danni:
 un'immagine di prima parte, e i commenti scritti nel frattempo restano nella colonna senza che nessuno li legga. Le chiamate
-si vedono nel registro con l'etichetta `block-feedback`, e contano nei tetti come quelle della palestra. Niente da fare su
-Railway. Dopo, in sola lettura (quanti blocchi hanno un commento):
+si vedono nel registro con l'etichetta `block-feedback`, e contano nei tetti come quelle della palestra (fino al 02/11: dal
+2026-11-02 (20) la colonna non si scrive e non si legge più, qui sotto). Niente da fare su Railway. Dopo, in sola lettura (quanti blocchi hanno un commento):
 
     SELECT count(*) FILTER (WHERE ai_feedback IS NOT NULL), count(*) FROM workout_blocks;
 
@@ -1207,6 +1207,14 @@ l'applicazione ci scrive 31 (tutte e cinque le fasce, cioè «Indifferente») su
 legge più. Le fasce scritte prima restano nel database: toglierle, o togliere la colonna con una migrazione, lo decide Luca.
 Quante righe hanno ancora una fascia scelta, in sola lettura:
 `SELECT count(*) FROM athlete_week_days WHERE minutes IS NOT NULL AND moments <> 31;`.
+
+**Sotto gli esercizi non c'è più «Chiedi al coach»** (02/11, DECISIONI 2026-11-02 (20)): `workout_exercise_notes.ai_feedback`
+(V12) e `workout_blocks.ai_feedback` (V155) restano, ma l'applicazione non le mappa più: non le scrive e non le legge, e i
+commenti già scritti non si vedono più (né sotto la carta, né nella seduta finita). Le chiamate `gym-feedback` e
+`block-feedback` spariscono dal registro; resta `gym-summary`, il commento a fine seduta. Toglierle, o svuotarle, è una
+cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di prima riprende a leggerle e a scriverle. Quanti
+commenti restano, in sola lettura:
+`SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
 **V191: il recupero a intervallo** (01/11, DECISIONI 2026-11-01 (3)). Aggiunge `training_plan_sets.rest_up_to_seconds` e
 `workout_set_logs.planned_rest_up_to_seconds`, nullabili e senza default, con i loro `CHECK` (il primo più lungo del

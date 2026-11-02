@@ -449,6 +449,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (17) — Il gesto sul «+»: tieni premuto, scegli col dito, rilascia; il microfono si tiene premuto per parlare
 - 2026-11-02 (18) — Nell'app le vibrazioni passano dal telefono, e durante la scheda in esecuzione lo schermo resta acceso
 - 2026-11-02 (19) — «Stile di vita e orari» senza le fasce del giorno
+- 2026-11-02 (20) — Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»: resta il commento alla fine
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40467,3 +40468,39 @@ cancellazione di dati e la decide Luca (`OPERAZIONI.md`).
 Provato: le prove degli orari riscritte senza le fasce (`TheWeekIsSevenDaysTest`, `TheLifestylePageRendersTest`, rossa con il
 modulo di prima, `ADayIsSetInOneTapTest`, `EveryCoachKnowsTheHoursTest`, `TheReplanSheetRendersTest`, `ThePlanFitsTheHoursTest`);
 compilazione pulita.
+
+## 2026-11-02 (20) — Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»: resta il commento alla fine
+
+Luca, 02/11, con la cattura della scheda di palestra in esecuzione: *«Elimina chiedi al coach sotto ogni esercizio, lascia solo
+commento alla fine»*.
+
+**Ora**: sotto la carta di un esercizio non c'è più il riquadro del coach - il bottone «Chiedi al coach», l'attesa, il commento
+e il suo rifiuto - e nemmeno sotto il blocco di una seduta a blocchi, che l'aveva dal 09/10 (13) «come sotto un esercizio». Il
+coach della palestra scrive una cosa sola: il riepilogo della seduta intera dopo «Termina» (`gym-summary`). La riga «Chiedi al
+coach» in fondo alla pagina resta: apre la chat con la domanda su questo allenamento, ed è l'unico modo di parlare con il coach
+di una seduta a blocchi, che il riepilogo non ce l'ha.
+
+Tolto con il bottone, perché non lo chiamava più nessuno: le due strade `POST /sessions/{id}/exercises/{exerciseId}/feedback` e
+`…/blocks/{blockId}/feedback`; `WorkoutSessionService.requestExerciseFeedback` e `requestBlockFeedback`;
+`GymCoachService.exerciseFeedback`, `blockFeedback`, `exerciseContext` e `blockContext`; `GymCoachPrompt.blockContext`,
+`workoutOf` e le regole a parametri (il testo della palestra è tornato scritto per intero, parola per parola quello che il modello
+leggeva); il campo `aiFeedback` delle due viste e delle due entità; le chiavi `session.exercise.askCoach` e
+`session.exercise.asking`; nel controller il parametro dell'errore di `answerWithCard`, che ormai passava solo null. Il
+registro perde le etichette `gym-feedback` e `block-feedback` (`docs/prodotto/LIMITI.md`). Il riepilogo usa gli stessi pezzi
+di prima: la riga di ogni esercizio con la volta prima (`GymCoachPrompt.exerciseContext`), gli infortuni, le note, il cibo.
+
+**Non fatto**: le colonne `workout_exercise_notes.ai_feedback` (V12) e `workout_blocks.ai_feedback` (V155) restano, con i
+commenti già scritti, ma l'applicazione non le mappa più (con `validate` una colonna in più non conta): non si scrivono, non si
+leggono, e quei commenti non si vedono più, nemmeno nella seduta finita. Toglierle o svuotarle è una cancellazione di dati, e la
+decide Luca (`OPERAZIONI.md`, con la query che li conta).
+
+Provato: `TheCoachSpeaksAtTheEndTest`, nuova, rossa (tre su tre) prima del cambio: nessuna carta di un esercizio né di un blocco
+ha il bottone o la strada `…/feedback`, la riga in fondo c'è, il controller non ha più le due strade. Spostate sul riepilogo le
+garanzie che passavano dal commento sull'esercizio: `GymCoachServiceTest` (il tetto, il fornitore assente, il processo pieno, la
+risposta controllata), `EveryCoachReadsEveryNoteTest`, `EveryCoachKnowsTheInjuriesTest`, `TheCoachsLastTimeIsTheSameExerciseTest`,
+`ExternalAiTransactionBoundaryTest` (`summarise` senza transazione); `GymCoachPromptTest` tiene le regole della palestra parola per
+parola. «Senza script la carta del blocco torna aperta» passa da `saveBlock` (`ABlockShowsItsTrendTest`, era
+`ABlockShowsItsTrendAndItsCoachTest`, come `ABlockHasItsTrendTest`). Cancellate perché provavano solo quello che è tolto:
+`TheCoachRefusalSitsInItsCardTest`, il contesto del blocco (`ABlockHasItsTrendAndItsCoachTest`,
+`ABlockWorkoutReachesTheHistoryIT`), il commento sull'esercizio che non riceve il cibo; `UnescapedOutputTest` non ha più
+`aiFeedback` fra le uscite non sfuggite. Compilazione pulita.

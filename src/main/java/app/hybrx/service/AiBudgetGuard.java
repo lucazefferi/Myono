@@ -60,8 +60,8 @@ import app.hybrx.util.RateLimiter;
  * </ol>
  *
  * <p>The chat used to be the only caller, so the daily cap was counted from stored chat messages —
- * which meant a second feature calling the model without writing one, the gym coach's deviation
- * feedback and session summary, spent budget that count never saw. It is now counted from
+ * which meant a second feature calling the model without writing one, the gym coach's comments
+ * (then on each exercise and on the session), spent budget that count never saw. It is now counted from
  * {@link AiCall}, one shared ledger every caller writes to via {@link #recordCall}, so the limit
  * protects the athlete's total spend rather than one feature's.
  *
@@ -881,7 +881,7 @@ public class AiBudgetGuard {
      * "gym:feedback" would have left the twenty-five without anybody deciding it.
      *
      * @param feature a short tag identifying the caller, for the metric breakdown — "chat",
-     *                "gym-feedback", "gym-summary"
+     *                "gym-summary"
      * @throws IllegalArgumentException for a colon that names no lane
      */
     public UUID recordCall(UUID userId, String feature) {

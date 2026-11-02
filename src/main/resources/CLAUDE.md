@@ -416,8 +416,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   `AFormSendsWhatItsHandlerReadsTest` rende le pagine dello storico e guarda ogni modulo). Le eccezioni sono le
   scelte (radio, caselle), che partono solo spuntate.
 - **Un rifiuto di una carta scambiata si legge nella carta**, accanto a quello che si è appena toccato
-  (le serie, il bottone del coach): la risposta HTMX è la carta sola, e una frase in cima alla pagina non
-  arriva - «Chiedi al coach» rifiutato non si vedeva affatto. `data-arrive-here` conta al caricamento
+  (le serie): la risposta HTMX è la carta sola, e una frase in cima alla pagina non arriva - «Chiedi al coach»
+  rifiutato, sotto l'esercizio fino al 02/11, non si vedeva affatto. `data-arrive-here` conta al caricamento
   di una pagina intera con lo script, e nel tracker dopo uno scambio che mette un tracker nuovo («già
   chiuso» restava 616 punti sopra lo schermo); senza script porta in vista l'ancora del redirect, che punta
   alla frase (`WorkoutSessionController`, 26/09).

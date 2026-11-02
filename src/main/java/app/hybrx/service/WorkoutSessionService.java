@@ -945,77 +945,6 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Asks the coach to comment on one exercise's deviations, and caches the answer.
-     *
-     * <p>The entity is read and converted into an immutable prompt string inside a short transaction.
-     * The provider call happens after that transaction commits. If the workout changes while the
-     * answer is in flight, the response is still returned to the request that asked for it but is not
-     * cached against the newer state.
-     *
-     * <p><b>Only on an open workout, checked before the call.</b> A page left open on a workout
-     * closed elsewhere (another tab, the sweep) used to pay for a comment on it and write it; at the
-     * end of a workout the coach is not asked exercise by exercise any more ([v4.17]).
-     *
-     * @return the comment, or empty when the exercise does not belong to this session or the
-     *         workout is already closed
-     */
-    public Optional<GymCoachReply> requestExerciseFeedback(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        String context = transactions.execute(status ->
-                sessions.findByIdAndUserId(sessionId, userId)
-                        .filter(session -> !session.isFinished())
-                        .flatMap(session -> session.exercise(exerciseLogId))
-                        .map(coach::exerciseContext)
-                        .orElse(null));
-        if (context == null) {
-            return Optional.empty();
-        }
-
-        GymCoachReply reply = coach.exerciseFeedback(userId, context);
-        if (reply.isAnswered()) {
-            // Riletto e riconfrontato: fra la fotografia e la risposta l'atleta puo' aver spuntato
-            // un'altra serie, e scrivere sotto un esercizio un commento su numeri che non sono piu'
-            // quelli e' peggio che non averlo.
-            transactions.executeWithoutResult(status ->
-                    sessions.findByIdAndUserId(sessionId, userId)
-                            .flatMap(session -> session.exercise(exerciseLogId))
-                            .filter(exercise -> context.equals(coach.exerciseContext(exercise)))
-                            .ifPresent(exercise -> exercise.recordFeedback(reply.safeHtml())));
-        }
-        return Optional.of(reply);
-    }
-
-    /**
-     * «Chiedi al coach» sotto un blocco di una seduta a blocchi (09/10): come sotto un esercizio. La fotografia del blocco
-     * in una transazione corta, la chiamata fuori, e il commento scritto sul blocco solo se il blocco e' ancora quello
-     * che il modello ha letto - una ripetuta spuntata nel frattempo e' un commento su numeri che non ci sono piu'.
-     * Solo su una seduta aperta, controllato prima della chiamata.
-     *
-     * @return il commento, o vuoto quando il blocco non e' di questa seduta o la seduta e' chiusa
-     */
-    public Optional<GymCoachReply> requestBlockFeedback(UUID userId, UUID sessionId, UUID blockId) {
-        record Snapshot(String context, SportType sport) {
-        }
-        Snapshot snapshot = transactions.execute(status ->
-                sessions.findByIdAndUserId(sessionId, userId)
-                        .filter(session -> !session.isFinished() && session.usesBlocks())
-                        .flatMap(session -> session.block(blockId).map(block -> new Snapshot(
-                                coach.blockContext(session, toView(block, session.getSport())), session.getSport())))
-                        .orElse(null));
-        if (snapshot == null) {
-            return Optional.empty();
-        }
-        GymCoachReply reply = coach.blockFeedback(userId, snapshot.sport(), snapshot.context());
-        if (reply.isAnswered()) {
-            transactions.executeWithoutResult(status ->
-                    sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> session.block(blockId)
-                            .filter(block -> snapshot.context().equals(
-                                    coach.blockContext(session, toView(block, session.getSport()))))
-                            .ifPresent(block -> block.recordFeedback(reply.safeHtml()))));
-        }
-        return Optional.of(reply);
-    }
-
-    /**
      * The athlete's own words from one workout: the session note, and the note on every exercise.
      *
      * <p>One string rather than one call each. A hard session can carry a note on six exercises,
@@ -1284,7 +1213,7 @@ public class WorkoutSessionService {
      * <p><b>At the end, not as you go, and the reason is the deviation badge.</b> Rewriting the plan
      * the moment a field is saved would make the plan equal to what was just done — so nothing would
      * ever read as different from the plan again, the "modificato" badge would never appear, and
-     * "Chiedi al coach" would have nothing to comment on. Those exist because the gap between planned
+     * the coach's summary would have nothing to comment on. Those exist because the gap between planned
      * and done is the interesting part. Closing it at the end keeps the gap visible for the whole
      * session and still leaves the schedule updated for next time.
      *
@@ -2182,12 +2111,12 @@ public class WorkoutSessionService {
                         rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
                         rep.isAddedDuringSession(), rep.getFromLap() == null ? null : rep.getFromLap().intValue(),
                         rep.getPlan()))
-                        .toList(), block.getAiFeedback(), block.getRecoveryMode(), block.getRecoveryM());
+                        .toList(), block.getRecoveryMode(), block.getRecoveryM());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {
         return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
-                exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
+                exercise.getNote(), exercise.isAddedDuringSession(),
                 exercise.getCoachRaiseStepKg(), exercise.isRaisePending(),
                 exercise.getSets().stream()
                         .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),

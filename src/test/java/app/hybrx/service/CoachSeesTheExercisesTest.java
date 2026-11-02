@@ -109,7 +109,7 @@ class CoachSeesTheExercisesTest {
     }
 
     private static WorkoutExerciseLogView exercise(String name, String kg) {
-        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false,
+        return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, false, null, false,
                 List.of(new WorkoutSetLogView(UUID.randomUUID(), "8", null, null,
                         "8", kg == null ? null : new BigDecimal(kg), null, true)));
     }

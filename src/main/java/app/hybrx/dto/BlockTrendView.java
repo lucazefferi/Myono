@@ -50,8 +50,8 @@ public record BlockTrendView(Metric metric, List<Session> sessions) {
     public record Row(Instant when, int value, int best, int reps) {
 
         /**
-         * Una riga di {@code timesOfBlock} o {@code distancesOfBlock}: la leggono il trend e il coach del blocco, e una
-         * conversione sola le tiene d'accordo. L'istante il driver lo da' in una delle tre forme.
+         * Una riga di {@code timesOfBlock} o {@code distancesOfBlock}, per il trend del blocco. L'istante il driver lo da'
+         * in una delle tre forme.
          */
         public static Row of(Object[] row) {
             Instant when = row[0] instanceof Instant instant ? instant

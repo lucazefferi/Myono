@@ -3324,8 +3324,8 @@ label.session-keep {
   Il riquadro del commento, quando porta dentro anche l'ora.
 
   Il bordo e il fondo passano da .ai-feedback-body a questo contenitore, e il corpo li perde solo
-  qui dentro: le altre tre schede che usano .ai-feedback-body - la lettura di una foto, il riassunto
-  di una seduta, il commento su un esercizio - non hanno un'ora da mettere e restano come sono.
+  qui dentro: le altre schede che usano .ai-feedback-body - la lettura di una foto, il riassunto
+  di una seduta - non hanno un'ora da mettere e restano come sono.
 */
 /*
   Pieno nell'accento, con il testo nel colore che l'accento vuole sopra (11/10, Luca, con il mock: «i box del commento

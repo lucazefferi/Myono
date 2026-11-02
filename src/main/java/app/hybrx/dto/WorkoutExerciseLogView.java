@@ -6,8 +6,6 @@ import java.util.UUID;
 /**
  * One exercise as tracked in one session, and its logged sets.
  *
- * @param aiFeedback the coach's cached comment on this exercise's deviations, already rendered to
- *                   safe HTML — null until asked for, or when there is nothing to comment on
  * @param addedDuringSession true when the athlete added this exercise mid-workout rather than
  *                   inheriting it from the schedule. È come è nato e non cambia più: lo dice anche
  *                   nello storico di una seduta in cui poi l'esercizio è stato tenuto nella scheda
@@ -20,7 +18,7 @@ import java.util.UUID;
  *                   un esercizio aggiunto in palestra
  * @param concluded   concluso (21/10; dal 24/10 dalla spunta dell'ultima serie): la carta si legge e non si scrive
  */
-public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
@@ -28,22 +26,22 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
         boolean concluded) {
 
     /** Non concluso: le viste costruite prima del 21/10, nelle prove. */
-    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note,
             boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
             List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom, boolean offersToKeep,
             boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased) {
-        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets,
+        this(id, exerciseName, note, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets,
                 leftOut, replacedFrom, offersToKeep, keepInPlan, catalogId, planExerciseId, painEased, false);
     }
 
     /**
      * Senza la voce della scheda e la scelta del dolore (06/10): le viste costruite prima, nelle prove.
      */
-    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note,
             boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
             List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom, boolean offersToKeep,
             boolean keepInPlan, String catalogId) {
-        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets,
+        this(id, exerciseName, note, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets,
                 leftOut, replacedFrom, offersToKeep, keepInPlan, catalogId, null, null);
     }
 
@@ -51,18 +49,18 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
      * Senza la riga «Memorizza per prossime sedute»: le prove e le carte che non la chiedono. La
      * condizione vera la calcola il modello ({@code WorkoutExerciseLog.offersToKeep}).
      */
-    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note,
             boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg,
             boolean coachRaisePending, List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom) {
-        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg,
+        this(id, exerciseName, note, addedDuringSession, coachRaiseStepKg,
                 coachRaisePending, sets, leftOut, replacedFrom, addedDuringSession, false, null);
     }
 
     /** Un esercizio come si fa di solito: non tolto, non sostituito. */
-    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note,
             boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg,
             boolean coachRaisePending, List<WorkoutSetLogView> sets) {
-        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg,
+        this(id, exerciseName, note, addedDuringSession, coachRaiseStepKg,
                 coachRaisePending, sets, false, null);
     }
 

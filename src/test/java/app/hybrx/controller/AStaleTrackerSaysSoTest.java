@@ -47,7 +47,6 @@ class AStaleTrackerSaysSoTest {
                 (s, e) -> pages.save(s, e, firstSet, Map.of(), true),
                 (s, e) -> pages.save(s, e, null, Map.of("reps-" + firstSet, "9"), true),
                 (s, e) -> pages.note(s, e, true),
-                (s, e) -> pages.feedback(s, e, true),
                 (s, e) -> pages.confirmRaise(s, e, true),
                 (s, e) -> pages.declineRaise(s, e, true));
     }

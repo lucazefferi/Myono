@@ -24,8 +24,8 @@ import java.util.UUID;
  * One exercise as it was trained in one session — "Panca piana", today — and the sets logged
  * under it.
  *
- * <p>Holds the athlete's free-text note for this exercise and the coach's cached feedback on its
- * deviations, and is the parent of its {@link WorkoutSetLog}s: a session's sets are always read
+ * <p>Holds the athlete's free-text note for this exercise, and is the parent of its
+ * {@link WorkoutSetLog}s: a session's sets are always read
  * grouped by exercise, and grouping them through a foreign key nobody joins on would be the same
  * tree with an extra table.
  *
@@ -125,8 +125,8 @@ public class WorkoutExerciseLog {
     @Column(name = "note", length = 500)
     private String note;
 
-    @Column(name = "ai_feedback")
-    private String aiFeedback;
+    // La colonna ai_feedback (V12) non è più mappata: era il commento di «Chiedi al coach» sotto l'esercizio, tolto il
+    // 02/11 («lascia solo commento alla fine»). I commenti già scritti restano nel database finché Luca non decide.
 
     /**
      * How much the coach raised this exercise's load when the workout started, or null when it did
@@ -556,11 +556,6 @@ public class WorkoutExerciseLog {
         }
     }
 
-    /** Stores the coach's cached comment on this exercise's deviations. */
-    public void recordFeedback(String feedback) {
-        this.aiFeedback = feedback;
-    }
-
     /**
      * Applies the coach's suggested increase to this exercise at the start of a workout: every set's
      * load goes up by {@code stepKg}, and the exercise is marked as raised and awaiting the athlete's
@@ -635,10 +630,6 @@ public class WorkoutExerciseLog {
 
     public String getNote() {
         return note;
-    }
-
-    public String getAiFeedback() {
-        return aiFeedback;
     }
 
     public List<WorkoutSetLog> getSets() {

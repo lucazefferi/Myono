@@ -90,7 +90,7 @@ class AiBudgetGuardTest {
     @DisplayName("recording a call writes to the shared ledger regardless of which feature calls it")
     void recordsCallsAcrossFeatures() {
         guard.recordCall(athlete, "chat");
-        guard.recordCall(athlete, "gym-feedback");
+        guard.recordCall(athlete, "gym-summary");
 
         Mockito.verify(calls, Mockito.times(2)).save(Mockito.any(AiCall.class));
     }

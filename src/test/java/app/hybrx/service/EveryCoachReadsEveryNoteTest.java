@@ -165,7 +165,7 @@ class EveryCoachReadsEveryNoteTest {
     }
 
     @Test
-    @DisplayName("il coach della palestra manda al modello «ho mal di gamba» insieme all'esercizio")
+    @DisplayName("il coach della palestra manda al modello «ho mal di gamba» insieme alla seduta")
     void theGymCoachSendsTheNotes() {
         UUID athlete = UUID.randomUUID();
         OneShotCoach oneShot = mock(OneShotCoach.class);
@@ -180,7 +180,7 @@ class EveryCoachReadsEveryNoteTest {
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock,
                 new AthleteNotes(memory), mock(app.hybrx.repository.WorkoutSessionRepository.class), mock(EatingFigures.class));
-        coach.exerciseFeedback(athlete, "EXERCISE: Squat, 4x6");
+        coach.sessionSummary(athlete, "WORKOUT: Gambe\nEXERCISE: Squat, 4x6");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
         verify(oneShot).ask(eq(athlete), anyString(), any(), context.capture(), any());

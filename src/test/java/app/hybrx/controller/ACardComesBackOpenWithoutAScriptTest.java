@@ -59,13 +59,11 @@ class ACardComesBackOpenWithoutAScriptTest {
     }
 
     @Test
-    @DisplayName("la nota e il coach di una carta, e le gambe pesanti: la carta aperta anche li'")
+    @DisplayName("la nota e l'aumento del coach di una carta, e le gambe pesanti: la carta aperta anche li'")
     void everyCardActionKeepsItOpen() {
         pages.with(open);
-        when(pages.sessions.requestExerciseFeedback(any(), any(), any())).thenReturn(Optional.empty());
 
         assertThat(pages.note(open.id(), second, false).flash()).containsEntry("openExerciseId", second);
-        assertThat(pages.feedback(open.id(), second, false).flash()).containsEntry("openExerciseId", second);
         assertThat(pages.confirmRaise(open.id(), second, false).flash()).containsEntry("openExerciseId", second);
         TrackerPages.Answer legs = pages.legs(open.id(), second, "LEAVE_OUT", false);
         assertThat(legs.view()).endsWith("#session-exercise-" + second);

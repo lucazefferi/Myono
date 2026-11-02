@@ -26,7 +26,7 @@ class AnExerciseAddedAtTheGymOffersTheCatalogueTest {
     @Test
     @DisplayName("l'esercizio aggiunto ha il menu, l'id salvato e il consiglio; quello della scheda no")
     void theAddedExerciseOffersTheList() {
-        WorkoutExerciseLogView added = new WorkoutExerciseLogView(UUID.randomUUID(), "Lat machine", null, null,
+        WorkoutExerciseLogView added = new WorkoutExerciseLogView(UUID.randomUUID(), "Lat machine", null,
                 true, null, false, List.of(new WorkoutSetLogView(UUID.randomUUID(), null, null, null, null, null,
                         null, false)), false, null, true, false, LAT);
         WorkoutExerciseLogView planned = TrackerPages.esercizio("Squat", 2);

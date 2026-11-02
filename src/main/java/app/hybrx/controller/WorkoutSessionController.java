@@ -31,7 +31,7 @@ import app.hybrx.service.WorkoutSessionService;
  *
  * <p>Every action answers twice. A plain form post replies with a redirect; a request from HTMX
  * gets a fragment swapped in place - the one card it acted on for most actions (saving, ticking, a
- * note, the coach, the raise: {@link #answerWithCard}), the whole tracker for those that change more
+ * note, the raise: {@link #answerWithCard}), the whole tracker for those that change more
  * than a card ({@link #answer}). That difference is the whole feature here:
  * this page is open on a phone mid-set, and a full reload after every tick sent the athlete back
  * to the top of the workout to find their place again. Without JavaScript the redirect still
@@ -316,12 +316,12 @@ public class WorkoutSessionController {
         // put the message under all of them.
         if (addSet != null) {
             sessions.addSet(userId, sessionId, exerciseId);
-            return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+            return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
         }
         UUID removeSet = idOf(fields.get("removeSet"));
         if (removeSet != null) {
             sessions.removeSet(userId, sessionId, exerciseId, removeSet);
-            return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+            return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
         }
         if (saved == WorkoutSessionService.ExerciseSave.CONCLUDED) {
             return concluded(sessionId, exerciseId, sessions.nextToOpen(userId, sessionId, exerciseId).orElse(null),
@@ -331,7 +331,7 @@ public class WorkoutSessionController {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     /**
@@ -446,8 +446,7 @@ public class WorkoutSessionController {
         if (block.isEmpty()) {
             return onTheTracker(workout, null, model, response);
         }
-        // Il rifiuto del coach del blocco, se c'e', resta: fill lo riscrive (requestBlockFeedback).
-        fill(model, workout, (String) model.asMap().get("gymError"));
+        fill(model, workout, null);
         model.addAttribute("block", block.get());
         model.addAttribute("oobCounter", true);
         return BLOCK_CARD;
@@ -486,7 +485,7 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
         sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     /**
@@ -637,7 +636,7 @@ public class WorkoutSessionController {
         } else if (catalogId != null) {
             sessions.swapToday(reader, sessionId, exerciseId, catalogId, language(), figures);
         }
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     /** «it» o «en», la lingua della pagina: i nomi del catalogo si scrivono in quella. */
@@ -665,7 +664,7 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
         sessions.painChoice(currentUser.get().id(), sessionId, exerciseId, painChoiceOf(action));
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     /**
@@ -692,7 +691,7 @@ public class WorkoutSessionController {
                             good.catalogId(), LocaleContextHolder.getLocale().getLanguage()))
                     .ifPresent(good -> sessions.keptInThePlan(userId, sessionId, exerciseId));
         }
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     private static app.hybrx.service.GymPain.Choice painChoiceOf(String raw) {
@@ -718,7 +717,7 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
         sessions.confirmRaise(currentUser.get().id(), sessionId, exerciseId);
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     /**
@@ -740,61 +739,7 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
         sessions.declineRaise(currentUser.get().id(), sessionId, exerciseId);
-        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
-    }
-
-    /**
-     * "Chiedi al coach": one cached comment on this exercise.
-     *
-     * <p>The button is under every exercise, and the service decides whether a call is spent: only
-     * on an open workout, checked before the call, so a tab left open on a closed one pays nothing.
-     *
-     * <p><b>A refusal is said in the card, beside the button that was pressed</b> - also on an
-     * exercise left out for today, which has no sets form. With HTMX the answer is the card alone,
-     * which did not draw {@code gymError} at all: the refusal was simply not there (26/09, P6).
-     * Without a script the redirect lands on the sentence, not on the top of a card 859 points tall.
-     */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/feedback")
-    public String requestFeedback(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect, HttpServletResponse response) {
-        Optional<GymCoachReply> reply = sessions.requestExerciseFeedback(
-                currentUser.get().id(), sessionId, exerciseId);
-        String refused = unanswered(reply);
-        if (refused != null && htmx == null) {
-            redirect.addFlashAttribute("gymError", refused);
-            redirect.addFlashAttribute("errorExerciseId", exerciseId);
-            redirect.addFlashAttribute("errorAt", "coach");
-            return "redirect:/sessions/" + sessionId + "#session-coach-refusal-" + exerciseId;
-        }
-        if (refused != null) {
-            model.addAttribute("errorExerciseId", exerciseId);
-            model.addAttribute("errorAt", "coach");
-        }
-        return answerWithCard(sessionId, exerciseId, refused, htmx, model, redirect, response);
-    }
-
-    /**
-     * «Chiedi al coach» sotto un blocco (09/10): come sotto un esercizio. Il rifiuto si dice nella carta, accanto al
-     * bottone; senza script il redirect porta alla frase.
-     */
-    @PostMapping("/sessions/{sessionId}/blocks/{blockId}/feedback")
-    public String requestBlockFeedback(@PathVariable UUID sessionId, @PathVariable UUID blockId,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect, HttpServletResponse response) {
-        String refused = unanswered(sessions.requestBlockFeedback(currentUser.get().id(), sessionId, blockId));
-        if (refused != null && htmx == null) {
-            redirect.addFlashAttribute("gymError", refused);
-            redirect.addFlashAttribute("errorBlockId", blockId);
-            redirect.addFlashAttribute("errorAt", "coach");
-            return "redirect:/sessions/" + sessionId + "#session-block-coach-refusal-" + blockId;
-        }
-        if (refused != null) {
-            model.addAttribute("gymError", refused);
-            model.addAttribute("errorBlockId", blockId);
-            model.addAttribute("errorAt", "coach");
-        }
-        return answerWithBlock(sessionId, blockId, htmx, model, redirect, response);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 
     /**
@@ -956,8 +901,8 @@ public class WorkoutSessionController {
      * Why the coach did not answer, or null when it did (or was not asked).
      *
      * <p>A refusal is not an error the athlete caused — a busy provider or a reached cap — so it is
-     * shown once as a plain notice rather than silently leaving the "ask the coach" button in place
-     * with no explanation.
+     * shown once as a plain notice, in place of the summary, rather than an empty box with no
+     * explanation.
      */
     private static String unanswered(Optional<GymCoachReply> reply) {
         return reply.filter(r -> !r.isAnswered()).map(GymCoachReply::messageKey).orElse(null);
@@ -967,7 +912,7 @@ public class WorkoutSessionController {
      * One exercise card in place for HTMX, a redirect for everyone else.
      *
      * <p>For every action whose effect is contained in one card: saving its sets, ticking one of
-     * them, writing its note, the coach's raise, asking the coach about it. The sets counter in the
+     * them, writing its note, the coach's raise. The sets counter in the
      * header - the numbers and the bar - travels with the card as an out-of-band swap (see
      * {@code oobCounter} and {@code setsCounter} in the fragment), so the response carries both and
      * the page cannot end up half-updated. And the card is told its number in the workout
@@ -988,7 +933,7 @@ public class WorkoutSessionController {
      * card after the first the next set meant scrolling up and opening it again (verifica browser,
      * 26/09, D2).
      */
-    private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey, String htmx,
+    private String answerWithCard(UUID sessionId, UUID exerciseId, String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
         UUID reader = currentUser.get().id();
         Optional<WorkoutSessionView> found = sessions.find(reader, sessionId);
@@ -1009,9 +954,9 @@ public class WorkoutSessionController {
         }
         int at = workout.exercises().stream().map(WorkoutExerciseLogView::id).toList().indexOf(exerciseId);
         if (at < 0) {
-            return onTheTracker(workout, errorKey, model, response);
+            return onTheTracker(workout, null, model, response);
         }
-        fill(model, workout, errorKey);
+        fill(model, workout, null);
         model.addAttribute("exercise", workout.exercises().get(at));
         // Il numero del disco: la carta sola non sa dove sta nella seduta, e la risposta a una spunta
         // sulla terza carta la rimetterebbe senza il suo «3» (ridisegno del tracker, 26/09).
@@ -1030,10 +975,6 @@ public class WorkoutSessionController {
      */
     private String onTheTracker(WorkoutSessionView workout, String errorKey, Model model,
             HttpServletResponse response) {
-        // Il tracker intero dice la sua frase in cima: una carta a cui legarla qui non c'e' (chiusa,
-        // o l'esercizio sparito), e con l'id nel modello la frase non si vedrebbe da nessuna parte.
-        model.asMap().remove("errorExerciseId");
-        model.asMap().remove("errorAt");
         fill(model, workout, errorKey);
         response.setHeader("HX-Retarget", "#workout-tracker");
         response.setHeader("HX-Reswap", "outerHTML");

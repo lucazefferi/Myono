@@ -3,10 +3,7 @@ package app.hybrx.service;
 import static app.hybrx.service.CatalogLinks.NO_CATALOG;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -205,20 +202,16 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     }
 
     /**
-     * «Chiedi al coach», la conferma e il rifiuto del carico alzato su una seduta chiusa sotto la
-     * pagina (critica del server, E2): il coach si pagava e scriveva il commento, e «tieni il
-     * precedente» riportava giù i carichi di serie già riscritte nella scheda da «Termina».
+     * La conferma e il rifiuto del carico alzato su una seduta chiusa sotto la pagina (critica del
+     * server, E2): «tieni il precedente» riportava giù i carichi di serie già riscritte nella scheda
+     * da «Termina».
      */
     @Test
-    @DisplayName("su una seduta chiusa il coach non si chiama, e il carico alzato non si tocca")
-    void aClosedWorkoutSpendsNothingAndLowersNothing() {
+    @DisplayName("su una seduta chiusa il carico alzato non si tocca")
+    void aClosedWorkoutLowersNothing() {
         added.suggestRaise(new BigDecimal("2.5"));
         session.finish();
         WorkoutSessionService service = service();
-
-        assertThat(service.requestExerciseFeedback(athlete, sessionId, added.getId())).isEmpty();
-        verify(coach, never()).exerciseFeedback(any(), any());
-        verify(coach, never()).exerciseContext(any());
 
         service.declineRaise(athlete, sessionId, added.getId());
         assertThat(first.getWeightKg()).as("il carico alzato resta").isEqualByComparingTo("65");

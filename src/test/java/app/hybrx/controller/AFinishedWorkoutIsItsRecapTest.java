@@ -33,7 +33,7 @@ class AFinishedWorkoutIsItsRecapTest {
         return new WorkoutSessionView(SESSION, "Metabolico", Instant.parse("2026-09-25T16:55:00Z"),
                 finishedAt, null, null,
                 List.of(new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta", null,
-                        "<p>Carico giusto.</p>", false, null, false, sets)),
+                        false, null, false, sets)),
                 null);
     }
 
@@ -47,7 +47,7 @@ class AFinishedWorkoutIsItsRecapTest {
     }
 
     @Test
-    @DisplayName("finita: la carta dell'esercizio, chiusa, in sola lettura, con il trend e il commento del coach")
+    @DisplayName("finita: la carta dell'esercizio, chiusa, in sola lettura, con il trend")
     void theCardClosedAndReadOnly() {
         String html = TheNoteSitsBesideTheSetsTest.render(workout(Instant.parse("2026-09-25T16:57:00Z"),
                 List.of(set(true), set(true))));
@@ -56,7 +56,6 @@ class AFinishedWorkoutIsItsRecapTest {
         assertThat(card.substring(0, card.indexOf("<summary"))).doesNotContain("open=\"open\"");
         assertThat(card).contains("session-trend-entry")
                 .contains("/sessions/" + SESSION + "/exercises/" + PRESS + "/trend")
-                .contains("Carico giusto.")
                 .doesNotContain("name=\"conclude\"").doesNotContain("name=\"addSet\"")
                 .doesNotContain("Concluso");
         assertThat(card.split("class=\"session-box\"", -1)).hasSize(7);

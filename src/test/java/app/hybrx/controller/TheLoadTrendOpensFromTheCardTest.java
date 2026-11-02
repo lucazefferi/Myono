@@ -439,7 +439,7 @@ class TheLoadTrendOpensFromTheCardTest {
             WorkoutSetLogView serie = new WorkoutSetLogView(UUID.randomUUID(), "8", new BigDecimal("70"), (short) 90,
                     "8", new BigDecimal("70"), (short) 90, true);
             WorkoutExerciseLogView esercizio = new WorkoutExerciseLogView(ESERCIZIO,
-                    "Panca piana", null, null, false, null, false, List.of(serie));
+                    "Panca piana", null, false, null, false, List.of(serie));
             ctx.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                     Instant.parse("2026-09-20T17:00:00Z"), null, null, null,
                     List.of(esercizio), null));

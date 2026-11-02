@@ -32,8 +32,12 @@ import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
 
 /**
- * The gym coach's guardrails: it must never spend a call on nothing, and it must respect the same
- * budget the chat does (spec §9.9, §9.10).
+ * The gym coach's guardrails, on the session summary after «Termina»: it respects the same budget the
+ * chat does (spec §9.9, §9.10), and its answer passes the same check as every other surface.
+ *
+ * <p>Fino al 02/11 le stesse prove passavano dal commento su un esercizio, «Chiedi al coach» sotto ogni carta, tolto
+ * quel giorno (Luca: <i>«lascia solo commento alla fine»</i>): i guardrail sono quelli di {@link OneShotCoach}, e il
+ * riepilogo è la strada che resta.
  */
 class GymCoachServiceTest {
 
@@ -64,44 +68,29 @@ class GymCoachServiceTest {
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false));
     }
 
-    private WorkoutExerciseLog exerciseWithoutDeviation() {
-        WorkoutSession session = new WorkoutSession(UUID.randomUUID(), athlete, UUID.randomUUID(), "Push Day");
-        return session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana");
-        // no sets added: nothing to have deviated
-    }
-
-    private WorkoutExerciseLog exerciseWithDeviation() {
-        WorkoutExerciseLog exercise = exerciseWithoutDeviation();
+    /** Una seduta con una serie fatta diversa dal piano: 6 × 42,5 invece di 8 × 40. */
+    private WorkoutSession aSession() {
+        WorkoutSession session = new WorkoutSession(UUID.randomUUID(), athlete, null, "Push Day");
+        WorkoutExerciseLog exercise = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana");
         exercise.addSet(UUID.randomUUID(), "8", new BigDecimal("40"), (short) 90)
                 .update("6", new BigDecimal("42.5"), (short) 90);
-        return exercise;
+        return session;
     }
 
     /**
-     * La strada che fa la pagina ({@code WorkoutSessionService.requestExerciseFeedback}): prima la
-     * fotografia dell'esercizio, poi la chiamata. Un sovraccarico che prendeva l'esercizio intero
-     * esisteva solo per queste prove (scan S-139).
+     * La strada che fa la pagina ({@code WorkoutSessionService.summarise}): prima la fotografia della seduta, poi la
+     * chiamata.
      */
-    private GymCoachReply feedbackOn(WorkoutExerciseLog exercise) {
-        return service.exerciseFeedback(athlete, service.exerciseContext(exercise));
+    private GymCoachReply summaryOf(WorkoutSession session) {
+        return service.sessionSummary(athlete, service.sessionContext(session));
     }
 
-    /**
-     * <b>Anche un esercizio eseguito alla lettera arriva al coach.</b>
-     *
-     * <p>Per un periodo veniva rifiutato qui, senza spendere niente, e il tracker offriva il
-     * bottone solo dove qualcosa si era scostato dal piano — cioè su una scheda fatta com'era
-     * scritta il comando spariva del tutto: <i>"perché hai tolto chiedi a Hybrx sotto
-     * l'esercizio?"</i>. Chi lo preme non chiede cosa è cambiato, chiede se andava bene così, e
-     * «il piano l'hai rispettato» è una risposta. Quante chiamate si pagano lo decide
-     * {@code AiBudgetGuard}, che resta l'unico posto in cui quella domanda si decide.
-     */
     @Test
-    @DisplayName("anche un esercizio senza scostamenti arriva al coach, e passa dal budget")
-    void answersEvenWhenNothingDeviated() {
+    @DisplayName("the summary goes through the budget")
+    void goesThroughTheBudget() {
         when(budget.checkAllowance(athlete)).thenReturn(null);
 
-        feedbackOn(exerciseWithoutDeviation());
+        summaryOf(aSession());
 
         verify(budget).checkAllowance(athlete);
     }
@@ -111,7 +100,7 @@ class GymCoachServiceTest {
     void respectsTheBudget() {
         when(budget.checkAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
 
-        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
+        GymCoachReply reply = summaryOf(aSession());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.dailyCap");
@@ -124,7 +113,7 @@ class GymCoachServiceTest {
         when(budget.checkAllowance(athlete)).thenReturn(null);
         when(coach.withoutTools()).thenReturn(java.util.Optional.empty());
 
-        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
+        GymCoachReply reply = summaryOf(aSession());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.unavailable");
@@ -140,7 +129,7 @@ class GymCoachServiceTest {
                 .thenReturn(java.util.Optional.of(mock(org.springframework.ai.chat.client.ChatClient.class)));
         when(budget.tryAcquireCallSlot(any())).thenReturn(false);
 
-        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
+        GymCoachReply reply = summaryOf(aSession());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.busy");
@@ -170,7 +159,7 @@ class GymCoachServiceTest {
                 .chatResponse())
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(written)))));
 
-        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
+        GymCoachReply reply = summaryOf(aSession());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);

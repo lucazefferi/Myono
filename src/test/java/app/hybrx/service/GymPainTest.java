@@ -112,7 +112,7 @@ class GymPainTest {
 
     private static app.hybrx.dto.WorkoutExerciseLogView exercise(String catalogId, Boolean painEased,
             app.hybrx.dto.WorkoutSetLogView... sets) {
-        return new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Esercizio", null, null, false, null, false,
+        return new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Esercizio", null, false, null, false,
                 List.of(sets), false, null, false, false, catalogId, null, painEased);
     }
 
@@ -181,7 +181,7 @@ class GymPainTest {
         assertThat(mixed.buttons()).extracting(GymPain.Button::label)
                 .containsExactly("Usa il 20% in meno", "Tieni i tuoi carichi");
 
-        var pushUps = new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Piegamenti", null, null, false, null,
+        var pushUps = new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Piegamenti", null, false, null,
                 false, List.of(new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "15", null, (short) 60, "15",
                         null, (short) 60, false)), false, null, false, false, "Pushups", null, null);
         GymPain.Advice bodyweight = adviceFor(pushUps);

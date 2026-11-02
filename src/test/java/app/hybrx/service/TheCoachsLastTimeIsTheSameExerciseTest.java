@@ -63,7 +63,7 @@ class TheCoachsLastTimeIsTheSameExerciseTest {
         when(sessions.loadTrendOfPlan(eq(athlete), eq(planId), any())).thenReturn(List.of(
                 point(line, FLAT, "Panca piana con bilanciere", "2026-09-28", "80")));
 
-        assertThat(coach().exerciseContext(today())).contains("FIRST TIME").doesNotContain("80 kg");
+        assertThat(coach().sessionContext(today().getSession())).contains("FIRST TIME").doesNotContain("80 kg");
     }
 
     @Test
@@ -73,7 +73,7 @@ class TheCoachsLastTimeIsTheSameExerciseTest {
                 point(line, FLAT, "Panca piana con bilanciere", "2026-10-01", "80"),
                 point(line, INCLINE, "Panca inclinata con bilanciere", "2026-09-21", "57.5")));
 
-        assertThat(coach().exerciseContext(today()))
+        assertThat(coach().sessionContext(today().getSession()))
                 .contains("LAST TIME on this exercise (21/09): heaviest 57.5 kg")
                 .doesNotContain("80 kg");
     }

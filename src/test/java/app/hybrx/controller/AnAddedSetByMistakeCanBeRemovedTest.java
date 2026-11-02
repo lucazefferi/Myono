@@ -48,7 +48,7 @@ class AnAddedSetByMistakeCanBeRemovedTest {
         WorkoutSetLogView second = set(true, false);
         WorkoutSetLogView mistaken = set(false, true);
         WorkoutSetLogView done = set(true, true);
-        WorkoutExerciseLogView exercise = new WorkoutExerciseLogView(UUID.randomUUID(), "Tirate al viso", null, null, false,
+        WorkoutExerciseLogView exercise = new WorkoutExerciseLogView(UUID.randomUUID(), "Tirate al viso", null, false,
                 null, false, List.of(first, second, mistaken, done));
         WorkoutSessionView workout = new WorkoutSessionView(UUID.randomUUID(), "Metabolico",
                 Instant.parse("2026-10-08T09:00:00Z"), null, null, null, List.of(exercise), null);
@@ -66,7 +66,7 @@ class AnAddedSetByMistakeCanBeRemovedTest {
     @Test
     @DisplayName("l'ultima serie rimasta non ha la «×»: una carta senza serie non si compila più")
     void theLastSetCannotBeRemoved() {
-        WorkoutExerciseLogView exercise = new WorkoutExerciseLogView(UUID.randomUUID(), "Nuovo esercizio", null, null, true,
+        WorkoutExerciseLogView exercise = new WorkoutExerciseLogView(UUID.randomUUID(), "Nuovo esercizio", null, true,
                 null, false, List.of(set(false, true)));
         WorkoutSessionView workout = new WorkoutSessionView(UUID.randomUUID(), "Libera",
                 Instant.parse("2026-10-08T09:00:00Z"), null, null, null, List.of(exercise), null);

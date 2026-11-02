@@ -153,7 +153,9 @@ class WaitingAnimationTest {
                 .contains("wait('wok'");
         assertThat(read(Path.of("src/main/resources/templates/onboarding/goals.html")))
                 .contains("wait('runner'");
-        assertThat(read(Path.of("src/main/resources/templates/fragments/workout-tracker.html")))
+        // Era il tracker, con «Chiedi al coach» sotto ogni esercizio (tolto il 02/11): il foglio di quando Hybrx scrive
+        // la scheda nuova e' lo stesso tema.
+        assertThat(read(Path.of("src/main/resources/templates/plan/new.html")))
                 .contains("wait('sheet'");
         assertThat(read(FRAGMENT))
                 .contains("th:case=\"'runner'\"", "th:case=\"'wok'\"", "th:case=\"'sheet'\"")
