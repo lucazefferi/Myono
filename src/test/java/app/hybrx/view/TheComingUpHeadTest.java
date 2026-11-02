@@ -108,7 +108,7 @@ class TheComingUpHeadTest {
     void theColoursAreFixed() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        Map<String, String> wanted = Map.of("--corner-plan", "#000", "--corner-race", "#e53935",
+        Map<String, String> wanted = Map.of("--corner-plan", "#c9ccd1", "--corner-race", "#e53935",
                 "--corner-result", "#ff7a1a", "--corner-checkup", "#4fc3f7");
         String root = css.substring(css.indexOf(":root {"), css.indexOf('}', css.indexOf(":root {")));
         for (var token : wanted.entrySet()) {

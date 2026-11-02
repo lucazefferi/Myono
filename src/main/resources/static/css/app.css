@@ -164,9 +164,10 @@
   --tiffany-line: rgba(46, 230, 223, .45);
   /* L'angolo delle carte sotto «In programma» (Luca, 02/11: «l'angolo resta e diventa un triangolo pieno del colore»): un
      colore per cosa e' la carta, uguale in ogni tavolozza - come il semaforo della corsa, un codice che cambia con l'accento
-     non e' un codice. Nera la seduta, rossa la gara (gialla fino al 02/11: «Triangolo per gara fallo rosso»), arancione il
+     non e' un codice. Grigio chiaro la seduta (nera fino al 02/11 sera: «Il triangolo per le sedute di allenamento fallo grigio
+     chiaro»), rossa la gara (gialla fino al 02/11: «Triangolo per gara fallo rosso»), arancione il
      risultato da scrivere, azzurro il check-up. */
-  --corner-plan: #000;
+  --corner-plan: #c9ccd1;
   --corner-race: #e53935;
   --corner-result: #ff7a1a;
   --corner-checkup: #4fc3f7;
