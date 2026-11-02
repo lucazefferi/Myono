@@ -64,9 +64,10 @@ class TheMicTakesYouToTheChatTest {
         assertThat(click)
                 .as("dentro al tocco: un telefono accende il microfono solo cosi'")
                 .contains("window.hybrxVersoLaChat()")
-                .contains("ascolta(null);")
-                .as("e fuori dalle tre pagine la chat intera, che comincia da sola")
-                .contains("'?detta=1'");
+                .contains("ascolta(null);");
+        assertThat(ScriptSource.withoutComments(click))
+                .as("e mai una chat ricaricata che comincia da sola: su iPhone non partiva (02/11)")
+                .doesNotContain("detta=1");
         assertThat(modulo)
                 .as("la chat arrivata mentre si parla continua la dettatura invece di chiuderla")
                 .contains("if (dettando && campo()) {");

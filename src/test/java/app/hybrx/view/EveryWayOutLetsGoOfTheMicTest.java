@@ -23,6 +23,13 @@ import org.junit.jupiter.api.Test;
  * <p>Visto nel browser col dito di Chromium e un riconoscimento finto che tiene il conto del microfono acceso: sul codice
  * di prima cinque uscite su nove lo lasciavano acceso (il pasto mandato, il messaggio mandato con la freccia del modulo,
  * la pagina dietro due volte, il dito tenuto dal profilo), dopo nessuna. Qui i pezzi che lo fanno.
+ *
+ * <p>E lo stesso giorno, dopo: <i>«il microfono toccato deve sempre avviare trascrizione ovunque, ritoccato smettere di
+ * registrare, se dimenticato acceso dopo 5 secondi si disattiva da solo»</i>. Fuori da Home, Calendario e Chat il tocco
+ * portava alla chat ricaricando, e la chat nuova accendeva il microfono senza un dito: su iPhone non partiva. Ora il tocco
+ * (e il dito tenuto) ascolta nella pagina dove sta e la chat arriva senza ricaricare, da ogni pagina; e cinque secondi
+ * senza una parola capita chiudono per la stessa strada delle altre uscite, tranne col dito tenuto. Il comportamento si è
+ * visto sul banco (DECISIONI 2026-11-02 (33)), rosso sul codice di prima.
  */
 class EveryWayOutLetsGoOfTheMicTest {
 
@@ -80,12 +87,44 @@ class EveryWayOutLetsGoOfTheMicTest {
     }
 
     @Test
-    @DisplayName("il dito tenuto fuori dalle tre pagine porta alla chat, e non la fa ascoltare da sola")
-    void aHoldThatReloadsDoesNotListen() throws IOException {
+    @DisplayName("nessuna chat comincia ad ascoltare da sola: il tocco e il dito tenuto ascoltano da ogni pagina, senza ricaricare")
+    void everyPageListensInTheTouch() throws IOException {
         String modulo = chat();
+        assertThat(modulo).as("la chat ricaricata con ?detta=1 accendeva il microfono senza un dito").doesNotContain("detta=1");
         int parla = modulo.indexOf("parla: function ()");
-        String corpo = ScriptSource.block(modulo, modulo.indexOf('{', parla));
-        assertThat(corpo).contains("window.location.href = button.getAttribute('href');").doesNotContain("detta=1");
+        assertThat(ScriptSource.block(modulo, modulo.indexOf('{', parla)))
+                .contains("window.hybrxVersoLaChat()").contains("ascolta(null, true);");
+        String app = ScriptSource.code(ScriptSource.APP);
+        int strada = app.indexOf("window.hybrxVersoLaChat = function ()");
+        assertThat(ScriptSource.block(app, app.indexOf('{', strada)))
+                .as("da ogni pagina con il guscio, non solo da Home, Calendario e Chat")
+                .contains("vai(").doesNotContain("suaPagina(");
+    }
+
+    @Test
+    @DisplayName("un microfono dimenticato si chiude da solo dopo cinque secondi senza parole, per la stessa chiusura")
+    void aForgottenMicLetsGo() throws IOException {
+        String app = ScriptSource.code(ScriptSource.APP);
+        int silenzio = app.indexOf("window.hybrxSilenzio = (function ()");
+        assertThat(silenzio).as("una sola regola del silenzio, per i due moduli").isPositive();
+        assertThat(ScriptSource.block(app, app.indexOf('{', silenzio))).contains("var SILENZIO_MS = 5000;");
+
+        String casella = casella();
+        assertThat(casella).contains("window.hybrxSilenzio(chiudi)")
+                .contains("ascolto.onstart = () => silenzio.ancora();");
+        assertThat(ScriptSource.block(casella, casella.indexOf('{', casella.indexOf("ascolto.onresult = (e) =>"))))
+                .contains("silenzio.ancora();");
+        assertThat(ScriptSource.function(casella, "spegni")).contains("silenzio.basta();");
+
+        String modulo = chat();
+        assertThat(modulo).contains("window.hybrxSilenzio(smetti)");
+        assertThat(ScriptSource.handler(modulo, "result", "scrivi(provvisorio);"))
+                .as("ogni parola capita ricomincia il conto").contains("silenzio.ancora();");
+        assertThat(ScriptSource.handler(modulo, "start", "schermo(true);"))
+                .as("dalla prima partenza, non dalle ripartenze di Safari, e mai col dito tenuto")
+                .contains("if (riprese === 0 && !tenuto) {");
+        assertThat(ScriptSource.handler(modulo, "end", "schermo(false);")).contains("silenzio.basta();");
+        assertThat(ScriptSource.handler(modulo, "error", "schermo(false);")).contains("silenzio.basta();");
     }
 
     @Test

@@ -461,6 +461,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (28) — Il coach alza il carico come l'atleta l'ha sempre alzato: il suo passo, i suoi tempi, il trend
 - 2026-11-02 (30) — Ogni dettatura finita lascia il microfono: il pasto e il messaggio mandati, il dito spostato, l'app dietro
 - 2026-11-02 (31) — «Imposta il tuo piano»: la carta grande in home per chi non ha un piano, spenta dal tocco per sette giorni
+- 2026-11-02 (33) — Il microfono toccato trascrive da ogni pagina, ritoccato smette, dimenticato si spegne dopo cinque secondi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41010,3 +41011,65 @@ niente carta quando il servizio dice no; il tocco scrive l'atleta della sessione
 condizione sempre vera, sempre falsa, il rimando a `/programma` e senza la scrittura; `ThePlanNudgeCardIT` sulla catena vera
 (gettone CSRF nel modulo, senza gettone non si scrive, con il gettone sì, sparisce, torna a sette giorni, un piano la toglie),
 rossa con la carta spenta. Nel browser a 402 punti, sulla home vera.
+
+## 2026-11-02 (33) — Il microfono toccato trascrive da ogni pagina, ritoccato smette, dimenticato si spegne dopo cinque secondi
+
+Luca, 02/11, dall'app su iPhone, dopo (30): *«Il tocco del microfono fuori da home annulla totalmente la cattura e la
+trascrizione audio.»* E, chiesto cosa intendesse: *«Avevo capito male, il microfono toccato deve sempre avviare trascrizione
+ovunque, ritoccato smettere di registrare, se dimenticato acceso dopo 5 secondi si disattiva da solo»*.
+
+**Perché il tocco fuori dalla Home annullava tutto.** Toccato sulla Home, sul Calendario o nella Chat, il microfono si accende
+dentro al tocco e la chat arriva senza ricaricare: la sessione aperta dal dito resta viva. Toccato su ogni altra pagina (il
+cibo, il profilo, una scheda), portava alla chat **ricaricando** (`/chat?detta=1`): il caricamento chiude quello che il tocco
+avrebbe aperto, e la chat nuova provava ad accendere il microfono **da sola, senza un dito**. Sull'iPhone non partiva: niente
+cattura e niente trascrizione. (30) aveva tolto l'ascolto da solo al dito tenuto, non al tocco.
+
+Cosa fa WebKit con una richiesta che non viene da un dito, letto nel sorgente (`SpeechRecognitionPermissionManager`,
+`UserMediaPermissionRequestManagerProxy`): `start()` non chiede un gesto, ma il permesso sì - senza un gesto la richiesta è
+rifiutata subito se una di prima è stata rifiutata, e un permesso già dato smette di valere dopo un po' di microfono fermo; e
+con la vista non visibile è `not-allowed`. Quale dei tre fermasse l'iPhone di Luca non l'ho visto. Nessuno dei tre tocca un
+ascolto che parte dentro al tocco, che è la strada che sulla Home funzionava già: la correzione non indovina il punto di WebKit,
+toglie l'ascolto senza dito.
+
+**Ora** (`app.js`):
+
+- **La chat arriva senza ricaricare da ogni pagina con il guscio** (`hybrxVersoLaChat`: era solo da Home, Calendario e Chat). Il
+  tocco accende il microfono nella pagina dove sta, la chat prende il posto del contenuto, e quello che si dice compare nella
+  casella. Il dito tenuto dal «+» uguale (`hybrxMicrofono.parla`): fuori dalle tre pagine ascolta anche lui - la barra non si
+  cambia, quindi il gesto la ritrova, e alzato manda, spostato lascia perdere. `?detta=1` non c'è più, e con lui la riga «Tocca
+  il microfono per parlare.» (`chat.mic.tap`), che serviva solo a lui.
+- **Ritoccato smette.** Il microfono della chat mentre ascolta è la freccia dal 23/10 (*«premendo di nuovo deve inviare la
+  domanda»*), e ritoccato fa quello che disegna: smette di registrare, aspetta le ultime parole (`stop`) e manda quello che ha
+  capito; se non ha capito niente, non manda niente. Scelto per non avere una freccia che non manda: se il secondo tocco deve
+  solo smettere, va cambiato anche il disegno, e lo decide Luca. Il microfono della casella del pasto smetteva già al secondo
+  tocco, lascia il testo nella casella e non manda mai.
+- **Dimenticato acceso, si spegne da solo**: `SILENZIO_MS = 5000` senza un risultato nuovo del riconoscimento - anche
+  provvisorio: mentre si parla ne arriva uno ogni poche decine di millisecondi -, contati da quando ascolta davvero (l'evento
+  `start`: prima può esserci la domanda del permesso) o dall'ultimo risultato. Una regola sola per i due moduli
+  (`window.hybrxSilenzio`), che chiude per la strada delle altre uscite (`smetti`, `chiudi`, con `abort`): il microfono del
+  telefono si libera, quello che si è capito resta nella casella e **non parte niente**, perché un microfono dimenticato non ha
+  chiesto di mandare. Il conto parte dalla prima partenza, non da ogni ripartenza: Safari chiude da solo dopo qualche secondo di
+  silenzio e la chat riapre, e ricominciare il conto a ogni giro teneva acceso un microfono dimenticato per sempre (visto sul
+  banco togliendo quella condizione).
+- **Non col dito tenuto sul «+»**: chi tiene il dito giù non ha dimenticato niente, e chiude lui (alzato manda, spostato lascia
+  perdere). Il silenzio vale per il tocco.
+
+**Quello che resta della pagina di partenza.** Dopo lo scambio gli script di una pagina fuori dalle tre restano caricati, su
+elementi che non ci sono più, come già quello della lettura della salute sulla Home: quello che è registrato con
+`hybrxPagina` si spegne, il resto cerca elementi che non trova. «Indietro» dalla chat torna alla pagina di partenza
+ricaricandola intera (`popstate`). Se lo scambio non riesce (la rete, la sessione scaduta) la chat arriva intera, e l'ascolto
+aperto dal tocco si perde: si tocca di nuovo, e questa volta la chat c'è.
+
+**Non verificato**: sull'iPhone. Il banco è Chromium con un riconoscimento finto che segue il modello qui sopra (una pagina mai
+toccata non accende il microfono, una toccata sì); che il tocco dalla pagina del cibo o dal profilo trascriva, e che dopo cinque
+secondi zitti il segno arancione si spenga, va guardato da Luca dopo il deploy. Non serve un'app nuova: arriva con il sito.
+
+Provato: `EveryWayOutLetsGoOfTheMicTest` (due prove nuove: ogni pagina ascolta dentro al tocco, e il silenzio; al posto di
+quella del dito tenuto che portava alla chat senza ascoltare) e `TheMicTakesYouToTheChatTest` (niente più `?detta=1`), rosse con
+l'`app.js` di prima. Sul banco col dito vero di Chromium (CDP), le pagine con il vero `app.js`, il vero `app.css` e htmx:
+diciotto casi, nove nuovi. Rossi sul codice di prima cinque: il tocco dal profilo (la chat ricaricata, il microfono rifiutato
+senza dito, niente trascrizione), il silenzio dalla chat arrivata dal profilo, il silenzio dopo aver parlato sette secondi, il
+dito tenuto dal profilo che ascolta e manda, il pasto zitto per cinque secondi. Gli altri quattro (il tocco dalla Home e dalla
+Chat, il pasto ritoccato, il dito tenuto zitto per 6,5 secondi che non si spegne) erano già veri, e i pezzi che li tengono sono
+stati visti rossi togliendoli uno alla volta: senza il risultato che ricomincia il conto chi parla veniva spento, senza `!tenuto`
+il dito tenuto veniva spento, senza `riprese === 0` il microfono zitto restava acceso.
