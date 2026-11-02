@@ -245,7 +245,9 @@ comandi: **«Approva»** e **«Lascia com'è»**.
 
 **Il perché si dice a parole, mai con la regola** (Luca, 29/10, sul primo mock: *«Elimina qualsiasi riferimento a "vale come
 un dolore moderato ecc", deve spiegare a parole perché ma in modo colloquiale o tecnico, non logico. Spiegare se ha preso in
-considerazione carico, sonno, dolori, condizione ecc»*). Il dolore equivalente e le fasce restano dentro Java: sulla carta
+considerazione carico, sonno, dolori, condizione ecc»*). Dal 02/11 vale per ogni proposta del coach e per la «?» della
+condizione, e anche il «−20%» e il numero del dolore accanto alla seduta escono dalla carta (`docs/DECISIONI.md` 2026-11-02
+(29)). Il dolore equivalente e le fasce restano dentro Java: sulla carta
 non compaiono né «vale come un dolore», né una soglia, né un «sotto il 50». Il perché lo dice come un allenatore («ieri lo
 squat ha caricato le gambe e stanotte hai dormito poco: oggi i quadricipiti non sono ancora freschi»), o in termini tecnici,
 e sotto c'è **«Cosa ho guardato»**: una riga per fonte - carico (cosa è stato fatto ieri e l'altro ieri, e quali zone),

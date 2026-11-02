@@ -36,17 +36,24 @@ class CoachAnswerShapeTest {
     }
 
     @Test
-    @DisplayName("il prompt chiede la forma intera: lettura, meccanismo, sezione, domanda")
+    @DisplayName("il prompt chiede la forma intera: lettura, il perché a parole, sezione, domanda")
     void thePromptAsksForTheWholeShape() throws IOException {
         String prompt = read(PROMPT);
 
         assertThat(prompt)
                 .contains("OPEN BY READING THEIR OWN NUMBERS BACK")
-                .contains("EXPLAIN THE MECHANISM")
+                .contains("SAY WHY, IN WORDS")
                 .contains("CLOSE WITH ONE QUESTION")
-                .as("ogni punto porta una cifra, o e' un'opinione")
-                .contains("A bullet without a number is an")
-                .contains("opinion.");
+                .as("ogni punto porta una cifra di cosa fare, o e' un'opinione")
+                .contains("A bullet without one is an opinion.");
+
+        assertThat(prompt)
+                .as("il perché è la causa dell'atleta, non una regola di Hybrx, e i punti non chiedono percentuali né «la"
+                        + " regola del 10%» (Luca, 02/11: «segreti industriali»)")
+                .contains("never one of Hybrx's own rules or thresholds")
+                .doesNotContain("EXPLAIN THE MECHANISM")
+                .doesNotContain("Regola del 10%")
+                .doesNotContain("a cadence, a percentage");
 
         assertThat(prompt)
                 .as("la domanda in fondo porta avanti la conversazione, non chiede sempre del dolore (Luca, 16/10:"

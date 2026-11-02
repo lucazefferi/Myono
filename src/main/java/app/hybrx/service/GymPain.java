@@ -135,7 +135,7 @@ public class GymPain {
     }
 
     /**
-     * L'avviso sopra un esercizio: la frase, con il perché, e i bottoni per lo stato in cui è. Nessun bottone quando
+     * L'avviso sopra un esercizio: la frase, con la causa a parole, e i bottoni per lo stato in cui è. Nessun bottone quando
      * non c'è un carico da cambiare (un esercizio a corpo libero).
      *
      * @param lighter l'alternativa più leggera che la scheda ha per questo esercizio, o null (02/11, Luca: <i>«addirittura
@@ -161,7 +161,7 @@ public class GymPain {
      * c'è.
      */
     private record Worst(PainReport pain, Hurt injury, app.hybrx.model.SorenessArea sore, Set<BodyArea> tired,
-            int level, BigDecimal keeps, boolean early) {
+            int level, BigDecimal keeps) {
 
         /** Chi vince a parità di carico: un dolore detto adesso, poi un infortunio, poi i DOMS, poi la stanchezza. */
         int rank() {
@@ -422,15 +422,15 @@ public class GymPain {
                     boolean early = pain.ratedAt() != null && pain.ratedAt().isAfter(now.minus(
                             java.time.Duration.ofDays(PainAdaptation.SEVERE_DAYS)));
                     return PainAdaptation.keeps(pain.intensity(), early)
-                            .map(keeps -> new Worst(pain, null, null, null, 0, keeps, early));
+                            .map(keeps -> new Worst(pain, null, null, null, 0, keeps));
                 }).flatMap(Optional::stream);
         // Un infortunio con una zona (V145, o dal nome): il 20% in meno finché non è guarito (Luca, L1).
         java.util.stream.Stream<Worst> fromInjuries = causes.injuries().stream()
                 .filter(injury -> zones.get().contains(injury.area()))
-                .map(injury -> new Worst(null, injury, null, null, 0, PainAdaptation.MODERATE_KEEPS, false));
+                .map(injury -> new Worst(null, injury, null, null, 0, PainAdaptation.MODERATE_KEEPS));
         java.util.stream.Stream<Worst> fromSoreness = causes.sore().stream().flatMap(found -> found.areas().stream()
                 .filter(area -> area.parts().stream().anyMatch(zones.get()::contains))
-                .map(area -> new Worst(null, null, area, null, found.level(), PainAdaptation.MODERATE_KEEPS, false)));
+                .map(area -> new Worst(null, null, area, null, found.level(), PainAdaptation.MODERATE_KEEPS)));
         return java.util.stream.Stream.of(fromPains, fromInjuries, fromSoreness, fromTiredness(causes.tired(), zones.get()))
                 .flatMap(stream -> stream)
                 .min(java.util.Comparator.comparing(Worst::keeps).thenComparingInt(Worst::rank)
@@ -457,50 +457,50 @@ public class GymPain {
         }
         int decided = highest;
         return PainAdaptation.keeps(decided, true).stream()
-                .map(keeps -> new Worst(null, null, null, Set.copyOf(deciding), decided, keeps, true));
+                .map(keeps -> new Worst(null, null, null, Set.copyOf(deciding), decided, keeps));
     }
 
-    /** La frase e i bottoni per lo stato dell'esercizio: da scegliere, tenuto, alleggerito, rimesso. */
+    /**
+     * La frase e i bottoni per lo stato dell'esercizio: da scegliere, tenuto, alleggerito, rimesso.
+     *
+     * <p>Cosa propone e la causa a parole, mai la regola (Luca, 02/11: <i>«all'utente non interessano i tecnicismi e
+     * soprattutto li considero segreti industriali»</i>): «Hybrx consiglia 50 kg invece di 62,5: le zone che hai allenato
+     * ieri (gambe: gara «Corsa dei Santi») sono ancora stanche.» Fino ad allora seguiva «Perché:» con la fascia del
+     * dolore e la percentuale. I chili proposti restano: sono la proposta.
+     */
     private Advice adviceFor(WorkoutExerciseLogView exercise, Worst worst, Tired tired, Locale locale) {
-        // Il perché in due pezzi: cosa carica l'esercizio (un dolore, un infortunio, i DOMS del check-up, la stanchezza
-        // dei giorni prima) e la regola che ne segue.
+        // La causa: cosa carica l'esercizio (un dolore, un infortunio, i DOMS del check-up, la stanchezza dei giorni prima).
         String cause = worst.pain() != null
                 ? text("pain.gym.cause.pain", locale,
-                        PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale),
-                        worst.pain().intensity())
+                        PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale))
                 : worst.injury() != null
                         ? text("pain.gym.cause.injury", locale, PainAdaptation.label(messages,
                                 worst.injury().area(), worst.injury().side(), locale))
                         : worst.sore() != null
                                 ? text("pain.gym.cause.doms", locale,
-                                        messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale),
-                                        worst.level())
+                                        messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale))
                                 : tiredCause(worst.tired(), tired.recent(), locale);
-        String why = messages.getMessage(worst.pain() != null
-                ? PainAdaptation.gymWhy(worst.pain().intensity(), worst.early())
-                : worst.injury() != null ? "pain.why.injury"
-                        : worst.sore() != null ? "pain.why.doms"
-                                : PainAdaptation.Band.of(worst.level()) == PainAdaptation.Band.SEVERE
-                                        ? "pain.why.tiredLow" : "pain.why.tired", null, locale);
-        String percent = BigDecimal.ONE.subtract(worst.keeps()).movePointRight(2).stripTrailingZeros().toPlainString();
+        // Metà carico (un dolore forte appena detto, una zona allenata ieri con la condizione bassa): si può anche saltare.
+        String skip = worst.keeps().compareTo(PainAdaptation.MODERATE_KEEPS) < 0
+                ? " " + messages.getMessage("pain.gym.skip", null, locale) : "";
         List<WorkoutSetLogView> toDo = exercise.sets().stream().filter(set -> !set.completed()).toList();
         List<BigDecimal> planned = toDo.stream().map(WorkoutSetLogView::plannedWeightKg)
                 .filter(java.util.Objects::nonNull).toList();
         if (planned.isEmpty()) {
-            return new Advice(text("pain.gym.noWeight", locale, cause, why), List.of());
+            return new Advice(text("pain.gym.noWeight", locale, cause) + skip, List.of());
         }
         boolean same = planned.stream().allMatch(kg -> kg.compareTo(planned.get(0)) == 0);
         String from = same ? SetDescription.kg(planned.get(0), locale) : null;
         BigDecimal eased = same ? WorkoutSetLog.easedLoad(planned.get(0), worst.keeps()) : null;
         String to = eased == null ? null : SetDescription.kg(eased, locale);
         Button use = to != null ? new Button(Choice.EASE, text("pain.gym.use", locale, to), true)
-                : new Button(Choice.EASE, text("pain.gym.useLess", locale, percent), true);
+                : new Button(Choice.EASE, messages.getMessage("pain.gym.useLess", null, locale), true);
         Boolean state = exercise.painEased();
         if (state == null) {
             return to != null
-                    ? new Advice(text("pain.gym.advice", locale, to, from, cause, why), List.of(use,
+                    ? new Advice(text("pain.gym.advice", locale, to, from, cause) + skip, List.of(use,
                             new Button(Choice.KEEP, text("pain.gym.keep", locale, from), false)))
-                    : new Advice(text("pain.gym.adviceLess", locale, percent, cause, why), List.of(use,
+                    : new Advice(text("pain.gym.adviceLess", locale, cause) + skip, List.of(use,
                             new Button(Choice.KEEP, text("pain.gym.keepAll", locale), false)));
         }
         if (!state) {
@@ -516,7 +516,7 @@ public class GymPain {
             return to != null
                     ? new Advice(text("pain.gym.eased", locale, to, from, cause) + ticked, List.of(
                             new Button(Choice.RESTORE, text("pain.gym.restore", locale, from), false)))
-                    : new Advice(text("pain.gym.easedAll", locale, percent, cause) + ticked, List.of(
+                    : new Advice(text("pain.gym.easedAll", locale, cause) + ticked, List.of(
                             new Button(Choice.RESTORE, text("pain.gym.restoreAll", locale), false)));
         }
         return new Advice(text("pain.gym.restored", locale), List.of(new Button(use.action(), use.label(), false)));

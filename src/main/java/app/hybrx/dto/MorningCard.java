@@ -37,7 +37,7 @@ public record MorningCard(int condition, String heading, String whyHtml, List<Ch
      * @param day    «Oggi · giovedì 29»
      * @param before com'era («8 km»), solo quando si alleggerisce
      * @param after  com'è («6 km»), o il nome della seduta quando salta
-     * @param badge  «−20%», «salta»
+     * @param badge  «più corta», «salta»: a parole, mai la percentuale (02/11)
      * @param sub    perché, in corto: «Quadricipite lavorato ieri · condizione 42»
      */
     public record Change(SportType sport, String day, String before, String after, String badge, boolean skip,

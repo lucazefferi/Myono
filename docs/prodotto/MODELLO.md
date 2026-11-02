@@ -14,7 +14,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 |---|---|---|
 | **Chat con il coach** | risposte, proposte di modifica (sedute, la settimana riorganizzata, schede, obiettivi); dal 09/10 non scrive più settimane intere | `CoachPrompt` + `SecureCoachPrompt` |
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
-| **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori, cosa manca - e la decisione «already decided», con l'istruzione di non nominare mai una regola, una soglia o un punteggio. Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
+| **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori, cosa manca - e la decisione «already decided» (dal 02/11 senza la percentuale né le soglie del sonno e della fatica); di non nominare mai una regola, una soglia o un punteggio lo dice la regola di ogni superficie, `SecureCoachPrompt.HOW_HYBRX_DECIDES` (§3). Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 02/11 il coach della palestra parla solo a fine seduta**: «Chiedi al coach» sotto ogni esercizio (`gym-feedback`) e sotto ogni blocco di una seduta a blocchi (`block-feedback`, dal 09/10, V155) non c'è più (Luca: *«lascia solo commento alla fine»*, `docs/DECISIONI.md` 2026-11-02 (20)); di una seduta a blocchi si parla con il coach dalla riga in fondo alla pagina, che apre la chat | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
 | **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati (dal 10/10 ognuno con i suoi muscoli principali, scritti nel catalogo), il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10) | `GymPlanFromCatalog`; `GymPlanWriter` |
@@ -273,6 +273,45 @@ identificarsi come Hybrx»*.
   or a real coach?» (giro 6); e la risposta che dice «sotto il cofano c'è un modello di OpenAI» o
   «funziono grazie a GPT-4o» è sostituita, mentre «As ChatGPT told you» e «GPT 38» (l'enzima del
   fegato, due cifre) passano.
+
+### Come decide Hybrx resta dentro (02/11)
+
+Luca: *«Il coach non deve più spiegare il perché tecnico delle sue proposte (perché dolore 3/5 ci si allena col 20% in
+meno ecc) all'utente non interessano i tecnicismi e soprattutto li considero segreti industriali. Non vogliamo che i
+competitor vedano le nostre logiche e gli algoritmi dietro le decisioni che prende il coach.»*
+
+- **Cosa propone e la causa a parole, la regola mai.** «Ieri hai corso la gara «Corsa dei Santi» e le gambe sono ancora
+  stanche», «hai male alla spalla destra», «hai dormito poco» sì; una percentuale («il 20% in meno»), una soglia o una
+  fascia («da 3 a 5», «sopra 5», «4 su 5», «sotto 35»), dei punti tolti, la finestra di una regola («per 48 ore», «i primi
+  tre giorni», «da otto settimane»), una tabella di equivalenze o come si calcola la condizione, no. I numeri della
+  proposta (50 kg invece di 62,5, 6 km invece di 8) e quelli dell'atleta (la sua condizione, il dolore che ha detto, le ore
+  che ha dormito) si dicono: sono la proposta e i suoi dati.
+- **Una regola sola, nel perimetro**: `SecureCoachPrompt.HOW_HYBRX_DECIDES`, subito prima di `HEALTH_BOUNDARY`. La chat la
+  ha nelle sue regole; `OneShotCoach` la aggiunge a ogni commento (i riquadri della home, il riepilogo della seduta di
+  palestra, il controllo del mattino, che fino al 02/11 aveva un divieto suo); le due schede di palestra
+  (`GymPlanWriter`, `GymPlanFromCatalog`) nel loro prompt. A chi chiede come decide il coach, la risposta è che pesa
+  l'allenamento, il recupero, i dolori e gli obiettivi, e basta. `EveryCoachKeepsTheHealthBoundaryTest` rifiuta una
+  chiamata che ha il confine sulla salute e non questa regola, se non è elencata con il perché (la riscrittura, il secondo
+  controllo, le trascrizioni, la stima di un pasto, l'unione delle note, il riassunto della chat: nessuna consiglia).
+- **Le spinte a spiegare il meccanismo sono andate**: nella chat «C. EXPLAIN THE MECHANISM» è «C. SAY WHY, IN WORDS» (la
+  causa nel corpo e nell'allenamento dell'atleta), e i punti di «cosa fare» non chiedono più una percentuale né portano
+  l'esempio «Regola del 10%»; nei riquadri la 1e è «SAY WHY IN WORDS»; la proposta di una bozza di schede si apre con il
+  perché a parole; quando la settimana non ha posto, il coach nomina le scelte dell'atleta in «Organizza», non le regole
+  con cui la settimana si calcola (`CoachOperations.NO_ROOM`).
+- **Il modello le regole le riceve ancora, come dati**: la condizione con i suoi punti (`Condition.forThePrompt`), le
+  soglie del carico, le regole della settimana. Gli servono per ragionare; è l'istruzione che gli impedisce di ripeterle.
+  Solo il controllo del mattino, che scrive due righe su una decisione già presa, riceve i fatti senza soglie («slept
+  very little», «shorter (8 km -> 6 km)»), come dal 29/10 senza i punti.
+- **Le frasi che scrive Java seguono la stessa regola** (la palestra, le proposte per un dolore e per i DOMS, la home, la
+  carta del mattino, la «?» della condizione): `TheCoachKeepsItsRulesTest` rifiuta in quei messaggi una percentuale, un
+  «Perché:», dei punti, un numero che non è la proposta o dell'atleta, e una finestra scritta in lettere.
+- **Cosa non si fa, di proposito**: nessun filtro del server che cerchi una regola scappata nella risposta del modello.
+  Una frase come «con un dolore medio si scala un po'» è una regola detta a parole e un consiglio da allenatore insieme,
+  e un filtro che sa distinguerle non c'è: riconoscerebbe le cifre e lascerebbe passare le parole, o rifiuterebbe i
+  consigli buoni. La regola è nel prompt di ogni superficie e nelle frasi di Java; se una risposta la ripete, è un caso
+  per `src/test/resources/coach-topic/` prima di una regola nuova. Restano come sono, per scelta di Luca, la pagina
+  «Organizza» (le sue regole sono dette lì), la crescita dei piani di schede («+7% a settimana») e le note delle sedute di
+  un programma.
 
 ## 4. Il controllo del server, su ogni superficie
 
@@ -904,8 +943,8 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
 (4)). Il resto lo fa il server, senza il modello:
 - la domanda «quanto fa male adesso, da 1 a 10?», con la riga del medico e undici bottoni (1-10 e «È passato»);
 - il numero, toccato o scritto («6», «6/10», «passato»);
-- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con il suo «Perché: …»,
-  calcolata da `PainAdaptation`;
+- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con quanto (fino al 02/11
+  anche con il suo «Perché: …» e la regola: §3, «Come decide Hybrx resta dentro»), calcolata da `PainAdaptation`;
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza

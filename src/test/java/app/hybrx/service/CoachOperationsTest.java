@@ -698,19 +698,25 @@ class CoachOperationsTest {
     }
 
     @Test
-    @DisplayName("4/10 e un lento sabato: la proposta con il perché sulla riga, e niente scritto prima del sì")
+    @DisplayName("4/10 e un lento sabato: la proposta sulla riga, senza la regola, e niente scritto prima del sì")
     void aModeratePainIsProposedWithItsReason() {
         operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
+        PainAdaptation.Planned friday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                app.hybrx.model.SessionKind.QUALITY, PAIN_DAY.plusDays(2), new BigDecimal("7"), null, null);
         PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday)), List.of(), List.of(), List.of(), List.of(), List.of()));
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY,
+                        List.of(friday, saturday)), List.of(), List.of(), List.of(), List.of(), List.of()));
 
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 4);
 
         assertThat(rated).containsEntry("status", "rated");
+        // Luca, 02/11: la regola («con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno») non si scrive più; resta
+        // quello che si propone, e per le ripetute anche il ritmo.
         assertThat(rated.get("reply").toString()).contains("Dolore 4/10, polpaccio, lato destro.")
-                .contains("10 km, sabato 29/08: 8 km. Perché: con un dolore da 3 a 5 su 10 ci si allena")
-                .endsWith("Confermi?");
+                .contains("venerdì 28/08: 5,5 km, e a ritmo facile finché fa male.\n")
+                .contains("10 km, sabato 29/08: 8 km.\n")
+                .doesNotContain("Perché").doesNotContain("%").endsWith("Confermi?");
         verify(pains).save(athlete, app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY);
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
         verify(rearrangements, never()).apply(any(), any());
@@ -757,7 +763,7 @@ class CoachOperationsTest {
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 6);
 
         assertThat(rated.get("reply").toString()).contains("giovedì 27/08: da togliere, o da fare di 4,5 km.")
-                .contains("Perché: sopra 5 su 10").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
+                .doesNotContain("Perché").doesNotContain("sopra 5").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHOICE);
 
         when(rearrangements.apply(eq(athlete), any())).thenReturn(new WeekRearrangementService.Applied(null, List.of()));
@@ -930,7 +936,7 @@ class CoachOperationsTest {
         assertThat(turn.said()).isEqualTo("Polpaccio, lato destro: 1 su 10.\nGinocchio, lato destro: 6 su 10.\n"
                 + "Anca, lato sinistro: 4 su 10.\nSpalla, lato sinistro: è passato.");
         assertThat(turn.answered()).startsWith("Il quadro dei dolori di oggi:")
-                .contains("Segnato: polpaccio, lato destro, 1/10. Con un dolore da 1 a 2 ci si allena come previsto")
+                .contains("Segnato: polpaccio, lato destro, 1/10. Per ora ci si allena come previsto")
                 .contains("nessuna seduta in programma carica questa zona")
                 .contains("Bene: ho tolto il dolore (spalla, lato sinistro)");
         assertThat(conversation.getPendingActionType()).as("nessuna seduta da cambiare, nessuna proposta").isNull();
@@ -939,7 +945,7 @@ class CoachOperationsTest {
         CoachOperations.HomeTurn mild = operations.painRound(athlete, conversationId, List.of(
                 new CoachOperations.PainNumber("CALF", "RIGHT", 1), new CoachOperations.PainNumber("KNEE", "RIGHT", 2)));
         assertThat(mild.answered()).isEqualTo("Il quadro dei dolori di oggi:\n\nSegnati: polpaccio, lato destro, 1/10; "
-                + "ginocchio, lato destro, 2/10. Con un dolore da 1 a 2 ci si allena come previsto: se uno sale, o la "
+                + "ginocchio, lato destro, 2/10. Per ora ci si allena come previsto: se uno sale, o la "
                 + "mattina dopo è peggio, dimmelo.");
     }
 

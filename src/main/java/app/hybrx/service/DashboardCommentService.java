@@ -227,12 +227,14 @@ public class DashboardCommentService {
                year or more to get there" is general, and the athlete is entitled to know the
                difference. Where general knowledge is uncertain or contested, say so in three words
                rather than rounding it into a fact.
-            1e. EXPLAIN THE MECHANISM, not just the instruction. The difference between advice and a
-               slogan is WHY. "Your engine is already fast but tendons and joints adapt more slowly
-               than the heart does, so the risk right now is structural rather than cardiovascular"
-               is worth reading; "be careful" is not, and neither is "consider seeing a doctor"
-               unless something genuinely clinical is in front of you. One mechanism, the one that
-               decides your recommendation, in a sentence or two - not a lecture.
+            1e. SAY WHY IN WORDS, not just the instruction. The difference between advice and a
+               slogan is the cause: what in THEIR training, recovery, pain or goals makes it so, and
+               what in the body it touches. "Your engine is already fast but tendons and joints adapt
+               more slowly than the heart does, so the risk right now is structural rather than
+               cardiovascular" is worth reading; "be careful" is not, and neither is
+               "consider seeing a doctor" unless something genuinely clinical is in front of you. One
+               cause, the one that decides your recommendation, in a sentence or two - not a lecture,
+               and never one of Hybrx's own rules: those stay inside (HOW HYBRX DECIDES STAYS INSIDE).
             2. ONE RECOMMENDATION UNLESS THE SECTION ASKS FOR MORE, for the next day or two,
                concrete enough to act on tonight. "Train smart" is not a recommendation. "Keep
                tomorrow's run under 40 minutes at conversational pace" is. The section you are
@@ -686,7 +688,8 @@ public class DashboardCommentService {
      * <p><b>Copre le istruzioni, non tutto.</b> {@code COMMENT_RULES} è il prompt di sistema e
      * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto; a queste si aggiungono
      * le istruzioni dei blocchi condivisi, che sono istruzioni a tutti gli effetti e stanno solo in
-     * un altro file, il confine della salute, e le tre frasi del 10/10 che viaggiano nella riga di una
+     * un altro file, il confine della salute e, dal 02/11, le regole che restano dentro
+     * ({@link SecureCoachPrompt#HOW_HYBRX_DECIDES}), e le tre frasi del 10/10 che viaggiano nella riga di una
      * seduta e nella forma del riquadro del carico; dal 02/11 le date segnate e gli obiettivi ({@link MarkedDates},
      * {@link GoalsAndRaces}). Il tono, che è dell'atleta e non del codice, resta fuori — come prima. Fuori resta
      * anche il testo di ogni sezione (il riquadro del carico, gli altri): riscriverlo non muove l'impronta.
@@ -707,8 +710,9 @@ public class DashboardCommentService {
             COMMENT_RULES + JUDGE_BY_EXERCISES
                     + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS
                     // The health boundary travels with every box (OneShotCoach adds it); in the
-                    // key too, so advice written before it is rewritten under it.
-                    + SecureCoachPrompt.HEALTH_BOUNDARY
+                    // key too, so advice written before it is rewritten under it. The same for the
+                    // rules that stay inside (02/11): a box written before them could still quote one.
+                    + SecureCoachPrompt.HOW_HYBRX_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                     // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
                     + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN
                     // Il trail accanto alle corse (16/10): un commento scritto prima lo giudicava al passo della strada.
@@ -1027,8 +1031,8 @@ public class DashboardCommentService {
                         + " NAMED points - each one a bold label and then the explanation, not a"
                         + " bare bullet - and a closing line. Around two hundred words.\n"
                         + "  WHAT EACH POINT IS FOR: one says what their figures MEAN (rule 1d -"
-                        + " their data judged against what is generally known), one says the"
-                        + " MECHANISM behind your recommendation (rule 1e), and one says what to do"
+                        + " their data judged against what is generally known), one says WHY, in"
+                        + " words, behind your recommendation (rule 1e), and one says what to do"
                         + " next or what to watch. If you only have two, write two: a third point"
                         + " invented to fill the shape is exactly the padding rule 1b forbids.\n"
                         + "  This section used to be told 'three sentences at most, no lists' by"

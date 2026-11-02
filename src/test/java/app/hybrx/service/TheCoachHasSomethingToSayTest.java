@@ -65,12 +65,17 @@ class TheCoachHasSomethingToSayTest {
                 .contains("every FIGURE about this athlete comes from what you");
     }
 
-    /** Il meccanismo, che è la differenza fra un consiglio e uno slogan. */
+    /**
+     * Il perché, che è la differenza fra un consiglio e uno slogan: a parole, la causa dell'atleta, mai una regola di Hybrx
+     * (Luca, 02/11: «segreti industriali»). Era «EXPLAIN THE MECHANISM».
+     */
     @Test
-    @DisplayName("gli si chiede il perché, non solo l'istruzione")
+    @DisplayName("gli si chiede il perché a parole, non solo l'istruzione, e mai una regola di Hybrx")
     void theMechanismIsAsked() throws IOException {
         assertThat(rules())
-                .contains("EXPLAIN THE MECHANISM, not just the instruction")
+                .contains("SAY WHY IN WORDS, not just the instruction")
+                .contains("and never one of Hybrx's own rules")
+                .doesNotContain("EXPLAIN THE MECHANISM")
                 .as("con l'esempio esatto uscito nel report, così la regola non è astratta")
                 .contains("consider seeing a doctor");
     }

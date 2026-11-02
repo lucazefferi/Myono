@@ -2754,7 +2754,8 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
 - I **DOMS** contano dal **check-up** e dalla **chat**.
 - I numeri vengono **dalla letteratura** (Silbernagel 2007 per le fasce, Cheung 2003 per le 72 ore); Davide può
   rivederli.
-- **Ogni riduzione dice il perché** («Perché: …»).
+- **Ogni riduzione dice il perché** («Perché: …»). *Dal 02/11 la causa a parole e mai la regola, senza «Perché:» (Luca:
+  «segreti industriali»; `docs/DECISIONI.md` 2026-11-02 (29)).*
 - Con 6/10 il coach **consiglia di togliere o di ridurre, e niente cambia senza un tocco** (*«consiglia di toglierle
   ma non le toglie senza il consenso dello user, o consiglia di ridurle»*).
 - **Le pillole sono tutte uguali.**

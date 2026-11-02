@@ -95,7 +95,7 @@ final class PainAdaptation {
         for (Planned session : soreLoads(sore, today, planned)) {
             WeekRearrangementService.Step reduce = reduced(session, MODERATE_KEEPS);
             if (reduce != null) {
-                rows.add(new Row(session, reduce, null, "pain.why.doms"));
+                rows.add(new Row(session, reduce, null, false));
             }
         }
         return rows;
@@ -161,12 +161,6 @@ final class PainAdaptation {
         };
     }
 
-    /** Il perché di quanto resta in palestra, con le stesse frasi delle sedute. */
-    static String gymWhy(int intensity, boolean early) {
-        return Band.of(intensity) == Band.SEVERE ? (early ? "pain.why.severeEarlyGym" : "pain.why.severeLater")
-                : "pain.why.moderate";
-    }
-
     /** Da 1 a 2, da 3 a 5, da 6 a 10. */
     enum Band {
         MILD, MODERATE, SEVERE;
@@ -203,9 +197,10 @@ final class PainAdaptation {
      *
      * @param reduce il passo che la riduce, o null quando non ha né km né minuti da ridurre
      * @param drop   il passo che la toglie, solo nei primi tre giorni di un dolore forte
-     * @param why    la chiave del perché, che la proposta scrive accanto alla riga
+     * @param easy   una seduta dura con un dolore medio: la riga dice anche «a ritmo facile», che è parte della proposta.
+     *               La regola che porta lì non si scrive (Luca, 02/11: le logiche del coach sono segreti industriali)
      */
-    record Row(Planned session, WeekRearrangementService.Step reduce, WeekRearrangementService.Step drop, String why) {
+    record Row(Planned session, WeekRearrangementService.Step reduce, WeekRearrangementService.Step drop, boolean easy) {
     }
 
     /**
@@ -317,10 +312,7 @@ final class PainAdaptation {
                 continue;
             }
             boolean hard = WeekRearranger.weightOf(session.kind(), session.sport()) == WeekRearranger.Weight.HARD;
-            String why = early ? "pain.why.severeEarly"
-                    : band == Band.SEVERE ? "pain.why.severeLater"
-                    : hard ? "pain.why.moderateHard" : "pain.why.moderate";
-            rows.add(new Row(session, reduce, drop, why));
+            rows.add(new Row(session, reduce, drop, hard && band == Band.MODERATE));
         }
         return rows;
     }

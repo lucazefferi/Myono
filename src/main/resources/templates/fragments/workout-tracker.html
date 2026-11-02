@@ -1064,7 +1064,7 @@
         <th:block th:with="painHere=${painAdvice != null ? painAdvice.get(exercise.id()) : null}">
         <div class="coach-raise-ask pain-advice" th:if="${painHere != null}">
             <p class="coach-raise-ask-text" th:text="${painHere.text()}">
-                Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una zona che ti fa male.
+                Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica una zona che ti fa male (spalla, lato destro).
             </p>
             <div class="coach-raise-ask-buttons"
                  th:unless="${painHere.buttons().isEmpty() and painHere.lighter() == null}">

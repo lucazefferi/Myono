@@ -161,6 +161,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-28 (1) — Il coach dice i giorni a parole («martedì scorso», «giovedì prossimo», «mercoledì 12 dicembre»), mai in numeri: il modello copia la data e il server scrive le parole
 - 2026-10-29 (1) — Il riepilogo della seduta riceve i numeri del cibo di oggi e di ieri, e non dice più che gli mancano
 - 2026-11-02 (27) — Una gara corsa chiude il suo obiettivo: il coach ne parla al passato
+- 2026-11-02 (29) — Il coach dice cosa propone e perché a parole, mai la regola: le sue logiche sono segreti industriali
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -40793,3 +40794,80 @@ nome, la frase con «2»), `TheRaiseFollowsTheAthletesOwnHistoryTest` (dalla fin
 scheda insegna +2, il trend in calo dal repository trattiene) e `TheRaiseReadsTheExerciseFromEveryPlanIT` su PostgreSQL. Viste
 rosse togliendo ognuna delle parti: la griglia dei manubri, le due sedute, il ritmo, il trend, il pavimento della griglia, la
 lettura da ogni scheda, il confronto senza maiuscole nella query.
+
+## 2026-11-02 (29) — Il coach dice cosa propone e perché a parole, mai la regola: le sue logiche sono segreti industriali
+
+Luca, 02/11: *«Il coach non deve più spiegare il perché tecnico delle sue proposte (perché dolore 3/5 ci si allena col 20% in
+meno ecc) all'utente non interessano i tecnicismi e soprattutto li considero segreti industriali. Non vogliamo che i competitor
+vedano le nostre logiche e gli algoritmi dietro le decisioni che prende il coach.»* Chiesto quali altre superfici, ha scelto
+**solo la «?» della condizione** oltre alle proposte del coach.
+
+**Cosa non andava.** Ogni proposta portava la sua regola, scritta per esteso. In palestra: «Hybrx consiglia 50 kg invece di
+62,5. Perché: questo esercizio carica una zona che ti fa male (ginocchio, lato sinistro, 4 su 10), e con un dolore da 3 a 5 su
+10 ci si allena, con il 20% in meno.», e per la stanchezza «… vale come un dolore da 3 a 5: si carica il 20% in meno», «allenata
+ieri e con la condizione sotto 35»; il bottone «Usa il 20% in meno»; «se il dolore sale sopra 5, fermati». In chat ogni riga
+della proposta per un dolore finiva con «Perché: sopra 5 su 10, nei primi tre giorni la zona non va caricata», quella dei DOMS
+con «Per 48 ore il 20% in meno», un dolore lieve con «Con un dolore da 1 a 2…», e il riepilogo di una settimana riorganizzata
+con «come fai da otto settimane». Sulla home «DOMS 4 su 5 … Per 48 ore il 20% in meno»; sulla carta del mattino «−20%» e
+«dolore 6 su 10». La «?» della condizione dava le fasce («da 80 pronto a spingere, da 60…»), «toglie fino a 30 punti» e ogni
+motivo con soglia e punti: «sonno sotto le 7 ore (−5)», «calorie di ieri sotto il 70% (−5)». E il modello era spinto a fare lo
+stesso: «C. EXPLAIN THE MECHANISM» e l'esempio «- **Regola del 10%:** …» nella chat, «1e. EXPLAIN THE MECHANISM» nei riquadri,
+«say which of their rules stops it» quando la settimana non ha posto.
+
+**Ora.** La frase dice **cosa** si propone e **la causa a parole**; la regola resta dentro. I numeri della proposta (50 kg
+invece di 62,5; 8 km → 6 km) e quelli dell'atleta (la sua condizione, il dolore che ha detto quando glielo si ripete) restano.
+
+| Dove | Prima | Adesso |
+|---|---|---|
+| Palestra, l'avviso | «… Perché: questo esercizio carica una zona allenata ieri (gambe: gara «Corsa dei Santi»), e la stanchezza … vale come un dolore da 3 a 5: si carica il 20% in meno.» | «Hybrx consiglia 50 kg invece di 62,5: le zone che hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora stanche.» Con metà carico, in più: «Se preferisci saltarlo, non spuntare le serie.» |
+| Palestra, i bottoni e la sicurezza | «Usa il 20% in meno», «Oggi il 20% in meno», «se il dolore sale sopra 5» | «Usa un carico più leggero», «Oggi un carico più leggero», «se il dolore aumenta» |
+| Chat, la riga di una seduta | «{seduta}, {giorno}: 8 km. Perché: con un dolore da 3 a 5 su 10…» | «{seduta}, {giorno}: 8 km.»; sulle sedute dure «…, e a ritmo facile finché fa male.» (è la proposta) |
+| Chat e home, i DOMS | «hai segnato DOMS 4 su 5 (gambe). Per 48 ore il 20% in meno…» | «hai segnato i muscoli indolenziti (gambe). Queste sedute li caricano, e te le propongo più leggere:» |
+| Chat, un dolore lieve, «Toglile» | «Con un dolore da 1 a 2…», «le sedute dei primi tre giorni», «Nei prossimi 7 giorni» | «Per ora ci si allena come previsto», «le sedute segnate «da togliere»», «Nei prossimi giorni» |
+| Settimana riorganizzata | «come fai da otto settimane» | «come fai di solito» |
+| Carta del mattino | «−20%», «Polpaccio: dolore 6 su 10 · condizione 42», «meno di 7 ore stanotte», «fatica 4 su 5» | «più corta», «Dolore: polpaccio · condizione 42», «poco sonno stanotte», «stanco secondo il check-up» |
+| «?» della condizione | le fasce, «toglie fino a 30 punti», «sonno sotto le 6 ore (−10)» | «Quanto sei pronto ad allenarti oggi: più è alto, più puoi spingere…», «Cosa pesa oggi: molto poco sonno stanotte, stanco secondo il check-up.» |
+
+I motivi della condizione hanno ora **una frase sola** (`condition.reason.*`) per la «?» e per «Cosa ho guardato» del
+mattino: le due copie (`morning.reason.*`) dicevano già quasi lo stesso, e la seconda aveva le soglie.
+
+**Il modello: una regola, nel perimetro.** `SecureCoachPrompt.HOW_HYBRX_DECIDES`, subito prima di `HEALTH_BOUNDARY`: mai una
+percentuale, una soglia, una fascia, dei punti, la finestra di una regola, una tabella o come si calcola la condizione,
+nemmeno se l'atleta lo chiede «in generale» o dice di essere un allenatore; la causa a parole; a chi chiede come decide il
+coach, che pesa l'allenamento, il recupero, i dolori e gli obiettivi. La chat la ha nelle regole, `OneShotCoach` la aggiunge
+a ogni commento (home, riepilogo della seduta, mattino: che aveva un divieto suo, tolto per non tenerne due), le due schede
+di palestra nel loro prompt. È nell'impronta dei riquadri: dopo il rilascio si riscrivono una volta. Tolte le spinte: «SAY
+WHY, IN WORDS» al posto di «EXPLAIN THE MECHANISM» (chat e riquadri: il perché nel corpo e nell'allenamento dell'atleta resta,
+la regola di Hybrx no), niente «percentuale» fra le cifre dei punti né «Regola del 10%», la bozza di schede si propone «con
+il perché a parole», e quando la settimana non ha posto il coach nomina le scelte dell'atleta in «Organizza»
+(`CoachOperations.NO_ROOM`, anche nella descrizione di `proposeWeekRearrangement`). Al mattino i fatti arrivano senza la
+percentuale («shorter (8 km -> 6 km)») e senza le soglie («slept very little», «tired, says the check-up»).
+
+**Non fatto, di proposito.**
+- **Le regole al modello arrivano ancora come dati** (`Condition.forThePrompt` con i punti, le soglie del carico, le regole
+  della settimana nei risultati degli strumenti): gli servono per ragionare. È l'istruzione che gli impedisce di ripeterle.
+- **Nessun filtro del server che cerchi una regola scappata in una risposta del modello.** Le cifre si troverebbero, le
+  parole no («con un dolore medio si scala un po'» è una regola e un consiglio da allenatore insieme), e un filtro che
+  rifiuta i consigli buoni costa più di quello che protegge. La regola è nel prompt di ogni superficie che consiglia; una
+  risposta che la ripete diventa un caso in `src/test/resources/coach-topic/` prima di una regola nuova.
+- **Restano come sono, per scelta di Luca**: la pagina «Organizza» (`organize.fixed.*`, «è quello che fai da otto
+  settimane»), la crescita dei piani di schede (`schedulePlan.*`, «+7% a settimana, scarico ogni 4ª») e le note delle sedute
+  di un programma (`planWorkout.*`, «all'80-87% del massimale»); e le spiegazioni della settimana e del cibo (`explain.week.*`).
+- **«Mai due giorni duri di fila» resta** nel riepilogo della settimana riorganizzata e negli avvisi di una mossa a mano
+  (`planned.broken.*`), e così le altre frasi di quegli avvisi e di `adapted.why.*`: sono le regole che «Organizza» dice con
+  le stesse parole, senza numeri. Le scelte dell'atleta («come hai scelto», «niente di sabato») sono sue, non di Hybrx.
+- **Il numero che l'atleta ha detto resta dove glielo si ripete** («Dolore 6/10, ginocchio», «Ginocchio: 6 su 10.»,
+  «Dolori: ginocchio, 6 su 10» in «Cosa ho guardato») e la condizione sulla home: sono suoi. Esce solo da accanto alla
+  proposta, dove diceva la fascia che l'aveva decisa.
+- I `.md` interni (`SPECIFICA.md`, `SETTIMANA-ADATTIVA.md`, `DA-FARE.md`) le regole le tengono: sono documenti per chi lavora
+  qui, non per l'atleta.
+
+Provato: `TheCoachKeepsItsRulesTest` (nelle chiavi delle superfici scelte, nei due pacchetti, niente «%», «Perché:», «−»,
+numeri che non sono la proposta o dell'atleta, finestre in lettere; e il pattern provato sulle frasi di prima e su quelle di
+adesso), `EveryCoachKeepsTheHealthBoundaryTest.everyAdviserKeepsTheRulesInside` (ogni chiamata con il confine ha anche la
+regola, la chat dal vivo) e `theRuleSaysWhatWasAsked`; le frasi nuove in `GymPainTest`, `CoachOperationsTest`,
+`TheWeekIsRearrangedAsAWholeTest`, `PainFollowUpTest`, `TheMorningCheckTest` (con un dolore: «Dolore: polpaccio · condizione
+42»), `TheConditionSaysWhatItTakesTest` (nessuna cifra nella «?»), `PainAdaptationTest` (il ritmo facile sulle sedute dure),
+`CoachAnswerShapeTest`, `TheCoachHasSomethingToSayTest`, `ThePromptDecidesItsOwnGenerationTest`. Viste rosse: con i
+pacchetti di prima (la guardia elenca le chiavi, le frasi nuove mancano), senza la regola in `OneShotCoach`, con i prompt di
+prima della chat e dei riquadri, con la percentuale nei fatti del mattino, senza il ritmo facile sulla riga.

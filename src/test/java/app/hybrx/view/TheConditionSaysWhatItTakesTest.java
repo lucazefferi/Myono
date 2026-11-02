@@ -45,21 +45,24 @@ class TheConditionSaysWhatItTakesTest {
     }
 
     @Test
-    @DisplayName("la «?» dice cosa toglie oggi, e cosa non sa")
+    @DisplayName("la «?» dice cosa pesa oggi, a parole, e cosa non sa")
     void theQuestionMarkSaysWhy() {
         String text = explanation(new ConditionToday(List.of(Reason.SLEEP_UNDER_6, Reason.FATIGUE_4),
                 Set.of(Source.STEPS, Source.EATING)));
 
         assertThat(text).as("oggi per primo: il resto e' la spiegazione di sempre")
-                .startsWith("Oggi toglie: sonno sotto le 6 ore (−10), fatica 4 su 5 (−5)."
-                        + " Non ho: i passi dei giorni scorsi, i pasti di ieri. Da 0 a 100")
-                .contains("fino a 30 punti");
+                .startsWith("Cosa pesa oggi: molto poco sonno stanotte, stanco secondo il check-up."
+                        + " Non ho: i passi dei giorni scorsi, i pasti di ieri. Quanto sei pronto");
+        // Luca, 02/11: le fasce, i punti tolti e le soglie sono segreti industriali. Era «da 80 pronto a spingere [...] toglie
+        // fino a 30 punti», e ogni motivo con la sua soglia e i suoi punti: «sonno sotto le 6 ore (−10)».
+        assertThat(text).as("nessuna cifra: ne' fasce, ne' punti, ne' soglie").doesNotContainPattern("[0-9]")
+                .doesNotContain("punti").doesNotContain("−").doesNotContain("%");
     }
 
     @Test
-    @DisplayName("con tutto in ordine dice che non toglie niente, e niente «Non ho»")
+    @DisplayName("con tutto in ordine dice che non pesa niente, e niente «Non ho»")
     void nothingTaken() {
-        assertThat(explanation(ConditionToday.none())).startsWith("Oggi non toglie niente. Da 0 a 100");
+        assertThat(explanation(ConditionToday.none())).startsWith("Oggi non pesa niente in più. Quanto sei pronto");
     }
 
     @Test

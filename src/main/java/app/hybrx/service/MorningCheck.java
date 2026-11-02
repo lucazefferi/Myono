@@ -59,19 +59,20 @@ public class MorningCheck {
     private static final OneShotCoach.ErrorKeys ERRORS = OneShotCoach.ErrorKeys.under("morning.coach");
 
     /**
-     * Cosa scrive il modello, e cosa no. Il perché come un allenatore (colloquiale) o in termini tecnici, mai come una regola:
-     * la scelta di Luca del 29/10 sul primo mock.
+     * Cosa scrive il modello, e cosa no. Il perché come un allenatore, a parole, mai come una regola: la scelta di Luca del
+     * 29/10 sul primo mock. Dal 02/11 il divieto di scrivere regole, soglie, fasce e percentuali non sta più qui: è quello di
+     * ogni superficie, {@link SecureCoachPrompt#HOW_HYBRX_DECIDES}, che {@link OneShotCoach} aggiunge a queste righe.
      */
     static final String RULES = """
             You are Hybrx, the coach in the Hybrx app. Every morning the app looks at today's planned sessions
             and changes some of them; the change is already decided and listed below with the facts behind it.
             Write WHY, for the athlete, in two or three short sentences, in the second person: like a coach
-            talking to them, or in plain technical terms. Mention only the facts below that matter for this
+            talking to them, in plain words. Mention only the facts below that matter for this
             change - what they trained and which muscles, sleep, condition, check-up, pain, meals, steps - and
             never one that is not there.
 
-            Never mention a rule, a threshold, a band, "equivalent pain", a percentage of the condition or any
-            number that is not in the facts. Do not propose any other change, and do not tell them what to eat.
+            Never mention "equivalent pain", or any number that is not in the facts. Do not propose any other
+            change, and do not tell them what to eat.
             No heading, no list, no greeting.
             """;
 
@@ -309,7 +310,7 @@ public class MorningCheck {
                 .append(".\nCondition today: ").append(facts.condition()).append(" out of 100.\n");
         text.append("Trained yesterday: ").append(doneInWords(facts.yesterday(), Locale.ENGLISH)).append(".\n");
         text.append("Trained the day before: ").append(doneInWords(facts.dayBefore(), Locale.ENGLISH)).append(".\n");
-        // I fatti della condizione senza i punti tolti: il modello non deve poter scrivere la regola (§5.3).
+        // I fatti della condizione senza i punti tolti né le soglie: il modello non deve poter scrivere la regola (§5.3).
         List<String> felt = facts.conditionToday().reasons().stream().map(MorningCheck::inEnglish).toList();
         if (!felt.isEmpty()) {
             text.append("What else weighs today: ").append(String.join(", ", felt)).append(".\n");
@@ -327,8 +328,9 @@ public class MorningCheck {
         text.append("Today's changes, already decided:\n");
         for (Decision decision : facts.decisions()) {
             text.append("- ").append(sessionName(decision, Locale.ENGLISH)).append(": ")
+                    // Da prima a dopo, senza la percentuale: era «20% shorter», e il modello la ripeteva (02/11).
                     .append(decision.action() == Action.SKIP ? "skipped today"
-                            : "20% shorter (" + before(decision, locale) + " -> " + after(decision, locale) + ")")
+                            : "shorter (" + before(decision, locale) + " -> " + after(decision, locale) + ")")
                     .append(", because ").append(zonesInWords(decision.zones(), Locale.ENGLISH)).append(' ')
                     .append(decision.fromPain() ? "hurt" : "were trained " + when(facts, decision, Locale.ENGLISH))
                     .append(".\n");
@@ -336,16 +338,19 @@ public class MorningCheck {
         return text.toString();
     }
 
-    /** Un fatto della condizione per il modello, senza punti né soglie. */
+    /**
+     * Un fatto della condizione per il modello, senza punti né soglie: fino al 02/11 «under 7 hours» e «fatigue 4 out of
+     * 5» erano le soglie stesse, e una frase del modello che le ripeteva diceva la regola.
+     */
     private static String inEnglish(Reason reason) {
         return switch (reason) {
-            case SLEEP_UNDER_7 -> "slept under 7 hours last night";
-            case SLEEP_UNDER_6 -> "slept under 6 hours last night";
-            case SLEEP_UNDER_5 -> "slept under 5 hours last night";
+            case SLEEP_UNDER_7 -> "slept little last night";
+            case SLEEP_UNDER_6 -> "slept very little last night";
+            case SLEEP_UNDER_5 -> "hardly slept last night";
             case SLEEP_QUALITY_2 -> "slept badly, says the check-up";
             case SLEEP_QUALITY_1 -> "slept very badly, says the check-up";
-            case FATIGUE_4 -> "fatigue 4 out of 5 in the check-up";
-            case FATIGUE_5 -> "fatigue 5 out of 5 in the check-up";
+            case FATIGUE_4 -> "tired, says the check-up";
+            case FATIGUE_5 -> "very tired, says the check-up";
             case SORENESS -> "very sore, says the check-up";
             case STEPS_SPIKE -> "many more steps than usual";
             case KCAL_LOW -> "ate less than their target yesterday";
@@ -374,9 +379,9 @@ public class MorningCheck {
         List<MorningCard.Change> changes = new ArrayList<>();
         for (Decision decision : decisions) {
             boolean skip = decision.action() == Action.SKIP;
+            // Il dolore a parole, senza il numero: accanto a «più corta» il numero diceva la fascia che l'ha deciso (02/11).
             String sub = decision.fromPain()
-                    ? word("morning.sub.pain", locale, capitalized(zonesInWords(decision.zones(), locale), locale),
-                            decision.intensity(), facts.condition())
+                    ? word("morning.sub.pain", locale, zonesInWords(decision.zones(), locale), facts.condition())
                     : word("morning.sub.tired", locale, zonesInWords(decision.zones(), locale),
                             when(facts, decision, locale), facts.condition());
             changes.add(new MorningCard.Change(decision.session().sport(), day,
@@ -411,7 +416,7 @@ public class MorningCheck {
     private MorningCard.Looked fromCondition(String key, Source source, Set<Reason> reasons, ConditionToday condition,
             Locale locale) {
         List<String> said = condition.reasons().stream().filter(reasons::contains)
-                .map(reason -> word("morning.reason." + reason.name(), locale)).toList();
+                .map(reason -> word("condition.reason." + reason.name(), locale)).toList();
         if (!said.isEmpty()) {
             return new MorningCard.Looked(key, String.join(", ", said), MorningCard.State.WEIGHS);
         }
@@ -491,10 +496,6 @@ public class MorningCheck {
         WeekRearrangementService.Step step = decision.step();
         return new app.hybrx.dto.AdaptedWeek.Item(decision.session().sport(), step.km(), step.min(), null, false, false)
                 .label(locale);
-    }
-
-    private static String capitalized(String text, Locale locale) {
-        return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(locale) + text.substring(1);
     }
 
     private String word(String key, Locale locale, Object... args) {

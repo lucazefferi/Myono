@@ -38,7 +38,7 @@
                 <span class="morning-what">
                     <s th:if="${c.before() != null}" th:text="${c.before()}">8 km</s>
                     <strong th:text="${c.after()}">6 km</strong>
-                    <span class="morning-badge" th:classappend="${c.skip()} ? 'is-skip'" th:text="${c.badge()}">−20%</span>
+                    <span class="morning-badge" th:classappend="${c.skip()} ? 'is-skip'" th:text="${c.badge()}">shorter</span>
                 </span>
                 <span class="morning-sub" th:text="${c.sub()}">Quadriceps trained yesterday · condition 42</span>
             </li>

@@ -209,7 +209,8 @@ public class GymPlanWriter {
         try {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
-                    .system(language.instructionFor(userId) + instructions(wanted) + SecureCoachPrompt.HEALTH_BOUNDARY)
+                    .system(language.instructionFor(userId) + instructions(wanted) + SecureCoachPrompt.HOW_HYBRX_DECIDES
+                            + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(contextFor(userId, wanted, asked, focus))
                     .call()
                     .chatResponse();

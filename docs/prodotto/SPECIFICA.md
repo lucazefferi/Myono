@@ -509,7 +509,7 @@ informativo senza vendor lock-in.
 
 > **[v4.303] (2026-10-29)** **Il controllo del mattino**: sotto la condizione, quando una seduta di oggi di un piano carica
 > una zona allenata ieri o l'altro ieri, la home mostra una carta - «Controllo del mattino · condizione 42», «Oggi alleggerisco
-> una seduta» o «Oggi è meglio saltare…» - con il perché in due righe, la seduta com'era e com'è («~~8 km~~ 6 km −20%», o
+> una seduta» o «Oggi è meglio saltare…» - con il perché in due righe, la seduta com'era e com'è («~~8 km~~ 6 km più corta»: era «−20%» fino al [v4.360], o
 > «salta»), «Cosa ho guardato» (carico, condizione, sonno, check-up, dolori, pasti, passi, ognuno con un pallino: ha pesato, in
 > ordine, mancava) e due comandi, **«Approva»** e **«Lascia com'è»**. Mai una soglia o una regola sulla carta. Decide Java: il
 > giorno prima con la condizione sotto 35 la seduta salta, nei due giorni prima con la condizione sotto 50 o il giorno prima con
@@ -523,7 +523,7 @@ informativo senza vendor lock-in.
 > check-up, 2 o 1 su 5), la fatica del check-up (4 o 5, −5 o −10), l'indolenzimento da 4 (−5), tre giorni di passi oltre il
 > 150% del solito e sopra i 15.000 (−5) e i pasti di ieri sotto l'obiettivo (calorie e proteine sotto il 70%, carboidrati
 > sotto il 60% dopo un giorno di allenamento, −5 l'uno), mai sotto 10. Un dato che manca non toglie niente; la «?» dice cosa
-> toglie oggi e cosa manca, e la frase sotto l'anello nomina il corpo quando è lui a tenerlo giù. Sostituisce «un anello dal
+> pesa oggi e cosa manca (dal [v4.360] a parole, senza fasce, punti e soglie: questi numeri restano dentro), e la frase sotto l'anello nomina il corpo quando è lui a tenerlo giù. Sostituisce «un anello dal
 > carico» da solo. Sonno e passi solo con il consenso che li manda al coach. `docs/DECISIONI.md`, 2026-10-29 (3);
 > `docs/lavoro/SETTIMANA-ADATTIVA.md` §3.0.
 
@@ -659,7 +659,22 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
+  > **[v4.360] (2026-11-02)** **Il coach non spiega più la regola dietro una proposta** (Luca: *«all'utente non interessano
+> i tecnicismi e soprattutto li considero segreti industriali»*): dice cosa propone e la causa a parole, mai una percentuale,
+> una soglia, una fascia, dei punti o la finestra di una regola. In palestra «Hybrx consiglia 50 kg invece di 62,5: le zone che
+> hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora stanche.» (era «… Perché: …» con la fascia del dolore e il 20%;
+> «Usa il 20% in meno» è «Usa un carico più leggero», «se il dolore sale sopra 5» è «se il dolore aumenta», e con metà carico
+> «Se preferisci saltarlo, non spuntare le serie»); in chat la riga di una seduta per un dolore o per i DOMS dice solo quanto
+> («a ritmo facile» resta, sulle sedute dure: è la proposta), e la testa dei DOMS non dice più il livello, le 48 ore e il 20%;
+> sulla home la riga dei DOMS nemmeno; sulla carta del mattino «più corta» al posto di «−20%», e il dolore senza il numero; nel
+> riepilogo di una settimana riorganizzata «come fai di solito» al posto di «da otto settimane»; la «?» della condizione dice
+> cosa pesa oggi a parole («poco sonno stanotte», «stanco secondo il check-up»), senza le fasce, i punti tolti e le soglie. Il
+> modello, su ogni superficie che consiglia (la chat, i commenti della home, il riepilogo della seduta, il mattino, le schede di
+> palestra), riceve le regole come dati e non le ripete; a chi chiede come decide il coach risponde che pesa l'allenamento, il
+> recupero, i dolori e gli obiettivi. Restano come sono, per scelta di Luca, la pagina «Organizza», la crescita dei piani di
+> schede («+7% a settimana») e le note delle sedute di un programma (`docs/DECISIONI.md`, 2026-11-02 (29);
+> `docs/prodotto/MODELLO.md`, «Come decide Hybrx resta dentro»).
+> **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
 > di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
 > suoi carichi (una macchina salita di cinque sale di cinque; **i manubri sempre di 2 kg**, o di 4 se ha sempre saltato di
 > più); si sale solo dopo **due sedute di fila chiuse** al carico di adesso e non prima del suo ritmo fra un aumento e l'altro
@@ -674,7 +689,7 @@ informativo senza vendor lock-in.
 > una zona allenata ieri o l'altro ieri - da una seduta, dagli esercizi di palestra fatti, o da una gara segnata in calendario
 > anche senza la corsa dell'orologio - vale un dolore equivalente con la tabella della settimana adattiva e l'anello, e sopra
 > l'esercizio che la carica compare lo stesso avviso del dolore, al posto dell'aumento del coach: «Hybrx consiglia 50 kg invece
-> di 62,5. Perché: …», con «Usa 50 kg» e «Tieni 62,5 kg» (sotto 35 di condizione, metà carico); l'aumento non si applica a quella
+> di 62,5: …» con la causa a parole (dal [v4.360] senza «Perché:» e la regola), con «Usa 50 kg» e «Tieni 62,5 kg» (sotto 35 di condizione, metà carico); l'aumento non si applica a quella
 > voce. Quando la scheda ha un'alternativa più leggera c'è anche «Fallo con …», che la mette al suo posto per oggi. Un infortunio
 > scritto per nome («dolore al ginocchio destro») ha la sua zona e il suo lato, letti con un elenco chiuso di parole, e
 > alleggerisce come uno nato da un dolore; il nome che non dice una zona resta senza. Sostituisce «in palestra il 20% in meno»
@@ -4063,7 +4078,7 @@ con quei nomi — e cinque sono nate dopo.
 > **[v4.129] (2026-10-05)** Un dolore detto alla chat adatta le sedute dei prossimi 7 giorni, solo dove la zona
 > c'entra con la disciplina (il polso non tocca la corsa). Il modello dice dove (`reportPain`). Il server chiede quanto,
 > da 1 a 10, con undici bottoni; propone, con le regole di `PainAdaptation`, −20% da 3 a 5, e da 6 togliere o fare
-> metà nei primi tre giorni; scrive il perché su ogni riga, e applica al sì (o a «Toglile» / «Riducile»), con
+> metà nei primi tre giorni; scrive quanto su ogni riga (fino al [v4.360] anche il perché, con la regola), e applica al sì (o a «Toglile» / «Riducile»), con
 > «annulla». La palestra non si cambia dalla chat: la proposta la nomina quando la scheda carica la zona, e i chili li
 > propone l'allenamento (**[v4.131]**). Il prompt e `proposeInjury` dicevano di proporre un
 > infortunio per ogni dolore che dura: ora un infortunio si propone solo se l'atleta lo chiede o ne nomina uno
@@ -4110,7 +4125,7 @@ con quei nomi — e cinque sono nate dopo.
 >
 > **[v4.137] (2026-10-06)** I DOMS del check-up valgono per ogni disciplina: sulla home una riga sopra «In programma»
 > quando caricano una seduta di oggi o del giorno dopo il check-up, con «Proponimelo in chat»; in chat la proposta, il
-> 20% in meno con il perché, Sì e No, e «annulla» (`docs/DECISIONI.md` 2026-10-06 (15)).
+> 20% in meno (fino al [v4.360] con il perché e la regola), Sì e No, e «annulla» (`docs/DECISIONI.md` 2026-10-06 (15)).
 >
 > **[v4.141] (2026-10-06)** I dolori aperti si vedono nella pagina «Dolori e infortuni» (era «Storico infortuni»),
 > sopra gli infortuni e separati da loro: zona e lato, la fascia (lieve 1-2, medio 3-5, forte 6-10), il numero e la X,

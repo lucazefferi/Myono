@@ -106,7 +106,7 @@ class PainFollowUpTest {
     }
 
     @Test
-    @DisplayName("i DOMS della home: una seduta «carica», due «caricano»; niente da alleggerire, niente riga")
+    @DisplayName("i DOMS della home: una seduta «carica», due «caricano», senza il livello né la regola; niente da alleggerire, niente riga")
     void theDomsLine() {
         PainAdaptation.Sore sore = new PainAdaptation.Sore(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS), 4,
                 NOW.today());
@@ -118,14 +118,13 @@ class PainFollowUpTest {
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row), List.of(), List.of())));
 
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Nel check-up di martedì 06/10 hai"
-                + " segnato DOMS 4 su 5 (gambe), e una seduta dei prossimi due giorni carica quei muscoli. Per 48 ore il"
-                + " 20% in meno.");
+                + " segnato i muscoli indolenziti (gambe), e una seduta in arrivo li carica: te la propongo più leggera.");
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).hasValueSatisfying(line -> assertThat(line)
-                .contains("2 sedute dei prossimi due giorni caricano quei muscoli"));
+                .contains("2 sedute in arrivo li caricano: te le propongo più leggere"));
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))

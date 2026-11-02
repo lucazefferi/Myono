@@ -53,6 +53,16 @@ public class CoachOperations {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CoachOperations.class);
 
+    /**
+     * Cosa dice il modello quando la settimana non ha posto (02/11): le scelte dell'atleta che la chiudono, e non le regole
+     * con cui Hybrx la calcola. Era «Say which rule stops it», e la riga delle regole che gli arriva ha anche quelle di
+     * Hybrx: le logiche del coach restano dentro (Luca, 02/11; {@link SecureCoachPrompt#HOW_HYBRX_DECIDES}).
+     */
+    static final String NO_ROOM = "Say that their week has no room for it with the choices they made in «Organizza»"
+            + " (the days they keep free, running and gym apart, the same activity two days running), naming only those"
+            + " the rules line holds, and ask which they would rather change. Never explain how the week is computed."
+            + " Do not propose a single move that breaks it.";
+
     /** Server-only tool context key. It is never a model parameter. */
     public static final String CONVERSATION_ID_KEY = "conversationId";
 
@@ -867,8 +877,7 @@ public class CoachOperations {
             return Map.of("status", "not_possible",
                     "reason", "their rules leave no room for it",
                     "rules", rulesLine(proposal, locale),
-                    "tell them", "Say which rule stops it and ask which they would rather bend."
-                            + " Do not propose a single move that breaks it.");
+                    "tell them", NO_ROOM);
         }
         // Il calcolo è quello di «Riorganizza» (F1, 30/10): la proposta sopra controlla i giorni e dice le regole, i passi
         // vengono dalla stessa anteprima del foglio, con il piano riconciliato.
@@ -880,8 +889,7 @@ public class CoachOperations {
             return Map.of("status", "not_possible",
                     "reason", "their rules leave no room for it",
                     "rules", rulesLine(proposal, locale),
-                    "tell them", "Say which rule stops it and ask which they would rather bend."
-                            + " Do not propose a single move that breaks it.");
+                    "tell them", NO_ROOM);
         }
         if (week.planDoesNotFit()) {
             return Map.of("status", "plan_does_not_fit",
@@ -1098,8 +1106,8 @@ public class CoachOperations {
             return java.util.Optional.empty();
         }
         String areas = PainAdaptation.soreLabel(messages, week.sore(), locale);
-        String summary = message(locale, "pain.doms.head", dayLabel(week.sore().day(), locale), areas,
-                week.sore().level()) + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale)
+        String summary = message(locale, "pain.doms.head", dayLabel(week.sore().day(), locale), areas)
+                + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale)
                 + easedText(week.eased(), locale);
         List<WeekRearrangementService.Step> steps = week.rows().stream().map(PainAdaptation.Row::reduce).toList();
         String answered;
@@ -1567,12 +1575,17 @@ public class CoachOperations {
         return Map.of("status", "rated", "reply", reply);
     }
 
-    /** La proposta di un dolore: la testa, poi una riga per seduta, ognuna con il suo perché. */
+    /** La proposta di un dolore: la testa, poi una riga per seduta. */
     private String painSummary(String where, int rating, List<PainAdaptation.Row> rows, Locale locale) {
         return message(locale, "pain.summary.head", where, rating) + rowsText(rows, locale);
     }
 
-    /** Una riga per seduta, ognuna con quanto e il suo perché: per il dolore e per i DOMS. */
+    /**
+     * Una riga per seduta, con quanto: per il dolore e per i DOMS. Fino al 02/11 ogni riga finiva con «Perché:» e la regola
+     * («con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno»); Luca: <i>«all'utente non interessano i
+     * tecnicismi e soprattutto li considero segreti industriali»</i>. La causa la dice la testa (il dolore, i DOMS), la
+     * proposta la riga; la regola resta qui dentro.
+     */
     private String rowsText(List<PainAdaptation.Row> rows, Locale locale) {
         StringBuilder text = new StringBuilder();
         for (PainAdaptation.Row row : rows) {
@@ -1585,8 +1598,8 @@ public class CoachOperations {
             String change = row.drop() == null ? smaller
                     : smaller == null ? message(locale, "pain.summary.drop")
                     : message(locale, "pain.summary.dropOrReduce", smaller);
-            text.append("\n- ").append(message(locale, "pain.summary.row", what, day, change,
-                    message(locale, row.why())));
+            text.append("\n- ").append(message(locale, row.easy() ? "pain.summary.rowEasy" : "pain.summary.row",
+                    what, day, change));
         }
         return text.toString();
     }
