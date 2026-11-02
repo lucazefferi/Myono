@@ -3573,7 +3573,7 @@ volume di CrossFit e OCR dal livello: costanti in `PlanWriter` con il perché, e
 vedere a Davide. **Se non si fa:** un nuotatore che ha scritto 1:45 sui 100 m riceve gli stessi tempi di chi non ha scritto
 niente.
 
-## 61. La CI di GitHub non parte — *per Luca, dal 31/10*
+## 61. ~~La CI di GitHub non parte~~ — *risolta: dal 01/11 la CI parte e chiude verde su ogni commit di `main`*
 
 Dal 31/10 i job della CI su GitHub Actions non partono: il flusso resta in coda e si chiude senza eseguire niente, su ogni
 commit. Probabilmente la fatturazione o i minuti dell'account. Nel frattempo ogni commit su `main` è passato dalla suite
@@ -3583,6 +3583,30 @@ aspetta la CI, è andato `SUCCESS`.
 **Cosa serve.** Luca controlla su GitHub, nelle impostazioni di fatturazione dell'account o dell'organizzazione, i minuti di
 Actions e il metodo di pagamento. **Se non si fa:** nessuno controlla da fuori quello che va su `main`, e un difetto che la
 suite in locale non vede (un'altra versione, un altro sistema) arriva in produzione.
+
+## 62. La barra in basso con «Azioni» — *mock del 02/11, in lista*
+
+Luca, 02/11, cerchiando il microfono al centro della barra: *«Il bottone al centro diventa "azioni" e cliccandolo apre una
+seconda barra sopra con azioni disponibili: inserisci un pasto [...], microfono [...] porta alla chat come ora, allenamento
+[...]»*, poi *«Al centro usa icona del +»*, *«Al centro icona microfono come ora»*, *«Per pasto proponi icona tu e vediamo»*,
+*«La seconda barra si apre sopra la prima, con stesso stile ma senza campana»*. E *«Fai mockup e salva in da fare, non
+committare nulla nel codice»*.
+
+**Il mock** (`docs/lavoro/mock-mobile/azioni/`, costruito sulla home vera a 360 punti):
+
+- `barra-chiusa.png`: la barra di sempre, con il **«+»** al centro al posto del microfono.
+- `barra-aperta.png`: toccato il «+», **una seconda barra sopra la prima**, con lo stesso stile (il fondo e il bordo
+  dall'accento al dettaglio) ma **senza la campana**, perché non è una pagina: **Pasto** a sinistra (le posate, l'icona
+  proposta: forchetta e coltello con lo stesso tratto delle altre), **il microfono al centro** come oggi (registra e porta
+  alla chat), **Allenamento** a destra (il manubrio).
+- `allenamento.png`: **Allenamento** apre il foglio «Che attività aggiungi?» di oggi - Inizia un allenamento, Programma
+  un'attività, Registra un'attività - **con in più «Aggiungi una gara o un evento»** (la bandiera), che apre il foglio delle
+  date.
+- **Pasto** apre il foglio del pasto (`/dashboard?pasto`): testo o foto.
+
+**Da decidere prima di costruirlo**: l'icona del pasto (le posate, o un'altra); se la seconda barra si chiude toccando fuori o
+solo con il «+»; se le due voci laterali hanno una parola sotto l'icona (la barra di oggi non ne ha). **Se non si fa:** pasto e
+allenamento restano raggiungibili dalla home e dal cassetto, a due tocchi in più.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -3629,7 +3653,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§58** | I riquadri della home leggono la scheda del giorno | lo stesso blocco della chat (`ScheduledSessions`) nel prompt dei riquadri, con il suo peso e la chiave della cache | — | in lista (31/10) |
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
-| **§61** | La CI di GitHub non parte | i job in coda e chiusi senza eseguire: fatturazione o minuti di Actions | Luca | da controllare (31/10) |
+| **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
+| **§62** | La barra con «Azioni» | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento») | Luca: icona del pasto, come si chiude | mock (02/11) |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
