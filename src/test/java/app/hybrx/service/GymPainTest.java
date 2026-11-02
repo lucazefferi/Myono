@@ -41,8 +41,21 @@ class GymPainTest {
             mock(app.hybrx.repository.DailyCheckInRepository.class);
     private final app.hybrx.repository.AthleteInjuryRepository injuries =
             mock(app.hybrx.repository.AthleteInjuryRepository.class);
-    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(app.hybrx.TestJson.mapper()), events, pains,
-            messages(), checkIns, injuries);
+    private final app.hybrx.repository.RecentTrainingRepository recent =
+            mock(app.hybrx.repository.RecentTrainingRepository.class);
+    private final AthleteClock clock = mock(AthleteClock.class);
+    private final DashboardService dashboard = mock(DashboardService.class);
+    private final app.hybrx.dto.DashboardSummary summary = mock(app.hybrx.dto.DashboardSummary.class);
+    private final ExerciseCatalog catalog = new ExerciseCatalog(app.hybrx.TestJson.mapper());
+    private final GymPain gymPain = new GymPain(exercises, catalog, events, pains, messages(), checkIns, injuries,
+            new RecentlyTrained(recent, catalog, clock), dashboard);
+
+    @org.junit.jupiter.api.BeforeEach
+    void rome() {
+        when(clock.zoneOf(ATHLETE)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
+        when(dashboard.summaryFor(ATHLETE)).thenReturn(summary);
+        when(summary.readiness()).thenReturn(60);
+    }
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
     private final TrainingPlan chest = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Petto");
@@ -324,7 +337,7 @@ class GymPainTest {
         app.hybrx.model.AthleteInjury injury = new app.hybrx.model.AthleteInjury(ATHLETE, "Ginocchio",
                 java.time.LocalDate.of(2026, 9, 29), null);
         injury.locate(area, side);
-        when(injuries.findByUserIdAndResolvedOnIsNullAndBodyAreaIsNotNull(ATHLETE)).thenReturn(List.of(injury));
+        when(injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(ATHLETE)).thenReturn(List.of(injury));
     }
 
     /** Luca, 06/10, L1: «zona e lato passano all'infortunio, e il consiglio in palestra continua». */
@@ -350,5 +363,170 @@ class GymPainTest {
         assertThat(adviceFor(squat).text()).contains("un infortunio aperto").doesNotContain("DOMS");
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, 1);
         assertThat(adviceFor(squat).text()).contains("una zona che ti fa male");
+    }
+
+    // ---------- un infortunio scritto per nome (02/11) ----------
+
+    /**
+     * I tre nomi di «Dolori e infortuni» di Luca, 02/11: il ginocchio e la spalla erano scritti a parole, senza zona, e
+     * Java non li vedeva - un infortunio al ginocchio aperto da 33 giorni non toglieva un chilo allo squat.
+     */
+    @Test
+    @DisplayName("«dolore al ginocchio destro» è il ginocchio destro, «Lussazione acromion claveare dx» la spalla destra")
+    void anInjuryNamedInWordsHasItsZone() {
+        var knee = new app.hybrx.model.AthleteInjury(ATHLETE, "dolore al ginocchio destro",
+                java.time.LocalDate.of(2026, 9, 30), null);
+        var shoulder = new app.hybrx.model.AthleteInjury(ATHLETE, "Lussazione acromion claveare dx",
+                java.time.LocalDate.of(2026, 7, 16), null);
+        var nothing = new app.hybrx.model.AthleteInjury(ATHLETE, "Stanchezza generale",
+                java.time.LocalDate.of(2026, 10, 1), null);
+
+        assertThat(knee.zones()).containsExactly(BodyArea.KNEE);
+        assertThat(knee.side()).isEqualTo(BodyArea.Side.RIGHT);
+        assertThat(shoulder.zones()).containsExactly(BodyArea.SHOULDER);
+        assertThat(shoulder.side()).isEqualTo(BodyArea.Side.RIGHT);
+        assertThat(nothing.zones()).as("un nome che non dice una zona resta senza: non si indovina").isEmpty();
+        assertThat(nothing.side()).isEqualTo(BodyArea.Side.NONE);
+        assertThat(BodyArea.Side.namedIn("tendine sx")).isEqualTo(BodyArea.Side.LEFT);
+        assertThat(BodyArea.Side.namedIn("tutte e due le ginocchia, destra e sinistra")).isEqualTo(BodyArea.Side.BOTH);
+    }
+
+    @Test
+    @DisplayName("un infortunio aperto «dolore al ginocchio destro», senza zona: lo squat il 20% in meno, la panca niente")
+    void anInjuryNamedInWordsEasesTheSquat() {
+        when(injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(ATHLETE)).thenReturn(List.of(
+                new app.hybrx.model.AthleteInjury(ATHLETE, "dolore al ginocchio destro",
+                        java.time.LocalDate.of(2026, 9, 30), null)));
+
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
+                .isEqualTo("Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica un infortunio aperto"
+                        + " (ginocchio, lato destro), e con un infortunio aperto si carica il 20% in meno, finché non"
+                        + " lo segni guarito.");
+        assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
+    }
+
+    // ---------- la stanchezza dei giorni prima (02/11) ----------
+
+    private static final java.time.LocalDate YESTERDAY = java.time.LocalDate.of(2026, 10, 5);
+
+    private void ranARace(java.time.LocalDate day) {
+        when(recent.races(eq(ATHLETE), any(), any())).thenReturn(List.of(
+                new app.hybrx.repository.RecentTrainingRepository.Race("RUNNING", day, "Corsa dei Santi")));
+    }
+
+    /**
+     * Luca, 02/11, il giorno dopo una gara di 10 km, con l'Ipertrofia in programma: <i>«neanche una volta mi ha consigliato
+     * di abbassare o sostituire un carico»</i>, e <i>«gli allenamenti pesanti e le gare dei giorni prima devono contare un
+     * giorno dopo»</i>. La gara è segnata, il risultato scritto a mano: nessuna corsa dell'orologio.
+     */
+    @Test
+    @DisplayName("ieri una gara: lo squat il 20% in meno con il perché, la panca niente")
+    void aRaceYesterdayEasesTheLegs() {
+        ranARace(YESTERDAY);
+
+        GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+
+        assertThat(squat.text()).isEqualTo("Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una"
+                + " zona allenata ieri (gambe: gara «Corsa dei Santi»), e la stanchezza di una zona allenata da poco vale"
+                + " come un dolore da 3 a 5: si carica il 20% in meno.");
+        assertThat(squat.buttons()).extracting(GymPain.Button::label).containsExactly("Usa 50 kg", "Tieni 62,5 kg");
+        assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false))))
+                .as("la panca non carica le gambe").isNull();
+        assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("«Usa» ricalcola anche dalla stanchezza")
+                .hasValueSatisfying(keeps -> assertThat(keeps).isEqualByComparingTo("0.8"));
+    }
+
+    @Test
+    @DisplayName("ieri una seduta di gambe in palestra: lo squat di oggi il 20% in meno, e il perché la nomina")
+    void aHeavyLegDayYesterdayEasesTheLegs() {
+        when(recent.gymExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
+                new app.hybrx.repository.RecentTrainingRepository.Exercise("Barbell_Squat", "Squat", YESTERDAY)));
+
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
+                .startsWith("Hybrx consiglia 50 kg invece di 62,5.")
+                .contains("una zona allenata ieri (gambe: palestra (squat))");
+    }
+
+    @Test
+    @DisplayName("la gara dell'altro ieri con la condizione da 50 in su vale 1: niente; sotto 50 vale 3, il 20% in meno")
+    void theDayBeforeCountsOnlyWhenTheConditionIsLow() {
+        ranARace(YESTERDAY.minusDays(1));
+        var squat = exercise("Barbell_Squat", null, set("62.5", "62.5", false));
+
+        assertThat(adviceFor(squat)).as("un dolore equivalente da 1 non cambia niente").isNull();
+
+        when(summary.readiness()).thenReturn(45);
+        assertThat(adviceFor(squat).text()).contains("una zona allenata l'altro ieri (gambe: gara «Corsa dei Santi»)");
+    }
+
+    @Test
+    @DisplayName("ieri una gara e la condizione sotto 35: metà carico, o saltarlo")
+    void aRaceYesterdayAndALowConditionHalvesTheLoad() {
+        ranARace(YESTERDAY);
+        when(summary.readiness()).thenReturn(30);
+
+        GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+
+        assertThat(squat.buttons().get(0).label()).isEqualTo("Usa 31 kg");
+        assertThat(squat.text()).contains("oggi la zona non va caricata: puoi saltarlo non spuntando le serie");
+    }
+
+    @Test
+    @DisplayName("senza l'anello: ieri il 20% in meno, come con la condizione da 50 in su")
+    void withoutTheRingYesterdayStillCounts() {
+        ranARace(YESTERDAY);
+        when(summary.readiness()).thenReturn(null);
+
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).buttons().get(0).label())
+                .isEqualTo("Usa 50 kg");
+    }
+
+    @Test
+    @DisplayName("un dolore e la stanchezza sulla stessa zona: vince il più prudente, senza moltiplicare")
+    void theMorePrudentWins() {
+        ranARace(YESTERDAY);
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 1);
+        GymPain.Advice severe = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+        assertThat(severe.buttons().get(0).label()).as("il dolore da 7 lascia metà, non metà del 20% in meno")
+                .isEqualTo("Usa 31 kg");
+        assertThat(severe.text()).contains("una zona che ti fa male").doesNotContain("allenata ieri");
+
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, 1);
+        GymPain.Advice even = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+        assertThat(even.buttons().get(0).label()).as("il 20% una volta sola").isEqualTo("Usa 50 kg");
+        assertThat(even.text()).as("a parità, il dolore detto dall'atleta").contains("una zona che ti fa male");
+    }
+
+    @Test
+    @DisplayName("all'inizio della seduta l'aumento del coach non va sullo squat il giorno dopo una gara")
+    void noRaiseOnATiredZone() {
+        ranARace(YESTERDAY);
+        var squat = legs.addExercise(UUID.randomUUID(), "Squat", null);
+        squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        var bench = legs.addExercise(UUID.randomUUID(), "Panca", null);
+        bench.linkToCatalog("Barbell_Bench_Press_-_Medium_Grip", CatalogLinkedBy.CHOICE);
+
+        assertThat(gymPain.linesUnderPain(ATHLETE, legs.getExercises(), NOW)).containsExactly(squat.getId());
+    }
+
+    /**
+     * Luca, 02/11: <i>«addirittura consigliava esercizi più leggeri con cui sostituire»</i>. L'alternativa è quella che la
+     * lettura «gambe pesanti» ha scritto sulla voce della scheda; senza, non se ne inventa una.
+     */
+    @Test
+    @DisplayName("la voce della scheda ha un'alternativa più leggera: l'avviso la porta; senza, niente")
+    void theAdviceCarriesTheLighterAlternative() {
+        ranARace(YESTERDAY);
+        var line = legs.addExercise(UUID.randomUUID(), "Squat", null);
+        line.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        line.read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat");
+        when(exercises.findOwned(eq(ATHLETE), anyCollection())).thenReturn(List.of(line));
+        var today = new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Squat", null, false, null, false,
+                List.of(set("62.5", "62.5", false)), false, null, false, false, "Barbell_Squat", line.getId(), null);
+
+        assertThat(adviceFor(today).lighter()).isEqualTo("Goblet squat");
+
+        line.read("Squat", ExerciseLoad.HEAVY_LEGS, null);
+        assertThat(adviceFor(today).lighter()).isNull();
     }
 }

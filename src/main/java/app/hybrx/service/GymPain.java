@@ -40,6 +40,13 @@ import app.hybrx.repository.TrainingPlanExerciseRepository;
  * schema, l'attrezzo e dal 10/10 i muscoli principali); per un nome non collegato, solo la lettura «gambe pesanti» o
  * «core».
  * <b>Uno sconosciuto non è leggero</b>: non fa scattare un avviso, ma non dice nemmeno che la scheda non carica la zona.
+ *
+ * <p>Cosa alleggerisce un esercizio nella seduta ({@link #forWorkout}): un dolore aperto da 3 in su, un infortunio aperto
+ * con una zona - la sua, o dal 02/11 quella che dice il nome ({@link app.hybrx.model.AthleteInjury#zones}) -, i DOMS del
+ * check-up, e dal 02/11 <b>la stanchezza dei giorni prima</b>: una zona allenata ieri o l'altro ieri vale come un dolore,
+ * con la tabella di {@link WeekAdaptation#equivalent} e la condizione dell'anello. Era il 20% in meno della palestra che
+ * la settimana adattiva lasciava «esercizio per esercizio, nella seduta» (29/10) e che nessuno aveva scritto: Luca, il
+ * giorno dopo una gara di 10 km, <i>«neanche una volta mi ha consigliato di abbassare o sostituire un carico»</i>.
  */
 @Service
 public class GymPain {
@@ -51,13 +58,21 @@ public class GymPain {
     private final MessageSource messages;
     /** Il check-up, per i DOMS: il repository e non il servizio, che sta sopra al client del modello (il cerchio). */
     private final app.hybrx.repository.DailyCheckInRepository checkIns;
-    /** Gli infortuni con una zona (V145): il consiglio continua finché non sono guariti (Luca, L1). */
+    /** Gli infortuni aperti: il consiglio continua finché non sono guariti (Luca, L1). */
     private final app.hybrx.repository.AthleteInjuryRepository injuries;
+    /** Le zone lavorate ieri e l'altro ieri, le stesse del controllo del mattino (02/11). */
+    private final RecentlyTrained recentlyTrained;
+    /**
+     * L'anello, per la tabella della stanchezza: il riepilogo della home, in cache per atleta. Non il servizio della
+     * condizione, che dipende dal check-up (il cerchio); il riepilogo lo tiene dietro a un {@code ObjectProvider}.
+     */
+    private final DashboardService dashboard;
 
     public GymPain(TrainingPlanExerciseRepository exercises, ExerciseCatalog catalog,
             ApplicationEventPublisher events, PainReportRepository pains, MessageSource messages,
             app.hybrx.repository.DailyCheckInRepository checkIns,
-            app.hybrx.repository.AthleteInjuryRepository injuries) {
+            app.hybrx.repository.AthleteInjuryRepository injuries, RecentlyTrained recentlyTrained,
+            DashboardService dashboard) {
         this.exercises = exercises;
         this.catalog = catalog;
         this.events = events;
@@ -65,6 +80,8 @@ public class GymPain {
         this.messages = messages;
         this.checkIns = checkIns;
         this.injuries = injuries;
+        this.recentlyTrained = recentlyTrained;
+        this.dashboard = dashboard;
     }
 
     /**
@@ -120,36 +137,66 @@ public class GymPain {
     /**
      * L'avviso sopra un esercizio: la frase, con il perché, e i bottoni per lo stato in cui è. Nessun bottone quando
      * non c'è un carico da cambiare (un esercizio a corpo libero).
+     *
+     * @param lighter l'alternativa più leggera che la scheda ha per questo esercizio, o null (02/11, Luca: <i>«addirittura
+     *                consigliava esercizi più leggeri con cui sostituire»</i>): quella della lettura «gambe pesanti»
+     *                ({@code TrainingPlanExercise#getLighterAlternative}), messa al suo posto per oggi dalla strada delle
+     *                gambe pesanti. Senza una lettura non se ne inventa una.
      */
-    public record Advice(String text, List<Button> buttons) {
+    public record Advice(String text, List<Button> buttons, String lighter) {
+
+        public Advice(String text, List<Button> buttons) {
+            this(text, buttons, null);
+        }
+
+        Advice withLighter(String alternative) {
+            return new Advice(text, buttons, alternative);
+        }
     }
 
     /**
      * Quello che decide per un esercizio, e quanto resta del carico: un dolore aperto ({@code pain}), un infortunio con
-     * la sua zona ({@code injury}), o i DOMS di una zona del check-up ({@code sore}, con il suo livello). Uno solo dei
-     * tre c'è.
+     * una zona ({@code injury}), i DOMS di una zona del check-up ({@code sore}, con il suo livello in {@code level}), o
+     * le zone stanche dei giorni prima ({@code tired}, con il dolore equivalente in {@code level}). Uno solo dei quattro
+     * c'è.
      */
-    private record Worst(PainReport pain, app.hybrx.model.AthleteInjury injury, app.hybrx.model.SorenessArea sore,
-            int soreLevel, BigDecimal keeps, boolean early) {
+    private record Worst(PainReport pain, Hurt injury, app.hybrx.model.SorenessArea sore, Set<BodyArea> tired,
+            int level, BigDecimal keeps, boolean early) {
 
-        /** Chi vince a parità di carico: un dolore detto adesso, poi un infortunio, poi i DOMS. */
+        /** Chi vince a parità di carico: un dolore detto adesso, poi un infortunio, poi i DOMS, poi la stanchezza. */
         int rank() {
-            return pain != null ? 0 : injury != null ? 1 : 2;
+            return pain != null ? 0 : injury != null ? 1 : sore != null ? 2 : 3;
         }
     }
 
-    /** Tutto quello che può alleggerire un esercizio, letto una volta: i dolori, gli infortuni con una zona, i DOMS. */
-    private record Causes(List<PainReport> pains, List<app.hybrx.model.AthleteInjury> injuries,
-            Optional<PainAdaptation.Sore> sore) {
+    /** Un infortunio aperto su una zona: la sua, o una di quelle che il nome dice. */
+    private record Hurt(BodyArea area, BodyArea.Side side) {
+    }
+
+    /**
+     * La stanchezza dei giorni prima: il dolore equivalente di ogni zona che conta (da 3 in su), e cosa l'ha caricata.
+     */
+    private record Tired(Map<BodyArea, Integer> zones, RecentlyTrained.Recent recent) {
+
+        static final Tired NONE = new Tired(Map.of(), null);
+    }
+
+    /**
+     * Tutto quello che può alleggerire un esercizio, letto una volta: i dolori, gli infortuni con una zona, i DOMS, la
+     * stanchezza.
+     */
+    private record Causes(List<PainReport> pains, List<Hurt> injuries, Optional<PainAdaptation.Sore> sore,
+            Tired tired) {
 
         boolean none() {
-            return pains.isEmpty() && injuries.isEmpty() && sore.isEmpty();
+            return pains.isEmpty() && injuries.isEmpty() && sore.isEmpty() && tired.zones().isEmpty();
         }
     }
 
     /**
-     * Per ogni esercizio dell'allenamento che carica una zona che fa male da 3 in su: l'avviso, per l'id della riga.
-     * Una lettura dei dolori, e quella degli esercizi della scheda solo per i nomi non collegati al catalogo.
+     * Per ogni esercizio dell'allenamento che carica una zona che fa male da 3 in su, o stanca dai giorni prima: l'avviso,
+     * per l'id della riga. Una lettura per causa, e quella delle voci della scheda solo per i nomi non collegati al
+     * catalogo e per gli esercizi con un avviso, che possono avere un'alternativa più leggera.
      *
      * <p>Fuori un esercizio tolto o sostituito per oggi, uno già finito, uno aggiunto in palestra senza catalogo: non
      * c'è niente da alleggerire, o non si sa cosa carica. Con più zone vince il consiglio più prudente: le riduzioni non
@@ -171,14 +218,39 @@ public class GymPain {
                     ? zonesOfCatalogue(exercise.catalogId())
                     : Optional.ofNullable(unlinked.get(exercise.planExerciseId())).flatMap(this::zonesOf);
             worst(causes, zones, now).ifPresent(worst -> advice.put(exercise.id(),
-                    adviceFor(exercise, worst, locale)));
+                    adviceFor(exercise, worst, causes.tired(), locale)));
         }
+        withLighter(userId, candidates, unlinked, advice);
         return advice;
     }
 
     /**
-     * Quanto resta del carico di questo esercizio adesso, per il tasto «Usa»: ricalcolato al tocco dal dolore aperto,
-     * mai preso dal modulo. Vuoto quando il dolore è passato o non c'entra.
+     * L'alternativa più leggera della scheda sotto ogni avviso che ne ha una: una lettura sola delle voci che mancano,
+     * e solo quando c'è un avviso.
+     */
+    private void withLighter(UUID userId, List<WorkoutExerciseLogView> candidates,
+            Map<UUID, TrainingPlanExercise> lines, Map<UUID, Advice> advice) {
+        List<UUID> missing = candidates.stream()
+                .filter(e -> advice.containsKey(e.id()) && e.planExerciseId() != null
+                        && !lines.containsKey(e.planExerciseId()))
+                .map(WorkoutExerciseLogView::planExerciseId).toList();
+        Map<UUID, TrainingPlanExercise> all = new HashMap<>(lines);
+        if (!missing.isEmpty()) {
+            exercises.findOwned(userId, missing).forEach(line -> all.put(line.getId(), line));
+        }
+        for (WorkoutExerciseLogView exercise : candidates) {
+            TrainingPlanExercise line = exercise.planExerciseId() == null ? null : all.get(exercise.planExerciseId());
+            String lighter = line == null ? null : line.getLighterAlternative();
+            if (lighter != null && !lighter.isBlank() && advice.containsKey(exercise.id())
+                    && !lighter.equalsIgnoreCase(exercise.exerciseName())) {
+                advice.computeIfPresent(exercise.id(), (id, found) -> found.withLighter(lighter));
+            }
+        }
+    }
+
+    /**
+     * Quanto resta del carico di questo esercizio adesso, per il tasto «Usa»: ricalcolato al tocco dalle stesse cause
+     * dell'avviso, mai preso dal modulo. Vuoto quando la causa è passata o non c'entra.
      */
     @Transactional(readOnly = true)
     public Optional<BigDecimal> keepsNow(UUID userId, String catalogId, UUID planExerciseId, Instant now) {
@@ -189,8 +261,9 @@ public class GymPain {
     }
 
     /**
-     * Le voci di una scheda che caricano una zona che fa male da 3 in su: all'inizio di un allenamento l'aumento del
-     * coach non si applica a loro. Salire di carico su una zona che fa male contraddice l'avviso che la riga mostra.
+     * Le voci di una scheda che caricano una zona che fa male da 3 in su, o stanca dai giorni prima (02/11): all'inizio di
+     * un allenamento l'aumento del coach non si applica a loro. Salire di carico su una zona che fa male, o che ha corso
+     * una gara ieri, contraddice l'avviso che la riga mostra.
      */
     @Transactional(readOnly = true)
     public Set<UUID> linesUnderPain(UUID userId, Collection<TrainingPlanExercise> lines, Instant now) {
@@ -272,8 +345,47 @@ public class GymPain {
     }
 
     private Causes causes(UUID userId, Instant now) {
-        return new Causes(openPains(userId), injuries.findByUserIdAndResolvedOnIsNullAndBodyAreaIsNotNull(userId),
-                soreNow(userId, now));
+        return new Causes(openPains(userId), openInjuries(userId), soreNow(userId, now), tiredNow(userId, now));
+    }
+
+    /**
+     * Gli infortuni aperti, una riga per zona: quella nata da un dolore (V145) o quelle che il nome dice
+     * ({@link app.hybrx.model.AthleteInjury#zones}). Uno il cui nome non dice una zona resta fuori, come prima: non si
+     * indovina. Al più dieci aperti ({@link HistoryAndRecordsService#MOST_OPEN_INJURIES}).
+     */
+    private List<Hurt> openInjuries(UUID userId) {
+        List<Hurt> hurts = new java.util.ArrayList<>();
+        for (app.hybrx.model.AthleteInjury injury : injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(userId)) {
+            BodyArea.Side side = injury.side();
+            injury.zones().forEach(area -> hurts.add(new Hurt(area, side)));
+        }
+        return hurts;
+    }
+
+    /**
+     * Le zone stanche dei giorni prima che contano (02/11): il dolore equivalente della tabella di
+     * {@link WeekAdaptation#equivalent}, da 3 in su - uno da 1 o 2 non cambia niente, come per un dolore. Senza l'anello
+     * (nessuna storia di carico) le righe della condizione da 50 in su: ieri il 20% in meno, l'altro ieri niente. La
+     * condizione si legge solo quando c'è stato un allenamento.
+     */
+    private Tired tiredNow(UUID userId, Instant now) {
+        RecentlyTrained.Recent recent = recentlyTrained.at(userId, now);
+        if (!recent.worked().any()) {
+            return Tired.NONE;
+        }
+        Integer readiness = dashboard.summaryFor(userId).readiness();
+        int condition = readiness != null ? readiness : WeekAdaptation.MIDDLE;
+        Map<BodyArea, Integer> zones = new java.util.EnumMap<>(BodyArea.class);
+        Set<BodyArea> worked = java.util.EnumSet.noneOf(BodyArea.class);
+        worked.addAll(recent.worked().yesterday());
+        worked.addAll(recent.worked().dayBefore());
+        for (BodyArea area : worked) {
+            int equivalent = WeekAdaptation.equivalent(area, recent.worked(), condition);
+            if (PainAdaptation.Band.of(equivalent) != PainAdaptation.Band.MILD) {
+                zones.put(area, equivalent);
+            }
+        }
+        return zones.isEmpty() ? Tired.NONE : new Tired(zones, recent);
     }
 
     /** I DOMS del check-up più recente, se contano ({@link PainAdaptation.Sore#of}). */
@@ -297,8 +409,9 @@ public class GymPain {
     }
 
     /**
-     * Il più prudente fra i dolori e i DOMS che l'esercizio carica: prima chi lascia meno carico, poi un dolore prima
-     * dei DOMS (un dolore sulla stessa zona vince), poi il numero più alto.
+     * Il più prudente fra i dolori, gli infortuni, i DOMS e la stanchezza che l'esercizio carica: prima chi lascia meno
+     * carico, poi un dolore prima di un infortunio, dei DOMS e della stanchezza (un dolore sulla stessa zona vince), poi il
+     * numero più alto. Le riduzioni non si moltiplicano.
      */
     private static Optional<Worst> worst(Causes causes, Optional<Set<BodyArea>> zones, Instant now) {
         if (zones.isEmpty()) {
@@ -309,36 +422,66 @@ public class GymPain {
                     boolean early = pain.ratedAt() != null && pain.ratedAt().isAfter(now.minus(
                             java.time.Duration.ofDays(PainAdaptation.SEVERE_DAYS)));
                     return PainAdaptation.keeps(pain.intensity(), early)
-                            .map(keeps -> new Worst(pain, null, null, 0, keeps, early));
+                            .map(keeps -> new Worst(pain, null, null, null, 0, keeps, early));
                 }).flatMap(Optional::stream);
-        // Un infortunio segnato da un dolore (V145): il 20% in meno finché non è guarito (Luca, L1).
+        // Un infortunio con una zona (V145, o dal nome): il 20% in meno finché non è guarito (Luca, L1).
         java.util.stream.Stream<Worst> fromInjuries = causes.injuries().stream()
-                .filter(injury -> zones.get().contains(injury.getBodyArea()))
-                .map(injury -> new Worst(null, injury, null, 0, PainAdaptation.MODERATE_KEEPS, false));
+                .filter(injury -> zones.get().contains(injury.area()))
+                .map(injury -> new Worst(null, injury, null, null, 0, PainAdaptation.MODERATE_KEEPS, false));
         java.util.stream.Stream<Worst> fromSoreness = causes.sore().stream().flatMap(found -> found.areas().stream()
                 .filter(area -> area.parts().stream().anyMatch(zones.get()::contains))
-                .map(area -> new Worst(null, null, area, found.level(), PainAdaptation.MODERATE_KEEPS, false)));
-        return java.util.stream.Stream.of(fromPains, fromInjuries, fromSoreness).flatMap(stream -> stream)
+                .map(area -> new Worst(null, null, area, null, found.level(), PainAdaptation.MODERATE_KEEPS, false)));
+        return java.util.stream.Stream.of(fromPains, fromInjuries, fromSoreness, fromTiredness(causes.tired(), zones.get()))
+                .flatMap(stream -> stream)
                 .min(java.util.Comparator.comparing(Worst::keeps).thenComparingInt(Worst::rank)
-                        .thenComparing(worst -> worst.pain() != null ? -worst.pain().intensity() : -worst.soreLevel()));
+                        .thenComparing(worst -> worst.pain() != null ? -worst.pain().intensity() : -worst.level()));
+    }
+
+    /**
+     * La stanchezza che l'esercizio carica: il numero più alto fra le sue zone stanche, e le zone che l'hanno deciso.
+     * Come un dolore detto ieri (02/11): da 3 a 5 il 20% in meno, da 6 - una zona allenata ieri con la condizione sotto
+     * 35, che il controllo del mattino fa saltare - metà carico, o saltarlo non spuntando le serie.
+     */
+    private static java.util.stream.Stream<Worst> fromTiredness(Tired tired, Set<BodyArea> loads) {
+        int highest = 0;
+        Set<BodyArea> deciding = java.util.EnumSet.noneOf(BodyArea.class);
+        for (BodyArea area : loads) {
+            int level = tired.zones().getOrDefault(area, 0);
+            if (level > highest) {
+                highest = level;
+                deciding.clear();
+            }
+            if (level > 0 && level == highest) {
+                deciding.add(area);
+            }
+        }
+        int decided = highest;
+        return PainAdaptation.keeps(decided, true).stream()
+                .map(keeps -> new Worst(null, null, null, Set.copyOf(deciding), decided, keeps, true));
     }
 
     /** La frase e i bottoni per lo stato dell'esercizio: da scegliere, tenuto, alleggerito, rimesso. */
-    private Advice adviceFor(WorkoutExerciseLogView exercise, Worst worst, Locale locale) {
-        // Il perché in due pezzi: cosa carica l'esercizio (un dolore, o i DOMS del check-up) e la regola che ne segue.
+    private Advice adviceFor(WorkoutExerciseLogView exercise, Worst worst, Tired tired, Locale locale) {
+        // Il perché in due pezzi: cosa carica l'esercizio (un dolore, un infortunio, i DOMS del check-up, la stanchezza
+        // dei giorni prima) e la regola che ne segue.
         String cause = worst.pain() != null
                 ? text("pain.gym.cause.pain", locale,
                         PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale),
                         worst.pain().intensity())
                 : worst.injury() != null
                         ? text("pain.gym.cause.injury", locale, PainAdaptation.label(messages,
-                                worst.injury().getBodyArea(), worst.injury().getBodySide(), locale))
-                        : text("pain.gym.cause.doms", locale,
-                                messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale),
-                                worst.soreLevel());
+                                worst.injury().area(), worst.injury().side(), locale))
+                        : worst.sore() != null
+                                ? text("pain.gym.cause.doms", locale,
+                                        messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale),
+                                        worst.level())
+                                : tiredCause(worst.tired(), tired.recent(), locale);
         String why = messages.getMessage(worst.pain() != null
                 ? PainAdaptation.gymWhy(worst.pain().intensity(), worst.early())
-                : worst.injury() != null ? "pain.why.injury" : "pain.why.doms", null, locale);
+                : worst.injury() != null ? "pain.why.injury"
+                        : worst.sore() != null ? "pain.why.doms"
+                                : PainAdaptation.Band.of(worst.level()) == PainAdaptation.Band.SEVERE
+                                        ? "pain.why.tiredLow" : "pain.why.tired", null, locale);
         String percent = BigDecimal.ONE.subtract(worst.keeps()).movePointRight(2).stripTrailingZeros().toPlainString();
         List<WorkoutSetLogView> toDo = exercise.sets().stream().filter(set -> !set.completed()).toList();
         List<BigDecimal> planned = toDo.stream().map(WorkoutSetLogView::plannedWeightKg)
@@ -377,6 +520,19 @@ public class GymPain {
                             new Button(Choice.RESTORE, text("pain.gym.restoreAll", locale), false)));
         }
         return new Advice(text("pain.gym.restored", locale), List.of(new Button(use.action(), use.label(), false)));
+    }
+
+    /**
+     * «una zona allenata ieri (le gambe: gara «Corsa dei Santi»)»: quando, quali zone, e con cosa - la gara per titolo,
+     * se no le discipline e gli esercizi di quel giorno, con le parole del controllo del mattino.
+     */
+    private String tiredCause(Set<BodyArea> zones, RecentlyTrained.Recent recent, Locale locale) {
+        boolean yesterday = zones.stream().anyMatch(recent.worked().yesterday()::contains);
+        RecentlyTrained.Done day = yesterday ? recent.yesterday() : recent.dayBefore();
+        String what = !day.races().isEmpty() ? text("pain.gym.tired.race", locale, day.races().get(0))
+                : RecentlyTrained.inWords(day, messages, locale);
+        return text(yesterday ? "pain.gym.cause.tiredYesterday" : "pain.gym.cause.tiredDayBefore", locale,
+                RecentlyTrained.zonesInWords(zones, messages, locale), what);
     }
 
     private String text(String key, Locale locale, Object... args) {

@@ -46,8 +46,9 @@ public class AthleteInjury {
     private Instant createdAt;
 
     /**
-     * La zona di un infortunio nato da un dolore (V145, lotto 3 del dolore, 06/10), o null: per uno scritto a parole
-     * Java non sa leggere una zona. Con la zona il consiglio in palestra continua finché non è guarito (Luca, L1).
+     * La zona di un infortunio nato da un dolore (V145, lotto 3 del dolore, 06/10), o null per uno scritto a parole. Con
+     * la zona il consiglio in palestra continua finché non è guarito (Luca, L1); per uno scritto a parole la zona la legge
+     * {@link #zones()} dal nome, e qui non si scrive.
      */
     @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     @Column(name = "body_area", length = 16)
@@ -83,6 +84,25 @@ public class AthleteInjury {
 
     public BodyArea.Side getBodySide() {
         return bodySide;
+    }
+
+    /**
+     * Le zone che l'infortunio tocca: la sua, quando è nato da un dolore (V145), se no quelle che il nome dice con le
+     * parole chiuse di {@link BodyArea#namedIn} - «dolore al ginocchio destro» è il ginocchio. Vuoto quando il nome non ne
+     * dice nessuna: non si indovina.
+     *
+     * <p>Letta dal nome e non scritta nella colonna (02/11): la colonna dice «nato da un dolore con la sua zona», e V145
+     * lascia nulli di proposito quelli scritti per nome. Prima di qui Java non li vedeva affatto: un infortunio al
+     * ginocchio aperto da 33 giorni non toglieva un chilo allo squat (Luca: <i>«nonostante sappia che ho male alla gamba
+     * dx»</i>).
+     */
+    public java.util.Set<BodyArea> zones() {
+        return bodyArea != null ? java.util.EnumSet.of(bodyArea) : BodyArea.namedIn(name);
+    }
+
+    /** Il lato: il suo, quando è nato da un dolore, se no quello che il nome dice ({@link BodyArea.Side#namedIn}). */
+    public BodyArea.Side side() {
+        return bodySide != null ? bodySide : BodyArea.Side.namedIn(name);
     }
 
     /**

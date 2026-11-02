@@ -12937,6 +12937,8 @@ h3.session-exercise-name {
 .past-swap-then { font-size: 12px; font-weight: 400; opacity: .8; }
 .coach-raise-ask-buttons form { flex: 1 1 auto; display: flex; }
 .coach-raise-ask-buttons .btn { width: 100%; }
+/* «Fallo con ...» sotto «Usa» e «Tieni» (02/11): una riga sua, perche' il nome dell'alternativa e' lungo quanto vuole. */
+.coach-raise-ask-buttons form.pain-lighter { flex-basis: 100%; }
 /* L'avviso sotto ai due bottoni: piccolo, perche' e' una condizione e non una seconda domanda -
    un secondo blocco di testo grande quanto il primo farebbe leggere meno tutti e due. Resta dentro
    al riquadro giallo, dove si decide se caricare: "ci deve essere un disclaimer che non ci

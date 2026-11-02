@@ -292,7 +292,8 @@ public class WorkoutSessionService {
     }
 
     private void copyInto(WorkoutSession session, TrainingPlan plan) {
-        // Le voci che caricano una zona che fa male: niente aumento del coach, l'avviso propone di scendere (06/10).
+        // Le voci che caricano una zona che fa male (06/10), o stanca da una gara o da una seduta dei giorni prima (02/11):
+        // niente aumento del coach, l'avviso propone di scendere.
         java.util.Set<UUID> underPain = gymPain.linesUnderPain(session.getUserId(), plan.getExercises(), Instant.now());
         plan.getExercises().forEach(exercise -> {
             WorkoutExerciseLog exerciseLog =
@@ -1965,8 +1966,9 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Gli avvisi del dolore sopra gli esercizi di un allenamento aperto, per id della riga (lotto 2, 06/10). Vuoto per
-     * uno finito: lo storico non consiglia niente, e il segno «Alleggerito» lo porta la riga.
+     * Gli avvisi del dolore sopra gli esercizi di un allenamento aperto, per id della riga (lotto 2, 06/10; dal 02/11 anche
+     * la stanchezza dei giorni prima e gli infortuni scritti per nome, {@link GymPain#forWorkout}). Vuoto per uno finito:
+     * lo storico non consiglia niente, e il segno «Alleggerito» lo porta la riga.
      */
     public Map<UUID, GymPain.Advice> painAdvice(UUID userId, WorkoutSessionView workout, java.util.Locale locale) {
         return workout.isFinished() ? Map.of()
@@ -1990,7 +1992,8 @@ public class WorkoutSessionService {
     /**
      * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Usa» alleggerisce le serie non spuntate, «Tieni» lo
      * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Usa» si ricalcola qui
-     * dal dolore aperto: dal modulo arriva solo l'azione. Un dolore passato nel frattempo non alleggerisce niente.
+     * dalle cause aperte ({@link GymPain#keepsNow}: il dolore, l'infortunio, i DOMS, la stanchezza dei giorni prima): dal
+     * modulo arriva solo l'azione. Una causa passata nel frattempo non alleggerisce niente.
      */
     @Transactional
     public void painChoice(UUID userId, UUID sessionId, UUID exerciseId, GymPain.Choice choice) {

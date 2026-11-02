@@ -89,6 +89,10 @@ proposti Claude e li ha approvati Luca il 29/10** (*«Numeri in griglia vanno be
 allenamenti registrati (lo sport → `PainAdaptation.loadedBy(sport)`), sedute di palestra fatte (gli esercizi → zone del
 catalogo, `loadedBy(exercise)`), e i DOMS del check-up con le loro zone, che contano come zona lavorata. Una query per tipo
 di riga, non una per seduta.
+> **Aggiunto il 02/11**: contano anche **le gare segnate** in calendario (`athlete_events`, con la loro disciplina), con o senza
+> la corsa dell'orologio - una gara con il solo risultato scritto a mano non era un allenamento, e il giorno dopo non pesava
+> (Luca: *«gli allenamenti pesanti e le gare dei giorni prima devono contare un giorno dopo»*). Le zone le legge una classe sola,
+> `RecentlyTrained`, per il controllo del mattino e per la seduta in palestra. `docs/DECISIONI.md` 2026-11-02 (26).
 
 **3.2 Le regole di Luca: la stanchezza è un dolore equivalente.** Per ogni seduta da fare **oggi e nei prossimi giorni della
 finestra** (§3.4), per ogni zona che carica, Java calcola un'intensità da 0 a 10 come se fosse un dolore, e la passa alle
@@ -122,6 +126,9 @@ vero: la seduta di cui si parla è quella dopo l'allenamento.
 > seduta di giovedì è un mercoledì che non è ancora successo; domani la ricalcola l'apertura di domani. E fra le azioni della
 > §3.5 la carta usa `EASE` e `SKIP`: `MOVE` resta della pagina degli orari e della chat. La palestra salta e non si accorcia
 > (il 20% in meno di una scheda è esercizio per esercizio, nella seduta). `docs/DECISIONI.md` 2026-10-29 (8).
+> **E nella seduta c'è dal 02/11**: fino ad allora la frase qui sopra lo prometteva e il tracker non lo faceva. È l'avviso sopra
+> l'esercizio (`GymPain`), con la stessa tabella della §3.2 e l'anello: «Usa 50 kg» / «Tieni 62,5 kg», e «Fallo con …» quando la
+> scheda ha un'alternativa più leggera. `docs/DECISIONI.md` 2026-11-02 (26).
 
 **3.5 Le azioni sono un elenco chiuso**: `KEEP`, `EASE` (con i numeri di Java), `SKIP`, `MOVE` (dal riorganizzatore).
 Mai un aumento: il modello non ne può proporre, e nessuna regola ne scrive.

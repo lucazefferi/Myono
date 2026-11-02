@@ -6,7 +6,6 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -33,7 +32,6 @@ import app.hybrx.repository.DailyCheckInRepository;
 import app.hybrx.repository.MorningCheckRepository;
 import app.hybrx.repository.PainReportRepository;
 import app.hybrx.repository.PainReportRepository.PainReport;
-import app.hybrx.repository.RecentTrainingRepository;
 import app.hybrx.service.WeekAdaptation.Action;
 import app.hybrx.service.WeekAdaptation.Decision;
 import app.hybrx.service.WeekAdaptation.Worked;
@@ -54,10 +52,6 @@ import app.hybrx.service.WeekAdaptation.Worked;
  */
 @Service
 public class MorningCheck {
-
-    /** Le zone del corpo che, tutte insieme, si dicono «le gambe». */
-    private static final Set<BodyArea> LEGS = EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS,
-            BodyArea.HAMSTRINGS, BodyArea.KNEE, BodyArea.CALF, BodyArea.ANKLE_FOOT);
 
     /** La corsia del modello, sotto i consigli che l'atleta non ha chiesto ({@code advice:week-adaptation}). */
     static final String FEATURE = "week-adaptation";
@@ -83,8 +77,8 @@ public class MorningCheck {
 
     private final DashboardService dashboard;
     private final WeekRearrangementService rearrangement;
-    private final RecentTrainingRepository recent;
-    private final ExerciseCatalog catalog;
+    /** Le zone lavorate ieri e l'altro ieri: le stesse che legge la seduta in palestra ({@link GymPain}). */
+    private final RecentlyTrained recentlyTrained;
     private final DailyCheckInRepository checkIns;
     private final PainReportRepository pains;
     private final GymPain gymPain;
@@ -94,14 +88,13 @@ public class MorningCheck {
     private final MessageSource messages;
 
     public MorningCheck(DashboardService dashboard, WeekRearrangementService rearrangement,
-            RecentTrainingRepository recent, ExerciseCatalog catalog, DailyCheckInRepository checkIns,
+            RecentlyTrained recentlyTrained, DailyCheckInRepository checkIns,
             PainReportRepository pains, GymPain gymPain, MorningCheckRepository store, OneShotCoach coach,
             PlanCalendar calendar, MessageSource messages) {
         this.calendar = calendar;
         this.dashboard = dashboard;
         this.rearrangement = rearrangement;
-        this.recent = recent;
-        this.catalog = catalog;
+        this.recentlyTrained = recentlyTrained;
         this.checkIns = checkIns;
         this.pains = pains;
         this.gymPain = gymPain;
@@ -110,17 +103,10 @@ public class MorningCheck {
         this.messages = messages;
     }
 
-    /** Quello che è stato allenato, giorno per giorno: le discipline e gli esercizi, per le parole del carico. */
-    record Done(List<SportType> sports, List<String> exercises) {
-
-        boolean any() {
-            return !sports.isEmpty() || !exercises.isEmpty();
-        }
-    }
-
     /** Tutti i fatti di stamattina, letti una volta: la decisione, la carta e il modello li leggono da qui. */
-    record Facts(LocalDate today, int condition, ConditionToday conditionToday, Worked worked, Done yesterday,
-            Done dayBefore, List<PainReport> pains, List<Decision> decisions) {
+    record Facts(LocalDate today, int condition, ConditionToday conditionToday, Worked worked,
+            RecentlyTrained.Done yesterday, RecentlyTrained.Done dayBefore, List<PainReport> pains,
+            List<Decision> decisions) {
 
         /**
          * I passi proposti e le zone che li hanno decisi, in breve. La condizione no: risale ora per ora col riposo, e una
@@ -145,44 +131,20 @@ public class MorningCheck {
             return Optional.empty();
         }
         LocalDate today = now.today();
-        LocalDate yesterday = today.minusDays(1);
+        RecentlyTrained.Recent recent = recentlyTrained.of(userId, today, now.zone());
         Set<BodyArea> workedYesterday = EnumSet.noneOf(BodyArea.class);
-        Set<BodyArea> workedBefore = EnumSet.noneOf(BodyArea.class);
-        List<SportType> sportsYesterday = new ArrayList<>();
-        List<SportType> sportsBefore = new ArrayList<>();
-        for (RecentTrainingRepository.Done done : recent.workouts(userId, today.minusDays(2), yesterday, now.zone())) {
-            SportType sport = SportType.normalize(done.sport());
-            boolean wasYesterday = done.day().equals(yesterday);
-            (wasYesterday ? workedYesterday : workedBefore).addAll(PainAdaptation.loadedBy(sport));
-            List<SportType> into = wasYesterday ? sportsYesterday : sportsBefore;
-            if (!into.contains(sport)) {
-                into.add(sport);
-            }
-        }
-        List<String> gymYesterday = new ArrayList<>();
-        List<String> gymBefore = new ArrayList<>();
-        for (RecentTrainingRepository.Exercise exercise
-                : recent.gymExercises(userId, today.minusDays(2), yesterday, now.zone())) {
-            boolean wasYesterday = exercise.day().equals(yesterday);
-            catalog.find(exercise.catalogId()).or(() -> catalog.named(exercise.name()))
-                    .flatMap(PainAdaptation::loadedBy)
-                    .ifPresent(zones -> (wasYesterday ? workedYesterday : workedBefore).addAll(zones));
-            List<String> into = wasYesterday ? gymYesterday : gymBefore;
-            if (exercise.name() != null && !into.contains(exercise.name())) {
-                into.add(exercise.name());
-            }
-        }
+        workedYesterday.addAll(recent.worked().yesterday());
         // I DOMS del check-up contano come zona lavorata (§3.1): sono la stanchezza che l'atleta sente, detta da lui.
         PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), Instant.now())
                 .ifPresent(sore -> workedYesterday.addAll(sore.parts()));
-        Worked worked = new Worked(workedYesterday, workedBefore);
+        Worked worked = new Worked(workedYesterday, recent.worked().dayBefore());
 
         List<PainReport> open = pains.openFor(userId);
         List<PainAdaptation.Planned> planned = rearrangement.fromAPlanOn(userId, today);
         List<Decision> decisions = WeekAdaptation.today(today, condition, worked, open, planned,
                 gymZones(userId, planned, worked));
-        return Optional.of(new Facts(today, condition, summary.condition(), worked,
-                new Done(sportsYesterday, gymYesterday), new Done(sportsBefore, gymBefore), open, decisions));
+        return Optional.of(new Facts(today, condition, summary.condition(), worked, recent.yesterday(),
+                recent.dayBefore(), open, decisions));
     }
 
     /** Le zone stanche che le schede di oggi caricano: una lettura per zona, e le zone stanche sono poche. */
@@ -494,33 +456,13 @@ public class MorningCheck {
     }
 
     /** «corsa e palestra (squat, affondi)», o «niente». */
-    private String doneInWords(Done done, Locale locale) {
-        if (!done.any()) {
-            return word("morning.done.nothing", locale);
-        }
-        Set<String> names = new LinkedHashSet<>();
-        done.sports().forEach(sport -> names.add(word("sport." + sport.name().toLowerCase(Locale.ROOT), locale)
-                .toLowerCase(locale)));
-        String sports = String.join(", ", names);
-        if (done.exercises().isEmpty()) {
-            return sports;
-        }
-        String exercises = done.exercises().stream().limit(2).map(name -> name.toLowerCase(locale))
-                .collect(Collectors.joining(", "));
-        return (sports.isEmpty() ? word("sport.strength", locale).toLowerCase(locale) : sports) + " (" + exercises + ")";
+    private String doneInWords(RecentlyTrained.Done done, Locale locale) {
+        return RecentlyTrained.inWords(done, messages, locale);
     }
 
     /** «le gambe» quando le zone sono quasi tutte delle gambe, se no i loro nomi. */
     private String zonesInWords(Set<BodyArea> zones, Locale locale) {
-        Set<BodyArea> legs = EnumSet.noneOf(BodyArea.class);
-        legs.addAll(zones);
-        legs.retainAll(LEGS);
-        if (legs.size() >= 3) {
-            return word("morning.zones.legs", locale);
-        }
-        return zones.stream().sorted().limit(2)
-                .map(area -> word(area.messageKey(), locale).toLowerCase(locale))
-                .collect(Collectors.joining(word("morning.zones.and", locale)));
+        return RecentlyTrained.zonesInWords(zones, messages, locale);
     }
 
     /** «ieri» se una delle zone che hanno deciso era di ieri, se no «l'altro ieri». */

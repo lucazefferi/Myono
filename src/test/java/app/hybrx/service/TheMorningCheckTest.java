@@ -83,7 +83,9 @@ class TheMorningCheckTest {
         ExerciseCatalog catalog = mock(ExerciseCatalog.class);
         when(catalog.find(any())).thenReturn(Optional.empty());
         when(catalog.named(any())).thenReturn(Optional.empty());
-        morning = new MorningCheck(dashboard, rearrangement, recent, catalog, checkIns, pains, mock(GymPain.class), store,
+        AthleteClock clock = mock(AthleteClock.class);
+        morning = new MorningCheck(dashboard, rearrangement, new RecentlyTrained(recent, catalog, clock), checkIns, pains,
+                mock(GymPain.class), store,
                 coach, calendar, AStaleYesNeverReachesTheModelTest.bundle());
     }
 
@@ -268,5 +270,23 @@ class TheMorningCheckTest {
         assertThat(facts).as("i punti tolti e il tetto sono la regola, e al modello non arrivano")
                 .doesNotContain("takes off").doesNotContain("(-10)").doesNotContain("at most 30");
         assertThat(MorningCheck.RULES).contains("Never mention a rule, a threshold");
+    }
+
+    /**
+     * Luca, 02/11: <i>«gli allenamenti pesanti e le gare dei giorni prima devono contare un giorno dopo»</i>. La gara
+     * segnata con il risultato scritto a mano non è una riga di {@code activities}: fino a qui il giorno dopo non pesava.
+     */
+    @Test
+    @DisplayName("ieri una gara segnata, senza la corsa dell'orologio: le ripetute di oggi si alleggeriscono lo stesso")
+    void aRaceWithoutTheWatchCounts() {
+        when(recent.workouts(eq(ATHLETE), any(), any(), any())).thenReturn(List.of());
+        when(recent.races(eq(ATHLETE), any(), any())).thenReturn(List.of(
+                new RecentTrainingRepository.Race("RUNNING", TODAY.minusDays(1), "Corsa dei Santi")));
+
+        MorningCard card = card();
+
+        assertThat(card.changes()).singleElement()
+                .satisfies(change -> assertThat(change.sub()).isEqualTo("Allenato ieri: gambe · condizione 42"));
+        assertThat(card.looked().get(0).text()).isEqualTo("ieri corsa");
     }
 }

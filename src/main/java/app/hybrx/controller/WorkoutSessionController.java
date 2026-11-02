@@ -662,7 +662,7 @@ public class WorkoutSessionController {
 
     /**
      * La scelta davanti all'avviso del dolore sopra un esercizio (lotto 2, 06/10): «Usa», «Tieni», «Rimetti». Solo
-     * l'azione arriva dal browser, letta da un elenco chiuso; i chili li ricalcola il servizio dal dolore aperto. Torna
+     * l'azione arriva dal browser, letta da un elenco chiuso; i chili li ricalcola il servizio dalle cause aperte. Torna
      * la carta, come per l'aumento del coach.
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/pain")

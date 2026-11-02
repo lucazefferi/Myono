@@ -32,6 +32,13 @@ public class RecentTrainingRepository {
     public record Exercise(String catalogId, String name, LocalDate day) {
     }
 
+    /**
+     * Una gara segnata in calendario: la disciplina come la scrive {@code athlete_events.sport} (o null, quando l'atleta non
+     * l'ha detta), il giorno e il titolo.
+     */
+    public record Race(String sport, LocalDate day, String title) {
+    }
+
     private final JdbcTemplate jdbc;
 
     public RecentTrainingRepository(JdbcTemplate jdbc) {
@@ -61,6 +68,20 @@ public class RecentTrainingRepository {
                    AND EXISTS (SELECT 1 FROM workout_set_logs l WHERE l.exercise_note_id = n.id AND l.completed)
                 """, (rs, n) -> new Exercise(rs.getString(1), rs.getString(2), rs.getDate(3).toLocalDate()),
                 zone.getId(), userId, midnight(from, zone), midnight(to.plusDays(1), zone));
+    }
+
+    /**
+     * Le gare segnate nei giorni da {@code from} a {@code to}, compresi (02/11, Luca: <i>«gli allenamenti pesanti e le gare
+     * dei giorni prima devono contare un giorno dopo»</i>). Il giorno è già quello dell'atleta ({@code event_on}), e
+     * dall'indice {@code (user_id, event_on)}. Anche quelle senza la corsa dell'orologio: il risultato scritto a mano
+     * ({@code athlete_results}) non è un allenamento, e la gara di ieri non si vedeva.
+     */
+    public List<Race> races(UUID userId, LocalDate from, LocalDate to) {
+        return jdbc.query("""
+                SELECT sport, event_on, title FROM athlete_events
+                 WHERE user_id = ? AND kind = 'RACE' AND event_on >= ? AND event_on <= ?
+                """, (rs, n) -> new Race(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getString(3)),
+                userId, java.sql.Date.valueOf(from), java.sql.Date.valueOf(to));
     }
 
     /** La mezzanotte di un giorno nel fuso dell'atleta, come parametro: un {@code Instant} il driver lo rifiuta. */

@@ -115,7 +115,8 @@ class TheWeekIsRearrangedAsAWholeTest {
                         mock(org.springframework.context.ApplicationEventPublisher.class),
                         mock(app.hybrx.repository.PainReportRepository.class), messages,
                         mock(app.hybrx.repository.DailyCheckInRepository.class),
-                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events, checkIns, eases,
+                        mock(app.hybrx.repository.AthleteInjuryRepository.class), mock(RecentlyTrained.class),
+                        mock(DashboardService.class)), events, checkIns, eases,
                 new WeekAvailabilityService(availability));
 
         ChatRepository conversations = mock(ChatRepository.class);

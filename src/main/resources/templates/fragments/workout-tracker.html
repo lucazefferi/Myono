@@ -1054,13 +1054,20 @@
           (basta non spuntare le serie); e il perche', sempre. La frase e i bottoni li scrive GymPain per lo stato
           dell'esercizio; qui si mostrano e basta. Ogni bottone e' un modulo vero (funziona senza script) che manda
           solo l'azione: i chili li ricalcola il server dal dolore aperto.
+
+          Dal 02/11 lo stesso riquadro anche per la stanchezza dei giorni prima (una gara, una seduta pesante: Luca, «nello
+          stesso punto in cui il coach consiglia di salire di carico allo stesso modo consigliava di scendere»), e quando la
+          scheda ha un'alternativa piu' leggera per l'esercizio, «Fallo con ...»: la strada delle gambe pesanti (LIGHTEN su
+          /legs), che mette l'alternativa al posto dell'esercizio per oggi e risponde con il tracker intero - il riquadro
+          «Cambiati o tolti da te» in cima ha «Torna a ...». Il nome lo prende il server dalla scheda, non dal modulo.
         */-->
         <th:block th:with="painHere=${painAdvice != null ? painAdvice.get(exercise.id()) : null}">
         <div class="coach-raise-ask pain-advice" th:if="${painHere != null}">
             <p class="coach-raise-ask-text" th:text="${painHere.text()}">
                 Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una zona che ti fa male.
             </p>
-            <div class="coach-raise-ask-buttons" th:unless="${painHere.buttons().isEmpty()}">
+            <div class="coach-raise-ask-buttons"
+                 th:unless="${painHere.buttons().isEmpty() and painHere.lighter() == null}">
                 <form method="post" th:each="button : ${painHere.buttons()}"
                       th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
@@ -1068,6 +1075,14 @@
                     <input type="hidden" name="action" th:value="${button.action()}">
                     <button th:class="${button.primary()} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'"
                             type="submit" th:text="${button.label()}">Usa 50 kg</button>
+                </form>
+                <form method="post" class="pain-lighter" th:if="${painHere.lighter() != null}"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/legs'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/legs'}"
+                      hx-target="#workout-tracker" hx-swap="outerHTML">
+                    <input type="hidden" name="action" value="LIGHTEN">
+                    <button class="btn btn-secondary btn-sm" type="submit"
+                            th:text="#{pain.gym.lighter(${painHere.lighter()})}">Fallo con Goblet squat</button>
                 </form>
             </div>
         </div>

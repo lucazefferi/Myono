@@ -33,6 +33,26 @@ public enum BodyArea {
         public static Optional<Side> from(String raw) {
             return raw == null || raw.isBlank() ? Optional.of(NONE) : parse(Side.class, raw);
         }
+
+        private static final Pattern RIGHT_WORDS = words("destr[oaie]|dx|right");
+        private static final Pattern LEFT_WORDS = words("sinistr[oaie]|sx|left");
+        private static final Pattern BOTH_WORDS = words("entramb[ie]|bilateral[ei]|both");
+
+        /**
+         * Il lato che un nome scritto a parole dice, con le stesse parole chiuse delle zone (02/11): «dolore al ginocchio
+         * destro» è {@code RIGHT}, «Lussazione acromion claveare dx» anche; destro e sinistro insieme sono {@code BOTH},
+         * nessuno dei due {@code NONE}. Per gli infortuni scritti per nome ({@code AthleteInjury#side}), mai per una
+         * frase della chat.
+         */
+        public static Side namedIn(String text) {
+            if (text == null || text.isBlank()) {
+                return NONE;
+            }
+            String plain = plain(text);
+            boolean right = RIGHT_WORDS.matcher(plain).find();
+            boolean left = LEFT_WORDS.matcher(plain).find();
+            return BOTH_WORDS.matcher(plain).find() || (right && left) ? BOTH : right ? RIGHT : left ? LEFT : NONE;
+        }
     }
 
     /** La zona scritta dal modello, o vuoto: mai un'eccezione su una risposta malformata. */
@@ -49,10 +69,16 @@ public enum BodyArea {
      * («schiena», «coscia»), e una zona che manca qui non ferma niente: il controllo è sulle zone nominate da tutti e
      * due i testi. Fuori apposta le parole che vogliono dire anche altro: «anche» (le anche, e «anche»), «back» da
      * solo («I'm back»), «in piedi».
+     *
+     * <p>Dal 02/11 le legge anche il nome di un infortunio scritto a parole ({@code AthleteInjury#zones}): il consiglio in
+     * palestra lo vede come uno nato da un dolore. Un elenco chiuso, non una lettura del testo: una parola che manca qui
+     * lascia l'infortunio senza zona, come prima.
      */
     private static final Map<BodyArea, Pattern> WORDS = Map.ofEntries(
             Map.entry(NECK, words("coll[oi]|cervical[ei]|neck")),
-            Map.entry(SHOULDER, words("spall[ae]|deltoid[ei]|cuffia dei rotatori|shoulders?|rotator cuff|delts?")),
+            // L'acromion e la clavicola dal 02/11: «Lussazione acromion claveare dx», un infortunio di Luca scritto per nome.
+            Map.entry(SHOULDER, words("spall[ae]|deltoid[ei]|cuffia dei rotatori|shoulders?|rotator cuff|delts?"
+                    + "|acromion|acromial[ei]|acromio-?clavicolare|acromio-?claveare|claveare|clavicol[ae]|collarbone")),
             Map.entry(CHEST, words("petto|pettoral[ei]|chest|pecs?")),
             Map.entry(UPPER_BACK, words("schiena|dorsal[ei]|trapezi[o]?|upper back|back pain|lats?")),
             Map.entry(LOWER_BACK, words("schiena|lombar[ei]|lombalgia|lower back|back pain")),

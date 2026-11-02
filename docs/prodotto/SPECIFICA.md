@@ -659,7 +659,16 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.356] (2026-11-02)** **I bottoni non sono più bombati né di metallo**: il loro colore pieno, con un bordino netto come
+  > **[v4.357] (2026-11-02)** **Nella scheda in esecuzione la stanchezza dei giorni prima abbassa il carico come un dolore**:
+> una zona allenata ieri o l'altro ieri - da una seduta, dagli esercizi di palestra fatti, o da una gara segnata in calendario
+> anche senza la corsa dell'orologio - vale un dolore equivalente con la tabella della settimana adattiva e l'anello, e sopra
+> l'esercizio che la carica compare lo stesso avviso del dolore, al posto dell'aumento del coach: «Hybrx consiglia 50 kg invece
+> di 62,5. Perché: …», con «Usa 50 kg» e «Tieni 62,5 kg» (sotto 35 di condizione, metà carico); l'aumento non si applica a quella
+> voce. Quando la scheda ha un'alternativa più leggera c'è anche «Fallo con …», che la mette al suo posto per oggi. Un infortunio
+> scritto per nome («dolore al ginocchio destro») ha la sua zona e il suo lato, letti con un elenco chiuso di parole, e
+> alleggerisce come uno nato da un dolore; il nome che non dice una zona resta senza. Sostituisce «in palestra il 20% in meno»
+> dei soli dolori, infortuni con la zona e DOMS (`docs/DECISIONI.md`, 2026-11-02 (26)).
+> **[v4.356] (2026-11-02)** **I bottoni non sono più bombati né di metallo**: il loro colore pieno, con un bordino netto come
 > le tessere «Aggiungi attività» e «Fissa una gara», e lo spessore (`docs/DECISIONI.md`, 2026-11-02 (25)).
 > **[v4.355] (2026-11-02)** **Sulla home «Piano di allenamento» sta attaccato alle carte in programma** (gare, risultati,
 > sedute), alla stessa distanza che hanno fra di loro (`docs/DECISIONI.md`, 2026-11-02 (24)).

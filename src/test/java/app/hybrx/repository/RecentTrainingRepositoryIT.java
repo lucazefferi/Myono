@@ -73,6 +73,34 @@ class RecentTrainingRepositoryIT extends DatabaseIntegrationTestBase {
                 .containsExactly(new RecentTrainingRepository.Exercise(null, "Squat", TODAY.minusDays(1)));
     }
 
+    /**
+     * Le gare dei giorni prima (02/11, Luca: «gli allenamenti pesanti e le gare dei giorni prima devono contare un giorno
+     * dopo»): quelle segnate, anche senza la corsa dell'orologio; non un test, non oggi, non di un altro atleta.
+     */
+    @Test
+    @DisplayName("le gare segnate ieri e l'altro ieri, con la disciplina e il titolo; non i test, non oggi, non degli altri")
+    void theRacesOfTheDaysBefore() {
+        UUID athlete = ItUsers.insert(jdbc, "recenti-gare");
+        UUID other = ItUsers.insert(jdbc, "recenti-gare-altro");
+        event(athlete, TODAY.minusDays(1), "RACE", "RUNNING", "Corsa dei Santi");
+        event(athlete, TODAY.minusDays(2), "RACE", null, "Gara senza disciplina");
+        event(athlete, TODAY.minusDays(1), "TEST", "RUNNING", "Test 5 km");
+        event(athlete, TODAY, "RACE", "RUNNING", "Gara di oggi");
+        event(athlete, TODAY.minusDays(3), "RACE", "RUNNING", "Gara di tre giorni fa");
+        event(other, TODAY.minusDays(1), "RACE", "RUNNING", "Gara di un altro");
+
+        assertThat(repository.races(athlete, TODAY.minusDays(2), TODAY.minusDays(1))).containsExactlyInAnyOrder(
+                new RecentTrainingRepository.Race("RUNNING", TODAY.minusDays(1), "Corsa dei Santi"),
+                new RecentTrainingRepository.Race(null, TODAY.minusDays(2), "Gara senza disciplina"));
+    }
+
+    private void event(UUID athlete, LocalDate day, String kind, String sport, String title) {
+        jdbc.update("""
+                INSERT INTO athlete_events (id, user_id, event_on, kind, sport, title)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?)
+                """, athlete, java.sql.Date.valueOf(day), kind, sport, title);
+    }
+
     private UUID session(UUID athlete, Timestamp start, boolean finished) {
         UUID id = UUID.randomUUID();
         jdbc.update("""

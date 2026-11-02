@@ -235,7 +235,11 @@ questa scelta chiude. Una disciplina nuova in `SportType` non compila finché `P
 carica. **Un esercizio** carica le zone che dice `PainAdaptation.loadedBy` (schema e attrezzo del catalogo), e
 quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti. Non dipende
 dal lettore degli esercizi né dal servizio del check-up (il cerchio fra bean di `a3a3f44`): i DOMS e gli infortuni con
-una zona (V145) li legge dai repository, con la finestra di `DailyCheckInService.RECENT_WINDOW`. **E quello che non si sa misurare si dice**
+una zona (V145) li legge dai repository, con la finestra di `DailyCheckInService.RECENT_WINDOW`. **Dal 02/11 anche la
+stanchezza dei giorni prima e gli infortuni scritti per nome**: le zone lavorate ieri e l'altro ieri (allenamenti, palestra,
+gare segnate) le legge `RecentlyTrained`, una classe sola per il controllo del mattino e per la seduta, e la zona di un
+infortunio senza `body_area` la dice `AthleteInjury.zones` con le parole chiuse di `BodyArea` - mai una seconda copia, e mai
+una lettura del testo libero oltre quell'elenco. **E quello che non si sa misurare si dice**
 (06/10): una seduta o una gara senza i dati che servono va in `PainAdaptation.Missing`, mai saltata in silenzio - saltata,
 la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza durata in calendario.
 

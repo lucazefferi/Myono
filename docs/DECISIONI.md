@@ -455,6 +455,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
 - 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
 - 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
+- 2026-11-02 (26) — Nella seduta, la stanchezza dei giorni prima abbassa il carico come un dolore
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40620,3 +40621,72 @@ segni a icona e il «+»: un cambio in un posto solo.
 Provato: `ButtonDominoStyleTest.theButtonFaceIsItsColour` e `theEdgeIsACrispLine` (erano `theButtonFaceIsDomed` e
 `theEdgeIsBevelled`), rosse sul foglio di prima; guardato nel browser a 402 punti. La regola in `src/main/resources/CLAUDE.md`
 dice da quando.
+
+## 2026-11-02 (26) — Nella seduta, la stanchezza dei giorni prima abbassa il carico come un dolore
+
+Luca, 02/11, dopo l'«Ipertrofia» in palestra, il giorno dopo una gara di 10 km (47:41, 169 di media) e con il ginocchio destro
+che fa male: *«durante l'esecuzione neanche una volta mi ha consigliato di abbassare o sostituire un carico, nonostante sappia
+che ho male alla gamba dx e che ieri ho fatto una corsa»*; poi *«non c'entra il chiedi al coach, prima nello stesso punto in cui
+il coach consiglia di salire di carico allo stesso modo consigliava di scendere con la modifica autonoma sua da approvare e
+addirittura consigliava esercizi più leggeri con cui sostituire, deve tornare così. Indaga questo, risolvi»*; e *«Inoltre gli
+allenamenti pesanti e le gare dei giorni prima devono contare un giorno dopo»*.
+
+**Cosa non andava, tre cose.** Il riquadro che propone di scendere c'era (lotto 2 del dolore, 06/10: «Usa 50 kg» / «Tieni
+62,5 kg», sopra l'esercizio, al posto dell'aumento del coach), ma `GymPain` lo accendeva solo per un dolore aperto da 3 in su,
+un infortunio **con la zona** e i DOMS del check-up. (1) **I giorni prima non c'erano**: la settimana adattiva del 29/10 (8)
+calcola già le zone lavorate ieri e l'altro ieri e il loro dolore equivalente, e lascia di proposito il 20% in meno della
+palestra «esercizio per esercizio, nella seduta» - il javadoc di `WeekAdaptation` lo diceva, e nella seduta nessuno l'aveva
+scritto. (2) **Le gare non contavano** nemmeno lì: le zone venivano dalle righe di `activities`, e una gara con il solo
+risultato scritto a mano non è un allenamento. (3) **Il ginocchio era un infortunio scritto per nome** - in «Dolori e
+infortuni» tre righe: «Spalla, lato destro» dolore 1 su 10 (sotto la soglia, giusto ignorarlo), «dolore al ginocchio destro»
+infortunio da 33 giorni, «Lussazione acromion claveare dx» infortunio da 109 -, e V145 lascia senza zona di proposito gli
+infortuni scritti a parole: Java non li vedeva. Le alternative più leggere, infine, le proponeva solo il riquadro delle gambe
+pesanti, che guarda **avanti** (una corsa dura oggi o domani) e mai a ieri.
+
+**Ora.**
+- **Una causa in più in `GymPain`: la stanchezza dei giorni prima.** Le zone lavorate ieri e l'altro ieri le legge
+  `RecentlyTrained`, una classe sola per il controllo del mattino e per la seduta (era un metodo di `MorningCheck`): le
+  discipline degli allenamenti, gli esercizi di palestra fatti davvero, e **le gare segnate in calendario** con la loro
+  disciplina (`RecentTrainingRepository.races`, con o senza la corsa dell'orologio). Il numero lo dà la tabella che c'era
+  (`WeekAdaptation.equivalent`) con la condizione dell'anello: ieri con la condizione da 50 in su vale 5, il 20% in meno; ieri
+  o l'altro ieri sotto 50 vale 3, il 20% in meno; ieri sotto 35 vale 6, metà carico o saltarlo non spuntando le serie;
+  l'altro ieri da 50 in su vale 1, niente. Senza l'anello (nessuna storia di carico) le righe da 50 in su. Lo stesso
+  riquadro e gli stessi bottoni del dolore, con il perché: «Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio
+  carica una zona allenata ieri (gambe: gara «Corsa dei Santi»), e la stanchezza di una zona allenata da poco vale come un
+  dolore da 3 a 5: si carica il 20% in meno.» Con un dolore e la stanchezza sulla stessa zona vince il più prudente, una
+  volta sola (`worst`: prima chi lascia meno, poi il dolore detto dall'atleta, poi l'infortunio, i DOMS, la stanchezza).
+- **L'aumento del coach non si applica a una zona stanca**: a «Esegui» `linesUnderPain` legge le stesse cause, e il
+  riquadro dell'aumento resta nascosto dove c'è l'avviso.
+- **«Fallo con …»**, nello stesso riquadro, quando la voce della scheda ha un'alternativa più leggera: quella che la lettura
+  «gambe pesanti» scrive (`TrainingPlanExercise.lighterAlternative`, «Goblet squat» per uno squat). Il bottone è la strada che
+  c'era (`/legs`, `LIGHTEN`): l'alternativa per oggi, la scheda non cambia, e «Torna a …» sta in «Cambiati o tolti da te».
+  Il nome lo prende il server dalla scheda.
+- **Un infortunio scritto per nome ha la sua zona**, letta con le parole chiuse di `BodyArea.namedIn` (le stesse della chiusura
+  delle note, 23/10, più l'acromion e la clavicola) e il lato con `BodyArea.Side.namedIn` (destro, dx, sinistro, sx, entrambi):
+  «dolore al ginocchio destro» è il ginocchio destro, «Lussazione acromion claveare dx» la spalla destra
+  (`AthleteInjury.zones`, `side`). Un nome che non dice una zona resta senza, come prima.
+
+**Non fatto, di proposito.**
+- **La zona letta dal nome non si scrive in `body_area`.** V145 dice che quella colonna è «nata da un dolore» e la lascia nulla
+  per gli infortuni scritti a parole: scriverci una lettura la farebbe passare per una scelta dell'atleta. Si rilegge dal nome a
+  ogni seduta (al più dieci infortuni aperti), e vale per i vecchi come per i nuovi; niente migrazione.
+- **Niente modello e niente lettura del testo libero oltre l'elenco chiuso**: una nota o una frase della chat non diventano una
+  zona. Il dolore del check-up passa già da `pain_reports` e dai DOMS, con le loro soglie.
+- **Una gara segnata ieri conta come corsa** anche se l'atleta non l'ha corsa: l'avviso lo dice, e «Tieni» lo lascia com'è.
+  Una gara senza disciplina non dice cosa ha caricato, e non si indovina. I test (`TEST`) no: Luca ha detto le gare.
+- **I DOMS restano una causa loro** nella seduta (con la soglia 4 su 5 e le 48 ore), e non entrano nella stanchezza come fa il
+  controllo del mattino: due strade per lo stesso indolenzimento darebbero due perché sullo stesso esercizio.
+- **La riga della home e la pagina della scheda** dicono ancora solo i dolori: la stanchezza di oggi la dice la carta del mattino.
+- **Il secondo infortunio di Luca, la spalla, ora alleggerisce del 20% gli esercizi che la caricano** finché non lo segna guarito:
+  è la regola degli infortuni con una zona (06/10, L1), che adesso lo vede.
+- **Il costo**: a ogni resa del tracker e a ogni carta tre letture limitate a due giorni sugli indici dell'atleta e il riepilogo
+  della home, che sta in cache; niente modello.
+
+Provato: in `GymPainTest` la gara di ieri e la seduta di gambe di ieri (lo squat con «Usa 50 kg» e il perché, la panca niente,
+«Usa» che ricalcola), l'altro ieri da 50 in su che non conta e sotto 50 sì, la condizione sotto 35 con metà carico, senza
+l'anello, il dolore e la stanchezza sulla stessa zona, l'aumento non applicato allo squat, l'alternativa più leggera e la sua
+assenza, i nomi di Luca letti con zona e lato e l'infortunio «dolore al ginocchio destro» che alleggerisce lo squat - nove rosse
+con la causa tolta, l'alternativa rossa da sola; `TheMorningCheckTest.aRaceWithoutTheWatchCounts` e la gara di ieri rosse senza
+la lettura delle gare; `ALighterLoadIsProposedWhereTheRaiseIsTest` rende il tracker vero (il riquadro, «Usa», «Tieni», «Fallo con
+Goblet squat» su `/legs`, l'aumento nascosto sullo squat e rimasto sulla panca), rossa senza il bottone. La query nuova ha la sua
+prova in `RecentTrainingRepositoryIT.theRacesOfTheDaysBefore`.

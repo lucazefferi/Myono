@@ -39,8 +39,10 @@ import app.hybrx.repository.PainReportRepository.PainReport;
  * un elenco chiuso (§3.5): niente, il 20% in meno, saltare. Mai un aumento.
  *
  * <p><b>Fuori, di proposito</b>: la gara, che non si tocca; e il 20% in meno della palestra, che si fa esercizio per
- * esercizio nella seduta e non da qui. Una palestra che carica una zona stanca con la condizione sotto 35 salta come le
- * altre. Pura: niente database, niente atleta, come {@link PainAdaptation}.
+ * esercizio nella seduta e non da qui: dal 02/11 lo fa {@link GymPain#forWorkout}, con {@link #equivalent} e le zone di
+ * {@link RecentlyTrained} - fino ad allora questa frase lo prometteva e il tracker non lo faceva. Una palestra che carica
+ * una zona stanca con la condizione sotto 35 salta come le altre. Pura: niente database, niente atleta, come
+ * {@link PainAdaptation}.
  */
 final class WeekAdaptation {
 
@@ -64,7 +66,8 @@ final class WeekAdaptation {
     /**
      * Le zone lavorate: ieri, e l'altro ieri.
      *
-     * @param yesterday dalle sedute di ieri, dagli esercizi della palestra di ieri e dai DOMS del check-up
+     * @param yesterday dalle sedute di ieri, dagli esercizi della palestra di ieri, dalle gare segnate ieri (02/11) e,
+     *                  per il controllo del mattino, dai DOMS del check-up ({@link RecentlyTrained})
      */
     record Worked(Set<BodyArea> yesterday, Set<BodyArea> dayBefore) {
 
