@@ -3589,23 +3589,29 @@ suite in locale non vede (un'altra versione, un altro sistema) arriva in produzi
 Luca, 02/11, cerchiando il microfono al centro della barra: *«Il bottone al centro diventa "azioni" e cliccandolo apre una
 seconda barra sopra con azioni disponibili: inserisci un pasto [...], microfono [...] porta alla chat come ora, allenamento
 [...]»*, poi *«Al centro usa icona del +»*, *«Al centro icona microfono come ora»*, *«Per pasto proponi icona tu e vediamo»*,
-*«La seconda barra si apre sopra la prima, con stesso stile ma senza campana»*. E *«Fai mockup e salva in da fare, non
-committare nulla nel codice»*.
+*«La seconda barra si apre sopra la prima, con stesso stile ma senza campana»*, *«Seconda barra deve avere lo stesso angolo dello
+stesso raggio della principale»*, e con due icone: *«Icone da usare per registra pasto e aggiungi attività, ricreare in svg in
+modo da poterle riutilizzare»*. E *«Fai mockup e salva in da fare, non committare nulla nel codice»*.
 
 **Il mock** (`docs/lavoro/mock-mobile/azioni/`, costruito sulla home vera a 360 punti):
 
 - `barra-chiusa.png`: la barra di sempre, con il **«+»** al centro al posto del microfono.
 - `barra-aperta.png`: toccato il «+», **una seconda barra sopra la prima, più corta e centrata**, con lo stesso stile (il
-  fondo e il bordo dall'accento al dettaglio) ma **senza la campana**, perché non è una pagina; **ogni azione su una tessera**
-  come il microfono di oggi (Luca: *«Seconda barra più corta e centrata, le icone sono in delle schede»*): **Pasto** a
-  sinistra (le posate, l'icona proposta: forchetta e coltello con lo stesso tratto delle altre), **il microfono al centro**
-  come oggi (registra e porta alla chat), **Allenamento** a destra (il manubrio).
+  fondo e il bordo dall'accento al dettaglio) ma **senza la campana**, perché non è una pagina; **la stessa superficie
+  della principale**, cioè il `::before` di `.bottom-bar` con **il raggio da 18** e lo stesso filo (misurato: 18 e 18);
+  **ogni azione su una tessera** come il microfono di oggi (Luca: *«Seconda barra più corta e centrata, le icone sono in
+  delle schede»*): **Pasto** a sinistra (il piatto fra forchetta e coltello), **il microfono al centro** come oggi (registra
+  e porta alla chat), **Allenamento** a destra (l'atleta che corre).
+- **Le due icone, in SVG da riusare**, ridisegnate dalle due mandate da Luca: `icona-pasto.svg` (il piatto fra le posate, il
+  bordo del piatto che si interrompe attorno a loro con una maschera) e `icona-attivita.svg` (l'atleta che corre con le tre
+  righe della velocità). Griglia 24×24 come `fragments/icons.html`, pieno in `currentColor`: prendono il colore del testo,
+  quindi l'accento o il grigio come le altre. Costruendo la barra entrano in `icons.html` come `meal` e `add-activity`.
 - `allenamento.png`: **Allenamento** apre il foglio «Che attività aggiungi?» di oggi - Inizia un allenamento, Programma
   un'attività, Registra un'attività - **con in più «Aggiungi una gara o un evento»** (la bandiera), che apre il foglio delle
   date.
 - **Pasto** apre il foglio del pasto (`/dashboard?pasto`): testo o foto.
 
-**Da decidere prima di costruirlo**: l'icona del pasto (le posate, o un'altra); se la seconda barra si chiude toccando fuori o
+**Da decidere prima di costruirlo**: se la seconda barra si chiude toccando fuori o
 solo con il «+»; se le due voci laterali hanno una parola sotto l'icona (la barra di oggi non ne ha). **Se non si fa:** pasto e
 allenamento restano raggiungibili dalla home e dal cassetto, a due tocchi in più.
 
@@ -3655,7 +3661,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
-| **§62** | La barra con «Azioni» | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento») | Luca: icona del pasto, come si chiude | mock (02/11) |
+| **§62** | La barra con «Azioni» | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | Luca: come si chiude, le parole sotto le icone | mock (02/11) |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |

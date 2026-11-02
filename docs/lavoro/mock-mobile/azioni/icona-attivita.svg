@@ -1,0 +1,15 @@
+<!-- «Aggiungi un'attività» (02/11, dall'icona mandata da Luca): l'atleta che corre, con le tre righe della velocità.
+     Griglia 24x24 come le altre icone (fragments/icons.html); il disegno è in unità da 800 e lo porta a 24 la scala.
+     Pieno nel colore del testo (currentColor): busto e testa sono forme, braccia, gambe e righe sono tratti con le
+     punte tonde. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+  <g transform="scale(0.03) translate(-85 -12)" fill="currentColor" stroke="currentColor"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M165 158H240M120 288H215M148 416H255" fill="none" stroke-width="46"/>
+    <circle cx="648" cy="170" r="88" stroke="none"/>
+    <path d="M305 232 420 117 498 193" fill="none" stroke-width="88"/>
+    <path d="M442 332 548 232Q574 214 600 240L668 306 555 447Z" stroke="none"/>
+    <path d="M628 290 712 405 822 300" fill="none" stroke-width="90"/>
+    <path d="M152 688 412 428 576 588 482 686" fill="none" stroke-width="100" stroke-linejoin="miter"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<!-- «Registra un pasto» (02/11, dall'icona mandata da Luca): il piatto fra la forchetta e il coltello. Griglia 24x24 come
+     le altre icone (fragments/icons.html); il disegno è in unità da 800 e lo porta a 24 la scala. Il piatto (bordo e
+     fondo) si interrompe attorno alle posate: lo fa la maschera, che toglie le posate allargate di un filo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+  <defs>
+    <path id="pasto-forchetta" d="M98 87a22 22 0 0 1 44 0V225H188V87a22 22 0 0 1 44 0V225H278V87a22 22 0 0 1 44 0V300a60 60 0 0 1-60 60H158a60 60 0 0 1-60-60ZM165 405H255V768a45 45 0 0 1-90 0Z"/>
+    <path id="pasto-coltello" d="M865 78Q865 40 832 56C752 100 688 190 688 300V515Q688 540 712 540H775V768a45 45 0 0 0 90 0Z"/>
+    <mask id="pasto-posate" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+      <rect width="1000" height="1000" fill="#fff"/>
+      <use href="#pasto-forchetta" fill="#000" stroke="#000" stroke-width="90" stroke-linejoin="round"/>
+      <use href="#pasto-coltello" fill="#000" stroke="#000" stroke-width="90" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g transform="scale(0.03) translate(-82 -28)" fill="currentColor">
+    <g mask="url(#pasto-posate)">
+      <circle cx="481" cy="430" r="295" fill="none" stroke="currentColor" stroke-width="90"/>
+      <circle cx="481" cy="430" r="205"/>
+    </g>
+    <use href="#pasto-forchetta"/>
+    <use href="#pasto-coltello"/>
+  </g>
+</svg>
