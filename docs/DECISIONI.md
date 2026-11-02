@@ -468,6 +468,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
 - 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
 - 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
+- 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41506,3 +41507,40 @@ via CDP): la parte compare con la palestra e se ne va con la sola corsa, le prim
 una riga la spunta e il conto passa a «4 schede per 3 palestre», «Nuove» nasconde le righe; creato il piano, la settimana 1
 ha Gambe, Braccia e Giorno 1, la 2 Trazione, Braccia e Giorno 1, con la corsa scritta a mano il sabato «Scritta da te», e le
 settimane di scarico con la loro nota.
+
+## 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
+
+Luca, 02/11, alla seconda domanda del progetto: *«Le schede "Nuove", o quelle che mancano, le scrive Hybrx come schede vere»*,
+dal primo rilascio, nella corsia della scheda di palestra (`docs/lavoro/DA-FARE.md` §65 passo 4). Dopo (40) le palestre senza
+una scheda dell'atleta restavano «Palestra pesante» del generatore.
+
+**Ora**, creando un piano scritto da Hybrx con la palestra (non verso maratona, mezza o Hyrox): con «Nuove, me le scrive
+Hybrx», o senza schede, tutte le palestre a settimana; con «Uso le mie» e meno schede spuntate che palestre, quelle che
+mancano. **Hybrx le scrive dopo che il piano è nato** (`PlanBookController.save` → `GymBuilder.writeForAPlan`), fuori dalla
+transazione del piano perché chiamano il modello: la strada del builder - lo scheletro e i candidati in Java, il modello che
+sceglie gli esercizi fra i candidati nella corsia `gym-plan` sotto `AiBudgetGuard`, e senza modello o senza budget il ripiego di
+Java, gratis - con le scelte che il piano non chiede lasciate a Hybrx (la divisione, lo scopo, l'esperienza, un'ora, la
+palestra completa) e i giorni scelti come il builder (`GymBuilder.chooseDays`). I recuperi sono sulla griglia di (39).
+Scritte nella libreria come schede vere, tutte o nessuna (`TrainingPlanService.createBuilderPlans`): **diventano
+dell'atleta**, e le trova con le sue. Poi si attaccano al piano dopo quelle spuntate, segnate `hybrx_wrote` (V193), e le
+settimane si riscrivono (`PlanBookService.attachHybrxCards`): le palestre del generatore diventano quelle schede, con le
+regole di (40) - la pesante il giorno pesante, lo scarico al 70%. Sulla pagina del piano «Scritta da Hybrx» al posto della
+disciplina, e i primi esercizi: «…: una scheda nuova per questo piano. La trovi con le tue schede, e la cambi quando vuoi.»
+
+**Se non si scrivono** (il tetto delle schede dell'atleta, una risposta inutilizzabile), il piano resta com'è nato, con le
+palestre del generatore, e la pagina dice le sedute di quello. Una chiamata al modello per piano, non una per scheda; nel
+modulo la riga del conto lo dice prima: «**Hybrx scrive 3 schede di palestra**: una per seduta, diventano tue e le trovi
+con le altre.» `LIMITI.md` e `MODELLO.md` hanno la corsia con la sua seconda porta.
+
+**Non fatto, di proposito.** La forma che manca non si sceglie dalle schede spuntate (*«ha GAMBE → scrive PARTE ALTA»* del
+progetto): lo scheletro sceglie le sedute dal loro numero, come nel builder, e con una scheda di gambe spuntata può scrivere un
+total body. È il prossimo pezzo: serve allo scheletro una scelta delle sedute che parta da quelle che ci sono. Le parole del
+builder (preferenze, «spalle ogni giorno») non si chiedono nel modulo del piano: valgono le limitazioni e gli infortuni
+dell'atleta, che lo scheletro legge comunque.
+
+Provato, viste rosse togliendo il pezzo: `TheMissingCardsAreWrittenTest` sul controller (con «Nuove» tre per tre palestre e il
+conto delle sedute di dopo, con una spuntata le due che mancano, niente con tre su tre o senza palestra - rossa con il conto
+sbagliato e con le sedute di prima nel messaggio) e `TheAthletesCardsInAPlanIT.theMissingCardIsWrittenAndAttached` su
+PostgreSQL, con il ripiego di Java (la scheda nella libreria, attaccata dopo quella dell'atleta e segnata di Hybrx, nessuna
+palestra del generatore rimasta, «Scritta da Hybrx» nella sua settimana, e una scheda già nel piano che non entra due volte -
+rossa con la scheda non segnata e con le settimane non riscritte).

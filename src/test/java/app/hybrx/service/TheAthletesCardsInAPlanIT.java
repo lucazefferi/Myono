@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -92,6 +93,49 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(library.delete(athlete, legs)).isTrue();
         assertThat(planCards.ofPlan(athlete, outcome.planId())).extracting(card -> card.getPlanId())
                 .as("la riga se ne va con la scheda").containsExactly(push);
+    }
+
+    @Autowired private GymBuilder builder;
+    @Autowired private PlanCalendar calendar;
+
+    /**
+     * Le schede che mancano (passo 4): una spuntata per due palestre, e Hybrx scrive l'altra come scheda vera - qui con il
+     * ripiego di Java, senza modello - che si attacca al piano dopo quella dell'atleta, segnata come sua, e prende le palestre
+     * che erano del generatore. La pagina del piano la dice «Scritta da Hybrx».
+     */
+    @Test
+    @DisplayName("una scheda per due palestre: Hybrx scrive l'altra, vera, nella libreria e nel piano, «Scritta da Hybrx»")
+    void theMissingCardIsWrittenAndAttached() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-missing");
+        UUID legs = aGym(athlete, "Gambe");
+        var outcome = book.create(athlete, runAndGym(List.of(legs), null));
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
+                """, Long.class, outcome.planId())).as("prima, l'altra palestra è del generatore").isPositive();
+
+        List<UUID> written = builder.writeForAPlan(athlete, 1);
+        var again = book.attachHybrxCards(athlete, outcome.planId(), written);
+
+        assertThat(written).hasSize(1);
+        assertThat(again).isPresent();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ? AND sport = 'STRENGTH'",
+                Long.class, athlete)).as("la scheda è nella libreria dell'atleta").isEqualTo(2L);
+        assertThat(jdbc.queryForObject("SELECT hybrx_wrote FROM macro_cycle_cards WHERE cycle_id = ? AND position = 1",
+                Boolean.class, outcome.planId())).isTrue();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
+                """, Long.class, outcome.planId())).as("le palestre sono tutte schede").isZero();
+        LocalDate first = jdbc.queryForObject("""
+                SELECT min(planned_on) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ?
+                """, LocalDate.class, outcome.planId(), written.get(0));
+        int number = (int) java.time.temporal.ChronoUnit.WEEKS.between(
+                jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?", LocalDate.class, outcome.planId())
+                        .with(java.time.DayOfWeek.MONDAY), first.with(java.time.DayOfWeek.MONDAY)) + 1;
+        assertThat(calendar.week(athlete, outcome.planId(), number, java.util.Locale.ITALIAN).orElseThrow().rows())
+                .filteredOn(row -> "trainingPlan.weeks.byHybrx".equals(row.tag())).isNotEmpty();
+        book.attachHybrxCards(athlete, outcome.planId(), List.of(legs));
+        assertThat(planCards.ofPlan(athlete, outcome.planId())).as("una scheda già nel piano non entra due volte")
+                .hasSize(2);
     }
 
     @Test

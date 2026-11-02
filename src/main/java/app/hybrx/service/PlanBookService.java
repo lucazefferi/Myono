@@ -187,6 +187,9 @@ public class PlanBookService {
     /** Quante schede dell'atleta al più per palestra a settimana: il doppio fa la settimana A e la settimana B. */
     public static final int MOST_CARDS_PER_GYM_DAY = 2;
 
+    /** Le righe di un piano al più: il doppio di sette palestre (il {@code CHECK} di V193, da 0 a 13). */
+    static final int MOST_CARD_ROWS = 14;
+
     /**
      * Com'e' andata.
      *
@@ -381,6 +384,33 @@ public class PlanBookService {
     }
 
     /**
+     * Le schede che Hybrx ha appena scritto per un piano (02/11, DA-FARE §65 passo 4: {@code GymBuilder.writeForAPlan}, fuori
+     * da questa transazione perché chiama il modello) si attaccano al piano dopo quelle dell'atleta, segnate come sue
+     * ({@code hybrx_wrote}), e le settimane si riscrivono: le palestre che erano del generatore diventano quelle schede. Solo un
+     * piano aperto dell'atleta, del generatore e non verso una gara contata, e solo schede sue di palestra.
+     *
+     * @return le sedute riscritte, o niente quando non si attacca niente
+     */
+    @Transactional
+    public Optional<PlanCalendar.Written> attachHybrxCards(UUID userId, UUID planId, List<UUID> written) {
+        Optional<MacroCycle> plan = openPlan(userId, planId).filter(one -> !one.isOfSchedules() && !one.isRaceBlock());
+        if (plan.isEmpty() || written == null || written.isEmpty()) {
+            return Optional.empty();
+        }
+        List<UUID> mine = schedules.findByUserIdAndIdIn(userId, written).stream()
+                .filter(card -> card.getSport() == SportType.STRENGTH).map(app.hybrx.model.TrainingPlan::getId).toList();
+        Set<UUID> already = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId)
+                .collect(Collectors.toCollection(java.util.HashSet::new));
+        int position = already.size();
+        for (UUID id : written) {
+            if (mine.contains(id) && position < MOST_CARD_ROWS && already.add(id)) {
+                planCards.save(new MacroCycleCard(userId, planId, id, position++, true));
+            }
+        }
+        return Optional.of(calendar.write(userId, planId, LocaleHolder.current()));
+    }
+
+    /**
      * Le schede spuntate si controllano qui, non nella pagina: al più il doppio delle palestre a settimana ({@link
      * #MOST_CARDS_PER_GYM_DAY}), e ogni scheda dell'atleta e di palestra - una query per tutte, con l'atleta dentro.
      *
@@ -395,8 +425,14 @@ public class PlanBookService {
         return mine == cards.size() ? null : "trainingPlan.error.cards";
     }
 
-    /** Le palestre a settimana che il modulo ha chiesto: quelle della palestra nel mix, o le sedute di un piano di palestra. */
-    static int gymDaysOf(Request request) {
+    /**
+     * Le palestre a settimana che il modulo ha chiesto: quelle della palestra nel mix, o le sedute di un piano di palestra;
+     * zero per un piano senza palestra o verso una gara del generatore, che le schede non le usa.
+     */
+    public static int gymDaysOf(Request request) {
+        if (request.goal() != null && request.purposes() != null && request.purposes().contains(PlanPurpose.RACE)) {
+            return 0;
+        }
         if (request.mix() != null && request.mix().isMixed()) {
             return request.mix().parts().stream().filter(part -> part.sport() == SportType.STRENGTH)
                     .mapToInt(app.hybrx.dto.DisciplineMix.Part::times).findFirst().orElse(0);

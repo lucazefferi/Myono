@@ -1,0 +1,100 @@
+package app.hybrx.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
+import app.hybrx.service.GymBuilder;
+import app.hybrx.service.PlanBookService;
+import app.hybrx.service.PlanCalendar;
+import app.hybrx.service.PlannedSessionService;
+import app.hybrx.service.ProgrammeService;
+import app.hybrx.util.RateLimiter;
+
+/**
+ * Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere (02/11, Luca: *«Le schede "Nuove", o quelle
+ * che mancano, le scrive Hybrx come schede vere»*; `docs/lavoro/DA-FARE.md` §65 passo 4): con «Nuove» tutte, con meno schede
+ * spuntate che palestre quelle che mancano, dopo il piano, e si attaccano al piano. Senza palestra, niente.
+ */
+class TheMissingCardsAreWrittenTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final UUID PLAN = UUID.randomUUID();
+
+    private final PlanBookService book = mock(PlanBookService.class);
+    private final GymBuilder builder = mock(GymBuilder.class);
+    private final ProgrammeService programme = mock(ProgrammeService.class);
+    private final PlanBookController controller;
+
+    TheMissingCardsAreWrittenTest() {
+        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
+        controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
+                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
+                mock(app.hybrx.service.OnboardingService.class), builder);
+        when(programme.isAvailable()).thenReturn(true);
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
+    }
+
+    /** Corsa due volte e palestra tre, con le schede scelte dal modulo. */
+    private RedirectAttributesModelMap send(String schede, List<String> ticked) {
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, "STRENGTH", null, "settimane", "8", null, null, null, null, null, null,
+                (short) 5, null, null, null, null, null, List.of("RUNNING"), schede, ticked, null,
+                Map.of("volte_STRENGTH", "3", "volte_RUNNING", "2"), Locale.ITALIAN, redirect);
+        return redirect;
+    }
+
+    @Test
+    @DisplayName("«Nuove, me le scrive Hybrx» con tre palestre: Hybrx ne scrive tre, e si attaccano al piano")
+    void newOnesAreAllWritten() {
+        List<UUID> written = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        when(builder.writeForAPlan(ATHLETE, 3)).thenReturn(written);
+        when(book.attachHybrxCards(ATHLETE, PLAN, written)).thenReturn(Optional.of(new PlanCalendar.Written(24, 0, 0)));
+
+        RedirectAttributesModelMap redirect = send("nuove", List.of(UUID.randomUUID().toString()));
+
+        verify(builder).writeForAPlan(ATHLETE, 3);
+        verify(book).attachHybrxCards(ATHLETE, PLAN, written);
+        assertThat(redirect.getFlashAttributes().get("writtenCount")).isEqualTo(24);
+    }
+
+    @Test
+    @DisplayName("«Uso le mie» con una scheda per tre palestre: Hybrx scrive le due che mancano")
+    void theMissingOnesAreWritten() {
+        send("mie", List.of(UUID.randomUUID().toString()));
+
+        verify(builder).writeForAPlan(ATHLETE, 2);
+    }
+
+    @Test
+    @DisplayName("tre schede per tre palestre, o un piano senza palestra: Hybrx non scrive niente")
+    void nothingIsMissing() {
+        send("mie", List.of(UUID.randomUUID().toString(), UUID.randomUUID().toString(), UUID.randomUUID().toString()));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
+                (short) 3, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, redirect);
+
+        verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt());
+        assertThat(redirect.getFlashAttributes().get("writtenCount")).as("e le sedute sono quelle del piano").isEqualTo(16);
+    }
+}

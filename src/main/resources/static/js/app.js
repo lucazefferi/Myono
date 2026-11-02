@@ -9158,6 +9158,7 @@ document.addEventListener('toggle', function (event) {
     var testa = pezzo('week', volte);
     var resto;
     if (mie < 0) {
+      testa = pezzo('new-head', volte);
       resto = riga.getAttribute('data-new');
     } else if (mie === 0) {
       resto = riga.getAttribute('data-none');

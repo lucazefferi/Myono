@@ -29,7 +29,7 @@ corsie separate.
 | Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto: nelle 10 | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |
 | Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 10 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
 | Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 10 | 10 | come sopra |
-| Scheda scritta dal coach | Nuova scheda | `gym-plan` | domande: nelle 25 | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |
+| Scheda scritta dal coach | Nuova scheda; dal 02/11 anche «Nuovo piano», per le schede di palestra che mancano al piano (una chiamata per tutte, `GymBuilder.writeForAPlan`) | `gym-plan` | domande: nelle 25; senza modello o budget il ripiego di Java, gratis | 10 | `GymPlanWriter.MAX_REPLY_TOKENS = 4200`, dal catalogo `GymPlanFromCatalog.MAX_REPLY_TOKENS = 1500` |
 | Lettura delle richieste per la scheda («spalle ogni giorno») | Nuova scheda | `gym-words` | domande: nelle 25 | 10 | `GymWordsReader.MAX_REPLY_TOKENS = 700` |
 | Lettura di «Ripianifica la settimana» (30/10) | Attività programmate | `week-request` | domande: nelle 25; una per «Mostra l'anteprima», nessuna per l'anteprima e «Applica» | 10 | `WeekRequestReader.MAX_REPLY_TOKENS = 300` |
 | Lettura degli obiettivi scritti («Analizza») | Ingresso, obiettivi | `goal-text` | domande: nelle 25 | 10 | `GoalTextReader.MAX_REPLY_TOKENS = 200` |

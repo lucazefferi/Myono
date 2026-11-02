@@ -47,7 +47,7 @@ class AMixedPlanIsReadFromTheFormTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, mock(ProgrammeService.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                onboarding);
+                onboarding, mock(app.hybrx.service.GymBuilder.class));
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0, 0));
     }
 

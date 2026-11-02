@@ -675,7 +675,13 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.370] (2026-11-02)** **Il piano usa le schede di palestra dell'atleta** (Luca: *«deve chiedergli se vuole creare
+  > **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Hybrx** (Luca: *«Le schede "Nuove", o quelle che mancano, le
+> scrive Hybrx come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
+> riceve da Hybrx le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
+> sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta. Prendono le palestre del piano
+> come le sue; sulla pagina del piano «Scritta da Hybrx». Se non si possono scrivere, le palestre restano quelle di Hybrx senza
+> scheda (`docs/DECISIONI.md`, 2026-11-02 (41)).
+> **[v4.370] (2026-11-02)** **Il piano usa le schede di palestra dell'atleta** (Luca: *«deve chiedergli se vuole creare
 > delle nuove schede o se vuole usare le schede che ha già presenti salvate»*): nel modulo «Nuovo piano», quando il piano ha la
 > palestra e l'atleta ha schede di palestra, «Vuoi usare le tue schede o crearne di nuove?» - «Uso le mie» mostra le schede con
 > che scheda sono («Gambe · Forza · 6 esercizi») e una spunta, le prime spuntate quante le palestre a settimana, e una riga che

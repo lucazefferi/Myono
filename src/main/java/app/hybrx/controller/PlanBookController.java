@@ -32,6 +32,7 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.HistoryAndRecordsService;
 import app.hybrx.service.PlanBookService;
+import app.hybrx.service.PlanCalendar;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 
@@ -67,13 +68,17 @@ public class PlanBookController {
     /** La configurazione: un piano creato mentre è aperta torna alla sua sezione del piano (31/10). */
     private final app.hybrx.service.OnboardingService onboarding;
 
+    /** Le schede che mancano a un piano con la palestra (02/11): le scrive il builder, fuori dalla transazione del piano. */
+    private final app.hybrx.service.GymBuilder gymBuilder;
+
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.hybrx.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
-            app.hybrx.service.OnboardingService onboarding) {
+            app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder) {
         this.onboarding = onboarding;
+        this.gymBuilder = gymBuilder;
         this.book = book;
         this.programme = programme;
         this.events = events;
@@ -232,13 +237,14 @@ public class PlanBookController {
             discipline = chosenMix.parts().get(0).sport();
             perWeek = (short) chosenMix.total();
         }
-        var outcome = book.create(userId, new PlanBookService.Request(
+        PlanBookService.Request request = new PlanBookService.Request(
                 purposes, titolo, discipline,
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
                         whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.of(),
-                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alikeInARow)));
+                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alikeInARow));
+        var outcome = book.create(userId, request);
 
         if (outcome.asks()) {
             redirect.addFlashAttribute("draft", draft);
@@ -253,6 +259,16 @@ public class PlanBookController {
             return refused(outcome.error(), draft, redirect);
         }
         redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        // Le schede di palestra che mancano le scrive Hybrx come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
+        // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
+        // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
+        PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted());
+        int gymDays = PlanBookService.gymDaysOf(request);
+        int missing = gymDays - Math.min(cards.size(), gymDays);
+        if (missing > 0 && programme.isAvailable()) {
+            written = book.attachHybrxCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing))
+                    .orElse(written);
+        }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
         // finirla. Senza, l'atleta restava sulla pagina del piano con la configurazione aperta alle spalle.
         if (onboarding.isOpen(userId)) {
@@ -261,9 +277,9 @@ public class PlanBookController {
         // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
         // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
         if (programme.isAvailable()) {
-            redirect.addFlashAttribute("writtenCount", outcome.written());
-            redirect.addFlashAttribute("droppedCount", outcome.dropped());
-            redirect.addFlashAttribute("countedCount", outcome.counted());
+            redirect.addFlashAttribute("writtenCount", written.written());
+            redirect.addFlashAttribute("droppedCount", written.dropped());
+            redirect.addFlashAttribute("countedCount", written.counted());
         }
         return "redirect:/piani/" + outcome.planId() + "?collega=true";
     }
