@@ -107,8 +107,12 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         // riempiva il foglio - c'era, sotto il bordo, e non ci si arrivava.
         String first = sheet.substring(0, sheet.indexOf("</form>"));
         assertThat(first).as("e sempre il nome scritto a mano, anche con le alternative")
-                .contains("value=\"" + WorkoutSessionController.SWAP_OTHER + "\"").contains("Un altro esercizio")
+                .contains("value=\"" + WorkoutSessionController.SWAP_OTHER + "\"").contains("elenco? Scrivilo")
                 .contains("name=\"name\"").contains("data-catalog-field").contains("name=\"pickedId\"");
+        // In cima, sopra le alternative (Luca: «Non è nell'elenco? Scrivilo deve stare in alto sopra le alternative»).
+        int other = first.indexOf("value=\"" + WorkoutSessionController.SWAP_OTHER + "\"");
+        int firstOption = first.indexOf("value=\"" + CANDIDATES.similarTo(SQUAT).get(0).id() + "\"");
+        assertThat(other).isPositive().isLessThan(firstOption);
         assertThat(first.indexOf("name=\"name\"")).isLessThan(first.indexOf("Sostituisci per oggi</button>"));
         assertThat(sheet).as("un modulo solo per scegliere: non c'è più il secondo sotto").doesNotContain("Usa questo esercizio");
         assertThat(sheet).as("con i numeri di oggi, già scritti come sono sulla carta, e la frase che dice dove restano")

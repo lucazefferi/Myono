@@ -452,7 +452,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (20) — Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»: resta il commento alla fine
 - 2026-11-02 (21) — Il gesto sul «+» provato sul telefono: il microfono dopo un secondo, la barra che non si chiude sotto al dito, le tessere ad arco
 - 2026-11-02 (22) — Il recupero resta tornando alla seduta, ed è più grande; meno vuoto sopra «Trend carichi»
-- 2026-11-02 (23) — «Sostituisci per oggi»: «Un altro esercizio» è l'ultima carta, perché il nome scritto a mano non si raggiungeva
+- 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
+- 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40559,7 +40560,7 @@ carichi»: *«Elimina questo spazio vuoto, è inutile»*.
 Provato: `TheRestSurvivesLeavingThePageTest`, nuova, rossa sul codice di prima; nel browser: spuntata una serie (1:28), la home per
 tre secondi, di nuovo la seduta (1:23, che scorre); lo spazio misurato, 16.
 
-## 2026-11-02 (23) — «Sostituisci per oggi»: «Un altro esercizio» è l'ultima carta, perché il nome scritto a mano non si raggiungeva
+## 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
 
 Luca, 02/11, con il foglio di «Calf raise in piedi» e le sue quattro alternative: *«Alcuni esercizi non posso scriverli io»*.
 
@@ -40568,8 +40569,10 @@ in un secondo modulo, sotto al bottone «Sostituisci per oggi» del primo. Il fo
 hidden`, alto al più il 92% dello schermo): con quattro carte il primo modulo lo riempiva, e il secondo restava sotto il bordo.
 C'era, e non ci si arrivava. Senza alternative il foglio è corto, e lì si vedeva: per questo nelle prove era verde.
 
-**Ora**: dove ci sono le alternative, l'ultima carta dell'elenco è **«Un altro esercizio»**, con il campo del nome dentro (e il
-menu del catalogo), nello stesso modulo e prima del bottone. Toccare il campo sceglie la carta, e scelta quella il nome serve
+**Ora**: dove ci sono le alternative, **la prima carta è «Non è nell'elenco? Scrivilo»**, con il campo del nome dentro (e il
+menu del catalogo), nello stesso modulo, sopra alle alternative e al bottone. Al primo giro era l'ultima, «Un altro esercizio»;
+poi Luca: *«Non è nell'elenco? Scrivilo deve stare in alto sopra le alternative»*. La carta scelta di partenza resta la prima delle
+alternative. Toccare il campo sceglie la carta, e scelta quella il nome serve
 (`app.js`, «Sostituisci per oggi: un altro esercizio»). Il server prende il nome solo con quella scelta
 (`WorkoutSessionController.SWAP_OTHER`): il campo parte anche quando si sceglie una carta, vuoto, e allora vale la carta. Dove le
 alternative non ci sono resta il modulo del nome da solo, come prima.
@@ -40580,3 +40583,17 @@ bottone. Le alternative sono al più quattro.
 Provato: `ASwapForTodayIsOfferedUnderEveryExerciseTest`, rossa con il foglio di prima (il nome fuori dal primo modulo) e con il
 percorso di prima (la carta scelta con il nome vuoto andava al nome); le altre prove del foglio e dei campi verdi. Non guardato
 nel browser con le alternative: il database di prova non ha esercizi collegati al catalogo.
+
+## 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
+
+Luca, 02/11, segnando lo spazio fra la carta «In programma · Venerdì» e «Piano di allenamento»: *«accorcia quella distanza e tutte
+le schede che andranno lì, come le prossime gare o l'inserimento di un risultato di gara o le attività programmate, devono stare a
+distanza ridotta per far capire che sono correlati al piano di allenamento, alla settimana di allenamento»*.
+
+**Ora**: la carta «Piano di allenamento» sta a 16 punti dall'ultima carta in programma, come quelle carte fra di loro (il check-up,
+il risultato di una gara, la gara, le sedute del giorno): un gruppo solo con la settimana. Era a 69 (`--stacco-sezione`, la (16)).
+Lo stacco grande resta sotto «Inizia un allenamento», e se non c'è nessuna carta in programma il piano sta a 69 da lì, perché i
+due margini si sovrappongono.
+
+Provato: `TheHomeHasHeadingsBetweenItsCardsTest.theGapsStay`, rossa sul foglio di prima; nel browser a 402 punti: 69 sotto «Inizia
+un allenamento», poi 16, 16, 16 fra le carte e 16 fino al piano.

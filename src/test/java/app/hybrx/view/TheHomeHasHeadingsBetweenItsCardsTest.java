@@ -80,11 +80,12 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     }
 
     /**
-     * Gli stacchi non cambiano (Luca, 02/11: «lascia invariati gli spazi tra le card»): li davano i titoli fuori, 69 punti
-     * misurati nel browser prima e dopo. Ora li tengono «Inizia un allenamento» sotto di se' e la carta del piano sopra.
+     * Lo stacco sotto «Inizia un allenamento» non cambia (Luca, 02/11: «lascia invariati gli spazi tra le card»): lo davano i
+     * titoli fuori, 69 punti misurati nel browser prima e dopo. Il piano, invece, dal 02/11 sta a sedici dalle carte in
+     * programma sopra di lui, come loro fra di loro (Luca: «accorcia quella distanza»): un gruppo solo con la settimana.
      */
     @Test
-    @DisplayName("lo stacco dei titoli tolti resta: --stacco-sezione sotto «Inizia un allenamento» e sopra il piano")
+    @DisplayName("lo stacco resta sotto «Inizia un allenamento»; il piano sta a sedici dalle carte in programma, come loro")
     void theGapsStay() throws Exception {
         Cascade css = Cascade.app();
         assertThat(css.winner(Cascade.chain("html", "body", "main", "div.home-start-workout"), "margin-bottom",
@@ -92,6 +93,8 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         // Sopra la carta del piano la cascata non si puo' chiedere: una regola con un fratello («.card h3 + ul») nomina ogni
         // carta, e Cascade non la sa valutare. Si guarda la regola: il 69 l'ha misurato il browser, prima e dopo.
         String foglio = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
-        assertThat(foglio).contains("#sezione-allenamenti,\n#sezione-programma { margin-top: var(--stacco-sezione); }");
+        assertThat(foglio).contains("#sezione-allenamenti { margin-top: var(--stacco-sezione); }")
+                // Dal 02/11 il piano sta a sedici dalle carte in programma, come loro fra di loro: un gruppo solo.
+                .contains("#sezione-programma { margin-top: 16px; }");
     }
 }

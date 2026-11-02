@@ -17939,8 +17939,12 @@ h2.home-section-title {
    (24 d'aria, 29 di scritta, 16 fino alla carta) - una misura ricavata, scritta una volta. La carta con la padella ne toglie
    i 16 del monitor che la contiene. */
 :root { --stacco-sezione: 69px; }
-#sezione-allenamenti,
-#sezione-programma { margin-top: var(--stacco-sezione); }
+#sezione-allenamenti { margin-top: var(--stacco-sezione); }
+/* Il piano sta attaccato alle carte in programma, a sedici come loro fra di loro (02/11, Luca: «accorcia quella distanza e tutte
+   le schede che andranno lì, come le prossime gare o l'inserimento di un risultato di gara o le attività programmate, devono
+   stare a distanza ridotta per far capire che sono correlati al piano di allenamento, alla settimana»): un gruppo solo. Senza
+   carte sopra lo stacco resta quello di «Inizia un allenamento» (--stacco-sezione), perche' i due margini si sovrappongono. */
+#sezione-programma { margin-top: 16px; }
 /* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
    prendeva l'accento dell'occhiello di «Oggi». */
 #sezione-allenamenti > h2.home-section-title,
