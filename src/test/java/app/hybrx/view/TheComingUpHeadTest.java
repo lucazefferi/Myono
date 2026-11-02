@@ -169,7 +169,7 @@ class TheComingUpHeadTest {
     @DisplayName("le due foto nuove hanno un nome nuovo, e il file c'e'")
     void theNewPhotos() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        for (String photo : List.of("programma-calendario-scrivania.webp", "piano-allenatore-cappello.webp")) {
+        for (String photo : List.of("programma-calendario-scrivania.webp", "piano-cronometro-tavolo.webp")) {
             assertThat(css).contains("url('/img/home/" + photo + "')");
             assertThat(Path.of("src/main/resources/static/img/home", photo)).exists();
         }

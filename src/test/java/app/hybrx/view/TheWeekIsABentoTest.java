@@ -134,14 +134,14 @@ class TheWeekIsABentoTest {
         List<Cascade.El> section = Cascade.chain("html", "body", "main.app-shell", "section#sezione-programma.card.home-section");
         assertThat(css.winner(section, "isolation", phone).value()).isEqualTo("isolate");
         java.util.function.Function<String, String> photo = property -> css.winner(section, property, phone, "::before").value();
-        assertThat(photo.apply("background")).contains("url('/img/home/piano-allenatore-cappello.webp')");
+        assertThat(photo.apply("background")).contains("url('/img/home/piano-cronometro-tavolo.webp')");
         assertThat(photo.apply("position")).isEqualTo("absolute");
         assertThat(photo.apply("top")).isEqualTo("0");
         assertThat(photo.apply("right")).isEqualTo("0");
         assertThat(photo.apply("width")).isEqualTo("70%");
         assertThat(photo.apply("z-index")).isEqualTo("-1");
         assertThat(photo.apply("mask-image"))
-                .isEqualTo("radial-gradient(ellipse 62% 70% at 62% 30%, #000 35%, transparent 100%)");
+                .isEqualTo("radial-gradient(ellipse 62% 70% at 78% 30%, #000 35%, transparent 100%)");
         assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
     }
 

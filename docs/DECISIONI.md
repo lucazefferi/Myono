@@ -41173,6 +41173,13 @@ sparisce una volta fatto, per secondo [...] la prossima attività di allenamento
 i risultati se c'è e sotto ancora la prossima gara»*): check-up, seduta, risultato, gara. Prima la seduta stava in fondo.
 `TheComingUpHeadTest.theOrderUnderTheHead`, rossa con l'ordine di prima.
 
+**E nel piano il cronometro al posto dell'allenatore** (Luca, 02/11 sera: *«l'immagine dell'allenatore non va bene, non mi piace»*;
+provati l'allenatore più piccolo e una foto di cronometro specchiata, con i numeri al contrario; poi la sua foto con i numeri
+dritti, *«il cronometro rimanga inquadrato a una distanza sull'asse Y verticale e X a destra uguale»*). Stessa misura di prima,
+il cronometro a 28 punti-foto dal bordo in alto e da quello a destra, la sfumatura centrata su di lui (78% 30%). Scelta la E,
+la più grande: il fondo del quadrante passa sotto la scheda della settimana. `piano-cronometro-tavolo.webp`, la foto
+dell'allenatore è tolta.
+
 ## 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 
 Luca, 02/11, vista la carta della sezione (31): *«Gli avvisi rendili delle carte come quella del piano con link diretto alla

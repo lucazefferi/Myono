@@ -17955,7 +17955,10 @@ h2.home-section-title {
    stava a sedici dalle carte, come un gruppo solo: da quando «In programma» e' una carta-testata il gruppo lo fa lei. Senza carte
    sopra lo stacco resta uno solo, perche' i due margini si sovrappongono. */
 #sezione-programma { margin-top: var(--stacco-sezione); isolation: isolate; }
-/* IL COACH NELL'ANGOLO DEL PIANO (Luca, 02/11, mock B: «nell'angolo in alto a destra della scheda, anche un po' piu' piccola, con
+/* IL CRONOMETRO NELL'ANGOLO DEL PIANO (02/11 sera: l'allenatore «non mi piace», al suo posto la foto del cronometro che Luca ha
+   mandato, alla stessa misura, con il cronometro alla stessa distanza dal bordo in alto e da quello a destra - «il bordino sulla
+   scheda deve rimanere uguale sia a destra che sopra»; il centro della sfumatura e' sul cronometro, 78% 30%). Prima: IL COACH
+   NELL'ANGOLO DEL PIANO (Luca, 02/11, mock B: «nell'angolo in alto a destra della scheda, anche un po' piu' piccola, con
    la sfumatura che oltre ad andare verso sinistra va anche verso destra [...] piu' o meno a tre quarti a destra sull'asse X»).
    Larga il 70% della carta, dietro al contenuto (z-index -1 nella carta isolata: i figli non cambiano posizione), sfumata in
    ogni direzione da un'ellisse. In bianco e nero e scura come le foto delle carte. Il raggio e' quello della carta meno il
@@ -17969,9 +17972,9 @@ h2.home-section-title {
   width: 70%;
   aspect-ratio: 600 / 355;
   border-top-right-radius: calc(var(--r) - 1px);
-  background: url('/img/home/piano-allenatore-cappello.webp') center / cover no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 62% 30%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 62% 70% at 62% 30%, #000 35%, transparent 100%);
+  background: url('/img/home/piano-cronometro-tavolo.webp') center / cover no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 78% 30%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 70% at 78% 30%, #000 35%, transparent 100%);
   pointer-events: none;
 }
 /* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
