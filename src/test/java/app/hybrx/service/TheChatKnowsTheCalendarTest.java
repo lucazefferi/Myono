@@ -63,7 +63,7 @@ class TheChatKnowsTheCalendarTest {
     }
 
     private String chatPrompt() {
-        return prompt.recentTraining(null, NOW, List.of(THE_RACE), aWeek());
+        return prompt.recentTraining(null, NOW, new MarkedDates.Window(List.of(THE_RACE), List.of(), NOW.today()), aWeek());
     }
 
     @Test
@@ -114,7 +114,7 @@ class TheChatKnowsTheCalendarTest {
     @Test
     @DisplayName("con il calendario vuoto il blocco non compare affatto")
     void nothingMarkedSaysNothing() {
-        String block = prompt.recentTraining(null, NOW, List.of(), null);
+        String block = prompt.recentTraining(null, NOW, null, null);
 
         assertThat(block)
                 .doesNotContain("THE DATES THIS ATHLETE HAS MARKED")

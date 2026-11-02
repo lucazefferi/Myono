@@ -104,7 +104,7 @@ class TheHistoriesArePagedTest {
                 .doesNotContain("A_PAGE");
 
         String events = source(EVENTS);
-        int prompt = events.indexOf("public List<String> forThePrompt(UUID userId)");
+        int prompt = events.indexOf("public MarkedDates.Window forThePrompt(UUID userId, LocalDate today, ZoneId zone)");
         assertThat(prompt).as("le date segnate per il prompt").isGreaterThan(0);
         assertThat(events.substring(prompt, events.indexOf("\n    }", prompt)))
                 .as("la finestra e' la sua decisione, e non e' una pagina")

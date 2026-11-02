@@ -455,6 +455,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
 - 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
 - 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
+- 2026-11-02 (27) — Una gara corsa chiude il suo obiettivo: il coach ne parla al passato
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40620,3 +40621,53 @@ segni a icona e il «+»: un cambio in un posto solo.
 Provato: `ButtonDominoStyleTest.theButtonFaceIsItsColour` e `theEdgeIsACrispLine` (erano `theButtonFaceIsDomed` e
 `theEdgeIsBevelled`), rosse sul foglio di prima; guardato nel browser a 402 punti. La regola in `src/main/resources/CLAUDE.md`
 dice da quando.
+
+## 2026-11-02 (27) — Una gara corsa chiude il suo obiettivo: il coach ne parla al passato
+
+Luca, 02/11 alle 19:18, sul commento «Hybrx dice» della home, che apriva con *«Il 47:41 sotto il tuo obiettivo arriva dopo
+carichi ravvicinati: domani tienilo da recupero…»*, il giorno dopo la sua 10 km corsa in 47:41: *«Questo non ha senso, si
+riferisce a un obiettivo che io avevo per una gara che ho fatto ieri e non oggi. Quindi non ha senso che ne parli oggi come se
+fosse un obiettivo futuro.»*
+
+**Cosa non andava.** Un tempo obiettivo come dato non esiste (`MacroCycle.targetTimeSeconds` è sempre vuoto): il «sotto i 48»
+arrivava al modello solo come testo libero - una nota del profilo scritta all'impostazione (`GoalTextReader`, che non scade), una
+nota del riassunto notturno della chat, la nota della gara sulla sua riga, il consiglio di ieri. La riga della gara diceva già
+«ALREADY HAPPENED, 1 day(s) ago» e il tempo scritto, ma niente diceva che l'obiettivo di quel giorno era chiuso, e nessuna riga
+diceva quale gara ci fosse dopo. Il blocco degli obiettivi stampava «RUN_10K» per sempre, senza data né stato, in tre copie (la
+chat, i riquadri della home, chi scrive una scheda), e in chat con l'istruzione «every recommendation must serve these». E il
+riassunto notturno della chat chiedeva di tenere *«goals and races with their dates»*, contro la regola del 03/10 per cui una
+gara vive in `athlete_events` e contro `SelfReportNotes`, che le stesse cose le rifiuta.
+
+**Ora**, il conto lo fa Java:
+
+- **La riga di una gara o di un test già corsi** (un giorno passato, o oggi con il risultato scritto) finisce con
+  `MarkedDates.SETTLED`: *«— DONE: any target written for this race (in its note, in their notes or in their goals) was for
+  this day and is settled by how it went; it is not a goal they still have. Speak of it in the past tense.»*
+- **L'ultima riga delle date segnate** dice la prossima gara: *«- NEXT RACE AHEAD: RACE (RUNNING) "…" on …, in N day(s)»*, o
+  *«none marked in the next 180 days»*; e fra le regole del blocco una nuova: una riga DONE è alle spalle, con il suo obiettivo.
+- **Gli obiettivi sono un blocco solo**, `GoalsAndRaces`, chiamato dalla chat (`CoachPrompt.goalsAndNutrition`), dai riquadri
+  (`DashboardCommentService.contextFor`) e dal ritratto di chi scrive una scheda (`AthletePortrait`): le tre copie sono tolte.
+  Accanto a un obiettivo di gara (5 km, 10 km, mezza, maratona, ultra, Hyrox, OCR) scrive la prossima gara della sua disciplina
+  (*«— next RUNNING race: "…" on …, in N day(s)»*) o, se davanti non ce n'è, l'ultima già corsa con il DONE (*«— no RUNNING race
+  marked ahead; the last one, "10k Manesseno", was run on 2026-11-01, 1 day(s) ago (DONE: its target is settled, not one they
+  still have)»*). Per disciplina e non per distanza: una gara segnata ha la disciplina ma non i chilometri, e il titolo lo legge
+  il modello. In chat la regola 6 lo dice, e il riquadro del carico non chiede più di servire un obiettivo la cui gara è corsa.
+- **Le date si leggono una volta per richiesta**: `AthleteEventService.forThePrompt` prende il giorno e il fuso dall'`AthleteNow`
+  di chi chiama (leggeva l'orologio per conto suo, contro la regola del servizio) e dà le righe e le gare insieme
+  (`MarkedDates.Window`), che vanno ai due blocchi.
+- **Il riassunto notturno della chat non ricopia più gare e obiettivi** (`ChatCompactionService.SYSTEM_PROMPT`): li lascia fuori
+  come `SelfReportNotes`, perché hanno un posto loro e una copia in una nota invecchia accanto all'originale.
+- **L'impronta del prompt** (`PROMPT_FINGERPRINT`) ora contiene le istruzioni delle date segnate (titolo, regole, il DONE, la riga
+  «none») e del blocco degli obiettivi, che prima ne erano fuori: dopo il rilascio ogni commento della home si riscrive una volta.
+
+**Cosa non si fa, di proposito.** Le note già salvate restano: quelle che dicono un tempo obiettivo per una gara passata le vede
+e le chiude l'atleta da «Note», o le sostituisce la notte se una nota nuova parla dello stesso argomento; cancellarle per
+contenuto vorrebbe dire indovinare. Un campo strutturato per il tempo obiettivo non c'è ancora: il DONE copre tutti i posti dove
+il tempo può essere scritto, senza sapere quale. Il testo delle sezioni dei riquadri (il carico e gli altri) resta fuori
+dall'impronta, come prima: riscriverlo da solo non riscrive i commenti.
+
+Provato: `TheCoachReadsTheRaceAndItsRunTest` (la gara di ieri con il 47:41 porta il DONE e «none marked»; con una maratona fra
+30 giorni la riga la nomina; una gara di oggi senza risultato è ancora davanti, e l'orologio non si legge), `EveryCoachReadsTheGoalsTest`
+(la 10 km con la sola gara di ieri, con un trail davanti, una gara di un'altra disciplina, e le tre superfici che chiamano il blocco),
+`ChatCompactionServiceTest.theSummaryLeavesRacesAndGoalsWhereTheyLive`, tutte rosse senza la correzione; `ThePromptDecidesItsOwnGenerationTest`
+rossa con l'impronta di prima.

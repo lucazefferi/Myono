@@ -2153,6 +2153,10 @@ had. It is written down because the shape of the spend after such a deploy is a 
 leak, and `AiMetrics` will show it. A deploy that does *not* touch the prompt text costs nothing:
 renames, refactors and comments leave the fingerprint where it was.
 
+**2026-11-02 (DECISIONI 2026-11-02 (27)).** The marked dates' instructions and the goals block entered the fingerprint
+(a race already run settles its target; the next race ahead), so the release that carries them rewrites the home comments
+once, for every athlete who opens the home: the expected burst, three completions per active athlete, then nothing.
+
 ## 9bis. Native health pilot (Apple Salute / Health Connect)
 
 `app.health.enabled` is `false` in `application.properties`. **On in production since 2026-10-19** (DECISIONI 2026-10-19 (11);

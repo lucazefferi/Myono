@@ -82,17 +82,29 @@ public class ChatCompactionService {
      */
     private static final int MAX_NOTE_LENGTH = 480;
 
+    /**
+     * Cosa tenere di una conversazione vecchia.
+     *
+     * <p><b>Le gare e gli obiettivi no</b> (02/11). Chiedeva di tenere «goals and races with their dates», contro la
+     * regola del 03/10 per cui una gara vive in {@code athlete_events} e un obiettivo nella sua pagina, e contro
+     * {@link SelfReportNotes}, che le stesse cose le rifiuta: il riassunto della notte era la porta da cui un «sotto i
+     * 48 alla 10 km» entrava nelle note senza data, e il giorno dopo la gara il coach lo leggeva come un obiettivo
+     * ancora davanti (Luca: <i>«non ha senso che ne parli oggi come se fosse un obiettivo futuro»</i>).
+     */
     private static final String SYSTEM_PROMPT = """
             You compress an old stretch of conversation between an endurance athlete and their
             coach into ONE short note, which is all that will remain of it.
 
             Keep only what stays true and would change future advice: injuries and how they
-            resolved, constraints (schedule, equipment, travel), stated preferences, goals and
-            races with their dates, and anything the athlete asked to be remembered.
+            resolved, constraints (schedule, equipment, travel), stated preferences, and anything
+            the athlete asked to be remembered.
 
             Leave out pleasantries, questions already answered, and anything derivable from their
             training data — sessions, distances and paces are stored separately and do not belong
-            here. Never write how strong a pain or a symptom is (no score, no "4/10"): pain levels
+            here. Leave out too what the app keeps in a place of its own, where the coach reads it:
+            a race or any dated event, a goal, a target time or weight, a weekly target. A note that
+            copies one of those goes stale beside it - a race in a note is still "coming up" the day
+            after it was run. Never write how strong a pain or a symptom is (no score, no "4/10"): pain levels
             are stored separately too, and a number in a note outlives the pain it measured.
 
             Write at most 400 characters, plain prose, no bullet points, in the language the

@@ -81,7 +81,7 @@ class ChatPromptShapeTest {
         // domenica" in chat, con la gara segnata sette giorni dopo.
         assertThat(source)
                 .as("le date segnate e il programma, alla chat come ai riquadri")
-                .contains("athleteEvents.forThePrompt(userId), planned.thisWeek(userId)");
+                .contains("athleteEvents.forThePrompt(userId, now.today(), now.zone())");
     }
     @Test
     @DisplayName("the latest non-expired check-up stays inside the untrusted athlete-data boundary")

@@ -133,7 +133,7 @@ class CoachPromptTest {
                 .contains("never give a pace as a cadence")
                 .contains("Your own earlier replies in this conversation may say you had no access to a figure");
         assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 4_800, 1_500, 312.5, null)),
-                NOW, java.util.List.of(), null))
+                NOW, null, null))
                 .as("the pace says it is a pace")
                 .contains("pace 5:13 min/km");
     }
@@ -303,7 +303,7 @@ class CoachPromptTest {
     void recentTrainingCarriesTheNumbers() {
         String block = prompt.recentTraining(summaryWith(
                 run("2026-08-02T06:10:00Z", 10_200, 3_240, 317.6, 152),
-                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), NOW, java.util.List.of(), null);
+                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), NOW, null, null);
 
         assertThat(block).contains("2026-08-02", "10.2 km", "54 min", "avg HR 152 bpm");
         // "5:18 min/km", not "318". A pace handed over in seconds is a pace the model divides by
@@ -330,7 +330,7 @@ class CoachPromptTest {
                 "STRAVA", null, null, null, null);
 
         String block = prompt.recentTraining(summaryWith(trail, ride,
-                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), NOW, java.util.List.of(), null);
+                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), NOW, null, null);
 
         assertThat(block).contains("avg HR 148 bpm (max 172), cadence 164 spm, power 231 W avg (max 540),"
                 + " climb 612 m");
@@ -342,7 +342,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("this week's percentage travels with it, in the words the page uses")
     void carriesThePercentage() {
-        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150)), NOW, java.util.List.of(), null))
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150)), NOW, null, null))
                 .contains("% of their usual week")
                 .doesNotContain("load point");
     }
@@ -358,10 +358,10 @@ class CoachPromptTest {
     void saysWhenThereIsNothing() {
         String block = prompt.recentTraining(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()), NOW, java.util.List.of(), null);
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()), NOW, null, null);
 
         assertThat(block).contains("Nothing imported yet");
-        assertThat(prompt.recentTraining(null, NOW, java.util.List.of(), null)).contains("Nothing imported yet");
+        assertThat(prompt.recentTraining(null, NOW, null, null)).contains("Nothing imported yet");
         assertThat(block).as("il resto lo sa: profilo, obiettivi, schede")
                 .contains("answer from the rest of this context").contains("profile");
     }
@@ -387,7 +387,7 @@ class CoachPromptTest {
                 run("2026-08-01T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-31T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-30T06:10:00Z", 10_200, 3_240, 317.6, 152),
-                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)), NOW, java.util.List.of(), null);
+                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)), NOW, null, null);
 
         assertThat(block.length()).isLessThan(2_200);
     }
@@ -396,7 +396,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("the coach is told this is already fetched")
     void saysItIsAlreadyFetched() {
-        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140)), NOW, java.util.List.of(), null))
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140)), NOW, null, null))
                 .contains("do not call a tool");
     }
 

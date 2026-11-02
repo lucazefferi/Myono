@@ -331,7 +331,8 @@ public class AthleteEventService {
      *
      * <p>Restituisce righe già scritte e non oggetti: il conto dei giorni è la cosa che serve, ed è
      * la cosa che il modello sbaglia. <i>"1 giorno fa"</i> e <i>"fra 23 giorni"</i> sono fatti; due
-     * date da sottrarre sono un compito.
+     * date da sottrarre sono un compito. Accanto alle righe, le gare e i test della stessa lettura, per il blocco
+     * degli obiettivi ({@link GoalsAndRaces}), che li confronta con quello per cui l'atleta si allena.
      *
      * <p><b>Il passato è dichiarato passato in lettere.</b> Non basta dare la data: è esattamente
      * così che una gara di ieri è diventata <i>"la gara in arrivo"</i>. La riga dice DONE o UPCOMING
@@ -344,33 +345,60 @@ public class AthleteEventService {
      * scritto - portano il risultato dell'atleta e la corsa dell'orologio, con tutte le sue cifre
      * ({@link CoachPrompt#describeSession}). Due query in più, e solo quando nella finestra c'è una gara
      * già corsa: il risultato di tutte, le attività dei loro giorni.
+     *
+     * <p><b>E una gara già corsa chiude il suo obiettivo</b> (02/11, Luca, il giorno dopo la sua 10 km: <i>«si riferisce
+     * a un obiettivo che io avevo per una gara che ho fatto ieri e non oggi»</i>). La sua riga finisce con
+     * {@link MarkedDates#SETTLED}, e l'ultima riga dice quale gara c'è davanti, o che non ce n'è nessuna
+     * ({@link MarkedDates#nextRace}): il conto lo fa Java, e il modello non deve ricavarlo dalle frasi.
+     *
+     * <p>Il giorno arriva da chi chiama, letto una volta per richiesta ({@code AthleteNow}): qui l'orologio si leggeva
+     * per conto suo, una seconda risposta alla domanda «che giorno è» dentro lo stesso prompt.
+     *
+     * @param today il giorno dell'atleta, dall'{@code AthleteNow} della richiesta
+     * @param zone  il suo fuso, dallo stesso
      */
     @Transactional(readOnly = true)
-    public List<String> forThePrompt(UUID userId) {
-        LocalDate today = clock.today(userId);
+    public MarkedDates.Window forThePrompt(UUID userId, LocalDate today, ZoneId zone) {
         List<AthleteEvent> marked = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(
                 userId, today.minusDays(DAYS_BEHIND), today.plusDays(DAYS_AHEAD));
         List<AthleteEvent> raced = marked.stream()
                 .filter(event -> event.getKind().canHaveAResult() && !event.getEventOn().isAfter(today))
                 .toList();
-        if (raced.isEmpty()) {
-            return marked.stream().map(event -> describe(event, today)).toList();
+        Map<UUID, ResultView> resultOf = Map.of();
+        Map<UUID, RaceRun> runOf = Map.of();
+        java.util.Set<UUID> run = java.util.Set.of();
+        if (!raced.isEmpty()) {
+            resultOf = results.byEvent(userId, raced.stream().map(AthleteEvent::getId).toList());
+            Map<UUID, ResultView> written = resultOf;
+            // Una gara di oggi conta solo con il risultato già scritto: prima, la corsa dell'orologio vicina
+            // alla partenza può essere il riscaldamento, e la gara non è ancora una cosa successa.
+            List<AthleteEventView> done = raced.stream()
+                    .filter(event -> event.getEventOn().isBefore(today) || written.containsKey(event.getId()))
+                    .map(event -> AthleteEventView.of(event, today))
+                    .toList();
+            runOf = raceRuns.forRaces(userId, done);
+            run = done.stream().map(AthleteEventView::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
         }
-        Map<UUID, ResultView> resultOf = results.byEvent(userId, raced.stream().map(AthleteEvent::getId).toList());
-        // Una gara di oggi conta solo con il risultato già scritto: prima, la corsa dell'orologio vicina
-        // alla partenza può essere il riscaldamento, e la gara non è ancora una cosa successa.
-        List<AthleteEventView> done = raced.stream()
-                .filter(event -> event.getEventOn().isBefore(today) || resultOf.containsKey(event.getId()))
-                .map(event -> AthleteEventView.of(event, today))
-                .toList();
-        Map<UUID, RaceRun> runOf = raceRuns.forRaces(userId, done);
-        ZoneId zone = clock.zoneOf(userId);
-        return marked.stream()
-                .map(event -> runOf.containsKey(event.getId())
-                        ? describe(event, today) + outcome(resultOf.get(event.getId()),
-                                runOf.get(event.getId()).linked(), zone, today)
-                        : describe(event, today))
-                .toList();
+        List<String> lines = new java.util.ArrayList<>();
+        List<MarkedDates.Race> races = new java.util.ArrayList<>();
+        for (AthleteEvent event : marked) {
+            StringBuilder line = new StringBuilder(describe(event, today));
+            if (runOf.containsKey(event.getId())) {
+                line.append(outcome(resultOf.get(event.getId()), runOf.get(event.getId()).linked(), zone, today));
+            }
+            if (run.contains(event.getId())) {
+                line.append(MarkedDates.SETTLED);
+            }
+            lines.add(line.toString());
+            if (event.getKind().canHaveAResult()) {
+                races.add(new MarkedDates.Race(event.getKind(), event.getSport(), event.getTitle(), event.getEventOn(),
+                        run.contains(event.getId())));
+            }
+        }
+        if (!lines.isEmpty()) {
+            lines.add(MarkedDates.nextRace(races, today));
+        }
+        return new MarkedDates.Window(List.copyOf(lines), List.copyOf(races), today);
     }
 
     /**

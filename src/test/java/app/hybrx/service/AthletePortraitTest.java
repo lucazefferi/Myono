@@ -79,7 +79,7 @@ class AthletePortraitTest {
         portrait().appendTo(text, ATHLETE, TODAY, ROME);
 
         assertThat(text.toString())
-                .contains("GOALS: none set.")
+                .contains("THE ATHLETE'S GOALS").contains("- None set yet.")
                 .contains("DATES THEY MARKED").contains("- none")
                 .contains("LAST 14 DAYS").contains("- nothing recorded")
                 .contains("WEEKLY VOLUME: no training recorded yet.")
@@ -111,7 +111,8 @@ class AthletePortraitTest {
         when(history.injuries(ATHLETE, 0)).thenReturn(List.of(calf));
         when(history.records(ATHLETE, ROME)).thenReturn(Map.of(RecordArea.RUN, List.of(
                 new RecordRow("10k", "10 km", "42:10", LocalDate.of(2026, 4, 12), "ACTIVITY", null, null, null))));
-        when(events.forThePrompt(ATHLETE)).thenReturn(List.of("RACE «Mezza di Milano» - in 49 days"));
+        when(events.forThePrompt(ATHLETE, TODAY, ROME)).thenReturn(new MarkedDates.Window(
+                List.of("- RACE «Mezza di Milano» - in 49 days"), List.of(), TODAY));
 
         StringBuilder text = new StringBuilder();
         portrait().appendTo(text, ATHLETE, TODAY, ROME);

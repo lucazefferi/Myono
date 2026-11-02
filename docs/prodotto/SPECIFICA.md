@@ -659,7 +659,12 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.356] (2026-11-02)** **I bottoni non sono più bombati né di metallo**: il loro colore pieno, con un bordino netto come
+  > **[v4.358] (2026-11-02)** **Una gara già corsa chiude il suo obiettivo**: il coach (la chat, il commento della home, chi
+> scrive un piano) legge accanto alla gara passata che il tempo obiettivo scritto per lei è chiuso e se ne parla al passato,
+> e quale gara c'è davanti, o che non ce n'è; accanto a un obiettivo di gara, la prossima gara della sua disciplina o l'ultima
+> già corsa. Il riassunto notturno della chat non ricopia più gare e obiettivi nelle note. Dopo il rilascio i commenti della
+> home si riscrivono una volta (`docs/DECISIONI.md`, 2026-11-02 (27)).
+> **[v4.356] (2026-11-02)** **I bottoni non sono più bombati né di metallo**: il loro colore pieno, con un bordino netto come
 > le tessere «Aggiungi attività» e «Fissa una gara», e lo spessore (`docs/DECISIONI.md`, 2026-11-02 (25)).
 > **[v4.355] (2026-11-02)** **Sulla home «Piano di allenamento» sta attaccato alle carte in programma** (gare, risultati,
 > sedute), alla stessa distanza che hanno fra di loro (`docs/DECISIONI.md`, 2026-11-02 (24)).

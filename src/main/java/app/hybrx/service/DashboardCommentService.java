@@ -687,8 +687,9 @@ public class DashboardCommentService {
      * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto; a queste si aggiungono
      * le istruzioni dei blocchi condivisi, che sono istruzioni a tutti gli effetti e stanno solo in
      * un altro file, il confine della salute, e le tre frasi del 10/10 che viaggiano nella riga di una
-     * seduta e nella forma del riquadro del carico. Il tono, che è dell'atleta e non del codice, resta
-     * fuori — come prima.
+     * seduta e nella forma del riquadro del carico; dal 02/11 le date segnate e gli obiettivi ({@link MarkedDates},
+     * {@link GoalsAndRaces}). Il tono, che è dell'atleta e non del codice, resta fuori — come prima. Fuori resta
+     * anche il testo di ogni sezione (il riquadro del carico, gli altri): riscriverlo non muove l'impronta.
      *
      * <p><b>I blocchi condivisi ci sono entrati quando è servito, e il motivo vale la pena
      * scriverlo.</b> {@code EnergyBalanceFacts} è nato perché il coach aveva le calorie bruciate
@@ -713,7 +714,12 @@ public class DashboardCommentService {
                     // Il trail accanto alle corse (16/10): un commento scritto prima lo giudicava al passo della strada.
                     + TrailReading.INSTRUCTIONS
                     // I giorni a parole (28/10): un commento scritto con la regola di prima diceva «del 26/10».
-                    + AthleteLanguage.SPOKEN_DAYS);
+                    + AthleteLanguage.SPOKEN_DAYS
+                    // Una gara corsa chiude il suo obiettivo (02/11): il commento scritto prima parlava del «tuo
+                    // obiettivo» il giorno dopo la gara, e senza queste frasi nell'impronta sarebbe rimasto lì finché
+                    // non si muoveva un fatto. Con loro le istruzioni delle date segnate, che prima ne erano fuori.
+                    + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
+                    + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -976,8 +982,11 @@ public class DashboardCommentService {
         // domani mattina a chi domani mattina e' in turno e' un consiglio sbagliato con i dati giusti.
         hours.appendTo(text, userId, now.today());
         appendHowFarTheyHaveCome(text, userId, now);
-        appendTheDatesTheyMarked(text, userId, now);
-        appendGoals(text, userId);
+        // Una lettura delle date per i due blocchi: gli obiettivi di gara dicono la gara che li serve, dalle stesse righe.
+        MarkedDates.Window marked = athleteEvents.forThePrompt(userId, now.today(), now.zone());
+        appendTheDatesTheyMarked(text, userId, now, marked);
+        // Il peso a cui punta non c'è: i riquadri leggono l'andamento del peso (WeightTrendPrompt), non il bersaglio.
+        GoalsAndRaces.appendTo(text, goals.findDetailedFor(userId), null, marked);
         // Before the notes, on purpose: the measurements have to be read first, because a note is
         // where the wrong reading came from. See RunningFormTrend.
         appendRunningFormTrend(text, userId, now);
@@ -1004,7 +1013,8 @@ public class DashboardCommentService {
                         + " the week so far, the rest they have had and what they have told you,"
                         + " and say what it adds up to and what to do next.\n"
                         + "- Name the specific thing that decides it: a discipline they are behind"
-                        + " on, a note about an injury, a goal the week is not serving. A sentence"
+                        + " on, a note about an injury, a goal the week is not serving - and a goal whose"
+                        + " race is already run is not one the week serves. A sentence"
                         + " that would fit any athlete in the same state is the one thing this must"
                         + " not be.\n"
                         // Two depths in one completion, because the card shows three lines and
@@ -2884,8 +2894,8 @@ public class DashboardCommentService {
     }
 
     /** Le date segnate, dalla stessa penna della chat: vedi {@link MarkedDates}. */
-    private void appendTheDatesTheyMarked(StringBuilder text, UUID userId, AthleteNow now) {
-        MarkedDates.appendTo(text, athleteEvents.forThePrompt(userId));
+    private void appendTheDatesTheyMarked(StringBuilder text, UUID userId, AthleteNow now, MarkedDates.Window marked) {
+        MarkedDates.appendTo(text, marked);
         // Accanto alle date, perche' decidono la stessa cosa: cosa si puo' chiedere a questo corpo
         // nei prossimi giorni. Vedi OpenInjuries (scan di produzione S-059).
         injuries.appendTo(text, userId, now.today());
@@ -3011,34 +3021,6 @@ public class DashboardCommentService {
      */
     private void appendWeightTrend(StringBuilder text, UUID userId) {
         WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
-    }
-
-    /**
-     * The goals with their detail, not just their names.
-     *
-     * <p>"MARATHON" says almost nothing; "MARATHON, 42 km, target October" is what makes a
-     * recommendation about tomorrow's run specific to this athlete.
-     */
-    private void appendGoals(StringBuilder text, UUID userId) {
-        List<UserGoalRepository.SelectedGoal> chosen = goals.findDetailedFor(userId);
-        if (chosen.isEmpty()) {
-            text.append("\nTHE ATHLETE'S GOALS\n- None set yet.\n");
-            return;
-        }
-        text.append("\nTHE ATHLETE'S GOALS\n");
-        for (var goal : chosen) {
-            text.append("- ").append(goal.goal().id());
-            if (goal.detailText() != null && !goal.detailText().isBlank()) {
-                text.append(": ").append(goal.detailText());
-            }
-            if (goal.distanceKm() != null) {
-                text.append(" (").append(goal.distanceKm()).append(" km)");
-            }
-            if (goal.obstacles() != null) {
-                text.append(" (").append(goal.obstacles()).append(" obstacles)");
-            }
-            text.append('\n');
-        }
     }
 
     /**
