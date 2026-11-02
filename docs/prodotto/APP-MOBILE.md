@@ -295,7 +295,11 @@ The new mobile workflow installs the locked npm tree, audits it, generates each 
 tests, compiles Android with lint and compiles iOS for the simulator without signing. The existing
 Java workflow must also pass. Generation alone does not validate Swift/Kotlin compilation or
 HealthKit/Health Connect behaviour. The `xcode` tooling dependency uses an explicit `uuid` 11.1.1
-override to remove the vulnerable legacy version; its UUID generation is covered by a test. Third-
+override to remove the vulnerable legacy version; its UUID generation is covered by a test. Since
+2026-11-02 `glob` 14.0.3 and `minimatch` 11.0.4 are overridden too: `@capacitor/cli` 8.5.2 pulls them through `rimraf`
+6.1.3 at versions with two moderate advisories (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249), and `npm audit` stopped the
+workflow before any build; `npm audit fix --force` would have downgraded the CLI to 4.8.2. Checked: the audit is clean, the
+JS tests pass and `rimraf` still deletes by pattern. When `rimraf` itself moves to glob 14 the two overrides go. Third-
 party workflow actions use full commit SHAs (annotated with their release tag) rather than mutable
 tags.
 
