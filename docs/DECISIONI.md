@@ -40106,7 +40106,7 @@ allenamento che apre il grafico»*.
 **Ora**:
 
 - La home non ha più il grafico. In cima allo storico allenamenti (`/sessions`) una riga dell'account (`.record-tile.body-row`,
-  la sagoma del volume, «I tuoi ultimi sette giorni» e sotto «il grafico, giorno per giorno», la freccia) apre
+  la sagoma del volume, «I tuoi ultimi sette giorni» e sotto «giorno per giorno», la freccia: «il grafico, giorno per giorno» a 360 finiva nei puntini) apre
   `/sessions/settimana` (`SevenDaysController`).
 - La pagina ha il titolo e il «?» nella testata, nell'angolo come le pagine nuove, e il grafico è lo stesso frammento della home
   (`fragments/seven-days :: chart`) sullo stesso riassunto (`DashboardService.summaryFor`). Senza allenamenti nei sette giorni
