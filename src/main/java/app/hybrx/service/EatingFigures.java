@@ -29,7 +29,12 @@ public class EatingFigures {
     /** L'istruzione del blocco: fa parte del testo che il modello legge, come una regola. */
     static final String HOW_TO_READ = "- These are their figures: when food bears on this session (fuel before it,"
             + " protein after it), use them and never say you do not have their nutrition data. Nothing logged is"
-            + " not nothing eaten: say it was not recorded, do not scold, and leave food out if it adds nothing.\n";
+            + " not nothing eaten: say it was not recorded, do not scold, and leave food out if it adds nothing."
+            // «Oggi risultano registrati 1482 kcal, 96 g di proteine, ... contro target di 2600 kcal, 185 g, 300 g e 75 g
+            // [...] Il dato parziale non permette di determinare deficit o surplus»: i numeri ricopiati e quello che non
+            // si può dire, al posto di cosa fare dopo la seduta (Luca, 02/11).
+            + " Today is still in progress: do not recite the totals and targets back, do not judge the day as a deficit"
+            + " or a surplus and do not say that you cannot; say only what to eat next for this session's recovery.\n";
 
     private final NutritionService nutrition;
 

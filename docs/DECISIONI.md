@@ -38435,6 +38435,15 @@ solo riepilogo della seduta. Due letture brevi (`NutritionService.today` e `rece
 Prove: `TheSessionSummaryKnowsWhatWasEatenTest` (i numeri di oggi e di ieri e la regola nel riepilogo, il giorno vuoto detto,
 niente cibo nel commento di un esercizio), vista rossa sul servizio che non li mandava.
 
+**Il 02/11, il peso.** Luca, con la cattura di un riepilogo: *«continua a dire che non sa i miei macro e ora dice che non sa
+il mio peso ma ho uno storico importante nel monitor del peso»*. Il riepilogo scriveva *«Oggi risultano registrati 1482 kcal,
+96 g di proteine, 125 g di carboidrati e 70 g di grassi, contro target di 2600 kcal, 185 g, 300 g e 75 g [...] Il dato
+parziale non permette di determinare deficit o surplus né di collegare l'apporto al tuo obiettivo di peso; senza il peso
+attuale non posso indicare i g/kg»*: i macro li aveva, e li ricopiava; il peso no. Ora `GymCoachService.sessionSummary`
+aggiunge il blocco del peso della chat e della home (`WeightTrendPrompt`), e la regola del cibo dice che oggi è in corso:
+niente numeri ricopiati, nessun giudizio sul giorno e nessun «non posso», solo cosa mangiare dopo per il recupero.
+`TheSessionSummaryKnowsWhatWasEatenTest.theSummaryKnowsTheWeight`, rossa senza il blocco.
+
 ## 2026-10-29 (2) — Le spaziature in multipli di 8, con il 4 per le cose fitte: da 44 misure a una scala
 
 Luca, 28/10: *«Nell'app usa spaziature multiple di 8, sempre le stesse, fai mock prima per vedere se va bene»*. Il 29/10 il

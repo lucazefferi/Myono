@@ -41,6 +41,12 @@ class TheSessionSummaryKnowsWhatWasEatenTest {
     private OneShotCoach oneShot;
 
     private GymCoachService coach(NutritionService nutrition) {
+        return coach(nutrition, app.hybrx.dto.WeightTrend.none());
+    }
+
+    private GymCoachService coach(NutritionService nutrition, app.hybrx.dto.WeightTrend weight) {
+        WeightLogService weights = mock(WeightLogService.class);
+        when(weights.trendFor(athlete)).thenReturn(weight);
         oneShot = mock(OneShotCoach.class);
         UserService users = mock(UserService.class);
         when(users.getProfile(athlete)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
@@ -49,7 +55,7 @@ class TheSessionSummaryKnowsWhatWasEatenTest {
         return new GymCoachService(oneShot, new GymCoachPrompt(), users,
                 new OpenInjuries(mock(HistoryAndRecordsService.class), mock(app.hybrx.repository.PainReportRepository.class)),
                 clock, new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class),
-                new EatingFigures(nutrition));
+                new EatingFigures(nutrition), weights);
     }
 
     private String sentFor(String feature) {
@@ -94,5 +100,24 @@ class TheSessionSummaryKnowsWhatWasEatenTest {
                 .contains("- Today: nothing logged yet")
                 .contains("- Yesterday: nothing logged")
                 .contains("Nothing logged is not nothing eaten");
+    }
+
+    @Test
+    @DisplayName("e il peso del monitor, con l'andamento e l'obiettivo: «senza il peso attuale non posso indicare i g/kg»")
+    void theSummaryKnowsTheWeight() {
+        // Luca, 02/11, sul riepilogo di una seduta: «ora dice che non sa il mio peso ma ho uno storico importante nel
+        // monitor del peso». Il riepilogo aveva il cibo (29/10) e non il peso: il blocco è lo stesso della chat e della home.
+        app.hybrx.dto.WeightTrend weight = new app.hybrx.dto.WeightTrend(TODAY.minusDays(1), new BigDecimal("81.4"),
+                new BigDecimal("-0.3"), new BigDecimal("-1.2"), new BigDecimal("78"), 42);
+        GymCoachService coach = coach(eaten(List.of(meal(650, "38")), NutritionHistoryDay.of(TODAY.minusDays(1), List.of())),
+                weight);
+
+        coach.sessionSummary(athlete, "SESSION: Push Day");
+
+        assertThat(sentFor("gym-summary"))
+                .contains("BODY WEIGHT")
+                .contains(": 81.4 kg, from 42 reading(s) on file")
+                .contains("over the last 30 days: -1.2 kg")
+                .contains("their own target: 78 kg");
     }
 }

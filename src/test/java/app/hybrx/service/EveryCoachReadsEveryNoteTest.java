@@ -179,7 +179,7 @@ class EveryCoachReadsEveryNoteTest {
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock,
-                new AthleteNotes(memory), mock(app.hybrx.repository.WorkoutSessionRepository.class), mock(EatingFigures.class));
+                new AthleteNotes(memory), mock(app.hybrx.repository.WorkoutSessionRepository.class), mock(EatingFigures.class), org.mockito.Mockito.mock(WeightLogService.class, ignored -> app.hybrx.dto.WeightTrend.none()));
         coach.sessionSummary(athlete, "WORKOUT: Gambe\nEXERCISE: Squat, 4x6");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);

@@ -47,6 +47,11 @@ public class GymCoachService {
     private final WorkoutSessionRepository sessions;
     /** Quello che ha mangiato oggi e ieri, per il riepilogo della seduta (29/10). */
     private final EatingFigures eating;
+    /**
+     * Il peso del monitor, per il riepilogo della seduta (02/11): con il cibo e senza il peso scriveva «senza il peso
+     * attuale non posso indicare i g/kg», con mesi di pesate salvate.
+     */
+    private final WeightLogService weights;
 
     /**
      * Quante righe (esercizio, seduta) si leggono per trovare la volta prima: dodici sedute a dieci
@@ -56,7 +61,7 @@ public class GymCoachService {
 
     public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
             OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, WorkoutSessionRepository sessions,
-            EatingFigures eating) {
+            EatingFigures eating, WeightLogService weights) {
         this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
@@ -65,17 +70,22 @@ public class GymCoachService {
         this.notes = notes;
         this.sessions = sessions;
         this.eating = eating;
+        this.weights = weights;
     }
 
     /**
      * Executes a previously snapshotted session request, with no JPA entity kept alive, and with what the athlete ate
      * today and yesterday: il riepilogo diceva di non avere i dati dell'alimentazione, con il monitor pieno (Luca, 28/10;
-     * vedi {@link EatingFigures}). Letti qui, dopo la transazione della fotografia: sono due letture brevi, ognuna con
-     * la sua.
+     * vedi {@link EatingFigures}), e con il peso del monitor: con il cibo e senza il peso scriveva «senza il peso attuale non
+     * posso indicare i g/kg» (Luca, 02/11: «ora dice che non sa il mio peso ma ho uno storico importante nel monitor del
+     * peso»). Il blocco del peso è quello della chat e della home ({@link WeightTrendPrompt}). Letti qui, dopo la
+     * transazione della fotografia: sono letture brevi, ognuna con la sua.
      */
     public GymCoachReply sessionSummary(UUID userId, String context) {
         StringBuilder withEating = new StringBuilder(context);
         eating.appendTo(withEating, userId);
+        withEating.append("\nBODY WEIGHT (from the weight monitor)\n");
+        WeightTrendPrompt.appendTo(withEating, weights.trendFor(userId));
         return ask(userId, "gym-summary", withEating.toString());
     }
 

@@ -705,6 +705,10 @@ alle 04:00); un giorno senza niente scritto si dice «nothing logged». La regol
 non dire mai che mancano; niente scritto non vuol dire niente mangiato; e se il cibo non aggiunge niente alla seduta, se ne
 tace. Prima diceva «non ho i dati sull'alimentazione», con il monitor pieno: aveva fra le note l'abitudine delle proteine e
 nessun numero. `docs/DECISIONI.md` 2026-10-29 (1).
+**Dal 02/11 anche il peso**: il blocco BODY WEIGHT, lo stesso della chat e della home (`WeightTrendPrompt`: l'ultima
+pesata, l'andamento di 7 e 30 giorni e l'obiettivo, con la distanza scritta dal server). E la regola del cibo dice in più che
+oggi è un giorno ancora in corso: niente totali e obiettivi ricopiati, nessun giudizio di deficit o surplus e nessun «non
+posso dirlo»; solo cosa mangiare dopo per il recupero.
 
 **La condizione che i coach leggono è quella completa (29/10).** L'anello toglie al carico fino a 30 punti per il sonno, il
 check-up, i passi e i pasti di ieri (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto

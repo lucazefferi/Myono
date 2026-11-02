@@ -41,7 +41,7 @@ class TheCoachsLastTimeIsTheSameExerciseTest {
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneOffset.UTC);
         return new GymCoachService(mock(OneShotCoach.class), new GymCoachPrompt(), mock(UserService.class),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock,
-                new AthleteNotes(mock(MemoryService.class)), sessions, mock(EatingFigures.class));
+                new AthleteNotes(mock(MemoryService.class)), sessions, mock(EatingFigures.class), org.mockito.Mockito.mock(WeightLogService.class, ignored -> app.hybrx.dto.WeightTrend.none()));
     }
 
     private WorkoutExerciseLog today() {
