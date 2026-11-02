@@ -39,6 +39,9 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
    passa il traffico; il vecchio chiude le richieste in corso in 45 secondi. Si controlla, in sola
    lettura, che l'ultimo deploy del servizio `Hybrx` sia `SUCCESS`. Un commit di soli documenti fa
    partire lo stesso CI e deploy.
+   **Non si aspetta la CI per rispondere** (Luca, 02/11: *«Deploy senza aspettare ci»*): deploy `SUCCESS`, e si dice che è in
+   produzione e che la CI sta girando. La CI si guarda al giro dopo - o alla risposta dopo - e rossa resta da correggere subito,
+   come al passo 5; la frase giusta è «deploy riuscito, CI ancora in corso», mai «CI verde» prima di averla vista.
 7. **Tutte le build: webapp, iOS e Android** (Luca, 02/11: *«Le modifiche che facciamo qua devono andare su tutte le build,
    iOS Android e webapp TASSATIVAMENTE»*). Le app iOS e Android caricano il sito dal server (`server.url` in
    `mobile/scripts/configure.mjs`): il deploy su Railway arriva a tutte e tre, senza una build nuova delle app. Una modifica in
