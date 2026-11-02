@@ -3595,10 +3595,11 @@ committare nulla nel codice»*.
 **Il mock** (`docs/lavoro/mock-mobile/azioni/`, costruito sulla home vera a 360 punti):
 
 - `barra-chiusa.png`: la barra di sempre, con il **«+»** al centro al posto del microfono.
-- `barra-aperta.png`: toccato il «+», **una seconda barra sopra la prima**, con lo stesso stile (il fondo e il bordo
-  dall'accento al dettaglio) ma **senza la campana**, perché non è una pagina: **Pasto** a sinistra (le posate, l'icona
-  proposta: forchetta e coltello con lo stesso tratto delle altre), **il microfono al centro** come oggi (registra e porta
-  alla chat), **Allenamento** a destra (il manubrio).
+- `barra-aperta.png`: toccato il «+», **una seconda barra sopra la prima, più corta e centrata**, con lo stesso stile (il
+  fondo e il bordo dall'accento al dettaglio) ma **senza la campana**, perché non è una pagina; **ogni azione su una tessera**
+  come il microfono di oggi (Luca: *«Seconda barra più corta e centrata, le icone sono in delle schede»*): **Pasto** a
+  sinistra (le posate, l'icona proposta: forchetta e coltello con lo stesso tratto delle altre), **il microfono al centro**
+  come oggi (registra e porta alla chat), **Allenamento** a destra (il manubrio).
 - `allenamento.png`: **Allenamento** apre il foglio «Che attività aggiungi?» di oggi - Inizia un allenamento, Programma
   un'attività, Registra un'attività - **con in più «Aggiungi una gara o un evento»** (la bandiera), che apre il foglio delle
   date.
