@@ -659,9 +659,11 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
-> piccola scorrendo in giù e di nuovo intera scorrendo in su**; la barra delle azioni sono le sue tre tessere, con il bordino nel
-> colore di dettaglio e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è, «Piano di allenamento»
+  > **[v4.347] (2026-11-02)** Il bordino delle tre tessere delle azioni è nell'accento, non più nel colore di dettaglio, e la
+> barra si stringe subito, senza la partenza lenta di prima (`docs/DECISIONI.md`, 2026-11-02 (16)).
+> **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
+> piccola scorrendo in giù e di nuovo intera scorrendo in su**; la barra delle azioni sono le sue tre tessere, con il bordino
+> nell'accento (dal [v4.347]) e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è, «Piano di allenamento»
 > sta dentro la sua carta, gli stacchi restano (`docs/DECISIONI.md`, 2026-11-02 (16)).
 > **[v4.345] (2026-11-02)** **La barra in basso più vicina al fondo** (8 punti sopra la zona sicura del telefono), e sulla home
 > «Attività recenti» dentro la sua carta, bianco, con lo stesso stacco della carta «Alimentazione»; «Dettagli alimentazione» sta

@@ -40351,17 +40351,20 @@ spazi tra le card»*.
   cattura (`--barra-giu`, cioè la zona sicura meno 13; otto punti dove la zona sicura non c'è). Il giro prima, (15), l'aveva
   messa 8 punti *sopra* la zona sicura: ora ci entra di 13 punti, come Instagram, e i 21 sotto restano alla barretta del gesto
   di iOS. La barra delle azioni e «Ti ascolto» la seguono.
-- **Scorrendo in giù si stringe, scorrendo in su torna intera**, in 240 ms (`--motion-in`): da 62 a 46 di altezza, 52 punti
+- **Scorrendo in giù si stringe, scorrendo in su torna intera**, in 240 ms (`--motion-in`) con la curva `ease-out`: da 62 a 46 di altezza, 52 punti
   più stretta, le icone da 24 a 20; in cima alla pagina è sempre intera, e con le azioni aperte non si stringe (la seconda
   barra poggia sui 62). Lo script mette solo la classe `is-small` («La barra in basso si stringe», `app.js`); la campana la
   ridisegna il suo `ResizeObserver`, fotogramma per fotogramma, e resta intera. Misurato nel browser a 402 e 360 punti: 62, a
-  metà corsa 60, poi 46, e di nuovo 62 scorrendo su.
+  metà corsa 60, poi 46, e di nuovo 62 scorrendo su. **La curva**: al primo rilascio era `--ease-exit`, e Luca, sul telefono:
+  *«ridimensionamento deve essere più immediato a partire ora ha un delay»*. È un'accelerazione (`cubic-bezier(.4, 0, 1, 1)`):
+  parte piano, e nei primi 60 ms la barra si era mossa del 5%. `ease-out` fa subito la maggior parte della corsa.
 - **È l'eccezione alla regola del movimento** (`src/main/resources/static/CLAUDE.md`): si animano larghezza, altezza e margini,
   non `transform` e `opacity`. Un `transform` sulla barra fissa la consegnerebbe al compositore, che la fa arrancare mentre si
   scorre (`BottomBarAndSavedTest`); la barra è piccola, e il ricalcolo costa poco. **Da guardare su un Android vero**, come
   ogni animazione nuova.
 - **La barra delle azioni non ha più la superficie**: niente faccia, filo e ombra della barra in basso, solo le tre tessere,
-  con il bordino nel colore di dettaglio (`--accent-2`) e la loro ombra, che le stacca dalla pagina che scorre sotto.
+  con il bordino nell'accento (`--accent`) e la loro ombra, che le stacca dalla pagina che scorre sotto. Al primo rilascio
+  il bordino era nel colore di dettaglio, come chiesto; poi Luca: *«Bordo icone colore accento non dettaglio»*.
 - **Sulla home nessun titolo fuori dalle carte**: «In programma» non c'è più (ogni carta lo dice nel suo occhiello, «In
   programma · oggi»), e «Piano di allenamento» è il titolo dentro la sua carta, bianco come «Attività recenti». Gli stacchi
   restano quelli dei titoli, 69 punti (`--stacco-sezione`): sotto «Inizia un allenamento» e sopra la carta del piano. Misurati

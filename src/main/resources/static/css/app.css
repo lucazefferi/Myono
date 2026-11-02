@@ -5918,8 +5918,9 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 .bottom-bar > .mic-fab,
 .bottom-bar > .bar-icon svg,
 .bottom-bar > .mic-fab svg {
-  transition: width var(--motion-in) var(--ease-exit), height var(--motion-in) var(--ease-exit),
-    padding var(--motion-in) var(--ease-exit);
+  /* ease-out e non --ease-exit (02/11, Luca: «ridimensionamento deve essere più immediato a partire ora ha un delay»): la curva
+     di uscita parte piano, e nei primi 60 ms la barra si era mossa del 5% - sembrava aspettare. ease-out fa subito il grosso. */
+  transition: width var(--motion-in) ease-out, height var(--motion-in) ease-out, padding var(--motion-in) ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .bottom-bar,
@@ -6031,7 +6032,8 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
    Il «+» al centro della barra in basso apre una seconda barra sopra: il pasto, il microfono, l'allenamento. La apre la
    casella actions-toggle, come il cassetto, quindi senza script; app.js la chiude anche toccando fuori, con Esc e
    cambiando pagina. SENZA SUPERFICIE, DAL 02/11 (Luca: «barra secondaria togli tutto lo sfondo e lascia solo le tre icone
-   con bordino color dettaglio»): fino ad allora aveva la faccia della barra in basso, con il suo raggio e il suo filo.
+   con bordino»; il bordino nell'accento, sotto): fino ad allora aveva la faccia della barra in basso, con il suo raggio e
+   il suo filo.
    Centrata con i margini automatici e non con un transform: e' fissa come la barra, e un transform la consegnerebbe al
    compositore, che sul telefono la riposiziona in ritardo mentre si scorre (BottomBarAndSavedTest). */
 .actions-bar {
@@ -6066,9 +6068,10 @@ label.actions-fab { margin: 0; cursor: pointer; }
 /* Le icone delle tessere come il microfono: 26 punti, fuori dalla riga di testo (un svg in linea tiene lo spazio delle
    discendenti sotto di se'). */
 .actions-tile .ico { display: block; width: 26px; height: 26px; }
-/* Il bordino nel colore di dettaglio sulle tre tessere (02/11, sopra): senza la faccia della barra sono loro il contorno.
-   L'ombra resta, ed e' quella che le stacca dalla pagina che scorre sotto. */
-.actions-bar > .mic-fab { border-color: var(--accent-2); }
+/* Il bordino nell'accento sulle tre tessere (02/11, sopra; al primo giro nel colore di dettaglio, poi Luca: «Bordo icone colore
+   accento non dettaglio»): senza la faccia della barra sono loro il contorno. L'ombra resta, ed e' quella che le stacca dalla
+   pagina che scorre sotto. */
+.actions-bar > .mic-fab { border-color: var(--accent); }
 /* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
 .actions-toggle:checked ~ .mic-status { bottom: calc(var(--barra-giu) + 62px + 12px + 62px + 12px); }
 

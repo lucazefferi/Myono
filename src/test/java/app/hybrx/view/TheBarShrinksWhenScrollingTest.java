@@ -17,7 +17,7 @@ import app.hybrx.view.Cascade.Winner;
  * <b>La barra in basso all'altezza di Instagram, che si stringe scorrendo in giù</b> (Luca, 02/11: <i>«mettila alla stessa
  * identica altezza»</i>, poi <i>«Annulla lo stile Instagram [...] lascia abbassamento e ridimensionamento durante
  * scroll»</i>), e <b>la barra delle azioni senza sfondo</b> (<i>«togli tutto lo sfondo e lascia solo le tre icone con
- * bordino color dettaglio»</i>). Lo stile Instagram intero è sul ramo {@code barra-instagram}, da riprovare.
+ * bordino color dettaglio»</i>, poi <i>«Bordo icone colore accento non dettaglio»</i>). Lo stile Instagram intero è sul ramo {@code barra-instagram}, da riprovare.
  *
  * <p>Lo scorrimento non si può fare qui: le misure le ha prese il browser (62 punti intera, 46 stretta, 21 dal fondo con la
  * zona sicura di iPhone 17), e questa prova tiene le regole che le danno e il legame fra lo script e il foglio.
@@ -66,19 +66,23 @@ class TheBarShrinksWhenScrollingTest {
         // Graduale, con il vocabolario del movimento, e ferma con «riduci movimento».
         int transition = css.indexOf("\n.bottom-bar,\n.bottom-bar > .bar-icon,");
         assertThat(transition).isGreaterThan(-1);
-        String moving = css.substring(transition, css.indexOf('}', transition));
-        assertThat(moving).contains("width var(--motion-in) var(--ease-exit)")
-                .contains("height var(--motion-in) var(--ease-exit)").doesNotContain("transform");
+        // Senza commenti: quello dentro la regola dice perche' non c'e' --ease-exit, e lo nomina.
+        String moving = css.substring(transition, css.indexOf('}', transition)).replaceAll("(?s)/\\*.*?\\*/", "");
+        // In uscita, non in entrata: la curva di --ease-exit parte piano e la barra sembrava aspettare (Luca, 02/11: «ridimensionamento
+        // deve essere più immediato a partire ora ha un delay»). ease-out fa subito la maggior parte della corsa.
+        assertThat(moving).contains("width var(--motion-in) ease-out").contains("height var(--motion-in) ease-out")
+                .doesNotContain("ease-exit").doesNotContain("transform");
         assertThat(css.substring(transition)).contains(".bottom-bar > .mic-fab svg { transition: none; }");
     }
 
     @Test
-    @DisplayName("la barra delle azioni non ha superficie, e le tre tessere hanno il bordino nel colore di dettaglio")
+    @DisplayName("la barra delle azioni non ha superficie, e le tre tessere hanno il bordino nell'accento")
     void theActionsBarIsJustItsTiles() throws IOException {
         String css = css();
         assertThat(css.replaceAll("(?s)/\\*.*?\\*/", "")).doesNotContain(".actions-bar::before");
         Winner border = Cascade.app().winner(Cascade.chain("html", "body", "nav.actions-bar", "a.mic-fab.actions-tile"),
                 "border-color", Context.PHONE);
-        assertThat(border == null ? null : border.value()).isEqualTo("var(--accent-2)");
+        // Nell'accento, non nel colore di dettaglio (Luca, 02/11: «Bordo icone colore accento non dettaglio»).
+        assertThat(border == null ? null : border.value()).isEqualTo("var(--accent)");
     }
 }
