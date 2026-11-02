@@ -41161,6 +41161,11 @@ l'ombra. Sul triangolo nero l'ombra non si vede, e va bene così. `TheComingUpHe
 
 **E il triangolo della gara è rosso** (Luca, 02/11: *«Triangolo per gara fallo rosso»*): `--corner-race` da #f5c518 a #e53935.
 
+**E lo stacco sotto le carte in programma** (Luca, 02/11 sera: *«metti lo stacco di 69 tra l'ultima scheda in programma e la
+scheda sotto»*): `#sezione-programma` torna a `--stacco-sezione`, lo stesso di sopra la testata. Supera il «piano attaccato alle
+carte» della (24): il gruppo ora lo fa la carta-testata. Proposta anche «In programma» che si apre su tutta la settimana e si
+richiude: Luca, ai mock, *«No sono troppe diventa un casino annulla»* - non fatta.
+
 ## 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 
 Luca, 02/11, vista la carta della sezione (31): *«Gli avvisi rendili delle carte come quella del piano con link diretto alla

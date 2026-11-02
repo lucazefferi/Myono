@@ -17948,11 +17948,11 @@ h2.home-section-title {
    i 16 del monitor che la contiene. */
 :root { --stacco-sezione: 69px; }
 #sezione-allenamenti { margin-top: var(--stacco-sezione); }
-/* Il piano sta attaccato alle carte in programma, a sedici come loro fra di loro (02/11, Luca: «accorcia quella distanza e tutte
-   le schede che andranno lì, come le prossime gare o l'inserimento di un risultato di gara o le attività programmate, devono
-   stare a distanza ridotta per far capire che sono correlati al piano di allenamento, alla settimana»): un gruppo solo. Senza
-   carte sopra lo stacco resta quello di «Inizia un allenamento» (--stacco-sezione), perche' i due margini si sovrappongono. */
-#sezione-programma { margin-top: 16px; isolation: isolate; }
+/* Fra l'ultima carta in programma e il piano lo stacco delle sezioni, lo stesso che c'e' sopra la testata «In programma» (Luca,
+   02/11 sera: «metti lo stacco di 69 tra l'ultima scheda in programma e la scheda sotto»). Prima, dal 02/11 pomeriggio, il piano
+   stava a sedici dalle carte, come un gruppo solo: da quando «In programma» e' una carta-testata il gruppo lo fa lei. Senza carte
+   sopra lo stacco resta uno solo, perche' i due margini si sovrappongono. */
+#sezione-programma { margin-top: var(--stacco-sezione); isolation: isolate; }
 /* IL COACH NELL'ANGOLO DEL PIANO (Luca, 02/11, mock B: «nell'angolo in alto a destra della scheda, anche un po' piu' piccola, con
    la sfumatura che oltre ad andare verso sinistra va anche verso destra [...] piu' o meno a tre quarti a destra sull'asse X»).
    Larga il 70% della carta, dietro al contenuto (z-index -1 nella carta isolata: i figli non cambiano posizione), sfumata in

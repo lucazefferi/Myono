@@ -98,7 +98,8 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         // carta, e Cascade non la sa valutare. Si guarda la regola: il 69 l'ha misurato il browser, prima e dopo.
         String foglio = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
         assertThat(foglio).contains("#sezione-allenamenti { margin-top: var(--stacco-sezione); }")
-                // Dal 02/11 il piano sta a sedici dalle carte in programma, come loro fra di loro: un gruppo solo.
-                .contains("#sezione-programma { margin-top: 16px; isolation: isolate; }");
+                // Dal 02/11 sera il piano torna allo stacco delle sezioni, sotto l'ultima carta in programma come sopra la testata
+                // (Luca: «metti lo stacco di 69 tra l'ultima scheda in programma e la scheda sotto»).
+                .contains("#sezione-programma { margin-top: var(--stacco-sezione); isolation: isolate; }");
     }
 }
