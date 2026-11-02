@@ -1216,6 +1216,17 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V192: «Imposta il tuo piano»** (02/11, DECISIONI 2026-11-02 (31)). Aggiunge a `users` la colonna `plan_nudge_tapped_at
+TIMESTAMPTZ`, nullabile e senza default: istantanea. Null vuol dire «mai toccata»: dopo il rilascio la carta grande compare
+sulla home di tutti quelli che non hanno un piano aperto, anche di chi è iscritto da mesi, ed è voluto. Niente da fare su
+Railway. Quanti l'hanno toccata e quanti non hanno un piano aperto, in sola lettura:
+`SELECT count(*) FILTER (WHERE plan_nudge_tapped_at IS NOT NULL), count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM
+macro_cycles c WHERE c.user_id = u.id AND c.status IN ('ACTIVE', 'PAUSED'))) FROM users u;` (il secondo conta come aperti
+anche i piani senza gara già scaduti che nessuna scrittura ha ancora chiuso: è una stima per difetto).
+
+**Annullare**: un'immagine di prima non legge la colonna e non mostra la carta; i tocchi scritti restano, e tornano a valere con
+l'immagine nuova.
+
 **V191: il recupero a intervallo** (01/11, DECISIONI 2026-11-01 (3)). Aggiunge `training_plan_sets.rest_up_to_seconds` e
 `workout_set_logs.planned_rest_up_to_seconds`, nullabili e senza default, con i loro `CHECK` (il primo più lungo del
 recupero della serie). Le colonne sono istantanee; i due `CHECK` leggono le tabelle una volta, sotto il `lock_timeout` di

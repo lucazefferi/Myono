@@ -663,7 +663,14 @@ informativo senza vendor lock-in.
   via, il messaggio o il pasto mandati con la loro freccia mentre si detta, un'altra pagina, l'app che va dietro. Il dito
   tenuto sul microfono fuori da Home, Calendario e Chat porta alla chat senza ascoltare; un microfono che ascolta apre la
   barra delle azioni.
-  > **[v4.361] (2026-11-02)** Mandare il pasto o il messaggio mentre si dettava lasciava il microfono acceso, e così l'app
+  > **[v4.362] (2026-11-02)** **«Imposta il tuo piano» in cima alla home**: a chi non ha un piano di allenamento aperto (in
+> «Piani di allenamento»: in corso o in pausa; le schede da sole e le sedute scritte a mano non contano) la home mostra, sotto il
+> saluto e sopra a tutto il resto, una carta grande con il filo nell'accento: «Imposta il tuo piano», «Non hai ancora impostato il
+> piano di allenamento. Impostalo, così Hybrx può aiutarti ad allenarti e a gestire allenamento e carichi.» e «Imposta il piano».
+> Toccata (il bottone o la carta intera) porta a «Piani di allenamento» con «Come vuoi costruirlo?» aperto, e sparisce anche se
+> il piano non viene creato; se il piano continua a non esserci torna sette giorni esatti dopo il tocco (`docs/DECISIONI.md`,
+> 2026-11-02 (31)).
+> **[v4.361] (2026-11-02)** Mandare il pasto o il messaggio mentre si dettava lasciava il microfono acceso, e così l'app
 > che andava dietro e il dito tenuto fuori dalle tre pagine (la chat ricaricata ascoltava da sola, staccata dal dito, con
 > la barra chiusa): la musica di Spotify restava ferma e non ripartiva dalle cuffie (`docs/DECISIONI.md`, 2026-11-02 (30)).
 > **[v4.360] (2026-11-02)** **Il coach non spiega più la regola dietro una proposta** (Luca: *«all'utente non interessano

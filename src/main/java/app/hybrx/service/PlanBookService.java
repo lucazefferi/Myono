@@ -583,8 +583,11 @@ public class PlanBookService {
     /**
      * Aperto vuol dire in corso, o in pausa (un piano di schede, V152): in pausa e' ancora il piano dell'atleta. Un blocco resta aperto anche dopo la sua gara, come ha sempre fatto
      * (lo chiude il blocco dopo); un piano senza gara finisce il giorno dopo la sua fine.
+     *
+     * <p>La stessa regola, in SQL, decide l'avviso «Imposta il tuo piano» della home ({@code PlanNudgeRepository.of}):
+     * non privata perché {@code ThePlanNudgeIT} confronti le due su ogni forma di piano.
      */
-    private static boolean isOpen(MacroCycle plan, LocalDate today) {
+    static boolean isOpen(MacroCycle plan, LocalDate today) {
         if (plan.getStatus() == CycleStatus.PAUSED) {
             return true;
         }

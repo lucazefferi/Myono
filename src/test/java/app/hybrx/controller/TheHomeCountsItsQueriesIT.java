@@ -126,7 +126,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Una query per tutte le gare delle tre settimane, e nessuna senza gare.
         // Il 02/11, un lunedì, una in più, 58: la settimana proposta legge la zona stanca dell'ultimo check-up (M3, DECISIONI
         // 2026-11-01 (7)), solo la domenica e il lunedì, quando la home la propone. Misurato: senza quella lettura, 57.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(58);
+        // Lo stesso giorno una in più, 59: «Imposta il tuo piano» (DECISIONI 2026-11-02 (31)) chiede a ogni apertura se l'atleta
+        // ha un piano aperto e quando ha toccato la carta - una query sola, la riga dell'account con un EXISTS sui piani
+        // (PlanNudgeRepository.of). Misurato un lunedì: 58 senza, 59 con.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(59);
     }
 
     /**

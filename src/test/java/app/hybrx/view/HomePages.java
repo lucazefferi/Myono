@@ -70,6 +70,8 @@ final class HomePages {
     final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
     final app.hybrx.service.PainFollowUp painFollowUp = mock(app.hybrx.service.PainFollowUp.class);
     final TrainingPlanService plans = mock(TrainingPlanService.class);
+    /** «Imposta il tuo piano»: spenta, come per chi ha un piano, finché una prova non la accende. */
+    final app.hybrx.service.PlanNudge planNudge = mock(app.hybrx.service.PlanNudge.class);
     final DashboardController controller;
 
     HomePages() {
@@ -106,7 +108,8 @@ final class HomePages {
                 comments, weights, users, plans, workouts,
                 currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
-                mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class));
+                mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class),
+                planNudge);
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 
