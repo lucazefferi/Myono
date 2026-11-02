@@ -77,14 +77,15 @@ public class WorkoutSessionService {
 
 
     /**
-     * How many past runs of a schedule the load progression looks at.
+     * Quante sedute passate legge il consiglio di salire di carico: le più recenti che hanno almeno un esercizio della
+     * scheda, da ogni scheda (02/11).
      *
-     * <p>Bounded because this read happens every time a workout is finished, with each session's
-     * exercises and sets attached: unbounded, it grew with the athlete's history for ever. Twenty is
-     * about five months of a weekly schedule — far more than the handful of sessions the cadence is
-     * read from, and the far end of a longer history says nothing about what to lift today.
+     * <p>Con un tetto perché la lettura avviene a ogni «Termina», con gli esercizi e le serie di ogni seduta: senza, cresceva
+     * con la storia dell'atleta per sempre. Trenta perché il ritmo degli aumenti ({@link LoadProgression}) chiede almeno
+     * due aumenti alle spalle, e un esercizio che sale ogni tre o quattro volte, in due schede a settimana, ne mostra
+     * cinque o sei; la parte lontana di una storia più lunga non dice niente su cosa sollevare oggi.
      */
-    private static final int PROGRESSION_WINDOW = 20;
+    private static final int PROGRESSION_WINDOW = 30;
 
     /**
      * Quante sedute disegna un andamento: una dozzina e' cio' che si legge su una miniatura larga
@@ -144,6 +145,11 @@ public class WorkoutSessionService {
      * non ha altro che quel repository e le sedici prove che costruiscono questo servizio a mano la avrebbero vuota.
      */
     private final ExerciseHistory exerciseHistory;
+    /**
+     * L'andamento dei carichi che legge il coach, letto anche dal consiglio di salire (02/11): costruito qui come lo storico,
+     * per la stessa ragione.
+     */
+    private final ExerciseTrends exerciseTrends;
     /** Il dolore in palestra (lotto 2, 06/10): l'aumento che non si applica, e quanto pesa «Usa» al tocco. */
     private final GymPain gymPain;
     /** Gli esercizi dello stesso movimento: le alternative di «Sostituisci per oggi» (08/10), calcolate in Java. */
@@ -181,6 +187,7 @@ public class WorkoutSessionService {
         this.events = events;
         this.links = links;
         this.exerciseHistory = new ExerciseHistory(sessions);
+        this.exerciseTrends = new ExerciseTrends(sessions);
     }
 
     /**
@@ -1288,32 +1295,47 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Works out, from every finished run of this schedule, whether each exercise is due to go
-     * heavier next time, and stamps the verdict on the schedule so the next "Esegui" is instant.
+     * Decide, dalle sedute passate di ogni esercizio della scheda, se alla prossima esecuzione debba salire di carico e di
+     * quanto, e lo scrive sulla scheda, così il prossimo «Esegui» è immediato.
      *
      * <p>Runs on finishing rather than on starting — the athlete's own refinement: "analizza sempre
      * la scheda completata alla fine e non quando la rieseguo, in modo che abbia già le modifiche da
      * consigliare pronte e l'utente non debba aspettare". So the cost lands after a workout, not
      * before one.
+     *
+     * <p><b>La storia è dell'esercizio, da ogni scheda</b> (02/11, Luca: <i>«deve guardare gli incrementi passati e
+     * consigliare lo stesso range più o meno»</i>): la panca fatta in due schede ha un passo solo e un ritmo solo. Prima
+     * leggeva le sedute di questa scheda e basta. Con la storia, l'attrezzo dal catalogo ({@link LoadProgression#kitOf}) e
+     * l'andamento che legge il coach ({@link ExerciseTrends}), la regola sta tutta in {@link LoadProgression}.
      */
     private void refreshProgression(UUID userId, WorkoutSession finished) {
         if (finished.getPlanId() == null) {
             return;
         }
         plans.findByIdAndUserId(finished.getPlanId(), userId).ifPresent(plan -> {
-            // The last few runs, not every run there has ever been. Newest first from the database
-            // and reversed here, because the analysis reads a history oldest to newest.
-            List<WorkoutSession> runs = new ArrayList<>(sessions
-                    .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-                            userId, plan.getId(), PageRequest.of(0, PROGRESSION_WINDOW)));
-            java.util.Collections.reverse(runs);
             // Quale esercizio e' ogni riga adesso: dopo «Sostituisci» la riga e' la stessa, l'esercizio no.
             Map<UUID, app.hybrx.dto.ExerciseKey> esercizi = new java.util.HashMap<>();
-            plan.getExercises().forEach(line -> esercizi.put(line.getId(),
-                    app.hybrx.dto.ExerciseKey.ofLine(line.getCatalogId(), line.getName())));
-            List<Map<UUID, LoadProgression.Run>> storia = runs.stream()
-                    .map(run -> comeEAndata(run, esercizi))
+            Map<app.hybrx.dto.ExerciseKey, LoadProgression.Kit> attrezzi = new java.util.HashMap<>();
+            plan.getExercises().forEach(line -> {
+                app.hybrx.dto.ExerciseKey key = app.hybrx.dto.ExerciseKey.ofLine(line.getCatalogId(), line.getName());
+                esercizi.put(line.getId(), key);
+                attrezzi.putIfAbsent(key, LoadProgression.kitOf(links.valid(line.getCatalogId())
+                        .map(app.hybrx.dto.CatalogExercise::equipment).orElse(null), line.getName()));
+            });
+            // Le ultime sedute con questi esercizi, non tutte quelle mai fatte. Dal database dalla piu' recente, e
+            // rovesciate qui, perche' la regola legge una storia dalla piu' vecchia.
+            List<WorkoutSession> runs = new ArrayList<>(
+                    exerciseHistory.finishedWith(userId, attrezzi.keySet(), PROGRESSION_WINDOW));
+            java.util.Collections.reverse(runs);
+            List<Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run>> storia = runs.stream()
+                    .map(run -> comeEAndata(run, attrezzi.keySet()))
                     .toList();
+            Map<app.hybrx.dto.ExerciseKey, ExerciseTrends.Trend> andamenti =
+                    exerciseTrends.of(userId, attrezzi.keySet(), clock.zoneOf(userId));
+            Map<app.hybrx.dto.ExerciseKey, LoadProgression.Exercise> perEsercizio = new java.util.HashMap<>();
+            attrezzi.forEach((key, kit) -> perEsercizio.put(key, new LoadProgression.Exercise(
+                    storia.stream().map(seduta -> seduta.get(key)).filter(java.util.Objects::nonNull).toList(),
+                    kit, andamenti.containsKey(key) && andamenti.get(key).isFalling())));
             // Il veto del check-up: il consiglio si trattiene quando l'atleta ha dichiarato di
             // essere stanco o indolenzito. Il piu' recente entro due giorni, che e' la lettura
             // vicina a questo allenamento - piu' vecchia di cosi' parla di un'altra settimana.
@@ -1324,7 +1346,13 @@ public class WorkoutSessionService {
                     // la stessa cosa che saperlo stanco, e trattenere per assenza vorrebbe dire
                     // non consigliare mai a chi il check-up non lo compila.
                     .orElse(false);
-            Map<UUID, BigDecimal> due = new java.util.HashMap<>(progression.suggestions(storia, trattenuto));
+            Map<app.hybrx.dto.ExerciseKey, BigDecimal> perChiave = progression.suggestions(perEsercizio, trattenuto);
+            Map<UUID, BigDecimal> due = new java.util.HashMap<>();
+            esercizi.forEach((line, key) -> {
+                if (perChiave.containsKey(key)) {
+                    due.put(line, perChiave.get(key));
+                }
+            });
             // Un esercizio alleggerito per un dolore in questa seduta non sale la volta dopo: il consiglio
             // verrebbe dall'ultima seduta prima del dolore (lotto 2, 06/10).
             finished.getExercises().stream().filter(e -> Boolean.TRUE.equals(e.getPainEased()))
@@ -1338,28 +1366,30 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Com'è andato ogni esercizio in una seduta, per voce di scheda: il carico portato, e se le
-     * ripetizioni previste sono state chiuse tutte.
+     * Com'è andato ogni esercizio in una seduta, per esercizio: il carico portato, e se le ripetizioni previste sono
+     * state chiuse tutte.
      *
-     * <p>Gli esercizi aggiunti in palestra restano fuori — non c'è una voce di scheda da far
-     * progredire, e niente con cui confrontarli da una volta all'altra. E resta fuori una seduta di un
-     * <b>altro esercizio</b> sulla stessa voce: dopo «Sostituisci» la voce della panca inclinata è quella
-     * che era della piana, e i salti della piana le insegnavano di quanto salire (Luca, 05/10: le sedute
-     * restano dell'esercizio con cui sono state fatte). Quale esercizio è lo dice {@link app.hybrx.dto.ExerciseKey}.
+     * <p>Contano solo le righe che contano per una scheda ({@link WorkoutExerciseLog#countsForThePlan}): non quelle
+     * aggiunte in palestra, che non hanno una voce e quindi nemmeno ripetizioni previste da centrare; non un'alternativa
+     * per oggi, che è più leggera per scelta; non un esercizio alleggerito per un dolore. E non uno lasciato fuori, che
+     * quel giorno non è stato fatto. Quale esercizio è lo dice {@link app.hybrx.dto.ExerciseKey}: dopo «Sostituisci» la
+     * voce della panca inclinata è quella che era della piana, e i salti della piana le insegnavano di quanto salire
+     * (Luca, 05/10: le sedute restano dell'esercizio con cui sono state fatte).
      *
      * <p>Il carico è la serie più pesante <b>spuntata</b>, o la più pesante prevista quando non è
      * stato spuntato niente: serve solo a misurare i salti passati, e una seduta non eseguita non
      * porta comunque nessun consiglio, perché le ripetizioni non sono state chiuse.
      */
-    private static Map<UUID, LoadProgression.Run> comeEAndata(WorkoutSession session,
-            Map<UUID, app.hybrx.dto.ExerciseKey> esercizi) {
-        Map<UUID, LoadProgression.Run> runs = new java.util.HashMap<>();
+    private static Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run> comeEAndata(WorkoutSession session,
+            java.util.Set<app.hybrx.dto.ExerciseKey> esercizi) {
+        Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run> runs = new java.util.HashMap<>();
         for (WorkoutExerciseLog exercise : session.getExercises()) {
-            if (!exercise.countsForThePlan()) {
+            if (!exercise.countsForThePlan() || exercise.isLeftOut()) {
                 continue;
             }
-            if (!app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName())
-                    .equals(esercizi.get(exercise.getPlanExerciseId()))) {
+            app.hybrx.dto.ExerciseKey key =
+                    app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName());
+            if (!esercizi.contains(key)) {
                 continue;
             }
             BigDecimal done = heaviest(exercise, true);
@@ -1369,7 +1399,7 @@ public class WorkoutSessionService {
             }
             LoadProgression.Run run =
                     new LoadProgression.Run(load, tutteLeRipetizioniChiuse(exercise));
-            runs.merge(exercise.getPlanExerciseId(), run, (a, b) ->
+            runs.merge(key, run, (a, b) ->
                     new LoadProgression.Run(a.load().max(b.load()),
                             a.allPlannedRepsDone() && b.allPlannedRepsDone()));
         }

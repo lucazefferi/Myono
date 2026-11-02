@@ -35,23 +35,31 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             Pageable pageable);
 
     /**
-     * The most recent finished runs of one schedule, newest first — the load history the progression
-     * analysis reads when a workout is finished.
+     * Le sedute finite dell'atleta in cui c'è almeno uno di questi esercizi, dalla più recente, da ogni scheda: la storia
+     * che legge il consiglio di salire di carico alla fine di un allenamento ({@code LoadProgression}).
      *
-     * <p>Finished only: an abandoned session carries no verdict on whether the athlete is ready to go
-     * heavier.
+     * <p>Da ogni scheda e non da quella appena fatta (02/11): Luca, <i>«deve guardare gli incrementi passati»</i>, e gli
+     * incrementi della panca sono quelli della panca, in qualunque scheda sia stata fatta. Lo stesso esercizio dei record
+     * ({@link #loadHistoryOfExercises}); quali righe contano lo decide Java ({@code WorkoutExerciseLog.countsForThePlan}),
+     * sulle sedute intere, che si caricano con i loro esercizi e le loro serie a lotti.
      *
-     * <p><b>Paged, and it was not.</b> This first read every finished run of the schedule, ever, with
-     * exercises and sets eagerly attached to each — a read that grew for as long as the athlete kept
-     * using the schedule, on the synchronous path of finishing a workout. Somebody two years into a
-     * weekly routine would have paid for a hundred sessions to be told whether to add 2.5 kg. The
-     * caller asks for a bounded window instead; see {@code PROGRESSION_WINDOW}.
-     *
-     * <p>Newest first because that is the end that matters — the recent cadence, not the first month.
-     * The caller reverses what comes back, since the analysis reads oldest to newest.
+     * <p><b>A pagine</b>: è sul percorso di «Termina», e una lettura senza tetto cresceva con gli anni di allenamento
+     * (lo era quella di prima, per scheda: un atleta da due anni con la stessa scheda pagava cento sedute per sapere se
+     * aggiungere due chili e mezzo). Chi chiama passa una finestra piccola.
      */
-    List<WorkoutSession> findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-            UUID userId, UUID planId, Pageable pageable);
+    @Query("""
+            SELECT s FROM WorkoutSession s
+            WHERE s.userId = :userId
+              AND s.finishedAt IS NOT NULL
+              AND EXISTS (SELECT 1 FROM WorkoutExerciseLog e
+                          WHERE e.session = s
+                            AND (e.catalogId IN :catalogIds
+                                 OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names)))
+            ORDER BY s.startedAt DESC, s.id
+            """)
+    List<WorkoutSession> finishedWithExercises(@Param("userId") UUID userId,
+            @Param("catalogIds") java.util.Collection<String> catalogIds,
+            @Param("names") java.util.Collection<String> names, Pageable window);
 
     /**
      * Quando ogni scheda dell'atleta e' stata fatta l'ultima volta («Scegli la scheda», 23/10): l'inizio della seduta finita

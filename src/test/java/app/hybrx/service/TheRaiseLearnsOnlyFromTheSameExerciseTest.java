@@ -70,15 +70,17 @@ class TheRaiseLearnsOnlyFromTheSameExerciseTest {
         line.linkToCatalog(INCLINE, CatalogLinkedBy.CHOICE);
         when(plans.findByIdAndUserId(plan.getId(), athlete)).thenReturn(Optional.of(plan));
 
+        // Due sedute d'inclinata chiuse a 60 (dal 02/11 la prima volta che un esercizio sale ne servono due di fila), e
+        // prima sei di piana sulla stessa riga, salite di cinque ogni due.
         List<WorkoutSession> newestFirst = new ArrayList<>();
         WorkoutSession today = run(plan, line, "Panca inclinata con bilanciere", INCLINE, "60");
         newestFirst.add(today);
-        for (String kg : List.of("90", "85", "80")) {
+        newestFirst.add(run(plan, line, "Panca inclinata con bilanciere", INCLINE, "60"));
+        for (String kg : List.of("90", "90", "85", "85", "80", "80")) {
             newestFirst.add(run(plan, line, "Panca piana con bilanciere", FLAT, kg));
         }
         when(sessions.findByIdAndUserId(today.getId(), athlete)).thenReturn(Optional.of(today));
-        when(sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-                eq(athlete), eq(plan.getId()), any())).thenReturn(newestFirst);
+        when(sessions.finishedWithExercises(eq(athlete), any(), any(), any())).thenReturn(newestFirst);
 
         service.finish(athlete, today.getId());
 

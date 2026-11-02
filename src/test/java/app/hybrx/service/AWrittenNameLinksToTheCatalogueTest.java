@@ -414,8 +414,6 @@ class AWrittenNameLinksToTheCatalogueTest {
         when(coach.sessionContext(any(WorkoutSession.class))).thenReturn("context");
         when(coach.sessionSummary(any(UUID.class), any(String.class)))
                 .thenReturn(app.hybrx.dto.GymCoachReply.unavailable("gym.coach.unavailable"));
-        when(sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(any(), any(), any()))
-                .thenReturn(List.of());
         return new WorkoutSessionService(sessions, plans, new IdGenerator(), coach, mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), transactions, new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class), mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), LINKS, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));

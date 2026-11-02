@@ -15,8 +15,8 @@ import app.hybrx.repository.WorkoutSessionRepository;
 
 /**
  * Lo storico di un esercizio, ritrovato per esercizio e non per voce di scheda: il trend dei carichi della seduta, della
- * scheda e del foglio, e i chili che la scheda propone, tutti dalla stessa regola ({@link ExerciseKey}, la chiave dei
- * record).
+ * scheda e del foglio, i chili che la scheda propone e la storia del consiglio di salire di carico, tutti dalla stessa
+ * regola ({@link ExerciseKey}, la chiave dei record).
  *
  * <p>Esiste perché la regola era scritta in quattro posti, e ognuno leggeva per voce: dopo «Sostituisci» la panca
  * inclinata mostrava il trend della piana (Luca, 05/10). Le query filtrano nel database (l'id del catalogo, o il nome
@@ -63,6 +63,20 @@ public class ExerciseHistory {
         }
         return sessions.loadHistoryOfExercises(userId, catalogIds(List.of(key)), names(List.of(key)),
                 PageRequest.of(0, rows));
+    }
+
+    /**
+     * Le sedute finite che hanno almeno uno di questi esercizi, dalla più recente, da ogni scheda, al più {@code sessions}:
+     * la storia del consiglio di salire di carico (02/11). Intere, perché le ripetizioni previste e quelle fatte servono
+     * serie per serie; quali righe contano lo decide chi legge. Niente, e nessuna query, quando nessuno ha uno storico.
+     */
+    public List<app.hybrx.model.WorkoutSession> finishedWith(UUID userId, Collection<ExerciseKey> keys, int sessions) {
+        List<ExerciseKey> asked = keys.stream().filter(ExerciseHistory::hasHistory).distinct().toList();
+        if (asked.isEmpty()) {
+            return List.of();
+        }
+        return this.sessions.finishedWithExercises(userId, catalogIds(asked), names(asked),
+                PageRequest.of(0, sessions));
     }
 
     /**

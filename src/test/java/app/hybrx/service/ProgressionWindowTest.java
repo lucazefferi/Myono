@@ -36,6 +36,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>So the property worth pinning is not what the analysis concludes — {@link LoadProgressionTest}
  * covers that — but that the query it feeds on can never grow without bound.
+ *
+ * <p>Dal 02/11 la storia è dell'esercizio, da ogni scheda ({@code finishedWithExercises}), e non più delle sole sedute di
+ * questa scheda: il tetto è lo stesso.
  */
 class ProgressionWindowTest {
 
@@ -73,14 +76,14 @@ class ProgressionWindowTest {
                 mock(HeavyLegs.class),
                 mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
 
+        TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
+        app.hybrx.model.TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana", null);
         WorkoutSession session = new WorkoutSession(sessionId, athlete, planId, "Push Day");
-        session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana")
+        session.addExercise(UUID.randomUUID(), bench.getId(), "Panca piana")
                 .addSet(UUID.randomUUID(), "8", new java.math.BigDecimal("50"), (short) 90);
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
-        when(plans.findByIdAndUserId(planId, athlete))
-                .thenReturn(Optional.of(new TrainingPlan(planId, athlete, "Push Day")));
-        when(sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-                any(), any(), any())).thenReturn(List.of());
+        when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
+        when(sessions.finishedWithExercises(any(), any(), any(), any())).thenReturn(List.of());
     }
 
     @Test
@@ -89,8 +92,7 @@ class ProgressionWindowTest {
         service.finish(athlete, sessionId);
 
         ArgumentCaptor<Pageable> page = ArgumentCaptor.forClass(Pageable.class);
-        verify(sessions).findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-                eq(athlete), eq(planId), page.capture());
+        verify(sessions).finishedWithExercises(eq(athlete), any(), any(), page.capture());
 
         assertThat(page.getValue().isPaged())
                 .as("an unpaged read grows with the athlete's history for ever")
