@@ -450,6 +450,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (18) — Nell'app le vibrazioni passano dal telefono, e durante la scheda in esecuzione lo schermo resta acceso
 - 2026-11-02 (19) — «Stile di vita e orari» senza le fasce del giorno
 - 2026-11-02 (20) — Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»: resta il commento alla fine
+- 2026-11-02 (21) — Il gesto sul «+» provato sul telefono: il microfono dopo un secondo, la barra che non si chiude sotto al dito, le tessere ad arco
+- 2026-11-02 (22) — Il recupero resta tornando alla seduta, ed è più grande; meno vuoto sopra «Trend carichi»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40504,3 +40506,51 @@ parola. «Senza script la carta del blocco torna aperta» passa da `saveBlock` (
 `TheCoachRefusalSitsInItsCardTest`, il contesto del blocco (`ABlockHasItsTrendAndItsCoachTest`,
 `ABlockWorkoutReachesTheHistoryIT`), il commento sull'esercizio che non riceve il cibo; `UnescapedOutputTest` non ha più
 `aiFeedback` fra le uscite non sfuggite. Compilazione pulita.
+
+## 2026-11-02 (21) — Il gesto sul «+» provato sul telefono: il microfono dopo un secondo, la barra che non si chiude sotto al dito, le tessere ad arco
+
+Luca, 02/11, dopo averlo provato: *«Il microfono così va male, metti in ritardo di un secondo di tocco prima di avviare il microfono
+sennò anche solo passandoci sopra il dito si attiva, inoltre se inizia a registrare ma sposto il dito, annulla la registrazione ma
+al tempo stesso rende impossibile attivare le altre due icone. Distanzia maggiormente le icone secondarie, quella del microfono
+mettila un po' più alta (come fossero messe ad arco) e inclina le due laterali, il tocco le ingrandisce di 1.5 volte»*.
+
+**Perché le altre due non si sceglievano più**: la dettatura annullata spostando il dito smetteva di ascoltare, e il modulo della
+barra delle azioni chiude la barra quando l'ascolto finisce - con il dito ancora giù, sotto non restava nessuna tessera.
+
+**Ora** (a correzione della (17)):
+
+- **Il microfono ascolta dopo un secondo di dito fermo sopra** (`MICROFONO_MS`): passandoci sopra, per andare dall'altra parte,
+  non parte niente. Partito, un tic lo dice. Alzato prima del secondo, non succede niente e la barra si chiude.
+- **Finché il dito è giù la barra non si chiude da sola** (`chiudi` guarda il gesto): annullata la dettatura, il pasto e
+  l'allenamento si scelgono come prima.
+- **Le tre tessere ad arco**: trentadue punti fra l'una e l'altra (erano sedici), il microfono dodici punti più su, le due ai lati
+  inclinate di dodici gradi verso l'esterno; la tessera scelta si ingrandisce di 1,5 (era 1,2). Con `translate`, `rotate` e
+  `scale`, che si compongono senza toccarsi.
+
+**Non verificato**: il microfono che parte da un attesa e non da un tocco. Su iPhone il riconoscimento della voce può chiedere che
+parta dentro a un gesto dell'utente, e un secondo dopo il gesto è un'attesa; se non parte, la riga sotto lo dice, e va guardato
+sul telefono.
+
+Provato: `TheHoldOnThePlusTest` (l'attesa, la barra che resta, l'arco, l'1,5), rossa sul codice di prima; nel browser col dito di
+Chromium, con il microfono finto: passato sopra per 0,4 secondi non parte, tenuto 1,3 secondi parte, spostato sul pasto lascia
+perdere, il pasto si sceglie e rilasciato apre le caselle di oggi.
+
+## 2026-11-02 (22) — Il recupero resta tornando alla seduta, ed è più grande; meno vuoto sopra «Trend carichi»
+
+Luca, 02/11, durante una scheda: *«Tornando alla home e poi di nuovo all'esecuzione il timer del riposo è sparito, assolutamente
+non deve succedere, ingrandisci font del timer riposo»*; e cerchiando lo spazio fra «Aggiungi serie» e la riga di «Trend
+carichi»: *«Elimina questo spazio vuoto, è inutile»*.
+
+**Perché spariva**: il conto stava solo nella memoria della pagina, e andando alla home la pagina della seduta si butta.
+
+**Ora**:
+
+- **La pillola si ricorda sul telefono** (`localStorage`): la seduta a cui appartiene, l'istante in cui finisce, il totale e le
+  due scritte; alla partenza e a ogni «+30». Tornando sulla stessa seduta, che corre ancora, riparte dal suo istante: il tempo
+  passato fuori conta. Se nel frattempo è finito, non riparte (ha già vibrato dove poteva). Si dimentica quando la pillola se ne
+  va: «Salta», la fine, «Termina».
+- **Il tempo del recupero è a 30 punti** (era 22): si legge con il telefono sul pavimento.
+- **Sopra «Trend carichi» niente margine**: fra «Aggiungi serie» e la riga c'erano 32 punti di vuoto, ne restano 16.
+
+Provato: `TheRestSurvivesLeavingThePageTest`, nuova, rossa sul codice di prima; nel browser: spuntata una serie (1:28), la home per
+tre secondi, di nuovo la seduta (1:23, che scorre); lo spazio misurato, 16.

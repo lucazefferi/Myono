@@ -529,7 +529,9 @@ fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingT
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
 transform. Senza superficie: solo le tre tessere, con il filo della barra in basso (il suo gradiente, steso sulle tre). **E si
 apre anche tenendo premuto il «+»** (02/11): la pagina non scorre (`touch-action: none` sul «+»), il dito sceglie una tessera
-(`elementFromPoint`, ingrandita a 1,2 con un tic) e rilasciando la tocca; il microfono si tiene premuto per parlare. Il click che la
+(`elementFromPoint`, ingrandita a 1,5 con un tic, le tre ad arco) e rilasciando la tocca; il microfono si tiene premuto per parlare,
+e ascolta solo dopo un secondo di dito fermo (`MICROFONO_MS`: passandoci sopra partiva); finché il dito è giù la barra non si chiude da
+sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
 `<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). Si apre con una casella
 come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
 documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).

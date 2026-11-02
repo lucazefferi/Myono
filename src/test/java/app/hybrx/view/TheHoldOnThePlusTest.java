@@ -17,7 +17,10 @@ import app.hybrx.view.Cascade.Winner;
  * <b>Il gesto sul «+»</b> (02/11, Luca: <i>«premendo il più appaiono e lasciandolo scompaiono, mentre sono attive disattivo
  * scroll e utente può spostare il dito su una icona, questa si espande per segnalare che è selezionata e utente rilasciando
  * attiva l'icona come se la cliccasse»</i>; e alle domande: il tocco veloce come prima, <i>«Microfono tieni premuto per
- * parlare»</i>, la vibrazione, l'icona a 1,2).
+ * parlare»</i>, la vibrazione, l'icona a 1,2). Poi, provato sul telefono: <i>«metti in ritardo di un secondo di tocco prima di
+ * avviare il microfono sennò anche solo passandoci sopra il dito si attiva inoltre se inizia a registrare ma sposto il dito,
+ * annulla la registrazione ma al tempo stesso rende impossibile attivare le altre due icone»</i>, e le tessere più distanti,
+ * ad arco, a 1,5.
  *
  * <p>Il gesto vero l'ha fatto il dito di Chromium (CDP, nel browser, a 402 e 360 punti): qui le regole che lo tengono in
  * piedi e i legami fra lo script, il foglio e il microfono.
@@ -50,25 +53,50 @@ class TheHoldOnThePlusTest {
     }
 
     @Test
-    @DisplayName("il microfono si tiene premuto: ascolta all'arrivo del dito, manda al rilascio, lascia perdere spostandosi")
+    @DisplayName("il microfono si tiene premuto: ascolta dopo un secondo di dito fermo, manda al rilascio, lascia perdere spostandosi")
     void theMicIsHoldToTalk() throws IOException {
         String g = gesture();
-        assertThat(ScriptSource.function(g, "scegli")).contains("window.hybrxMicrofono.parla();")
-                .contains("window.hybrxMicrofono.lascia();");
-        assertThat(ScriptSource.function(g, "fine")).contains("window.hybrxMicrofono.manda();");
+        String choose = ScriptSource.function(g, "scegli");
+        // Passandoci sopra partiva: ora un secondo di dito fermo, poi ascolta.
+        int wait = choose.indexOf("window.setTimeout(");
+        assertThat(wait).as("l'attesa prima di ascoltare").isPositive();
+        assertThat(choose.indexOf("window.hybrxMicrofono.parla();")).isGreaterThan(wait);
+        assertThat(choose.substring(wait)).contains("}, MICROFONO_MS);");
+        assertThat(ScriptSource.code(ScriptSource.APP)).contains("const MICROFONO_MS = 1000;");
+        assertThat(choose).contains("window.clearTimeout(gesto.attesa);").contains("window.hybrxMicrofono.lascia();");
+        String end = ScriptSource.function(g, "fine");
+        assertThat(end).contains("window.clearTimeout(g.attesa);").contains("if (g.parla) {")
+                .contains("window.hybrxMicrofono.manda();");
         String code = ScriptSource.code(ScriptSource.APP);
         assertThat(code).contains("window.hybrxMicrofono = {").contains("parla: function ()")
                 .contains("manda: function ()").contains("lascia: function ()");
     }
 
+    /**
+     * Annullata la dettatura spostando il dito, le altre due tessere non si sceglievano più: la fine dell'ascolto chiudeva la
+     * barra sotto al dito. Finché il gesto è in corso, la barra non si chiude da sola.
+     */
     @Test
-    @DisplayName("il «+» non lascia scorrere la pagina, e la tessera scelta è a 1,2")
+    @DisplayName("durante il gesto la barra non si chiude da sola, nemmeno quando la dettatura finisce")
+    void theBarStaysWhileTheFingerIsDown() throws IOException {
+        String code = ScriptSource.code(ScriptSource.APP);
+        int box = code.indexOf("const casella = document.getElementById('actions-toggle');");
+        assertThat(ScriptSource.function(code.substring(box), "chiudi")).contains("|| gesto)");
+    }
+
+    @Test
+    @DisplayName("il «+» non lascia scorrere la pagina, la tessera scelta è a 1,5, e le tre stanno ad arco, distanziate")
     void theStylesheetHoldsThePage() throws IOException {
         Cascade css = Cascade.app();
         Winner touch = css.winner(Cascade.chain("html", "body", "nav.bottom-bar", "label.mic-fab.actions-fab"),
                 "touch-action", Context.PHONE);
         assertThat(touch == null ? null : touch.value()).isEqualTo("none");
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(sheet).contains(".actions-bar > .mic-fab.is-chosen { scale: 1.2; }");
+        assertThat(sheet).contains(".actions-bar > .mic-fab.is-chosen { scale: 1.5; }")
+                .contains(".actions-bar > .mic-fab:nth-child(1) { rotate: -12deg; }")
+                .contains(".actions-bar > .mic-fab:nth-child(2) { translate: 0 -12px; }")
+                .contains(".actions-bar > .mic-fab:nth-child(3) { rotate: 12deg; }");
+        Winner gap = css.winner(Cascade.chain("html", "body", "nav.actions-bar"), "gap", Context.PHONE);
+        assertThat(gap == null ? null : gap.value()).isEqualTo("32px");
     }
 }

@@ -1193,8 +1193,11 @@ window.hybrxSchermoAcceso = (function () {
   // Il microfono premuto fuori dalla chat porta alla chat mentre comincia ad ascoltare, e il cambio di pagina puo'
   // arrivare prima che il browser dica «sto ascoltando»: quel cambio di pagina, uno solo, non chiude la barra.
   let versoLaChat = false;
+  // Il gesto sul «+» in corso (sotto): finche' il dito e' giu' la barra non si chiude da sola - la dettatura annullata
+  // spostando il dito la chiudeva sotto al dito, e le altre due tessere non si potevano piu' scegliere (Luca, 02/11).
+  let gesto = null;       // { id, inizio, eraAperta, scelta, mossa, attesa, parla }
   function chiudi(perLaPagina) {
-    if (!casella.checked || ascolta()) {
+    if (!casella.checked || ascolta() || gesto) {
       return;
     }
     if (perLaPagina === true && versoLaChat) {
@@ -1248,11 +1251,13 @@ window.hybrxSchermoAcceso = (function () {
    *
    * - Il dito sul «+» apre la seconda barra subito. Finche' resta giu' la pagina non scorre: il «+» ha touch-action: none
    *   (app.css), quindi il browser non prende il gesto per se', e il dito e' catturato dal «+» (setPointerCapture).
-   * - Dove sta il dito lo dice elementFromPoint: la tessera sotto si ingrandisce (`is-chosen`, 1,2 in app.css) con un tic
+   * - Dove sta il dito lo dice elementFromPoint: la tessera sotto si ingrandisce (`is-chosen`, 1,5 in app.css) con un tic
    *   (hybrxTic).
    * - Alzato su una tessera, la tessera si tocca (click). Il microfono no: si tiene premuto per parlare - comincia ad
-   *   ascoltare appena il dito ci arriva, alzato li' manda, spostato via lascia perdere (hybrxMicrofono). Dove la
-   *   dettatura non c'e' (Firefox), il microfono e' un collegamento alla chat come le altre tessere.
+   *   ascoltare dopo un secondo di dito fermo (MICROFONO_MS: passandoci sopra partiva), alzato li' manda, spostato via
+   *   lascia perdere (hybrxMicrofono), e le altre due si possono ancora scegliere: finche' il dito e' giu' la barra non si
+   *   chiude da sola (chiudi guarda il gesto). Dove la dettatura non c'e' (Firefox), il microfono e' un collegamento alla
+   *   chat come le altre tessere.
    * - Alzato altrove si chiude. Alzato sul «+» senza aver scelto niente e presto (TOCCO_MS) e' il tocco veloce di
    *   sempre: la barra resta aperta, e un tocco sul «+» con la barra aperta la chiude.
    * - Il click che il browser manda alla <label> dopo il rilascio la riaprirebbe o chiuderebbe una seconda volta: lo si
@@ -1263,7 +1268,9 @@ window.hybrxSchermoAcceso = (function () {
   const barra = document.getElementById('actions-bar');
   const TOCCO_MS = 350;
   const MANGIA_MS = 600;
-  let gesto = null;       // { id, inizio, eraAperta, scelta, mossa }
+  // Un secondo di dito fermo sul microfono prima di ascoltare (Luca, 02/11: «metti in ritardo di un secondo di tocco prima di
+  // avviare il microfono sennò anche solo passandoci sopra il dito si attiva»): sta fra le altre due, e il dito ci passa.
+  const MICROFONO_MS = 1000;
   let mangiaClick = 0;    // fino a quando il click sulla <label> va mangiato
   if (piu && barra) {
     const tessere = () => barra.querySelectorAll(':scope > .mic-fab');
@@ -1277,7 +1284,11 @@ window.hybrxSchermoAcceso = (function () {
       if (gesto.scelta) {
         gesto.scelta.classList.remove('is-chosen');
         if (mic && gesto.scelta === mic) {
-          window.hybrxMicrofono.lascia();
+          window.clearTimeout(gesto.attesa);
+          if (gesto.parla) {
+            gesto.parla = false;
+            window.hybrxMicrofono.lascia();
+          }
         }
       }
       gesto.scelta = tessera;
@@ -1290,8 +1301,18 @@ window.hybrxSchermoAcceso = (function () {
         window.hybrxTic();
       }
       if (mic && tessera === mic) {
-        versoLaChat = true;
-        window.hybrxMicrofono.parla();
+        const questo = gesto;
+        questo.attesa = window.setTimeout(() => {
+          if (gesto !== questo || questo.scelta !== mic) {
+            return;
+          }
+          questo.parla = true;
+          versoLaChat = true;
+          window.hybrxMicrofono.parla();
+          if (typeof window.hybrxTic === 'function') {
+            window.hybrxTic();
+          }
+        }, MICROFONO_MS);
       }
     }
 
@@ -1330,13 +1351,19 @@ window.hybrxSchermoAcceso = (function () {
       if (g.scelta && g.scelta !== tessera) {
         scegli(null);
       }
+      window.clearTimeout(g.attesa);
       gesto = null;
       mangiaClick = Date.now() + MANGIA_MS;
       tessere().forEach((t) => t.classList.remove('is-chosen'));
       const mic = dettatura();
       if (tessera && mic && tessera === mic) {
-        window.hybrxMicrofono.manda();
-        return; // la barra si chiude da se' quando smette di ascoltare
+        if (g.parla) {
+          window.hybrxMicrofono.manda();
+          return; // la barra si chiude da se' quando smette di ascoltare
+        }
+        // Alzato prima del secondo: non ha detto niente, e la barra si chiude.
+        casella.checked = false;
+        return;
       }
       if (tessera) {
         casella.checked = false;
@@ -6836,6 +6863,26 @@ window.hybrxSchermoAcceso = (function () {
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  /*
+   * Il recupero sopravvive all'uscita dalla pagina (02/11, Luca: «Tornando alla home e poi di nuovo all'esecuzione il timer
+   * del riposo è sparito, assolutamente non deve succedere»). Il conto stava solo nella memoria della pagina, e la home
+   * la buttava. Ora la scadenza, il totale e le due scritte stanno sul telefono (localStorage), con la seduta a cui
+   * appartengono, e tornando sulla stessa seduta la pillola riparte da dove e' arrivato l'orologio: e' un istante, non un
+   * contatore, quindi il tempo passato fuori conta. Si toglie quando la pillola se ne va (Salta, la fine, «Termina»).
+   */
+  var CHIAVE = 'hybrxRecupero';
+  function ricorda() {
+    try {
+      window.localStorage.setItem(CHIAVE, JSON.stringify({ seduta: window.location.pathname, fine: finisceA, totale: totale,
+        nome: quale ? quale.textContent : '', serie: serie ? serie.textContent : '' }));
+    } catch (e) { /* senza memoria il recupero vale finche' si resta sulla pagina */ }
+  }
+  function dimentica() {
+    try {
+      window.localStorage.removeItem(CHIAVE);
+    } catch (e) { /* idem */ }
+  }
+
   function spegni() {
     if (battito) {
       window.clearInterval(battito);
@@ -6843,6 +6890,7 @@ window.hybrxSchermoAcceso = (function () {
     }
     pillola.hidden = true;
     pillola.classList.remove('is-done');
+    dimentica();
   }
 
   function disegna() {
@@ -6901,6 +6949,7 @@ window.hybrxSchermoAcceso = (function () {
       serie.textContent = (quantesima && forma) ? forma.replace('{0}', quantesima) : '';
     }
     pillola.hidden = false;
+    ricorda();
     disegna();
     // Un quarto di secondo: con un secondo tondo il numero salta di due a ogni tanto, perche' il
     // giro e l'istante non sono in fase.
@@ -6986,6 +7035,7 @@ window.hybrxSchermoAcceso = (function () {
       // giro e resterebbe pieno finche' il sovrappiu' non e' passato.
       finisceA += 30000;
       totale += 30;
+      ricorda();
       pillola.classList.remove('is-done');
       if (!battito) {
         battito = window.setInterval(disegna, 250);
@@ -6997,6 +7047,34 @@ window.hybrxSchermoAcceso = (function () {
       spegni();
     }
   });
+
+  // Tornando alla seduta: il recupero che correva riparte dal suo istante, se e' di questa seduta e non e' ancora finito
+  // (finito fuori, ha gia' vibrato dove poteva: ripartirebbe solo per vibrare di nuovo). Solo su una seduta che corre.
+  (function riprendi() {
+    var salvato = null;
+    try {
+      salvato = JSON.parse(window.localStorage.getItem(CHIAVE) || 'null');
+    } catch (e) { /* niente da riprendere */ }
+    if (!salvato || salvato.seduta !== window.location.pathname || !(salvato.fine > 0) || !(salvato.totale > 0)
+        || Date.now() >= salvato.fine
+        || !document.querySelector('.session-top .session-counter[data-session-running]')) {
+      if (salvato && salvato.seduta === window.location.pathname) {
+        dimentica();
+      }
+      return;
+    }
+    totale = salvato.totale;
+    finisceA = salvato.fine;
+    if (quale && salvato.nome) {
+      quale.textContent = salvato.nome;
+    }
+    if (serie) {
+      serie.textContent = salvato.serie || '';
+    }
+    pillola.hidden = false;
+    disegna();
+    battito = window.setInterval(disegna, 250);
+  })();
 })();
 
 /* ---------------------------------------------------------------------------

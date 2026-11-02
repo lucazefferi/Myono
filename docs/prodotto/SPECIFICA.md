@@ -659,7 +659,13 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.351] (2026-11-02)** **Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»**, e nemmeno sotto i
+  > **[v4.352] (2026-11-02)** **Il gesto sul «+» dopo la prova sul telefono**: il microfono ascolta dopo un secondo di dito
+> fermo sopra (passandoci sopra non parte), annullata la dettatura le altre due tessere si scelgono ancora, e le tre stanno ad
+> arco, più distanti, con il microfono più in alto e le due ai lati inclinate; la tessera scelta si ingrandisce di 1,5
+> (`docs/DECISIONI.md`, 2026-11-02 (21)).
+> **[v4.353] (2026-11-02)** **Il recupero non sparisce più andando alla home e tornando alla seduta**: riparte da dove è
+> arrivato. Il tempo è più grande, e sopra «Trend carichi» c'è meno vuoto (`docs/DECISIONI.md`, 2026-11-02 (22)).
+> **[v4.351] (2026-11-02)** **Sotto gli esercizi della scheda in esecuzione non c'è più «Chiedi al coach»**, e nemmeno sotto i
 > blocchi di una seduta a blocchi: il coach parla della seduta intera nel riepilogo dopo «Termina», e la riga «Chiedi al coach» in
 > fondo alla pagina resta e apre la chat su questo allenamento. I commenti chiesti prima non si vedono più, e restano nel database
 > (`docs/DECISIONI.md`, 2026-11-02 (20)).

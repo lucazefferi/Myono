@@ -6051,7 +6051,9 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 62px + 12px);
   z-index: 30;
   align-items: center;
-  gap: 16px;
+  /* Trentadue fra le tessere, non sedici (02/11, Luca: «Distanzia maggiormente le icone secondarie»): con il dito che le
+     sceglie passandoci sopra, e la tessera scelta a 1,5, a sedici si toccavano. */
+  gap: 32px;
   padding: 8px 16px;
 }
 /* Fissa, non assoluta come quella del cassetto: la <label> premuta da' il fuoco alla casella, e il browser porta in vista
@@ -6071,10 +6073,16 @@ label.actions-fab {
   -webkit-user-select: none;
   user-select: none;
 }
-/* La tessera sotto il dito si ingrandisce di 1,2 (Luca: «Icona ok 1.2»), con lo scatto di casa. `scale`, non `transform`:
-   la tessera non e' fissa, e il battito del tocco usa la stessa proprieta'. */
+/* La tessera sotto il dito si ingrandisce di 1,5 (Luca, 02/11: «Icona ok 1.2», poi «il tocco le ingrandisce di 1.5 volte»), con
+   lo scatto di casa. `scale`, non `transform`: la tessera non e' fissa, e il battito del tocco usa la stessa proprieta'.
+   AD ARCO (Luca: «quella del microfono mettila un po' più alta (come fossero messe ad arco) e inclina le due laterali»): il
+   microfono sale di dodici punti, le due ai lati si inclinano di dodici gradi verso l'esterno. Con `translate` e `rotate`, che
+   si compongono con `scale` senza toccarsi: la tessera scelta resta inclinata e si ingrandisce sul suo posto. */
 .actions-bar > .mic-fab { transition: scale var(--motion-tap) var(--ease-snap); }
-.actions-bar > .mic-fab.is-chosen { scale: 1.2; }
+.actions-bar > .mic-fab:nth-child(1) { rotate: -12deg; }
+.actions-bar > .mic-fab:nth-child(2) { translate: 0 -12px; }
+.actions-bar > .mic-fab:nth-child(3) { rotate: 12deg; }
+.actions-bar > .mic-fab.is-chosen { scale: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .actions-bar > .mic-fab { transition: none; }
 }
@@ -10323,7 +10331,8 @@ body.is-dragging-session * {
 /* tabular-nums: senza, "1:11" e "1:00" sono larghi diverso e il numero balla a ogni secondo. */
 .rest-timer-n {
   font-family: var(--sans);
-  font-size: 22px;
+  /* 30, non 22 (02/11, Luca: «ingrandisci font del timer riposo»): si legge da terra, con il telefono sul pavimento. */
+  font-size: 30px;
   font-weight: 400;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -12560,7 +12569,9 @@ h3.session-exercise-name {
   gap: 16px;
   width: 100%;
   min-height: 44px;
-  margin: 16px 0 0;
+  /* Niente margine sopra (02/11, Luca, segnando lo spazio fra «Aggiungi serie» e la riga: «Elimina questo spazio vuoto, è
+     inutile»): erano 32 punti di vuoto, ne restano i 16 sotto il modulo delle serie. */
+  margin: 0;
   padding: 16px 4px 0;
   border: 0;
   border-top: 1px solid var(--line-soft);
