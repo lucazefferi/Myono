@@ -467,6 +467,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (37) — Il microfono come in un'app di messaggi: tenuto manda all'alzata, toccato si ferma e aspetta la freccia, il secondo giro aggiunge
 - 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
 - 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
+- 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41434,3 +41435,74 @@ ripetizioni e la griglia, rossa con 105 alle 8 e con il recupero dello spazio a 
 server; `TheRestsOfACardAreOnTheGridTest` sulla scheda e sulla creazione guidata resa (l'elenco uno solo con i nove valori, e
 ogni campo del recupero che lo nomina), rossa senza l'elenco e senza il legame. `oneCardAndAShorterSessionForWhoSkips` ora usa
 novanta minuti: con un'ora i minuti toglievano già l'accessorio che toglie chi salta spesso, e la prova non diceva più niente.
+
+## 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
+
+Luca, 02/11: *«se l'utente crea un piano di allenamento per la palestra e ha già le sue schede di palestra, deve chiedergli se
+vuole creare delle nuove schede o se vuole usare le schede che ha già presenti salvate»*; con le risposte del progetto (una
+strada sola, le schede che mancano scritte da Hybrx, la rotazione A e B) e le regole di allenamento in
+`docs/lavoro/DA-FARE.md` §65. Il mock approvato è «piano con le tue schede» (cinque catture, 02/11). Questo è il passo 3; le
+schede che mancano, scritte da Hybrx come schede vere, sono il passo 4: fino ad allora restano le palestre del generatore.
+
+**Cosa non andava.** Un piano di palestra scritto da Hybrx metteva «Palestra pesante», «Palestra di volume» senza scheda,
+accanto alle schede dell'atleta che restavano fuori dal piano; per usarle serviva l'altra strada, «Lo compongo con le mie
+schede», che non ha generatore.
+
+**Il modulo** (`training/plan-new.html`, nella parte della settimana): a chi ha schede di palestra, quando il piano ha la
+palestra (lo sport, o una delle discipline del mix), **«Vuoi usare le tue schede o crearne di nuove?»** con «Uso le mie» e
+«Nuove, me le scrive Hybrx». Con «Uso le mie» le schede in righe con la spunta (il cerchio di «Cosa alleni?», con la stessa
+regola del foglio: i selettori sono raggruppati, non copiati), il nome, e sotto che scheda è scritto dal server con le chiavi
+di (36) - «Gambe · Forza» e «6 esercizi», due pezzi che non cedono, e il secondo se ne va intero a 360. Spuntate le prime,
+quante le palestre a settimana proposte; lo script le rispunta quando cambia la pastiglia, finché l'atleta non le tocca (e
+dopo un rifiuto tornano come scritte). Sotto, per ogni scheda spuntata con esercizi non ancora letti: «Gambe · 3 esercizi non
+ancora letti: per ora li considero pesanti.» E la riga del conto, composta dallo script con i pezzi che il server lascia sul
+markup: «**3 palestre a settimana**: 2 sono le tue schede, 1 la scrive Hybrx», «tutte con le tue schede», «**4 schede per 3
+palestre**: si alternano, settimana A e settimana B», «le scrive Hybrx». **E sotto, «Due attività uguali di fila»** («Si
+può» / «Mai»): la stessa scelta di «Organizza», già scelta con la risposta di prima e vuota per chi non l'ha mai data; scritta
+in `users.alike_days_apart` alla creazione del piano. **Scostamenti dal mock, decisi**: la domanda dei giorni di fila non era
+nel mock (è nel progetto: *«ASK it in the plan form»*), e il grassetto della riga del conto è a 400, nell'accento
+(`NothingIsBoldButTitlesTest`). Senza script si vede tutto, e il server legge le spunte solo con «Uso le mie» e un piano del
+generatore che ha la palestra: per un piano di corsa o verso una maratona le ignora, come il mix.
+
+**Il server** (`PlanBookService.create`): le schede spuntate, al più il doppio delle palestre a settimana
+(`MOST_CARDS_PER_GYM_DAY`: la A e la B), tutte dell'atleta e di palestra - una query con l'atleta dentro
+(`TrainingPlanRepository.findByUserIdAndIdIn`), e il database rifiuta comunque la scheda di un altro con la chiave composta.
+Un rifiuto non scrive niente: né il piano, né la risposta dei giorni di fila. Le righe in `macro_cycle_cards` (V193)
+nell'ordine spuntato.
+
+**Il piano** (`PlanCalendar`, `MixedWeeks`): un piano con le schede dell'atleta passa da `MixedWeeks`, anche di una disciplina
+sola. Ogni settimana **le schede prendono il posto delle palestre del generatore**: la più pesante quello della seduta pesante
+(pesante prima; a parità, più distretti con due esercizi; poi più serie - la proposta di (36), che Luca ha confermato il
+02/11), le altre degli altri; quelle che avanzano restano del generatore (passo 4). Una scheda si legge dai suoi distretti
+(`SessionLoads.ofCards`, con le serie aggiunte a `Card`), quindi le regole fra i giorni la vedono com'è, e con esercizi non
+letti vale pesante. **Non si divide mai** in gambe e busto (`split`). **La rotazione**: con più schede che palestre la
+settimana A (le pari, dalla prima del piano) prende le prime nell'ordine spuntato, la B le seguenti, ricominciando dalla prima
+quando finiscono (quattro per tre: A = 1, 2, 3; B = 4, 1, 2). Una settimana con meno palestre - le sedute a mano, la gara -
+usa le prime della sua. **Lo scarico**: nelle settimane di scarico del piano (anche quella del test finale e quelle verso la
+gara) la nota dice «Settimana di scarico: i carichi della scheda al 70%.» (`MixedWeeks.DELOAD_LOADS`). Le righe nel calendario
+portano la scheda (`plan_id`) e il piano, la nota il nome della scheda e dopo il punto lo scarico e il perché del giorno;
+niente minuti né chilometri, che sono della scheda.
+
+**La pagina del piano**: una seduta con una scheda dice i suoi primi tre esercizi e quanti altri, «Squat con bilanciere,
+Stacco rumeno, Pressa e altri 3 esercizi: la tua scheda.», prima della spiegazione; una scheda scritta da Hybrx per il piano
+(passo 4) dirà «Scritta da Hybrx» al posto della disciplina. La libreria si legge solo quando la settimana ha una scheda.
+
+**Una scheda dentro un piano aperto non si elimina**, come una di un piano di schede: `MacroCycleDayRepository.usedByAnOpenPlan`
+guarda anche `macro_cycle_cards` (una query nativa con due `EXISTS`). Chiuso il piano, la scheda si elimina e la sua riga se ne
+va con lei.
+
+**Non fatto, di proposito.** La scheda in esecuzione non applica il 70%: lo dice la nota, e il tracker propone i carichi di
+sempre (da decidere se applicarlo). Il blocco verso maratona, mezza e Hyrox non usa le schede (passo 5). Le schede che mancano
+non sono ancora schede vere (passo 4). Cambiare le schede di un piano già creato non c'è: si crea un piano nuovo.
+
+Provato, viste rosse togliendo il pezzo che le tiene: `TheAthletesCardsFitThePlanTest` (le schede al posto delle palestre e la
+pesante al posto della pesante, mai divise; il giorno pesante a più distretti doppi e poi a più serie; la rotazione A e B; lo
+scarico come lo scarico del piano), `TheAthletesCardsLandOnTheCalendarTest` su `PlanCalendar` (ogni palestra con la sua
+scheda, il nome e lo scarico; i primi esercizi sulla pagina), `TheAthletesCardsInAPlanIT` su PostgreSQL (le righe in ordine,
+le sedute con scheda e piano, il «Si può» scritto, la scheda tenuta finché il piano è aperto; la scheda di un altro, una di
+corsa e più del doppio rifiutate, senza scrivere niente) - rossa senza le schede in `usedByAnOpenPlan`, senza il controllo e
+senza la risposta scritta -, `ThePlansPagesRenderTest.theGymQuestionRenders`. Nel browser (Chromium, 360 e 402, un dito vero
+via CDP): la parte compare con la palestra e se ne va con la sola corsa, le prime tre spuntate con tre palestre, il tocco su
+una riga la spunta e il conto passa a «4 schede per 3 palestre», «Nuove» nasconde le righe; creato il piano, la settimana 1
+ha Gambe, Braccia e Giorno 1, la 2 Trazione, Braccia e Giorno 1, con la corsa scritta a mano il sabato «Scritta da te», e le
+settimane di scarico con la loro nota.

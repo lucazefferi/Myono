@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -27,12 +28,14 @@ import app.hybrx.dto.PlanWeekView;
 import app.hybrx.dto.PlannedDay;
 import app.hybrx.model.CycleStatus;
 import app.hybrx.model.MacroCycle;
+import app.hybrx.model.MacroCycleCard;
 import app.hybrx.model.PlanPurpose;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
+import app.hybrx.repository.MacroCycleCardRepository;
 import app.hybrx.repository.MacroCycleDayRepository;
 import app.hybrx.repository.MacroCycleRepository;
 import app.hybrx.repository.PlannedSessionRepository;
@@ -79,7 +82,7 @@ public class PlanCalendar {
     static final int MOST_NOTE = 300;
 
     /** Quando l'atleta non ha detto nulla: tre sedute, che e' quanto basta a qualunque scopo. */
-    private static final int SESSIONS_IF_UNSAID = 3;
+    static final int SESSIONS_IF_UNSAID = 3;
 
     private final MacroCycleRepository plans;
     private final MacroCycleService cycles;
@@ -93,11 +96,13 @@ public class PlanCalendar {
     private final MessageSource messages;
     private final SessionLoads loads;
     private final UserAccountRepository users;
+    private final MacroCycleCardRepository planCards;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
             TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
-            SessionLoads loads, UserAccountRepository users) {
+            SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards) {
+        this.planCards = planCards;
         this.loads = loads;
         this.users = users;
         this.plans = plans;
@@ -265,14 +270,21 @@ public class PlanCalendar {
                     : spec.discipline() == null ? DisciplineMix.NONE
                     : new DisciplineMix(List.of(new DisciplineMix.Part(spec.discipline(), spec.sessionsPerWeek())));
             List<PlanWriter.Session> pinned = pinned(userId, mix, today, plan.getRaceOn());
-            if (plan.disciplineMix().isMixed() || !pinned.isEmpty()) {
+            Map<UUID, String> names = new java.util.HashMap<>();
+            List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
+            if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty()) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
-                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId));
+                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards);
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     counted += week.counted();
                     for (MixedWeeks.Placed placed : week.sessions()) {
                         PlanWriter.Session one = placed.session();
+                        if (one.scheduleId() != null) {
+                            rows.add(cardRow(userId, plan.getId(), one, names.get(one.scheduleId()), week.deload(),
+                                    placed.why(), locale));
+                            continue;
+                        }
                         String note = note(one.workout(), one.args(), locale);
                         if (placed.why() != null) {
                             note = note + " " + say(placed.why(), locale);
@@ -329,6 +341,49 @@ public class PlanCalendar {
                     one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(), load,
                     one.getPlanId());
         }).toList();
+    }
+
+    /**
+     * Le schede di palestra dell'atleta che il piano usa (V193), lette da {@link SessionLoads#ofCards}: una query per le
+     * righe, una per gli esercizi di tutte, e la libreria per i nomi, che finiscono in {@code names}. Una scheda che non c'è
+     * più (o di palestra non è più) resta fuori: la sua seduta la scrive il generatore.
+     */
+    private List<MixedWeeks.Card> cardsOf(UUID userId, UUID planId, Map<UUID, String> names) {
+        List<UUID> ids = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId).toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        schedules.library(userId).stream().filter(view -> view.sport() == SportType.STRENGTH && ids.contains(view.id()))
+                .forEach(view -> names.put(view.id(), view.name()));
+        Map<UUID, SessionLoads.Card> read = loads.ofCards(userId, ids);
+        return ids.stream().filter(names::containsKey).map(id -> {
+            SessionLoads.Card card = read.get(id);
+            return new MixedWeeks.Card(id, card.load(), card.heavy(), card.heavyOn().size(), card.sets());
+        }).toList();
+    }
+
+    /**
+     * La seduta di una scheda dell'atleta: la palestra, legata alla scheda ({@code plan_id}) e al piano, e nella nota il
+     * nome della scheda - con lo scarico e il perché del giorno dopo il punto, dove la pagina del piano e il calendario
+     * mostrano la spiegazione. I numeri sono quelli della scheda: niente minuti né chilometri.
+     */
+    private PlannedSession cardRow(UUID userId, UUID planId, PlanWriter.Session one, String name, boolean deload,
+            String why, Locale locale) {
+        List<String> how = new ArrayList<>();
+        if (deload) {
+            how.add(messages.getMessage("planCards.note.deload", new Object[] {MixedWeeks.DELOAD_LOADS},
+                    "planCards.note.deload", locale));
+        }
+        if (why != null) {
+            how.add(say(why, locale));
+        }
+        String note = how.isEmpty() ? name : name + " · " + String.join(" ", how);
+        PlannedSession session = new PlannedSession(userId);
+        session.describe(SportType.STRENGTH, one.day(), null, null, null, one.scheduleId(),
+                note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
+        session.writtenBy(planId);
+        session.classify(SessionKind.STRENGTH);
+        return session;
     }
 
     /**
@@ -552,10 +607,23 @@ public class PlanCalendar {
             LocalDate monday = firstMonday.plusWeeks(shown - 1);
             // Le sue, e quelle scritte a mano nelle sue discipline, che conta fra le sue: una query sulla settimana.
             Set<SportType> sports = sportsOf(plan);
-            List<PlanWeekView.Row> rows = sessions.between(userId, monday, monday.plusDays(6)).stream()
+            List<PlannedSession> mine = sessions.between(userId, monday, monday.plusDays(6)).stream()
                     .filter(one -> planId.equals(one.getMacroCycleId())
                             || one.getMacroCycleId() == null && sports.contains(one.getSport()))
-                    .map(one -> rowOf(one, planId.equals(one.getMacroCycleId()), locale))
+                    .toList();
+            // Le schede dell'atleta (e quelle che Hybrx ha scritto per il piano) dicono i loro esercizi: la libreria e le
+            // righe del piano, solo quando la settimana ne ha una.
+            Map<UUID, app.hybrx.dto.TrainingPlanView> cards = new java.util.HashMap<>();
+            Set<UUID> byHybrx = new java.util.HashSet<>();
+            if (mine.stream().anyMatch(one -> planId.equals(one.getMacroCycleId()) && one.getPlanId() != null)) {
+                schedules.library(userId).forEach(view -> cards.put(view.id(), view));
+                planCards.ofPlan(userId, planId).stream().filter(MacroCycleCard::isHybrxWrote)
+                        .forEach(card -> byHybrx.add(card.getPlanId()));
+            }
+            List<PlanWeekView.Row> rows = mine.stream()
+                    .map(one -> rowOf(one, planId.equals(one.getMacroCycleId()),
+                            one.getPlanId() == null ? null : cards.get(one.getPlanId()),
+                            one.getPlanId() != null && byHybrx.contains(one.getPlanId()), locale))
                     .toList();
             DateTimeFormatter format = DateTimeFormatter.ofPattern("d MMM", locale);
             return new PlanWeekView(shown, total, current, format.format(monday), format.format(monday.plusDays(6)),
@@ -788,11 +856,28 @@ public class PlanCalendar {
         return messages.getMessage(key, null, key, locale);
     }
 
+    /** I primi esercizi di una scheda, «Squat, Stacco rumeno, Pressa e altri 3 esercizi: la tua scheda.» */
+    private String exercisesOf(app.hybrx.dto.TrainingPlanView card, boolean byHybrx, Locale locale) {
+        List<String> names = card.exercises().stream().map(app.hybrx.dto.PlanExerciseView::name).toList();
+        if (names.isEmpty()) {
+            return say("trainingPlan.weeks.card.empty", locale);
+        }
+        String first = String.join(", ", names.subList(0, Math.min(CARD_NAMES_SHOWN, names.size())));
+        return messages.getMessage(byHybrx ? "trainingPlan.weeks.card.byHybrx" : "trainingPlan.weeks.card.yours",
+                new Object[] {first, Math.max(0, names.size() - CARD_NAMES_SHOWN)}, "", locale);
+    }
+
+    /** Quanti esercizi di una scheda nomina la sua riga sulla pagina del piano: gli altri si contano. */
+    static final int CARD_NAMES_SHOWN = 3;
+
     /**
      * Una seduta della settimana sulla pagina del piano. Una scritta a mano ({@code ours} falso) dice chi l'ha scritta al
-     * posto della disciplina, e cosa ne fa il piano al posto della spiegazione; senza nota, il titolo e' la disciplina.
+     * posto della disciplina, e cosa ne fa il piano al posto della spiegazione; senza nota, il titolo e' la disciplina. Una
+     * scheda del piano ({@code card}) dice i suoi primi esercizi prima della spiegazione, e quella che Hybrx ha scritto
+     * per il piano lo dice al posto della disciplina, «Scritta da Hybrx».
      */
-    private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, Locale locale) {
+    private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, app.hybrx.dto.TrainingPlanView card,
+            boolean byHybrx, Locale locale) {
         String note = one.getNote() == null ? "" : one.getNote();
         int cut = note.indexOf(" · ");
         String title = cut > 0 ? note.substring(0, cut) : note;
@@ -807,6 +892,10 @@ public class PlanCalendar {
             if (title.isBlank() && sport != null) {
                 title = say("sport." + sport, locale);
             }
+        } else if (card != null) {
+            tag = byHybrx ? "trainingPlan.weeks.byHybrx" : null;
+            String exercises = exercisesOf(card, byHybrx, locale);
+            how = how.isEmpty() ? exercises : exercises + " " + how;
         }
         return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport), title, how,
                 one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag);

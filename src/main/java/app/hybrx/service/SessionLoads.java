@@ -153,18 +153,21 @@ public class SessionLoads {
 
     /**
      * Che scheda è: quello che carica, la forma, lo scopo, se è pesante e quanti esercizi ha. Il modulo del piano la
-     * mostrerà come «GAMBE · FORZA · 6 ESERCIZI», con le chiavi di {@link #shapeKey}, {@link #focusKey} e
+     * mostra come «GAMBE · FORZA · 6 ESERCIZI», con le chiavi di {@link #shapeKey}, {@link #focusKey} e
      * {@code plan.exerciseCount}; gli esercizi non ancora letti sono quelli del carico ({@link Load#notYetRead}). Nessuna
      * soglia arriva a chi legge.
      *
      * @param shape     null quando niente nella scheda va alle gambe o al busto: solo core, solo fiato, o niente di letto
      * @param focus     forza, massa o tenuta; null quando nessuna serie dice ripetizioni, tempo, metri o recupero
      * @param exercises tutti, letti o no
+     * @param sets      le serie degli esercizi letti: a parità di distretti doppi, la scheda con più serie prende il giorno
+     *                  pesante ({@code MixedWeeks})
      * @param heavy     due o più esercizi sullo stesso distretto: la scheda che può prendere il giorno pesante
      * @param heavyOn   i distretti con due o più esercizi; vuoto anche per una pesante quando i due esercizi sono scritti
      *                  a mano e letti solo come «gambe»
      */
-    public record Card(Load load, Shape shape, GymFocus focus, int exercises, boolean heavy, Set<BodyArea> heavyOn) {
+    public record Card(Load load, Shape shape, GymFocus focus, int exercises, int sets, boolean heavy,
+            Set<BodyArea> heavyOn) {
 
         public Card {
             heavyOn = heavyOn.isEmpty() ? Set.of() : Set.copyOf(heavyOn);
@@ -353,7 +356,7 @@ public class SessionLoads {
             }
         });
         return new Card(ofExercises(all, catalog), shapeOf(legs, pushes, pulls, upperUnsaid),
-                focusOf(sets, breath, compoundReps.isEmpty() ? anyReps : compoundReps, rests), all.size(),
+                focusOf(sets, breath, compoundReps.isEmpty() ? anyReps : compoundReps, rests), all.size(), sets,
                 !heavyOn.isEmpty() || typedLegs >= HEAVY_EXERCISES_ON_ONE_AREA, heavyOn);
     }
 

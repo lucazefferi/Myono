@@ -198,6 +198,57 @@ class ThePlansPagesRenderTest {
                 .isLessThan(html.indexOf("id=\"plan-baseline\""));
     }
 
+    /**
+     * «Vuoi usare le tue schede o crearne di nuove?» (02/11, DA-FARE §65 passo 3, mock «piano con le tue schede»): le schede
+     * di palestra con che scheda sono, le prime spuntate quante le palestre proposte, la riga dei non letti, i pezzi della
+     * riga del conto per lo script, e «Due attività uguali di fila» con la risposta di prima.
+     */
+    @Test
+    @DisplayName("la palestra nel modulo: le tue schede con che scheda sono, le prime spuntate, e la domanda dei giorni di fila")
+    void theGymQuestionRenders() {
+        UUID legs = UUID.randomUUID();
+        UUID arms = UUID.randomUUID();
+        UUID pull = UUID.randomUUID();
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, "STRENGTH", null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 5, null, null, null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("gymCards", List.of(
+                    new app.hybrx.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 3),
+                    new app.hybrx.dto.PlanGymCard(arms, "Braccia", "", "5 esercizi", 0),
+                    new app.hybrx.dto.PlanGymCard(pull, "Trazione", "Trazione · Massa", "6 esercizi", 0)));
+            model.setVariable("alikeAnswer", Boolean.FALSE);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        String gym = html.substring(html.indexOf("data-plan-gym"), html.indexOf("data-plan-alike"));
+        assertThat(gym)
+                .contains("Vuoi usare le tue schede o crearne di nuove?")
+                .contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
+                .contains(">Nuove, me le scrive Hybrx<")
+                .as("le prime due spuntate: due palestre, quante la pastiglia ne propone")
+                .containsPattern("value=\"" + legs + "\"\\s+checked")
+                .containsPattern("value=\"" + arms + "\"\\s+checked")
+                .doesNotContainPattern("value=\"" + pull + "\"\\s+checked")
+                .contains("<span class=\"plan-gym-kind\">Gambe · Forza</span><span class=\"plan-gym-n\">6 esercizi</span>")
+                .as("senza forma e scopo, il conto da solo")
+                .contains("<span class=\"record-sub\"><span class=\"event-row-bits plan-gym-bits\"><span class=\"plan-gym-n\">5 esercizi")
+                .contains("data-plan-gym-unread=\"" + legs + "\"")
+                .contains("Gambe · 3 esercizi non ancora letti: per ora li considero pesanti.")
+                .contains("data-week-many=\"%N% palestre a settimana\"").contains("data-rotate-head=\"%K% schede per %G%\"")
+                .doesNotContain("data-toccate");
+        String alike = html.substring(html.indexOf("data-plan-alike"));
+        assertThat(alike).contains("Due attività uguali di fila")
+                .contains("name=\"giorniDiFila\" value=\"mai\" checked")
+                .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked");
+    }
+
     @Test
     @DisplayName("un secondo blocco verso una gara: il modulo torna con la domanda aperta")
     void theConflictAsks() {

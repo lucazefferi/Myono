@@ -1,0 +1,117 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import app.hybrx.DatabaseIntegrationTestBase;
+import app.hybrx.ItUsers;
+import app.hybrx.RequiresDocker;
+import app.hybrx.dto.DisciplineMix;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlan;
+import app.hybrx.repository.MacroCycleCardRepository;
+import app.hybrx.repository.MacroCycleDayRepository;
+import app.hybrx.repository.TrainingPlanRepository;
+
+/**
+ * <b>Le schede dell'atleta in un piano scritto da Hybrx</b> (V193, `docs/lavoro/DA-FARE.md` §65 passo 3), su PostgreSQL: le
+ * righe di {@code macro_cycle_cards} nell'ordine spuntato, le sedute del calendario con la scheda e il piano, la risposta a
+ * «Due attività uguali di fila» scritta dove la scrive «Organizza», una scheda usata da un piano aperto che non si elimina, e
+ * le schede di un altro atleta o troppe che non entrano.
+ */
+@SpringBootTest
+@RequiresDocker
+class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
+
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private TransactionTemplate transactions;
+    @Autowired private TrainingPlanRepository schedules;
+    @Autowired private MacroCycleCardRepository planCards;
+    @Autowired private MacroCycleDayRepository weekDays;
+    @Autowired private PlanBookService book;
+    @Autowired private TrainingPlanService library;
+
+    private UUID aGym(UUID athlete, String name) {
+        UUID id = UUID.randomUUID();
+        transactions.executeWithoutResult(status -> schedules.save(new TrainingPlan(id, athlete, name)));
+        return id;
+    }
+
+    private UUID aRun(UUID athlete) {
+        UUID id = UUID.randomUUID();
+        transactions.executeWithoutResult(status -> schedules.save(new TrainingPlan(id, athlete, "Lento",
+                SportType.RUNNING)));
+        return id;
+    }
+
+    private static PlanBookService.Request runAndGym(List<UUID> cards, Boolean alike) {
+        return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, SportType.RUNNING, null, 6, null,
+                null, null, null, null, (short) 4, null, null, false, Set.of(), PlanBookService.Choice.ASK,
+                DisciplineMix.read("RUNNING:2,STRENGTH:2"), new PlanBookService.Gym(cards, alike));
+    }
+
+    @Test
+    @DisplayName("due schede per due palestre: le righe in ordine, le sedute con scheda e piano, il «Si può» scritto, la scheda tenuta")
+    void theCardsLandWithThePlan() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards");
+        UUID legs = aGym(athlete, "Gambe");
+        UUID push = aGym(athlete, "Spinta");
+
+        var outcome = book.create(athlete, runAndGym(List.of(push, legs), true));
+
+        assertThat(outcome.error()).isNull();
+        assertThat(planCards.ofPlan(athlete, outcome.planId())).extracting(card -> card.getPlanId())
+                .containsExactly(push, legs);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE user_id = ? AND macro_cycle_id = ? AND plan_id IS NOT NULL
+                  AND sport_type = 'STRENGTH'
+                """, Long.class, athlete, outcome.planId())).isPositive();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE user_id = ? AND macro_cycle_id = ? AND plan_id = ?
+                  AND note LIKE 'Gambe%'
+                """, Long.class, athlete, outcome.planId(), legs)).isPositive();
+        assertThat(jdbc.queryForObject("SELECT alike_days_apart FROM users WHERE id = ?", Boolean.class, athlete))
+                .as("«Si può» è alike_days_apart falso, come in «Organizza»").isFalse();
+
+        assertThat(weekDays.usedByAnOpenPlan(athlete, legs)).as("una scheda di un piano aperto").isTrue();
+        assertThat(library.delete(athlete, legs)).as("non si elimina").isFalse();
+        assertThat(book.close(athlete, outcome.planId())).isTrue();
+        assertThat(weekDays.usedByAnOpenPlan(athlete, legs)).as("il piano chiuso non la tiene più").isFalse();
+        assertThat(library.delete(athlete, legs)).isTrue();
+        assertThat(planCards.ofPlan(athlete, outcome.planId())).extracting(card -> card.getPlanId())
+                .as("la riga se ne va con la scheda").containsExactly(push);
+    }
+
+    @Test
+    @DisplayName("la scheda di un altro, una di corsa, o più del doppio delle palestre: il piano non nasce")
+    void otherCardsDoNotEnter() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-mine");
+        UUID other = ItUsers.insert(jdbc, "plan-cards-other");
+        UUID theirs = aGym(other, "Gambe");
+        UUID mine = aGym(athlete, "Spinta");
+        UUID run = aRun(athlete);
+        List<UUID> five = List.of(mine, aGym(athlete, "A"), aGym(athlete, "B"), aGym(athlete, "C"), aGym(athlete, "D"));
+
+        assertThat(book.create(athlete, runAndGym(List.of(mine, theirs), null)).error()).isEqualTo("trainingPlan.error.cards");
+        assertThat(book.create(athlete, runAndGym(List.of(run), null)).error()).isEqualTo("trainingPlan.error.cards");
+        assertThat(book.create(athlete, runAndGym(five, null)).error()).isEqualTo("trainingPlan.error.cards.tooMany");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycles WHERE user_id = ?", Long.class, athlete))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT alike_days_apart FROM users WHERE id = ?", Boolean.class, athlete))
+                .as("senza risposta resta com'era").isNull();
+        assertThat(schedules.findByUserIdAndIdIn(athlete, List.of(mine, theirs, run))).extracting(TrainingPlan::getId)
+                .containsExactlyInAnyOrder(mine, run);
+    }
+}

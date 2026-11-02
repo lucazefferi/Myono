@@ -53,7 +53,8 @@ class AHandWrittenSessionCountsInThePlanTest {
             mock(PlannedSessionService.class), mock(UserDisciplineRepository.class),
             mock(app.hybrx.repository.MacroCycleDayRepository.class), mock(TrainingPlanService.class),
             new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), clock, words,
-            mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class));
+            mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class),
+                mock(app.hybrx.repository.MacroCycleCardRepository.class));
 
     private MacroCycle running() {
         when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), MONDAY, LocalTime.of(9, 0)));

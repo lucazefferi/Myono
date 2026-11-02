@@ -52,26 +52,52 @@ final class MixedWeeks {
      *
      * @param sessions le sedute che il piano scrive
      * @param counted  quante sedute scritte a mano dall'atleta il piano conta fra le sue, in questa settimana
+     * @param deload   una settimana di scarico (anche quella del test finale e quelle verso la gara): le schede dell'atleta
+     *                 si fanno con i carichi al 70% ({@link #DELOAD_LOADS}), e la nota lo dice
      */
-    record Week(int number, int total, List<Placed> sessions, int counted) {
+    record Week(int number, int total, List<Placed> sessions, int counted, boolean deload) {
     }
 
     /**
-     * Quello che il piano trova già nel calendario, e quello che l'atleta ha detto della settimana.
+     * Una scheda di palestra dell'atleta che il piano usa (V193, DA-FARE §65 passo 3), letta da {@link SessionLoads#ofCards}.
+     *
+     * @param heavyAreas quanti distretti hanno due esercizi o più: a parità di pesante, la scheda che ne ha di più prende il
+     *                   giorno pesante, e poi quella con più serie (Luca, 02/11)
+     */
+    record Card(java.util.UUID id, SessionLoads.Load load, boolean heavy, int heavyAreas, int sets) {
+
+        /** La seduta della scheda nel giorno di {@code instead}, la seduta del generatore di cui prende il posto. */
+        PlanWriter.Session instead(PlanWriter.Session instead) {
+            return new PlanWriter.Session(instead.day(), SportType.STRENGTH, SessionKind.STRENGTH,
+                    heavy ? Workout.GYM_HEAVY : Workout.GYM_VOLUME, null, null, List.of(), load, id);
+        }
+    }
+
+    /**
+     * Quello che il piano trova già nel calendario, quello che l'atleta ha detto della settimana, e le sue schede.
      *
      * @param pinned      le sedute scritte a mano nelle discipline del piano, ognuna con il suo giorno ({@link
      *                    #workoutOf} per il tipo, e il carico della sua scheda quando ce l'ha)
      * @param alikeInARow vero solo quando l'atleta ha detto che due attività uguali possono stare in giorni di fila
      *                    ({@code users.alike_days_apart} falso): finché non risponde vale «no» ({@link #ALIKE_REGION_AGAIN})
+     * @param cards       le schede di palestra dell'atleta che il piano usa, nell'ordine in cui le ha spuntate
      */
-    record Extras(List<PlanWriter.Session> pinned, boolean alikeInARow) {
+    record Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards) {
 
-        static final Extras NONE = new Extras(List.of(), false);
+        static final Extras NONE = new Extras(List.of(), false, List.of());
 
         Extras {
             pinned = List.copyOf(pinned);
+            cards = List.copyOf(cards);
         }
     }
+
+    /** I carichi delle schede dell'atleta in una settimana di scarico: il 70% (Luca, 02/11). */
+    static final int DELOAD_LOADS = 70;
+
+    /** Le settimane in cui le schede dell'atleta scaricano: lo scarico, il test finale (che è anche scarico) e la gara. */
+    private static final Set<PlanWriter.Load> DELOADS = EnumSet.of(PlanWriter.Load.DELOAD, PlanWriter.Load.FINAL_TEST,
+            PlanWriter.Load.TAPER, PlanWriter.Load.RACE_WEEK);
 
     /** Il giorno dopo pesa sulle gambe: la palestra pesante (intera o di gambe) e i circuiti, che le caricano. */
     static final Set<Workout> HEAVY_LEGS = EnumSet.of(Workout.GYM_HEAVY, Workout.GYM_HEAVY_LOWER, Workout.GYM_TEST,
@@ -166,12 +192,16 @@ final class MixedWeeks {
                     }
                 }
             }
+            int gymTimes = mix.parts().stream().filter(part -> part.sport() == SportType.STRENGTH)
+                    .mapToInt(DisciplineMix.Part::times).findFirst().orElse(0);
+            sessions = withCards(sessions, extras.cards(), gymTimes, w);
             if (mix.isMixed()) {
                 sessions = split(sessions);
             }
             PlanWriter.Week first = lead.get(w);
             weeks.add(new Week(first.number(), first.total(),
-                    place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeInARow()), counted));
+                    place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeInARow()), counted,
+                    DELOADS.contains(first.load())));
         }
         return List.copyOf(weeks);
     }
@@ -185,6 +215,47 @@ final class MixedWeeks {
         return byTimes.computeIfAbsent(times, n -> PlanWriter.writeFor(new PlanWriter.Spec(base.purpose(), part.sport(),
                 null, base.planStart(), base.writeFrom(), base.end(), base.raceDay(), Math.max(2, part.times()), Set.of(),
                 Set.of(), base.weeklyKm(), base.flatPace(), base.novice()), n));
+    }
+
+    /**
+     * Le schede dell'atleta al posto delle palestre del generatore, nella settimana {@code w} (da 0). La scheda pesante
+     * prende il posto della seduta pesante, le altre delle altre, e quelle che mancano restano del generatore. Con più schede
+     * che palestre a settimana ({@code times}) le schede ruotano: la settimana A (pari) prende le prime {@code times}
+     * nell'ordine dell'atleta, la B (dispari) le seguenti, ricominciando dalla prima quando finiscono (Luca, 02/11: «le
+     * schede ruotano, settimana A e settimana B»; al più il doppio, lo controlla {@code PlanBookService}). Una settimana con
+     * meno palestre (le sedute a mano, lo scarico, la gara) usa le prime della sua.
+     */
+    static List<PlanWriter.Session> withCards(List<PlanWriter.Session> sessions, List<Card> cards, int times, int w) {
+        if (cards.isEmpty() || times <= 0) {
+            return sessions;
+        }
+        List<Card> week = rotation(cards, times, w);
+        List<PlanWriter.Session> gym = sessions.stream()
+                .filter(one -> one.sport() == SportType.STRENGTH && one.scheduleId() == null)
+                .sorted(java.util.Comparator.comparingInt(one -> one.workout() == Workout.GYM_HEAVY
+                        || one.workout() == Workout.GYM_TEST ? 0 : one.workout() == Workout.GYM_VOLUME ? 1 : 2))
+                .toList();
+        List<Card> used = new ArrayList<>(week.subList(0, Math.min(gym.size(), week.size())));
+        used.sort(java.util.Comparator.comparing(Card::heavy).thenComparingInt(Card::heavyAreas)
+                .thenComparingInt(Card::sets).reversed());
+        Map<PlanWriter.Session, PlanWriter.Session> instead = new java.util.IdentityHashMap<>();
+        for (int i = 0; i < used.size(); i++) {
+            instead.put(gym.get(i), used.get(i).instead(gym.get(i)));
+        }
+        return sessions.stream().map(one -> instead.getOrDefault(one, one)).toList();
+    }
+
+    /** Le schede della settimana {@code w}: tutte quando bastano, se no la A o la B. */
+    static List<Card> rotation(List<Card> cards, int times, int w) {
+        if (cards.size() <= times) {
+            return cards;
+        }
+        int from = w % 2 == 0 ? 0 : times;
+        List<Card> week = new ArrayList<>(times);
+        for (int i = 0; i < times; i++) {
+            week.add(cards.get((from + i) % cards.size()));
+        }
+        return week;
     }
 
     /**

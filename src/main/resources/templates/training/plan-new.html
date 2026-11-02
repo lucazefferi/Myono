@@ -264,6 +264,87 @@
                    th:attr="data-mix-total-text=#{trainingPlan.form.mix.total},
                             data-mix-too-many=#{trainingPlan.form.mix.tooMany}"></p>
             </div>
+            <!--/*
+              ---------- la palestra: le schede dell'atleta (02/11, DA-FARE §65, mock «piano con le tue schede») ----------
+
+              Luca: «se l'utente crea un piano di allenamento per la palestra e ha già le sue schede di palestra, deve
+              chiedergli se vuole creare delle nuove schede o se vuole usare le schede che ha già presenti salvate». Solo a
+              chi ne ha (gymCards), e lo script la mostra quando il piano ha la palestra: «Quale sport» o una delle altre
+              discipline. Le righe sono le schede di palestra, con che scheda è scritto dal server (PlanBookService.gymCards:
+              la forma e lo scopo, poi quanti esercizi, due pezzi che non cedono: «· 6 esercizi» se ne va intero a 360). Il
+              cerchio della spunta è quello di «Cosa alleni?», con la stessa regola. Spuntate le prime, quante le palestre a
+              settimana, finché l'atleta non le tocca; con più schede che palestre si alternano (MixedWeeks.rotation). La
+              riga del conto la scrive lo script dai pezzi qui sotto; senza script non c'è, si vedono tutte le righe, e il
+              server legge le spunte solo con «Uso le mie» e un piano con la palestra.
+            */-->
+            <div class="plan-part plan-gym" data-plan-gym th:if="${gymCards != null and !gymCards.isEmpty()}"
+                 th:attr="data-toccate=${draft.cards() != null} ? '1' : null">
+                <fieldset class="programme-start plan-gym-source">
+                    <legend th:text="#{trainingPlan.form.gym}">Do you want to use your schedules or write new ones?</legend>
+                    <label class="programme-pill">
+                        <input type="radio" name="schede" value="mie" data-plan-gym-source th:checked="${!draft.newCards()}">
+                        <span th:text="#{trainingPlan.form.gym.mine}">I'll use mine</span>
+                    </label>
+                    <label class="programme-pill">
+                        <input type="radio" name="schede" value="nuove" data-plan-gym-source th:checked="${draft.newCards()}">
+                        <span th:text="#{trainingPlan.form.gym.new}">New ones, Hybrx writes them</span>
+                    </label>
+                </fieldset>
+                <div class="plan-part" data-plan-gym-mine>
+                    <p class="programme-help" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>
+                    <ul class="record-list plan-gym-list">
+                        <li class="record-tile plan-gym-row" th:each="card, row : ${gymCards}">
+                            <label class="record-open plan-gym-pick">
+                                <input type="checkbox" name="scheda" data-plan-gym-card th:value="${card.id()}"
+                                       th:checked="${draft.ticked(card.id(), row.index)}">
+                                <span class="record-head">
+                                    <span class="record-what" th:text="${card.name()}">Legs</span>
+                                    <!--/* Senza spazi fra i pezzi: lo spazio lo mette il foglio, con il punto. */-->
+                                    <span class="record-sub"><span class="event-row-bits plan-gym-bits"><span class="plan-gym-kind" th:unless="${#strings.isEmpty(card.kind())}" th:text="${card.kind()}">Legs · Strength</span><span class="plan-gym-n" th:text="${card.exercises()}">6 exercises</span></span></span>
+                                </span>
+                                <span class="plan-gym-tick" aria-hidden="true"></span>
+                            </label>
+                        </li>
+                    </ul>
+                    <th:block th:each="card : ${gymCards}">
+                        <p class="programme-help plan-gym-unread" th:if="${card.unread() > 0}"
+                           th:attr="data-plan-gym-unread=${card.id()}"
+                           th:text="#{trainingPlan.form.gym.unread(${card.name()}, ${card.unread()})}">Legs · 3 exercises not read yet.</p>
+                    </th:block>
+                </div>
+                <p class="plan-gym-count" data-plan-gym-count hidden
+                   th:attr="data-week-one=#{trainingPlan.form.gym.count.week.one},
+                            data-week-many=#{trainingPlan.form.gym.count.week.many},
+                            data-mine-one=#{trainingPlan.form.gym.count.mine.one},
+                            data-mine-many=#{trainingPlan.form.gym.count.mine.many},
+                            data-hybrx-one=#{trainingPlan.form.gym.count.hybrx.one},
+                            data-hybrx-many=#{trainingPlan.form.gym.count.hybrx.many},
+                            data-sessions-one=#{trainingPlan.form.gym.count.sessions.one},
+                            data-sessions-many=#{trainingPlan.form.gym.count.sessions.many},
+                            data-all=#{trainingPlan.form.gym.count.all},
+                            data-none=#{trainingPlan.form.gym.count.none},
+                            data-new=#{trainingPlan.form.gym.count.new},
+                            data-rotate-head=#{trainingPlan.form.gym.count.rotateHead},
+                            data-rotate=#{trainingPlan.form.gym.count.rotate},
+                            data-too-many=#{trainingPlan.form.gym.count.tooMany}"></p>
+            </div>
+            <!--/* «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), chiesta qui quando il piano ha la palestra:
+                 due palestre medie sullo stesso distretto vanno in giorni di fila solo con «Si può» (Luca, 02/11), e finché
+                 l'atleta non risponde il piano fa come con «Mai». Già scelta con la risposta di prima. */-->
+            <div class="plan-part" data-plan-alike>
+                <fieldset class="programme-start">
+                    <legend th:text="#{organize.alike}">Two of the same in a row</legend>
+                    <label class="programme-pill">
+                        <input type="radio" name="giorniDiFila" value="si" th:checked="${draft.alikeOr(alikeAnswer) == 'si'}">
+                        <span th:text="#{organize.alike.yes}">Fine</span>
+                    </label>
+                    <label class="programme-pill">
+                        <input type="radio" name="giorniDiFila" value="mai" th:checked="${draft.alikeOr(alikeAnswer) == 'mai'}">
+                        <span th:text="#{organize.alike.never}">Never</span>
+                    </label>
+                </fieldset>
+                <p class="programme-help" th:text="#{trainingPlan.form.alike.help}">Two gym sessions on the same muscles only with your yes.</p>
+            </div>
             <!--/* I giorni in cui non si allena non si chiedono più qui (F2b, 01/11): li dice la settimana di «Stile di vita e
                  orari», che si scrive settimana per settimana, e il piano parte dai suoi riposi (F2). */-->
             <p class="programme-help" th:text="#{trainingPlan.form.week.help}">The plan's sessions start from your week.</p>

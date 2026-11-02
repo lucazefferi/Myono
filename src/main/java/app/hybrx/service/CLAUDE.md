@@ -306,7 +306,9 @@ regola di carico nuova fra discipline è un costo lì, con il perché e una chia
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
 (30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). **E le sedute scritte a
 mano della sua disciplina le conta fra le sue** (02/11): le passa a `MixedWeeks` come fissate (`MixedWeeks.Extras`), ne scrive
-di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. Una regola nuova di allenamento è una costante in `PlanWriter` con il
+di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. **E le schede di
+palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in
+`MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150) non ha generatore: le sue righe le scrive

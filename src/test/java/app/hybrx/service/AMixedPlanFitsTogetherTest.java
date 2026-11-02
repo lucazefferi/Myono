@@ -161,7 +161,7 @@ class AMixedPlanFitsTogetherTest {
         LocalDate saturday = MONDAY.plusDays(5);
         DisciplineMix running = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.RUNNING, 3)));
         List<MixedWeeks.Week> weeks = MixedWeeks.write(takenOn(saturday), running,
-                new MixedWeeks.Extras(List.of(handWritten(saturday, SportType.RUNNING, null)), false));
+                new MixedWeeks.Extras(List.of(handWritten(saturday, SportType.RUNNING, null)), false, List.of()));
 
         assertThat(weeks.get(0).counted()).isEqualTo(1);
         assertThat(weeks.get(0).sessions()).as("la settimana con la corsa dell'atleta").hasSize(2)
@@ -176,7 +176,7 @@ class AMixedPlanFitsTogetherTest {
     void aHandWrittenGymIsSeenByTheRules() {
         LocalDate tuesday = MONDAY.plusDays(1);
         List<MixedWeeks.Week> weeks = MixedWeeks.write(takenOn(tuesday), MIX,
-                new MixedWeeks.Extras(List.of(handWritten(tuesday, SportType.STRENGTH, SessionLoads.Load.UNKNOWN)), false));
+                new MixedWeeks.Extras(List.of(handWritten(tuesday, SportType.STRENGTH, SessionLoads.Load.UNKNOWN)), false, List.of()));
 
         List<PlanWriter.Session> first = weeks.get(0).sessions().stream().map(MixedWeeks.Placed::session).toList();
         assertThat(weeks.get(0).counted()).isEqualTo(1);
@@ -213,7 +213,7 @@ class AMixedPlanFitsTogetherTest {
 
         DisciplineMix gym = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.STRENGTH, 3)));
         for (MixedWeeks.Week one : MixedWeeks.write(takenOn(MONDAY.plusDays(2)), gym,
-                new MixedWeeks.Extras(List.of(mine), false))) {
+                new MixedWeeks.Extras(List.of(mine), false, List.of()))) {
             if (one.number() > 1) {
                 break;
             }

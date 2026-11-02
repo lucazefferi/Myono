@@ -61,7 +61,7 @@ class AMixedPlanIsReadFromTheFormTest {
     private String sent(List<String> sports, Map<String, String> times, RedirectAttributesModelMap redirect) {
         return controller.save("IMPROVE_SPORT", "Tre sport", sports.get(0), null, "settimane", "4", null, null, null, null,
                 null, null, (short) 3, null, null, null, null, null,
-                sports.subList(1, sports.size()), times, Locale.ITALIAN, redirect);
+                sports.subList(1, sports.size()), null, null, null, times, Locale.ITALIAN, redirect);
     }
 
     /**

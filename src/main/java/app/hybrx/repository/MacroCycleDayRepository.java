@@ -22,15 +22,19 @@ public interface MacroCycleDayRepository extends JpaRepository<MacroCycleDay, UU
     List<MacroCycleDay> week(@Param("userId") UUID userId, @Param("cycleId") UUID cycleId);
 
     /**
-     * Se un piano di schede aperto (in corso o in pausa) usa questa scheda: allora la scheda non si elimina (decisione 2 dell'08/10, «una
+     * Se un piano aperto (in corso o in pausa) usa questa scheda: allora la scheda non si elimina (decisione 2 dell'08/10, «una
      * scheda usata da un piano attivo non si elimina finche' non la si toglie dal piano»). Quelli chiusi no: la
-     * scheda se ne va, e con lei i loro giorni.
+     * scheda se ne va, e con lei i loro giorni. Dal 02/11 anche un piano scritto da Hybrx che usa le schede dell'atleta
+     * (V193, {@code macro_cycle_cards}): due {@code EXISTS}, una query.
      */
-    @Query("""
-            SELECT COUNT(d) > 0 FROM MacroCycleDay d, MacroCycle c
-            WHERE d.userId = :userId AND d.planId = :planId AND c.userId = :userId AND c.id = d.cycleId
-              AND c.status IN (app.hybrx.model.CycleStatus.ACTIVE, app.hybrx.model.CycleStatus.PAUSED)
-            """)
+    @Query(value = """
+            SELECT EXISTS (
+                     SELECT 1 FROM macro_cycle_days d JOIN macro_cycles c ON c.user_id = d.user_id AND c.id = d.cycle_id
+                     WHERE d.user_id = :userId AND d.plan_id = :planId AND c.status IN ('ACTIVE', 'PAUSED'))
+                OR EXISTS (
+                     SELECT 1 FROM macro_cycle_cards k JOIN macro_cycles c ON c.user_id = k.user_id AND c.id = k.cycle_id
+                     WHERE k.user_id = :userId AND k.plan_id = :planId AND c.status IN ('ACTIVE', 'PAUSED'))
+            """, nativeQuery = true)
     boolean usedByAnOpenPlan(@Param("userId") UUID userId, @Param("planId") UUID planId);
 
     /** I piani di schede in corso che usano questa scheda: quelli da riscrivere quando la scheda cambia. */
