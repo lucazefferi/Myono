@@ -323,8 +323,9 @@
     --shadow-button quella di un bottone alto quattro, piu' lontana e piu' netta al contatto. Tutte e
     tre scalate con lo spessore (27/09: meta' quelle dei riquadri, due terzi quella dei bottoni),
     perche' un'ombra lunga sotto una cosa bassa la fa galleggiare.
-    --button-bevel e' il bordo tagliato: due faccette da due pixel dentro al bottone, fra la faccia e
-    il fianco. Non leggono --solid (sono bianco e nero con alfa), quindi stanno qui e non su `*`.
+    --button-bevel e' il bordo del bottone: dal 02/11 un bordino netto nel colore della cornice (--frame) e il filo di luce
+    delle tessere (--edge-lit); fino ad allora il taglio, due faccette dentro al bottone. Non legge --solid, quindi sta qui e
+    non su `*`.
   */
   --shadow-card:
     1px 1px 1px rgba(0, 0, 0, .34),
@@ -338,9 +339,13 @@
     2px 3px 6px -3px rgba(0, 0, 0, .36),
     2px 5px 10px -6px rgba(0, 0, 0, .30);
   --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .10);
+  /* Il bordo dei bottoni: dal 02/11 un bordino netto nel colore della cornice e il filo di luce delle tessere (Luca: «Bottoni
+     togli anche effetto metallico, sì tutti i bottoni presenti in app e fagli un bordino netto come le schede Aggiungi attività,
+     fissa una gara o un evento»). Era il taglio: una faccetta chiara in alto a sinistra e una scura in basso a destra. Un'ombra
+     interna e non un `border`, cosi' nessun bottone cambia misura. */
   --button-bevel:
-    inset 1px 1px 0 rgba(255, 255, 255, .13),
-    inset -1px -1px 0 rgba(0, 0, 0, .18);
+    inset 0 0 0 1px var(--frame),
+    var(--edge-lit);
   --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
   /*
@@ -563,34 +568,18 @@
     linear-gradient(var(--solid), var(--solid));
 
   /*
-    ---------- la faccia dei bottoni: metallo piatto, con il suo rilievo ----------
+    ---------- la faccia dei bottoni: il colore pieno ----------
 
-    DAL 02/11 NON E' PIU' BOMBATA (Luca, cerchiando condividi, grafici, X e le matite delle gare: «Togli l'effetto bombato
-    da tutti i bottoni e lascia solo effetto rilievo e metallico»). Era una radiale con il colmo di luce al 40% e al 22%,
-    chiara al centro alto e scura ai bordi: un cuscino. Ora e' una lastra di metallo come i riquadri - una luce lineare
-    dall'angolo in alto a sinistra, a 168 gradi come la loro, che si spegne verso il basso a destra - e il rilievo lo fanno
-    il bordo tagliato (--button-bevel) e lo spessore (--button-edge), che restano.
+    DAL 02/11 NE' BOMBATA NE' DI METALLO. Prima Luca: «Togli l'effetto bombato da tutti i bottoni e lascia solo effetto rilievo e
+    metallico» (la radiale con il colmo al 40% e al 22% e' diventata la luce lineare dei riquadri); un'ora dopo: «Bottoni togli
+    anche effetto metallico, sì tutti i bottoni presenti in app e fagli un bordino netto come le schede Aggiungi attività, fissa
+    una gara o un evento». Quindi il colore del bottone e basta - niente luce, niente spazzolatura - come la faccia di quelle
+    tessere. Il bordino e il filo di luce sono --button-bevel, lo spessore --button-edge.
 
-    IN PERCENTUALE, E QUI VA BENE. Il riflesso dei riquadri e' in pixel perche' su una carta alta seicento pixel una
-    sfumatura in percentuale diventava "scolorito e slavato"; un bottone e' alto 44, e la luce di una lastra cosi' corta
-    copre tutta la faccia: in pixel sarebbe la stessa cosa, ma un bottone largo e uno stretto avrebbero luci diverse.
-
-    La spazzolatura e --solid sono quelli dei riquadri: per un bottone pieno --solid e' l'accento,
-    per uno distruttivo una tinta del rosso. Il bordo tagliato e' --button-bevel (in :root, perche'
-    non legge --solid) e lo spessore --button-edge.
+    --solid e' quello dei riquadri: per un bottone pieno l'accento, per uno distruttivo una tinta del rosso, per gli altri
+    --surface-2.
   */
-  --button-face:
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .10) 0,
-      rgba(255, 255, 255, .03) 45%,
-      rgba(255, 255, 255, 0) 60%,
-      rgba(0, 0, 0, .10) 100%),
-    repeating-linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .02) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
+  --button-face: linear-gradient(var(--solid), var(--solid));
 
   /* I due pixel dei riquadri (27/09: erano quattro, "schede ecc 2px"). Il primo gradino e' all'80%
      e non al 90: nell'angolo in basso a destra la faccia e' gia' scesa del 17% verso il nero, e un

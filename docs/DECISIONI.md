@@ -454,7 +454,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (22) — Il recupero resta tornando alla seduta, ed è più grande; meno vuoto sopra «Trend carichi»
 - 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
 - 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
-- 2026-11-02 (25) — I bottoni non sono più bombati: metallo piatto, con il taglio e lo spessore
+- 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40599,7 +40599,7 @@ due margini si sovrappongono.
 Provato: `TheHomeHasHeadingsBetweenItsCardsTest.theGapsStay`, rossa sul foglio di prima; nel browser a 402 punti: 69 sotto «Inizia
 un allenamento», poi 16, 16, 16 fra le carte e 16 fino al piano.
 
-## 2026-11-02 (25) — I bottoni non sono più bombati: metallo piatto, con il taglio e lo spessore
+## 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
 
 Luca, 02/11, cerchiando condividi, grafici e la X dell'ultima sessione e la matita e la X di una gara: *«Togli l'effetto bombato
 da tutti i bottoni e lascia solo effetto rilievo e metallico»*. Sostituisce la «superficie lievemente bombata» del 27/09.
@@ -40610,5 +40610,13 @@ spazzolatura e il colore del bottone. Era una radiale con il colmo al 40% e al 2
 cuscino. **Il rilievo resta**: il bordo tagliato (`--button-bevel`) e lo spessore (`--button-edge`), che sono quello che distingue
 un bottone da un riquadro. In percentuale e non in pixel, perché un bottone è corto e la luce copre tutta la faccia.
 
-Provato: `ButtonDominoStyleTest.theButtonFaceIsFlatMetal` (era `theButtonFaceIsDomed`) e `aButtonIsNotABox`, rosse sul foglio di
-prima; guardato nel browser a 402 punti. La regola in `src/main/resources/CLAUDE.md` dice da quando.
+**Un'ora dopo, il secondo passo**: *«Bottoni togli anche effetto metallico, sì tutti i bottoni presenti in app e fagli un bordino
+netto come le schede Aggiungi attività, fissa una gara o un evento»*. Quindi `--button-face` è il colore del bottone e basta
+(niente luce, niente spazzolatura) e `--button-bevel`, che era il taglio con le due faccette, è **un bordino da un pixel nel
+colore della cornice** (`--frame`, quello delle tessere) **con il loro filo di luce**. Un'ombra interna e non un `border`, così
+nessun bottone cambia misura. Lo spessore (`--button-edge`) e l'ombra restano. Sono due gettoni letti da tutti i bottoni, i
+segni a icona e il «+»: un cambio in un posto solo.
+
+Provato: `ButtonDominoStyleTest.theButtonFaceIsItsColour` e `theEdgeIsACrispLine` (erano `theButtonFaceIsDomed` e
+`theEdgeIsBevelled`), rosse sul foglio di prima; guardato nel browser a 402 punti. La regola in `src/main/resources/CLAUDE.md`
+dice da quando.

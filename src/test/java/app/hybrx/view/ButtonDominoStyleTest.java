@@ -139,32 +139,27 @@ class ButtonDominoStyleTest {
     }
 
     /**
-     * Metallo piatto, non bombato (02/11, Luca: «Togli l'effetto bombato da tutti i bottoni e lascia solo effetto rilievo e
-     * metallico»): una luce lineare dall'alto a sinistra, come i riquadri, e nessuna radiale. Il rilievo lo fanno il taglio e
-     * lo spessore, provati sotto. Fino al 02/11 era una radiale chiara al centro alto e scura ai bordi.
+     * Il colore pieno, senza bombatura e senza metallo (02/11, Luca: prima «Togli l'effetto bombato da tutti i bottoni e lascia
+     * solo effetto rilievo e metallico», poi «Bottoni togli anche effetto metallico, sì tutti i bottoni presenti in app e fagli
+     * un bordino netto come le schede Aggiungi attività, fissa una gara o un evento»). Fino al 02/11 era una radiale chiara al
+     * centro alto e scura ai bordi, sulla spazzolatura.
      */
     @Test
-    @DisplayName("la faccia del bottone è metallo piatto: una luce lineare dall'alto a sinistra, niente bombatura")
-    void theButtonFaceIsFlatMetal() throws IOException {
+    @DisplayName("la faccia del bottone è il suo colore pieno: niente bombatura, niente luce, niente spazzolatura")
+    void theButtonFaceIsItsColour() throws IOException {
         String css = css();
         String faccia = token(perElementBlock(css), "--button-face");
-        assertThat(faccia).as("niente bombatura").doesNotContain("radial-gradient(");
-        assertThat(faccia).as("la luce di una lastra, a 168 gradi come i riquadri")
-                .containsPattern("^\\s*linear-gradient\\(\\s*168deg,\\s*rgba\\(255, 255, 255,");
-        assertThat(faccia).as("metallo: la spazzolatura").contains("repeating-linear-gradient(");
-        assertThat(faccia).as("e il colore del bottone sotto").endsWith("linear-gradient(var(--solid), var(--solid))");
+        assertThat(faccia.strip()).isEqualTo("linear-gradient(var(--solid), var(--solid))");
     }
 
-    /** Il bordo tagliato: una faccetta chiara in alto a sinistra, una scura in basso a destra. */
+    /** Il bordino netto delle tessere «Aggiungi attività» e «Fissa una gara»: una riga della cornice e il filo di luce. */
     @Test
-    @DisplayName("il bordo è tagliato: una faccetta alla luce e una in ombra")
-    void theEdgeIsBevelled() throws IOException {
+    @DisplayName("il bordo è un bordino netto nel colore della cornice, con il filo di luce delle tessere")
+    void theEdgeIsACrispLine() throws IOException {
         String css = css();
-        String taglio = token(rootBlock(css), "--button-bevel");
-        assertThat(taglio).as("la faccetta alla luce, in alto a sinistra")
-                .containsPattern("inset [1-3]px [1-3]px 0 rgba\\(255, 255, 255,");
-        assertThat(taglio).as("la faccetta in ombra, in basso a destra")
-                .containsPattern("inset -[1-3]px -[1-3]px 0 rgba\\(0, 0, 0,");
+        String bordo = token(rootBlock(css), "--button-bevel");
+        assertThat(bordo).contains("inset 0 0 0 1px var(--frame)").contains("var(--edge-lit)")
+                .doesNotContain("inset -1px -1px");
     }
 
     /** Una luce sola: ogni ombra portata cade in basso a destra, quella dei riquadri e quella dei bottoni. */
