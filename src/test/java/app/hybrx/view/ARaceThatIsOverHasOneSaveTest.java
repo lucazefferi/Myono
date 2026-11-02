@@ -31,7 +31,7 @@ import app.hybrx.model.SportType;
 class ARaceThatIsOverHasOneSaveTest {
 
     private static String[] edit(AthleteEvent race, String title, boolean withResult, String hours) {
-        List<String> form = new java.util.ArrayList<>(List.of("eventOn", race.getEventOn().toString(), "kind", "RACE",
+        List<String> form = new java.util.ArrayList<>(List.of("eventOn", race.getEventOn().toString(), "kind", "RACE", "sport", "RUNNING",
                 "title", title, "note", "partenza alle 9", "from", "programma",
                 "hours", hours, "minutes", "48", "seconds", "00", "distanceKm", "21,1", "heartRate", "150",
                 "elevation", "", "resultNote", " caldo "));

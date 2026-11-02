@@ -299,7 +299,9 @@ public final class HistoryPages {
 
         public app.hybrx.model.AthleteEvent marked(String title, int daysAgo, app.hybrx.model.EventKind kind) {
             app.hybrx.model.AthleteEvent race = new app.hybrx.model.AthleteEvent(ATHLETE,
-                    TODAY.minusDays(daysAgo), kind, title, null, null);
+                    TODAY.minusDays(daysAgo), kind, title, null,
+                    // Una gara dice il suo sport dal 01/11 (M6): senza, la correzione dal suo foglio sarebbe rifiutata.
+                    kind == app.hybrx.model.EventKind.RACE ? app.hybrx.model.SportType.RUNNING : null);
             races.add(race);
             return race;
         }

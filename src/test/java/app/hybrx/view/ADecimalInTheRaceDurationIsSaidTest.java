@@ -28,7 +28,7 @@ class ADecimalInTheRaceDurationIsSaidTest {
     void theAddSheetSaysIt() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
 
-        BodyPages.Answer sent = storico.post("/events", "eventOn", "2026-08-22", "kind", "RACE",
+        BodyPages.Answer sent = storico.post("/events", "eventOn", "2026-08-22", "kind", "RACE", "sport", "RUNNING",
                 "title", "Mezza di Verona", "expectedHours", "1.0", "expectedMinutes", "45", "from", "storico");
 
         assertThat(sent.status()).isEqualTo(302);
@@ -46,7 +46,7 @@ class ADecimalInTheRaceDurationIsSaidTest {
         AthleteEvent verona = storico.race("Mezza di Verona", 35);
 
         BodyPages.Answer sent = storico.post("/events/" + verona.getId(), "eventOn", "2026-08-22",
-                "kind", "RACE", "title", "Mezza di Verona (2)", "expectedHours", "1.0", "from", "storico");
+                "kind", "RACE", "sport", "RUNNING", "title", "Mezza di Verona (2)", "expectedHours", "1.0", "from", "storico");
 
         assertThat(sent.status()).isEqualTo(302);
         assertThat(sent.flash()).containsEntry("raceError", "event.error.duration");
@@ -59,12 +59,12 @@ class ADecimalInTheRaceDurationIsSaidTest {
         HistoryPages.Storico storico = new HistoryPages.Storico();
         AthleteEvent verona = storico.race("Mezza di Verona", 35);
 
-        storico.post("/events/" + verona.getId(), "eventOn", "2026-08-22", "kind", "RACE",
+        storico.post("/events/" + verona.getId(), "eventOn", "2026-08-22", "kind", "RACE", "sport", "RUNNING",
                 "title", "Mezza di Verona", "expectedHours", "", "expectedMinutes", "90", "from", "storico");
         assertThat(verona.getExpectedMinutes()).isEqualTo((short) 90);
 
         BodyPages.Answer tooLong = storico.post("/events/" + verona.getId(), "eventOn", "2026-08-22",
-                "kind", "RACE", "title", "Mezza di Verona", "expectedHours", "24", "expectedMinutes", "30",
+                "kind", "RACE", "sport", "RUNNING", "title", "Mezza di Verona", "expectedHours", "24", "expectedMinutes", "30",
                 "from", "storico");
         assertThat(tooLong.flash()).containsEntry("raceError", "event.error.duration");
         assertThat(verona.getExpectedMinutes()).isEqualTo((short) 90);

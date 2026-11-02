@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class ARaceMarkedFromThePlanGoesBackToItTest {
 
     private static String[] form(String day, String title, String from) {
-        return new String[] {"eventOn", day, "kind", "RACE", "title", title, "from", from};
+        return new String[] {"eventOn", day, "kind", "RACE", "sport", "RUNNING", "title", title, "from", from};
     }
 
     @Test

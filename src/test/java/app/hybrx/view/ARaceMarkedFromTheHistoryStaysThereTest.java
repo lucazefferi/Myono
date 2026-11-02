@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
 class ARaceMarkedFromTheHistoryStaysThereTest {
 
     private static String[] form(String day, String kind, String title) {
-        return new String[] {"eventOn", day, "kind", kind, "title", title, "from", "storico"};
+        // Una gara dice il suo sport dal 01/11 (M6): il foglio lo manda sempre.
+        return new String[] {"eventOn", day, "kind", kind, "title", title, "sport", "RUNNING", "from", "storico"};
     }
 
     @Test

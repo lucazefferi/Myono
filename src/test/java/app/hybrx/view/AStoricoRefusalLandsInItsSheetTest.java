@@ -68,7 +68,7 @@ class AStoricoRefusalLandsInItsSheetTest {
         AthleteEvent verona = storico.race("Mezza di Verona", 35);
 
         BodyPages.Answer sent = storico.post("/events/" + verona.getId(),
-                "eventOn", HistoryPages.TODAY.minusDays(35).toString(), "kind", "RACE", "title", "   ",
+                "eventOn", HistoryPages.TODAY.minusDays(35).toString(), "kind", "RACE", "sport", "RUNNING", "title", "   ",
                 "from", "storico", "p", "0");
 
         assertThat(sent.redirect()).startsWith("/storico/gare?risultato=" + verona.getId());
@@ -104,7 +104,7 @@ class AStoricoRefusalLandsInItsSheetTest {
         assertThat(fromTheProgramme.redirect()).isEqualTo("/programma#gare");
 
         BodyPages.Answer correction = storico.post("/events/" + gone,
-                "eventOn", "2026-08-22", "kind", "RACE", "title", "Mezza", "from", "storico");
+                "eventOn", "2026-08-22", "kind", "RACE", "sport", "RUNNING", "title", "Mezza", "from", "storico");
         assertThat(correction.flash()).as("anche una correzione su una gara tolta")
                 .containsEntry("raceGone", Boolean.TRUE).doesNotContainKey("raceError");
     }

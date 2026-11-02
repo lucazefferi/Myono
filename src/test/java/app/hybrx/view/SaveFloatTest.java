@@ -175,7 +175,7 @@ class SaveFloatTest {
         assertThat(controller).contains("@PostMapping(\"/planned/move\")");
         assertThat(controller)
                 .as("legge i campi con lo stesso lettore della settimana proposta")
-                .contains("planned.moveAll(currentUserProvider.get().id(), daysIn(fields))");
+                .contains("planned.moveAll(userId, daysIn(fields))");
         assertThat(controller)
                 .as("lo spostamento singolo non c'e' piu' dal 06/10: senza JavaScript una seduta cambia giorno dal"
                         + " foglio «Quando», che manda la seduta intera a «Modifica»")
