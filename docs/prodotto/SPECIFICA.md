@@ -695,7 +695,7 @@ informativo senza vendor lock-in.
 > corsa», «Domani la corsa e la palestra», «Giovedì 3 sedute»), la gara della settimana, i risultati da scrivere e il
 > check-up: «Oggi la corsa · la gara fra 3 giorni». C'è solo quando sotto c'è una carta. Le carte sotto sono rientrate di 16
 > punti per lato, con il nome più piccolo, e nell'angolo in alto a destra un triangolo pieno del loro colore dentro al bordo:
-> nero la seduta, giallo la gara, arancione il risultato, azzurro il check-up, in ogni tavolozza. Nella carta «Piano di
+> nero la seduta, rosso la gara (giallo fino al 02/11), arancione il risultato, azzurro il check-up, in ogni tavolozza. Nella carta «Piano di
 > allenamento» il coach in bianco e nero nell'angolo in alto a destra, sfumato; la testata della settimana è più bassa (131 →
 > 119 punti), con «Questa settimana» e l'intervallo a metà fra il titolo e il bordo, e i giorni più bassi (131 → 107)
 > (`docs/DECISIONI.md`, 2026-11-02 (34)).
