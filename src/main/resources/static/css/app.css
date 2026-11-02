@@ -18014,10 +18014,10 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* I compromessi (M5, 01/11): sotto i perché, una riga ciascuno, con il filo dei perché nell'ambra degli avvisi. */
 .adapt-card .adapt-compromises { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 /* Più evidenti (Luca, 02/11: «evidenzia maggiormente i messaggi sotto sui compromessi»): il fondo e la barra nell'ambra degli
-   avvisi, il testo pieno. E la domanda sulle due sedute nello stesso giorno, con la stessa tinta: è quello che i compromessi
+   avvisi, il testo nel colore pieno e non spento - senza grassetto, che è solo dei titoli. E la domanda sulle due sedute nello stesso giorno, con la stessa tinta: è quello che i compromessi
    costerebbero. */
 .adapt-card .adapt-compromises li,
-.replan-doubles { padding: 16px; border: 1px solid color-mix(in srgb, var(--warn) 70%, var(--line)); border-left-width: 4px; border-left-color: var(--warn); border-radius: 12px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); font-size: 15px; line-height: 1.45; font-weight: 500; }
+.replan-doubles { padding: 16px; border: 1px solid color-mix(in srgb, var(--warn) 70%, var(--line)); border-left-width: 4px; border-left-color: var(--warn); border-radius: 12px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); font-size: 15px; line-height: 1.45; }
 .replan-doubles { margin-top: 16px; }
 .replan-doubles p { margin: 0; }
 .replan-doubles-actions { display: grid; gap: 8px; margin-top: 16px; }

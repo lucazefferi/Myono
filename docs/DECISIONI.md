@@ -40033,7 +40033,7 @@ chat:
   settimana il riorganizzatore non mette la stessa disciplina; con una disciplina sola si può, ma dopo una seduta pesante costa
   (`AFTER_HARD_DONE`, 2,5, come la zona stanca), quindi va in un altro giorno se c'è. La gara ha già la sua regola.
 - **I compromessi in evidenza**: le frasi sotto l'anteprima, e la domanda, hanno il fondo e la barra a sinistra nell'ambra
-  degli avvisi e il testo pieno.
+  degli avvisi e il testo nel colore pieno, non spento (senza grassetto: è solo dei titoli, `NothingIsBoldButTitlesTest`).
 - «Organizza» lo dice fra le regole che valgono sempre.
 
 **Non fatto**: la chat non fa la domanda (il coach propone la settimana senza doppie, e l'atleta può chiedere di affiancarle a
