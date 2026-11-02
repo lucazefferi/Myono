@@ -55,8 +55,23 @@ public class ExerciseTrends {
             Integer restDone, Integer restPlanned, String note) {
     }
 
+    /**
+     * Il verdetto «in calo». Una costante e non una parola ripetuta, perché dal 02/11 lo legge anche il consiglio di salire
+     * ({@link LoadProgression.Exercise#falling}): una parola cambiata qui e non là spegnerebbe il freno senza un rosso.
+     */
+    static final String FALLING = "falling";
+
     /** L'andamento di un esercizio: la riga per il coach, e le note scritte sotto, con la data. */
     public record Trend(String exercise, String line, List<String> notes, String verdict) {
+
+        /**
+         * Se l'andamento è in calo: il carico più alto sceso del {@value ExerciseTrends#FALL_PERCENT}% o più, o due
+         * ripetizioni in meno allo stesso carico. Il consiglio di salire lo legge come un no (Luca, 02/11: <i>«l'abbiamo
+         * fatto apposta il trend, usiamolo anche noi»</i>).
+         */
+        public boolean isFalling() {
+            return FALLING.equals(verdict);
+        }
     }
 
     private final WorkoutSessionRepository sessions;
@@ -183,7 +198,7 @@ public class ExerciseTrends {
                 return "rising";
             }
             if (change <= -FALL_PERCENT) {
-                return "falling";
+                return FALLING;
             }
         }
         if (last.topReps() != null && first.topReps() != null && Objects.equals(last.topKg(), first.topKg())) {
@@ -191,7 +206,7 @@ public class ExerciseTrends {
                 return "rising";
             }
             if (last.topReps() <= first.topReps() - 2) {
-                return "falling";
+                return FALLING;
             }
         }
         return "steady";

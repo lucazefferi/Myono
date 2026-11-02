@@ -659,7 +659,13 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.356] (2026-11-02)** **I bottoni non sono più bombati né di metallo**: il loro colore pieno, con un bordino netto come
+  > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
+> di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
+> suoi carichi (una macchina salita di cinque sale di cinque; **i manubri sempre di 2 kg**, o di 4 se ha sempre saltato di
+> più); si sale solo dopo **due sedute di fila chiuse** al carico di adesso e non prima del suo ritmo fra un aumento e l'altro
+> (al più quattro sedute); con l'andamento dei carichi in calo, lo stesso che legge il coach, non si sale. La frase dice il
+> passo vero, «2 kg» (`docs/DECISIONI.md`, 2026-11-02 (28)).
+> **[v4.356] (2026-11-02)** **I bottoni non sono più bombati né di metallo**: il loro colore pieno, con un bordino netto come
 > le tessere «Aggiungi attività» e «Fissa una gara», e lo spessore (`docs/DECISIONI.md`, 2026-11-02 (25)).
 > **[v4.355] (2026-11-02)** **Sulla home «Piano di allenamento» sta attaccato alle carte in programma** (gare, risultati,
 > sedute), alla stessa distanza che hanno fra di loro (`docs/DECISIONI.md`, 2026-11-02 (24)).
@@ -1204,6 +1210,12 @@ informativo senza vendor lock-in.
   > risponde di infortuni**, sotto i due bottoni: è lì che si sceglie se caricare. **Il check-up può trattenerlo**: affaticamento o indolenzimento a 4
   o 5 su 5 e nessun consiglio, per nessun esercizio. Dove la scheda non prevede le ripetizioni non
   si consiglia niente — non c'è un bersaglio da centrare — e non c'è nessun ripiego a cadenza.
+  > **[v4.359] (2026-11-02)** Non più «nell'ultima seduta» e «arrotondata a mezzo chilo»: le ripetizioni chiuse in **due
+  > sedute di fila** allo stesso carico, e almeno quante sedute l'atleta lascia di solito fra due aumenti di quell'esercizio
+  > (al più quattro); niente aumento con l'andamento in calo. Il passo è la mediana dei suoi salti **da ogni scheda**, sulla
+  > griglia dei suoi carichi: due chili per i manubri, dalla storia per gli altri attrezzi (2,5 il bilanciere, cinque una
+  > macchina con i carichi multipli di cinque, quattro il kettlebell, quando una storia non c'è). Il decimo del carico cede
+  > a un passo della griglia, i cinque chili no. Il tempo frena e non spinge: non c'è un ripiego a cadenza nemmeno ora.
 - **[v1.4] (2026-09-20) Trend carichi per esercizio.** Una voce sotto le serie di ogni esercizio,
   «Trend carichi», porta il segno dell'andamento e apre il foglio: il grafico per esteso e l'elenco
   seduta per seduta.

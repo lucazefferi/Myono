@@ -455,6 +455,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (23) — «Sostituisci per oggi»: «Non è nell'elenco? Scrivilo» è la prima carta, perché il nome scritto a mano non si raggiungeva
 - 2026-11-02 (24) — Il piano di allenamento attaccato alle carte in programma
 - 2026-11-02 (25) — I bottoni non sono più bombati né di metallo: il colore pieno, un bordino netto e lo spessore
+- 2026-11-02 (28) — Il coach alza il carico come l'atleta l'ha sempre alzato: il suo passo, i suoi tempi, il trend
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40620,3 +40621,54 @@ segni a icona e il «+»: un cambio in un posto solo.
 Provato: `ButtonDominoStyleTest.theButtonFaceIsItsColour` e `theEdgeIsACrispLine` (erano `theButtonFaceIsDomed` e
 `theEdgeIsBevelled`), rosse sul foglio di prima; guardato nel browser a 402 punti. La regola in `src/main/resources/CLAUDE.md`
 dice da quando.
+
+## 2026-11-02 (28) — Il coach alza il carico come l'atleta l'ha sempre alzato: il suo passo, i suoi tempi, il trend
+
+Luca, 02/11: *«il coach consiglia quasi sempre di aumentare il carico e quasi sempre di 2,5, deve guardare gli incrementi
+passati e consigliare lo stesso range più o meno, e non ogni volta (uno dopo X settimane dovrebbe raddoppiare il carico e non
+tutte le macchine hanno pesi incrementabili 2,5, esempio i manubri devono sempre incrementare di 2kg, gli altri in base allo
+storico incrementi e trend carichi, l'abbiamo fatto apposta il trend, usiamolo anche noi)»*.
+
+**Cosa non andava.** La doppia progressione (20/09) saliva alla **prima** seduta con tutte le ripetizioni chiuse: chi le
+chiudeva sempre si vedeva la freccia a ogni «Esegui». E il passo usciva quasi sempre dal predefinito: la storia si leggeva
+solo nelle sedute **di quella scheda**, i salti oltre un decimo del carico non si imparavano (un manubrio da 8 a 10, una
+macchina da 30 a 35 non erano salti), e senza salti restava 2,5, arrotondato al mezzo chilo su qualunque attrezzo - 14,5 kg di
+manubrio, una pila da cinque che sale di 2,5.
+
+**Ora** (`LoadProgression`, la tabella nel javadoc):
+
+| | La regola |
+|---|---|
+| Le ripetizioni | chiuse nell'ultima seduta, come prima: la condizione necessaria |
+| Due di fila | si sale solo dopo **due sedute di fila al carico di adesso, tutte e due chiuse** (`FIRST_RAISE_AFTER`); vale anche per chi ha una storia di aumenti a ogni seduta, perché quella storia l'ha scritta la regola vecchia, e impararla vorrebbe dire rifarla |
+| Il suo ritmo | con almeno due aumenti alle spalle, almeno quante sedute lascia di solito fra uno e l'altro (la mediana), al più quattro (`LONGEST_WAIT`: una pausa più lunga di solito era uno stallo, non un ritmo). In sedute di quell'esercizio, non in settimane |
+| Il trend | con l'andamento in calo **non si sale**: il verdetto di `ExerciseTrends`, lo stesso che il coach legge dal 31/10 (carico più alto giù del 5% o due ripetizioni in meno, sulle ultime sei sedute). Così la freccia e la frase del coach non si contraddicono |
+| Il passo | la mediana dei suoi salti per quell'esercizio (`ExerciseKey`), **da ogni scheda**, solo dalle righe che contano (`countsForThePlan`, né sostituite né alleggerite per un dolore, né lasciate fuori). Si impara un salto fino a cinque chili e a un quarto del carico da cui parte |
+| La griglia | il massimo comun divisore dei suoi salti (40, 45, 50 → cinque; 41, 43,5 → 2,5). **I manubri sempre due** (due, o quattro se la sua mediana arriva a quattro); il bilanciere mai più largo di 2,5, il kettlebell un divisore di quattro. Senza storia: manubri 2, bilanciere 2,5, kettlebell 4, macchina e cavo 5 se i carichi sono multipli di cinque (altrimenti 2,5), un attrezzo che non si conosce 2,5 sul mezzo chilo |
+| I tetti | mai più di cinque chili, mai più di un decimo del carico, e poi giù sulla griglia; **ma mai meno di un passo della griglia**: un manubrio da 12 sale di 2 anche se un decimo è 1,2, una pila da cinque a 35 kg sale di cinque. Quel disco non esiste, e quel salto l'atleta l'ha già fatto |
+
+**I manubri** si riconoscono dal catalogo (attrezzo `DUMBBELL`); un esercizio scritto a mano da un elenco chiuso di parole
+nel nome - *manubri*, *manubrio*, *dumbbell(s)* - e non da sigle come «DB», che metterebbero un bilanciere sulla griglia da
+due. Il catalogo vince sul nome.
+
+**Il tempo frena, non spinge.** La cadenza tolta il 20/09 (*«non tenere la regola di fallback»*) non torna: chi non chiude le
+ripetizioni non sale mai, per quanto tempo passi; il ritmo fa solo aspettare chi le chiude prima del solito.
+
+La storia ora è una query sola per tutta la scheda (`WorkoutSessionRepository.finishedWithExercises`: le ultime trenta
+sedute finite con almeno un esercizio della scheda, da ogni scheda), al posto di quella per scheda, che è tolta. La frase
+(«Il coach consiglia di salire di 2 kg qui») e il segno prendevano già il passo vero (`coachRaiseLabel`): ora il passo vero è 2.
+
+**Non fatto, di proposito.** Il «raddoppiare il carico dopo X settimane» della frase di Luca non c'è: preso alla lettera è un
+salto che nessuna progressione lineare fa, e se voleva dire «un passo più grande dopo un po'», il passo resta quello che
+l'atleta fa di solito - lo chiedeva la stessa frase, «lo stesso range più o meno». Da chiedere a Luca. Le griglie di partenza
+e i tetti (due sedute, quattro al più, un quarto per imparare) sono regole di allenamento da far rivedere a Davide. Il trend
+che legge il consiglio è il verdetto per il coach e non il foglio «Trend carichi», che di verdetto non ne ha (disegna, e dice
+solo lo scarto fra la prima e l'ultima di dodici sedute). Una griglia imparata da salti battuti male scende (2,5 e 1 fanno
+mezzo chilo): non si indovina quale dei due era sbagliato.
+
+Provato: `LoadProgressionTest` (manubri +2, macchina +5 anche sopra il decimo, bilanciere 2,5, due sedute la prima volta, il
+ritmo dopo un aumento, il tetto dell'attesa, la storia di aumenti a ogni seduta, il trend in calo, l'attrezzo dal catalogo o dal
+nome, la frase con «2»), `TheRaiseFollowsTheAthletesOwnHistoryTest` (dalla fine di un allenamento: il curl con manubri di un'altra
+scheda insegna +2, il trend in calo dal repository trattiene) e `TheRaiseReadsTheExerciseFromEveryPlanIT` su PostgreSQL. Viste
+rosse togliendo ognuna delle parti: la griglia dei manubri, le due sedute, il ritmo, il trend, il pavimento della griglia, la
+lettura da ogni scheda, il confronto senza maiuscole nella query.

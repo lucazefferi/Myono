@@ -251,7 +251,9 @@ di scheda che se lo dimentica riscrive sedici chili di goblet squat su «Squat»
 esercizio**: «Sostituisci» lascia la voce e cambia l'esercizio, quindi chi legge la storia di una voce
 tiene solo le sedute dello stesso esercizio che la voce ha oggi (`ExerciseKey`, la chiave dei record;
 05/10, la panca inclinata che imparava i salti della piana). Il trend non si legge per voce affatto: passa da
-`ExerciseHistory`, per esercizio, da ogni scheda.
+`ExerciseHistory`, per esercizio, da ogni scheda. **E nemmeno il consiglio di salire di carico** (02/11): la storia
+dell'esercizio da ogni scheda, l'attrezzo dal catalogo e il verdetto di `ExerciseTrends`, quello del coach, non una copia;
+il quando e il quanto stanno tutti in `LoadProgression`, con la tabella nel javadoc.
 
 - **The work an athlete waits for is not the work an athlete asked for.** Imports and anything that
   walks a provider's history run on the import executor, not on the request thread.

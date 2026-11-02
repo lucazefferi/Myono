@@ -10,7 +10,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,8 +45,6 @@ class TheFinishDoesNotWaitForTheCoachTest {
         session = new WorkoutSession(sessionId, athlete, null, "Gambe A");
         WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
-        when(sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(any(), any(), any()))
-                .thenReturn(List.of());
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
         TransactionTemplate transactions = mock(TransactionTemplate.class);

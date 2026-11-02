@@ -8,7 +8,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -77,8 +76,6 @@ class KeepItForNextTimeTest {
 
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
-        when(sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-                any(), any(), any())).thenReturn(List.of());
     }
 
     /** Una serie in piu' sulla panca, scritta 6 × 80 e spuntata. */

@@ -86,8 +86,6 @@ class ASwapForTodayLeavesThePlanAloneTest {
 
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
-        when(sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
-                any(), any(), any())).thenReturn(List.of());
     }
 
     @Test
