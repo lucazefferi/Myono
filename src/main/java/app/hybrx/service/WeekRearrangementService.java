@@ -256,8 +256,10 @@ public class WeekRearrangementService {
         if (moved == null) {
             return Set.of();
         }
-        WeekRearranger.Habits habits = WeekRearranger.Habits.none()
-                .alikeApart(users.getWeekPreferences(userId).neverAlikeBackToBack());
+        // Le due scelte di «Organizza» (M4, 02/11): quelle dette, non quelle imparate dallo storico - l'avviso dice «hai scelto».
+        UserService.WeekPreferences stated = users.getWeekPreferences(userId);
+        WeekRearranger.Habits habits = new WeekRearranger.Habits(Boolean.TRUE.equals(stated.separateRunAndGym()), false,
+                Set.of(), Set.of(), false, stated.neverAlikeBackToBack());
         WeekRearranger.Ask ask = new WeekRearranger.Ask(day, day, Set.of(), Map.of(), Map.of(),
                 raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId));
         return WeekRearranger.breaks(moved, day, read, habits, ask);

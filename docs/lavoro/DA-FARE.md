@@ -3363,7 +3363,8 @@ spostamento a mano nell'agenda (`moved_by_hand`); i carichi (`LoadProgression`, 
   una riga per regola rotta («Domenica hai la gara»), senza bloccare.
 - ~~**M3 - La stanchezza delle zone anche per i giorni dopo**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (7)): i DOMS
   del check-up valgono il giorno e il giorno dopo, come costo nel riorganizzatore.
-- **M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore (con F3).
+- ~~**M4 - Le regole scelte in «Organizza»** diventano abitudini del riorganizzatore~~ *Fatta il 02/11* (`docs/DECISIONI.md`
+  2026-11-02 (1)): nel calcolo c'erano da F3; ora anche nell'avviso a mano, nella proposta in chat e nel coach.
 - ~~**M5 - I compromessi detti nell'anteprima**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (9)): sotto i perché, con
   le frasi della chat.
 - ~~**M6 - Lo sport obbligatorio quando si segna una gara**~~ *Fatta il 01/11* (`docs/DECISIONI.md` 2026-11-01 (10)): il

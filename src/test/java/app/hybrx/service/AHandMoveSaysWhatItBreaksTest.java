@@ -67,4 +67,19 @@ class AHandMoveSaysWhatItBreaksTest {
         WeekRearranger.Ask tiredLegs = quiet.withTired(Map.of(SATURDAY, Set.of(SessionLoads.Region.LOWER)));
         assertThat(breaks(easy, SATURDAY, List.of(), false, tiredLegs)).containsExactly(Broken.TIRED_ZONE);
     }
+
+    @Test
+    @DisplayName("corsa e palestra nello stesso giorno, solo per chi in «Organizza» le ha scelte separate (M4)")
+    void runAndGymApart() {
+        WeekRearranger.Session gym = session(SportType.STRENGTH, SessionKind.STRENGTH, SUNDAY);
+        WeekRearranger.Session easy = session(SportType.RUNNING, SessionKind.EASY_RUN, SATURDAY);
+        WeekRearranger.Ask quiet = new WeekRearranger.Ask(SATURDAY, SUNDAY, Set.of(), Map.of(), Map.of(), Map.of());
+        WeekRearranger.Habits apart = new WeekRearranger.Habits(true, false, Set.of(), Set.of(), false, false);
+
+        assertThat(WeekRearranger.breaks(easy, SUNDAY, List.of(gym), apart, quiet))
+                .containsExactly(Broken.RUN_AND_GYM_SAME_DAY);
+        assertThat(WeekRearranger.breaks(easy, SUNDAY, List.of(gym), WeekRearranger.Habits.none(), quiet))
+                .as("senza la scelta si può").isEmpty();
+        assertThat(WeekRearranger.breaks(easy, SATURDAY, List.of(gym), apart, quiet)).as("un altro giorno").isEmpty();
+    }
 }

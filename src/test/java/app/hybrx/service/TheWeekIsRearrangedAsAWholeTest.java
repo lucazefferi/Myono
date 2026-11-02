@@ -72,6 +72,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     private final app.hybrx.repository.WeekAvailabilityRepository availability =
             mock(app.hybrx.repository.WeekAvailabilityRepository.class);
     private WeekRearrangementService rearrangements;
+    private UserService users;
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -99,7 +100,7 @@ class TheWeekIsRearrangedAsAWholeTest {
             java.util.Collection<UUID> ids = ask.getArgument(1);
             return rows.stream().filter(r -> ids.contains(r.getId())).toList();
         });
-        UserService users = mock(UserService.class);
+        users = mock(UserService.class);
         // Corsa e palestra separate, detto da lui: la regola che il coach non conosceva.
         when(users.getWeekPreferences(ATHLETE))
                 .thenReturn(new UserService.WeekPreferences(true, null));
@@ -180,6 +181,21 @@ class TheWeekIsRearrangedAsAWholeTest {
                     .isEqualTo(SkipReason.CHOSE_NOT_TO);
         }
         assertThat(conversation.getRearrangementUndo()).as("si può tornare indietro").isNotNull();
+    }
+
+    @Test
+    @DisplayName("«Mai due attività uguali di fila» scelto in «Organizza»: la proposta lo dice, e il coach lo sa (M4)")
+    void theAlikeChoiceIsSaid() {
+        // Il calcolo la teneva dal 30/10; la proposta diceva solo corsa e palestra, e il coach non la sapeva.
+        assertThat(operations.howTheyOrganiseTheirWeek(ATHLETE))
+                .containsEntry("sameActivityOnConsecutiveDays", "allowed - a week can hold seven");
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(true, true));
+
+        Map<String, Object> proposed = operations.proposeWeekRearrangement(List.of(WED.toString()),
+                quality.getId().toString(), THU.toString(), context("oggi non riesco, sposta la corsa a domani"));
+        assertThat(proposed.get("summary").toString()).contains("mai due attività uguali di fila, come hai scelto");
+        assertThat(operations.howTheyOrganiseTheirWeek(ATHLETE))
+                .containsEntry("sameActivityOnConsecutiveDays", "never - they said so in Organise");
     }
 
     @Test

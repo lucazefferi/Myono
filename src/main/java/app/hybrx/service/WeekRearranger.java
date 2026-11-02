@@ -496,7 +496,9 @@ public final class WeekRearranger {
         /** Accanto a una seduta della stessa disciplina, per chi ha scelto «mai» in «Organizza». */
         SAME_TWO_DAYS_RUNNING,
         /** Su un distretto che il check-up dice stanco quel giorno (M3). */
-        TIRED_ZONE
+        TIRED_ZONE,
+        /** Corsa e palestra nello stesso giorno, per chi in «Organizza» le ha scelte separate (M4, 02/11). */
+        RUN_AND_GYM_SAME_DAY
     }
 
     /**
@@ -538,6 +540,12 @@ public final class WeekRearranger {
         }
         if (ask.tired().getOrDefault(day, Set.of()).stream().anyMatch(there::loads)) {
             broken.add(Broken.TIRED_ZONE);
+        }
+        // La stessa regola che il riorganizzatore tiene spostando (habits.runAndGymApart), qui solo detta (M4, 02/11).
+        if (habits.runAndGymApart() && others.stream()
+                .filter(other -> !other.id().equals(moved.id()) && other.day().equals(day))
+                .anyMatch(other -> (other.isRun() && there.isGym()) || (other.isGym() && there.isRun()))) {
+            broken.add(Broken.RUN_AND_GYM_SAME_DAY);
         }
         return broken;
     }

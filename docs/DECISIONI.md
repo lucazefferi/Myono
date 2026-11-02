@@ -430,6 +430,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (10) — Una gara dice il suo sport: il foglio, la correzione e la chat non la segnano senza (M6)
 - 2026-11-01 (11) — Sotto gli orari «Applica» e «Lascia com'è», come in ogni proposta che cambia la settimana (F5b)
 - 2026-11-01 (12) — «Nuovo piano» non chiede più i giorni in cui non ti alleni: li dicono gli orari (F2b, primo rilascio)
+- 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39901,3 +39902,24 @@ settimana le sistema.
 
 Provato: `ThePlansPagesRenderTest` (niente campo `off` né la sua domanda, la frase nuova), `AFormSendsWhatItsHandlerReadsTest`
 (il modulo non manda `off`), `TheWeekdaysSpeakTheAthletesLanguageTest` (rossa con la lingua del server).
+
+## 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
+
+M4 del §49 chiedeva che le regole scelte in «Organizza» diventassero abitudini del riorganizzatore. **Nel calcolo lo erano già**
+da F3 (2026-10-30 (13)): «corsa e palestra in giorni diversi» e «due attività uguali di fila: Mai» entrano in
+`WeekRearranger.Habits` da `WeekRearrangementService.habitsOf`, per «Riorganizza», gli orari e la chat. Guardando ogni strada,
+mancavano in tre posti:
+
+- **L'avviso di uno spostamento a mano** (M2) aveva solo la seconda scelta: la palestra trascinata sul giorno di una corsa, da
+  chi le ha scelte separate, non diceva niente. Ora `WeekRearranger.breaks` ha `RUN_AND_GYM_SAME_DAY`, con le scelte **dette**
+  (non quelle imparate dallo storico: la frase dice «hai scelto»).
+- **La proposta in chat** diceva «corsa e palestra in giorni diversi, come hai scelto» e non «mai due attività uguali di fila»,
+  che pure aveva tenuto: ora la dice (`chat.action.summary.ruleAlikeApart`).
+- **Il coach** non sapeva la seconda scelta: `getPlannedTraining` porta `sameActivityOnConsecutiveDays` accanto a `runAndGym`
+  (`docs/prodotto/MODELLO.md`).
+
+**Non fatto**: il generatore del piano (`MixedWeeks`, `ProgrammeWriter`) mette le sedute nei giorni con le sue regole e non
+legge «Organizza»: è lo scheletro, e la settimana vera la sistema il rituale, che le legge (l'idea di Luca del 31/10, §49).
+
+Provato: `AHandMoveSaysWhatItBreaksTest.runAndGymApart` e `TheWeekIsRearrangedAsAWholeTest.theAlikeChoiceIsSaid`, rosse con i
+pezzi spenti.

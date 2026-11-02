@@ -256,7 +256,7 @@ public class CoachOperations {
      * insieme» - così lo può dire all'atleta invece di indovinarlo. E il giorno che salta spesso
      * arriva con la proposta da fare: è la parte del lotto che impara dalle rinunce.
      */
-    private Map<String, Object> howTheyOrganiseTheirWeek(UUID userId) {
+    Map<String, Object> howTheyOrganiseTheirWeek(UUID userId) {
         UserService.WeekPreferences stated = users.getWeekPreferences(userId);
         WeekHabits.Learned learned = rearrangements.learned(userId);
         Map<String, Object> habits = new LinkedHashMap<>();
@@ -272,6 +272,9 @@ public class CoachOperations {
         } else {
             habits.put("runAndGym", "not known: better on different days");
         }
+        // L'altra scelta di «Organizza» (M4, 02/11): il riorganizzatore la teneva, il coach non la sapeva.
+        habits.put("sameActivityOnConsecutiveDays", stated.neverAlikeBackToBack()
+                ? "never - they said so in Organise" : "allowed - a week can hold seven");
         if (!learned.oftenSkipped().isEmpty()) {
             habits.put("oftenSkipped", learned.oftenSkipped().stream().sorted()
                     .map(day -> day.name().toLowerCase(Locale.ROOT)).toList());
@@ -1750,6 +1753,10 @@ public class CoachOperations {
                     proposal.habits().never().stream().sorted()
                             .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
                             .collect(java.util.stream.Collectors.joining(", "))));
+        }
+        // «Mai due attività uguali di fila», scelto in «Organizza» (M4, 02/11): il calcolo lo teneva, la proposta non lo diceva.
+        if (proposal.habits().alikeApart()) {
+            rules.add(message(locale, "chat.action.summary.ruleAlikeApart"));
         }
         rules.add(message(locale, "chat.action.summary.ruleHardDays"));
         return message(locale, "chat.action.summary.rulesHead", String.join("; ", rules));

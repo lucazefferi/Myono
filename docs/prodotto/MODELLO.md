@@ -484,8 +484,9 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   domani con gli esercizi, le serie, le note della scheda, le note scritte sotto ogni esercizio durante le ultime sedute e
   in fondo alla seduta, l'andamento di ogni esercizio (`ExerciseTrends`: carico più alto, volume, serie lasciate a metà,
   recuperi, in salita, stabile, ferma o in calo) e i distretti caricati (`SessionLoads`), con il conflitto fra oggi e
-  domani detto dal server («CLASH»). `getPlannedTraining` porta cosa carica ogni scheda, e `getSchedule` legge una scheda
-  qualunque per id. I conti li fa Java: il modello cita l'andamento, non lo ricalcola.
+  domani detto dal server («CLASH»). `getPlannedTraining` porta cosa carica ogni scheda e come l'atleta organizza la
+  settimana - corsa e palestra, e dal 02/11 (M4) anche le attività uguali di fila come le ha scelte in «Organizza» - e
+  `getSchedule` legge una scheda qualunque per id. I conti li fa Java: il modello cita l'andamento, non lo ricalcola.
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il
