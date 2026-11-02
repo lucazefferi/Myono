@@ -17242,13 +17242,17 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   width: 28px;
   height: 28px;
   border-top-right-radius: calc(var(--r) - 2px);
-  background: var(--corner-plan);
+  background-color: var(--corner-plan);
+  /* L'ombra della carta sul triangolo (Luca, 02/11: «come se la card fosse stata tagliata una fetta e si intravedesse il
+     colore sotto. Quindi la card proietta un'ombra lieve sul triangolo», mock A): scura sul taglio, sfuma verso l'angolo.
+     Il colore per tipo si scrive con background-color, o la scorciatoia `background` cancellerebbe l'ombra. */
+  background-image: linear-gradient(to top right, transparent 50%, rgb(0 0 0 / .55) 50%, rgb(0 0 0 / 0) 72%);
   clip-path: polygon(0 0, 100% 0, 100% 100%);
   pointer-events: none;
 }
-.checkup-card::after { background: var(--corner-checkup); }
-.race-card::after { background: var(--corner-race); }
-.race-card.result-card::after { background: var(--corner-result); }
+.checkup-card::after { background-color: var(--corner-checkup); }
+.race-card::after { background-color: var(--corner-race); }
+.race-card.result-card::after { background-color: var(--corner-result); }
 
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e

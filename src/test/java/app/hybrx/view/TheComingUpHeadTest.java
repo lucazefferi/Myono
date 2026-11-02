@@ -84,7 +84,11 @@ class TheComingUpHeadTest {
                 "var(--corner-plan)", planned());
         for (var each : cards.entrySet()) {
             List<Cascade.El> chain = each.getValue();
-            assertThat(afterOf(chain, "background")).as(each.getKey()).isEqualTo(each.getKey());
+            assertThat(afterOf(chain, "background-color")).as(each.getKey()).isEqualTo(each.getKey());
+            // L'ombra della carta sul triangolo, come una fetta tagliata (Luca, 02/11, mock A «lieve»): sopra al colore, e non la
+            // cancella una regola di colore scritta con la scorciatoia `background`.
+            assertThat(afterOf(chain, "background-image")).as(each.getKey())
+                    .isEqualTo("linear-gradient(to top right, transparent 50%, rgb(0 0 0 / .55) 50%, rgb(0 0 0 / 0) 72%)");
             assertThat(afterOf(chain, "position")).isEqualTo("absolute");
             assertThat(afterOf(chain, "top")).isEqualTo("1px");
             assertThat(afterOf(chain, "right")).isEqualTo("1px");

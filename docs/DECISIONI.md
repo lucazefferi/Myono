@@ -41153,6 +41153,12 @@ rientro, il nome a 0,92 em, i gettoni dichiarati una volta), `TheWeekIsABentoTes
 cascata). Viste rosse con il foglio e la home di prima e con tre pezzi nella riga. `Cascade` legge ora anche le corte logiche
 (`margin-inline`, `padding-block`).
 
+**Il 02/11, l'ombra sul triangolo.** Luca, guardando gli angoli: *«aggiungi un'ombreggiatura lì per dare profondità, in modo
+che il triangolino sembri più basso rispetto alla card, come se la card fosse stata tagliata una fetta e si intravedesse il
+colore sotto»*. Dei due mock ha scelto A, la lieve: un `linear-gradient` sopra al colore, scuro (0,55) sul taglio e sparito al
+72% verso l'angolo. Il colore per tipo ora si scrive con `background-color`: la scorciatoia `background` avrebbe cancellato
+l'ombra. Sul triangolo nero l'ombra non si vede, e va bene così. `TheComingUpHeadTest` chiede colore e ombra, rossa senza.
+
 ## 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 
 Luca, 02/11, vista la carta della sezione (31): *«Gli avvisi rendili delle carte come quella del piano con link diretto alla
