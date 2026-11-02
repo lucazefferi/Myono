@@ -185,16 +185,25 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(fold).isNotEmpty();
         // Dal 30/09 sulla home i pasti e le due righe stanno nella piega di «Dettagli alimentazione»: tolta la carta che li
         // avvolge, quello che c'e' dentro e' quello di /diet.
-        String details = TemplatePages.element(home, "class=\"card next-planned week-plan nutrition-details\"");
+        // Dal 02/11 la carta con la padella è la testata «Alimentazione», e i pasti, le due righe e gli obiettivi stanno nella
+        // tessera «Dettagli alimentazione» sotto i due comandi: tolte la testata e la tessera, il resto è quello di /diet.
+        String header = TemplatePages.element(home, "class=\"card next-planned week-plan nutrition-details\"");
+        String details = TemplatePages.element(home, "<details class=\"nutrition-fold\"");
         assertThat(details).contains("Dettagli alimentazione").contains("id=\"pasti\"").contains("data-sheet-open=\"settimana\"");
-        String inside = details.substring(details.indexOf("</summary>") + "</summary>".length(), details.lastIndexOf("</details>"));
+        // Gli obiettivi sono l'ultima riga della tessera, e su /diet stanno sotto le barre: si confrontano a parte.
+        String targets = TemplatePages.whole(details, details.lastIndexOf("<div class=\"nutrition-more\""));
+        assertThat(targets).contains("data-sheet-open=\"obiettivi\"");
+        String inside = details.substring(details.indexOf("</summary>") + "</summary>".length(), details.lastIndexOf("</details>"))
+                .replace(targets, "");
         // Dal 12/10 la carta dei dettagli è in cima alla sezione, sotto il titolo (Luca: «spostalo sotto al titolo»), e su
         // /diet i pasti restano in fondo: il contenuto della piega è quello di /diet, e tolto lui il resto è lo stesso.
         String flatDiet = flat(withoutBlankLines(diet.replace(sheet, "")));
         String flatInside = flat(withoutBlankLines(toTheFoodPage(inside))).strip();
         assertThat(flatDiet).contains(flatInside);
-        assertThat(flat(withoutBlankLines(toTheFoodPage(home.replace(fold, "").replace(details, "")))))
-                .isEqualTo(withoutBlankLines(flatDiet.replace(flatInside, "")));
+        String flatTargets = flat(withoutBlankLines(toTheFoodPage(targets))).strip();
+        assertThat(flatDiet).as("gli obiettivi sono gli stessi").contains(flatTargets);
+        assertThat(flat(withoutBlankLines(toTheFoodPage(home.replace(fold, "").replace(header, "").replace(details, "")))))
+                .isEqualTo(withoutBlankLines(flatDiet.replace(flatInside, "").replace(flatTargets, "")));
     }
 
     /** I collegamenti della home scritti come quelli di /diet. */

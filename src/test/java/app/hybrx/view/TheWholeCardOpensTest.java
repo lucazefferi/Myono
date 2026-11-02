@@ -33,7 +33,8 @@ class TheWholeCardOpensTest {
     void theCardsHaveTheShape() throws Exception {
         Pattern shape = Pattern.compile("(?s)class=\"card next-planned week-plan[^\"]*\"[^>]*>\\s*<div class=\"card-head\">.*?</div>\\s*"
                 + "(?:<!--.*?-->\\s*)?<details class=\"next-planned-more\">");
-        for (String template : List.of("fragments/week-strip.html", "fragments/nutrition-card.html")) {
+        // Dal 02/11 la carta con la padella non si apre più: è la testata di «Alimentazione», e i pasti sono in una tessera sotto.
+        for (String template : List.of("fragments/week-strip.html")) {
             String source = Files.readString(Path.of("src/main/resources/templates/" + template));
             assertThat(shape.matcher(source).find()).as(template).isTrue();
         }

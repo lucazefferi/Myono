@@ -48,9 +48,10 @@
             That could not be read.
         </div>
 
-        <!--/* «Dettagli alimentazione» in cima, subito sotto il titolo della home (Luca, 12/10: «Dettagli alimentazione spostalo
-             sotto al titolo»); era l'ultima carta, sotto le cifre e i due comandi. Il perché della carta è più giù, dove
-             stanno i pasti di /diet. */-->
+        <!--/* La testata della sezione sulla home: la carta con la padella, che dal 02/11 si chiama «Alimentazione» e fa da
+             titolo (Luca: «togli il titoletto [...] intestazione l'immagine che ora è "dettagli alimentazione" ma col titolo
+             Alimentazione»). Non si apre più: i pasti stanno nella tessera «Dettagli alimentazione», sotto i due comandi. Dal
+             12/10 al 02/11 era la piega «Dettagli alimentazione», sotto il titoletto della home. */-->
         <div class="card next-planned week-plan nutrition-details" data-photo="food" th:if="${foodPage == '/dashboard'}">
             <div class="card-head">
                 <span class="card-eyebrow next-planned-head">
@@ -58,14 +59,8 @@
                     <span class="next-planned-when"
                           th:text="#{nutrition.details.count(${nutrition.entries().size()})}">2 meals</span>
                 </span>
-                <h3 class="next-planned-title" th:text="#{nutrition.details.title}">Food details</h3>
+                <h2 class="next-planned-title" th:text="#{home.heading.food}">Nutrition</h2>
             </div>
-            <details class="next-planned-more">
-                <summary th:attr="aria-label=#{next.planned.details}">
-                    <span class="session-detail-mark" aria-hidden="true"></span>
-                </summary>
-                <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
-            </details>
         </div>
 
         <!--/*
@@ -282,7 +277,10 @@
           Three states under the name: the athlete's own, worked out from the profile, and nothing to work them out from
           (no weight on the profile).
         */-->
-        <div class="nutrition-more">
+        <!--/* Sulla home gli obiettivi stanno dentro «Dettagli alimentazione» (02/11, «imposta i tuoi obiettivi diventa un'opzione
+             dentro la card dettagli alimentazione»): qui solo sulla pagina del cibo. Lo stesso frammento in tutti e due i posti. */-->
+        <th:block th:unless="${foodPage == '/dashboard'}">
+        <div class="nutrition-more" th:fragment="targetsRow">
             <ul class="record-list">
                 <li class="record-tile body-row">
                     <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
@@ -298,6 +296,7 @@
                 </li>
             </ul>
         </div>
+        </th:block>
 
         <!--/*
           ---------- log a meal, behind a "+": on the home ----------
@@ -372,6 +371,20 @@
         <th:block th:unless="${foodPage == '/dashboard'}">
             <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
         </th:block>
+        <!--/*
+          ---------- «Dettagli alimentazione», una tessera sotto i due comandi (02/11) ----------
+          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
+          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
+          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script.
+        */-->
+        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
+            <summary class="nutrition-fold-sum">
+                <span th:text="#{nutrition.details.title}">Food details</span>
+                <span class="nutrition-fold-v" aria-hidden="true"></span>
+            </summary>
+            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
+            <th:block th:replace="~{fragments/nutrition-card :: targetsRow}"></th:block>
+        </details>
     </section>
 
     <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ----------

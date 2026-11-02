@@ -36,6 +36,8 @@ class TheTwoFoodActionsAreOneSizeTest {
                 .contains("min-height: var(--azione-cibo);").contains("padding: 0;");
         assertThat(rule(css, ".nutrition-actions > .nutrition-ask")).contains("padding: 0 16px;");
         assertThat(rule(css, ".nutrition-actions > .meal-log")).contains("padding: 0 16px;");
+        // E stirate alla stessa altezza (02/11): a 360 punti una delle due scritte va a capo, e l'altra la segue.
+        assertThat(rule(css, ".nutrition-actions")).contains("align-items: stretch;");
     }
 
     /**

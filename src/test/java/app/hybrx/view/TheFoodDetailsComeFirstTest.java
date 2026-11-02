@@ -9,21 +9,23 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Luca, 12/10, con la freccia da «Dettagli alimentazione» al titolo «Alimentazione»: <i>«Dettagli alimentazione spostalo
- * sotto al titolo»</i>. Era l'ultima carta della sezione, sotto le cifre, le barre e i due comandi.
+ * sotto al titolo»</i>. Dal 02/11 il titolo è la carta stessa (<i>«togli il titoletto [...] intestazione l'immagine che ora è
+ * "dettagli alimentazione" ma col titolo Alimentazione»</i>), e «Dettagli alimentazione» è una tessera sotto i due comandi.
  */
 class TheFoodDetailsComeFirstTest {
 
     @Test
-    @DisplayName("sulla home «Dettagli alimentazione» viene subito dopo il titolo, prima delle calorie e delle barre")
-    void detailsRightUnderTheHeading() throws Exception {
+    @DisplayName("sulla home la carta «Alimentazione» apre la sezione; «Dettagli alimentazione» viene dopo i due comandi")
+    void theHeaderFirstTheDetailsLast() throws Exception {
         String page = new HomePages().render(Map.of());
-
-        int heading = page.indexOf(">Alimentazione</h2>");
-        int details = page.indexOf("nutrition-details");
-        assertThat(heading).isPositive();
-        assertThat(details).as("dopo il titolo").isGreaterThan(heading)
+        assertThat(page).as("nessun titoletto sopra").doesNotContain(">Alimentazione</h2>\n    <div id=\"nutrition\"");
+        int header = page.indexOf("nutrition-details");
+        assertThat(TemplatePages.element(page, "nutrition-details")).contains(">Alimentazione</h2>")
+                .doesNotContain("<details");
+        assertThat(header).isPositive()
                 .as("prima delle calorie").isLessThan(page.indexOf("class=\"nutrition-head"))
-                .as("prima delle barre").isLessThan(page.indexOf("class=\"macro-list\""))
-                .as("prima di «Registra un pasto»").isLessThan(page.indexOf("class=\"nutrition-actions\""));
+                .as("prima delle barre").isLessThan(page.indexOf("class=\"macro-list\""));
+        assertThat(page.indexOf("class=\"nutrition-actions\"")).as("i due comandi prima dei dettagli")
+                .isLessThan(page.indexOf("<details class=\"nutrition-fold\""));
     }
 }

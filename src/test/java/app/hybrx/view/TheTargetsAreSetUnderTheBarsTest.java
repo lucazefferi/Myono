@@ -34,8 +34,10 @@ class TheTargetsAreSetUnderTheBarsTest {
     @Test
     @DisplayName("sulla home e su /diet la riga degli obiettivi e' una, fra le barre e i comandi del cibo, e fuori da ogni piega")
     void underTheBars() throws Exception {
+        // Dal 02/11 sulla home gli obiettivi sono un'opzione dentro «Dettagli alimentazione», sotto i due comandi (Luca,
+        // «imposta i tuoi obiettivi diventa un'opzione dentro la card dettagli alimentazione»): qui la pagina del cibo, e la
+        // home nella prova sotto.
         Map<String, String> pages = Map.of(
-                "/dashboard", monitor(new HomePages().render(Map.of())),
                 "/diet", monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model())));
         pages.forEach((foodPage, monitor) -> {
             assertThat(monitor).as(foodPage).isNotEmpty();
@@ -61,6 +63,19 @@ class TheTargetsAreSetUnderTheBarsTest {
                     .contains("Imposta i miei obiettivi").contains("Calcolati da peso, altezza ed età");
             assertThat(monitor).as("%s: il foglio che apre", foodPage).contains("id=\"obiettivi\"");
         });
+    }
+
+    @Test
+    @DisplayName("sulla home gli obiettivi sono un'opzione nella tessera «Dettagli alimentazione», sotto i due comandi")
+    void onTheHomeInsideTheDetails() throws Exception {
+        String monitor = monitor(new HomePages().render(Map.of()));
+        assertThat(count(monitor, OPENER)).as("un comando degli obiettivi").isEqualTo(1);
+        String fold = TemplatePages.element(monitor, "<details class=\"nutrition-fold\"");
+        assertThat(fold).contains(OPENER).contains("href=\"/dashboard?obiettivi=true#obiettivi\"")
+                .contains("Imposta i miei obiettivi");
+        assertThat(monitor.indexOf(fold)).as("dopo «Registra un pasto» e «Come sto andando oggi?»")
+                .isGreaterThan(monitor.indexOf("class=\"nutrition-actions\""));
+        assertThat(monitor).as("il foglio che apre").contains("id=\"obiettivi\"");
     }
 
     /**

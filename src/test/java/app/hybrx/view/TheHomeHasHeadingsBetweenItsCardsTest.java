@@ -21,7 +21,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     private static final Pattern HEADING = Pattern.compile("<h2 class=\"home-heading\"[^>]*>([^<]+)</h2>");
 
     @Test
-    @DisplayName("«In programma», «Piano di allenamento», «Alimentazione», «Attività recenti», ognuno sopra le sue carte")
+    @DisplayName("«In programma», «Piano di allenamento», «Attività recenti», ognuno sopra le sue carte")
     void eachHeadingSitsOverItsCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -32,10 +32,11 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         }
         // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»). E dal
         // 06/10 «Attività recenti» c'è anche su questa home senza storico: dentro c'è «Registra un allenamento».
-        assertThat(headings).containsExactly("In programma", "Piano di allenamento", "Alimentazione", "Attività recenti");
+        // Dal 02/11 «Alimentazione» non è un titoletto: lo dice la carta con la padella in testa al monitor.
+        assertThat(headings).containsExactly("In programma", "Piano di allenamento", "Attività recenti");
 
         int planned = main.indexOf(">In programma</h2>");
-        int food = main.indexOf(">Alimentazione</h2>");
+        int food = main.indexOf("<div id=\"nutrition\"");
         int plan = main.indexOf(">Piano di allenamento</h2>");
         // Le carte del giorno programmato piu' vicino stanno sotto «In programma» quando c'e' un giorno programmato
         // (week-strip :: today); questa home non ne ha, e il giorno toccato si apre sotto la settimana (04/10).
@@ -48,7 +49,6 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         assertThat(main.indexOf("week-plans")).as("i giorni da toccare, sotto la settimana").isGreaterThan(plan);
         assertThat(plan).isLessThan(main.indexOf("id=\"sezione-programma\""));
         assertThat(main.indexOf("id=\"sezione-programma\"")).isLessThan(food);
-        assertThat(food).isLessThan(main.indexOf("<div id=\"nutrition\""));
         assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf(">Attività recenti</h2>"));
         assertThat(main.indexOf(">Attività recenti</h2>")).isLessThan(main.indexOf("id=\"sezione-allenamenti\""));
 

@@ -68,4 +68,15 @@ class TheActionsBarTest {
                 "position", Context.PHONE);
         assertThat(position == null ? null : position.value()).isEqualTo("fixed");
     }
+
+    /** Luca, 02/11, con le due barre: «Le icone sopra sono più nitide di quelle sotto, rendi quelle sotto uguali». */
+    @Test
+    @DisplayName("le icone della barra in basso hanno il colore di quelle delle tessere sopra")
+    void theIconsAreAsSharpAsTheTiles() throws IOException {
+        Cascade css = Cascade.app();
+        Winner below = css.winner(Cascade.chain("html", "body", "nav.bottom-bar", "a.bar-icon"), "color", Context.PHONE);
+        Winner above = css.winner(Cascade.chain("html", "body", "nav.actions-bar", "a.mic-fab.actions-tile"), "color",
+                Context.PHONE);
+        assertThat(below.value()).isEqualTo(above.value()).contains("78%");
+    }
 }

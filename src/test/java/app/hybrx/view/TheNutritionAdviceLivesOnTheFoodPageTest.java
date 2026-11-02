@@ -45,7 +45,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
      * server, B1).
      */
     @Test
-    @DisplayName("il bottone «Come sto andando finora?» non si dice automatico")
+    @DisplayName("il bottone «Come sto andando oggi?» non si dice automatico")
     void theButtonIsNotAutomatic() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.food.comments.nutritionAdviceDue(BodyPages.ATHLETE, BodyPages.NOW)).thenReturn(false);
@@ -54,7 +54,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
         String coach = TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()),
                 "class=\"nutrition-ask\"");
 
-        assertThat(coach).contains("Come sto andando finora?")
+        assertThat(coach).contains("Come sto andando oggi?")
                 .contains("action=\"/dashboard/comment/nutrition\"")
                 .contains("hx-post=\"/dashboard/comment/nutrition\"")
                 .doesNotContain("auto=true");

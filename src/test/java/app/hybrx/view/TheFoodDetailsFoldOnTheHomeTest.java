@@ -21,17 +21,19 @@ import org.junit.jupiter.api.Test;
 class TheFoodDetailsFoldOnTheHomeTest {
 
     @Test
-    @DisplayName("sulla home: una carta chiusa con i pasti di oggi e i sette giorni nella piega; su /diet, niente carta")
+    @DisplayName("sulla home: i pasti, i sette giorni e gli obiettivi nella tessera chiusa «Dettagli alimentazione»; su /diet no")
     void onTheHomeOnly() throws Exception {
         String home = new HomePages().render(Map.of());
         String card = TemplatePages.element(home, "nutrition-details");
-        assertThat(card).contains("data-photo=\"food\"").contains("Dettagli alimentazione").contains("2 pasti")
-                .contains("<details class=\"next-planned-more\">").contains("id=\"pasti\"")
-                .contains("data-sheet-open=\"settimana\"").doesNotContain("data-sheet-open=\"obiettivi\"");
-        assertThat(card.substring(0, card.indexOf("<details"))).as("chiusa: i pasti stanno nella piega").doesNotContain("id=\"pasti\"");
-
+        assertThat(card).as("la carta con la padella, che dal 02/11 è la testata").contains("data-photo=\"food\"")
+                .contains("Alimentazione").contains("2 pasti").doesNotContain("id=\"pasti\"");
+        String fold = TemplatePages.element(home, "<details class=\"nutrition-fold\"");
+        assertThat(fold).contains("Dettagli alimentazione").contains("id=\"pasti\"")
+                .contains("data-sheet-open=\"settimana\"").contains("data-sheet-open=\"obiettivi\"");
+        assertThat(fold.substring(0, fold.indexOf("</summary>"))).as("chiusa: i pasti stanno nella piega")
+                .doesNotContain("id=\"pasti\"");
         String diet = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
-        assertThat(diet).doesNotContain("nutrition-details").contains("id=\"pasti\"");
+        assertThat(diet).doesNotContain("nutrition-details").doesNotContain("nutrition-fold").contains("id=\"pasti\"");
     }
 
     @Test

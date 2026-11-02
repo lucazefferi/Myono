@@ -48,6 +48,9 @@ class AnInterruptedAskComesBackTest {
     void theSheetIsCutWithTheTileColour() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
         assertThat(css).contains(".nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: var(--accent-2); }")
-                .contains(".nutrition-actions > .nutrition-ask {\n  padding: 0 16px;\n  --solid: var(--accent-2);");
+;
+        String tile = css.substring(css.indexOf(".nutrition-actions > .nutrition-ask {\n"));
+        assertThat(tile.substring(0, tile.indexOf('}'))).as("la tessera è nel colore di dettaglio")
+                .contains("background: var(--accent-2);");
     }
 }

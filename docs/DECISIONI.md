@@ -443,6 +443,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (11) — «Riorganizza» con corsa e palestra: quando qualcosa salta, ogni disciplina cede la stessa parte
 - 2026-11-02 (12) — Il foglio «Riorganizza» resta aperto: i giorni senza ricaricare, e dopo «Riorganizza» l'anteprima
 - 2026-11-02 (13) — «Come sto andando finora?»: l'icona che si legge, e la risposta interrotta che si va a riprendere
+- 2026-11-02 (14) — «Alimentazione» sulla home: la carta con la padella fa da titolo, e «Dettagli alimentazione» è una tessera
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40275,3 +40276,34 @@ ma terrebbe un filo occupato per tutta la chiamata: non vale per un caso così r
 Provato: `AnInterruptedAskComesBackTest` (il pattern dello script riconosce la domanda che la home disegna; il ritaglio con il
 colore della tessera), rossa senza ciascuno dei due pezzi. Nel browser: una domanda interrotta, l'attesa accesa, la ripresa
 con `auto=true` a 30 secondi e l'attesa spenta dopo; e la cattura della tessera con il foglio leggibile.
+
+## 2026-11-02 (14) — «Alimentazione» sulla home: la carta con la padella fa da titolo, e «Dettagli alimentazione» è una tessera
+
+Luca, 02/11, con la home: *«togli il titoletto e rendi [...] intestazione l'immagine che ora è "dettagli alimentazione" ma col
+titolo Alimentazione. Sotto, la card imposta i tuoi diventa "dettagli alimentazione" con testo centrato e icona di apertura,
+imposta i tuoi obiettivi diventa un'opzione dentro la card dettagli alimentazione»*. Una prima prova con tutto dentro una carta
+sola: *«La scheda che racchiude tutto non mi piace, torna alla configurazione bento di prima»*. Poi, sui due bottoni: *«Devono
+essere grandi uguali, spostali sopra a "dettagli alimentazione" e quello blu chiamalo [...] in modo da poterlo rendere meno
+alti»*, con «Come sto andando oggi?», e il via sul mock a 402 punti. E, con le due barre: *«Le icone sopra sono più nitide di
+quelle sotto, rendi quelle sotto uguali»*.
+
+**Ora** (solo sulla home; `/diet` resta com'era):
+
+- Il titoletto «Alimentazione» non c'è: la carta con la padella apre la sezione e si chiama «Alimentazione», con «Oggi · N
+  pasti»; non si apre più.
+- Sotto le calorie e le quattro caselle, i due comandi, larghi e alti uguali (`align-items: stretch`: a 360 una scritta va a
+  capo e l'altra la segue; a 402 sono 177×64), poi il parere del coach.
+- Ultima, la tessera «Dettagli alimentazione», con la scritta centrata e la V: dentro i pasti di oggi, lo storico e «Imposta i
+  miei obiettivi» come opzione (`nutrition-card :: targetsRow`, lo stesso frammento che `/diet` mostra sotto le barre).
+- Il bottone del coach dice «Come sto andando oggi?» (`nutrition.assessSoFar`, anche su `/diet`).
+- Le icone della barra in basso al 78% del testo, come quelle delle tessere della barra delle azioni: al 62% sembravano
+  sfocate accanto.
+
+**Non fatto**: la pagina del cibo tiene il suo ordine (gli obiettivi sotto le barre, i pasti aperti in fondo): la richiesta era
+la home.
+
+Provato: le prove della home e del monitor riscritte sulla disposizione nuova (`TheFoodDetailsComeFirstTest`,
+`TheFoodDetailsFoldOnTheHomeTest`, `TheTargetsAreSetUnderTheBarsTest.onTheHomeInsideTheDetails`,
+`TheHomeHoldsTheMonitorTest`, `TheHomeHasHeadingsBetweenItsCardsTest`), `TheTwoFoodActionsAreOneSizeTest` con lo
+stiramento e `TheActionsBarTest.theIconsAreAsSharpAsTheTiles`, rosse senza il loro pezzo. Nel browser a 402 e 360: l'ordine,
+i due bottoni uguali, la tessera aperta con le calorie del pasto lontane dalla X.
