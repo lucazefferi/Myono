@@ -259,4 +259,26 @@ class ChatCompactionServiceTest {
         verify(client.prompt()).system(org.mockito.ArgumentMatchers.<String>argThat(
                 prompt -> prompt.endsWith(SecureCoachPrompt.HEALTH_BOUNDARY)));
     }
+
+    /**
+     * Le gare e gli obiettivi stanno nelle loro pagine, e il riassunto non li ricopia (02/11).
+     *
+     * <p>Il prompt chiedeva di tenere «goals and races with their dates»: un «sotto i 48 alla 10 km» passava dalla chat
+     * alle note senza data, e il giorno dopo la gara il coach lo leggeva come un obiettivo ancora davanti. Luca: <i>«non
+     * ha senso che ne parli oggi come se fosse un obiettivo futuro»</i>.
+     */
+    @Test
+    @DisplayName("the summary does not keep races or goals: they live in a place of their own")
+    void theSummaryLeavesRacesAndGoalsWhereTheyLive() {
+        athleteHas(150);
+        modelReplies("Lavora su turni, la mattina presto non può allenarsi.");
+
+        service.compact(client, USER);
+
+        // Con argThat e non con un captor: anche lo stub di modelReplies chiama system(""), e il captor lo conterebbe.
+        verify(client.prompt()).system(org.mockito.ArgumentMatchers.<String>argThat(prompt -> prompt.contains(
+                "Leave out too what the app keeps in a place of its own")));
+        verify(client.prompt(), never()).system(org.mockito.ArgumentMatchers.<String>argThat(
+                prompt -> prompt.toLowerCase(java.util.Locale.ROOT).contains("races with their dates")));
+    }
 }

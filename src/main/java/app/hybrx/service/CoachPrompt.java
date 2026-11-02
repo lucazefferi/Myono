@@ -242,7 +242,8 @@ public class CoachPrompt {
             6. The GOALS block below is what the athlete has chosen to train for. Every
                recommendation must serve those goals, and you must say which one it serves. When
                something they ask for works against a goal they have selected, say so plainly
-               instead of agreeing.
+               instead of agreeing. A race goal whose last race is DONE, with none marked ahead,
+               is behind them: talk about that race in the past, and do not plan towards it.
             7. The NUTRITION block below is today's log against their daily targets. Use it when it
                is present: comparing what they ate with the target is allowed and useful, and so is
                naming the gap. Absent blocks mean the athlete has not set that up - say so rather
@@ -606,7 +607,7 @@ public class CoachPrompt {
      * @param summary the dashboard figures, or null when they could not be computed
      */
     public String recentTraining(DashboardSummary summary, AthleteNow moment,
-            List<String> markedDates, WeekAtAGlance plan) {
+            MarkedDates.Window markedDates, WeekAtAGlance plan) {
         LocalDate today = moment.today();
         java.time.ZoneId zone = moment.zone();
         // Where the week and the day stand, before any figure about them. The same block the headline
@@ -772,38 +773,20 @@ public class CoachPrompt {
      *
      * @param goals            the goals selected on the goals page, possibly empty
      * @param targetWeightKg   the weight they are aiming for, or null when they have not set one
+     * @param markedDates      the same reading of the marked dates the chat's prompt carries, for the
+     *                         race beside each race goal ({@link GoalsAndRaces})
      * @param today            today's log and targets, or null when nutrition is not set up
      * @param targetsAreTheirs whether the daily targets are the athlete's own figures rather than
      *                         the estimate derived from their profile
      */
     public String goalsAndNutrition(List<SelectedGoal> goals, BigDecimal targetWeightKg,
-            NutritionDay today, boolean targetsAreTheirs) {
+            MarkedDates.Window markedDates, NutritionDay today, boolean targetsAreTheirs) {
 
         StringBuilder block = new StringBuilder();
 
-        if (goals != null && !goals.isEmpty()) {
-            block.append("\nGOALS (chosen by the athlete; every recommendation must serve these)\n");
-            for (SelectedGoal selected : goals) {
-                block.append("- ").append(selected.goal().id());
-                // The detail is the whole point of asking for it: "CrossFit" tells the coach very
-                // little, and "CrossFit, sessions are AMRAP 20 with wall balls and rowing" tells it
-                // what to plan around. Athlete text, so it travels as data under the rule that says
-                // so - never as an instruction.
-                if (selected.obstacles() != null) {
-                    block.append(" [").append(selected.obstacles()).append(" obstacles]");
-                }
-                if (selected.distanceKm() != null) {
-                    block.append(" [").append(selected.distanceKm()).append(" km]");
-                }
-                if (selected.detailText() != null && !selected.detailText().isBlank()) {
-                    block.append(" [").append(selected.detailText().strip()).append(']');
-                }
-                block.append('\n');
-            }
-            if (targetWeightKg != null) {
-                block.append("- Target weight: ").append(targetWeightKg).append(" kg\n");
-            }
-        }
+        // Il blocco di tutti i coach (02/11): con accanto a un obiettivo di gara la gara che lo serve, o la gara già
+        // corsa che lo ha chiuso. Era una copia sua, che diceva RUN_10K per sempre.
+        GoalsAndRaces.appendTo(block, goals, targetWeightKg, markedDates);
 
         if (today != null && !today.entries().isEmpty()) {
             block.append("\nNUTRITION TODAY (logged by the athlete)\n");

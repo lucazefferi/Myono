@@ -363,7 +363,9 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   pagina «Osservazioni AI» (03/10, con la spiegazione di come nasce) e che
   ogni coach riceve: ha il confine sulla salute nel prompt e passa dal controllo, e un riassunto
   trattenuto non si salva (i messaggi se ne vanno lo stesso, o la stessa chiamata si pagherebbe ogni
-  notte) (24/09, voce S-107).
+  notte) (24/09, voce S-107). **Dal 02/11 non tiene le gare, le date e gli obiettivi** (chiedeva «goals and races with their
+  dates»): hanno un posto loro dove il coach li legge, e una copia in una nota restava «in arrivo» dopo la gara - come in
+  `SelfReportNotes`. `docs/DECISIONI.md` 2026-11-02 (27).
 - Non passano dal controllo, con il perché scritto nella prova: l'estrazione delle note dalle parole
   dell'atleta e il lettore degli obiettivi, che risponde con un'etichetta. Il lettore degli esercizi
   risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e
@@ -711,6 +713,18 @@ cosa («slept under 6 hours last night (-10)»), quello che oggi non si sapeva, 
 subtract it again, and do not build a score of your own»*. Il commento della home ha anche la terza causa: quando il corpo
 toglie più della settimana e della fatica, non deve spiegare il numero con «troppe sedute». La regola della chat sul check-up
 non dice più che è fuori dal punteggio del server. `docs/DECISIONI.md` 2026-10-29 (3).
+
+**Una gara già corsa chiude il suo obiettivo (02/11).** Nelle date segnate - le stesse righe per la chat, i riquadri della
+home e chi scrive un piano - la riga di una gara o di un test già corsi (un giorno passato, o oggi con il risultato scritto)
+finisce con *«— DONE: any target written for this race (in its note, in their notes or in their goals) was for this day and
+is settled by how it went; it is not a goal they still have. Speak of it in the past tense.»*, e l'ultima riga dice la prossima
+gara, contata da Java: *«- NEXT RACE AHEAD: RACE (RUNNING) "…" on …, in N day(s)»* o *«none marked in the next 180 days»*.
+**Gli obiettivi sono un blocco solo per i tre coach** (`GoalsAndRaces`, «THE ATHLETE'S GOALS»: erano tre copie, e la chat
+diceva «every recommendation must serve these»): accanto a un obiettivo di gara (5 km, 10 km, mezza, maratona, ultra, Hyrox,
+OCR) la prossima gara della sua disciplina, o l'ultima già corsa con il DONE e la frase che il suo obiettivo è chiuso, o che
+non ce n'è nessuna segnata. Il peso a cui punta sta nello stesso blocco, nella chat e nel ritratto. Le date si leggono una
+volta per richiesta, dal giorno dell'`AthleteNow`. Nato dal commento della home del 02/11, che il giorno dopo la 10 km di Luca
+parlava del «tuo obiettivo» come di una cosa davanti. `docs/DECISIONI.md` 2026-11-02 (27).
 
 **Cosa vede chi scrive un piano o una scheda (03/10).** Il ritratto completo (`AthletePortrait`, lo
 stesso per la settimana, il blocco e le schede): profilo e obiettivi, abitudini e note, infortuni

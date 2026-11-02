@@ -48,11 +48,6 @@ class TheCoachReadsTheRaceAndItsRunTest {
     private final AthleteEventService service =
             new AthleteEventService(repository, clock, mock(DashboardService.class), results, raceRuns);
 
-    {
-        when(clock.today(ATHLETE)).thenReturn(TODAY);
-        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
-    }
-
     private void marked(AthleteEvent... events) {
         when(repository.findByUserIdAndEventOnBetweenOrderByEventOnAsc(eq(ATHLETE), any(), any()))
                 .thenReturn(List.of(events));
@@ -78,7 +73,7 @@ class TheCoachReadsTheRaceAndItsRunTest {
         ActivitySummary run = theWatchsHalf(TODAY.minusDays(6));
         when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of(half.getId(), new RaceRun(List.of(run), run)));
 
-        String line = service.forThePrompt(ATHLETE).get(0);
+        String line = service.forThePrompt(ATHLETE, TODAY, ROME).lines().get(0);
 
         assertThat(line).contains("\"Mezza di Genova\"").contains("ALREADY HAPPENED, 6 day(s) ago")
                 .contains("THE RESULT THEY WROTE: time 1:42:07, 21.1 km, avg HR 158 bpm")
@@ -99,9 +94,9 @@ class TheCoachReadsTheRaceAndItsRunTest {
         when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of());
         when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of(past.getId(), new RaceRun(List.of(), null)));
 
-        List<String> lines = service.forThePrompt(ATHLETE);
+        List<String> lines = service.forThePrompt(ATHLETE, TODAY, ROME).lines();
 
-        assertThat(lines.get(1)).endsWith(". No result written, and no workout of that day linked to it");
+        assertThat(lines.get(1)).contains(". No result written, and no workout of that day linked to it");
         assertThat(lines.get(2)).as("una gara che arriva non ha un esito").doesNotContain("RESULT").doesNotContain("No result");
         assertThat(lines.get(0)).as("un intervento non ha un risultato").doesNotContain("No result");
     }
@@ -110,7 +105,7 @@ class TheCoachReadsTheRaceAndItsRunTest {
     @DisplayName("senza gare già corse nessuna query in più; una gara di oggi conta solo con il risultato scritto")
     void todayCountsOnlyWithItsResult() {
         marked(race(TODAY.plusDays(30), "Maratona di Firenze"));
-        service.forThePrompt(ATHLETE);
+        service.forThePrompt(ATHLETE, TODAY, ROME).lines();
         verify(results, never()).byEvent(any(), anyList());
         verify(raceRuns, never()).forRaces(any(), anyList());
 
@@ -118,14 +113,14 @@ class TheCoachReadsTheRaceAndItsRunTest {
         marked(today);
         when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of());
         when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of());
-        assertThat(service.forThePrompt(ATHLETE).get(0)).as("prima del risultato, la corsa vicina può essere il riscaldamento")
+        assertThat(service.forThePrompt(ATHLETE, TODAY, ROME).lines().get(0)).as("prima del risultato, la corsa vicina può essere il riscaldamento")
                 .doesNotContain("WORKOUT").doesNotContain("No result");
 
         when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of(today.getId(),
                 new ResultView("1:42:07", null, null, null, null)));
         ActivitySummary run = theWatchsHalf(TODAY);
         when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of(today.getId(), new RaceRun(List.of(run), run)));
-        assertThat(service.forThePrompt(ATHLETE).get(0)).contains("THE RESULT THEY WROTE: time 1:42:07")
+        assertThat(service.forThePrompt(ATHLETE, TODAY, ROME).lines().get(0)).contains("THE RESULT THEY WROTE: time 1:42:07")
                 .contains("THE WORKOUT THEIR WATCH RECORDED FOR IT");
     }
 
@@ -133,9 +128,83 @@ class TheCoachReadsTheRaceAndItsRunTest {
     @DisplayName("la regola del blocco nomina le stesse due parti della riga")
     void theRuleNamesWhatTheLineSays() {
         StringBuilder text = new StringBuilder();
-        MarkedDates.appendTo(text, List.of("- RACE"));
+        MarkedDates.appendTo(text, new MarkedDates.Window(List.of("- RACE"), List.of(), TODAY));
         assertThat(text.toString()).contains("THE RESULT THEY WROTE").contains("THE WORKOUT THEIR WATCH RECORDED FOR IT");
         assertThat(AthleteEventService.outcome(new ResultView("1:42:07", null, null, null, null), null, ROME, TODAY))
                 .contains("THE RESULT THEY WROTE");
+    }
+
+    /**
+     * La gara di ieri chiude il suo obiettivo, e l'ultima riga dice che davanti non c'è niente.
+     *
+     * <p>Luca, 02/11, il giorno dopo la sua 10 km in 47:41: <i>«si riferisce a un obiettivo che io avevo per una gara che
+     * ho fatto ieri e non oggi. Quindi non ha senso che ne parli oggi come se fosse un obiettivo futuro.»</i> La riga
+     * diceva già ALREADY HAPPENED e il tempo; mancavano la frase che chiude l'obiettivo e quella sulla gara dopo.
+     */
+    @Test
+    @DisplayName("una gara corsa ieri, con il risultato: l'obiettivo è chiuso, e davanti non c'è nessuna gara")
+    void aRaceRunYesterdaySettlesItsTarget() {
+        AthleteEvent tenK = new AthleteEvent(ATHLETE, TODAY.minusDays(1), EventKind.RACE, "10k Manesseno", "sotto i 48",
+                SportType.RUNNING);
+        marked(tenK);
+        when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of(tenK.getId(),
+                new ResultView("47:41", new BigDecimal("10"), null, null, null)));
+        when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of(tenK.getId(), new RaceRun(List.of(), null)));
+
+        List<String> lines = service.forThePrompt(ATHLETE, TODAY, ROME).lines();
+
+        assertThat(lines.get(0)).contains("ALREADY HAPPENED, 1 day(s) ago").contains("THE RESULT THEY WROTE: time 47:41")
+                .as("l'obiettivo scritto per quel giorno è chiuso dal risultato, in coda alla riga")
+                .endsWith(MarkedDates.SETTLED);
+        assertThat(lines).as("e l'ultima riga dice che non c'è una gara davanti")
+                .last().isEqualTo("- NEXT RACE AHEAD: none marked in the next 180 days.");
+    }
+
+    @Test
+    @DisplayName("con una gara davanti l'ultima riga la nomina, e solo la gara corsa porta il DONE")
+    void theNextRaceIsNamed() {
+        AthleteEvent tenK = race(TODAY.minusDays(1), "10k Manesseno");
+        AthleteEvent marathon = race(TODAY.plusDays(30), "Maratona di Firenze");
+        marked(tenK, marathon);
+        when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of());
+        when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of(tenK.getId(), new RaceRun(List.of(), null)));
+
+        List<String> lines = service.forThePrompt(ATHLETE, TODAY, ROME).lines();
+
+        assertThat(lines.get(0)).as("passata anche senza risultato: l'obiettivo era per quel giorno").contains("— DONE:");
+        assertThat(lines.get(1)).doesNotContain("DONE");
+        assertThat(lines).last()
+                .isEqualTo("- NEXT RACE AHEAD: RACE (RUNNING) \"Maratona di Firenze\" on 2026-11-03, in 30 day(s)");
+    }
+
+    @Test
+    @DisplayName("una gara di oggi senza risultato è ancora davanti; il giorno è quello di chi chiama, non dell'orologio")
+    void todaysRaceIsStillAhead() {
+        marked(race(TODAY, "Mezza di Genova"));
+        when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of());
+        when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of());
+
+        List<String> lines = service.forThePrompt(ATHLETE, TODAY, ROME).lines();
+
+        assertThat(lines.get(0)).doesNotContain("DONE");
+        assertThat(lines).last().isEqualTo("- NEXT RACE AHEAD: RACE (RUNNING) \"Mezza di Genova\" on 2026-10-04, TODAY");
+        verify(clock, never()).today(any(UUID.class));
+        verify(clock, never()).zoneOf(any(UUID.class));
+        verify(clock, never()).now(any(UUID.class));
+    }
+
+    @Test
+    @DisplayName("niente segnato: nessuna riga, nemmeno quella della prossima gara")
+    void nothingMarkedWritesNothing() {
+        marked();
+        assertThat(service.forThePrompt(ATHLETE, TODAY, ROME).lines()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la regola del blocco spiega il DONE e la prossima gara")
+    void theRuleExplainsDoneAndNext() {
+        StringBuilder text = new StringBuilder();
+        MarkedDates.appendTo(text, new MarkedDates.Window(List.of("- RACE"), List.of(), TODAY));
+        assertThat(text.toString()).contains("A LINE MARKED DONE IS BEHIND THEM").contains("NEXT RACE AHEAD");
     }
 }

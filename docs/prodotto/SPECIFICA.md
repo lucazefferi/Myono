@@ -659,7 +659,12 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.357] (2026-11-02)** **Nella scheda in esecuzione la stanchezza dei giorni prima abbassa il carico come un dolore**:
+  > **[v4.358] (2026-11-02)** **Una gara già corsa chiude il suo obiettivo**: il coach (la chat, il commento della home, chi
+> scrive un piano) legge accanto alla gara passata che il tempo obiettivo scritto per lei è chiuso e se ne parla al passato,
+> e quale gara c'è davanti, o che non ce n'è; accanto a un obiettivo di gara, la prossima gara della sua disciplina o l'ultima
+> già corsa. Il riassunto notturno della chat non ricopia più gare e obiettivi nelle note. Dopo il rilascio i commenti della
+> home si riscrivono una volta (`docs/DECISIONI.md`, 2026-11-02 (27)).
+> **[v4.357] (2026-11-02)** **Nella scheda in esecuzione la stanchezza dei giorni prima abbassa il carico come un dolore**:
 > una zona allenata ieri o l'altro ieri - da una seduta, dagli esercizi di palestra fatti, o da una gara segnata in calendario
 > anche senza la corsa dell'orologio - vale un dolore equivalente con la tabella della settimana adattiva e l'anello, e sopra
 > l'esercizio che la carica compare lo stesso avviso del dolore, al posto dell'aumento del coach: «Hybrx consiglia 50 kg invece

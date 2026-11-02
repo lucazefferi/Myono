@@ -139,7 +139,7 @@ take the moment, not the date, and the threshold lives in one constant
 `DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
 the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
 its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`, `OpenInjuries`,
-`AthleteNotes`, `LifestyleHours`, and `AthletePortrait` for whoever writes a plan or a card) and a test asserts that
+`AthleteNotes`, `LifestyleHours`, `GoalsAndRaces` (02/11: three copies, one per coach), and `AthletePortrait` for whoever writes a plan or a card) and a test asserts that
 every coach calls it. The notes went through this twice: the gym coach and the plan writer never had
 them, and *«le note AI sono usate? Mi sembra di no»* was right for exactly those two. And a third
 time, on 03/10: the card writer had no loads and no history, the week writer no records, weight or

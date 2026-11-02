@@ -815,8 +815,10 @@ public class ChatService {
         // Un istante solo per tutta la risposta, come per i riquadri della home. Erano tre letture
         // dell'orologio in una riga - la data, l'ora e il fuso, ognuna con la sua interrogazione - e
         // nessuna dichiarata come IL riferimento.
-        var training = prompt.recentTraining(summary, now,
-                athleteEvents.forThePrompt(userId), planned.thisWeek(userId))
+        // Le date segnate lette una volta, per due blocchi: le righe vanno con l'allenamento, le gare accanto agli
+        // obiettivi (02/11, GoalsAndRaces).
+        var marked = athleteEvents.forThePrompt(userId, now.today(), now.zone());
+        var training = prompt.recentTraining(summary, now, marked, planned.thisWeek(userId))
                 // E sei mesi, mese per mese e per ogni disciplina (Luca, 03/10: «dettagliato il piu'
                 // possibile, senza esagerare con i costi»): circa 1.650 token per chi si allena quasi ogni
                 // giorno in tre discipline (misurato il 04/10, SixMonthsTest), contati da Java una volta ogni
@@ -828,7 +830,7 @@ public class ChatService {
         // unless it is told each time. Both are cheap - one small block of text, no extra AI call.
         var day = nutrition.today(userId);
         var goalsBlock = prompt.goalsAndNutrition(users.getDetailedGoals(userId),
-                users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
+                users.getGoalsForm(userId).getTargetWeightKg(), marked, day, day.targets().custom());
         // Self-reported and therefore explicitly labelled as subjective. Optional feedback is
         // free text, so the complete block belongs inside the untrusted athlete-data boundary.
         var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null));

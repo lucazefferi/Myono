@@ -23,7 +23,6 @@ import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.DailyCheckIn;
 import app.hybrx.model.RecordArea;
 import app.hybrx.model.SorenessArea;
-import app.hybrx.repository.UserGoalRepository;
 
 /**
  * Il ritratto completo dell'atleta, per chi scrive un piano o una scheda.
@@ -129,7 +128,10 @@ public class AthletePortrait {
         // 1. Who they are, and what they are training for.
         var profile = users.getProfile(userId);
         text.append(prompt.athleteContext(profile, users.getDisciplines(userId), null, null));
-        appendGoals(text, userId);
+        // Le date segnate lette una volta, per due blocchi: gli obiettivi di gara dicono la gara che li serve (02/11).
+        MarkedDates.Window marked = events.forThePrompt(userId, today, zone);
+        GoalsAndRaces.appendTo(text, users.getDetailedGoals(userId), users.getGoalsForm(userId).getTargetWeightKg(),
+                marked);
         // When they can train and when they work: a card or a week written over a shift is a card
         // nobody follows (Luca, 03/10).
         hours.appendTo(text, userId, today);
@@ -141,7 +143,7 @@ public class AthletePortrait {
         injuries.appendTo(text, userId, today);
 
         // 4. The dates they marked: a plan has to know that the race is in six weeks.
-        appendMarkedDates(text, userId);
+        appendMarkedDates(text, marked);
 
         // 5. What they actually did lately.
         appendRecentTraining(text, userId, today, zone);
@@ -167,38 +169,16 @@ public class AthletePortrait {
         appendGymLoads(text, userId);
     }
 
-    private void appendGoals(StringBuilder text, UUID userId) {
-        List<UserGoalRepository.SelectedGoal> goals = users.getDetailedGoals(userId);
-        text.append("\nGOALS: ");
-        if (goals.isEmpty()) {
-            text.append("none set.\n");
-        } else {
-            List<String> lines = new ArrayList<>();
-            for (UserGoalRepository.SelectedGoal goal : goals) {
-                StringBuilder line = new StringBuilder(goal.goal().name().toLowerCase(Locale.ROOT));
-                if (goal.distanceKm() != null) {
-                    line.append(" (").append(goal.distanceKm()).append(" km)");
-                }
-                if (goal.detailText() != null && !goal.detailText().isBlank()) {
-                    line.append(": ").append(goal.detailText().strip());
-                }
-                lines.add(line.toString());
-            }
-            text.append(String.join("; ", lines)).append('\n');
-        }
-        BigDecimal target = users.getGoalsForm(userId).getTargetWeightKg();
-        if (target != null) {
-            text.append("TARGET WEIGHT: ").append(target.stripTrailingZeros().toPlainString()).append(" kg\n");
-        }
-    }
-
-    private void appendMarkedDates(StringBuilder text, UUID userId) {
-        List<String> marked = events.forThePrompt(userId);
+    /**
+     * Le date segnate, in breve: chi scrive una scheda non ha bisogno delle regole della chat. Le righe portano già il
+     * loro trattino, e l'ultima dice la prossima gara ({@link MarkedDates#nextRace}).
+     */
+    private void appendMarkedDates(StringBuilder text, MarkedDates.Window marked) {
         text.append("\nDATES THEY MARKED (races, tests, returns):\n");
-        if (marked.isEmpty()) {
+        if (marked == null || marked.lines().isEmpty()) {
             text.append("- none\n");
         } else {
-            marked.forEach(line -> text.append("- ").append(line).append('\n'));
+            marked.lines().forEach(line -> text.append(line).append('\n'));
         }
     }
 

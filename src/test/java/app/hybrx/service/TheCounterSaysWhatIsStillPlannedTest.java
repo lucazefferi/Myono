@@ -83,7 +83,7 @@ class TheCounterSaysWhatIsStillPlannedTest {
     @Test
     @DisplayName("una corsa di tre, e la riga dice che venerdì e domenica sono ancora in agenda")
     void theCounterNamesTheRunsStillPlanned() {
-        String line = counterLine(prompt.recentTraining(oneRunOfThree(), NOW, List.of(), theWeek(true)));
+        String line = counterLine(prompt.recentTraining(oneRunOfThree(), NOW, null, theWeek(true)));
 
         assertThat(line).contains("1.0 of 3.0 sessions")
                 .contains("FRIDAY 2026-09-25").contains("SUNDAY 2026-09-27");
@@ -92,7 +92,7 @@ class TheCounterSaysWhatIsStillPlannedTest {
     @Test
     @DisplayName("e quando in agenda non c'è più niente di quella disciplina, lo dice")
     void theCounterSaysWhenNothingIsLeft() {
-        String line = counterLine(prompt.recentTraining(oneRunOfThree(), NOW, List.of(), theWeek(false)));
+        String line = counterLine(prompt.recentTraining(oneRunOfThree(), NOW, null, theWeek(false)));
 
         assertThat(line).contains("nothing more of it on the plan this week");
     }
@@ -100,7 +100,7 @@ class TheCounterSaysWhatIsStillPlannedTest {
     @Test
     @DisplayName("senza agenda il contatore resta com'era: non c'è niente da dire su cosa resta")
     void withoutAPlanTheCounterStaysAsItWas() {
-        String line = counterLine(prompt.recentTraining(oneRunOfThree(), NOW, List.of(), null));
+        String line = counterLine(prompt.recentTraining(oneRunOfThree(), NOW, null, null));
 
         assertThat(line).isEqualTo("  - running: 1.0 of 3.0 sessions (33%)");
     }

@@ -70,7 +70,10 @@ class ThePromptDecidesItsOwnGenerationTest {
                 // Il trail accanto alle corse (16/10): un'istruzione condivisa, in un altro file.
                 + TrailReading.INSTRUCTIONS
                 // I giorni a parole (28/10): la regola delle risposte, in AthleteLanguage.
-                + AthleteLanguage.SPOKEN_DAYS);
+                + AthleteLanguage.SPOKEN_DAYS
+                // Una gara corsa chiude il suo obiettivo (02/11): le date segnate e gli obiettivi, in due classi loro.
+                + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
+                + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

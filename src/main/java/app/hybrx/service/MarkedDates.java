@@ -1,6 +1,11 @@
 package app.hybrx.service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
 
 /**
  * Le date che l'atleta ha segnato, scritte per il coach — in un posto solo.
@@ -27,49 +32,127 @@ import java.util.List;
  */
 final class MarkedDates {
 
+    /**
+     * Il titolo del blocco. Una costante, come le regole sotto, perché entra nell'impronta del prompt
+     * ({@code DashboardCommentService.PROMPT_FINGERPRINT}): riscriverla ritira i commenti scritti contro la frase di prima.
+     */
+    static final String HEADER = "\nTHE DATES THIS ATHLETE HAS MARKED - races, tests, a return to training, an"
+            + " operation. The days are counted for you and the direction of time is"
+            + " written out: NEVER call something in the past \"coming up\", and never"
+            + " plan towards a day that has already been.\n";
+
+    /**
+     * In coda alla riga di una gara o di un test già corsi: l'obiettivo scritto per quel giorno è chiuso.
+     *
+     * <p>Luca, 02/11, sul commento della home del giorno dopo la sua 10 km: <i>«Questo non ha senso, si riferisce a un
+     * obiettivo che io avevo per una gara che ho fatto ieri e non oggi. Quindi non ha senso che ne parli oggi come se fosse
+     * un obiettivo futuro.»</i> Il commento apriva con <i>«Il 47:41 sotto il tuo obiettivo arriva dopo carichi ravvicinati»</i>:
+     * la riga diceva già ALREADY HAPPENED e il risultato, ma il «sotto i 48» stava in una nota e negli obiettivi senza una
+     * data, e niente diceva che la gara se l'era portato via. Lo dice Java, accanto al risultato, e non il modello per
+     * deduzione.
+     */
+    static final String SETTLED = " — DONE: any target written for this race (in its note, in their notes or in their"
+            + " goals) was for this day and is settled by how it went; it is not a goal they still have. Speak of it in the"
+            + " past tense.";
+
+    /** L'ultima riga del blocco, con la gara verso cui l'allenamento punta adesso: contata da Java, non cercata dal modello. */
+    static final String NEXT_RACE = "- NEXT RACE AHEAD: ";
+
+    /** Quando davanti non c'è nessuna gara né test: il «prossimo obiettivo» non esiste, e il modello non deve inventarlo. */
+    static final String NO_RACE_AHEAD = NEXT_RACE + "none marked in the next " + AthleteEventService.DAYS_AHEAD
+            + " days.";
+
+    /** Le regole sotto le righe: cosa farne. In una costante per la stessa ragione di {@link #HEADER}. */
+    static final String RULES = "- THE DAY COUNT ABOVE IS THE ONLY ONE THERE IS. Do not say \"tomorrow\","
+            + " \"this Sunday\" or any other day-word unless it agrees with it: \"in 7"
+            + " day(s)\" is not tomorrow. If you name a day, name it from the date on the"
+            + " line.\n"
+            + "- A RACE OR TEST ALREADY RUN says how it went: THE RESULT THEY WROTE is the"
+            + " race's own figure, and THE WORKOUT THEIR WATCH RECORDED FOR IT carries the rest -"
+            + " heart rate, cadence, power, climb. Quote both as that race's, the written one first"
+            + " where they differ. The same workout can also be among their last sessions: it is"
+            + " the race, not another run. Where neither is there, you do not know how it went:"
+            + " ask, do not guess.\n"
+            + "- A LINE MARKED DONE IS BEHIND THEM, and so is every target that was set for it. The race their"
+            + " training points to now is the one on the NEXT RACE AHEAD line, and when that line says none, there"
+            + " is no race to build towards: never present a race already run, or its target, as still to come.\n"
+            + "- THESE ARE ALREADY IN THEIR CALENDAR. Never ask them to add one that is"
+            + " listed above, and never offer to save it again - they have done it, and"
+            + " being asked twice reads as an application that is not keeping up.\n"
+            + "- WHAT THEY CHANGE depends on which they are. The days before a race are"
+            + " for arriving fresh, so load comes OUT of them; the days after are for"
+            + " recovering, and soreness then is that race and not a trait of theirs. A"
+            + " return to training starts the load low whatever the weekly target says. An"
+            + " operation is not a training decision at all: say what you can advise"
+            + " around it and leave the rest to the people treating them.\n"
+            + "- AND ANYTHING OLDER OR FURTHER OFF THAN THESE IS NOT HERE, so do not"
+            + " invent one. If the athlete mentions a race in a note and there is no line"
+            + " above for it, you do not know when it is - say so rather than guessing,"
+            + " and tell them to mark the day with \"add a race or an event\" on the home"
+            + " page, so you can count the days to it instead of reading a sentence that"
+            + " stopped being true.\n";
+
     private MarkedDates() {
+    }
+
+    /**
+     * Le date segnate per un prompt: le righe già scritte e, a parte, le gare e i test, per chi le confronta con gli
+     * obiettivi ({@link GoalsAndRaces}).
+     *
+     * <p>Una lettura sola per richiesta, passata a tutti e due i blocchi: due letture della stessa finestra sarebbero
+     * due risposte che di solito coincidono.
+     *
+     * @param lines le righe, con i giorni contati e, se ci sono date, l'ultima che dice la prossima gara
+     * @param races le gare e i test della finestra, dal più vecchio
+     * @param today il giorno da cui sono contati
+     */
+    record Window(List<String> lines, List<Race> races, LocalDate today) {
+    }
+
+    /**
+     * Una gara o un test segnati.
+     *
+     * @param run vero quando è già stata corsa: un giorno passato, o oggi con il risultato già scritto
+     */
+    record Race(EventKind kind, SportType sport, String title, LocalDate on, boolean run) {
+    }
+
+    /**
+     * La riga della prossima gara: la prima non ancora corsa, da oggi in avanti, o «nessuna».
+     *
+     * <p>Il commento del 02/11 parlava del «tuo obiettivo» come di una cosa davanti, il giorno dopo la gara: la riga
+     * della gara diceva che era passata, ma nessuna riga diceva cosa ci fosse dopo, e il modello riempiva il vuoto con
+     * l'ultima che aveva letto.
+     */
+    static String nextRace(List<Race> races, LocalDate today) {
+        return races.stream()
+                .filter(race -> !race.run() && !race.on().isBefore(today))
+                .findFirst()
+                .map(race -> NEXT_RACE + race.kind().name()
+                        + (race.sport() == null ? "" : " (" + race.sport().name() + ")")
+                        + " \"" + race.title() + "\" on " + race.on() + ", " + inDays(race.on(), today))
+                .orElse(NO_RACE_AHEAD);
+    }
+
+    /** «TODAY» o «in N day(s)», per una data che non è passata. */
+    static String inDays(LocalDate day, LocalDate today) {
+        long days = ChronoUnit.DAYS.between(today, day);
+        return days == 0 ? "TODAY" : "in " + days + " day(s)";
     }
 
     /**
      * Le righe già datate, con le istruzioni su cosa farne.
      *
-     * @param marked da {@link AthleteEventService#forThePrompt}, già con i giorni contati. Vuota
-     *     quando non c'è niente segnato, e allora non si scrive nulla: un titolo senza righe sotto
-     *     è un invito a inventarne una
+     * @param marked da {@link AthleteEventService#forThePrompt}, già con i giorni contati. Nulla o senza righe
+     *     quando non c'è niente segnato, e allora non si scrive nulla: un titolo senza righe sotto è un invito a
+     *     inventarne una
      */
-    static void appendTo(StringBuilder text, List<String> marked) {
-        if (marked == null || marked.isEmpty()) {
+    static void appendTo(StringBuilder text, Window marked) {
+        if (marked == null || marked.lines().isEmpty()) {
             return;
         }
-        text.append("\nTHE DATES THIS ATHLETE HAS MARKED - races, tests, a return to training, an")
-                .append(" operation. The days are counted for you and the direction of time is")
-                .append(" written out: NEVER call something in the past \"coming up\", and never")
-                .append(" plan towards a day that has already been.\n");
-        marked.forEach(line -> text.append(line).append('\n'));
-        text.append("- THE DAY COUNT ABOVE IS THE ONLY ONE THERE IS. Do not say \"tomorrow\",")
-                .append(" \"this Sunday\" or any other day-word unless it agrees with it: \"in 7")
-                .append(" day(s)\" is not tomorrow. If you name a day, name it from the date on the")
-                .append(" line.\n")
-                .append("- A RACE OR TEST ALREADY RUN says how it went: THE RESULT THEY WROTE is the")
-                .append(" race's own figure, and THE WORKOUT THEIR WATCH RECORDED FOR IT carries the rest -")
-                .append(" heart rate, cadence, power, climb. Quote both as that race's, the written one first")
-                .append(" where they differ. The same workout can also be among their last sessions: it is")
-                .append(" the race, not another run. Where neither is there, you do not know how it went:")
-                .append(" ask, do not guess.\n")
-                .append("- THESE ARE ALREADY IN THEIR CALENDAR. Never ask them to add one that is")
-                .append(" listed above, and never offer to save it again - they have done it, and")
-                .append(" being asked twice reads as an application that is not keeping up.\n")
-                .append("- WHAT THEY CHANGE depends on which they are. The days before a race are")
-                .append(" for arriving fresh, so load comes OUT of them; the days after are for")
-                .append(" recovering, and soreness then is that race and not a trait of theirs. A")
-                .append(" return to training starts the load low whatever the weekly target says. An")
-                .append(" operation is not a training decision at all: say what you can advise")
-                .append(" around it and leave the rest to the people treating them.\n")
-                .append("- AND ANYTHING OLDER OR FURTHER OFF THAN THESE IS NOT HERE, so do not")
-                .append(" invent one. If the athlete mentions a race in a note and there is no line")
-                .append(" above for it, you do not know when it is - say so rather than guessing,")
-                .append(" and tell them to mark the day with \"add a race or an event\" on the home")
-                .append(" page, so you can count the days to it instead of reading a sentence that")
-                .append(" stopped being true.\n");
+        text.append(HEADER);
+        marked.lines().forEach(line -> text.append(line).append('\n'));
+        text.append(RULES);
     }
 }
