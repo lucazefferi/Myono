@@ -7418,6 +7418,76 @@ window.hybrxSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Una domanda al coach di un riquadro che si interrompe va a riprendere la risposta (02/11).
+ *
+ * Luca, con «Come sto andando finora?» sull'iPhone: «sta scrivendo all'infinito poi si blocca da solo». Il registro: il
+ * telefono ha chiuso la richiesta a 16 secondi (un 499: l'app passata in secondo piano, su iPhone, la interrompe), e il server
+ * ha finito a 20, con la risposta scritta e pagata che nessuno ha ricevuto. La tessera smetteva di dire che scriveva e non
+ * diceva altro.
+ *
+ * Qui, se la domanda (un modulo che manda a /dashboard/comment/<riquadro>) non ha una risposta dal server - interrotta, la rete
+ * caduta - l'attesa resta accesa, e quando l'app torna in vista si chiede di nuovo con auto=true: con una risposta fresca il
+ * server rimanda quella salvata, senza pagarla (DashboardCommentService.generate). Non prima di RIPRENDI_MS dalla domanda,
+ * perché il server può starla ancora scrivendo, e una seconda domanda in quel momento sarebbe una seconda risposta pagata.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  /** Quanto aspettare dalla domanda prima di riprendere: il modello lento del 02/11 ci ha messo 20 secondi. */
+  var RIPRENDI_MS = 30000;
+
+  function domanda(modulo) {
+    return modulo instanceof HTMLFormElement
+        && /^\/dashboard\/comment\/[a-z_]+$/.test(modulo.getAttribute('hx-post') || '');
+  }
+
+  document.body.addEventListener('htmx:beforeRequest', function (event) {
+    var modulo = event.detail && event.detail.elt;
+    if (domanda(modulo)) modulo.dataset.chiestaAlle = String(Date.now());
+  });
+
+  function riprendi(modulo) {
+    if (modulo.dataset.riprende === '1' || !window.htmx) return;
+    modulo.dataset.riprende = '1';
+    var indicatore = modulo.getAttribute('hx-indicator');
+    var attesa = indicatore ? document.querySelector(indicatore) : null;
+    // Dopo che htmx ha finito con la richiesta interrotta: è lui a spegnere l'attesa, e la si riaccende dopo.
+    window.setTimeout(function () { if (attesa) attesa.classList.add('htmx-request'); }, 0);
+    function vai() {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', vai);
+      var fra = Math.max(0, Number(modulo.dataset.chiestaAlle || 0) + RIPRENDI_MS - Date.now());
+      window.setTimeout(function () {
+        var fine = function () {
+          if (attesa) attesa.classList.remove('htmx-request');
+          delete modulo.dataset.riprende;
+        };
+        window.htmx.ajax('POST', modulo.getAttribute('hx-post') + '?auto=true',
+            { target: modulo.getAttribute('hx-target'), swap: 'outerHTML' }).then(fine, fine);
+      }, fra);
+    }
+    if (document.visibilityState === 'visible') {
+      vai();
+    } else {
+      document.addEventListener('visibilitychange', vai);
+    }
+  }
+
+  // Senza risposta dal server: un errore di rete o una richiesta interrotta (stato 0). Un rifiuto del server ha una risposta,
+  // e la dice lui.
+  function senzaRisposta(event) {
+    var modulo = event.detail && event.detail.elt;
+    var xhr = event.detail && event.detail.xhr;
+    if (!domanda(modulo) || (xhr && xhr.status > 0)) return;
+    riprendi(modulo);
+  }
+  document.body.addEventListener('htmx:sendError', senzaRisposta);
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    if (event.detail && event.detail.failed) senzaRisposta(event);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il foglio «Riorganizza» resta aperto mentre si toccano i giorni (02/11).
  *
  * Luca: «Quando seleziono e deseleziono un giorno ricarica tutta la pagina, no deve rimanere la stessa schermata senza

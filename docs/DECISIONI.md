@@ -442,6 +442,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (10) — Il pasto: l'attesa che si legge, e «Pasto» che arriva sempre sulle caselle di oggi
 - 2026-11-02 (11) — «Riorganizza» con corsa e palestra: quando qualcosa salta, ogni disciplina cede la stessa parte
 - 2026-11-02 (12) — Il foglio «Riorganizza» resta aperto: i giorni senza ricaricare, e dopo «Riorganizza» l'anteprima
+- 2026-11-02 (13) — «Come sto andando finora?»: l'icona che si legge, e la risposta interrotta che si va a riprendere
 
 ### Nutrizione, peso, check-up e salute
 
@@ -40247,3 +40248,30 @@ un altro account può non essere un difetto.
 Provato: `TheReplanSheetStaysOpenTest` (i nomi che lo script cerca sono quelli del foglio), rossa con un nome sbagliato. Nel
 browser a 390: nessuna navigazione toccando un giorno, la spunta e le ore, con il foglio aperto e le spunte salvate; dopo
 «Riorganizza» l'anteprima in cima al corpo, con le frecce.
+
+## 2026-11-02 (13) — «Come sto andando finora?»: l'icona che si legge, e la risposta interrotta che si va a riprendere
+
+Luca, 02/11, con la cattura della tessera azzurra e «Hybrx sta scrivendo…»: *«Icona si legge male e sta scrivendo all'infinito
+poi si blocca da solo»*.
+
+**Perché**: l'icona dell'attesa (il foglio con la matita) ritaglia le righe e la matita con `--wait-cut`, cioè il fondo della
+pagina; sulla tessera nel colore di dettaglio il ritaglio era scuro su scuro, e il foglio una macchia piena. E la richiesta: il
+registro di Railway dice che il telefono l'ha chiusa a 16 secondi (499: su iPhone una richiesta in corso si interrompe quando
+l'app passa in secondo piano), mentre il server l'ha finita a 20, con la risposta scritta e pagata. La tessera smetteva di dire
+che scriveva e non diceva altro; e quei 20 secondi erano il modello lento di quell'ora.
+
+**Ora**:
+
+- Sulla tessera il foglio ritaglia con il colore della tessera, e sta a 28 punti, accanto alla frase.
+- Se la domanda di un riquadro non ha risposta dal server (interrotta, la rete caduta), l'attesa resta accesa e, quando l'app
+  torna in vista e non prima di 30 secondi dalla domanda, app.js la chiede di nuovo con `auto=true`: con una risposta fresca
+  il server rimanda quella salvata senza pagarla (`DashboardCommentService.generate`). I 30 secondi sono per non chiederla
+  mentre il server la sta ancora scrivendo, che sarebbe una seconda risposta pagata.
+
+**Non fatto**: il server non sa che una richiesta è ancora in corso; se l'app torna in vista prima che il modello finisca e
+dopo i 30 secondi, la ripresa può pagare una seconda risposta. Un lucchetto per atleta e riquadro sul server lo chiuderebbe,
+ma terrebbe un filo occupato per tutta la chiamata: non vale per un caso così raro.
+
+Provato: `AnInterruptedAskComesBackTest` (il pattern dello script riconosce la domanda che la home disegna; il ritaglio con il
+colore della tessera), rossa senza ciascuno dei due pezzi. Nel browser: una domanda interrotta, l'attesa accesa, la ripresa
+con `auto=true` a 30 secondi e l'attesa spenta dopo; e la cattura della tessera con il foglio leggibile.

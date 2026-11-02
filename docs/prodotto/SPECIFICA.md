@@ -659,7 +659,9 @@ informativo senza vendor lock-in.
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
 - **[v4.339]** **Il microfono sta nella barra delle azioni**: il «+» al centro della barra in basso apre una seconda barra con
   il pasto, il microfono e l'allenamento; il microfono detta come prima.
-  > **[v4.342] (2026-11-02)** **«Riorganizza» non ricarica la pagina**: toccando i giorni, la spunta e le ore il foglio resta
+  > **[v4.343] (2026-11-02)** **Una domanda a «Come sto andando finora?» che si interrompe** (l'app in secondo piano) resta in
+> attesa e, tornati nell'app, riprende la risposta già scritta dal server, senza pagarla (`docs/DECISIONI.md`, 2026-11-02 (13)).
+> **[v4.342] (2026-11-02)** **«Riorganizza» non ricarica la pagina**: toccando i giorni, la spunta e le ore il foglio resta
 > aperto e l'anteprima si aggiorna; dopo «Riorganizza» il foglio porta all'anteprima con le frecce (`docs/DECISIONI.md`,
 > 2026-11-02 (12)).
 > **[v4.341] (2026-11-02)** **«Riorganizza» tiene in equilibrio corsa e palestra**: quando delle sedute devono saltare, con più
