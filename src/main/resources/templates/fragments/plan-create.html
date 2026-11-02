@@ -28,6 +28,8 @@
 
 <div th:fragment="steps" id="plan-create-steps">
 
+    <th:block th:replace="~{fragments/plan-builder :: restGrid}"></th:block>
+
     <!--/*
       L'errore di una proposta che non è arrivata: il tetto giornaliero, il provider giù, una
       risposta illeggibile. Sta qui e non nella pagina perché è questo blocco che viene rimpiazzato -
@@ -479,7 +481,7 @@
            th:value="${set?.weightForInput(#locale)}">
     <!--/* Il recupero, anche come intervallo letto dalla foto o scritto, «90/120» (01/11): tastiera intera, come le
          ripetizioni. */-->
-    <input class="session-box" type="text" autocomplete="off"
+    <input class="session-box" type="text" autocomplete="off" list="recuperi"
            th:pattern="${T(app.hybrx.dto.SetFields).PLAN_REST_PATTERN}"
            th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_SET_REST}"
            th:title="#{plan.field.planRestFormat}" data-plan-create-field="rest"

@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <!--
-  «Nuovo piano» fatto di schede (DA-FARE §37 L2): il mock 3 dell'08/10, «Il piano: schede × settimane», che si segue
-  com'e' disegnato (src/main/resources/CLAUDE.md). Il nome del piano come titolo, LE SCHEDE DELLA SETTIMANA - giorno,
-  sagoma dello sport, nome e riga piccola - con «+ Aggiungi una scheda a un giorno» tratteggiato, PER QUANTO in quattro
-  pastiglie con la riga «Dal … al …», OBIETTIVO · FACOLTATIVO con le gare segnate, e «Metti in calendario».
+  «Modifica il piano» di un piano fatto di schede (DA-FARE §37 L2, L4): il mock 3 dell'08/10, «Il piano: schede ×
+  settimane», che si segue com'e' disegnato (src/main/resources/CLAUDE.md). Il nome del piano come titolo, LE SCHEDE DELLA
+  SETTIMANA - giorno, sagoma dello sport, nome e riga piccola - con «+ Aggiungi una scheda a un giorno» tratteggiato, PER
+  QUANTO in quattro pastiglie con la riga «Dal … al …», OBIETTIVO · FACOLTATIVO con le gare segnate, e «Salva il piano»: anche
+  la durata e la gara, contate dall'inizio del piano, che non si sposta. Fino al 02/11 era anche la pagina che componeva un
+  piano nuovo, con «Metti in calendario»: dal 02/11 un piano di schede nuovo non nasce piu' (DA-FARE §65, una strada sola),
+  e quelli che ci sono si modificano qui finche' finiscono.
 
-  UN MODULO SOLO (#schedule-plan), e ogni comando e' un suo bottone (name=comando): «Aggiungi», la X di una scheda,
-  «Metti in calendario». Le schede gia' scelte viaggiano come campi nascosti (voce=MONDAY:id), il titolo, la durata e la
-  gara con loro: dopo ogni comando il server rimanda la pagina com'era (il flash, SchedulePlanController.Draft). Il primo
-  bottone d'invio e' un «resta» nascosto: Invio nel titolo non mette niente in calendario
-  (src/main/resources/templates/CLAUDE.md).
+  UN MODULO SOLO (#schedule-plan), e ogni comando e' un suo bottone (name=comando): «Aggiungi», la X di una scheda, «Salva il
+  piano». Le schede gia' scelte viaggiano come campi nascosti (voce=MONDAY:id), il titolo, la durata e la gara con loro: dopo
+  ogni comando il server rimanda la pagina com'era (il flash, SchedulePlanController.Draft). Il primo bottone d'invio e' un
+  «resta» nascosto: Invio nel titolo non riscrive il piano (src/main/resources/templates/CLAUDE.md).
 
   IL FOGLIO «Aggiungi una scheda a un giorno» sta dopo il modulo, e i suoi campi gli appartengono per attributo
   (form="schedule-plan"): con lo script si apre sopra la pagina, senza e' il server a mandarlo aperto (comando «apri»,
@@ -20,20 +22,17 @@
   pagina con il foglio «Fissa una gara» (fragments/athlete-events :: eventSheet); salvata la gara si torna qui con lei
   scelta (?gara=), un rifiuto torna con la bozza (?bozza).
 
-  «MODIFICA IL PIANO» (L4) e' questa pagina, riempita con il piano com'e' (editing), con «Salva il piano» al posto di
-  «Metti in calendario»: anche la durata e la gara, contate dall'inizio del piano, che non si sposta.
-
   LA RIGA «Dal … al …» la scrive il server per la scelta di adesso; lo script la riscrive quando cambia la durata o la
   gara, leggendo le date dalle scelte (data-from, data-to): niente date calcolate nello script.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="${editing == null} ? #{schedulePlan.new.title} : #{schedulePlan.edit.title}">New plan</title>
+    <title th:text="#{schedulePlan.edit.title}">Edit the plan</title>
 </head>
 <body>
 <main class="app-shell plans-page schedule-plan">
-    <th:block th:with="back=${editing == null} ? @{/piani} : @{/piani/{id}(id=${editing})}">
+    <th:block th:with="back=@{/piani/{id}(id=${editing})}">
         <div th:replace="~{fragments/back-link :: back(${back})}">Back.</div>
     </th:block>
 
@@ -45,7 +44,7 @@
         </div>
 
         <header class="page-top">
-            <p class="eyebrow" th:text="${editing == null} ? #{schedulePlan.new.eyebrow} : #{schedulePlan.edit.title}">New plan</p>
+            <p class="eyebrow" th:text="#{schedulePlan.edit.title}">Edit the plan</p>
             <h1 class="page-title plan-title">
                 <textarea class="plan-title-input" name="titolo" rows="1" data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
@@ -56,7 +55,7 @@
                      della penna a destra nel box»): sopra il campo, e il tocco passa al campo (pointer-events). */-->
                 <span class="plan-title-pen" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
             </h1>
-            <p class="muted" th:text="${editing == null} ? #{schedulePlan.new.lead} : #{schedulePlan.edit.lead}">A plan is your schedules, repeated every week.</p>
+            <p class="muted" th:text="#{schedulePlan.edit.lead}">Only what is still to come changes.</p>
         </header>
 
         <p class="plan-blocks-label" id="settimana" th:text="#{schedulePlan.new.week}">The week's schedules</p>
@@ -156,9 +155,8 @@
             </span>
         </label>
 
-        <button class="btn btn-primary schedule-plan-save" type="submit" name="comando"
-                th:value="${editing == null} ? 'crea' : 'salva'"
-                th:text="${editing == null} ? #{schedulePlan.new.submit} : #{schedulePlan.edit.submit}">Put it on the calendar</button>
+        <button class="btn btn-primary schedule-plan-save" type="submit" name="comando" value="salva"
+                th:text="#{schedulePlan.edit.submit}">Save the plan</button>
     </form>
 
     <!--/*
@@ -173,7 +171,7 @@
         <div class="checkin-form">
             <header class="checkin-dialog-head">
                 <div>
-                    <p class="eyebrow" th:text="${editing == null} ? #{schedulePlan.new.eyebrow} : #{schedulePlan.edit.title}">New plan</p>
+                    <p class="eyebrow" th:text="#{schedulePlan.edit.title}">Edit the plan</p>
                     <h2 th:text="#{schedulePlan.add.title}">Add a schedule to a day</h2>
                 </div>
                 <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}">

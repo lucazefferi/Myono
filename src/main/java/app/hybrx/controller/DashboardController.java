@@ -728,8 +728,11 @@ public class DashboardController {
         return "redirect:" + PLAN_EDITOR;
     }
 
-    /** Dove porta la carta: «Crea un piano» su {@code /piani}, aperto dal server anche senza script ({@code ?crea}). */
-    static final String PLAN_EDITOR = "/piani?crea=#crea";
+    /**
+     * Dove porta la carta: «Nuovo piano». Fino al 02/11 era il foglio «Come lo vuoi costruire?» su {@code /piani}, che non
+     * c'è più: una strada sola (DA-FARE §65).
+     */
+    static final String PLAN_EDITOR = "/piani/nuovo";
 
     /**
      * Il foglio del «+» di un allenamento, da {@code ?dati=id} (13/10): «carica-» e l'id, se l'id e' un id. Che sia

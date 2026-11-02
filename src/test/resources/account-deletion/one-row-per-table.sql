@@ -50,6 +50,7 @@ INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_ran
 INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, distance_m, target) VALUES ('{ID23}', '{A}', '{ID0}', 1, 'WORK', 1000, '{MARK}');
 INSERT INTO training_plan_block_sets (id, user_id, block_id, position, distance_m, target) VALUES (gen_random_uuid(), '{A}', '{ID23}', 1, 1000, '{MARK}');
 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VALUES (gen_random_uuid(), '{A}', '{ID8}', 1, 1, '{ID0}');
+INSERT INTO macro_cycle_cards (id, user_id, cycle_id, plan_id, position) VALUES (gen_random_uuid(), '{A}', '{ID8}', '{ID0}', 0);
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, plan_id, note, done_activity_id, macro_cycle_id) VALUES
  ('{ID19}', '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
 INSERT INTO planned_session_eases (session_id, km_before, km_after) VALUES ('{ID19}', 10, 8);
@@ -80,6 +81,7 @@ INSERT INTO workout_block_reps (id, block_id, position, time_s) VALUES (gen_rand
 INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID16}', '{B}', 'HYROX', current_date+30, current_date);
 INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID16}', 1, 'LESS_VOLUME', 'spettatore');
 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VALUES (gen_random_uuid(), '{B}', '{ID16}', 1, 1, '{ID12}');
+INSERT INTO macro_cycle_cards (id, user_id, cycle_id, plan_id, position) VALUES (gen_random_uuid(), '{B}', '{ID16}', '{ID12}', 0);
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID20}', '{B}', 'RUN', current_date);
 INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
 INSERT INTO phone_reads_off (user_id, what, off_at) VALUES ('{A}', 'location', now());

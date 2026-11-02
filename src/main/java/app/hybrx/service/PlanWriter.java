@@ -116,10 +116,24 @@ public final class PlanWriter {
     /**
      * Una seduta: il giorno, la disciplina, cosa e', e i numeri che il testo della spiegazione usa.
      *
-     * @param args gli argomenti della chiave {@code planWorkout.*}, nell'ordine in cui il testo li usa
+     * @param args       gli argomenti della chiave {@code planWorkout.*}, nell'ordine in cui il testo li usa
+     * @param load       cosa carica davvero, quando si sa: una scheda dell'atleta o una seduta scritta a mano
+     *                   ({@link SessionLoads}); null per una seduta del generatore, che si legge dal suo {@code workout}
+     * @param scheduleId la scheda della seduta, o null (DA-FARE §65: il piano che usa le schede dell'atleta)
      */
     public record Session(LocalDate day, SportType sport, SessionKind kind, Workout workout,
-            BigDecimal km, Integer minutes, List<Object> args) {
+            BigDecimal km, Integer minutes, List<Object> args, SessionLoads.Load load, java.util.UUID scheduleId) {
+
+        /** Una seduta del generatore: niente carico letto, niente scheda. */
+        public Session(LocalDate day, SportType sport, SessionKind kind, Workout workout, BigDecimal km, Integer minutes,
+                List<Object> args) {
+            this(day, sport, kind, workout, km, minutes, args, null, null);
+        }
+
+        /** La stessa seduta in un altro giorno. */
+        Session on(LocalDate other) {
+            return new Session(other, sport, kind, workout, km, minutes, args, load, scheduleId);
+        }
     }
 
     /** Che settimana e'. */

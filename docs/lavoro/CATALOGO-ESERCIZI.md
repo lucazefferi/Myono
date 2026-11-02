@@ -353,6 +353,13 @@ con un'aderenza che conta più della prescrizione perfetta (ACSM 2026).
 > un numero di esercizi: lo scheletro li aggiunge, li tiene anche oltre i minuti, e riempie con gli accessori dei muscoli
 > della seduta (`GymSkeleton.COMPLETES`). I giorni della settimana li sceglie Hybrx dalle volte (`GymBuilder.chooseDays`).
 > Tutte proposte da rivedere con Davide. `docs/DECISIONI.md` 2026-10-14 (1).
+>
+> **[02/11]** **I recuperi dalle ripetizioni, con le regole di Luca, e sempre sulla griglia delle schede** (da 60 a 300
+> secondi, ogni 30): fino a 7 ripetizioni 180, a 8 150 (*«L'otto sta nella forza»*), 9-10 120, 11-12 90, oltre 12 - e ogni
+> esercizio a tempo o a metri - 60 (`GymSkeleton.restFor`). La colonna «Recupero» della tabella sopra non vale più per le
+> schede che scrive Hybrx: la forza da 5 aveva 150 e gli altri 75, 105 e 45, fuori griglia. Con i recuperi più lunghi due
+> principali da quattro serie non stanno in mezz'ora: tolti gli accessori, una serie in meno al più lungo, mai sotto due
+> (non quando l'atleta ha chiesto quanti esercizi almeno). `docs/DECISIONI.md` 2026-11-02 (39).
 
 ### 5.6 Il volume, e la durata
 

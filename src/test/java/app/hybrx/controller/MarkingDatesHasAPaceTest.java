@@ -79,13 +79,13 @@ class MarkingDatesHasAPaceTest {
         RateLimiter limiter = new RateLimiter();
         PlanBookController plans = new PlanBookController(book, mock(ProgrammeService.class), events,
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), limiter, PER_HOUR,
-                mock(app.hybrx.service.OnboardingService.class));
+                mock(app.hybrx.service.OnboardingService.class), mock(app.hybrx.service.GymBuilder.class));
 
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {
             last = new RedirectAttributesModelMap();
             plans.save("RACE", "Gara " + i, null, null, null, null, null, null, "nuova",
-                    "Gara " + i, "04/10/2026", null, null, null, null, null, null, null, null, java.util.Map.of(),
+                    "Gara " + i, "04/10/2026", null, null, null, null, null, null, null, null, null, null, null, java.util.Map.of(),
                     Locale.ITALIAN, last);
         }
 

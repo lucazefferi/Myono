@@ -58,12 +58,12 @@ class ThePlanNudgeCardIT extends DatabaseIntegrationTestBase {
         // rimando): non è il rimando a «Crea un piano», e non si scrive niente.
         String refused = mvc.perform(post("/dashboard/imposta-piano").with(user(who)))
                 .andReturn().getResponse().getRedirectedUrl();
-        assertThat(refused).as("senza gettone non si arriva ai piani").isNotEqualTo("/piani?crea=#crea");
+        assertThat(refused).as("senza gettone non si arriva ai piani").isNotEqualTo("/piani/nuovo");
         assertThat(tappedAt(athlete)).as("senza gettone non si scrive niente").isNull();
 
         mvc.perform(post("/dashboard/imposta-piano").with(user(who)).with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/piani?crea=#crea"));
+                .andExpect(redirectedUrl("/piani/nuovo"));
         assertThat(tappedAt(athlete)).as("il tocco").isNotNull();
         assertThat(theCard(home(who))).as("toccata: sparisce, anche senza un piano").isEmpty();
 

@@ -84,6 +84,9 @@ public class AccountResetRepository {
         // La settimana tipo di un piano di schede (V150): se ne va con il piano e con la scheda per CASCADE, ma porta
         // lo user_id, e l'elenco nomina ogni tabella dell'atleta prima delle madri.
         "macro_cycle_days",
+        // Le schede dell'atleta dentro un piano scritto da Hybrx (V193): come la settimana tipo, se ne vanno con il piano e
+        // con la scheda per CASCADE, e l'elenco le nomina prima delle madri.
+        "macro_cycle_cards",
         // Il blocco di preparazione verso una gara. Dopo le sedute pianificate, che gli puntano con
         // ON DELETE SET NULL - la ragione per cui planned_sessions apre la lista. (Stava anche prima
         // di athlete_events per macro_cycles.event_id, tolta il 24/09 con V114: scan S-164.)

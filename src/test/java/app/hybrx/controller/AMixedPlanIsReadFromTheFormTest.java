@@ -47,8 +47,8 @@ class AMixedPlanIsReadFromTheFormTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, mock(ProgrammeService.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                onboarding);
-        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0));
+                onboarding, mock(app.hybrx.service.GymBuilder.class));
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0, 0));
     }
 
     private RedirectAttributesModelMap send(List<String> sports, Map<String, String> times) {
@@ -61,7 +61,7 @@ class AMixedPlanIsReadFromTheFormTest {
     private String sent(List<String> sports, Map<String, String> times, RedirectAttributesModelMap redirect) {
         return controller.save("IMPROVE_SPORT", "Tre sport", sports.get(0), null, "settimane", "4", null, null, null, null,
                 null, null, (short) 3, null, null, null, null, null,
-                sports.subList(1, sports.size()), times, Locale.ITALIAN, redirect);
+                sports.subList(1, sports.size()), null, null, null, times, Locale.ITALIAN, redirect);
     }
 
     /**

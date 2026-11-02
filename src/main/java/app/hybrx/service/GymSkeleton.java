@@ -106,6 +106,15 @@ public final class GymSkeleton {
         }
 
         /**
+         * Il recupero fra le serie di questo esercizio: quello dello spazio, dalle ripetizioni; per un esercizio a tempo o
+         * a metri, che è condizionamento, il più corto della griglia ({@link GymSkeleton#restFor}).
+         */
+        public int rest(app.hybrx.dto.CatalogExercise exercise) {
+            return exercise.dose() == app.hybrx.dto.CatalogExercise.Dose.REPS ? restSeconds
+                    : app.hybrx.dto.SetFields.LEAST_GRID_REST;
+        }
+
+        /**
          * Il tempo che lo spazio prende, in secondi: serie per lavoro più recupero. Nello spazio a una gamba il lavoro di
          * ogni serie conta due volte, una per lato: lo scheletro conta i minuti prima di sapere l'esercizio, e nel
          * catalogo 12 esercizi su 13 di quello schema sono a un lato (05/10, Luca: «scrivila ora»; la rivede Davide).
@@ -132,11 +141,42 @@ public final class GymSkeleton {
      * proposte devono avere rep fisse, non range 6-10 o 10-15»): il centro dell'intervallo di prima, arrotondato al numero
      * che si usa in sala (6-10 è 8, 10-15 è 12); così anche i secondi (40″) e i metri (25 m).
      */
-    record Dosage(int mainSets, String mainReps, int mainRest, int otherSets, String otherReps, int otherRest) {
+    record Dosage(int mainSets, String mainReps, int otherSets, String otherReps) {
+
+        /** Il recupero dei principali, dalle loro ripetizioni ({@link #restFor}). */
+        int mainRest() {
+            return restFor(mainReps);
+        }
+
+        /** Il recupero di tutto il resto. */
+        int otherRest() {
+            return restFor(otherReps);
+        }
     }
 
-    /** Il principiante, qualunque scopo: 1-3 serie da 10 (l'intervallo 8-12 di ACSM 2009), recuperi pieni. */
-    static final Dosage BEGINNER = new Dosage(3, "10", 90, 2, "12", 60);
+    /**
+     * Il recupero di una serie dalle sue ripetizioni, con le regole di Luca (02/11): <i>«forza viaggia fino a massimo 8
+     * rep»</i>, <i>«per 8 rep deve avere 150 secondi di rest, sotto le 8 rep 180 secondi»</i>, ipertrofia da 9 a 12 <i>«dai 90
+     * secondi ai 150»</i> - 120 fino a 10 ripetizioni, 90 a 11 e 12 - e condizionamento oltre le 12 <i>«dai 60 ai 90»</i>, 60.
+     * Sempre sulla griglia delle schede ({@link app.hybrx.dto.SetFields#restGrid}): fino al 02/11 la forza da 5 aveva 150 e
+     * gli altri 75, 105 e 45, fuori griglia.
+     */
+    static int restFor(String reps) {
+        int n = Integer.parseInt(reps);
+        if (n < 8) {
+            return 180;
+        }
+        if (n == 8) {
+            return 150;
+        }
+        if (n <= 10) {
+            return 120;
+        }
+        return n <= 12 ? 90 : 60;
+    }
+
+    /** Il principiante, qualunque scopo: 1-3 serie da 10 (l'intervallo 8-12 di ACSM 2009). */
+    static final Dosage BEGINNER = new Dosage(3, "10", 2, "12");
 
     static Dosage dosage(GymFocus focus, GymExperience experience) {
         if (experience == GymExperience.BEGINNER && focus != GymFocus.COMING_BACK) {
@@ -144,15 +184,15 @@ public final class GymSkeleton {
         }
         return switch (focus) {
             // Carichi pesanti e recuperi lunghi sui principali, pochi accessori (ACSM 2026).
-            case STRENGTH -> new Dosage(4, "5", 150, 3, "8", 75);
+            case STRENGTH -> new Dosage(4, "5", 3, "8");
             // Piu' volume, ripetizioni medie (Schoenfeld 2017).
-            case HYPERTROPHY -> new Dosage(4, "8", 105, 3, "12", 60);
+            case HYPERTROPHY -> new Dosage(4, "8", 3, "12");
             // Tenere il muscolo con recuperi corti.
-            case FAT_LOSS -> new Dosage(3, "10", 60, 3, "15", 45);
+            case FAT_LOSS -> new Dosage(3, "10", 3, "15");
             // Lontano dal cedimento, il volume si ricostruisce piano.
-            case COMING_BACK -> new Dosage(2, "10", 75, 2, "12", 60);
+            case COMING_BACK -> new Dosage(2, "10", 2, "12");
             // La palestra al servizio di un altro sport, e Hybrx che decide per chi non ha scelto.
-            case CONDITIONING, COACH_DECIDES -> new Dosage(3, "8", 75, 2, "12", 60);
+            case CONDITIONING, COACH_DECIDES -> new Dosage(3, "8", 2, "12");
         };
     }
 
@@ -293,6 +333,11 @@ public final class GymSkeleton {
                 && dropOneAccessory(slots)) {
             // Toglie dal fondo finche' la seduta sta nei minuti, ma non sotto gli esercizi chiesti.
         }
+        while (least == 0 && slots.stream().mapToInt(Slot::seconds).sum() > budget && oneSetLess(slots)) {
+            // Con i recuperi della forza (150 e 180 secondi, Luca 02/11) due principali da quattro serie non stanno in
+            // mezz'ora anche senza accessori: una serie in meno al più lungo, mai sotto due. Non quando l'atleta ha
+            // chiesto quanti esercizi almeno: lì la richiesta vince sui minuti (14/10).
+        }
         fill(slots, kind, wishes, dosage, mainSets, light);
         return List.copyOf(slots);
     }
@@ -328,6 +373,26 @@ public final class GymSkeleton {
                 }
             }
         }
+    }
+
+    /**
+     * Una serie in meno allo spazio che ne ha di più, quando ne ha più di due: il principale prima, perché gli accessori a
+     * quel punto sono già fuori. Falso quando nessuno scende più.
+     */
+    private static boolean oneSetLess(List<Slot> slots) {
+        int at = -1;
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).sets() > 2 && (at < 0 || slots.get(i).sets() > slots.get(at).sets())) {
+                at = i;
+            }
+        }
+        if (at < 0) {
+            return false;
+        }
+        Slot longest = slots.get(at);
+        slots.set(at, new Slot(longest.pattern(), longest.role(), longest.discipline(), longest.sets() - 1,
+                longest.reps(), longest.restSeconds(), longest.lightLegsOnly(), longest.asked()));
+        return true;
     }
 
     /** Dove va uno spazio nuovo: prima del primo core, perché il core chiude la seduta; il core stesso in fondo. */

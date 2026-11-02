@@ -21,6 +21,10 @@ import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.GymBrief;
+import app.hybrx.model.GymPlace;
+import app.hybrx.model.GymExperience;
+import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymSplit;
 import app.hybrx.dto.GymBuilderPage;
 import app.hybrx.dto.GymNeeds;
 import app.hybrx.dto.PlannedSessionView;
@@ -387,6 +391,38 @@ public class GymBuilder {
             lines.add(line.toString());
         }
         return lines;
+    }
+
+    // ---------- le schede che mancano a un piano ----------
+
+    /**
+     * Le schede di palestra che mancano a un piano scritto da Hybrx (02/11, `docs/lavoro/DA-FARE.md` §65 passo 4: «Nuove,
+     * me le scrive Hybrx», o meno schede spuntate che palestre a settimana): una per palestra, dalla stessa strada del
+     * builder - lo scheletro e i candidati in Java ({@link GymSkeleton}, {@link GymCandidates}), il modello che sceglie fra
+     * loro nella corsia {@code gym-plan} sotto {@link AiBudgetGuard}, e il ripiego di Java senza modello o senza budget -
+     * con le scelte che il piano non chiede lasciate a Hybrx (la divisione, lo scopo, l'esperienza, un'ora, la palestra
+     * completa). Scritte nella libreria come schede vere, tutte o nessuna: diventano dell'atleta.
+     *
+     * <p>Fuori da ogni transazione: la chiamata al modello non tiene aperta una connessione al database.
+     *
+     * @return gli id delle schede scritte, nell'ordine dei giorni; vuoto quando non si è potuto
+     */
+    public List<UUID> writeForAPlan(UUID userId, int count) {
+        if (userId == null || count <= 0) {
+            return List.of();
+        }
+        GymBrief brief = new GymBrief(chooseDays(userId, Math.min(count, GymBrief.MOST_DAYS)), false,
+                GymSplit.COACH_DECIDES, GymBrief.DEFAULT_MINUTES, GymFocus.COACH_DECIDES, GymExperience.COACH_DECIDES,
+                GymPlace.FULL_GYM, null);
+        GymPlanWriter.Draft draft = propose(userId, brief);
+        if (draft.failed() || draft.days().isEmpty()) {
+            return List.of();
+        }
+        List<TrainingPlanService.CoachPlanDraft> drafts = draft.days().stream()
+                .map(day -> new TrainingPlanService.CoachPlanDraft(day.name(), day.summary(), day.exercises()))
+                .toList();
+        return plans.createBuilderPlans(userId, drafts).map(TrainingPlanService.CoachPlansWritten::ids)
+                .orElse(List.of());
     }
 
     // ---------- la creazione ----------

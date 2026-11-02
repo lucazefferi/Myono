@@ -32,6 +32,7 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.HistoryAndRecordsService;
 import app.hybrx.service.PlanBookService;
+import app.hybrx.service.PlanCalendar;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 
@@ -67,13 +68,17 @@ public class PlanBookController {
     /** La configurazione: un piano creato mentre è aperta torna alla sua sezione del piano (31/10). */
     private final app.hybrx.service.OnboardingService onboarding;
 
+    /** Le schede che mancano a un piano con la palestra (02/11): le scrive il builder, fuori dalla transazione del piano. */
+    private final app.hybrx.service.GymBuilder gymBuilder;
+
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.hybrx.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
-            app.hybrx.service.OnboardingService onboarding) {
+            app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder) {
         this.onboarding = onboarding;
+        this.gymBuilder = gymBuilder;
         this.book = book;
         this.programme = programme;
         this.events = events;
@@ -86,10 +91,7 @@ public class PlanBookController {
 
     /** L'elenco: gli aperti in cima, i chiusi sotto a pagine di dieci. */
     @GetMapping("/piani")
-    public String list(@RequestParam(required = false) String pagina, @RequestParam(required = false) String crea,
-            Locale locale, Model model) {
-        // «Crea un piano» apre la scelta fra le schede dell'atleta e il piano di Hybrx; senza script ci arriva ?crea.
-        model.addAttribute("createOpen", crea != null);
+    public String list(@RequestParam(required = false) String pagina, Locale locale, Model model) {
         int page = Pages.within(Pages.read(pagina));
         var mine = book.book(currentUser.get().id(), page, locale);
         model.addAttribute("openPlans", mine.open());
@@ -130,6 +132,10 @@ public class PlanBookController {
         model.addAttribute("races", events.between(user.id(), today.plusDays(1), today.plusDays(731))
                 .stream().filter(race -> race.kind().deservesAPlan())
                 .limit(PlanBookService.MOST_CANDIDATES).toList());
+        // Con la palestra (02/11, DA-FARE §65): le schede di palestra dell'atleta con che scheda è, e la risposta di prima a
+        // «Due attività uguali di fila», che il modulo chiede di nuovo.
+        model.addAttribute("gymCards", book.gymCards(user.id(), locale));
+        model.addAttribute("alikeAnswer", book.alikeInARow(user.id()));
         return "training/plan-new";
     }
 
@@ -162,9 +168,15 @@ public class PlanBookController {
             @RequestParam(required = false) String start,
             @RequestParam(required = false) String conflitto,
             @RequestParam(required = false) List<String> altra,
+            @RequestParam(required = false) String schede,
+            @RequestParam(required = false) List<String> scheda,
+            @RequestParam(required = false) String giorniDiFila,
             @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
+        // Le schede di palestra spuntate valgono con «Uso le mie»: senza script le righe si vedono anche con «Nuove».
+        List<UUID> cards = "nuove".equals(schede) ? List.of() : uuids(scheda);
+        Boolean alikeInARow = "si".equals(giorniDiFila) ? Boolean.TRUE : "mai".equals(giorniDiFila) ? Boolean.FALSE : null;
         // Le altre discipline del piano (01/11, Luca: «per quale sport deve esserci un più»): un menu per ognuna sotto
         // «Quale sport», e per ognuna i giorni a settimana, «volte_RUNNING». Un menu lasciato su «Scegli» non conta.
         List<String> others = altra == null ? List.of() : altra.stream().filter(one -> one != null && !one.isBlank())
@@ -186,7 +198,7 @@ public class PlanBookController {
                 shortField(settimane), shortField(fine), shortField(evento), shortField(gara),
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
                 shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
-                Map.copyOf(times));
+                Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila));
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", draft, redirect);
@@ -222,13 +234,14 @@ public class PlanBookController {
             discipline = chosenMix.parts().get(0).sport();
             perWeek = (short) chosenMix.total();
         }
-        var outcome = book.create(userId, new PlanBookService.Request(
+        PlanBookService.Request request = new PlanBookService.Request(
                 purposes, titolo, discipline,
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
                         whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.of(),
-                PlanBookService.Choice.from(conflitto), chosenMix));
+                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alikeInARow));
+        var outcome = book.create(userId, request);
 
         if (outcome.asks()) {
             redirect.addFlashAttribute("draft", draft);
@@ -243,6 +256,16 @@ public class PlanBookController {
             return refused(outcome.error(), draft, redirect);
         }
         redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        // Le schede di palestra che mancano le scrive Hybrx come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
+        // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
+        // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
+        PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted());
+        int gymDays = PlanBookService.gymDaysOf(request);
+        int missing = gymDays - Math.min(cards.size(), gymDays);
+        if (missing > 0 && programme.isAvailable()) {
+            written = book.attachHybrxCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing))
+                    .orElse(written);
+        }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
         // finirla. Senza, l'atleta restava sulla pagina del piano con la configurazione aperta alle spalle.
         if (onboarding.isOpen(userId)) {
@@ -251,8 +274,9 @@ public class PlanBookController {
         // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
         // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
         if (programme.isAvailable()) {
-            redirect.addFlashAttribute("writtenCount", outcome.written());
-            redirect.addFlashAttribute("droppedCount", outcome.dropped());
+            redirect.addFlashAttribute("writtenCount", written.written());
+            redirect.addFlashAttribute("droppedCount", written.dropped());
+            redirect.addFlashAttribute("countedCount", written.counted());
         }
         return "redirect:/piani/" + outcome.planId() + "?collega=true";
     }
@@ -457,14 +481,39 @@ public class PlanBookController {
     public record PlanDraft(String purpose, String title, String discipline, String sport,
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, String baselineKm, String paceMin,
-            String paceSec, String start, List<String> others, Map<String, String> times) implements Serializable {
+            String paceSec, String start, List<String> others, Map<String, String> times, String gymSource,
+            List<String> cards, String alike) implements Serializable {
 
-        /** Senza le altre discipline: com'era il modulo fino al 31/10. */
+        /** Senza le altre discipline e senza la palestra: com'era il modulo fino al 31/10. */
         public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
                 String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
                 String baselineKm, String paceMin, String paceSec, String start) {
             this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, paceMin, paceSec, start, List.of(), Map.of());
+                    baselineKm, paceMin, paceSec, start, List.of(), Map.of(), null, null, null);
+        }
+
+        /** «Nuove, me le scrive Hybrx» scelto: le righe delle schede si spengono. Il modulo nuovo parte da «Uso le mie». */
+        public boolean newCards() {
+            return "nuove".equals(gymSource);
+        }
+
+        /**
+         * Se la scheda in posizione {@code index} è spuntata: com'era scritto dopo un rifiuto, e nel modulo nuovo le prime,
+         * quante le palestre a settimana che il modulo propone (lo script le rispunta quando cambiano).
+         */
+        public boolean ticked(java.util.UUID id, int index) {
+            if (cards != null) {
+                return cards.contains(id.toString());
+            }
+            return index < Integer.parseInt(timesOf(SportType.STRENGTH.name()));
+        }
+
+        /** La risposta a «Due attività uguali di fila»: quella scritta, o quella di prima ({@code si}, {@code mai} o null). */
+        public String alikeOr(Boolean before) {
+            if (alike != null) {
+                return alike;
+            }
+            return before == null ? null : before ? "si" : "mai";
         }
 
         /**

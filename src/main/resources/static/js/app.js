@@ -9045,6 +9045,8 @@ document.addEventListener('toggle', function (event) {
       parte.hidden = disciplina !== 'ALTRO';
     });
     var tutte = piuDiscipline(form, scelto !== '' && !garaContata ? disciplina : '');
+    palestra(form, scelto !== '' && !garaContata && (disciplina === 'STRENGTH' || tutte.indexOf('STRENGTH') >= 0),
+      tutte.length > 1);
     form.querySelectorAll('[data-plan-running]').forEach(function (parte) {
       // Il passo anche quando a correre e' un'altra disciplina del piano.
       var corre = [disciplina].concat(tutte).some(function (una) { return CORRONO.indexOf(una) >= 0; });
@@ -9116,6 +9118,64 @@ document.addEventListener('toggle', function (event) {
     return tutte;
   }
 
+  /*
+   * La palestra del piano (02/11, DA-FARE §65): «Vuoi usare le tue schede o crearne di nuove?» e «Due attività uguali di
+   * fila» si vedono quando il piano ha la palestra. Con «Uso le mie» le righe delle schede; finché l'atleta non le tocca
+   * (data-toccate, anche dopo un rifiuto) sono spuntate le prime, quante le palestre a settimana - la pastiglia della
+   * palestra, o i giorni del piano di palestra. La riga del conto la compone qui dai pezzi che il server lascia sul markup:
+   * nessuna frase scritta nello script.
+   */
+  function palestra(form, si, misto) {
+    form.querySelectorAll('[data-plan-alike]').forEach(function (parte) { parte.hidden = !si; });
+    var parte = form.querySelector('[data-plan-gym]');
+    if (!parte) return;
+    parte.hidden = !si;
+    if (!si) return;
+    var fonte = parte.querySelector('[data-plan-gym-source]:checked');
+    var mie = !fonte || fonte.value === 'mie';
+    var lista = parte.querySelector('[data-plan-gym-mine]');
+    if (lista) lista.hidden = !mie;
+    var acceso = form.querySelector(misto ? 'input[name="volte_STRENGTH"]:checked' : 'input[name="daysPerWeek"]:checked');
+    var volte = acceso ? parseInt(acceso.value, 10) || 0 : 0;
+    var caselle = Array.prototype.slice.call(parte.querySelectorAll('[data-plan-gym-card]'));
+    if (!parte.dataset.toccate && String(volte) !== parte.dataset.volte) {
+      caselle.forEach(function (casella, i) { casella.checked = i < volte; });
+    }
+    parte.dataset.volte = String(volte);
+    var spuntate = caselle.filter(function (casella) { return casella.checked; });
+    parte.querySelectorAll('[data-plan-gym-unread]').forEach(function (riga) {
+      riga.hidden = !spuntate.some(function (casella) { return casella.value === riga.getAttribute('data-plan-gym-unread'); });
+    });
+    conto(parte.querySelector('[data-plan-gym-count]'), mie ? spuntate.length : -1, volte);
+  }
+
+  /* «3 palestre a settimana: 2 sono le tue schede, 1 la scrive Hybrx.» Le mie a -1 vuol dire «Nuove». */
+  function conto(riga, mie, volte) {
+    if (!riga) return;
+    function pezzo(nome, n) {
+      return (riga.getAttribute('data-' + nome + (n === 1 ? '-one' : '-many')) || '').replace('%N%', String(n));
+    }
+    var testa = pezzo('week', volte);
+    var resto;
+    if (mie < 0) {
+      testa = pezzo('new-head', volte);
+      resto = riga.getAttribute('data-new');
+    } else if (mie === 0) {
+      resto = riga.getAttribute('data-none');
+    } else if (mie < volte) {
+      resto = pezzo('mine', mie) + ', ' + pezzo('hybrx', volte - mie);
+    } else if (mie === volte) {
+      resto = riga.getAttribute('data-all');
+    } else {
+      testa = (riga.getAttribute('data-rotate-head') || '').replace('%K%', String(mie)).replace('%G%', pezzo('sessions', volte));
+      resto = riga.getAttribute(mie > 2 * volte ? 'data-too-many' : 'data-rotate');
+    }
+    var forte = document.createElement('strong');
+    forte.textContent = testa;
+    riga.replaceChildren(forte, document.createTextNode(': ' + (resto || '') + '.'));
+    riga.hidden = volte === 0;
+  }
+
   /* Le voci di un menu meno quelle prese altrove, nell'ordine di sempre; la scelta resta se c'è ancora. */
   function lasciaLeLibere(menu, prese) {
     if (!menu.hybrxVoci) menu.hybrxVoci = Array.prototype.slice.call(menu.options);
@@ -9137,7 +9197,11 @@ document.addEventListener('toggle', function (event) {
         if (menu && menu.value === '') riga.remove();
       });
       form.addEventListener('change', function (event) {
-        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input')) {
+        if (event.target.matches && event.target.matches('[data-plan-gym-card]')) {
+          var parte = event.target.closest('[data-plan-gym]');
+          if (parte) parte.dataset.toccate = '1';
+        }
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input, [name="daysPerWeek"], [data-plan-gym] input')) {
           aggiorna(form);
         }
       });

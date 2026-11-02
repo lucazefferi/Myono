@@ -1216,6 +1216,19 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V193: le schede dell'atleta in un piano** (02/11, DECISIONI 2026-11-02 (40)). Crea la tabella vuota `macro_cycle_cards`
+(piano, scheda, posizione, `hybrx_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in
+`ON DELETE CASCADE`, i due indici da `user_id` e il trigger di `updated_at`: istantanea, nessuna tabella esistente riscritta. Il
+reset dei dati la svuota (`AccountResetRepository`) e l'export di un atleta la porta (`scripts/export-athlete.sql`).
+Niente da fare su Railway. Da guardare dopo il rilascio: `TrainingPlanService.delete` legge ora una query nativa
+(`MacroCycleDayRepository.usedByAnOpenPlan`, due `EXISTS`) - una scheda che non si elimina più quando dovrebbe è lì. Quante
+schede sono dentro un piano aperto, in sola lettura:
+`SELECT count(*) FROM macro_cycle_cards k JOIN macro_cycles c ON c.id = k.cycle_id WHERE c.status IN ('ACTIVE', 'PAUSED');`.
+
+**Annullare**: un'immagine di prima non legge la tabella: i piani creati con le schede restano con le loro sedute in
+calendario (ognuna con la sua scheda), e riscritti da un'immagine di prima tornerebbero palestre del generatore. La tabella
+resta, vuota o no, e si toglie solo con una migrazione nuova.
+
 **V192: «Imposta il tuo piano»** (02/11, DECISIONI 2026-11-02 (31)). Aggiunge a `users` la colonna `plan_nudge_tapped_at
 TIMESTAMPTZ`, nullabile e senza default: istantanea. Null vuol dire «mai toccata»: dopo il rilascio la carta grande compare
 sulla home di tutti quelli che non hanno un piano aperto, anche di chi è iscritto da mesi, ed è voluto. Niente da fare su

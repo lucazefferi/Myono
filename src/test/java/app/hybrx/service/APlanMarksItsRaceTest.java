@@ -73,7 +73,9 @@ class APlanMarksItsRaceTest {
         when(plans.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
         when(messages.getMessage(eq("programme.goal.marathon"), any(), any(), any())).thenReturn("Maratona");
         book = new PlanBookService(plans, links, cycles, mock(ProgrammeService.class), events,
-                mock(PlannedSessionService.class), calendar, clock, messages);
+                mock(PlannedSessionService.class), calendar, clock, messages, mock(app.hybrx.repository.MacroCycleCardRepository.class), mock(app.hybrx.repository.TrainingPlanRepository.class),
+                mock(app.hybrx.service.TrainingPlanService.class), mock(app.hybrx.service.SessionLoads.class),
+                mock(app.hybrx.repository.UserAccountRepository.class));
     }
 
     private static PlanBookService.Request race(UUID eventId, String name, LocalDate day, RaceGoal goal) {

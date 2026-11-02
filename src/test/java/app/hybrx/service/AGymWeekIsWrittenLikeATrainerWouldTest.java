@@ -213,7 +213,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         assertThat(week.get(0).exercises().get(0)).satisfies(first -> {
             assertThat(first.sets()).isEqualTo(4);
             assertThat(first.reps()).as("massa: 8, un numero solo (14/10)").isEqualTo("8");
-            assertThat(first.restSeconds()).isEqualTo(105);
+            assertThat(first.restSeconds()).as("8 ripetizioni sono forza: 150 (Luca, 02/11)").isEqualTo(150);
         });
         assertThat(count(week, PUSHES)).as("spinta e tirata pari, per le spalle").isEqualTo(count(week, PULLS));
     }
@@ -328,7 +328,9 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     @Test
     @DisplayName("una scheda sola: total body per tutti i giorni; chi salta spesso ha una seduta piu' corta")
     void oneCardAndAShorterSessionForWhoSkips() {
-        GymNeeds one = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), true, GymSplit.COACH_DECIDES, 60,
+        // Novanta minuti: con i recuperi della forza (02/11) un'ora toglie gia' un accessorio per i minuti, e la seduta di
+        // chi salta spesso non sarebbe piu' corta di quella di tutti.
+        GymNeeds one = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), true, GymSplit.COACH_DECIDES, 90,
                 GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false,
                 Set.of(), false, false, Set.of(), false, Set.of(), Set.of());
         assertThat(GymSkeleton.of(one)).singleElement().satisfies(card -> {
@@ -336,7 +338,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
             assertThat(card.days()).containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
         });
 
-        GymNeeds skips = new GymNeeds(one.days(), true, GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES,
+        GymNeeds skips = new GymNeeds(one.days(), true, GymSplit.COACH_DECIDES, 90, GymFocus.COACH_DECIDES,
                 GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false, Set.of(), true, false,
                 Set.of(), false, Set.of(), Set.of());
         assertThat(GymSkeleton.of(skips).get(0).slots()).hasSize(GymSkeleton.of(one).get(0).slots().size() - 1);
@@ -465,5 +467,29 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
             assertThat(new GymSkeleton.Slot(exercise.pattern(), exercise.role(), null, 3, "12", 60, false).dose(exercise))
                     .as(exercise.id()).doesNotContain("-");
         }
+    }
+
+    /**
+     * I recuperi dalle ripetizioni, con le regole di Luca (02/11): forza fino a 8, 150 a 8 e 180 sotto; ipertrofia da 9 a 12
+     * fra 90 e 150; condizionamento oltre 12, da 60 a 90. E sempre sulla griglia delle schede, da 60 a 300 ogni 30.
+     */
+    @Test
+    @DisplayName("i recuperi dalle ripetizioni, sempre sulla griglia: 5 è 180, 8 è 150, 10 è 120, 12 è 90, 15 è 60; a tempo 60")
+    void everyRestFollowsTheRepsOnTheGrid() {
+        assertThat(List.of("5", "8", "10", "12", "15")).extracting(GymSkeleton::restFor)
+                .containsExactly(180, 150, 120, 90, 60);
+        for (GymFocus focus : GymFocus.values()) {
+            for (GymExperience experience : GymExperience.values()) {
+                GymSkeleton.Dosage dosage = GymSkeleton.dosage(focus, experience);
+                assertThat(List.of(dosage.mainRest(), dosage.otherRest())).as("%s %s", focus, experience)
+                        .allMatch(app.hybrx.dto.SetFields.restGrid()::contains);
+            }
+        }
+        for (CatalogExercise exercise : new ExerciseCatalog(app.hybrx.TestJson.mapper()).all()) {
+            int rest = new GymSkeleton.Slot(exercise.pattern(), exercise.role(), null, 3, "5", 180, false).rest(exercise);
+            assertThat(rest).as(exercise.id())
+                    .isEqualTo(exercise.dose() == CatalogExercise.Dose.REPS ? 180 : 60);
+        }
+        assertThat(app.hybrx.dto.SetFields.restGrid()).containsExactly(60, 90, 120, 150, 180, 210, 240, 270, 300);
     }
 }

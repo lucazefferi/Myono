@@ -28,12 +28,16 @@ import app.hybrx.dto.TextLimits;
 import app.hybrx.model.CycleStatus;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.MacroCycle;
+import app.hybrx.model.MacroCycleCard;
 import app.hybrx.model.PlanEvent;
 import app.hybrx.model.PlanPurpose;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.model.SportType;
+import app.hybrx.repository.MacroCycleCardRepository;
 import app.hybrx.repository.MacroCycleRepository;
 import app.hybrx.repository.PlanEventRepository;
+import app.hybrx.repository.TrainingPlanRepository;
+import app.hybrx.repository.UserAccountRepository;
 
 /**
  * I piani di allenamento come elenco, e i loro legami con le date e fra loro.
@@ -92,10 +96,22 @@ public class PlanBookService {
     private final PlanCalendar calendar;
     private final AthleteClock clock;
     private final MessageSource messages;
+    private final MacroCycleCardRepository planCards;
+    private final TrainingPlanRepository schedules;
+    private final TrainingPlanService library;
+    private final SessionLoads loads;
+    private final UserAccountRepository users;
 
     public PlanBookService(MacroCycleRepository plans, PlanEventRepository links,
             MacroCycleService cycles, ProgrammeService programme, AthleteEventService events,
-            PlannedSessionService agenda, PlanCalendar calendar, AthleteClock clock, MessageSource messages) {
+            PlannedSessionService agenda, PlanCalendar calendar, AthleteClock clock, MessageSource messages,
+            MacroCycleCardRepository planCards, TrainingPlanRepository schedules, TrainingPlanService library,
+            SessionLoads loads, UserAccountRepository users) {
+        this.planCards = planCards;
+        this.schedules = schedules;
+        this.library = library;
+        this.loads = loads;
+        this.users = users;
         this.plans = plans;
         this.links = links;
         this.cycles = cycles;
@@ -139,16 +155,40 @@ public class PlanBookService {
     public record Request(Set<PlanPurpose> purposes, String title, SportType discipline,
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
-            boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.hybrx.dto.DisciplineMix mix) {
+            boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.hybrx.dto.DisciplineMix mix,
+            Gym gym) {
 
         /** Un piano di una disciplina sola, com'erano tutti fino al 31/10. */
         public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
                 LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
                 BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice) {
             this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, pace, fromNextWeek, daysOff, choice, app.hybrx.dto.DisciplineMix.NONE);
+                    baselineKm, pace, fromNextWeek, daysOff, choice, app.hybrx.dto.DisciplineMix.NONE, Gym.NONE);
         }
     }
+
+    /**
+     * Quello che il modulo chiede quando il piano ha la palestra (02/11, DA-FARE §65 passo 3).
+     *
+     * @param cards       le schede di palestra dell'atleta da usare, nell'ordine spuntato: vuoto per «Nuove, me le scrive
+     *                    Hybrx» o per chi non ne ha
+     * @param alikeInARow la risposta a «Due attività uguali di fila»: vero «Si può», falso «Mai», null non risposto (la
+     *                    scelta di prima resta)
+     */
+    public record Gym(List<UUID> cards, Boolean alikeInARow) {
+
+        public static final Gym NONE = new Gym(List.of(), null);
+
+        public Gym {
+            cards = cards == null ? List.of() : List.copyOf(new LinkedHashSet<>(cards));
+        }
+    }
+
+    /** Quante schede dell'atleta al più per palestra a settimana: il doppio fa la settimana A e la settimana B. */
+    public static final int MOST_CARDS_PER_GYM_DAY = 2;
+
+    /** Le righe di un piano al più: il doppio di sette palestre (il {@code CHECK} di V193, da 0 a 13). */
+    static final int MOST_CARD_ROWS = 14;
 
     /**
      * Com'e' andata.
@@ -157,12 +197,14 @@ public class PlanBookService {
      * @param error la chiave della frase di rifiuto, o null
      * @param conflict il blocco aperto che la pagina deve nominare chiedendo «collegali o
      *     sostituisci?», o null
+     * @param counted le sedute scritte a mano dall'atleta che il piano conta fra le sue (DA-FARE §65)
      */
-    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped) {
+    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted) {
 
         public Outcome(UUID planId, String error, PlanCard conflict) {
-            this(planId, error, conflict, 0, 0);
+            this(planId, error, conflict, 0, 0, 0);
         }
+
 
         static Outcome refused(String key) {
             return new Outcome(null, key, null);
@@ -254,6 +296,17 @@ public class PlanBookService {
         String sport = TextLimits.clip(request.sportName(), TextLimits.TRAINING_PLAN_SPORT);
         RaceGoal goal = forARace && cycles.isAvailable() ? request.goal() : null;
 
+        // Le schede spuntate valgono per un piano del generatore che ha la palestra: senza script le righe si vedono anche
+        // per un piano di corsa, o verso una maratona, e lì il server le ignora come il mix (DA-FARE §65).
+        Gym gym = request.gym() == null ? Gym.NONE : request.gym();
+        List<UUID> cards = goal == null && gymDaysOf(request) > 0 ? gym.cards() : List.of();
+        if (!cards.isEmpty()) {
+            String refusal = refuseCards(userId, request, cards);
+            if (refusal != null) {
+                return Outcome.refused(refusal);
+            }
+        }
+
         Optional<MacroCycle> block = goal == null ? Optional.empty()
                 : plans.findByUserIdAndStatusAndGoalIsNotNull(userId, CycleStatus.ACTIVE);
         Choice choice = request.choice() == null ? Choice.ASK : request.choice();
@@ -300,6 +353,10 @@ public class PlanBookService {
                 if (request.mix() != null && request.mix().isMixed()) {
                     plan.setDisciplineMix(request.mix());
                 }
+                // Le schede dell'atleta al posto delle palestre del piano (V193), nell'ordine spuntato.
+                for (int i = 0; i < cards.size(); i++) {
+                    planCards.save(new MacroCycleCard(userId, plan.getId(), cards.get(i), i, false));
+                }
             }
             plan.describe(purposes, title, request.discipline(), sport);
         }
@@ -318,8 +375,114 @@ public class PlanBookService {
                 links.save(new PlanEvent(userId, plan.getId(), dateId));
             }
         }
+        // «Due attività uguali di fila», chiesta dal modulo con la palestra: la stessa scelta di «Organizza» (V188).
+        if (gym.alikeInARow() != null) {
+            users.findById(userId).ifPresent(account -> account.setAlikeDaysApart(!gym.alikeInARow()));
+        }
         PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
-        return new Outcome(plan.getId(), null, null, written.written(), written.dropped());
+        return new Outcome(plan.getId(), null, null, written.written(), written.dropped(), written.counted());
+    }
+
+    /**
+     * Le schede che Hybrx ha appena scritto per un piano (02/11, DA-FARE §65 passo 4: {@code GymBuilder.writeForAPlan}, fuori
+     * da questa transazione perché chiama il modello) si attaccano al piano dopo quelle dell'atleta, segnate come sue
+     * ({@code hybrx_wrote}), e le settimane si riscrivono: le palestre che erano del generatore diventano quelle schede. Solo un
+     * piano aperto dell'atleta, del generatore e non verso una gara contata, e solo schede sue di palestra.
+     *
+     * @return le sedute riscritte, o niente quando non si attacca niente
+     */
+    @Transactional
+    public Optional<PlanCalendar.Written> attachHybrxCards(UUID userId, UUID planId, List<UUID> written) {
+        Optional<MacroCycle> plan = openPlan(userId, planId).filter(one -> !one.isOfSchedules() && !one.isRaceBlock());
+        if (plan.isEmpty() || written == null || written.isEmpty()) {
+            return Optional.empty();
+        }
+        List<UUID> mine = schedules.findByUserIdAndIdIn(userId, written).stream()
+                .filter(card -> card.getSport() == SportType.STRENGTH).map(app.hybrx.model.TrainingPlan::getId).toList();
+        Set<UUID> already = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId)
+                .collect(Collectors.toCollection(java.util.HashSet::new));
+        int position = already.size();
+        for (UUID id : written) {
+            if (mine.contains(id) && position < MOST_CARD_ROWS && already.add(id)) {
+                planCards.save(new MacroCycleCard(userId, planId, id, position++, true));
+            }
+        }
+        return Optional.of(calendar.write(userId, planId, LocaleHolder.current()));
+    }
+
+    /**
+     * Le schede spuntate si controllano qui, non nella pagina: al più il doppio delle palestre a settimana ({@link
+     * #MOST_CARDS_PER_GYM_DAY}), e ogni scheda dell'atleta e di palestra - una query per tutte, con l'atleta dentro.
+     *
+     * @return la chiave del rifiuto, o null
+     */
+    private String refuseCards(UUID userId, Request request, List<UUID> cards) {
+        if (cards.size() > MOST_CARDS_PER_GYM_DAY * gymDaysOf(request)) {
+            return "trainingPlan.error.cards.tooMany";
+        }
+        long mine = schedules.findByUserIdAndIdIn(userId, cards).stream()
+                .filter(card -> card.getSport() == SportType.STRENGTH).count();
+        return mine == cards.size() ? null : "trainingPlan.error.cards";
+    }
+
+    /**
+     * Le palestre a settimana che il modulo ha chiesto: quelle della palestra nel mix, o le sedute di un piano di palestra;
+     * zero per un piano senza palestra o verso una gara del generatore, che le schede non le usa.
+     */
+    public static int gymDaysOf(Request request) {
+        if (request.goal() != null && request.purposes() != null && request.purposes().contains(PlanPurpose.RACE)) {
+            return 0;
+        }
+        if (request.mix() != null && request.mix().isMixed()) {
+            return request.mix().parts().stream().filter(part -> part.sport() == SportType.STRENGTH)
+                    .mapToInt(app.hybrx.dto.DisciplineMix.Part::times).findFirst().orElse(0);
+        }
+        if (request.discipline() != SportType.STRENGTH) {
+            return 0;
+        }
+        return request.daysPerWeek() == null ? PlanCalendar.SESSIONS_IF_UNSAID : request.daysPerWeek();
+    }
+
+    /**
+     * La risposta di prima a «Due attività uguali di fila» ({@code users.alike_days_apart}, V188): vero «Si può», falso
+     * «Mai», null mai data. Il modulo del piano la chiede di nuovo, già scelta.
+     */
+    @Transactional(readOnly = true)
+    public Boolean alikeInARow(UUID userId) {
+        return users.findById(userId).map(app.hybrx.model.UserAccount::getAlikeDaysApart).map(apart -> !apart)
+                .orElse(null);
+    }
+
+    /**
+     * Le schede di palestra dell'atleta per la domanda del modulo «Vuoi usare le tue schede o crearne di nuove?», con la
+     * riga che dice che scheda è («Gambe · Forza», e quanti esercizi): la libreria e una lettura sola degli esercizi di
+     * tutte ({@link SessionLoads#ofCards}). Nessuna soglia arriva a chi legge: solo i nomi della forma e dello scopo.
+     */
+    @Transactional(readOnly = true)
+    public List<app.hybrx.dto.PlanGymCard> gymCards(UUID userId, Locale locale) {
+        if (userId == null) {
+            return List.of();
+        }
+        List<app.hybrx.dto.TrainingPlanView> gym = library.library(userId).stream()
+                .filter(view -> view.sport() == SportType.STRENGTH).toList();
+        if (gym.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, SessionLoads.Card> read = loads.ofCards(userId,
+                gym.stream().map(app.hybrx.dto.TrainingPlanView::id).toList());
+        return gym.stream().map(view -> {
+            SessionLoads.Card card = read.get(view.id());
+            List<String> kind = new ArrayList<>();
+            if (card.shapeKey() != null) {
+                kind.add(say(card.shapeKey(), locale));
+            }
+            if (card.focusKey() != null) {
+                kind.add(say(card.focusKey(), locale));
+            }
+            return new app.hybrx.dto.PlanGymCard(view.id(), view.name(), String.join(" · ", kind),
+                    messages.getMessage("plan.exerciseCount", new Object[] {card.exercises()}, "", locale),
+                    card.load().notYetRead().size());
+        }).toList();
     }
 
     /** Una settimana del piano come la mostra la sua pagina: vedi {@link PlanCalendar#week}. */

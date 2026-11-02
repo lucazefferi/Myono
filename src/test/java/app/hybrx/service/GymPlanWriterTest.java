@@ -145,6 +145,20 @@ class GymPlanWriterTest {
                 .isEqualTo((short) 90);
     }
 
+    /** Luca, 02/11: «I rest nelle schede devono sempre andare a intervalli di 30 secondi, da un minimo di 60» a 300. */
+    @Test
+    @DisplayName("ogni recupero della risposta va sulla griglia delle schede: 45 è 60, 75 è 90, 400 è 300")
+    void everyRestIsOnTheGrid() {
+        List<GymPlanWriter.Day> days = writer.parse(reply("""
+                {"name":"Spinta","exercises":[
+                  {"name":"Panca piana","sets":[{"reps":"8","restSeconds":45},{"reps":"8","restSeconds":75},
+                    {"reps":"8","restSeconds":400},{"reps":"8","restSeconds":120},{"reps":"8"}]}]}
+                """), 1);
+
+        assertThat(days.get(0).exercises().get(0).sets()).extracting(set -> set.restSeconds())
+                .containsExactly((short) 60, (short) 90, (short) 300, (short) 120, null);
+    }
+
     @Test
     @DisplayName("more days than were asked for are cut")
     void capsTheDays() {

@@ -1,0 +1,144 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.PlanExerciseView;
+import app.hybrx.dto.PlanWeekView;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.model.MacroCycle;
+import app.hybrx.model.MacroCycleCard;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.MacroCycleCardRepository;
+import app.hybrx.repository.MacroCycleRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.repository.UserDisciplineRepository;
+
+/**
+ * Le schede dell'atleta in un piano scritto da Hybrx arrivano nel calendario (02/11, DA-FARE §65 passo 3): la seduta porta
+ * la scheda ({@code plan_id}) e il piano, la nota il nome della scheda, e nella settimana di scarico lo dice; la pagina del
+ * piano dice i suoi primi esercizi.
+ */
+class TheAthletesCardsLandOnTheCalendarTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    /** Lunedì 2 novembre. */
+    private static final LocalDate MONDAY = LocalDate.of(2026, 11, 2);
+
+    private final MacroCycleRepository plans = mock(MacroCycleRepository.class);
+    private final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+    private final AthleteClock clock = mock(AthleteClock.class);
+    private final TrainingPlanService library = mock(TrainingPlanService.class);
+    private final SessionLoads loads = mock(SessionLoads.class);
+    private final MacroCycleCardRepository planCards = mock(MacroCycleCardRepository.class);
+    private final org.springframework.context.MessageSource words = mock(org.springframework.context.MessageSource.class);
+    private final PlanCalendar calendar = new PlanCalendar(plans, new MacroCycleService(plans, clock, true), sessions,
+            mock(PlannedSessionService.class), mock(UserDisciplineRepository.class),
+            mock(app.hybrx.repository.MacroCycleDayRepository.class), library,
+            new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), clock, words, loads,
+            mock(app.hybrx.repository.UserAccountRepository.class), planCards);
+
+    private final UUID legs = UUID.randomUUID();
+    private final UUID push = UUID.randomUUID();
+
+    private MacroCycle gymPlan() {
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), MONDAY, LocalTime.of(9, 0)));
+        when(words.getMessage(any(String.class), any(), any(String.class), any(Locale.class)))
+                .thenAnswer(call -> call.getArgument(0));
+        MacroCycle plan = new MacroCycle(ATHLETE, null, MONDAY, MONDAY.plusWeeks(8).minusDays(1));
+        plan.startFrom((short) 2, null, new BigDecimal("25"), (short) 300);
+        plan.describe(Set.of(PlanPurpose.IMPROVE_SPORT), null, SportType.STRENGTH, null);
+        when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
+        when(planCards.ofPlan(ATHLETE, plan.getId())).thenReturn(List.of(
+                new MacroCycleCard(ATHLETE, plan.getId(), push, 0, false),
+                new MacroCycleCard(ATHLETE, plan.getId(), legs, 1, false)));
+        when(library.library(ATHLETE)).thenReturn(List.of(
+                new TrainingPlanView(legs, "Gambe", null, List.of(exercise("Squat"), exercise("Stacco rumeno"),
+                        exercise("Pressa"), exercise("Affondi"), exercise("Polpacci")), 15),
+                new TrainingPlanView(push, "Spinta", null, List.of(exercise("Panca")), 4)));
+        SessionLoads.Load heavyLegs = new SessionLoads.Load(
+                Map.of(SessionLoads.Region.LOWER, SessionLoads.Intensity.HEAVY), Map.of(), List.of(), true);
+        when(loads.ofCards(eq(ATHLETE), any())).thenReturn(Map.of(
+                legs, new SessionLoads.Card(heavyLegs, SessionLoads.Shape.LEGS, null, 5, 15, true,
+                        Set.of(app.hybrx.model.BodyArea.KNEE)),
+                push, new SessionLoads.Card(SessionLoads.Load.NOTHING, SessionLoads.Shape.PUSH, null, 1, 4, false,
+                        Set.of())));
+        return plan;
+    }
+
+    private static PlanExerciseView exercise(String name) {
+        return new PlanExerciseView(UUID.randomUUID(), name, null, List.of(), null);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<PlannedSession> written() {
+        ArgumentCaptor<Iterable<PlannedSession>> saved = ArgumentCaptor.forClass(Iterable.class);
+        verify(sessions).saveAll(saved.capture());
+        List<PlannedSession> all = new ArrayList<>();
+        saved.getValue().forEach(all::add);
+        return all;
+    }
+
+    @Test
+    @DisplayName("due palestre a settimana, due schede: ogni seduta porta la sua scheda e il suo nome, e lo scarico si dice")
+    void everyGymDayIsACard() {
+        MacroCycle plan = gymPlan();
+
+        calendar.write(ATHLETE, plan.getId(), Locale.ITALIAN);
+
+        List<PlannedSession> rows = written();
+        assertThat(rows).isNotEmpty().allSatisfy(one -> {
+            assertThat(one.getPlanId()).isIn(legs, push);
+            assertThat(one.getMacroCycleId()).isEqualTo(plan.getId());
+            assertThat(one.getNote()).startsWith(legs.equals(one.getPlanId()) ? "Gambe" : "Spinta");
+            assertThat(one.getDurationMin()).as("i numeri sono quelli della scheda").isNull();
+        });
+        assertThat(rows).as("una settimana di scarico: «Gambe · Settimana di scarico…»")
+                .anyMatch(one -> one.getNote().contains(" · planCards.note.deload"))
+                .anyMatch(one -> !one.getNote().contains("planCards.note.deload"));
+    }
+
+    @Test
+    @DisplayName("la pagina del piano: la scheda con i suoi primi tre esercizi e quanti altri, senza «Scritta da Hybrx»")
+    void theWeekNamesTheExercises() {
+        MacroCycle plan = gymPlan();
+        PlannedSession ours = new PlannedSession(ATHLETE);
+        ours.describe(SportType.STRENGTH, MONDAY.plusDays(1), null, null, null, legs, "Gambe");
+        ours.writtenBy(plan.getId());
+        when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(ours));
+        ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
+
+        PlanWeekView week = calendar.week(ATHLETE, plan.getId(), 1, Locale.ITALIAN).orElseThrow();
+
+        assertThat(week.rows()).singleElement().satisfies(row -> {
+            assertThat(row.title()).isEqualTo("Gambe");
+            assertThat(row.tag()).isNull();
+            assertThat(row.how()).isEqualTo("trainingPlan.weeks.card.yours");
+        });
+        verify(words).getMessage(eq("trainingPlan.weeks.card.yours"), args.capture(), eq(""), eq(Locale.ITALIAN));
+        assertThat(args.getValue()).containsExactly("Squat, Stacco rumeno, Pressa", 2);
+    }
+}

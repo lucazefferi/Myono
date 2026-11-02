@@ -465,6 +465,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 - 2026-11-02 (36) — Il piano userà le schede dell'atleta: che scheda è, e le sedute scritte a mano trovate con una query
 - 2026-11-02 (37) — Il microfono come in un'app di messaggi: tenuto manda all'alzata, toccato si ferma e aspetta la freccia, il secondo giro aggiunge
+- 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
+- 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
+- 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
+- 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
+- 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41355,3 +41360,249 @@ tenuto premuto (dal profilo, dalla chat, zitto 6,5 secondi), il secondo giro del
 il silenzio che manda «primo secondo» (chat e pasto), il pasto tenuto che manda, e le ultime parole dopo il silenzio (chat e
 pasto). Gli altri erano già veri, e i pezzi che li tengono sono stati visti rossi togliendoli: senza il «via» della chat e del
 pasto il dito spostato lasciava il microfono acceso, senza la casella letta alla partenza il secondo giro scriveva sopra al primo.
+
+## 2026-11-02 (38) — Le sedute scritte a mano della disciplina del piano contano fra le sue: il piano ne scrive di meno e le lascia dove sono
+
+Luca, 02/11: *«Le sedute scritte a mano devono contare come piano, e se l'utente crea un piano di allenamento deve integrare
+quelle sedute se sono della stessa disciplina del piano»*, e alla quarta domanda del progetto: *contano da sole*, quella
+settimana il piano ne mette di meno, le lascia sul loro giorno, non le adotta né le cancella mai. È il passo 2 di
+`docs/lavoro/DA-FARE.md` §65; la query (`PlannedSessionRepository.handWrittenBetween`) è del passo 0, sezione (36).
+
+**Cosa non andava.** Dal 30/10 una seduta scritta a mano occupava il suo giorno (`PlanCalendar.takenByOthers`), ma il piano
+non la contava: chi aveva una corsa sua il sabato e chiedeva tre corse a settimana se ne trovava quattro. E le regole fra i
+giorni non la vedevano: una palestra scritta a mano il martedì poteva avere le ripetute del piano il mercoledì.
+
+**Ora** (`PlanCalendar.writeFrom`, `MixedWeeks`), per un piano del generatore - non il blocco di maratona, mezza e Hyrox, che
+è il passo 5:
+
+- Le sedute a mano da fare, da oggi alla fine del piano, nelle discipline del piano, si leggono in una query, e per la
+  palestra il carico della loro scheda in un'altra (`SessionLoads.ofPlans`); una palestra senza scheda vale «non si sa» e
+  costa come se caricasse (`SessionLoads.Load.UNKNOWN`). Entrano in `MixedWeeks` come **fissate** (`MixedWeeks.Extras`): per
+  ogni settimana la disciplina ne scrive tante di meno quante sono le sue (al più le sue volte), scelte con l'ordine di sempre
+  di `PlanWriter.writeFor` - via la seduta che il piano terrebbe per ultima, non a caso.
+- **Le regole fra i giorni le vedono**: la settimana si compone con le fissate al loro posto, e il costo di ogni disposizione
+  le conta come le altre (gambe pesanti il giorno prima delle ripetute, busto pesante prima del nuoto duro, due dure di fila,
+  lo stesso distretto pesante). Con una fissata i giorni non li sceglie più `ProgrammeWriter.chooseDays`, che non la vede: si
+  provano tutti i giorni liberi (al più 720 disposizioni), e il riposo fra due sedute diventa un costo piccolo
+  (`BACK_TO_BACK`, 2). Senza fissate tutto resta com'era, permutazione per permutazione.
+- **Un piano di una disciplina** che ha sedute a mano da contare passa dallo stesso conto con una parte sola; senza, resta
+  `PlanWriter.write` com'era. La palestra pesante si divide in gambe e busto solo in un piano di più discipline, come prima.
+- **Una palestra con il suo carico** (`PlanWriter.Session.load`, nuovo, insieme a `scheduleId` per il passo 3) si legge dai
+  distretti, non dal tipo: pesante sulle gambe o sul busto da `Load.heavyOrUnknown`, quindi una scheda con esercizi non ancora
+  letti vale pesante finché non si sa.
+- **Due palestre medie sullo stesso distretto in giorni di fila** (Luca, 02/11: *«Sì, ma solo se in fase di creazione di piano
+  di allenamento l'utente ha scelto che due discipline uguali possono stare in due giorni consecutivi [...] se ha accettato sì,
+  se non ha accettato no»*): un costo nuovo, `ALIKE_REGION_AGAIN` (20, come lo stesso distretto pesante: è una regola
+  dell'atleta, non una preferenza), fra due palestre almeno medie su gambe o busto, che sparisce solo con il sì. **Il sì è
+  `users.alike_days_apart` falso** («Si può» di «Organizza», V188). **Per il piano il vuoto vale «no»**: sostituisce, per
+  il piano soltanto, la regola di Davide del 30/10 (*«una settimana può reggerne 7»*, vuoto = «si può»), per decisione di
+  Luca. La settimana riorganizzata (`WeekRearranger`) e il coach restano con «vuoto = si può». Il modulo del piano chiederà la
+  domanda (passo 3); fino ad allora la risposta si dà in «Organizza».
+- **La pagina del piano** mostra nella settimana anche le sedute a mano delle sue discipline, con «Scritta da te» al posto
+  della disciplina (nell'accento) e «L'hai messa tu in calendario: il piano la conta fra le sue sedute, e resta tua.» al posto
+  della spiegazione: una query sola sulla settimana (`between`), al posto di quella delle sole sedute del piano. Dopo «Crea il
+  piano» una riga dice quante ne ha contate («Una seduta che avevi scritto tu conta nel piano: quella settimana ne mette una in
+  meno, e la tua resta dov'è»), e quelle contate non finiscono fra le «non ci stavano».
+
+**Le sedute a mano restano dell'atleta**: `macro_cycle_id` resta vuoto, e riscrivere il piano, «Sostituisci», «Chiudi» ed
+«Elimina» toccano solo le righe con l'id del piano (`forgetTheRest`, `dropSessionsOf`), come prima. Una seduta a mano scritta
+dopo la creazione del piano compare nella sua settimana, ma il piano la conta solo quando riscrive le sue settimane.
+
+**Non fatto, di proposito.** Il blocco verso maratona, mezza e Hyrox (`ProgrammeWriter`) non le conta ancora: tiene il giorno
+occupato e sposta la sua seduta, come dal 30/10 (passo 5). `TRAINING` non conta come palestra (`STRENGTH` soltanto): se
+sono la stessa disciplina lo decide Davide. Due sedute a mano nello stesso giorno contano tutte e due, ma le regole fra i
+giorni guardano la prima.
+
+Provato, viste rosse togliendo il pezzo che le tiene: `AMixedPlanFitsTogetherTest` (una corsa a mano il sabato: una corsa in
+meno quella settimana e mai il sabato, rossa senza il conto; una palestra a mano senza scheda il martedì: niente ripetute né
+lungo il mercoledì, rossa con le fissate fuori dalla settimana delle regole; due palestre medie di fila solo con il sì, rossa
+senza la regola e con il carico della scheda ignorato); `AHandWrittenSessionCountsInThePlanTest` su `PlanCalendar` (la corsa
+contata e non toccata, rossa senza la lettura; la settimana del piano con la sua «Scritta da te» e senza la palestra, rossa
+senza il filtro); `ThePlansPagesRenderTest.thePlanRendersWithTheQuestion` (la riga e il conto sulla pagina, rossa senza
+l'etichetta). Le prove di prima di `MixedWeeks` e `PlanWriter` restano verdi: senza fissate le settimane sono le stesse.
+
+## 2026-11-02 (39) — I recuperi delle schede di Hybrx dalle ripetizioni e sulla griglia da 60 a 300 ogni 30, e il campo del recupero che la propone
+
+Luca, 02/11: *«I rest nelle schede devono sempre andare a intervalli di 30 secondi, da un minimo di 60 a un massimo di 320
+secondi»*, poi il massimo corretto a 300; e le regole: *«forza [...] per 8 rep deve avere 150 secondi di rest, sotto le 8 rep
+180 secondi di rest. Per ipertrofia dei rest che vanno dai 90 secondi ai 150 secondi, condizionamento dai 60 ai 90»*, con
+*«L'otto sta nella forza»*. Il progetto intero è `docs/lavoro/DA-FARE.md` §65.
+
+**Cosa non andava.** `GymSkeleton.dosage` scriveva i recuperi per scopo, e quattro su dieci erano fuori griglia: 75 (gli
+accessori della forza, il rientro, la condizione), 105 (i principali della massa), 45 (gli accessori del dimagrire); e la forza
+da 5 ripetizioni aveva 150, che per Luca è il recupero delle 8. La scheda scritta dalla chat (`GymPlanWriter`) scriveva il
+recupero che il modello sceglieva. Il campo del recupero della scheda era di testo libero senza proposte.
+
+**Ora.**
+
+- **Una griglia sola**, `SetFields.restGrid`: 60, 90 … 300. La leggono lo scheletro, il server della chat e la pagina.
+- **Il recupero dalle ripetizioni** (`GymSkeleton.restFor`), non più dallo scopo: fino a 7 ripetizioni 180, a 8 150, 9-10
+  120, 11-12 90, oltre 12 60 - le regole di Luca, con la scelta di Claude dentro la fascia dell'ipertrofia (120 fino a 10, 90
+  a 11 e 12, perché il recupero scende con il carico). Un esercizio a tempo o a metri, che è condizionamento, 60
+  (`GymSkeleton.Slot.rest`, che sceglie il candidato). Quindi: forza 180 e 150 (erano 150 e 75), massa 150 e 90 (105 e 60),
+  dimagrire 120 e 60 (60 e 45), rientro 120 e 90 (75 e 60), condizione 150 e 90 (75 e 60), principiante 120 e 90 (90 e 60).
+- **I minuti**: con i recuperi più lunghi due principali da quattro serie (massa, mezz'ora) non stavano nei minuti anche senza
+  accessori. Tolti gli accessori, ora si toglie una serie al più lungo, mai sotto due (`GymSkeleton.oneSetLess`); non quando
+  l'atleta ha chiesto quanti esercizi almeno, perché lì la richiesta vince sui minuti (14/10). Con un'ora la scheda di chi non
+  sceglie ha un accessorio in meno di prima.
+- **La scheda dalla chat**: la regola 5 del prompt chiede i recuperi sulla griglia, e il server li porta comunque sul più
+  vicino (`SetFields.onTheRestGrid`, a pari distanza il più lungo: 45 è 60, 75 è 90, 400 è 300), accanto a dove toglie i
+  carichi (`GymPlanWriter.withoutWeights`).
+- **Il campo del recupero propone la griglia**: un `<datalist>` per pagina (`fragments/plan-builder :: restGrid`), nominato
+  da ogni campo del recupero della scheda e della creazione guidata. **Una proposta, non un vincolo**: il campo resta di testo,
+  e il server legge ancora un recupero qualunque fino a 3600 o un intervallo «90/120». Rifiutare quello che non è sulla griglia
+  avrebbe reso non salvabile ogni carta di una scheda fotografata o di prima con un recupero da 45 o da 75 (il salva di una
+  carta rimanda tutte le sue serie): se il campo deve rifiutare, o arrotondare, è una domanda per Luca.
+
+**Non fatto, di proposito.** Le schede già scritte non si riscrivono: tengono i loro recuperi. Il recupero del tracker (quello
+fatto, non quello della scheda) non ha la griglia. La tabella della §5.5 di `docs/lavoro/CATALOGO-ESERCIZI.md` resta la fonte
+delle ripetizioni, con una nota datata per i recuperi.
+
+Provato, viste rosse togliendo il pezzo: `AGymWeekIsWrittenLikeATrainerWouldTest.everyRestFollowsTheRepsOnTheGrid` (le
+ripetizioni e la griglia, rossa con 105 alle 8 e con il recupero dello spazio a un esercizio a tempo) e `massFiveDays` (150 a
+8 ripetizioni); `theMinutes` rossa senza la serie tolta; `GymPlanWriterTest.everyRestIsOnTheGrid` rossa senza la griglia del
+server; `TheRestsOfACardAreOnTheGridTest` sulla scheda e sulla creazione guidata resa (l'elenco uno solo con i nove valori, e
+ogni campo del recupero che lo nomina), rossa senza l'elenco e senza il legame. `oneCardAndAShorterSessionForWhoSkips` ora usa
+novanta minuti: con un'ora i minuti toglievano già l'accessorio che toglie chi salta spesso, e la prova non diceva più niente.
+
+## 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
+
+Luca, 02/11: *«se l'utente crea un piano di allenamento per la palestra e ha già le sue schede di palestra, deve chiedergli se
+vuole creare delle nuove schede o se vuole usare le schede che ha già presenti salvate»*; con le risposte del progetto (una
+strada sola, le schede che mancano scritte da Hybrx, la rotazione A e B) e le regole di allenamento in
+`docs/lavoro/DA-FARE.md` §65. Il mock approvato è «piano con le tue schede» (cinque catture, 02/11). Questo è il passo 3; le
+schede che mancano, scritte da Hybrx come schede vere, sono il passo 4: fino ad allora restano le palestre del generatore.
+
+**Cosa non andava.** Un piano di palestra scritto da Hybrx metteva «Palestra pesante», «Palestra di volume» senza scheda,
+accanto alle schede dell'atleta che restavano fuori dal piano; per usarle serviva l'altra strada, «Lo compongo con le mie
+schede», che non ha generatore.
+
+**Il modulo** (`training/plan-new.html`, nella parte della settimana): a chi ha schede di palestra, quando il piano ha la
+palestra (lo sport, o una delle discipline del mix), **«Vuoi usare le tue schede o crearne di nuove?»** con «Uso le mie» e
+«Nuove, me le scrive Hybrx». Con «Uso le mie» le schede in righe con la spunta (il cerchio di «Cosa alleni?», con la stessa
+regola del foglio: i selettori sono raggruppati, non copiati), il nome, e sotto che scheda è scritto dal server con le chiavi
+di (36) - «Gambe · Forza» e «6 esercizi», due pezzi che non cedono, e il secondo se ne va intero a 360. Spuntate le prime,
+quante le palestre a settimana proposte; lo script le rispunta quando cambia la pastiglia, finché l'atleta non le tocca (e
+dopo un rifiuto tornano come scritte). Sotto, per ogni scheda spuntata con esercizi non ancora letti: «Gambe · 3 esercizi non
+ancora letti: per ora li considero pesanti.» E la riga del conto, composta dallo script con i pezzi che il server lascia sul
+markup: «**3 palestre a settimana**: 2 sono le tue schede, 1 la scrive Hybrx», «tutte con le tue schede», «**4 schede per 3
+palestre**: si alternano, settimana A e settimana B», «le scrive Hybrx». **E sotto, «Due attività uguali di fila»** («Si
+può» / «Mai»): la stessa scelta di «Organizza», già scelta con la risposta di prima e vuota per chi non l'ha mai data; scritta
+in `users.alike_days_apart` alla creazione del piano. **Scostamenti dal mock, decisi**: la domanda dei giorni di fila non era
+nel mock (è nel progetto: *«ASK it in the plan form»*), e il grassetto della riga del conto è a 400, nell'accento
+(`NothingIsBoldButTitlesTest`). Senza script si vede tutto, e il server legge le spunte solo con «Uso le mie» e un piano del
+generatore che ha la palestra: per un piano di corsa o verso una maratona le ignora, come il mix.
+
+**Il server** (`PlanBookService.create`): le schede spuntate, al più il doppio delle palestre a settimana
+(`MOST_CARDS_PER_GYM_DAY`: la A e la B), tutte dell'atleta e di palestra - una query con l'atleta dentro
+(`TrainingPlanRepository.findByUserIdAndIdIn`), e il database rifiuta comunque la scheda di un altro con la chiave composta.
+Un rifiuto non scrive niente: né il piano, né la risposta dei giorni di fila. Le righe in `macro_cycle_cards` (V193)
+nell'ordine spuntato.
+
+**Il piano** (`PlanCalendar`, `MixedWeeks`): un piano con le schede dell'atleta passa da `MixedWeeks`, anche di una disciplina
+sola. Ogni settimana **le schede prendono il posto delle palestre del generatore**: la più pesante quello della seduta pesante
+(pesante prima; a parità, più distretti con due esercizi; poi più serie - la proposta di (36), che Luca ha confermato il
+02/11), le altre degli altri; quelle che avanzano restano del generatore (passo 4). Una scheda si legge dai suoi distretti
+(`SessionLoads.ofCards`, con le serie aggiunte a `Card`), quindi le regole fra i giorni la vedono com'è, e con esercizi non
+letti vale pesante. **Non si divide mai** in gambe e busto (`split`). **La rotazione**: con più schede che palestre la
+settimana A (le pari, dalla prima del piano) prende le prime nell'ordine spuntato, la B le seguenti, ricominciando dalla prima
+quando finiscono (quattro per tre: A = 1, 2, 3; B = 4, 1, 2). Una settimana con meno palestre - le sedute a mano, la gara -
+usa le prime della sua. **Lo scarico**: nelle settimane di scarico del piano (anche quella del test finale e quelle verso la
+gara) la nota dice «Settimana di scarico: i carichi della scheda al 70%.» (`MixedWeeks.DELOAD_LOADS`). Le righe nel calendario
+portano la scheda (`plan_id`) e il piano, la nota il nome della scheda e dopo il punto lo scarico e il perché del giorno;
+niente minuti né chilometri, che sono della scheda.
+
+**La pagina del piano**: una seduta con una scheda dice i suoi primi tre esercizi e quanti altri, «Squat con bilanciere,
+Stacco rumeno, Pressa e altri 3 esercizi: la tua scheda.», prima della spiegazione; una scheda scritta da Hybrx per il piano
+(passo 4) dirà «Scritta da Hybrx» al posto della disciplina. La libreria si legge solo quando la settimana ha una scheda.
+
+**Una scheda dentro un piano aperto non si elimina**, come una di un piano di schede: `MacroCycleDayRepository.usedByAnOpenPlan`
+guarda anche `macro_cycle_cards` (una query nativa con due `EXISTS`). Chiuso il piano, la scheda si elimina e la sua riga se ne
+va con lei. La tabella è nel reset dei dati (`AccountResetRepository`), nell'export di un atleta
+(`scripts/export-athlete.sql`) e nelle prove dell'account (`account-deletion/one-row-per-table.sql`): la prima corsa
+pulita di `verify` le ha trovate rosse senza.
+
+**Non fatto, di proposito.** La scheda in esecuzione non applica il 70%: lo dice la nota, e il tracker propone i carichi di
+sempre (da decidere se applicarlo). Il blocco verso maratona, mezza e Hyrox non usa le schede (passo 5). Le schede che mancano
+non sono ancora schede vere (passo 4). Cambiare le schede di un piano già creato non c'è: si crea un piano nuovo.
+
+Provato, viste rosse togliendo il pezzo che le tiene: `TheAthletesCardsFitThePlanTest` (le schede al posto delle palestre e la
+pesante al posto della pesante, mai divise; il giorno pesante a più distretti doppi e poi a più serie; la rotazione A e B; lo
+scarico come lo scarico del piano), `TheAthletesCardsLandOnTheCalendarTest` su `PlanCalendar` (ogni palestra con la sua
+scheda, il nome e lo scarico; i primi esercizi sulla pagina), `TheAthletesCardsInAPlanIT` su PostgreSQL (le righe in ordine,
+le sedute con scheda e piano, il «Si può» scritto, la scheda tenuta finché il piano è aperto; la scheda di un altro, una di
+corsa e più del doppio rifiutate, senza scrivere niente) - rossa senza le schede in `usedByAnOpenPlan`, senza il controllo e
+senza la risposta scritta -, `ThePlansPagesRenderTest.theGymQuestionRenders`. Nel browser (Chromium, 360 e 402, un dito vero
+via CDP): la parte compare con la palestra e se ne va con la sola corsa, le prime tre spuntate con tre palestre, il tocco su
+una riga la spunta e il conto passa a «4 schede per 3 palestre», «Nuove» nasconde le righe; creato il piano, la settimana 1
+ha Gambe, Braccia e Giorno 1, la 2 Trazione, Braccia e Giorno 1, con la corsa scritta a mano il sabato «Scritta da te», e le
+settimane di scarico con la loro nota.
+
+## 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
+
+Luca, 02/11, alla seconda domanda del progetto: *«Le schede "Nuove", o quelle che mancano, le scrive Hybrx come schede vere»*,
+dal primo rilascio, nella corsia della scheda di palestra (`docs/lavoro/DA-FARE.md` §65 passo 4). Dopo (40) le palestre senza
+una scheda dell'atleta restavano «Palestra pesante» del generatore.
+
+**Ora**, creando un piano scritto da Hybrx con la palestra (non verso maratona, mezza o Hyrox): con «Nuove, me le scrive
+Hybrx», o senza schede, tutte le palestre a settimana; con «Uso le mie» e meno schede spuntate che palestre, quelle che
+mancano. **Hybrx le scrive dopo che il piano è nato** (`PlanBookController.save` → `GymBuilder.writeForAPlan`), fuori dalla
+transazione del piano perché chiamano il modello: la strada del builder - lo scheletro e i candidati in Java, il modello che
+sceglie gli esercizi fra i candidati nella corsia `gym-plan` sotto `AiBudgetGuard`, e senza modello o senza budget il ripiego di
+Java, gratis - con le scelte che il piano non chiede lasciate a Hybrx (la divisione, lo scopo, l'esperienza, un'ora, la
+palestra completa) e i giorni scelti come il builder (`GymBuilder.chooseDays`). I recuperi sono sulla griglia di (39).
+Scritte nella libreria come schede vere, tutte o nessuna (`TrainingPlanService.createBuilderPlans`): **diventano
+dell'atleta**, e le trova con le sue. Poi si attaccano al piano dopo quelle spuntate, segnate `hybrx_wrote` (V193), e le
+settimane si riscrivono (`PlanBookService.attachHybrxCards`): le palestre del generatore diventano quelle schede, con le
+regole di (40) - la pesante il giorno pesante, lo scarico al 70%. Sulla pagina del piano «Scritta da Hybrx» al posto della
+disciplina, e i primi esercizi: «…: una scheda nuova per questo piano. La trovi con le tue schede, e la cambi quando vuoi.»
+
+**Se non si scrivono** (il tetto delle schede dell'atleta, una risposta inutilizzabile), il piano resta com'è nato, con le
+palestre del generatore, e la pagina dice le sedute di quello. Una chiamata al modello per piano, non una per scheda; nel
+modulo la riga del conto lo dice prima: «**Hybrx scrive 3 schede di palestra**: una per seduta, diventano tue e le trovi
+con le altre.» `LIMITI.md` e `MODELLO.md` hanno la corsia con la sua seconda porta.
+
+**Non fatto, di proposito.** La forma che manca non si sceglie dalle schede spuntate (*«ha GAMBE → scrive PARTE ALTA»* del
+progetto): lo scheletro sceglie le sedute dal loro numero, come nel builder, e con una scheda di gambe spuntata può scrivere un
+total body. È il prossimo pezzo: serve allo scheletro una scelta delle sedute che parta da quelle che ci sono. Le parole del
+builder (preferenze, «spalle ogni giorno») non si chiedono nel modulo del piano: valgono le limitazioni e gli infortuni
+dell'atleta, che lo scheletro legge comunque.
+
+Provato, viste rosse togliendo il pezzo: `TheMissingCardsAreWrittenTest` sul controller (con «Nuove» tre per tre palestre e il
+conto delle sedute di dopo, con una spuntata le due che mancano, niente con tre su tre o senza palestra - rossa con il conto
+sbagliato e con le sedute di prima nel messaggio) e `TheAthletesCardsInAPlanIT.theMissingCardIsWrittenAndAttached` su
+PostgreSQL, con il ripiego di Java (la scheda nella libreria, attaccata dopo quella dell'atleta e segnata di Hybrx, nessuna
+palestra del generatore rimasta, «Scritta da Hybrx» nella sua settimana, e una scheda già nel piano che non entra due volte -
+rossa con la scheda non segnata e con le settimane non riscritte).
+
+## 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
+
+Luca, 02/11, alla prima domanda del progetto: *una strada sola*, «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
+schede» (i piani `SCHEDULES` di V150, `docs/lavoro/DA-FARE.md` §65 passo F). Dopo (40) e (41) il piano scritto da Hybrx usa le
+schede dell'atleta e scrive quelle che mancano: la seconda strada non serviva più, e chi la prendeva perdeva il generatore
+(le fasi, lo scarico, la gara, le altre discipline).
+
+**Ora.** Su «Piani di allenamento» «Crea un piano di allenamento» è un collegamento a «Nuovo piano», con sotto «Lo scrive
+Hybrx dal tuo obiettivo. Se fai palestra, può usare le tue schede.» (il mock 1). Il foglio «Come vuoi costruirlo?» non c'è
+più, con le sue chiavi (`schedulePlan.choose.*`) e la sua regola di stile; `?crea` non apre più niente. **La carta «Imposta il
+tuo piano» della home** (31) porta a `/piani/nuovo` (`DashboardController.PLAN_EDITOR`). **`/piani/schede/nuovo`**, in
+`GET` e in `POST` - un segnalibro, o una pagina aperta prima del rilascio con il suo «Metti in calendario» -, porta a «Nuovo
+piano» e non crea niente; la composizione di un piano nuovo è uscita da `SchedulePlanController` (il ramo `crea`, la
+pagina vuota) e dal template, che è solo «Modifica il piano» (le chiavi `schedulePlan.new.title`, `.eyebrow`, `.lead`,
+`.submit` tolte). Un foglio «Fissa una gara» partito da quella pagina torna ancora lì (`from=piano`), e quindi a «Nuovo
+piano».
+
+**I piani di schede che ci sono restano com'erano finché finiscono**: la loro pagina (`/piani/{id}/schede`), «Modifica il
+piano», la pausa e la ripresa, la finestra mobile della notte (`SchedulePlanService.topUp`), e le loro schede che non si
+eliminano. Nessuna migrazione: la colonna `kind` e l'indice di un piano di schede aperto restano.
+
+**Non fatto, di proposito.** Il builder delle schede («Nuova scheda» → «Me la scrive Hybrx») con «Mettila anche in
+calendario» crea ancora un piano di schede (`GymBuilder.putOnTheCalendar`, 31/10): è un'altra porta, dentro la creazione di
+una scheda e non dei piani, e se debba diventare un piano scritto da Hybrx con quelle schede lo decide Luca (DA-FARE §65).
+
+Provato, viste rosse rimettendo la strada di prima: `ThePlansPagesRenderTest.theBookRenders` (il comando dritto a «Nuovo
+piano», la riga sotto, niente foglio), `OnlyPutOnTheCalendarWritesTest.theOldComposerLeadsToTheOneWay` (la pagina vecchia e il
+suo comando portano a «Nuovo piano» e non creano niente), `ThePlanNudgeIsOnTheHomeTest` e `ThePlanNudgeCardIT` (la carta
+della home). Le prove della pagina di composizione - la bozza messa da parte per segnare una gara, i comandi che non
+scrivono, i giorni nella lingua dell'atleta, la pagina resa - sono state **spostate** su «Modifica il piano», che ha gli
+stessi comandi, e non cancellate.

@@ -53,7 +53,8 @@ class AGymCardDoesNotLandOnARunTest {
     private final PlanCalendar calendar = new PlanCalendar(mock(MacroCycleRepository.class), mock(MacroCycleService.class),
             sessions, mock(PlannedSessionService.class), mock(UserDisciplineRepository.class), days, cards,
             new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), clock,
-            mock(org.springframework.context.MessageSource.class));
+            mock(org.springframework.context.MessageSource.class), mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class),
+                mock(app.hybrx.repository.MacroCycleCardRepository.class));
 
     @Test
     @DisplayName("martedì c'è la corsa del piano: la scheda del martedì salta quel giorno, quella del sabato no")
