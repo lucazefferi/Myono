@@ -339,12 +339,18 @@ nuova che non deve spegnersi la chiama, e la lascia quando ha finito (`TheMicTak
 tiene il microfono, e su iPhone la musica delle altre app resta ferma - *«il microfono rimane attivato [...] non posso riattivarla
 dal tasto rapido delle cuffiette»*. Ogni modulo che detta ha una chiusura sola con `abort` (`smetti` per la chat, `chiudi` per la
 casella del pasto), e la chiamano il modulo della sua casella mandato (`submit` in cattura, prima di htmx), la pagina nascosta e
-la pagina che cambia, e **il microfono dimenticato**: cinque secondi senza un risultato nuovo (`window.hybrxSilenzio`, `SILENZIO_MS`;
-non col dito tenuto sul «+»). Un campo nuovo che si detta passa da lì. **E un ascolto comincia solo dentro a un tocco, nella
-pagina dove sta il dito**: nessuna pagina accende il microfono da sola quando arriva - la chat ricaricata con `?detta=1` lo
-faceva, e su iPhone il tocco fuori dalla Home *«annulla totalmente la cattura e la trascrizione audio»* (Luca, 02/11). La chat
+la pagina che cambia. **Il secondo tocco e il microfono dimenticato** (cinque secondi senza un risultato nuovo,
+`window.hybrxSilenzio`, `SILENZIO_MS`; non col dito giù) passano invece da `ferma`, con `stop`: le ultime parole arrivano nella
+casella, il microfono si libera, e **non parte niente** - aspetta la freccia. **Il dito sul microfono è una regola sola per i due**
+(`window.hybrxDito`, 02/11, (37): *«il microfono deve funzionare esattamente come funziona in questa chat»*): toccato ascolta e
+continua da solo, tenuto più di `TIENI_MS` ascolta finché è giù e alzato manda, spostato via lascia perdere; il click dopo il dito si
+mangia. E un secondo giro **aggiunge** a quello che c'è nella casella, non lo scrive sopra. Un campo nuovo che si detta passa da lì,
+e il suo microfono ha `touch-action: none`, o un dito che si muove di un pelo annulla la dettatura tenuta. **E un ascolto
+comincia solo dentro a un tocco, nella pagina dove sta il dito**: nessuna pagina accende il microfono da sola quando
+arriva - la chat ricaricata con `?detta=1` lo faceva,
+e su iPhone il tocco fuori dalla Home *«annulla totalmente la cattura e la trascrizione audio»* (Luca, 02/11). La chat
 arriva senza ricaricare da ogni pagina con il guscio (`hybrxVersoLaChat`), così la sessione aperta dal tocco resta viva
-(`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30) e (33)).
+(`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30), (33) e (37)).
 
 **Quello che si apre si fa vedere fino in fondo, e lo fa un modulo solo di `app.js`** (19/10, DECISIONI 2026-10-19 (2)): un
 `<details>` aperto o un elemento che perde `hidden` dopo un tocco, solo se il fondo esce da sotto, nella pagina o nel corpo di

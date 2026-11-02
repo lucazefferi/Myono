@@ -57,17 +57,18 @@ class TheMicTakesYouToTheChatTest {
     @Test
     @DisplayName("premuto fuori dalla chat, ascolta subito e porta alla chat")
     void aTapElsewhereListensAndGoesToTheChat() throws IOException {
-        String modulo = microfono();
-        int tocco = modulo.indexOf("button.addEventListener('click'");
-        String click = modulo.substring(tocco, modulo.indexOf("});", modulo.indexOf("ascolta(campo());", tocco)));
+        String modulo = ScriptSource.withoutComments(microfono());
+        // Dal 02/11 il dito sul microfono comincia in hybrxDito (giu'), e tutte le strade passano da avvia.
+        String avvia = ScriptSource.function(modulo, "avvia");
 
-        assertThat(click)
-                .as("dentro al tocco: un telefono accende il microfono solo cosi'")
+        assertThat(avvia)
+                .as("dentro al gesto: un telefono accende il microfono solo cosi'")
                 .contains("window.hybrxVersoLaChat()")
-                .contains("ascolta(null);");
-        assertThat(ScriptSource.withoutComments(click))
+                .contains("ascolta(null, conIlDito);")
                 .as("e mai una chat ricaricata che comincia da sola: su iPhone non partiva (02/11)")
                 .doesNotContain("detta=1");
+        assertThat(ScriptSource.block(modulo, modulo.indexOf('{', modulo.indexOf("giu: () =>"))))
+                .as("il dito giu' sul microfono comincia subito").contains("avvia(true);");
         assertThat(modulo)
                 .as("la chat arrivata mentre si parla continua la dettatura invece di chiuderla")
                 .contains("if (dettando && campo()) {");

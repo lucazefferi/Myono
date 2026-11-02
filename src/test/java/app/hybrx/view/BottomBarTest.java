@@ -61,37 +61,34 @@ class BottomBarTest {
     }
 
     /**
-     * The microphone dictates, and while it is dictating it is the send button.
+     * The microphone dictates live, stays a microphone while it listens, and sends only when held.
      *
-     * <p>"Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
-     * l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo
-     * deve inviare la domanda." Three things, and each one is a line that is easy to lose: the two
-     * recogniser flags that make it live and continuous rather than one phrase at a time, the two
-     * drawings in the markup with the stylesheet showing one at a time, and the submit at the end.
+     * <p>"Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale": the two
+     * recogniser flags that make it live and continuous rather than one phrase at a time. Until 02/11
+     * the listening microphone became the send arrow and the second press sent («premendo di nuovo
+     * deve inviare la domanda»); then Luca: «Se io tengo premuto, quando mollo parte in automatico
+     * l'invio della trascrizione [...] nel momento che lo schiaccio di nuovo smette di ascoltare e devo
+     * mandare io l'invio». So no arrow - an arrow that does not send would say the wrong thing - and
+     * the names say what the next press does; the send is the held finger's, by the road of the send
+     * button (DECISIONI 2026-11-02 (37)).
      *
      * <p>Guarded here because none of it is visible from a unit test of any Java class, and because
      * a dictation that transcribes but never sends looks like it works right up to the last press.
      */
     @Test
-    @DisplayName("dictation is live, and the microphone becomes the send arrow while it listens")
-    void theMicrophoneTurnsIntoSend() throws IOException {
+    @DisplayName("dictation is live, the microphone stays a microphone while it listens, and a held press sends")
+    void theMicrophoneListensAndAHoldSends() throws IOException {
         String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
         String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
 
-        // Due disegni nel markup, non uno costruito da app.js: un SVG fatto in JavaScript va fatto
-        // bene su ogni percorso di uscita, e qui basta che il foglio di stile ne nasconda uno.
-        assertThat(layout).contains("class=\"mic-fab-mic\"").contains("class=\"mic-fab-send\"");
         assertThat(layout)
+                .as("one drawing: the send arrow promised a send the second press no longer does")
+                .doesNotContain("mic-fab-send")
                 .as("and the button carries both names, so it can say what pressing it will do")
                 .contains("data-dictate-label=#{chat.dictate}")
-                .contains("data-send-label=#{chat.send}");
-
-        assertThat(styles)
-                .as("one drawing at a time, decided by the stylesheet")
-                .contains(".mic-fab-send { display: none; }")
-                .contains(".mic-fab.listening .mic-fab-mic { display: none; }")
-                .contains(".mic-fab.listening .mic-fab-send { display: block; }");
+                .contains("data-stop-label=#{chat.dictateStop}");
+        assertThat(styles).doesNotContain(".mic-fab-send").contains(".mic-fab.listening .mic-pulse {");
 
         assertThat(script)
                 .as("live: the words appear while they are spoken, not in one block at the end")
@@ -99,8 +96,9 @@ class BottomBarTest {
                 .as("and the session survives a breath: without this it closes at the first pause")
                 .contains("recognition.continuous = true;");
         assertThat(script)
-                .as("the second press sends, by the same road as the send button")
-                .contains("dove.form.requestSubmit()");
+                .as("the held press sends, by the same road as the send button")
+                .contains("dove.form.requestSubmit()")
+                .contains("window.hybrxMicrofono.manda();");
     }
 
     /**

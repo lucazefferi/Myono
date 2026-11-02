@@ -1081,9 +1081,11 @@ window.hybrxSchermoAcceso = (function () {
  * acceso dopo 5 secondi si disattiva da solo». Dimenticato vuol dire che non arriva piu' niente: SILENZIO_MS senza un
  * risultato nuovo del riconoscimento, contati da quando ascolta davvero (l'evento 'start': prima puo' esserci la domanda
  * del permesso, che non e' silenzio) o dall'ultimo risultato, anche provvisorio - mentre si parla ne arriva uno ogni
- * poche decine di millisecondi. Ogni modulo che detta passa la sua chiusura, quella delle altre uscite (smetti, chiudi):
- * il microfono del telefono si libera, e quello che si e' capito resta nella casella, senza mandare niente.
- * hybrxSilenzio(chiudi) da' { ancora, basta }: ancora() riparte da capo, basta() non chiude piu'.
+ * poche decine di millisecondi. Ogni modulo che detta passa la sua fermata (ferma, la stessa del secondo tocco): stop e
+ * non abort, cosi' le ultime parole arrivano ancora nella casella; il microfono del telefono si libera, e quello che si
+ * e' capito resta li' e aspetta la freccia - non parte niente (Luca, 02/11: «dopo 5 secondi di silenzio totale [...] viene
+ * trascritta e attende l'invio»). Non conta col dito giu' sul microfono: chi tiene premuto non ha dimenticato niente.
+ * hybrxSilenzio(ferma) da' { ancora, basta }: ancora() riparte da capo, basta() non chiude piu'.
  * ------------------------------------------------------------------------- */
 window.hybrxSilenzio = (function () {
   "use strict";
@@ -1104,6 +1106,79 @@ window.hybrxSilenzio = (function () {
       },
       basta: basta
     };
+  };
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il dito sul microfono: un tocco, o tenuto premuto (02/11).
+ *
+ * Luca: «il microfono deve funzionare esattamente come funziona in questa chat. Se io tengo premuto, quando mollo parte in
+ * automatico l'invio della trascrizione. Se io schiaccio una volta parte la cattura e dopo 5 secondi di silenzio totale
+ * parte e viene trascritta e attende l'invio. Oppure nel momento che lo schiaccio di nuovo smette di ascoltare e devo
+ * mandare io l'invio. Monitor nutrizionale deve funzionare allo stesso identico modo». Due microfoni, una regola:
+ * hybrxDito(selettore, { giu, tocco, tenuto, via }), con il bottone che il dito ha premuto.
+ *
+ * - giu: il dito si posa. Chi detta comincia ad ascoltare qui, dentro al gesto: chi tiene premuto parla dal primo istante,
+ *   e non si sa ancora se sara' un tocco.
+ * - All'alzata decide quanto e' durato: meno di TIENI_MS e' tocco, di piu' e' tenuto. Alzato fuori dal bottone, o con il
+ *   gesto preso dal browser (pointercancel), e' via: si lascia perdere, come spostando il dito nel gesto sul «+».
+ * - Il click che il browser manda dopo l'alzata si mangia, perche' ha gia' deciso il dito; un click senza dito (la
+ *   tastiera) non passa da qui, e il modulo lo tratta come un tocco. Il mangiare si disarma al dito dopo e dopo MANGIA_MS:
+ *   un ascolto che aspetta un evento che puo' non arrivare si disarma da solo
+ *   (src/main/resources/static/CLAUDE.md).
+ *
+ * TIENI_MS 500: la soglia del tocco lungo di iPhone e Android, e un tocco dura meno di due decimi. Il gesto sul «+» tiene
+ * il suo secondo prima di cominciare (MICROFONO_MS), perche' li' il dito passa sopra al microfono per arrivare alle altre
+ * due tessere; qui il dito e' gia' sul microfono.
+ * ------------------------------------------------------------------------- */
+window.hybrxDito = (function () {
+  "use strict";
+  var TIENI_MS = 500;
+  var MANGIA_MS = 600;
+  return function (selettore, fa) {
+    var dito = null;  // { id, bottone, inizio }: il dito giu' adesso
+    var mangia = 0;   // fino a quando il click sul bottone va mangiato
+    document.addEventListener('pointerdown', function (evento) {
+      mangia = 0;
+      var bottone = evento.target instanceof Element ? evento.target.closest(selettore) : null;
+      if (!bottone || evento.button > 0 || dito) return;
+      dito = { id: evento.pointerId, bottone: bottone, inizio: Date.now() };
+      try {
+        bottone.setPointerCapture(evento.pointerId);
+      } catch (e) {
+        // senza cattura l'alzata arriva lo stesso al documento
+      }
+      fa.giu(bottone);
+    });
+    function fine(evento, preso) {
+      if (!dito || evento.pointerId !== dito.id) return;
+      var d = dito;
+      dito = null;
+      mangia = Date.now() + MANGIA_MS;
+      var sotto = preso ? null : document.elementFromPoint(evento.clientX, evento.clientY);
+      if (!sotto || !d.bottone.contains(sotto)) {
+        fa.via(d.bottone);
+      } else if (Date.now() - d.inizio < TIENI_MS) {
+        fa.tocco(d.bottone);
+      } else {
+        fa.tenuto(d.bottone);
+      }
+    }
+    document.addEventListener('pointerup', function (evento) { fine(evento, false); });
+    document.addEventListener('pointercancel', function (evento) { fine(evento, true); });
+    // Tenuto premuto, Android apre il menu del collegamento (il microfono della barra e' un <a>): qui il dito parla.
+    document.addEventListener('contextmenu', function (evento) {
+      if (evento.target instanceof Element && evento.target.closest(selettore)) {
+        evento.preventDefault();
+      }
+    });
+    document.addEventListener('click', function (evento) {
+      if (Date.now() < mangia && evento.target instanceof Element && evento.target.closest(selettore)) {
+        mangia = 0;
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+      }
+    }, true);
   };
 })();
 
@@ -1138,7 +1213,12 @@ window.hybrxSilenzio = (function () {
 
   let ascolto = null;  // la sessione in corso, una sola per pagina
   let acceso = null;   // il bottone che l'ha aperta
-  const silenzio = window.hybrxSilenzio(chiudi); // dimenticato acceso, si chiude da solo
+  let campo = null;    // la casella in cui detta
+  let partenza = '';   // quello che c'era gia' scritto: si aggiunge, non si scrive sopra
+  let tenuto = false;  // il dito e' giu' sul microfono: il silenzio non conta
+  let mandaAllaFine = false; // tenuto e alzato: il pasto parte quando arrivano le ultime parole
+  let premutoInAscolto = false; // il dito si e' posato su un microfono che ascoltava gia': e' il secondo tocco
+  const silenzio = window.hybrxSilenzio(ferma); // dimenticato acceso, si ferma da solo
 
   function spegni() {
     silenzio.basta();
@@ -1150,30 +1230,40 @@ window.hybrxSilenzio = (function () {
     ascolto = null;
   }
 
-  document.addEventListener('click', (evento) => {
-    const bottone = evento.target.closest ? evento.target.closest('button[data-dictate]') : null;
-    if (!bottone) {
-      return;
-    }
-    evento.preventDefault();
-    if (ascolto) {
-      // Di nuovo: smette. Le ultime parole arrivano ancora prima della chiusura, e "end" spegne il segno.
-      ascolto.stop();
-      return;
-    }
-    const campo = bottone.parentElement && bottone.parentElement.querySelector('input[type="text"], textarea');
+  /*
+   * Comincia ad ascoltare nella casella accanto al bottone. Quello che c'e' gia' scritto resta, e il detto si aggiunge
+   * dopo uno spazio (Luca, 02/11: chi si e' fermato a pensare e ha visto il microfono spegnersi «deve poter riavviare una
+   * seconda volta il microfono senza sovrascrivere ma aggiungendo»). conIlDito: il dito e' ancora giu'.
+   */
+  function avvia(bottone, conIlDito) {
+    campo = bottone.parentElement && bottone.parentElement.querySelector('input[type="text"], textarea');
     if (!campo) {
       return;
     }
-    const partenza = campo.value.trim();
+    partenza = campo.value.trim();
+    tenuto = !!conIlDito;
+    mandaAllaFine = false;
     let detto = '';
-    ascolto = new Riconoscitore();
-    ascolto.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
-    ascolto.continuous = true;
-    ascolto.interimResults = true;
-    ascolto.onstart = () => silenzio.ancora();
-    ascolto.onresult = (e) => {
-      silenzio.ancora();
+    const dove = campo;
+    const base = partenza;
+    // Una sessione vecchia (chiusa con abort, e una nuova gia' partita) non tocca piu' niente: ogni ascolto guarda se e'
+    // ancora lei.
+    const questo = ascolto = new Riconoscitore();
+    questo.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
+    questo.continuous = true;
+    questo.interimResults = true;
+    questo.onstart = () => {
+      if (ascolto === questo && !tenuto) {
+        silenzio.ancora();
+      }
+    };
+    questo.onresult = (e) => {
+      if (ascolto !== questo) {
+        return;
+      }
+      if (!tenuto) {
+        silenzio.ancora();
+      }
       let provvisorio = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const pezzo = e.results[i][0].transcript.trim();
@@ -1183,11 +1273,27 @@ window.hybrxSilenzio = (function () {
           provvisorio = provvisorio ? provvisorio + ' ' + pezzo : pezzo;
         }
       }
-      campo.value = [partenza, detto, provvisorio].filter(Boolean).join(' ');
-      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      dove.value = [base, detto, provvisorio].filter(Boolean).join(' ');
+      dove.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    ascolto.onend = spegni;
-    ascolto.onerror = spegni;
+    questo.onend = () => {
+      if (ascolto !== questo) {
+        return;
+      }
+      const manda = mandaAllaFine;
+      mandaAllaFine = false;
+      spegni();
+      // Tenuto e alzato: parte il pasto, per la strada della sua freccia (requestSubmit: htmx e la validazione).
+      if (manda && dove.form && dove.value.trim()) {
+        dove.form.requestSubmit();
+      }
+    };
+    questo.onerror = () => {
+      if (ascolto === questo) {
+        mandaAllaFine = false; // un permesso negato non e' un pasto
+        spegni();
+      }
+    };
     acceso = bottone;
     bottone.dataset.idleLabel = bottone.getAttribute('aria-label');
     if (bottone.dataset.listeningLabel) {
@@ -1199,17 +1305,83 @@ window.hybrxSilenzio = (function () {
     } catch (e) {
       spegni(); // gia' in ascolto altrove, o il permesso negato: il campo resta com'era
     }
-  });
+  }
+  /*
+   * Smette di ascoltare e aspetta la freccia: il secondo tocco e il silenzio. stop e non abort: le ultime parole arrivano
+   * ancora nella casella, e "end" spegne il segno e libera il microfono del telefono.
+   */
+  function ferma() {
+    if (ascolto) {
+      try {
+        ascolto.stop();
+      } catch (e) {
+        spegni();
+      }
+    }
+  }
   /*
    * Chiude l'ascolto subito, e con lui il microfono del telefono. abort e non stop: dopo stop il riconoscitore puo'
    * ancora scrivere le ultime parole, e le scriverebbe in una casella appena mandata o svuotata.
    */
   function chiudi() {
     if (ascolto) {
+      mandaAllaFine = false;
       try { ascolto.abort(); } catch (e) { /* gia' chiusa */ }
       spegni();
     }
   }
+  /** Il dito spostato via mentre era giu': lascia perdere, e la casella torna com'era prima di parlare. */
+  function lascia() {
+    const dove = campo;
+    chiudi();
+    if (dove) {
+      dove.value = partenza;
+      dove.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  window.hybrxDito('button[data-dictate]', {
+    giu: (bottone) => {
+      premutoInAscolto = !!ascolto;
+      if (!ascolto) {
+        avvia(bottone, true);
+      }
+    },
+    // Toccato: se l'aveva appena acceso continua ad ascoltare senza il dito; se ascoltava gia', smette e aspetta la freccia.
+    tocco: () => {
+      if (premutoInAscolto) {
+        ferma();
+      } else if (ascolto) {
+        tenuto = false;
+        silenzio.ancora();
+      }
+    },
+    // Tenuto e alzato: smette e manda il pasto. Su un microfono che ascoltava gia' e' il secondo tocco, lungo: smette.
+    tenuto: () => {
+      if (!premutoInAscolto) {
+        mandaAllaFine = true;
+      }
+      ferma();
+    },
+    via: () => {
+      if (!premutoInAscolto) {
+        lascia();
+      }
+    }
+  });
+  // Il click senza dito (la tastiera, uno screen reader): un tocco.
+  document.addEventListener('click', (evento) => {
+    const bottone = evento.target.closest ? evento.target.closest('button[data-dictate]') : null;
+    if (!bottone) {
+      return;
+    }
+    evento.preventDefault();
+    if (ascolto) {
+      ferma();
+    } else {
+      avvia(bottone, false);
+    }
+  });
   // Una pagina che cambia sotto chiude l'ascolto: la casella a cui scriveva non c'e' piu'.
   window.hybrxPagina.quando(chiudi);
   /*
@@ -1240,7 +1412,7 @@ window.hybrxSilenzio = (function () {
  * chiude da sola, con la casella actions-toggle e il foglio di stile, anche senza script; qui ci sono le tre chiusure
  * che una casella non sa fare: toccando fuori dalle due barre, con Esc, e cambiando pagina (Home, Calendario e Chat
  * cambiano senza ricaricare, e le barre restano). Tranne mentre il microfono ascolta: e' nella seconda barra, e il
- * secondo tocco - la freccia che manda - deve trovarlo dov'era. Quando smette di ascoltare la barra si chiude.
+ * secondo tocco, quello che lo ferma, deve trovarlo dov'era. Quando smette di ascoltare la barra si chiude.
  * ------------------------------------------------------------------------ */
 (function () {
   const casella = document.getElementById('actions-toggle');
@@ -1268,11 +1440,12 @@ window.hybrxSilenzio = (function () {
     }
     casella.checked = false;
   }
-  document.addEventListener('click', (event) => {
+  // Dal 02/11 il microfono comincia al dito giu' (hybrxDito), e la chat puo' arrivare prima del click: si guarda anche li'.
+  ['pointerdown', 'click'].forEach((tipo) => document.addEventListener(tipo, (event) => {
     if (event.target instanceof Element && event.target.closest('#mic-button')) {
       versoLaChat = true;
     }
-  }, true);
+  }, true));
   // In cattura: un tocco fuori chiude prima che qualunque altra cosa lo usi, e il tocco va comunque dove andava.
   document.addEventListener('pointerdown', (event) => {
     if (!casella.checked || !(event.target instanceof Element)) {
@@ -1301,7 +1474,7 @@ window.hybrxSilenzio = (function () {
         versoLaChat = false;
         chiudi();
       }
-      // E comincia ad ascoltare, la barra si apre: il microfono che ascolta si vede, con la freccia che lo chiude. La chat
+      // E comincia ad ascoltare, la barra si apre: il microfono che ascolta si vede, e si ritocca per fermarlo. La chat
       // arrivata ricaricando (?detta=1, fino al 02/11) ascoltava con la barra chiusa, e niente diceva che il microfono era
       // acceso; resta per ogni ascolto che parte con la barra chiusa.
       if (!eraInAscolto && ora) {
@@ -1518,7 +1691,8 @@ window.hybrxSilenzio = (function () {
    *
    * "Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
    * l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo deve
-   * inviare la domanda."
+   * inviare la domanda." La freccia e l'invio al secondo tocco non ci sono piu' dal 02/11 (hybrxDito):
+   * ritoccato smette e aspetta la freccia della chat, e manda solo il dito tenuto e alzato.
    *
    * Erano tutte e due spente. Senza interimResults il testo compariva tutto insieme alla fine, che
    * su una frase lunga sono cinque secondi di schermo fermo e nessun modo di accorgersi che una
@@ -1531,20 +1705,21 @@ window.hybrxSilenzio = (function () {
 
   const status = document.getElementById('mic-status');
   const etichettaDetta = button.dataset.dictateLabel;
-  const etichettaInvia = button.dataset.sendLabel;
+  const etichettaSmetti = button.dataset.stopLabel;
   const etichettaFerma = button.getAttribute('aria-label');
   const titoloFermo = button.getAttribute('title');
 
-  let dettando = false;  // una sessione e' in corso: la prossima pressione manda
-  let inviare = false;   // ed e' stata proprio quella pressione a chiuderla
+  let dettando = false;  // una sessione e' in corso
+  let inviare = false;   // e alla fine si manda: il dito tenuto e alzato sul microfono
   // Quello che c'era gia' scritto quando si e' iniziato a dettare; null finche' il campo non c'e' (si parte da
   // un'altra pagina e la chat arriva mentre si parla): si legge alla prima scrittura.
   let partenza = '';
   let detto = '';        // le parti gia' definitive di questa dettatura
   let definitive = 0;    // quante ne sono gia' finite in "detto", per non contarle due volte
   let riprese = 0;       // quante volte il browser ha chiuso da solo e siamo ripartiti
-  let tenuto = false;    // l'ascolto l'ha aperto il dito tenuto sul «+» (parla): finche' e' giu', non e' dimenticato
-  const silenzio = window.hybrxSilenzio(smetti); // dimenticato acceso, si chiude da solo
+  let tenuto = false;    // il dito e' giu' (sul microfono, o sul «+» con parla): finche' e' giu', non e' dimenticato
+  let premutoInAscolto = false; // il dito si e' posato su un microfono che ascoltava gia': e' il secondo tocco
+  const silenzio = window.hybrxSilenzio(ferma); // dimenticato acceso, si ferma da solo
 
   // The upgrade, in three lines: it announces itself as a button, says "dictate" instead of
   // "ask the coach", and from here on the click dictates rather than following the href. The
@@ -1581,11 +1756,10 @@ window.hybrxSilenzio = (function () {
 
   /*
    * Smette di ascoltare subito, senza mandare: il riconoscimento si chiude e con lui il microfono del telefono. Ogni uscita
-   * che non e' la freccia del microfono passa da qui (02/11, Luca dall'app su iPhone: spostato il dito fuori dal microfono,
+   * che non e' il microfono stesso passa da qui (02/11, Luca dall'app su iPhone: spostato il dito fuori dal microfono,
    * o mandato il messaggio, «il microfono rimane attivato, quindi la musica si spegne e non posso riattivarla dal tasto
    * rapido delle cuffiette»). Finche' il riconoscimento e' aperto il telefono tiene il microfono, e la musica delle altre
    * app resta ferma. abort e non stop: le parole che arriverebbero dopo andrebbero in una casella gia' mandata o rimessa.
-   * Anche il microfono dimenticato (hybrxSilenzio, 02/11): quello che si era capito resta nella casella, e non parte.
    */
   function smetti() {
     if (!dettando) {
@@ -1601,9 +1775,27 @@ window.hybrxSilenzio = (function () {
   }
 
   /*
+   * Smette di ascoltare e aspetta la freccia della chat: il secondo tocco e il silenzio (hybrxSilenzio). Luca, 02/11:
+   * «nel momento che lo schiaccio di nuovo smette di ascoltare e devo mandare io l'invio». stop e non abort: le ultime
+   * parole arrivano ancora nella casella, e "end" spegne il segno e lascia il microfono del telefono. Non manda niente.
+   */
+  function ferma() {
+    if (!dettando) {
+      return;
+    }
+    dettando = false;
+    inviare = false;
+    try {
+      recognition.stop();
+    } catch (e) {
+      // gia' chiusa
+    }
+  }
+
+  /*
    * Il messaggio mandato con la freccia del modulo (o Invio) mentre si detta: parte quello che c'e' scritto, e l'ascolto
-   * si chiude. Prima restava aperto e continuava a scrivere nella casella appena svuotata. In cattura, prima di htmx; la
-   * freccia del microfono qui non passa, perche' quando lei manda la dettatura e' gia' chiusa.
+   * si chiude. Prima restava aperto e continuava a scrivere nella casella appena svuotata. In cattura, prima di htmx; il
+   * dito tenuto e alzato qui non passa, perche' quando lui manda la dettatura e' gia' chiusa.
    */
   document.addEventListener('submit', (event) => {
     const dove = campo();
@@ -1686,57 +1878,84 @@ window.hybrxSilenzio = (function () {
     }
   }
 
-  button.addEventListener('click', (event) => {
-    if (!dettando && !campo()) {
-      /*
-       * Non siamo nella chat (23/10): l'ascolto parte adesso, dentro al tocco, e la chat arriva senza ricaricare, cosi'
-       * la sessione resta viva e la trascrizione compare li'. Da ogni pagina, dal 02/11: fuori da Home, Calendario e
-       * Chat la chat arrivava ricaricando con ?detta=1, e la pagina nuova accendeva il microfono senza un dito - su
-       * iPhone il tocco «annulla totalmente la cattura e la trascrizione audio» (Luca). Senza la strada senza ricaricare
-       * (un browser senza fetch) il tocco porta alla chat, e li' si tocca di nuovo.
-       */
-      event.preventDefault();
-      if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
-        ascolta(null);
-      } else {
-        window.location.href = button.getAttribute('href');
-      }
-      return;
+  /*
+   * Comincia ad ascoltare, nella chat o da un'altra pagina. Fuori dalla chat (23/10) l'ascolto parte adesso, dentro al
+   * gesto, e la chat arriva senza ricaricare, cosi' la sessione resta viva e la trascrizione compare li'. Da ogni pagina,
+   * dal 02/11: fuori da Home, Calendario e Chat la chat arrivava ricaricando con ?detta=1, e la pagina nuova accendeva il
+   * microfono senza un dito - su iPhone il tocco «annulla totalmente la cattura e la trascrizione audio» (Luca). Senza la
+   * strada senza ricaricare (un browser senza fetch) porta alla chat senza ascoltare: la pagina nuova non sa niente del
+   * dito, e un ascolto che nessun dito puo' fermare non parte (2026-11-02 (30)); li' si tocca di nuovo.
+   * conIlDito come ascolta.
+   */
+  function avvia(conIlDito) {
+    if (campo()) {
+      ascolta(campo(), conIlDito);
+    } else if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
+      ascolta(null, conIlDito);
+    } else {
+      window.location.href = button.getAttribute('href');
     }
+  }
+
+  /*
+   * Il dito sul microfono (02/11, hybrxDito): toccato comincia e continua da solo, ritoccato smette e aspetta la freccia
+   * (ferma), dimenticato si ferma dopo cinque secondi zitti; tenuto premuto ascolta finche' e' giu', e alzato manda
+   * (manda, come il gesto sul «+»); spostato via prima di alzarlo lascia perdere.
+   */
+  window.hybrxDito('#mic-button', {
+    giu: () => {
+      premutoInAscolto = dettando;
+      if (!dettando) {
+        avvia(true);
+      }
+    },
+    tocco: () => {
+      if (premutoInAscolto) {
+        ferma();
+      } else if (dettando) {
+        tenuto = false;
+        silenzio.ancora();
+      }
+    },
+    tenuto: () => {
+      if (premutoInAscolto) {
+        ferma();
+      } else {
+        window.hybrxMicrofono.manda();
+      }
+    },
+    via: () => {
+      if (!premutoInAscolto) {
+        window.hybrxMicrofono.lascia();
+      }
+    }
+  });
+
+  // Il click senza dito (Invio, Spazio, uno screen reader): un tocco. Quello del dito l'ha gia' mangiato hybrxDito.
+  button.addEventListener('click', (event) => {
     event.preventDefault();
     if (dettando) {
-      // Ritoccato smette (Luca, 02/11), con la freccia che disegna (23/10): chiude l'ascolto e manda quello che si e'
-      // capito, se c'e'. L'invio vero e' nel gestore di "end", perche' le ultime parole possono ancora arrivare fra lo
-      // stop e la chiusura della sessione.
-      inviare = true;
-      dettando = false;
-      recognition.stop();
-      return;
+      ferma();
+    } else {
+      avvia(false);
     }
-    ascolta(campo());
   });
 
   /*
    * Tieni premuto per parlare (02/11, Luca, del gesto sul «+»: «Microfono tieni premuto per parlare»). Il dito che dal
    * «+» arriva sul microfono comincia ad ascoltare, come il primo tocco e per la stessa strada verso la chat, da ogni
-   * pagina; alzato li' manda, come la freccia; spostato via lascia perdere, senza mandare niente. Finche' il dito e' giu'
-   * il silenzio non lo chiude (ascolta, conIlDito). Lo usa il gesto della barra delle azioni, qui sopra nel file.
+   * pagina; alzato li' manda; spostato via lascia perdere, senza mandare niente. Finche' il dito e' giu' il silenzio non
+   * lo chiude (ascolta, conIlDito). Lo usano il gesto della barra delle azioni, qui sopra nel file, e il dito tenuto sul
+   * microfono stesso (hybrxDito, qui sopra).
    */
   window.hybrxMicrofono = {
     parla: function () {
-      if (dettando) {
-        return;
-      }
-      if (campo()) {
-        ascolta(campo(), true);
-      } else if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
-        ascolta(null, true);
-      } else {
-        // Senza la strada senza ricaricare la pagina nuova non sa niente del dito: porta alla chat, e li' si tiene di
-        // nuovo (un ascolto che nessun dito puo' fermare non parte, 2026-11-02 (30)).
-        window.location.href = button.getAttribute('href');
+      if (!dettando) {
+        avvia(true);
       }
     },
+    // Alzato: smette e manda quello che c'e' nella casella, se c'e'. L'invio vero e' nel gestore di "end", perche' le
+    // ultime parole possono ancora arrivare fra lo stop e la chiusura della sessione.
     manda: function () {
       if (!dettando) {
         return;
@@ -1780,9 +1999,9 @@ window.hybrxSilenzio = (function () {
     // partiva (23/10). Anche a ogni ripartenza da sola: accenderlo due volte non costa niente.
     schermo(true);
     button.classList.add('listening');
-    if (etichettaInvia) {
-      button.setAttribute('aria-label', etichettaInvia);
-      button.title = etichettaInvia;
+    if (etichettaSmetti) {
+      button.setAttribute('aria-label', etichettaSmetti);
+      button.title = etichettaSmetti;
     }
     if (status) {
       status.hidden = false;

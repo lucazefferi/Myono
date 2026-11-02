@@ -5950,6 +5950,10 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   -webkit-user-select: none;
   user-select: none;
 }
+/* Il microfono si tiene premuto per parlare (02/11, app.js hybrxDito): il browser non si prende il dito per scorrere,
+   o un dito che si muove di un pelo diventa uno scorrimento (pointercancel) e la dettatura tenuta si annulla. Il
+   microfono della casella del pasto ha la stessa regola, accanto alla sua. */
+.actions-bar #mic-button { touch-action: none; }
 
 /* Recording state. Movement, not just colour: a ring that keeps expanding is
    what actually reads as "it is listening right now". */
@@ -5960,12 +5964,8 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   color: var(--bar);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
 }
-/* Un'icona per volta: microfono da spento, la freccia dell'invio mentre ascolta. Il cambio e' qui
-   e non in app.js, che si limita ad accendere e spegnere la classe - due disegni che compaiono e
-   scompaiono sono un lavoro da foglio di stile. */
-.mic-fab-send { display: none; }
-.mic-fab.listening .mic-fab-mic { display: none; }
-.mic-fab.listening .mic-fab-send { display: block; }
+/* Mentre ascolta resta il microfono, acceso e con l'anello: dal 02/11 il secondo tocco smette e non manda, e la
+   freccia dell'invio che c'era al suo posto avrebbe promesso un invio che non parte (layout.html). */
 .mic-pulse { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
   border: 2px solid var(--accent);
@@ -8279,6 +8279,11 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: none;
   color: var(--accent-text);
   cursor: pointer;
+  /* Si tiene premuto per parlare, come il microfono della barra (hybrxDito): niente scorrimento, niente menu. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .meal-field .meal-mic svg { display: block; }
 .meal-field.has-dictate input:not(.has-photo) { padding-right: 48px; }
