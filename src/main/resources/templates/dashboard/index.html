@@ -263,9 +263,11 @@
     </div>
     <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
     <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
+    <!--/* L'ordine (Luca, 02/11 sera): il check-up finche' non e' fatto, la prossima seduta, il risultato da scrivere, la prossima
+         gara. Fatto il check-up, la seduta va prima. */-->
+    <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
-    <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la
          settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
          il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli

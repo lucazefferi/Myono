@@ -41168,6 +41168,11 @@ richiude: Luca, ai mock, *«No sono troppe diventa un casino annulla»* - non fa
 
 **E quello delle sedute è grigio chiaro** (Luca, 02/11 sera: *«Il triangolo per le sedute di allenamento fallo grigio chiaro»*): `--corner-plan` da #000 a #c9ccd1. I triangoli stanno in basso a sinistra dalla stessa sera (*«portali in basso a sinistra»*).
 
+**E l'ordine delle carte sotto la testata** (Luca, 02/11 sera: *«deve esserci sempre per primo il checkup giornaliero che poi
+sparisce una volta fatto, per secondo [...] la prossima attività di allenamento programmata [...], poi sotto la gara da cui inserire
+i risultati se c'è e sotto ancora la prossima gara»*): check-up, seduta, risultato, gara. Prima la seduta stava in fondo.
+`TheComingUpHeadTest.theOrderUnderTheHead`, rossa con l'ordine di prima.
+
 ## 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 
 Luca, 02/11, vista la carta della sezione (31): *«Gli avvisi rendili delle carte come quella del piano con link diretto alla

@@ -60,6 +60,23 @@ class TheComingUpHeadTest {
                 .isGreaterThan(main.indexOf("home-start-workout"));
     }
 
+    @Test
+    @DisplayName("l'ordine sotto la testata: il check-up, la prossima seduta, il risultato da scrivere, la prossima gara")
+    void theOrderUnderTheHead() throws IOException {
+        // Luca, 02/11 sera: «deve esserci sempre per primo il checkup giornaliero che poi sparisce una volta fatto, per secondo
+        // [...] la prossima attività di allenamento programmata che una volta sparito il checkup va per prima, poi sotto la gara
+        // da cui inserire i risultati se c'è e sotto ancora la prossima gara». Le carte si rendono nell'ordine del modello della
+        // home: si guarda l'ordine dei quattro frammenti che le disegnano.
+        String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
+        int checkUp = home.indexOf("~{fragments/daily-check-in :: programCard}");
+        int today = home.indexOf("~{fragments/week-strip :: today}");
+        int results = home.indexOf("~{fragments/week-strip :: resultCards}");
+        int race = home.indexOf("~{fragments/week-strip :: raceCard}");
+        assertThat(checkUp).isPositive().isLessThan(today);
+        assertThat(today).isLessThan(results);
+        assertThat(results).isLessThan(race);
+    }
+
     private static List<Cascade.El> card(String card) {
         return Cascade.chain("html", "body", "main.app-shell", card);
     }
