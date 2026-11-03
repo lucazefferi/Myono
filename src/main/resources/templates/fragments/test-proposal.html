@@ -39,10 +39,10 @@
             Only the paces change.</p>
         <div class="morning-actions">
             <form th:unless="${testProposal.verdict().name() == 'RETEST'}"
-                  th:action="@{/proposte/test/{id}/applica(id=${testProposal.resultId()})}" method="post" data-send-once>
+                  th:action="@{'/proposte/test/' + ${testProposal.resultId()} + '/applica'}" method="post" data-send-once>
                 <button type="submit" class="btn btn-primary" th:text="#{week.apply}">Apply</button>
             </form>
-            <form th:action="@{/proposte/test/{id}/lascia(id=${testProposal.resultId()})}" method="post" data-send-once>
+            <form th:action="@{'/proposte/test/' + ${testProposal.resultId()} + '/lascia'}" method="post" data-send-once>
                 <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
             </form>
         </div>

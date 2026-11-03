@@ -213,7 +213,7 @@ public class TestCalibration {
         }
         Proposal proposal = found.get();
         disciplines.setPace(userId, proposal.perHundred() ? SportType.SWIMMING : SportType.RUNNING, proposal.after());
-        AthleteResult result = results.findById(resultId).filter(one -> userId.equals(one.getUserId())).orElseThrow();
+        AthleteResult result = results.findByIdAndUserId(resultId, userId).orElseThrow();
         result.decidePace(true);
         results.save(result);
         for (PlanEvent link : links.findByUserIdAndEventId(userId, result.getEventId())) {
@@ -225,7 +225,7 @@ public class TestCalibration {
     /** «Lascia com'è»: niente cambia, e la proposta non torna. */
     @Transactional
     public boolean keep(UUID userId, UUID resultId) {
-        return results.findById(resultId).filter(one -> userId.equals(one.getUserId())).map(result -> {
+        return results.findByIdAndUserId(resultId, userId).map(result -> {
             result.decidePace(false);
             results.save(result);
             return true;

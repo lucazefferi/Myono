@@ -51,6 +51,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("activities", List.of("allenamenti", "workouts"));
         GOES.put("workout_sessions", List.of("sedute", "sessions"));
         GOES.put("training_plans", List.of("schede di allenamento", "training schedules"));
+        // La risposta ai carichi del test di forza (V197) va con le schede: la frase le nomina già.
+        GOES.put("test_load_answers", List.of("schede di allenamento", "training schedules"));
         GOES.put("training_plan_blocks", List.of("schede di allenamento", "training schedules"));
         GOES.put("training_plan_block_sets", List.of("schede di allenamento", "training schedules"));
         GOES.put("diet_plans", List.of("scheda alimentare", "eating plan"));

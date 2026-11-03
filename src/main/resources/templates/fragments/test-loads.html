@@ -7,7 +7,7 @@
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
-<div th:fragment="slot(sessionId)" id="carichi-test" th:attr="hx-get=@{/sessions/{id}/carichi-test(id=${sessionId})}"
+<div th:fragment="slot(sessionId)" id="carichi-test" th:attr="hx-get=@{'/sessions/' + ${sessionId} + '/carichi-test'}"
      hx-trigger="load delay:300ms" hx-swap="outerHTML"></div>
 
 <div th:fragment="card" id="carichi-test" class="morning-slot" th:classappend="${testLoads != null} ? 'has-proposal'">
@@ -25,10 +25,10 @@
         </ul>
         <p class="morning-sub" th:text="#{testLoads.note}">Only the loads change.</p>
         <div class="morning-actions">
-            <form th:action="@{/sessions/{id}/carichi-test/applica(id=${testLoads.sessionId()})}" method="post" data-send-once>
+            <form th:action="@{'/sessions/' + ${testLoads.sessionId()} + '/carichi-test/applica'}" method="post" data-send-once>
                 <button type="submit" class="btn btn-primary" th:text="#{week.apply}">Apply</button>
             </form>
-            <form th:action="@{/sessions/{id}/carichi-test/lascia(id=${testLoads.sessionId()})}" method="post" data-send-once>
+            <form th:action="@{'/sessions/' + ${testLoads.sessionId()} + '/carichi-test/lascia'}" method="post" data-send-once>
                 <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
             </form>
         </div>

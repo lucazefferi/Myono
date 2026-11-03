@@ -105,6 +105,9 @@ public class AccountResetRepository {
         // user_id e l'elenco nomina ogni tabella dell'atleta, prima della madre.
         "training_plan_block_sets",
         "training_plan_blocks",
+        // La risposta ai carichi del test di forza (V197): se ne va con la scheda e con il risultato per CASCADE, ma porta lo
+        // user_id, e l'elenco nomina ogni tabella dell'atleta prima delle madri.
+        "test_load_answers",
         "training_plans",
         "diet_plans",
         // Gli alimenti di un pasto (V198): se ne vanno con il pasto per CASCADE, ma portano lo user_id, e l'elenco nomina

@@ -35,6 +35,7 @@ CREATE TABLE test_load_answers (
 );
 
 CREATE INDEX idx_test_load_answers_user ON test_load_answers (user_id);
+CREATE INDEX idx_test_load_answers_plan ON test_load_answers (plan_id);
 
 CREATE TRIGGER trg_test_load_answers_updated_at BEFORE UPDATE ON test_load_answers
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();

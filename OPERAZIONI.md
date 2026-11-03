@@ -1236,7 +1236,8 @@ due `CHECK` (secondi da 1 a 36000; chili oltre 0 e fino a 500, ripetizioni da 1 
 proposta del passo dal test: `APPLIED`, `KEPT` o vuota, con il suo `CHECK`); e crea la tabella vuota `test_load_answers` (la
 risposta ai carichi del test di forza, per test e scheda, in cascata dal risultato, dalla scheda e dall'atleta, con il trigger
 di `updated_at`). Istantanea: colonne nullable senza
-default, nessuna riga riscritta. Reset, account ed export come la riga del risultato. Niente da fare su Railway. Quanti test
+default, nessuna riga riscritta. Reset, account ed export come la riga del risultato; `test_load_answers` è nell'elenco del
+reset e in `scripts/export-athlete.sql`. Niente da fare su Railway. Quanti test
 hanno un risultato, in sola lettura:
 `SELECT count(*) FROM athlete_results r JOIN athlete_events e ON e.id = r.event_id WHERE e.kind = 'TEST';`.
 
