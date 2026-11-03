@@ -43,18 +43,46 @@ class TheHomeTellsPlanningFromRecordingTest {
         return new HomePages().render(Map.of());
     }
 
+    /**
+     * Dal 03/11 la tessera sotto la settimana è «Crea un piano», con il più (Luca, con la cattura e la tessera cerchiata: *«Questo
+     * bottone diventa crea un piano»*, *«Sempre con il più così»*, *«se interagito porta alla creazione dei piani»*). «Che attività
+     * aggiungi?» resta, e si apre dalla barra delle azioni.
+     */
     @Test
-    @DisplayName("sotto la settimana «Aggiungi attività» apre il passo di scelta, e il foglio dell'allenamento fatto non c'è")
+    @DisplayName("sotto la settimana «Crea un piano», col più, porta a «Nuovo piano»; «Che attività aggiungi?» resta nella barra")
     void addingUnderTheWeekAsksFirst() throws Exception {
-        String plan = TemplatePages.element(home(), "id=\"sezione-programma\"");
+        String page = home();
+        String plan = TemplatePages.element(page, "id=\"sezione-programma\"");
         String commands = TemplatePages.element(plan, "class=\"next-commands\"");
 
-        assertThat(commands).contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
-                .contains("data-sheet-open=\"add-activity\"").contains(">Aggiungi attività<")
-                .as("non porta più dritto a «Nuova seduta»: prima si sceglie")
-                .doesNotContain("nuova=");
+        assertThat(commands).contains("href=\"/piani/nuovo\"").contains(">Crea un piano<")
+                .contains("<span class=\"manual-entry-plus\" aria-hidden=\"true\">+</span>")
+                .doesNotContain(">Aggiungi attività<").doesNotContain("data-sheet-open=\"add-activity\"");
+        assertThat(page).as("il foglio della scelta resta nella home: lo apre la barra delle azioni")
+                .contains("id=\"add-activity\"");
         assertThat(plan).as("il foglio dell'allenamento fatto non sta più sotto la settimana")
                 .doesNotContain("id=\"manual-sheet\"");
+    }
+
+    /**
+     * Luca, 03/11, scegliendo fra i mock la piccola scheda: *«il bottone [...] aggiungi attività, mettilo lì su quella scheda prima
+     * dell'ultima attività eseguita»*, *«Il più colorato uguale al più che ti ho mandato prima, e [...] toccando più ti porta alla
+     * sezione dove puoi aggiungere un'attività»*, e nel testo *«avvia, registra o programma un'attività»*. Su due righe volute, e
+     * non andate a capo dove capita (*«Si due righe non mi piace, piuttosto ingrandisci il font e porta programma un'attività nella
+     * seconda riga»*): la seconda è una riga sua.
+     */
+    @Test
+    @DisplayName("in «Attività recenti», sopra l'ultima sessione, la scheda col più apre «Che attività aggiungi?»")
+    void addingSitsAboveTheLastSession() throws Exception {
+        String recent = TemplatePages.element(home(), "id=\"sezione-allenamenti\"");
+        String tile = TemplatePages.element(recent, "class=\"next-commands next-commands-one recent-add\"");
+        assertThat(tile).contains("data-sheet-open=\"add-activity\"")
+                .contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
+                .contains("<span class=\"manual-entry-plus\" aria-hidden=\"true\">+</span>")
+                .contains(">Avvia, registra o<")
+                .contains("<span class=\"recent-add-second\">programma un’attività</span>");
+        assertThat(recent.indexOf("recent-add")).as("sotto il titolo, sopra l'ultima sessione")
+                .isGreaterThan(recent.indexOf("sezione-allenamenti-titolo"));
     }
 
     @Test

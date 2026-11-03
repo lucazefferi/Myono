@@ -167,14 +167,16 @@ class TheDatesTheyMarkedTest {
      * ({@code TheHomeTellsPlanningFromRecordingTest}). L'ordine resta: prima l'allenamento, poi la data.
      */
     @Test
-    @DisplayName("sulla home c'e' un collegamento alla sezione dedicata, dopo «Aggiungi attività»")
+    @DisplayName("sulla home c'e' un collegamento alla sezione dedicata, dopo «Crea un piano»")
     void theHomeLinksToTheDedicatedSection() throws IOException {
         String page = read(WEEK_CARD);
 
-        int adding = page.indexOf("@{/dashboard(aggiungi='')}");
+        // Dal 03/11 la tessera prima è «Crea un piano» (Luca: «Questo bottone diventa crea un piano»); «Aggiungi attività» sta in
+        // «Attività recenti» (TheHomeTellsPlanningFromRecordingTest), e il foglio della scelta resta in questa carta.
+        int adding = page.indexOf("@{/piani/nuovo}");
         int events = page.indexOf("@{/programma(aggiungi=true)}");
 
-        assertThat(adding).as("«Aggiungi attività» c'è, e apre la scelta fra programmare e registrare (08/10)").isGreaterThan(-1);
+        assertThat(adding).as("«Crea un piano» c'è").isGreaterThan(-1);
         assertThat(page).as("e la scelta porta a «Nuova seduta»").contains("@{/planned(nuova='',da='dashboard')}");
         assertThat(events).as("e il collegamento alle date anche").isGreaterThan(-1);
         assertThat(events).as("dopo, non prima").isGreaterThan(adding);

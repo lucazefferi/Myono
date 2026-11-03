@@ -144,11 +144,13 @@
       allenamento gia' fatto si registra da «Attivita' recenti», sotto quello che si e' fatto (dashboard/index.html).
     */-->
     <div class="next-commands">
-        <a class="manual-entry manual-entry-open" data-sheet-open="add-activity"
-           th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'">
+        <!--/* «CREA UN PIANO», dal 03/11 (Luca, cerchiando «Aggiungi attività»: «Questo bottone diventa crea un piano», «Sempre
+             con il più così», «se interagito porta alla creazione dei piani»). «Che attività aggiungi?» resta: lo apre la barra
+             delle azioni (layout.html, la tessera dell'allenamento). */-->
+        <a class="manual-entry manual-entry-open" th:href="@{/piani/nuovo}">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
             <span class="manual-entry-kicker" th:text="#{home.plan.add.kicker}">To do</span>
-            <span class="manual-entry-what" th:text="#{home.plan.add}">Add an activity</span>
+            <span class="manual-entry-what" th:text="#{home.plan.create}">Create a plan</span>
         </a>
         <!--/*
           ---------- un collegamento, non il modulo ----------
@@ -234,17 +236,8 @@
                             </span>
                         </a>
                     </li>
-                    <!--/* La quarta (02/11, con la barra «Azioni»: Luca, «con aggiunta di "aggiungo una gara o un evento"»): una
-                         data da segnare, nel foglio delle date di «Gare, eventi e obiettivi». */-->
-                    <li class="record-tile">
-                        <a class="record-open" th:href="@{/programma(aggiungi=true)} + '#evento'">
-                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
-                            <span class="record-head">
-                                <span class="record-what" th:text="#{home.plan.add.event}">Add a race or an event</span>
-                                <span class="record-sub" th:text="#{home.plan.add.event.sub}">A date: race, test, return</span>
-                            </span>
-                        </a>
-                    </li>
+                    <!--/* La quarta riga, «Fissa una gara o un evento» (02/11), se n'è andata il 03/11 (Luca, barrandola: «esclusa la
+                         voce su gare eventi»): la data si fissa dalla tessera accanto a «Crea un piano». */-->
                 </ul>
             </div>
         </div>

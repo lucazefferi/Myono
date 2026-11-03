@@ -766,6 +766,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (11) — In «In programma» la prossima seduta col solo giorno, e sotto «Seduta successiva»
 - 2026-11-03 (12) — La pagina di un piano mostra il calendario del mese, e nel menu «Piani allenamento»
 - 2026-11-03 (13) — Il piano conta gli allenamenti già fatti della settimana, e chiede di nuovo i giorni in cui non puoi allenarti
+- 2026-11-03 (14) — Sotto la settimana «Crea un piano»; «Avvia, registra o programma un'attività» in «Attività recenti»
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 
@@ -41915,6 +41916,33 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (14) — Sotto la settimana «Crea un piano»; «Avvia, registra o programma un'attività» in «Attività recenti»
+
+Luca, 03/11, cerchiando la tessera sotto la settimana nella carta «Piano di allenamento»: *«Questo bottone diventa crea un piano»*,
+*«Sempre con il più così»*, *«Il bottone crea un piano ovviamente se interagito porta alla creazione dei piani»*.
+
+**Prima.** La tessera «Aggiungi attività» (dal 06/10, 2026-10-06; dall'08/10 apriva «Che attività aggiungi?») stava accanto a «Fissa
+una gara o un evento».
+
+**Ora.**
+
+- **Sotto la settimana «Crea un piano»**, con lo stesso più nell'accento, porta a «Nuovo piano» (`/piani/nuovo`; `home.plan.create`).
+- **«Aggiungi attività» va in «Attività recenti»**, sopra l'ultima sessione (Luca: *«mettilo lì su quella scheda prima dell'ultima
+  attività eseguita»*). Dei due mock, un bottone a tutta larghezza o una piccola scheda, ha scelto la scheda; e nel testo, perché la
+  scheda è lunga e restava vuota, *«avvia, registra o programma un'attività»*. Su due righe volute, a 17 invece di 14, e non andate
+  a capo dove capitava a 360 (*«Si due righe non mi piace, piuttosto ingrandisci il font e porta programma un'attività nella
+  seconda riga»*): «Avvia, registra o» / «programma un'attività» (`home.recent.add.first`, `.second`; la seconda è un blocco suo).
+  Il più, colorato come quello di «Crea un piano», apre «Che attività aggiungi?», che resta nella carta del piano; senza script
+  l'indirizzo lo apre lo stesso.
+- **Nel foglio «Che attività aggiungi?» non c'è più «Fissa una gara o un evento»** (Luca, barrandola: *«esclusa la voce su gare
+  eventi»*): tre righe, avvia, programma, registra. La data si fissa dalla tessera accanto a «Crea un piano»; le due chiavi della riga
+  (`home.plan.add.event`, `.sub`) sono tolte.
+
+Provato, viste rosse: `TheHomeTellsPlanningFromRecordingTest.addingUnderTheWeekAsksFirst` (la tessera porta a `/piani/nuovo` con il
+più) e `addingSitsAboveTheLastSession` (la scheda in «Attività recenti», con il più, il testo sulle sue due righe e il foglio che apre),
+`TheWeekIsABentoTest.theCommandsAreLow` (la parola della tessera), `TheAddActivityAsksFirstTest.noRaceOrEvent` (niente gare nel
+foglio, la tessera delle date nella carta del piano); `TheDatesTheyMarkedTest` portata su «Crea un piano». Viste nell'app a 360 e 402.
 
 ## 2026-11-03 (13) — Il piano conta gli allenamenti già fatti della settimana, e chiede di nuovo i giorni in cui non puoi allenarti
 

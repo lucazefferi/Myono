@@ -36,14 +36,19 @@ class TheAddActivityAsksFirstTest {
                 .contains("data-sheet-replaces");
     }
 
+    /**
+     * Dal 02/11 il foglio aveva una quarta riga per segnare una gara o un evento; dal 03/11 no (Luca, barrandola: *«Il più [...] di
+     * questa schermata, esclusa la voce su gare eventi»*). La data si fissa dalla tessera «Fissa una gara o un evento», accanto a
+     * «Crea un piano».
+     */
     @Test
-    @DisplayName("la quarta riga segna una gara o un evento, nel foglio delle date (02/11, con la barra delle azioni)")
-    void aRaceOrAnEvent() throws Exception {
-        String sheet = choice(new HomePages().render(Map.of()));
-        String event = TemplatePages.element(sheet, "href=\"/programma?aggiungi=true#evento\"");
-        assertThat(event).contains("Fissa una gara o un evento").contains("Una data: gara, test, rientro");
-        assertThat(sheet.indexOf("/programma?aggiungi=true#evento"))
-                .as("dopo le altre tre").isGreaterThan(sheet.indexOf("/dashboard?inserisci="));
+    @DisplayName("il foglio ha tre righe, avvia, programma e registra: niente gare né eventi (03/11)")
+    void noRaceOrEvent() throws Exception {
+        String page = new HomePages().render(Map.of());
+        String sheet = choice(page);
+        assertThat(sheet).doesNotContain("/programma?aggiungi=true").doesNotContain("Fissa una gara o un evento");
+        assertThat(TemplatePages.element(page, "id=\"sezione-programma\""))
+                .as("la gara si fissa dalla tessera accanto a «Crea un piano»").contains("/programma?aggiungi=true#evento");
     }
 
     @Test
