@@ -14,6 +14,10 @@
       render time - which is exactly how this page shipped, and exactly what an athlete pressing
       "Esegui Scheda" saw. ReservedTemplateVariableTest fails the build if the name comes back.
     */-->
+    <!--/* I carichi nuovi dal test di forza (03/11), sopra al tracker di una seduta in corso: arrivano dopo la pagina. */-->
+    <th:block th:if="${workout != null and !workout.isFinished()}">
+        <div th:replace="~{fragments/test-loads :: slot(${workout.id()})}"></div>
+    </th:block>
     <div th:replace="~{fragments/workout-tracker :: tracker}">Tracker.</div>
 
     <!--/*
