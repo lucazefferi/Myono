@@ -4385,8 +4385,9 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 }
 /* Il dolore: le risposte di «quanto fa male?» e le due strade di un dolore forte. Dal 06/10 la barra a gradini al posto
    delle pillole (Luca: «non mi fanno impazzire le pillole»; dal mock, «A · barra a gradini»): dieci gradini attaccati
-   che si scaldano dentro la loro fascia, lieve verde, medio ambra, forte rosso, mescolati alla superficie perché il
-   numero bianco si legga su tutte le tavolozze. Le regole stanno su .pain-rating .pain-step, e non su un bottone della
+   che si scaldano dentro la loro fascia, lieve verde, medio ambra, forte rosso, mescolati alla superficie. Dal 03/11 senza
+   numero (Luca: «togli i numeri ovunque e lascia solo i livelli colorati e la scritta sotto»): il gradino è il suo
+   colore, e il numero lo dice l'aria-label. Le regole stanno su .pain-rating .pain-step, e non su un bottone della
    casa: i gradini non sono .btn, e la loro tinta non deve perdere contro la trama dei bottoni. «È passato» sotto, a
    tutta larghezza. */
 .chat-action-choices.pain-choices {
@@ -4414,10 +4415,6 @@ fieldset.pain-rating {
   border-radius: 6px;
   background-image: none;
   box-shadow: none;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 400;
-  color: var(--ink);
   cursor: pointer;
 }
 .pain-rating .pain-step:first-child { border-radius: 16px 6px 6px 16px; }
@@ -17251,7 +17248,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* LA SCHEDA UNICA (Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in
    programma»). Una carta della colonna, larga come «Piano di allenamento», con lo stacco delle sezioni sopra e sotto come prima.
    La cima e' la testata, a filo dei bordi e senza contorno ne' ombra sua: la faccia la prende dalla scheda (`inherit`, la
-   stessa misurata sulla testata, quindi uguale a com'era), e una riga la separa dalle carte sotto, come nel mock. Le carte
+   stessa misurata sulla testata, quindi uguale a com'era). La riga che la separava dalle carte sotto, come nel mock, e'
+   andata il 03/11 sera (Luca, cerchiandola: «Togli questa riga»). Le carte
    sotto restano carte (la faccia torna con `.week-plans .week-plan`, sopra), rientrate di 16, a 16 l'una dall'altra, e 16
    sotto l'ultima. `.card .card` spoglierebbe tutte e due: qui si rimette quello che serve, dichiarato. */
 .coming-up-box { padding: 0 0 16px; }
@@ -17259,7 +17257,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   margin: 0;
   padding: 16px;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;
   background: inherit;
   box-shadow: none;

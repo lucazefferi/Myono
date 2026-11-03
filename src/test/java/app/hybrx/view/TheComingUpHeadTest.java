@@ -202,7 +202,8 @@ class TheComingUpHeadTest {
         assertThat(css.winner(card("div.card.next-planned.week-plan.race-card"), "border-color", Cascade.Context.PHONE)
                 .value()).as("la gara tiene il bordo nell'accento").contains("var(--accent)");
 
-        // La testata: a filo della scheda, senza contorno ne' ombra sua, la faccia della scheda e una riga sotto.
+        // La testata: a filo della scheda, senza contorno ne' ombra sua, la faccia della scheda; e dal 03/11 nessuna riga sotto
+        // (Luca, cerchiandola: «Togli questa riga»).
         List<Cascade.El> head = card("div.card.next-planned.week-plan.coming-up");
         // Il margine sopra lo dicono anche le regole fra fratelli (`.card h3 + ul`), che la cascata di prova non sa valutare:
         // lo si guarda in Chromium, con la scheda a filo della testata.
@@ -210,7 +211,9 @@ class TheComingUpHeadTest {
             assertThat(css.winner(head, side, Cascade.Context.PHONE).value()).as(side).isEqualTo("0");
         }
         assertThat(css.winner(head, "border", Cascade.Context.PHONE).value()).isEqualTo("0");
-        assertThat(css.winner(head, "border-bottom", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line)");
+        Cascade.Winner below = css.winner(head, "border-bottom", Cascade.Context.PHONE);
+        assertThat(below == null ? "0" : below.value()).as("nessuna riga sotto la testata: vale il `border: 0`")
+                .isEqualTo("0");
         assertThat(css.winner(head, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
         assertThat(css.winner(head, "background", Cascade.Context.PHONE).value()).isEqualTo("inherit");
         assertThat(css.winner(head, "border-radius", Cascade.Context.PHONE).value())

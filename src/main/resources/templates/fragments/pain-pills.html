@@ -11,6 +11,10 @@
   `decision`, come ogni tocco sotto una proposta (CoachActionTurns.tapOf). Il nome del file resta: lo chiamano tre
   template, e la cosa che disegna è sempre la scala del dolore.
 
+  Dal 03/11 i gradini non scrivono il loro numero (Luca: «togli i numeri ovunque e lascia solo i livelli colorati e la
+  scritta sotto»): lo dicono il colore e le fasce sotto. Il numero resta nel valore che parte e nell'`aria-label`, per
+  chi legge con lo schermo; chi scrive la risposta in chat la scrive ancora come numero.
+
   `first` è la stessa barra senza «È passato», per «Aggiungi un dolore» (06/10): un dolore nuovo non è passato. I
   gradini e le fasce sono un pezzo solo (`bar`), così le due scale non si allontanano.
 -->
@@ -30,8 +34,7 @@
     <div class="pain-bar">
         <button th:each="n : ${#numbers.sequence(1, 10)}" type="submit" name="decision" th:value="${n}"
                 th:class="'pain-step pain-step-' + ${n}"
-                th:attr="aria-current=${was != null and was == n} ? 'true' : null"
-                th:text="${n}">1</button>
+                th:attr="aria-label=#{pain.rate.step(${n})}, aria-current=${was != null and was == n} ? 'true' : null"></button>
     </div>
     <div class="pain-bar-bands" aria-hidden="true">
         <span class="pain-mild" th:text="#{pain.band.mild}">mild</span>

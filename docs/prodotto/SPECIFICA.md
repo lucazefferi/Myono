@@ -679,7 +679,8 @@ informativo senza vendor lock-in.
 > iniziale che racchiude tutte le card in programma»*, mock A; sostituisce, nel [v4.365] qui sotto, la testata come carta a
 > sé sopra le carte): sulla home la testata e le carte sotto - il check-up, la prossima seduta, il risultato da scrivere, la
 > prossima gara - stanno in una carta sola, larga come «Piano di allenamento». La cima è la testata, uguale a prima (il
-> calendario, «Settimana», il titolo, la riga di cosa c'è sotto), a filo dei bordi e con una riga sotto; le carte dentro
+> calendario, «Settimana», il titolo, la riga di cosa c'è sotto), a filo dei bordi (la riga sotto, del mock, è andata la
+> sera stessa: *«Togli questa riga»*); le carte dentro
 > restano carte, con la loro foto e il triangolo, rientrate di 16 punti per lato e a 16 l'una dall'altra, e 16 sotto
 > l'ultima. Gli stacchi sopra e sotto restano quelli delle sezioni (69 punti). Senza carte sotto non c'è niente, e la festa
 > di una seduta di oggi fatta arriva anche quando era l'ultima carta (`docs/DECISIONI.md`, 2026-11-03 (5)).
@@ -4214,6 +4215,12 @@ con quei nomi — e cinque sono nate dopo.
 | `reportPain(area, side, swellingOrPainAtRest, changed)` **[v4.129]**, **[v4.231]** | una delle 17 zone, il lato, gonfio o fa male da fermo | La domanda del server «quanto fa male, da 1 a 10?» con le pillole: il numero, la proposta per le sedute dei 7 giorni e la conferma non passano dal modello | pain_reports, planned_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
 
+> **[v4.381] (2026-11-03)** **La scala del dolore non scrive più i numeri** (Luca: *«togli i numeri ovunque e lascia solo
+> i livelli colorati e la scritta sotto»*; sostituisce, nel [v4.141] più sotto, il numero bianco sui gradini): in chat, in
+> «Come va?», in «Dolori e infortuni» e nel check-up i dieci gradini sono solo il loro colore, con LIEVE, MEDIO e FORTE
+> sotto. Il valore che parte resta il numero da 1 a 10, e chi legge con lo schermo sente «Livello 3»; la domanda dice ancora
+> «da 1 a 10», perché in chat si può rispondere scrivendo il numero (`docs/DECISIONI.md`, 2026-11-03 (9)).
+>
 > **[v4.231] (2026-10-16)** **Un dolore che ha già il numero di oggi non si richiede a ogni domanda** (solo se l'atleta
 > dice che è cambiato, o che è gonfio), e la domanda in fondo alla risposta porta avanti la conversazione invece di
 > chiedere del dolore (`docs/DECISIONI.md` 2026-10-16 (4)).

@@ -763,6 +763,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (4) — La cartolina: «Salva l'immagine» arriva nelle Foto, le scritte prese non si ingrandiscono né saltano, gli aloni nascosti
 - 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
 - 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
+- 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 
 ### Mobile e integrazioni
 
@@ -41837,7 +41838,8 @@ tenute insieme solo dal rientro.
   della carta meno il bordo, così la foto del calendario resta tagliata dentro. La faccia la prende dalla carta grande con
   `background: inherit`: lo stesso valore, misurato sulla testata, quindi la luce e lo spegnimento cadono dove cadevano - senza
   una terza copia del gradiente. Una riga da un punto (`--line`) la separa dalle carte, come nel mock A, dove era il bordo
-  sotto della testata rimasto acceso.
+  sotto della testata rimasto acceso. **Tolta la sera stessa** (Luca, cerchiandola sul telefono: *«Togli questa riga»*): la testata e le carte
+  sono separate dallo spazio e basta (`TheComingUpHeadTest` chiede che sotto la testata non ci sia un bordo).
 - **Le carte dentro restano carte.** `.card .card` toglie a una carta dentro un'altra fondo, bordo, raggio, ombra e rientro
   (29/09: una carta dentro una carta è il suo contenuto). Qui no: la faccia, il bordo, il raggio e l'ombra tornano nella regola
   che già lo faceva per le carte del giorno sotto la settimana (`.week-plans .week-plan`, ora anche `.coming-up-box >
@@ -41862,6 +41864,27 @@ cancellate; `ADoneSessionIsCelebratedTest.theFestDoesNotNeedTheBox` (la home sen
 la festa dentro la carta. Visto in Chromium a 360 e 402 nella tavolozza scura, accanto al mock A: uguale, con le carte a 16
 punti l'una dall'altra e dai bordi, 69 sopra e sotto; e con il check-up e la gara tolti dalla pagina, la seduta subito sotto la
 testata a 16.
+
+## 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
+
+Luca, 03/11: *«Il trailer dei dolori togli i numeri ovunque e lascia solo i livelli colorati e la scritta sotto»*.
+
+**Prima.** La barra a gradini (2026-10-06 (20)) scriveva su ogni gradino il suo numero, da 1 a 10, sopra il colore della
+fascia; sotto, LIEVE, MEDIO e FORTE.
+
+**Ora.** I gradini sono solo il loro colore, con le fasce scritte sotto: un frammento solo (`fragments/pain-pills :: bar`),
+quindi in chat, in «Come va?» sulla home, nel foglio di un dolore in «Dolori e infortuni» e nel check-up. Il numero non se ne
+va dal resto: è il valore che il gradino manda (`decision`), e l'`aria-label` di ogni gradino lo dice a chi legge con lo
+schermo (`pain.rate.step`, «Livello 3»: «3 su 10» sarebbe stata una fascia scritta, e `TheCoachKeepsItsRulesTest` la
+rifiuta). Il numero di prima resta segnato con il bordo e il punto sotto. Dal foglio di stile è uscito il carattere dei
+gradini, che non scrivono più niente.
+
+**Non fatto, di proposito.** La domanda dice ancora «quanto fa male adesso, da 1 a 10?» e il gruppo dei gradini si chiama
+«Quanto fa male, da 1 a 10»: in chat si può rispondere scrivendo il numero (`pain.rate.needNumber`), e la domanda è l'unico
+posto che lo dice.
+
+Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
+con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
 
 ## 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
 

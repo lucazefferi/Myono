@@ -55,6 +55,28 @@ class ThePainIsAnsweredWithButtonsTest {
     }
 
     @Test
+    @DisplayName("i gradini non mostrano numeri: solo il colore e le fasce sotto; il numero resta nel valore e per chi legge")
+    void theStepsShowNoNumbers() {
+        // Luca, 03/11: «Il trailer dei dolori togli i numeri ovunque e lascia solo i livelli colorati e la scritta sotto».
+        CoachPages.Chat chat = new CoachPages.Chat();
+        UUID thread = UUID.randomUUID();
+        when(chat.history.mostRecentConversationId(any())).thenReturn(Optional.of(thread));
+        when(chat.actionTurns.current(any(), any()))
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("PAIN_RATE", "polpaccio: quanto?", Instant.now())));
+        when(chat.actionTurns.answerable(any(), any(), any())).thenReturn(true);
+        String page = CoachPages.render(chat.get("/chat", Map.of()));
+        Matcher step = Pattern.compile("<button[^>]*class=\"pain-step pain-step-(\\d+)\"[^>]*>([^<]*)</button>").matcher(page);
+        int seen = 0;
+        while (step.find()) {
+            seen++;
+            assertThat(step.group(2).strip()).as("il gradino %s non scrive il suo numero", step.group(1)).isEmpty();
+            assertThat(step.group(0)).as("ma lo dice a chi legge con lo schermo").contains("aria-label=\"");
+        }
+        assertThat(seen).isEqualTo(10);
+        assertThat(page).contains("class=\"pain-mild\"").contains("class=\"pain-severe\"");
+    }
+
+    @Test
     @DisplayName("sotto un dolore forte: «Toglile», «Riducile», «No»")
     void aStrongPainHasTwoWaysAndNo() {
         assertThat(decisionsUnder("PAIN_CHOICE")).containsExactly("drop", "reduce", "no");
