@@ -11,7 +11,7 @@ Come si legge la colonna «Fonte»: `chiave = valore` è il valore in `applicati
 non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legge la colonna con Spring Boot e il profilo
 `prod`, come la legge la produzione.
 
-Verificata sul codice il 23/10/2026.
+Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -23,7 +23,7 @@ corsie separate.
 |---|---|---|---|---|---|
 | Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **25** | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
 | Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **10** invii (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
-| Pasto scritto | Alimentazione, home | `meal-estimate` | domande: nelle 25; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 400` |
+| Pasto scritto | Alimentazione, home | `meal-estimate` | domande: nelle 25; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 1000` (con gli alimenti uno per uno, al più `MealEstimate.MAX_ITEMS = 15`) |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 10 | 10 | come sopra |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 10 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
 | Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto: nelle 10 | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |

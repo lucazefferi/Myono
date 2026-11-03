@@ -16,6 +16,7 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.dto.MealCorrectionForm;
 import app.hybrx.dto.MealEstimate;
+import app.hybrx.dto.MealItem;
 import app.hybrx.dto.MealLogged;
 import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.NutritionHistoryDay;
@@ -24,6 +25,7 @@ import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.NutritionEntry;
 import app.hybrx.model.NutritionSource;
 import app.hybrx.repository.NutritionEntryRepository;
+import app.hybrx.repository.NutritionItemRepository;
 import app.hybrx.repository.UserGoalRepository;
 import app.hybrx.util.IdGenerator;
 
@@ -60,11 +62,13 @@ public class NutritionService {
     private final AthleteClock clock;
     private final IdGenerator ids;
     private final UserGoalRepository goals;
+    private final NutritionItemRepository items;
 
     public NutritionService(NutritionEntryRepository entries, MealEstimateService estimates,
             NutritionTargets targets, UserService users, AthleteClock clock, IdGenerator ids,
-            UserGoalRepository goals) {
+            UserGoalRepository goals, NutritionItemRepository items) {
         this.entries = entries;
+        this.items = items;
         this.estimates = estimates;
         this.targets = targets;
         this.users = users;
@@ -169,6 +173,10 @@ public class NutritionService {
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
                         .toList();
+        // Gli alimenti dei pasti del giorno, per il foglio «Correggi il pasto» (03/11): una query per tutti, non una per
+        // pasto.
+        Map<UUID, List<MealItem>> foods = items.of(userId, rows.stream().map(NutritionDay.Entry::id).toList());
+        rows = rows.stream().map(row -> row.withItems(foods.getOrDefault(row.id(), List.of()))).toList();
         return new NutritionDay(day, rows, new NutritionDay.Targets(targetsForDay.kcal(),
                 targetsForDay.carbsG(), targetsForDay.proteinG(), targetsForDay.fatG(),
                 own.hasAny(), targetsForDay.apart()));
@@ -219,7 +227,7 @@ public class NutritionService {
         if (known != null) {
             store(userId, new MealEstimate(known.getDescription(), known.getKcal(),
                     known.getCarbsG(), known.getProteinG(), known.getFatG(),
-                    null), key, known.getSource(), true);
+                    null, itemsOf(userId, known)), key, known.getSource(), true);
             log.info("Nutrition entry reused for user {}, no interaction spent", userId);
             return MealLogged.ok();
         }
@@ -317,7 +325,7 @@ public class NutritionService {
         if (known != null) {
             rewrite(userId, entryId, key, new MealEstimate(known.getDescription(), known.getKcal(),
                     known.getCarbsG(), known.getProteinG(), known.getFatG(),
-                    null), known.getSource(), true);
+                    null, itemsOf(userId, known)), known.getSource(), true);
             log.info("Nutrition entry corrected for user {} from a known meal, nothing spent",
                     userId);
             return MealLogged.ok();
@@ -337,7 +345,7 @@ public class NutritionService {
     }
 
     /**
-     * Writes the corrected reading over the entry.
+     * Writes the corrected reading over the entry, and its foods over the foods it had (03/11).
      *
      * <p>Re-read rather than reusing the entity from before the model call: that one was loaded in a
      * persistence context that is long closed, and the row could have been deleted from another tab
@@ -359,7 +367,30 @@ public class NutritionService {
             entry.reestimatedAs(figures.description(), key, figures.kcal(), figures.carbsG(),
                     figures.proteinG(), figures.fatG(), source, reused);
             entries.save(entry);
+            // Gli alimenti di prima descrivevano le parole di prima: si sostituiscono, anche con nessuno.
+            writeItems(userId, entryId, figures.items());
         });
+    }
+
+    /**
+     * Gli alimenti di un pasto gia' stimato, per un pasto che ne riusa le cifre: le cifre e il loro dettaglio vanno
+     * insieme, o il pasto riusato mostrerebbe un totale senza i pezzi che lo fanno.
+     */
+    private List<MealItem> itemsOf(UUID userId, NutritionEntry known) {
+        return items.of(userId, List.of(known.getId())).getOrDefault(known.getId(), List.of());
+    }
+
+    /**
+     * Scrive gli alimenti di un pasto appena salvato. <b>Gli alimenti non fanno mai fallire il pasto</b> (03/11): il pasto
+     * e' gia' scritto con il suo totale, e un errore qui lo lascia senza elenco - il foglio non mostra niente di nuovo,
+     * come per un pasto di prima - invece di diventare una pagina d'errore sopra a un pasto registrato.
+     */
+    private void writeItems(UUID userId, UUID entryId, List<MealItem> found) {
+        try {
+            items.replace(userId, entryId, found);
+        } catch (org.springframework.dao.DataAccessException e) {
+            log.warn("Meal items not written for user {}: {}", userId, e.getClass().getSimpleName());
+        }
     }
 
     /**
@@ -407,9 +438,13 @@ public class NutritionService {
 
     private void store(UUID userId, MealEstimate estimate, String key, NutritionSource source,
             boolean reused) {
-        entries.save(new NutritionEntry(ids.newId(), userId, clock.dayOfEating(userId),
+        UUID id = ids.newId();
+        entries.save(new NutritionEntry(id, userId, clock.dayOfEating(userId),
                 estimate.description(), key, estimate.kcal(), estimate.carbsG(),
                 estimate.proteinG(), estimate.fatG(), source, reused));
+        if (!estimate.items().isEmpty()) {
+            writeItems(userId, id, estimate.items());
+        }
         log.info("Nutrition entry logged for user {} from {}", userId, source);
     }
 

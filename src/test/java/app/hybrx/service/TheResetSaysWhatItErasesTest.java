@@ -54,6 +54,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("training_plan_blocks", List.of("schede di allenamento", "training schedules"));
         GOES.put("training_plan_block_sets", List.of("schede di allenamento", "training schedules"));
         GOES.put("diet_plans", List.of("scheda alimentare", "eating plan"));
+        // Gli alimenti di un pasto (V198) sono il pasto detto a pezzi: la parola e' la sua.
+        GOES.put("nutrition_entry_items", List.of("pasti", "meals"));
         GOES.put("nutrition_entries", List.of("pasti", "meals"));
         GOES.put("weight_entries", List.of("pesate", "weigh-ins"));
         GOES.put("daily_check_ins", List.of("check-up", "check-ups"));

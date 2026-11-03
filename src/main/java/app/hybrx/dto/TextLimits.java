@@ -85,9 +85,15 @@ public final class TextLimits {
     public static final int MEAL_TEXT = 300;
     /** Il nome di un pasto nella dieta scritta. */
     public static final int DIET_MEAL_NAME = 60;
-    /** Un alimento nella dieta scritta. */
+    /**
+     * Un alimento nella dieta scritta; e dal 03/11 il nome di un alimento stimato in un pasto, che il server taglia qui
+     * ({@code nutrition_entry_items.name VARCHAR(120)}).
+     */
     public static final int DIET_FOOD = 120;
-    /** La quantita' di un alimento («80 g», «un cucchiaio»). */
+    /**
+     * La quantita' di un alimento («80 g», «un cucchiaio»), nella dieta scritta e in un pasto stimato
+     * ({@code nutrition_entry_items.quantity VARCHAR(40)}).
+     */
     public static final int DIET_AMOUNT = 40;
     /** L'alternativa a un pasto. */
     public static final int DIET_ALTERNATIVE = 200;

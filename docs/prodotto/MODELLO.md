@@ -18,7 +18,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 02/11 il coach della palestra parla solo a fine seduta**: «Chiedi al coach» sotto ogni esercizio (`gym-feedback`) e sotto ogni blocco di una seduta a blocchi (`block-feedback`, dal 09/10, V155) non c'è più (Luca: *«lascia solo commento alla fine»*, `docs/DECISIONI.md` 2026-11-02 (20)); di una seduta a blocchi si parla con il coach dalla riga in fondo alla pagina, che apre la chat | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
 | **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati (dal 10/10 ognuno con i suoi muscoli principali, scritti nel catalogo), il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10); dal 02/11 anche le schede che mancano a un piano scritto da Hybrx, dalla stessa strada del builder con le scelte lasciate a Hybrx, una chiamata per tutte dopo che il piano è nato (`GymBuilder.writeForAPlan`); dal 03/11 le sedute di quelle schede completano le schede spuntate dall'atleta (ha Gambe → una parte alta), e le sceglie lo scheletro in Java, non il prompt (`GymSkeleton.complementing`) | `GymPlanFromCatalog`; `GymPlanWriter` |
-| **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
+| **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10; dal 03/11, nella stessa risposta, gli alimenti uno per uno con le loro cifre (sotto) | `MealEstimateService` |
 | ~~**Foto di un documento**~~ | ~~cosa dice un referto o un foglio, da ricordare~~ - tolta il 23/10: non aveva più chiamanti da quando le foto della chat viaggiano con la domanda (DECISIONI 2026-10-23 (1)) | — |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
 | **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero con il suo segno («< 1,0»), unità, riferimento del laboratorio, campione (sangue o urine), data del prelievo o del referto, e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori». Fra più fasce prende quella del sesso dell'atleta (il sesso del profilo è l'unico suo dato che va al modello qui), del mattino, della sufficienza. Lascia fuori, nome e risultato, sostanze e alcol, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica e il livello di un farmaco, e il server scarta comunque quelli che arrivano (`LabAnalyte.isLeftOut`) (`docs/DECISIONI.md` 2026-10-25 (3), (13) e (14)) | `LabVisionService` |
@@ -399,6 +399,16 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   > testo intorno si legge lo stesso (`MealEstimateService.theObjectIn`). Prima una risposta senza descrizione spezzava il
   > controllo della descrizione (*«cannot invoke String.split because text is null»*) e il pasto non si registrava, con il
   > messaggio del fornitore non raggiungibile.
+  > **[03/11]** **Gli alimenti uno per uno** (Luca: *«un elenco puntato dei singoli alimenti che lui ha stimato con il
+  > valore parziale di calorie e macronutrienti»*). Nella stessa chiamata il modello scrive anche `items`: nome, quantità e
+  > le quattro cifre intere di ogni alimento, al più quindici (`MealEstimate.MAX_ITEMS`), che devono sommare al totale; il
+  > tetto della risposta sale a 1000 token, perché una risposta tagliata perderebbe il pasto intero. Il server non si fida:
+  > **tutti o nessuno** (un alimento senza nome o con una cifra mancante o fuori dai tetti del pasto toglie l'elenco), e
+  > l'elenco resta **solo se le sue calorie stanno entro il 10% di quelle del pasto** (minimo 20 kcal); allora il totale del
+  > pasto diventa la somma degli alimenti, così l'elenco e la riga «Totale» del foglio dicono la stessa cosa
+  > (`MealEstimate.withItems`). **I nomi passano dal controllo della descrizione** (`mealToldBack`, letti come una riga):
+  > uno che non passa toglie l'elenco e lascia il pasto. Gli alimenti non fanno mai fallire il pasto. Il prompt della stima
+  > non entra in nessuna impronta: la stima non si tiene in cache.
 
   Per il foglio
   del nutrizionista un controllo così non si può fare, perché il foglio è una dieta per definizione:

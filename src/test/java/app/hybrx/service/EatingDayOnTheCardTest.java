@@ -76,7 +76,8 @@ class EatingDayOnTheCardTest {
                 .thenReturn(List.of());
 
         NutritionService service = new NutritionService(entries, mock(MealEstimateService.class),
-                targets, users, clock, mock(IdGenerator.class), mock(UserGoalRepository.class));
+                targets, users, clock, mock(IdGenerator.class), mock(UserGoalRepository.class),
+                mock(app.hybrx.repository.NutritionItemRepository.class));
 
         var day = service.today(ATHLETE);
 
