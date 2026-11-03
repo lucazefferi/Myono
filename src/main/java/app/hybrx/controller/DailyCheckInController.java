@@ -74,14 +74,17 @@ public class DailyCheckInController {
     public String page(
             @RequestParam(name = "range", defaultValue = "30") String requestedRange,
             @RequestParam(name = "compila", defaultValue = "false") boolean compila,
-            Model model) {
+            Model model, jakarta.servlet.http.HttpSession session) {
         var userId = currentUser.get().id();
         var today = checkIns.today(userId).orElse(null);
         model.addAttribute("dailyCheckIn", today);
+        // «Come stai oggi?» (03/11): i giri di oggi, in cima al foglio.
+        model.addAttribute("checkUpThread", CheckUpTalkController.turnsOf(session, userId, checkIns.day(userId)));
         model.addAttribute("checkInHistory", checkIns.history(userId, historyRange(requestedRange)));
         model.addAttribute("standaloneCheckUp", true);
         // Il flash e' gia' nel modello quando l'handler parte: un salvataggio rifiutato torna aperto.
-        model.addAttribute("checkInSheetOpen", compila || model.containsAttribute("checkInErrorKey"));
+        model.addAttribute("checkInSheetOpen", compila || model.containsAttribute("checkInErrorKey")
+                || model.containsAttribute("sayErrorKey"));
         if (!model.containsAttribute("checkInForm")) {
             model.addAttribute(
                     "checkInForm",
@@ -101,8 +104,9 @@ public class DailyCheckInController {
     public String saveFromCheckUpPage(
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation,
-            RedirectAttributes redirect) {
-        return save(form, validation, redirect, "redirect:/check-up", "redirect:/check-up#checkin-errore");
+            RedirectAttributes redirect,
+            jakarta.servlet.http.HttpSession session) {
+        return save(form, validation, redirect, session, "redirect:/check-up", "redirect:/check-up#checkin-errore");
     }
 
     /**
@@ -113,15 +117,17 @@ public class DailyCheckInController {
     public String saveFromDashboard(
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect,
+            jakarta.servlet.http.HttpSession session) {
         // Senza ancora: sulla home il foglio lo riapre data-open-on-error, e la frase e' dentro.
-        return save(form, validation, redirect, "redirect:/dashboard", "redirect:/dashboard");
+        return save(form, validation, redirect, session, "redirect:/dashboard", "redirect:/dashboard");
     }
 
     private String save(
             DailyCheckInForm form,
             BindingResult validation,
             RedirectAttributes redirect,
+            jakarta.servlet.http.HttpSession session,
             String destination,
             String refusedTo) {
         if (validation.hasErrors()) {
@@ -138,8 +144,16 @@ public class DailyCheckInController {
             return refusedTo;
         }
 
+        // Le parole sono quelle di «Come stai oggi?» che aspettavano il check-up (03/11), mai un campo del modulo: «Tue
+        // considerazioni» non c'e' piu', e un «feedback» scritto a mano nella richiesta non scrive niente. Senza parole
+        // in attesa, quelle di oggi restano come sono (DailyCheckInService.saveToday).
+        java.time.LocalDate day = checkIns.day(userId);
+        String held = CheckUpTalkController.heldWords(session, userId, day);
+        form.setFeedback(held == null ? null : DailyCheckInService.joined(
+                checkIns.today(userId).map(app.hybrx.dto.DailyCheckInView::feedback).orElse(null), held));
         try {
             checkIns.saveToday(userId, form);
+            CheckUpTalkController.wordsSaved(session, userId, day);
             dashboard.invalidate(userId);
             redirect.addFlashAttribute("checkUpSaved", true);
         } catch (IllegalArgumentException invalid) {

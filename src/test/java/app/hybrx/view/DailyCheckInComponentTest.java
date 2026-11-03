@@ -27,7 +27,7 @@ class DailyCheckInComponentTest {
             Path.of("src/main/resources/db/migration/V61__daily_check_in.sql");
 
     @Test
-    @DisplayName("five required tap scales plus optional feedback collect the check-up")
+    @DisplayName("five required tap scales, and the words in «Come stai oggi?»")
     void fiveTapMetricsAndFeedback() throws IOException {
         String html = read(TEMPLATE);
         assertThat(occurrences(html, "<fieldset class=\"checkin-metric")).isEqualTo(5);
@@ -42,15 +42,14 @@ class DailyCheckInComponentTest {
         assertThat(script)
                 .as("syncCompletion() all'avvio, prima di riaprire il foglio su un errore")
                 .containsPattern("syncCompletion\\(\\);\\s*if \\(dialog\\.dataset\\.openOnError");
-        // Il campo libero non e' piu' scritto qui: e' il frammento "tue considerazioni", che lo
-        // disegna uguale ovunque l'atleta abbia qualcosa da aggiungere. Il tetto lo passa questa
-        // schermata, e lo prende da TextLimits.CHECKIN_FEEDBACK: lo stesso numero che il server
-        // applica salvando (DailyCheckIn.MAX_FEEDBACK_LENGTH), invece di un 500 scritto a mano.
-        assertThat(html)
-                .as("le considerazioni dell'atleta, con il tetto che applica anche il server")
-                .contains("fragments/your-take :: take(")
-                .contains("takeMost=${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}")
-                .contains("*{feedback}, ${takeMost}");
+        // Dal 03/11 il campo libero e' «Come stai oggi?», in cima al foglio, e «Tue considerazioni» non c'e' piu': due
+        // caselle di testo nello stesso foglio. Il tetto e' quello di sempre, TextLimits.CHECKIN_FEEDBACK, lo stesso che
+        // il server applica (CheckUpTalkController, DailyCheckIn.MAX_FEEDBACK_LENGTH).
+        String code = html.replaceAll("(?s)<!--.*?-->", "");
+        assertThat(code)
+                .as("le parole dell'atleta, nella casella in cima, con il tetto che applica anche il server")
+                .doesNotContain("fragments/your-take :: take(")
+                .contains("th:maxlength=\"${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}\"");
     }
 
     @Test

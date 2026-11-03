@@ -1172,7 +1172,10 @@ salvataggio: correggere il sonno da 3 a 4 ripagava la stessa frase, e tre tocchi
 parole le scrive un `UPDATE … WHERE feedback IS DISTINCT FROM :f` sotto il lucchetto della riga, e si legge solo se
 quella riga è cambiata: due salvataggi nello stesso istante con le stesse parole pagano una lettura
 (`TheSameWordsAreReadOnceIT`). Il rovescio, scritto: una lettura saltata (nessun posto libero, il tetto delle note)
-non si riprova salvando le stesse parole. **La chat, con lo script, non paga due volte un doppio tocco**: la freccia
+non si riprova salvando le stesse parole. **Dal 03/11 le parole arrivano da «Come stai oggi?»**, in cima al foglio, e
+vanno nella stessa colonna: aggiunte, lette per le note solo le nuove. Le frasi le legge Java (`CheckUpWords`: dolore,
+zona, cambio di programma), e la risposta nel foglio la scrive il server: lì nessuna chiamata al modello
+(DECISIONI 2026-11-03 (8)). **La chat, con lo script, non paga due volte un doppio tocco**: la freccia
 si spegne in volo e i moduli della chat sono un gruppo solo (`hx-sync`). **Senza script sì**: due POST della stessa
 domanda sono due domande, e lo stesso per «Ricorda questo» e «Leggi la foto» - una decisione per Luca, in DA-FARE
 §23.

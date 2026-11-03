@@ -5423,7 +5423,8 @@ window.hybrxDito = (function () {
   'use strict';
 
   function adatta(casella) {
-    if (!casella) {
+    // Non disegnata (il foglio del check-up chiuso): scrollHeight sarebbe zero, e la casella una fessura.
+    if (!casella || !casella.getClientRects().length) {
       return;
     }
     casella.style.height = 'auto';
@@ -5435,11 +5436,15 @@ window.hybrxDito = (function () {
     }
   }
 
+  // E dal 03/11 la casella di «Come stai oggi?» in cima al check-up, che cresce fino a sei righe (checkin.css): la
+  // stessa misura, una regola sola. checkin.js la richiama quando il foglio si apre e quando la casella si svuota.
   document.addEventListener('input', function (event) {
-    if (event.target && event.target.id === 'chat-input') {
-      adatta(event.target);
+    var casella = event.target;
+    if (casella && (casella.id === 'chat-input' || (casella.matches && casella.matches('.checkin-say-form textarea')))) {
+      adatta(casella);
     }
   });
+  window.hybrxAdattaCasella = adatta;
 
   // Alla prima apertura e dopo ogni scambio: la domanda che arriva dalla home e' gia' scritta
   // dentro, e deve stare su due righe subito se ci vuole.

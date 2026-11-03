@@ -22,9 +22,8 @@ import app.hybrx.dto.DailyCheckInForm;
  * <p><b>Ora.</b> Il rifiuto rimanda alla frase ({@code /check-up#checkin-errore}, con lo scarto della barra
  * in alto e in basso), la frase porta {@code data-arrive-here} sulla pagina del check-up - non sulla home,
  * dove il foglio è chiuso e il segno spegnerebbe il ripristino della posizione -, e tutto
- * l'avanzamento nasce {@code hidden} e lo scopre lo script. «Tue considerazioni» resta chiusa (la richiesta
- * scritta è <i>«chiuso di default ed espandibile»</i>), con dentro il testo scritto; la frase sta fuori
- * dalla piega.
+ * l'avanzamento nasce {@code hidden} e lo scopre lo script. La frase sta prima delle cinque scale; «Tue
+ * considerazioni», che stava sotto, non c'è più dal 03/11 (le parole le scrive «Come stai oggi?», in cima).
  */
 class ARefusedCheckUpIsInViewTest {
 
@@ -42,13 +41,11 @@ class ARefusedCheckUpIsInViewTest {
         String error = TemplatePages.element(main, "id=\"checkin-errore\"");
         assertThat(error).contains("data-arrive-here").contains("Scegli un valore da 1 a 5");
 
-        String take = TemplatePages.element(main, "class=\"card your-take\"");
-        assertThat(take).as("la piega resta chiusa, con dentro le parole")
-                .contains("Il ginocchio destro fa male da due settimane");
-        assertThat(take.substring(0, take.indexOf('>'))).doesNotContain("open");
+        // «Tue considerazioni» non c'e' piu' dal 03/11: la frase sta prima dei cinque valori che l'invio ha rifiutato.
+        assertThat(main).doesNotContain("your-take");
         assertThat(main.indexOf("id=\"checkin-errore\""))
-                .as("la frase sta fuori dalla piega, prima delle scale")
-                .isLessThan(main.indexOf("class=\"checkin-metrics\""));
+                .as("la frase prima delle scale")
+                .isLessThan(main.indexOf("id=\"checkin-five\""));
     }
 
     @Test

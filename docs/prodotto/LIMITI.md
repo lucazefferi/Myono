@@ -38,7 +38,7 @@ corsie separate.
 | Commenti dei riquadri della home | Home | `advice:box-…` | commenti: **16**; il riquadro del cibo al massimo 6 riscritture | nessuno | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Commento sull'efficacia di un allenamento | Pagina dell'allenamento | `advice:effectiveness` | commenti: nei 16 | nessuno | come sopra |
 | Perché del controllo del mattino (29/10, fase C della settimana adattiva) | Home, carta «Controllo del mattino» | `advice:week-adaptation` | commenti: nei 16; al più una al giorno per atleta, solo con una proposta (`MorningCheck.card`) | nessuno | come sopra |
-| Rilettura di quello che scrivi per ricavarne note | Chat, check-up, note di allenamento, ingresso | `notes:self-report` | letture: **30**; al tetto salta la nota, mai la risposta | nessuno | — |
+| Rilettura di quello che scrivi per ricavarne note | Chat, check-up (le frasi di «Come stai oggi?», dal 03/11; solo le parole nuove), note di allenamento, ingresso | `notes:self-report` | letture: **30**; al tetto salta la nota, mai la risposta | nessuno | — |
 | Unione delle note di giorno | Note | `notes:note-merge` | letture: nelle 30 | nessuno | — |
 | Note dai moduli (data segnata, seduta saltata) | Calendario, sedute | `embed:form` | `AiBudgetGuard.FORM_NOTES_PER_DAY = 30` | nessuno | — (un embedding) |
 | Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge` | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 1500` |
@@ -91,8 +91,8 @@ I valori delle corsie:
 | Accessi per account in 15 minuti | | `LoginThrottleFilter.PER_ACCOUNT = 20` | 20 |
 | Pagine di accesso e registrazione al minuto per rete | | `LoginThrottleFilter.PAGE_VIEWS_PER_MINUTE = 30` | 30 |
 | Password richiesta di nuovo al minuto, per atleta | cancellazioni e reset | `PasswordAttempts.PER_MINUTE = 5` | 5 |
-| Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore | `app.ratelimit.chat-messages-per-day = 300` | 300 |
-| Check-up all'ora, per atleta | | `app.ratelimit.check-ins-per-hour = 12` | 12 |
+| Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore e il numero di un dolore scritto nel check-up | `app.ratelimit.chat-messages-per-day = 300` | 300 |
+| Check-up all'ora, per atleta | anche ogni frase di «Come stai oggi?» (03/11), che può far leggere le note | `app.ratelimit.check-ins-per-hour = 12` | 12 |
 | Caricamenti `.FIT` all'ora, per atleta | | `app.ratelimit.uploads-per-hour = 10` | 10 |
 | Foto caricate all'ora, per atleta | ogni foto dell'app, prima del modello | `app.ratelimit.photos-per-hour = 20` | 20 |
 | Date segnate e piani creati all'ora, per atleta | date, piani, piani di schede | `app.ratelimit.events-per-hour = 30` | 30 |

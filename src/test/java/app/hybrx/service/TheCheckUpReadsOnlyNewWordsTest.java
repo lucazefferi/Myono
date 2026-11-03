@@ -69,17 +69,22 @@ class TheCheckUpReadsOnlyNewWordsTest {
         verify(notes, times(2)).readAndRemember(eq(athlete), any(), eq("check-up"));
     }
 
+    /**
+     * Dal 03/11 le parole non sono un campo del modulo: arrivano da «Come stai oggi?» quando aspettavano il check-up, e un
+     * salvataggio senza parole lascia quelle di oggi dove sono. Prima le toglieva - giusto quando la casella svuotata
+     * era nel foglio, sbagliato senza la casella: cambiare il sonno avrebbe cancellato quello che l'atleta aveva scritto.
+     */
     @Test
-    @DisplayName("senza parole non si legge niente, e le parole di prima si tolgono")
+    @DisplayName("senza parole non si legge niente, e le parole di oggi restano")
     void noWordsAreNotRead() {
         when(clock.wakingDay(athlete)).thenReturn(day);
         when(repository.upsert(eq(athlete), eq(day), anyInt(), anyInt(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(1);
-        when(repository.writeFeedback(athlete, day, null)).thenReturn(1);
 
         service.saveToday(athlete, form(3, "   "));
+        service.saveToday(athlete, form(3, null));
 
-        verify(repository).writeFeedback(athlete, day, null);
+        verify(repository, never()).writeFeedback(any(), any(), any());
         verify(notes, never()).readAndRemember(any(), any(), any());
     }
 

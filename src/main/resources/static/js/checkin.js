@@ -4,6 +4,9 @@
   function openDialog(dialog) {
     if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
     else dialog.setAttribute('open', '');
+    // Aperto, la casella di «Come stai oggi?» si misura: chiusa misurava zero.
+    var box = dialog.querySelector('.checkin-say-form textarea');
+    if (box && window.hybrxAdattaCasella) window.hybrxAdattaCasella(box);
   }
   function closeDialog(dialog) {
     if (typeof dialog.close === 'function') dialog.close();
@@ -14,9 +17,11 @@
     var form = card.querySelector('[data-checkin-form]');
     if (!dialog || !form) return;
     var metrics = Array.prototype.slice.call(form.querySelectorAll('[data-checkin-metric]'));
-    var submit = form.querySelector('[data-checkin-submit]');
-    var progress = form.querySelector('.checkin-progress');
-    var progressCount = form.querySelector('[data-checkin-progress-count]');
+    // Il salva e l'avanzamento stanno fuori dal modulo dei cinque valori dal 03/11: il salva lo manda per attributo
+    // (form="checkin-five"), e accanto c'e' il modulo di «Come stai oggi?».
+    var submit = dialog.querySelector('[data-checkin-submit]');
+    var progress = dialog.querySelector('.checkin-progress');
+    var progressCount = dialog.querySelector('[data-checkin-progress-count]');
     var progressBars = progress ? Array.prototype.slice.call(progress.querySelectorAll('.checkin-progress-bars span')) : [];
     var domsAreas = form.querySelector('[data-checkin-doms-areas]');
     function selectedDoms() { return form.querySelector('[data-checkin-doms-level]:checked'); }
@@ -92,6 +97,36 @@
     syncCompletion();
     if (dialog.dataset.openOnError === 'true') openDialog(dialog);
   }
+  /* «Come stai oggi?» (03/11): la casella si svuota solo di quello che e' partito, e solo quando il giro e' arrivato nella
+     chat. Un rifiuto arriva nel posto della frase (HX-Retarget) e la casella resta com'era; quello scritto nell'attesa
+     non si tocca (src/main/resources/static/CLAUDE.md, «Una pulizia dopo una richiesta tocca solo quello che la richiesta ha portato via»).
+     Ascolti sul documento, una volta sola: il foglio della home arriva anche senza ricaricare. */
+  var sentWords = null;
+  document.addEventListener('htmx:beforeRequest', function (event) {
+    var form = event.target;
+    if (!form || !form.matches || !form.matches('[data-checkin-say]')) return;
+    var box = form.querySelector('textarea');
+    sentWords = box ? box.value : null;
+  });
+  document.addEventListener('htmx:afterSwap', function (event) {
+    var target = event.detail && event.detail.target;
+    if (!target || target.id !== 'checkin-say-thread' || sentWords === null) return;
+    // La frase di un rifiuto di prima non vale piu'.
+    var error = document.getElementById('checkin-say-error');
+    if (error) error.textContent = '';
+    var box = document.querySelector('.checkin-say-form textarea');
+    if (box && box.value.indexOf(sentWords) === 0) {
+      box.value = box.value.slice(sentWords.length).replace(/^\s+/, '');
+      if (window.hybrxAdattaCasella) window.hybrxAdattaCasella(box);
+    }
+    sentWords = null;
+  });
+  // Un rifiuto: niente si toglie.
+  document.addEventListener('htmx:afterSwap', function (event) {
+    var target = event.detail && event.detail.target;
+    if (target && target.id === 'checkin-say-error') sentWords = null;
+  });
+
   function initialiseTrendSeries(series) {
     var output = series.querySelector('[data-checkin-trend-output]');
     if (!output) return;

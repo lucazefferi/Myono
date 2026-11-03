@@ -41,8 +41,9 @@ public enum BodyArea {
         /**
          * Il lato che un nome scritto a parole dice, con le stesse parole chiuse delle zone (02/11): «dolore al ginocchio
          * destro» è {@code RIGHT}, «Lussazione acromion claveare dx» anche; destro e sinistro insieme sono {@code BOTH},
-         * nessuno dei due {@code NONE}. Per gli infortuni scritti per nome ({@code AthleteInjury#side}), mai per una
-         * frase della chat.
+         * nessuno dei due {@code NONE}. Per gli infortuni scritti per nome ({@code AthleteInjury#side}) e, dal 03/11, per
+         * le frasi di «Come stai oggi?» del check-up ({@code CheckUpWords}), dove decide Java; mai per una frase della chat,
+         * dove zona e lato li dice il modello ({@code reportPain}).
          */
         public static Side namedIn(String text) {
             if (text == null || text.isBlank()) {

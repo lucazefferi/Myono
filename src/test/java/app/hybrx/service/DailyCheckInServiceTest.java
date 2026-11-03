@@ -107,7 +107,9 @@ class DailyCheckInServiceTest {
         service.saveToday(athlete, form);
 
         verify(repository).upsert(athlete, day, 4, 2, 1, 1, 5, 0);
-        verify(repository).writeFeedback(athlete, day, null);
+        // Senza parole quelle di oggi restano (03/11): le scrive «Come stai oggi?», non un campo del modulo.
+        verify(repository, org.mockito.Mockito.never()).writeFeedback(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
     @Test

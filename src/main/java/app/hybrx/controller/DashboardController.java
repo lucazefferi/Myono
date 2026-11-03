@@ -259,6 +259,9 @@ public class DashboardController {
         // attribute keeps this self-report visibly and semantically apart from the load score above.
         var dailyCheckIn = checkIns.today(user.id()).orElse(null);
         model.addAttribute("dailyCheckIn", dailyCheckIn);
+        // «Come stai oggi?» (03/11): i giri di oggi, in cima al foglio che la home apre sul posto.
+        model.addAttribute("checkUpThread", CheckUpTalkController.turnsOf(request.getSession(false), user.id(),
+                checkIns.day(user.id())));
         if (!model.containsAttribute("checkInForm")) {
             model.addAttribute("checkInForm", dailyCheckIn == null
                     ? new DailyCheckInForm()

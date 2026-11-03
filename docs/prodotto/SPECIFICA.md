@@ -3009,8 +3009,10 @@ informativo senza vendor lock-in.
 - **Scopo:** raccogliere in circa venti secondi cinque segnali dichiarati dall'atleta: qualità del
   sonno, stanchezza generale, indolenzimento muscolare/DOMS, stress e motivazione. Non sono misure
   cliniche né dati del sensore.
-- **Interazione:** cinque tocchi, e un campo libero facoltativo, «Tue considerazioni», chiuso di
-  default (V62). Ogni metrica usa una scala a cinque
+- **Interazione:** in cima al foglio «Come stai oggi?» [v4.380]: una casella con la freccia accanto, che manda solo
+  il testo e lascia il foglio aperto, e sotto la chat delle risposte del server - per un dolore con la zona la scala dei
+  dolori, per un cambio di programma «Riorganizza la settimana», per il resto dove sono finite le parole (nella colonna
+  `feedback` del check-up, V62). Poi cinque tocchi. Ogni metrica usa una scala a cinque
   pulsanti da almeno 44 px, priva di un valore iniziale; il bottone finale rimane disabilitato finché
   tutte e cinque le scelte non sono state effettuate (lo spegne lo script; senza script lo fermano i
   cinque `required`, e poi il server). Le aree DOMS sono chip opzionali scelti da un
@@ -3021,14 +3023,21 @@ informativo senza vendor lock-in.
   riepilogo resta su `/check-up`, la pagina dedicata. Senza JavaScript le porte - e «Inizia il
   check-up» della pagina dedicata - portano a `/check-up?compila=true`, che manda il foglio già
   aperto come pannello nella pagina; un salvataggio respinto torna con il foglio aperto e l'errore
-  dentro, all'ancora della frase (`/check-up#checkin-errore`, sotto la barra in alto), con le
-  considerazioni scritte dentro la loro piega chiusa. Con lo script `?compila=true` si toglie
-  dall'indirizzo appena il foglio si apre. Il salva parte una volta sola: i tocchi dopo il primo
-  si fermano, e le considerazioni si rileggono per le note solo quando sono cambiate.
+  dentro, all'ancora della frase (`/check-up#checkin-errore`, sotto la barra in alto). Con lo script
+  `?compila=true` si toglie dall'indirizzo appena il foglio si apre. Il salva parte una volta sola: i
+  tocchi dopo il primo si fermano, e le parole si rileggono per le note solo quando sono nuove.
   **[v4.36]** La pagina dedicata (mock 02): la testata con il giorno del check-up, una riga e il
   «?»; la carta «Oggi» con cinque cerchi, vuoti o con il valore; «Andamento» in una carta con
   una riga per segnale, l'ultimo valore e la curva. Il foglio arrivato aperto dal server si
   chiude anche senza script (la X è un collegamento a `/check-up`).
+  > **[v4.380] (2026-11-03)** **Il check-up si apre con «Come stai oggi?»** (Luca: *«deve aprirsi con una pillola o box
+  > per inserimento testo come prima cosa assoluta»*): una carta in cima al foglio con la casella in testa e sotto una chat
+  > che si allunga e spinge giù le cinque domande. Le frasi le legge Java (zone e lato dalle parole chiuse di `BodyArea`, il
+  > dolore e il cambio di programma da elenchi, il giorno da «oggi», «domani» e dai nomi): un dolore con la zona mostra la
+  > scala dei dolori colorata e il numero si segna come «Aggiungi un dolore», con la proposta in chat («Apri in chat»); un
+  > cambio di programma porta a «Riorganizza la settimana» sul giorno detto, e il check-up non salvato resta da fare; il resto
+  > si tiene con il check-up di oggi. Sostituisce «Tue considerazioni», il campo chiuso in fondo al foglio: le sue parole
+  > vanno ora dalla casella alla stessa colonna (`docs/DECISIONI.md`, 2026-11-03 (8)).
   > **[v4.36] (2026-09-26)** La carta di oggi era una piega sempre aperta con il titolo ripetuto,
   > e l'andamento cinque carte (DECISIONI 2026-09-26 (13)).
   > **[v4.35] (2026-09-26)** Diceva «nessuna tastiera e nessun testo libero», falso dalla V62. E

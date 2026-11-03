@@ -41,6 +41,11 @@ public class DailyCheckInForm {
     @Size(max = 9)
     private Set<SorenessArea> sorenessAreas = EnumSet.noneOf(SorenessArea.class);
 
+    /**
+     * Le parole del giorno. Dal 03/11 non le manda il modulo: sono quelle di «Come stai oggi?» che aspettavano il
+     * check-up, e le mette il controller prima di salvare (DailyCheckInController); un valore arrivato dalla richiesta
+     * si scrive sopra.
+     */
     @Size(max = DailyCheckIn.MAX_FEEDBACK_LENGTH)
     private String feedback;
 

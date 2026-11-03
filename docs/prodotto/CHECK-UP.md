@@ -24,8 +24,9 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 - I distretti anatomici DOMS sono nascosti e disabilitati finché DOMS non è strettamente maggiore
   di 1. Tornando a 1, JavaScript deseleziona i chip; il servizio e il vincolo SQL azzerano comunque
   il mask, quindi una request alterata non conserva zone obsolete.
-- Il feedback libero è facoltativo e limitato a 500 caratteri. È l'unico campo che apre la tastiera
-  e non impedisce mai il salvataggio delle cinque metriche rapide.
+- Il testo libero è facoltativo e limitato a 500 caratteri: dal 03/11 è «Come stai oggi?», in cima al foglio (sotto),
+  e non impedisce mai il salvataggio delle cinque metriche rapide. «Tue considerazioni», il campo chiuso in fondo, non
+  c'è più.
 - Salva si abilita soltanto dopo cinque scelte esplicite (lo spegne `checkin.js`; dal 26/09 non il
   server, perché il foglio aperto senza script si possa mandare: lì un modulo incompleto lo fermano i
   `required` delle cinque scale, e poi il server). Le micro-interazioni durano 120–180 ms e
@@ -46,8 +47,7 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   torna con il foglio aperto e l'errore dentro, con o senza script: all'ancora della frase
   (`/check-up#checkin-errore`, sotto la barra in alto; dal 26/09, taglio 7 - senza script era a 736 punti
   su 800, sotto la barra in basso), e con lo script portata in vista (`data-arrive-here`, solo su questa
-  pagina). «Tue considerazioni» resta chiusa anche allora (*«chiuso di default ed espandibile»*), con dentro
-  le parole scritte; la frase sta fuori dalla piega.
+  pagina), prima delle cinque scale.
 - **La pagina `/check-up`** (26/09, taglio 7, mock 02): la testata con il giorno del check-up come occhiello,
   il titolo, una riga e il «?» che apre la spiegazione e come leggere l'andamento. La carta «Oggi» non si
   piega: lo stato nell'angolo, **cinque cerchi** - tratteggiati e vuoti finché il check-up non c'è, poi con
@@ -66,10 +66,42 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 - Tutte le stringhe visibili sono nei bundle principali `messages.properties` e
   `messages_it.properties`. JavaScript non contiene testo utente e non richiede nuove librerie.
 
+### «Come stai oggi?» (03/11)
+
+Luca: *«Checkup giornaliero deve aprirsi con una pillola o box per inserimento testo come prima cosa assoluta, per segnalare
+dolori fastidi o altri dati rilevanti, con tasto di invio immediatamente lì che non chiude checkup ma invia solo il testo»*.
+La prima cosa del corpo che scorre è una carta (`fragments/daily-check-in :: say`): la domanda, una riga, **la casella in
+testa** con la freccia accanto (la casella della chat, che cresce con il testo fino a sei righe e poi scorre dentro), e sotto
+**la chat**, con le bolle della pagina della chat, dalla più vecchia alla più nuova. Ogni giro si aggiunge in fondo e spinge giù
+le cinque domande: niente si sovrappone.
+
+- **Un modulo suo** (`POST /check-up/scrivi`, campo `testo`), fratello di quello dei cinque valori (`#checkin-five`, che il
+  salva in fondo manda per attributo): manda solo il testo, e il foglio resta aperto con le scelte fatte. Con HTMX la risposta è
+  il giro, aggiunto in fondo alla chat; senza script torna `/check-up?compila=true#checkin-say`. Vuoto si rifiuta con la frase
+  nella carta, e la casella resta com'era.
+- **Le frasi le legge Java** (`CheckUpWords`): la zona dalle parole chiuse di `BodyArea`, il lato da `BodyArea.Side.namedIn`, il
+  dolore da un elenco («fa male», «dolore», «fastidio», «fitta», «contrattura»…; non «ho dormito male»; gonfio solo con una zona)
+  che una negazione vicina spegne, il cambio di programma da un altro («non posso» o «non riesco» verso l'allenarsi, «impegno»,
+  «salto», «sposto», «niente allenamento»…), il giorno da «oggi», «domani», «dopodomani» e dai nomi. Nessuna chiamata al modello.
+- **La risposta la scrive il server** (`CheckUpTalk`), nella bolla del coach: per un dolore con la zona «Ginocchio, lato destro ·
+  quanto fa male adesso?» con la scala dei dolori di tutta l'app (`pain-pills :: first`); il numero (`POST /check-up/dolore`) si
+  segna come «Aggiungi un dolore» (`ChatService.newPainFromCheckUp`: due righe in chat, la proposta di `PainAdaptation`), e al
+  posto della scala arriva la risposta, con «Apri in chat» quando una proposta aspetta un sì. Per un dolore senza zona chiede
+  dove. Per un cambio di programma «Riorganizza la settimana» (`/planned?ripianifica` sul giorno detto, se è di questa
+  settimana o della prossima): porta via dal foglio, e il check-up non salvato resta «da fare» in «In programma». Il resto:
+  «Aggiunto al check-up di oggi» o «Lo tengo con il check-up di oggi».
+- **Le parole vanno dove andavano «Tue considerazioni»**: nella colonna `feedback` di oggi, che il coach legge, aggiunte sotto
+  le altre (nel tetto di 500 se ne vanno le righe più vecchie) e lette per le note solo se nuove. Con il check-up già salvato
+  subito (`DailyCheckInService.addWords`); senza, aspettano nella sessione e le scrive il salvataggio. Il salvataggio non legge un
+  campo `feedback` del modulo, e senza parole in attesa quelle di oggi restano.
+- **I giri stanno nella sessione** per il giorno del check-up e per l'atleta, al più 12: riaprendo il foglio ci sono ancora.
+  Ogni frase conta sui check-up dell'ora (12), un numero sui messaggi del giorno.
+
 ### Moduli frontend
 
 - `templates/fragments/daily-check-in.html`: la card di `/check-up` con il riepilogo, le due porte
-  della Home (`door`, `row`) e il foglio (`dialog`, scritto una volta: scale, DOMS e textarea);
+  della Home (`door`, `row`) e il foglio (`dialog`, scritto una volta: «Come stai oggi?» con la sua chat (`say`, `sayTurn`,
+  `sayError`), scale e DOMS);
 - `static/js/checkin.js`: apertura/chiusura (le porte si agganciano su tutta la pagina, perché in
   Home la riga di «Oggi» sta fuori dalla pastiglia che porta il foglio), completamento e avanzamento,
   vincolo DOMS, feedback di invio (un invio solo, anche dopo «Indietro») e selezione accessibile dei
@@ -90,6 +122,8 @@ Il browser non invia mai `user_id` né la data da salvare. Il controller prende 
 - `POST /check-in`: salvataggio dalla Home e redirect a `/dashboard`;
 - `POST /check-up`: salvataggio dalla pagina dedicata e redirect a `/check-up`; un rifiuto a
   `/check-up#checkin-errore`;
+- `POST /check-up/scrivi` e `POST /check-up/dolore` (dal 03/11): una frase di «Come stai oggi?» e il numero di un suo dolore
+  (`CheckUpTalkController`), con HTMX il giro e senza script il foglio aperto;
 - entrambi chiamano lo stesso metodo validato del controller e lo stesso servizio transazionale.
 
 `daily_check_ins` usa la chiave composta `(user_id, check_in_date)`. L'upsert PostgreSQL

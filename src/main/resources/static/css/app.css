@@ -4478,7 +4478,8 @@ fieldset.pain-rating {
   due comandi stanno nell'angolo in basso a destra, dove li mette qualunque applicazione di messaggi.
   Niente da imparare e niente da leggere.
 */
-.chat-form {
+.chat-form,
+.checkin-say-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4493,7 +4494,8 @@ fieldset.pain-rating {
   scroll-margin-bottom: calc(var(--bar-h) + 24px);
 }
 /* Tutta la prima riga per se': e' il pezzo che si legge mentre si scrive. */
-.chat-form #chat-input {
+.chat-form #chat-input,
+.checkin-say-form textarea {
   flex: 1 1 100%;
   margin: 0;
   padding: 4px 4px;
@@ -4509,9 +4511,11 @@ fieldset.pain-rating {
   max-height: 3.8em;
   line-height: 1.5;
 }
-.chat-form #chat-input:focus-visible { outline: none; }
+.chat-form #chat-input:focus-visible,
+.checkin-say-form textarea:focus-visible { outline: none; }
 /* Il fuoco si vede sulla scatola intera, non sul campo che dentro non ha bordi suoi. */
-.chat-form:focus-within { border-color: var(--accent-line); }
+.chat-form:focus-within,
+.checkin-say-form:focus-within { border-color: var(--accent-line); }
 /*
   Le foto scelte, e la riga che dice che ci si puo' scrivere accanto.
 
@@ -4979,6 +4983,7 @@ dialog[id],
 details#pasto,
 #macro-oggi,
 #checkin-errore,
+#checkin-say,
 #chat-errore,
 #chat-ultimo,
 #memory-errore { scroll-margin-top: 90px; }

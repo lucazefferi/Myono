@@ -154,8 +154,10 @@
                  open=${checkInSheetOpen == true} ? 'open' : null,
                  data-sheet-autoopen=${checkInSheetOpen == true} ? 'true' : null,
                  data-sheet-autoopen-drop=${checkInSheetOpen == true} ? 'compila' : null">
-    <form class="checkin-form" data-checkin-form method="post" th:object="${checkInForm}"
-          th:action="${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}">
+    <!--/* Dal 03/11 i moduli del foglio sono due, fratelli e mai annidati (src/main/resources/CLAUDE.md, il foglio): «Come
+         stai oggi?» manda solo il testo, i cinque valori il loro. La colonna e' un div, come nei fogli a piu' moduli, e il
+         salva in fondo manda il suo modulo per attributo. */-->
+    <div class="checkin-form">
         <header class="checkin-dialog-head">
             <div>
                 <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
@@ -199,6 +201,10 @@
         </div>
 
         <div class="checkin-metrics">
+            <th:block th:replace="~{fragments/daily-check-in :: say}"></th:block>
+
+            <form id="checkin-five" data-checkin-form method="post" th:object="${checkInForm}"
+                  th:action="${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}">
             <fieldset class="checkin-metric" data-checkin-metric>
                 <legend>
                     <span th:text="#{checkin.metric.sleep}">Sleep quality</span>
@@ -302,16 +308,9 @@
                 </div>
             </fieldset>
 
-            <!--/* Le considerazioni dell'atleta, con il frammento che le disegna ovunque:
-                 era l'unico posto che ne aveva gia' uno, ed era scritto a mano. Chiuso di
-                 default come tutti gli altri - chi ha qualcosa da dire lo apre. */-->
-            <!--/* Il tetto arriva da TextLimits, lo stesso che applica il server, e passa da un
-                 th:with: dentro agli argomenti di un frammento Thymeleaf 3.1 non lascia usare
-                 T(...), e la pagina si fermerebbe li'. */-->
-            <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}">
-                <div th:replace="~{fragments/your-take :: take(
-                        'feedback', *{feedback}, ${takeMost}, 'checkup-feedback')}">Your take.</div>
-            </th:block>
+            <!--/* «Tue considerazioni» non c'e' piu' dal 03/11: le parole dell'atleta le scrive «Come stai oggi?», in cima, e
+                 vanno dove andavano queste - nel check-up di oggi, lette dal coach e per le note (CheckUpTalk). */-->
+            </form>
         </div>
 
         <p class="checkin-boundary" th:text="#{checkin.boundary}">
@@ -322,7 +321,7 @@
              script (?compila=true) si compilava e non si mandava. Senza script a fermare un modulo
              incompleto sono i cinque `required`, e poi il server. */-->
         <div class="checkin-save-row">
-            <button class="btn btn-primary checkin-submit" type="submit" data-checkin-submit
+            <button class="btn btn-primary checkin-submit" type="submit" data-checkin-submit form="checkin-five"
                     th:attr="data-saving-label=#{checkin.saving}">
                 <span data-checkin-save-label
                       th:text="${dailyCheckIn == null} ? #{checkin.save} : #{checkin.update}">
@@ -331,7 +330,117 @@
                 <span class="checkin-save-mark" aria-hidden="true">✓</span>
             </button>
         </div>
-    </form>
+    </div>
 </dialog>
+<!--/*
+  ---------- «Come stai oggi?», la chat in cima al foglio (03/11) ----------
+
+  Luca: «Checkup giornaliero deve aprirsi con una pillola o box per inserimento testo come prima cosa assoluta, per
+  segnalare dolori fastidi o altri dati rilevanti, con tasto di invio immediatamente lì che non chiude checkup ma invia
+  solo il testo», poi «Risposte del coach in check-up dentro una chat che si allunga» e «Il campo di testo deve stare
+  in testa alla carta non in fondo!». Una carta sola, la prima cosa del corpo che scorre: in testa la domanda e la
+  casella con la freccia (la casella della chat), sotto le bolle della chat (le classi della pagina della chat, non
+  scatole nuove), dalla più vecchia alla più nuova. Ogni giro si aggiunge in fondo e spinge giù le cinque domande:
+  niente si sovrappone. La risposta la scrive il server (CheckUpTalk), e dentro la bolla del coach c'è quello che serve: la scala
+  dei dolori di sempre per una zona (pain-pills, come «Come va?» e la chat), «Riorganizza la settimana» per un cambio di
+  programma, o la frase che dice dove sono finite le parole.
+
+  Un modulo suo, fratello di quello dei cinque valori: manda solo il testo, e il foglio resta aperto con le scelte fatte.
+  Senza script torna la pagina del check-up con il foglio aperto, all'ancora di questa carta. Un div e non una section:
+  il foglio della home sta dentro alla carta dell'anello, e una section chiusa qui chiudeva per chi legge la pagina
+  (e per TheHomeRendersWholeTest) la carta prima della lettura del coach.
+*/-->
+<div class="card checkin-say" id="checkin-say" th:fragment="say" role="group" aria-labelledby="checkin-say-title">
+    <h3 class="checkin-say-title" id="checkin-say-title" th:text="#{checkin.say.title}">How are you today?</h3>
+    <p class="checkin-say-sub" th:text="#{checkin.say.sub}">Pains, niggles, a change of plans: write it here, the
+        check-up stays open.</p>
+    <!--/* hx-swap beforeend: il giro nuovo in fondo alla chat qui sotto, e la casella si svuota solo di quello che è
+         partito (checkin.js). Un rifiuto arriva nel posto della frase subito sotto (HX-Retarget), e la casella resta
+         com'è. */-->
+    <form class="checkin-say-form" id="checkin-say-form" method="post" th:action="@{/check-up/scrivi}"
+          th:hx-post="@{/check-up/scrivi}" hx-target="#checkin-say-thread" hx-swap="beforeend"
+          hx-disabled-elt="find .chat-send" hx-sync="this:drop" data-checkin-say>
+        <label class="sr-only" for="checkin-say-text" th:text="#{checkin.say.title}">How are you today?</label>
+        <textarea id="checkin-say-text" name="testo" rows="1" required autocomplete="off"
+                  th:maxlength="${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}"
+                  th:placeholder="#{checkin.say.placeholder}" th:text="${sayDraft}"></textarea>
+        <button class="chat-send" type="submit" th:attr="aria-label=#{checkin.say.send}" th:title="#{checkin.say.send}">
+            <span aria-hidden="true">&#8593;</span>
+        </button>
+    </form>
+    <div class="checkin-say-error" id="checkin-say-error">
+        <th:block th:replace="~{fragments/daily-check-in :: sayError}"></th:block>
+    </div>
+    <div class="thread checkin-say-thread" id="checkin-say-thread" aria-live="polite">
+        <th:block th:each="turn : ${checkUpThread}">
+            <th:block th:replace="~{fragments/daily-check-in :: sayTurn}"></th:block>
+        </th:block>
+    </div>
+</div>
+
+<!--/* La frase di un invio respinto: dentro la carta, e con lo script ritargata qui (CheckUpTalkController.refused). */-->
+<p class="alert alert-error" role="alert" th:fragment="sayError" th:if="${sayErrorKey != null}"
+   th:text="#{${sayErrorKey}}"
+   th:attr="data-arrive-here=${standaloneCheckUp == true} ? 'true' : null">Write something before sending it.</p>
+
+<!--/*
+  Un giro: le parole dell'atleta e la bolla del coach. Senza parametri, con il giro nel modello (`turn`): lo rende la
+  chat qui sopra e lo restituisce il controller da solo, scambiato in fondo alla chat o al posto di se stesso dopo un
+  numero (src/main/resources/templates/CLAUDE.md: un frammento restituito come vista non prende parametri).
+*/-->
+<th:block th:fragment="sayTurn">
+<div class="checkin-say-turn" th:id="'giro-' + ${turn.id()}">
+    <div class="bubble bubble-athlete">
+        <span class="bubble-who" th:text="#{chat.you}">You</span>
+        <div class="bubble-text" th:text="${turn.said()}">My right knee hurts going down the stairs.</div>
+    </div>
+    <div class="bubble bubble-coach" th:classappend="${turn.asks()} ? 'is-asking'">
+        <span class="bubble-who" th:text="#{chat.coach}">Hybrx</span>
+        <th:block th:each="pain : ${turn.pains()}">
+            <th:block th:if="${pain.answer() == null}">
+                <p class="checkin-say-line"><span class="checkin-say-zone" th:text="${pain.label()}">Knee, right side</span>
+                    · <th:block th:text="#{checkin.say.painHow}">how much does it hurt now?</th:block></p>
+                <!--/* La scala dei dolori di tutta l'app, con i suoi colori: un tocco è il numero (CoachActionTurns.tapOf). */-->
+                <form class="chat-action-choices pain-choices checkin-say-pain" method="post"
+                      th:action="@{/check-up/dolore}" th:hx-post="@{/check-up/dolore}"
+                      hx-target="closest .checkin-say-turn" hx-swap="outerHTML" hx-disabled-elt="find fieldset"
+                      th:attr="aria-label=${pain.label()}">
+                    <input type="hidden" name="giro" th:value="${turn.id()}">
+                    <input type="hidden" name="area" th:value="${pain.area()}">
+                    <input type="hidden" name="side" th:value="${pain.side()}">
+                    <fieldset th:replace="~{fragments/pain-pills :: first}"></fieldset>
+                </form>
+                <p class="checkin-say-hint" th:text="#{checkin.say.painThen}">I'll note it with your pains: then finish
+                    the check-up below.</p>
+            </th:block>
+            <th:block th:unless="${pain.answer() == null}">
+                <p class="checkin-say-line checkin-say-answer" th:text="${pain.answer()}">Noted: knee, right side, 3/10.</p>
+                <a class="btn btn-secondary checkin-say-link" th:if="${pain.inChat()}" th:href="@{/chat} + '#chat-ultimo'"
+                   th:text="#{checkin.say.inChat}">Open in chat</a>
+            </th:block>
+        </th:block>
+        <p class="checkin-say-line" th:if="${turn.askWhere()}" th:text="#{checkin.say.where}">Where does it hurt?</p>
+        <th:block th:if="${turn.plans() != null}" th:with="p=${turn.plans()}">
+            <p class="checkin-say-line"
+               th:text="${p.dayLabel() != null} ? #{checkin.say.plans.day(${p.dayLabel()})} : #{checkin.say.plans}">Ok,
+                tomorrow no training. Do you want to move the sessions?</p>
+            <!--/* «Riorganizza la settimana», sul giorno detto quando è di questa settimana o della prossima: il collegamento
+                 porta via dal foglio, e il check-up non salvato resta da fare in «In programma». */-->
+            <a class="btn btn-secondary checkin-say-link"
+               th:href="${p.day() == null} ? @{/planned(ripianifica='')} + '#settimana'
+                        : (${p.nextWeek()} ? @{/planned(ripianifica='', giorno=${p.day()}, settimana=1)} + '#settimana'
+                        : @{/planned(ripianifica='', giorno=${p.day()})} + '#settimana')">
+                <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+                <span th:text="#{replan.open}">Replan the week</span>
+            </a>
+            <p class="checkin-say-hint" th:text="#{checkin.say.replanHint}">The check-up closes and stays to do.</p>
+        </th:block>
+        <p class="checkin-say-line" th:if="${turn.noted() != null}" th:text="#{${turn.noted()}}">Noted with today's
+            check-up.</p>
+        <p class="alert alert-error" role="alert" th:if="${turnErrorKey != null}" th:text="#{${turnErrorKey}}">Try
+            again in a moment.</p>
+    </div>
+</div>
+</th:block>
 </body>
 </html>

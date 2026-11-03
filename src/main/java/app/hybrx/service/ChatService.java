@@ -666,6 +666,34 @@ public class ChatService {
     }
 
     /**
+     * Il numero di un dolore scritto in «Come stai oggi?» del check-up (03/11): la strada di «Aggiungi un dolore»
+     * ({@link #newPainFromPage}), le stesse due righe in chat e la stessa proposta per le sedute, e in più la risposta del
+     * server da mostrare nel check-up, che resta aperto, e se una proposta aspetta un sì in chat. Nessuna chiamata al
+     * modello. Vuoto quando la domanda non c'è più.
+     *
+     * @param rating da 1 a 10
+     */
+    public Optional<PainAnswer> newPainFromCheckUp(UUID userId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side, int rating) {
+        ChatReply reply = newPainFromPage(userId, area, side, rating);
+        if (!reply.isAnswered()) {
+            return Optional.empty();
+        }
+        String said = messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(reply.conversationId(), userId,
+                        org.springframework.data.domain.PageRequest.of(0, 1)).stream()
+                .filter(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
+                .map(ChatMessage::getContent).findFirst().orElse(null);
+        if (said == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new PainAnswer(said, actionTurns.current(userId, reply.conversationId()).isPresent()));
+    }
+
+    /** La risposta del server a un dolore del check-up, e se una proposta aspetta in chat. */
+    public record PainAnswer(String text, boolean waitsInChat) {
+    }
+
+    /**
      * Il numero di un dolore toccato fuori dalla chat: due righe nella conversazione, il numero dell'atleta e la
      * risposta del server; o, con un'altra proposta aperta, il numero e la frase che chiede di chiuderla, senza
      * segnare niente.

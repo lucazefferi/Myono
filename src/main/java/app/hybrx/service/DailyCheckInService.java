@@ -167,7 +167,10 @@ public class DailyCheckInService {
         }
         // The words after the numbers, under the lock the upsert took: 1 when they changed, 0 when they
         // are the ones already saved - the same words saved again, or a second tap on the same form.
-        boolean newWords = checkIns.writeFeedback(userId, day, feedback) == 1;
+        // Dal 03/11 le parole non sono piu' un campo del modulo ma quelle di «Come stai oggi?» tenute finche' il
+        // check-up non c'e' (CheckUpTalkController): senza parole quelle di oggi restano dove sono. Prima un modulo
+        // senza «Tue considerazioni» le avrebbe cancellate (la regola del campo che non arriva, src/main/java/CLAUDE.md).
+        boolean newWords = feedback != null && checkIns.writeFeedback(userId, day, feedback) == 1;
         log.info("Daily check-up saved for user {}", userId);
 
         // The free-text box, read for anything worth keeping. Reported as "il check-up deve
@@ -188,6 +191,50 @@ public class DailyCheckInService {
         if (selfReports != null && feedback != null && newWords) {
             selfReports.readAndRemember(userId, feedback, "check-up");
         }
+    }
+
+    /** Il giorno del check-up dell'atleta: quello in cui si è svegliato ({@link AthleteClock#wakingDay}). */
+    public java.time.LocalDate day(UUID userId) {
+        return athleteClock.wakingDay(userId);
+    }
+
+    /**
+     * Le parole di «Come stai oggi?» (03/11) aggiunte a quelle del check-up di oggi, quando il check-up c'è: le legge
+     * il coach come leggeva «Tue considerazioni», e si leggono per le note, solo le nuove, nella corsia di sempre. Senza
+     * il check-up di oggi non scrive niente e risponde falso: le tiene chi chiama finché non si salva
+     * ({@code CheckUpTalkController}), perché una riga del check-up senza i cinque numeri non esiste.
+     *
+     * @param words le parole, già tagliate al tetto della casella
+     * @return vero se le ha scritte
+     */
+    @Transactional
+    public boolean addWords(UUID userId, String words) {
+        String said = words == null ? "" : words.strip();
+        java.time.LocalDate day = athleteClock.wakingDay(userId);
+        var row = checkIns.findByKeyUserIdAndKeyCheckInDate(userId, day);
+        if (row.isEmpty()) {
+            return false;
+        }
+        if (said.isEmpty()) {
+            return true;
+        }
+        if (checkIns.writeFeedback(userId, day, joined(row.get().getFeedback(), said)) == 1 && selfReports != null) {
+            selfReports.readAndRemember(userId, said, "check-up");
+        }
+        return true;
+    }
+
+    /**
+     * Le parole di prima e quelle nuove, una riga per volta, nel tetto della colonna: oltre, se ne vanno le più vecchie
+     * (le ultime sono quelle che valgono oggi), e una riga sola troppo lunga si tiene dalla fine.
+     */
+    public static String joined(String before, String words) {
+        String all = before == null || before.isBlank() ? words : before.strip() + "\n" + words;
+        while (all.length() > DailyCheckIn.MAX_FEEDBACK_LENGTH && all.indexOf('\n') >= 0) {
+            all = all.substring(all.indexOf('\n') + 1);
+        }
+        return all.length() > DailyCheckIn.MAX_FEEDBACK_LENGTH
+                ? all.substring(all.length() - DailyCheckIn.MAX_FEEDBACK_LENGTH) : all;
     }
 
     private static int level(Integer value) {

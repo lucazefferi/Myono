@@ -306,6 +306,35 @@
   scrollbar-gutter: stable;
 }
 
+/* «Come stai oggi?» (03/11): la prima cosa del corpo che scorre, una carta che si allunga come una chat - le bolle sono
+   quelle della chat (.thread, .bubble), la casella quella della chat (.chat-form, in app.css) con la freccia accanto,
+   come nel mock. Ogni giro arriva in fondo e spinge giu' le cinque domande, nel flusso: niente e' sopra a qualcos'altro
+   (Luca: «quando si aprono gli alert del coach sposta in basso tutto il resto per non sovrapporle»). */
+.checkin-say { margin: 16px 0 8px; padding: 16px; }
+.checkin-say-title { margin: 0 0 4px; font-size: 17px; line-height: 1.3; }
+.checkin-say-sub { margin: 0; font-size: 14px; color: var(--mut); }
+.checkin-say-thread { margin: 0; gap: 0; }
+.checkin-say-turn { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.checkin-say .bubble { max-width: 88%; padding: 8px 16px; }
+/* La bolla con la scala e' larga quanto la carta: dieci gradini in una bolla all'88% a 360 sono 20 punti l'uno. */
+.checkin-say .bubble-coach.is-asking { align-self: stretch; max-width: none; }
+.checkin-say .bubble-text { font-size: 15px; white-space: pre-line; }
+.checkin-say-line { margin: 0 0 8px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.checkin-say-line:last-child { margin-bottom: 0; }
+.checkin-say-zone { color: var(--ink); }
+/* La risposta del server dopo un numero ha i suoi a capo (le sedute una per riga). */
+.checkin-say-answer { white-space: pre-line; }
+.checkin-say-hint { margin: 8px 0 0; font-size: 13px; color: var(--mut); }
+.checkin-say-pain.chat-action-choices.pain-choices { width: 100%; margin: 8px 0 0; }
+.checkin-say-pain .pain-bar-bands { margin-bottom: 0; }
+.checkin-say-link { display: flex; width: 100%; margin: 8px 0 0; }
+.checkin-say-error > .alert { margin: 16px 0 0; }
+/* La freccia accanto alla casella, non sotto come in chat: qui la casella e' corta, e il mock la vuole li'. La casella
+   cresce con il testo fino a sei righe, poi scorre dentro: le parole non escono mai dal bordo. */
+.checkin-say-form { flex-wrap: nowrap; align-items: flex-end; padding: 4px 4px 4px 16px; }
+.checkin-say-form textarea { flex: 1 1 0; min-width: 0; padding: 8px 4px; max-height: 9.75em; }
+.checkin-say-form .chat-send { flex: 0 0 44px; }
+
 .checkin-metric {
   min-width: 0;
   margin: 0;

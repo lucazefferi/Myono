@@ -135,7 +135,7 @@ class TheCheckUpOpensWithoutAScriptTest {
 
         ExtendedModelMap model = new ExtendedModelMap();
         flash.accept(model);
-        String view = controller.page("30", compila, model);
+        String view = controller.page("30", compila, model, null);
         return TheHomeRendersWholeTest.renderMain(view, model);
     }
 }

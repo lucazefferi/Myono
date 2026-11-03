@@ -532,6 +532,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (3) — La condizione fisica considera sempre sonno, check-up, passi e pasti di ieri: fino a 30 punti tolti al carico, e la «?» dice quali
 - 2026-10-30 (6) — «Il tuo storico»: i macro e le calorie dei giorni passati in un grafico, S · M · All, Macro / Kcal
 - 2026-10-30 (8) — Le tre bilirubine, ognuna sulla sua curva: il modello non mette un esame su una voce che lo esclude
+- 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
 
 ### Interfaccia e marchio
 
@@ -41813,3 +41814,87 @@ senza schede o con la divisione scelta, come prima - rossa con lo scheletro di p
 controller (le schede spuntate arrivano al builder - rossa senza), `TheAthletesCardsInAPlanIT.besideLegsComesAnUpperBody` su
 PostgreSQL con il ripiego di Java (una scheda di gambe letta come gambe, e quella scritta da Hybrx ha spinte e tirate e nessuno
 schema di gambe - rossa senza le forme passate allo scheletro).
+
+## 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
+
+Luca, 03/11: *«Checkup giornaliero deve aprirsi con una pillola o box per inserimento testo come prima cosa assoluta, per
+segnalare dolori fastidi o altri dati rilevanti, con tasto di invio immediatamente lì che non chiude checkup ma invia solo il
+testo, come adesso se utente segnala dolori apre form per inserire livello dolore specifico, sempre senza chiudere il check-up,
+se segnala cambio di programmi o di non potersi allenare gli mettiamo link diretto a riorganizza settimana, check-up si chiude
+ma rimane in programma da fare.»* Il mock con i tre stati (vuoto, dolore, imprevisto) è stato approvato con tre correzioni: le
+risposte del coach spingono giù il resto e non ci si sovrappongono, con la casella che cresce con il testo (nel mock la seconda
+riga usciva dalla pillola); *«il form del dolore deve essere uguale all'altro con i livelli colorati»*; e, in tre messaggi, *«Le
+risposte del coach nel check-up stanno dentro una carta che si allunga»*, *«dentro una chat che si allunga»*, *«Il campo di testo
+deve stare in testa alla carta non in fondo!»*.
+
+**Prima.** Il foglio cominciava dalle cinque scale, e le parole dell'atleta stavano in fondo, in «Tue considerazioni» chiusa:
+un dolore scritto lì arrivava al coach la sera e alle note, ma nessuno chiedeva quanto facesse male, e una giornata saltata
+non portava da nessuna parte.
+
+**Ora.** In cima al corpo del foglio una carta sola, `fragments/daily-check-in :: say`: «Come stai oggi?», una riga sotto, la
+casella della chat (le regole di `.chat-form` in `app.css`, con la freccia accanto) e sotto la chat, con le bolle della pagina
+della chat (`.thread`, `.bubble-athlete`, `.bubble-coach`), dalla più vecchia alla più nuova. Ogni frase è un modulo suo,
+fratello di quello dei cinque valori (che ora è `#checkin-five`, con il salva che lo manda per attributo): `POST
+/check-up/scrivi` manda solo il testo, con HTMX la risposta è il giro aggiunto in fondo alla chat, e il foglio resta aperto con
+le scelte fatte; senza script torna `/check-up?compila=true#checkin-say`. La casella si svuota solo di quello che è partito,
+quando il giro è arrivato (`checkin.js`); cresce fino a sei righe con la misura della chat (`app.js`, ora `hybrxAdattaCasella`).
+I giri stanno nella sessione per il giorno del check-up (`CheckUpTalkController`), così riaprendo il foglio ci sono ancora.
+
+**Come si legge: Java, non il modello** (`CheckUpWords`, la regola di `service/CLAUDE.md`). La zona dalle parole chiuse di
+`BodyArea` (le stesse degli infortuni scritti per nome), il lato da `BodyArea.Side.namedIn`, il dolore da un elenco stretto
+(«fa male» e non «ho dormito male», «dolore», «fastidio», «fitta», «contrattura»…, e gonfio solo con una zona) che una negazione
+nelle tre parole prima spegne («nessun dolore», «non mi fa più male»), il cambio di programma da un altro («non posso» o «non
+riesco» verso l'allenarsi o a fine frase, «impegno», «salto», «sposto», «rimando», «niente allenamento»…), il giorno da «oggi»,
+«domani», «dopodomani» e dai nomi dei giorni. Le tre cose si decidono con parole: una chiamata al modello qui sarebbe stata
+pagata a ogni frase per un elenco che Java sa tenere, e il dolore il modello lo legge già in chat. Una frase che nessun elenco
+riconosce non si indovina.
+
+**Cosa risponde il server, nella bolla del coach:**
+- **un dolore con la zona**: per ogni zona (al più tre: «schiena» ne nomina due) «Ginocchio, lato destro · quanto fa male
+  adesso?» con la scala dei dolori di sempre, `fragments/pain-pills :: first`, i dieci gradini colorati senza «È passato». Il
+  numero va a `POST /check-up/dolore` e passa da `ChatService.newPainFromCheckUp`, cioè dalla strada di «Aggiungi un dolore»
+  (`newPainFromPage`): le due righe in chat, il numero segnato, la proposta per le sedute di `PainAdaptation`. Nella bolla, al
+  posto della scala, la risposta del server; se una proposta aspetta un sì, anche «Apri in chat», dove si conferma come ogni
+  proposta (i due verbi della casa stanno lì, e una proposta che cambia la settimana non si conferma in un foglio). È la cosa
+  meno sorprendente: lo stesso dolore detto in chat o nella pagina degli infortuni fa la stessa strada;
+- **un dolore senza zona**: «Dove ti fa male? Scrivimi la zona…»;
+- **un cambio di programma**: «Ok, domani niente allenamento. Vuoi spostare le sedute?» (la frase del mock) e «Riorganizza la
+  settimana», il foglio di `/planned?ripianifica` sul giorno detto quando è di questa settimana o della prossima
+  (`giorno=`, `settimana=1`). Il collegamento porta via dal foglio, e il check-up non salvato resta «da fare» in «In programma»;
+- **il resto**: le parole si tengono con il check-up di oggi e si dice dove («Aggiunto al check-up di oggi: il coach lo
+  legge», o «Lo tengo con il check-up di oggi: arriva al coach quando lo salvi»). Niente di inventato.
+
+**«Tue considerazioni» esce dal foglio, e la sua strada la prende la casella.** Due caselle di testo nello stesso foglio
+chiedevano due volte la stessa cosa. Le parole di ogni frase vanno nella colonna `feedback` del check-up di oggi, quella che il
+coach legge e che si rilegge per le note nella corsia di sempre (`notes:self-report`, solo le parole nuove): con il check-up già
+salvato subito (`DailyCheckInService.addWords`, aggiunte sotto le altre nel tetto di 500, se ne vanno le righe più vecchie),
+senza aspettano nella sessione e le scrive il salvataggio. Il salvataggio non legge più un campo `feedback` del modulo (uno
+scritto a mano nella richiesta non scrive niente), e senza parole in attesa quelle di oggi restano dove sono: prima un modulo
+senza la piega le avrebbe cancellate (la regola del campo che non arriva). Nessuna migrazione.
+
+**I limiti.** Il testo ha il tetto della colonna, `TextLimits.CHECKIN_FEEDBACK`, nella casella e nel server (che taglia, come
+ogni testo libero, dopo aver contato un a capo come uno); vuoto si rifiuta con la frase nel posto delle frasi della carta
+(`HX-Retarget: #checkin-say-error`), e la casella resta com'era. Ogni frase conta sul secchio dei check-up dell'ora (12), perché
+può far leggere le note; un numero conta sui messaggi del giorno, come «Aggiungi un dolore». Al più 12 giri al giorno nel foglio.
+L'atleta è quello della sessione, e un giro si cerca fra quelli della sessione di quell'atleta e di quel giorno.
+
+**Non fatto, di proposito.** Le parole tenute in attesa vivono nella sessione: se il check-up non si salva, o la sessione si perde
+(un rilascio), al coach non arrivano - come prima le considerazioni di un foglio chiuso senza salvare; la lettura delle note
+invece le prende solo al salvataggio, come prima. Il testo della frase non si porta nel foglio di «Riorganizza la settimana»
+(viaggerebbe nell'indirizzo): lì si sceglie il giorno, già aperto. Gli elenchi delle parole sono stretti apposta: una parola che
+manca rende la frase parole tenute, e il dolore si segna lo stesso in chat o negli infortuni.
+
+Provato, viste rosse togliendo il pezzo: `CheckUpWordsTest` (le frasi del mock e quelle che lo sbaglierebbero - rossa senza la
+negazione), `TheCheckUpOpensWithHowAreYouTest` sui controller veri con MockMvc, una sessione e i template veri (la casella prima
+di ogni domanda e in testa alla carta, in un modulo fratello; solo `testo` nel modulo e il giro con HTMX, il foglio aperto senza
+script; la scala dei dolori per ginocchio e lato destro; il numero che arriva a `newPainFromCheckUp` e il giro con la risposta e
+«Apri in chat»; «Riorganizza la settimana» su domenica e su martedì della prossima, senza salvare il check-up; le parole tenute e
+scritte al salvataggio, e un `feedback` scritto a mano che non scrive; vuoto e troppo lungo; la sessione di un altro atleta o di
+un altro giorno vuota e un giro inventato che non segna niente - rossa togliendo ciascun pezzo),
+`TheWordsOfTheDayJoinTheCheckUpTest` (aggiunte e lette le nuove; senza check-up niente), `TheCheckUpReadsOnlyNewWordsTest` e
+`DailyCheckInServiceTest` aggiornate: senza parole quelle di oggi restano (rosse con il salvataggio di prima). Nel browser (Chromium a 360 e
+402, scuro, il dito vero via CDP sulla home): la carta in cima con la casella in testa, la casella che cresce a due righe
+senza che il testo esca; il ginocchio con la scala colorata, il numero e la risposta con la proposta; «domani non riesco» con
+«Riorganizza la settimana», che apre il foglio di `/planned` su mercoledì, e tornati sulla home la carta «Check-up · da fare»
+c'è ancora; le parole tenute. In ogni stato la carta finisce sopra la prima domanda e ogni giro sotto il precedente, e due
+scelte fatte prima di mandare una frase restano (2/5).

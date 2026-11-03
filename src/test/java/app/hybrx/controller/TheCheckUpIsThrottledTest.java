@@ -54,7 +54,7 @@ class TheCheckUpIsThrottledTest {
         for (int save = 1; save <= 13; save++) {
             DailyCheckInForm form = new DailyCheckInForm();
             last = new RedirectAttributesModelMap();
-            controller.saveFromDashboard(form, new BeanPropertyBindingResult(form, "checkInForm"), last);
+            controller.saveFromDashboard(form, new BeanPropertyBindingResult(form, "checkInForm"), last, null);
         }
 
         verify(checkIns, times(12)).saveToday(eq(athlete), any());
