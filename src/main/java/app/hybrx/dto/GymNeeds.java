@@ -41,11 +41,15 @@ import app.hybrx.model.SportType;
  *                       di schema
  * @param wishes         quello che le sue parole chiedono alla forma della seduta: gli schemi di ogni seduta, quelli
  *                       che vuole di più, quanti esercizi almeno (14/10, {@link GymWishes})
+ * @param alongside      la forma delle schede dell'atleta accanto a quelle da scrivere, nell'ordine spuntato: le schede
+ *                       che mancano a un piano le completano (03/11, Luca: «hai Gambe → scrive una parte alta»); vuoto
+ *                       per il builder, che sceglie le sedute dal loro numero
  */
 public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
         GymExperience experience, GymPlace place, Map<SportType, Integer> disciplines, SportType goalSport,
         boolean raceSoon, Set<DayOfWeek> lightLegsDays, boolean lowAdherence, boolean lowRecovery,
-        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred, GymWishes wishes) {
+        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred, GymWishes wishes,
+        List<app.hybrx.service.SessionLoads.Shape> alongside) {
 
     /** Le discipline che la palestra non serve: la palestra stessa, e quelle senza un contenuto. */
     private static final Set<SportType> NOT_SERVED = Set.of(SportType.STRENGTH, SportType.TRAINING, SportType.OTHER);
@@ -65,6 +69,27 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
         experience = experience == null ? GymExperience.COACH_DECIDES : experience;
         place = place == null ? GymPlace.FULL_GYM : place;
         wishes = wishes == null ? GymWishes.NONE : wishes;
+        alongside = alongside == null ? List.of()
+                : alongside.stream().filter(java.util.Objects::nonNull).toList();
+    }
+
+    /** Senza schede dell'atleta accanto: il builder, e chi costruiva i bisogni prima del 03/11. */
+    public GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
+            GymExperience experience, GymPlace place, Map<SportType, Integer> disciplines, SportType goalSport,
+            boolean raceSoon, Set<DayOfWeek> lightLegsDays, boolean lowAdherence, boolean lowRecovery,
+            Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred,
+            GymWishes wishes) {
+        this(days, oneCard, split, minutes, focus, experience, place, disciplines, goalSport, raceSoon, lightLegsDays,
+                lowAdherence, lowRecovery, excluded, avoidOverhead, withALoad, preferred, wishes, List.of());
+    }
+
+    /**
+     * Gli stessi bisogni, accanto alle schede dell'atleta di queste forme: le schede da scrivere le completano
+     * ({@code GymSkeleton.complementing}).
+     */
+    public GymNeeds alongside(List<app.hybrx.service.SessionLoads.Shape> shapes) {
+        return new GymNeeds(days, oneCard, split, minutes, focus, experience, place, disciplines, goalSport, raceSoon,
+                lightLegsDays, lowAdherence, lowRecovery, excluded, avoidOverhead, withALoad, preferred, wishes, shapes);
     }
 
     /** Senza richieste sulla forma della seduta: chi costruisce i bisogni prima di leggere le parole, e le prove. */
@@ -93,7 +118,7 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
         allPreferred.addAll(morePreferred);
         return new GymNeeds(days, oneCard, split, minutes, focus, experience, place, disciplines, goalSport, raceSoon,
                 lightLegsDays, lowAdherence, lowRecovery, allExcluded, avoidOverhead || overhead, withALoad,
-                allPreferred, askedShape);
+                allPreferred, askedShape, alongside);
     }
 
     /**

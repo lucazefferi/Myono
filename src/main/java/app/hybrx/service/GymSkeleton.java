@@ -11,6 +11,7 @@ import app.hybrx.dto.GymNeeds;
 import app.hybrx.dto.GymWishes;
 import app.hybrx.model.GymExperience;
 import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymSplit;
 import app.hybrx.model.SportType;
 
 /**
@@ -217,9 +218,13 @@ public final class GymSkeleton {
 
     /**
      * La divisione (§5.2). Quella scelta dall'atleta si rispetta; quando decide Hybrx, dai giorni, dall'esperienza e
-     * dallo scopo - e chi corre da tre volte a settimana non ha mai un giorno di sole gambe.
+     * dallo scopo - e chi corre da tre volte a settimana non ha mai un giorno di sole gambe. Accanto alle schede
+     * dell'atleta, quelle che le completano ({@link #complementing}, 03/11).
      */
     static List<Kind> kinds(GymNeeds needs, int count) {
+        if (needs.split() == GymSplit.COACH_DECIDES && !needs.alongside().isEmpty()) {
+            return complementing(needs.alongside(), count);
+        }
         List<Kind> cycle = switch (needs.split()) {
             case FULL_BODY -> List.of(Kind.FULL_A, Kind.FULL_B, Kind.FULL_C);
             case UPPER_LOWER -> List.of(Kind.UPPER, Kind.LOWER);
@@ -230,6 +235,61 @@ public final class GymSkeleton {
         List<Kind> kinds = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             kinds.add(cycle.get(i % cycle.size()));
+        }
+        return kinds;
+    }
+
+    /**
+     * Le sedute che completano le schede dell'atleta (03/11, Luca: <i>«Hybrx che scrive le schede mancanti deve guardare
+     * che tipo di schede hai già (hai Gambe → scrive una parte alta)»</i>): le schede che mancano a un piano si scrivono
+     * nella famiglia di quelle che ci sono, e coprono per prime i distretti che nessuna copre - gambe, spinta, tirata.
+     *
+     * <table>
+     *   <caption>La famiglia, dalle schede dell'atleta</caption>
+     *   <tr><th>Ha</th><th>Scrive</th></tr>
+     *   <tr><td>un total body</td><td>total body, le varianti che mancano (A, B, C)</td></tr>
+     *   <tr><td>una parte alta</td><td>parte alta e parte bassa</td></tr>
+     *   <tr><td>solo gambe, e ne manca una</td><td>una parte alta</td></tr>
+     *   <tr><td>gambe, spinta o tirata</td><td>spinta, tirata e gambe</td></tr>
+     * </table>
+     *
+     * <p>Dentro la famiglia, una alla volta, la seduta che ha meno schede, contando quelle dell'atleta (a parità l'ordine
+     * della famiglia): ha gambe → spinta e tirata; ha spinta e tirata → gambe. Le regole del giorno pesante e delle gambe
+     * prima di una seduta dura restano quelle di sempre: il giorno lo sceglie il piano ({@code MixedWeeks}), e lo spazio
+     * leggero lo scheletro ({@link #slots}). Una proposta da rivedere con Davide, come gli altri numeri di questa classe.
+     *
+     * @param alongside le forme delle schede dell'atleta, nell'ordine spuntato, senza i null
+     * @param count     quante schede scrivere
+     */
+    static List<Kind> complementing(List<SessionLoads.Shape> alongside, int count) {
+        List<Kind> family;
+        java.util.Map<Kind, Integer> taken = new java.util.EnumMap<>(Kind.class);
+        if (alongside.contains(SessionLoads.Shape.FULL)) {
+            family = List.of(Kind.FULL_A, Kind.FULL_B, Kind.FULL_C);
+            // Ogni total body dell'atleta prende una variante, nell'ordine: le nuove sono le altre.
+            long fulls = alongside.stream().filter(shape -> shape == SessionLoads.Shape.FULL).count();
+            for (int i = 0; i < fulls; i++) {
+                taken.merge(family.get(i % family.size()), 1, Integer::sum);
+            }
+        } else if (alongside.contains(SessionLoads.Shape.UPPER)
+                || count == 1 && alongside.stream().allMatch(shape -> shape == SessionLoads.Shape.LEGS)) {
+            family = List.of(Kind.UPPER, Kind.LOWER);
+            alongside.forEach(shape -> taken.merge(shape == SessionLoads.Shape.LEGS ? Kind.LOWER : Kind.UPPER, 1,
+                    Integer::sum));
+        } else {
+            family = List.of(Kind.PUSH, Kind.PULL, Kind.LEGS);
+            alongside.forEach(shape -> taken.merge(switch (shape) {
+                case PUSH -> Kind.PUSH;
+                case PULL -> Kind.PULL;
+                default -> Kind.LEGS;
+            }, 1, Integer::sum));
+        }
+        List<Kind> kinds = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            Kind next = family.stream().min(java.util.Comparator.comparingInt(kind -> taken.getOrDefault(kind, 0)))
+                    .orElseThrow();
+            taken.merge(next, 1, Integer::sum);
+            kinds.add(next);
         }
         return kinds;
     }

@@ -675,7 +675,12 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.373] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
+  > **[v4.374] (2026-11-03)** **Le schede che Hybrx scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
+> scrive una parte alta»*): con «Uso le mie» e meno schede spuntate che palestre, quelle che mancano si scrivono nella famiglia
+> delle sue e sui distretti che nessuna copre - ha Gambe → una parte alta (due che mancano: spinta e tirata); ha Spinta e Tirata
+> → gambe; ha Parte alta → parte bassa; ha un total body → altri total body. Anche quando Hybrx le scrive senza modello. Con
+> «Nuove» come prima (`docs/DECISIONI.md`, 2026-11-03 (3)).
+> **[v4.373] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
 > (Luca: *«la scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» di una scheda che oggi ha la sua seduta
 > in una settimana di scarico del piano propone ogni serie al 70% del carico della scheda, per difetto sul passo
 > dell'attrezzo (i manubri di due in due, il bilanciere di 2,5, una macchina dal passo dei suoi carichi: 12 kg di manubri
@@ -693,7 +698,8 @@ informativo senza vendor lock-in.
 > **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Hybrx** (Luca: *«Le schede "Nuove", o quelle che mancano, le
 > scrive Hybrx come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
 > riceve da Hybrx le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
-> sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta. Prendono le palestre del piano
+> sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta; dal [v4.374] completano quelle
+> spuntate (prima: le sedute scelte dal loro numero). Prendono le palestre del piano
 > come le sue; sulla pagina del piano «Scritta da Hybrx». Se non si possono scrivere, le palestre restano quelle di Hybrx senza
 > scheda (`docs/DECISIONI.md`, 2026-11-02 (41)).
 > **[v4.370] (2026-11-02)** **Il piano usa le schede di palestra dell'atleta** (Luca: *«deve chiedergli se vuole creare

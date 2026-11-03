@@ -18,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
+import app.hybrx.dto.CatalogExercise;
 import app.hybrx.dto.DisciplineMix;
 import app.hybrx.model.PlanPurpose;
 import app.hybrx.model.SportType;
@@ -97,6 +98,47 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
 
     @Autowired private GymBuilder builder;
     @Autowired private PlanCalendar calendar;
+    @Autowired private SessionLoads loads;
+    @Autowired private ExerciseCatalog catalog;
+
+    /**
+     * Accanto a una scheda di gambe, Hybrx scrive una parte alta (03/11, Luca: <i>«hai Gambe → scrive una parte alta»</i>):
+     * con il ripiego di Java, che usa lo stesso scheletro del modello, e la forma letta da PostgreSQL.
+     */
+    @Test
+    @DisplayName("una scheda di gambe per due palestre: quella che manca è una parte alta, non altre gambe")
+    void besideLegsComesAnUpperBody() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-complement");
+        UUID legs = UUID.randomUUID();
+        transactions.executeWithoutResult(status -> {
+            TrainingPlan card = new TrainingPlan(legs, athlete, "Gambe");
+            for (String id : List.of("Barbell_Squat", "Romanian_Deadlift", "Leg_Press", "Barbell_Lunge")) {
+                var exercise = card.addExercise(UUID.randomUUID(), id.replace('_', ' '), null);
+                exercise.linkToCatalog(id, app.hybrx.model.CatalogLinkedBy.CHOICE);
+                // Letto, come dopo la lettura in sottofondo: un esercizio non letto non sposta la forma.
+                exercise.read(exercise.getName(), app.hybrx.model.ExerciseLoad.HEAVY_LEGS, null);
+                exercise.addSet(UUID.randomUUID(), "8", new java.math.BigDecimal("60"), (short) 150);
+            }
+            schedules.save(card);
+        });
+        assertThat(loads.ofCards(athlete, List.of(legs)).get(legs).shape()).as("la scheda dell'atleta è di gambe")
+                .isEqualTo(SessionLoads.Shape.LEGS);
+
+        List<UUID> written = builder.writeForAPlan(athlete, 1, List.of(legs));
+
+        assertThat(written).hasSize(1);
+        // Gli esercizi della scheda nuova, dal catalogo: spinte e tirate, nessuno schema di gambe. (La forma da
+        // SessionLoads arriva solo dopo la lettura in sottofondo degli esercizi nuovi.)
+        List<CatalogExercise.Pattern> patterns = jdbc.queryForList(
+                "SELECT catalog_id FROM training_plan_exercises WHERE plan_id = ? AND catalog_id IS NOT NULL",
+                String.class, written.get(0)).stream()
+                .map(id -> catalog.find(id).orElseThrow().pattern()).toList();
+        assertThat(patterns).as("Hybrx scrive una parte alta").isNotEmpty()
+                .contains(CatalogExercise.Pattern.HORIZONTAL_PUSH, CatalogExercise.Pattern.HORIZONTAL_PULL)
+                .doesNotContain(CatalogExercise.Pattern.SQUAT, CatalogExercise.Pattern.HINGE,
+                        CatalogExercise.Pattern.SINGLE_LEG, CatalogExercise.Pattern.KNEE_ISOLATION);
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
 
     /**
      * Le schede che mancano (passo 4): una spuntata per due palestre, e Hybrx scrive l'altra come scheda vera - qui con il
@@ -113,7 +155,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
                 """, Long.class, outcome.planId())).as("prima, l'altra palestra è del generatore").isPositive();
 
-        List<UUID> written = builder.writeForAPlan(athlete, 1);
+        List<UUID> written = builder.writeForAPlan(athlete, 1, List.of(legs));
         var again = book.attachHybrxCards(athlete, outcome.planId(), written);
 
         assertThat(written).hasSize(1);

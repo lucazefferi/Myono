@@ -68,22 +68,24 @@ class TheMissingCardsAreWrittenTest {
     @DisplayName("«Nuove, me le scrive Hybrx» con tre palestre: Hybrx ne scrive tre, e si attaccano al piano")
     void newOnesAreAllWritten() {
         List<UUID> written = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
-        when(builder.writeForAPlan(ATHLETE, 3)).thenReturn(written);
+        when(builder.writeForAPlan(ATHLETE, 3, List.of())).thenReturn(written);
         when(book.attachHybrxCards(ATHLETE, PLAN, written)).thenReturn(Optional.of(new PlanCalendar.Written(24, 0, 0)));
 
         RedirectAttributesModelMap redirect = send("nuove", List.of(UUID.randomUUID().toString()));
 
-        verify(builder).writeForAPlan(ATHLETE, 3);
+        verify(builder).writeForAPlan(ATHLETE, 3, List.of());
         verify(book).attachHybrxCards(ATHLETE, PLAN, written);
         assertThat(redirect.getFlashAttributes().get("writtenCount")).isEqualTo(24);
     }
 
     @Test
-    @DisplayName("«Uso le mie» con una scheda per tre palestre: Hybrx scrive le due che mancano")
+    @DisplayName("«Uso le mie» con una scheda per tre palestre: Hybrx scrive le due che mancano, accanto a quella spuntata")
     void theMissingOnesAreWritten() {
-        send("mie", List.of(UUID.randomUUID().toString()));
+        UUID legs = UUID.randomUUID();
+        send("mie", List.of(legs.toString()));
 
-        verify(builder).writeForAPlan(ATHLETE, 2);
+        // Accanto alla scheda spuntata: le due che mancano la completano (03/11, «hai Gambe → scrive una parte alta»).
+        verify(builder).writeForAPlan(ATHLETE, 2, List.of(legs));
     }
 
     @Test
@@ -94,7 +96,7 @@ class TheMissingCardsAreWrittenTest {
         controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
                 (short) 3, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, redirect);
 
-        verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt());
+        verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt(), org.mockito.ArgumentMatchers.anyList());
         assertThat(redirect.getFlashAttributes().get("writtenCount")).as("e le sedute sono quelle del piano").isEqualTo(16);
     }
 }

@@ -82,10 +82,13 @@ public class GymBuilder {
     private final AthleteClock clock;
     /** Il piano di schede che mette le schede in calendario (31/10): si vede, si chiude e si elimina come ogni piano. */
     private final SchedulePlanService schedulePlans;
+    /** Che forma hanno le schede dell'atleta accanto a quelle da scrivere per un piano (03/11). */
+    private final SessionLoads loads;
 
     public GymBuilder(GymPlanFromCatalog fromCatalog, TrainingPlanService plans, PlannedSessionService planned,
             LifestyleHours hours, UserService users, HistoryAndRecordsService history, AthleteEventService events,
-            MemoryService memory, AthleteClock clock, SchedulePlanService schedulePlans) {
+            MemoryService memory, AthleteClock clock, SchedulePlanService schedulePlans, SessionLoads loads) {
+        this.loads = loads;
         this.clock = clock;
         this.schedulePlans = schedulePlans;
         this.fromCatalog = fromCatalog;
@@ -269,8 +272,14 @@ public class GymBuilder {
 
     /** Chiede le schede del brief al catalogo ({@link GymPlanFromCatalog}), senza scriverle. */
     public GymPlanWriter.Draft propose(UUID userId, GymBrief brief) {
+        return propose(userId, brief, List.of());
+    }
+
+    /** Le stesse, accanto alle schede dell'atleta di queste forme: le completano ({@link GymSkeleton#complementing}). */
+    private GymPlanWriter.Draft propose(UUID userId, GymBrief brief, List<SessionLoads.Shape> alongside) {
         LocalDate today = clock.today(userId);
-        return fromCatalog.draft(userId, brief, needs(userId, today, brief), around(userId, today, brief));
+        return fromCatalog.draft(userId, brief, needs(userId, today, brief).alongside(alongside),
+                around(userId, today, brief));
     }
 
     /**
@@ -403,18 +412,26 @@ public class GymBuilder {
      * con le scelte che il piano non chiede lasciate a Hybrx (la divisione, lo scopo, l'esperienza, un'ora, la palestra
      * completa). Scritte nella libreria come schede vere, tutte o nessuna: diventano dell'atleta.
      *
+     * <p><b>Accanto alle schede dell'atleta le completano</b> (03/11, Luca: <i>«deve guardare che tipo di schede hai già
+     * (hai Gambe → scrive una parte alta)»</i>): la forma di quelle spuntate la dice {@link SessionLoads#ofCards}, con una
+     * query per tutte e l'atleta dentro, e le sedute che mancano le sceglie lo scheletro
+     * ({@link GymSkeleton#complementing}) - anche nel ripiego senza modello, che usa lo stesso scheletro.
+     *
      * <p>Fuori da ogni transazione: la chiamata al modello non tiene aperta una connessione al database.
      *
+     * @param alongside le schede dell'atleta spuntate per il piano, nell'ordine; vuoto con «Nuove»
      * @return gli id delle schede scritte, nell'ordine dei giorni; vuoto quando non si è potuto
      */
-    public List<UUID> writeForAPlan(UUID userId, int count) {
+    public List<UUID> writeForAPlan(UUID userId, int count, List<UUID> alongside) {
         if (userId == null || count <= 0) {
             return List.of();
         }
         GymBrief brief = new GymBrief(chooseDays(userId, Math.min(count, GymBrief.MOST_DAYS)), false,
                 GymSplit.COACH_DECIDES, GymBrief.DEFAULT_MINUTES, GymFocus.COACH_DECIDES, GymExperience.COACH_DECIDES,
                 GymPlace.FULL_GYM, null);
-        GymPlanWriter.Draft draft = propose(userId, brief);
+        List<SessionLoads.Shape> shapes = alongside == null || alongside.isEmpty() ? List.of()
+                : shapesOf(userId, alongside);
+        GymPlanWriter.Draft draft = propose(userId, brief, shapes);
         if (draft.failed() || draft.days().isEmpty()) {
             return List.of();
         }
@@ -423,6 +440,13 @@ public class GymBuilder {
                 .toList();
         return plans.createBuilderPlans(userId, drafts).map(TrainingPlanService.CoachPlansWritten::ids)
                 .orElse(List.of());
+    }
+
+    /** La forma di ogni scheda dell'atleta, nell'ordine; una scheda che non c'è, o senza forma letta, resta fuori. */
+    private List<SessionLoads.Shape> shapesOf(UUID userId, List<UUID> cards) {
+        Map<UUID, SessionLoads.Card> read = loads.ofCards(userId, cards);
+        return cards.stream().map(read::get).filter(java.util.Objects::nonNull).map(SessionLoads.Card::shape)
+                .filter(java.util.Objects::nonNull).toList();
     }
 
     // ---------- la creazione ----------

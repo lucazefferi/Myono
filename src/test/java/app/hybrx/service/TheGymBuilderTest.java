@@ -64,7 +64,7 @@ class TheGymBuilderTest {
     private final MemoryService memory = mock(MemoryService.class);
     private final SchedulePlanService schedulePlans = mock(SchedulePlanService.class);
     private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, hours, users,
-            mock(HistoryAndRecordsService.class), events, memory, clock, schedulePlans);
+            mock(HistoryAndRecordsService.class), events, memory, clock, schedulePlans, mock(SessionLoads.class));
 
     /** La richiesta del piano di schede: i giorni con la loro scheda, quattro settimane, senza gara né crescita. */
     private static SchedulePlanService.Request asked(Object... dayAndCard) {

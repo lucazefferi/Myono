@@ -263,7 +263,8 @@ public class PlanBookController {
         int gymDays = PlanBookService.gymDaysOf(request);
         int missing = gymDays - Math.min(cards.size(), gymDays);
         if (missing > 0 && programme.isAvailable()) {
-            written = book.attachHybrxCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing))
+            // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
+            written = book.attachHybrxCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, cards))
                     .orElse(written);
         }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a

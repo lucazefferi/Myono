@@ -471,6 +471,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
 - 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
 - 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
+- 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41655,3 +41656,37 @@ la griglia), `TheAthletesCardsLandOnTheCalendarTest` (lo scarico è un fatto del
 fatta, un altro atleta - rossa senza la colonna nella query), `TheTrackerHeadTest.theLighterWeekIsSaidOnce` (una riga, in cima,
 senza «%»), `TheCoachKeepsItsRulesTest`. Nel browser (Chromium a 360 e 402, le cinque tavolozze): «Esegui» sulla scheda con la
 seduta di scarico di oggi scrive 42,5 e 8 nelle caselle e la riga sotto il titolo, su una riga sola a 360.
+
+## 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
+
+Luca, 03/11: *«Hybrx che scrive le schede mancanti deve guardare che tipo di schede hai già (hai Gambe → scrive una parte
+alta)»*. Era il «Non fatto» di (41): lo scheletro sceglieva le sedute delle schede che mancano dal loro numero, come nel builder,
+e accanto a una scheda di gambe spuntata poteva scrivere un total body, o con tre giorni un'altra seduta di gambe.
+
+**Ora.** Con «Uso le mie» e meno schede spuntate che palestre, `PlanBookController` passa le schede spuntate a
+`GymBuilder.writeForAPlan`, che ne legge la forma (`SessionLoads.ofCards`: una query per tutte, con l'atleta dentro; una scheda
+senza forma letta resta fuori) e la mette nei bisogni (`GymNeeds.alongside`). Lo scheletro, quando la divisione la decide
+Hybrx, sceglie le sedute che le completano (`GymSkeleton.complementing`): la famiglia delle schede dell'atleta - total body se
+ce n'è uno (le varianti che mancano), parte alta e parte bassa se c'è una parte alta o se ha solo gambe e ne manca una, spinta,
+tirata e gambe altrimenti - e dentro la famiglia, una alla volta, la seduta che ha meno schede contando le sue. Così: ha Gambe
+→ una parte alta, o spinta e tirata; ha Spinta e Tirata → gambe; ha Parte alta → parte bassa; ha un total body → total body
+B e C. Con «Nuove», senza schede spuntate, tutto come prima.
+
+**Il modello non cambia**: sceglie gli esercizi fra i candidati degli spazi che lo scheletro ha deciso (la regola di
+`service/CLAUDE.md`: quello che la scheda deve fare va nello scheletro, non nel prompt), quindi niente cambia nel prompt né nella
+sua impronta, e la corsia `gym-plan` resta una chiamata per piano. **Vale anche nel ripiego di Java**, che usa lo stesso
+scheletro. Il giorno pesante e lo spazio leggero prima di una seduta dura restano dove erano: il giorno lo sceglie il piano
+(`MixedWeeks`, la più pesante nel giorno pesante) e lo spazio leggero lo scheletro (`GymSkeleton.slots`).
+
+**Non fatto, di proposito.** La tabella delle famiglie è una proposta di Claude, da rivedere con Davide come gli altri numeri
+dello scheletro. Il builder delle schede («Nuova scheda» → «Me la scrive Hybrx») non guarda le schede che l'atleta ha già: lì
+l'atleta sceglie la divisione, e decide Hybrx solo con «Decidi tu». La regola di chi corre da tre volte («mai un giorno di sole
+gambe») non cambia una seduta di gambe scelta per completare: è il distretto che manca, e il piano la mette lontana dalle corse
+dure.
+
+Provato, viste rosse togliendo il pezzo: `TheMissingCardsCompleteTheAthletesTest` sullo scheletro (ha Gambe: una parte alta, poi
+spinta e tirata, mai altre gambe; ha Spinta e Tirata: gambe; ha Parte alta: parte bassa; ha un total body: le altre varianti;
+senza schede o con la divisione scelta, come prima - rossa con lo scheletro di prima), `TheMissingCardsAreWrittenTest` sul
+controller (le schede spuntate arrivano al builder - rossa senza), `TheAthletesCardsInAPlanIT.besideLegsComesAnUpperBody` su
+PostgreSQL con il ripiego di Java (una scheda di gambe letta come gambe, e quella scritta da Hybrx ha spinte e tirate e nessuno
+schema di gambe - rossa senza le forme passate allo scheletro).
