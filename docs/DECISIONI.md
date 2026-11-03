@@ -475,7 +475,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
 - 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
 - 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
-- 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola
+- 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41914,9 +41914,10 @@ lento, sabato 07/11: di nuovo in programma», nell'avviso che resta (`alert-noti
 fisso in cima, e la prima prova lo metteva sopra «Aggiungi dolore o infortunio»); nel database le due sedute in programma, a 9
 e 8 km, e nessuna riga di alleggerimento o di seduta tolta.
 
-## 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola
+## 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
 
-Luca, 03/11: *«I chili anche in guidata.»*
+Luca, 03/11: *«I chili anche in guidata. Mettila anche in calendario anche in guidata.»* (la seconda, dopo la spiegazione
+delle due strade, confermata così: l'opzione A).
 
 **Cosa c'era.** 2026-11-03 (4) diceva che i chili dell'ultima volta arrivavano «anche [nel]la creazione guidata», perché
 passano dalla strada comune `createBuilderPlans`. Vero solo a metà, guardato nel codice: la guidata con **due o più** schede
@@ -41933,3 +41934,48 @@ prende nell'editor, all'esercizio che prende il nome.
 Provato, vista rossa prima del pezzo: `AHybrxCardIsLikeAnEditorCardTest.theGuidedSingleCardCarriesTheLoadsToo` (la scheda
 con la spiegazione: 60 nella prima serie vuota, il 70 scritto resta, la terza che l'ultima volta non c'era vuota; la stessa
 senza spiegazione com'era scritta).
+
+**«Mettila anche in calendario».** Era l'ultima porta che creava un piano di schede (`GymBuilder.putOnTheCalendar` →
+`SchedulePlanService.create`), dopo che dal 02/11 «una strada sola» (2026-11-02 (42)) le aveva chiuse tutte: la domanda era in
+DA-FARE §65. Ora la casella sotto la proposta porta le schede appena create **nel piano dell'atleta**:
+
+- **Con un piano aperto scritto da Hybrx che ha la palestra** (il più recente; non un piano di schede, non il blocco di una
+  gara) le schede **prendono le sue palestre**, come «Uso le mie»: diventano le schede del piano (`macro_cycle_cards`, «Scritta da
+  Hybrx»), **al posto** di quelle che aveva - che restano nella libreria - e le settimane si riscrivono da oggi
+  (`PlanBookService.takeTheGymDays`, la stessa scrittura di `attachHybrxCards`): le sedute fatte e quelle cambiate a mano restano.
+  Più schede che palestre ruotano, settimana A e settimana B; oltre il doppio delle palestre restano fuori, come nel modulo. Si
+  arriva alla pagina del piano con «Schede create, e nel tuo piano: prendono il posto delle sue palestre da oggi.».
+- **Senza un piano così** si arriva a «Nuovo piano» con la palestra, «Migliorare in uno sport», le volte a settimana dei passi di
+  prima e **le schede appena create già spuntate** sotto «Uso le mie» (`/piani/nuovo?sedute=N&scheda=…`; il server spunta solo
+  schede di palestra dell'atleta), e sopra un avviso che resta: «Schede create. Per metterle in calendario serve un piano: qui
+  sotto la palestra e le schede nuove sono già scelte.». Il piano lo crea l'atleta, con «Crea il piano».
+- **La casella dice dove vanno**, prima di premere: «Mettile anche in calendario, nel tuo piano «…»: prendono il posto delle sue
+  palestre.», o «Mettile anche in calendario: dopo apro «Nuovo piano» con la palestra e queste schede già scelte.». L'etichetta
+  comincia come prima («Mettila/Mettile anche in calendario», le parole di Luca); i giorni e le «4 settimane dalla prossima» non
+  ci sono più, perché i giorni li decide il piano. Per lo stesso motivo la casella c'è anche quando il modello scrive meno schede
+  dei giorni chiesti (fino ad allora spariva: una scheda per giorno sarebbe finita sul giorno sbagliato).
+- `GymBuilder.createAll` crea le schede e basta, e dà i loro id; `putOnTheCalendar` e `CALENDAR_WEEKS` sono tolti, con le loro
+  prove (in `TheGymBuilderTest` provavano il piano di schede che non nasce più).
+
+**Non fatto, di proposito.** Le schede di prima del piano non si tengono accanto alle nuove: le nuove le sostituiscono, perché
+«mettila in calendario» vuol dire questa scheda, adesso; restano nella libreria e si rimettono dal modulo del piano. Con una
+scheda sola «da ripetere in tutti i giorni» il piano ne mette una sola nelle sue palestre: la stessa scheda due volte nello stesso
+piano non è una rotazione (il vincolo di V193). **`SchedulePlanService.create` non ha più chiamanti** fuori dalle prove:
+`ASchedulePlanLandsOnTheCalendarIT` lo usa per preparare i piani di schede che ci sono, e toglierlo vuol dire riscrivere quelle
+preparazioni - in DA-FARE §65, per Luca.
+
+Provato, viste rosse togliendo il pezzo: `TheGuidedCardsGoToThePlanTest` (le schede prendono le palestre del piano più recente
+con la palestra, al posto delle sue, scritte da Hybrx, solo le sue di palestra nell'ordine dei giorni; al più il doppio delle
+palestre; senza un piano con la palestra niente; «Nuovo piano» con la palestra, le volte e solo le sue schede spuntate - rosse
+senza il cambio delle righe e senza la lettura di `scheda`), `TheBuilderShowsEveryCardFirstTest` (la casella con il nome del piano
+o con «Nuovo piano»; «Crea le N schede» spuntata va alla pagina del piano o a «Nuovo piano» con gli id, non spuntata alle schede;
+la scheda sola lo stesso - rosse con il ramo del calendario tolto e con l'etichetta di sempre), `ThePlansPagesRenderTest` («Nuovo
+piano» con l'avviso, la palestra e le schede spuntate) e `TheAthletesCardsInAPlanIT.theGuidedCardsTakeTheGymDays` su PostgreSQL
+(le righe al posto di quella di prima, le sedute da oggi che le portano, nessun piano di schede, la scheda di un altro fuori -
+rossa senza il cambio delle righe).
+
+Visto in Chromium a 360 e 402 su una copia del database, con un modello finto che non risponde (il ripiego di Java scrive le
+schede): la proposta con «Mettile anche in calendario, nel tuo piano «Migliorare in uno sport · Palestra»: prendono il posto delle
+sue palestre.», «Crea le 3 schede», la pagina del piano con la frase e nella settimana «Total body A · Scritta da Hybrx» che si
+apre; poi, con i piani di palestra chiusi, la casella con «Nuovo piano», l'arrivo su «Nuovo piano» con l'avviso, Palestra, 3 volte
+e le tre schede nuove spuntate in cima all'elenco.

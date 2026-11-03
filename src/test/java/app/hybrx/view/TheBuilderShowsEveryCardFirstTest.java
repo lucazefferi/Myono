@@ -2,13 +2,11 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.DayOfWeek;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,7 +25,6 @@ import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.hybrx.dto.AthleteIntakeForm;
-import app.hybrx.dto.GymBrief;
 import app.hybrx.dto.GymBriefForm;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
@@ -94,7 +91,7 @@ class TheBuilderShowsEveryCardFirstTest {
 
         assertThat(view).isEqualTo("fragments/plan-create :: steps");
         verify(server.plans, never()).createBuilderPlans(any(), any());
-        verify(server.builder, never()).createAll(any(), any(), any(), anyBoolean());
+        verify(server.builder, never()).createAll(any(), any());
         assertThat(session.getAttribute("gymBuilderProposal")).as("la proposta aspetta in sessione").isNotNull();
 
         String page = steps(model);
@@ -102,7 +99,8 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(count(page, "class=\"gym-card card\"")).isEqualTo(3);
         assertThat(page).contains("<small>mar</small>").contains("<small>gio</small>").contains("<small>sab</small>")
                 .contains("Perché Trazione.").contains("2 × 8")
-                .contains("Mettile anche in calendario: martedì, giovedì e sabato, per 4 settimane dalla prossima.")
+                .contains("Mettile anche in calendario: dopo apro «Nuovo piano» con la palestra e queste schede già"
+                        + " scelte.")
                 .contains("Crea le 3 schede")
                 .contains("formaction=\"/plans/new/all\"")
                 .as("l'editor della scheda singola non c'è: si apre una scheda alla volta, con «Modifica o integra»")
@@ -110,11 +108,12 @@ class TheBuilderShowsEveryCardFirstTest {
     }
 
     /**
-     * Il modello ne ha scritte due su tre: quale giorno manca non si sa, quindi niente giorni sulle linguette e
-     * niente calendario (GymBrief.fitsTheDays), invece di una scheda sul giorno sbagliato.
+     * Il modello ne ha scritte due su tre: quale giorno manca non si sa, quindi niente giorni sulle linguette
+     * (GymBrief.fitsTheDays). La casella del calendario c'è (03/11): le schede vanno nel piano dell'atleta, e lì il giorno
+     * lo decide il piano - fino ad allora niente calendario, perché una scheda per giorno andava sul giorno sbagliato.
      */
     @Test
-    @DisplayName("due schede su tre: niente giorni sulle linguette e niente calendario")
+    @DisplayName("due schede su tre: niente giorni sulle linguette, e la casella del piano c'è")
     void fewerCardsHaveNoDaysAndNoCalendar() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
@@ -126,7 +125,7 @@ class TheBuilderShowsEveryCardFirstTest {
 
         String page = steps(model);
         assertThat(count(page, "class=\"gym-tab\"")).isEqualTo(2);
-        assertThat(page).doesNotContain("<small>").doesNotContain("name=\"gymCalendar\"");
+        assertThat(page).doesNotContain("<small>").contains("name=\"gymCalendar\"");
     }
 
     @Test
@@ -144,7 +143,8 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(session.getAttribute("gymBuilderProposal")).isNull();
         String page = steps(model);
         assertThat(page).contains("data-plan-create-step=\"2\"").contains("value=\"Total body\"")
-                .contains("Mettila anche in calendario: lunedì e giovedì, per 4 settimane dalla prossima.")
+                .contains("Mettila anche in calendario: dopo apro «Nuovo piano» con la palestra e questa scheda già"
+                        + " scelta.")
                 .doesNotContain("gym-proposal");
     }
 
@@ -183,27 +183,72 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(error).contains("Scegli quante volte a settimana, da 1 a 7.").contains("data-arrive-here=\"true\"");
     }
 
+    /**
+     * <b>«Mettila anche in calendario anche in guidata»</b> (Luca, 03/11; DA-FARE §65, una strada sola). Spuntata, le
+     * schede vanno nel piano dell'atleta che ha la palestra, e si arriva alla sua pagina con la frase; senza un piano così si
+     * arriva a «Nuovo piano» con le schede già scelte. Fino al 03/11 creava un piano di schede, che dal 02/11 non nasce più
+     * da nessun'altra parte.
+     */
     @Test
-    @DisplayName("creare le schede proposte: dalla sessione, con il calendario se spuntato")
+    @DisplayName("creare le schede proposte: dalla sessione; il calendario è il piano dell'atleta, o «Nuovo piano»")
     void theProposalIsCreatedFromTheSession() {
+        GymPages.Server server = new GymPages.Server();
+        UUID push = UUID.randomUUID();
+        UUID pull = UUID.randomUUID();
+        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
+                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
+        when(server.builder.createAll(eq(GymPages.ATHLETE), any()))
+                .thenReturn(new GymBuilder.Created(List.of(push, pull), null));
+        GymBriefForm calendar = new GymBriefForm();
+        calendar.setGymCalendar(true);
+
+        MockHttpSession session = proposedFor(server, 2);
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertThat(server.controller.createProposed(calendar, session, redirect))
+                .as("nessun piano con la palestra: «Nuovo piano», con le schede e le volte dei passi")
+                .isEqualTo("redirect:/piani/nuovo?sedute=2&scheda=" + push + "&scheda=" + pull);
+        verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"), card("Trazione"))));
+        verify(server.book).takeTheGymDays(GymPages.ATHLETE, List.of(push, pull));
+        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plans.toAPlan");
+        assertThat(session.getAttribute("gymBuilderProposal")).as("non si crea due volte").isNull();
+
+        UUID plan = UUID.randomUUID();
+        when(server.book.takeTheGymDays(GymPages.ATHLETE, List.of(push, pull)))
+                .thenReturn(Optional.of(new app.hybrx.service.PlanBookService.GymDaysTaken(plan, "Forza e corsa", 6)));
+        redirect = new RedirectAttributesModelMap();
+        assertThat(server.controller.createProposed(calendar, proposedFor(server, 2), redirect))
+                .as("con un piano: la sua pagina").isEqualTo("redirect:/piani/" + plan);
+        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plans.inThePlan");
+
+        redirect = new RedirectAttributesModelMap();
+        assertThat(server.controller.createProposed(new GymBriefForm(), proposedFor(server, 2), redirect))
+                .as("senza la casella: le schede e basta").isEqualTo("redirect:/allenamento");
+        assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plans");
+        verify(server.book, org.mockito.Mockito.times(2)).takeTheGymDays(any(), any());
+    }
+
+    /** La proposta in sessione, per {@code times} volte a settimana. */
+    private static MockHttpSession proposedFor(GymPages.Server server, int times) {
+        MockHttpSession session = new MockHttpSession();
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", times), "true",
+                new ExtendedModelMap(), session, new MockHttpServletResponse());
+        return session;
+    }
+
+    @Test
+    @DisplayName("la casella nomina il piano che prende le schede, quando c'è")
+    void theBoxNamesThePlan() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
                 .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
-        when(server.builder.createAll(eq(GymPages.ATHLETE), any(), any(), eq(true)))
-                .thenReturn(new GymBuilder.Created(2, 8, null, null));
-        MockHttpSession session = new MockHttpSession();
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 2), "true",
-                new ExtendedModelMap(), session, new MockHttpServletResponse());
+        when(server.book.planWithGymTitle(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of("Forza e corsa"));
+        ExtendedModelMap model = new ExtendedModelMap();
 
-        GymBriefForm calendar = new GymBriefForm();
-        calendar.setGymCalendar(true);
-        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createProposed(calendar, session, redirect)).isEqualTo("redirect:/allenamento");
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 2), "true", model, new MockHttpSession(),
+                new MockHttpServletResponse());
 
-        verify(server.builder).createAll(eq(GymPages.ATHLETE),
-                eq(List.of(card("Spinta"), card("Trazione"))), any(GymBrief.class), eq(true));
-        assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plans.calendar");
-        assertThat(session.getAttribute("gymBuilderProposal")).as("non si crea due volte").isNull();
+        assertThat(steps(model)).contains("Mettile anche in calendario, nel tuo piano «Forza e corsa»: prendono il posto"
+                + " delle sue palestre.").doesNotContain("Nuovo piano");
     }
 
     @Test
@@ -215,34 +260,32 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(server.controller.createProposed(new GymBriefForm(), new MockHttpSession(), redirect))
                 .isEqualTo("redirect:/plans/new?strada=hybrx");
 
-        verify(server.builder, never()).createAll(any(), any(), any(), anyBoolean());
+        verify(server.builder, never()).createAll(any(), any());
         assertThat(redirect.getFlashAttributes().get("draftError")).isEqualTo("plan.brief.error.expired");
     }
 
     @Test
-    @DisplayName("la scheda singola va in calendario solo se la casella è spuntata, nei giorni dei passi prima")
-    void theSingleCardGoesOnTheCalendarOnlyWhenTicked() {
+    @DisplayName("la scheda singola va nel piano solo se la casella è spuntata")
+    void theSingleCardGoesToThePlanOnlyWhenTicked() {
         GymPages.Server server = new GymPages.Server();
         UUID created = UUID.randomUUID();
+        UUID plan = UUID.randomUUID();
         when(server.plans.createStarted(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of(created));
-        when(server.builder.putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)), any()))
-                .thenReturn(new app.hybrx.service.SchedulePlanService.Outcome(UUID.randomUUID(), null, 8, 0, 0));
+        when(server.book.takeTheGymDays(GymPages.ATHLETE, List.of(created)))
+                .thenReturn(Optional.of(new app.hybrx.service.PlanBookService.GymDaysTaken(plan, "Forza e corsa", 6)));
 
-        GymBriefForm unticked = askingFor("one", 2);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        server.controller.createStarted(new PlanSaveForm(), unticked, null, redirect);
-        verify(server.builder, never()).putOnTheCalendar(any(), any(), any());
+        assertThat(server.controller.createStarted(new PlanSaveForm(), askingFor("one", 2), null, redirect))
+                .isEqualTo("redirect:/plans/" + created);
+        verify(server.book, never()).takeTheGymDays(any(), any());
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan");
 
         GymBriefForm ticked = askingFor("one", 2);
         ticked.setGymCalendar(true);
         redirect = new RedirectAttributesModelMap();
-        server.controller.createStarted(new PlanSaveForm(), ticked, null, redirect);
-        verify(server.builder).putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)),
-                eq(ticked.read(GymPages::chosenDays).brief()));
-        assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan.calendar");
-        assertThat(ticked.read(GymPages::chosenDays).brief().days()).as("i giorni scelti da Hybrx")
-                .containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
+        assertThat(server.controller.createStarted(new PlanSaveForm(), ticked, null, redirect))
+                .isEqualTo("redirect:/piani/" + plan);
+        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plan.inThePlan");
     }
 
     /**
@@ -356,7 +399,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .contains("Salva questa scheda").contains("Torna alla proposta")
                 .as("da qui non si crea").doesNotContain("Crea scheda").doesNotContain("name=\"gymCalendar\"");
         verify(server.plans, never()).createStarted(any(), any());
-        verify(server.builder, never()).createAll(any(), any(), any(), anyBoolean());
+        verify(server.builder, never()).createAll(any(), any());
     }
 
     @Test
@@ -373,13 +416,12 @@ class TheBuilderShowsEveryCardFirstTest {
         String page = steps(model);
         assertThat(page).contains("Trazione e spalle").contains("Alzate laterali")
                 .containsPattern("value=\"1\"[^>]*checked|checked[^>]*value=\"1\"");
-        when(server.builder.createAll(eq(GymPages.ATHLETE), any(), any(), anyBoolean()))
-                .thenReturn(new GymBuilder.Created(2, 0, null, null));
+        when(server.builder.createAll(eq(GymPages.ATHLETE), any()))
+                .thenReturn(new GymBuilder.Created(List.of(UUID.randomUUID(), UUID.randomUUID()), null));
         server.controller.createProposed(new GymBriefForm(), session, new RedirectAttributesModelMap());
         verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"),
                 new GymPlanWriter.Day("Trazione e spalle", "Perché Trazione.", List.of(new ScannedExercise("Alzate laterali",
-                        List.of(new ScannedSet("12", new java.math.BigDecimal("8"), (short) 60)), null, null))))),
-                any(GymBrief.class), eq(false));
+                        List.of(new ScannedSet("12", new java.math.BigDecimal("8"), (short) 60)), null, null))))));
     }
 
     @Test

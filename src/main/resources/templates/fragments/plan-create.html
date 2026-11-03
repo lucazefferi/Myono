@@ -335,13 +335,16 @@
             </div>
         </template>
 
-        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Hybrx si mette anche in calendario,
-             nei giorni dei passi prima, che stanno nello stesso modulo. Solo sotto una proposta: la scheda
-             scritta a mano non ha giorni. */-->
-        <label class="gym-calendar" th:if="${calendarDays != null and editingCard == null}">
+        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Hybrx si mette anche in calendario. Dal 03/11
+             (Luca: «Mettila anche in calendario anche in guidata») nel piano dell'atleta, una strada sola: la casella dice
+             dove va - nel piano con la palestra, per nome, o in un piano nuovo da «Nuovo piano». Solo sotto una proposta:
+             la scheda scritta a mano non ha passi prima. */-->
+        <label class="gym-calendar" th:if="${calendarShown == true and editingCard == null}">
             <input type="checkbox" name="gymCalendar" value="true" checked>
-            <span th:text="#{plan.brief.calendar(${calendarDays}, ${calendarWeeks}, 1)}">
-                Put it on the calendar too: Tuesday, Thursday and Saturday, for 4 weeks from next week</span>
+            <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, 1)}">
+                Put it on the calendar too, in your plan «Base»: it takes the place of its gym sessions.</span>
+            <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(1)}">
+                Put it on the calendar too: next I open «New plan» with the gym and this card already chosen.</span>
         </label>
 
         <div class="plan-create-nav" th:if="${editingCard == null}">
@@ -425,10 +428,12 @@
                     th:text="#{plan.brief.editCard}">Change or add to this card</button>
         </div>
 
-        <label class="gym-calendar" th:if="${calendarDays != null}">
+        <label class="gym-calendar" th:if="${calendarShown == true}" th:with="many=${#lists.size(proposal)}">
             <input type="checkbox" name="gymCalendar" value="true" checked>
-            <span th:text="#{plan.brief.calendar(${calendarDays}, ${calendarWeeks}, ${#lists.size(proposal)})}">
-                Put them on the calendar too</span>
+            <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, ${many})}">
+                Put them on the calendar too, in your plan «Base»: they take the place of its gym sessions.</span>
+            <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(${many})}">
+                Put them on the calendar too: next I open «New plan» with the gym and these cards already chosen.</span>
         </label>
 
         <div class="plan-create-nav">

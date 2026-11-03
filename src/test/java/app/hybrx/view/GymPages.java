@@ -66,6 +66,8 @@ public final class GymPages {
         public final PhotoIntake intake = mock(PhotoIntake.class);
         public final GymBuilder builder = mock(GymBuilder.class);
         public final app.hybrx.service.ScheduleTemplates templates = mock(app.hybrx.service.ScheduleTemplates.class);
+        /** Il piano che prende le schede della creazione guidata (03/11): nessuno, finché una prova non ne dà uno. */
+        public final app.hybrx.service.PlanBookService book = mock(app.hybrx.service.PlanBookService.class);
         public final TrainingPlanController controller;
 
         /** Con il modello e la lettura delle foto accesi: le tre strade ci sono tutte. */
@@ -83,7 +85,7 @@ public final class GymPages {
             when(builder.chooseDays(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt()))
                     .thenAnswer(call -> chosenDays(call.getArgument(1)));
             controller = new TrainingPlanController(plans, sessions, vision, writer, users, current,
-                    photoLimit, intake, builder, templates);
+                    photoLimit, intake, builder, templates, book);
         }
 
         /**

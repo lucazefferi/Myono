@@ -686,7 +686,13 @@ informativo senza vendor lock-in.
 > **[v4.378] (2026-11-03)** **La creazione guidata segue il piano** (Luca: *«I chili anche in guidata»*). La scheda sola della
 > creazione guidata, che si apre nell'editor e nasce con «Crea scheda», porta anche lei nelle serie senza carico i chili
 > dell'ultima volta di ogni esercizio già fatto, come le schede scritte insieme; un carico scritto nella proposta resta, una
-> scheda scritta a mano o da una foto resta com'era (`docs/DECISIONI.md`, 2026-11-03 (7)).
+> scheda scritta a mano o da una foto resta com'era. E **«Mettila anche in calendario»** (*«Mettila anche in calendario anche
+> in guidata»*; sostituisce, nel [v4.320] più sotto, il piano di schede che la casella creava) porta le schede appena create nel
+> piano dell'atleta: con un piano aperto scritto da Hybrx che ha la palestra prendono le sue palestre come «Uso le mie», al posto
+> delle schede che aveva, e si arriva alla sua pagina con la frase che lo dice; senza, si arriva a «Nuovo piano» con la palestra,
+> le volte a settimana dei passi di prima e queste schede già spuntate, sotto un avviso che dice perché. La casella dice prima
+> dove vanno, con il nome del piano o con «Nuovo piano», e c'è anche quando le schede sono meno dei giorni chiesti. Un piano di
+> schede nuovo non nasce più da nessuna parte (`docs/DECISIONI.md`, 2026-11-03 (7)).
 > **[v4.376] (2026-11-03)** **Le schede che Hybrx scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
 > scrive una parte alta»*): con «Uso le mie» e meno schede spuntate che palestre, quelle che mancano si scrivono nella famiglia
 > delle sue e sui distretti che nessuna copre - ha Gambe → una parte alta (due che mancano: spinta e tirata); ha Spinta e Tirata
@@ -2399,9 +2405,9 @@ informativo senza vendor lock-in.
 > *(dal [v4.332] un piano nuovo non li chiede più: valgono per quelli nati prima)*,
 > e **le sedute stanno al centro della settimana con un giorno di riposo fra loro** dove ci sta: tre sedute martedì, giovedì e
 > sabato, o lunedì, mercoledì e venerdì senza il fine settimana (`docs/DECISIONI.md`, 2026-10-31 (7)).
-> **[v4.320] (2026-10-31)** **Le schede della creazione guidata in calendario sono un piano di schede**: compare in «Piani di
+> **[v4.320] (2026-10-31)** ~~**Le schede della creazione guidata in calendario sono un piano di schede**: compare in «Piani di
 > allenamento» e si chiude o si elimina come gli altri; con un piano di schede già aperto le schede si salvano e non vanno
-> in calendario. Quelle messe in calendario prima, senza piano, si tolgono da «Piani di allenamento» («Schede in calendario
+> in calendario.~~ (Dal [v4.378] vanno nel piano dell'atleta, o in «Nuovo piano»; i piani di schede nati così restano com'erano.) Quelle messe in calendario prima, senza piano, si tolgono da «Piani di allenamento» («Schede in calendario
 > senza piano», «Togli dal calendario»). La pagina di un piano aperto dice in cima che le sedute sono quelle previste dal
 > programma, e che ogni settimana Hybrx le smista secondo condizione e abitudini (`docs/DECISIONI.md`, 2026-10-31 (6)).
 > **[v4.319] (2026-10-31)** **«Hybrx propone»**: in home, nella sezione «Oggi», le proposte stanno in una carta sola - il
@@ -4578,7 +4584,7 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta. **[v4.141]** «Dolori e infortuni»: sopra, i dolori aperti (`pain_reports`) dal più forte, con la fascia lieve, medio o forte; `?dolore=AREA-LATO` apre il foglio di un dolore; `POST /storico/dolori/delete` (zona e lato, elenchi chiusi) lo toglie; **[v4.377]** e rimette le sedute che aveva cambiato, con la frase sopra l'elenco (`painBack`, in flash). **[v4.145]** `?nuovo-dolore` apre il foglio «Aggiungi un dolore», che manda a `POST /chat/pain/new` (zona e lato da elenchi chiusi, il numero da 1 a 10) | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana. **[v4.146]** La scheda è fatta di caselle; `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella, e ognuno manda la seduta intera a `POST /planned/{id}`; `POST /planned/{id}/move` non c'è più. **[v4.149]** Con `back=dashboard` (i fogli aperti sulla home) salvato torna alla settimana della home, e respinto alla home con lo stesso foglio aperto. **[v4.171]** Il foglio «Nuova seduta» sta qui: `?nuova=GIORNO` (o vuoto) lo manda aperto, `?da=dashboard` lo dice aperto dalla home (salvando si torna lì, e la X ci riporta); `POST /planned` salvato torna all'agenda (con `back=dashboard` alla home), respinto all'agenda con il foglio aperto, la frase dentro e i campi scritti | USER |
-| **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
+| **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta; **[v4.378]** `?scheda=` ripetuto e `?sedute=` dalla creazione guidata: la palestra, le volte e le schede dell'atleta spuntate), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
 | ~~**[v4.24]** `/programmazione`~~ | — | **[v4.171]** Tolta il 09/10 con «Programma una settimana» (e `POST /planned/propose`, `/accept`, `/move`, `/discard`, `POST /welcome/plan`): le settimane le scrivono i piani, e il foglio «Nuova seduta» sta su `/planned` | — |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
