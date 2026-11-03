@@ -91,6 +91,21 @@ class ComingUpLineTest {
         assertThat(it(up(false, 0, raceIn(0), 1, "walking"))).isEqualTo("Oggi la gara · domani la camminata");
     }
 
+    /** Il test come la gara (03/11): la sua carta c'è, e la riga lo dice. */
+    @Test
+    @DisplayName("il test: «Oggi il test», o «il test giovedì», e la testata c'è anche con il test solo")
+    void theTest() {
+        AthleteEventView today = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test dei 5 km", null,
+                SportType.RUNNING, 0, null, null, null, false);
+        AthleteEventView thursday = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(3), EventKind.TEST,
+                "Test dei 5 km", null, SportType.RUNNING, 3, null, null, null, false);
+        assertThat(it(new ComingUp(TODAY, false, 0, raceIn(2), null, false, List.of(), today)))
+                .isEqualTo("Oggi il test · la gara fra 2 giorni");
+        assertThat(it(new ComingUp(TODAY, false, 0, null, null, false, List.of(), thursday))).isEqualTo("Il test giovedì");
+        assertThat(it(new ComingUp(TODAY, false, 0, null, TODAY, true, List.of("strength"), today)))
+                .as("«oggi» una volta sola").isEqualTo("Oggi il test · la palestra");
+    }
+
     @Test
     @DisplayName("la gara domani, i risultati contati, il check-up: al piu' due pezzi, nell'ordine")
     void theRest() {

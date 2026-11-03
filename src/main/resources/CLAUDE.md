@@ -28,7 +28,7 @@ dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigu
 defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
 tavolozza; lo script lo cambia quando cambia la tendina del tipo.
 **E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
-grigio chiaro la seduta, rosso la gara, arancione il risultato da scrivere, azzurro il check-up, dai gettoni `--corner-*` di `:root`
+grigio chiaro la seduta, rosso la gara, arancione il risultato da scrivere, azzurro il check-up, giallo il test (03/11), dai gettoni `--corner-*` di `:root`
 che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheComingUpHeadTest`). **Dal 03/11 la
 testata e le carte sotto sono una carta sola** (`section.card.coming-up-box`, mock A): le carte dentro restano carte, e
 `.card .card` le spoglierebbe - la faccia, il bordo e l'ombra tornano nella regola di `.week-plans .week-plan`, il rientro

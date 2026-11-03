@@ -1,0 +1,87 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.DayPlan;
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+
+/**
+ * <b>Un test ha la sua carta in «In programma»</b> (Luca, 03/11: *«Per le giornate in cui sono presenti test, crea una card
+ * apposita in "in programma" con triangolo giallo con stessa foto della disciplina del test e trattalo come fosse una
+ * gara»*). Come la gara: da sette giorni prima, con il giorno a sinistra; con la foto della disciplina e non le medaglie, il
+ * cronometro e «Test». La seduta di test di quel giorno non ha una carta sua: la carta del test è lei.
+ */
+class TheTestHasItsCardTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 11, 3);
+
+    private static AthleteEventView event(EventKind kind, int daysAway, SportType sport) {
+        return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), kind, "Test dei 5 km",
+                "Test · 5 km cronometrati", sport, daysAway, null, (short) 40, null, false);
+    }
+
+    @Test
+    @DisplayName("la carta c'è da sette giorni prima fino al giorno stesso, e solo per un test")
+    void fromSevenDaysBefore() {
+        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.TEST, 0, SportType.RUNNING)))).isNotNull();
+        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.TEST, 7, SportType.RUNNING)))).isNotNull();
+        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.TEST, 8, SportType.RUNNING)))).isNull();
+        assertThat(AthleteEventView.testCardOf(List.of(event(EventKind.RACE, 1, SportType.RUNNING)))).isNull();
+    }
+
+    @Test
+    @DisplayName("la foto della disciplina del test: corsa, nuoto, palestra")
+    void thePhotoOfItsDiscipline() {
+        assertThat(event(EventKind.TEST, 0, SportType.RUNNING).cardPhoto()).isEqualTo("run");
+        assertThat(event(EventKind.TEST, 0, SportType.SWIMMING).cardPhoto()).isEqualTo("swim");
+        assertThat(event(EventKind.TEST, 0, SportType.STRENGTH).cardPhoto()).isEqualTo("gym");
+        assertThat(event(EventKind.RACE, 0, SportType.RUNNING).cardPhoto()).as("la gara resta com'è").isEqualTo("race-run");
+    }
+
+    @Test
+    @DisplayName("la carta: «Test · oggi», il cronometro, il nome, la disciplina e nella piega cosa fare")
+    void theCardSaysIt() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("testCard", event(EventKind.TEST, 0, SportType.RUNNING));
+        String card = TemplatePages.view("fragments/week-strip :: testCard", model);
+
+        assertThat(card).containsPattern("class=\"card next-planned week-plan race-card test-card\"\\s+data-photo=\"run\"")
+                .contains("class=\"race-card-day\"").contains("<b>3</b>").contains(">NOV<")
+                .contains(">Test<").contains("oggi").contains(">Test dei 5 km<").contains(">Corsa<")
+                .contains("Test · 5 km cronometrati");
+
+        model.put("testCard", null);
+        assertThat(TemplatePages.view("fragments/week-strip :: testCard", model)).doesNotContain("test-card");
+    }
+
+    @Test
+    @DisplayName("la seduta di test non ha una carta sua in «In programma»: le altre sedute del giorno sì")
+    void theTestSessionGivesWay() {
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("9"), null, null, null, "Test · 5 km cronometrati", PlannedStatus.PLANNED, null, null);
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+                (short) 60, null, null, "Forza", PlannedStatus.PLANNED, null, null);
+        DayPlan day = new DayPlan(TODAY, List.of(run, gym));
+
+        DayPlan shown = day.withoutTests(List.of(event(EventKind.TEST, 0, SportType.RUNNING)));
+
+        assertThat(shown.sessions()).containsExactly(gym);
+        assertThat(day.withoutTests(List.of(event(EventKind.RACE, 0, SportType.RUNNING))).sessions())
+                .as("una gara non toglie la corsa").containsExactly(run, gym);
+    }
+}
