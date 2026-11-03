@@ -815,7 +815,9 @@ public class TrainingPlanService {
     /**
      * Le schede proposte dal builder (04/10), tutte insieme: come {@link #createCoachPlans}, e in più con
      * «Perché questa scheda» e le note di esecuzione di ogni esercizio, che il builder mostra prima della
-     * creazione e che la scheda singola del builder ha sempre salvato. La chat no: le sue schede restano
+     * creazione e che la scheda singola del builder ha sempre salvato; e dal 03/11 con i chili dell'ultima volta
+     * nelle serie senza carico di un esercizio già fatto, come l'editor a un esercizio che prende il nome. È anche la
+     * strada delle schede che mancano a un piano ({@link GymBuilder#writeForAPlan}). La chat no: le sue schede restano
      * come erano.
      *
      * @return quello che ha scritto, con gli id delle schede nell'ordine dei giorni, o vuoto
@@ -848,6 +850,8 @@ public class TrainingPlanService {
 
         List<TrainingPlan> created = new ArrayList<>(drafts.size());
         int exerciseCount = 0;
+        // Lo stesso esercizio in due schede si legge una volta: i chili dell'ultima volta per esercizio, non per riga.
+        Map<app.hybrx.dto.ExerciseKey, List<BigDecimal>> lastTime = new java.util.HashMap<>();
         for (CoachPlanDraft draft : drafts) {
             TrainingPlan plan =
                     new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
@@ -870,6 +874,13 @@ public class TrainingPlanService {
                     added.addSet(ids.newId(), reps, keepTheWords ? set.weightKg() : null,
                             rest.fillIfMissing(reps, set.restSeconds()),
                             set.restSeconds() == null ? null : set.restUpToSeconds());
+                }
+                if (keepTheWords) {
+                    // Come nell'editor (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor,
+                    // eseguibili»): un esercizio già fatto porta i chili dell'ultima volta nelle serie senza carico,
+                    // la regola di «+ Aggiungi esercizio» e di «Sostituisci» (loadsOfLastTime). I chili sono
+                    // dell'atleta, non di Hybrx: il modello continua a non proporne.
+                    loadsOfLastTime(userId, added, lastTime);
                 }
                 exerciseCount++;
             }
@@ -1219,8 +1230,18 @@ public class TrainingPlanService {
      * carico: mai sopra a uno scritto. Una serie in più di quelle fatte l'ultima volta resta vuota.
      */
     private void loadsOfLastTime(UUID userId, TrainingPlanExercise exercise) {
-        List<BigDecimal> last = history.lastLoads(userId,
-                app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getName()));
+        loadsOfLastTime(userId, exercise, new java.util.HashMap<>());
+    }
+
+    /**
+     * Come sopra, con le letture già fatte in {@code read}: le schede scritte insieme da Hybrx (il builder, le schede che
+     * mancano a un piano) chiedono una volta per esercizio, non una per riga.
+     */
+    private void loadsOfLastTime(UUID userId, TrainingPlanExercise exercise,
+            Map<app.hybrx.dto.ExerciseKey, List<BigDecimal>> read) {
+        List<BigDecimal> last = read.computeIfAbsent(
+                app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getName()),
+                key -> history.lastLoads(userId, key));
         for (int i = 0; i < exercise.getSets().size() && i < last.size(); i++) {
             app.hybrx.model.TrainingPlanSet set = exercise.getSets().get(i);
             if (set.getWeightKg() == null) {

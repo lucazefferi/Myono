@@ -675,7 +675,14 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
+  > **[v4.373] (2026-11-03)** **Le schede del piano si aprono dalla sua pagina** (Luca: *«hybrx deve creare delle vere e
+> proprie schede con l'editor, eseguibili»*; sostituisce, in [v4.371] qui sotto, la riga che diceva solo «Scritta da Hybrx» e
+> mandava a cercare la scheda): nelle settimane del piano ogni seduta con una scheda dell'atleta - spuntata, scritta da Hybrx o
+> messa a mano - è un collegamento alla scheda (`/plans/{id}`), dove si legge, si cambia e si esegue con «Esegui scheda»; la
+> riga dice i primi esercizi. Le schede che scrive Hybrx (per un piano e nella creazione guidata) portano nelle serie senza
+> carico i chili dell'ultima volta che l'atleta ha fatto quell'esercizio, come l'editor; un esercizio mai fatto resta da
+> riempire (`docs/DECISIONI.md`, 2026-11-03 (4)).
+> **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
 > schede»): «Crea un piano di allenamento» porta dritto a «Nuovo piano», con sotto «Lo scrive Hybrx dal tuo obiettivo. Se fai
 > palestra, può usare le tue schede.»; il foglio «Come vuoi costruirlo?» non c'è più, e nemmeno la pagina che componeva un
 > piano di schede (`/piani/schede/nuovo` porta a «Nuovo piano»). La carta «Imposta il tuo piano» della home porta anche lei a

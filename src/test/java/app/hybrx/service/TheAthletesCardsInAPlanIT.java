@@ -138,6 +138,50 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .hasSize(2);
     }
 
+    /**
+     * La scheda che Hybrx scrive per un piano è una scheda vera (03/11, Luca: <i>«Non vanno bene le schede così hubrx deve
+     * creare delle vere e proprie schede con l'editor, eseguibili»</i>): dell'atleta e nella sua libreria, ogni esercizio
+     * collegato al catalogo con le sue serie - ripetizioni e recupero sulla griglia da 60 a 300 ogni 30 -, le sedute del
+     * piano che la portano, e la riga della pagina del piano che la apre.
+     */
+    @Test
+    @DisplayName("la scheda di Hybrx è vera: nella libreria, esercizi del catalogo con le serie, le sedute la portano, la riga la apre")
+    void theWrittenCardIsARealCard() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-real");
+        var outcome = book.create(athlete, runAndGym(List.of(), null));
+        List<UUID> written = builder.writeForAPlan(athlete, 2);
+        book.attachHybrxCards(athlete, outcome.planId(), written);
+        assertThat(written).hasSize(2);
+        UUID card = written.get(0);
+
+        assertThat(library.library(athlete)).extracting(app.hybrx.dto.TrainingPlanView::id)
+                .as("nella libreria dell'atleta, «Scegli la scheda»").containsAll(written);
+        assertThat(jdbc.queryForObject("SELECT user_id FROM training_plans WHERE id = ?", UUID.class, card))
+                .isEqualTo(athlete);
+        var view = library.find(athlete, card).orElseThrow();
+        assertThat(view.exercises()).isNotEmpty().allSatisfy(exercise -> {
+            assertThat(exercise.catalogId()).as("collegato al catalogo: %s", exercise.name()).isNotNull();
+            assertThat(exercise.sets()).as("con le sue serie: %s", exercise.name()).isNotEmpty().allSatisfy(set -> {
+                assertThat(set.reps()).isNotBlank();
+                assertThat(set.restSeconds()).isNotNull().isBetween((short) 60, (short) 300);
+                assertThat(set.restSeconds() % 30).as("sulla griglia ogni 30").isZero();
+            });
+        });
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE user_id = ? AND macro_cycle_id = ? AND plan_id = ?
+                """, Long.class, athlete, outcome.planId(), card)).as("le sedute del piano la portano").isPositive();
+
+        LocalDate first = jdbc.queryForObject("""
+                SELECT min(planned_on) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ?
+                """, LocalDate.class, outcome.planId(), card);
+        int number = (int) java.time.temporal.ChronoUnit.WEEKS.between(
+                jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?", LocalDate.class, outcome.planId())
+                        .with(java.time.DayOfWeek.MONDAY), first.with(java.time.DayOfWeek.MONDAY)) + 1;
+        assertThat(calendar.week(athlete, outcome.planId(), number, java.util.Locale.ITALIAN).orElseThrow().rows())
+                .filteredOn(row -> card.equals(row.card())).isNotEmpty()
+                .allSatisfy(row -> assertThat(row.tag()).isEqualTo("trainingPlan.weeks.byHybrx"));
+    }
+
     @Test
     @DisplayName("la scheda di un altro, una di corsa, o più del doppio delle palestre: il piano non nasce")
     void otherCardsDoNotEnter() {

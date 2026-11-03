@@ -87,24 +87,20 @@
            th:text="#{trainingPlan.weeks.label(${planWeek.number()}, ${planWeek.total()}, ${planWeek.fromLabel()}, ${planWeek.toLabel()})}">
             Week 3 of 8 · 13 Oct – 19 Oct</p>
         <ul class="record-list" th:unless="${planWeek.isEmpty()}">
-            <li class="record-tile plan-session-row" th:each="row : ${planWeek.rows()}">
-                <span class="record-ico"><th:block th:replace="~{fragments/icons :: icon(${row.icon()})}"></th:block></span>
-                <span class="record-head">
-                    <span class="record-what" th:text="${row.title()}">Threshold</span>
-                    <span class="record-sub">
-                        <span th:text="${row.day()}">Tue 14</span>
-                        <span th:if="${row.sportKey() != null and row.tag() == null}" th:with="sport=${'sport.' + row.sportKey()}"
-                              th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
-                        <!--/* Chi l'ha scritta, al posto della disciplina (mock del 02/11): una seduta scritta a mano che il
-                             piano conta fra le sue. */-->
-                        <span class="plan-session-tag" th:if="${row.tag() != null}"
-                              th:text="' · ' + ${#messages.msg(row.tag())}"> · Written by you</span>
-                        <span th:if="${row.done()}" th:text="' · ' + #{trainingPlan.weeks.done}"> · done</span>
-                        <span th:if="${row.skipped()}" th:text="' · ' + #{trainingPlan.weeks.skipped}"> · skipped</span>
-                    </span>
-                    <span class="plan-session-how" th:if="${!#strings.isEmpty(row.how())}" th:text="${row.how()}">
-                        3×8' at 4:40/km, 60" slow jog between · 15' easy warm-up and 10' cool-down.</span>
-                </span>
+            <!--/* Una seduta con una scheda dell'atleta - del piano, scritta da Hybrx o messa a mano - e' un collegamento alla
+                 scheda (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor, eseguibili»): la riga
+                 intera apre /plans/{id}, dove si legge, si cambia e si esegue. Il margine sta sul collegamento, non sulla
+                 tessera (il bersaglio e' la tessera intera, src/main/resources/CLAUDE.md). Senza scheda resta una riga
+                 senza comandi: si sposta e si salta dal calendario. */-->
+            <li class="record-tile plan-session-row" th:each="row : ${planWeek.rows()}"
+                th:classappend="${row.card() != null} ? 'has-card'">
+                <a class="record-open" th:if="${row.card() != null}" th:href="@{/plans/{id}(id=${row.card()})}">
+                    <th:block th:replace="~{training/plan :: planSessionBody(${row})}"></th:block>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+                <th:block th:unless="${row.card() != null}">
+                    <th:block th:replace="~{training/plan :: planSessionBody(${row})}"></th:block>
+                </th:block>
             </li>
         </ul>
         <p class="muted" th:if="${planWeek.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
@@ -251,5 +247,26 @@
         </form>
     </dialog>
 </main>
+<!--/* Il contenuto di una riga della settimana, con o senza la scheda intorno: un frammento con parametri sta dopo </main>
+     (src/main/resources/templates/CLAUDE.md, la pagina troncata). */-->
+<th:block th:fragment="planSessionBody(row)">
+    <span class="record-ico"><th:block th:replace="~{fragments/icons :: icon(${row.icon()})}"></th:block></span>
+    <span class="record-head">
+        <span class="record-what" th:text="${row.title()}">Threshold</span>
+        <span class="record-sub">
+            <span th:text="${row.day()}">Tue 14</span>
+            <span th:if="${row.sportKey() != null and row.tag() == null}" th:with="sport=${'sport.' + row.sportKey()}"
+                  th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
+            <!--/* Chi l'ha scritta, al posto della disciplina (mock del 02/11): una seduta scritta a mano che il
+                 piano conta fra le sue, o una scheda che Hybrx ha scritto per il piano. */-->
+            <span class="plan-session-tag" th:if="${row.tag() != null}"
+                  th:text="' · ' + ${#messages.msg(row.tag())}"> · Written by you</span>
+            <span th:if="${row.done()}" th:text="' · ' + #{trainingPlan.weeks.done}"> · done</span>
+            <span th:if="${row.skipped()}" th:text="' · ' + #{trainingPlan.weeks.skipped}"> · skipped</span>
+        </span>
+        <span class="plan-session-how" th:if="${!#strings.isEmpty(row.how())}" th:text="${row.how()}">
+            3×8' at 4:40/km, 60" slow jog between · 15' easy warm-up and 10' cool-down.</span>
+    </span>
+</th:block>
 </body>
 </html>

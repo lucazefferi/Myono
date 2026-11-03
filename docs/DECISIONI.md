@@ -470,6 +470,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
 - 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
 - 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
+- 2026-11-03 (4) — Le schede che Hybrx scrive per un piano si aprono dalla pagina del piano, e portano i chili dell'ultima volta come nell'editor
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41606,3 +41607,55 @@ suo comando portano a «Nuovo piano» e non creano niente), `ThePlanNudgeIsOnThe
 della home). Le prove della pagina di composizione - la bozza messa da parte per segnare una gara, i comandi che non
 scrivono, i giorni nella lingua dell'atleta, la pagina resa - sono state **spostate** su «Modifica il piano», che ha gli
 stessi comandi, e non cancellate.
+
+## 2026-11-03 (4) — Le schede che Hybrx scrive per un piano si aprono dalla pagina del piano, e portano i chili dell'ultima volta come nell'editor
+
+Luca, 03/11, sulla settimana del piano (le righe «Total body B · VEN 6 · SCRITTA DA HYBRX — Stacco a gambe tese con manubri,
+Military press, Squat a corpo libero e altri 4 esercizi: una scheda nuova per questo piano. La trovi con le tue schede, e la
+cambi quando vuoi.»): *«Non vanno bene le schede così hubrx deve creare delle vere e proprie schede con l'editor, eseguibili. Lo
+strumento c'è già quindi facciamoglielo usare»*.
+
+**Cosa c'era davvero**, guardato nel database di prova e nel codice prima di toccare niente. Le schede di (41) **erano già schede
+dell'editor**: `GymBuilder.writeForAPlan` passa da `TrainingPlanService.createBuilderPlans`, la stessa strada della creazione
+guidata - righe di `training_plans` dell'atleta, ogni esercizio collegato al catalogo (`CHOICE`), le serie con ripetizioni e
+recupero sulla griglia di (39) -, sono in «Scegli la scheda», si aprono in `/plans/{id}` e «Esegui scheda» apre il tracker; le
+sedute del piano portano la scheda (`plan_id`), quindi «Inizia l'attività» sulla carta di oggi della home la esegue. **Quello che
+le faceva leggere come finte** era la pagina del piano: la riga era testo senza comandi, la scheda non si raggiungeva da lì, e la
+frase diceva di andarla a cercare («La trovi con le tue schede»). E una differenza vera con l'editor: **i carichi**. L'editor, a
+un esercizio che prende il nome (e «Sostituisci»), mette nelle serie vuote i chili dell'ultima volta che l'atleta l'ha fatto
+(`loadsOfLastTime`); le schede di Hybrx nascevano tutte con il chilo da scrivere, anche per esercizi che l'atleta fa da mesi.
+
+**Ora.**
+
+- **Ogni seduta della settimana che porta una scheda dell'atleta è la scheda**: la riga intera è un collegamento a
+  `/plans/{id}` (il bersaglio è la tessera, il margine sul collegamento, il «›» a destra), dove si legge, si cambia e si esegue.
+  Vale per la scheda spuntata dall'atleta, per quella scritta da Hybrx («Scritta da Hybrx» resta) e per una seduta messa a mano
+  con una scheda («Scritta da te» resta). La scheda si cerca nella libreria dell'atleta (`PlanCalendar.week`, una lettura che
+  c'era già): una scheda che non è sua non si trova, e la riga non porta da nessuna parte. `PlanWeekView.Row.card`.
+- **La riga dice i primi esercizi e basta**: «Stacco a gambe tese con manubri, Military press, Squat a corpo libero e altri 4
+  esercizi.» (`trainingPlan.weeks.card`, al posto di `.yours` e `.byHybrx`), poi il perché del giorno se c'è. La frase «La trovi
+  con le tue schede, e la cambi quando vuoi» non serve più: la scheda si apre toccando.
+- **Le schede di Hybrx portano i chili dell'ultima volta**, serie per serie, nelle serie senza carico di un esercizio già fatto:
+  la regola dell'editor, nella strada comune (`createBuilderPlans`), quindi anche la creazione guidata. Un carico scritto
+  dall'atleta nella proposta non si tocca; un esercizio mai fatto resta da riempire; la chat continua a non scriverne. I chili
+  sono dell'atleta, letti da `ExerciseHistory.lastLoads`: il modello continua a non proporne (`GymPlanWriter`, «NEVER GIVE A
+  WEIGHT»). Una lettura per esercizio, non per riga, con le schede scritte insieme.
+
+**Non fatto, di proposito.** Un carico dal massimale (1RM) non c'è: Hybrx non ne stima, e una regola che passi dai chili
+dell'ultima volta a quelli per le ripetizioni nuove è di Davide (DA-FARE §33, la stessa domanda dell'editor). Il numero delle
+serie e la forma della scheda sono dello scheletro (`GymSkeleton`, e il lavoro della forma che manca del passo 4), non di questa
+pagina. «Mettila anche in calendario» del builder resta com'era: crea un piano di schede con le schede appena scritte, che sono
+già schede vere (la domanda a Luca in DA-FARE §65). Due schede di due piani possono chiamarsi uguale («Total body A»): il nome lo
+dà lo scheletro, e chi le distingue è la riga piccola della libreria.
+
+Provato, viste rosse togliendo il pezzo: `TheAthletesCardsLandOnTheCalendarTest.everyRowWithACardCarriesIt` (la scheda
+dell'atleta, quella di Hybrx, una seduta a mano con una scheda portano la scheda; una non sua e una senza no - rossa con la
+lettura della libreria solo per le sedute del piano e con la scheda tolta alle sedute a mano), `ThePlansPagesRenderTest`
+(la riga con la scheda è un collegamento a `/plans/{id}` con «Scritta da Hybrx» e gli esercizi, le altre no - rossa con le
+righe di prima, senza collegamento), `AHybrxCardIsLikeAnEditorCardTest` (i chili dell'ultima volta serie per serie, il carico
+scritto che resta, un esercizio mai fatto vuoto, una lettura per esercizio, la chat senza - rossa senza `loadsOfLastTime`) e
+`TheAthletesCardsInAPlanIT.theWrittenCardIsARealCard` su PostgreSQL (la scheda di Hybrx dell'atleta e nella libreria, ogni
+esercizio del catalogo con le serie e il recupero da 60 a 300 ogni 30, le sedute del piano che la portano, la riga della
+settimana che la apre - rossa solo sull'ultima cosa, con la scheda tolta alla riga: il resto era già vero). Visto in Chromium a
+360 e 402 su una copia del database: la settimana con le righe che si aprono (il dito sui bordi della tessera prende il
+collegamento), la scheda di Hybrx nell'editor con 20 e 22,5 kg dall'ultima volta, «Esegui scheda» che apre il tracker su di lei.

@@ -136,9 +136,49 @@ class TheAthletesCardsLandOnTheCalendarTest {
         assertThat(week.rows()).singleElement().satisfies(row -> {
             assertThat(row.title()).isEqualTo("Gambe");
             assertThat(row.tag()).isNull();
-            assertThat(row.how()).isEqualTo("trainingPlan.weeks.card.yours");
+            assertThat(row.how()).isEqualTo("trainingPlan.weeks.card");
         });
-        verify(words).getMessage(eq("trainingPlan.weeks.card.yours"), args.capture(), eq(""), eq(Locale.ITALIAN));
+        verify(words).getMessage(eq("trainingPlan.weeks.card"), args.capture(), eq(""), eq(Locale.ITALIAN));
         assertThat(args.getValue()).containsExactly("Squat, Stacco rumeno, Pressa", 2);
     }
+
+    /**
+     * La riga è la scheda (03/11, Luca: <i>«hybrx deve creare delle vere e proprie schede con l'editor, eseguibili»</i>):
+     * ogni seduta che porta una scheda della libreria dell'atleta - del piano, scritta da Hybrx, o messa a mano in una
+     * disciplina del piano - dice quale, e la pagina la apre. Una scheda che non è nella sua libreria non porta da nessuna
+     * parte.
+     */
+    @Test
+    @DisplayName("ogni seduta con una scheda dell'atleta porta la scheda, quella di Hybrx con «Scritta da Hybrx»; una non sua no")
+    void everyRowWithACardCarriesIt() {
+        MacroCycle plan = gymPlan();
+        when(planCards.ofPlan(ATHLETE, plan.getId())).thenReturn(List.of(
+                new MacroCycleCard(ATHLETE, plan.getId(), legs, 0, false),
+                new MacroCycleCard(ATHLETE, plan.getId(), push, 1, true)));
+        PlannedSession athletes = new PlannedSession(ATHLETE);
+        athletes.describe(SportType.STRENGTH, MONDAY, null, null, null, legs, "Gambe");
+        athletes.writtenBy(plan.getId());
+        PlannedSession hybrxs = new PlannedSession(ATHLETE);
+        hybrxs.describe(SportType.STRENGTH, MONDAY.plusDays(2), null, null, null, push, "Spinta");
+        hybrxs.writtenBy(plan.getId());
+        PlannedSession byHand = new PlannedSession(ATHLETE);
+        byHand.describe(SportType.STRENGTH, MONDAY.plusDays(4), null, null, null, legs, "Gambe");
+        UUID notTheirs = UUID.randomUUID();
+        PlannedSession stranger = new PlannedSession(ATHLETE);
+        stranger.describe(SportType.STRENGTH, MONDAY.plusDays(5), null, null, null, notTheirs, "Altra");
+        stranger.writtenBy(plan.getId());
+        PlannedSession noCard = new PlannedSession(ATHLETE);
+        noCard.describe(SportType.STRENGTH, MONDAY.plusDays(6), null, null, null, null, "Palestra");
+        noCard.writtenBy(plan.getId());
+        when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(6)))
+                .thenReturn(List.of(athletes, hybrxs, byHand, stranger, noCard));
+
+        PlanWeekView week = calendar.week(ATHLETE, plan.getId(), 1, Locale.ITALIAN).orElseThrow();
+
+        assertThat(week.rows()).extracting(PlanWeekView.Row::card)
+                .containsExactly(legs, push, legs, null, null);
+        assertThat(week.rows()).extracting(PlanWeekView.Row::tag)
+                .containsExactly(null, "trainingPlan.weeks.byHybrx", "trainingPlan.weeks.byYou", null, null);
+    }
 }
+
