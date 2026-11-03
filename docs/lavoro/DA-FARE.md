@@ -3746,6 +3746,156 @@ piano con le sedute a mano contate; una settimana A e una B.
 accanto alle sue schede che restano fuori dal piano; le sue sedute scritte a mano occupano il giorno ma il piano ne aggiunge
 altrettante, e la settimana ha una palestra in più di quelle che ha chiesto.
 
+## 66. La pagina Tester: chi usa l'app, quanto e cosa — *decisa il 03/11, da fare in un'altra sessione*
+
+**Cos'è.** Luca, 03/11, per il pilota con i primi coach e i loro clienti: vedere per ogni tester l'ultimo accesso, quante
+volte apre l'app nel giorno, le funzioni più usate, le foto caricate, i messaggi inviati, i check-up fatti, se ha creato un
+piano, se ha riorganizzato la settimana. *«Metti in da fare la pagina tester»*.
+
+**Cosa c'è già (verificato il 03/11 su `main`).** Si conta senza scrivere niente di nuovo: i messaggi in chat
+(`chat_messages`), i check-up (`daily_check_ins`), le schede e i piani con la data (`training_plans`, `macro_cycles`), gli
+allenamenti con la provenienza - a mano, `.FIT`, Salute, dal vivo - (`activities`), le proposte del controllo del mattino
+approvate o lasciate (`week_adaptations`, 30 giorni), e ogni funzione che chiama il modello con il suo nome - chat, foto,
+schede del coach, «Ripianifica la settimana» - (`ai_calls`, 90 giorni).
+
+**Cosa manca.** L'ultimo accesso e gli accessi del giorno (c'è solo `persistent_logins.last_used`, l'ultimo uso del
+«ricordami»), le condivisioni nelle storie, le riorganizzazioni dalla chat e gli spostamenti a mano (la seduta ha solo il
+segno `moved`, senza quando).
+
+**Cosa si fa.**
+- **Un registro degli eventi d'uso**: una riga per azione - app aperta (una al più ogni N minuti), check-up, messaggio,
+  foto, piano o scheda creati, settimana riorganizzata (chat, «Ripianifica», a mano), proposta del mattino approvata o
+  lasciata, allenamento eseguito o importato, condivisione nelle storie - con l'atleta, il tipo e il quando. **Niente
+  contenuto**: né il testo, né i numeri di salute. Si tiene 90 giorni e lo cancella il lavoro notturno, a fette; se ne va con
+  l'account e con il reset. Solo per le azioni che non si ricavano già dalle tabelle sopra.
+- **La pagina «Tester»**, visibile solo agli account di un elenco (come `AI_CONTEXT_ACCOUNTS`: le email restano su
+  Railway, mai nel repository), negata a tutti gli altri dal server - nell'app e nel browser, che sono la stessa pagina:
+  - in cima i numeri del pilota: chi ha fatto il check-up 5 mattine su 7 nella prima settimana, chi ha approvato almeno una
+    proposta del mattino nei primi 14 giorni, chi è attivo alla quarta settimana;
+  - la lista dei tester: ultimo accesso, giorni attivi su 7, check-up su 7, messaggi, foto, piani, proposte approvate o
+    lasciate, condivisioni;
+  - il dettaglio di una persona, giorno per giorno: cosa ha fatto, mai cosa ha scritto.
+- **Non da TestFlight**: TestFlight sceglie chi installa l'app, non chi vede cosa dentro; e l'app carica il sito, quindi la
+  protezione è del server, per account.
+
+**Due decisioni prese apposta (Luca, 03/11).**
+- **È un'eccezione a «ogni atleta vede solo i suoi dati» e alla S7** (*«aggregati pseudonimi con un tetto, non una traccia
+  per persona»*, §6): per il pilota, con tester che si conoscono e lo accettano, una vista per persona; dopo il lancio si
+  torna ai soli aggregati. Va scritta nell'informativa e accettata dal tester al primo accesso (§67, §68), e vale per il
+  periodo del test.
+- **Niente dati di salute nella pagina**: quante volte e quando, sì; sonno, dolori, peso, note, chat, no.
+
+**Se non si fa.** Il pilota si giudica a sensazione e con quello che i tester raccontano: i numeri che dicono se il servizio
+crea l'abitudine (check-up, proposte approvate, attivi alla quarta settimana) non li vede nessuno.
+
+## 67. Il messaggio per i tester, al primo accesso — *testo deciso il 03/11, da fare in un'altra sessione*
+
+**Cos'è.** Luca, 03/11: un messaggio al primo accesso, o alla prima riapertura dell'app dopo l'aggiornamento, che spieghi ai
+tester cosa vogliamo che facciano, cosa provare e segnalare, e di condividere gli allenamenti nelle storie taggandoci.
+*«Carica anche il testo del messaggio ok da fare così lo implemento con altra sessione»*.
+
+**Come.** Una volta per account (si ricorda che l'ha visto), dopo le spunte della §68 e prima della home; e una voce del menu
+per rileggerlo. Le parti fra parentesi quadre le fornisce Luca. La riga sui dati va solo se la pagina Tester (§66) è attiva
+e scritta nell'informativa.
+
+**Il testo:**
+
+> **Benvenuto nel test di Hybrx 👋**
+>
+> Grazie per provare Hybrx prima di tutti. Hybrx è un coach che ogni mattina guarda come stai e sistema i tuoi allenamenti
+> della settimana, per allenarti con continuità senza esagerare.
+>
+> **Cosa ti chiediamo, ogni giorno (2 minuti)**
+> 1. **Al mattino fai il check-up**: come hai dormito, energia, dolori. Ci vogliono 30 secondi.
+> 2. **Guarda il Controllo del mattino** sulla home: se ti propone un cambio, scegli **Approva** o **Lascia com'è**.
+> 3. **Allenati come sempre e registra**: collega Apple Salute o Health Connect, oppure esegui una scheda o una corsa
+>    dall'app, oppure scrivi l'allenamento a mano.
+> 4. **Se senti un dolore, dillo al coach in chat**: ti proporrà come adattare la settimana.
+>
+> **Cosa ti chiediamo di provare almeno una volta**
+> - creare una scheda e allenarti con quella;
+> - caricare la foto di una scheda o di un pasto;
+> - chiedere al coach di ripianificare la settimana («giovedì non posso, sabato ho poco tempo»);
+> - condividere un allenamento nelle storie (sotto).
+>
+> **Cosa segnalarci**
+> - **Qualcosa non funziona**: uno screenshot, cosa stavi facendo, cosa ti aspettavi.
+> - **Il coach dice una cosa sbagliata o strana**: lo screenshot della risposta.
+> - **Non sei d'accordo con una proposta del mattino**: dicci perché. È la segnalazione più preziosa.
+> - **Qualcosa non si capisce**: anche questo è un difetto.
+>
+> Scrivici su [WhatsApp / email / canale].
+>
+> **Condividi i tuoi allenamenti 📸**
+> Dopo un allenamento tocca **Condividi**: Hybrx prepara l'immagine per le storie. Pubblicala su Instagram taggando
+> **[@account]** e usando **[#hashtag]**. Ogni storia ci aiuta a farci conoscere, e le ricondivideremo.
+>
+> **Da sapere**
+> - Il test dura fino al **[data]**. Alla fine avrai un'offerta riservata per i primi iscritti.
+> - Hybrx non fa diagnosi e non sostituisce il medico: per un dolore che non passa, rivolgiti a un professionista.
+> - I tuoi dati restano tuoi. Durante il test guardiamo quanto vengono usate le funzioni, non cosa scrivi.
+>
+> Buon allenamento!
+> **[Luca e Davide]**
+
+**Se non si fa.** I tester aprono l'app senza sapere cosa ci si aspetta da loro: provano due schermate e smettono, e le
+segnalazioni arrivano a caso.
+
+## 68. Le spunte di riservatezza e non concorrenza, al primo accesso — *decise il 03/11; i testi li fornisce Luca*
+
+**Cos'è.** Luca, 03/11: *«Possiamo mettere un nda e non concorrenza da firmare/spuntare direttamente in app? Hanno già provato a
+copiarci»*, e poi *«Anche la spunta nda e non concorrenza, il resto lo fornirò io»*.
+
+**Cosa si fa.**
+- Al primo accesso, prima del messaggio della §67, le **«Condizioni del programma di test»** con i testi di Luca, e due
+  spunte separate:
+  1. «Ho letto e accetto le condizioni del programma di test»;
+  2. «Approvo specificamente le clausole [elenco con i numeri]», per quelle che la legge vuole approvate a parte
+     (articoli 1341-1342 del Codice civile, e il Codice del consumo con un consumatore).
+- Senza le due spunte non si entra; chi c'è già le trova al primo accesso dopo il rilascio.
+- **Si registra l'accettazione**: l'atleta, l'istante, la versione del testo accettato. Una versione nuova delle condizioni si
+  chiede di nuovo. La riga se ne va con l'account; è la prova, quindi non con il reset.
+- I testi nelle due lingue dell'app; quello che fa fede lo decide Luca.
+
+**Detto a Luca prima di decidere (03/11), e da sentire con un avvocato.**
+- La riservatezza con la spunta regge per quello che non è pubblico, se le clausole pesanti sono approvate a parte, e deve
+  lasciare libere le storie che chiediamo di condividere (§67).
+- Una **non concorrenza imposta a un tester consumatore con una spunta è con ogni probabilità nulla** (articolo 2596 del
+  Codice civile: per iscritto, limitata, e pensata fra imprese o con un compenso). Regge di più la clausola di non uso:
+  «non usare le informazioni riservate ricevute nel test per sviluppare, o aiutare a sviluppare, un prodotto concorrente».
+- Con i coach del pilota, che sono professionisti e prendono una commissione, un accordo a parte firmato con una firma
+  elettronica, non una spunta: lì un limite circoscritto e pagato può reggere.
+- Quello che protegge di più da chi copia non è l'app: il marchio registrato, le regole e le istruzioni al modello che
+  restano sul server, l'accesso su invito, e le prove con data certa.
+
+**Se non si fa.** I tester usano l'app senza aver accettato niente: le informazioni riservate del test non hanno la misura
+che la legge chiede per proteggerle come segreto commerciale.
+
+## 69. Le misure contro chi copia — *decise il 03/11; quasi tutte di Luca, fuori dal codice*
+
+**Cos'è.** Luca, 03/11: *«Hanno già provato a copiarci»*, e poi *«Anche le misure preventive come la PEC a me stesso mettila in
+da fare»*. L'idea e le funzioni di un'app non si proteggono; si proteggono il nome, il segreto commerciale e la prova di
+esserci stati prima.
+
+**Cosa si fa.**
+- **Il marchio «Hybrx» registrato**, se non lo è ancora: all'UIBM per l'Italia o all'EUIPO per tutta l'Europa, nelle classi
+  del software e dei servizi di allenamento. È la protezione più concreta e la meno cara contro chi imita. *Luca.*
+- **Le prove con data certa**: una PEC a se stessi con i materiali chiave - la specifica, i documenti di prodotto, le
+  decisioni, le schermate principali, i mock - da rifare a ogni tappa importante; la storia del repository fa già da prova
+  delle date del codice. *Luca.*
+- **Il segreto commerciale, con le «misure ragionevoli»** che la legge chiede per proteggerlo (articolo 98 del Codice della
+  proprietà industriale): il repository resta privato; l'accesso all'app resta su invito; le regole che decidono la
+  settimana, i piani e i controlli, e le istruzioni al modello, restano sul server e non arrivano mai al telefono; la vista
+  del contesto intero del modello (`AI_CONTEXT_ACCOUNTS`) resta solo a Luca e Davide; le spunte della §68 per i tester e un
+  accordo firmato per i coach.
+- **L'accordo con i coach del pilota**, firmato con una firma elettronica: la commissione, la riservatezza, il non uso delle
+  informazioni per un prodotto concorrente, ed eventualmente un limite circoscritto e pagato. *Luca, con un avvocato.*
+- **Il tentativo di copia già visto**: conservare quello che c'è (messaggi, schermate, date) e sentire un avvocato sulla
+  concorrenza sleale (articolo 2598 del Codice civile), che vale anche senza un accordo firmato. *Luca.*
+
+**Se non si fa.** Chi copia il nome o l'aspetto non si ferma, e il giorno che serve dimostrare di esserci stati prima, o che
+le informazioni erano riservate, mancano le prove.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3780,6 +3930,10 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**§46**~~ | ~~Il recupero in una riga sotto ogni sessione~~ | fatta il 26/10 (V179, DECISIONI 2026-10-26 (15)); resta il `DROP` di `training_plan_blocks.recovery_mode` nel rilascio dopo | — | **fatta (26/10)** |
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
 | **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 lo scheletro sulla settimana tipo (fatta), F3 «Organizza» (fatta), F4 la settimana in un foglio (fatta), F5 una carta in home (fatta), F6 un disegno solo (fatta), M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), F4, F2, F5 e F6 (31/10), il resto in lista |
+| **§66** | La pagina Tester | un registro degli eventi d'uso senza contenuto e una pagina, solo per un elenco di account, con chi usa l'app, quanto e cosa; un'eccezione alla S7 per il solo pilota | l'informativa e le spunte (§68) | decisa (03/11), da fare |
+| **§67** | Il messaggio per i tester | il testo intero, al primo accesso e nel menu | i dati fra parentesi quadre da Luca | testo deciso (03/11), da fare |
+| **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
+| **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
