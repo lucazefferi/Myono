@@ -675,12 +675,12 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.374] (2026-11-03)** **Le schede che Hybrx scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
+  > **[v4.376] (2026-11-03)** **Le schede che Hybrx scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
 > scrive una parte alta»*): con «Uso le mie» e meno schede spuntate che palestre, quelle che mancano si scrivono nella famiglia
 > delle sue e sui distretti che nessuna copre - ha Gambe → una parte alta (due che mancano: spinta e tirata); ha Spinta e Tirata
 > → gambe; ha Parte alta → parte bassa; ha un total body → altri total body. Anche quando Hybrx le scrive senza modello. Con
 > «Nuove» come prima (`docs/DECISIONI.md`, 2026-11-03 (3)).
-> **[v4.373] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
+> **[v4.375] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
 > (Luca: *«la scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» di una scheda che oggi ha la sua seduta
 > in una settimana di scarico del piano propone ogni serie al 70% del carico della scheda, per difetto sul passo
 > dell'attrezzo (i manubri di due in due, il bilanciere di 2,5, una macchina dal passo dei suoi carichi: 12 kg di manubri
@@ -689,7 +689,14 @@ informativo senza vendor lock-in.
 > scheda non cambia: finita la seduta, ripetizioni e recuperi tornano nella scheda come sempre, i carichi no, e l'aumento
 > della settimana dopo non si decide su quei carichi. Un'altra scheda, un altro giorno o una settimana normale restano come
 > prima (`docs/DECISIONI.md`, 2026-11-03 (2)).
-  > **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
+> **[v4.373] (2026-11-03)** **Le schede del piano si aprono dalla sua pagina** (Luca: *«hybrx deve creare delle vere e
+> proprie schede con l'editor, eseguibili»*; sostituisce, in [v4.371] qui sotto, la riga che diceva solo «Scritta da Hybrx» e
+> mandava a cercare la scheda): nelle settimane del piano ogni seduta con una scheda dell'atleta - spuntata, scritta da Hybrx o
+> messa a mano - è un collegamento alla scheda (`/plans/{id}`), dove si legge, si cambia e si esegue con «Esegui scheda»; la
+> riga dice i primi esercizi. Le schede che scrive Hybrx (per un piano e nella creazione guidata) portano nelle serie senza
+> carico i chili dell'ultima volta che l'atleta ha fatto quell'esercizio, come l'editor; un esercizio mai fatto resta da
+> riempire (`docs/DECISIONI.md`, 2026-11-03 (4)).
+> **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
 > schede»): «Crea un piano di allenamento» porta dritto a «Nuovo piano», con sotto «Lo scrive Hybrx dal tuo obiettivo. Se fai
 > palestra, può usare le tue schede.»; il foglio «Come vuoi costruirlo?» non c'è più, e nemmeno la pagina che componeva un
 > piano di schede (`/piani/schede/nuovo` porta a «Nuovo piano»). La carta «Imposta il tuo piano» della home porta anche lei a
@@ -698,7 +705,7 @@ informativo senza vendor lock-in.
 > **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Hybrx** (Luca: *«Le schede "Nuove", o quelle che mancano, le
 > scrive Hybrx come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
 > riceve da Hybrx le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
-> sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta; dal [v4.374] completano quelle
+> sceglie fra quelli adatti, o senza modello Hybrx da solo) e salvate fra le schede dell'atleta; dal [v4.376] completano quelle
 > spuntate (prima: le sedute scelte dal loro numero). Prendono le palestre del piano
 > come le sue; sulla pagina del piano «Scritta da Hybrx». Se non si possono scrivere, le palestre restano quelle di Hybrx senza
 > scheda (`docs/DECISIONI.md`, 2026-11-02 (41)).
@@ -709,7 +716,7 @@ informativo senza vendor lock-in.
 > dice cosa farà il piano; «Nuove, me le scrive Hybrx» le lascia a Hybrx. E «Due attività uguali di fila» («Si può» / «Mai»),
 > la scelta di «Organizza». Le schede spuntate prendono il posto delle palestre del piano, la più pesante il giorno pesante;
 > se sono più delle palestre si alternano, settimana A e settimana B (al più il doppio); nelle settimane di scarico i carichi
-> più leggeri, detto nella nota e messo dal tracker (dal [v4.373]; fino ad allora solo la nota, «al 70%»). Una scheda dentro un
+> più leggeri, detto nella nota e messo dal tracker (dal [v4.375]; fino ad allora solo la nota, «al 70%»). Una scheda dentro un
 > piano aperto non si elimina (`docs/DECISIONI.md`, 2026-11-02 (40)).
 > **[v4.369] (2026-11-02)** **I recuperi delle schede stanno sulla griglia da 60 a 300 secondi, ogni 30** (Luca: *«I rest
 > nelle schede devono sempre andare a intervalli di 30 secondi»*): le schede che scrive Hybrx li prendono dalle ripetizioni -
@@ -3485,7 +3492,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.195] (2026-10-10)** `workout_sessions.distance_typed` (V159): vero quando i metri di una corsa dal vivo li ha scritti l'atleta (tapis roulant, rulli, cyclette) e non il GPS. **[v4.193] (2026-10-10)** `workout_sessions.moving_s`, `distance_m`, `pauses`, `client_key` (V158): i totali di una corsa registrata dal vivo (corsa, trail, bici), che nasce finita con «Salva»; `moving_s` non nullo è il segno della corsa dal vivo (**[v4.203]** anche delle ripetute dal vivo, che hanno i blocchi della scheda: `workout_block_reps.from_phone`, V160, dice che i numeri di una serie li ha misurati il telefono, e un giro dell'orologio li sostituisce), `client_key` (unica per atleta) fa di un doppio «Salva» una seduta sola; `sport` prende CYCLING. Nessuna posizione: resta sul telefono (`ALLENAMENTI-IN-ESECUZIONE.md`). **[v4.185] (2026-10-09)** `training_plan_block_sets` (V157): le serie di un blocco, con i metri o il tempo, il passo e il recupero; `training_plan_blocks.measure` (DISTANCE o TIME); `workout_block_reps.plan_*`: il piano della serie da cui viene la ripetuta. Le colonne `repeats`, `distance_m`, `duration_s`, `target`, `recovery_s` di `training_plan_blocks` restano fino alla migrazione che le toglie e non si scrivono più. **[v4.184] (2026-10-09)** `workout_block_reps.from_lap` (V156): il giro dell'orologio da cui viene il tempo di una ripetuta. **[v4.180] (2026-10-09)** `workout_blocks.ai_feedback` (V155): il commento del coach su un blocco, chiesto una volta e riletto; **[v4.351] (2026-11-02)** non si scrive e non si legge più, come `workout_exercise_notes.ai_feedback`: le due colonne restano, con i commenti di prima, finché Luca non decide. **[v4.179] (2026-10-09)** `workout_sessions.sport` (V154: STRENGTH, o lo sport di una scheda a blocchi) e `workout_blocks`, `workout_block_reps`: i blocchi e le ripetute di una seduta a blocchi, il piano copiato a «Esegui» e accanto il tempo, la distanza, il recupero e la spunta. **[v4.239] (2026-10-19)** `workout_exercise_notes.past_swap_answer` (V166): la risposta alla sostituzione dell'ultima volta (NO, TAKEN, TODAY, FOREVER), perché la carta non la richieda. **[v4.131] (2026-10-06)** `workout_exercise_notes.pain_eased` (V144): la scelta davanti all'avviso del dolore (null, tenuto, alleggerito); un esercizio alleggerito non riscrive la scheda e non fa progredire. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome (**[v4.114]** un nome riconosciuto si salva con quello standard, `V140` per quelli di prima); la scheda dice anche come si è collegato (`catalog_linked_by`: scelto dalla lista o sinonimo; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce. **[v4.116]** «Collega» e «Scollega» (`ATHLETE`) sono tolti il 05/10: `V140` ha sciolto i loro collegamenti, voce e sedute |
-| Agenda | `planned_sessions`, `planned_session_eases` | **[v4.306] (2026-10-30)** `planned_sessions.moved_by_hand` (V185): l'ultimo giorno l'ha scelto l'atleta nell'agenda; il coach e la settimana riorganizzata lo spengono, e «Applica» di «Ripianifica» chiede prima di spostarla. **[v4.246] (2026-10-22)** `planned_sessions.moved` (V171): la seduta spostata su un altro giorno dopo la nascita, per l'abitudine «sposta spesso». ~~La proposta vive separata finché non viene accettata.~~ **[v4.173] (2026-10-09)** `plan_proposals` e `plan_proposal_sessions` tolte da V153. **[v4.171] (2026-10-09)** La proposta non c'è più: `plan_proposals` e `plan_proposal_sessions` restano, non scritte e non lette, finché Luca non decide di toglierle; il reset e la cancellazione dell'account le svuotano ancora. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella |
+| Agenda | `planned_sessions`, `planned_session_eases` | **[v4.306] (2026-10-30)** `planned_sessions.moved_by_hand` (V185): l'ultimo giorno l'ha scelto l'atleta nell'agenda; il coach e la settimana riorganizzata lo spengono, e «Applica» di «Ripianifica» chiede prima di spostarla. **[v4.246] (2026-10-22)** `planned_sessions.moved` (V171): la seduta spostata su un altro giorno dopo la nascita, per l'abitudine «sposta spesso». ~~La proposta vive separata finché non viene accettata.~~ **[v4.173] (2026-10-09)** `plan_proposals` e `plan_proposal_sessions` tolte da V153. **[v4.171] (2026-10-09)** La proposta non c'è più: `plan_proposals` e `plan_proposal_sessions` restano, non scritte e non lette, finché Luca non decide di toglierle; il reset e la cancellazione dell'account le svuotano ancora. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella. **[v4.374] (2026-11-03)** `pain_area`, `pain_side` (V194): il dolore che l'ha alleggerita, o vuoti (DOMS, riorganizzazione); passato o sceso a 1-2, la seduta torna com'era e la riga si cancella |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.103]** senza i token (`tokens_used`, V135, mostrato accanto alla sua ora dal [v4.100], tolto da V137 lo stesso giorno) |
@@ -4272,6 +4279,15 @@ con quei nomi — e cinque sono nate dopo.
 > anche a mano (dove, il lato, il numero), e il numero va in chat come dopo un «mi fa male» detto al coach, con la
 > proposta per le sedute. In cima Hybrx dice in prima persona che i dolori e gli infortuni detti in chat li segna lui,
 > con le stelle che brillano (`docs/DECISIONI.md` 2026-10-06 (24)).
+>
+> **[v4.374] (2026-11-03)** **Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui.** Le
+> sedute accorciate da una proposta nata da un dolore ricordano per quale (`planned_session_eases.pain_area`, `pain_side`,
+> V194); quando il numero detto in chat, in «Come va?» o nel foglio del dolore è «È passato», 1 o 2, quelle ancora da fare
+> tornano ai km e ai minuti di prima, e la risposta lo dice sotto la frase del dolore («Ginocchio, lato destro: sta meglio,
+> quindi queste sedute tornano come erano:», una riga per seduta). Restano come sono quelle cambiate a mano dopo, quelle
+> fatte o di un giorno passato, quelle tolte, e quelle che un altro dolore aperto da 3 in su carica ancora. Da 3 in su non
+> torna niente. Prima «È passato» toglieva il dolore e le sedute restavano alleggerite finché l'atleta non le rimetteva a
+> mano o con «annulla»; la X del [v4.141] continua a non rimetterle (`docs/DECISIONI.md` 2026-11-03 (1)).
 >
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato

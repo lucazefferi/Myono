@@ -33,6 +33,7 @@ import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.model.BodyArea;
 import app.hybrx.repository.PainReportRepository;
+import app.hybrx.repository.PlannedSessionEaseRepository.ForPain;
 import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.ChatConversation;
@@ -938,7 +939,7 @@ public class CoachOperations {
         if (fromToday.isEmpty()) {
             return Map.of("status", "nothing_to_undo", "reason", "the changed days are past");
         }
-        return storePending(userId, conversationId, WEEK_REARRANGE, new RearrangePayload(true, fromToday),
+        return storePending(userId, conversationId, WEEK_REARRANGE, new RearrangePayload(true, fromToday, undo.pain()),
                 message(localeFor(userId), "chat.action.summary.rearrangeUndo"));
     }
 
@@ -951,24 +952,30 @@ public class CoachOperations {
     private Map<String, Object> applyRearrangement(UUID userId, ChatConversation conversation,
             String document, Instant now) throws JacksonException {
         RearrangePayload payload = json.readValue(document, RearrangePayload.class);
-        return applySteps(userId, conversation, payload.steps(), payload.undo(), now);
+        return applySteps(userId, conversation, payload.steps(), payload.undo(), payload.pain(), now);
     }
 
-    /** I passi, tutti o nessuno, e l'inverso sulla conversazione: la settimana riorganizzata e le due strade di un dolore. */
+    /**
+     * I passi, tutti o nessuno, e l'inverso sulla conversazione: la settimana riorganizzata e le due strade di un dolore.
+     *
+     * @param pain il dolore della proposta, o null: le sedute accorciate lo ricordano, e l'inverso lo porta (V194)
+     */
     private Map<String, Object> applySteps(UUID userId, ChatConversation conversation,
-            List<WeekRearrangementService.Step> steps, boolean undo, Instant now) throws JacksonException {
+            List<WeekRearrangementService.Step> steps, boolean undo, ForPain pain, Instant now) throws JacksonException {
         // Un annulla proposto ieri e confermato oggi: ieri è passato anche per lui.
         if (undo) {
             steps = WeekRearrangementService.fromToday(steps, clock.today(userId));
         }
-        WeekRearrangementService.Applied applied = rearrangements.apply(userId, steps);
+        WeekRearrangementService.Applied applied = pain == null ? rearrangements.apply(userId, steps)
+                : rearrangements.apply(userId, steps, pain);
         if (applied.problem() != null) {
             return Map.of("status", "not_applied", "reason", applied.problem());
         }
         if (undo) {
             conversation.rememberUndo(null, now);
         } else {
-            conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true, applied.inverse())), now);
+            conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true, applied.inverse(), pain)),
+                    now);
         }
         return Map.of("status", "applied", "action", undo ? "week_restored" : "week_rearranged",
                 "canBeUndone", !undo);
@@ -1150,7 +1157,7 @@ public class CoachOperations {
                 + aroundThePain(week, locale) + doctor;
         PainProposal proposal;
         try {
-            proposal = painProposal(week.rows(), summary, locale);
+            proposal = painProposal(week.rows(), summary, new ForPain(area, side), locale);
         } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
@@ -1200,8 +1207,9 @@ public class CoachOperations {
      * Il numero toccato sotto la domanda: lo scrive, e se la zona c'entra con le sedute dei prossimi sette giorni
      * propone cosa cambiare, con il perché su ogni riga. Nessuna chiamata al modello: le frasi sono del pacchetto.
      *
-     * <p><b>Lo 0 è «passato»</b>, e la riga se ne va. <b>Una seduta già alleggerita non si propone di nuovo</b>: il taglio
-     * si conta da com'era prima del primo alleggerimento (V146), e una seduta già lì si nomina e resta com'è. Fino al
+     * <p><b>Lo 0 è «passato»</b>, e la riga se ne va. <b>Passato, o sceso a 1 o 2, le sedute alleggerite per lui tornano
+     * com'erano</b> (03/11, V194), e la risposta lo dice dopo la sua frase. <b>Una seduta già alleggerita non si propone
+     * di nuovo</b>: il taglio si conta da com'era prima del primo alleggerimento (V146), e una seduta già lì si nomina e resta com'è. Fino al
      * 06/10 il freno era il numero di prima nella stessa fascia, e non bastava: un dolore sceso a 2 e risalito a 5
      * riduceva di nuovo le sedute già ridotte, e una proposta rifiutata bloccava la successiva.
      *
@@ -1232,17 +1240,18 @@ public class CoachOperations {
 
         Locale locale = localeFor(userId);
         String where = painLabel(area, side, locale);
+        LocalDate today = clock.today(userId);
         if (rating == 0) {
             pains.forget(userId, area, side);
-            return rated(message(locale, "pain.passed", where));
+            return rated(message(locale, "pain.passed", where) + back(userId, area, side, 0, today, locale));
         }
-        LocalDate today = clock.today(userId);
         pains.save(userId, area, side, rating, today);
         String doctor = PainAdaptation.seeSomeone(rating, asked.seeSomeone())
                 ? "\n\n" + message(locale, "pain.seeSomeone") : "";
         PainAdaptation.Band band = PainAdaptation.Band.of(rating);
         if (band == PainAdaptation.Band.MILD) {
-            return rated(message(locale, "pain.mild", where, rating) + doctor);
+            return rated(message(locale, "pain.mild", where, rating) + back(userId, area, side, rating, today, locale)
+                    + doctor);
         }
         PainAdaptation.Week week = rearrangements.forPain(userId, area, rating, today);
         List<PainAdaptation.Row> rows = week.rows();
@@ -1255,7 +1264,7 @@ public class CoachOperations {
 
         String summary = painSummary(where, rating, rows, locale) + around + doctor;
         try {
-            PainProposal proposal = painProposal(rows, summary, locale);
+            PainProposal proposal = painProposal(rows, summary, new ForPain(area, side), locale);
             conversation.proposeAction(proposal.type(), proposal.payload(), summary, now);
             return rated(proposal.question());
         } catch (JacksonException impossible) {
@@ -1268,29 +1277,67 @@ public class CoachOperations {
      * dolori memorizzati, prima polpaccio e dopo aver inserito quello appare scala per ginocchio e così via finché non ho
      * risposto a tutti i dolori memorizzati, e solo alla fine aprire la chat e rispondere in merito al quadro
      * generale»</i>. Qui si segna e basta - il numero, o «è passato» - senza righe in chat e senza proposte: le scrive
-     * {@link #painRound} quando i dolori del giorno sono tutti detti. Falso quando il dolore non c'è più o non è suo.
+     * {@link #painRound} quando i dolori del giorno sono tutti detti. Vuoto quando il dolore non c'è più o non è suo.
+     *
+     * <p>Passato, o sceso a 1 o 2 (03/11), le sedute alleggerite per lui tornano com'erano qui, al tocco: il quadro della
+     * fine può non arrivare mai (un giro lasciato a metà), e le sedute non aspettano lui. La frase che lo dice viaggia con
+     * il numero, e la scrive il quadro.
      */
     @Transactional
-    public boolean recordPainNumber(UUID userId, BodyArea area, BodyArea.Side side, int rating) {
+    public java.util.Optional<PainNumber> recordPainNumber(UUID userId, BodyArea area, BodyArea.Side side,
+            int rating) {
         if (rating < 0 || rating > 10 || pains.intensityOf(userId, area, side).isEmpty()) {
-            return false;
+            return java.util.Optional.empty();
         }
+        LocalDate today = clock.today(userId);
         if (rating == 0) {
             pains.forget(userId, area, side);
         } else {
-            pains.save(userId, area, side, rating, clock.today(userId));
+            pains.save(userId, area, side, rating, today);
         }
-        return true;
+        String back = back(userId, area, side, rating, today, localeFor(userId));
+        return java.util.Optional.of(new PainNumber(area.name(), side.name(), rating, back.isEmpty() ? null : back));
     }
 
-    /** Un numero detto sulla home, per il quadro della fine: la zona, il lato e il numero (0 è «è passato»). */
-    public record PainNumber(String area, String side, int rating) implements java.io.Serializable {
+    /**
+     * Un numero detto sulla home, per il quadro della fine: la zona, il lato e il numero (0 è «è passato»), e la frase
+     * delle sedute tornate com'erano quando il numero le ha rimesse (03/11), o null.
+     */
+    public record PainNumber(String area, String side, int rating, String back) implements java.io.Serializable {
+
+        /** Un numero che non ha rimesso niente. */
+        public PainNumber(String area, String side, int rating) {
+            this(area, side, rating, null);
+        }
+    }
+
+    /**
+     * Le sedute alleggerite per questo dolore che tornano com'erano, ora che è passato o sceso a 1 o 2 (03/11), e la frase
+     * che lo dice, con un a capo davanti; vuota quando non torna niente. Senza la regola: il dolore che sta meglio, e le
+     * sedute come sono di nuovo ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
+     */
+    private String back(UUID userId, BodyArea area, BodyArea.Side side, int rating, LocalDate today, Locale locale) {
+        List<PainAdaptation.Planned> restored = rearrangements.restoreAfterPain(userId, new ForPain(area, side),
+                rating, today, pains.openFor(userId));
+        if (restored.isEmpty()) {
+            return "";
+        }
+        StringBuilder text = new StringBuilder("\n\n").append(message(locale, "pain.back.head",
+                capitalized(painLabel(area, side, locale), locale)));
+        for (PainAdaptation.Planned session : restored) {
+            String size = session.km() != null ? message(locale, "pain.summary.km", kmText(session.km(), locale))
+                    : message(locale, "pain.summary.minutes", session.minutes());
+            text.append("\n- ").append(message(locale, "pain.back.row", changeLabel(new WeekRearranger.Session(
+                    session.id(), session.sport(), session.kind(), session.day(), null, true), locale),
+                    dayLabel(session.day(), locale), size));
+        }
+        return text.toString();
     }
 
     /**
      * Il quadro dei dolori di oggi, detti uno dopo l'altro sulla home (15/10): una riga dell'atleta con tutti i numeri e
      * una risposta sola - per ogni dolore la frase di sempre (passato, da 1 a 2, segnato, nessuna seduta che lo carica,
-     * il medico da 7 in su), e una proposta sola per le sedute, quella del dolore più forte che ne ha. Le regole sono
+     * il medico da 7 in su), le sedute che il numero ha rimesso com'erano (03/11, {@link PainNumber#back}), e una proposta sola per le sedute, quella del dolore più forte che ne ha. Le regole sono
      * quelle di {@link #ratePain}; una proposta già aperta nella conversazione non si sostituisce
      * ({@link #proposedFromHome}). Nessuna chiamata al modello.
      */
@@ -1303,6 +1350,8 @@ public class CoachOperations {
         // I dolori da 1 a 2 in una frase sola: due volte «ci si allena come previsto» non dice niente di più.
         List<String> mild = new ArrayList<>();
         int mildAt = -1;
+        // Le sedute tornate com'erano dei dolori da 1 a 2 (03/11), sotto la loro frase sola.
+        StringBuilder backs = new StringBuilder();
         PainNumber strongest = null;
         PainAdaptation.Week strongestWeek = null;
         for (PainNumber answer : answers) {
@@ -1315,8 +1364,9 @@ public class CoachOperations {
             String capital = capitalized(where, locale);
             said.append(answer.rating() == 0 ? message(locale, "pain.home.passed", capital)
                     : message(locale, "pain.home.rated", capital, answer.rating()));
+            String back = answer.back() == null ? "" : answer.back();
             if (answer.rating() == 0) {
-                lines.add(message(locale, "pain.passed", where));
+                lines.add(message(locale, "pain.passed", where) + back);
                 continue;
             }
             String doctor = PainAdaptation.seeSomeone(answer.rating(), false)
@@ -1327,6 +1377,7 @@ public class CoachOperations {
                     lines.add(null);
                 }
                 mild.add(message(locale, "pain.round.mildOne", where, answer.rating()));
+                backs.append(back);
                 continue;
             }
             PainAdaptation.Week week = rearrangements.forPain(userId, area, answer.rating(), today);
@@ -1341,10 +1392,10 @@ public class CoachOperations {
         if (mildAt >= 0) {
             PainNumber first = answers.stream().filter(answer -> answer.rating() > 0
                     && PainAdaptation.Band.of(answer.rating()) == PainAdaptation.Band.MILD).findFirst().orElseThrow();
-            lines.set(mildAt, mild.size() == 1
+            lines.set(mildAt, (mild.size() == 1
                     ? message(locale, "pain.mild", painLabel(BodyArea.valueOf(first.area()),
                             BodyArea.Side.valueOf(first.side()), locale), first.rating())
-                    : message(locale, "pain.round.mild", String.join("; ", mild)));
+                    : message(locale, "pain.round.mild", String.join("; ", mild))) + backs);
         }
         String answered = message(locale, "pain.round.head") + "\n\n" + String.join("\n\n", lines);
         if (strongest != null) {
@@ -1353,7 +1404,8 @@ public class CoachOperations {
             String summary = painSummary(where, strongest.rating(), strongestWeek.rows(), locale)
                     + aroundThePain(strongestWeek, locale);
             try {
-                PainProposal proposal = painProposal(strongestWeek.rows(), summary, locale);
+                PainProposal proposal = painProposal(strongestWeek.rows(), summary,
+                        new ForPain(area, BodyArea.Side.valueOf(strongest.side())), locale);
                 answered += "\n\n" + proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(),
                         summary, proposal.question(), locale).answered();
             } catch (JacksonException impossible) {
@@ -1369,19 +1421,20 @@ public class CoachOperations {
 
     /**
      * «Toglile» o «Riducile» quando un dolore forte ha sedute nei primi tre giorni, se no Sì e No: per la risposta al
-     * numero e per le sedute aggiunte dopo, dalla home (06/10).
+     * numero e per le sedute aggiunte dopo, dalla home (06/10). Tutte e due portano il dolore (V194, 03/11): le sedute che
+     * accorciano tornano com'erano quando passa o scende a 1 o 2.
      */
-    private PainProposal painProposal(List<PainAdaptation.Row> rows, String summary, Locale locale)
+    private PainProposal painProposal(List<PainAdaptation.Row> rows, String summary, ForPain pain, Locale locale)
             throws JacksonException {
         List<WeekRearrangementService.Step> dropWay = rows.stream()
                 .map(row -> row.drop() != null ? row.drop() : row.reduce()).filter(Objects::nonNull).toList();
         List<WeekRearrangementService.Step> reduceWay = rows.stream()
                 .map(PainAdaptation.Row::reduce).filter(Objects::nonNull).toList();
         if (!reduceWay.isEmpty() && !dropWay.equals(reduceWay)) {
-            return new PainProposal(PAIN_CHOICE, json.writeValueAsString(new PainChoicePayload(dropWay, reduceWay)),
+            return new PainProposal(PAIN_CHOICE, json.writeValueAsString(new PainChoicePayload(dropWay, reduceWay, pain)),
                     message(locale, "pain.choice.question", summary));
         }
-        return new PainProposal(WEEK_REARRANGE, json.writeValueAsString(new RearrangePayload(false, dropWay)),
+        return new PainProposal(WEEK_REARRANGE, json.writeValueAsString(new RearrangePayload(false, dropWay, pain)),
                 message(locale, "chat.action.confirmation", summary));
     }
 
@@ -1400,7 +1453,7 @@ public class CoachOperations {
         conversation.clearPendingAction();
         try {
             PainChoicePayload ways = json.readValue(document, PainChoicePayload.class);
-            return applySteps(userId, conversation, drop ? ways.drop() : ways.reduce(), false, now);
+            return applySteps(userId, conversation, drop ? ways.drop() : ways.reduce(), false, ways.pain(), now);
         } catch (JacksonException corrupt) {
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
@@ -1683,16 +1736,27 @@ public class CoachOperations {
     record PainRatePayload(String area, String side, boolean seeSomeone) {
     }
 
-    /** Le due strade di un dolore forte, già calcolate: toglierle o ridurle. */
-    record PainChoicePayload(List<WeekRearrangementService.Step> drop, List<WeekRearrangementService.Step> reduce) {
+    /**
+     * Le due strade di un dolore forte, già calcolate: toglierle o ridurle; e il dolore (V194, 03/11), null in una proposta
+     * conservata prima.
+     */
+    record PainChoicePayload(List<WeekRearrangementService.Step> drop, List<WeekRearrangementService.Step> reduce,
+            ForPain pain) {
     }
 
     /**
      * Cosa si conserva fra la proposta e la conferma.
      *
      * @param undo true quando riporta la settimana com'era: applicata, non lascia un altro inverso
+     * @param pain il dolore da cui nasce la proposta (V194, 03/11), anche sul suo inverso; null per ogni altra, e in una
+     *             proposta conservata prima
      */
-    public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps) {
+    public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps, ForPain pain) {
+
+        /** Una proposta che non nasce da un dolore. */
+        public RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps) {
+            this(undo, steps, null);
+        }
     }
 
     /** La settimana di una proposta che sposta sedute, con le frecce (F6): vuota per ogni altra proposta. */

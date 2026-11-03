@@ -1216,7 +1216,7 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
-**V194: la settimana di scarico più leggera** (03/11, DECISIONI 2026-11-03 (2)). Aggiunge `planned_sessions.lighter` e
+**V195: la settimana di scarico più leggera** (03/11, DECISIONI 2026-11-03 (2)). Aggiunge `planned_sessions.lighter` e
 `workout_sessions.lighter`, `BOOLEAN NOT NULL DEFAULT FALSE`: istantanee. Poi due `UPDATE` sulle sedute scritte dal 02/11 con la
 nota dello scarico (italiana e inglese): prendono `lighter` e la frase nuova, senza il numero. Leggono `planned_sessions` per
 intero (la nota non ha un indice), e per questo la migrazione si dà dieci minuti (`statement_timeout`); sono poche righe da
@@ -1224,6 +1224,19 @@ cambiare. Niente da fare su Railway. Quante sedute di scarico ci sono, e quante 
 lettura: `SELECT (SELECT count(*) FROM planned_sessions WHERE lighter), (SELECT count(*) FROM workout_sessions WHERE lighter);`.
 **Annullare**: un'immagine di prima non legge le colonne; le sedute di scarico partono con i carichi di sempre e la nota dice
 «carichi più leggeri» senza che lo siano. Le colonne restano, e si tolgono solo con una migrazione nuova.
+
+**V194: una seduta alleggerita ricorda per quale dolore** (03/11, DECISIONI 2026-11-03 (1)). Aggiunge a
+`planned_session_eases` le colonne `pain_area` e `pain_side`, nullabili e senza default, con i loro `CHECK` (gli elenchi di
+`pain_reports`, e la zona e il lato insieme): le colonne sono istantanee, i `CHECK` leggono la tabella una volta, piccola
+(una riga per seduta alleggerita), sotto il `lock_timeout`. Niente da fare su Railway. Le sedute alleggerite prima del
+rilascio hanno il nome vuoto, e un dolore che passa **non** le rimette: tornano da sole solo quelle di una proposta
+confermata dopo. Reset, account ed export come V146 (cascata dalla seduta; `scripts/export-athlete.sql` porta la riga
+intera). Da guardare dopo il rilascio: un «è passato» che non rimette le sedute di una proposta nuova è in
+`WeekRearrangementService.restoreAfterPain`. Quante sedute aspettano un dolore che passa, in sola lettura:
+`SELECT count(*) FROM planned_session_eases e JOIN planned_sessions s ON s.id = e.session_id WHERE e.pain_area IS NOT NULL AND s.status = 'PLANNED' AND s.planned_on >= current_date;`.
+
+**Annullare**: un'immagine di prima non legge né scrive le due colonne (un suo alleggerimento riscrive la riga senza toccarle,
+quindi un nome resta finché la riga c'è), e un dolore che passa non rimette niente, come prima.
 
 **V193: le schede dell'atleta in un piano** (02/11, DECISIONI 2026-11-02 (40)). Crea la tabella vuota `macro_cycle_cards`
 (piano, scheda, posizione, `hybrx_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in

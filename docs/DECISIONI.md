@@ -470,6 +470,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
 - 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
 - 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
+- 2026-11-03 (4) — Le schede che Hybrx scrive per un piano si aprono dalla pagina del piano, e portano i chili dell'ultima volta come nell'editor
+- 2026-11-03 (1) — Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui
 - 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
 - 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
 
@@ -41609,6 +41611,127 @@ della home). Le prove della pagina di composizione - la bozza messa da parte per
 scrivono, i giorni nella lingua dell'atleta, la pagina resa - sono state **spostate** su «Modifica il piano», che ha gli
 stessi comandi, e non cancellate.
 
+## 2026-11-03 (4) — Le schede che Hybrx scrive per un piano si aprono dalla pagina del piano, e portano i chili dell'ultima volta come nell'editor
+
+Luca, 03/11, sulla settimana del piano (le righe «Total body B · VEN 6 · SCRITTA DA HYBRX — Stacco a gambe tese con manubri,
+Military press, Squat a corpo libero e altri 4 esercizi: una scheda nuova per questo piano. La trovi con le tue schede, e la
+cambi quando vuoi.»): *«Non vanno bene le schede così hubrx deve creare delle vere e proprie schede con l'editor, eseguibili. Lo
+strumento c'è già quindi facciamoglielo usare»*.
+
+**Cosa c'era davvero**, guardato nel database di prova e nel codice prima di toccare niente. Le schede di (41) **erano già schede
+dell'editor**: `GymBuilder.writeForAPlan` passa da `TrainingPlanService.createBuilderPlans`, la stessa strada della creazione
+guidata - righe di `training_plans` dell'atleta, ogni esercizio collegato al catalogo (`CHOICE`), le serie con ripetizioni e
+recupero sulla griglia di (39) -, sono in «Scegli la scheda», si aprono in `/plans/{id}` e «Esegui scheda» apre il tracker; le
+sedute del piano portano la scheda (`plan_id`), quindi «Inizia l'attività» sulla carta di oggi della home la esegue. **Quello che
+le faceva leggere come finte** era la pagina del piano: la riga era testo senza comandi, la scheda non si raggiungeva da lì, e la
+frase diceva di andarla a cercare («La trovi con le tue schede»). E una differenza vera con l'editor: **i carichi**. L'editor, a
+un esercizio che prende il nome (e «Sostituisci»), mette nelle serie vuote i chili dell'ultima volta che l'atleta l'ha fatto
+(`loadsOfLastTime`); le schede di Hybrx nascevano tutte con il chilo da scrivere, anche per esercizi che l'atleta fa da mesi.
+
+**Ora.**
+
+- **Ogni seduta della settimana che porta una scheda dell'atleta è la scheda**: la riga intera è un collegamento a
+  `/plans/{id}` (il bersaglio è la tessera, il margine sul collegamento, il «›» a destra), dove si legge, si cambia e si esegue.
+  Vale per la scheda spuntata dall'atleta, per quella scritta da Hybrx («Scritta da Hybrx» resta) e per una seduta messa a mano
+  con una scheda («Scritta da te» resta). La scheda si cerca nella libreria dell'atleta (`PlanCalendar.week`, una lettura che
+  c'era già): una scheda che non è sua non si trova, e la riga non porta da nessuna parte. `PlanWeekView.Row.card`.
+- **La riga dice i primi esercizi e basta**: «Stacco a gambe tese con manubri, Military press, Squat a corpo libero e altri 4
+  esercizi.» (`trainingPlan.weeks.card`, al posto di `.yours` e `.byHybrx`), poi il perché del giorno se c'è. La frase «La trovi
+  con le tue schede, e la cambi quando vuoi» non serve più: la scheda si apre toccando.
+- **Le schede di Hybrx portano i chili dell'ultima volta**, serie per serie, nelle serie senza carico di un esercizio già fatto:
+  la regola dell'editor, nella strada comune (`createBuilderPlans`), quindi anche la creazione guidata. Un carico scritto
+  dall'atleta nella proposta non si tocca; un esercizio mai fatto resta da riempire; la chat continua a non scriverne. I chili
+  sono dell'atleta, letti da `ExerciseHistory.lastLoads`: il modello continua a non proporne (`GymPlanWriter`, «NEVER GIVE A
+  WEIGHT»). Una lettura per esercizio, non per riga, con le schede scritte insieme.
+
+**Non fatto, di proposito.** Un carico dal massimale (1RM) non c'è: Hybrx non ne stima, e una regola che passi dai chili
+dell'ultima volta a quelli per le ripetizioni nuove è di Davide (DA-FARE §33, la stessa domanda dell'editor). Il numero delle
+serie e la forma della scheda sono dello scheletro (`GymSkeleton`, e il lavoro della forma che manca del passo 4), non di questa
+pagina. «Mettila anche in calendario» del builder resta com'era: crea un piano di schede con le schede appena scritte, che sono
+già schede vere (la domanda a Luca in DA-FARE §65). Due schede di due piani possono chiamarsi uguale («Total body A»): il nome lo
+dà lo scheletro, e chi le distingue è la riga piccola della libreria.
+
+Provato, viste rosse togliendo il pezzo: `TheAthletesCardsLandOnTheCalendarTest.everyRowWithACardCarriesIt` (la scheda
+dell'atleta, quella di Hybrx, una seduta a mano con una scheda portano la scheda; una non sua e una senza no - rossa con la
+lettura della libreria solo per le sedute del piano e con la scheda tolta alle sedute a mano), `ThePlansPagesRenderTest`
+(la riga con la scheda è un collegamento a `/plans/{id}` con «Scritta da Hybrx» e gli esercizi, le altre no - rossa con le
+righe di prima, senza collegamento), `AHybrxCardIsLikeAnEditorCardTest` (i chili dell'ultima volta serie per serie, il carico
+scritto che resta, un esercizio mai fatto vuoto, una lettura per esercizio, la chat senza - rossa senza `loadsOfLastTime`) e
+`TheAthletesCardsInAPlanIT.theWrittenCardIsARealCard` su PostgreSQL (la scheda di Hybrx dell'atleta e nella libreria, ogni
+esercizio del catalogo con le serie e il recupero da 60 a 300 ogni 30, le sedute del piano che la portano, la riga della
+settimana che la apre - rossa solo sull'ultima cosa, con la scheda tolta alla riga: il resto era già vero). Visto in Chromium a
+360 e 402 su una copia del database: la settimana con le righe che si aprono (il dito sui bordi della tessera prende il
+collegamento), la scheda di Hybrx nell'editor con 20 e 22,5 kg dall'ultima volta, «Esegui scheda» che apre il tracker su di lei.
+
+## 2026-11-03 (1) — Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui
+
+Luca, 03/11, con la cattura della proposta in chat («Dolore 3/10, ginocchio, lato destro. Nei prossimi giorni queste sedute
+caricano la zona: Ripetute 9 km, venerdì 06/11: 7 km, e a ritmo facile finché fa male. Lungo 9 km, domenica 08/11: 7 km…
+Confermi?»): *«Considerando che da qui a venerdì il dolore mi può passare, inserisci una logica per cui nel momento in cui
+nel check dei dolori io metto è passato o metto un dolore 1 o 2, lui deve riportare quelle sedute al valore originale, cioè
+togliere l'abbassamento dei chilometri.»*
+
+**Cosa c'era.** Una seduta alleggerita ricordava già com'era prima del primo alleggerimento (`planned_session_eases`, V146,
+2026-10-06 (21)), ma non **perché**: un dolore, i DOMS del check-up e una riorganizzazione chiesta al coach scrivevano la
+stessa riga. «È passato» toglieva il dolore e basta; le sedute restavano a 7 km finché l'atleta non le rimetteva a mano, o
+con «annulla» in chat, che scade e vale per l'ultima proposta della conversazione.
+
+**Ora.**
+
+- **La riga sa per quale dolore** (V194: `pain_area` e `pain_side`, la chiave di `pain_reports`; non il suo id, che
+  «passato» cancella). La scrivono le proposte nate da un dolore - la risposta al numero in chat, il quadro dei dolori della
+  home, le sedute aggiunte dopo l'ultimo numero - con le due strade di un dolore forte e con il loro «annulla»
+  (`RearrangePayload.pain`, `PainChoicePayload.pain` → `WeekRearrangementService.apply(…, ForPain)`). Un taglio che non viene
+  da un dolore (i DOMS, una riorganizzazione) scrive il nome vuoto: quella seduta non torna da sola.
+- **Passato, o sceso a 1 o 2, le sue sedute tornano com'erano** (`WeekRearrangementService.restoreAfterPain`, la regola in
+  `PainAdaptation.back`): i km, i minuti e i km nella nota, e la riga se ne va. Solo quelle ancora da fare, da oggi in
+  avanti; una seduta fatta, saltata o di un giorno passato non si tocca. Due volte di fila non fa niente la seconda.
+- **Una seduta cambiata a mano dopo resta come l'ha lasciata l'atleta**: la regola di V146, la riga vale solo finché la
+  seduta ha ancora i km e i minuti che le aveva lasciato l'alleggerimento. `touched` non serve a dirlo (lo accende anche
+  l'alleggerimento), e uno spostamento di giorno non è una modifica dei km: una seduta spostata torna ai suoi km.
+- **Un altro dolore aperto, da 3 in su, che carica ancora la seduta la tiene alleggerita** e la prende al suo nome
+  (`PlannedSessionEaseRepository.blame`): il ginocchio passato non rimette il lungo se il polpaccio fa ancora male, e quando
+  passa il polpaccio il lungo torna.
+- **Dove succede**: dove il numero si dice. In chat sotto la domanda del dolore (`ratePain`, 0, 1 o 2) e sulla home, in
+  «Come va?» e nel foglio di un dolore di «Dolori e infortuni», che mandano lo stesso numero (`recordPainNumber`): **al tocco**,
+  non alla fine del giro, perché il quadro può non arrivare mai (un giro lasciato a metà) e le sedute non aspettano lui.
+- **La frase**, sotto quella del dolore - in chat nella risposta, dalla home nel quadro della fine: «Ginocchio, lato destro:
+  sta meglio, quindi queste sedute tornano come erano:», e una riga per seduta, «- Ripetute, venerdì 06/11: 9 km». Le parole
+  del dolore e le sedute, mai la regola che le ha decise (2026-11-02 (29)).
+- **Se il dolore risale**, la proposta di sempre vale di nuovo, dalla seduta intera.
+
+**«A ritmo facile finché fa male»** non è mai stato scritto su una seduta: è una parola della proposta, e la seduta restava
+quella della scheda. Non c'è niente da rimettere. **La palestra** non ha alleggerimenti salvati per i giorni che vengono:
+`GymPain` legge i dolori aperti quando la seduta si apre, quindi con un dolore passato o a 1-2 il consiglio dei chili non c'è
+già più; l'unico segno salvato (`workout_exercise_notes.pain_eased`, V144) è la scelta fatta in una seduta, che è storia.
+
+**Non fatto, di proposito.**
+
+- **Una seduta tolta** per un dolore forte («Toglile») resta tolta: è un «ho deciso di non farlo», e riaprirla da sola
+  rimetterebbe in calendario una corsa che l'atleta ha scelto di saltare. Si riapre a mano o con «annulla».
+- **La X** di un dolore in «Dolori e infortuni» lo toglie senza rimettere le sedute, come diceva 2026-10-06 (20): è una
+  cancellazione, non «è passato», e il foglio dello stesso dolore ha «È passato», che le rimette. Se anche la X debba
+  rimetterle lo decide Luca.
+- **Un dolore diventato infortunio** («Segnalo fra gli infortuni») tiene le sue sedute alleggerite: non è passato. Quando
+  l'infortunio guarisce non le rimette: il nome sulla riga è quello del dolore, che non c'è più.
+- **Il controllo del mattino** (2026-10-29 (8)) accorcia solo la seduta di oggi e per la stanchezza: non scrive il nome di
+  un dolore, e non torna.
+
+Provato, viste rosse togliendo il pezzo: `APainThatPassesGivesTheSessionsBackTest` sulla regola pura (passato e 1-2
+rimettono, 3 e 7 no, cambiata a mano e giorno passato restano, un altro dolore che carica la seduta la tiene e il polso no -
+quattro su cinque rosse con la regola che rimette tutto); in `TheWeekIsRearrangedAsAWholeTest` il ginocchio di Luca dalla
+proposta confermata a «è passato» in chat (9 → 7 → 9, la frase, le righe tolte), il 2 che rimette e il 3 che non guarda
+nemmeno, la seduta cambiata a mano e quella che il polpaccio tiene (e prende), la home che rimette al tocco e il quadro che lo
+dice - rosse senza la restituzione, con il nome del dolore non scritto e senza il passaggio al polpaccio; `CoachOperationsTest`
+che il dolore arriva ad `apply` e nell'«annulla» (rossa senza); `AnEaseRemembersItsPainIT` su PostgreSQL (il nome che
+torna e che un taglio senza dolore toglie; solo le sedute da fare, da oggi, di quella zona e quel lato e dell'atleta; un altro
+atleta che non rinomina; la restituzione una volta sola e solo sua; zona senza lato rifiutata) - rossa con la lettura senza
+stato e senza atleta, e con il cambio di nome senza atleta.
+
+Visto nel browser a 360 punti (l'app su un database suo, il ginocchio a 3 con venerdì e domenica a 7 km): «Come va?» con «È
+passato», poi in chat il quadro con «Bene: ho tolto il dolore…» e sotto «Ginocchio, lato destro: sta meglio, quindi queste
+sedute tornano come erano:» con le due righe a 9 km; nel database le due sedute a 9 e nessuna riga di alleggerimento.
+
 ## 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
 
 Luca, 03/11: *«Nella settimana di scarico con le tue schede: la scheda in esecuzione deve mettere da sola i carichi al 70%»*
@@ -41616,7 +41739,7 @@ Luca, 03/11: *«Nella settimana di scarico con le tue schede: la scheda in esecu
 di scarico: i carichi della scheda al 70%.», e «Esegui» proponeva i carichi di sempre, con l'aumento del coach sopra.
 
 **Il fatto, non la nota.** La seduta di una scheda dell'atleta in una settimana di scarico del piano (anche quella del test
-finale e quelle verso la gara, come in (40)) porta `planned_sessions.lighter` (V194), scritto da `PlanCalendar.cardRow` dalla
+finale e quelle verso la gara, come in (40)) porta `planned_sessions.lighter` (V195), scritto da `PlanCalendar.cardRow` dalla
 settimana del generatore (`MixedWeeks.Week.deload`). «Esegui» parte da una scheda e non da una seduta in programma, quindi la
 domanda è: oggi c'è da fare la seduta di questa scheda, e ha lo scarico? (`WorkoutSessionRepository.lighterToday`, una query con
 l'atleta dentro, sull'indice per atleta e giorno). Se sì la seduta nasce `workout_sessions.lighter`. Le righe scritte il 02/11 con

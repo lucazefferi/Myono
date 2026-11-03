@@ -59,7 +59,7 @@ public class WorkoutSession {
     private SportType sport = SportType.STRENGTH;
 
     /**
-     * Partita nella settimana di scarico di un piano, sulla seduta di una scheda dell'atleta (V194, 03/11): i carichi sono
+     * Partita nella settimana di scarico di un piano, sulla seduta di una scheda dell'atleta (V195, 03/11): i carichi sono
      * stati proposti più leggeri, il tracker lo dice in cima, la scheda non si riscrive con quei carichi e la progressione
      * non impara da lei ({@code WorkoutSessionService}).
      */
@@ -177,7 +177,7 @@ public class WorkoutSession {
         this.lighter = true;
     }
 
-    /** Se è partita nella settimana di scarico, con i carichi più leggeri (V194). */
+    /** Se è partita nella settimana di scarico, con i carichi più leggeri (V195). */
     public boolean isLighter() {
         return lighter;
     }

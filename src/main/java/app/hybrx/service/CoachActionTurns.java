@@ -202,8 +202,8 @@ public class CoachActionTurns {
     }
 
     /** Il numero di un dolore toccato sulla home, che resta sulla home ({@link CoachOperations#recordPainNumber}). */
-    public boolean recordPainNumber(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
-            int rating) {
+    public Optional<CoachOperations.PainNumber> recordPainNumber(UUID userId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side, int rating) {
         return operations.recordPainNumber(userId, area, side, rating);
     }
 

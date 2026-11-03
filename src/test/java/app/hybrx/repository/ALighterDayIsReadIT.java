@@ -16,7 +16,7 @@ import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
 
 /**
- * La domanda di «Esegui» nella settimana di scarico (03/11, V194): oggi c'è da fare la seduta di questa scheda in una
+ * La domanda di «Esegui» nella settimana di scarico (03/11, V195): oggi c'è da fare la seduta di questa scheda in una
  * settimana di scarico di un piano? La stessa scheda, lo stesso giorno, ancora da fare, dell'atleta - su PostgreSQL,
  * perché una query che ha girato solo contro un mock non ha girato.
  */

@@ -158,7 +158,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private boolean volumeRecovered;
 
     /**
-     * Una seduta di una scheda dell'atleta in una settimana di scarico di un piano (V194, 03/11): «Esegui» di quella scheda,
+     * Una seduta di una scheda dell'atleta in una settimana di scarico di un piano (V195, 03/11): «Esegui» di quella scheda,
      * quel giorno, propone i carichi più leggeri ({@code WorkoutSessionService.start}). Lo scrive il piano alla nascita
      * della riga; spostata, la seduta se lo porta dietro.
      */
@@ -300,7 +300,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         this.lighter = true;
     }
 
-    /** Se è la seduta di una scheda dell'atleta in una settimana di scarico (V194). */
+    /** Se è la seduta di una scheda dell'atleta in una settimana di scarico (V195). */
     public boolean isLighter() {
         return lighter;
     }

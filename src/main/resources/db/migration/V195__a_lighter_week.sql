@@ -2,7 +2,7 @@ SET LOCAL lock_timeout = '5s';
 -- I due UPDATE leggono planned_sessions per intero (la nota non ha un indice): possono passare i 30 secondi.
 SET LOCAL statement_timeout = '10min';
 
--- V194__a_lighter_week.sql
+-- V195__a_lighter_week.sql
 --
 -- La settimana di scarico con le schede dell'atleta: la seduta in esecuzione mette da sola i carichi piu' leggeri.
 --

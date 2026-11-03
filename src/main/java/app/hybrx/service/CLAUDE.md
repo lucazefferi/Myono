@@ -247,7 +247,10 @@ gare segnate) le legge `RecentlyTrained`, una classe sola per il controllo del m
 infortunio senza `body_area` la dice `AthleteInjury.zones` con le parole chiuse di `BodyArea` - mai una seconda copia, e mai
 una lettura del testo libero oltre quell'elenco. **E quello che non si sa misurare si dice**
 (06/10): una seduta o una gara senza i dati che servono va in `PainAdaptation.Missing`, mai saltata in silenzio - saltata,
-la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza durata in calendario.
+la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza durata in calendario. **E un taglio nato da un
+dolore lo dice ad `apply`** (`WeekRearrangementService.apply(…, ForPain)`, V194, 03/11): è il nome sulla riga che fa tornare
+la seduta quando il dolore passa o scende a 1 o 2 (`restoreAfterPain`). Una proposta nuova per un dolore che passa da
+`applySteps` senza il dolore lascia sedute che non tornano più da sole, senza che niente diventi rosso a schermo.
 
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
 scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo

@@ -287,13 +287,19 @@ class ThePlansPagesRenderTest {
     private static PlanWeekView week() {
         return new PlanWeekView(2, 8, 1, "12 ott", "18 ott", List.of(
                 new PlanWeekView.Row(UUID.randomUUID(), "mar 13", "swimming", "sport-swimming", "Nuoto a ritmo",
-                        "10×100 m con 15\" di recupero · Lo stesso tempo su tutte le 100.", true, false, null),
+                        "10×100 m con 15\" di recupero · Lo stesso tempo su tutte le 100.", true, false, null, null),
                 new PlanWeekView.Row(UUID.randomUUID(), "gio 15", "strength", "sport-strength", "Rinforzo",
-                        "30' · Esercizi per la zona infortunata.", false, true, null),
+                        "30' · Esercizi per la zona infortunata.", false, true, null, null),
+                new PlanWeekView.Row(UUID.randomUUID(), "ven 16", "strength", "sport-strength", "Total body B",
+                        "Stacco a gambe tese con manubri, Military press, Squat a corpo libero e altri 4 esercizi.", false,
+                        false, "trainingPlan.weeks.byHybrx", HYBRX_CARD),
                 new PlanWeekView.Row(UUID.randomUUID(), "sab 17", "swimming", "sport-swimming", "Nuoto al lago",
                         "L'hai messa tu in calendario: il piano la conta fra le sue sedute, e resta tua.", false, false,
-                        "trainingPlan.weeks.byYou")));
+                        "trainingPlan.weeks.byYou", null)));
     }
+
+    /** La scheda che Hybrx ha scritto per il piano, nella settimana di {@link #week}. */
+    private static final UUID HYBRX_CARD = UUID.randomUUID();
 
     @Test
     @DisplayName("il piano: gli scopi, le date, le settimane una alla volta, e il foglio «lo colleghi?» aperto")
@@ -317,6 +323,20 @@ class ThePlansPagesRenderTest {
                 .contains("<span class=\"plan-session-tag\"> · Scritta da te</span>");
         String byYou = html.substring(html.indexOf("sab 17"), html.indexOf("plan-session-how", html.indexOf("sab 17")));
         assertThat(byYou).contains("Scritta da te").doesNotContain(" · Nuoto");
+        // La seduta con una scheda è la scheda (03/11, Luca: «hybrx deve creare delle vere e proprie schede con l'editor,
+        // eseguibili»): la riga intera apre /plans/{id}, con «Scritta da Hybrx» e gli esercizi; le altre restano senza.
+        String rows = html.substring(html.indexOf("<ul class=\"record-list\""),
+                html.indexOf("</ul>", html.indexOf("<ul class=\"record-list\"")));
+        String card = rows.substring(rows.lastIndexOf("<li", rows.indexOf("ven 16")), rows.indexOf("</li>", rows.indexOf("ven 16")));
+        assertThat(card).contains("class=\"record-tile plan-session-row has-card\"")
+                .contains("<a class=\"record-open\" href=\"/plans/" + HYBRX_CARD + "\">")
+                .contains("<span class=\"plan-session-tag\"> · Scritta da Hybrx</span>")
+                .contains("Military press, Squat a corpo libero e altri 4 esercizi.")
+                .contains("record-go");
+        assertThat(card.indexOf("Total body B")).as("il nome dentro al collegamento")
+                .isGreaterThan(card.indexOf("<a class=\"record-open\""));
+        assertThat(rows.split("<a class=\"record-open\"", -1)).as("un solo collegamento: le sedute senza scheda no")
+                .hasSize(2);
         assertThat(html)
                 .contains("Migliorare in uno sport").contains("Nuoto")
                 .as("le settimane sono gia' scritte: niente «Proponi la settimana» (Luca, 03/10)")

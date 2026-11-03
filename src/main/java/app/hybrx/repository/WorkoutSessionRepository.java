@@ -29,7 +29,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     /**
      * Se oggi, per questo atleta, c'è da fare una seduta di questa scheda in una settimana di scarico di un piano
-     * ({@code planned_sessions.lighter}, V194): la domanda di «Esegui», che parte da una scheda e non da una seduta in
+     * ({@code planned_sessions.lighter}, V195): la domanda di «Esegui», che parte da una scheda e non da una seduta in
      * programma. La stessa scheda, lo stesso giorno, ancora da fare - la seduta che l'allenamento chiuderà.
      *
      * <p>Qui e non nel repository delle sedute in programma perché è una domanda di chi fa partire un allenamento, e

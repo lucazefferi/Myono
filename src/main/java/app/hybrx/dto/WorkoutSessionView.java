@@ -14,7 +14,7 @@ import java.util.UUID;
  * @param sport     lo sport della seduta: la palestra, o quello di una scheda a blocchi (V154, 09/10)
  * @param blocks    i blocchi di una seduta a blocchi; vuoto per la palestra
  * @param live      i totali di una corsa registrata dal vivo (V158, 10/10); null su ogni altra seduta
- * @param lighter   partita nella settimana di scarico di un piano, con i carichi più leggeri (V194, 03/11): il tracker lo
+ * @param lighter   partita nella settimana di scarico di un piano, con i carichi più leggeri (V195, 03/11): il tracker lo
  *                  dice una volta, in cima
  */
 public record WorkoutSessionView(UUID id, String planName,

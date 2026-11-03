@@ -344,7 +344,9 @@ mandare a capo.
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
   sagoma della disciplina, il titolo, la riga piccola con il giorno, e **la spiegazione intera sotto**, che va a capo
   come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si
-  spostano e si saltano dal calendario.
+  spostano e si saltano dal calendario. **Una seduta con una scheda e' la scheda** (03/11, `.has-card`): la riga intera
+  e' un collegamento a `/plans/{id}` con il «›», il margine sul collegamento e non sulla tessera - Luca, sulle schede di
+  Hybrx che si leggevano come testo: *«vere e proprie schede con l'editor, eseguibili»*.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

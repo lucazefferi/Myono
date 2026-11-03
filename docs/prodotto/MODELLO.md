@@ -976,6 +976,10 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   del server per quelle sole, senza il modello (`docs/DECISIONI.md`, 2026-10-06 (22)).
 - (06/10) Un tocco della home con un'altra proposta ancora aperta in chat non scrive niente: il server risponde con la
   proposta aperta e chiede di chiuderla prima (`docs/DECISIONI.md`, 2026-10-06 (23)).
+- (03/11) «È passato», 1 o 2 rimettono com'erano le sedute alleggerite per quel dolore, e la frase che lo dice («…: sta
+  meglio, quindi queste sedute tornano come erano:» e le sedute) la scrive il server sotto quella del dolore, senza il
+  modello e senza la regola; il modello legge le sedute nuove nel calendario alla domanda dopo (`docs/DECISIONI.md`,
+  2026-11-03 (1)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

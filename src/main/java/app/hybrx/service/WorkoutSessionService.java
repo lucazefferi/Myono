@@ -1291,7 +1291,7 @@ public class WorkoutSessionService {
      * when «Memorizza per prossime sedute» was ticked. An exercise added during the session has no
      * {@code planExerciseId}; it joins the schedule the same way, in {@link #keepAddedExercises}.
      *
-     * <p><b>Una seduta di scarico</b> (V194, 03/11) riscrive ripetizioni e recuperi, mai i carichi: sono quelli più
+     * <p><b>Una seduta di scarico</b> (V195, 03/11) riscrive ripetizioni e recuperi, mai i carichi: sono quelli più
      * leggeri di una settimana, e la scheda resta la scheda.
      */
     private void writeBackInto(UUID userId, WorkoutSession session) {

@@ -718,6 +718,22 @@ public class WeekRearrangementService {
      */
     @Transactional
     public Applied apply(UUID userId, List<Step> steps, LocalDate lastDay) {
+        return apply(userId, steps, lastDay, null);
+    }
+
+    /**
+     * I passi di una proposta nata da un dolore (03/11, V194): le sedute che accorcia ricordano per quale, e tornano
+     * com'erano quando passa o scende a 1 o 2 ({@link #restoreAfterPain}). Anche l'«annulla» di quella proposta lo porta,
+     * perché una seduta rimessa a metà strada resta sua.
+     *
+     * @param pain il dolore della proposta, o null per ogni altra
+     */
+    @Transactional
+    public Applied apply(UUID userId, List<Step> steps, PlannedSessionEaseRepository.ForPain pain) {
+        return apply(userId, steps, TrainingWeek.lastDayTheCoachChanges(clock.today(userId)), pain);
+    }
+
+    private Applied apply(UUID userId, List<Step> steps, LocalDate lastDay, PlannedSessionEaseRepository.ForPain pain) {
         if (steps == null || steps.isEmpty()) {
             return new Applied("empty_rearrangement", List.of());
         }
@@ -766,11 +782,11 @@ public class WeekRearrangementService {
                         row.resizeMinutes(Math.max(1, BigDecimal.valueOf(minWas).multiply(step.km())
                                 .divide(kmWas, 0, java.math.RoundingMode.HALF_UP).intValue()));
                     }
-                    remember(userId, row, known.get(row.getId()), kmWas, minWas);
+                    remember(userId, row, known.get(row.getId()), kmWas, minWas, pain);
                 }
                 case "SHORTEN_MIN", "RESIZE_MIN" -> {
                     row.resizeMinutes(step.min());
-                    remember(userId, row, known.get(row.getId()), kmWas, minWas);
+                    remember(userId, row, known.get(row.getId()), kmWas, minWas, pain);
                 }
                 // "Ho deciso di non farlo": l'atleta ha confermato che salta. Non un salto senza
                 // motivo, che WeekHabits conterebbe come un giorno difficile (vedi isAMiss).
@@ -806,10 +822,11 @@ public class WeekRearrangementService {
     /**
      * Com'era la seduta prima del primo alleggerimento, e com'è adesso (V146): il «prima» di una riga che vale ancora
      * resta, se no è la seduta di un attimo fa. Tornata com'era prima - «annulla» - la riga se ne va. Vale per ogni
-     * taglio, anche di una riorganizzazione chiesta al coach: il prossimo dolore conta dalla seduta intera.
+     * taglio, anche di una riorganizzazione chiesta al coach: il prossimo dolore conta dalla seduta intera. E il dolore che
+     * l'ha alleggerita (V194), o nessuno quando il taglio non viene da un dolore: quella seduta non torna da sola.
      */
     private void remember(UUID userId, PlannedSession row, Ease known,
-            BigDecimal kmWas, Short minWas) {
+            BigDecimal kmWas, Short minWas, PlannedSessionEaseRepository.ForPain pain) {
         boolean holds = known != null && known.holdsFor(kmWas, minWas);
         BigDecimal kmBefore = holds ? known.kmBefore() : kmWas;
         Short minBefore = holds ? known.minBefore() : minWas;
@@ -820,7 +837,63 @@ public class WeekRearrangementService {
             }
             return;
         }
-        eases.remember(userId, row.getId(), kmBefore, minBefore, row.getDistanceKm(), row.getDurationMin());
+        eases.remember(userId, row.getId(), kmBefore, minBefore, row.getDistanceKm(), row.getDurationMin(), pain);
+    }
+
+    /**
+     * Un dolore passato, o sceso a 1 o 2 (03/11): le sedute alleggerite per lui, ancora da fare e ancora come le aveva
+     * lasciate l'alleggerimento, tornano com'erano prima - i km, i minuti, e i km nella nota - e la loro riga se ne va.
+     * Quelle che un altro dolore aperto carica ancora restano alleggerite, e passano al suo nome. La regola è
+     * {@link PainAdaptation#back}; qui si legge e si scrive, tutto per l'atleta. Due volte di fila non fa niente la
+     * seconda: le righe non ci sono più.
+     *
+     * @param rating il numero appena detto, 0 per «è passato»: da 3 in su non torna niente
+     * @param open   i dolori aperti dopo questo numero
+     * @return le sedute rimesse com'erano, già con i km e i minuti di prima, in ordine di giorno
+     */
+    @Transactional
+    public List<PainAdaptation.Planned> restoreAfterPain(UUID userId, PlannedSessionEaseRepository.ForPain pain,
+            int rating, LocalDate today, List<PainReportRepository.PainReport> open) {
+        if (PainAdaptation.Band.of(rating) != PainAdaptation.Band.MILD) {
+            return List.of();
+        }
+        Map<UUID, Ease> linked = eases.easedFor(userId, pain, today);
+        if (linked.isEmpty()) {
+            return List.of();
+        }
+        List<PlannedSession> rows = sessions.findByUserIdAndIdIn(userId, linked.keySet()).stream()
+                .sorted(java.util.Comparator.comparing(PlannedSession::getPlannedOn)).toList();
+        List<PainAdaptation.Planned> eased = plannedFrom(userId, rows);
+        List<PainAdaptation.Planned> back = PainAdaptation.back(rating, today, eased, open);
+        for (PainAdaptation.Planned session : eased) {
+            if (!back.contains(session) && session.wasEased()) {
+                PainAdaptation.stillLoadedBy(session, open).ifPresent(other -> eases.blame(userId, session.id(),
+                        new PlannedSessionEaseRepository.ForPain(other.area(), other.side())));
+            }
+        }
+        if (back.isEmpty()) {
+            return List.of();
+        }
+        app.hybrx.model.SupportedLanguage speaks = users.getPreferredLanguage(userId);
+        java.util.Locale notes = speaks == null ? java.util.Locale.ITALIAN : speaks.toLocale();
+        Map<UUID, PlannedSession> byId = rows.stream()
+                .collect(Collectors.toMap(PlannedSession::getId, Function.identity()));
+        List<PainAdaptation.Planned> restored = new ArrayList<>();
+        for (PainAdaptation.Planned session : back) {
+            PlannedSession row = byId.get(session.id());
+            Ease ease = linked.get(session.id());
+            if (ease.kmBefore() != null) {
+                row.resize(ease.kmBefore(), notes);
+            }
+            if (ease.minBefore() != null) {
+                row.resizeMinutes(ease.minBefore());
+            }
+            eases.forget(userId, row.getId());
+            restored.add(new PainAdaptation.Planned(session.id(), session.sport(), session.kind(), session.day(),
+                    row.getDistanceKm(), row.getDurationMin(), session.planId()));
+        }
+        planned.agendaChanged(userId);
+        return restored;
     }
 
     /** I minuti di una seduta come li porta un passo. */

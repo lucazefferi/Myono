@@ -53,7 +53,7 @@ final class MixedWeeks {
      * @param sessions le sedute che il piano scrive
      * @param counted  quante sedute scritte a mano dall'atleta il piano conta fra le sue, in questa settimana
      * @param deload   una settimana di scarico (anche quella del test finale e quelle verso la gara): le schede dell'atleta
-     *                 si fanno con i carichi più leggeri - la seduta lo sa ({@code PlannedSession.lighter}, V194) e il
+     *                 si fanno con i carichi più leggeri - la seduta lo sa ({@code PlannedSession.lighter}, V195) e il
      *                 tracker li mette da solo ({@link LoadProgression#lighter}) -, e la nota lo dice a parole
      */
     record Week(int number, int total, List<Placed> sessions, int counted, boolean deload) {

@@ -18351,6 +18351,24 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-weeks-label { margin: 0 0 8px; color: var(--ink-2); font-weight: 400; }
 .record-tile.plan-session-row { align-items: flex-start; }
 .plan-session-how { white-space: normal; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+/* La riga di una seduta con una scheda e' un collegamento alla scheda (03/11, Luca: «hybrx deve creare delle vere e proprie
+   schede con l'editor, eseguibili»): il bersaglio e' la tessera intera, quindi il margine passa dalla tessera al
+   collegamento - gli stessi 16 e lo stesso passo, la riga resta disegnata com'era - e a destra il segno «›» che dice che si
+   apre, al centro dell'altezza. */
+.record-tile.plan-session-row.has-card { padding: 0; gap: 0; }
+.record-tile.plan-session-row > .record-open {
+  align-self: stretch;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 8px 16px 16px;
+}
+.record-tile.plan-session-row .record-state.record-go {
+  align-self: center;
+  min-width: 20px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--mut2);
+}
 /* «Vuoi usare le tue schede o crearne di nuove?» (02/11, mock «piano con le tue schede»). La riga e' l'etichetta della
    casella, e l'etichetta e' la riga: il margine interno sta su di lei, non sulla tessera (il bersaglio e' la tessera
    intera). La regola dei moduli fa le etichette maiuscole e spaziate: la riga lo annulla. */

@@ -366,7 +366,7 @@ public class PlanCalendar {
      * La seduta di una scheda dell'atleta: la palestra, legata alla scheda ({@code plan_id}) e al piano, e nella nota il
      * nome della scheda - con lo scarico e il perché del giorno dopo il punto, dove la pagina del piano e il calendario
      * mostrano la spiegazione. I numeri sono quelli della scheda: niente minuti né chilometri. Nella settimana di scarico la
-     * seduta lo sa ({@link PlannedSession#lightenTheLoads}, V194): «Esegui» di quella scheda, quel giorno, mette i carichi
+     * seduta lo sa ({@link PlannedSession#lightenTheLoads}, V195): «Esegui» di quella scheda, quel giorno, mette i carichi
      * più leggeri da solo, e la nota lo dice senza il numero (03/11).
      */
     private PlannedSession cardRow(UUID userId, UUID planId, PlanWriter.Session one, String name, boolean deload,
@@ -615,11 +615,12 @@ public class PlanCalendar {
                     .filter(one -> planId.equals(one.getMacroCycleId())
                             || one.getMacroCycleId() == null && sports.contains(one.getSport()))
                     .toList();
-            // Le schede dell'atleta (e quelle che Hybrx ha scritto per il piano) dicono i loro esercizi: la libreria e le
-            // righe del piano, solo quando la settimana ne ha una.
+            // Le schede dell'atleta (e quelle che Hybrx ha scritto per il piano) dicono i loro esercizi e si aprono: la
+            // libreria e le righe del piano, solo quando la settimana ne ha una. La libreria è dell'atleta: una scheda che
+            // non è sua non si trova, e la riga non porta da nessuna parte.
             Map<UUID, app.hybrx.dto.TrainingPlanView> cards = new java.util.HashMap<>();
             Set<UUID> byHybrx = new java.util.HashSet<>();
-            if (mine.stream().anyMatch(one -> planId.equals(one.getMacroCycleId()) && one.getPlanId() != null)) {
+            if (mine.stream().anyMatch(one -> one.getPlanId() != null)) {
                 schedules.library(userId).forEach(view -> cards.put(view.id(), view));
                 planCards.ofPlan(userId, planId).stream().filter(MacroCycleCard::isHybrxWrote)
                         .forEach(card -> byHybrx.add(card.getPlanId()));
@@ -860,14 +861,18 @@ public class PlanCalendar {
         return messages.getMessage(key, null, key, locale);
     }
 
-    /** I primi esercizi di una scheda, «Squat, Stacco rumeno, Pressa e altri 3 esercizi: la tua scheda.» */
-    private String exercisesOf(app.hybrx.dto.TrainingPlanView card, boolean byHybrx, Locale locale) {
+    /**
+     * I primi esercizi di una scheda, «Squat, Stacco rumeno, Pressa e altri 3 esercizi.»: la riga è la scheda, e si apre
+     * (03/11). Fino ad allora quella di Hybrx diceva anche «La trovi con le tue schede, e la cambi quando vuoi», e la riga
+     * non portava da nessuna parte - Luca: <i>«Non vanno bene le schede così»</i>.
+     */
+    private String exercisesOf(app.hybrx.dto.TrainingPlanView card, Locale locale) {
         List<String> names = card.exercises().stream().map(app.hybrx.dto.PlanExerciseView::name).toList();
         if (names.isEmpty()) {
             return say("trainingPlan.weeks.card.empty", locale);
         }
         String first = String.join(", ", names.subList(0, Math.min(CARD_NAMES_SHOWN, names.size())));
-        return messages.getMessage(byHybrx ? "trainingPlan.weeks.card.byHybrx" : "trainingPlan.weeks.card.yours",
+        return messages.getMessage("trainingPlan.weeks.card",
                 new Object[] {first, Math.max(0, names.size() - CARD_NAMES_SHOWN)}, "", locale);
     }
 
@@ -878,7 +883,8 @@ public class PlanCalendar {
      * Una seduta della settimana sulla pagina del piano. Una scritta a mano ({@code ours} falso) dice chi l'ha scritta al
      * posto della disciplina, e cosa ne fa il piano al posto della spiegazione; senza nota, il titolo e' la disciplina. Una
      * scheda del piano ({@code card}) dice i suoi primi esercizi prima della spiegazione, e quella che Hybrx ha scritto
-     * per il piano lo dice al posto della disciplina, «Scritta da Hybrx».
+     * per il piano lo dice al posto della disciplina, «Scritta da Hybrx». Ogni seduta con una scheda dell'atleta - del
+     * piano, di Hybrx o messa a mano - porta la scheda, e la riga la apre (03/11).
      */
     private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, app.hybrx.dto.TrainingPlanView card,
             boolean byHybrx, Locale locale) {
@@ -898,11 +904,12 @@ public class PlanCalendar {
             }
         } else if (card != null) {
             tag = byHybrx ? "trainingPlan.weeks.byHybrx" : null;
-            String exercises = exercisesOf(card, byHybrx, locale);
+            String exercises = exercisesOf(card, locale);
             how = how.isEmpty() ? exercises : exercises + " " + how;
         }
         return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport), title, how,
-                one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag);
+                one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag,
+                card == null ? null : card.id());
     }
 
 }
