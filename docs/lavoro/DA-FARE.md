@@ -3003,6 +3003,9 @@ del piano: per «Sempre» va riscritta per data. L'abbinamento «fatta» è per 
 alleggerita dal dolore e una scheda mostrata intera direbbero due numeri: prima di mettere i blocchi in calendario serve
 una regola minima.
 
+> **[03/11]** Risposte di Luca alle domande qui sotto, e le regole proposte dove ha delegato (*«crea te una logica algoritmica
+> sensata»*): `docs/lavoro/SCHEDE-A-BLOCCHI.md`. Il fartlek resta in sospeso. Nel codice non c'è ancora niente.
+
 **Per Davide.** Come cresce il carico per sport (cosa cresce in una scheda a blocchi: volume, ripetute, mai il passo?);
 lo scarico ogni 4ª; lo scarico prima della gara per distanza; le zone (dalla FC massima, dal passo di un test); cosa
 misura una scheda per sport; quando una scheda vale come fatta; pausa e settimana saltata (ripeti o vai avanti); il

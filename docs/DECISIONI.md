@@ -476,6 +476,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
 - 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
 - 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
+- 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41916,6 +41917,32 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano
+
+Le domande «Per Davide» della §37 di `docs/lavoro/DA-FARE.md` (come cresce il carico, lo scarico, le zone, quando una scheda
+vale come fatta, la pausa, il dolore sui blocchi, il fartlek) erano aperte dal 09/10, e nel frattempo le schede a blocchi
+giravano con regole scritte da Claude: +7% a settimana fisso, che non guarda come vanno gli allenamenti; il dolore che toglie il
+20% al totale e lascia i blocchi interi; i test con il solo testo «Segna il tempo» e nessun posto per il risultato.
+
+**Luca, 03/11, ha risposto a tutte**: la crescita si ricalibra ogni due settimane sui risultati, e cresce anche il passo; lo
+scarico ogni 4ª settimana e prima della gara; le zone dalla FC massima e poi dal test (*«adesso i test, non è previsto inserire
+il risultato di un test [...] Dobbiamo studiarci qualcosa»*); fatta con «Termina» per la palestra, con l'attività riconosciuta
+per gli altri sport; una settimana saltata fa slittare il programma di una; il dolore *«Fino a 4 si accorcia al lavoro [...] da
+5 in su, diventa un lento. Però poi bisogna trovare un modo eventualmente per recuperarla»*; il fartlek in sospeso. E il resto lo
+ha delegato: *«crea te una logica algoritmica sensata e delle linee guida sensate sulla base di quello che è tutta la conoscenza
+umana finora»*.
+
+**Le risposte e le regole proposte stanno in un piano**, `docs/lavoro/SCHEDE-A-BLOCCHI.md`, con cosa fa il codice oggi accanto e
+le fonti (Daniels, Seiler, Bosquet, Mujika, Tanaka, Friel, Riegel, la velocità critica del nuoto). Le scelte di Claude, dette lì:
+il verdetto ogni due settimane con una leva sola per volta e il passo che si muove sui risultati (al più il 2%); lo scarico che
+tiene le sedute chiave; l'avvicinamento per distanza anche nei piani di schede; Tanaka al posto di 220 − età; il test del nuoto
+in due prove; il lento lungo al più 40 minuti; il recupero come proposta, una volta sola, con 48 ore dalle altre chiavi.
+
+**Deliberatamente non fatto**: niente codice. Il risultato dei test è una funzionalità nuova e aspetta la scelta fra subito e
+in lista, con i mock prima; i numeri della §3 restano rivedibili da Davide. **Trovato rileggendo**: i modelli del nuoto leggono
+il passo dal campo della corsa, vuoto per il nuoto dal 31/10 (V190), e userebbero sempre 120 s/100 m; da riprodurre prima di
+correggerlo (fase 0 del piano).
 
 ## 2026-11-03 (14) — Sotto la settimana «Crea un piano»; «Avvia, registra o programma un'attività» in «Attività recenti»
 
