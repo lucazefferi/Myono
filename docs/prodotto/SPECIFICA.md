@@ -675,7 +675,9 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.393] (2026-11-03)** **Il risultato di un test si chiede dopo la sua ora, o appena arriva l'allenamento della sua
+  > **[v4.394] (2026-11-03)** **I titoletti nelle risposte del coach** («Risultato e obiettivo», «Cosa fare adesso») sono in
+> grassetto e finiscono con i due punti, in ogni posto dove il coach scrive (`docs/DECISIONI.md`, 2026-11-03 (17)).
+> **[v4.393] (2026-11-03)** **Il risultato di un test si chiede dopo la sua ora, o appena arriva l'allenamento della sua
 > disciplina**; senza ora, a fine giornata. La carta del risultato di un test è gialla con la foto della disciplina e
 > «Risultato»; il modulo è quello delle gare (`docs/DECISIONI.md`, 2026-11-03 (16)).
 > **[v4.392] (2026-11-03)** **In «In programma» un test ha la sua carta**, come una gara, da sette giorni prima: triangolo

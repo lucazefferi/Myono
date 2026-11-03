@@ -4285,6 +4285,10 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .bubble-text li:last-child { margin-bottom: 0; }
 /* L'etichetta in neretto che apre ogni punto: e' quella che rende scorribile un elenco di cinque. */
 .bubble-text strong { color: var(--ink); font-weight: 400; }
+/* I titoletti del coach (03/11, Luca: «dovrebbero essere un titoletto del testo, in grassetto [...] con i :»): il grassetto in
+   testa a un paragrafo o a una voce, che CoachReplyRenderer segna e chiude con i due punti; al peso dei titoli, nella chat, nei
+   riquadri e nel riepilogo dell'allenamento. Il resto del grassetto resta al peso del testo (31/10). */
+strong.coach-head { font-weight: 500; }
 .bubble-text code {
   background: var(--track);
   padding: 1px 4px;
