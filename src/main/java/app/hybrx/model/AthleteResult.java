@@ -83,6 +83,10 @@ public class AthleteResult {
     @Column(name = "deadlift_reps")
     private Short deadliftReps;
 
+    /** La risposta alla proposta del passo nuovo dal test (V197, 03/11): APPLIED, KEPT, o null se non ancora data. */
+    @Column(name = "pace_decision", length = 8)
+    private String paceDecision;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -110,6 +114,27 @@ public class AthleteResult {
         this.benchReps = benchReps;
         this.deadliftKg = deadliftKg;
         this.deadliftReps = deadliftReps;
+    }
+
+    /** Ricorda la risposta alla proposta del passo: la carta non torna più. */
+    public void decidePace(boolean applied) {
+        this.paceDecision = applied ? "APPLIED" : "KEPT";
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public SportType getSport() {
+        return sport;
+    }
+
+    public String getPaceDecision() {
+        return paceDecision;
+    }
+
+    public LocalDate getHappenedOn() {
+        return happenedOn;
     }
 
     public Integer getSplitSeconds() {

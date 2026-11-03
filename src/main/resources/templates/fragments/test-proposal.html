@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--/*
+  LA PROPOSTA DEL PASSO DAL TEST (03/11, Luca: «da lì il coach deve capire condizione di partenza dell'utente e calibrare i futuri
+  allenamenti nel piano, comunicare sempre che propone delle modifiche e chiedere conferma a utente»; mock D approvato).
+  Il posto (slot) sta in «Oggi», sotto la carta del mattino, e chiede la carta dopo la pagina, come il mattino: la decide
+  TestCalibration in Java (il 2% al più, il secondo test prima di abbassare), e qui si disegna. La carta ha le classi della carta
+  del mattino: l'occhiello, il titolo, il perché, le sedute che cambiano con il passo di prima e quello nuovo, e i due verbi
+  di casa per una proposta. Senza script la carta non c'è, come il mattino.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="slot" id="proposta-test" th:attr="hx-get=@{/proposte/test}" hx-trigger="load delay:300ms"
+     hx-swap="outerHTML"></div>
+
+<div th:fragment="card" id="proposta-test" class="morning-slot" th:classappend="${testProposal != null} ? 'has-proposal'">
+    <section class="card morning-card" th:if="${testProposal != null}" aria-labelledby="proposta-test-titolo">
+        <p class="card-eyebrow" th:text="#{testProposal.eyebrow}">Hybrx suggests · from the test</p>
+        <h3 class="morning-h" id="proposta-test-titolo"
+            th:text="#{'testProposal.heading.' + ${#strings.toLowerCase(testProposal.verdict().name())}}">New paces</h3>
+        <div class="morning-why">
+            <p th:text="${testProposal.perHundred()}
+                        ? #{testProposal.why.swim(${testProposal.title()}, ${testProposal.testLabel()}, ${testProposal.beforeLabel()})}
+                        : #{testProposal.why.run(${testProposal.title()}, ${testProposal.testLabel()}, ${testProposal.beforeLabel()})}">
+                The test says 4:18.</p>
+            <p th:if="${testProposal.verdict().name() == 'RETEST'}" th:text="#{testProposal.retest.why}">Do it again.</p>
+        </div>
+        <ul class="morning-changes" th:unless="${testProposal.verdict().name() == 'RETEST'}">
+            <li class="morning-change" th:each="row : ${testProposal.rows()}">
+                <span class="morning-day" th:text="#{'testProposal.row.' + ${row.key()}}">Intervals</span>
+                <span class="morning-what">
+                    <s th:text="${row.beforeLabel()}">4:40</s>
+                    <strong th:text="${row.afterLabel()}">4:35</strong>
+                    <span class="morning-badge"
+                          th:text="#{'testProposal.badge.' + ${#strings.toLowerCase(testProposal.verdict().name())}}">faster</span>
+                </span>
+            </li>
+        </ul>
+        <p class="morning-sub" th:unless="${testProposal.verdict().name() == 'RETEST'}" th:text="#{testProposal.note}">
+            Only the paces change.</p>
+        <div class="morning-actions">
+            <form th:unless="${testProposal.verdict().name() == 'RETEST'}"
+                  th:action="@{/proposte/test/{id}/applica(id=${testProposal.resultId()})}" method="post" data-send-once>
+                <button type="submit" class="btn btn-primary" th:text="#{week.apply}">Apply</button>
+            </form>
+            <form th:action="@{/proposte/test/{id}/lascia(id=${testProposal.resultId()})}" method="post" data-send-once>
+                <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

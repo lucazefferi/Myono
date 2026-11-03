@@ -24,6 +24,18 @@ public class UserDisciplineRepository {
     }
 
     /**
+     * Il passo dichiarato dopo un test (03/11, la proposta del passo nuovo con «Applica»): il chilometro secco della corsa, o
+     * il passo sui 100 m del nuoto. Solo la riga della disciplina, solo quella colonna.
+     *
+     * @return quante righe ha cambiato: 0 se l'atleta non ha quella disciplina
+     */
+    public int setPace(UUID userId, app.hybrx.model.SportType sport, int seconds) {
+        String column = sport == app.hybrx.model.SportType.SWIMMING ? "pace_100m_s" : "pace_1k_s_km";
+        return jdbc.update("UPDATE user_disciplines SET " + column + " = ? WHERE user_id = ? AND discipline = ?",
+                seconds, userId, sport.name());
+    }
+
+    /**
      * Everything this athlete selected, in the vocabulary's own order.
      *
      * <p>Ordered by the enum rather than by insertion, so the profile page and the coach's prompt
