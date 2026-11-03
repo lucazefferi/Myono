@@ -1218,7 +1218,10 @@ commenti restano, in sola lettura:
 
 **V197: quello che un test misura** (03/11, DECISIONI 2026-11-03 (16)). Aggiunge ad `athlete_results` sette colonne vuote:
 `split_s` (il secondo tempo del test del nuoto, i 200 m) e chili e ripetizioni di squat, panca e stacco del test di forza, con
-due `CHECK` (secondi da 1 a 36000; chili oltre 0 e fino a 500, ripetizioni da 1 a 30). Istantanea: colonne nullable senza
+due `CHECK` (secondi da 1 a 36000; chili oltre 0 e fino a 500, ripetizioni da 1 a 30), e `pace_decision` (la risposta alla
+proposta del passo dal test: `APPLIED`, `KEPT` o vuota, con il suo `CHECK`); e crea la tabella vuota `test_load_answers` (la
+risposta ai carichi del test di forza, per test e scheda, in cascata dal risultato, dalla scheda e dall'atleta, con il trigger
+di `updated_at`). Istantanea: colonne nullable senza
 default, nessuna riga riscritta. Reset, account ed export come la riga del risultato. Niente da fare su Railway. Quanti test
 hanno un risultato, in sola lettura:
 `SELECT count(*) FROM athlete_results r JOIN athlete_events e ON e.id = r.event_id WHERE e.kind = 'TEST';`.

@@ -675,7 +675,13 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.396] (2026-11-03)** **Il risultato di un test di forza** chiede chili e ripetizioni della serie migliore di squat, panca
+  > **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
+> o stacco: sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
+> seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
+> **[v4.397] (2026-11-03)** **Il risultato di un test di corsa o di nuoto propone il passo nuovo**, in «Oggi»: entro il 2%
+> conferma, meglio alza del 2% al più, peggio di oltre il 3% chiede di rifare il test e abbassa solo dopo un secondo test
+> peggiore; «Applica» scrive il passo e riscrive il piano (`docs/DECISIONI.md`, 2026-11-03 (16)).
+> **[v4.396] (2026-11-03)** **Il risultato di un test di forza** chiede chili e ripetizioni della serie migliore di squat, panca
 > e stacco; **quello del nuoto** il tempo sui 400 m e sui 200 m. **I piani per gli altri sport di resistenza** hanno il loro
 > test: venti minuti a tutta, distanza e frequenza media (`docs/DECISIONI.md`, 2026-11-03 (16)).
 > **[v4.394] (2026-11-03)** **I titoletti nelle risposte del coach** («Risultato e obiettivo», «Cosa fare adesso») sono in

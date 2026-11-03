@@ -41996,6 +41996,32 @@ mobilità: ora il test nel proprio sport, venti minuti a tutta, distanza e frequ
 posto del condizionamento; mai in un rientro da infortunio). Viste rosse: `ATestResultHasItsFieldsTest` (i campi, la forma, il
 salvataggio) e `APlanWritesEveryWeekTest.anotherSportIsSupported`.
 
+**Il quinto passo: il test propone il passo nuovo** (mock D). `TestCalibration` conta dal risultato il passo che il test dice -
+per la corsa il chilometro secco equivalente con Riegel (il tempo cresce con la distanza alla 1,06: 5 km in 23:41 valgono un
+chilometro in circa 4:18), per il nuoto la velocità critica, (T400 − T200) / 2 sui 100 m - e lo confronta con quello
+dichiarato, da cui il piano scrive le sedute. Entro il 2% conferma e non propone niente; meglio propone di alzare **del 2% al
+più**; peggio di oltre il 3% propone di rifare il test entro dieci giorni, e abbassa (del 2% al più) solo se anche un test nei
+dieci giorni prima era venuto peggio. La proposta è una carta in «Oggi», che arriva dopo la pagina come quella del mattino
+(`TestProposalController`, `fragments/test-proposal`), con le sedute che cambiano - ripetute, soglia, lento e lungo, o le
+serie e il lento del nuoto, dagli scarti dei piani - e «Applica» / «Lascia com'è». **Applica** scrive il passo dichiarato
+(`UserDisciplineRepository.setPace`) e riscrive da oggi i piani legati al test; la risposta si ricorda in
+`athlete_results.pace_decision` (V197) e la carta non torna. Per due settimane dopo il test. Viste rosse: `ATestCalibratesThePaceTest`
+(Riegel, la velocità critica, confermare, alzare, rifare, abbassare), `TheTestProposesThePaceTest` (la carta e i due verbi),
+`ATestResultIsReadForItsPaceIT` su PostgreSQL. Le schede già scritte non cambiano: il passo nuovo lo prendono le sedute del
+piano e le schede che nascono da qui.
+
+**Il sesto passo: i carichi dal test di forza, alla prossima esecuzione** (mock E; Luca: *«ricalibra solo i carichi nelle schede
+alla successiva esecuzione sempre chiedendo conferma o meno, non tocca esercizi né rep né test»*). `StrengthTestLoads`: dalla
+serie migliore di squat, panca e stacco del test (fresco, sessanta giorni) il massimale stimato con Brzycki (kg × 36 / (37 −
+ripetizioni): 75 kg per 5 sono 84); nella seduta in corso di una scheda che ha quelle alzate - riconosciute dal nome: lo squat
+e non lo split squat, la panca piana e non l'inclinata, lo stacco da terra e non il rumeno - il carico per le ripetute della
+scheda con due ripetizioni in riserva, al mezzo disco per difetto, proposto quando cambia di almeno 2,5 kg. La carta arriva
+sopra al tracker, dopo la pagina (`StrengthTestLoadsController`, `fragments/test-loads`); **Applica** sposta della differenza
+il carico di ogni serie, nella seduta e nella scheda (`WorkoutExerciseLog.shiftForTest`): serie e ripetute restano. La
+risposta vale per quel test e quella scheda, una volta sola (`test_load_answers`, V197, `INSERT … ON CONFLICT DO NOTHING`).
+Viste rosse: `AStrengthTestSetsTheLoadsTest` (Brzycki, il carico, quale alzata, le ripetute), `AStrengthTestOffersTheLoadsTest`
+(la carta e i due verbi), `AStrengthTestAnswerIsKeptIT` su PostgreSQL.
+
 Provato, viste rosse togliendo il pezzo che guardano: `TheTestHasItsCardTest` (la carta, la foto, la seduta che lascia il
 posto), `TheComingUpHeadTest.theCornerIsTheKindsColour` e `theColoursAreFixed` (il giallo), `ComingUpLineTest.theTest`. Vista
 nell'app a 360 e 402.
