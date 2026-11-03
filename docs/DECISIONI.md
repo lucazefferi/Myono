@@ -41194,6 +41194,22 @@ il cronometro a 28 punti-foto dal bordo in alto e da quello a destra, la sfumatu
 la più grande: il fondo del quadrante passa sotto la scheda della settimana. `piano-cronometro-tavolo.webp`, la foto
 dell'allenatore è tolta.
 
+**E il 03/11 uno stacco da terra in «Attività recenti»** (Luca, con la foto e l'angolo in alto a destra della carta cerchiato:
+*«Nella card ultime attività metti questa immagine»*). Al primo giro aveva la casella e l'ellisse del cronometro, ritagliata, e il
+bilanciere spariva nella sfumatura: *«Non si vede bene il bilanciere sotto, non sfumare l'immagine [...] con lo sfondo, ma crea una
+sfumatura di nero a scendere in modo da non dover ritagliare l'immagine»*; poi, visti i bordi netti, *«Più graduale la sfumatura
+delle immagini aggiungi gradiente di nero»*. Quindi la foto intera nelle sue proporzioni (`attivita-stacco-intero.webp`, 878×614),
+larga l'85% della carta - a 360 il bilanciere resta sopra le caselle dei numeri - con il nero che entra da sinistra (i primi due
+quinti) e sale dal basso (dal 40%); solo l'ultimo tratto del nero, un quinto a sinistra e un ottavo sotto, si scioglie nella carta,
+perché il nero non è la faccia della carta e il suo bordo si vedrebbe. Il cronometro del piano resta com'era.
+`TheWeekIsABentoTest.theRecentActivitiesHaveTheLift`, rossa a ogni giro sulla regola di prima.
+
+**E la palestra ha due foto** (Luca, stesso giorno: *«Nel caso in cui in programma ci siano due palestre consecutive, sostituisci
+l'immagine della seconda scheda di palestra con un'altra immagine di palestra»*, e la foto di uno squat col bilanciere). La seconda
+è `palestra-squat-bilanciere.webp` (foto-carta `--fino-a`, dai dischi al busto), `data-variant="2"`; `PhotoDeck` ne conta due, e
+il mazzo dà le foto di una disciplina in successione nella stessa pagina, quindi due carte di palestra non hanno più la stessa.
+`TheRunPhotoChangesTest`, rossa senza la seconda.
+
 ## 2026-11-02 (35) — Gli avvisi in cima diventano carte come «Imposta il tuo piano», con il link al posto giusto; le sedute scritte a mano contano come piano
 
 Luca, 02/11, vista la carta della sezione (31): *«Gli avvisi rendili delle carte come quella del piano con link diretto alla

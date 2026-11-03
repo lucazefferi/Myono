@@ -145,6 +145,37 @@ class TheWeekIsABentoTest {
         assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
     }
 
+    /**
+     * Luca, 03/11, con la foto di uno stacco da terra e l'angolo in alto a destra di «Attività recenti» cerchiato: <i>«Nella
+     * card ultime attività metti questa immagine»</i>; poi, vista con la sfumatura del cronometro: <i>«Non si vede bene il
+     * bilanciere sotto, non sfumare l'immagine [...] con lo sfondo, ma crea una sfumatura di nero a scendere in modo da non
+     * dover ritagliare l'immagine»</i>. La foto intera, nelle sue proporzioni, con un velo nero che scende e nessuna maschera.
+     */
+    @Test
+    @DisplayName("«Attività recenti» ha lo stacco intero nell'angolo in alto a destra, con il nero da sinistra e dal basso")
+    void theRecentActivitiesHaveTheLift() throws IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = Cascade.Context.PHONE;
+        List<Cascade.El> recent = Cascade.chain("html", "body", "main.app-shell",
+                "section#sezione-allenamenti.card.home-section");
+        assertThat(css.winner(recent, "isolation", phone).value()).isEqualTo("isolate");
+        java.util.function.Function<String, Cascade.Winner> photo = property -> css.winner(recent, property, phone, "::before");
+        // E «Più graduale la sfumatura delle immagini aggiungi gradiente di nero» (stesso giorno): il nero entra da sinistra e
+        // sale dal basso sopra la foto, e solo il suo ultimo tratto si scioglie nella carta, perche' il nero non e' la faccia.
+        assertThat(photo.apply("background").value())
+                .startsWith("linear-gradient(to right, #000 0%")
+                .contains("linear-gradient(to bottom, transparent")
+                .contains("url('/img/home/attivita-stacco-intero.webp')");
+        assertThat(photo.apply("aspect-ratio").value()).as("le proporzioni della foto: niente ritaglio").isEqualTo("2197 / 1536");
+        assertThat(photo.apply("mask-composite").value()).isEqualTo("intersect");
+        assertThat(photo.apply("-webkit-mask-image").value()).isEqualTo(photo.apply("mask-image").value());
+        assertThat(photo.apply("top").value()).isEqualTo("0");
+        assertThat(photo.apply("right").value()).isEqualTo("0");
+        assertThat(photo.apply("z-index").value()).isEqualTo("-1");
+        assertThat(Path.of("src/main/resources/static/img/home/attivita-stacco-intero.webp")).exists();
+        assertThat(Path.of("src/main/resources/static/img/home/attivita-stacco-bilanciere.webp")).doesNotExist();
+    }
+
     private static List<Cascade.El> with(List<Cascade.El> chain, String... more) {
         List<Cascade.El> longer = new java.util.ArrayList<>(chain);
         for (String one : more) {

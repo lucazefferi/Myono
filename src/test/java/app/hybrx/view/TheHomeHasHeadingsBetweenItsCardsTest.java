@@ -97,7 +97,8 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         // Sopra la carta del piano la cascata non si puo' chiedere: una regola con un fratello («.card h3 + ul») nomina ogni
         // carta, e Cascade non la sa valutare. Si guarda la regola: il 69 l'ha misurato il browser, prima e dopo.
         String foglio = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
-        assertThat(foglio).contains("#sezione-allenamenti { margin-top: var(--stacco-sezione); }")
+        // «Attività recenti» isola i suoi strati dal 03/11, per la foto dello stacco dietro al contenuto: lo stacco resta.
+        assertThat(foglio).contains("#sezione-allenamenti { margin-top: var(--stacco-sezione); isolation: isolate; }")
                 // Dal 02/11 sera il piano torna allo stacco delle sezioni, sotto l'ultima carta in programma come sopra la testata
                 // (Luca: «metti lo stacco di 69 tra l'ultima scheda in programma e la scheda sotto»).
                 .contains("#sezione-programma { margin-top: var(--stacco-sezione); isolation: isolate; }");

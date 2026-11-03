@@ -58,6 +58,10 @@ class TheRunPhotoChangesTest {
                     .as("il trekking tre").containsExactlyInAnyOrder(null, "2", "3");
             assertThat(java.util.Arrays.asList(deck.next("trail"), deck.next("trail")))
                     .as("il trail running due, solo sue (03/10)").containsExactlyInAnyOrder(null, "2");
+            // Luca, 03/11: «Nel caso in cui in programma ci siano due palestre consecutive, sostituisci l'immagine della
+            // seconda scheda di palestra con un'altra immagine di palestra».
+            assertThat(java.util.Arrays.asList(deck.next("gym"), deck.next("gym")))
+                    .as("la palestra due: due carte, due foto (03/11)").containsExactlyInAnyOrder(null, "2");
             assertThat(deck.next("walk")).as("la camminata una").isNull();
             assertThat(deck.next(null)).isNull();
         }
@@ -110,10 +114,11 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"4\"]::before { background-image: url('/img/home/crossfit-lsit.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"5\"]::before { background-image: url('/img/home/crossfit-trazioni.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"6\"]::before { background-image: url('/img/home/crossfit-donna.webp');",
-                ".week-plan[data-photo=\"crossfit\"][data-variant=\"7\"]::before { background-image: url('/img/home/crossfit-basso.webp');")) {
+                ".week-plan[data-photo=\"crossfit\"][data-variant=\"7\"]::before { background-image: url('/img/home/crossfit-basso.webp');",
+                ".week-plan[data-photo=\"gym\"][data-variant=\"2\"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista-luce", "corsa-porto-centro-luce", "corsa-sole-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline")) {
+        for (String file : List.of("corsa-pista-luce", "corsa-porto-centro-luce", "corsa-sole-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);

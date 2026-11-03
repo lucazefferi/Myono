@@ -675,7 +675,12 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.379] (2026-11-03)** **«In programma» è una scheda sola** (Luca: *«una scheda unica che larga come la card
+  > **[v4.382] (2026-11-03)** **Uno stacco da terra nell'angolo di «Attività recenti»** (Luca: *«Nella card ultime
+> attività metti questa immagine»*): la foto intera, in bianco e nero, in alto a destra della carta, con il nero che entra
+> graduale da sinistra e sale dal basso, e il bilanciere che si vede. **E la palestra ha due foto**: due carte di palestra
+> nella stessa pagina, come una seduta oggi e una domani, prendono una il manubrio e l'altra lo squat
+> (`docs/DECISIONI.md`, 2026-11-02 (34)).
+> **[v4.379] (2026-11-03)** **«In programma» è una scheda sola** (Luca: *«una scheda unica che larga come la card
 > iniziale che racchiude tutte le card in programma»*, mock A; sostituisce, nel [v4.365] qui sotto, la testata come carta a
 > sé sopra le carte): sulla home la testata e le carte sotto - il check-up, la prossima seduta, il risultato da scrivere, la
 > prossima gara - stanno in una carta sola, larga come «Piano di allenamento». La cima è la testata, uguale a prima (il
@@ -774,7 +779,8 @@ informativo senza vendor lock-in.
 > carte sotto sono una carta sola. Le carte sotto sono rientrate di 16
 > punti per lato, con il nome più piccolo, e nell'angolo in alto a destra un triangolo pieno del loro colore dentro al bordo:
 > grigio chiaro la seduta (nero fino al 02/11), rosso la gara (giallo fino al 02/11), arancione il risultato, azzurro il check-up, in ogni tavolozza. Nella carta «Piano di
-> allenamento» un cronometro in bianco e nero nell'angolo in alto a destra, sfumato (fino al 02/11 sera l'allenatore); la testata della settimana è più bassa (131 →
+> allenamento» un cronometro in bianco e nero nell'angolo in alto a destra, sfumato (fino al 02/11 sera l'allenatore), e dal
+> [v4.382] in «Attività recenti» uno stacco da terra, la foto intera con il nero che entra da sinistra e dal basso; la testata della settimana è più bassa (131 →
 > 119 punti), con «Questa settimana» e l'intervallo a metà fra il titolo e il bordo, e i giorni più bassi (131 → 107)
 > (`docs/DECISIONI.md`, 2026-11-02 (34)).
 > **[v4.364] (2026-11-02)** Fuori da Home, Calendario e Chat il tocco sul microfono portava alla chat ricaricando, e la chat

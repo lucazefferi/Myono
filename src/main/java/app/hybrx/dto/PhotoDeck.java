@@ -16,7 +16,8 @@ import app.hybrx.model.Sex;
  *
  * <p><b>Perche'</b> (Luca, 03/10, con due foto nuove della corsa: <i>«rendi randomica la foto nella card, così che non
  * appaia sempre la stessa»</i>). La corsa, il nuoto e il trekking hanno tre foto, Hyrox quattro, l'OCR cinque, CrossFit
- * sette, il trail due; le altre discipline una. Le carte della stessa disciplina nella stessa pagina - la gara di domani
+ * sette, il trail due, la palestra due (dal 03/11: <i>«Nel caso in cui in programma ci siano due palestre consecutive,
+ * sostituisci l'immagine della seconda»</i>); le altre discipline una. Le carte della stessa disciplina nella stessa pagina - la gara di domani
  * e la corsa di lunedi' - prendono le successive, quindi non la stessa due volte finche' ce ne sono. Scelta sul server,
  * e non nello script: la foto e' giusta dal primo istante, senza un cambio sotto gli occhi.
  *
@@ -36,7 +37,7 @@ public final class PhotoDeck {
 
     /** Quante foto ha ogni disciplina, dal foglio di stile: la prima senza numero, le altre {@code data-variant} 2, 3... */
     private static final Map<String, Integer> HOW_MANY =
-            Map.of("run", 3, "ocr", 5, "hyrox", 4, "trek", 3, "trail", 2, "swim", 3, "crossfit", 7);
+            Map.of("run", 3, "ocr", 5, "hyrox", 4, "trek", 3, "trail", 2, "swim", 3, "crossfit", 7, "gym", 2);
 
     /**
      * Le foto con una donna, per disciplina, con il loro numero (1 la prima). Luca, 03/10: <i>«in base al sesso dell'utente
