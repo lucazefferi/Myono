@@ -14,7 +14,34 @@ import app.hybrx.service.Durations;
  * @param distanceKm i chilometri, o null
  */
 public record ResultView(String durationAsWritten, java.math.BigDecimal distanceKm,
-        Short averageHeartRate, java.math.BigDecimal elevationMetres, String note) {
+        Short averageHeartRate, java.math.BigDecimal elevationMetres, String note, Test test) {
+
+    /** Una gara, o un test senza i campi suoi: la forma di prima del 03/11. */
+    public ResultView(String durationAsWritten, java.math.BigDecimal distanceKm, Short averageHeartRate,
+            java.math.BigDecimal elevationMetres, String note) {
+        this(durationAsWritten, distanceKm, averageHeartRate, elevationMetres, note, null);
+    }
+
+    /**
+     * Quello che un test misura in più (03/11): il secondo tempo del nuoto e le alzate del test di forza, per riaprire il
+     * modulo con i numeri scritti.
+     */
+    public record Test(Integer splitSeconds, java.math.BigDecimal squatKg, Short squatReps, java.math.BigDecimal benchKg,
+            Short benchReps, java.math.BigDecimal deadliftKg, Short deadliftReps) {
+
+        public Integer splitMinutesPart() {
+            return splitSeconds == null ? null : splitSeconds / 60;
+        }
+
+        public Integer splitSecondsPart() {
+            return splitSeconds == null ? null : splitSeconds % 60;
+        }
+
+        /** «75,5»: i chili come si scrivono, con la virgola della lingua. */
+        public static String kg(java.math.BigDecimal kg, java.util.Locale locale) {
+            return kg == null ? null : inTheLanguage(kg.stripTrailingZeros().toPlainString(), locale);
+        }
+    }
 
     public static ResultView of(AthleteResult result) {
         return new ResultView(
@@ -24,7 +51,9 @@ public record ResultView(String durationAsWritten, java.math.BigDecimal distance
                                 2, java.math.RoundingMode.HALF_UP).stripTrailingZeros(),
                 result.getAverageHeartRate(),
                 result.getElevationMetres(),
-                result.getNote());
+                result.getNote(),
+                new Test(result.getSplitSeconds(), result.getSquatKg(), result.getSquatReps(), result.getBenchKg(),
+                        result.getBenchReps(), result.getDeadliftKg(), result.getDeadliftReps()));
     }
 
     /**
@@ -98,6 +127,8 @@ public record ResultView(String durationAsWritten, java.math.BigDecimal distance
     /** Vero quando c'è almeno un numero: un risultato senza niente dentro non si disegna. */
     public boolean saysAnything() {
         return durationAsWritten != null || distanceKm != null || averageHeartRate != null
-                || elevationMetres != null || note != null;
+                || elevationMetres != null || note != null
+                || (test != null && (test.splitSeconds() != null || test.squatKg() != null || test.benchKg() != null
+                        || test.deadliftKg() != null));
     }
 }

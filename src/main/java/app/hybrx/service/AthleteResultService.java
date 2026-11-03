@@ -46,6 +46,9 @@ public class AthleteResultService {
     private final AthleteEventRepository events;
     private final DashboardService dashboard;
 
+    /** Il test del nuoto: i 400 m, poi i 200 (03/11, la velocità critica). */
+    static final java.math.BigDecimal SWIM_TEST_METRES = java.math.BigDecimal.valueOf(400);
+
     public AthleteResultService(AthleteResultRepository results, AthleteEventRepository events,
             DashboardService dashboard) {
         this.results = results;
@@ -66,7 +69,16 @@ public class AthleteResultService {
      */
     @Transactional
     public Outcome record(UUID userId, UUID eventId, RaceResultForm typed) {
-        if (!typed.readable()) {
+        return record(userId, eventId, typed, app.hybrx.dto.TestResultForm.NONE);
+    }
+
+    /**
+     * Con i campi di un test (03/11): il secondo tempo del nuoto e le alzate del test di forza, solo su un test. Il test del
+     * nuoto è sui 400 m: senza una distanza scritta, la distanza è quella.
+     */
+    @Transactional
+    public Outcome record(UUID userId, UUID eventId, RaceResultForm typed, app.hybrx.dto.TestResultForm test) {
+        if (!typed.readable() || !test.readable()) {
             return Outcome.UNREADABLE;
         }
         var event = events.findByIdAndUserId(eventId, userId)
@@ -77,8 +89,15 @@ public class AthleteResultService {
         results.claim(UUID.randomUUID(), userId, eventId, event.get().getEventOn(),
                 event.get().getSport() == null ? null : event.get().getSport().name());
         AthleteResult result = results.findByEventIdAndUserId(eventId, userId).orElseThrow();
-        result.record(typed.durationSeconds(), typed.distanceMetres(), typed.averageHeartRate(),
-                typed.elevationMetres(), typed.cleanNote());
+        boolean isTest = event.get().getKind() == app.hybrx.model.EventKind.TEST;
+        boolean swimTest = isTest && event.get().getSport() == app.hybrx.model.SportType.SWIMMING;
+        result.record(typed.durationSeconds(),
+                swimTest && typed.distanceMetres() == null ? SWIM_TEST_METRES : typed.distanceMetres(),
+                typed.averageHeartRate(), typed.elevationMetres(), typed.cleanNote());
+        if (isTest) {
+            result.recordTest(test.secondTime(), test.squat(), test.squatTimes(), test.bench(), test.benchTimes(),
+                    test.deadlift(), test.deadliftTimes());
+        }
         results.save(result);
         // Il coach legge lo storico: una gara appena registrata cambia quello che ha da dire, quindi
         // la sua lettura va rifatta.

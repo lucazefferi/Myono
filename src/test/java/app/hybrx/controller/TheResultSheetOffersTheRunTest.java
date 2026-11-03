@@ -123,22 +123,22 @@ class TheResultSheetOffersTheRunTest {
     @DisplayName("la corsa scelta si salva con il risultato; un rifiuto o un foglio senza la scelta non la toccano")
     void theChoiceIsSavedWithTheResult() {
         UUID raceId = UUID.randomUUID();
-        when(results.record(eq(athlete), eq(raceId), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
+        when(results.record(eq(athlete), eq(raceId), any(), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
 
         controller().recordResult(raceId, "1", "42", "7", null, null, null, null, "none", "programma", null,
-                new RedirectAttributesModelMap());
+                null, null, null, null, null, null, null, null, new RedirectAttributesModelMap());
         verify(raceRuns).choose(athlete, raceId, "none");
 
         UUID untouched = UUID.randomUUID();
-        when(results.record(eq(athlete), eq(untouched), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
+        when(results.record(eq(athlete), eq(untouched), any(), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
         controller().recordResult(untouched, "1", "42", "7", null, null, null, null, null, "programma", null,
-                new RedirectAttributesModelMap());
+                null, null, null, null, null, null, null, null, new RedirectAttributesModelMap());
         verify(raceRuns, never()).choose(eq(athlete), eq(untouched), any());
 
         UUID refused = UUID.randomUUID();
-        when(results.record(eq(athlete), eq(refused), any())).thenReturn(AthleteResultService.Outcome.UNREADABLE);
+        when(results.record(eq(athlete), eq(refused), any(), any())).thenReturn(AthleteResultService.Outcome.UNREADABLE);
         controller().recordResult(refused, "x", null, null, null, null, null, null, "none", "programma", null,
-                new RedirectAttributesModelMap());
+                null, null, null, null, null, null, null, null, new RedirectAttributesModelMap());
         verify(raceRuns, never()).choose(eq(athlete), eq(refused), any());
     }
 }
