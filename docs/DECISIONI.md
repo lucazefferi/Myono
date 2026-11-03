@@ -476,7 +476,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
 - 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
 - 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
-- 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano
+- 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41918,7 +41918,7 @@ posto che lo dice.
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
 
-## 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano
+## 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
 
 Le domande «Per Davide» della §37 di `docs/lavoro/DA-FARE.md` (come cresce il carico, lo scarico, le zone, quando una scheda
 vale come fatta, la pausa, il dolore sui blocchi, il fartlek) erano aperte dal 09/10, e nel frattempo le schede a blocchi
@@ -41940,9 +41940,20 @@ tiene le sedute chiave; l'avvicinamento per distanza anche nei piani di schede; 
 in due prove; il lento lungo al più 40 minuti; il recupero come proposta, una volta sola, con 48 ore dalle altre chiavi.
 
 **Deliberatamente non fatto**: niente codice. Il risultato dei test è una funzionalità nuova e aspetta la scelta fra subito e
-in lista, con i mock prima; i numeri della §3 restano rivedibili da Davide. **Trovato rileggendo**: i modelli del nuoto leggono
-il passo dal campo della corsa, vuoto per il nuoto dal 31/10 (V190), e userebbero sempre 120 s/100 m; da riprodurre prima di
-correggerlo (fase 0 del piano).
+in lista, con i mock prima; i numeri della §3 restano rivedibili da Davide.
+
+**Il secondo giro, lo stesso giorno.** Luca sulle regole proposte: *«non deve chiedere avanti, tieni o indietro all'utente. Deve
+solo dirgli, ho visto che stai migliorando, propongo di andare in questa direzione [...] E deve crescere tutto [...] Al massimo
+del 2% per volta mi sembra poco»*; l'avvicinamento *«7 giorni per il 10 km, 2 settimane per una maratona»*; approvati Tanaka, le
+zone dal test, il test del nuoto, la settimana saltata e il dolore sui blocchi. Il piano ora dice: ogni due settimane una
+proposta con «Applica» e «Lascia com'è», avanti o restare, mai indietro; avanti fa salire tutto insieme (+10% di chilometri sulle
+due settimane, una ripetuta in più per blocco, il passo verso quello fatto fino al 5%), con il tetto del +10% a settimana che
+resta; 7, 10 e 14 giorni di avvicinamento.
+
+**I modelli del nuoto al passo sui 100 m** (fase 0, *«Per il nuoto riproduci e risolvi l'errore»*). `ScheduleTemplates` leggeva
+il passo del nuoto dal passo sul km diviso dieci, vuoto per il nuoto dal 31/10 (V190): chi aveva dichiarato 1:45 riceveva le
+serie a 1:55, dal ripiego di 2:00. Ora legge il passo sui 100 m, e per una riga salvata prima di V190 il passo sul km di allora;
+`ScheduleTemplatesTest.theSwimTakesThePaceOverAHundred`, vista rossa (1:55 invece di 1:40).
 
 ## 2026-11-03 (14) — Sotto la settimana «Crea un piano»; «Avvia, registra o programma un'attività» in «Attività recenti»
 
