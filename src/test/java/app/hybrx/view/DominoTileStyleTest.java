@@ -290,11 +290,11 @@ class DominoTileStyleTest {
     void theDayPanelIsACard() throws IOException {
         Cascade sheet = Cascade.app();
         // Dove sta dal 04/10: sotto la settimana, dentro la carta «Piano di allenamento», dove `.card .card` la
-        // spoglierebbe; e in alto, in «In programma», fuori da ogni carta.
+        // spoglierebbe; e in alto, in «In programma», dal 03/11 dentro la scheda unica (mock A), dove la spoglierebbe lo stesso.
         List<Cascade.El> pannello = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
                 "section.next-workout", "div.week-plans", "div.week-plan-day", "div.card.next-planned.week-plan");
-        List<Cascade.El> inAlto = Cascade.chain("html", "body", "main.app-shell", "div.week-today", "div.week-plan-day",
-                "div.card.next-planned.week-plan");
+        List<Cascade.El> inAlto = Cascade.chain("html", "body", "main.app-shell", "section.card.coming-up-box",
+                "div.week-today", "div.week-plan-day", "div.card.next-planned.week-plan");
 
         String fondo = sheet.winner(pannello, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " ");
         List<Cascade.El> carta = Cascade.chain("html", "body", "main.app-shell", "section.card");

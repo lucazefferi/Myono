@@ -29,9 +29,13 @@ defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo legg
 tavolozza; lo script lo cambia quando cambia la tendina del tipo.
 **E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
 grigio chiaro la seduta, rosso la gara, arancione il risultato da scrivere, azzurro il check-up, dai gettoni `--corner-*` di `:root`
-che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheComingUpHeadTest`). **Una carta nuova
-sotto la testata** prende il suo gettone, e un posto in `ComingUp` e in `ComingUpLine`: la testata c'è solo se sotto c'è una
-carta, e la sua riga dice quello che le carte mostrano, dagli stessi valori.
+che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheComingUpHeadTest`). **Dal 03/11 la
+testata e le carte sotto sono una carta sola** (`section.card.coming-up-box`, mock A): le carte dentro restano carte, e
+`.card .card` le spoglierebbe - la faccia, il bordo e l'ombra tornano nella regola di `.week-plans .week-plan`, il rientro
+in quella di `.coming-up-box`. **Una carta nuova sotto la testata** sta dentro alla scheda, prende il suo gettone, la faccia
+di quella regola e un posto in `ComingUp` e in `ComingUpLine`: la scheda c'è solo se dentro c'è una carta, e la riga della
+testata dice quello che le carte mostrano, dagli stessi valori. Quello che deve esserci anche senza carte (la festa di una
+seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda.
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul

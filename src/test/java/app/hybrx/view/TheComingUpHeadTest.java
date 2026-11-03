@@ -77,12 +77,15 @@ class TheComingUpHeadTest {
         assertThat(results).isLessThan(race);
     }
 
+    /** Dal 03/11 le carte stanno nella scheda unica (mock A), non piu' nella colonna. */
+    private static final String BOX = "section.card.coming-up-box";
+
     private static List<Cascade.El> card(String card) {
-        return Cascade.chain("html", "body", "main.app-shell", card);
+        return Cascade.chain("html", "body", "main.app-shell", BOX, card);
     }
 
     private static List<Cascade.El> planned() {
-        return Cascade.chain("html", "body", "main.app-shell", "div.week-today", "div.week-plan-day",
+        return Cascade.chain("html", "body", "main.app-shell", BOX, "div.week-today", "div.week-plan-day",
                 "div.card.next-planned.week-plan");
     }
 
@@ -145,7 +148,7 @@ class TheComingUpHeadTest {
         Cascade css = Cascade.app();
         for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
                 card("div.card.next-planned.week-plan.race-card"),
-                Cascade.chain("html", "body", "main.app-shell", "div.week-today"))) {
+                Cascade.chain("html", "body", "main.app-shell", BOX, "div.week-today"))) {
             assertThat(css.winner(chain, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("16px");
             assertThat(css.winner(chain, "margin-right", Cascade.Context.PHONE).value()).isEqualTo("16px");
         }
@@ -156,13 +159,70 @@ class TheComingUpHeadTest {
             title.add(Cascade.El.of("h3.next-planned-title"));
             assertThat(css.winner(title, "font-size", Cascade.Context.PHONE).value()).isEqualTo(".92em");
         }
-        List<Cascade.El> head = Cascade.chain("html", "body", "main.app-shell", "div.card.next-planned.week-plan.coming-up",
-                "div.card-head", "h2.next-planned-title");
+        List<Cascade.El> head = Cascade.chain("html", "body", "main.app-shell", BOX,
+                "div.card.next-planned.week-plan.coming-up", "div.card-head", "h2.next-planned-title");
         assertThat(css.winner(head, "font-size", Cascade.Context.PHONE).value()).isEqualTo("24px");
         assertThat(css.winner(Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
                 "section.next-workout", "div.week-plans", "div.week-plan-day", "div.card.next-planned.week-plan",
                 "div.card-head", "h3.next-planned-title"), "font-size", Cascade.Context.PHONE).value())
                 .as("sotto la settimana il nome resta quello di sempre").isEqualTo("21px");
+    }
+
+    @Test
+    @DisplayName("la scheda unica: la testata ne e' la cima, e le carte dentro restano carte")
+    void oneCardHoldsThemAll() throws Exception {
+        // Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in programma».
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        HomePages home = new HomePages();
+        String main = home.render(Map.of());
+        String box = TemplatePages.element(main, "class=\"card coming-up-box\"");
+        assertThat(box).as("la testata e il check-up sono dentro la scheda")
+                .contains("coming-up\"").contains("checkup-card");
+
+        Cascade css = Cascade.app();
+        // La faccia e il contorno di una carta della pagina: `.card .card` li toglie a una carta dentro un'altra.
+        List<Cascade.El> page = Cascade.chain("html", "body", "main.app-shell", "section.card");
+        String face = css.winner(page, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " ");
+        for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
+                card("div.card.next-planned.week-plan.race-card"),
+                card("div.card.next-planned.week-plan.race-card.result-card"), planned())) {
+            String which = String.valueOf(chain.get(chain.size() - 1));
+            assertThat(css.winner(chain, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                    .as("la faccia di %s", which).isEqualTo(face);
+            assertThat(css.winner(chain, "border", Cascade.Context.PHONE).value()).as("il bordo di %s", which)
+                    .isEqualTo("1px solid var(--line)");
+            assertThat(css.winner(chain, "border-radius", Cascade.Context.PHONE).value()).isEqualTo("var(--r)");
+            assertThat(css.winner(chain, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                    .as("il fianco e l'ombra di %s", which).startsWith("var(--edge-lit), var(--lift-edge),");
+            for (String side : List.of("padding-top", "padding-bottom", "padding-left", "padding-right")) {
+                assertThat(css.winner(chain, side, Cascade.Context.PHONE).value()).as("%s di %s", side, which)
+                        .isEqualTo("16px");
+            }
+        }
+        assertThat(css.winner(card("div.card.next-planned.week-plan.race-card"), "border-color", Cascade.Context.PHONE)
+                .value()).as("la gara tiene il bordo nell'accento").contains("var(--accent)");
+
+        // La testata: a filo della scheda, senza contorno ne' ombra sua, la faccia della scheda e una riga sotto.
+        List<Cascade.El> head = card("div.card.next-planned.week-plan.coming-up");
+        // Il margine sopra lo dicono anche le regole fra fratelli (`.card h3 + ul`), che la cascata di prova non sa valutare:
+        // lo si guarda in Chromium, con la scheda a filo della testata.
+        for (String side : List.of("margin-left", "margin-right", "margin-bottom")) {
+            assertThat(css.winner(head, side, Cascade.Context.PHONE).value()).as(side).isEqualTo("0");
+        }
+        assertThat(css.winner(head, "border", Cascade.Context.PHONE).value()).isEqualTo("0");
+        assertThat(css.winner(head, "border-bottom", Cascade.Context.PHONE).value()).isEqualTo("1px solid var(--line)");
+        assertThat(css.winner(head, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(css.winner(head, "background", Cascade.Context.PHONE).value()).isEqualTo("inherit");
+        assertThat(css.winner(head, "border-radius", Cascade.Context.PHONE).value())
+                .isEqualTo("calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0");
+
+        // La scheda: nessun rientro sopra e ai lati (la testata e' la cima), 16 sotto l'ultima carta.
+        List<Cascade.El> outer = Cascade.chain("html", "body", "main.app-shell", BOX);
+        assertThat(css.winner(outer, "padding-top", Cascade.Context.PHONE).value()).isEqualTo("0");
+        assertThat(css.winner(outer, "padding-left", Cascade.Context.PHONE).value()).isEqualTo("0");
+        assertThat(css.winner(outer, "padding-bottom", Cascade.Context.PHONE).value()).isEqualTo("16px");
+        assertThat(css.winner(Cascade.chain("html", "body", "main.app-shell", BOX, "div.week-today"), "margin-top",
+                Cascade.Context.PHONE).value()).as("le sedute a 16 dalla carta sopra").isEqualTo("16px");
     }
 
     @Test

@@ -251,13 +251,20 @@
     <!--/* LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): una carta con il calendario sopra le carte di oggi - il check-up, i
          risultati, la gara, le sedute del giorno - che dice in una riga cosa c'e' sotto. La riga la scrive il server
          (ComingUpLine), e la testata c'e' solo quando sotto c'e' una carta (comingUp non nullo). Le carte sotto stanno
-         rientrate di 16 per lato, con il nome piu' piccolo e il triangolo del loro colore nell'angolo (app.css, «In programma»). */-->
-    <div class="card next-planned week-plan coming-up" data-photo="calendar" th:if="${comingUp != null}">
+         rientrate di 16 per lato, con il nome piu' piccolo e il triangolo del loro colore nell'angolo (app.css, «In programma»).
+         LA SCHEDA UNICA (Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in
+         programma»): la testata e le carte sotto stanno in una carta sola, larga come «Piano di allenamento». La testata ne e' la
+         cima, le carte restano carte dentro (app.css, «La scheda unica»). La condizione e' sulla carta grande: senza carte sotto
+         non c'e' niente, ne' la testata ne' la cornice. */-->
+    <!--/* La festa di una seduta di oggi fatta (week-strip :: todayFest) sta fuori dalla scheda, che senza carte non c'e'. */-->
+    <th:block th:replace="~{fragments/week-strip :: todayFest}"></th:block>
+    <section class="card coming-up-box" th:if="${comingUp != null}" aria-labelledby="in-programma-titolo">
+    <div class="card next-planned week-plan coming-up" data-photo="calendar">
         <div class="card-head">
             <span class="card-eyebrow next-planned-head day-lit">
                 <span class="next-planned-eyebrow" th:text="#{home.comingUp.eyebrow}">Week</span>
             </span>
-            <h2 class="next-planned-title" th:text="#{home.comingUp.title}">Coming up</h2>
+            <h2 class="next-planned-title" id="in-programma-titolo" th:text="#{home.comingUp.title}">Coming up</h2>
             <p class="coming-up-line" th:unless="${#strings.isEmpty(comingUp)}" th:text="${comingUp}">Today a run</p>
         </div>
     </div>
@@ -268,6 +275,7 @@
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
+    </section>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la
          settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
          il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli

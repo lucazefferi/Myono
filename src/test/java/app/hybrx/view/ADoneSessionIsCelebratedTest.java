@@ -56,9 +56,32 @@ class ADoneSessionIsCelebratedTest {
         String cards = page.substring(page.indexOf("class=\"week-today\""));
         assertThat(cards).as("la palestra da fare resta").contains("Palestra")
                 .as("la corsa fatta non c'è più").doesNotContain(">Corsa<").doesNotContain("next-planned-done");
-        assertThat(page).contains("data-fest=\"completato\"")
+        // La festa ha un frammento suo dal 03/11, fuori dalla scheda unica di «In programma».
+        String fest = TemplatePages.view("fragments/week-strip :: todayFest", model);
+        assertThat(fest).contains("data-fest=\"completato\"")
                 .contains("data-fest-key=\"completato-" + run.id() + "\"")
                 .contains("data-fest-label=\"Allenamento completato!\"");
+    }
+
+    @Test
+    @DisplayName("l'ultima seduta del giorno fatta e niente sotto: la scheda «In programma» non c'e', la festa si'")
+    void theFestDoesNotNeedTheBox() throws Exception {
+        // Dal 03/11 le carte stanno in una scheda unica che c'e' solo con una carta dentro (comingUp non nullo): la festa
+        // serve proprio quando la seduta fatta era l'ultima, e non puo' stare dentro alla scheda.
+        PlannedSessionView run = session(SportType.RUNNING, PlannedStatus.DONE);
+        HomePages home = new HomePages();
+        org.springframework.ui.ExtendedModelMap model = home.model(Map.of());
+        model.addAttribute("today", TODAY);
+        model.addAttribute("when", new AvailableInTheAppTest.Clock(ROME));
+        model.addAttribute("nativeApp", false);
+        model.addAttribute("comingUp", null);
+        model.addAttribute("completedToday", app.hybrx.controller.DashboardController.completedToday(List.of(run),
+                List.of(activity("STRAVA", SportType.RUNNING)), ROME, TODAY));
+
+        String main = TheHomeRendersWholeTest.renderMain("dashboard/index", model);
+
+        assertThat(main).doesNotContain("coming-up-box").doesNotContain("checkup-card")
+                .contains("data-fest-key=\"completato-" + run.id() + "\"");
     }
 
     @Test

@@ -348,12 +348,16 @@
   successiva del mazzo (in alto) o quella del giorno senza avanzarlo (sotto, dove i ventuno giorni si disegnano tutti
   e solo uno si vede: avanzando su quelli la carta in alto e la sua copia sotto finivano su foto diverse).
 */-->
-<th:block th:fragment="today">
 <!--/* La festa di una seduta di oggi chiusa da un allenamento scritto a mano o arrivato da fuori (10/10): fuori dalla carta,
      perche' la carta non c'e' piu' - una seduta fatta non resta in «In programma». Le sedute le sceglie il controller
-     (DashboardController.completedToday); una festa per pagina, una volta per seduta su questo telefono. */-->
+     (DashboardController.completedToday); una festa per pagina, una volta per seduta su questo telefono. Un frammento suo dal
+     03/11, fuori dalla scheda unica di «In programma»: la scheda c'e' solo con una carta dentro, e la festa serve proprio
+     quando l'ultima seduta del giorno e' fatta e sotto non resta niente. */-->
+<th:block th:fragment="todayFest">
 <th:block th:each="done : ${completedToday}"><span th:replace="~{fragments/fest :: done('completato-' + ${done.id()},
       'sport-' + ${done.sportSuffix()})}"></span></th:block>
+</th:block>
+<th:block th:fragment="today">
 <div class="week-today" th:if="${weekPlans != null and openDay != null}">
     <th:block th:each="plan : ${weekPlans}" th:if="${openDay.equals(plan.day())}">
         <div class="week-plan-day">
