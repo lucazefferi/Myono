@@ -149,9 +149,11 @@ class TheRunPhotoChangesTest {
         model.put("raceCard", race(app.hybrx.model.SportType.SWIMMING, 1));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model))
                 .contains("data-photo=\"race\"").doesNotContain("data-variant");
-        // I risultati da scrivere hanno la foto scritta nel frammento, le medaglie: HomeTodayTest la chiede sulla home.
-        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html")))
-                .contains("race-card result-card\" data-photo=\"race\"");
+        // I risultati da scrivere di una gara hanno le medaglie (dal 03/11 la foto la dice ResultPrompt.cardPhoto: un test ha
+        // quella della sua disciplina), e nessuna pesca dal mazzo.
+        model.put("racesWaiting", java.util.List.of(new app.hybrx.dto.ResultPrompt(UUID.randomUUID(), "10k Chiavari", DAY, 1)));
+        assertThat(TemplatePages.view("fragments/week-strip :: resultCards", model))
+                .contains("data-photo=\"race\"").doesNotContain("data-variant");
         assertThat(Path.of("src/main/resources/static/img/home/gara-medaglie.webp")).exists();
     }
 
