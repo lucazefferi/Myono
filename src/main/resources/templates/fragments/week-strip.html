@@ -350,7 +350,9 @@
 */-->
 <th:block th:fragment="resultCards">
 <th:block th:if="${racesWaiting != null}">
-<div class="card next-planned week-plan race-card result-card" data-photo="race" th:each="race : ${racesWaiting}">
+<!--/* Il risultato di un test (03/11, mock B): giallo, con la foto della sua disciplina e il cronometro, «Risultato». */-->
+<div class="card next-planned week-plan race-card result-card" th:classappend="${race.isTest()} ? 'test-card'"
+     th:attr="data-photo=${race.cardPhoto()}" th:each="race : ${racesWaiting}">
     <span class="race-card-day" aria-hidden="true">
         <b th:text="${race.dayNumber()}">1</b>
         <span th:text="${race.monthLabel(#locale)}">NOV</span>
@@ -358,8 +360,8 @@
     <div class="card-head">
         <span class="card-eyebrow next-planned-head">
             <span class="next-planned-eyebrow"><span class="race-card-flag"
-                  th:insert="~{fragments/icons :: icon('record')}"></span><th:block
-                  th:text="#{result.card.eyebrow}">Results</th:block></span>
+                  th:insert="~{fragments/icons :: icon(${race.isTest()} ? 'clock' : 'record')}"></span><th:block
+                  th:text="${race.isTest()} ? #{result.card.eyebrow.test} : #{result.card.eyebrow}">Results</th:block></span>
             <span class="next-planned-when">
                 <span th:if="${race.daysAgo() == 0}" th:text="#{event.away.today}">today</span>
                 <span th:unless="${race.daysAgo() == 0}" th:text="#{event.away.past(${race.daysAgo()})}">1 day ago</span>

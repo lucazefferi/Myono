@@ -143,6 +143,25 @@ public class RaceRuns {
     }
 
     /**
+     * I test di oggi non ancora finiti per la loro ora, con l'allenamento della loro disciplina già arrivato (03/11, Luca:
+     * «dopo l'orario previsto o quando entra un allenamento della stessa disciplina deve apparire un form»): chiedono il
+     * risultato da subito. Una query, e solo quando c'è un test aperto.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> testsAlreadyRun(UUID userId, List<AthleteEventView> events,
+            java.time.LocalDateTime moment) {
+        List<AthleteEventView> open = events == null ? List.of() : events.stream()
+                .filter(event -> event.kind() == app.hybrx.model.EventKind.TEST && event.isToday()
+                        && !event.hasEndedBy(moment))
+                .toList();
+        if (open.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return forRaces(userId, open).entrySet().stream().filter(run -> run.getValue().linked() != null)
+                .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet());
+    }
+
+    /**
      * Quello che l'atleta sceglie nel foglio del risultato: l'id di un'attività del giorno della gara, o
      * {@code none}. Un'attività di un altro giorno o di un altro atleta, o un valore che non si legge, non
      * scrivono niente.
