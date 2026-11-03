@@ -250,6 +250,8 @@ public final class PlanWriter {
         SUPPORT_POWER(SportType.STRENGTH, SessionKind.STRENGTH, false),
         SUPPORT_CONDITIONING(SportType.TRAINING, SessionKind.METCON, true),
         SUPPORT_MOBILITY(SportType.TRAINING, null, false),
+        /** Il test di chi fa un altro sport di resistenza (03/11): venti minuti a tutta nel suo sport. */
+        OTHER_TEST(SportType.TRAINING, SessionKind.QUALITY, true),
         PRE_RACE(null, null, false);
 
         private final SportType sport;
@@ -576,6 +578,14 @@ public final class PlanWriter {
             if (frame.quality() == 0) {
                 roles.replaceAll(role -> role == Role.CONDITIONING ? Role.MOBILITY : role);
             }
+            // Il test nel proprio sport (03/11, «Test e carta test devono esserci per tutte le discipline»): al posto del
+            // condizionamento, o della mobilità; mai in un rientro da infortunio, che non si misura a tutta.
+            if (!injury && (frame.load() == Load.START_TEST || frame.load() == Load.DELOAD_TEST)) {
+                int at = indexOf(roles, Role.CONDITIONING, Role.MOBILITY);
+                if (at >= 0) {
+                    roles.set(at, Role.TEST);
+                }
+            }
             return roles;
         }
         List<Role> roles = new ArrayList<>(isHybrid(spec.discipline()) ? hybridShape(n) : enduranceShape(n));
@@ -748,6 +758,7 @@ public final class PlanWriter {
             case SUPPORT_CONDITIONING -> new Session(day, sport, workout.kind(), workout, null,
                     minutes(35 * f), List.of(minutes(35 * f), familyOf(spec)));
             case SUPPORT_MOBILITY -> gym(day, workout, sport, 25, null);
+            case OTHER_TEST -> new Session(day, sport, workout.kind(), workout, null, 35, List.of());
             case PRE_RACE -> gym(day, workout, sport, 25, null);
         };
     }
@@ -773,6 +784,8 @@ public final class PlanWriter {
             return switch (role) {
                 case POWER -> Workout.SUPPORT_POWER;
                 case CONDITIONING -> Workout.SUPPORT_CONDITIONING;
+                // Il test nel proprio sport (03/11): prima la settimana di test dava una seduta di mobilità.
+                case TEST -> Workout.OTHER_TEST;
                 default -> Workout.SUPPORT_MOBILITY;
             };
         }

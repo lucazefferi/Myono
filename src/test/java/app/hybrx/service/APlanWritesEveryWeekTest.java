@@ -255,7 +255,11 @@ class APlanWritesEveryWeekTest {
 
         List<Week> weeks = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 7, 8));
         assertThat(weeks).allSatisfy(week -> assertThat(week.sessions()).hasSizeLessThanOrEqualTo(4));
-        assertThat(all(weeks)).allSatisfy(one -> assertThat(one.workout().name()).startsWith("SUPPORT_"));
+        assertThat(all(weeks)).allSatisfy(one -> assertThat(one.workout().name()).matches("SUPPORT_.*|OTHER_TEST"));
+        // Il test anche per gli sport senza un test loro (03/11, Luca: «Test e carta test devono esserci per tutte le
+        // discipline disponibili nei piani»): venti minuti a tutta nel proprio sport, la prima settimana e l'ultima.
+        assertThat(weeks.get(0).sessions()).anyMatch(one -> one.workout() == PlanWriter.Workout.OTHER_TEST);
+        assertThat(weeks.get(7).sessions()).anyMatch(one -> one.workout() == PlanWriter.Workout.OTHER_TEST);
     }
 
     @Test
