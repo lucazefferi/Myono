@@ -126,6 +126,22 @@ test è a tempo), la FC media se l'atleta ce l'ha; per il nuoto i due tempi. Si 
 i dati (orologio o tracker), e si scrivono a mano altrimenti. Salvato, il risultato **ricalcola i passi e le zone** (§3.3) e la
 pagina lo dice: «Soglia: da 5:05 a 4:58/km». **È una funzionalità nuova**: si fa vedere prima con i mock.
 
+**Luca, 03/11, come deve essere** (*«crea una card apposita in "in programma" con triangolo giallo con stessa foto della disciplina
+del test e trattalo come fosse una gara, quindi dopo l'orario previsto o quando entra un allenamento della stessa disciplina deve
+apparire un form come quello attuale per registrare risultati di una gara e da lì il coach deve capire condizione di partenza
+dell'utente e calibrare i futuri allenamenti nel piano, comunicare sempre che propone delle modifiche e chiedere conferma a
+utente. Per palestra ricalibra solo i carichi nelle schede alla successiva esecuzione sempre chiedendo conferma o meno, non tocca
+esercizi né rep né test»*). Mock mandati lo stesso giorno, in attesa del via:
+
+- **la carta «Test»** in «In programma», il giorno del test: triangolo giallo, la foto della disciplina (non le medaglie della
+  gara), il cronometro, l'ora, e nella piega cosa fare;
+- **la carta «Risultato»** dopo l'ora prevista o quando arriva un allenamento della stessa disciplina, con i numeri trovati;
+- **il modulo del risultato** è quello delle gare: tempo, distanza e frequenza, già riempiti dall'attività trovata; per la
+  palestra peso e ripetizioni della serie migliore di squat, panca e stacco;
+- **la proposta** in «Hybrx propone», con «Applica» e «Lascia com'è»: i passi e le zone delle prossime sedute, e nient'altro;
+- **la palestra**: alla prossima esecuzione di una scheda, nella scheda in corso, i carichi nuovi con «Applica» e «Lascia com'è»;
+  esercizi, serie e ripetizioni restano.
+
 ### 3.5 Fatta, e la settimana saltata (risposte 4 e 5)
 
 - **Fatta**: è la regola di oggi, e resta: palestra con «Termina», gli altri sport con un'attività della stessa famiglia lo
