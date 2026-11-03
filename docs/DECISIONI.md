@@ -41930,9 +41930,10 @@ una gara o un evento».
 - **Sotto la settimana «Crea un piano»**, con lo stesso più nell'accento, porta a «Nuovo piano» (`/piani/nuovo`; `home.plan.create`).
 - **«Aggiungi attività» va in «Attività recenti»**, sopra l'ultima sessione (Luca: *«mettilo lì su quella scheda prima dell'ultima
   attività eseguita»*). Dei due mock, un bottone a tutta larghezza o una piccola scheda, ha scelto la scheda; e nel testo, perché la
-  scheda è lunga e restava vuota, *«avvia, registra o programma un'attività»*. Su due righe volute, a 17 invece di 14, e non andate
-  a capo dove capitava a 360 (*«Si due righe non mi piace, piuttosto ingrandisci il font e porta programma un'attività nella
-  seconda riga»*): «Avvia, registra o» / «programma un'attività» (`home.recent.add.first`, `.second`; la seconda è un blocco suo).
+  scheda è lunga e restava vuota, *«avvia, registra o programma un'attività»*. Su due righe volute, e non andate a capo dove capitava a
+  360 (*«porta programma un'attività nella seconda riga»*): «Avvia, registra o» / «programma un'attività» (`home.recent.add.first`,
+  `.second`; la seconda è un blocco suo). Nel carattere delle altre tessere, 14: provato a 17, *«il font è troppo grosso, riportalo
+  come era prima, ma sempre su due righe»*.
   Il più, colorato come quello di «Crea un piano», apre «Che attività aggiungi?», che resta nella carta del piano; senza script
   l'indirizzo lo apre lo stesso.
 - **Nel foglio «Che attività aggiungi?» non c'è più «Fissa una gara o un evento»** (Luca, barrandola: *«esclusa la voce su gare

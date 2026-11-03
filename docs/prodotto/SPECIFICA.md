@@ -677,7 +677,7 @@ informativo senza vendor lock-in.
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
   > **[v4.388] (2026-11-03)** **Sotto la settimana «Crea un piano»**, con il più, al posto di «Aggiungi attività»: porta a «Nuovo
 > piano». **In «Attività recenti», sopra l'ultima sessione, «Avvia, registra o» e sotto «programma un'attività»**, su due righe
-> volute e più grandi delle altre tessere: il più apre «Che attività
+> volute, nel carattere delle altre tessere: il più apre «Che attività
 > aggiungi?», che ha tre righe - avvia, programma, registra - e non più «Fissa una gara o un evento» (sostituisce, nel [v4.384] e
 > nel [v4.339], la quarta riga); la data si fissa dalla tessera accanto a «Crea un piano» (`docs/DECISIONI.md`, 2026-11-03 (14)).
 > **[v4.387] (2026-11-03)** **Un piano nuovo conta gli allenamenti già fatti nella settimana in cui nasce**: una palestra fatta
