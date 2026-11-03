@@ -536,6 +536,40 @@ final class PainAdaptation {
     }
 
     /**
+     * Le sedute alleggerite per un dolore che tornano com'erano, quando il dolore passa o scende a 1 o 2 (03/11). Luca:
+     * <i>«nel momento in cui nel check dei dolori io metto è passato o metto un dolore 1 o 2, lui deve riportare quelle
+     * sedute al valore originale, cioè togliere l'abbassamento dei chilometri»</i>.
+     *
+     * <p>Tornano solo quelle ancora da fare da oggi in avanti e ancora come le aveva lasciate l'alleggerimento
+     * ({@link Planned#wasEased}): una seduta cambiata a mano dopo è dell'atleta, e resta com'è. E nemmeno quelle che un
+     * altro dolore aperto, non lieve, carica ancora ({@link #stillLoadedBy}): restano alleggerite per lui. Con un numero
+     * da 3 in su non torna niente: il dolore c'è ancora, e la proposta di sempre vale ancora.
+     *
+     * @param rating il numero appena detto, 0 per «è passato»
+     * @param eased  le sedute alleggerite per questo dolore, con il «prima» solo se valgono ancora
+     * @param open   i dolori aperti dopo questo numero
+     */
+    static List<Planned> back(int rating, LocalDate today, List<Planned> eased,
+            List<app.hybrx.repository.PainReportRepository.PainReport> open) {
+        if (Band.of(rating) != Band.MILD) {
+            return List.of();
+        }
+        return eased.stream().filter(session -> !session.day().isBefore(today) && session.wasEased()
+                && stillLoadedBy(session, open).isEmpty()).toList();
+    }
+
+    /**
+     * Il dolore aperto più forte, da 3 in su, che carica ancora questa seduta, o vuoto: una seduta alleggerita per il
+     * ginocchio che carica anche il polpaccio ancora dolente resta alleggerita, e passa al nome del polpaccio.
+     */
+    static Optional<app.hybrx.repository.PainReportRepository.PainReport> stillLoadedBy(Planned session,
+            List<app.hybrx.repository.PainReportRepository.PainReport> open) {
+        Set<BodyArea> loads = loadedBy(session);
+        return open.stream().filter(pain -> Band.of(pain.intensity()) != Band.MILD && loads.contains(pain.area()))
+                .max(java.util.Comparator.comparingInt(app.hybrx.repository.PainReportRepository.PainReport::intensity));
+    }
+
+    /**
      * Già alleggerita almeno quanto chiede questa fascia (06/10, V146): il taglio contato da com'era prima arriva dove la
      * seduta è già, o sopra. Niente riga, né per ridurla né per toglierla: un dolore che scende e risale, o i DOMS
      * proposti due volte, la riducevano di nuovo (10 km, poi 8, poi 6,5).

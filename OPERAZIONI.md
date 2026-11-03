@@ -1216,6 +1216,19 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V194: una seduta alleggerita ricorda per quale dolore** (03/11, DECISIONI 2026-11-03 (1)). Aggiunge a
+`planned_session_eases` le colonne `pain_area` e `pain_side`, nullabili e senza default, con i loro `CHECK` (gli elenchi di
+`pain_reports`, e la zona e il lato insieme): le colonne sono istantanee, i `CHECK` leggono la tabella una volta, piccola
+(una riga per seduta alleggerita), sotto il `lock_timeout`. Niente da fare su Railway. Le sedute alleggerite prima del
+rilascio hanno il nome vuoto, e un dolore che passa **non** le rimette: tornano da sole solo quelle di una proposta
+confermata dopo. Reset, account ed export come V146 (cascata dalla seduta; `scripts/export-athlete.sql` porta la riga
+intera). Da guardare dopo il rilascio: un «è passato» che non rimette le sedute di una proposta nuova è in
+`WeekRearrangementService.restoreAfterPain`. Quante sedute aspettano un dolore che passa, in sola lettura:
+`SELECT count(*) FROM planned_session_eases e JOIN planned_sessions s ON s.id = e.session_id WHERE e.pain_area IS NOT NULL AND s.status = 'PLANNED' AND s.planned_on >= current_date;`.
+
+**Annullare**: un'immagine di prima non legge né scrive le due colonne (un suo alleggerimento riscrive la riga senza toccarle,
+quindi un nome resta finché la riga c'è), e un dolore che passa non rimette niente, come prima.
+
 **V193: le schede dell'atleta in un piano** (02/11, DECISIONI 2026-11-02 (40)). Crea la tabella vuota `macro_cycle_cards`
 (piano, scheda, posizione, `hybrx_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in
 `ON DELETE CASCADE`, i due indici da `user_id` e il trigger di `updated_at`: istantanea, nessuna tabella esistente riscritta. Il

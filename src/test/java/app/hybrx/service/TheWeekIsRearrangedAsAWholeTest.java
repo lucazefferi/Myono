@@ -403,7 +403,10 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 45);
         // Com'era prima del primo alleggerimento, e com'è dopo (V146): il prossimo dolore conta da 60.
-        org.mockito.Mockito.verify(eases).remember(ATHLETE, hyrox.getId(), null, (short) 60, null, (short) 45);
+        // E per quale dolore (V194, 03/11): passato, o sceso a 1 o 2, la seduta torna a 60.
+        org.mockito.Mockito.verify(eases).remember(ATHLETE, hyrox.getId(), null, (short) 60, null, (short) 45,
+                new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.SHOULDER,
+                        app.hybrx.model.BodyArea.Side.LEFT));
 
         when(eases.of(eq(ATHLETE), anyCollection())).thenReturn(java.util.Map.of(hyrox.getId(),
                 new app.hybrx.repository.PlannedSessionEaseRepository.Ease(null, (short) 60, null, (short) 45)));
@@ -524,7 +527,9 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(operations.choosePain(ATHLETE, CONVERSATION, false)).containsEntry("status", "applied");
 
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 30);
-        org.mockito.Mockito.verify(eases).remember(ATHLETE, hyrox.getId(), null, (short) 60, null, (short) 30);
+        org.mockito.Mockito.verify(eases).remember(ATHLETE, hyrox.getId(), null, (short) 60, null, (short) 30,
+                new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.SHOULDER,
+                        app.hybrx.model.BodyArea.Side.LEFT));
     }
 
     /**
@@ -660,5 +665,122 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(turn.answered()).startsWith("Prima c'è da chiudere la proposta ancora aperta")
                 .contains("Spalla, lato sinistro").doesNotContain("Confermi?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
+    }
+
+    // ---------- un dolore che passa (03/11) ----------
+
+    /** Il ginocchio destro, il dolore di Luca del 03/11. */
+    private static final app.hybrx.repository.PlannedSessionEaseRepository.ForPain KNEE =
+            new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.KNEE,
+                    app.hybrx.model.BodyArea.Side.RIGHT);
+
+    /** Le ripetute di venerdì e il lungo di domenica, 9 km l'uno: la settimana di Luca del 03/11, qui in settembre. */
+    private List<PlannedSession> kneeWeek() {
+        PlannedSession intervals = row(SportType.RUNNING, SessionKind.QUALITY, MON.plusDays(4), "9", null);
+        PlannedSession longRun = row(SportType.RUNNING, SessionKind.LONG_RUN, MON.plusDays(6), "9", null);
+        List<PlannedSession> week = List.of(intervals, longRun);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
+        return week;
+    }
+
+    /** Le righe di V146 e V194 come le scrive la proposta confermata: da 9 a quanto c'è adesso, per il ginocchio. */
+    private void easedForTheKnee(List<PlannedSession> week) {
+        Map<UUID, app.hybrx.repository.PlannedSessionEaseRepository.Ease> rows = new java.util.HashMap<>();
+        week.forEach(session -> rows.put(session.getId(), new app.hybrx.repository.PlannedSessionEaseRepository.Ease(
+                new BigDecimal("9"), null, new BigDecimal("7"), null, KNEE)));
+        when(eases.easedFor(ATHLETE, KNEE, WED)).thenReturn(rows);
+        when(eases.of(eq(ATHLETE), anyCollection())).thenReturn(rows);
+    }
+
+    @Test
+    @DisplayName("ginocchio 3/10, le corse da 9 a 7 km; «è passato» in chat: tornano a 9, e la risposta lo dice")
+    void aPainThatHasGoneGivesTheRunsBack() {
+        List<PlannedSession> week = kneeWeek();
+        operations.reportPain("KNEE", "RIGHT", false, null, context("mi fa male il ginocchio destro"));
+        assertThat(operations.ratePain(ATHLETE, CONVERSATION, 3).get("reply").toString())
+                .contains("venerdì 25/09: 7 km").contains("domenica 27/09: 7 km");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(week).extracting(PlannedSession::getDistanceKm).usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("7"), new BigDecimal("7"));
+        // Ogni seduta accorciata ricorda per quale dolore (V194).
+        week.forEach(session -> org.mockito.Mockito.verify(eases).remember(ATHLETE, session.getId(),
+                new BigDecimal("9"), null, session.getDistanceKm(), null, KNEE));
+
+        easedForTheKnee(week);
+        operations.reportPain("KNEE", "RIGHT", false, true, context("il ginocchio non fa più male"));
+        String reply = operations.ratePain(ATHLETE, CONVERSATION, 0).get("reply").toString();
+
+        assertThat(week).extracting(PlannedSession::getDistanceKm).usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("9"), new BigDecimal("9"));
+        assertThat(reply).contains("Ginocchio, lato destro: sta meglio, quindi queste sedute tornano come erano:")
+                .contains("- Ripetute, venerdì 25/09: 9 km").contains("- Lungo, domenica 27/09: 9 km")
+                .as("la regola resta dentro").doesNotContain("%").doesNotContain("su 10");
+        week.forEach(session -> org.mockito.Mockito.verify(eases).forget(ATHLETE, session.getId()));
+    }
+
+    @Test
+    @DisplayName("2/10: le sedute tornano; 3/10: restano alleggerite, e non si guarda nemmeno")
+    void twoGivesThemBackAndThreeKeepsThem() {
+        List<PlannedSession> week = kneeWeek();
+        week.forEach(session -> session.resize(new BigDecimal("7"), java.util.Locale.ITALIAN));
+        easedForTheKnee(week);
+        when(pains.intensityOf(ATHLETE, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(4));
+
+        operations.reportPain("KNEE", "RIGHT", false, true, context("il ginocchio va meglio"));
+        assertThat(operations.ratePain(ATHLETE, CONVERSATION, 3).get("reply").toString()).doesNotContain("sta meglio");
+        assertThat(week).extracting(PlannedSession::getDistanceKm).usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("7"), new BigDecimal("7"));
+        org.mockito.Mockito.verify(eases, org.mockito.Mockito.never()).easedFor(any(), any(), any());
+
+        operations.reportPain("KNEE", "RIGHT", false, true, context("il ginocchio va meglio ancora"));
+        assertThat(operations.ratePain(ATHLETE, CONVERSATION, 2).get("reply").toString())
+                .startsWith("Segnato: ginocchio, lato destro, 2/10.").contains("tornano come erano");
+        assertThat(week).extracting(PlannedSession::getDistanceKm).usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("9"), new BigDecimal("9"));
+    }
+
+    @Test
+    @DisplayName("una seduta cambiata a mano dopo resta com'è; una che il polpaccio carica ancora resta, e passa a lui")
+    void byHandOrAnotherPainKeepsIt() {
+        List<PlannedSession> week = kneeWeek();
+        PlannedSession intervals = week.get(0);
+        PlannedSession longRun = week.get(1);
+        intervals.resize(new BigDecimal("8"), java.util.Locale.ITALIAN);
+        longRun.resize(new BigDecimal("7"), java.util.Locale.ITALIAN);
+        easedForTheKnee(week);
+        PainReportRepository.PainReport calf = new PainReportRepository.PainReport(app.hybrx.model.BodyArea.CALF,
+                app.hybrx.model.BodyArea.Side.LEFT, 4, WED.minusDays(1), java.time.Instant.now());
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(calf));
+
+        List<PainAdaptation.Planned> back = rearrangements.restoreAfterPain(ATHLETE, KNEE, 0, WED, List.of(calf));
+
+        assertThat(back).isEmpty();
+        assertThat(intervals.getDistanceKm()).as("8 l'ha scritto lui").isEqualByComparingTo("8");
+        assertThat(longRun.getDistanceKm()).as("il polpaccio la carica ancora").isEqualByComparingTo("7");
+        org.mockito.Mockito.verify(eases).blame(ATHLETE, longRun.getId(),
+                new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.CALF,
+                        app.hybrx.model.BodyArea.Side.LEFT));
+        org.mockito.Mockito.verify(eases, org.mockito.Mockito.never()).forget(any(), any());
+    }
+
+    @Test
+    @DisplayName("sulla home, «è passato» rimette le sedute al tocco, e il quadro della fine lo dice")
+    void theHomeGivesThemBackAtTheTap() {
+        List<PlannedSession> week = kneeWeek();
+        week.forEach(session -> session.resize(new BigDecimal("7"), java.util.Locale.ITALIAN));
+        easedForTheKnee(week);
+        when(pains.intensityOf(ATHLETE, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(3));
+
+        CoachOperations.PainNumber said = operations.recordPainNumber(ATHLETE, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT, 0).orElseThrow();
+
+        assertThat(week).extracting(PlannedSession::getDistanceKm).usingElementComparator(BigDecimal::compareTo)
+                .as("al tocco, senza aspettare il quadro").containsExactly(new BigDecimal("9"), new BigDecimal("9"));
+        CoachOperations.HomeTurn turn = operations.painRound(ATHLETE, CONVERSATION, List.of(said));
+        assertThat(turn.answered()).contains("Bene: ho tolto il dolore (ginocchio, lato destro).")
+                .contains("tornano come erano:").contains("- Ripetute, venerdì 25/09: 9 km");
     }
 }
