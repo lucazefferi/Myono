@@ -475,6 +475,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
 - 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
 - 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
+- 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41912,3 +41913,23 @@ fondo lento di sabato tolto): la X, «Sì, toglilo», e sopra l'elenco la frase 
 lento, sabato 07/11: di nuovo in programma», nell'avviso che resta (`alert-notice`: `alert-success` è il messaggio a comparsa,
 fisso in cima, e la prima prova lo metteva sopra «Aggiungi dolore o infortunio»); nel database le due sedute in programma, a 9
 e 8 km, e nessuna riga di alleggerimento o di seduta tolta.
+
+## 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola
+
+Luca, 03/11: *«I chili anche in guidata.»*
+
+**Cosa c'era.** 2026-11-03 (4) diceva che i chili dell'ultima volta arrivavano «anche [nel]la creazione guidata», perché
+passano dalla strada comune `createBuilderPlans`. Vero solo a metà, guardato nel codice: la guidata con **due o più** schede
+le crea con «Crea le N schede» (`GymBuilder.createAll` → `createBuilderPlans`) e i chili c'erano; con **una scheda sola** la
+proposta si apre nell'editor della creazione e «Crea scheda» la salva con `TrainingPlanService.createStarted`, la strada di una
+scheda scritta a mano, che i chili non li metteva. Chi chiede una palestra a settimana riceveva la scheda vuota.
+
+**Ora.** `createStarted` mette i chili dell'ultima volta nelle serie senza carico quando la scheda porta «Perché questa
+scheda» - il campo nascosto che c'è solo sotto una proposta di Hybrx, e che resta suo (non si modifica). La stessa regola e la
+stessa lettura (`loadsOfLastTime`, una volta per esercizio): un carico scritto nella proposta resta, un esercizio mai fatto
+resta da riempire. Una scheda scritta a mano o letta da una foto non ha la spiegazione e resta com'era scritta: i chili li
+prende nell'editor, all'esercizio che prende il nome.
+
+Provato, vista rossa prima del pezzo: `AHybrxCardIsLikeAnEditorCardTest.theGuidedSingleCardCarriesTheLoadsToo` (la scheda
+con la spiegazione: 60 nella prima serie vuota, il 70 scritto resta, la terza che l'ultima volta non c'era vuota; la stessa
+senza spiegazione com'era scritta).

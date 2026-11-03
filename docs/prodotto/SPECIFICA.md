@@ -683,6 +683,10 @@ informativo senza vendor lock-in.
 > restano carte, con la loro foto e il triangolo, rientrate di 16 punti per lato e a 16 l'una dall'altra, e 16 sotto
 > l'ultima. Gli stacchi sopra e sotto restano quelli delle sezioni (69 punti). Senza carte sotto non c'è niente, e la festa
 > di una seduta di oggi fatta arriva anche quando era l'ultima carta (`docs/DECISIONI.md`, 2026-11-03 (5)).
+> **[v4.378] (2026-11-03)** **La creazione guidata segue il piano** (Luca: *«I chili anche in guidata»*). La scheda sola della
+> creazione guidata, che si apre nell'editor e nasce con «Crea scheda», porta anche lei nelle serie senza carico i chili
+> dell'ultima volta di ogni esercizio già fatto, come le schede scritte insieme; un carico scritto nella proposta resta, una
+> scheda scritta a mano o da una foto resta com'era (`docs/DECISIONI.md`, 2026-11-03 (7)).
 > **[v4.376] (2026-11-03)** **Le schede che Hybrx scrive per un piano completano quelle dell'atleta** (Luca: *«hai Gambe →
 > scrive una parte alta»*): con «Uso le mie» e meno schede spuntate che palestre, quelle che mancano si scrivono nella famiglia
 > delle sue e sui distretti che nessuna copre - ha Gambe → una parte alta (due che mancano: spinta e tirata); ha Spinta e Tirata
@@ -701,7 +705,8 @@ informativo senza vendor lock-in.
 > proprie schede con l'editor, eseguibili»*; sostituisce, in [v4.371] qui sotto, la riga che diceva solo «Scritta da Hybrx» e
 > mandava a cercare la scheda): nelle settimane del piano ogni seduta con una scheda dell'atleta - spuntata, scritta da Hybrx o
 > messa a mano - è un collegamento alla scheda (`/plans/{id}`), dove si legge, si cambia e si esegue con «Esegui scheda»; la
-> riga dice i primi esercizi. Le schede che scrive Hybrx (per un piano e nella creazione guidata) portano nelle serie senza
+> riga dice i primi esercizi. Le schede che scrive Hybrx (per un piano e nella creazione guidata, ~~quando sono due o più~~ -
+> dal [v4.378] anche la scheda sola) portano nelle serie senza
 > carico i chili dell'ultima volta che l'atleta ha fatto quell'esercizio, come l'editor; un esercizio mai fatto resta da
 > riempire (`docs/DECISIONI.md`, 2026-11-03 (4)).
 > **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie

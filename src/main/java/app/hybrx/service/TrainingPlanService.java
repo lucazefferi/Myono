@@ -671,6 +671,10 @@ public class TrainingPlanService {
      * exercises nor more sets than the editor itself allows. Numeric fields arrive as strings on
      * purpose, exactly like the editor, so a half-typed decimal cannot turn the whole request into
      * a binding error.
+     *
+     * <p>Dal 03/11 la scheda sola della creazione guidata - quella che porta «Perché questa scheda» - prende i chili
+     * dell'ultima volta nelle serie senza carico, come le schede di Hybrx scritte insieme ({@link #createBuilderPlans}).
+     * Scritta a mano o da una foto no: senza spiegazione, resta com'era scritta.
      */
     @Transactional
     public Optional<UUID> createStarted(UUID userId, PlanSaveForm form) {
@@ -688,6 +692,8 @@ public class TrainingPlanService {
         // scheda: sulle altre strade il campo non esiste nemmeno nel modulo, e resta null.
         plan.setSummary(clean(form.getSummary(), null, 500));
         int addedExercises = 0;
+        // I chili dell'ultima volta della scheda di Hybrx, letti una volta per esercizio (sotto).
+        Map<app.hybrx.dto.ExerciseKey, List<BigDecimal>> lastTime = new java.util.HashMap<>();
 
         for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
             if (row == null || row.getName() == null || row.getName().isBlank()
@@ -724,6 +730,12 @@ public class TrainingPlanService {
             // The UI always starts with one set. Keep that invariant for a no-script/crafted post.
             if (addedSets == 0) {
                 added.addSet(ids.newId(), null, null, null);
+            }
+            if (plan.getSummary() != null) {
+                // La scheda sola della creazione guidata (03/11, Luca: «I chili anche in guidata»): l'ha scritta Hybrx, e
+                // la sua spiegazione è il segno - il campo c'è solo lì. Come createBuilderPlans per due o più schede, i
+                // chili dell'ultima volta nelle serie senza carico; quelli scritti nella proposta restano.
+                loadsOfLastTime(userId, added, lastTime);
             }
             addedExercises++;
         }

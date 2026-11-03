@@ -87,6 +87,54 @@ class AHybrxCardIsLikeAnEditorCardTest {
         verify(history, times(1)).lastLoads(eq(athlete), eq(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere")));
     }
 
+    /**
+     * <b>«I chili anche in guidata»</b> (Luca, 03/11). La creazione guidata con una scheda sola non passa da
+     * {@link TrainingPlanService#createBuilderPlans}: la proposta si apre nell'editor della creazione, e «Crea scheda» la
+     * salva con {@link TrainingPlanService#createStarted}, che i chili dell'ultima volta non li metteva. La scheda di Hybrx
+     * porta la sua spiegazione (il campo nascosto «Perché questa scheda», che c'è solo lì); una scheda scritta a mano no, e
+     * resta com'era: i chili li prende all'esercizio che ha preso il nome nell'editor della scheda.
+     */
+    @Test
+    @DisplayName("la guidata con una scheda sola: i chili dell'ultima volta nelle serie vuote; scritta a mano no")
+    void theGuidedSingleCardCarriesTheLoadsToo() {
+        when(history.lastLoads(eq(athlete), any())).thenReturn(List.of(new BigDecimal("60"), new BigDecimal("65")));
+
+        assertThat(service.createStarted(athlete, form("Perché questa scheda: spinta e trazione."))).isPresent();
+        ArgumentCaptor<TrainingPlan> guided = ArgumentCaptor.forClass(TrainingPlan.class);
+        verify(plans).save(guided.capture());
+        assertThat(guided.getValue().getExercises().get(0).getSets()).extracting(TrainingPlanSet::getWeightKg)
+                .as("serie per serie; il carico scritto nella proposta resta")
+                .containsExactly(new BigDecimal("60"), new BigDecimal("70"), null);
+
+        org.mockito.Mockito.clearInvocations(plans);
+        assertThat(service.createStarted(athlete, form(null))).isPresent();
+        ArgumentCaptor<TrainingPlan> byHand = ArgumentCaptor.forClass(TrainingPlan.class);
+        verify(plans).save(byHand.capture());
+        assertThat(byHand.getValue().getExercises().get(0).getSets()).extracting(TrainingPlanSet::getWeightKg)
+                .containsExactly(null, new BigDecimal("70"), null);
+    }
+
+    /** Il modulo di «Crea scheda»: una panca con tre serie, la seconda con 70 scritto; la spiegazione di Hybrx o niente. */
+    private static app.hybrx.dto.PlanSaveForm form(String summary) {
+        app.hybrx.dto.PlanSaveForm form = new app.hybrx.dto.PlanSaveForm();
+        form.setName("Spinta");
+        form.setSummary(summary);
+        app.hybrx.dto.PlanSaveForm.ExerciseRow bench = new app.hybrx.dto.PlanSaveForm.ExerciseRow();
+        bench.setName("Panca piana con bilanciere");
+        bench.setCatalogId(BENCH);
+        List<app.hybrx.dto.PlanSaveForm.SetRow> sets = new java.util.ArrayList<>();
+        for (String kg : new String[] {null, "70", null}) {
+            app.hybrx.dto.PlanSaveForm.SetRow set = new app.hybrx.dto.PlanSaveForm.SetRow();
+            set.setReps("8");
+            set.setWeightKg(kg);
+            set.setRestSeconds("90");
+            sets.add(set);
+        }
+        bench.setSets(sets);
+        form.setExercises(List.of(bench));
+        return form;
+    }
+
     @Test
     @DisplayName("la chat: nessun carico, nemmeno quello dell'ultima volta")
     void theChatStillWritesNoLoad() {
