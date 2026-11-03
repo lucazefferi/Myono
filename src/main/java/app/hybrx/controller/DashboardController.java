@@ -424,6 +424,8 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList();
         model.addAttribute("weekPlans", weekPlans);
+        // La seduta dopo quella in cima a «In programma» (03/11, mock C): il primo giorno dopo con una seduta da fare.
+        model.addAttribute("nextDay", app.hybrx.dto.DayPlan.after(weekPlans, openDay));
         /*
           LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): sopra il check-up, i risultati, la gara e le sedute del giorno, con
           una riga che dice cosa c'e' sotto. Dagli stessi valori che le carte leggono - il check-up di oggi, le gare che

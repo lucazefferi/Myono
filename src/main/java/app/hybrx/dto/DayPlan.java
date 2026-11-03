@@ -54,6 +54,22 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         return day.toString();
     }
 
+    /**
+     * Il primo giorno dopo {@code open} con una seduta ancora da fare, o null: la «Seduta successiva» sotto la seduta in cima a
+     * «In programma» (03/11, Luca, mock C: «e la seduta che viene dopo, quella programmata»).
+     */
+    public static LocalDate after(List<DayPlan> days, LocalDate open) {
+        if (open == null || days == null) {
+            return null;
+        }
+        return days.stream()
+                .filter(plan -> plan.day().isAfter(open))
+                .filter(plan -> plan.sessions().stream().anyMatch(session -> !session.isDone()))
+                .map(DayPlan::day)
+                .findFirst()
+                .orElse(null);
+    }
+
     /** Niente in programma: il riquadro lo dice, invece di non comparire. */
     public boolean isEmpty() {
         return sessions.isEmpty();

@@ -17148,6 +17148,18 @@ label.error-page-menu {
   color: inherit;
 }
 .week-plan .next-planned-when::before { content: "\00b7\00a0"; }
+/* In cima a «In programma» l'occhiello e' il solo giorno (03/11, mock C), e il punto non separa niente. */
+.week-plan .next-planned-head.is-day-only .next-planned-when::before { content: none; }
+/* «Seduta successiva» (03/11, mock C): bianca, come il titolo di «Piano di allenamento», a filo delle carte in programma, 24 sotto la
+   seduta in cima e 16 sopra la seduta dopo. */
+.week-today > .week-next-label {
+  margin: 24px 0 16px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
 .week-plan .next-planned-title {
   margin: 0;
   font-size: 21px;

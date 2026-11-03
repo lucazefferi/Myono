@@ -35,7 +35,9 @@ testata e le carte sotto sono una carta sola** (`section.card.coming-up-box`, mo
 in quella di `.coming-up-box`. **Una carta nuova sotto la testata** sta dentro alla scheda, prende il suo gettone, la faccia
 di quella regola e un posto in `ComingUp` e in `ComingUpLine`: la scheda c'è solo se dentro c'è una carta, e la riga della
 testata dice quello che le carte mostrano, dagli stessi valori. Quello che deve esserci anche senza carte (la festa di una
-seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda.
+seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda. **Dal 03/11 (mock C) le carte in cima dicono solo il giorno**, senza
+«In programma» e senza la data (`dayCards(plan, lead)`), e sotto la seduta in cima c'e' «Seduta successiva» con il giorno dopo
+(`DayPlan.after`): le sedute stanno sempre sopra i risultati e la gara.
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche

@@ -364,6 +364,16 @@
             <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
         </div>
     </th:block>
+    <!--/* LA SEDUTA SUCCESSIVA (03/11, Luca, mock C: «metti sotto una scritta bianca [...] allineata a sinistra alle schede, con
+         scritto [...] seduta successiva e la seduta che viene dopo, quella programmata»): il primo giorno dopo con una seduta da
+         fare (DayPlan.after), con le carte del giorno come quelle sopra. Sopra i risultati e la gara: «Le schede delle
+         discipline vanno sempre sopra a quelle delle gare e dei risultati delle gare». */-->
+    <th:block th:each="plan : ${weekPlans}" th:if="${nextDay != null and nextDay.equals(plan.day())}">
+        <p class="week-next-label" th:text="#{home.comingUp.next}">Next session</p>
+        <div class="week-plan-day">
+            <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
+        </div>
+    </th:block>
 </div>
 </th:block>
 
@@ -439,15 +449,18 @@
              th:classappend="${booked.isDone()} ? 'next-planned-done'"
              th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
 
+            <!--/* In «In programma» (lead) l'occhiello e' il giorno e basta, senza «In programma» e senza la data (03/11, Luca,
+                 mock C: «togli la scritta blu in programma, togli il numero a fianco al giorno e lasci solo la scritta del
+                 giorno»); sotto la settimana resta com'era. */-->
             <div class="card-head">
-                <span class="card-eyebrow next-planned-head day-lit">
-                    <span class="next-planned-eyebrow"
+                <span class="card-eyebrow next-planned-head day-lit" th:classappend="${lead} ? 'is-day-only'">
+                    <span class="next-planned-eyebrow" th:unless="${lead}"
                           th:text="${booked.isDone()} ? #{next.planned.done} : #{next.planned.eyebrow}">Planned</span>
                     <span class="next-planned-when">
                         <span th:if="${plan.nearnessKey(today) != null}"
                               th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
                         <span th:unless="${plan.nearnessKey(today) != null}"
-                              th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
+                              th:text="${lead} ? ${plan.dayName(#locale)} : ${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
                     </span>
                 </span>
                 <!--/* Il nome: la disciplina e, se il programma ne ha scritto uno, il tipo («Corsa · Lungo»). */-->

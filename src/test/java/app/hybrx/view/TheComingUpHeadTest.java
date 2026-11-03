@@ -60,6 +60,55 @@ class TheComingUpHeadTest {
                 .isGreaterThan(main.indexOf("home-start-workout"));
     }
 
+    /**
+     * Luca, 03/11, con il mock C: <i>«Nella scheda in programma mostri sempre la prossima seduta in programma, togli la scritta
+     * blu in programma, togli il numero a fianco al giorno e lasci solo la scritta del giorno al posto di in programma. E poi
+     * metti sotto una scritta bianca [...] allineata a sinistra alle schede, con scritto [...] seduta successiva e la seduta che
+     * viene dopo, quella programmata»</i>, e <i>«Le schede delle discipline vanno sempre sopra a quelle delle gare e dei
+     * risultati delle gare»</i>. La seduta dopo e' quella del primo giorno programmato dopo il giorno in cima.
+     */
+    @Test
+    @DisplayName("in cima la prossima seduta col solo giorno, poi «Seduta successiva» e la seduta dopo, sopra i risultati e la gara")
+    void theNextSessionFollows() throws Exception {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        HomePages home = new HomePages();
+        LocalDate today = BodyPages.NOW.today();
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null, null, null,
+                null, null, null, PlannedStatus.PLANNED, null, null);
+        // La settimana della prova finisce domenica, e oggi e' sabato: la seduta dopo e' domani.
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today.plusDays(1), null, null,
+                null, null, null, null, PlannedStatus.PLANNED, null, null);
+        when(home.planned.next(any())).thenReturn(List.of(run, gym));
+        when(home.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(run, gym));
+
+        String main = home.render(Map.of());
+        String top = TemplatePages.element(main, "class=\"week-today\"");
+        assertThat(top).as("niente «In programma» blu nelle carte in cima").doesNotContain("next-planned-eyebrow");
+        assertThat(top).contains(">oggi<").contains("Corsa");
+        assertThat(top).as("la seduta dopo").contains("Seduta successiva").contains(">domani<").contains("Palestra");
+        assertThat(top.indexOf("Corsa")).isLessThan(top.indexOf("Seduta successiva"));
+        assertThat(top.indexOf("Seduta successiva")).isLessThan(top.indexOf("Palestra"));
+        String box = TemplatePages.element(main, "class=\"card coming-up-box\"");
+        assertThat(box).as("dentro la scheda unica").contains("Seduta successiva");
+    }
+
+    @Test
+    @DisplayName("in cima un giorno che non e' oggi ne' domani si dice col solo nome, senza la data; sotto la settimana con la data")
+    void theDayWithoutItsNumber() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        LocalDate day = LocalDate.of(2026, 11, 6);
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null, null, null,
+                null, null, null, PlannedStatus.PLANNED, null, null);
+        Map<String, Object> model = new java.util.HashMap<>();
+        model.put("plan", new app.hybrx.dto.DayPlan(day, List.of(run)));
+        model.put("today", LocalDate.of(2026, 11, 3));
+        String lead = TemplatePages.view("fragments/week-strip :: dayCards(plan=${plan}, lead=true)", model);
+        assertThat(lead).as("l'occhiello: il giorno senza la data (la data resta nella piega, nella casella «Giorno»)").contains(">venerdì<").doesNotContain("venerdì 06/11").doesNotContain("next-planned-eyebrow")
+                .contains("is-day-only");
+        String below = TemplatePages.view("fragments/week-strip :: dayCards(plan=${plan}, lead=false)", model);
+        assertThat(below).contains("venerdì 06/11").contains("next-planned-eyebrow");
+    }
+
     @Test
     @DisplayName("l'ordine sotto la testata: il check-up, la prossima seduta, il risultato da scrivere, la prossima gara")
     void theOrderUnderTheHead() throws IOException {

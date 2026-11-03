@@ -763,6 +763,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (4) — La cartolina: «Salva l'immagine» arriva nelle Foto, le scritte prese non si ingrandiscono né saltano, gli aloni nascosti
 - 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
 - 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
+- 2026-11-03 (11) — In «In programma» la prossima seduta col solo giorno, e sotto «Seduta successiva»
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 
@@ -41909,6 +41910,35 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (11) — In «In programma» la prossima seduta col solo giorno, e sotto «Seduta successiva»
+
+Luca, 03/11: *«Nella scheda in programma mostri sempre la prossima seduta in programma, togli la scritta blu in programma, togli il
+numero a fianco al giorno e lasci solo la scritta del giorno al posto di in programma. E poi metti sotto una scritta bianca [...]
+allineata a sinistra alle schede, con scritto [...] seduta successiva e la seduta che viene dopo»*; sul primo mock, che metteva tutto
+fuori dalla scheda: *«Le schede delle discipline vanno sempre sopra a quelle delle gare e dei risultati delle gare [...] tutto deve
+rientrare dentro la card principale»*. Mock C approvato con *«Finisci tutto e push»*.
+
+**Prima.** La carta della seduta in cima diceva «IN PROGRAMMA · VENERDÌ 06/11», con «In programma» nel blu dell'occhiello, sotto la
+testata che si chiama già «In programma»; e dopo il giorno aperto non c'era niente fino ai risultati e alla gara.
+
+**Ora.**
+
+- **In cima l'occhiello è il giorno e basta**: «OGGI», «DOMANI», «VENERDÌ», senza la data e senza «In programma»
+  (`dayCards(plan, lead)`, `is-day-only` toglie il punto che separava). Sotto la settimana le carte restano come erano, con la data:
+  lì il giorno è quello toccato in una fila di ventuno.
+- **«Seduta successiva»**, bianca come il titolo di «Piano di allenamento», a filo delle carte, e sotto le carte del primo giorno
+  dopo con una seduta da fare (`DayPlan.after`, sulle tre settimane che la home legge già). Sta nel frammento `today`, quindi dentro
+  la scheda e sopra i risultati e la gara.
+- Le due carte prendono le foto dal mazzo una dopo l'altra (2026-11-03 (10)): due palestre di fila hanno il manubrio e lo squat.
+
+**Non fatto, di proposito.** La riga della testata («Oggi la palestra · la gara fra 2 giorni») non nomina la seduta successiva:
+tiene al più due pezzi, e la seduta dopo si legge sotto. Se il giorno in cima ha due sedute, si vedono tutte e due prima della
+scritta, e se il giorno dopo ne ha due, tutte e due dopo.
+
+Provato, viste rosse: `TheComingUpHeadTest.theNextSessionFollows` (la scritta, la seduta di domani dopo quella di oggi, niente
+«In programma» nelle carte in cima, tutto dentro la scheda) sul codice di prima, e `theDayWithoutItsNumber` (in cima «venerdì»,
+sotto la settimana «venerdì 06/11») sul frammento di prima. Vista nella home vera a 360 e 402, accanto al mock C.
 
 ## 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 
