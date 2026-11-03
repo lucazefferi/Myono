@@ -1,0 +1,185 @@
+# Le regole delle schede a blocchi — il piano
+
+Le domande «Per Davide» della §37 di `DA-FARE.md` (corsa, trail, nuoto, camminata, trekking, Hyrox: le schede fatte di blocchi
+e non di esercizi), con le risposte di Luca del 03/11 e, dove Luca ha delegato (*«crea te una logica algoritmica sensata e delle
+linee guida sensate sulla base di quello che è tutta la conoscenza umana finora»*), le regole proposte da Claude con le fonti.
+**Niente qui è ancora nel codice**: la §2 dice cosa fa il codice oggi (fotografia del 03/11), la §5 le fasi. Le regole di
+allenamento restano di Davide: quelle della §3 si rivedono con lui quando vuole, e un numero cambiato qui si cambia anche
+nelle costanti che lo portano.
+
+## 1. Le risposte di Luca (03/11), testuali
+
+1. **La crescita del carico**: *«Sarebbe bene che la cresta del carico ogni tot, tipo ogni 2 settimane, si ricalibrasse in base
+   ai risultati negli allenamenti e di conseguenza aumentasse volume, ripetute e anche il passo.»*
+2. **Lo scarico**: *«Lo scarico ogni 4ª settimana, sì, va bene, e anche prima della gara.»*
+3. **Le zone**: *«Le zone all'inizio si caricano sulla frequenza cardiaca massima e poi in base ai risultati del test.»* E: *«adesso
+   i test, non è previsto inserire il risultato di un test. C'è solo scritto in descrizione cosa fare [...] Dobbiamo studiarci
+   qualcosa per quello.»*
+4. **Quando una scheda vale come fatta**: *«se è per palestra quando viene spuntata termine allenamento e per gli altri sport
+   quando viene riconosciuto un allenamento previsto della stessa disciplina di quella scheda.»*
+5. **Pausa o settimana saltata**: *«si fa slittare di 1 settimana tutto il programma e si va avanti.»*
+6. **Il dolore su una seduta a blocchi**: *«Fino a 4 si accorcia al lavoro. Da 4, cioè da 5 in su, diventa un lento. Però poi
+   bisogna trovare un modo eventualmente per recuperarla.»*
+7. **Il fartlek**: *«per adesso lascialo in sospeso, poi valutiamo.»*
+8. **Il resto** (quante ripetute, a che ritmo, quanto recupero, quanto dura una seduta, per sport e per livello): delegato, la §3.
+
+## 2. Cosa fa il codice oggi (03/11)
+
+| Tema | Oggi | Rispetto alle risposte |
+|---|---|---|
+| Crescita | +7% a settimana fisso (`PlanWriter.IMPROVE_STEP`, `LoadGrowth.factor`), tetto 1,25 (nuoto 1,30); cresce solo il totale di metri o minuti, mai le ripetute né il passo. Le gare con `Periodisation` e `ProgrammeWriter.VOLUME_RAMP`, mai più del +10% a settimana | **da cambiare**: non guarda i risultati |
+| Scarico | ogni 4ª settimana al 65% (`LoadGrowth.isDeload`, `PlanWriter.DELOAD`), solo se il piano cresce; nei piani verso una gara al 72% a fine BASE e BUILD. Avvicinamento: maratona 3 settimane, mezza e Hyrox 2, altre gare 1 (`Periodisation.taperWeeksFor`); i piani di schede solo gli ultimi 6 giorni | **va bene**, tranne i 6 giorni dei piani di schede |
+| Zone | 50/60/70/80/90% della FC massima (`HeartRateZoneCalculator`), dalla FC dichiarata o da 220−età; servono solo per il tempo in zona delle attività. I passi sono scarti fissi sul chilometro secco dichiarato (`PlanWriter`: lento +95, lungo +85, soglia +25, ripetute +10 s/km) | **metà**: la FC c'è, il test no |
+| Test | `RUN_TEST`, `SWIM_TEST`, `HYB_TEST`… nella prima e nell'ultima settimana dei piani scritti da Hybrx, **solo come testo** («Segna il tempo»). Nessun campo per il risultato; `AthleteResult` esiste per le gare e i test segnati come data, e nessuno lo rilegge | **manca**: la §3.4 |
+| Fatta | `PlannedSessionService.onWorkoutRecorded`: giorno dell'atleta più famiglia di sport (`SportType.closes()`), la prima seduta aperta vince; «Termina» passa dalla stessa strada | **già così**, la regola 4 è quella di oggi |
+| Pausa | i piani di schede si mettono in pausa e riprendono con `paused_weeks` (la settimana di carico riparte da dove era, la fine slitta, tranne una gara); i piani scritti da Hybrx non hanno pausa, ma ripianificano da lunedì dopo due sedute chiave perse in tre settimane | **da estendere**: la settimana saltata senza pausa non sposta niente |
+| Dolore | `PainAdaptation`, da 1 a 10: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il 50% o il salto nei primi tre giorni; una seduta a blocchi perde il 20% del totale e la qualità diventa «a ritmo facile» solo nel testo; i blocchi non si accorciano | **da cambiare**: la §3.6 |
+| Modelli | `ScheduleTemplates`: corsa (lento 8 km, 6×1000, 3×10′, lungo 16 km, progressivo, fartlek 8×2′), camminata, trekking, nuoto (1000, 10×100, 2000), Hyrox (8×1 km + stazione); parametri solo i passi dichiarati, nessun livello | **da cambiare**: la §3.7 |
+
+**Un difetto trovato rileggendo** (da riprodurre prima di correggerlo): `ScheduleTemplates.fill` legge il passo del nuoto da
+`paceOneKm` diviso dieci, ma dal 31/10 (V190) il nuoto dichiara `paceHundredM` e `paceOneKm` è vuoto: i modelli del nuoto
+userebbero sempre il ripiego di 120 s/100 m.
+
+## 3. Le regole
+
+### 3.1 La ricalibrazione ogni due settimane (risposta 1)
+
+Al posto del +7% fisso, **ogni due settimane** Java guarda le sedute delle due settimane finite e decide **un verdetto solo**:
+
+- **Le sedute chiave** sono le ripetute, la soglia, il progressivo, il lungo e la simulazione Hyrox; per ognuna conta quello che
+  si sa: i tempi delle ripetute (`WorkoutBlockRep.time_s`, dal tracker o dai giri dell'orologio), altrimenti il passo medio
+  dell'attività abbinata; la FC media, se c'è; il dolore.
+- **Una ripetuta è «nel passo»** se è al più il 2% più lenta del passo previsto. **Una seduta chiave è riuscita** se almeno due
+  ripetute su tre sono nel passo (per il lungo e il lento: la distanza o la durata fatte almeno al 90%).
+
+| Verdetto | Quando | Cosa cambia per le due settimane dopo |
+|---|---|---|
+| **Avanti** | fatte almeno l'80% delle sedute previste, almeno tre chiavi su quattro riuscite, nessun dolore sopra 2 | **una leva sola**, a turno: prima il volume (lento e lungo +8%), poi le ripetute (+1 ripetuta, o +10% di tempo di qualità), poi il passo (sotto) |
+| **Tieni** | fatte fra il 60 e l'80%, o metà delle chiavi riuscite | niente cambia |
+| **Indietro** | fatte meno del 60%, o meno di metà delle chiavi riuscite, o due verdetti «tieni» di fila | volume −10%, una ripetuta in meno; il passo resta |
+
+- **Il passo si muove sui risultati, non sul calendario**: se nelle due settimane almeno due ripetute su tre sono state **più
+  veloci** del previsto di oltre il 2%, il passo di riferimento si sposta verso quello fatto, **al più del 2%** (circa 5-6 s/km a
+  5′/km). Un test (§3.4) lo rimette dal suo risultato, senza tetto.
+- **I tetti restano**: mai più del +10% di volume a settimana (`ProgrammeWriter.MOST_WEEKLY_RISE`), una leva per volta (le
+  linee guida dell'ACSM e la regola pratica del 10%), e il lungo al più il 30% della settimana.
+- **Nello scarico e nell'avvicinamento a una gara non si ricalibra**: le due settimane si contano fuori da quelle.
+- **Fonti**: Daniels, *Daniels' Running Formula* (passi da una prestazione, una variabile alla volta); Seiler 2010 (distribuzione
+  dell'intensità); Mujika e Padilla 2003 (scarico); Gabbett 2016 (salti di carico e infortuni).
+
+### 3.2 Lo scarico e l'avvicinamento (risposta 2)
+
+- **Ogni 4ª settimana** (tre di carico e una di scarico): volume al 65% (come oggi), **le sedute chiave restano** con un terzo
+  delle ripetute in meno, il passo non cambia. L'intensità tenuta e il volume tolto è quello che conserva la forma (Mujika e
+  Padilla 2003).
+- **Prima di una gara**, per distanza (Bosquet 2007, meta-analisi: circa due settimane, volume giù del 40-60%, intensità e
+  frequenza tenute):
+
+  | Gara | Avvicinamento | Volume |
+  |---|---|---|
+  | fino a 10 km, sprint di nuoto | 7-10 giorni | −40% |
+  | mezza, Hyrox, trail fino a 30 km, nuoto di fondo | 10-14 giorni | −40%, poi −50% l'ultima settimana |
+  | maratona, trail lungo | 14-21 giorni | −20%, −40%, −60% |
+
+  Gli ultimi due giorni restano leggeri come oggi (`EASY_BEFORE_RACE`); i piani di schede passano dai 6 giorni di oggi a questa
+  tabella.
+
+### 3.3 Le zone (risposta 3)
+
+- **All'inizio, dalla FC massima**: quella dichiarata, o stimata. Proposta: **Tanaka (208 − 0,7 × età)** al posto di 220 − età, che
+  sbaglia di più dopo i 40 anni (Tanaka, Monahan e Seals 2001). Le cinque zone restano 50/60/70/80/90%.
+- **Dopo un test, dalla soglia**:
+  - **Corsa**: dal tempo del test, la prestazione equivalente sulle altre distanze con Riegel (t₂ = t₁ × (d₂/d₁)^1,06). Il passo
+    delle **ripetute** è quello dei 5 km, la **soglia** quello di circa un'ora di gara (i 15 km), il **lento** e il **lungo** la
+    soglia più 20-30%. Se il test ha la FC, la **soglia cardiaca** è la media dell'ultimo 60% del test × 0,97, e le zone si
+    contano da lì (Friel: Z1 sotto 85%, Z2 85-89, Z3 90-94, Z4 95-99, Z5 da 100%). Il ×0,97 su un test da 3-5 km è una stima:
+    da rivedere con Davide.
+  - **Nuoto**: la **velocità critica** (CSS) da due prove, 400 m e 200 m con il recupero in mezzo: CSS = (T₄₀₀ − T₂₀₀) / 2 in
+    secondi ogni 100 m. Il lento è CSS + 10-15 s, le serie al passo CSS − 2-5 s. Il test di oggi è una prova sola: diventa due.
+  - **Hyrox**: il passo della corsa dal test di corsa; le stazioni restano quelle della scheda.
+- **Un test vale finché non ne arriva un altro**, e se ne propone uno ogni 6-8 settimane: oggi c'è all'inizio e alla fine del
+  piano; nei piani lunghi uno in mezzo.
+
+### 3.4 Il risultato di un test (risposta 3, «studiarci qualcosa»)
+
+Proposta: una seduta di test ha, dove oggi c'è solo la descrizione, **i campi del suo risultato**: il tempo (e la distanza, se il
+test è a tempo), la FC media se l'atleta ce l'ha; per il nuoto i due tempi. Si riempiono da soli quando l'attività abbinata ha
+i dati (orologio o tracker), e si scrivono a mano altrimenti. Salvato, il risultato **ricalcola i passi e le zone** (§3.3) e la
+pagina lo dice: «Soglia: da 5:05 a 4:58/km». **È una funzionalità nuova**: si fa vedere prima con i mock.
+
+### 3.5 Fatta, e la settimana saltata (risposte 4 e 5)
+
+- **Fatta**: è la regola di oggi, e resta: palestra con «Termina», gli altri sport con un'attività della stessa famiglia lo
+  stesso giorno.
+- **Una settimana saltata** è una settimana con meno di un terzo delle sedute fatte e nessuna seduta chiave. Il lunedì dopo,
+  **tutto il programma slitta di una settimana**: le sedute da fare vanno avanti di sette giorni, la fine del piano con loro, e la
+  settimana di carico riparte da quella saltata (come `paused_weeks` per la pausa).
+- **Con una gara la data non si sposta**: la settimana persa si toglie dal blocco di costruzione, mai dall'avvicinamento; se
+  mancano meno di tre settimane alla gara non slitta niente.
+- **Dopo due o più settimane saltate di fila** si riparte con una settimana più leggera (volume al 70%), come il ritorno dopo
+  una pausa che c'è già (`returnFrames`).
+
+### 3.6 Il dolore su una seduta a blocchi (risposta 6)
+
+| Dolore | Seduta a blocchi |
+|---|---|
+| 1-2 | niente, come oggi |
+| 3-4 | **si accorcia il lavoro**: riscaldamento e defaticamento restano, le ripetute dei blocchi di lavoro scendono di un terzo (arrotondate per difetto, almeno una), il passo resta |
+| 5 o più | **diventa un lento**: zona 2, lunga quanto riscaldamento e defaticamento più metà del lavoro, al più 40 minuti; dal 7 resta il consiglio di farsi vedere (`SEE_SOMEONE_FROM`) e il salto nei primi tre giorni di oggi |
+
+È diversa dalle fasce di oggi (da 3 a 5 il 20% in meno su tutta la seduta): per le schede a blocchi vale questa, per il resto
+(palestra, sedute senza blocchi) restano quelle della settimana adattiva.
+
+**Il recupero di una seduta diventata un lento** (o accorciata di più della metà): si riprova **una volta**, nel primo giorno dei
+sette dopo in cui il dolore è a 1-2, che non è attaccato a un'altra seduta chiave o al lungo (48 ore in mezzo), non è in una
+settimana di scarico o di avvicinamento, e ha il tempo libero negli orari. Se non c'è, la seduta si perde e **la ricalibrazione
+non la conta come fallita**. Al più un recupero in sospeso; se due, si recupera la più importante (ripetute, poi soglia, poi
+progressivo). È una **proposta** sulla carta del mattino, mai uno spostamento da solo.
+
+### 3.7 Quante ripetute, a che passo, quanto dura (risposta 8)
+
+**Una settimana**: almeno il 75-80% del tempo nelle zone 1-2 (Seiler 2010); sedute chiave: principiante 1, intermedio 2,
+avanzato 2-3, con 48 ore fra due chiavi.
+
+**Corsa** (passi dalla §3.3; recupero in corsa lenta):
+
+| | Principiante | Intermedio | Avanzato |
+|---|---|---|---|
+| Ripetute (passo 5 km) | 5×400-600 m, recupero quanto la ripetuta | 5-6×800-1000 m, 90″-2′ | 6-8×1000 m o 5×1200 m, 2-3′ |
+| Soglia | 2×8′, 2′ | 3×10′, 1′ | 4×10′ o 25-30′ continui |
+| Lungo | 60-75′ | 75-105′ | 90-150′ |
+| Lento | 30-40′ | 40-60′ | 45-75′ |
+
+Il lavoro al passo delle ripetute non supera l'8% dei km della settimana né 10 km; la soglia il 10% (Daniels).
+
+**Nuoto** (dalla CSS):
+
+| | Principiante | Intermedio | Avanzato |
+|---|---|---|---|
+| Totale seduta | 1500-2000 m | 2500-3500 m | 3500-5000 m |
+| Serie al passo | 8×50-100 m a CSS + 3″, 20-30″ di riposo | 10×100 m a CSS, 15″ | 15×100 m o 5×400 m a CSS, 10-20″ |
+
+**Hyrox**: simulazione 4 (principiante), 6 (intermedio) o 8 (avanzato) × (1 km al passo di gara + una stazione); il passo di
+gara è quello dei 5 km più 5-10%. **Camminata e trekking**: zona 2-3, crescono per durata e dislivello, non per passo.
+**Durata di una seduta**: principiante 30-50′, intermedio 45-75′, avanzato 60-120′ (il lungo a parte). Il livello è quello di
+«Cosa alleni» (V190); per la corsa, senza livello, lo dicono i km a settimana: sotto 20 principiante, sotto 50 intermedio.
+
+**Il fartlek** resta com'è, in sospeso (risposta 7).
+
+## 4. Le domande aperte
+
+- **Il risultato dei test (§3.4)**: subito o in `DA-FARE.md`? Con i mock prima.
+- **Tanaka al posto di 220 − età** (§3.3): cambia la FC stimata di chi non la dichiara (a 50 anni 173 invece di 170).
+- **Davide** può rivedere i numeri della §3 quando vuole; restano provvisori il ×0,97 della soglia cardiaca e le fasce della §3.7.
+
+## 5. Le fasi
+
+| | Fase | Cosa | Stato |
+|---|---|---|---|
+| 0 | Il passo del nuoto | `ScheduleTemplates` legge `paceHundredM`; la prova lo vede rosso prima | da fare |
+| 1 | Il dolore sui blocchi | §3.6 in `PainAdaptation`: il lavoro accorciato, il lento, poi il recupero come proposta | da fare |
+| 2 | Lo scarico e l'avvicinamento | §3.2: le chiavi tenute nello scarico, l'avvicinamento per distanza anche nei piani di schede | da fare |
+| 3 | La settimana saltata | §3.5 | da fare |
+| 4 | I modelli per livello | §3.7 in `ScheduleTemplates` e nei generatori | da fare |
+| 5 | La ricalibrazione | §3.1, al posto del +7% fisso | da fare |
+| 6 | Il risultato dei test e le zone | §3.3 e §3.4, dopo i mock | da decidere |
