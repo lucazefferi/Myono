@@ -95,13 +95,11 @@ silence and the "nothing to say" look identical from outside, and only one of th
 codice (*«S-003»* non dice niente a chi legge; *«S-003: il database si raggiunge da Internet»* si').
 Raggruppato per chi deve muoversi: cosa aspetta una decisione, cosa e' in `docs/lavoro/DA-FARE.md`,
 cosa e' rimasto fuori da questo giro. Chiesto cosi': *«quando dici cosa resta aperto deve essere un
-elenco puntato, con breve descrizione»*. Se non resta niente, si scrive che non resta niente — una
-riga.
-
-Serve perche' il lavoro qui arriva a ondate e quello che non si fa subito sparisce: una cosa decisa
-a voce in mezzo a un giro, e non ripetuta in fondo, e' una cosa che nessuno rivede piu'. L'elenco in
-fondo e' l'unico punto in cui il lettore puo' dire "questa non era quello che intendevo" mentre
-costa ancora poco.
+elenco puntato, con breve descrizione»*. Se non resta niente, si scrive che non resta niente. **E in coda, sempre, il
+promemoria dei punti aperti dal 56 al 65 di `DA-FARE.md`**, una riga ciascuno (Luca, 03/11: *«così gradualmente li
+affrontiamo»*); un punto chiuso esce dal promemoria. Serve perche' il lavoro qui arriva a ondate e quello che non si fa
+subito sparisce: una cosa decisa a voce in mezzo a un giro, e non ripetuta in fondo, nessuno la rivede piu'; l'elenco in
+fondo e' l'unico punto in cui il lettore puo' dire "non era quello che intendevo" mentre costa ancora poco.
 
 ### Brainstorming: si chiede sempre "adesso o in lista?"
 
