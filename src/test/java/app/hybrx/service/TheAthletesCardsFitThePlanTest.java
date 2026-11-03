@@ -123,7 +123,7 @@ class TheAthletesCardsFitThePlanTest {
                 330, false), 2);
         for (int w = 0; w < weeks.size(); w++) {
             assertThat(weeks.get(w).deload()).as("settimana " + (w + 1)).isEqualTo(
-                    plain.get(w).load() == PlanWriter.Load.DELOAD || plain.get(w).load() == PlanWriter.Load.FINAL_TEST);
+                    plain.get(w).load() == PlanWriter.Load.DELOAD || plain.get(w).load() == PlanWriter.Load.DELOAD_TEST);
         }
         assertThat(LoadProgression.LIGHTER_WEEK).as("il tracker le fa al 70%").isEqualByComparingTo("0.70");
     }

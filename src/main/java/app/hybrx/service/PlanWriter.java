@@ -60,6 +60,12 @@ public final class PlanWriter {
     /** Lo scarico toglie un terzo del volume e tiene l'intensita'. */
     static final double DELOAD = 0.65;
 
+    /**
+     * Ogni quante settimane, almeno, un piano per migliorare rifa' il test, nello scarico: il risultato conferma, alza o
+     * abbassa i passi (Luca, 03/11). Sei, il minimo delle 6-8 settimane che servono perche' il test misuri qualcosa.
+     */
+    static final int TEST_EVERY_WEEKS = 6;
+
     /** Mai piu' del 10% da una settimana di carico alla successiva, in nessun piano. */
     static final double MOST_WEEKLY_RISE = 1.10;
 
@@ -136,9 +142,12 @@ public final class PlanWriter {
         }
     }
 
-    /** Che settimana e'. */
+    /**
+     * Che settimana e'. {@code DELOAD_TEST} e' uno scarico con il test: l'ultima settimana, e dal 03/11 anche uno scarico in
+     * mezzo al piano ogni {@link #TEST_EVERY_WEEKS} settimane almeno (era {@code FINAL_TEST}, solo in fondo).
+     */
     public enum Load {
-        START_TEST, LOAD, DELOAD, FINAL_TEST, TAPER, RACE_WEEK
+        START_TEST, LOAD, DELOAD, DELOAD_TEST, TAPER, RACE_WEEK
     }
 
     // ---------------------------------------------------------------- gli sport che non sono discipline
@@ -354,8 +363,9 @@ public final class PlanWriter {
      * Migliorare: blocchi di tre settimane di carico e una di scarico (due e una per chi comincia o si
      * allena poco), contati dalla fine come le gare, cosi' l'ultima settimana e' scarico e test; il pezzo di
      * blocco che avanza in testa e' un avvio al volume di partenza. Il carico sale del 7% a settimana fino al
-     * tetto; dopo uno scarico si riparte dalla seconda settimana del blocco prima. Un test la prima settimana
-     * e uno l'ultima, per vedere il miglioramento.
+     * tetto; dopo uno scarico si riparte dalla seconda settimana del blocco prima. Un test la prima settimana,
+     * uno l'ultima, e in mezzo uno nella settimana di scarico ogni {@link #TEST_EVERY_WEEKS} settimane almeno: quello
+     * di fine piano non calibra niente, e allo scarico si arriva riposati (Luca, 03/11, `docs/lavoro/SCHEDE-A-BLOCCHI.md`).
      */
     private static List<Frame> improveFrames(Spec spec, int total, LocalDate firstMonday) {
         int cycle = spec.novice() || spec.sessionsPerWeek() < 3 ? 3 : 4;
@@ -369,6 +379,7 @@ public final class PlanWriter {
         List<Frame> frames = new ArrayList<>(total);
         int step = 0;
         double lastLoad = 1.0;
+        int lastTest = 1;
         for (int n = 1; n <= total; n++) {
             LocalDate monday = firstMonday.plusWeeks(n - 1);
             if (total >= cycle && n <= intro) {
@@ -378,14 +389,18 @@ public final class PlanWriter {
             }
             boolean deload = total >= cycle && (total - n) % cycle == 0;
             if (deload) {
-                Load load = n == total && tests ? Load.FINAL_TEST : Load.DELOAD;
+                boolean test = tests && (n == total || n - lastTest >= TEST_EVERY_WEEKS);
+                Load load = test ? Load.DELOAD_TEST : Load.DELOAD;
+                if (test) {
+                    lastTest = n;
+                }
                 frames.add(new Frame(n, total, monday, round(lastLoad * DELOAD), load, quality, false, 0,
                         false, 0));
                 step = Math.max(0, step - (cycle - 2));
                 continue;
             }
             double factor = round(Math.min(cap, 1 + IMPROVE_STEP * step));
-            Load load = n == 1 && tests ? Load.START_TEST : n == total && tests ? Load.FINAL_TEST : Load.LOAD;
+            Load load = n == 1 && tests ? Load.START_TEST : n == total && tests ? Load.DELOAD_TEST : Load.LOAD;
             frames.add(new Frame(n, total, monday, factor, load, quality, false, levelOf(factor), false, 0));
             lastLoad = factor;
             step++;
@@ -425,7 +440,7 @@ public final class PlanWriter {
                 }
             }
             int quality = injury ? (fullWeeks >= 2 ? 1 : 0) : (n <= 2 ? 0 : 1);
-            Load load = finalTest ? Load.FINAL_TEST : deload ? Load.DELOAD : Load.LOAD;
+            Load load = finalTest ? Load.DELOAD_TEST : deload ? Load.DELOAD : Load.LOAD;
             frames.add(new Frame(n, total, monday, factor, load, finalTest ? Math.max(1, quality) : quality,
                     true, 0, injury && factor < GENTLE_BELOW, rehab));
         }
@@ -571,12 +586,12 @@ public final class PlanWriter {
         } else if (frame.quality() == 1) {
             roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
         }
-        if (frame.load() == Load.START_TEST || frame.load() == Load.FINAL_TEST) {
+        if (frame.load() == Load.START_TEST || frame.load() == Load.DELOAD_TEST) {
             int at = indexOf(roles, Role.Q1, Role.SOFT, Role.EASY);
             if (at >= 0) {
                 roles.set(at, Role.TEST);
             }
-            if (frame.load() == Load.FINAL_TEST) {
+            if (frame.load() == Load.DELOAD_TEST) {
                 roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
             }
         }

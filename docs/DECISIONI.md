@@ -41955,6 +41955,22 @@ il passo del nuoto dal passo sul km diviso dieci, vuoto per il nuoto dal 31/10 (
 serie a 1:55, dal ripiego di 2:00. Ora legge il passo sui 100 m, e per una riga salvata prima di V190 il passo sul km di allora;
 `ScheduleTemplatesTest.theSwimTakesThePaceOverAHundred`, vista rossa (1:55 invece di 1:40).
 
+**Il terzo giro, e la correzione.** Luca ha chiesto la crescita *«più conservativa (regola del 2% ad esempio)»* e i test che
+*«si confermano o migliorano o abbassano»*; la simulazione (§4 del piano) ha trovato sette problemi, e Luca le ha approvate
+tutte. Poi la correzione: *«Il 2%, mi riferivo solamente alla tua proposta di movimento sul passo [...] Prima [...] avevano delle
+progressioni che erano ben fatte e anche la stima del passo delle ripetute era ben fatta, quindi applica quelle regole.»* Per
+qualche minuto il codice aveva il 2% sul volume e lo scarico all'80%: tolti prima del commit. Quindi volume, ripetute e carichi
+crescono come prima (+7%, scarico al 65%, i piani verso una gara con la loro crescita), il passo si stima come prima e **si
+muove solo con i test, del 2% al più per test**, come proposta; la proposta ogni due settimane non c'è.
+
+**Fatto nel codice: il test anche a metà piano.** Il test di fine piano non calibrava niente, perché il piano era finito. Un
+piano per migliorare ha ora un test anche nello scarico, ogni sei settimane almeno (`PlanWriter.TEST_EVERY_WEEKS`): su dodici
+settimane, alla 1, alla 8 e alla 12. La settimana si chiama `DELOAD_TEST` (era `FINAL_TEST`, solo in fondo).
+`APlanWritesEveryWeekTest.improvingIsMeasured`, vista rossa (la settimana 8 era uno scarico senza test).
+
+**I test per ogni disciplina dei piani** e la carta «Test» (mock del 03/11, approvati): la tabella è nella §3.4 del piano. Il
+risultato che muove il passo, la carta e il modulo sono le prossime fasi.
+
 ## 2026-11-03 (14) — Sotto la settimana «Crea un piano»; «Avvia, registra o programma un'attività» in «Attività recenti»
 
 Luca, 03/11, cerchiando la tessera sotto la settimana nella carta «Piano di allenamento»: *«Questo bottone diventa crea un piano»*,
