@@ -88,4 +88,17 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
     int forgetPlanTestsFrom(@org.springframework.data.repository.query.Param("userId") UUID userId,
             @org.springframework.data.repository.query.Param("planId") UUID planId,
             @org.springframework.data.repository.query.Param("from") LocalDate from);
+
+    /**
+     * Le date «Test» di un piano che ci sono già state: prima di {@code from}, o con un risultato. Riscrivere il piano da oggi
+     * non rimette il test nella loro settimana ({@code PlanWriter.Spec#tested}, 03/11): «Applica» sotto la proposta del passo
+     * nuovo riscrive il giorno dopo il test.
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT e FROM AthleteEvent e WHERE e.userId = :userId "
+            + "AND e.kind = app.hybrx.model.EventKind.TEST "
+            + "AND e.id IN (SELECT l.eventId FROM PlanEvent l WHERE l.userId = :userId AND l.cycleId = :planId) "
+            + "AND (e.eventOn < :from OR EXISTS (SELECT r.id FROM AthleteResult r WHERE r.eventId = e.id))")
+    List<AthleteEvent> planTestsBehind(@org.springframework.data.repository.query.Param("userId") UUID userId,
+            @org.springframework.data.repository.query.Param("planId") UUID planId,
+            @org.springframework.data.repository.query.Param("from") LocalDate from);
 }

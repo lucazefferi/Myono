@@ -222,4 +222,20 @@ class AMixedPlanFitsTogetherTest {
                     .doesNotContain(MONDAY.plusDays(1), MONDAY.plusDays(3));
         }
     }
+
+    @Test
+    @DisplayName("la prima settimana di un piano misto: il test di ogni disciplina e' la sua prima seduta")
+    void everyDisciplineOpensWithItsTest() {
+        for (Set<DayOfWeek> off : List.of(Set.<DayOfWeek>of(), EnumSet.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY),
+                EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY))) {
+            MixedWeeks.Week first = MixedWeeks.write(spec(off), MIX).get(0);
+            List<PlanWriter.Session> sessions = first.sessions().stream().map(MixedWeeks.Placed::session)
+                    .sorted(java.util.Comparator.comparing(PlanWriter.Session::day)).toList();
+            for (SportType sport : List.of(SportType.RUNNING, SportType.STRENGTH, SportType.SWIMMING)) {
+                PlanWriter.Session opening = sessions.stream().filter(one -> one.sport() == sport).findFirst().orElseThrow();
+                assertThat(PlanTests.Test.is(opening.workout())).as("%s senza %s: la prima seduta e' %s", sport, off,
+                        opening.workout()).isTrue();
+            }
+        }
+    }
 }

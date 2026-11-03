@@ -127,4 +127,19 @@ class TheAthletesCardsFitThePlanTest {
         }
         assertThat(LoadProgression.LIGHTER_WEEK).as("il tracker le fa al 70%").isEqualByComparingTo("0.70");
     }
+
+    @Test
+    @DisplayName("con le schede dell'atleta il test di forza resta: le schede prendono le altre palestre")
+    void theStrengthTestStaysBesideTheCards() {
+        MixedWeeks.Card legs = card(HEAVY_LEGS, true, 1, 18);
+        MixedWeeks.Card push = card(LIGHT_PUSH, false, 0, 15);
+        MixedWeeks.Week first = MixedWeeks.write(spec(), DisciplineMix.read("RUNNING:2,STRENGTH:3"),
+                new MixedWeeks.Extras(List.of(), false, List.of(push, legs))).get(0);
+        assertThat(first.sessions()).extracting(placed -> placed.session().workout())
+                .contains(PlanWriter.Workout.GYM_TEST);
+        assertThat(MixedWeeks.withCards(List.of(generated(PlanWriter.Workout.GYM_TEST)), List.of(legs), 1, 0))
+                .extracting(PlanWriter.Session::workout).as("una scheda non prende il posto del test")
+                .containsExactly(PlanWriter.Workout.GYM_TEST);
+    }
 }
+

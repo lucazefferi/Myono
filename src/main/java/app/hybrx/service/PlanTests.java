@@ -1,14 +1,20 @@
 package app.hybrx.service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.PlanEvent;
 import app.hybrx.model.SportType;
@@ -81,6 +87,25 @@ public class PlanTests {
                     .filter(id -> !links.existsByUserIdAndCycleIdAndEventId(userId, planId, id))
                     .ifPresent(id -> links.save(new PlanEvent(userId, planId, id)));
         }
+    }
+
+    /**
+     * Le settimane (il loro lunedì) in cui il test di uno sport del piano c'è già stato - prima di {@code from}, o con un
+     * risultato - per {@link PlanWriter.Spec#tested}: riscrivere il piano da oggi non lo rimette nella stessa settimana.
+     */
+    @Transactional(readOnly = true)
+    public Map<SportType, Set<LocalDate>> behind(UUID userId, UUID planId, LocalDate from) {
+        Map<SportType, Set<LocalDate>> weeks = new EnumMap<>(SportType.class);
+        if (userId == null || planId == null || from == null) {
+            return weeks;
+        }
+        for (AthleteEvent test : dates.planTestsBehind(userId, planId, from)) {
+            if (test.getSport() != null && test.getEventOn() != null) {
+                weeks.computeIfAbsent(test.getSport(), sport -> new HashSet<>())
+                        .add(test.getEventOn().with(DayOfWeek.MONDAY));
+            }
+        }
+        return weeks;
     }
 
     /** Toglie le date dei test del piano da {@code from} in poi che non hanno un risultato: il piano è chiuso o sostituito. */

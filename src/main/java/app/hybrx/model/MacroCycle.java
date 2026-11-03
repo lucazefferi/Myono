@@ -313,6 +313,15 @@ public class MacroCycle {
     }
 
     /**
+     * Il chilometro secco che un test ha misurato, quando l'atleta dice «Applica» (03/11): le settimane riscritte da oggi
+     * corrono con lui. Solo il passo: gli altri numeri di partenza restano quelli del modulo.
+     */
+    public void recalibratePace(short paceSecPerKm) {
+        this.baselinePaceSecPerKm = paceSecPerKm;
+        touch();
+    }
+
+    /**
      * I numeri di partenza, tutti insieme.
      *
      * <p>Un metodo solo e non quattro setter: sono le risposte di un modulo unico, e arrivano o non

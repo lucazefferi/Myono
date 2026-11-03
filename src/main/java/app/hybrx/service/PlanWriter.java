@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 
@@ -108,11 +109,37 @@ public final class PlanWriter {
      * @param weeklyKm i chilometri della settimana piu' alta, per corsa, cammino in montagna e ibridi
      * @param flatPace il chilometro secco, in secondi
      * @param novice meno di un anno di allenamento nella disciplina
+     * @param tested le settimane (il loro lunedì) in cui il test di uno sport del piano c'è già stato, prima di
+     *               {@code writeFrom} o con un risultato: riscrivere quella settimana non lo rimette ({@link #roles})
      */
     public record Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
             LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
             Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
-            boolean novice) {
+            boolean novice, Map<SportType, Set<LocalDate>> tested) {
+
+        public Spec {
+            tested = tested == null ? Map.of() : Map.copyOf(tested);
+        }
+
+        /** Un piano che non ha ancora fatto nessun test. */
+        public Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
+                LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
+                Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
+                boolean novice) {
+            this(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable, taken,
+                    weeklyKm, flatPace, novice, Map.of());
+        }
+
+        /** Lo stesso piano, sapendo in quali settimane i test ci sono già stati. */
+        public Spec withTested(Map<SportType, Set<LocalDate>> weeks) {
+            return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
+                    taken, weeklyKm, flatPace, novice, weeks);
+        }
+
+        /** Se il test di {@code sport} nella settimana di {@code monday} c'è già stato. */
+        boolean testedIn(SportType sport, LocalDate monday) {
+            return tested.getOrDefault(sport, Set.of()).contains(monday);
+        }
     }
 
     /** Una settimana scritta: il suo numero, che settimana e', e le sedute. */
@@ -143,8 +170,10 @@ public final class PlanWriter {
     }
 
     /**
-     * Che settimana e'. {@code DELOAD_TEST} e' uno scarico con il test: l'ultima settimana, e dal 03/11 anche uno scarico in
-     * mezzo al piano ogni {@link #TEST_EVERY_WEEKS} settimane almeno (era {@code FINAL_TEST}, solo in fondo).
+     * Che settimana e'. {@code START_TEST} e' la prima di ogni piano, con il test come prima seduta (dal 03/11 sempre, fuori
+     * che nel rientro da un infortunio e quando la prima settimana e' gia' lo scarico verso la gara). {@code DELOAD_TEST} e'
+     * uno scarico con il test: l'ultima settimana, e dal 03/11 anche uno scarico in mezzo al piano ogni {@link
+     * #TEST_EVERY_WEEKS} settimane almeno (era {@code FINAL_TEST}, solo in fondo).
      */
     public enum Load {
         START_TEST, LOAD, DELOAD, DELOAD_TEST, TAPER, RACE_WEEK
@@ -365,9 +394,10 @@ public final class PlanWriter {
      * Migliorare: blocchi di tre settimane di carico e una di scarico (due e una per chi comincia o si
      * allena poco), contati dalla fine come le gare, cosi' l'ultima settimana e' scarico e test; il pezzo di
      * blocco che avanza in testa e' un avvio al volume di partenza. Il carico sale del 7% a settimana fino al
-     * tetto; dopo uno scarico si riparte dalla seconda settimana del blocco prima. Un test la prima settimana,
-     * uno l'ultima, e in mezzo uno nella settimana di scarico ogni {@link #TEST_EVERY_WEEKS} settimane almeno: quello
-     * di fine piano non calibra niente, e allo scarico si arriva riposati (Luca, 03/11, `docs/lavoro/SCHEDE-A-BLOCCHI.md`).
+     * tetto; dopo uno scarico si riparte dalla seconda settimana del blocco prima. Un test la prima settimana, sempre
+     * (Luca, 03/11: «il test deve stare sempre anche a inizio piano»), e da tre settimane in su uno l'ultima e in mezzo uno
+     * nella settimana di scarico ogni {@link #TEST_EVERY_WEEKS} settimane almeno: quello di fine piano non calibra niente,
+     * e allo scarico si arriva riposati (Luca, 03/11, `docs/lavoro/SCHEDE-A-BLOCCHI.md`).
      */
     private static List<Frame> improveFrames(Spec spec, int total, LocalDate firstMonday) {
         int cycle = spec.novice() || spec.sessionsPerWeek() < 3 ? 3 : 4;
@@ -385,7 +415,7 @@ public final class PlanWriter {
         for (int n = 1; n <= total; n++) {
             LocalDate monday = firstMonday.plusWeeks(n - 1);
             if (total >= cycle && n <= intro) {
-                Load load = n == 1 && tests ? Load.START_TEST : Load.LOAD;
+                Load load = n == 1 ? Load.START_TEST : Load.LOAD;
                 frames.add(new Frame(n, total, monday, 1.0, load, quality, false, 0, false, 0));
                 continue;
             }
@@ -402,7 +432,7 @@ public final class PlanWriter {
                 continue;
             }
             double factor = round(Math.min(cap, 1 + IMPROVE_STEP * step));
-            Load load = n == 1 && tests ? Load.START_TEST : n == total && tests ? Load.DELOAD_TEST : Load.LOAD;
+            Load load = n == 1 ? Load.START_TEST : n == total && tests ? Load.DELOAD_TEST : Load.LOAD;
             frames.add(new Frame(n, total, monday, factor, load, quality, false, levelOf(factor), false, 0));
             lastLoad = factor;
             step++;
@@ -415,7 +445,8 @@ public final class PlanWriter {
      * verso cui arrivare freschi. Si parte sotto - al 60% dopo una pausa, al 40% dopo un infortunio - e si
      * sale di dieci punti a settimana di carico fino al volume pieno, poi del 5% fino a +10%.
      *
-     * <p>Dopo una pausa: niente sedute dure le prime due settimane, poi una morbida, e un test alla fine.
+     * <p>Dopo una pausa: un test la prima settimana, che misura da dove si riparte (03/11, «il test deve stare sempre
+     * anche a inizio piano»), niente altre sedute dure le prime due settimane, poi una morbida, e un test alla fine.
      * Dopo un infortunio: sedute dolci finche' il volume e' sotto l'80%, rinforzo ogni settimana, la
      * seduta morbida solo dopo due settimane intere a volume pieno, e nessun test - un massimale non e'
      * un esame da fare a chi rientra.
@@ -442,7 +473,8 @@ public final class PlanWriter {
                 }
             }
             int quality = injury ? (fullWeeks >= 2 ? 1 : 0) : (n <= 2 ? 0 : 1);
-            Load load = finalTest ? Load.DELOAD_TEST : deload ? Load.DELOAD : Load.LOAD;
+            Load load = finalTest ? Load.DELOAD_TEST : deload ? Load.DELOAD
+                    : n == 1 && !injury ? Load.START_TEST : Load.LOAD;
             frames.add(new Frame(n, total, monday, factor, load, finalTest ? Math.max(1, quality) : quality,
                     true, 0, injury && factor < GENTLE_BELOW, rehab));
         }
@@ -488,8 +520,11 @@ public final class PlanWriter {
             lastLoad = factor;
             int hard = week.phase() == CyclePhase.BASE || week.phase() == CyclePhase.TAPER
                     ? Math.min(quality, 1) : quality;
-            frames.add(new Frame(week.number(), week.total(), week.monday(), factor,
-                    week.phase() == CyclePhase.TAPER ? Load.TAPER : Load.LOAD, hard, false, level, false, 0));
+            // Il test d'inizio (03/11): la prima settimana, se non e' gia' lo scarico verso la gara - a ridosso della gara
+            // il test e' la gara stessa.
+            Load load = week.phase() == CyclePhase.TAPER ? Load.TAPER
+                    : week.number() == 1 ? Load.START_TEST : Load.LOAD;
+            frames.add(new Frame(week.number(), week.total(), week.monday(), factor, load, hard, false, level, false, 0));
         }
         return frames;
     }
@@ -580,11 +615,8 @@ public final class PlanWriter {
             }
             // Il test nel proprio sport (03/11, «Test e carta test devono esserci per tutte le discipline»): al posto del
             // condizionamento, o della mobilità; mai in un rientro da infortunio, che non si misura a tutta.
-            if (!injury && (frame.load() == Load.START_TEST || frame.load() == Load.DELOAD_TEST)) {
-                int at = indexOf(roles, Role.CONDITIONING, Role.MOBILITY);
-                if (at >= 0) {
-                    roles.set(at, Role.TEST);
-                }
+            if (!injury && testDue(spec, frame)) {
+                placeTest(roles, frame, indexOf(roles, Role.CONDITIONING, Role.MOBILITY));
             }
             return roles;
         }
@@ -596,14 +628,11 @@ public final class PlanWriter {
         } else if (frame.quality() == 1) {
             roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
         }
-        if (frame.load() == Load.START_TEST || frame.load() == Load.DELOAD_TEST) {
-            int at = indexOf(roles, Role.Q1, Role.SOFT, Role.EASY);
-            if (at >= 0) {
-                roles.set(at, Role.TEST);
-            }
-            if (frame.load() == Load.DELOAD_TEST) {
-                roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
-            }
+        if (testDue(spec, frame)) {
+            placeTest(roles, frame, indexOf(roles, Role.Q1, Role.SOFT, Role.EASY));
+        }
+        if (frame.load() == Load.DELOAD_TEST) {
+            roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
         }
         for (int i = 0; i < frame.rehab(); i++) {
             int at = indexOf(roles, Role.STRENGTH, Role.EASY);
@@ -612,6 +641,35 @@ public final class PlanWriter {
             }
         }
         return roles;
+    }
+
+    /**
+     * Se la settimana vuole il suo test: una settimana di test ({@link Load#START_TEST}, {@link Load#DELOAD_TEST}) in cui il
+     * test di questo sport non c'è già stato. Riscrivere un piano dopo il test - «Applica» sotto la proposta del passo nuovo
+     * lo fa il giorno dopo - rimetteva il test nei giorni che restavano della stessa settimana.
+     */
+    private static boolean testDue(Spec spec, Frame frame) {
+        if (frame.load() != Load.START_TEST && frame.load() != Load.DELOAD_TEST) {
+            return false;
+        }
+        SportType sport = workoutFor(spec, frame, Role.TEST).sportIn(spec.discipline());
+        return !spec.testedIn(sport, frame.monday());
+    }
+
+    /**
+     * Il test al posto della seduta in {@code at}. Nella prima settimana va in testa, e diventa la prima seduta del piano in
+     * quella disciplina (Luca, 03/11: «tipicamente la prima seduta di ogni disciplina dovrebbe essere un test che ricalibra
+     * eventualmente tutto il piano»): si scambia con la prima, che prende il suo posto. Prima stava dove stava la seduta dura,
+     * anche al secondo o al terzo giorno, dopo un lento che si correva con i passi da ricalibrare.
+     */
+    private static void placeTest(List<Role> roles, Frame frame, int at) {
+        if (at < 0) {
+            return;
+        }
+        roles.set(at, Role.TEST);
+        if (frame.load() == Load.START_TEST) {
+            java.util.Collections.swap(roles, 0, at);
+        }
     }
 
     private static int indexOf(List<Role> roles, Role... wanted) {

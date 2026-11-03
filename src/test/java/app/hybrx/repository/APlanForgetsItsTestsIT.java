@@ -77,4 +77,31 @@ class APlanForgetsItsTestsIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE event_id IN (?, ?)", Integer.class,
                 ahead, todays)).as("il legame se ne va con la data").isZero();
     }
+
+    @Test
+    @DisplayName("i test che ci sono già stati: prima di oggi, o con un risultato; del piano, dell'atleta, e solo «Test»")
+    void theTestsBehindAreThePastOnesAndTheAnswered() {
+        UUID athlete = ItUsers.insert(jdbc, "test-gia-fatti");
+        UUID other = ItUsers.insert(jdbc, "test-gia-fatti-altro");
+        UUID plan = plan(athlete);
+        UUID anotherPlan = plan(athlete);
+        UUID theirPlan = plan(other);
+        LocalDate today = LocalDate.now();
+
+        UUID past = date(athlete, plan, today.minusDays(2), "TEST");
+        UUID answered = date(athlete, plan, today, "TEST");
+        jdbc.update("INSERT INTO athlete_results (id, user_id, event_id, happened_on, duration_s) VALUES (?, ?, ?, ?, ?)",
+                UUID.randomUUID(), athlete, answered, today, 1400);
+        date(athlete, plan, today.plusDays(5), "TEST");
+        date(athlete, plan, today.minusDays(3), "RACE");
+        date(athlete, anotherPlan, today.minusDays(2), "TEST");
+        date(athlete, null, today.minusDays(2), "TEST");
+        date(other, theirPlan, today.minusDays(2), "TEST");
+
+        List<UUID> behind = events.planTestsBehind(athlete, plan, today).stream()
+                .map(app.hybrx.model.AthleteEvent::getId).toList();
+
+        assertThat(behind).containsExactlyInAnyOrder(past, answered);
+    }
 }
+

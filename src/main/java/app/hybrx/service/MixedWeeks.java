@@ -143,6 +143,11 @@ final class MixedWeeks {
     static final double BACK_TO_BACK = 2;
     /** La palestra pesante verso l'inizio e il lungo verso la fine: mezzo punto per giorno di distanza. */
     static final double PER_DAY_OUT_OF_PLACE = 0.5;
+    /**
+     * Una seduta che nella prima settimana viene prima del test della sua disciplina ({@link #testsLate}): più di ogni regola
+     * di carico, perché il test misura da dove si parte, e una seduta prima corre con i passi ancora da misurare.
+     */
+    static final double TEST_NOT_FIRST = 50;
 
     /** Le settimane del piano, senza niente di già scritto. */
     static List<Week> write(PlanWriter.Spec base, DisciplineMix mix) {
@@ -198,7 +203,7 @@ final class MixedWeeks {
             }
             PlanWriter.Week first = lead.get(w);
             weeks.add(new Week(first.number(), first.total(),
-                    place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeInARow()), counted,
+                    place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeInARow(), w == 0), counted,
                     DELOADS.contains(first.load())));
         }
         return List.copyOf(weeks);
@@ -212,7 +217,7 @@ final class MixedWeeks {
             Map<Integer, List<PlanWriter.Week>> byTimes) {
         return byTimes.computeIfAbsent(times, n -> PlanWriter.writeFor(new PlanWriter.Spec(base.purpose(), part.sport(),
                 null, base.planStart(), base.writeFrom(), base.end(), base.raceDay(), Math.max(2, part.times()), Set.of(),
-                Set.of(), base.weeklyKm(), base.flatPace(), base.novice()), n));
+                Set.of(), base.weeklyKm(), base.flatPace(), base.novice(), base.tested()), n));
     }
 
     /**
@@ -221,7 +226,8 @@ final class MixedWeeks {
      * che palestre a settimana ({@code times}) le schede ruotano: la settimana A (pari) prende le prime {@code times}
      * nell'ordine dell'atleta, la B (dispari) le seguenti, ricominciando dalla prima quando finiscono (Luca, 02/11: «le
      * schede ruotano, settimana A e settimana B»; al più il doppio, lo controlla {@code PlanBookService}). Una settimana con
-     * meno palestre (le sedute a mano, lo scarico, la gara) usa le prime della sua.
+     * meno palestre (le sedute a mano, lo scarico, la gara) usa le prime della sua. <b>Il test di forza resta</b> (03/11): una
+     * scheda prendeva il suo posto per prima, e chi usava le sue schede non faceva mai il test che ricalibra i carichi.
      */
     static List<PlanWriter.Session> withCards(List<PlanWriter.Session> sessions, List<Card> cards, int times, int w) {
         if (cards.isEmpty() || times <= 0) {
@@ -229,9 +235,10 @@ final class MixedWeeks {
         }
         List<Card> week = rotation(cards, times, w);
         List<PlanWriter.Session> gym = sessions.stream()
-                .filter(one -> one.sport() == SportType.STRENGTH && one.scheduleId() == null)
-                .sorted(java.util.Comparator.comparingInt(one -> one.workout() == Workout.GYM_HEAVY
-                        || one.workout() == Workout.GYM_TEST ? 0 : one.workout() == Workout.GYM_VOLUME ? 1 : 2))
+                .filter(one -> one.sport() == SportType.STRENGTH && one.scheduleId() == null
+                        && one.workout() != Workout.GYM_TEST)
+                .sorted(java.util.Comparator.comparingInt(one -> one.workout() == Workout.GYM_HEAVY ? 0
+                        : one.workout() == Workout.GYM_VOLUME ? 1 : 2))
                 .toList();
         List<Card> used = new ArrayList<>(week.subList(0, Math.min(gym.size(), week.size())));
         used.sort(java.util.Comparator.comparing(Card::heavy).thenComparingInt(Card::heavyAreas)
@@ -314,7 +321,7 @@ final class MixedWeeks {
      * qui si decide solo chi va in quale; con, si provano tutti i giorni liberi, e le fissate restano dove sono.
      */
     private static List<Placed> place(PlanWriter.Spec base, LocalDate monday, List<PlanWriter.Session> sessions,
-            List<PlanWriter.Session> pinned, boolean alikeInARow) {
+            List<PlanWriter.Session> pinned, boolean alikeInARow, boolean firstWeek) {
         Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
         blocked.addAll(base.unavailable() == null ? Set.of() : base.unavailable());
         LocalDate from = base.writeFrom() == null ? base.planStart() : base.writeFrom();
@@ -348,7 +355,7 @@ final class MixedWeeks {
         // Meno giorni che sedute: restano fuori le ultime, cioè le più leggere di ogni disciplina (PlanWriter le mette
         // in coda), cominciando dalla disciplina che ne ha di più.
         List<PlanWriter.Session> kept = trimmed(sessions, days.size());
-        int[] order = new Search(kept, days, fixed, alikeInARow, spread).best();
+        int[] order = new Search(kept, days, fixed, alikeInARow, spread, firstWeek).best();
         PlanWriter.Session[] onDay = fixed.clone();
         for (int i = 0; i < kept.size(); i++) {
             onDay[days.get(order[i]).getValue()] = kept.get(i);
@@ -392,18 +399,20 @@ final class MixedWeeks {
         private final PlanWriter.Session[] fixed;
         private final boolean alikeInARow;
         private final boolean spread;
+        private final boolean firstWeek;
         private final int[] current;
         private final boolean[] used;
         private int[] best;
         private double bestCost = Double.MAX_VALUE;
 
         Search(List<PlanWriter.Session> sessions, List<DayOfWeek> days, PlanWriter.Session[] fixed,
-                boolean alikeInARow, boolean spread) {
+                boolean alikeInARow, boolean spread, boolean firstWeek) {
             this.sessions = sessions;
             this.days = days;
             this.fixed = fixed;
             this.alikeInARow = alikeInARow;
             this.spread = spread;
+            this.firstWeek = firstWeek;
             this.current = new int[sessions.size()];
             this.used = new boolean[days.size()];
             this.best = new int[sessions.size()];
@@ -423,7 +432,7 @@ final class MixedWeeks {
                 for (int k = 0; k < i; k++) {
                     onDay[days.get(current[k]).getValue()] = sessions.get(k);
                 }
-                double cost = cost(onDay, alikeInARow, spread);
+                double cost = cost(onDay, alikeInARow, spread) + (firstWeek ? testsLate(sessions, current, days) : 0);
                 if (cost < bestCost) {
                     bestCost = cost;
                     best = current.clone();
@@ -439,6 +448,29 @@ final class MixedWeeks {
                 }
             }
         }
+    }
+
+    /**
+     * Nella prima settimana del piano il test di ogni disciplina è la sua prima seduta (Luca, 03/11: «tipicamente la prima
+     * seduta di ogni disciplina dovrebbe essere un test che ricalibra eventualmente tutto il piano»): {@link #TEST_NOT_FIRST}
+     * per ogni seduta della stessa disciplina che il piano mette prima del suo test. Le sedute fissate (fatte o scritte a
+     * mano) non contano: sono dell'atleta, e il piano non le sposta.
+     */
+    static double testsLate(List<PlanWriter.Session> sessions, int[] dayIndex, List<DayOfWeek> days) {
+        double cost = 0;
+        for (int t = 0; t < sessions.size(); t++) {
+            PlanWriter.Session test = sessions.get(t);
+            if (!PlanTests.Test.is(test.workout())) {
+                continue;
+            }
+            int testDay = days.get(dayIndex[t]).getValue();
+            for (int k = 0; k < sessions.size(); k++) {
+                if (k != t && sessions.get(k).sport() == test.sport() && days.get(dayIndex[k]).getValue() < testDay) {
+                    cost += TEST_NOT_FIRST;
+                }
+            }
+        }
+        return cost;
     }
 
     /**

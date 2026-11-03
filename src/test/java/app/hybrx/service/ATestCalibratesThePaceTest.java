@@ -42,4 +42,38 @@ class ATestCalibratesThePaceTest {
         assertThat(TestCalibration.judge(270, 266, false)).as("poco meglio: il passo del test, non oltre")
                 .isEqualTo(Optional.empty());
     }
+
+    @Test
+    @DisplayName("«Applica»: il passo nuovo va anche al piano del test, che si riscrive con lui")
+    void applyRecalibratesTheLinkedPlan() throws Exception {
+        java.util.UUID athlete = java.util.UUID.randomUUID();
+        java.util.UUID event = java.util.UUID.randomUUID();
+        java.util.UUID plan = java.util.UUID.randomUUID();
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 11, 3);
+        var constructor = app.hybrx.model.AthleteResult.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        app.hybrx.model.AthleteResult result = constructor.newInstance();
+        org.springframework.test.util.ReflectionTestUtils.setField(result, "id", java.util.UUID.randomUUID());
+        org.springframework.test.util.ReflectionTestUtils.setField(result, "eventId", event);
+        org.springframework.test.util.ReflectionTestUtils.setField(result, "happenedOn", today.minusDays(1));
+        org.springframework.test.util.ReflectionTestUtils.setField(result, "sport", app.hybrx.model.SportType.RUNNING);
+        result.record(23 * 60 + 41, new java.math.BigDecimal("5000"), null, null, null);
+
+        var results = org.mockito.Mockito.mock(app.hybrx.repository.AthleteResultRepository.class);
+        var links = org.mockito.Mockito.mock(app.hybrx.repository.PlanEventRepository.class);
+        var calendar = org.mockito.Mockito.mock(PlanCalendar.class);
+        org.mockito.Mockito.when(results.testsSince(org.mockito.ArgumentMatchers.eq(athlete),
+                org.mockito.ArgumentMatchers.any())).thenReturn(java.util.List.of(result));
+        org.mockito.Mockito.when(results.findByIdAndUserId(result.getId(), athlete)).thenReturn(Optional.of(result));
+        org.mockito.Mockito.when(links.findByUserIdAndEventId(athlete, event))
+                .thenReturn(java.util.List.of(new app.hybrx.model.PlanEvent(athlete, plan, event)));
+        TestCalibration calibration = new TestCalibration(results,
+                org.mockito.Mockito.mock(app.hybrx.repository.AthleteEventRepository.class),
+                org.mockito.Mockito.mock(app.hybrx.repository.UserDisciplineRepository.class), links, calendar);
+
+        assertThat(calibration.apply(athlete, result.getId(), today, java.util.Locale.ITALIAN)).isTrue();
+
+        org.mockito.Mockito.verify(calendar).recalibrate(athlete, plan, 294, java.util.Locale.ITALIAN);
+    }
 }
+

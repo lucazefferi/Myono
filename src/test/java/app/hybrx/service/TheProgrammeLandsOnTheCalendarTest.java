@@ -404,4 +404,73 @@ class TheProgrammeLandsOnTheCalendarTest {
         assertThat(service().canReplan(ATHLETE, cycle.getId(), late))
                 .as("da qui il blocco riscritto avrebbe lo scarico più corto").isFalse();
     }
+
+    private PlanTests tests = mock(PlanTests.class);
+
+    private PlanCalendar withTests() {
+        return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, true), agenda, mock(PlannedSessionService.class),
+                mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
+                mock(TrainingPlanService.class), new WeekAvailabilityService(orari), clock, words, mock(SessionLoads.class),
+                mock(app.hybrx.repository.UserAccountRepository.class),
+                mock(app.hybrx.repository.MacroCycleCardRepository.class), tests);
+    }
+
+    private List<PlannedSession> firstWeek() {
+        return written().stream().filter(one -> one.getPlannedOn().isBefore(TODAY.plusWeeks(1)))
+                .sorted(java.util.Comparator.comparing(PlannedSession::getPlannedOn)).toList();
+    }
+
+    @Test
+    @DisplayName("un blocco verso la maratona comincia con il test dei 5 km, ed e' una data «Test»")
+    void aRaceBlockOpensWithItsTest() {
+        open();
+        withTests().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        List<PlannedSession> week = firstWeek();
+        assertThat(week.get(0).getNote()).startsWith("planWorkout.run_test");
+        assertThat(week).filteredOn(one -> one.getSessionKind() == app.hybrx.model.SessionKind.QUALITY)
+                .as("il test e' la seduta dura della settimana").hasSize(1);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<PlanTests.Test>> marked = ArgumentCaptor.forClass(List.class);
+        verify(tests).mark(any(), any(), any(), marked.capture(), any());
+        assertThat(marked.getValue()).extracting(PlanTests.Test::workout).containsExactly(PlanWriter.Workout.RUN_TEST);
+        assertThat(marked.getValue().get(0).day()).isEqualTo(week.get(0).getPlannedOn());
+    }
+
+    @Test
+    @DisplayName("un blocco Hyrox comincia con il circuito di riferimento, e la seduta dura prende il giorno della prima")
+    void aHyroxBlockOpensWithItsTest() {
+        MacroCycle cycle = open();
+        org.springframework.test.util.ReflectionTestUtils.setField(cycle, "goal", RaceGoal.HYROX);
+        withTests().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        List<PlannedSession> week = firstWeek();
+        assertThat(week.get(0).getNote()).startsWith("planWorkout.hyb_test");
+        assertThat(week.get(0).getSport()).isEqualTo(app.hybrx.model.SportType.HYROX);
+        assertThat(week).filteredOn(one -> one.getSessionKind() == app.hybrx.model.SessionKind.STRENGTH)
+                .as("la forza della prima seduta non si perde: va nel giorno della corsa compromessa").hasSize(2);
+        assertThat(week).filteredOn(one -> one.getSessionKind() == app.hybrx.model.SessionKind.COMPROMISED).isEmpty();
+    }
+
+    @Test
+    @DisplayName("riscritto dopo il test, il blocco non lo rimette nella stessa settimana")
+    void aRaceBlockDoesNotTestTwice() {
+        open();
+        when(tests.behind(any(), any(), any())).thenReturn(
+                java.util.Map.of(app.hybrx.model.SportType.RUNNING, java.util.Set.of(TODAY)));
+        withTests().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        assertThat(firstWeek()).noneMatch(one -> one.getNote() != null && one.getNote().startsWith("planWorkout.run_test"));
+    }
+
+    @Test
+    @DisplayName("«Applica» dopo un test: il blocco prende il passo nuovo, e le sedute riscritte corrono con lui")
+    void aTestRecalibratesTheBlock() {
+        MacroCycle cycle = open();
+        withTests().recalibrate(ATHLETE, cycle.getId(), 255, Locale.ITALIAN);
+
+        assertThat(cycle.getBaselinePaceSecPerKm()).isEqualTo((short) 255);
+        assertThat(written()).isNotEmpty();
+    }
 }
+

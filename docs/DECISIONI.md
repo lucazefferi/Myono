@@ -479,6 +479,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
 - 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
 - 2026-11-03 (16) — I test di un piano sono date «Test», come una gara
+- 2026-11-03 (19) — Ogni piano comincia con il test: la prima seduta di ogni disciplina, e «Applica» ricalibra davvero il piano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41920,6 +41921,49 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (19) — Ogni piano comincia con il test: la prima seduta di ogni disciplina, e «Applica» ricalibra davvero il piano
+
+Luca, 03/11: *«Il test deve stare sempre anche a inizio piano, tipicamente la prima seduta di ogni disciplina dovrebbe essere un
+test che ricalibra eventualmente tutto il piano.»*
+
+**Prima.** Il test d'inizio c'era solo nei piani per migliorare di almeno tre settimane, e stava al posto della seduta dura: con
+sei sedute a settimana era la seconda, dopo un lento corso con i passi ancora da misurare. Non c'era nei rientri dopo una pausa,
+nelle gare di un'altra distanza, nei blocchi verso maratona, mezza e Hyrox (`ProgrammeWriter` non aveva test affatto), e in un
+piano con le schede dell'atleta la scheda pesante prendeva il posto del test di forza: chi usava le sue schede non lo faceva mai.
+E due cose rendevano la ricalibrazione finta: «Applica» riscriveva il piano da oggi, ma un piano con il passo scritto nel modulo -
+e ogni blocco verso una gara, che quello dichiarato non lo legge - si riscriveva con il passo di prima; e la riscrittura del giorno
+dopo il test rimetteva il test nei giorni che restavano della stessa settimana.
+
+**Ora.**
+- **La prima settimana di ogni piano è di test** (`PlanWriter.Load.START_TEST`), e **il test è la prima seduta della sua
+  disciplina**: prende il posto della seduta dura e si scambia con la prima (`PlanWriter.placeTest`). Vale per migliorare (anche di
+  una o due settimane), per una gara di un'altra distanza, per il rientro dopo una pausa (dove il test misura da dove si riparte, e
+  resta l'unica seduta dura delle prime due settimane) e per gli altri sport.
+- **Nel piano di più discipline** ogni disciplina apre con il suo test (`MixedWeeks.testsLate`, un costo di 50 per ogni seduta
+  della stessa disciplina messa prima del suo test nella prima settimana, più di ogni regola di carico); le sedute fissate
+  dall'atleta non contano. **Il test di forza resta accanto alle schede dell'atleta**, che prendono le altre palestre.
+- **Nei blocchi verso una gara** la prima seduta dal giorno in cui il blocco comincia diventa il test: i 5 km cronometrati (3 sotto
+  i 15 km a settimana) per maratona e mezza, il circuito di riferimento per Hyrox; la seduta dura della settimana prende il giorno
+  di quella che il test ha sostituito, così la settimana resta con una seduta dura e niente si perde (`PlanCalendar.StartTest`).
+  `ProgrammeWriter` resta com'è: è anche la pagina del programma, e il test è una cosa del calendario.
+- **«Applica» ricalibra il piano** (`PlanCalendar.recalibrate`): un piano che il passo lo tiene suo prende quello del test prima di
+  riscriversi.
+- **Un test che c'è già stato non si rimette** (`PlanWriter.Spec.tested`, da `AthleteEventRepository.planTestsBehind`: le date
+  «Test» del piano prima di oggi o con un risultato).
+
+**Deliberatamente non fatto.**
+- **Il rientro da un infortunio resta senza test.** Un massimale non è un esame da fare a chi rientra (2026-10-03 (33)): «sempre»
+  qui si ferma, e lo decidono Luca e Davide se cambiarlo.
+- **Una prima settimana che è già lo scarico verso la gara** non ha il test: a ridosso della gara il test è la gara.
+- **Il circuito di Hyrox, il test di forza e quello degli altri sport non cambiano un passo**: il primo e l'ultimo restano un
+  riferimento scritto, il secondo propone i carichi alla prossima esecuzione (2026-11-03 (16)).
+
+Provato, viste rosse: `APlanWritesEveryWeekTest` (`everyPlanOpensWithItsTest` su ogni scopo, disciplina e numero di sedute,
+`aShortPlanOpensWithItsTestToo`, `aTestAlreadyRunIsNotWrittenAgain`), `AMixedPlanFitsTogetherTest.everyDisciplineOpensWithItsTest`,
+`TheAthletesCardsFitThePlanTest.theStrengthTestStaysBesideTheCards`, `TheProgrammeLandsOnTheCalendarTest` (il blocco maratona, il
+blocco Hyrox, il test già fatto, `recalibrate`), `ATestCalibratesThePaceTest.applyRecalibratesTheLinkedPlan`, e
+`APlanForgetsItsTestsIT.theTestsBehindAreThePastOnesAndTheAnswered` su PostgreSQL.
 
 ## 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
 

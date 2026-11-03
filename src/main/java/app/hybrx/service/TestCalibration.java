@@ -199,8 +199,8 @@ public class TestCalibration {
     }
 
     /**
-     * «Applica»: il passo proposto diventa quello dichiarato, e i piani legati al test si riscrivono da oggi con lui. La
-     * risposta si ricorda: la proposta non torna.
+     * «Applica»: il passo proposto diventa quello dichiarato, e i piani legati al test si riscrivono da oggi con lui - anche
+     * quelli che il passo lo tengono loro ({@link PlanCalendar#recalibrate}). La risposta si ricorda: la proposta non torna.
      *
      * @return vero se c'era una proposta da applicare
      */
@@ -216,8 +216,9 @@ public class TestCalibration {
         AthleteResult result = results.findByIdAndUserId(resultId, userId).orElseThrow();
         result.decidePace(true);
         results.save(result);
+        Integer runPace = proposal.perHundred() ? null : proposal.after();
         for (PlanEvent link : links.findByUserIdAndEventId(userId, result.getEventId())) {
-            calendar.write(userId, link.getCycleId(), locale);
+            calendar.recalibrate(userId, link.getCycleId(), runPace, locale);
         }
         return true;
     }

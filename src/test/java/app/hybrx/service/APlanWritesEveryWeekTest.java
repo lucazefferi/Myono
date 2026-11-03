@@ -203,13 +203,62 @@ class APlanWritesEveryWeekTest {
     }
 
     @Test
-    @DisplayName("rientro a un'attivita': niente sedute dure le prime due settimane, un test alla fine")
+    @DisplayName("rientro a un'attivita': il test d'inizio e nient'altro di duro le prime due settimane, un test alla fine")
     void anActivityReturnStartsBelow() {
         for (SportType sport : DISCIPLINES) {
             List<Week> weeks = PlanWriter.write(spec(PlanPurpose.ACTIVITY_RETURN, sport, 4, 8));
             assertThat(weeks.subList(0, 2)).as("%s", sport)
-                    .allSatisfy(week -> assertThat(week.sessions()).noneMatch(one -> one.workout().hard()));
+                    .allSatisfy(week -> assertThat(week.sessions())
+                            .noneMatch(one -> one.workout().hard() && !PlanTests.Test.is(one.workout())));
             assertThat(weeks.get(7).load()).isEqualTo(Load.DELOAD_TEST);
+        }
+    }
+
+    @Test
+    @DisplayName("ogni piano comincia con il test: la prima seduta della sua disciplina, fuori che dopo un infortunio")
+    void everyPlanOpensWithItsTest() {
+        for (PlanWriter.Spec spec : everyPlan()) {
+            List<Week> weeks = PlanWriter.write(spec);
+            String what = spec.purpose() + " " + spec.discipline() + " x" + spec.sessionsPerWeek();
+            if (spec.purpose() == PlanPurpose.INJURY_RETURN) {
+                assertThat(weeks.get(0).sessions()).as(what).noneMatch(one -> PlanTests.Test.is(one.workout()));
+                continue;
+            }
+            assertThat(weeks.get(0).load()).as(what).isEqualTo(Load.START_TEST);
+            List<Session> first = weeks.get(0).sessions().stream()
+                    .sorted(java.util.Comparator.comparing(Session::day)).toList();
+            Session test = first.stream().filter(one -> PlanTests.Test.is(one.workout())).findFirst().orElse(null);
+            assertThat(test).as("%s: il test della prima settimana", what).isNotNull();
+            assertThat(first.stream().filter(one -> one.sport() == test.sport()).findFirst().orElseThrow())
+                    .as("%s: il test e' la prima seduta della sua disciplina", what).isSameAs(test);
+        }
+    }
+
+    @Test
+    @DisplayName("un piano di una o due settimane comincia anche lui con il test")
+    void aShortPlanOpensWithItsTestToo() {
+        for (int weeks = 1; weeks <= 2; weeks++) {
+            List<Week> written = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, 3, weeks));
+            assertThat(written.get(0).sessions().get(0).workout()).as("%d settimane", weeks).isEqualTo(Workout.RUN_TEST);
+        }
+    }
+
+    @Test
+    @DisplayName("riscritto dopo il test, il piano non lo rimette nei giorni che restano della stessa settimana")
+    void aTestAlreadyRunIsNotWrittenAgain() {
+        for (SportType sport : DISCIPLINES) {
+            PlanWriter.Spec spec = spec(PlanPurpose.IMPROVE_SPORT, sport, 4, 12);
+            SportType tested = PlanWriter.write(spec).get(0).sessions().stream()
+                    .filter(one -> PlanTests.Test.is(one.workout())).findFirst().orElseThrow().sport();
+            PlanWriter.Spec after = new PlanWriter.Spec(spec.purpose(), sport, null, MONDAY, MONDAY.plusDays(2),
+                    spec.end(), null, 4, Set.of(), Set.of(), spec.weeklyKm(), spec.flatPace(), false)
+                    .withTested(java.util.Map.of(tested, Set.of(MONDAY)));
+            List<Week> weeks = PlanWriter.write(after);
+            assertThat(weeks.get(0).sessions()).as("%s", sport).noneMatch(one -> PlanTests.Test.is(one.workout()))
+                    .isNotEmpty();
+            assertThat(PlanWriter.write(new PlanWriter.Spec(spec.purpose(), sport, null, MONDAY, MONDAY.plusDays(2),
+                    spec.end(), null, 4, Set.of(), Set.of(), spec.weeklyKm(), spec.flatPace(), false)).get(0).sessions())
+                    .as("%s: senza il test fatto, si rimette", sport).anyMatch(one -> PlanTests.Test.is(one.workout()));
         }
     }
 

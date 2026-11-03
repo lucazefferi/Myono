@@ -172,6 +172,24 @@ public class PlanCalendar {
     }
 
     /**
+     * «Applica» sotto la proposta del passo nuovo dopo un test (03/11, «un test che ricalibra eventualmente tutto il piano»):
+     * il piano si riscrive da oggi con il chilometro secco del test. Un piano che il passo lo tiene suo - scritto nel modulo,
+     * o un blocco verso una gara, che non legge quello dichiarato - prende il passo nuovo: senza, la riscrittura usava
+     * quello di prima, e «Applica» non cambiava una seduta. Il nuoto non ha passo nel piano: lo leggono le schede.
+     *
+     * @param runPace il chilometro secco nuovo, o null per un test che non è di corsa
+     */
+    @Transactional
+    public Written recalibrate(UUID userId, UUID planId, Integer runPace, Locale locale) {
+        if (runPace != null && runPace > 0) {
+            plans.findByIdAndUserId(planId, userId)
+                    .filter(plan -> plan.getBaselinePaceSecPerKm() != null || plan.isRaceBlock())
+                    .ifPresent(plan -> plan.recalibratePace((short) Math.min(Short.MAX_VALUE, runPace)));
+        }
+        return write(userId, planId, locale);
+    }
+
+    /**
      * «Ripianificare il resto del blocco» (fase B2 della settimana adattiva, docs/lavoro/SETTIMANA-ADATTIVA.md §3.8): le settimane
      * di un piano del generatore si riscrivono da {@code monday}, con le fasi del blocco contate da lì ({@link
      * MacroCycle#replanFrom}) e la gara ferma. La settimana in corso resta com'è: è quella che l'atleta ha appena sistemato.
@@ -262,12 +280,14 @@ public class PlanCalendar {
 
         List<PlannedSession> rows = new ArrayList<>();
         List<PlanTests.Test> testDays = new ArrayList<>();
+        // I test che ci sono già stati: riscrivere da oggi non li rimette nella loro settimana (03/11).
+        Map<SportType, Set<LocalDate>> tested = tests.behind(userId, planId, today);
         int dropped;
         int counted = 0;
         if (plan.isRaceBlock()) {
-            dropped = raceBlock(userId, plan, today, taken, locale, rows);
+            dropped = raceBlock(userId, plan, today, taken, tested, locale, rows, testDays);
         } else {
-            PlanWriter.Spec spec = specOf(userId, plan, today, taken);
+            PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
             // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
             // lo stesso conto, con una parte sola (02/11, DA-FARE §65).
             DisciplineMix mix = plan.disciplineMix().isMixed() ? plan.disciplineMix()
@@ -688,17 +708,39 @@ public class PlanCalendar {
      *
      * @return quante sono rimaste fuori
      */
-    private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken, Locale locale,
-            List<PlannedSession> rows) {
+    private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken,
+            Map<SportType, Set<LocalDate>> tested, Locale locale, List<PlannedSession> rows, List<PlanTests.Test> testDays) {
         var planned = ProgrammeService.setupOf(plan);
         var setup = planned.withUnavailable(
                 orari.restForThePlan(userId, today, planned.daysPerWeek(), planned.unavailable()));
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup);
+        StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested);
         Set<LocalDate> used = new HashSet<>();
         int dropped = 0;
         for (var week : weeks) {
-            for (PlannedDay day : week.days()) {
+            for (PlannedDay planned0 : week.days()) {
+                PlannedDay day = start.moved(planned0);
+                if (start.isTest(day.day())) {
+                    if (day.day().isBefore(today)) {
+                        continue;
+                    }
+                    LocalDate on = day.day();
+                    if (taken.contains(on)) {
+                        on = freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
+                        if (on == null) {
+                            dropped++;
+                            continue;
+                        }
+                    }
+                    used.add(on);
+                    String note = note(start.workout(), start.args(), locale);
+                    testDays.add(new PlanTests.Test(on, start.sport(), start.workout(), start.args(), note,
+                            start.minutes()));
+                    rows.add(row(userId, plan.getId(), on, start.sport(), start.workout().kind(), start.km(),
+                            start.minutes(), note));
+                    continue;
+                }
                 SportType sport = sportOf(day.kind());
                 if (day.day().isBefore(today) || sport == null) {
                     continue;
@@ -717,6 +759,68 @@ public class PlanCalendar {
             }
         }
         return dropped;
+    }
+
+    /**
+     * Il test d'inizio di un blocco verso una gara (03/11, Luca: «il test deve stare sempre anche a inizio piano,
+     * tipicamente la prima seduta di ogni disciplina»): la prima seduta del blocco dal giorno in cui comincia diventa il test
+     * della sua gara - i 5 km cronometrati per maratona e mezza, il circuito di riferimento per Hyrox - e la seduta dura di
+     * quella settimana prende il suo giorno, così la settimana resta con una seduta dura sola. Niente test quando la prima
+     * settimana è già lo scarico o la gara (lì il test è la gara), o quando il test di quella settimana c'è già stato.
+     *
+     * <p>{@link ProgrammeWriter} resta com'è: è anche la pagina del programma, e il test è una cosa del calendario.
+     */
+    record StartTest(LocalDate testOn, LocalDate movedTo, PlannedDay moved, SportType sport, PlanWriter.Workout workout,
+            List<Object> args, BigDecimal km, Integer minutes) {
+
+        static final StartTest NONE = new StartTest(null, null, null, null, null, List.of(), null, null);
+
+        static StartTest of(RaceGoal goal, List<app.hybrx.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
+                Map<SportType, Set<LocalDate>> tested) {
+            if (goal == null || start == null) {
+                return NONE;
+            }
+            for (var week : weeks) {
+                List<PlannedDay> sessions = week.days().stream()
+                        .filter(one -> sportOf(one.kind()) != null && !one.day().isBefore(start)).toList();
+                if (sessions.isEmpty()) {
+                    continue;
+                }
+                if (week.week().isRaceWeek() || week.week().phase() == app.hybrx.model.CyclePhase.TAPER) {
+                    return NONE;
+                }
+                boolean hybrid = !goal.isEndurance();
+                SportType sport = hybrid ? SportType.HYROX : SportType.RUNNING;
+                if (tested.getOrDefault(sport, Set.of()).contains(week.week().monday())) {
+                    return NONE;
+                }
+                PlannedDay first = sessions.get(0);
+                SessionKind hard = hybrid ? SessionKind.COMPROMISED : SessionKind.QUALITY;
+                PlannedDay quality = sessions.stream().filter(one -> one.kind() == hard).findFirst().orElse(null);
+                boolean swap = quality != null && !quality.day().equals(first.day());
+                if (hybrid) {
+                    return new StartTest(first.day(), swap ? quality.day() : null, swap ? first : null, sport,
+                            PlanWriter.Workout.HYB_TEST, List.of(), null, 45);
+                }
+                int metres = weeklyKm != null && weeklyKm.doubleValue() < 15 ? 3 : 5;
+                return new StartTest(first.day(), swap ? quality.day() : null, swap ? first : null, sport,
+                        PlanWriter.Workout.RUN_TEST, List.of(metres), BigDecimal.valueOf(metres + 4L), null);
+            }
+            return NONE;
+        }
+
+        boolean isTest(LocalDate day) {
+            return day.equals(testOn);
+        }
+
+        /** La giornata come la scrive il calendario: la seduta che ha lasciato il giorno al test va in quello della dura. */
+        PlannedDay moved(PlannedDay day) {
+            if (movedTo == null || !day.day().equals(movedTo)) {
+                return day;
+            }
+            return new PlannedDay(movedTo, moved.kind(), moved.km(), moved.reps(), moved.repMetres(),
+                    moved.repPaceSecPerKm(), moved.recoverySec(), moved.minutes(), moved.stations());
+        }
     }
 
     /** Un giorno libero della stessa settimana: non passato, non di un altro piano, non occupato dal blocco. */
@@ -841,7 +945,7 @@ public class PlanCalendar {
     private static PlanWriter.Spec withoutTaken(PlanWriter.Spec spec) {
         return new PlanWriter.Spec(spec.purpose(), spec.discipline(), spec.family(), spec.planStart(),
                 spec.writeFrom(), spec.end(), spec.raceDay(), spec.sessionsPerWeek(), spec.unavailable(), Set.of(),
-                spec.weeklyKm(), spec.flatPace(), spec.novice());
+                spec.weeklyKm(), spec.flatPace(), spec.novice(), spec.tested());
     }
 
     private static int count(List<PlanWriter.Week> weeks) {

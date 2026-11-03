@@ -74,6 +74,9 @@ applica quelle regole.»* Quindi:
 - **Un test ogni sei settimane almeno**, nella settimana di scarico (si arriva riposati), oltre a quello della prima settimana
   e a quello dell'ultima; mai nell'avvicinamento a una gara. **Fatto il 03/11** nei piani per migliorare
   (`PlanWriter.TEST_EVERY_WEEKS`, `Load.DELOAD_TEST`).
+- **Il test d'inizio c'è sempre, ed è la prima seduta di ogni disciplina** (Luca, 03/11: *«il test deve stare sempre anche a
+  inizio piano»*): in ogni piano, nei piani di più discipline e nei blocchi verso una gara; non nel rientro da un infortunio.
+  «Applica» riscrive il piano con il passo del test. **Fatto il 03/11** (`docs/DECISIONI.md`, 2026-11-03 (19)).
 - **Niente proposta ogni due settimane**: il passo lo muove solo il test, e una seconda strada direbbe cose diverse.
 - **Fonti**: Daniels, *Daniels' Running Formula* (passi da una prestazione); Mujika e Padilla 2003 (scarico); Gabbett 2016
   (salti di carico e infortuni).

@@ -675,7 +675,12 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
+  > **[v4.399] (2026-11-03)** **Ogni piano comincia con un test, ed è la prima seduta di ogni disciplina**: nei piani per
+> migliorare, per una gara di un'altra distanza, nel rientro dopo una pausa e nei blocchi verso maratona, mezza e Hyrox; non nel
+> rientro da un infortunio, né quando la prima settimana è già lo scarico verso la gara. In un piano con le schede dell'atleta il
+> test di forza resta. «Applica» sotto la proposta del passo nuovo riscrive il piano con quel passo, anche quando il passo l'aveva
+> scritto il modulo, e il test fatto non torna nella stessa settimana (`docs/DECISIONI.md`, 2026-11-03 (19)).
+> **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
 > o stacco: sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
 > seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
 > **[v4.397] (2026-11-03)** **Il risultato di un test di corsa o di nuoto propone il passo nuovo**, in «Oggi»: entro il 2%
