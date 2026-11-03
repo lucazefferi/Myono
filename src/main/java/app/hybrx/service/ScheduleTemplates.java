@@ -87,7 +87,7 @@ public class ScheduleTemplates {
     public PlanBlocksForm fill(UUID userId, Template template, java.util.Locale locale) {
         String name = messages.getMessage("plan.template." + template.id(), null, template.id(), locale);
         int flat = paceOf(userId, SportType.RUNNING, PACE_IF_UNSAID);
-        int swim = paceOf(userId, SportType.SWIMMING, SWIM_PACE_IF_UNSAID * 10) / 10;
+        int swim = swimPaceOf(userId);
         PlanBlocksForm form = new PlanBlocksForm();
         form.setName(name);
         form.setSport(template.sport().id());
@@ -165,6 +165,20 @@ public class ScheduleTemplates {
                 .map(row -> row.level().paceOneKm())
                 .filter(pace -> pace > 0)
                 .findFirst().orElse(fallback);
+    }
+
+    /**
+     * Il passo del nuoto sui 100 m: quello dichiarato in «Cosa alleni» (V190, 31/10), o per una riga scritta prima il passo sul
+     * km di allora diviso dieci, o il ripiego. Leggeva solo il secondo, vuoto per chi ha salvato il nuoto dopo il 31/10: i
+     * modelli davano a tutti 2:00 (03/11, trovato rileggendo).
+     */
+    private int swimPaceOf(UUID userId) {
+        return disciplines.findFor(userId).stream()
+                .filter(row -> row.sport() == SportType.SWIMMING && row.level() != null)
+                .map(row -> row.level().paceHundredM() != null ? row.level().paceHundredM()
+                        : row.level().paceOneKm() != null ? Integer.valueOf(row.level().paceOneKm() / 10) : null)
+                .filter(pace -> pace != null && pace > 0)
+                .findFirst().orElse(SWIM_PACE_IF_UNSAID);
     }
 
     /** Un blocco del modello: {@code repeats} serie uguali, i metri o i secondi di ognuna, il recupero fra l'una e l'altra. */

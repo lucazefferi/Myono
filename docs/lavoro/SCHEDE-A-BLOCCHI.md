@@ -23,6 +23,13 @@ nelle costanti che lo portano.
 7. **Il fartlek**: *«per adesso lascialo in sospeso, poi valutiamo.»*
 8. **Il resto** (quante ripetute, a che ritmo, quanto recupero, quanto dura una seduta, per sport e per livello): delegato, la §3.
 
+**Il secondo giro, sulle regole proposte (03/11)**: *«ogni due settimane l'app dà un giudizio sulle sedute fatte, ma non deve
+chiedere avanti, tieni o indietro all'utente. Deve solo dirgli, ho visto che stai migliorando, propongo di andare in questa
+direzione, proponi l'avanti o di rimanere. E deve crescere tutto. Un po' il volume, un po' le ripetute, un po' il passo, un po'
+il chilometraggio. Al massimo del 2% per volta mi sembra poco.»* Lo scarico: *«passerei a 7 giorni per il 10 km, 2 settimane per
+una maratona»*. Approvati così come sono: la FC massima con 208 − 0,7 × età, le zone dal test di corsa, il test del nuoto, la
+settimana saltata, il dolore sui blocchi. E *«Per il nuoto riproduci e risolvi l'errore»*: fatto (fase 0).
+
 ## 2. Cosa fa il codice oggi (03/11)
 
 | Tema | Oggi | Rispetto alle risposte |
@@ -36,15 +43,17 @@ nelle costanti che lo portano.
 | Dolore | `PainAdaptation`, da 1 a 10: da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il 50% o il salto nei primi tre giorni; una seduta a blocchi perde il 20% del totale e la qualità diventa «a ritmo facile» solo nel testo; i blocchi non si accorciano | **da cambiare**: la §3.6 |
 | Modelli | `ScheduleTemplates`: corsa (lento 8 km, 6×1000, 3×10′, lungo 16 km, progressivo, fartlek 8×2′), camminata, trekking, nuoto (1000, 10×100, 2000), Hyrox (8×1 km + stazione); parametri solo i passi dichiarati, nessun livello | **da cambiare**: la §3.7 |
 
-**Un difetto trovato rileggendo** (da riprodurre prima di correggerlo): `ScheduleTemplates.fill` legge il passo del nuoto da
+**Un difetto trovato rileggendo, corretto il 03/11** (fase 0): `ScheduleTemplates.fill` leggeva il passo del nuoto da
 `paceOneKm` diviso dieci, ma dal 31/10 (V190) il nuoto dichiara `paceHundredM` e `paceOneKm` è vuoto: i modelli del nuoto
-userebbero sempre il ripiego di 120 s/100 m.
+usavano sempre il ripiego di 120 s/100 m (riprodotto: 1:45 dichiarato, serie a 1:55).
 
 ## 3. Le regole
 
-### 3.1 La ricalibrazione ogni due settimane (risposta 1)
+### 3.1 La ricalibrazione ogni due settimane (risposta 1, rivista il 03/11)
 
-Al posto del +7% fisso, **ogni due settimane** Java guarda le sedute delle due settimane finite e decide **un verdetto solo**:
+Al posto del +7% fisso, **ogni due settimane** Java guarda le sedute delle due settimane finite e **propone**, non chiede: una
+carta che dice cosa ha visto e dove andare, con i due verbi di casa per una proposta, «Applica» e «Lascia com'è». Non si
+chiede all'atleta di scegliere fra avanti, tieni e indietro.
 
 - **Le sedute chiave** sono le ripetute, la soglia, il progressivo, il lungo e la simulazione Hyrox; per ognuna conta quello che
   si sa: i tempi delle ripetute (`WorkoutBlockRep.time_s`, dal tracker o dai giri dell'orologio), altrimenti il passo medio
@@ -52,20 +61,30 @@ Al posto del +7% fisso, **ogni due settimane** Java guarda le sedute delle due s
 - **Una ripetuta è «nel passo»** se è al più il 2% più lenta del passo previsto. **Una seduta chiave è riuscita** se almeno due
   ripetute su tre sono nel passo (per il lungo e il lento: la distanza o la durata fatte almeno al 90%).
 
-| Verdetto | Quando | Cosa cambia per le due settimane dopo |
-|---|---|---|
-| **Avanti** | fatte almeno l'80% delle sedute previste, almeno tre chiavi su quattro riuscite, nessun dolore sopra 2 | **una leva sola**, a turno: prima il volume (lento e lungo +8%), poi le ripetute (+1 ripetuta, o +10% di tempo di qualità), poi il passo (sotto) |
-| **Tieni** | fatte fra il 60 e l'80%, o metà delle chiavi riuscite | niente cambia |
-| **Indietro** | fatte meno del 60%, o meno di metà delle chiavi riuscite, o due verdetti «tieni» di fila | volume −10%, una ripetuta in meno; il passo resta |
+| Cosa ha visto | Cosa propone |
+|---|---|
+| fatte almeno l'80% delle sedute, tre chiavi su quattro riuscite, nessun dolore sopra 2 | **avanti**: «Ho visto che stai migliorando: propongo di salire così», e sale **tutto insieme**, un po' per volta |
+| tutto il resto | **restare**: «Restiamo così altre due settimane», con il perché in parole (le sedute saltate, le ripetute fuori passo); niente da applicare |
 
-- **Il passo si muove sui risultati, non sul calendario**: se nelle due settimane almeno due ripetute su tre sono state **più
-  veloci** del previsto di oltre il 2%, il passo di riferimento si sposta verso quello fatto, **al più del 2%** (circa 5-6 s/km a
-  5′/km). Un test (§3.4) lo rimette dal suo risultato, senza tetto.
-- **I tetti restano**: mai più del +10% di volume a settimana (`ProgrammeWriter.MOST_WEEKLY_RISE`), una leva per volta (le
-  linee guida dell'ACSM e la regola pratica del 10%), e il lungo al più il 30% della settimana.
+**Avanti, tutto insieme** (per le due settimane dopo):
+
+| Cosa | Quanto |
+|---|---|
+| chilometri (o minuti) della settimana | +10% sulle due settimane |
+| volume delle sedute lente e del lungo | dentro quel +10%, il lungo al più il 30% della settimana |
+| ripetute | +1 ripetuta per blocco di lavoro (o +10% di tempo di qualità per i blocchi a tempo) |
+| passo | verso quello fatto nelle ripetute, **al più il 5%** (circa 15 s/km a 5′/km); se le ripetute erano solo nel passo e non più veloci, il 2% |
+
+- **Il passo si muove sui risultati**: il 5% solo se almeno due ripetute su tre sono state più veloci del previsto di quel tanto;
+  un test (§3.4) lo rimette dal suo risultato, senza tetto.
+- **I tetti restano**: mai più del +10% di chilometri a settimana (`ProgrammeWriter.MOST_WEEKLY_RISE`); salire insieme su volume,
+  ripetute e passo è la scelta di Luca, e il tetto sui chilometri è quello che la tiene prudente (Gabbett 2016).
+- **Niente «indietro» dalla ricalibrazione**: le sedute si alleggeriscono per il dolore (§3.6), per la settimana saltata (§3.5) e
+  per la condizione del mattino (la settimana adattiva), non per un giudizio sulle due settimane.
+- **«Lascia com'è» non cambia niente**, e la proposta dopo arriva fra due settimane.
 - **Nello scarico e nell'avvicinamento a una gara non si ricalibra**: le due settimane si contano fuori da quelle.
-- **Fonti**: Daniels, *Daniels' Running Formula* (passi da una prestazione, una variabile alla volta); Seiler 2010 (distribuzione
-  dell'intensità); Mujika e Padilla 2003 (scarico); Gabbett 2016 (salti di carico e infortuni).
+- **Fonti**: Daniels, *Daniels' Running Formula* (passi da una prestazione); Seiler 2010 (distribuzione dell'intensità); Mujika e
+  Padilla 2003 (scarico); Gabbett 2016 (salti di carico e infortuni).
 
 ### 3.2 Lo scarico e l'avvicinamento (risposta 2)
 
@@ -75,19 +94,19 @@ Al posto del +7% fisso, **ogni due settimane** Java guarda le sedute delle due s
 - **Prima di una gara**, per distanza (Bosquet 2007, meta-analisi: circa due settimane, volume giù del 40-60%, intensità e
   frequenza tenute):
 
-  | Gara | Avvicinamento | Volume |
+  | Gara | Avvicinamento (Luca, 03/11: 7 giorni per il 10 km, 2 settimane per la maratona) | Volume |
   |---|---|---|
-  | fino a 10 km, sprint di nuoto | 7-10 giorni | −40% |
-  | mezza, Hyrox, trail fino a 30 km, nuoto di fondo | 10-14 giorni | −40%, poi −50% l'ultima settimana |
-  | maratona, trail lungo | 14-21 giorni | −20%, −40%, −60% |
+  | fino a 10 km, sprint di nuoto | 7 giorni | −40% |
+  | mezza, Hyrox, trail fino a 30 km, nuoto di fondo | 10 giorni | −40%, poi −50% gli ultimi 4 giorni |
+  | maratona, trail lungo | 14 giorni | −30%, poi −50% l'ultima settimana |
 
   Gli ultimi due giorni restano leggeri come oggi (`EASY_BEFORE_RACE`); i piani di schede passano dai 6 giorni di oggi a questa
   tabella.
 
 ### 3.3 Le zone (risposta 3)
 
-- **All'inizio, dalla FC massima**: quella dichiarata, o stimata. Proposta: **Tanaka (208 − 0,7 × età)** al posto di 220 − età, che
-  sbaglia di più dopo i 40 anni (Tanaka, Monahan e Seals 2001). Le cinque zone restano 50/60/70/80/90%.
+- **All'inizio, dalla FC massima**: quella dichiarata, o stimata con **Tanaka (208 − 0,7 × età)** al posto di 220 − età, che
+  sbaglia di più dopo i 40 anni (Tanaka, Monahan e Seals 2001; approvato da Luca il 03/11). Le cinque zone restano 50/60/70/80/90%.
 - **Dopo un test, dalla soglia**:
   - **Corsa**: dal tempo del test, la prestazione equivalente sulle altre distanze con Riegel (t₂ = t₁ × (d₂/d₁)^1,06). Il passo
     delle **ripetute** è quello dei 5 km, la **soglia** quello di circa un'ora di gara (i 15 km), il **lento** e il **lungo** la
@@ -169,17 +188,17 @@ gara è quello dei 5 km più 5-10%. **Camminata e trekking**: zona 2-3, crescono
 ## 4. Le domande aperte
 
 - **Il risultato dei test (§3.4)**: subito o in `DA-FARE.md`? Con i mock prima.
-- **Tanaka al posto di 220 − età** (§3.3): cambia la FC stimata di chi non la dichiara (a 50 anni 173 invece di 170).
+- **Le fasi 1-5**: subito, una per volta, o in `DA-FARE.md`?
 - **Davide** può rivedere i numeri della §3 quando vuole; restano provvisori il ×0,97 della soglia cardiaca e le fasce della §3.7.
 
 ## 5. Le fasi
 
 | | Fase | Cosa | Stato |
 |---|---|---|---|
-| 0 | Il passo del nuoto | `ScheduleTemplates` legge `paceHundredM`; la prova lo vede rosso prima | da fare |
+| 0 | Il passo del nuoto | `ScheduleTemplates` legge `paceHundredM`; la prova lo vede rosso prima | **fatto (03/11)**: `ScheduleTemplates.swimPaceOf`, `ScheduleTemplatesTest.theSwimTakesThePaceOverAHundred` (1:45 dava 1:55) |
 | 1 | Il dolore sui blocchi | §3.6 in `PainAdaptation`: il lavoro accorciato, il lento, poi il recupero come proposta | da fare |
 | 2 | Lo scarico e l'avvicinamento | §3.2: le chiavi tenute nello scarico, l'avvicinamento per distanza anche nei piani di schede | da fare |
 | 3 | La settimana saltata | §3.5 | da fare |
 | 4 | I modelli per livello | §3.7 in `ScheduleTemplates` e nei generatori | da fare |
-| 5 | La ricalibrazione | §3.1, al posto del +7% fisso | da fare |
+| 5 | La ricalibrazione | §3.1, al posto del +7% fisso: la carta con «Applica» e «Lascia com'è», con i mock prima | da fare |
 | 6 | Il risultato dei test e le zone | §3.3 e §3.4, dopo i mock | da decidere |
