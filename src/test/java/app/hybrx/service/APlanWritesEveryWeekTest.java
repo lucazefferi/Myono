@@ -270,7 +270,7 @@ class APlanWritesEveryWeekTest {
                 mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
                 mock(TrainingPlanService.class), new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)),
                 mock(AthleteClock.class), words, mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class),
-                mock(app.hybrx.repository.MacroCycleCardRepository.class));
+                mock(app.hybrx.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
         Set<Workout> seen = EnumSet.noneOf(Workout.class);
         for (PlanWriter.Spec spec : everyPlan()) {
             for (Session one : all(PlanWriter.write(spec))) {

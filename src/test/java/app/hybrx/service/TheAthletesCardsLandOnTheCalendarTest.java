@@ -59,7 +59,7 @@ class TheAthletesCardsLandOnTheCalendarTest {
             mock(PlannedSessionService.class), mock(UserDisciplineRepository.class),
             mock(app.hybrx.repository.MacroCycleDayRepository.class), library,
             new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), clock, words, loads,
-            mock(app.hybrx.repository.UserAccountRepository.class), planCards);
+            mock(app.hybrx.repository.UserAccountRepository.class), planCards, mock(PlanTests.class));
 
     private final UUID legs = UUID.randomUUID();
     private final UUID push = UUID.randomUUID();

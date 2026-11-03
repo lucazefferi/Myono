@@ -55,7 +55,7 @@ class AHandWrittenSessionCountsInThePlanTest {
             mock(app.hybrx.repository.MacroCycleDayRepository.class), mock(TrainingPlanService.class),
             new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), clock, words,
             mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class),
-                mock(app.hybrx.repository.MacroCycleCardRepository.class));
+                mock(app.hybrx.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
 
     private MacroCycle running() {
         return running(MONDAY);

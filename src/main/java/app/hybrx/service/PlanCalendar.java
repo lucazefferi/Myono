@@ -97,11 +97,14 @@ public class PlanCalendar {
     private final SessionLoads loads;
     private final UserAccountRepository users;
     private final MacroCycleCardRepository planCards;
+    /** Le date dei test del piano (03/11): la seduta di test diventa anche una data «Test», come una gara. */
+    private final PlanTests tests;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
             TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
-            SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards) {
+            SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests) {
+        this.tests = tests;
         this.planCards = planCards;
         this.loads = loads;
         this.users = users;
@@ -258,6 +261,7 @@ public class PlanCalendar {
         Set<LocalDate> taken = takenByOthers(userId, planId, today, plan.getRaceOn());
 
         List<PlannedSession> rows = new ArrayList<>();
+        List<PlanTests.Test> testDays = new ArrayList<>();
         int dropped;
         int counted = 0;
         if (plan.isRaceBlock()) {
@@ -286,6 +290,10 @@ public class PlanCalendar {
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
+                        if (PlanTests.Test.is(one.workout())) {
+                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
+                                    one.minutes()));
+                        }
                         if (placed.why() != null) {
                             note = note + " " + say(placed.why(), locale);
                             note = note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
@@ -300,14 +308,21 @@ public class PlanCalendar {
             } else {
                 for (PlanWriter.Week week : PlanWriter.write(spec)) {
                     for (PlanWriter.Session one : week.sessions()) {
+                        String note = note(one.workout(), one.args(), locale);
+                        if (PlanTests.Test.is(one.workout())) {
+                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
+                                    one.minutes()));
+                        }
                         rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
-                                one.minutes(), note(one.workout(), one.args(), locale)));
+                                one.minutes(), note));
                     }
                 }
                 dropped = Math.max(0, count(PlanWriter.write(withoutTaken(spec))) - rows.size());
             }
         }
         sessions.saveAll(rows);
+        // I test del piano anche come date «Test», come una gara (03/11): le sue da oggi senza risultato si rimettono.
+        tests.mark(userId, planId, today, testDays, locale);
         // Oggi e' stato cancellato e riscritto: se la seduta di oggi era gia' fatta, la riga nuova lo deve
         // sapere, o la home la chiamerebbe saltata (S-079).
         agenda.closeIfAlreadyDone(userId, today);
@@ -602,7 +617,7 @@ public class PlanCalendar {
      *
      * <p>Per «Sostituisci il piano» e per «Chiudi il piano» (dall'11/10): chi sostituisce o chiude un piano non
      * vuole due programmi sullo stesso mese, che e' il difetto di sempre (<i>«piu' piani di allenamento generano
-     * piu' allenamenti che si sovrappongono»</i>).
+     * piu' allenamenti che si sovrappongono»</i>). Con le sedute se ne vanno le date dei suoi test senza risultato (03/11).
      */
     @Transactional
     public int forgetTheRest(UUID userId, UUID planId) {
@@ -613,6 +628,7 @@ public class PlanCalendar {
         List<PlannedSession> ahead = sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId,
                 planId, today).stream().filter(one -> one.getStatus() != PlannedStatus.DONE).toList();
         sessions.deleteAll(ahead);
+        tests.forget(userId, planId, today);
         agenda.agendaChanged(userId);
         return ahead.size();
     }

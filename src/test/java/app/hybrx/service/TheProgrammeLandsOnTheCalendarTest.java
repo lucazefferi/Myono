@@ -87,7 +87,7 @@ class TheProgrammeLandsOnTheCalendarTest {
         return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, on), agenda, theAgenda,
                 mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
                 mock(TrainingPlanService.class), new WeekAvailabilityService(orari), clock, words, mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class),
-                mock(app.hybrx.repository.MacroCycleCardRepository.class));
+                mock(app.hybrx.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
     }
 
     /**

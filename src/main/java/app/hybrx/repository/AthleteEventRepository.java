@@ -75,4 +75,17 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
     int chooseRun(@org.springframework.data.repository.query.Param("userId") UUID userId,
             @org.springframework.data.repository.query.Param("eventId") UUID eventId,
             @org.springframework.data.repository.query.Param("activityId") UUID activityId);
+
+    /**
+     * Toglie le date «Test» di un piano da {@code from} in poi che non hanno un risultato ({@code PlanTests}): il piano le
+     * riscrive con le sue settimane, o è chiuso. Il legame se ne va con la data (V128, {@code ON DELETE CASCADE}).
+     */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("DELETE FROM AthleteEvent e WHERE e.userId = :userId "
+            + "AND e.kind = app.hybrx.model.EventKind.TEST AND e.eventOn >= :from "
+            + "AND e.id IN (SELECT l.eventId FROM PlanEvent l WHERE l.userId = :userId AND l.cycleId = :planId) "
+            + "AND NOT EXISTS (SELECT r.id FROM AthleteResult r WHERE r.eventId = e.id)")
+    int forgetPlanTestsFrom(@org.springframework.data.repository.query.Param("userId") UUID userId,
+            @org.springframework.data.repository.query.Param("planId") UUID planId,
+            @org.springframework.data.repository.query.Param("from") LocalDate from);
 }
