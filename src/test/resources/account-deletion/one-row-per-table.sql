@@ -43,7 +43,9 @@ INSERT INTO health_request_limits (user_id, scope, window_start, request_count) 
 INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID8}', '{A}', 'HYROX', current_date+30, current_date);
 INSERT INTO plan_events (cycle_id, event_id, user_id) VALUES ('{ID8}', '{ID9}', '{A}');
 INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID8}', 1, 'LESS_VOLUME', '{MARK} troppo');
-INSERT INTO nutrition_entries (id, user_id, description, source) VALUES (gen_random_uuid(), '{A}', '{MARK} pasta al pomodoro', 'TEXT');
+INSERT INTO nutrition_entries (id, user_id, description, source) VALUES ('{ID25}', '{A}', '{MARK} pasta al pomodoro', 'TEXT');
+INSERT INTO nutrition_entry_items (id, entry_id, user_id, position, name, quantity, kcal, carbs_g, protein_g, fat_g) VALUES
+ (gen_random_uuid(), '{ID25}', '{A}', 0, '{MARK} pasta', '{MARK} 200 g', 310, 64, 11, 2);
 INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID0}', '{A}', '{MARK} scheda', '{MARK}');
 INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID1}', 1, '{MARK} squat', '{MARK}', '{ID0}');
 INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID1}', 1, '8');

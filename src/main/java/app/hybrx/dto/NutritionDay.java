@@ -26,10 +26,40 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      * @param reused true when these figures were copied from an earlier entry of the athlete's own
      *               instead of being estimated again — shown on the row, because the athlete is asked
      *               to economise on interactions and this is where economising is visible
+     * @param items  gli alimenti che la stima ha visto, uno per uno (V198, 03/11): li mostra il foglio «Correggi il
+     *               pasto»; vuoto per un pasto di prima, e dove la pagina non li legge (lo storico, ieri)
      */
     public record Entry(UUID id, String description, Integer kcal, BigDecimal carbsG,
             BigDecimal proteinG, BigDecimal fatG, NutritionSource source,
-            boolean reused, Instant loggedAt) {
+            boolean reused, Instant loggedAt, List<MealItem> items) {
+
+        public Entry {
+            items = items == null ? List.of() : List.copyOf(items);
+        }
+
+        /** Un pasto senza alimenti. */
+        public Entry(UUID id, String description, Integer kcal, BigDecimal carbsG, BigDecimal proteinG,
+                BigDecimal fatG, NutritionSource source, boolean reused, Instant loggedAt) {
+            this(id, description, kcal, carbsG, proteinG, fatG, source, reused, loggedAt, List.of());
+        }
+
+        /** Lo stesso pasto con i suoi alimenti, letti a parte per tutti i pasti della pagina. */
+        public Entry withItems(List<MealItem> found) {
+            return new Entry(id, description, kcal, carbsG, proteinG, fatG, source, reused, loggedAt, found);
+        }
+
+        /**
+         * La riga «Totale» sotto l'elenco: la somma degli alimenti, che e' anche il totale del pasto
+         * ({@link MealEstimate#withItems}). Null senza alimenti.
+         */
+        public MealItem itemsTotal() {
+            if (items.isEmpty()) {
+                return null;
+            }
+            return new MealItem(null, null, items.stream().mapToInt(MealItem::kcal).sum(),
+                    items.stream().mapToInt(MealItem::carbsG).sum(), items.stream().mapToInt(MealItem::proteinG).sum(),
+                    items.stream().mapToInt(MealItem::fatG).sum());
+        }
     }
 
     /**

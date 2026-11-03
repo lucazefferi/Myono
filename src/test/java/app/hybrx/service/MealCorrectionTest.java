@@ -51,18 +51,20 @@ class MealCorrectionTest {
     private MealEstimateService estimates;
     private NutritionService service;
     private NutritionEntry stored;
+    private app.hybrx.repository.NutritionItemRepository foods;
 
     @BeforeEach
     void setUp() {
         entries = mock(NutritionEntryRepository.class);
         estimates = mock(MealEstimateService.class);
+        foods = mock(app.hybrx.repository.NutritionItemRepository.class);
 
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.dayOfEating(ATHLETE)).thenReturn(LocalDate.of(2026, 8, 20));
 
         service = new NutritionService(entries, estimates, mock(NutritionTargets.class),
                 mock(UserService.class), clock, mock(IdGenerator.class),
-                mock(UserGoalRepository.class));
+                mock(UserGoalRepository.class), foods);
 
         stored = entry("150 g di carne di manzo grigliata", 550, NutritionSource.PHOTO);
         when(entries.findByIdAndUserId(ENTRY, ATHLETE)).thenReturn(Optional.of(stored));
@@ -93,6 +95,26 @@ class MealCorrectionTest {
                 .as("the figures are the model's reading of the new words, not hand-typed")
                 .isEqualTo(NutritionSource.TEXT);
         verify(entries).save(stored);
+    }
+
+    /**
+     * Gli alimenti (03/11) seguono le parole come le cifre: quelli di prima descrivevano il pasto sbagliato, e la
+     * correzione li sostituisce con quelli della stima nuova - anche con nessuno, se la stima nuova non ne ha.
+     */
+    @Test
+    @DisplayName("una correzione sostituisce gli alimenti del pasto con quelli della stima nuova")
+    void theFoodsFollowTheWords() {
+        var beef = new app.hybrx.dto.MealItem("Manzo alla griglia", "100 g", 370, 0, 40, 23);
+        when(estimates.estimate(eq(ATHLETE), eq("100 g di carne di manzo grigliata"), any()))
+                .thenReturn(new MealEstimate("100 g di carne di manzo grigliata", 370,
+                        BigDecimal.ZERO, new BigDecimal("40.0"), new BigDecimal("23.0"), null, List.of(beef)));
+        service.correct(ATHLETE, ENTRY, new MealCorrectionForm("100 g di carne di manzo grigliata"));
+        verify(foods).replace(ATHLETE, ENTRY, List.of(beef));
+
+        when(estimates.estimate(eq(ATHLETE), eq("un panino"), any()))
+                .thenReturn(new MealEstimate("un panino", 400, null, null, null, null));
+        service.correct(ATHLETE, ENTRY, new MealCorrectionForm("un panino"));
+        verify(foods).replace(ATHLETE, ENTRY, List.of());
     }
 
     /**

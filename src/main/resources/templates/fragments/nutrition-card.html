@@ -713,6 +713,22 @@
                 <p class="alert alert-error" data-arrive-here th:if="${refused}"
                    th:text="#{${nutritionError}}">That could not be read.</p>
             </div>
+            <!--/* Gli alimenti che la stima ha visto, uno per uno (03/11, mock B di Luca): sopra alle parole che li
+                 correggono, cosi' si vede quale grammatura cambiare. Il nome e la quantita' nel corpo, sotto le cifre di
+                 quell'alimento nel condensato maiuscolo delle righe piccole, e in fondo il totale, che e' la loro somma
+                 (MealEstimate.withItems). Un pasto di prima, o uno i cui alimenti non tornavano, non ne ha: niente. */-->
+            <th:block th:if="${!entry.items().isEmpty()}">
+                <p class="microlbl meal-items-h" th:text="#{nutrition.entry.items}">What I estimated</p>
+                <ul class="meal-items">
+                    <li th:each="item : ${entry.items()}">
+                        <span class="meal-item-what" th:text="${item.label()}">Tagliatelle fresche cotte, 250 g</span>
+                        <span class="meal-item-figures"
+                              th:text="#{nutrition.entry.items.figures(${item.kcal()}, ${item.carbsG()}, ${item.proteinG()}, ${item.fatG()})}">400 kcal · C 72 · P 14 · G 5</span>
+                    </li>
+                </ul>
+                <p class="meal-items-total" th:with="total=${entry.itemsTotal()}"
+                   th:text="#{nutrition.entry.items.total(${total.kcal()}, ${total.carbsG()}, ${total.proteinG()}, ${total.fatG()})}">Totale 1180 kcal · C 118 · P 52 · G 54</p>
+            </th:block>
             <label th:for="'meal-desc-' + ${entry.id()}"
                    th:text="#{nutrition.entry.description}">What it was</label>
             <textarea name="description" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" rows="3"

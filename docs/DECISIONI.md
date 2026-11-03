@@ -538,6 +538,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-30 (6) — «Il tuo storico»: i macro e le calorie dei giorni passati in un grafico, S · M · All, Macro / Kcal
 - 2026-10-30 (8) — Le tre bilirubine, ognuna sulla sua curva: il modello non mette un esame su una voce che lo esclude
 - 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
+- 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
 
 ### Interfaccia e marchio
 
@@ -41919,6 +41920,50 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
+
+Luca, 03/11: *«nel dettaglio alimentazione deve mostrare un elenco puntato dei singoli alimenti che lui ha stimato con il
+valore parziale di calorie e macronutrienti che ogni singolo alimento ha portato»*. Scelto il mock B: nel foglio «Correggi il
+pasto», sopra a «Che cosa era».
+
+**Prima.** La stima di un pasto tornava con un totale e una descrizione («Tagliatelle al ragù, cotoletta e carote», 1180
+kcal): da quale alimento venissero le calorie non lo diceva niente, e chi voleva correggere una grammatura doveva indovinare
+quale pesava.
+
+**Ora.**
+- **La stessa chiamata, non una in più.** `MealEstimateService` chiede al modello, accanto al totale, gli alimenti uno per uno
+  (`items`: nome, quantità, calorie, carboidrati, proteine, grassi, interi), al più quindici (`MealEstimate.MAX_ITEMS`). Il
+  tetto della risposta sale da 400 a 1000 token: quindici alimenti e il totale sono circa 700, e una risposta tagliata è un
+  JSON che non si legge, cioè il pasto perso. È un tetto, non il prezzo: tre alimenti costano tre.
+- **Il server decide se tenerli, e non fanno mai fallire il pasto.** Tutti o nessuno: un alimento senza nome o con una cifra
+  mancante, negativa o oltre i tetti del pasto toglie l'elenco. Si tengono solo se la somma delle loro calorie sta entro il
+  10% delle calorie del pasto (con un minimo di 20 kcal, per un caffè), e **quando si tengono il totale del pasto diventa la
+  loro somma** (`MealEstimate.withItems`): l'elenco e la riga «Totale» dicono la stessa cosa, e lo scarto concesso è dentro
+  all'incertezza di una stima. Fuori dal 10% si tiene il totale del pasto intero, com'era prima. Scelto così, e non «il
+  totale del modello con gli alimenti accanto»: quattro alimenti che non fanno il loro totale sono due numeri di cui l'atleta
+  non si fida.
+- **I nomi passano dal controllo della descrizione** (`CoachTopicPolicy.mealToldBack`, letti insieme come una riga): sono il
+  pasto dell'atleta ridetto a pezzi. Uno che non passa toglie l'elenco e lascia il pasto, come un parere fermato. Puliti come
+  la descrizione e tagliati a `TextLimits.DIET_FOOD` e `DIET_AMOUNT`, le colonne.
+- **Una tabella nuova, V198 `nutrition_entry_items`**, una riga per alimento, con `user_id` e la cascata dal pasto e
+  dall'atleta; il reset la nomina prima dei pasti, l'esportazione la porta. Una correzione sostituisce gli alimenti (anche con
+  nessuno); un pasto riusato copia quelli del pasto da cui prende le cifre. La pagina li legge **in una query** per tutti i
+  pasti del giorno (`NutritionItemRepository.of`); l'`INSERT` prende l'atleta dal pasto, e l'id del pasto di un altro non
+  scrive niente.
+- **Il foglio**: «Cosa ho stimato» nel condensato maiuscolo delle etichette, un punto per alimento - il nome con la quantità
+  nel corpo, sotto le sue cifre nel condensato grigio delle righe piccole («400 KCAL · C 72 · P 14 · G 5») - e sotto, su un
+  filo, «Totale 1180 kcal · C 118 · P 52 · G 54». Guardato a 360 e 402: niente esce dal foglio.
+
+**Deliberatamente non fatto.** I pasti di prima non hanno alimenti, e non si ristimano: il foglio non mostra niente di nuovo.
+Gli alimenti non si correggono uno per uno (la correzione resta a parole, come ha chiesto Davide il 25/09: i numeri li
+ricalcola Hybrx); non compaiono sulla riga del pasto né nello storico dei sette giorni, che li leggerebbero senza mostrarli.
+Il prompt della stima non è in nessuna impronta: la stima non si tiene in cache.
+
+Provato, viste rosse: `AMealIsToldFoodByFoodTest` (gli alimenti letti, la regola del 10%, tutti o nessuno, il tetto, il
+nome tagliato), `TheModelsFreeTextIsCheckedTest.theFoodsOfAMealAreChecked`, `MealCorrectionTest.theFoodsFollowTheWords`,
+`TheMealSheetListsItsFoodsTest` (il foglio reso) e `TheFoodsOfAMealAreItsAthletesIT` (la query e la sostituzione sul
+PostgreSQL vero).
 
 ## 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
 
