@@ -681,8 +681,8 @@ informativo senza vendor lock-in.
 > **[v4.383] (2026-11-03)** **Le foto delle carte in programma cambiano a caso, e mai la stessa due volte di fila**
 > (Luca: *«Randomicamente deve mostrare un'immagine, poi un'altra, mai due volte le stesse immagini consecutivamente»*): dove una
 > disciplina ha più foto, le carte una dopo l'altra - in «In programma» e nei giorni sotto la settimana - prendono foto diverse,
-> in un ordine mescolato che cambia ogni giorno. La corsa ha tre foto (la pista di prima, la strada sotto il ponte e la pista
-> con la tribuna), la palestra due (`docs/DECISIONI.md`, 2026-11-03 (10)).
+> in un ordine mescolato che cambia ogni giorno. La corsa ha quattro foto (la pista di prima, la strada sotto il ponte, la
+> pista con la tribuna e la partenza vista da dietro, intera), la palestra due (`docs/DECISIONI.md`, 2026-11-03 (10)).
 > **[v4.382] (2026-11-03)** **Uno stacco da terra nell'angolo di «Attività recenti»** (Luca: *«Nella card ultime
 > attività metti questa immagine»*): la foto intera, in bianco e nero, in alto a destra della carta, con il nero che entra
 > graduale da sinistra e sale dal basso, e il bilanciere che si vede. Il cronometro del piano ha la stessa casella e la

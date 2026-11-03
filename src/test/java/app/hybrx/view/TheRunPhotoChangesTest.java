@@ -30,14 +30,14 @@ class TheRunPhotoChangesTest {
     void threeCardsThreePhotos() {
         for (int seed = 0; seed < 20; seed++) {
             PhotoDeck deck = new PhotoDeck(UUID.randomUUID(), DAY.plusDays(seed));
-            // Dal 03/11 la pista di prima, la strada sotto il ponte e la pista con la tribuna (Luca, scegliendo fra i mock:
-            // «Per la corsa teniamo A, D, E»).
-            List<String> three = new ArrayList<>();
-            for (int i = 0; i < 3; i++) {
-                three.add(deck.next("run"));
+            // Dal 03/11 la pista di prima, la strada sotto il ponte, la pista con la tribuna e la partenza vista da dietro
+            // (Luca, scegliendo fra i mock: «Per la corsa teniamo A, D, E e la F rifatta», «F3 ok»).
+            List<String> four = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                four.add(deck.next("run"));
             }
-            assertThat(new HashSet<>(three)).as("seme %d: %s", seed, three).hasSize(3);
-            assertThat(three).containsExactlyInAnyOrder(null, "2", "3");
+            assertThat(new HashSet<>(four)).as("seme %d: %s", seed, four).hasSize(4);
+            assertThat(four).containsExactlyInAnyOrder(null, "2", "3", "4");
             List<String> ocr = new ArrayList<>();
             for (int i = 0; i < 5; i++) {
                 ocr.add(deck.next("ocr"));
@@ -88,7 +88,7 @@ class TheRunPhotoChangesTest {
                     .isNotEqualTo(first);
             week.add(String.valueOf(first));
         }
-        assertThat(week).as("in una settimana passano tutte e tre").hasSize(3);
+        assertThat(week).as("in una settimana passano tutte e quattro").hasSize(4);
     }
 
     @Test
@@ -104,6 +104,7 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-pista-luce.webp');",
                 ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-citta-ponte.webp');",
                 ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"4\"]::before { background-image: url('/img/home/corsa-scarpa-testa.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo-luce.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla-luce.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"4\"]::before { background-image: url('/img/home/hyrox-slitta.webp');",
@@ -121,7 +122,7 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"race-run\"]::before { background-image: url('/img/home/gara-corsa-pista.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere", "corsa-citta-ponte", "corsa-pista-tribuna", "gara-corsa-pista")) {
+        for (String file : List.of("corsa-pista-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere", "corsa-citta-ponte", "corsa-pista-tribuna", "corsa-scarpa-testa", "gara-corsa-pista")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);
@@ -184,16 +185,16 @@ class TheRunPhotoChangesTest {
                 String tomorrow = new PhotoDeck(athlete, DAY.plusDays(seed + 1)).next(sport);
                 assertThat(tomorrow).as("%s: la prima di domani non e' la prima di oggi", sport).isNotEqualTo(row.get(0));
                 if (sport.equals("run")) {
-                    List<Integer> numbers = row.subList(0, 3).stream().map(v -> v == null ? 1 : Integer.parseInt(v)).toList();
+                    List<Integer> numbers = row.subList(0, 4).stream().map(v -> v == null ? 1 : Integer.parseInt(v)).toList();
                     List<Integer> rising = new ArrayList<>();
-                    for (int i = 0; i < 3; i++) {
-                        rising.add((numbers.get(0) - 1 + i) % 3 + 1);
+                    for (int i = 0; i < 4; i++) {
+                        rising.add((numbers.get(0) - 1 + i) % 4 + 1);
                     }
                     shuffled |= !numbers.equals(rising);
                 }
             }
         }
-        assertThat(shuffled).as("l'ordine e' mescolato, non 1, 2, 3").isTrue();
+        assertThat(shuffled).as("l'ordine e' mescolato, non 1, 2, 3, 4").isTrue();
     }
 
     @Test
@@ -217,7 +218,7 @@ class TheRunPhotoChangesTest {
             assertThat(her.next("crossfit")).isEqualTo("6");
             assertThat(her.next("crossfit")).as("una sola, quindi sempre lei").isEqualTo("6");
             assertThat(her.next("hyrox")).isEqualTo("3");
-            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3");
+            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3", "4");
 
             PhotoDeck him = new PhotoDeck(athlete, day, app.hybrx.model.Sex.MALE);
             List<String> his = new ArrayList<>();

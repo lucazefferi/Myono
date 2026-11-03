@@ -17428,6 +17428,10 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    sopra, come quelle di foto-carta --fino-a. */
 .week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-citta-ponte.webp'); --foto-y: 31%; }
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp'); --foto-y: 31%; }
+/* La quarta (03/11, «F3 ok»): la partenza in pista vista da dietro, con la scarpa in primo piano. Luca la voleva intera - «mi
+   interessa che si veda tutto il soggetto» - quindi la foto e' rimpicciolita a destra, dalla testa al terreno nel 66% alto
+   (quello che la carta chiusa mostra anche a 402), sfumata a sinistra e in basso, e la casella non scorre (0%). */
+.week-plan[data-photo="run"][data-variant="4"]::before { background-image: url('/img/home/corsa-scarpa-testa.webp'); --foto-y: 0%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }

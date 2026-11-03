@@ -41929,9 +41929,13 @@ giorno anche.
   è mai quella di oggi, e per tutta la giornata la home mostra le stesse.
 - **Ogni carta della pagina pesca la successiva**, anche quelle dei giorni sotto la settimana: due carte della stessa disciplina una
   dopo l'altra non hanno mai la stessa foto. `any` è tolto. Con due foto (la palestra, da oggi) le carte si alternano.
-- **La corsa ne ha tre, scelte da Luca su un mock con tutte, A, B, C…** (*«Per la corsa teniamo A, D, E»*): la pista di prima
-  (`corsa-pista-luce.webp`), la strada sotto il ponte (`corsa-citta-ponte.webp`) e la pista con la tribuna
-  (`corsa-pista-tribuna.webp`); il porto e il sole di prima sono tolti. Le due nuove avevano la testa a pochi punti dal bordo dello
+- **La corsa ne ha quattro, scelte da Luca su un mock con tutte, A, B, C…** (*«Per la corsa teniamo A, D, E e la F rifatta»*):
+  la pista di prima (`corsa-pista-luce.webp`), la strada sotto il ponte (`corsa-citta-ponte.webp`), la pista con la tribuna
+  (`corsa-pista-tribuna.webp`) e la partenza vista da dietro (`corsa-scarpa-testa.webp`); il porto e il sole di prima sono tolti.
+  La quarta Luca la voleva intera (*«mi interessa che si veda tutto il soggetto»*, con un disegno delle sfumature a sinistra e in
+  basso): la foto è rimpicciolita a destra, dalla testa al terreno nel 66% alto, quello che la carta chiusa mostra anche a 402, e la
+  casella non scorre. Della prima versione, senza testa perché lo scatto si fermava alle spalle, ha chiesto *«almeno parte della
+  testa»*: viene dalla seconda foto della stessa partenza («F3 ok»). Le due nuove avevano la testa a pochi punti dal bordo dello
   scatto, e lo sfondo che foto-carta genera sopra ne specchiava la cima: sono passate con il buio sopra, come in `--fino-a`. La
   volata sotto il ponte Luca l'ha tolta dopo il primo mock.
 - **La prossima gara di corsa ha la sua foto** (*«per le gare di corsa va bene la H»*): la volata in pista con la tribuna
