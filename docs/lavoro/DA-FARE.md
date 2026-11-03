@@ -3654,7 +3654,7 @@ segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX
 Luca, poi si rilancia il workflow. Il conto dei minuti: un giro completo costa circa 35-40 centesimi dei $12 al mese del piano
 gratuito, quasi tutti per la build su Mac.
 
-## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11 (il 4 senza la forma che manca); resta il 5*
+## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11 (il 4 senza la forma che manca); lo scarico applicato dal tracker il 03/11; resta il 5*
 
 Luca, 02/11: *«bisogna fare in modo che la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le
 identifica i distretti muscolari colpiti e che tipo di schede sono, e le integra a loro volta dentro il piano. Cioè, se l'utente
@@ -3708,7 +3708,10 @@ piano con le sedute a mano contate; una settimana A e una B.
 - **Lo scopo e il pesante** sono nel passo 1 (`SessionLoads`, le costanti con le sue parole). **Il carico vicino al massimale non
   si legge a parte**: con più di otto ripetizioni non ci si arriva (un 8RM è circa l'80% del massimale), e con otto o meno è già
   forza dalle ripetizioni. Il recupero decide solo quando le serie non dicono ripetizioni.
-- **Lo scarico con le schede dell'atleta**: la settimana di scarico porta i carichi al 70%.
+- **Lo scarico con le schede dell'atleta**: la settimana di scarico porta i carichi al 70%. **Fatto il 03/11** (Luca: *«la
+  scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» li mette da solo, per difetto sul passo
+  dell'attrezzo, senza aumento, e la scheda non cambia; il tracker e la nota dicono «carichi più leggeri», senza il numero
+  (DECISIONI 2026-11-03 (2)).
 - **Due sedute medie sullo stesso distretto in giorni vicini** solo se l'atleta ha detto sì a «Due attività uguali di fila».
   Oggi quella scelta è in «Organizza» (`users.alike_days_apart`, V188; `UserService...neverAlikeBackToBack`, le scelte «Si può» e
   «Mai»), non nel modulo del piano, e **vuota vale «si può»** (Davide, 30/10: *«una settimana può reggerne 7»*). Luca dice «se non
@@ -3729,8 +3732,8 @@ piano con le sedute a mano contate; una settimana A e una B.
   più serie); ~~il massimo dei recuperi~~ (300, 02/11); ~~il «no» di default~~ (deciso il 02/11: per il piano il vuoto vale «no»,
   e il modulo lo chiede). Restano: se il campo del recupero della scheda deve rifiutare o arrotondare un recupero fuori
   griglia invece di proporla; se «Mettila in calendario» del builder delle schede debba creare un piano scritto da Hybrx invece
-  di un piano di schede; se la scheda in esecuzione debba applicare da sola il 70% della settimana di scarico (oggi lo dice la
-  nota).
+  di un piano di schede. ~~Se la scheda in esecuzione debba applicare da sola il 70% della settimana di scarico~~ (deciso e
+  fatto il 03/11: sì).
 - **Da fare**: la forma che manca nelle schede che scrive Hybrx (ha gambe → scrive parte alta), che chiede allo scheletro una
   scelta delle sedute che parta da quelle che ci sono; il passo 5 (Hyrox, CrossFit e i blocchi verso una gara).
 
@@ -3785,7 +3788,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
 | **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); Android aspetta i segreti della firma su GitHub | Luca: i segreti Android | a metà (02/11) |
-| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Hybrx, una strada sola. Restano: la forma che manca nelle schede di Hybrx, Hyrox e le gare (passo 5), il 70% applicato dal tracker | Luca: il campo del recupero (proporre o rifiutare), «Mettila in calendario» del builder, il 70% nel tracker; Davide: le soglie della forma, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11); il 5 in lista |
+| **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Hybrx, una strada sola; il 03/11 lo scarico messo dal tracker. Restano: la forma che manca nelle schede di Hybrx, Hyrox e le gare (passo 5) | Luca: il campo del recupero (proporre o rifiutare), «Mettila in calendario» del builder; Davide: le soglie della forma, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11), lo scarico nel tracker (03/11); il 5 in lista |
 | **§63** | La barra in stile Instagram | la pastiglia scura, la pagina su una pastiglia nel colore di dettaglio: sul ramo `barra-instagram` | Luca: quando riprovarla | messa da parte (02/11) |
 | ~~**§62**~~ | ~~La barra con «Azioni»~~ | il «+» al centro apre una seconda barra: pasto, microfono, allenamento (con «Aggiungi una gara o un evento»); le due icone in SVG | — | **fatta (02/11)** |
 | ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |

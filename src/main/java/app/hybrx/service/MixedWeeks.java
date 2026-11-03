@@ -53,7 +53,8 @@ final class MixedWeeks {
      * @param sessions le sedute che il piano scrive
      * @param counted  quante sedute scritte a mano dall'atleta il piano conta fra le sue, in questa settimana
      * @param deload   una settimana di scarico (anche quella del test finale e quelle verso la gara): le schede dell'atleta
-     *                 si fanno con i carichi al 70% ({@link #DELOAD_LOADS}), e la nota lo dice
+     *                 si fanno con i carichi più leggeri - la seduta lo sa ({@code PlannedSession.lighter}, V194) e il
+     *                 tracker li mette da solo ({@link LoadProgression#lighter}) -, e la nota lo dice a parole
      */
     record Week(int number, int total, List<Placed> sessions, int counted, boolean deload) {
     }
@@ -91,9 +92,6 @@ final class MixedWeeks {
             cards = List.copyOf(cards);
         }
     }
-
-    /** I carichi delle schede dell'atleta in una settimana di scarico: il 70% (Luca, 02/11). */
-    static final int DELOAD_LOADS = 70;
 
     /** Le settimane in cui le schede dell'atleta scaricano: lo scarico, il test finale (che è anche scarico) e la gara. */
     private static final Set<PlanWriter.Load> DELOADS = EnumSet.of(PlanWriter.Load.DELOAD, PlanWriter.Load.FINAL_TEST,

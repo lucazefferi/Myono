@@ -119,6 +119,9 @@ class TheAthletesCardsLandOnTheCalendarTest {
         assertThat(rows).as("una settimana di scarico: «Gambe · Settimana di scarico…»")
                 .anyMatch(one -> one.getNote().contains(" · planCards.note.deload"))
                 .anyMatch(one -> !one.getNote().contains("planCards.note.deload"));
+        // E la seduta lo sa come fatto, non come parole (03/11, V194): è da lì che «Esegui» mette i carichi più leggeri.
+        assertThat(rows).as("lo scarico è un fatto della seduta, solo nelle settimane di scarico").allSatisfy(one ->
+                assertThat(one.isLighter()).isEqualTo(one.getNote().contains("planCards.note.deload")));
     }
 
     @Test

@@ -3010,6 +3010,9 @@ label.session-keep {
   sarebbero tre cose ferme, la cosa di cui Davide si e' lamentato (DA-FARE §23, D1).
 */
 .session-top > .page-title { margin: 0; line-height: 1.15; }
+/* La settimana di scarico (03/11): una riga sotto il titolo, nell'accento come l'occhiello, che dice perche' i carichi sono
+   piu' leggeri del solito. */
+.session-top .session-lighter { margin: 4px 0 0; font-size: 13px; color: var(--accent-text); }
 .session-top .session-live {
   display: flex;
   align-items: center;

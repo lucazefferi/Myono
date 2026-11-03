@@ -675,6 +675,15 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
+  > **[v4.373] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
+> (Luca: *«la scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» di una scheda che oggi ha la sua seduta
+> in una settimana di scarico del piano propone ogni serie al 70% del carico della scheda, per difetto sul passo
+> dell'attrezzo (i manubri di due in due, il bilanciere di 2,5, una macchina dal passo dei suoi carichi: 12 kg di manubri
+> sono 8, 62,5 di bilanciere 42,5), e quella settimana nessun aumento. In cima al tracker una riga, «Settimana di scarico:
+> carichi più leggeri», senza il numero; la nota della seduta dice lo stesso (prima: «i carichi della scheda al 70%»). La
+> scheda non cambia: finita la seduta, ripetizioni e recuperi tornano nella scheda come sempre, i carichi no, e l'aumento
+> della settimana dopo non si decide su quei carichi. Un'altra scheda, un altro giorno o una settimana normale restano come
+> prima (`docs/DECISIONI.md`, 2026-11-03 (2)).
   > **[v4.372] (2026-11-02)** **Una strada sola per un piano nuovo** (Luca: «Me lo scrive Hybrx» assorbe «Lo compongo con le mie
 > schede»): «Crea un piano di allenamento» porta dritto a «Nuovo piano», con sotto «Lo scrive Hybrx dal tuo obiettivo. Se fai
 > palestra, può usare le tue schede.»; il foglio «Come vuoi costruirlo?» non c'è più, e nemmeno la pagina che componeva un
@@ -694,8 +703,8 @@ informativo senza vendor lock-in.
 > dice cosa farà il piano; «Nuove, me le scrive Hybrx» le lascia a Hybrx. E «Due attività uguali di fila» («Si può» / «Mai»),
 > la scelta di «Organizza». Le schede spuntate prendono il posto delle palestre del piano, la più pesante il giorno pesante;
 > se sono più delle palestre si alternano, settimana A e settimana B (al più il doppio); nelle settimane di scarico i carichi
-> della scheda al 70%, detto nella nota. Una scheda dentro un piano aperto non si elimina (`docs/DECISIONI.md`, 2026-11-02
-> (40)).
+> più leggeri, detto nella nota e messo dal tracker (dal [v4.373]; fino ad allora solo la nota, «al 70%»). Una scheda dentro un
+> piano aperto non si elimina (`docs/DECISIONI.md`, 2026-11-02 (40)).
 > **[v4.369] (2026-11-02)** **I recuperi delle schede stanno sulla griglia da 60 a 300 secondi, ogni 30** (Luca: *«I rest
 > nelle schede devono sempre andare a intervalli di 30 secondi»*): le schede che scrive Hybrx li prendono dalle ripetizioni -
 > fino a 7 ripetizioni 180, a 8 150, 9-10 120, 11-12 90, oltre 12 e gli esercizi a tempo 60 - e la scheda scritta dalla chat li

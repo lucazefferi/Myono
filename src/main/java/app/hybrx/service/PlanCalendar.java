@@ -365,14 +365,15 @@ public class PlanCalendar {
     /**
      * La seduta di una scheda dell'atleta: la palestra, legata alla scheda ({@code plan_id}) e al piano, e nella nota il
      * nome della scheda - con lo scarico e il perché del giorno dopo il punto, dove la pagina del piano e il calendario
-     * mostrano la spiegazione. I numeri sono quelli della scheda: niente minuti né chilometri.
+     * mostrano la spiegazione. I numeri sono quelli della scheda: niente minuti né chilometri. Nella settimana di scarico la
+     * seduta lo sa ({@link PlannedSession#lightenTheLoads}, V194): «Esegui» di quella scheda, quel giorno, mette i carichi
+     * più leggeri da solo, e la nota lo dice senza il numero (03/11).
      */
     private PlannedSession cardRow(UUID userId, UUID planId, PlanWriter.Session one, String name, boolean deload,
             String why, Locale locale) {
         List<String> how = new ArrayList<>();
         if (deload) {
-            how.add(messages.getMessage("planCards.note.deload", new Object[] {MixedWeeks.DELOAD_LOADS},
-                    "planCards.note.deload", locale));
+            how.add(messages.getMessage("planCards.note.deload", null, "planCards.note.deload", locale));
         }
         if (why != null) {
             how.add(say(why, locale));
@@ -383,6 +384,9 @@ public class PlanCalendar {
                 note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
         session.writtenBy(planId);
         session.classify(SessionKind.STRENGTH);
+        if (deload) {
+            session.lightenTheLoads();
+        }
         return session;
     }
 

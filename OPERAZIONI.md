@@ -1216,6 +1216,15 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V194: la settimana di scarico più leggera** (03/11, DECISIONI 2026-11-03 (2)). Aggiunge `planned_sessions.lighter` e
+`workout_sessions.lighter`, `BOOLEAN NOT NULL DEFAULT FALSE`: istantanee. Poi due `UPDATE` sulle sedute scritte dal 02/11 con la
+nota dello scarico (italiana e inglese): prendono `lighter` e la frase nuova, senza il numero. Leggono `planned_sessions` per
+intero (la nota non ha un indice), e per questo la migrazione si dà dieci minuti (`statement_timeout`); sono poche righe da
+cambiare. Niente da fare su Railway. Quante sedute di scarico ci sono, e quante sedute di palestra sono partite leggere, in sola
+lettura: `SELECT (SELECT count(*) FROM planned_sessions WHERE lighter), (SELECT count(*) FROM workout_sessions WHERE lighter);`.
+**Annullare**: un'immagine di prima non legge le colonne; le sedute di scarico partono con i carichi di sempre e la nota dice
+«carichi più leggeri» senza che lo siano. Le colonne restano, e si tolgono solo con una migrazione nuova.
+
 **V193: le schede dell'atleta in un piano** (02/11, DECISIONI 2026-11-02 (40)). Crea la tabella vuota `macro_cycle_cards`
 (piano, scheda, posizione, `hybrx_wrote`), con le chiavi esterne composte verso `macro_cycles` e `training_plans` in
 `ON DELETE CASCADE`, i due indici da `user_id` e il trigger di `updated_at`: istantanea, nessuna tabella esistente riscritta. Il

@@ -194,3 +194,4 @@ V190__the_level_of_each_discipline.sql -199233880
 V191__a_rest_up_to.sql -1134805878
 V192__the_plan_nudge.sql 1101466377
 V193__the_cards_of_a_plan.sql -1976700622
+V194__a_lighter_week.sql 1015354585

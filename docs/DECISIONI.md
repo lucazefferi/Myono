@@ -470,6 +470,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
 - 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
 - 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
+- 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41606,3 +41607,51 @@ suo comando portano a «Nuovo piano» e non creano niente), `ThePlanNudgeIsOnThe
 della home). Le prove della pagina di composizione - la bozza messa da parte per segnare una gara, i comandi che non
 scrivono, i giorni nella lingua dell'atleta, la pagina resa - sono state **spostate** su «Modifica il piano», che ha gli
 stessi comandi, e non cancellate.
+
+## 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
+
+Luca, 03/11: *«Nella settimana di scarico con le tue schede: la scheda in esecuzione deve mettere da sola i carichi al 70%»*
+(`docs/lavoro/DA-FARE.md` §65). Era la domanda lasciata aperta in (40): fino a qui lo diceva solo la nota della seduta, «Settimana
+di scarico: i carichi della scheda al 70%.», e «Esegui» proponeva i carichi di sempre, con l'aumento del coach sopra.
+
+**Il fatto, non la nota.** La seduta di una scheda dell'atleta in una settimana di scarico del piano (anche quella del test
+finale e quelle verso la gara, come in (40)) porta `planned_sessions.lighter` (V194), scritto da `PlanCalendar.cardRow` dalla
+settimana del generatore (`MixedWeeks.Week.deload`). «Esegui» parte da una scheda e non da una seduta in programma, quindi la
+domanda è: oggi c'è da fare la seduta di questa scheda, e ha lo scarico? (`WorkoutSessionRepository.lighterToday`, una query con
+l'atleta dentro, sull'indice per atleta e giorno). Se sì la seduta nasce `workout_sessions.lighter`. Le righe scritte il 02/11 con
+la nota prendono il fatto dalla migrazione, l'unica volta che la nota si legge, e la frase nuova.
+
+**I carichi** (`LoadProgression.lighter`, con la regola accanto a quella dell'aumento): ogni serie al 70% del carico della scheda
+(`LoadProgression.LIGHTER_WEEK`), **per difetto** sulla griglia dell'attrezzo che usa già il consiglio di salire - i manubri di
+due in due (12 → 8,4 → **8**), il bilanciere di 2,5 (62,5 → 43,75 → **42,5**), il kettlebell di quattro, una macchina dal passo
+dei suoi carichi (una pila salita di cinque in cinque scende di cinque in cinque), un attrezzo che non si conosce di mezzo chilo;
+mai sotto un passo e mai sopra la scheda; il corpo libero resta com'è. Per difetto perché è una settimana per scaricare: il
+manubrio da 10 sarebbe l'83%. La griglia di una macchina viene dalle ultime sedute dell'esercizio (la stessa lettura della
+progressione), letta solo quando la seduta è di scarico: le altre partono istantanee come prima.
+
+**Quella settimana non si sale**: nessuna voce ha l'aumento del coach, e il verdetto lasciato pronto resta sulla scheda per la
+settimana dopo. **La scheda non cambia**: finita la seduta, ripetizioni e recuperi tornano nella scheda come sempre, i carichi no
+(una serie aggiunta e tenuta prende il carico dell'ultima serie della scheda). **E la progressione non impara dallo scarico**:
+una seduta di scarico non decide il verdetto, e la storia da cui le altre lo decidono la lascia fuori - letta, il 35 di una
+macchina da 50 interrompeva le «due sedute di fila al carico di adesso» e la settimana dopo non si saliva più.
+
+**Cosa vede l'atleta**: i carichi già scesi nelle caselle, e in cima al tracker una riga sola nell'accento, «Settimana di
+scarico: carichi più leggeri», mentre corre e nel riepilogo. La nota della seduta dice lo stesso: «Settimana di scarico: carichi
+più leggeri.». **Senza il numero**: è come decide Hybrx (Luca, 02/11, `SecureCoachPrompt.HOW_HYBRX_DECIDES`), e le due chiavi
+sono ora fra le superfici di `TheCoachKeepsItsRulesTest` - con la nota di prima la prova è rossa.
+
+**Non fatto, di proposito.** Lo scarico vale solo il giorno della seduta: la stessa scheda fatta il giorno dopo senza spostare
+la seduta parte con i carichi di sempre (la seduta spostata se lo porta dietro). Non vale per i piani di schede di prima
+(`ScheduleWeeks`, la crescita di `LoadGrowth`), che hanno il loro scarico detto in pagina, né per una scheda a blocchi, che non
+ha carichi. Il riepilogo del coach a fine seduta non sa che era una settimana di scarico: vede i carichi previsti, che sono già
+quelli leggeri. Un esercizio sostituito per oggi o alleggerito per un dolore segue le sue regole, partendo dal carico già sceso.
+
+Provato, viste rosse togliendo il pezzo: `ADeloadWeekStartsLighterTest` (la griglia: manubri 12 → 8, bilanciere 62,5 → 42,5, la
+pila da cinque, il kettlebell, il manubrio più piccolo e il corpo libero; la seduta di scarico parte leggera e senza aumento, e la
+scheda resta; una settimana normale e una scheda senza seduta di scarico oggi partono come prima; finita, la scheda non prende i
+carichi leggeri e il verdetto resta; la storia della progressione senza lo scarico - rossa togliendo ciascuno dei cinque pezzi e
+la griglia), `TheAthletesCardsLandOnTheCalendarTest` (lo scarico è un fatto della seduta, solo nelle settimane di scarico),
+`ALighterDayIsReadIT` su PostgreSQL (la scheda di oggi, da fare e di scarico; non un altro giorno, un'altra scheda, una già
+fatta, un altro atleta - rossa senza la colonna nella query), `TheTrackerHeadTest.theLighterWeekIsSaidOnce` (una riga, in cima,
+senza «%»), `TheCoachKeepsItsRulesTest`. Nel browser (Chromium a 360 e 402, le cinque tavolozze): «Esegui» sulla scheda con la
+seduta di scarico di oggi scrive 42,5 e 8 nelle caselle e la riga sotto il titolo, su una riga sola a 360.

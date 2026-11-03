@@ -76,6 +76,9 @@
             <span th:text="${workout.isFinished()} ? #{session.finishedBadge} : #{session.counter.running}">In esecuzione</span>
         </p>
         <h1 class="page-title" th:text="${workout.planName()}">Push Day</h1>
+        <!--/* La settimana di scarico di un piano (03/11, DA-FARE §65): i carichi delle serie sono gia' quelli piu' leggeri,
+             li ha messi «Esegui». Una riga sola, qui in cima, a parole: il numero resta dentro (HOW_HYBRX_DECIDES). */-->
+        <p class="session-lighter" th:if="${workout.lighter()}" th:text="#{session.lighter}">Settimana di scarico: carichi più leggeri</p>
         <!--/*
           ---------- il contatore ----------
 

@@ -239,6 +239,39 @@ public class LoadProgression {
     }
 
     /**
+     * La settimana di scarico con le schede dell'atleta: i carichi della scheda al 70% (Luca, 02/11: <i>«lo scarico con le
+     * tue schede si può fare in modo che la tua scheda con lo scarico si porta i carichi al 70%»</i>; 03/11: <i>«la scheda
+     * in esecuzione deve mettere da sola i carichi al 70%»</i>). Resta dentro: all'atleta si dice «carichi più leggeri»,
+     * mai il numero ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
+     */
+    static final BigDecimal LIGHTER_WEEK = new BigDecimal("0.70");
+
+    /**
+     * Il carico di una serie in una settimana di scarico: il 70% del carico della scheda ({@link #LIGHTER_WEEK}), arrotondato <b>per difetto</b> alla griglia dell'attrezzo - la stessa del consiglio di
+     * salire ({@link #grid}): due chili i manubri, 2,5 il bilanciere, quattro il kettlebell, una macchina il passo dei suoi
+     * carichi. Per difetto perché è una settimana per scaricare: 12 kg di manubri sono 8,4, e il manubrio da 10 sarebbe
+     * l'83%. Mai sotto un passo della griglia, che è il disco più piccolo, e mai sopra il carico della scheda.
+     *
+     * @param load il carico della serie nella scheda; null o zero tornano come sono (corpo libero, niente da togliere)
+     * @param kit  l'attrezzo ({@link #kitOf})
+     * @param past i carichi dell'esercizio nelle sedute passate, dalla più vecchia: da qui la griglia di una macchina
+     */
+    public static BigDecimal lighter(BigDecimal load, Kit kit, List<BigDecimal> past) {
+        if (load == null || load.signum() <= 0) {
+            return load;
+        }
+        List<Run> runs = new ArrayList<>();
+        past.stream().filter(kg -> kg != null && kg.signum() > 0).forEach(kg -> runs.add(new Run(kg, false)));
+        runs.add(new Run(load, false));
+        List<BigDecimal> jumps = raisedAt(runs).stream()
+                .map(i -> runs.get(i).load().subtract(runs.get(i - 1).load()))
+                .toList();
+        BigDecimal grid = grid(jumps, kit, runs);
+        BigDecimal down = onGrid(load.multiply(LIGHTER_WEEK), grid).max(grid);
+        return down.min(load).stripTrailingZeros();
+    }
+
+    /**
      * Se il check-up di giornata basta a trattenere il consiglio.
      *
      * <p>La soglia sta qui e non nel servizio che la chiama, perché è parte della regola: chi legge

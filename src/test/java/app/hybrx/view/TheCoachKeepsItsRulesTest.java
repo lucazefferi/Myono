@@ -25,7 +25,8 @@ import org.junit.jupiter.api.Test;
  * che i competitor vedano le nostre logiche e gli algoritmi dietro le decisioni che prende il coach.»</i> Le superfici sono
  * quelle che ha scelto lui: le proposte del coach (la palestra, la chat, la home, il mattino, la settimana riorganizzata e
  * gli avvisi di una mossa a mano) e la «?» della condizione. La pagina «Organizza», le crescite dei piani di schede e le
- * note delle sedute di un programma restano come sono, per sua scelta, e qui non ci sono.
+ * note delle sedute di un programma restano come sono, per sua scelta, e qui non ci sono. Dal 03/11 ci sono la settimana di
+ * scarico con le schede dell'atleta, che il tracker applica da sé: nella nota della seduta e in cima al tracker, a parole.
  *
  * <p>Le frasi del modello le tiene la sua regola ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES},
  * {@code EveryCoachKeepsTheHealthBoundaryTest}); queste sono le frasi che scrive Java.
@@ -37,7 +38,8 @@ class TheCoachKeepsItsRulesTest {
 
     /** Le chiavi delle superfici scelte, per prefisso. */
     private static final List<String> SURFACES = List.of("pain.", "morning.", "home.doms", "home.pain",
-            "condition.reason.", "explain.readiness", "chat.action.summary.rule", "adapted.why.", "planned.broken.");
+            "condition.reason.", "explain.readiness", "chat.action.summary.rule", "adapted.why.", "planned.broken.",
+            "session.lighter", "planCards.note.deload");
 
     /**
      * Le chiavi del perché, dove nemmeno il numero che l'atleta ha detto ci sta: accanto a una proposta, «4 su 10» diceva la

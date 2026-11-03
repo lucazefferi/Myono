@@ -125,6 +125,6 @@ class TheAthletesCardsFitThePlanTest {
             assertThat(weeks.get(w).deload()).as("settimana " + (w + 1)).isEqualTo(
                     plain.get(w).load() == PlanWriter.Load.DELOAD || plain.get(w).load() == PlanWriter.Load.FINAL_TEST);
         }
-        assertThat(MixedWeeks.DELOAD_LOADS).isEqualTo(70);
+        assertThat(LoadProgression.LIGHTER_WEEK).as("il tracker le fa al 70%").isEqualByComparingTo("0.70");
     }
 }

@@ -28,6 +28,22 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     Optional<WorkoutSession> findByUserIdAndClientKey(UUID userId, UUID clientKey);
 
     /**
+     * Se oggi, per questo atleta, c'è da fare una seduta di questa scheda in una settimana di scarico di un piano
+     * ({@code planned_sessions.lighter}, V194): la domanda di «Esegui», che parte da una scheda e non da una seduta in
+     * programma. La stessa scheda, lo stesso giorno, ancora da fare - la seduta che l'allenamento chiuderà.
+     *
+     * <p>Qui e non nel repository delle sedute in programma perché è una domanda di chi fa partire un allenamento, e
+     * {@code WorkoutSessionService} la fa con il repository che ha già: una query, sull'indice per atleta e giorno.
+     */
+    @Query("""
+            SELECT COUNT(p) > 0 FROM PlannedSession p
+            WHERE p.userId = :userId AND p.planId = :planId AND p.plannedOn = :day
+              AND p.status = app.hybrx.model.PlannedStatus.PLANNED AND p.lighter = true
+            """)
+    boolean lighterToday(@Param("userId") UUID userId, @Param("planId") UUID planId,
+            @Param("day") java.time.LocalDate day);
+
+    /**
      * Newest first, so the coach can summarise recent training without seeing everyone's - of one sport: the gym's
      * readers ask for STRENGTH, and a block workout done here (V154) is not a gym session to them.
      */

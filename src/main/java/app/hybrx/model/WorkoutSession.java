@@ -59,6 +59,14 @@ public class WorkoutSession {
     private SportType sport = SportType.STRENGTH;
 
     /**
+     * Partita nella settimana di scarico di un piano, sulla seduta di una scheda dell'atleta (V194, 03/11): i carichi sono
+     * stati proposti più leggeri, il tracker lo dice in cima, la scheda non si riscrive con quei carichi e la progressione
+     * non impara da lei ({@code WorkoutSessionService}).
+     */
+    @Column(name = "lighter", nullable = false, updatable = false)
+    private boolean lighter;
+
+    /**
      * When the training actually happened.
      *
      * <p>Defaulted to now, because most sessions are tracked while they are being done, and no
@@ -162,6 +170,16 @@ public class WorkoutSession {
         this.planId = planId;
         this.planName = planName;
         this.sport = sport;
+    }
+
+    /** La segna partita nella settimana di scarico: solo prima del primo salvataggio, come i carichi che ne vengono. */
+    public void startLighter() {
+        this.lighter = true;
+    }
+
+    /** Se è partita nella settimana di scarico, con i carichi più leggeri (V194). */
+    public boolean isLighter() {
+        return lighter;
     }
 
     /**

@@ -248,6 +248,10 @@ public class WorkoutSessionService {
     /**
      * "Esegui Scheda": snapshots the template into a fresh log the athlete can track against.
      *
+     * <p><b>Nella settimana di scarico di un piano</b> (03/11, DA-FARE §65): quando oggi c'è da fare la seduta di questa
+     * scheda in una settimana di scarico ({@code planned_sessions.lighter}), i carichi partono più leggeri
+     * ({@link LoadProgression#lighter}) e nessuna voce sale; la scheda non cambia.
+     *
      * @return the new session, or why there is none: another workout open, a schedule without
      *     exercises, or one that does not belong to this athlete
      */
@@ -292,6 +296,10 @@ public class WorkoutSessionService {
                 return WorkoutStart.emptyPlan();
             }
             WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
+            // La settimana di scarico di un piano, sulla seduta di oggi di questa scheda (03/11): i carichi più leggeri.
+            if (sessions.lighterToday(userId, plan.getId(), clock.today(userId))) {
+                session.startLighter();
+            }
             copyInto(session, plan);
             sessions.save(session);
             return WorkoutStart.started(session.getId());
@@ -302,20 +310,68 @@ public class WorkoutSessionService {
         // Le voci che caricano una zona che fa male (06/10), o stanca da una gara o da una seduta dei giorni prima (02/11):
         // niente aumento del coach, l'avviso propone di scendere.
         java.util.Set<UUID> underPain = gymPain.linesUnderPain(session.getUserId(), plan.getExercises(), Instant.now());
+        Map<UUID, Lighter> lighter = session.isLighter() ? lighterLoads(session.getUserId(), plan) : Map.of();
         plan.getExercises().forEach(exercise -> {
             WorkoutExerciseLog exerciseLog =
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
             exerciseLog.linkToCatalog(exercise.getCatalogId());
-            exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
+            Lighter down = lighter.get(exercise.getId());
+            exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(),
+                    down == null ? set.getWeightKg() : down.of(set.getWeightKg()),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
-            // "Esegui" stays instant.
-            if (!underPain.contains(exercise.getId())) {
+            // "Esegui" stays instant. Nella settimana di scarico non si sale: il consiglio resta sulla scheda per la
+            // settimana dopo.
+            if (!underPain.contains(exercise.getId()) && !session.isLighter()) {
                 exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
             }
         });
+    }
+
+    /** Come scende il carico di una voce nella settimana di scarico: l'attrezzo e i carichi passati dell'esercizio. */
+    private record Lighter(LoadProgression.Kit kit, List<BigDecimal> past) {
+
+        BigDecimal of(BigDecimal load) {
+            return LoadProgression.lighter(load, kit, past);
+        }
+    }
+
+    /**
+     * Per ogni voce della scheda, come scende il suo carico nella settimana di scarico (03/11, Luca: <i>«la scheda in
+     * esecuzione deve mettere da sola i carichi al 70%»</i>): la regola e la griglia stanno in
+     * {@link LoadProgression#lighter}; qui l'attrezzo dal catalogo e i carichi delle ultime sedute dell'esercizio, da ogni
+     * scheda, quelli che dicono la griglia di una macchina - la stessa lettura del consiglio di salire
+     * ({@link #refreshProgression}), solo quando la seduta è di scarico. La scheda non cambia.
+     */
+    private Map<UUID, Lighter> lighterLoads(UUID userId, TrainingPlan plan) {
+        Map<UUID, app.hybrx.dto.ExerciseKey> keys = new java.util.HashMap<>();
+        Map<app.hybrx.dto.ExerciseKey, LoadProgression.Kit> kits = new java.util.HashMap<>();
+        plan.getExercises().forEach(line -> {
+            app.hybrx.dto.ExerciseKey key = app.hybrx.dto.ExerciseKey.ofLine(line.getCatalogId(), line.getName());
+            keys.put(line.getId(), key);
+            kits.putIfAbsent(key, LoadProgression.kitOf(links.valid(line.getCatalogId())
+                    .map(app.hybrx.dto.CatalogExercise::equipment).orElse(null), line.getName()));
+        });
+        List<Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run>> past = pastRuns(userId, kits.keySet());
+        Map<UUID, Lighter> lighter = new java.util.HashMap<>();
+        keys.forEach((line, key) -> lighter.put(line, new Lighter(kits.get(key), past.stream()
+                .map(run -> run.get(key)).filter(java.util.Objects::nonNull).map(LoadProgression.Run::load).toList())));
+        return lighter;
+    }
+
+    /**
+     * Come sono andati questi esercizi nelle ultime sedute finite, dalla più vecchia: la storia della progressione. Senza
+     * le sedute di scarico, che hanno i carichi più leggeri per scelta: lette, la settimana dopo sarebbe un salto
+     * all'indietro, e una seduta di scarico chiusa bene un motivo per salire dal carico leggero.
+     */
+    private List<Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run>> pastRuns(UUID userId,
+            java.util.Set<app.hybrx.dto.ExerciseKey> keys) {
+        List<WorkoutSession> runs = new ArrayList<>(exerciseHistory.finishedWith(userId, keys, PROGRESSION_WINDOW));
+        runs.removeIf(WorkoutSession::isLighter);
+        java.util.Collections.reverse(runs);
+        return runs.stream().map(run -> comeEAndata(run, keys)).toList();
     }
 
     /**
@@ -1234,6 +1290,9 @@ public class WorkoutSessionService {
      * with «+ Aggiungi serie» is not matched: it goes to the end of the schedule's exercise, and only
      * when «Memorizza per prossime sedute» was ticked. An exercise added during the session has no
      * {@code planExerciseId}; it joins the schedule the same way, in {@link #keepAddedExercises}.
+     *
+     * <p><b>Una seduta di scarico</b> (V194, 03/11) riscrive ripetizioni e recuperi, mai i carichi: sono quelli più
+     * leggeri di una settimana, e la scheda resta la scheda.
      */
     private void writeBackInto(UUID userId, WorkoutSession session) {
         if (session.getPlanId() == null) {
@@ -1265,8 +1324,11 @@ public class WorkoutSessionService {
                         // di questa seduta.
                         if (exercise.isKeptInPlan()
                                 && planSets.size() < MAX_SETS_PER_EXERCISE) {
-                            planExercise.get().addSet(ids.newId(), set.getReps(), set.getWeightKg(),
-                                    set.getRestSeconds());
+                            // Nella settimana di scarico con il carico dell'ultima serie della scheda: quello della
+                            // seduta è leggero per scelta.
+                            BigDecimal kg = session.isLighter() && !planSets.isEmpty()
+                                    ? planSets.get(planSets.size() - 1).getWeightKg() : set.getWeightKg();
+                            planExercise.get().addSet(ids.newId(), set.getReps(), kg, set.getRestSeconds());
                             changed = true;
                         }
                         continue;
@@ -1277,7 +1339,11 @@ public class WorkoutSessionService {
                         // lost sets since the workout started. Nothing to write back to.
                         continue;
                     }
-                    planSets.get(index).update(set.getReps(), set.getWeightKg(), set.getRestSeconds());
+                    // Una seduta di scarico (03/11) riscrive ripetizioni e recuperi, non i carichi: quelli leggeri sono di
+                    // questa settimana, e la settimana dopo la scheda torna con i suoi.
+                    app.hybrx.model.TrainingPlanSet planned = planSets.get(index);
+                    planned.update(set.getReps(), session.isLighter() ? planned.getWeightKg() : set.getWeightKg(),
+                            set.getRestSeconds());
                     changed = true;
                 }
             }
@@ -1307,9 +1373,14 @@ public class WorkoutSessionService {
      * consigliare lo stesso range più o meno»</i>): la panca fatta in due schede ha un passo solo e un ritmo solo. Prima
      * leggeva le sedute di questa scheda e basta. Con la storia, l'attrezzo dal catalogo ({@link LoadProgression#kitOf}) e
      * l'andamento che legge il coach ({@link ExerciseTrends}), la regola sta tutta in {@link LoadProgression}.
+     *
+     * <p><b>Una seduta di scarico non decide</b> (03/11): né il verdetto, né la storia da cui le altre lo imparano
+     * ({@link #pastRuns}).
      */
     private void refreshProgression(UUID userId, WorkoutSession finished) {
-        if (finished.getPlanId() == null) {
+        // Una seduta di scarico non decide niente (03/11): i suoi carichi sono leggeri per scelta, e il verdetto di prima
+        // resta sulla scheda per la settimana dopo.
+        if (finished.getPlanId() == null || finished.isLighter()) {
             return;
         }
         plans.findByIdAndUserId(finished.getPlanId(), userId).ifPresent(plan -> {
@@ -1322,14 +1393,8 @@ public class WorkoutSessionService {
                 attrezzi.putIfAbsent(key, LoadProgression.kitOf(links.valid(line.getCatalogId())
                         .map(app.hybrx.dto.CatalogExercise::equipment).orElse(null), line.getName()));
             });
-            // Le ultime sedute con questi esercizi, non tutte quelle mai fatte. Dal database dalla piu' recente, e
-            // rovesciate qui, perche' la regola legge una storia dalla piu' vecchia.
-            List<WorkoutSession> runs = new ArrayList<>(
-                    exerciseHistory.finishedWith(userId, attrezzi.keySet(), PROGRESSION_WINDOW));
-            java.util.Collections.reverse(runs);
-            List<Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run>> storia = runs.stream()
-                    .map(run -> comeEAndata(run, attrezzi.keySet()))
-                    .toList();
+            // Le ultime sedute con questi esercizi, non tutte quelle mai fatte, dalla piu' vecchia, senza quelle di scarico.
+            List<Map<app.hybrx.dto.ExerciseKey, LoadProgression.Run>> storia = pastRuns(userId, attrezzi.keySet());
             Map<app.hybrx.dto.ExerciseKey, ExerciseTrends.Trend> andamenti =
                     exerciseTrends.of(userId, attrezzi.keySet(), clock.zoneOf(userId));
             Map<app.hybrx.dto.ExerciseKey, LoadProgression.Exercise> perEsercizio = new java.util.HashMap<>();
@@ -2132,7 +2197,7 @@ public class WorkoutSessionService {
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes(),
-                session.getSport(), blocks, live);
+                session.getSport(), blocks, live, session.isLighter());
     }
 
     /** Un blocco come il tracker lo disegna; lo legge anche {@link WatchLaps}, che ci appoggia i giri. */

@@ -128,6 +128,20 @@ class TheTrackerHeadTest {
     }
 
     @Test
+    @DisplayName("la settimana di scarico si dice una volta, in cima e a parole; una seduta come le altre non la dice")
+    void theLighterWeekIsSaidOnce() {
+        WorkoutSessionView open = TrackerPages.inCorso();
+        WorkoutSessionView lighter = new WorkoutSessionView(open.id(), open.planName(), open.startedAt(), null, null,
+                null, open.exercises(), null, app.hybrx.model.SportType.STRENGTH, List.of(), null, true);
+
+        String page = pages.with(lighter).open(lighter.id()).page();
+        assertThat(count(page, "session-lighter")).as("una riga sola").isEqualTo(1);
+        assertThat(head(page)).contains("Settimana di scarico: carichi più leggeri").doesNotContain("%");
+        assertThat(pages.with(open).open(open.id()).page()).doesNotContain("session-lighter")
+                .doesNotContain("Settimana di scarico");
+    }
+
+    @Test
     @DisplayName("nessuna serie: nessun trattino pieno, perche' un esercizio senza serie non e' fatto")
     void noSetsIsNotADoneBar() {
         WorkoutSessionView workout = TrackerPages.senzaSerie();

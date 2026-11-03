@@ -14,11 +14,20 @@ import java.util.UUID;
  * @param sport     lo sport della seduta: la palestra, o quello di una scheda a blocchi (V154, 09/10)
  * @param blocks    i blocchi di una seduta a blocchi; vuoto per la palestra
  * @param live      i totali di una corsa registrata dal vivo (V158, 10/10); null su ogni altra seduta
+ * @param lighter   partita nella settimana di scarico di un piano, con i carichi più leggeri (V194, 03/11): il tracker lo
+ *                  dice una volta, in cima
  */
 public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
         List<WorkoutExerciseLogView> exercises, Integer statedMinutes, app.hybrx.model.SportType sport,
-        List<WorkoutBlockLogView> blocks, LiveTotals live) {
+        List<WorkoutBlockLogView> blocks, LiveTotals live, boolean lighter) {
+
+    /** Una seduta come tutte, senza lo scarico: le viste costruite prima del 03/11, nelle prove. */
+    public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
+            String aiSummary, List<WorkoutExerciseLogView> exercises, Integer statedMinutes,
+            app.hybrx.model.SportType sport, List<WorkoutBlockLogView> blocks, LiveTotals live) {
+        this(id, planName, startedAt, finishedAt, notes, aiSummary, exercises, statedMinutes, sport, blocks, live, false);
+    }
 
     /** Una seduta di uno sport, senza i totali dal vivo: tutte tranne la corsa dal vivo. */
     public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
