@@ -675,11 +675,14 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.383] (2026-11-03)** **Le foto delle carte in programma cambiano a caso, e mai la stessa due volte di fila**
+  > **[v4.384] (2026-11-03)** **La prossima gara di corsa ha la sua foto**, la volata in pista con la tribuna; le gare delle
+> altre discipline e tutti i risultati da scrivere restano con le medaglie. E in «Che attività aggiungi?» la voce delle date
+> si chiama «Fissa una gara o un evento», come la tessera della home (`docs/DECISIONI.md`, 2026-11-03 (10)).
+> **[v4.383] (2026-11-03)** **Le foto delle carte in programma cambiano a caso, e mai la stessa due volte di fila**
 > (Luca: *«Randomicamente deve mostrare un'immagine, poi un'altra, mai due volte le stesse immagini consecutivamente»*): dove una
 > disciplina ha più foto, le carte una dopo l'altra - in «In programma» e nei giorni sotto la settimana - prendono foto diverse,
-> in un ordine mescolato che cambia ogni giorno. La corsa ha cinque foto (due nuove, la strada sotto il ponte e la pista), la
-> palestra due (`docs/DECISIONI.md`, 2026-11-03 (10)).
+> in un ordine mescolato che cambia ogni giorno. La corsa ha tre foto (la pista di prima, la strada sotto il ponte e la pista
+> con la tribuna), la palestra due (`docs/DECISIONI.md`, 2026-11-03 (10)).
 > **[v4.382] (2026-11-03)** **Uno stacco da terra nell'angolo di «Attività recenti»** (Luca: *«Nella card ultime
 > attività metti questa immagine»*): la foto intera, in bianco e nero, in alto a destra della carta, con il nero che entra
 > graduale da sinistra e sale dal basso, e il bilanciere che si vede. Il cronometro del piano ha la stessa casella e la
@@ -2342,8 +2345,8 @@ informativo senza vendor lock-in.
 > recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
 > (`docs/DECISIONI.md`, 2026-10-12 (4)).
 > **[v4.339] (2026-11-02)** **La barra «Azioni»**: al centro della barra in basso il «+», che apre sopra una seconda barra
-> con il pasto, il microfono e l'allenamento; «Che attività aggiungi?» ha anche «Aggiungi una gara o un evento»
-> (`docs/DECISIONI.md`, 2026-11-02 (9)).
+> con il pasto, il microfono e l'allenamento; «Che attività aggiungi?» ha anche «Fissa una gara o un evento» (fino al
+> [v4.384] «Aggiungi una gara o un evento») (`docs/DECISIONI.md`, 2026-11-02 (9)).
 > **[v4.338] (2026-11-02)** **«I tuoi ultimi sette giorni» non è più nella home**: si apre da una riga in cima allo storico
 > allenamenti, ed è una pagina sua con lo stesso grafico (`docs/DECISIONI.md`, 2026-11-02 (8)).
 > **[v4.337] (2026-11-02)** **«Riorganizza la settimana» parte dai tuoi giorni**: in cima al foglio i sette giorni degli orari, con

@@ -41,7 +41,7 @@ class TheAddActivityAsksFirstTest {
     void aRaceOrAnEvent() throws Exception {
         String sheet = choice(new HomePages().render(Map.of()));
         String event = TemplatePages.element(sheet, "href=\"/programma?aggiungi=true#evento\"");
-        assertThat(event).contains("Aggiungi una gara o un evento").contains("Una data: gara, test, rientro");
+        assertThat(event).contains("Fissa una gara o un evento").contains("Una data: gara, test, rientro");
         assertThat(sheet.indexOf("/programma?aggiungi=true#evento"))
                 .as("dopo le altre tre").isGreaterThan(sheet.indexOf("/dashboard?inserisci="));
     }

@@ -82,6 +82,15 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     }
 
     /**
+     * La foto della carta della prossima gara: la pista per una gara di corsa (03/11, Luca, scegliendo fra i mock: «per le
+     * gare di corsa va bene la H»), le medaglie per le altre (01/11). I risultati da scrivere hanno sempre le medaglie, e non
+     * passano di qui.
+     */
+    public String cardPhoto() {
+        return sport == app.hybrx.model.SportType.RUNNING ? "race-run" : "race";
+    }
+
+    /**
      * "20 SET 2026". Per esteso l'anno, perché una gara può essere fra otto mesi.
      *
      * <p>Maiuscolo qui e non con {@code text-transform}: la stessa etichetta compare in due riquadri

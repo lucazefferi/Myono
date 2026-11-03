@@ -17422,13 +17422,12 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 }
 .week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 31%; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
-.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp'); --foto-y: 31%; }
-.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole-luce.webp'); --foto-y: 31%; }
-/* La quarta e la quinta (03/11, Luca: «Aggiungi queste al repertorio delle immagini per la corsa»): la strada sotto il ponte e la
-   pista con la tribuna. La testa era a pochi punti dal bordo dello scatto, e lo sfondo riflesso sopra ne specchiava la cima: le
-   foto sono passate con il buio sopra, come quelle di foto-carta --fino-a. */
-.week-plan[data-photo="run"][data-variant="4"]::before { background-image: url('/img/home/corsa-citta-ponte.webp'); --foto-y: 31%; }
-.week-plan[data-photo="run"][data-variant="5"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp'); --foto-y: 31%; }
+/* La seconda e la terza dal 03/11 (Luca: «Aggiungi queste al repertorio delle immagini per la corsa», e scegliendo fra i mock «Per
+   la corsa teniamo A, D, E»: il porto e il sole se ne sono andati): la strada sotto il ponte e la pista con la tribuna. La testa
+   era a pochi punti dal bordo dello scatto, e lo sfondo riflesso sopra ne specchiava la cima: le foto sono passate con il buio
+   sopra, come quelle di foto-carta --fino-a. */
+.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-citta-ponte.webp'); --foto-y: 31%; }
+.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp'); --foto-y: 31%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }
@@ -17454,6 +17453,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* La gara e i suoi risultati (01/11, la foto delle medaglie di Luca): ritagliata a mano attorno alle tre medaglie e passata
    con la sfumatura di tutte (foto-carta --solo-sfumatura: non c'e' una persona da inquadrare). */
 .week-plan[data-photo="race"]::before { background-image: url('/img/home/gara-medaglie.webp'); --foto-y: 0%; }
+/* La prossima gara di corsa (03/11, Luca, scegliendo fra i mock: «per le gare di corsa va bene la H»): la volata in pista con la
+   tribuna, passata con il buio sopra la testa come le foto di corsa. I risultati da scrivere restano con le medaglie. */
+.week-plan[data-photo="race-run"]::before { background-image: url('/img/home/gara-corsa-pista.webp'); --foto-y: 31%; }
 /* Il calendario della testata «In programma» (02/11): foto-carta --fino-a, che sopra il calendario mette il buio (22 righe su
    282). --foto-y lo porta sopra la carta a ogni larghezza: a 360 la striscia e' il 31% della corsa, a 402 il 24. */
 .week-plan[data-photo="calendar"]::before { background-image: url('/img/home/programma-calendario-scrivania.webp'); --foto-y: 34%; }

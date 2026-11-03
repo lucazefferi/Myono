@@ -260,7 +260,7 @@
 <!--/* La foto delle medaglie (01/11, Luca: «usa l'immagine allegata per creare una scheda sia per "gara" che per la scheda di
      inserimento risultati»): la stessa per ogni gara, di qualunque disciplina, e per la carta «Risultati» qui sotto. Era la
      foto della disciplina, come una seduta. */-->
-<div class="card next-planned week-plan race-card" th:if="${raceCard != null}" data-photo="race">
+<div class="card next-planned week-plan race-card" th:if="${raceCard != null}" th:attr="data-photo=${raceCard.cardPhoto()}">
     <span class="race-card-day" aria-hidden="true">
         <b th:text="${raceCard.dayNumber()}">4</b>
         <span th:text="${raceCard.monthLabel(#locale)}">OTT</span>

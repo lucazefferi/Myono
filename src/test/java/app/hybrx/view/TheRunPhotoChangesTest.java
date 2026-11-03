@@ -30,14 +30,14 @@ class TheRunPhotoChangesTest {
     void threeCardsThreePhotos() {
         for (int seed = 0; seed < 20; seed++) {
             PhotoDeck deck = new PhotoDeck(UUID.randomUUID(), DAY.plusDays(seed));
-            // Dal 03/11 cinque (Luca, con la strada sotto il ponte e la pista: «Aggiungi queste al repertorio delle immagini
-            // per la corsa»).
-            List<String> five = new ArrayList<>();
-            for (int i = 0; i < 5; i++) {
-                five.add(deck.next("run"));
+            // Dal 03/11 la pista di prima, la strada sotto il ponte e la pista con la tribuna (Luca, scegliendo fra i mock:
+            // «Per la corsa teniamo A, D, E»).
+            List<String> three = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                three.add(deck.next("run"));
             }
-            assertThat(new HashSet<>(five)).as("seme %d: %s", seed, five).hasSize(5);
-            assertThat(five).containsExactlyInAnyOrder(null, "2", "3", "4", "5");
+            assertThat(new HashSet<>(three)).as("seme %d: %s", seed, three).hasSize(3);
+            assertThat(three).containsExactlyInAnyOrder(null, "2", "3");
             List<String> ocr = new ArrayList<>();
             for (int i = 0; i < 5; i++) {
                 ocr.add(deck.next("ocr"));
@@ -88,7 +88,7 @@ class TheRunPhotoChangesTest {
                     .isNotEqualTo(first);
             week.add(String.valueOf(first));
         }
-        assertThat(week).as("in una settimana passano tutte e cinque (tre fino al 03/11)").hasSize(5);
+        assertThat(week).as("in una settimana passano tutte e tre").hasSize(3);
     }
 
     @Test
@@ -102,8 +102,8 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"4\"]::before { background-image: url('/img/home/ocr-fango.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"5\"]::before { background-image: url('/img/home/ocr-colline.webp');",
                 ".week-plan[data-photo=\"run\"]::before { background-image: url('/img/home/corsa-pista-luce.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-sole-luce.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"2\"]::before { background-image: url('/img/home/corsa-citta-ponte.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"3\"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo-luce.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla-luce.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"4\"]::before { background-image: url('/img/home/hyrox-slitta.webp');",
@@ -118,28 +118,45 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"6\"]::before { background-image: url('/img/home/crossfit-donna.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"7\"]::before { background-image: url('/img/home/crossfit-basso.webp');",
                 ".week-plan[data-photo=\"gym\"][data-variant=\"2\"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"4\"]::before { background-image: url('/img/home/corsa-citta-ponte.webp');",
-                ".week-plan[data-photo=\"run\"][data-variant=\"5\"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp');")) {
+                ".week-plan[data-photo=\"race-run\"]::before { background-image: url('/img/home/gara-corsa-pista.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista-luce", "corsa-porto-centro-luce", "corsa-sole-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere", "corsa-citta-ponte", "corsa-pista-tribuna")) {
+        for (String file : List.of("corsa-pista-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere", "corsa-citta-ponte", "corsa-pista-tribuna", "gara-corsa-pista")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);
         }
+        // Luca, 03/11, scegliendo fra i mock: «Per la corsa teniamo A, D, E» - la strada al porto e quella al sole se ne vanno.
+        for (String gone : List.of("corsa-porto-centro-luce", "corsa-sole-luce")) {
+            assertThat(Path.of("src/main/resources/static/img/home/" + gone + ".webp")).doesNotExist();
+        }
     }
 
+    /**
+     * La carta della prossima gara: dal 01/11 le medaglie per ogni disciplina; dal 03/11 una gara di corsa ha la pista (Luca,
+     * scegliendo fra i mock: «per le gare di corsa va bene la H»), e i risultati da scrivere restano con le medaglie («L'immagine
+     * delle medaglie rimane per tutte le card di inserimento dei risultati»). Nessuna delle due pesca dal mazzo delle corse.
+     */
     @Test
-    @DisplayName("la carta della gara ha le medaglie, per ogni disciplina, e non pesca dal mazzo delle corse (01/11)")
-    void theRaceCardCarriesTheMedals() {
-        var race = new app.hybrx.dto.AthleteEventView(java.util.UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 4),
-                app.hybrx.model.EventKind.RACE, "10k", null, app.hybrx.model.SportType.RUNNING, 1, null, null, null, false);
+    @DisplayName("la prossima gara di corsa ha la pista, le altre gare e i risultati le medaglie, e nessuna pesca dal mazzo")
+    void theRaceCardCarriesItsPhoto() throws Exception {
         java.util.Map<String, Object> model = new java.util.HashMap<>();
-        model.put("raceCard", race);
         model.put("photoDeck", new PhotoDeck(UUID.randomUUID(), DAY));
+        model.put("raceCard", race(app.hybrx.model.SportType.RUNNING, 1));
+        assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model))
+                .contains("data-photo=\"race-run\"").doesNotContain("data-variant");
+        model.put("raceCard", race(app.hybrx.model.SportType.SWIMMING, 1));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model))
                 .contains("data-photo=\"race\"").doesNotContain("data-variant");
+        // I risultati da scrivere hanno la foto scritta nel frammento, le medaglie: HomeTodayTest la chiede sulla home.
+        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html")))
+                .contains("race-card result-card\" data-photo=\"race\"");
         assertThat(Path.of("src/main/resources/static/img/home/gara-medaglie.webp")).exists();
+    }
+
+    private static app.hybrx.dto.AthleteEventView race(app.hybrx.model.SportType sport, int daysAway) {
+        return new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), DAY.plusDays(daysAway), app.hybrx.model.EventKind.RACE,
+                "10k", null, sport, daysAway, null, null, null, false);
     }
 
     /**
@@ -167,16 +184,16 @@ class TheRunPhotoChangesTest {
                 String tomorrow = new PhotoDeck(athlete, DAY.plusDays(seed + 1)).next(sport);
                 assertThat(tomorrow).as("%s: la prima di domani non e' la prima di oggi", sport).isNotEqualTo(row.get(0));
                 if (sport.equals("run")) {
-                    List<Integer> numbers = row.subList(0, 5).stream().map(v -> v == null ? 1 : Integer.parseInt(v)).toList();
+                    List<Integer> numbers = row.subList(0, 3).stream().map(v -> v == null ? 1 : Integer.parseInt(v)).toList();
                     List<Integer> rising = new ArrayList<>();
-                    for (int i = 0; i < 5; i++) {
-                        rising.add((numbers.get(0) - 1 + i) % 5 + 1);
+                    for (int i = 0; i < 3; i++) {
+                        rising.add((numbers.get(0) - 1 + i) % 3 + 1);
                     }
                     shuffled |= !numbers.equals(rising);
                 }
             }
         }
-        assertThat(shuffled).as("l'ordine e' mescolato, non 1, 2, 3, 4, 5").isTrue();
+        assertThat(shuffled).as("l'ordine e' mescolato, non 1, 2, 3").isTrue();
     }
 
     @Test
@@ -200,7 +217,7 @@ class TheRunPhotoChangesTest {
             assertThat(her.next("crossfit")).isEqualTo("6");
             assertThat(her.next("crossfit")).as("una sola, quindi sempre lei").isEqualTo("6");
             assertThat(her.next("hyrox")).isEqualTo("3");
-            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3", "4", "5");
+            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3");
 
             PhotoDeck him = new PhotoDeck(athlete, day, app.hybrx.model.Sex.MALE);
             List<String> his = new ArrayList<>();
