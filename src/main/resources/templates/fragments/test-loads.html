@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--/*
+  I CARICHI NUOVI DAL TEST DI FORZA (03/11, Luca: «Per palestra ricalibra solo i carichi nelle schede alla successiva esecuzione
+  sempre chiedendo conferma o meno, non tocca esercizi né rep né test»; mock E). Sopra al tracker di una seduta in corso: arriva
+  dopo la pagina (StrengthTestLoadsController), con le classi della carta del mattino, gli esercizi con il carico di prima e
+  quello nuovo, «Applica» e «Lascia com'è». Senza script non c'è.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="slot(sessionId)" id="carichi-test" th:attr="hx-get=@{/sessions/{id}/carichi-test(id=${sessionId})}"
+     hx-trigger="load delay:300ms" hx-swap="outerHTML"></div>
+
+<div th:fragment="card" id="carichi-test" class="morning-slot" th:classappend="${testLoads != null} ? 'has-proposal'">
+    <section class="card morning-card" th:if="${testLoads != null}" aria-labelledby="carichi-test-titolo">
+        <p class="card-eyebrow" th:text="#{testLoads.eyebrow}">Hybrx suggests · from the strength test</p>
+        <h3 class="morning-h" id="carichi-test-titolo" th:text="#{testLoads.heading(${testLoads.planName()})}">New loads</h3>
+        <ul class="morning-changes">
+            <li class="morning-change" th:each="row : ${testLoads.rows()}">
+                <span class="morning-day" th:text="${row.name()} + ' · ' + ${row.reps()}">Bench press · 4×6</span>
+                <span class="morning-what">
+                    <s th:text="${row.beforeLabel()}">60 kg</s>
+                    <strong th:text="${row.afterLabel()}">65 kg</strong>
+                </span>
+            </li>
+        </ul>
+        <p class="morning-sub" th:text="#{testLoads.note}">Only the loads change.</p>
+        <div class="morning-actions">
+            <form th:action="@{/sessions/{id}/carichi-test/applica(id=${testLoads.sessionId()})}" method="post" data-send-once>
+                <button type="submit" class="btn btn-primary" th:text="#{week.apply}">Apply</button>
+            </form>
+            <form th:action="@{/sessions/{id}/carichi-test/lascia(id=${testLoads.sessionId()})}" method="post" data-send-once>
+                <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

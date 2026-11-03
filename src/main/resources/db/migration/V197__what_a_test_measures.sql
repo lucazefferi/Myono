@@ -22,3 +22,19 @@ ALTER TABLE athlete_results
         AND (squat_reps IS NULL OR squat_reps BETWEEN 1 AND 30)
         AND (bench_reps IS NULL OR bench_reps BETWEEN 1 AND 30)
         AND (deadlift_reps IS NULL OR deadlift_reps BETWEEN 1 AND 30));
+
+-- La risposta alla proposta dei carichi dal test di forza, per scheda (03/11): applicata o lasciata, una volta sola.
+CREATE TABLE test_load_answers (
+    result_id  UUID NOT NULL REFERENCES athlete_results(id) ON DELETE CASCADE,
+    plan_id    UUID NOT NULL REFERENCES training_plans(id) ON DELETE CASCADE,
+    user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    applied    BOOLEAN NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (result_id, plan_id)
+);
+
+CREATE INDEX idx_test_load_answers_user ON test_load_answers (user_id);
+
+CREATE TRIGGER trg_test_load_answers_updated_at BEFORE UPDATE ON test_load_answers
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();

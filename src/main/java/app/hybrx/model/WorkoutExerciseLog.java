@@ -570,6 +570,16 @@ public class WorkoutExerciseLog {
         sets.forEach(set -> set.shiftLoad(stepKg));
     }
 
+    /**
+     * I carichi nuovi dal test di forza, applicati con «Applica» (03/11): ogni serie sposta il suo carico di {@code delta},
+     * con quello fatto finché l'atleta non l'ha cambiato. Le ripetizioni e le serie restano.
+     */
+    public void shiftForTest(BigDecimal delta) {
+        if (delta != null && delta.signum() != 0) {
+            sets.forEach(set -> set.shiftLoad(delta));
+        }
+    }
+
     /** The athlete keeps the heavier load: the badge stays, the prompt goes. */
     public void confirmRaise() {
         if (coachRaiseStepKg != null) {
