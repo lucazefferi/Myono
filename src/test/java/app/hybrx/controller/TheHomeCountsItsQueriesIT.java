@@ -129,7 +129,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Lo stesso giorno una in più, 59: «Imposta il tuo piano» (DECISIONI 2026-11-02 (31)) chiede a ogni apertura se l'atleta
         // ha un piano aperto e quando ha toccato la carta - una query sola, la riga dell'account con un EXISTS sui piani
         // (PlanNudgeRepository.of). Misurato un lunedì: 58 senza, 59 con.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(59);
+        // Il 03/11 una in più, 60: gli alimenti dei pasti di oggi per il foglio «Correggi il pasto» (V198, DECISIONI
+        // 2026-11-03 (18)), una query per tutti i pasti del giorno (NutritionItemRepository.of), e nessuna senza pasti. Il
+        // fixture ne ha tre oggi. Misurato un martedì: 53 con, 52 senza.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(60);
     }
 
     /**

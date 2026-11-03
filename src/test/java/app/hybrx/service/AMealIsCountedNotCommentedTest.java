@@ -77,11 +77,14 @@ class AMealIsCountedNotCommentedTest {
                 .doesNotContain("secondCheck");
     }
 
-    /** Back to the ceiling before the opinion: the JSON of the figures is well under it. */
+    /**
+     * The ceiling of the figures and the foods (03/11): the opinion is not back, the list of foods is - up to fifteen,
+     * about forty tokens each, and a reply cut short would lose the whole meal.
+     */
     @Test
-    @DisplayName("the reply ceiling is the figures' again")
+    @DisplayName("the reply ceiling is the figures' and the foods', not an opinion's")
     void theReplyIsShort() throws IOException {
-        assertThat(source()).contains("MAX_REPLY_TOKENS = 400;");
+        assertThat(source()).contains("MAX_REPLY_TOKENS = 1_000;");
     }
 
     /**

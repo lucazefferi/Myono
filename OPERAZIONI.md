@@ -1216,6 +1216,20 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V198: gli alimenti di un pasto** (03/11, DECISIONI 2026-11-03 (18)). Crea la tabella vuota `nutrition_entry_items` (un
+alimento per riga: nome, quantità, calorie e macro interi), con le chiavi verso `nutrition_entries` e `users` in `ON DELETE
+CASCADE`, i suoi `CHECK` (i tetti del pasto, al più quindici posti), i due indici e il trigger di `updated_at`: istantanea,
+nessuna tabella esistente riscritta. Il reset la svuota prima dei pasti, la cancellazione dell'account la porta via con la
+cascata, `scripts/export-athlete.sql` la esporta. Niente da fare su Railway. I pasti registrati prima del rilascio non hanno alimenti, e il
+foglio «Correggi il pasto» non mostra niente di nuovo per loro. Da guardare dopo il rilascio: la risposta della stima ha ora
+un tetto di 1000 token (era 400), e il registro `ai_calls` dice quanto costa davvero un pasto; nel log, «Meal items not
+written» è un elenco perso con il pasto salvato, e «Model answer on meal items withheld» un elenco tolto dal controllo. Quanti
+pasti di oggi hanno gli alimenti, in sola lettura:
+`SELECT count(DISTINCT entry_id) FROM nutrition_entry_items i JOIN nutrition_entries e ON e.id = i.entry_id WHERE e.logged_on = current_date;`.
+
+**Annullare**: un'immagine di prima non legge né scrive la tabella, e il prompt di prima non chiede gli alimenti; le righe
+restano finché c'è il pasto. Si toglie solo con una migrazione nuova.
+
 **V197: quello che un test misura** (03/11, DECISIONI 2026-11-03 (16)). Aggiunge ad `athlete_results` sette colonne vuote:
 `split_s` (il secondo tempo del test del nuoto, i 200 m) e chili e ripetizioni di squat, panca e stacco del test di forza, con
 due `CHECK` (secondi da 1 a 36000; chili oltre 0 e fino a 500, ripetizioni da 1 a 30), e `pace_decision` (la risposta alla

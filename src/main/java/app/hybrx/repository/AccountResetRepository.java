@@ -107,6 +107,9 @@ public class AccountResetRepository {
         "training_plan_blocks",
         "training_plans",
         "diet_plans",
+        // Gli alimenti di un pasto (V198): se ne vanno con il pasto per CASCADE, ma portano lo user_id, e l'elenco nomina
+        // ogni tabella dell'atleta prima della madre.
+        "nutrition_entry_items",
         "nutrition_entries",
         "weight_entries",
         "daily_check_ins",
