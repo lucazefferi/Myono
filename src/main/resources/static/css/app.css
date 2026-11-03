@@ -8924,8 +8924,12 @@ input, select, textarea { color-scheme: inherit; }
 /* Sotto la settimana le carte del giorno stanno dentro la carta «Piano di allenamento», e `.card .card` le spoglierebbe
    (niente fondo, bordo, raggio, ombra: il contenuto di una carta). Qui sono le stesse carte di «In programma», tessere
    come la settimana e la gara accanto (Luca, 04/10), quindi la faccia della carta torna. Pesa (0,2,0) come `.card .card`:
-   lo batte perche' viene dopo, e perde contro il bordo della seduta fatta, che viene dopo lui. */
-.week-plans .week-plan {
+   lo batte perche' viene dopo, e perde contro il bordo della seduta fatta, che viene dopo lui. Dal 03/11 anche le carte
+   dentro la scheda unica di «In programma» (il check-up, la gara, il risultato, le sedute del giorno): restano carte. */
+.week-plans .week-plan,
+.coming-up-box > .checkup-card,
+.coming-up-box > .race-card,
+.week-today .week-plan {
   padding-inline: 16px;
   border: 1px solid var(--line);
   border-radius: var(--r);
@@ -17174,7 +17178,8 @@ label.error-page-menu {
    la riga della gara sotto la settimana, la bandiera nell'occhiello, il bordo nell'accento (la gara e' un giorno che non e'
    come gli altri) e sotto il nome disciplina, ora e durata nella voce condensata. La piega va da bordo a bordo, sotto. */
 /* .card davanti: .app-shell > .card, che viene dopo e pesa uguale, rimetteva il bordo di tutte le carte - la carta della gara
-   e' figlia diretta del <main>, quella di una seduta no. */
+   era figlia diretta del <main>, quella di una seduta no. Dal 03/11 sta nella scheda unica, e il bordo che le rimette la faccia
+   (`.coming-up-box > .race-card`, due classi) perde lo stesso contro queste tre. */
 .card.week-plan.race-card {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
@@ -17228,9 +17233,29 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan.coming-up { min-height: 132px; }
 .week-plan.coming-up .next-planned-title { font-size: 24px; }
 .coming-up-line { position: relative; margin: 4px 0 0; font-size: 15px; color: var(--mut); }
-.app-shell > .checkup-card,
-.app-shell > .race-card,
-.app-shell > .week-today { margin-inline: 16px; }
+.coming-up-box > .checkup-card,
+.coming-up-box > .race-card,
+.coming-up-box > .week-today { margin-inline: 16px; }
+/* LA SCHEDA UNICA (Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in
+   programma»). Una carta della colonna, larga come «Piano di allenamento», con lo stacco delle sezioni sopra e sotto come prima.
+   La cima e' la testata, a filo dei bordi e senza contorno ne' ombra sua: la faccia la prende dalla scheda (`inherit`, la
+   stessa misurata sulla testata, quindi uguale a com'era), e una riga la separa dalle carte sotto, come nel mock. Le carte
+   sotto restano carte (la faccia torna con `.week-plans .week-plan`, sopra), rientrate di 16, a 16 l'una dall'altra, e 16
+   sotto l'ultima. `.card .card` spoglierebbe tutte e due: qui si rimette quello che serve, dichiarato. */
+.coming-up-box { padding: 0 0 16px; }
+.coming-up-box > .coming-up {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;
+  background: inherit;
+  box-shadow: none;
+}
+.coming-up-box > .checkup-card,
+.coming-up-box > .race-card,
+.week-today .week-plan { padding-block: 16px; }
+.coming-up-box > .week-today { margin-top: 16px; }
 .checkup-card .next-planned-title,
 .race-card .next-planned-title,
 .week-today .next-planned-title { font-size: .92em; }

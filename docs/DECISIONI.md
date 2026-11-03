@@ -757,6 +757,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-01 (1) — Una tendina mostra solo le schede della sua disciplina, anche su iPhone
 - 2026-11-01 (4) — La cartolina: «Salva l'immagine» arriva nelle Foto, le scritte prese non si ingrandiscono né saltano, gli aloni nascosti
 - 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
+- 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
 
 ### Mobile e integrazioni
 
@@ -41729,3 +41730,48 @@ stato e senza atleta, e con il cambio di nome senza atleta.
 Visto nel browser a 360 punti (l'app su un database suo, il ginocchio a 3 con venerdì e domenica a 7 km): «Come va?» con «È
 passato», poi in chat il quadro con «Bene: ho tolto il dolore…» e sotto «Ginocchio, lato destro: sta meglio, quindi queste
 sedute tornano come erano:» con le due righe a 9 km; nel database le due sedute a 9 e nessuna riga di alleggerimento.
+
+## 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
+
+Luca, 03/11: *«Fai mock di una scheda unica che larga come la card iniziale che racchiude tutte le card in programma»*. Due
+mock iniettati nella home vera: A, la testata come cima della carta grande, a filo dei bordi; B, la testata come una carta
+in più dentro la carta grande, rientrata come le altre. Ha scelto la A.
+
+**Prima.** La testata «In programma» (2026-11-02 (34)) era una carta della colonna, e sotto, fratelle nella colonna e
+rientrate di 16, il check-up, la prossima seduta, il risultato da scrivere e la prossima gara: cinque carte una sotto l'altra,
+tenute insieme solo dal rientro.
+
+**Ora.**
+
+- **Una carta sola** (`section.card.coming-up-box`), larga come «Piano di allenamento», con dentro la testata e i quattro
+  frammenti nel loro ordine. Gli stacchi delle sezioni restano: 69 punti sopra (da «Inizia un allenamento») e sotto (fino al
+  piano). La condizione `comingUp != null` è passata dalla testata alla carta grande: senza carte sotto non c'è niente.
+- **La testata è la cima**: margine zero, nessun contorno né ombra suoi, gli angoli sotto dritti e quelli sopra col raggio
+  della carta meno il bordo, così la foto del calendario resta tagliata dentro. La faccia la prende dalla carta grande con
+  `background: inherit`: lo stesso valore, misurato sulla testata, quindi la luce e lo spegnimento cadono dove cadevano - senza
+  una terza copia del gradiente. Una riga da un punto (`--line`) la separa dalle carte, come nel mock A, dove era il bordo
+  sotto della testata rimasto acceso.
+- **Le carte dentro restano carte.** `.card .card` toglie a una carta dentro un'altra fondo, bordo, raggio, ombra e rientro
+  (29/09: una carta dentro una carta è il suo contenuto). Qui no: la faccia, il bordo, il raggio e l'ombra tornano nella regola
+  che già lo faceva per le carte del giorno sotto la settimana (`.week-plans .week-plan`, ora anche `.coming-up-box >
+  .checkup-card`, `.coming-up-box > .race-card`, `.week-today .week-plan`), a due classi come `.card .card`, quindi il bordo
+  della seduta fatta e quello nell'accento della gara, scritti dopo o più pesanti, vincono ancora. Il rientro di 16 sopra e
+  sotto (`padding-block`) è dichiarato accanto, perché `.card .card` lo porterebbe a 4 e 0. La foto, il triangolo nell'angolo
+  e il nome a 0,92 em non cambiano. Il rientro di 16 per lato passa da `.app-shell > …` a `.coming-up-box > …`; fra le carte
+  resta 16 (il passo di una carta dentro un'altra), e 16 sotto l'ultima, dalla carta grande.
+- **La festa di una seduta fatta è uscita da `week-strip :: today`** in un frammento suo (`todayFest`), incluso prima della
+  carta grande. Dentro, sarebbe sparita proprio quando serve: l'ultima seduta del giorno fatta, il check-up fatto e nessuna
+  gara vogliono dire `comingUp` nullo, cioè niente carta - e niente «Allenamento completato!».
+
+**Non fatto, di proposito.** La riga di cosa c'è sotto e l'ordine delle carte restano quelli del 02/11. La carta grande non
+taglia niente (`overflow` libero): ogni carta dentro ha la sua ombra, e la testata taglia la sua foto da sé.
+
+Provato, viste rosse: `TheComingUpHeadTest.oneCardHoldsThemAll` (la testata e il check-up dentro la scheda; le carte dentro con
+la faccia di una carta della pagina, il bordo, il raggio, l'ombra e 16 di rientro; la gara col bordo nell'accento; la testata a
+filo, senza contorno né ombra, con la riga sotto; la scheda senza rientro sopra e 16 sotto) e
+`DominoTileStyleTest.theDayPanelIsACard` rosse con l'annidamento nudo (il foglio di stile di prima); le altre prove con la catena
+della cascata - il triangolo, le misure - **spostate** sulla catena vera (`main.app-shell > section.card.coming-up-box > …`), non
+cancellate; `ADoneSessionIsCelebratedTest.theFestDoesNotNeedTheBox` (la home senza carte in programma rende la festa) rossa con
+la festa dentro la carta. Visto in Chromium a 360 e 402 nella tavolozza scura, accanto al mock A: uguale, con le carte a 16
+punti l'una dall'altra e dai bordi, 69 sopra e sotto; e con il check-up e la gara tolti dalla pagina, la seduta subito sotto la
+testata a 16.

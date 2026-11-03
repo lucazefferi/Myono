@@ -675,7 +675,15 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.373] (2026-11-03)** **Le schede del piano si aprono dalla sua pagina** (Luca: *«hybrx deve creare delle vere e
+  > **[v4.377] (2026-11-03)** **«In programma» è una scheda sola** (Luca: *«una scheda unica che larga come la card
+> iniziale che racchiude tutte le card in programma»*, mock A; sostituisce, nel [v4.365] qui sotto, la testata come carta a
+> sé sopra le carte): sulla home la testata e le carte sotto - il check-up, la prossima seduta, il risultato da scrivere, la
+> prossima gara - stanno in una carta sola, larga come «Piano di allenamento». La cima è la testata, uguale a prima (il
+> calendario, «Settimana», il titolo, la riga di cosa c'è sotto), a filo dei bordi e con una riga sotto; le carte dentro
+> restano carte, con la loro foto e il triangolo, rientrate di 16 punti per lato e a 16 l'una dall'altra, e 16 sotto
+> l'ultima. Gli stacchi sopra e sotto restano quelli delle sezioni (69 punti). Senza carte sotto non c'è niente, e la festa
+> di una seduta di oggi fatta arriva anche quando era l'ultima carta (`docs/DECISIONI.md`, 2026-11-03 (5)).
+> **[v4.373] (2026-11-03)** **Le schede del piano si aprono dalla sua pagina** (Luca: *«hybrx deve creare delle vere e
 > proprie schede con l'editor, eseguibili»*; sostituisce, in [v4.371] qui sotto, la riga che diceva solo «Scritta da Hybrx» e
 > mandava a cercare la scheda): nelle settimane del piano ogni seduta con una scheda dell'atleta - spuntata, scritta da Hybrx o
 > messa a mano - è un collegamento alla scheda (`/plans/{id}`), dove si legge, si cambia e si esegue con «Esegui scheda»; la
@@ -735,7 +743,8 @@ informativo senza vendor lock-in.
 > [v4.346]): sopra il check-up, i risultati, la gara e le sedute del giorno, con il calendario, l'occhiello «Settimana» e una
 > riga scritta dal server su cosa c'è sotto - al più due pezzi fra la gara di oggi, le sedute del giorno delle carte («Oggi la
 > corsa», «Domani la corsa e la palestra», «Giovedì 3 sedute»), la gara della settimana, i risultati da scrivere e il
-> check-up: «Oggi la corsa · la gara fra 3 giorni». C'è solo quando sotto c'è una carta. Le carte sotto sono rientrate di 16
+> check-up: «Oggi la corsa · la gara fra 3 giorni». C'è solo quando sotto c'è una carta. Dal [v4.377] la testata e le
+> carte sotto sono una carta sola. Le carte sotto sono rientrate di 16
 > punti per lato, con il nome più piccolo, e nell'angolo in alto a destra un triangolo pieno del loro colore dentro al bordo:
 > grigio chiaro la seduta (nero fino al 02/11), rosso la gara (giallo fino al 02/11), arancione il risultato, azzurro il check-up, in ogni tavolozza. Nella carta «Piano di
 > allenamento» un cronometro in bianco e nero nell'angolo in alto a destra, sfumato (fino al 02/11 sera l'allenatore); la testata della settimana è più bassa (131 →
