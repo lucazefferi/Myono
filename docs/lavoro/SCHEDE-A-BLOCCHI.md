@@ -30,6 +30,11 @@ il chilometraggio. Al massimo del 2% per volta mi sembra poco.»* Lo scarico: *�
 una maratona»*. Approvati così come sono: la FC massima con 208 − 0,7 × età, le zone dal test di corsa, il test del nuoto, la
 settimana saltata, il dolore sui blocchi. E *«Per il nuoto riproduci e risolvi l'errore»*: fatto (fase 0).
 
+**Il terzo giro (03/11)**: *«prima il piano prevedeva già degli incrementi standard, rimettili più conservativi (regola del 2% ad
+esempio) e dopo i risultati dei test si confermano o migliorano o abbassano»*; e *«Test e carta test devono esserci per tutte le
+discipline disponibili nei piani»*. La simulazione e i problemi trovati, mandati a Luca lo stesso giorno, sono nella §4: la §3.1
+qui sotto è da riscrivere quando li ha decisi.
+
 ## 2. Cosa fa il codice oggi (03/11)
 
 | Tema | Oggi | Rispetto alle risposte |
@@ -202,6 +207,25 @@ gara è quello dei 5 km più 5-10%. **Camminata e trekking**: zona 2-3, crescono
 **Il fartlek** resta com'è, in sospeso (risposta 7).
 
 ## 4. Le domande aperte
+
+**La simulazione del terzo giro** (03/11, +2% a settimana con i blocchi di oggi: tre settimane su, una di scarico al 65%, il
+blocco dopo che riparte dal secondo gradino; una corsa con lento da 8 km, lungo da 16 e 6×1000): in dodici settimane il lento va
+da 8 a 8,5 km, il lungo da 16 a 17,5, le ripetute restano 6. I problemi, ognuno con la proposta:
+
+1. **Lo scarico al 65% su una crescita del 2% allena meno di prima**: la media di un blocco è il 93% della settimana di partenza.
+   Proposta: con il 2%, scarico all'80%.
+2. **Le ripetute non crescono mai**: con il 2% una ripetuta in più arriva solo oltre l'8%. Proposta: +1 ripetuta a ogni blocco.
+3. **Il 2% sul passo ogni settimana non regge**: in dodici settimane sarebbe da 4:40 a circa 3:50/km. Proposta: il passo si
+   muove solo con i test.
+4. **Il test di fine piano non calibra niente**, perché il piano è finito. Proposta: un test ogni 6-8 settimane, nella settimana
+   di scarico (si arriva riposati), mai nell'avvicinamento a una gara.
+5. **Un test andato male per un giorno storto abbassa tutto**. Proposta: entro il 2% conferma; meglio di così alza; peggio di
+   oltre il 3% propone di ripeterlo entro dieci giorni, e abbassa solo se il secondo conferma.
+6. **Due cose che muovono il passo** (la proposta ogni due settimane e il test) si contraddicono. Proposta: resta il test, e la
+   proposta ogni due settimane si toglie.
+7. **I piani verso una gara** hanno la loro crescita (BASE, BUILD, PEAK). Con il 2% una maratona non costruisce il lungo.
+   Proposta: il 2% solo per i piani senza gara; quelli verso una gara tengono la loro crescita, con il tetto del +10% a
+   settimana.
 
 - **Il risultato dei test (§3.4)**: subito o in `DA-FARE.md`? Con i mock prima.
 - **Le fasi 1-5**: subito, una per volta, o in `DA-FARE.md`?
