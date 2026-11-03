@@ -24,6 +24,9 @@ import app.hybrx.model.BodyArea;
  * <p>Dal 03/11 (V194) la riga dice anche <b>per quale dolore</b> la seduta è stata alleggerita ({@link ForPain}), o
  * niente quando non viene da un dolore: passato, o sceso a 1 o 2, le sue sedute tornano com'erano
  * ({@link #easedFor}).
+ *
+ * <p>E dal 03/11 (V196) le sedute <b>tolte</b> per un dolore («Toglile»), in una tabella loro perché una seduta tolta non ha
+ * km da ricordare e una palestra nemmeno i minuti: quando il dolore passa tornano in programma ({@link #droppedFor}).
  */
 @Repository
 public class PlannedSessionEaseRepository {
@@ -150,6 +153,51 @@ public class PlannedSessionEaseRepository {
         jdbc.update("""
                 DELETE FROM planned_session_eases e USING planned_sessions s
                 WHERE e.session_id = s.id AND s.id = ? AND s.user_id = ?
+                """, sessionId, userId);
+    }
+
+    // ---------- le sedute tolte per un dolore (V196) ----------
+
+    /**
+     * Una seduta tolta con «Toglile» per questo dolore (03/11, V196): quando passa, o scende a 1 o 2, torna in programma
+     * ({@link #droppedFor}). Un'altra «Toglile» per un altro dolore riscrive il nome. Una seduta che non è dell'atleta non
+     * scrive niente.
+     */
+    public void rememberDrop(UUID userId, UUID sessionId, ForPain pain) {
+        jdbc.update("""
+                INSERT INTO planned_session_drops (session_id, pain_area, pain_side)
+                SELECT s.id, ?, ? FROM planned_sessions s WHERE s.id = ? AND s.user_id = ?
+                ON CONFLICT (session_id) DO UPDATE SET pain_area = EXCLUDED.pain_area, pain_side = EXCLUDED.pain_side
+                """, pain.area().name(), pain.side().name(), sessionId, userId);
+    }
+
+    /**
+     * Le sedute dell'atleta tolte per questo dolore e ancora tolte - saltate con «ho deciso di non farlo», come le lascia
+     * «Toglile» - da {@code from} in avanti: quelle che tornano in programma quando il dolore passa. Una seduta riaperta, o
+     * di un giorno passato, non c'è.
+     */
+    public java.util.Set<UUID> droppedFor(UUID userId, ForPain pain, java.time.LocalDate from) {
+        return new java.util.HashSet<>(jdbc.queryForList("""
+                SELECT d.session_id
+                FROM planned_sessions s JOIN planned_session_drops d ON d.session_id = s.id
+                WHERE s.user_id = ? AND s.status = 'SKIPPED' AND s.skip_reason = 'CHOSE_NOT_TO' AND s.planned_on >= ?
+                  AND d.pain_area = ? AND d.pain_side = ?
+                """, UUID.class, userId, java.sql.Date.valueOf(from), pain.area().name(), pain.side().name()));
+    }
+
+    /** Resta tolta per un altro dolore che la carica ancora: passa al suo nome. Una seduta non dell'atleta non cambia. */
+    public void blameDrop(UUID userId, UUID sessionId, ForPain pain) {
+        jdbc.update("""
+                UPDATE planned_session_drops d SET pain_area = ?, pain_side = ?
+                FROM planned_sessions s WHERE d.session_id = s.id AND s.id = ? AND s.user_id = ?
+                """, pain.area().name(), pain.side().name(), sessionId, userId);
+    }
+
+    /** La seduta è tornata in programma, o è tolta per una ragione che non è un dolore: la riga se ne va. */
+    public void forgetDrop(UUID userId, UUID sessionId) {
+        jdbc.update("""
+                DELETE FROM planned_session_drops d USING planned_sessions s
+                WHERE d.session_id = s.id AND s.id = ? AND s.user_id = ?
                 """, sessionId, userId);
     }
 

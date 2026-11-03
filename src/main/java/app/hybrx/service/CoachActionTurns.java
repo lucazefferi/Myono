@@ -207,6 +207,12 @@ public class CoachActionTurns {
         return operations.recordPainNumber(userId, area, side, rating);
     }
 
+    /** La X di un dolore in «Dolori e infortuni», con le sedute che tornano ({@link CoachOperations#forgetPain}). */
+    public Optional<CoachOperations.SessionsBack> forgetPain(UUID userId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side) {
+        return operations.forgetPain(userId, area, side);
+    }
+
     /** Il quadro dei dolori detti sulla home, con la proposta se ce n'è una ({@link CoachOperations#painRound}). */
     public CoachOperations.HomeTurn painRound(UUID userId, UUID conversationId,
             List<CoachOperations.PainNumber> answers) {

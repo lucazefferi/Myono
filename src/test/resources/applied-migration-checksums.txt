@@ -196,3 +196,4 @@ V192__the_plan_nudge.sql 1101466377
 V193__the_cards_of_a_plan.sql -1976700622
 V194__an_ease_remembers_its_pain.sql -181386523
 V195__a_lighter_week.sql 1307736922
+V196__a_dropped_session_remembers_its_pain.sql 1602772732

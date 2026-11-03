@@ -552,6 +552,8 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(quality.getStatus()).as("mercoledì è passato: resta com'era").isEqualTo(PlannedStatus.SKIPPED);
         assertThat(rows.get(3).getStatus()).isEqualTo(PlannedStatus.PLANNED);
         assertThat(rows.get(5).getDistanceKm()).isEqualByComparingTo("14");
+        // Riaperta con «annulla», non è più tolta per il polpaccio (V196): il suo «passato» non la riaprirebbe due volte.
+        org.mockito.Mockito.verify(eases).forgetDrop(ATHLETE, rows.get(3).getId());
     }
 
     /**
@@ -754,9 +756,9 @@ class TheWeekIsRearrangedAsAWholeTest {
                 app.hybrx.model.BodyArea.Side.LEFT, 4, WED.minusDays(1), java.time.Instant.now());
         when(pains.openFor(ATHLETE)).thenReturn(List.of(calf));
 
-        List<PainAdaptation.Planned> back = rearrangements.restoreAfterPain(ATHLETE, KNEE, 0, WED, List.of(calf));
+        WeekRearrangementService.Restored back = rearrangements.restoreAfterPain(ATHLETE, KNEE, 0, WED, List.of(calf));
 
-        assertThat(back).isEmpty();
+        assertThat(back.isEmpty()).isTrue();
         assertThat(intervals.getDistanceKm()).as("8 l'ha scritto lui").isEqualByComparingTo("8");
         assertThat(longRun.getDistanceKm()).as("il polpaccio la carica ancora").isEqualByComparingTo("7");
         org.mockito.Mockito.verify(eases).blame(ATHLETE, longRun.getId(),
@@ -782,5 +784,73 @@ class TheWeekIsRearrangedAsAWholeTest {
         CoachOperations.HomeTurn turn = operations.painRound(ATHLETE, CONVERSATION, List.of(said));
         assertThat(turn.answered()).contains("Bene: ho tolto il dolore (ginocchio, lato destro).")
                 .contains("tornano come erano:").contains("- Ripetute, venerdì 25/09: 9 km");
+    }
+
+    // ---------- una seduta tolta che torna (03/11, V196) ----------
+
+    /** Il polpaccio destro, il dolore forte delle prove di «Toglile». */
+    private static final app.hybrx.repository.PlannedSessionEaseRepository.ForPain CALF =
+            new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.CALF,
+                    app.hybrx.model.BodyArea.Side.RIGHT);
+
+    /**
+     * <b>Una seduta tolta per un dolore torna quando il dolore passa</b> (Luca, 03/11: «Seduta tolta riappare se dolore
+     * passa», e «La X di un dolore rimette le sedute»). «Toglile» ricorda per quale dolore; la X, il giorno dopo, rimette in
+     * programma il lento di venerdì e lo dice, e lascia le ripetute di mercoledì, che è passato.
+     */
+    @Test
+    @DisplayName("«Toglile» con il polpaccio a 6, poi la X giovedì: il lento di venerdì torna in programma, mercoledì no")
+    void aDroppedSessionComesBackWithTheX() {
+        PlannedSession easyFri = rows.get(3);
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio"));
+        operations.ratePain(ATHLETE, CONVERSATION, 6);
+        assertThat(operations.choosePain(ATHLETE, CONVERSATION, true)).containsEntry("status", "applied");
+        assertThat(easyFri.getStatus()).isEqualTo(PlannedStatus.SKIPPED);
+        // Ogni seduta tolta ricorda per quale dolore (V196).
+        org.mockito.Mockito.verify(eases).rememberDrop(ATHLETE, quality.getId(), CALF);
+        org.mockito.Mockito.verify(eases).rememberDrop(ATHLETE, easyFri.getId(), CALF);
+
+        when(clock.today(ATHLETE)).thenReturn(THU);
+        when(eases.droppedFor(ATHLETE, CALF, THU)).thenReturn(java.util.Set.of(quality.getId(), easyFri.getId()));
+        when(pains.intensityOf(ATHLETE, app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(6));
+
+        CoachOperations.SessionsBack said = operations.forgetPain(ATHLETE, app.hybrx.model.BodyArea.CALF,
+                app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow();
+
+        org.mockito.Mockito.verify(pains).forget(ATHLETE, app.hybrx.model.BodyArea.CALF,
+                app.hybrx.model.BodyArea.Side.RIGHT);
+        assertThat(easyFri.getStatus()).isEqualTo(PlannedStatus.PLANNED);
+        assertThat(quality.getStatus()).as("mercoledì è passato: resta com'era").isEqualTo(PlannedStatus.SKIPPED);
+        assertThat(said.head()).isEqualTo("Polpaccio, lato destro: l'hai tolto dai dolori, quindi le sedute che avevo"
+                + " cambiato per lui tornano come erano:");
+        assertThat(said.rows()).singleElement().asString().contains("venerdì 25/09: di nuovo in programma")
+                .doesNotContain("su 10");
+        org.mockito.Mockito.verify(eases).forgetDrop(ATHLETE, easyFri.getId());
+        org.mockito.Mockito.verify(eases, org.mockito.Mockito.never()).forgetDrop(ATHLETE, quality.getId());
+    }
+
+    @Test
+    @DisplayName("una seduta tolta che il ginocchio carica ancora resta tolta, e passa a lui; da 3 non si guarda")
+    void aDroppedSessionAnotherPainLoadsStaysOff() {
+        PlannedSession easyFri = rows.get(3);
+        easyFri.skip(app.hybrx.model.SkipReason.CHOSE_NOT_TO);
+        when(eases.droppedFor(ATHLETE, CALF, WED)).thenReturn(java.util.Set.of(easyFri.getId()));
+        PainReportRepository.PainReport knee = new PainReportRepository.PainReport(app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.LEFT, 5, WED.minusDays(1), java.time.Instant.now());
+
+        assertThat(rearrangements.restoreAfterPain(ATHLETE, CALF, 3, WED, List.of()).isEmpty()).isTrue();
+        org.mockito.Mockito.verify(eases, org.mockito.Mockito.never()).droppedFor(any(), any(), any());
+
+        WeekRearrangementService.Restored kept = rearrangements.restoreAfterPain(ATHLETE, CALF, 0, WED, List.of(knee));
+        assertThat(kept.isEmpty()).isTrue();
+        assertThat(easyFri.getStatus()).isEqualTo(PlannedStatus.SKIPPED);
+        org.mockito.Mockito.verify(eases).blameDrop(ATHLETE, easyFri.getId(),
+                new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.KNEE,
+                        app.hybrx.model.BodyArea.Side.LEFT));
+
+        WeekRearrangementService.Restored back = rearrangements.restoreAfterPain(ATHLETE, CALF, 1, WED, List.of());
+        assertThat(back.reopened()).extracting(PainAdaptation.Planned::id).containsExactly(easyFri.getId());
+        assertThat(easyFri.getStatus()).isEqualTo(PlannedStatus.PLANNED);
     }
 }

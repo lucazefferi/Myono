@@ -1317,21 +1317,66 @@ public class CoachOperations {
      * sedute come sono di nuovo ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
      */
     private String back(UUID userId, BodyArea area, BodyArea.Side side, int rating, LocalDate today, Locale locale) {
-        List<PainAdaptation.Planned> restored = rearrangements.restoreAfterPain(userId, new ForPain(area, side),
+        return sessionsBack(userId, area, side, rating, today, locale, "pain.back.head")
+                .map(back -> "\n\n" + back.head() + back.rows().stream().map(row -> "\n- " + row)
+                        .collect(java.util.stream.Collectors.joining()))
+                .orElse("");
+    }
+
+    /**
+     * Le sedute che il dolore aveva cambiato e che tornano, ora che è passato o sceso a 1 o 2 (03/11), con la testa della
+     * frase e una riga per seduta: quelle alleggerite con i km o i minuti di prima, quelle tolte «di nuovo in programma»
+     * (V196). Vuoto quando non torna niente. Senza la regola: il dolore, e le sedute come sono di nuovo.
+     *
+     * @param head la chiave della testa: «sta meglio» dal numero, «l'hai tolto» dalla X
+     */
+    private java.util.Optional<SessionsBack> sessionsBack(UUID userId, BodyArea area, BodyArea.Side side, int rating,
+            LocalDate today, Locale locale, String head) {
+        WeekRearrangementService.Restored restored = rearrangements.restoreAfterPain(userId, new ForPain(area, side),
                 rating, today, pains.openFor(userId));
         if (restored.isEmpty()) {
-            return "";
+            return java.util.Optional.empty();
         }
-        StringBuilder text = new StringBuilder("\n\n").append(message(locale, "pain.back.head",
-                capitalized(painLabel(area, side, locale), locale)));
-        for (PainAdaptation.Planned session : restored) {
+        List<PainAdaptation.Planned> all = new ArrayList<>(restored.resized());
+        all.addAll(restored.reopened());
+        all.sort(java.util.Comparator.comparing(PainAdaptation.Planned::day));
+        List<String> rows = new ArrayList<>();
+        for (PainAdaptation.Planned session : all) {
+            String what = changeLabel(new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
+                    session.day(), null, true), locale);
+            if (restored.reopened().contains(session)) {
+                rows.add(message(locale, "pain.back.again", what, dayLabel(session.day(), locale)));
+                continue;
+            }
             String size = session.km() != null ? message(locale, "pain.summary.km", kmText(session.km(), locale))
                     : message(locale, "pain.summary.minutes", session.minutes());
-            text.append("\n- ").append(message(locale, "pain.back.row", changeLabel(new WeekRearranger.Session(
-                    session.id(), session.sport(), session.kind(), session.day(), null, true), locale),
-                    dayLabel(session.day(), locale), size));
+            rows.add(message(locale, "pain.back.row", what, dayLabel(session.day(), locale), size));
         }
-        return text.toString();
+        return java.util.Optional.of(new SessionsBack(message(locale, head,
+                capitalized(painLabel(area, side, locale), locale)), List.copyOf(rows)));
+    }
+
+    /**
+     * La frase delle sedute che tornano: la testa e una riga per seduta. Viaggia nel flash della pagina «Dolori e
+     * infortuni», quindi si serializza.
+     */
+    public record SessionsBack(String head, List<String> rows) implements java.io.Serializable {
+    }
+
+    /**
+     * La X di un dolore in «Dolori e infortuni» (03/11, Luca: <i>«La X di un dolore rimette le sedute»</i>): lo toglie come
+     * «È passato» e rimette le sedute che aveva cambiato - le alleggerite com'erano, le tolte di nuovo in programma - con le
+     * stesse regole ({@link WeekRearrangementService#restoreAfterPain}). Fino al 03/11 la X lo toglieva e basta (deciso il
+     * 06/10: una cancellazione non è «è passato»). La frase la mostra la pagina; vuota quando non torna niente, o quando il
+     * dolore non c'è più o non è suo.
+     */
+    @Transactional
+    public java.util.Optional<SessionsBack> forgetPain(UUID userId, BodyArea area, BodyArea.Side side) {
+        if (pains.intensityOf(userId, area, side).isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        pains.forget(userId, area, side);
+        return sessionsBack(userId, area, side, 0, clock.today(userId), localeFor(userId), "pain.forgotten.head");
     }
 
     /**

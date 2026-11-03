@@ -185,6 +185,8 @@ public final class HistoryPages {
         public final app.hybrx.repository.GymRecordRepository lifts =
                 mock(app.hybrx.repository.GymRecordRepository.class);
         public final app.hybrx.util.RateLimiter limiter = mock(app.hybrx.util.RateLimiter.class);
+        /** La X di un dolore passa da qui (03/11): lo toglie e rimette le sedute; vuoto finché una prova non dice altro. */
+        public final app.hybrx.service.ChatService chat = mock(app.hybrx.service.ChatService.class);
         public final app.hybrx.service.AthleteEventService events;
         public final app.hybrx.service.AthleteResultService results;
         public final app.hybrx.service.HistoryAndRecordsService history;
@@ -267,7 +269,8 @@ public final class HistoryPages {
                             new app.hybrx.controller.HistoryController(history, events, results,
                                     org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete,
                                     new app.hybrx.service.PainFollowUp(painRows, painMessages(),
-                                            org.mockito.Mockito.mock(app.hybrx.service.WeekRearrangementService.class))),
+                                            org.mockito.Mockito.mock(app.hybrx.service.WeekRearrangementService.class)),
+                                    chat),
                             new app.hybrx.controller.AthleteEventController(events, results,
                                     org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete,
                                     limiter, 30))

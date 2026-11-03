@@ -199,16 +199,6 @@ public class PainFollowUp {
                 .toList();
     }
 
-    /**
-     * La X della pagina: il dolore se ne va senza passare dalla chat (Luca, 06/10: «dai la possibilità di cancellare
-     * dolori allo user»). Palestra, home e coach smettono di contarlo; le sedute già alleggerite restano com'erano, e
-     * le rimette «annulla» in chat.
-     */
-    @Transactional
-    public void forget(UUID userId, BodyArea area, BodyArea.Side side) {
-        pains.forget(userId, area, side);
-    }
-
     /** Il giorno dell'ultimo numero, nel fuso dell'atleta. */
     private static LocalDate lastDay(PainReport pain, AthleteNow now) {
         return pain.ratedAt().atZone(now.zone()).toLocalDate();

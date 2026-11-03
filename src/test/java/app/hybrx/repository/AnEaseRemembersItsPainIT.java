@@ -97,10 +97,11 @@ class AnEaseRemembersItsPainIT extends DatabaseIntegrationTestBase {
 
         var back = rearrangements.restoreAfterPain(athlete, KNEE, 0, today, List.of());
 
-        assertThat(back).hasSize(1);
+        assertThat(back.resized()).hasSize(1);
         assertThat(km(friday)).isEqualByComparingTo("9");
         assertThat(eases.of(athlete, List.of(friday))).isEmpty();
-        assertThat(rearrangements.restoreAfterPain(athlete, KNEE, 0, today, List.of())).as("una volta sola").isEmpty();
+        assertThat(rearrangements.restoreAfterPain(athlete, KNEE, 0, today, List.of()).isEmpty()).as("una volta sola")
+                .isTrue();
         assertThat(km(theirs)).as("la seduta di un altro atleta").isEqualByComparingTo("7");
         assertThat(eases.of(other, List.of(theirs))).containsKey(theirs);
 
@@ -108,7 +109,7 @@ class AnEaseRemembersItsPainIT extends DatabaseIntegrationTestBase {
         eases.remember(athlete, sunday, new BigDecimal("9"), null, new BigDecimal("7"), null, KNEE);
         PainReportRepository.PainReport calf = new PainReportRepository.PainReport(BodyArea.CALF,
                 BodyArea.Side.LEFT, 4, today, Instant.now());
-        assertThat(rearrangements.restoreAfterPain(athlete, KNEE, 1, today, List.of(calf))).isEmpty();
+        assertThat(rearrangements.restoreAfterPain(athlete, KNEE, 1, today, List.of(calf)).isEmpty()).isTrue();
         assertThat(km(sunday)).as("il polpaccio la carica ancora").isEqualByComparingTo("7");
         assertThat(eases.of(athlete, List.of(sunday)).get(sunday).pain())
                 .isEqualTo(new ForPain(BodyArea.CALF, BodyArea.Side.LEFT));
@@ -125,6 +126,75 @@ class AnEaseRemembersItsPainIT extends DatabaseIntegrationTestBase {
         assertThatThrownBy(() -> jdbc.update("UPDATE planned_session_eases SET pain_area = 'KNEE' WHERE session_id = ?",
                 run)).isInstanceOf(DataIntegrityViolationException.class);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * Una seduta tolta per un dolore («Toglile», V196, 03/11): la lettura dà solo quelle ancora tolte con «ho deciso di non
+     * farlo», da oggi, di quella zona e quel lato e dell'atleta; «è passato» la rimette in programma una volta sola, e
+     * quella di un altro atleta resta. Luca: «Seduta tolta riappare se dolore passa».
+     */
+    @Test
+    @DisplayName("una seduta tolta: solo le sue, ancora tolte, da oggi; «è passato» la rimette una volta, e solo sua")
+    void aDroppedSessionComesBackOnceAndOnlyHis() {
+        UUID athlete = ItUsers.insert(jdbc, "dolore-tolta");
+        UUID other = ItUsers.insert(jdbc, "dolore-tolta-altrui");
+        LocalDate today = LocalDate.now();
+        UUID friday = skipped(athlete, today.plusDays(3), "CHOSE_NOT_TO");
+        UUID past = skipped(athlete, today.minusDays(1), "CHOSE_NOT_TO");
+        UUID byHand = skipped(athlete, today.plusDays(2), "UNEXPECTED");
+        UUID reopened = session(athlete, today.plusDays(4), "7", "PLANNED");
+        UUID leftKnee = skipped(athlete, today.plusDays(5), "CHOSE_NOT_TO");
+        UUID theirs = skipped(other, today.plusDays(3), "CHOSE_NOT_TO");
+        for (UUID id : List.of(friday, past, byHand, reopened)) {
+            eases.rememberDrop(athlete, id, KNEE);
+        }
+        eases.rememberDrop(athlete, leftKnee, new ForPain(BodyArea.KNEE, BodyArea.Side.LEFT));
+        eases.rememberDrop(athlete, theirs, KNEE);
+        assertThat(count(theirs)).as("la seduta di un altro non si scrive a nome suo").isZero();
+        eases.rememberDrop(other, theirs, KNEE);
+
+        assertThat(eases.droppedFor(athlete, KNEE, today)).containsExactly(friday);
+        assertThat(eases.droppedFor(other, KNEE, today)).containsExactly(theirs);
+
+        eases.blameDrop(athlete, theirs, new ForPain(BodyArea.CALF, BodyArea.Side.LEFT));
+        eases.forgetDrop(athlete, theirs);
+        assertThat(eases.droppedFor(other, KNEE, today)).as("il nome di un altro resta").containsExactly(theirs);
+
+        var back = rearrangements.restoreAfterPain(athlete, KNEE, 0, today, List.of());
+
+        assertThat(back.reopened()).hasSize(1);
+        assertThat(back.resized()).isEmpty();
+        assertThat(status(friday)).isEqualTo("PLANNED");
+        assertThat(status(past)).as("il giorno passato resta").isEqualTo("SKIPPED");
+        assertThat(count(friday)).as("la riga se ne va").isZero();
+        assertThat(rearrangements.restoreAfterPain(athlete, KNEE, 0, today, List.of()).isEmpty()).as("una volta sola")
+                .isTrue();
+        assertThat(status(theirs)).as("la seduta di un altro atleta").isEqualTo("SKIPPED");
+
+        UUID sunday = skipped(athlete, today.plusDays(6), "CHOSE_NOT_TO");
+        eases.rememberDrop(athlete, sunday, KNEE);
+        PainReportRepository.PainReport calf = new PainReportRepository.PainReport(BodyArea.CALF,
+                BodyArea.Side.LEFT, 4, today, Instant.now());
+        assertThat(rearrangements.restoreAfterPain(athlete, KNEE, 2, today, List.of(calf)).isEmpty()).isTrue();
+        assertThat(status(sunday)).as("il polpaccio la carica ancora").isEqualTo("SKIPPED");
+        assertThat(eases.droppedFor(athlete, new ForPain(BodyArea.CALF, BodyArea.Side.LEFT), today))
+                .containsExactly(sunday);
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
+    }
+
+    private int count(UUID session) {
+        return jdbc.queryForObject("SELECT count(*) FROM planned_session_drops WHERE session_id = ?", Integer.class,
+                session);
+    }
+
+    private String status(UUID session) {
+        return jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, session);
+    }
+
+    private UUID skipped(UUID athlete, LocalDate day, String reason) {
+        UUID id = session(athlete, day, "7", "SKIPPED");
+        jdbc.update("UPDATE planned_sessions SET skip_reason = ? WHERE id = ?", reason, id);
+        return id;
     }
 
     private BigDecimal km(UUID session) {

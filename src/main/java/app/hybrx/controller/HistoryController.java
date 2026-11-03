@@ -22,6 +22,7 @@ import app.hybrx.model.RecordArea;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.AthleteResultService;
+import app.hybrx.service.ChatService;
 import app.hybrx.service.HistoryAndRecordsService;
 
 /**
@@ -56,13 +57,16 @@ public class HistoryController {
     private final CurrentUserProvider currentUser;
     /** Il giorno dell'atleta, non quello del server: vedi {@link #healed}. */
     private final CurrentAthlete athlete;
-    /** I dolori aperti della pagina «Dolori e infortuni», e la loro X (06/10). */
+    /** I dolori aperti della pagina «Dolori e infortuni» (06/10). */
     private final app.hybrx.service.PainFollowUp pains;
+    /** La X di un dolore, che dal 03/11 rimette le sedute che aveva cambiato. */
+    private final ChatService chat;
 
     public HistoryController(HistoryAndRecordsService history, AthleteEventService events,
             AthleteResultService results, app.hybrx.service.RaceRuns raceRuns, CurrentUserProvider currentUser,
-            CurrentAthlete athlete, app.hybrx.service.PainFollowUp pains) {
+            CurrentAthlete athlete, app.hybrx.service.PainFollowUp pains, ChatService chat) {
         this.pains = pains;
+        this.chat = chat;
         this.history = history;
         this.events = events;
         this.results = results;
@@ -445,14 +449,18 @@ public class HistoryController {
      * La X di un dolore (Luca, 06/10: «dai la possibilità di cancellare dolori allo user»): via senza passare dalla
      * chat. Zona e lato sono elenchi chiusi; un valore scritto a mano non toglie niente, e il dolore è dell'atleta della
      * sessione, mai di un id che arriva dal modulo.
+     *
+     * <p>Dal 03/11 (Luca: <i>«La X di un dolore rimette le sedute»</i>) la X rimette anche le sedute che il dolore aveva
+     * cambiato, come «È passato» ({@link ChatService#forgetPain}), e la pagina lo dice sopra all'elenco ({@code painBack}).
      */
     @PostMapping("/storico/dolori/delete")
     public String forgetPain(@RequestParam(required = false) String area,
-            @RequestParam(required = false) String side) {
+            @RequestParam(required = false) String side, RedirectAttributes redirect) {
         var where = app.hybrx.model.BodyArea.from(area);
         var which = app.hybrx.model.BodyArea.Side.from(side);
         if (where.isPresent() && which.isPresent()) {
-            pains.forget(currentUser.get().id(), where.get(), which.get());
+            chat.forgetPain(currentUser.get().id(), where.get(), which.get())
+                    .ifPresent(back -> redirect.addFlashAttribute("painBack", back));
         }
         return "redirect:/storico/infortuni#dolori";
     }

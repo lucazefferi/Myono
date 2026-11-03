@@ -81,7 +81,8 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
             "workout_blocks", new Parent("session_id", "workout_sessions"),
             "workout_block_reps", new Parent("block_id", "workout_blocks"),
             "macro_cycle_feedback", new Parent("cycle_id", "macro_cycles"),
-            "planned_session_eases", new Parent("session_id", "planned_sessions"));
+            "planned_session_eases", new Parent("session_id", "planned_sessions"),
+            "planned_session_drops", new Parent("session_id", "planned_sessions"));
 
     @Autowired
     private JdbcTemplate jdbc;

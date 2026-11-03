@@ -71,6 +71,9 @@ class CoachOperationsTest {
         planned = mock(PlannedSessionService.class);
         clock = mock(AthleteClock.class);
         rearrangements = mock(WeekRearrangementService.class);
+        // Un dolore passato non rimette niente, finché una prova non dice altro (03/11: un record, che il finto darebbe null).
+        when(rearrangements.restoreAfterPain(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any(), any()))
+                .thenReturn(WeekRearrangementService.Restored.NOTHING);
         pains = mock(app.hybrx.repository.PainReportRepository.class);
         photos = mock(WorkoutFromPhoto.class);
         memory = mock(MemoryService.class);

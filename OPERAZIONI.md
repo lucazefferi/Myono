@@ -1216,6 +1216,19 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V196: una seduta tolta ricorda per quale dolore** (03/11, DECISIONI 2026-11-03 (6)). Crea la tabella vuota
+`planned_session_drops` (la seduta, la zona e il lato del dolore che l'ha tolta con «Toglile»), con la chiave verso
+`planned_sessions` in `ON DELETE CASCADE`, i due `CHECK` degli elenchi di `pain_reports` e il trigger di `updated_at`:
+istantanea, nessuna tabella esistente riscritta. Reset, account ed export come V146 (cascata dalla seduta;
+`scripts/export-athlete.sql` porta la riga intera). Niente da fare su Railway. Le sedute tolte prima del rilascio **non**
+hanno la riga, e un dolore che passa non le rimette: tornano da sole solo quelle tolte dopo. Da guardare dopo il rilascio:
+una seduta tolta che non torna con «è passato», 1-2 o la X è in `WeekRearrangementService.restoreAfterPain`. Quante sedute
+tolte aspettano un dolore che passa, in sola lettura:
+`SELECT count(*) FROM planned_session_drops d JOIN planned_sessions s ON s.id = d.session_id WHERE s.status = 'SKIPPED' AND s.planned_on >= current_date;`.
+
+**Annullare**: un'immagine di prima non legge né scrive la tabella; le sedute tolte restano tolte come prima, e le righe
+restano finché la seduta c'è. Si toglie solo con una migrazione nuova.
+
 **V195: la settimana di scarico più leggera** (03/11, DECISIONI 2026-11-03 (2)). Aggiunge `planned_sessions.lighter` e
 `workout_sessions.lighter`, `BOOLEAN NOT NULL DEFAULT FALSE`: istantanee. Poi due `UPDATE` sulle sedute scritte dal 02/11 con la
 nota dello scarico (italiana e inglese): prendono `lighter` e la frase nuova, senza il numero. Leggono `planned_sessions` per

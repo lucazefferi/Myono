@@ -82,6 +82,16 @@
             </div>
         </div>
 
+        <!--/* La X di un dolore rimette le sedute che aveva cambiato (03/11, Luca: «La X di un dolore rimette le sedute»), e
+             lo dice qui, dove l'atleta e': la testa e una riga per seduta, scritte dal server (CoachOperations.forgetPain).
+             Solo quando qualcosa torna. */-->
+        <div class="alert alert-notice pain-back" role="status" data-arrive-here th:if="${painBack != null}">
+            <p th:text="${painBack.head()}">Knee, right side: you took it off your pains, so the sessions go back:</p>
+            <ul>
+                <li th:each="row : ${painBack.rows()}" th:text="${row}">Intervals, Friday 06/11: 9 km</li>
+            </ul>
+        </div>
+
         <!--/* La carta tiene le righe a 6 punti dal bordo, come i pasti di /diet. */-->
         <div class="card history-rows" id="elenco" th:if="${!#lists.isEmpty(pains) or !#lists.isEmpty(injuries)}">
             <ul class="record-list">

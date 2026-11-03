@@ -112,6 +112,11 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
                     app.hybrx.model.BodyArea::name)),
             Map.entry("planned_session_eases.pain_side", ids(app.hybrx.model.BodyArea.Side.values(),
                     app.hybrx.model.BodyArea.Side::name)),
+            // Il dolore che ha tolto una seduta (V196): lo scrive PlannedSessionEaseRepository.rememberDrop con name().
+            Map.entry("planned_session_drops.pain_area", ids(app.hybrx.model.BodyArea.values(),
+                    app.hybrx.model.BodyArea::name)),
+            Map.entry("planned_session_drops.pain_side", ids(app.hybrx.model.BodyArea.Side.values(),
+                    app.hybrx.model.BodyArea.Side::name)),
             Map.entry("health_consents.scope", List.of(HealthConsentRepository.STEPS, HealthConsentRepository.ENERGY,
                     HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)),
             // Da JDBC, con id() (HealthConsentRepository.switchTo, V172).
