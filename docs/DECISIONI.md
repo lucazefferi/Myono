@@ -480,6 +480,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
 - 2026-11-03 (16) — I test di un piano sono date «Test», come una gara
 - 2026-11-03 (19) — Ogni piano comincia con il test: la prima seduta di ogni disciplina, e «Applica» ricalibra davvero il piano
+- 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41921,6 +41922,41 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
+
+Luca, 03/11, sul test dei 5 km: *«Non capisco se dovrei fare 15 riscaldamento e poi 5 km a tutta o 15 riscaldamento e poi il
+resto a tutta fino ad arrivare a 5 km. Nel secondo caso è un test del cazzo»*, e *«nello sport nulla deve restare ambiguo,
+sopratutto in un test che deve dare valori misurabili»*.
+
+**Prima.** «Test · 5 km cronometrati · 15′ di riscaldamento con 3 allunghi, poi a tutta ma regolare»: non diceva dove partiva
+il cronometro, né che il riscaldamento stava fuori dai 5 km, né cosa scrivere nel risultato. Due cose peggioravano: **il
+modulo del risultato si riempiva con l'allenamento dell'orologio**, cioè con tutta la seduta - 9 km in 52 minuti al posto di
+5 km a tutta - e la proposta del passo nuovo sarebbe partita da lì; e **il test del nuoto diceva una prova sola** (200 m per
+chi comincia, 400 per gli altri) mentre il modulo ne chiedeva due, 400 e 200 m, per la velocità critica.
+
+**Ora.**
+- **Ogni test ha tre parti scritte** (`planWorkout.*_test`, nelle due lingue, sotto i 300 caratteri della nota): il
+  riscaldamento, la prova - dove si avvia e dove si ferma il cronometro, a che ritmo («il più alto che tieni uguale fino in
+  fondo»), su che terreno - e cosa si scrive nel risultato («solo il tempo dei 5 km»). Gli allunghi sono da 20″, veloci ma
+  sciolti, e stanno nel riscaldamento.
+- **Il nuoto è 400 e 200 m per tutti**, con cinque minuti facili in mezzo: (T400 − T200) / 2 è la velocità critica
+  (Wakayoshi 1992), e i due tempi sono quelli che il modulo chiede.
+- **Il risultato di un test non si riempie dall'orologio**: la corsa collegata si sceglie come per una gara, ma i campi restano
+  vuoti e la frase dice di scrivere solo la prova (`result.test.only`, `fragments/athlete-events`). Una gara si riempie come
+  prima: lì l'attività è la gara.
+- **Le sedute e le date «Test» già in calendario** prendono il testo nuovo (V199), da oggi in poi.
+
+**Da dove viene il test dei 5 km.** Una prova a tempo su una distanza fissa, con il riscaldamento fuori dalla prova, è la
+forma con cui Daniels (*Daniels' Running Formula*) ricava i passi di allenamento da una prestazione; Riegel (1981) porta il
+tempo dei 5 km al chilometro secco che il piano usa. È il nostro protocollo, scritto su quella base: non un test con un nome
+proprio.
+
+**Deliberatamente non fatto.** Il tempo della prova non si legge dai giri dell'orologio: l'attività che la pagina conosce non
+porta i giri, e una prova presa male è peggio di un campo vuoto. Si può fare dopo, quando un giro lungo quanto il test c'è.
+
+Provato, viste rosse: `TheResultSheetOffersTheRunTest.aTestIsNotFilledFromTheWholeSession` (rossa con il modulo di prima),
+`ATestNoteSaysWhatToDoIT` su PostgreSQL (rossa con la migrazione vuota).
 
 ## 2026-11-03 (19) — Ogni piano comincia con il test: la prima seduta di ogni disciplina, e «Applica» ricalibra davvero il piano
 

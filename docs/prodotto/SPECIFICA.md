@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.399] (2026-11-03)** **Ogni piano comincia con un test, ed è la prima seduta di ogni disciplina**: nei piani per
+  > **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
+> cronometro, a che ritmo, e che nel risultato va solo la prova (il tempo dei 5 km, non tutta la seduta). Il nuoto è 400 e
+> 200 m per tutti. Il risultato di un test non si riempie dall'allenamento dell'orologio; quello di una gara sì
+> (`docs/DECISIONI.md`, 2026-11-03 (20)).
+> **[v4.399] (2026-11-03)** **Ogni piano comincia con un test, ed è la prima seduta di ogni disciplina**: nei piani per
 > migliorare, per una gara di un'altra distanza, nel rientro dopo una pausa e nei blocchi verso maratona, mezza e Hyrox; non nel
 > rientro da un infortunio, né quando la prima settimana è già lo scarico verso la gara. In un piano con le schede dell'atleta il
 > test di forza resta. «Applica» sotto la proposta del passo nuovo riscrive il piano con quel passo, anche quando il passo l'aveva

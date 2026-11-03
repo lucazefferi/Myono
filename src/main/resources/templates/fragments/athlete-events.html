@@ -692,7 +692,11 @@
 <!--/* Quello che i campi mostrano: il risultato scritto, o - quando non c'e' ancora - quello che l'orologio ha
      registrato nella corsa collegata (04/10, «bisogna che siano collegate»: «precompilato, quello che scrivi
      tu vince»). Salvato com'e', diventa il risultato. */-->
-<th:block th:with="shown=${result != null and result.saysAnything()} ? ${result} : (${runs != null and runs.prefill() != null} ? ${runs.prefill()} : ${result}),
+<!--/* UN TEST NON SI RIEMPIE DALL'OROLOGIO (03/11, Luca: «nello sport nulla deve restare ambiguo, sopratutto in un test che
+     deve dare valori misurabili»): l'attivita' collegata e' tutta la seduta, riscaldamento e defaticamento compresi, e il suo
+     tempo sui suoi chilometri non e' la prova. Il risultato di un test si scrive a mano, solo la prova. */-->
+<th:block th:with="aTest=${event.kind() != null and event.kind().name() == 'TEST'},
+                   shown=${result != null and result.saysAnything()} ? ${result} : (${runs != null and runs.prefill() != null and !aTest} ? ${runs.prefill()} : ${result}),
                    gymTest=${event.kind() != null and event.kind().name() == 'TEST' and event.sport() != null and event.sport().name() == 'STRENGTH'},
                    swimTest=${event.kind() != null and event.kind().name() == 'TEST' and event.sport() != null and event.sport().name() == 'SWIMMING'},
                    shownTest=${result != null and result.test() != null} ? ${result.test()} : null">
@@ -707,8 +711,6 @@
       si cambia, o si dice «nessuna». Solo quando quel giorno c'e' almeno un'attivita': un modulo senza la
       scelta non manda «run», e il server non tocca quella che c'e'.
     */-->
-    <!--/* IL TEST DI FORZA (03/11, la tabella dei test di Luca): la serie migliore di squat, panca e stacco, chili e ripetizioni;
-         il massimale lo stima il server. Niente tempo, distanza, frequenza né corsa dell'orologio. */-->
     <!--/* IL TEST DI FORZA (03/11, la tabella dei test di Luca): la serie migliore di squat, panca e stacco, chili e ripetizioni;
          il massimale lo stima il server. Niente tempo, distanza, frequenza né corsa dell'orologio. */-->
     <th:block th:if="${gymTest}" th:with="kgForm=${T(app.hybrx.dto.TestResultForm).KG_PATTERN},
@@ -758,8 +760,9 @@
                              + (${candidate.distanceMeters() != null and candidate.distanceMeters() > 0} ? ' · ' + ${#numbers.formatDecimal(candidate.distanceMeters() / 1000.0, 1, 1)} + ' km' : '')">Corsa · 09:31 · 21,1 km</option>
             <option value="none" th:selected="${runs.linked() == null}" th:text="#{result.field.run.none}">None of these</option>
         </select>
-        <p class="muted" th:text="#{result.field.run.hint}">The empty fields below come from it.</p>
+        <p class="muted" th:unless="${aTest}" th:text="#{result.field.run.hint}">The empty fields below come from it.</p>
     </th:block>
+    <p class="muted" th:if="${aTest}" th:text="#{result.test.only}">Write only the effort.</p>
 <!--/* Il tempo in tre caselle: "in tutte le sezioni in cui va inserito un tempo deve
          essere h:m:s". Era una casella sola, e una casella sola non ha un formato da
          indovinare solo per chi lo conosce: "42:07" e "1:42" sono due cose diverse a seconda

@@ -1216,6 +1216,14 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V199: le note dei test dicono esattamente cosa fare** (03/11, DECISIONI 2026-11-03 (20)). Riscrive la nota delle sedute
+`PLANNED` da oggi in poi e delle date `TEST` da oggi in poi che cominciano con uno dei testi vecchi dei sette test (italiano e
+inglese), con il protocollo nuovo: riscaldamento, prova, dove parte e si ferma il cronometro, cosa si scrive nel risultato.
+Una sostituzione ancorata all'inizio: il perché del giorno in coda resta, oltre 300 caratteri si taglia con i puntini. Le righe
+passate e le note scritte dall'atleta non si toccano. Poche righe, nessuna tabella riscritta. Niente da fare su Railway. Quante
+note sono già nuove, in sola lettura: `SELECT count(*) FROM planned_sessions WHERE planned_on >= current_date AND note LIKE
+'Test · %Prova%';`.
+
 **V198: gli alimenti di un pasto** (03/11, DECISIONI 2026-11-03 (18)). Crea la tabella vuota `nutrition_entry_items` (un
 alimento per riga: nome, quantità, calorie e macro interi), con le chiavi verso `nutrition_entries` e `users` in `ON DELETE
 CASCADE`, i suoi `CHECK` (i tetti del pasto, al più quindici posti), i due indici e il trigger di `updated_at`: istantanea,

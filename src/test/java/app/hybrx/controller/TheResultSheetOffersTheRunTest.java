@@ -105,6 +105,33 @@ class TheResultSheetOffersTheRunTest {
         assertThat(noRun).doesNotContain("name=\"run\"");
     }
 
+    /**
+     * Un test non si riempie dall'orologio (03/11, Luca: «nello sport nulla deve restare ambiguo, sopratutto in un test che
+     * deve dare valori misurabili»): l'attività è tutta la seduta, riscaldamento e defaticamento compresi, e 9 km in 52 minuti
+     * non sono 5 km a tutta.
+     */
+    @Test
+    @DisplayName("un test: la corsa si sceglie, ma i campi restano vuoti e la frase dice di scrivere solo la prova")
+    void aTestIsNotFilledFromTheWholeSession() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        AthleteEventView test = new AthleteEventView(UUID.randomUUID(), LocalDate.of(2026, 11, 4), EventKind.TEST,
+                "Test dei 5 km", null, SportType.RUNNING, 0, null, null, null, false);
+        ActivitySummary session = activity("2026-11-04T17:00:00Z", "RUNNING", 52 * 60, 9_300.0);
+
+        String html = TheGymCardAlwaysHasFourTilesTest.process("fragments/athlete-events", "resultForm", context -> {
+            context.setVariable("event", test);
+            context.setVariable("result", null);
+            context.setVariable("from", "programma");
+            context.setVariable("raceRuns", Map.of(test.id(), new RaceRun(List.of(session), session)));
+            context.setVariable("when", new AthleteTimeFormat(ROME));
+        });
+
+        assertThat(html).contains("name=\"run\"").contains("scrivi solo la prova")
+                .doesNotContainPattern("name=\"minutes\"[^>]*value=\"52\"")
+                .doesNotContainPattern("name=\"distanceKm\"[^>]*value=\"9,3\"")
+                .doesNotContain("I campi che non hai scritto li riempie lei");
+    }
+
     // ---------- il salvataggio ----------
 
     private final UUID athlete = UUID.randomUUID();

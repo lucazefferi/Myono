@@ -770,11 +770,10 @@ public final class PlanWriter {
                 BigDecimal total = tenths(0.6 + reps * 0.05, 0.6, 4.0);
                 yield new Session(day, sport, workout.kind(), workout, total, null, List.of(reps));
             }
-            case SWIM_TEST -> {
-                int test = spec.novice() ? 200 : 400;
-                yield new Session(day, sport, workout.kind(), workout, tenths(0.5 + test / 1000.0, 0.6, 4.0),
-                        null, List.of(test));
-            }
+            // Due prove, 400 e 200 m, per tutti (03/11): la velocità critica è (T400 − T200) / 2, e il modulo del risultato
+            // chiede quei due tempi. Prima il testo diceva una prova sola - 200 m per chi comincia - e il modulo ne chiedeva due.
+            case SWIM_TEST -> new Session(day, sport, workout.kind(), workout, tenths(1.2, 0.6, 4.0), null,
+                    List.of(400));
             // Le due metà della pesante le scrive MixedWeeks.split da una GYM_HEAVY: qui si scrivono come lei.
             case GYM_HEAVY, GYM_HEAVY_LOWER, GYM_HEAVY_UPPER ->
                     gym(day, workout, sport, minutes(60 * f), frame.load() == Load.DELOAD ? 2 : 3 + level);
