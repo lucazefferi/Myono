@@ -692,7 +692,10 @@
 <!--/* Quello che i campi mostrano: il risultato scritto, o - quando non c'e' ancora - quello che l'orologio ha
      registrato nella corsa collegata (04/10, «bisogna che siano collegate»: «precompilato, quello che scrivi
      tu vince»). Salvato com'e', diventa il risultato. */-->
-<th:block th:with="shown=${result != null and result.saysAnything()} ? ${result} : (${runs != null and runs.prefill() != null} ? ${runs.prefill()} : ${result})">
+<th:block th:with="shown=${result != null and result.saysAnything()} ? ${result} : (${runs != null and runs.prefill() != null} ? ${runs.prefill()} : ${result}),
+                   gymTest=${event.kind() != null and event.kind().name() == 'TEST' and event.sport() != null and event.sport().name() == 'STRENGTH'},
+                   swimTest=${event.kind() != null and event.kind().name() == 'TEST' and event.sport() != null and event.sport().name() == 'SWIMMING'},
+                   shownTest=${result != null and result.test() != null} ? ${result.test()} : null">
     <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
        th:text="#{${resultTyped.error()}}">A number does not read.</p>
 
@@ -704,6 +707,48 @@
       si cambia, o si dice «nessuna». Solo quando quel giorno c'e' almeno un'attivita': un modulo senza la
       scelta non manda «run», e il server non tocca quella che c'e'.
     */-->
+    <!--/* IL TEST DI FORZA (03/11, la tabella dei test di Luca): la serie migliore di squat, panca e stacco, chili e ripetizioni;
+         il massimale lo stima il server. Niente tempo, distanza, frequenza né corsa dell'orologio. */-->
+    <!--/* IL TEST DI FORZA (03/11, la tabella dei test di Luca): la serie migliore di squat, panca e stacco, chili e ripetizioni;
+         il massimale lo stima il server. Niente tempo, distanza, frequenza né corsa dell'orologio. */-->
+    <th:block th:if="${gymTest}" th:with="kgForm=${T(app.hybrx.dto.TestResultForm).KG_PATTERN},
+                     repsForm=${T(app.hybrx.dto.TestResultForm).REPS_PATTERN}">
+        <p class="muted" th:text="#{result.test.lifts.hint}">The weight and the reps of your best set.</p>
+        <label th:for="'res-squat-' + ${event.id()}" th:text="#{result.test.lift.squat}">squat</label>
+        <div class="record-hms">
+            <input type="text" name="squatKg" th:id="'res-squat-' + ${event.id()}" inputmode="decimal"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
+                   th:attr="aria-label=#{result.test.kg}" th:placeholder="#{result.test.kg}"
+                   th:value="${shownTest != null} ? ${T(app.hybrx.dto.ResultView.Test).kg(shownTest.squatKg(), #locale)} : null">
+            <input type="text" name="squatReps" inputmode="numeric"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
+                   th:attr="aria-label=#{result.test.reps}" th:placeholder="#{result.test.reps}"
+                   th:value="${shownTest != null} ? ${shownTest.squatReps()} : null">
+        </div>
+        <label th:for="'res-bench-' + ${event.id()}" th:text="#{result.test.lift.bench}">bench</label>
+        <div class="record-hms">
+            <input type="text" name="benchKg" th:id="'res-bench-' + ${event.id()}" inputmode="decimal"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
+                   th:attr="aria-label=#{result.test.kg}" th:placeholder="#{result.test.kg}"
+                   th:value="${shownTest != null} ? ${T(app.hybrx.dto.ResultView.Test).kg(shownTest.benchKg(), #locale)} : null">
+            <input type="text" name="benchReps" inputmode="numeric"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
+                   th:attr="aria-label=#{result.test.reps}" th:placeholder="#{result.test.reps}"
+                   th:value="${shownTest != null} ? ${shownTest.benchReps()} : null">
+        </div>
+        <label th:for="'res-deadlift-' + ${event.id()}" th:text="#{result.test.lift.deadlift}">deadlift</label>
+        <div class="record-hms">
+            <input type="text" name="deadliftKg" th:id="'res-deadlift-' + ${event.id()}" inputmode="decimal"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${kgForm}"
+                   th:attr="aria-label=#{result.test.kg}" th:placeholder="#{result.test.kg}"
+                   th:value="${shownTest != null} ? ${T(app.hybrx.dto.ResultView.Test).kg(shownTest.deadliftKg(), #locale)} : null">
+            <input type="text" name="deadliftReps" inputmode="numeric"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_LIFT}" th:pattern="${repsForm}"
+                   th:attr="aria-label=#{result.test.reps}" th:placeholder="#{result.test.reps}"
+                   th:value="${shownTest != null} ? ${shownTest.deadliftReps()} : null">
+        </div>
+    </th:block>
+    <th:block th:unless="${gymTest}">
     <th:block th:if="${runs != null and !#lists.isEmpty(runs.candidates())}">
         <label th:for="'res-run-' + ${event.id()}" th:text="#{result.field.run}">The run your watch recorded</label>
         <select name="run" th:id="'res-run-' + ${event.id()}">
@@ -722,7 +767,7 @@
          questo modulo si compila la sera di una gara - chi viene respinto non riprova. Caselle di
          testo con la forma del tempo effettivo: in una numerica «5.0» passava il browser, e 1:47
          diventava 0:47:00 (D7). */-->
-    <label th:for="'res-h-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
+    <label th:for="'res-h-' + ${event.id()}" th:text="${swimTest} ? #{result.test.swim.first} : #{result.field.duration}">Time</label>
     <th:block th:with="boxMax=${T(app.hybrx.dto.TextLimits).TIME_BOX},
                        hoursForm=${T(app.hybrx.dto.EffectiveTimeForm).HOURS_PATTERN},
                        sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
@@ -732,13 +777,23 @@
         <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${typed != null} ? ${typed.minutes()} : (${shown != null} ? ${shown.minutes()} : null), #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
         <span th:replace="~{fragments/time-box :: formBox('seconds', null, #{unit.seconds}, ${typed != null} ? ${typed.seconds()} : (${shown != null} ? ${shown.seconds()} : null), #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
     </div>
+    <!--/* Il nuoto (03/11): i 400 m sopra, e qui i 200 m dopo il recupero; la distanza è quella del test. */-->
+    <th:block th:if="${swimTest}">
+        <label th:for="'res-split-' + ${event.id()}" th:text="#{result.test.swim.second}">200 m time</label>
+        <div class="record-hms">
+            <span th:replace="~{fragments/time-box :: formBox('splitMinutes', 'res-split-' + ${event.id()}, #{unit.minutes}, ${shownTest != null} ? ${shownTest.splitMinutesPart()} : null, #{records.field.minutes}, ${boxMax}, '[0-9]{1,2}', ${boxSays})}"></span>
+            <span th:replace="~{fragments/time-box :: formBox('splitSeconds', null, #{unit.seconds}, ${shownTest != null} ? ${shownTest.splitSecondsPart()} : null, #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+        </div>
+    </th:block>
     </th:block>
 
+    <th:block th:unless="${swimTest}">
     <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
     <input type="text" name="distanceKm" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
            th:pattern="${T(app.hybrx.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}"
            th:id="'res-km-' + ${event.id()}"
            th:value="${typed != null} ? ${typed.distanceKm()} : (${shown != null} ? ${shown.distanceAsWritten(#locale)} : null)">
+    </th:block>
 
     <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
     <input type="text" name="heartRate" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
@@ -749,12 +804,13 @@
     <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. Con la tastiera dei
          decimali: la colonna tiene un decimale, e un «120,5» salvato torna qui con la virgola (verifica col
          dito del taglio 8, 27/09) - sulla tastiera delle sole cifre la virgola non si scrive. */-->
-    <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
+    <th:block th:if="${!swimTest and (event.sport() == null or event.sport().isDistanceBased())}">
         <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
         <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="decimal"
                th:pattern="${T(app.hybrx.dto.RaceResultForm).ELEVATION_PATTERN}" th:title="#{result.field.elevation.shape}"
                th:id="'res-up-' + ${event.id()}"
                th:value="${typed != null} ? ${typed.elevation()} : (${shown != null} ? ${shown.elevationAsWritten(#locale)} : null)">
+    </th:block>
     </th:block>
 
     <!--/* Il tetto da TextLimits, passato con un th:with: negli argomenti di un frammento Thymeleaf

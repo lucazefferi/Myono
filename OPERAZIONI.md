@@ -1216,6 +1216,15 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V197: quello che un test misura** (03/11, DECISIONI 2026-11-03 (16)). Aggiunge ad `athlete_results` sette colonne vuote:
+`split_s` (il secondo tempo del test del nuoto, i 200 m) e chili e ripetizioni di squat, panca e stacco del test di forza, con
+due `CHECK` (secondi da 1 a 36000; chili oltre 0 e fino a 500, ripetizioni da 1 a 30). Istantanea: colonne nullable senza
+default, nessuna riga riscritta. Reset, account ed export come la riga del risultato. Niente da fare su Railway. Quanti test
+hanno un risultato, in sola lettura:
+`SELECT count(*) FROM athlete_results r JOIN athlete_events e ON e.id = r.event_id WHERE e.kind = 'TEST';`.
+
+**Annullare**: un'immagine di prima non legge né scrive le colonne; restano vuote. Si tolgono solo con una migrazione nuova.
+
 **V196: una seduta tolta ricorda per quale dolore** (03/11, DECISIONI 2026-11-03 (6)). Crea la tabella vuota
 `planned_session_drops` (la seduta, la zona e il lato del dolore che l'ha tolta con «Toglile»), con la chiave verso
 `planned_sessions` in `ON DELETE CASCADE`, i due `CHECK` degli elenchi di `pain_reports` e il trigger di `updated_at`:

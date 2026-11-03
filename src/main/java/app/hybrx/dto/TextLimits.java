@@ -244,6 +244,9 @@ public final class TextLimits {
      * intero (verifica del codice del taglio 8, 27/09).
      */
     public static final int RESULT_ELEVATION = 7;
+
+    /** I chili o le ripetizioni di un'alzata del test di forza, e i minuti del secondo tempo del nuoto (03/11): «187,5». */
+    public static final int RESULT_LIFT = 5;
     /** Il nome di un infortunio; {@code athlete_injuries.name VARCHAR(120)}. */
     public static final int INJURY_NAME = 120;
     /** La nota di un infortunio; {@code athlete_injuries.note VARCHAR(1000)}. */

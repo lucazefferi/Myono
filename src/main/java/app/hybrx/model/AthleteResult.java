@@ -65,6 +65,24 @@ public class AthleteResult {
     @Column(name = "note", length = 1000)
     private String note;
 
+    /** Il secondo tempo di un test di nuoto, i 200 m dopo i 400 (V197, 03/11). */
+    @Column(name = "split_s")
+    private Integer splitSeconds;
+
+    /** Le tre alzate del test di forza, la serie migliore (V197, 03/11). */
+    @Column(name = "squat_kg", precision = 5, scale = 1)
+    private BigDecimal squatKg;
+    @Column(name = "squat_reps")
+    private Short squatReps;
+    @Column(name = "bench_kg", precision = 5, scale = 1)
+    private BigDecimal benchKg;
+    @Column(name = "bench_reps")
+    private Short benchReps;
+    @Column(name = "deadlift_kg", precision = 5, scale = 1)
+    private BigDecimal deadliftKg;
+    @Column(name = "deadlift_reps")
+    private Short deadliftReps;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -80,6 +98,46 @@ public class AthleteResult {
         this.averageHeartRate = averageHeartRate;
         this.elevationMetres = elevationMetres;
         this.note = note;
+    }
+
+    /** Quello che un test misura in più di una gara (03/11): il secondo tempo del nuoto e le alzate del test di forza. */
+    public void recordTest(Integer splitSeconds, BigDecimal squatKg, Short squatReps, BigDecimal benchKg, Short benchReps,
+            BigDecimal deadliftKg, Short deadliftReps) {
+        this.splitSeconds = splitSeconds;
+        this.squatKg = squatKg;
+        this.squatReps = squatReps;
+        this.benchKg = benchKg;
+        this.benchReps = benchReps;
+        this.deadliftKg = deadliftKg;
+        this.deadliftReps = deadliftReps;
+    }
+
+    public Integer getSplitSeconds() {
+        return splitSeconds;
+    }
+
+    public BigDecimal getSquatKg() {
+        return squatKg;
+    }
+
+    public Short getSquatReps() {
+        return squatReps;
+    }
+
+    public BigDecimal getBenchKg() {
+        return benchKg;
+    }
+
+    public Short getBenchReps() {
+        return benchReps;
+    }
+
+    public BigDecimal getDeadliftKg() {
+        return deadliftKg;
+    }
+
+    public Short getDeadliftReps() {
+        return deadliftReps;
     }
 
     public UUID getId() {

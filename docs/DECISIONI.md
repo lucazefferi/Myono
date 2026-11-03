@@ -41985,6 +41985,17 @@ disciplina, il cronometro e «Risultato» (`ResultPrompt.isTest`, `cardPhoto`); 
 modulo è quello delle gare: tempo, distanza, frequenza media, dislivello. Viste rosse: `ATestAsksForItsResultTest` (la fine
 del giorno, l'allenamento che arriva prima, la carta gialla).
 
+**Il quarto passo: i moduli di palestra e nuoto, e il test per gli altri sport** (la tabella dei test approvata da Luca). Il
+risultato di un test di forza chiede chili e ripetizioni della serie migliore di squat, panca e stacco (niente tempo, distanza
+né corsa dell'orologio); quello del nuoto il tempo sui 400 m e quello sui 200 m, e la distanza è quella del test (400 m). V197
+aggiunge le sette colonne ad `athlete_results`; `TestResultForm` ne legge la forma (chili fino a 500 con la virgola, ripetizioni
+da 1 a 30, il secondo tempo in minuti e secondi), e una forma che non si legge rifiuta il salvataggio intero, come per le gare.
+I due moduli che salvano un risultato (`recordResult` e il foglio che corregge la data) leggono gli stessi campi. Un piano per
+un altro sport di resistenza (bici, canottaggio…), che ha solo sedute di supporto, nella settimana di test dava una seduta di
+mobilità: ora il test nel proprio sport, venti minuti a tutta, distanza e frequenza media (`PlanWriter.Workout.OTHER_TEST`, al
+posto del condizionamento; mai in un rientro da infortunio). Viste rosse: `ATestResultHasItsFieldsTest` (i campi, la forma, il
+salvataggio) e `APlanWritesEveryWeekTest.anotherSportIsSupported`.
+
 Provato, viste rosse togliendo il pezzo che guardano: `TheTestHasItsCardTest` (la carta, la foto, la seduta che lascia il
 posto), `TheComingUpHeadTest.theCornerIsTheKindsColour` e `theColoursAreFixed` (il giallo), `ComingUpLineTest.theTest`. Vista
 nell'app a 360 e 402.

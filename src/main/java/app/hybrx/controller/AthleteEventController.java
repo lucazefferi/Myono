@@ -215,6 +215,14 @@ public class AthleteEventController {
             @RequestParam(required = false) String elevation,
             @RequestParam(required = false) String resultNote,
             @RequestParam(required = false) String run,
+            @RequestParam(required = false) String splitMinutes,
+            @RequestParam(required = false) String splitSeconds,
+            @RequestParam(required = false) String squatKg,
+            @RequestParam(required = false) String squatReps,
+            @RequestParam(required = false) String benchKg,
+            @RequestParam(required = false) String benchReps,
+            @RequestParam(required = false) String deadliftKg,
+            @RequestParam(required = false) String deadliftReps,
             RedirectAttributes redirect) {
 
         int page = Pages.read(p);
@@ -225,7 +233,10 @@ public class AthleteEventController {
         RaceResultForm result = "1".equals(withResult)
                 ? new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate, elevation, resultNote)
                 : null;
-        if (result != null && !result.readable()) {
+        // Quello che un test misura in più (03/11): il secondo tempo del nuoto, le alzate del test di forza.
+        app.hybrx.dto.TestResultForm test = new app.hybrx.dto.TestResultForm(splitMinutes, splitSeconds, squatKg,
+                squatReps, benchKg, benchReps, deadliftKg, deadliftReps);
+        if (result != null && (!result.readable() || !test.readable())) {
             redirect.addFlashAttribute("resultTyped",
                     new RaceResultForm.Refused(eventId, "result.error.shape", result.forTheFlash()));
             redirect.addFlashAttribute("eventEditing", eventId);
@@ -239,7 +250,7 @@ public class AthleteEventController {
         // Il risultato dopo la data, con il tipo appena salvato: una gara diventata «Intervento» non ne chiede uno, e il
         // servizio lo lascia (NOT_FOUND). La corsa dell'orologio scelta, come in recordResult, solo con il risultato scritto.
         if (changed == app.hybrx.service.AthleteEventService.Change.CHANGED && result != null
-                && results.record(userId, eventId, result) == app.hybrx.service.AthleteResultService.Outcome.WRITTEN
+                && results.record(userId, eventId, result, test) == app.hybrx.service.AthleteResultService.Outcome.WRITTEN
                 && run != null) {
             raceRuns.choose(userId, eventId, run);
         }
@@ -313,13 +324,22 @@ public class AthleteEventController {
             @RequestParam(required = false) String run,
             @RequestParam(required = false) String from,
             @RequestParam(required = false) String p,
+            @RequestParam(required = false) String splitMinutes,
+            @RequestParam(required = false) String splitSeconds,
+            @RequestParam(required = false) String squatKg,
+            @RequestParam(required = false) String squatReps,
+            @RequestParam(required = false) String benchKg,
+            @RequestParam(required = false) String benchReps,
+            @RequestParam(required = false) String deadliftKg,
+            @RequestParam(required = false) String deadliftReps,
             RedirectAttributes redirect) {
 
         int page = Pages.read(p);
         RaceResultForm typed = new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate,
                 elevation, note);
         UUID userId = currentUser.get().id();
-        var outcome = results.record(userId, eventId, typed);
+        var outcome = results.record(userId, eventId, typed, new app.hybrx.dto.TestResultForm(splitMinutes,
+                splitSeconds, squatKg, squatReps, benchKg, benchReps, deadliftKg, deadliftReps));
         // La corsa dell'orologio scelta nel foglio (04/10): solo quando il foglio la chiede - un modulo
         // che non manda «run» non tocca la scelta che c'e' - e solo con il risultato scritto, perche' un
         // rifiuto non scrive niente.

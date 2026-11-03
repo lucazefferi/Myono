@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.394] (2026-11-03)** **I titoletti nelle risposte del coach** («Risultato e obiettivo», «Cosa fare adesso») sono in
+  > **[v4.396] (2026-11-03)** **Il risultato di un test di forza** chiede chili e ripetizioni della serie migliore di squat, panca
+> e stacco; **quello del nuoto** il tempo sui 400 m e sui 200 m. **I piani per gli altri sport di resistenza** hanno il loro
+> test: venti minuti a tutta, distanza e frequenza media (`docs/DECISIONI.md`, 2026-11-03 (16)).
+> **[v4.394] (2026-11-03)** **I titoletti nelle risposte del coach** («Risultato e obiettivo», «Cosa fare adesso») sono in
 > grassetto e finiscono con i due punti, in ogni posto dove il coach scrive (`docs/DECISIONI.md`, 2026-11-03 (17)).
 > **[v4.393] (2026-11-03)** **Il risultato di un test si chiede dopo la sua ora, o appena arriva l'allenamento della sua
 > disciplina**; senza ora, a fine giornata. La carta del risultato di un test è gialla con la foto della disciplina e
