@@ -76,7 +76,9 @@ class PainsOneAfterTheOtherTest {
     @Test
     @DisplayName("il polpaccio si segna e la carta diventa il ginocchio, sulla home; dopo il ginocchio, la chat con il quadro")
     void oneAfterTheOtherThenTheChat() {
-        when(chat.recordPainNumber(eq(ATHLETE), any(), any(), anyInt())).thenReturn(true);
+        when(chat.recordPainNumber(eq(ATHLETE), any(), any(), anyInt())).thenAnswer(said -> Optional.of(
+                new CoachOperations.PainNumber(said.getArgument(1, BodyArea.class).name(),
+                        said.getArgument(2, BodyArea.Side.class).name(), said.getArgument(3, Integer.class))));
         when(pains.dueFor(any(), eq(NOW), any())).thenReturn(Optional.of(KNEE));
         when(pains.dueCount(any(), eq(NOW))).thenReturn(1L);
         ExtendedModelMap model = new ExtendedModelMap();
@@ -109,7 +111,9 @@ class PainsOneAfterTheOtherTest {
     @Test
     @DisplayName("senza script il tocco torna alla home, sulla carta; un modulo scritto a mano non segna niente")
     void withoutScriptAndByHand() {
-        when(chat.recordPainNumber(eq(ATHLETE), any(), any(), anyInt())).thenReturn(true);
+        when(chat.recordPainNumber(eq(ATHLETE), any(), any(), anyInt())).thenAnswer(said -> Optional.of(
+                new CoachOperations.PainNumber(said.getArgument(1, BodyArea.class).name(),
+                        said.getArgument(2, BodyArea.Side.class).name(), said.getArgument(3, Integer.class))));
         when(pains.dueFor(any(), eq(NOW), any())).thenReturn(Optional.of(KNEE));
 
         assertThat(controller.answer("CALF", "RIGHT", "1", new ExtendedModelMap(), new RedirectAttributesModelMap(),
@@ -128,7 +132,9 @@ class PainsOneAfterTheOtherTest {
     @Test
     @DisplayName("lo stesso dolore toccato due volte vale una, con l'ultimo numero; un giro di ieri non conta oggi")
     void theSamePainOnceAndOnlyToday() {
-        when(chat.recordPainNumber(eq(ATHLETE), any(), any(), anyInt())).thenReturn(true);
+        when(chat.recordPainNumber(eq(ATHLETE), any(), any(), anyInt())).thenAnswer(said -> Optional.of(
+                new CoachOperations.PainNumber(said.getArgument(1, BodyArea.class).name(),
+                        said.getArgument(2, BodyArea.Side.class).name(), said.getArgument(3, Integer.class))));
         session.setAttribute(PainRoundController.ROUND, new PainRoundController.Round(NOW.today().minusDays(1),
                 List.of(new CoachOperations.PainNumber("HIP", "LEFT", 5))));
         when(pains.dueFor(any(), eq(NOW), any())).thenReturn(Optional.of(KNEE));

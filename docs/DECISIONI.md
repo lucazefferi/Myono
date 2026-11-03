@@ -470,6 +470,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (40) — «Uso le mie»: il piano scritto da Hybrx usa le schede di palestra dell'atleta, la pesante il giorno pesante, A e B quando sono di più, lo scarico al 70%, e chiede i giorni di fila
 - 2026-11-02 (41) — Le schede di palestra che mancano a un piano le scrive Hybrx come schede vere, e diventano dell'atleta
 - 2026-11-02 (42) — Una strada sola per un piano nuovo: «Crea un piano» va dritto a «Nuovo piano», e un piano di schede nuovo non nasce più
+- 2026-11-03 (1) — Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41606,3 +41607,72 @@ suo comando portano a «Nuovo piano» e non creano niente), `ThePlanNudgeIsOnThe
 della home). Le prove della pagina di composizione - la bozza messa da parte per segnare una gara, i comandi che non
 scrivono, i giorni nella lingua dell'atleta, la pagina resa - sono state **spostate** su «Modifica il piano», che ha gli
 stessi comandi, e non cancellate.
+
+## 2026-11-03 (1) — Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui
+
+Luca, 03/11, con la cattura della proposta in chat («Dolore 3/10, ginocchio, lato destro. Nei prossimi giorni queste sedute
+caricano la zona: Ripetute 9 km, venerdì 06/11: 7 km, e a ritmo facile finché fa male. Lungo 9 km, domenica 08/11: 7 km…
+Confermi?»): *«Considerando che da qui a venerdì il dolore mi può passare, inserisci una logica per cui nel momento in cui
+nel check dei dolori io metto è passato o metto un dolore 1 o 2, lui deve riportare quelle sedute al valore originale, cioè
+togliere l'abbassamento dei chilometri.»*
+
+**Cosa c'era.** Una seduta alleggerita ricordava già com'era prima del primo alleggerimento (`planned_session_eases`, V146,
+2026-10-06 (21)), ma non **perché**: un dolore, i DOMS del check-up e una riorganizzazione chiesta al coach scrivevano la
+stessa riga. «È passato» toglieva il dolore e basta; le sedute restavano a 7 km finché l'atleta non le rimetteva a mano, o
+con «annulla» in chat, che scade e vale per l'ultima proposta della conversazione.
+
+**Ora.**
+
+- **La riga sa per quale dolore** (V194: `pain_area` e `pain_side`, la chiave di `pain_reports`; non il suo id, che
+  «passato» cancella). La scrivono le proposte nate da un dolore - la risposta al numero in chat, il quadro dei dolori della
+  home, le sedute aggiunte dopo l'ultimo numero - con le due strade di un dolore forte e con il loro «annulla»
+  (`RearrangePayload.pain`, `PainChoicePayload.pain` → `WeekRearrangementService.apply(…, ForPain)`). Un taglio che non viene
+  da un dolore (i DOMS, una riorganizzazione) scrive il nome vuoto: quella seduta non torna da sola.
+- **Passato, o sceso a 1 o 2, le sue sedute tornano com'erano** (`WeekRearrangementService.restoreAfterPain`, la regola in
+  `PainAdaptation.back`): i km, i minuti e i km nella nota, e la riga se ne va. Solo quelle ancora da fare, da oggi in
+  avanti; una seduta fatta, saltata o di un giorno passato non si tocca. Due volte di fila non fa niente la seconda.
+- **Una seduta cambiata a mano dopo resta come l'ha lasciata l'atleta**: la regola di V146, la riga vale solo finché la
+  seduta ha ancora i km e i minuti che le aveva lasciato l'alleggerimento. `touched` non serve a dirlo (lo accende anche
+  l'alleggerimento), e uno spostamento di giorno non è una modifica dei km: una seduta spostata torna ai suoi km.
+- **Un altro dolore aperto, da 3 in su, che carica ancora la seduta la tiene alleggerita** e la prende al suo nome
+  (`PlannedSessionEaseRepository.blame`): il ginocchio passato non rimette il lungo se il polpaccio fa ancora male, e quando
+  passa il polpaccio il lungo torna.
+- **Dove succede**: dove il numero si dice. In chat sotto la domanda del dolore (`ratePain`, 0, 1 o 2) e sulla home, in
+  «Come va?» e nel foglio di un dolore di «Dolori e infortuni», che mandano lo stesso numero (`recordPainNumber`): **al tocco**,
+  non alla fine del giro, perché il quadro può non arrivare mai (un giro lasciato a metà) e le sedute non aspettano lui.
+- **La frase**, sotto quella del dolore - in chat nella risposta, dalla home nel quadro della fine: «Ginocchio, lato destro:
+  sta meglio, quindi queste sedute tornano come erano:», e una riga per seduta, «- Ripetute, venerdì 06/11: 9 km». Le parole
+  del dolore e le sedute, mai la regola che le ha decise (2026-11-02 (29)).
+- **Se il dolore risale**, la proposta di sempre vale di nuovo, dalla seduta intera.
+
+**«A ritmo facile finché fa male»** non è mai stato scritto su una seduta: è una parola della proposta, e la seduta restava
+quella della scheda. Non c'è niente da rimettere. **La palestra** non ha alleggerimenti salvati per i giorni che vengono:
+`GymPain` legge i dolori aperti quando la seduta si apre, quindi con un dolore passato o a 1-2 il consiglio dei chili non c'è
+già più; l'unico segno salvato (`workout_exercise_notes.pain_eased`, V144) è la scelta fatta in una seduta, che è storia.
+
+**Non fatto, di proposito.**
+
+- **Una seduta tolta** per un dolore forte («Toglile») resta tolta: è un «ho deciso di non farlo», e riaprirla da sola
+  rimetterebbe in calendario una corsa che l'atleta ha scelto di saltare. Si riapre a mano o con «annulla».
+- **La X** di un dolore in «Dolori e infortuni» lo toglie senza rimettere le sedute, come diceva 2026-10-06 (20): è una
+  cancellazione, non «è passato», e il foglio dello stesso dolore ha «È passato», che le rimette. Se anche la X debba
+  rimetterle lo decide Luca.
+- **Un dolore diventato infortunio** («Segnalo fra gli infortuni») tiene le sue sedute alleggerite: non è passato. Quando
+  l'infortunio guarisce non le rimette: il nome sulla riga è quello del dolore, che non c'è più.
+- **Il controllo del mattino** (2026-10-29 (8)) accorcia solo la seduta di oggi e per la stanchezza: non scrive il nome di
+  un dolore, e non torna.
+
+Provato, viste rosse togliendo il pezzo: `APainThatPassesGivesTheSessionsBackTest` sulla regola pura (passato e 1-2
+rimettono, 3 e 7 no, cambiata a mano e giorno passato restano, un altro dolore che carica la seduta la tiene e il polso no -
+quattro su cinque rosse con la regola che rimette tutto); in `TheWeekIsRearrangedAsAWholeTest` il ginocchio di Luca dalla
+proposta confermata a «è passato» in chat (9 → 7 → 9, la frase, le righe tolte), il 2 che rimette e il 3 che non guarda
+nemmeno, la seduta cambiata a mano e quella che il polpaccio tiene (e prende), la home che rimette al tocco e il quadro che lo
+dice - rosse senza la restituzione, con il nome del dolore non scritto e senza il passaggio al polpaccio; `CoachOperationsTest`
+che il dolore arriva ad `apply` e nell'«annulla» (rossa senza); `AnEaseRemembersItsPainIT` su PostgreSQL (il nome che
+torna e che un taglio senza dolore toglie; solo le sedute da fare, da oggi, di quella zona e quel lato e dell'atleta; un altro
+atleta che non rinomina; la restituzione una volta sola e solo sua; zona senza lato rifiutata) - rossa con la lettura senza
+stato e senza atleta, e con il cambio di nome senza atleta.
+
+Visto nel browser a 360 punti (l'app su un database suo, il ginocchio a 3 con venerdì e domenica a 7 km): «Come va?» con «È
+passato», poi in chat il quadro con «Bene: ho tolto il dolore…» e sotto «Ginocchio, lato destro: sta meglio, quindi queste
+sedute tornano come erano:» con le due righe a 9 km; nel database le due sedute a 9 e nessuna riga di alleggerimento.

@@ -39,7 +39,9 @@ import jakarta.servlet.http.HttpSession;
  * inserito quello appare scala per ginocchio e così via finché non ho risposto a tutti i dolori memorizzati, e solo
  * alla fine aprire la chat e rispondere in merito al quadro generale!»</i>
  *
- * <p>Un tocco segna il numero ({@link ChatService#recordPainNumber}) e basta: niente righe in chat, niente proposte. La
+ * <p>Un tocco segna il numero ({@link ChatService#recordPainNumber}) - e passato, o sceso a 1 o 2, rimette com'erano le
+ * sedute alleggerite per quel dolore (03/11), con la frase che lo dice nel numero del giro -: niente righe in chat, niente
+ * proposte. La
  * risposta è la carta del dolore dopo, scambiata al posto di questa; dopo l'ultimo, il quadro di tutti i numeri del
  * giro con una proposta sola ({@link ChatService#painRound}) e il rimando alla chat. I numeri del giro stanno nella
  * sessione, per il giorno dell'atleta: una sessione persa (un rilascio) li lascia segnati, e il quadro dice quelli
@@ -91,12 +93,14 @@ public class PainRoundController {
         int rating = Integer.parseInt(tap);
         AthleteNow now = clock.now(userId);
         Round round = roundOf(session, now.today());
-        if (chat.recordPainNumber(userId, where.get(), which.get(), rating)) {
+        Optional<CoachOperations.PainNumber> said = chat.recordPainNumber(userId, where.get(), which.get(), rating);
+        if (said.isPresent()) {
             List<CoachOperations.PainNumber> answers = new ArrayList<>(round.answers());
             // Lo stesso dolore toccato due volte (una pagina rimasta indietro) vale una volta, con l'ultimo numero.
             answers.removeIf(answer -> answer.area().equals(where.get().name())
                     && answer.side().equals(which.get().name()));
-            answers.add(new CoachOperations.PainNumber(where.get().name(), which.get().name(), rating));
+            // Con la frase delle sedute tornate com'erano, se il numero le ha rimesse (03/11): la scrive il quadro.
+            answers.add(said.get());
             round = new Round(now.today(), List.copyOf(answers));
             session.setAttribute(ROUND, round);
         }

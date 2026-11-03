@@ -72,8 +72,9 @@ class HowIsItGoingFromTheHomeTest {
     @Test
     @DisplayName("il giro dei dolori: ogni numero si segna senza righe, e alla fine una riga con tutti e il quadro")
     void theRoundIsWrittenIntoTheChatOnce() {
-        when(operations.recordPainNumber(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 1)).thenReturn(true);
-        assertThat(service.recordPainNumber(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 1)).isTrue();
+        when(operations.recordPainNumber(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 1))
+                .thenReturn(java.util.Optional.of(new CoachOperations.PainNumber("CALF", "RIGHT", 1)));
+        assertThat(service.recordPainNumber(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 1)).isPresent();
         verify(messages, never()).save(any());
 
         List<CoachOperations.PainNumber> round = List.of(new CoachOperations.PainNumber("CALF", "RIGHT", 1),
@@ -157,9 +158,10 @@ class HowIsItGoingFromTheHomeTest {
     @Test
     @DisplayName("un dolore già passato, o non suo: niente in chat")
     void aClosedPainWritesNothing() {
-        when(operations.recordPainNumber(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(false);
+        when(operations.recordPainNumber(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(java.util.Optional.empty());
 
-        assertThat(service.recordPainNumber(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6)).isFalse();
+        assertThat(service.recordPainNumber(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6)).isEmpty();
         assertThat(service.painRound(athlete, List.of()).isAnswered()).as("un giro senza numeri").isFalse();
 
         verify(messages, never()).save(any());

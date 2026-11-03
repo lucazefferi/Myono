@@ -727,9 +727,12 @@ public class ChatService {
         return ChatReply.answered(conversation.getId());
     }
 
-    /** Il numero di un dolore toccato sulla home, segnato senza righe in chat (15/10, «Come va?» in sequenza). */
-    public boolean recordPainNumber(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
-            int rating) {
+    /**
+     * Il numero di un dolore toccato sulla home, segnato senza righe in chat (15/10, «Come va?» in sequenza), con la frase
+     * delle sedute tornate com'erano (03/11); vuoto quando il dolore non c'è più o non è suo.
+     */
+    public Optional<CoachOperations.PainNumber> recordPainNumber(UUID userId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side, int rating) {
         return actionTurns.recordPainNumber(userId, area, side, rating);
     }
 

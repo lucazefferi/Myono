@@ -10,6 +10,8 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import app.hybrx.model.BodyArea;
+
 /**
  * Com'era una seduta alleggerita prima del primo alleggerimento, e com'è dopo (V146, 06/10): da qui si contano il 20%
  * in meno e la metà, così che una seduta già alleggerita non si alleggerisca una seconda volta - un dolore che scende e
@@ -18,12 +20,31 @@ import org.springframework.stereotype.Repository;
  * <p>La riga è della seduta e non ha un {@code user_id}: ogni istruzione unisce {@code planned_sessions} e filtra
  * sull'atleta, e la riga se ne va con la seduta per cascata. Con JDBC e non un'entità, come i dolori: una riga che si
  * scrive con un {@code INSERT ... ON CONFLICT} e si cancella.
+ *
+ * <p>Dal 03/11 (V194) la riga dice anche <b>per quale dolore</b> la seduta è stata alleggerita ({@link ForPain}), o
+ * niente quando non viene da un dolore: passato, o sceso a 1 o 2, le sue sedute tornano com'erano
+ * ({@link #easedFor}).
  */
 @Repository
 public class PlannedSessionEaseRepository {
 
-    /** Com'era la seduta prima del primo alleggerimento, e com'è dopo l'ultimo. */
-    public record Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter) {
+    /**
+     * Il dolore che ha alleggerito una seduta (V194): la zona e il lato, che sono la chiave di {@code pain_reports}. Non
+     * l'id della riga: «passato» la cancella, e un dolore che torna ne scrive una nuova.
+     */
+    public record ForPain(BodyArea area, BodyArea.Side side) {
+    }
+
+    /**
+     * Com'era la seduta prima del primo alleggerimento, e com'è dopo l'ultimo; e il dolore che l'ha alleggerita, o null
+     * (i DOMS, una riorganizzazione chiesta al coach).
+     */
+    public record Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter, ForPain pain) {
+
+        /** Un alleggerimento che non viene da un dolore. */
+        public Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter) {
+            this(kmBefore, minBefore, kmAfter, minAfter, null);
+        }
 
         /**
          * Vale finché la seduta è ancora com'era dopo: cambiata a mano dall'atleta, quella è la sua seduta nuova, e il
@@ -59,13 +80,30 @@ public class PlannedSessionEaseRepository {
             arguments[at++] = id;
         }
         jdbc.query("""
-                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after
+                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side
                 FROM planned_session_eases e JOIN planned_sessions s ON s.id = e.session_id
                 WHERE s.user_id = ? AND e.session_id IN (%s)
                 """.formatted(marks), rs -> {
-            found.put(rs.getObject(1, UUID.class), new Ease(rs.getBigDecimal(2), shortOrNull(rs, 3),
-                    rs.getBigDecimal(4), shortOrNull(rs, 5)));
+            found.put(rs.getObject(1, UUID.class), ease(rs));
         }, arguments);
+        return found;
+    }
+
+    /**
+     * Le sedute dell'atleta alleggerite per questo dolore e ancora da fare, da {@code from} in avanti (03/11): quelle che
+     * tornano com'erano quando il dolore passa o scende a 1 o 2. Una seduta fatta, saltata o di un giorno passato non c'è:
+     * è storia.
+     */
+    public Map<UUID, Ease> easedFor(UUID userId, ForPain pain, java.time.LocalDate from) {
+        Map<UUID, Ease> found = new HashMap<>();
+        jdbc.query("""
+                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side
+                FROM planned_sessions s JOIN planned_session_eases e ON e.session_id = s.id
+                WHERE s.user_id = ? AND s.status = 'PLANNED' AND s.planned_on >= ?
+                  AND e.pain_area = ? AND e.pain_side = ?
+                """, rs -> {
+            found.put(rs.getObject(1, UUID.class), ease(rs));
+        }, userId, java.sql.Date.valueOf(from), pain.area().name(), pain.side().name());
         return found;
     }
 
@@ -75,13 +113,36 @@ public class PlannedSessionEaseRepository {
      */
     public void remember(UUID userId, UUID sessionId, BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter,
             Short minAfter) {
+        remember(userId, sessionId, kmBefore, minBefore, kmAfter, minAfter, null);
+    }
+
+    /**
+     * Lo stesso, con il dolore che ha alleggerito la seduta (V194), o null quando non viene da un dolore: un taglio che
+     * non viene da un dolore toglie il nome di quello di prima, perché la seduta non è più solo sua.
+     */
+    public void remember(UUID userId, UUID sessionId, BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter,
+            Short minAfter, ForPain pain) {
         jdbc.update("""
-                INSERT INTO planned_session_eases (session_id, km_before, min_before, km_after, min_after)
-                SELECT s.id, ?, ?, ?, ?
+                INSERT INTO planned_session_eases (session_id, km_before, min_before, km_after, min_after, pain_area,
+                    pain_side)
+                SELECT s.id, ?, ?, ?, ?, ?, ?
                 FROM planned_sessions s WHERE s.id = ? AND s.user_id = ?
                 ON CONFLICT (session_id) DO UPDATE SET km_before = EXCLUDED.km_before,
-                    min_before = EXCLUDED.min_before, km_after = EXCLUDED.km_after, min_after = EXCLUDED.min_after
-                """, kmBefore, minBefore, kmAfter, minAfter, sessionId, userId);
+                    min_before = EXCLUDED.min_before, km_after = EXCLUDED.km_after, min_after = EXCLUDED.min_after,
+                    pain_area = EXCLUDED.pain_area, pain_side = EXCLUDED.pain_side
+                """, kmBefore, minBefore, kmAfter, minAfter, pain == null ? null : pain.area().name(),
+                pain == null ? null : pain.side().name(), sessionId, userId);
+    }
+
+    /**
+     * La seduta resta alleggerita per un altro dolore che la carica ancora (03/11): passa al suo nome, così torna
+     * com'era quando passa anche quello. Una seduta che non è dell'atleta non cambia.
+     */
+    public void blame(UUID userId, UUID sessionId, ForPain pain) {
+        jdbc.update("""
+                UPDATE planned_session_eases e SET pain_area = ?, pain_side = ?
+                FROM planned_sessions s WHERE e.session_id = s.id AND s.id = ? AND s.user_id = ?
+                """, pain.area().name(), pain.side().name(), sessionId, userId);
     }
 
     /** La seduta è tornata com'era prima («annulla»): la riga se ne va. */
@@ -90,6 +151,14 @@ public class PlannedSessionEaseRepository {
                 DELETE FROM planned_session_eases e USING planned_sessions s
                 WHERE e.session_id = s.id AND s.id = ? AND s.user_id = ?
                 """, sessionId, userId);
+    }
+
+    private static Ease ease(java.sql.ResultSet rs) throws java.sql.SQLException {
+        String area = rs.getString(6);
+        String side = rs.getString(7);
+        ForPain pain = area == null || side == null ? null
+                : new ForPain(BodyArea.valueOf(area), BodyArea.Side.valueOf(side));
+        return new Ease(rs.getBigDecimal(2), shortOrNull(rs, 3), rs.getBigDecimal(4), shortOrNull(rs, 5), pain);
     }
 
     private static Short shortOrNull(java.sql.ResultSet rs, int column) throws java.sql.SQLException {

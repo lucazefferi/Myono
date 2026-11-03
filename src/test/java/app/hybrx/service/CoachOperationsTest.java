@@ -766,17 +766,23 @@ class CoachOperationsTest {
                 .doesNotContain("Perché").doesNotContain("sopra 5").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHOICE);
 
-        when(rearrangements.apply(eq(athlete), any())).thenReturn(new WeekRearrangementService.Applied(null, List.of()));
+        app.hybrx.repository.PlannedSessionEaseRepository.ForPain calf =
+                new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.CALF,
+                        app.hybrx.model.BodyArea.Side.NONE);
+        when(rearrangements.apply(eq(athlete), any(), eq(calf)))
+                .thenReturn(new WeekRearrangementService.Applied(null, List.of()));
         Map<String, Object> applied = operations.choosePain(athlete, conversationId, false);
 
         assertThat(applied).containsEntry("status", "applied").containsEntry("action", "week_rearranged");
         @SuppressWarnings("unchecked")
         org.mockito.ArgumentCaptor<List<WeekRearrangementService.Step>> steps =
                 org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(rearrangements).apply(eq(athlete), steps.capture());
+        // Con il dolore (V194, 03/11): le sedute accorciate ricordano per quale, e così il loro «annulla».
+        verify(rearrangements).apply(eq(athlete), steps.capture(), eq(calf));
         assertThat(steps.getValue()).extracting(WeekRearrangementService.Step::op).containsExactly("SHORTEN");
         assertThat(conversation.getPendingActionType()).isNull();
-        assertThat(conversation.getRearrangementUndo()).as("e si può tornare indietro").isNotNull();
+        assertThat(conversation.getRearrangementUndo()).as("e si può tornare indietro").isNotNull()
+                .contains("\"pain\":{\"area\":\"CALF\",\"side\":\"NONE\"}");
     }
 
     @Test
@@ -900,16 +906,16 @@ class CoachOperationsTest {
                 .thenReturn(java.util.Optional.of(5));
 
         assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.KNEE,
-                app.hybrx.model.BodyArea.Side.RIGHT, 3)).isTrue();
+                app.hybrx.model.BodyArea.Side.RIGHT, 3)).isPresent();
         verify(pains).save(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 3, PAIN_DAY);
         assertThat(conversation.getPendingActionType()).isNull();
 
         assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.KNEE,
-                app.hybrx.model.BodyArea.Side.RIGHT, 0)).isTrue();
+                app.hybrx.model.BodyArea.Side.RIGHT, 0)).isPresent();
         verify(pains).forget(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT);
 
         assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.HIP,
-                app.hybrx.model.BodyArea.Side.LEFT, 4)).as("nessun dolore all'anca").isFalse();
+                app.hybrx.model.BodyArea.Side.LEFT, 4)).as("nessun dolore all'anca").isEmpty();
         verify(pains, never()).save(eq(athlete), eq(app.hybrx.model.BodyArea.HIP), any(), org.mockito.ArgumentMatchers.anyInt(), any());
     }
 
