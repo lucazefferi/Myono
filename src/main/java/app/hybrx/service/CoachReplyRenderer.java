@@ -60,7 +60,27 @@ public class CoachReplyRenderer {
             return "";
         }
         String html = htmlRenderer.render(markdownParser.parse(withoutStrandedHeadingMarks(markdown)));
-        return SAFE_HTML.sanitize(html);
+        return headingsMarked(SAFE_HTML.sanitize(html));
+    }
+
+    /** Un grassetto in testa a un paragrafo o a una voce, seguito da altro testo, e i due punti che può avere dopo. */
+    private static final java.util.regex.Pattern LEADING_BOLD = java.util.regex.Pattern.compile(
+            "<(p|li)><strong>([^<]+?)</strong>(\\s*:)?(?!\\s*</(?:p|li)>)");
+
+    /**
+     * I titoletti del coach (03/11, Luca: «Le parole e frasi importanti è quello che dovrebbero essere un titoletto del testo,
+     * in grassetto, e verifica che tutti abbiano i : come il primo sennò non si capisce»): il grassetto in testa a un paragrafo
+     * o a una voce, seguito da altro testo, prende la classe {@code coach-head} - il peso dei titoli, mentre il resto del
+     * grassetto resta al peso del testo (31/10) - e i due punti, dentro, una volta sola. Dopo il filtro, sull'HTML già sicuro:
+     * la classe la scrive il server, e il filtro continua a non lasciare passare nessun attributo del modello.
+     */
+    static String headingsMarked(String html) {
+        return LEADING_BOLD.matcher(html).replaceAll(found -> {
+            String text = found.group(2).strip();
+            boolean closed = text.endsWith(":") || text.endsWith(".") || text.endsWith("?") || text.endsWith("!");
+            return java.util.regex.Matcher.quoteReplacement("<" + found.group(1) + "><strong class=\"coach-head\">" + text
+                    + (closed ? "" : ":") + "</strong>");
+        });
     }
 
     /**

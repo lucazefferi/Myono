@@ -90,6 +90,38 @@ class CoachReplyRendererTest {
                 .contains("<h4>Riscaldamento</h4>");
     }
 
+    /**
+     * Luca, 03/11, cerchiando «Risultato e obiettivo», «Perché serve recuperare», «Cosa fare adesso» nella risposta in home:
+     * *«Le parole e frasi importanti è quello che dovrebbero essere un titoletto del testo, in grassetto, e verifica che tutti
+     * abbiano i : come il primo sennò non si capisce»*. Il grassetto in testa a un paragrafo o a una voce, seguito da altro
+     * testo, è un titoletto: ha la sua classe (il peso dei titoli) e i due punti, una volta sola.
+     */
+    @Test
+    @DisplayName("il grassetto in testa a un paragrafo è un titoletto: la sua classe e i due punti, una volta sola")
+    void aLeadingBoldIsAHeading() {
+        String html = renderer.toSafeHtml("""
+                La settimana è in linea: il riposo va rispettato.
+
+                **Risultato e obiettivo**
+                Il 10 km di domenica in 47:41.
+
+                **Perché serve recuperare**: il recupero è a 50.
+
+                **Già detto:** niente.
+
+                - **Sonno** 6h27
+                - una **parola** in mezzo
+                """);
+
+        assertThat(html).contains("<p><strong class=\"coach-head\">Risultato e obiettivo:</strong>")
+                .contains("<p><strong class=\"coach-head\">Perché serve recuperare:</strong> il recupero")
+                .doesNotContain("recuperare:</strong>:")
+                .contains("<strong class=\"coach-head\">Già detto:</strong> niente")
+                .contains("<li><strong class=\"coach-head\">Sonno:</strong> 6h27</li>")
+                .contains("una <strong>parola</strong> in mezzo")
+                .contains("<p>La settimana è in linea:");
+    }
+
     @Test
     @DisplayName("ordinary coaching formatting is preserved")
     void keepsUsefulFormatting() {

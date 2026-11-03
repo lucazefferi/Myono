@@ -162,6 +162,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-29 (1) — Il riepilogo della seduta riceve i numeri del cibo di oggi e di ieri, e non dice più che gli mancano
 - 2026-11-02 (27) — Una gara corsa chiude il suo obiettivo: il coach ne parla al passato
 - 2026-11-02 (29) — Il coach dice cosa propone e perché a parole, mai la regola: le sue logiche sono segreti industriali
+- 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -41918,6 +41919,28 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
+
+Luca, 03/11, cerchiando «Risultato e obiettivo», «Perché serve recuperare», «Cosa fare adesso» nella risposta del coach in home:
+*«Le parole e frasi importanti è quello che dovrebbero essere un titoletto del testo, in grassetto, e verifica che tutti abbiano
+i : come il primo sennò non si capisce»*.
+
+**Prima.** Il modello scrive i titoletti in grassetto, senza i due punti; dal 31/10 (2026-10-31 (2), «il grassetto solo ai
+titoli») ogni grassetto è al peso del testo, e nelle bolle c'era anche `.bubble-text strong { font-weight: 400 }`: il titoletto
+si leggeva attaccato alla frase dopo, «Risultato e obiettivo Il 10 km di domenica…».
+
+**Ora.** `CoachReplyRenderer` riconosce il titoletto - un grassetto in testa a un paragrafo o a una voce, seguito da altro testo
+- e gli dà la classe `coach-head` e i due punti, dentro e una volta sola («**Titolo**: testo» non ne ha due; «Titolo.» e
+«Titolo?» restano). La classe la scrive il server dopo il filtro: il filtro continua a non lasciar passare nessun attributo del
+modello. `strong.coach-head` è al peso dei titoli (500), in ogni posto dove il coach scrive (la chat, i riquadri, il riepilogo
+dell'allenamento); il grassetto dentro una frase resta al peso del testo.
+
+**Deliberatamente non fatto**: le risposte già salvate restano come sono state scritte; le nuove hanno i titoletti. Il prompt
+non cambia: i due punti li mette il server, su ogni superficie.
+
+Provato, viste rosse: `CoachReplyRendererTest.aLeadingBoldIsAHeading` e `ACoachHeadingIsBoldTest` (la cascata, nella chat e
+nei riquadri).
 
 ## 2026-11-03 (16) — I test di un piano sono date «Test», come una gara
 
