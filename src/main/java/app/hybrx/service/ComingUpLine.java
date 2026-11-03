@@ -64,8 +64,16 @@ public class ComingUpLine {
         if (raceToday) {
             parts.add(say("home.comingUp.raceToday", locale));
         }
+        // Il test come la gara (03/11): «oggi il test», o «il test giovedì».
+        if (up.test() != null) {
+            parts.add(up.test().isToday() ? say("home.comingUp.testToday", locale)
+                    : say("home.comingUp.test", locale, when(up.test().eventOn(), up.today(), locale)));
+        }
+        boolean testToday = up.test() != null && up.test().isToday();
         if (!up.sports().isEmpty() && !(raceToday && up.day().equals(up.today()))) {
-            parts.add(say("home.comingUp.day", locale, when(up.day(), up.today(), locale), what(up.sports(), locale)));
+            // Con il test di oggi davanti, «oggi» una volta sola: «Oggi il test · la palestra».
+            parts.add(testToday && up.day().equals(up.today()) ? what(up.sports(), locale)
+                    : say("home.comingUp.day", locale, when(up.day(), up.today(), locale), what(up.sports(), locale)));
         }
         if (up.race() != null && !raceToday) {
             long days = up.race().days();

@@ -100,4 +100,22 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         }
         return day.equals(today.plusDays(1)) ? "planned.tomorrow" : null;
     }
+
+    /**
+     * Il giorno senza le sedute di test (03/11): in «In programma» la carta di un test è il test, e la seduta del piano che
+     * lo porta non ha una carta sua accanto. Una seduta è il test quando quel giorno c'è una data «Test» della sua
+     * disciplina, o di nessuna; le altre sedute del giorno restano.
+     */
+    public DayPlan withoutTests(List<AthleteEventView> marked) {
+        if (marked == null || marked.isEmpty()) {
+            return this;
+        }
+        List<AthleteEventView> tests = marked.stream()
+                .filter(event -> event.kind() == app.hybrx.model.EventKind.TEST && day.equals(event.eventOn())).toList();
+        if (tests.isEmpty()) {
+            return this;
+        }
+        return new DayPlan(day, sessions.stream().filter(session -> tests.stream()
+                .noneMatch(test -> test.sport() == null || test.sport() == session.sport())).toList());
+    }
 }

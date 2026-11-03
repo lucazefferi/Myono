@@ -87,6 +87,10 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * passano di qui.
      */
     public String cardPhoto() {
+        if (kind == EventKind.TEST) {
+            // Un test ha la foto della sua disciplina, non le medaglie (03/11, Luca: «con stessa foto della disciplina»).
+            return PlannedSessionView.photoOf(sport);
+        }
         return sport == app.hybrx.model.SportType.RUNNING ? "race-run" : "race";
     }
 
@@ -227,6 +231,17 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     public static AthleteEventView raceCardOf(List<AthleteEventView> ahead) {
         return upcomingOf(ahead).stream()
                 .filter(event -> event.kind() == EventKind.RACE && event.daysAway() <= RACE_CARD_DAYS)
+                .findFirst().orElse(null);
+    }
+
+    /**
+     * Il test che ha la sua carta sulla home, o null: il primo test fra oggi e {@link #RACE_CARD_DAYS} giorni, come la gara
+     * (03/11, Luca: «crea una card apposita in "in programma" [...] e trattalo come fosse una gara»). Dalla stessa lista
+     * delle prossime, cosi' un test finito che chiede il risultato non ha piu' la carta: ha quella del risultato.
+     */
+    public static AthleteEventView testCardOf(List<AthleteEventView> ahead) {
+        return upcomingOf(ahead).stream()
+                .filter(event -> event.kind() == EventKind.TEST && event.daysAway() <= RACE_CARD_DAYS)
                 .findFirst().orElse(null);
     }
 

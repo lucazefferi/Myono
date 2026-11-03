@@ -41943,6 +41943,21 @@ La carta in «In programma», la carta del risultato e i moduli di palestra e nu
 Provato, viste rosse: `APlanMarksItsTestsTest` (le date dalla scrittura del piano, la chiusura, la data legata) e
 `APlanForgetsItsTestsIT` su PostgreSQL (rossa senza la condizione «senza risultato»).
 
+**Il secondo passo: la carta «Test» in «In programma»** (mock A). Come la carta della gara, da sette giorni prima
+(`AthleteEventView.testCardOf`), con tre differenze: il cronometro al posto della bandiera, la foto della disciplina e non le
+medaglie (`cardPhoto`, dalla stessa tabella delle sedute: `PlannedSessionView.photoOf`), il triangolo giallo (`--corner-test`,
+fisso in ogni tavolozza come gli altri). Nella piega la nota del piano, cosa fare, e «Sposta il test». **La seduta di test non ha
+una carta sua accanto** (`DayPlan.withoutTests`: quel giorno una data «Test» della sua disciplina); la carta del test sta in cima
+quando viene prima delle sedute da fare, sotto di loro quando viene dopo. La riga della testata lo dice: «Oggi il test · la
+palestra», «Il test giovedì». Le colonne della settimana e il giorno toccato restano com'erano: lì la seduta c'è.
+
+**Trovato guardandola**: una data senza ora finisce, per la regola delle gare, a mezzanotte più la sua durata, e un test di oggi
+senza ora chiedeva già il risultato al mattino. Lo sistema il passo dopo, la carta del risultato.
+
+Provato, viste rosse togliendo il pezzo che guardano: `TheTestHasItsCardTest` (la carta, la foto, la seduta che lascia il
+posto), `TheComingUpHeadTest.theCornerIsTheKindsColour` e `theColoursAreFixed` (il giallo), `ComingUpLineTest.theTest`. Vista
+nell'app a 360 e 402.
+
 ## 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
 
 Le domande «Per Davide» della §37 di `docs/lavoro/DA-FARE.md` (come cresce il carico, lo scarico, le zone, quando una scheda

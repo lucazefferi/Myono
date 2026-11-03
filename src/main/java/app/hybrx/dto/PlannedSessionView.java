@@ -200,6 +200,18 @@ public record PlannedSessionView(
      *         {@code "ocr"}, {@code "crossfit"} o {@code null}
      */
     public String photo(String declared) {
+        String photo = photoOf(sport);
+        return "gym".equals(photo) && declared != null ? declared : photo;
+    }
+
+    /**
+     * La foto della carta di una disciplina, o null: la stessa per una seduta e per la carta di un test di quella disciplina
+     * (03/11, Luca: «con stessa foto della disciplina del test»), una tabella sola.
+     */
+    public static String photoOf(SportType sport) {
+        if (sport == null) {
+            return null;
+        }
         return switch (sport) {
             case RUNNING -> "run";
             case SWIMMING -> "swim";
@@ -210,7 +222,7 @@ public record PlannedSessionView(
             case HYROX -> "hyrox";
             case OCR -> "ocr";
             case CROSSFIT -> "crossfit";
-            case STRENGTH, TRAINING -> declared != null ? declared : "gym";
+            case STRENGTH, TRAINING -> "gym";
             default -> null;
         };
     }

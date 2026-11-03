@@ -300,6 +300,48 @@
 </th:block>
 
 <!--/*
+  LA CARTA DEL TEST (03/11, Luca: «Per le giornate in cui sono presenti test, crea una card apposita in "in programma" con
+  triangolo giallo con stessa foto della disciplina del test e trattalo come fosse una gara»; mock A approvato). La carta della
+  gara con tre differenze: il cronometro al posto della bandiera, la foto della disciplina (AthleteEventView.cardPhoto) e il
+  triangolo giallo (test-card). Senza la durata: a 360 la riga piccola la tagliava. Nella piega cosa fare, la nota del piano.
+*/-->
+<th:block th:fragment="testCard">
+<div class="card next-planned week-plan race-card test-card" th:if="${testCard != null}" th:attr="data-photo=${testCard.cardPhoto()}">
+    <span class="race-card-day" aria-hidden="true">
+        <b th:text="${testCard.dayNumber()}">3</b>
+        <span th:text="${testCard.monthLabel(#locale)}">NOV</span>
+    </span>
+    <div class="card-head">
+        <span class="card-eyebrow next-planned-head">
+            <span class="next-planned-eyebrow"><span class="race-card-flag"
+                  th:insert="~{fragments/icons :: icon('clock')}"></span><th:block
+                  th:text="#{event.kind.test}">Test</th:block></span>
+            <span class="next-planned-when">
+                <span th:if="${testCard.isToday()}" th:text="#{event.away.today}">today</span>
+                <span th:unless="${testCard.isToday()}" th:text="#{event.away.ahead(${testCard.days()})}">in 1 day</span>
+            </span>
+        </span>
+        <h3 class="next-planned-title" th:text="${testCard.title()}">5 km test</h3>
+        <span class="race-card-facts">
+            <span th:if="${testCard.sportSuffix() != null}"
+                  th:text="#{'sport.short.' + ${testCard.sportSuffix()}}">Running</span>
+            <span th:if="${testCard.startsAt() != null}"
+                  th:text="#{next.planned.at(${testCard.startsAtLabel()})}">at 18:30</span>
+        </span>
+    </div>
+    <details class="next-planned-more">
+        <summary th:attr="aria-label=#{next.planned.details}">
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <span class="next-planned-plan" th:if="${testCard.note() != null and !#strings.isEmpty(testCard.note())}"
+              th:text="${testCard.note()}">Run 5 km flat out</span>
+        <a class="next-planned-edit" th:href="@{/events(edit=${testCard.id()}, from='dashboard')} + '#evento'"
+           th:text="#{test.card.edit}">Move the test</a>
+    </details>
+</div>
+</th:block>
+
+<!--/*
   LA CARTA «RISULTATI» (01/11, Luca: «la scheda per registrare risultato gara e' troppo anonima, usa l'immagine allegata per
   creare una scheda [...] per la scheda di inserimento risultati gara (chiamala "risultati") da inserire sempre in "in
   programma oggi"»). Una per gara finita e senza risultato (RacesWaitingForAResult: fino a tre giorni dopo), in «In
@@ -358,8 +400,12 @@
       'sport-' + ${done.sportSuffix()})}"></span></th:block>
 </th:block>
 <th:block th:fragment="today">
-<div class="week-today" th:if="${weekPlans != null and openDay != null}">
-    <th:block th:each="plan : ${weekPlans}" th:if="${openDay.equals(plan.day())}">
+<!--/* Le giornate senza la seduta di test, quando la home le dà (programmePlans e programmeDay, 03/11): la carta del test è
+     lei. Senza, quelle di sempre. */-->
+<th:block th:with="comingPlans=${programmePlans != null ? programmePlans : weekPlans},
+                   comingDay=${programmePlans != null ? programmeDay : openDay}">
+<div class="week-today" th:if="${comingPlans != null and comingDay != null}">
+    <th:block th:each="plan : ${comingPlans}" th:if="${comingDay.equals(plan.day())}">
         <div class="week-plan-day">
             <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
         </div>
@@ -368,13 +414,14 @@
          scritto [...] seduta successiva e la seduta che viene dopo, quella programmata»): il primo giorno dopo con una seduta da
          fare (DayPlan.after), con le carte del giorno come quelle sopra. Sopra i risultati e la gara: «Le schede delle
          discipline vanno sempre sopra a quelle delle gare e dei risultati delle gare». */-->
-    <th:block th:each="plan : ${weekPlans}" th:if="${nextDay != null and nextDay.equals(plan.day())}">
+    <th:block th:each="plan : ${comingPlans}" th:if="${nextDay != null and nextDay.equals(plan.day())}">
         <p class="week-next-label" th:text="#{home.comingUp.next}">Next session</p>
         <div class="week-plan-day">
             <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
         </div>
     </th:block>
 </div>
+</th:block>
 </th:block>
 
 <!--/*

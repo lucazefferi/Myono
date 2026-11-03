@@ -361,6 +361,9 @@ public class DashboardController {
         // La gara della settimana ha la sua carta sopra «In programma», da sette giorni prima (Luca, 03/10).
         AthleteEventView raceCard = AthleteEventView.raceCardOf(ahead);
         model.addAttribute("raceCard", raceCard);
+        // E il test, come una gara (03/11, Luca: «crea una card apposita in "in programma" [...] e trattalo come fosse una gara»).
+        AthleteEventView testCard = AthleteEventView.testCardOf(ahead);
+        model.addAttribute("testCard", testCard);
         /*
           La striscia, e le due settimane che le stanno accanto.
 
@@ -424,8 +427,19 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList();
         model.addAttribute("weekPlans", weekPlans);
+        /*
+          In «In programma» la seduta di test non ha una carta sua: la carta del test è lei (03/11). Le giornate senza i test,
+          e la prima con una seduta da fare che resta: quella del test, se aveva solo il test, lascia il posto alla dopo.
+        */
+        List<app.hybrx.dto.DayPlan> programmePlans = weekPlans.stream().map(day -> day.withoutTests(marked)).toList();
+        java.time.LocalDate programmeDay = openDay == null ? null
+                : programmePlans.stream().filter(day -> openDay.equals(day.day()) && !day.sessions().isEmpty())
+                        .findFirst().map(app.hybrx.dto.DayPlan::day)
+                        .orElseGet(() -> app.hybrx.dto.DayPlan.after(programmePlans, openDay));
+        model.addAttribute("programmePlans", programmePlans);
+        model.addAttribute("programmeDay", programmeDay);
         // La seduta dopo quella in cima a «In programma» (03/11, mock C): il primo giorno dopo con una seduta da fare.
-        model.addAttribute("nextDay", app.hybrx.dto.DayPlan.after(weekPlans, openDay));
+        model.addAttribute("nextDay", app.hybrx.dto.DayPlan.after(programmePlans, programmeDay));
         /*
           LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): sopra il check-up, i risultati, la gara e le sedute del giorno, con
           una riga che dice cosa c'e' sotto. Dagli stessi valori che le carte leggono - il check-up di oggi, le gare che
@@ -433,7 +447,7 @@ public class DashboardController {
           testata c'e' solo quando sotto c'e' una carta (null), e la riga la scrive ComingUpLine.
         */
         model.addAttribute("comingUp", comingUpLine.of(app.hybrx.dto.ComingUp.of(athlete.now().today(),
-                dailyCheckIn == null, waiting, raceCard, openDay, weekPlans),
+                dailyCheckIn == null, waiting, raceCard, testCard, programmeDay, programmePlans),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // Le colonnine di «Questa settimana» (02/11): una per seduta di questa settimana, dalle stesse sedute.
         java.time.LocalDate monday = athlete.now().today()

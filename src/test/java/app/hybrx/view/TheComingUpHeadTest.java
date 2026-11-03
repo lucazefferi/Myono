@@ -149,6 +149,7 @@ class TheComingUpHeadTest {
         Map<String, List<Cascade.El>> cards = Map.of(
                 "var(--corner-checkup)", card("a.card.next-planned.week-plan.checkup-card"),
                 "var(--corner-result)", card("div.card.next-planned.week-plan.race-card.result-card"),
+                "var(--corner-test)", card("div.card.next-planned.week-plan.race-card.test-card"),
                 "var(--corner-race)", card("div.card.next-planned.week-plan.race-card"),
                 "var(--corner-plan)", planned());
         for (var each : cards.entrySet()) {
@@ -178,7 +179,7 @@ class TheComingUpHeadTest {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         Map<String, String> wanted = Map.of("--corner-plan", "#c9ccd1", "--corner-race", "#e53935",
-                "--corner-result", "#ff7a1a", "--corner-checkup", "#4fc3f7");
+                "--corner-result", "#ff7a1a", "--corner-checkup", "#4fc3f7", "--corner-test", "#f5c518");
         String root = css.substring(css.indexOf(":root {"), css.indexOf('}', css.indexOf(":root {")));
         for (var token : wanted.entrySet()) {
             Matcher declared = Pattern.compile("(?<![\\w-])" + token.getKey() + "\\s*:").matcher(css);

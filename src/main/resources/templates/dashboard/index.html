@@ -272,7 +272,15 @@
     <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
     <!--/* L'ordine (Luca, 02/11 sera): il check-up finche' non e' fatto, la prossima seduta, il risultato da scrivere, la prossima
          gara. Fatto il check-up, la seduta va prima. */-->
+    <!--/* Il test (03/11) al posto della sua seduta: in cima quando viene prima delle sedute da fare (o non ce ne sono), sotto
+         di loro quando viene dopo. */-->
+    <th:block th:if="${testCard != null and (programmeDay == null or !testCard.eventOn().isAfter(programmeDay))}">
+        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+    </th:block>
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
+    <th:block th:if="${testCard != null and programmeDay != null and testCard.eventOn().isAfter(programmeDay)}">
+        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+    </th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
     </section>
