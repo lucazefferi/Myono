@@ -103,13 +103,21 @@ class TheAthletesCardsLandOnTheCalendarTest {
     }
 
     @Test
-    @DisplayName("due palestre a settimana, due schede: ogni seduta porta la sua scheda e il suo nome, e lo scarico si dice")
+    @DisplayName("due palestre a settimana, due schede: ogni seduta porta la sua scheda e il suo nome, lo scarico si dice, il test di forza resta")
     void everyGymDayIsACard() {
         MacroCycle plan = gymPlan();
 
         calendar.write(ATHLETE, plan.getId(), Locale.ITALIAN);
 
-        List<PlannedSession> rows = written();
+        List<PlannedSession> all = written();
+        // Il test di forza resta (03/11, «la prima seduta di ogni disciplina dovrebbe essere un test»): le schede prendono
+        // le altre palestre.
+        assertThat(all).filteredOn(one -> one.getPlanId() == null)
+                .as("le palestre senza scheda sono i test del piano, e il primo apre il piano").isNotEmpty()
+                .allSatisfy(one -> assertThat(one.getNote()).startsWith("planWorkout.gym_test"));
+        assertThat(all.stream().min(java.util.Comparator.comparing(PlannedSession::getPlannedOn)).orElseThrow().getNote())
+                .startsWith("planWorkout.gym_test");
+        List<PlannedSession> rows = all.stream().filter(one -> one.getPlanId() != null).toList();
         assertThat(rows).isNotEmpty().allSatisfy(one -> {
             assertThat(one.getPlanId()).isIn(legs, push);
             assertThat(one.getMacroCycleId()).isEqualTo(plan.getId());
