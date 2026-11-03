@@ -41201,8 +41201,15 @@ sfumatura di nero a scendere in modo da non dover ritagliare l'immagine»*; poi,
 delle immagini aggiungi gradiente di nero»*. Quindi la foto intera nelle sue proporzioni (`attivita-stacco-intero.webp`, 878×614),
 larga l'85% della carta - a 360 il bilanciere resta sopra le caselle dei numeri - con il nero che entra da sinistra (i primi due
 quinti) e sale dal basso (dal 40%); solo l'ultimo tratto del nero, un quinto a sinistra e un ottavo sotto, si scioglie nella carta,
-perché il nero non è la faccia della carta e il suo bordo si vedrebbe. Il cronometro del piano resta com'era.
-`TheWeekIsABentoTest.theRecentActivitiesHaveTheLift`, rossa a ogni giro sulla regola di prima.
+perché il nero non è la faccia della carta e il suo bordo si vedrebbe. Poi *«troppo grossa, ridimensionala un pochino perché la
+sfumatura copre troppa parte della card»*, e una regola: *«tutte le immagini sfumate nelle card dell'applicazione devono avere le
+sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche verticalmente, in base alla lunghezza della
+card»*. Quindi **una casella sola per le due foto nell'angolo**, il cronometro del piano e lo stacco: larga il 70% della carta,
+la foto intera nelle sue proporzioni (`--angolo-foto` e `aspect-ratio`, le sole cose che cambiano), il nero da sinistra fino al
+43% della foto - il 60% della carta, il punto in cui è piena la foto di una seduta, il calendario compreso - e dal basso dalla
+metà, e l'ellisse del cronometro non c'è più. Verticalmente le foto finiscono fra 125 e 160 punti dalla cima a 360-402: le
+carte delle sedute hanno la casella alta 125, e una foto intera non si allunga senza tagliarla. `TheWeekIsABentoTest.
+theCornerPhotosFadeAlike`, rossa a ogni giro sulla regola di prima.
 
 **E la palestra ha due foto** (Luca, stesso giorno: *«Nel caso in cui in programma ci siano due palestre consecutive, sostituisci
 l'immagine della seconda scheda di palestra con un'altra immagine di palestra»*, e la foto di uno squat col bilanciere). La seconda

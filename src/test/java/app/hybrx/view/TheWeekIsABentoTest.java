@@ -123,57 +123,42 @@ class TheWeekIsABentoTest {
     }
 
     /**
-     * Il coach nell'angolo del piano (Luca, 02/11, mock B): largo il 70% della carta, dietro al contenuto, sfumato in ogni
-     * direzione da un'ellisse che ha il centro a tre quarti verso destra.
+     * Le foto nell'angolo delle due carte grandi, il cronometro del piano (02/11) e lo stacco di «Attività recenti» (03/11).
+     * Luca, 03/11: <i>«La foto in attività recenti è troppo grossa, ridimensionala un pochino perché la sfumatura copre troppa
+     * parte della card»</i> e <i>«tutte le immagini sfumate nelle card dell'applicazione devono avere le sfumature che
+     * ricadono nello stesso punto orizzontalmente e, dove possibile, anche verticalmente, in base alla lunghezza della
+     * card»</i>. Quindi una casella sola: larga il 70% della carta, la foto intera nelle sue proporzioni, il nero che entra da
+     * sinistra fino al 60% della carta (il punto in cui la foto di una seduta e' piena) e sale dal basso, e solo l'ultimo
+     * tratto del nero che si scioglie nella carta. Cambia la foto, nient'altro.
      */
     @Test
-    @DisplayName("il piano ha il coach nell'angolo in alto a destra, dietro al contenuto e sfumato tutto intorno")
-    void thePlanHasTheCoach() throws IOException {
+    @DisplayName("le foto nell'angolo del piano e di «Attività recenti»: la stessa casella e la stessa sfumatura, cambia solo la foto")
+    void theCornerPhotosFadeAlike() throws IOException {
         Cascade css = Cascade.app();
         Cascade.Context phone = Cascade.Context.PHONE;
-        List<Cascade.El> section = Cascade.chain("html", "body", "main.app-shell", "section#sezione-programma.card.home-section");
-        assertThat(css.winner(section, "isolation", phone).value()).isEqualTo("isolate");
-        java.util.function.Function<String, String> photo = property -> css.winner(section, property, phone, "::before").value();
-        assertThat(photo.apply("background")).contains("url('/img/home/piano-cronometro-tavolo.webp')");
-        assertThat(photo.apply("position")).isEqualTo("absolute");
-        assertThat(photo.apply("top")).isEqualTo("0");
-        assertThat(photo.apply("right")).isEqualTo("0");
-        assertThat(photo.apply("width")).isEqualTo("70%");
-        assertThat(photo.apply("z-index")).isEqualTo("-1");
-        assertThat(photo.apply("mask-image"))
-                .isEqualTo("radial-gradient(ellipse 62% 70% at 78% 30%, #000 35%, transparent 100%)");
-        assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
-    }
-
-    /**
-     * Luca, 03/11, con la foto di uno stacco da terra e l'angolo in alto a destra di «Attività recenti» cerchiato: <i>«Nella
-     * card ultime attività metti questa immagine»</i>; poi, vista con la sfumatura del cronometro: <i>«Non si vede bene il
-     * bilanciere sotto, non sfumare l'immagine [...] con lo sfondo, ma crea una sfumatura di nero a scendere in modo da non
-     * dover ritagliare l'immagine»</i>. La foto intera, nelle sue proporzioni, con un velo nero che scende e nessuna maschera.
-     */
-    @Test
-    @DisplayName("«Attività recenti» ha lo stacco intero nell'angolo in alto a destra, con il nero da sinistra e dal basso")
-    void theRecentActivitiesHaveTheLift() throws IOException {
-        Cascade css = Cascade.app();
-        Cascade.Context phone = Cascade.Context.PHONE;
+        List<Cascade.El> plan = Cascade.chain("html", "body", "main.app-shell", "section#sezione-programma.card.home-section");
         List<Cascade.El> recent = Cascade.chain("html", "body", "main.app-shell",
                 "section#sezione-allenamenti.card.home-section");
-        assertThat(css.winner(recent, "isolation", phone).value()).isEqualTo("isolate");
-        java.util.function.Function<String, Cascade.Winner> photo = property -> css.winner(recent, property, phone, "::before");
-        // E «Più graduale la sfumatura delle immagini aggiungi gradiente di nero» (stesso giorno): il nero entra da sinistra e
-        // sale dal basso sopra la foto, e solo il suo ultimo tratto si scioglie nella carta, perche' il nero non e' la faccia.
-        assertThat(photo.apply("background").value())
-                .startsWith("linear-gradient(to right, #000 0%")
-                .contains("linear-gradient(to bottom, transparent")
-                .contains("url('/img/home/attivita-stacco-intero.webp')");
-        assertThat(photo.apply("aspect-ratio").value()).as("le proporzioni della foto: niente ritaglio").isEqualTo("2197 / 1536");
-        assertThat(photo.apply("mask-composite").value()).isEqualTo("intersect");
-        assertThat(photo.apply("-webkit-mask-image").value()).isEqualTo(photo.apply("mask-image").value());
-        assertThat(photo.apply("top").value()).isEqualTo("0");
-        assertThat(photo.apply("right").value()).isEqualTo("0");
-        assertThat(photo.apply("z-index").value()).isEqualTo("-1");
+        for (List<Cascade.El> card : List.of(plan, recent)) {
+            assertThat(css.winner(card, "isolation", phone).value()).isEqualTo("isolate");
+            java.util.function.Function<String, String> photo = property -> css.winner(card, property, phone, "::before").value();
+            assertThat(photo.apply("position")).isEqualTo("absolute");
+            assertThat(photo.apply("top")).isEqualTo("0");
+            assertThat(photo.apply("right")).isEqualTo("0");
+            assertThat(photo.apply("z-index")).isEqualTo("-1");
+            assertThat(photo.apply("width")).as("piu' piccola dell'85%% del primo giro").isEqualTo("70%");
+            assertThat(photo.apply("background"))
+                    .isEqualTo("linear-gradient(to right, #000 0%, transparent 43%), linear-gradient(to bottom, transparent 45%,"
+                            + " #000 100%), var(--angolo-foto) center / cover no-repeat");
+            assertThat(photo.apply("mask-composite")).isEqualTo("intersect");
+            assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
+        }
+        assertThat(css.winner(plan, "--angolo-foto", phone).value()).isEqualTo("url('/img/home/piano-cronometro-tavolo.webp')");
+        assertThat(css.winner(plan, "aspect-ratio", phone, "::before").value()).isEqualTo("600 / 355");
+        assertThat(css.winner(recent, "--angolo-foto", phone).value())
+                .isEqualTo("url('/img/home/attivita-stacco-intero.webp')");
+        assertThat(css.winner(recent, "aspect-ratio", phone, "::before").value()).as("niente ritaglio").isEqualTo("2197 / 1536");
         assertThat(Path.of("src/main/resources/static/img/home/attivita-stacco-intero.webp")).exists();
-        assertThat(Path.of("src/main/resources/static/img/home/attivita-stacco-bilanciere.webp")).doesNotExist();
     }
 
     private static List<Cascade.El> with(List<Cascade.El> chain, String... more) {

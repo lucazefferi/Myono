@@ -677,7 +677,8 @@ informativo senza vendor lock-in.
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
   > **[v4.382] (2026-11-03)** **Uno stacco da terra nell'angolo di «Attività recenti»** (Luca: *«Nella card ultime
 > attività metti questa immagine»*): la foto intera, in bianco e nero, in alto a destra della carta, con il nero che entra
-> graduale da sinistra e sale dal basso, e il bilanciere che si vede. **E la palestra ha due foto**: due carte di palestra
+> graduale da sinistra e sale dal basso, e il bilanciere che si vede. Il cronometro del piano ha la stessa casella e la
+> stessa sfumatura: larghe il 70% della carta, piene dal 60%, come le foto delle sedute. **E la palestra ha due foto**: due carte di palestra
 > nella stessa pagina, come una seduta oggi e una domani, prendono una il manubrio e l'altra lo squat
 > (`docs/DECISIONI.md`, 2026-11-02 (34)).
 > **[v4.379] (2026-11-03)** **«In programma» è una scheda sola** (Luca: *«una scheda unica che larga come la card

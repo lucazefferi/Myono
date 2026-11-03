@@ -18004,45 +18004,37 @@ h2.home-section-title {
    la sfumatura che oltre ad andare verso sinistra va anche verso destra [...] piu' o meno a tre quarti a destra sull'asse X»).
    Larga il 70% della carta, dietro al contenuto (z-index -1 nella carta isolata: i figli non cambiano posizione), sfumata in
    ogni direzione da un'ellisse. In bianco e nero e scura come le foto delle carte. Il raggio e' quello della carta meno il
-   bordo, perche' nell'angolo la foto e' ancora piena a un terzo. */
-#sezione-programma::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  width: 70%;
-  aspect-ratio: 600 / 355;
-  border-top-right-radius: calc(var(--r) - 1px);
-  background: url('/img/home/piano-cronometro-tavolo.webp') center / cover no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 78% 30%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 62% 70% at 78% 30%, #000 35%, transparent 100%);
-  pointer-events: none;
-}
-/* LO STACCO NELL'ANGOLO DI «ATTIVITA' RECENTI» (03/11, Luca, con la foto di uno stacco da terra e l'angolo cerchiato: «Nella card
-   ultime attività metti questa immagine»). Al primo giro aveva la casella e l'ellisse del cronometro, e il bilanciere spariva
-   nella sfumatura: «non sfumare l'immagine [...] con lo sfondo, ma crea una sfumatura di nero a scendere in modo da non dover
-   ritagliare l'immagine e che si veda bene il bilanciere». Quindi la foto intera, nelle sue proporzioni, larga l'85% della carta
-   (a 360 il bilanciere resta sopra le caselle dei numeri), e sopra un velo nero dalla meta' in giu'. Poi, visti i bordi netti
-   della foto: «Più graduale la sfumatura delle immagini aggiungi gradiente di nero»: il nero entra anche da sinistra, per i
-   primi due quinti, e solo il suo ultimo tratto (un quinto a sinistra, un ottavo sotto) si scioglie nella carta, perche' il nero
-   non e' la faccia della carta e il suo bordo si vedrebbe. */
+   bordo, perche' nell'angolo la foto e' ancora piena a un terzo.
+   E LO STACCO DI «ATTIVITA' RECENTI», E UNA CASELLA SOLA PER TUTTE E DUE (03/11, Luca, con la foto di uno stacco da terra e
+   l'angolo cerchiato: «Nella card ultime attività metti questa immagine»; poi «non sfumare l'immagine [...] con lo sfondo, ma crea
+   una sfumatura di nero a scendere in modo da non dover ritagliare l'immagine», «Più graduale [...] aggiungi gradiente di nero»,
+   «ridimensionala un pochino perché la sfumatura copre troppa parte della card», e la regola: «tutte le immagini sfumate nelle
+   card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
+   verticalmente»). Quindi l'ellisse del cronometro non c'e' piu': la foto e' intera, nelle sue proporzioni, larga il 70% della
+   carta; il nero entra da sinistra fino al 43% della foto, cioe' al 60% della carta - il punto in cui e' piena la foto di una
+   seduta (`.week-plan[data-photo]::before`) - e sale dal basso dalla meta' della foto; solo l'ultimo tratto del nero (un quinto
+   a sinistra, un ottavo sotto) si scioglie nella carta, perche' il nero non e' la faccia e il suo bordo si vedrebbe. Le due carte
+   cambiano solo la foto (`--angolo-foto`) e le sue proporzioni. */
+#sezione-programma::before,
 #sezione-allenamenti::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   z-index: -1;
-  width: 85%;
-  aspect-ratio: 2197 / 1536;
+  width: 70%;
   border-top-right-radius: calc(var(--r) - 1px);
-  background: linear-gradient(to right, #000 0%, transparent 40%), linear-gradient(to bottom, transparent 40%, #000 100%), url('/img/home/attivita-stacco-intero.webp') center / cover no-repeat;
+  background: linear-gradient(to right, #000 0%, transparent 43%), linear-gradient(to bottom, transparent 45%, #000 100%), var(--angolo-foto) center / cover no-repeat;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%), linear-gradient(to bottom, #000 88%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 20%), linear-gradient(to bottom, #000 88%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   pointer-events: none;
 }
+#sezione-programma { --angolo-foto: url('/img/home/piano-cronometro-tavolo.webp'); }
+#sezione-programma::before { aspect-ratio: 600 / 355; }
+#sezione-allenamenti { --angolo-foto: url('/img/home/attivita-stacco-intero.webp'); }
+#sezione-allenamenti::before { aspect-ratio: 2197 / 1536; }
 /* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
    prendeva l'accento dell'occhiello di «Oggi». */
 #sezione-allenamenti > h2.home-section-title,

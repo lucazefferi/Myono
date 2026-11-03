@@ -37,6 +37,13 @@ di quella regola e un posto in `ComingUp` e in `ComingUpLine`: la scheda c'è so
 testata dice quello che le carte mostrano, dagli stessi valori. Quello che deve esserci anche senza carte (la festa di una
 seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda.
 
+**Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
+card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
+verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
+le due foto nell'angolo delle carte grandi (il cronometro del piano, lo stacco di «Attivita' recenti») con una regola sola,
+`--angolo-foto` per la foto (`TheWeekIsABentoTest.theCornerPhotosFadeAlike`). Una foto nuova in una carta prende una delle due, non
+una sfumatura sua.
+
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
 bordo alto e su quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`,
