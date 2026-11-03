@@ -164,9 +164,16 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 Long.class, athlete)).as("la scheda è nella libreria dell'atleta").isEqualTo(2L);
         assertThat(jdbc.queryForObject("SELECT hybrx_wrote FROM macro_cycle_cards WHERE cycle_id = ? AND position = 1",
                 Boolean.class, outcome.planId())).isTrue();
+        // Il test di forza resta del piano (03/11, «la prima seduta di ogni disciplina dovrebbe essere un test»): le altre
+        // palestre sono tutte schede.
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
-                """, Long.class, outcome.planId())).as("le palestre sono tutte schede").isZero();
+                AND note NOT LIKE 'Test%'
+                """, Long.class, outcome.planId())).as("le palestre sono tutte schede, fuori che i test").isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
+                AND note LIKE 'Test%'
+                """, Long.class, outcome.planId())).as("il test di forza c'è").isPositive();
         LocalDate first = jdbc.queryForObject("""
                 SELECT min(planned_on) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ?
                 """, LocalDate.class, outcome.planId(), written.get(0));
