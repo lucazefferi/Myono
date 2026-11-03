@@ -1,10 +1,13 @@
 package app.hybrx.dto;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -15,7 +18,7 @@ import app.hybrx.model.Sex;
  * Quale foto prende una carta, fra quelle della sua disciplina, in una pagina.
  *
  * <p><b>Perche'</b> (Luca, 03/10, con due foto nuove della corsa: <i>«rendi randomica la foto nella card, così che non
- * appaia sempre la stessa»</i>). La corsa, il nuoto e il trekking hanno tre foto, Hyrox quattro, l'OCR cinque, CrossFit
+ * appaia sempre la stessa»</i>). La corsa ne ha cinque (dal 03/11), il nuoto e il trekking tre, Hyrox quattro, l'OCR cinque, CrossFit
  * sette, il trail due, la palestra due (dal 03/11: <i>«Nel caso in cui in programma ci siano due palestre consecutive,
  * sostituisci l'immagine della seconda»</i>); le altre discipline una. Le carte della stessa disciplina nella stessa pagina - la gara di domani
  * e la corsa di lunedi' - prendono le successive, quindi non la stessa due volte finche' ce ne sono. Scelta sul server,
@@ -27,6 +30,12 @@ import app.hybrx.model.Sex;
  * vedono la stessa nello stesso giorno. Una rotazione e non un sorteggio, cosi' la stessa foto non torna due giorni di
  * fila.
  *
+ * <p><b>In un ordine mescolato, e ogni carta della pagina pesca</b> (Luca, 03/11: <i>«Randomicamente deve mostrare
+ * un'immagine, poi un'altra, mai due volte le stesse immagini consecutivamente»</i>). L'ordine delle foto di una disciplina e'
+ * mescolato per atleta, non 1, 2, 3; e anche le carte dei giorni sotto la settimana prendono la successiva - fino al 03/11
+ * prendevano tutte la foto del giorno, e due corse in due giorni aperti uno dopo l'altro erano la stessa. Con due foto (la
+ * palestra) le carte si alternano.
+ *
  * <p><b>E guarda il sesso dell'atleta</b> (Luca, 03/10): un'atleta vede le foto con una donna quando la disciplina ne ha,
  * un atleta quelle con un uomo ({@link #WITH_A_WOMAN}). Senza il sesso nel profilo, tutte.
  *
@@ -37,7 +46,7 @@ public final class PhotoDeck {
 
     /** Quante foto ha ogni disciplina, dal foglio di stile: la prima senza numero, le altre {@code data-variant} 2, 3... */
     private static final Map<String, Integer> HOW_MANY =
-            Map.of("run", 3, "ocr", 5, "hyrox", 4, "trek", 3, "trail", 2, "swim", 3, "crossfit", 7, "gym", 2);
+            Map.of("run", 5, "ocr", 5, "hyrox", 4, "trek", 3, "trail", 2, "swim", 3, "crossfit", 7, "gym", 2);
 
     /**
      * Le foto con una donna, per disciplina, con il loro numero (1 la prima). Luca, 03/10: <i>«in base al sesso dell'utente
@@ -63,16 +72,6 @@ public final class PhotoDeck {
         this.athlete = athlete;
         this.day = day.toEpochDay();
         this.sex = sex;
-    }
-
-    /**
-     * La foto del giorno per la disciplina, senza toccare l'ordine del mazzo: per le carte dei giorni che non si vedono
-     * all'apertura (la pagina disegna tutti i ventuno giorni della finestra). Avanzando il mazzo anche su quelle, la carta
-     * della gara e la corsa del giorno aperto finivano sulla stessa foto (provato sulla home, 03/10).
-     */
-    public String any(String photo) {
-        List<Integer> pool = poolOf(photo);
-        return pool == null ? null : variant(pool.get(start(photo, pool.size())));
     }
 
     /**
@@ -104,7 +103,14 @@ public final class PhotoDeck {
             List<Integer> men = all.stream().filter(n -> !women.contains(n)).toList();
             pool = men.isEmpty() ? all : men;
         }
-        return pool.size() < 2 && pool.get(0) == 1 ? null : pool;
+        if (pool.size() < 2 && pool.get(0) == 1) {
+            return null;
+        }
+        // Mescolate una volta per atleta e disciplina, sempre nello stesso modo: il giorno sposta il punto di partenza di uno
+        // in quest'ordine, quindi la prima carta di domani non e' mai quella di oggi.
+        List<Integer> shuffled = new ArrayList<>(pool);
+        Collections.shuffle(shuffled, new Random(Objects.hash(athlete, photo)));
+        return shuffled;
     }
 
     private int start(String photo, int count) {

@@ -30,12 +30,14 @@ class TheRunPhotoChangesTest {
     void threeCardsThreePhotos() {
         for (int seed = 0; seed < 20; seed++) {
             PhotoDeck deck = new PhotoDeck(UUID.randomUUID(), DAY.plusDays(seed));
-            List<String> three = new ArrayList<>();
-            for (int i = 0; i < 3; i++) {
-                three.add(deck.next("run"));
+            // Dal 03/11 cinque (Luca, con la strada sotto il ponte e la pista: «Aggiungi queste al repertorio delle immagini
+            // per la corsa»).
+            List<String> five = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                five.add(deck.next("run"));
             }
-            assertThat(new HashSet<>(three)).as("seme %d: %s", seed, three).hasSize(3);
-            assertThat(three).containsExactlyInAnyOrder(null, "2", "3");
+            assertThat(new HashSet<>(five)).as("seme %d: %s", seed, five).hasSize(5);
+            assertThat(five).containsExactlyInAnyOrder(null, "2", "3", "4", "5");
             List<String> ocr = new ArrayList<>();
             for (int i = 0; i < 5; i++) {
                 ocr.add(deck.next("ocr"));
@@ -86,7 +88,7 @@ class TheRunPhotoChangesTest {
                     .isNotEqualTo(first);
             week.add(String.valueOf(first));
         }
-        assertThat(week).as("in una settimana passano tutte e tre").hasSize(3);
+        assertThat(week).as("in una settimana passano tutte e cinque (tre fino al 03/11)").hasSize(5);
     }
 
     @Test
@@ -115,10 +117,12 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"5\"]::before { background-image: url('/img/home/crossfit-trazioni.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"6\"]::before { background-image: url('/img/home/crossfit-donna.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"7\"]::before { background-image: url('/img/home/crossfit-basso.webp');",
-                ".week-plan[data-photo=\"gym\"][data-variant=\"2\"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp');")) {
+                ".week-plan[data-photo=\"gym\"][data-variant=\"2\"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"4\"]::before { background-image: url('/img/home/corsa-citta-ponte.webp');",
+                ".week-plan[data-photo=\"run\"][data-variant=\"5\"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista-luce", "corsa-porto-centro-luce", "corsa-sole-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere")) {
+        for (String file : List.of("corsa-pista-luce", "corsa-porto-centro-luce", "corsa-sole-luce", "ocr-sacco-luce", "ocr-scala-luce", "hyrox-remo-luce", "hyrox-palla-luce", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline", "palestra-squat-bilanciere", "corsa-citta-ponte", "corsa-pista-tribuna")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);
@@ -138,17 +142,48 @@ class TheRunPhotoChangesTest {
         assertThat(Path.of("src/main/resources/static/img/home/gara-medaglie.webp")).exists();
     }
 
+    /**
+     * Luca, 03/11: <i>«d'ora in poi le card delle attività programmate devono cambiare randomicamente, dove abbiamo più
+     * immagini per ogni disciplina. Randomicamente deve mostrare un'immagine, poi un'altra, mai due volte le stesse immagini
+     * consecutivamente»</i>. Ogni carta della pagina prende la foto successiva del mazzo, anche quelle dei giorni sotto la
+     * settimana (fino al 03/11 prendevano tutte la foto del giorno, e due corse una dopo l'altra erano la stessa); l'ordine
+     * e' mescolato, per atleta e disciplina; e la prima carta di un giorno non e' quella del giorno prima.
+     */
     @Test
-    @DisplayName("i giorni nascosti non consumano il mazzo: la gara e la corsa del giorno aperto restano diverse")
-    void hiddenDaysDoNotAdvanceTheDeck() {
-        for (int seed = 0; seed < 20; seed++) {
-            PhotoDeck deck = new PhotoDeck(UUID.randomUUID(), DAY.plusDays(seed));
-            String race = deck.next("run");
-            for (int hidden = 0; hidden < 5; hidden++) {
-                deck.any("run");
+    @DisplayName("le carte in fila non hanno mai la stessa foto due volte di seguito, in un ordine mescolato, e cambiano ogni giorno")
+    void neverTheSamePhotoTwiceInARow() {
+        boolean shuffled = false;
+        for (int seed = 0; seed < 30; seed++) {
+            UUID athlete = UUID.randomUUID();
+            for (String sport : List.of("run", "gym", "crossfit", "swim")) {
+                PhotoDeck deck = new PhotoDeck(athlete, DAY.plusDays(seed));
+                List<String> row = new ArrayList<>();
+                for (int card = 0; card < 12; card++) {
+                    row.add(deck.next(sport));
+                }
+                for (int i = 1; i < row.size(); i++) {
+                    assertThat(row.get(i)).as("%s, seme %d: %s", sport, seed, row).isNotEqualTo(row.get(i - 1));
+                }
+                String tomorrow = new PhotoDeck(athlete, DAY.plusDays(seed + 1)).next(sport);
+                assertThat(tomorrow).as("%s: la prima di domani non e' la prima di oggi", sport).isNotEqualTo(row.get(0));
+                if (sport.equals("run")) {
+                    List<Integer> numbers = row.subList(0, 5).stream().map(v -> v == null ? 1 : Integer.parseInt(v)).toList();
+                    List<Integer> rising = new ArrayList<>();
+                    for (int i = 0; i < 5; i++) {
+                        rising.add((numbers.get(0) - 1 + i) % 5 + 1);
+                    }
+                    shuffled |= !numbers.equals(rising);
+                }
             }
-            assertThat(deck.next("run")).as("seme %d", seed).isNotEqualTo(race);
         }
+        assertThat(shuffled).as("l'ordine e' mescolato, non 1, 2, 3, 4, 5").isTrue();
+    }
+
+    @Test
+    @DisplayName("le carte dei giorni sotto la settimana pescano dal mazzo come quelle in cima")
+    void everyCardDrawsFromTheDeck() throws Exception {
+        String strip = Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html"));
+        assertThat(strip).contains("data-variant=${photoDeck?.next(photo)}").doesNotContain("photoDeck?.any(");
     }
 
     /**
@@ -164,8 +199,8 @@ class TheRunPhotoChangesTest {
             PhotoDeck her = new PhotoDeck(athlete, day, app.hybrx.model.Sex.FEMALE);
             assertThat(her.next("crossfit")).isEqualTo("6");
             assertThat(her.next("crossfit")).as("una sola, quindi sempre lei").isEqualTo("6");
-            assertThat(her.any("hyrox")).isEqualTo("3");
-            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3");
+            assertThat(her.next("hyrox")).isEqualTo("3");
+            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3", "4", "5");
 
             PhotoDeck him = new PhotoDeck(athlete, day, app.hybrx.model.Sex.MALE);
             List<String> his = new ArrayList<>();
@@ -173,7 +208,7 @@ class TheRunPhotoChangesTest {
                 his.add(him.next("crossfit"));
             }
             assertThat(his).doesNotContain("6").containsExactlyInAnyOrder(null, "2", "3", "4", "5", "7");
-            assertThat(him.any("hyrox")).isNotEqualTo("3");
+            assertThat(him.next("hyrox")).isNotEqualTo("3");
         }
     }
 }

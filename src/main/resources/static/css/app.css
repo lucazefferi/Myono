@@ -17424,6 +17424,11 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
 .week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp'); --foto-y: 31%; }
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole-luce.webp'); --foto-y: 31%; }
+/* La quarta e la quinta (03/11, Luca: «Aggiungi queste al repertorio delle immagini per la corsa»): la strada sotto il ponte e la
+   pista con la tribuna. La testa era a pochi punti dal bordo dello scatto, e lo sfondo riflesso sopra ne specchiava la cima: le
+   foto sono passate con il buio sopra, come quelle di foto-carta --fino-a. */
+.week-plan[data-photo="run"][data-variant="4"]::before { background-image: url('/img/home/corsa-citta-ponte.webp'); --foto-y: 31%; }
+.week-plan[data-photo="run"][data-variant="5"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp'); --foto-y: 31%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }

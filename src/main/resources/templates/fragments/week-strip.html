@@ -437,7 +437,7 @@
         <div class="card next-planned week-plan"
              th:with="photo=${booked.photo(trainingPhoto)}"
              th:classappend="${booked.isDone()} ? 'next-planned-done'"
-             th:attr="data-photo=${photo},data-variant=${lead ? photoDeck?.next(photo) : photoDeck?.any(photo)}">
+             th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
 
             <div class="card-head">
                 <span class="card-eyebrow next-planned-head day-lit">

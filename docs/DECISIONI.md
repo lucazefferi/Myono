@@ -764,6 +764,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
 - 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
+- 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila, e la corsa ne ha cinque
 
 ### Mobile e integrazioni
 
@@ -41908,6 +41909,38 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila, e la corsa ne ha cinque
+
+Luca, 03/11, con due foto di corsa (la strada sotto il ponte e la pista con la tribuna): *«Queste due sono per le card delle attività
+programmate di allenamenti di corsa. E d'ora in poi le card delle attività programmate devono cambiare randomicamente, dove abbiamo
+più immagini per ogni disciplina. Randomicamente deve mostrare un'immagine, poi un'altra, mai due volte le stesse immagini
+consecutivamente»*.
+
+**Prima.** `PhotoDeck` girava le foto di una disciplina nell'ordine dei numeri (1, 2, 3…), con il punto di partenza spostato di uno
+ogni giorno. Pescavano dal mazzo solo le carte in cima, in «In programma»; quelle dei giorni sotto la settimana prendevano tutte la
+foto del giorno (`any`), quindi due corse in due giorni aperti uno dopo l'altro erano la stessa foto, e due sedute dello stesso
+giorno anche.
+
+**Ora.**
+
+- **L'ordine è mescolato**, una volta per atleta e disciplina e sempre nello stesso modo (`Collections.shuffle` con il seme
+  dell'atleta e della disciplina): il giorno sposta il punto di partenza di uno in quest'ordine, quindi la prima carta di domani non
+  è mai quella di oggi, e per tutta la giornata la home mostra le stesse.
+- **Ogni carta della pagina pesca la successiva**, anche quelle dei giorni sotto la settimana: due carte della stessa disciplina una
+  dopo l'altra non hanno mai la stessa foto. `any` è tolto. Con due foto (la palestra, da oggi) le carte si alternano.
+- **La corsa ne ha cinque**: alle tre di prima si aggiungono `corsa-citta-ponte.webp` e `corsa-pista-tribuna.webp`. La testa era a
+  pochi punti dal bordo dello scatto, e lo sfondo che foto-carta genera sopra ne specchiava la cima: sono passate con il buio sopra,
+  come in `--fino-a`. Una terza foto della stessa serie, la volata sotto il ponte, Luca l'ha tolta dopo il mock.
+
+**Non fatto, di proposito.** La stessa seduta può avere una foto in cima e un'altra sotto la settimana, quando si apre il suo giorno:
+sono due carte della pagina, e pescano tutte e due. La foto della carta di oggi in «Scegli la scheda» resta quella della prima
+carta della home (`LiveWorkoutController`, `next`).
+
+Provato, viste rosse: `TheRunPhotoChangesTest.neverTheSamePhotoTwiceInARow` (dodici carte in fila per corsa, palestra, CrossFit e
+nuoto, nessuna uguale alla precedente, la prima di domani diversa da quella di oggi, l'ordine non 1, 2, 3, 4, 5) e
+`everyCardDrawsFromTheDeck` sul mazzo e sul frammento di prima; le prove della corsa portate da tre a cinque. Viste in Chromium, nelle
+carte chiuse, a 360 e 402.
 
 ## 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
 
