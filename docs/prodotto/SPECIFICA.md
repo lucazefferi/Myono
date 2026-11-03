@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.386] (2026-11-03)** **La pagina di un piano mostra il calendario del mese**, lo stesso del calendario delle attività,
+  > **[v4.387] (2026-11-03)** **Un piano nuovo conta gli allenamenti già fatti nella settimana in cui nasce**: una palestra fatta
+> lunedì, in un piano di tre palestre creato martedì, è una delle tre. **«Nuovo piano» chiede di nuovo i giorni in cui non puoi
+> allenarti** (sostituisce il [v4.332]), che il piano lascia sempre liberi insieme ai riposi degli orari. In «Sostituisci per oggi»
+> il nome di «Non è nell'elenco? Scrivilo» è un campo come gli altri, visibile subito (`docs/DECISIONI.md`, 2026-11-03 (13)).
+> **[v4.386] (2026-11-03)** **La pagina di un piano mostra il calendario del mese**, lo stesso del calendario delle attività,
 > sopra le settimane, e le frecce sfogliano i mesi restando sul piano. **Nel menu laterale c'è «Piani allenamento»**, con
 > «Calendario attività» e «Piani di allenamento», che erano in «Allenamento» (`docs/DECISIONI.md`, 2026-11-03 (12)).
 > **[v4.385] (2026-11-03)** **In «In programma» la prossima seduta dice solo il giorno, e sotto c'è «Seduta successiva»**
@@ -2441,7 +2445,7 @@ informativo senza vendor lock-in.
 > **[v4.318] (2026-10-31)** **Lo scheletro del piano parte dalla settimana tipo degli orari**: le sedute di un piano nuovo, o
 > riscritto, stanno sui giorni liberi dell'ultima settimana scritta negli orari, non più sui giorni «no» detti alla nascita del
 > piano (`unavailable_days`), che restano il ripiego senza orari o con meno giorni liberi delle sedute *(dal [v4.332] solo per i
-> piani nati prima: il modulo non li chiede più)*. Lo stesso nella pagina
+> piani nati prima: il modulo non li chiede più; dal [v4.387] il modulo li chiede di nuovo, e si sommano ai riposi degli orari)*. Lo stesso nella pagina
 > del programma. Il passo 2 di «Sistema la settimana» senza niente da spostare dice «Con i tuoi orari la settimana va già
 > bene» (`docs/DECISIONI.md`, 2026-10-31 (4)).
 > **[v4.317] (2026-10-31)** **«Sistema la settimana»**: il piano è lo scheletro, e ogni settimana si smista sulla

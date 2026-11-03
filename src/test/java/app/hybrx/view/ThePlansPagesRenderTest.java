@@ -179,9 +179,10 @@ class ThePlansPagesRenderTest {
                 .contains("indipendente dal nome della gara")
                 .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
                 .contains("data-plan-sport-part").contains("plan-week-part")
+                .as("i giorni in cui non puoi allenarti, di nuovo dal 03/11 (Luca: «rimetti selezione di giorni in cui non puoi"
+                        + " allenarti che non vengano messi nel piano»), in italiano")
+                .contains("I giorni in cui non puoi allenarti").contains("name=\"off\" value=\"MONDAY\"").contains(">lun<")
                 .contains("partono dai giorni liberi della tua settimana")
-                .as("i giorni in cui non si allena li dicono gli orari, dal 01/11 (F2b)")
-                .doesNotContain("name=\"off\"").doesNotContain("I giorni in cui non puoi allenarti")
                 .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
                 .contains("data-plan-running")
                 .contains("name=\"gara\" value=\"" + RACE + "\"")

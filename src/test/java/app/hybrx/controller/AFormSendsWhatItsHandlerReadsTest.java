@@ -167,8 +167,8 @@ class AFormSendsWhatItsHandlerReadsTest {
                 StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", ""), "id=\"plan-form\"");
         assertThat(sentIn(plan))
                 .as("le domande del programma le legge «Nuovo piano»")
-                .contains("scopo", "goal", "daysPerWeek", "paceMin", "paceSec", "baselineKm")
-                .as("i giorni in cui non si allena li dicono gli orari, dal 01/11 (F2b)").doesNotContain("off")
+                .as("i giorni in cui non puoi allenarti tornano nel modulo il 03/11 (dal 01/11 non c'erano, F2b)")
+                .contains("scopo", "goal", "daysPerWeek", "off", "paceMin", "paceSec", "baselineKm")
                 .isSubsetOf(readBy(PlanBookController.class, "save"));
     }
 

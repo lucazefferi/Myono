@@ -59,9 +59,29 @@ class AMixedPlanIsReadFromTheFormTest {
 
     /** La prima disciplina va in «disciplina», le altre in «altra», come le manda il modulo. */
     private String sent(List<String> sports, Map<String, String> times, RedirectAttributesModelMap redirect) {
+        return sent(sports, times, null, redirect);
+    }
+
+    private String sent(List<String> sports, Map<String, String> times, List<String> off, RedirectAttributesModelMap redirect) {
         return controller.save("IMPROVE_SPORT", "Tre sport", sports.get(0), null, "settimane", "4", null, null, null, null,
                 null, null, (short) 3, null, null, null, null, null,
-                sports.subList(1, sports.size()), null, null, null, times, Locale.ITALIAN, redirect);
+                sports.subList(1, sports.size()), null, null, null, off, times, Locale.ITALIAN, redirect);
+    }
+
+    /**
+     * Luca, 03/11: «Creazione rimetti selezione di giorni in cui non puoi allenarti che non vengano messi nel piano». Le caselle
+     * spuntate arrivano al piano come giorni «no» (che il generatore somma ai riposi degli orari); una manomessa si ignora.
+     */
+    @Test
+    @DisplayName("i giorni in cui non puoi allenarti arrivano al piano; una casella che non è un giorno si ignora")
+    void theDaysOffReachThePlan() {
+        sent(List.of("STRENGTH", "RUNNING"), Map.of("volte_STRENGTH", "3", "volte_RUNNING", "3"),
+                List.of("SATURDAY", "sunday", "PIZZA"), new RedirectAttributesModelMap());
+        org.mockito.ArgumentCaptor<PlanBookService.Request> request =
+                org.mockito.ArgumentCaptor.forClass(PlanBookService.Request.class);
+        org.mockito.Mockito.verify(book).create(any(), request.capture());
+        assertThat(request.getValue().daysOff())
+                .containsExactlyInAnyOrder(java.time.DayOfWeek.SATURDAY, java.time.DayOfWeek.SUNDAY);
     }
 
     /**

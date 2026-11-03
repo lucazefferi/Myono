@@ -159,7 +159,7 @@
             <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
             <span class="plan-create-choice-body">
                 <span class="plan-create-choice-title" th:text="#{session.swap.other}">Un altro esercizio</span>
-                <input type="text" name="name" autocomplete="off" data-swap-other
+                <input type="text" name="name" autocomplete="off" data-swap-other class="replace-other-name"
                        th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
                        th:attr="placeholder=#{plan.add.exercisePlaceholder},
                                 data-catalog-suggest=#{exercise.catalog.suggest}">

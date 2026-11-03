@@ -49,18 +49,24 @@ class AHandWrittenSessionCountsInThePlanTest {
     private final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
     private final AthleteClock clock = mock(AthleteClock.class);
     private final org.springframework.context.MessageSource words = mock(org.springframework.context.MessageSource.class);
+    private final PlannedSessionService agenda = mock(PlannedSessionService.class);
     private final PlanCalendar calendar = new PlanCalendar(plans, new MacroCycleService(plans, clock, true), sessions,
-            mock(PlannedSessionService.class), mock(UserDisciplineRepository.class),
+            agenda, mock(UserDisciplineRepository.class),
             mock(app.hybrx.repository.MacroCycleDayRepository.class), mock(TrainingPlanService.class),
             new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), clock, words,
             mock(SessionLoads.class), mock(app.hybrx.repository.UserAccountRepository.class),
                 mock(app.hybrx.repository.MacroCycleCardRepository.class));
 
     private MacroCycle running() {
-        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), MONDAY, LocalTime.of(9, 0)));
+        return running(MONDAY);
+    }
+
+    /** Un piano di corsa da tre a settimana, quattro settimane, creato il giorno {@code today}. */
+    private MacroCycle running(LocalDate today) {
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), today, LocalTime.of(9, 0)));
         when(words.getMessage(any(String.class), any(), any(String.class), any(Locale.class)))
                 .thenAnswer(call -> call.getArgument(0));
-        MacroCycle plan = new MacroCycle(ATHLETE, null, MONDAY, MONDAY.plusWeeks(4).minusDays(1));
+        MacroCycle plan = new MacroCycle(ATHLETE, null, today, MONDAY.plusWeeks(4).minusDays(1));
         plan.startFrom((short) 3, null, new BigDecimal("25"), (short) 300);
         plan.describe(Set.of(PlanPurpose.IMPROVE_SPORT), null, SportType.RUNNING, null);
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
@@ -102,6 +108,42 @@ class AHandWrittenSessionCountsInThePlanTest {
         assertThat(rows).hasSize(2 + 3 * 3);
         assertThat(mine.getMacroCycleId()).as("non la adotta").isNull();
         verify(sessions, never()).delete(mine);
+    }
+
+    /**
+     * Luca, 03/11, con un piano di tre palestre a settimana creato martedì e la palestra di lunedì già fatta: *«ha inserito tre
+     * palestre per un totale di 4, no se ci sono attività già completate devono contare nel conteggio del piano per quella
+     * settimana»*. Un allenamento fatto nei giorni della settimana prima del piano (registrato: l'app, un dispositivo, a mano)
+     * conta come una seduta scritta a mano: quella settimana ne scrive una in meno.
+     */
+    @Test
+    @DisplayName("una corsa già fatta lunedì, piano creato martedì: la conta, e quella settimana scrive due corse e non tre")
+    void aRunAlreadyDoneCounts() {
+        LocalDate tuesday = MONDAY.plusDays(1);
+        MacroCycle plan = running(tuesday);
+        when(agenda.doneSportsBetween(ATHLETE, MONDAY, tuesday))
+                .thenReturn(java.util.Map.of(MONDAY, Set.of(SportType.RUNNING)));
+
+        PlanCalendar.Written result = calendar.write(ATHLETE, plan.getId(), Locale.ITALIAN);
+
+        assertThat(result.counted()).isEqualTo(1);
+        assertThat(written()).filteredOn(one -> !one.getPlannedOn().isAfter(MONDAY.plusDays(6)))
+                .as("tre a settimana, una già fatta").hasSize(2)
+                .allMatch(one -> one.getPlannedOn().isAfter(MONDAY));
+    }
+
+    @Test
+    @DisplayName("una palestra già fatta non conta per un piano di corsa")
+    void aGymDoneDoesNotCountForARun() {
+        LocalDate tuesday = MONDAY.plusDays(1);
+        MacroCycle plan = running(tuesday);
+        when(agenda.doneSportsBetween(ATHLETE, MONDAY, tuesday))
+                .thenReturn(java.util.Map.of(MONDAY, Set.of(SportType.STRENGTH)));
+
+        PlanCalendar.Written result = calendar.write(ATHLETE, plan.getId(), Locale.ITALIAN);
+
+        assertThat(result.counted()).isZero();
+        assertThat(written()).filteredOn(one -> !one.getPlannedOn().isAfter(MONDAY.plusDays(6))).hasSize(3);
     }
 
     @Test

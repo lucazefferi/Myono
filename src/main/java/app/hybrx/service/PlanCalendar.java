@@ -325,9 +325,10 @@ public class PlanCalendar {
             return List.of();
         }
         List<SportType> sports = mix.parts().stream().map(DisciplineMix.Part::sport).toList();
+        List<PlanWriter.Session> done = doneThisWeek(userId, mix, from);
         List<PlannedSession> mine = sessions.handWrittenBetween(userId, from, to, sports);
         if (mine.isEmpty()) {
-            return List.of();
+            return done;
         }
         Set<UUID> cards = mine.stream().filter(one -> one.getSport() == SportType.STRENGTH && one.getPlanId() != null)
                 .map(PlannedSession::getPlanId).collect(Collectors.toSet());
@@ -340,7 +341,33 @@ public class PlanCalendar {
                     MixedWeeks.workoutOf(one.getSport(), one.getSessionKind()), one.getDistanceKm(),
                     one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(), load,
                     one.getPlanId());
-        }).toList();
+        }).collect(Collectors.collectingAndThen(Collectors.toList(), handWritten -> {
+            List<PlanWriter.Session> all = new ArrayList<>(done);
+            all.addAll(handWritten);
+            return List.copyOf(all);
+        }));
+    }
+
+    /**
+     * Gli allenamenti già fatti nella settimana in cui il piano nasce, da lunedì a oggi, nelle discipline del piano (03/11,
+     * Luca: «ho creato un piano de 3 palestra settimana e questa settimana avevo già una palestra [...] ha inserito tre palestre
+     * per un totale di 4, no se ci sono attività già completate devono contare nel conteggio del piano per quella settimana»):
+     * per {@link MixedWeeks} sono sedute fissate come quelle scritte a mano - contano, restano sul loro giorno e le regole fra i
+     * giorni le vedono. Uno per giorno e disciplina; la disciplina si riconosce come la registra un dispositivo
+     * ({@link SportType#recordedAs}). Della palestra fatta non si sa il carico.
+     */
+    private List<PlanWriter.Session> doneThisWeek(UUID userId, DisciplineMix mix, LocalDate today) {
+        LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
+        List<PlanWriter.Session> done = new ArrayList<>();
+        agenda.doneSportsBetween(userId, monday, today).forEach((day, recorded) -> {
+            for (DisciplineMix.Part part : mix.parts()) {
+                if (recorded.stream().anyMatch(part.sport()::recordedAs)) {
+                    done.add(new PlanWriter.Session(day, part.sport(), null, MixedWeeks.workoutOf(part.sport(), null), null,
+                            null, List.of(), part.sport() == SportType.STRENGTH ? SessionLoads.Load.UNKNOWN : null, null));
+                }
+            }
+        });
+        return done;
     }
 
     /**

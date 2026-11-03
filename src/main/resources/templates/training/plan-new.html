@@ -352,8 +352,17 @@
                 </fieldset>
                 <p class="programme-help" th:text="#{trainingPlan.form.alike.help}">Two gym sessions on the same muscles only with your yes.</p>
             </div>
-            <!--/* I giorni in cui non si allena non si chiedono più qui (F2b, 01/11): li dice la settimana di «Stile di vita e
-                 orari», che si scrive settimana per settimana, e il piano parte dai suoi riposi (F2). */-->
+            <!--/* I GIORNI IN CUI NON PUOI ALLENARTI, tornati il 03/11 (Luca: «rimetti selezione di giorni in cui non puoi
+                 allenarti che non vengano messi nel piano»): dal 01/11 (F2b) li diceva solo la settimana di «Stile di vita e
+                 orari». Il piano li somma ai riposi degli orari (WeekAvailabilityService.restForThePlan), e un giorno spuntato
+                 qui non ha sedute del piano. */-->
+            <fieldset class="programme-days-off">
+                <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
+                <label th:each="d : ${weekdays}" class="programme-pill">
+                    <input type="checkbox" name="off" th:value="${d.id()}" th:checked="${draft.isOff(d.id())}">
+                    <span th:text="${d.label()}">Mon</span>
+                </label>
+            </fieldset>
             <p class="programme-help" th:text="#{trainingPlan.form.week.help}">The plan's sessions start from your week.</p>
             <div class="plan-part" data-plan-running>
                 <label for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>

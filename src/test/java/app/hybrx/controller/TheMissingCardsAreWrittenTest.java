@@ -59,7 +59,7 @@ class TheMissingCardsAreWrittenTest {
     private RedirectAttributesModelMap send(String schede, List<String> ticked) {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         controller.save("IMPROVE_SPORT", null, "STRENGTH", null, "settimane", "8", null, null, null, null, null, null,
-                (short) 5, null, null, null, null, null, List.of("RUNNING"), schede, ticked, null,
+                (short) 5, null, null, null, null, null, List.of("RUNNING"), schede, ticked, null, null,
                 Map.of("volte_STRENGTH", "3", "volte_RUNNING", "2"), Locale.ITALIAN, redirect);
         return redirect;
     }
@@ -94,7 +94,7 @@ class TheMissingCardsAreWrittenTest {
         send("mie", List.of(UUID.randomUUID().toString(), UUID.randomUUID().toString(), UUID.randomUUID().toString()));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
-                (short) 3, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, redirect);
+                (short) 3, null, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, redirect);
 
         verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt(), org.mockito.ArgumentMatchers.anyList());
         assertThat(redirect.getFlashAttributes().get("writtenCount")).as("e le sedute sono quelle del piano").isEqualTo(16);

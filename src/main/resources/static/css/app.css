@@ -12627,6 +12627,18 @@ h3.session-exercise-name {
 /* Il nome scritto a mano (08/10): sotto le alternative, con una riga a staccarlo e lo stesso lato del corpo. */
 .replace-dialog .replace-custom { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .replace-dialog .replace-custom .replace-copy { margin-top: 0; }
+/* Il nome di «Non è nell'elenco? Scrivilo» (03/11, Luca: «deve essere come gli altri, ed evidente, senza dover spuntare per
+   vederlo»): sta dentro la carta, e la regola del pallino (.plan-create-choice-card input) lo faceva un cerchio da 20 in fondo a
+   destra. Qui torna un campo della casa, a tutta larghezza sotto il titolo; il resto (bordo, fondo, raggio) lo da' la regola dei
+   campi di testo. */
+.replace-dialog .replace-other input.replace-other-name {
+  order: 0;
+  flex: none;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 0;
+  accent-color: auto;
+}
 .replace-dialog .replace-custom-field { display: block; margin: 0 16px 16px; }
 .replace-dialog .replace-custom-field .plan-field-label { display: block; margin-bottom: 8px; }
 /* I numeri di oggi (08/10): quattro caselle sulla stessa riga, come le colonne della carta, e la frase che dice che non si ricordano. */

@@ -765,6 +765,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
 - 2026-11-03 (11) — In «In programma» la prossima seduta col solo giorno, e sotto «Seduta successiva»
 - 2026-11-03 (12) — La pagina di un piano mostra il calendario del mese, e nel menu «Piani allenamento»
+- 2026-11-03 (13) — Il piano conta gli allenamenti già fatti della settimana, e chiede di nuovo i giorni in cui non puoi allenarti
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 
@@ -39969,6 +39970,9 @@ settimana le sistema.
 Provato: `ThePlansPagesRenderTest` (niente campo `off` né la sua domanda, la frase nuova), `AFormSendsWhatItsHandlerReadsTest`
 (il modulo non manda `off`), `TheWeekdaysSpeakTheAthletesLanguageTest` (rossa con la lingua del server).
 
+**Rimessa il 03/11** (Luca: *«Creazione rimetti selezione di giorni in cui non puoi allenarti che non vengano messi nel piano»*):
+la domanda torna nel modulo, e la colonna resta (2026-11-03 (13)).
+
 ## 2026-11-02 (1) — Le scelte di «Organizza» valgono dove il riorganizzatore non arrivava: l'avviso a mano, la proposta in chat, il coach (M4)
 
 M4 del §49 chiedeva che le regole scelte in «Organizza» diventassero abitudini del riorganizzatore. **Nel calcolo lo erano già**
@@ -41911,6 +41915,51 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (13) — Il piano conta gli allenamenti già fatti della settimana, e chiede di nuovo i giorni in cui non puoi allenarti
+
+Luca, 03/11, con tre catture: il calendario di un piano di tre palestre a settimana creato martedì, con la palestra di lunedì già
+fatta e altre tre nella stessa settimana (*«ha inserito tre palestre per un totale di 4, no se ci sono attività già completate
+devono contare nel conteggio del piano per quella settimana»*); il modulo del piano (*«Creazione rimetti selezione di giorni in cui
+non puoi allenarti che non vengano messi nel piano»*); e «Sostituisci per oggi» con un cerchio vuoto accanto alla riga «Non è
+nell'elenco? Scrivilo» (*«Campo di inserimento del nome esercizio sostituito deve essere come gli altri, ed evidente, senza dover
+spuntare per vederlo»*).
+
+**Prima.**
+
+- Un piano contava fra le sue sedute solo quelle **scritte a mano e ancora da fare** (2026-11-02 (35)): da oggi in avanti. La
+  settimana in cui nasce, gli allenamenti già fatti nei giorni prima non li vedeva, e la riempiva per intero.
+- Dal 01/11 (F2b, 2026-11-01 (12)) il modulo non chiedeva i giorni «no»: li dicevano solo gli orari, che non tutti scrivono e che
+  si scrivono settimana per settimana.
+- Il nome da scrivere stava dentro alla carta «Non è nell'elenco? Scrivilo», e la regola del pallino della carta
+  (`.plan-create-choice-card input`, 20 per 20, in fondo a destra) prendeva anche lui: un cerchio vuoto, che diventava un campo solo
+  dopo averlo toccato.
+
+**Ora.**
+
+- **Gli allenamenti fatti da lunedì a oggi contano.** `PlannedSessionService.doneSportsBetween` legge le attività registrate (l'app,
+  un dispositivo, scritte a mano) giorno per giorno, con lo sport normalizzato, in una query; `PlanCalendar.doneThisWeek` le passa a
+  `MixedWeeks` come le sedute scritte a mano: una per giorno e disciplina, riconosciuta come la registra un dispositivo
+  (`SportType.recordedAs`), sul suo giorno. Quella settimana il piano ne scrive tante in meno, e le regole fra i giorni le vedono
+  (niente palestra il giorno dopo una palestra pesante, se la regola lo dice). Della palestra fatta non si sa il carico.
+- **«I giorni in cui non puoi allenarti» tornano nel modulo**, sotto le volte a settimana, in pastiglie nella lingua della richiesta
+  (`WeekdayChoice`). Il server le leggeva ancora (la colonna `unavailable_days`, `Request.daysOff`, `ProgrammeService.setUnavailable`):
+  l'handler riprende il parametro `off` (`PlanBookController.daysOff`, una casella che non è un giorno si ignora), la bozza ricorda le
+  spunte dopo un rifiuto, e `WeekAvailabilityService.restForThePlan` li somma ai riposi degli orari come prima. La frase sotto lo
+  dice: «mai nei giorni che segni qui sopra». Il secondo rilascio di F2b (togliere la colonna) non si fa più.
+- **Il nome di «Scrivilo» è un campo della casa**, a tutta larghezza sotto il titolo della carta, con una regola sua
+  (`.replace-dialog .replace-other input.replace-other-name`) che vince su quella del pallino; il resto lo dà la regola dei campi di
+  testo. Si vede subito, senza spuntare.
+
+**Non fatto, di proposito.** Le attività già fatte contano solo nella settimana in cui il piano nasce: nelle settimane dopo il piano
+c'è già, e una seduta fatta fuori programma la sistema il rituale della settimana. Le sedute fatte non si mostrano nella pagina del
+piano come «Scritta da te»: sono allenamenti, non sedute in programma.
+
+Provato, viste rosse: `AHandWrittenSessionCountsInThePlanTest.aRunAlreadyDoneCounts` (una corsa fatta lunedì, piano di tre creato
+martedì: due corse nella settimana) e `aGymDoneDoesNotCountForARun` sul codice di prima; `AMixedPlanIsReadFromTheFormTest.
+theDaysOffReachThePlan` (sabato e domenica arrivano al piano, «PIZZA» no), `ThePlansPagesRenderTest` e
+`AFormSendsWhatItsHandlerReadsTest` (il campo c'è, e l'handler lo legge), `TheNewPlanSpeaksTheAthletesLanguageTest` rimessa;
+`TheSwapNameIsAFieldTest` (il nome largo quanto la carta, non un pallino da 20) sul foglio di prima. Viste nell'app vera a 402.
 
 ## 2026-11-03 (12) — La pagina di un piano mostra il calendario del mese, e nel menu «Piani allenamento»
 

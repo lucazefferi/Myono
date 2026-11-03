@@ -1594,6 +1594,27 @@ public class PlannedSessionService {
         closeIfAlreadyDone(userId, day, java.util.Set.of());
     }
 
+    /**
+     * Le discipline degli allenamenti fatti, giorno per giorno, da {@code from} a {@code to} compresi, nel fuso dell'atleta:
+     * quello che è registrato (l'app, un dispositivo, scritto a mano), con lo sport normalizzato. Un piano nuovo le conta fra
+     * le sue sedute della settimana in cui nasce (03/11, Luca: «se ci sono attività già completate devono contare nel
+     * conteggio del piano per quella settimana»). Una query sola sull'intervallo.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Map<LocalDate, java.util.Set<SportType>> doneSportsBetween(UUID userId, LocalDate from, LocalDate to) {
+        if (from == null || to == null || to.isBefore(from)) {
+            return java.util.Map.of();
+        }
+        ZoneId zone = clock.zoneOf(userId);
+        java.util.Map<LocalDate, java.util.Set<SportType>> done = new java.util.TreeMap<>();
+        for (Activity activity : activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
+                from.atStartOfDay(zone).toInstant(), to.plusDays(1).atStartOfDay(zone).toInstant().minusSeconds(1))) {
+            done.computeIfAbsent(activity.getStartTime().atZone(zone).toLocalDate(),
+                    day -> java.util.EnumSet.noneOf(SportType.class)).add(SportType.normalize(activity.getSportType()));
+        }
+        return done;
+    }
+
     /** La stessa, senza gli allenamenti appena cancellati: la riga può essere ancora nella sessione di Hibernate. */
     private void closeIfAlreadyDone(UUID userId, LocalDate day, java.util.Set<UUID> gone) {
         if (day == null || day.isAfter(clock.today(userId))) {

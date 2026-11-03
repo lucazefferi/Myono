@@ -140,6 +140,9 @@ public class PlanBookController {
         model.addAttribute("disciplines", SportType.declarable());
         model.addAttribute("goals", RaceGoal.values());
         model.addAttribute("generatorOn", programme.isAvailable());
+        // I giorni in cui non puoi allenarti, tornati il 03/11: nella lingua della richiesta, non quella del server - con
+        // Locale.getDefault() uscivano «MON, TUE» su una pagina in italiano (verifica del 03/10).
+        model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("weekAlreadyPlanned", !planned.thisWeek(user.id()).isEmpty());
         model.addAttribute("mostWeeks", PlanBookService.MOST_WEEKS);
         // Le gare e i test davanti, per «Quale gara»: le piu' vicine, quante ne offre il foglio.
@@ -185,6 +188,7 @@ public class PlanBookController {
             @RequestParam(required = false) String schede,
             @RequestParam(required = false) List<String> scheda,
             @RequestParam(required = false) String giorniDiFila,
+            @RequestParam(required = false) List<String> off,
             @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -212,7 +216,8 @@ public class PlanBookController {
                 shortField(settimane), shortField(fine), shortField(evento), shortField(gara),
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
                 shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
-                Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila));
+                Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila),
+                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList());
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", draft, redirect);
@@ -253,7 +258,7 @@ public class PlanBookController {
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
-                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.of(),
+                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), daysOff(off),
                 PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alikeInARow));
         var outcome = book.create(userId, request);
 
@@ -453,6 +458,28 @@ public class PlanBookController {
         }
     }
 
+    /**
+     * I giorni spuntati in «I giorni in cui non puoi allenarti», quelli che si riconoscono (tornati il 03/11; fino al 01/11 stava in
+     * ProgrammeController). Un valore manomesso si ignora: una casella sbagliata non ferma il piano.
+     */
+    static Set<java.time.DayOfWeek> daysOff(List<String> off) {
+        if (off == null) {
+            return Set.of();
+        }
+        Set<java.time.DayOfWeek> days = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
+        for (String one : off) {
+            if (one == null || one.isBlank()) {
+                continue;
+            }
+            try {
+                days.add(java.time.DayOfWeek.valueOf(one.trim().toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException notADay) {
+                // ignorato
+            }
+        }
+        return Set.copyOf(days);
+    }
+
     /** Gli id riconosciuti, al piu' quanti il foglio ne offre: una richiesta scritta a mano non gonfia niente. */
     private static List<UUID> uuids(List<String> raw) {
         if (raw == null) {
@@ -520,14 +547,19 @@ public class PlanBookController {
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, String baselineKm, String paceMin,
             String paceSec, String start, List<String> others, Map<String, String> times, String gymSource,
-            List<String> cards, String alike) implements Serializable {
+            List<String> cards, String alike, List<String> off) implements Serializable {
 
         /** Senza le altre discipline e senza la palestra: com'era il modulo fino al 31/10. */
         public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
                 String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
                 String baselineKm, String paceMin, String paceSec, String start) {
             this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, paceMin, paceSec, start, List.of(), Map.of(), null, null, null);
+                    baselineKm, paceMin, paceSec, start, List.of(), Map.of(), null, null, null, List.of());
+        }
+
+        /** Se il giorno ({@code MONDAY}...) è fra quelli in cui l'atleta non può allenarsi: com'era spuntato. */
+        public boolean isOff(String day) {
+            return off != null && off.contains(day);
         }
 
         /** «Nuove, me le scrive Hybrx» scelto: le righe delle schede si spengono. Il modulo nuovo parte da «Uso le mie». */
@@ -594,7 +626,7 @@ public class PlanBookController {
             return new PlanDraft(PlanPurpose.IMPROVE_SPORT.name(), null, SportType.STRENGTH.name(), null, "settimane", "8",
                     null, null, null, null, null, null, (short) perWeek, null, null, null, null, List.of(),
                     Map.of(SportType.STRENGTH.name(), Integer.toString(Math.min(perWeek,
-                            app.hybrx.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null);
+                            app.hybrx.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null, List.of());
         }
 
         public boolean is(String wanted) {
