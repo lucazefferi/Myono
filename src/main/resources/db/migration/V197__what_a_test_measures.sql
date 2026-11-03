@@ -11,6 +11,9 @@ ALTER TABLE athlete_results
     ADD COLUMN bench_reps SMALLINT,
     ADD COLUMN deadlift_kg NUMERIC(5,1),
     ADD COLUMN deadlift_reps SMALLINT,
+    -- Che cosa l'atleta ha risposto alla proposta del passo nuovo dal test: applicata o lasciata (null: non ancora).
+    ADD COLUMN pace_decision VARCHAR(8),
+    ADD CONSTRAINT chk_athlete_results_pace_decision CHECK (pace_decision IS NULL OR pace_decision IN ('APPLIED', 'KEPT')),
     ADD CONSTRAINT chk_athlete_results_split CHECK (split_s IS NULL OR split_s BETWEEN 1 AND 36000),
     ADD CONSTRAINT chk_athlete_results_lifts CHECK (
         (squat_kg IS NULL OR (squat_kg > 0 AND squat_kg <= 500))

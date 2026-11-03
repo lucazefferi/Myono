@@ -124,6 +124,8 @@
          disegna con le frecce e si risponde «Applica» / «Lascia com'è» (F6). Le domande («Come va?», il check-up) stanno a
          parte. Quale delle due intestazioni si vede lo dice il foglio di stile, da has-proposal sul posto del mattino. */-->
     <th:block th:if="${domsLine == null and painAdded == null and painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
+    <!--/* La proposta del passo dal risultato di un test (03/11, mock D): arriva dopo la pagina come il mattino. */-->
+    <div th:replace="~{fragments/test-proposal :: slot}"></div>
     <section class="card proposals" id="proposte" th:if="${domsLine != null or painAdded != null}" aria-labelledby="proposte-titolo">
         <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
         <p class="card-eyebrow proposals-head" id="proposte-titolo" th:text="#{home.proposals.eyebrow}">Hybrx suggests</p>

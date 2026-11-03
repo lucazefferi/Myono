@@ -81,4 +81,16 @@ public interface AthleteResultRepository extends JpaRepository<AthleteResult, UU
             """)
     List<AthleteEvent> finishedWithoutAResult(@Param("userId") UUID userId,
             @Param("from") LocalDate from, @Param("today") LocalDate today);
+
+    /**
+     * I risultati dei test dell'atleta da {@code from} in poi, il più recente per primo (03/11, la proposta del passo dal
+     * test): pochi, una finestra di settimane.
+     */
+    @Query("""
+            SELECT r FROM AthleteResult r WHERE r.userId = :userId AND r.happenedOn >= :from
+              AND r.eventId IN (SELECT e.id FROM AthleteEvent e WHERE e.userId = :userId
+                                AND e.kind = app.hybrx.model.EventKind.TEST)
+            ORDER BY r.happenedOn DESC, r.createdAt DESC
+            """)
+    List<AthleteResult> testsSince(@Param("userId") UUID userId, @Param("from") java.time.LocalDate from);
 }
