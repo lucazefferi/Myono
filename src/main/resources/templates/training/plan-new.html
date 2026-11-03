@@ -41,6 +41,11 @@
     <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
         Pick at least one purpose.
     </div>
+    <!--/* Dalla creazione guidata con «Mettila anche in calendario» e nessun piano con la palestra (03/11): le schede sono
+         create, e qui sotto la palestra e le schede sono già scelte. Un avviso che resta: si legge e si fa. */-->
+    <div class="alert alert-notice" role="status" data-arrive-here th:if="${successKey}" th:text="#{${successKey}}">
+        Cards created. To put them on the calendar they need a plan: below, the gym and the new cards are already chosen.
+    </div>
 
     <form class="card programme-setup plan-form" id="plan-form" th:action="@{/piani}" method="post"
           th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}">

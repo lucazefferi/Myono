@@ -765,6 +765,15 @@ public class ChatService {
     }
 
     /**
+     * La X di un dolore in «Dolori e infortuni» (03/11): lo toglie e rimette le sedute che aveva cambiato, come «È passato»;
+     * la frase che lo dice, o vuoto quando non torna niente.
+     */
+    public Optional<CoachOperations.SessionsBack> forgetPain(UUID userId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side) {
+        return actionTurns.forgetPain(userId, area, side);
+    }
+
+    /**
      * La fine del giro dei dolori sulla home (15/10): due righe nella conversazione, tutti i numeri dell'atleta e il quadro
      * del coach con la proposta, se ce n'è una. Nessuna chiamata al modello.
      */

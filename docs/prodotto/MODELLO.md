@@ -980,6 +980,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   meglio, quindi queste sedute tornano come erano:» e le sedute) la scrive il server sotto quella del dolore, senza il
   modello e senza la regola; il modello legge le sedute nuove nel calendario alla domanda dopo (`docs/DECISIONI.md`,
   2026-11-03 (1)).
+- (03/11) E le sedute tolte con «Toglile» tornano in programma, una riga «…: di nuovo in programma» nella stessa frase;
+  la X del dolore in «Dolori e infortuni» fa lo stesso, e la frase la scrive la pagina. Niente modello, niente regola
+  (`docs/DECISIONI.md`, 2026-11-03 (6)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

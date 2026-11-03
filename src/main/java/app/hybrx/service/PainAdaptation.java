@@ -559,6 +559,24 @@ final class PainAdaptation {
     }
 
     /**
+     * Le sedute tolte per un dolore («Toglile») che tornano in programma, quando passa o scende a 1 o 2 (03/11, V196). Luca:
+     * <i>«Seduta tolta riappare se dolore passa»</i>. Le stesse regole di {@link #back}, senza il «come le aveva lasciate»:
+     * una seduta tolta non ha km da confrontare, e una riaperta a mano non è più tolta (la lettura non la dà). Solo da oggi
+     * in avanti: il giorno passato resta com'è. E sul suo giorno anche se nel frattempo ce n'è un'altra: l'atleta la vede, e
+     * la sposta o la toglie lui.
+     *
+     * @param dropped le sedute tolte per questo dolore e ancora tolte
+     */
+    static List<Planned> backFromDropped(int rating, LocalDate today, List<Planned> dropped,
+            List<app.hybrx.repository.PainReportRepository.PainReport> open) {
+        if (Band.of(rating) != Band.MILD) {
+            return List.of();
+        }
+        return dropped.stream().filter(session -> !session.day().isBefore(today)
+                && stillLoadedBy(session, open).isEmpty()).toList();
+    }
+
+    /**
      * Il dolore aperto più forte, da 3 in su, che carica ancora questa seduta, o vuoto: una seduta alleggerita per il
      * ginocchio che carica anche il polpaccio ancora dolente resta alleggerita, e passa al nome del polpaccio.
      */

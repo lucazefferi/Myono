@@ -1298,6 +1298,10 @@ input[type="file"] {
   border: 1px solid var(--accent-line);
   color: var(--accent-ink);
 }
+/* Le sedute che la X di un dolore rimette (03/11): la frase e una riga per seduta, da leggere. Un avviso che resta, non a
+   comparsa; l'elenco sotto la frase, con il punto appena dentro al bordo. */
+.pain-back p { margin: 0 0 8px; }
+.pain-back ul { margin: 0; padding-left: 16px; }
 /* Always under the field, never beside it. The margin does that in a normal block form.
    A message written by the script leaves any row of side-by-side controls before it is
    inserted (app.js, show()); flex-basis is the fallback for a message already inside a

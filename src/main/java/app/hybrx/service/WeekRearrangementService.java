@@ -802,9 +802,17 @@ public class WeekRearrangementService {
                         row.moveTo(LocalDate.parse(step.toDay()));
                     }
                     row.skip(SkipReason.CHOSE_NOT_TO);
+                    // «Toglile» per un dolore lo ricorda (V196, 03/11): quando passa la seduta torna in programma. Tolta
+                    // per altro, non è più del dolore di prima.
+                    if (pain != null) {
+                        eases.rememberDrop(userId, row.getId(), pain);
+                    } else {
+                        eases.forgetDrop(userId, row.getId());
+                    }
                 }
                 case "REOPEN" -> {
                     row.reopen();
+                    eases.forgetDrop(userId, row.getId());
                     // Una seduta chiave saltata, rifatta in un giorno libero («Il piano non torna», M1b, 02/11).
                     if (step.toDay() != null) {
                         row.moveTo(LocalDate.parse(step.toDay()));
@@ -847,22 +855,32 @@ public class WeekRearrangementService {
      * {@link PainAdaptation#back}; qui si legge e si scrive, tutto per l'atleta. Due volte di fila non fa niente la
      * seconda: le righe non ci sono più.
      *
-     * @param rating il numero appena detto, 0 per «è passato»: da 3 in su non torna niente
+     * <p>E le sedute <b>tolte</b> per lui con «Toglile» (V196, 03/11: Luca, <i>«Seduta tolta riappare se dolore passa»</i>)
+     * tornano in programma sul loro giorno, da oggi in avanti ({@link PainAdaptation#backFromDropped}); anche qui un altro
+     * dolore che le carica le tiene tolte, al suo nome.
+     *
+     * @param rating il numero appena detto, 0 per «è passato» (e la X del dolore): da 3 in su non torna niente
      * @param open   i dolori aperti dopo questo numero
-     * @return le sedute rimesse com'erano, già con i km e i minuti di prima, in ordine di giorno
+     * @return le sedute rimesse com'erano, già con i km e i minuti di prima, e quelle di nuovo in programma, in ordine di
+     *         giorno
      */
     @Transactional
-    public List<PainAdaptation.Planned> restoreAfterPain(UUID userId, PlannedSessionEaseRepository.ForPain pain,
+    public Restored restoreAfterPain(UUID userId, PlannedSessionEaseRepository.ForPain pain,
             int rating, LocalDate today, List<PainReportRepository.PainReport> open) {
         if (PainAdaptation.Band.of(rating) != PainAdaptation.Band.MILD) {
-            return List.of();
+            return Restored.NOTHING;
         }
         Map<UUID, Ease> linked = eases.easedFor(userId, pain, today);
-        if (linked.isEmpty()) {
-            return List.of();
+        Set<UUID> dropped = eases.droppedFor(userId, pain, today);
+        if (linked.isEmpty() && dropped.isEmpty()) {
+            return Restored.NOTHING;
         }
-        List<PlannedSession> rows = sessions.findByUserIdAndIdIn(userId, linked.keySet()).stream()
+        Set<UUID> wanted = new java.util.HashSet<>(linked.keySet());
+        wanted.addAll(dropped);
+        List<PlannedSession> all = sessions.findByUserIdAndIdIn(userId, wanted).stream()
                 .sorted(java.util.Comparator.comparing(PlannedSession::getPlannedOn)).toList();
+        List<PlannedSession> rows = all.stream().filter(row -> linked.containsKey(row.getId())).toList();
+        List<PlannedSession> taken = all.stream().filter(row -> dropped.contains(row.getId())).toList();
         List<PainAdaptation.Planned> eased = plannedFrom(userId, rows);
         List<PainAdaptation.Planned> back = PainAdaptation.back(rating, today, eased, open);
         for (PainAdaptation.Planned session : eased) {
@@ -871,12 +889,20 @@ public class WeekRearrangementService {
                         new PlannedSessionEaseRepository.ForPain(other.area(), other.side())));
             }
         }
-        if (back.isEmpty()) {
-            return List.of();
+        List<PainAdaptation.Planned> off = plannedFrom(userId, taken);
+        List<PainAdaptation.Planned> again = PainAdaptation.backFromDropped(rating, today, off, open);
+        for (PainAdaptation.Planned session : off) {
+            if (!again.contains(session)) {
+                PainAdaptation.stillLoadedBy(session, open).ifPresent(other -> eases.blameDrop(userId, session.id(),
+                        new PlannedSessionEaseRepository.ForPain(other.area(), other.side())));
+            }
+        }
+        if (back.isEmpty() && again.isEmpty()) {
+            return Restored.NOTHING;
         }
         app.hybrx.model.SupportedLanguage speaks = users.getPreferredLanguage(userId);
         java.util.Locale notes = speaks == null ? java.util.Locale.ITALIAN : speaks.toLocale();
-        Map<UUID, PlannedSession> byId = rows.stream()
+        Map<UUID, PlannedSession> byId = all.stream()
                 .collect(Collectors.toMap(PlannedSession::getId, Function.identity()));
         List<PainAdaptation.Planned> restored = new ArrayList<>();
         for (PainAdaptation.Planned session : back) {
@@ -892,8 +918,25 @@ public class WeekRearrangementService {
             restored.add(new PainAdaptation.Planned(session.id(), session.sport(), session.kind(), session.day(),
                     row.getDistanceKm(), row.getDurationMin(), session.planId()));
         }
+        for (PainAdaptation.Planned session : again) {
+            byId.get(session.id()).reopen();
+            eases.forgetDrop(userId, session.id());
+        }
         planned.agendaChanged(userId);
-        return restored;
+        return new Restored(restored, again);
+    }
+
+    /**
+     * Quello che un dolore passato rimette (03/11): le sedute alleggerite, con i km e i minuti di prima, e quelle tolte, di
+     * nuovo in programma; tutte e due in ordine di giorno.
+     */
+    public record Restored(List<PainAdaptation.Planned> resized, List<PainAdaptation.Planned> reopened) {
+
+        static final Restored NOTHING = new Restored(List.of(), List.of());
+
+        public boolean isEmpty() {
+            return resized.isEmpty() && reopened.isEmpty();
+        }
     }
 
     /** I minuti di una seduta come li porta un passo. */

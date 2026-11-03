@@ -36,7 +36,7 @@ import app.hybrx.model.SportType;
 
 /**
  * Il builder delle schede: quello che la pagina mostra prima della proposta, e il brief trasformato in
- * schede e in sedute in calendario.
+ * schede (in calendario le porta il piano dell'atleta, dal 03/11: {@code PlanBookService.takeTheGymDays}).
  *
  * <p><b>Perché esiste.</b> Luca, 04/10: <i>«Hybrx prima di creare la scheda deve raccogliere più dati, che
  * saranno utili per creare la/le schede; il builder deve permettere di creare o una singola scheda o più
@@ -53,9 +53,6 @@ import app.hybrx.model.SportType;
  */
 @Service
 public class GymBuilder {
-
-    /** Quante settimane di calendario scrive «Mettile anche in calendario», dalla settimana dopo. */
-    public static final int CALENDAR_WEEKS = 4;
 
     /** Quanto vicina è una gara perché la palestra vada in mantenimento (Rønnestad e Mujika, §5.9). */
     static final int RACE_SOON_DAYS = 14;
@@ -80,17 +77,14 @@ public class GymBuilder {
     private final AthleteEventService events;
     private final MemoryService memory;
     private final AthleteClock clock;
-    /** Il piano di schede che mette le schede in calendario (31/10): si vede, si chiude e si elimina come ogni piano. */
-    private final SchedulePlanService schedulePlans;
     /** Che forma hanno le schede dell'atleta accanto a quelle da scrivere per un piano (03/11). */
     private final SessionLoads loads;
 
     public GymBuilder(GymPlanFromCatalog fromCatalog, TrainingPlanService plans, PlannedSessionService planned,
             LifestyleHours hours, UserService users, HistoryAndRecordsService history, AthleteEventService events,
-            MemoryService memory, AthleteClock clock, SchedulePlanService schedulePlans, SessionLoads loads) {
+            MemoryService memory, AthleteClock clock, SessionLoads loads) {
         this.loads = loads;
         this.clock = clock;
-        this.schedulePlans = schedulePlans;
         this.fromCatalog = fromCatalog;
         this.plans = plans;
         this.planned = planned;
@@ -104,15 +98,19 @@ public class GymBuilder {
     /**
      * Le schede create, o perché no.
      *
-     * @param cards    quante schede
-     * @param sessions quante sedute messe in calendario
+     * @param ids      le schede, nell'ordine dei giorni: il calendario le dà al piano dell'atleta (03/11,
+     *                 {@code PlanBookService.takeTheGymDays}), o a «Nuovo piano»
      * @param errorKey null quando è andata
-     * @param calendarError perché le schede, create, non sono andate in calendario (un piano di schede già aperto), o null
      */
-    public record Created(int cards, int sessions, String errorKey, String calendarError) {
+    public record Created(List<UUID> ids, String errorKey) {
 
         static Created problem(String errorKey) {
-            return new Created(0, 0, errorKey, null);
+            return new Created(List.of(), errorKey);
+        }
+
+        /** Quante schede. */
+        public int cards() {
+            return ids.size();
         }
 
         public boolean failed() {
@@ -452,12 +450,14 @@ public class GymBuilder {
     // ---------- la creazione ----------
 
     /**
-     * Crea tutte le schede proposte, e se l'atleta l'ha chiesto le mette in calendario.
+     * Crea tutte le schede proposte.
      *
      * <p>Tutte o nessuna, come la conferma della chat ({@link TrainingPlanService#createBuilderPlans}); con
-     * il loro «Perché questa scheda» e le note di esecuzione, che la pagina ha appena mostrato.
+     * il loro «Perché questa scheda» e le note di esecuzione, che la pagina ha appena mostrato. Il calendario non è più
+     * qui (03/11): le schede vanno nel piano dell'atleta, una strada sola, e lo fa chi chiama
+     * ({@code PlanBookService.takeTheGymDays}). Fino ad allora questa classe creava un piano di schede.
      */
-    public Created createAll(UUID userId, List<GymPlanWriter.Day> days, GymBrief brief, boolean calendar) {
+    public Created createAll(UUID userId, List<GymPlanWriter.Day> days) {
         if (days == null || days.isEmpty()) {
             return Created.problem("plan.write.error.notUsable");
         }
@@ -468,33 +468,7 @@ public class GymBuilder {
         if (written.isEmpty()) {
             return Created.problem("plan.brief.error.notCreated");
         }
-        SchedulePlanService.Outcome put = calendar ? putOnTheCalendar(userId, written.get().ids(), brief) : null;
-        return new Created(written.get().plans(), put == null ? 0 : put.written(), null,
-                put == null ? null : put.error());
-    }
-
-    /**
-     * Mette in calendario le schede già create con un piano di schede (V150): una per giorno nell'ordine dei giorni, o la
-     * stessa in tutti i giorni quando è una sola, per {@link #CALENDAR_WEEKS} settimane dal lunedì dopo. Niente quando le
-     * schede non sono quante chieste ({@link GymBrief#fitsTheDays}): quale giorno manca non si sa.
-     *
-     * <p>Fino al 31/10 le sedute andavano in calendario da sole, senza un piano: Luca, con le palestre di novembre in
-     * calendario e «Piani di allenamento» vuoto, *«Il piano palestra non appare quindi non posso cancellarlo»*. Ora sono
-     * del piano, che compare fra i piani e si chiude o si elimina con le sue sedute. Uno solo di schede alla volta: con un
-     * altro aperto le schede restano salvate e la risposta lo dice ({@code schedulePlan.error.oneOpen}).
-     *
-     * @return com'è andata: il piano e quante sedute, o perché no
-     */
-    public SchedulePlanService.Outcome putOnTheCalendar(UUID userId, List<UUID> cards, GymBrief brief) {
-        if (cards == null || !brief.fitsTheDays(cards.size())) {
-            return new SchedulePlanService.Outcome(null, "schedulePlan.error.empty", 0, 0, 0);
-        }
-        List<SchedulePlanService.Entry> entries = new ArrayList<>();
-        for (int index = 0; index < brief.days().size(); index++) {
-            entries.add(new SchedulePlanService.Entry(brief.days().get(index), cards.get(brief.oneCard() ? 0 : index)));
-        }
-        return schedulePlans.create(userId, new SchedulePlanService.Request(null, entries, CALENDAR_WEEKS, null, false,
-                false));
+        return new Created(written.get().ids(), null);
     }
 
     private List<PlannedSessionView> openBetween(UUID userId, LocalDate from, LocalDate to) {

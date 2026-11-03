@@ -253,6 +253,41 @@ class ThePlansPagesRenderTest {
                 .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked");
     }
 
+    /**
+     * Dalla creazione guidata con «Mettila anche in calendario» e nessun piano con la palestra (03/11): «Nuovo piano» dice
+     * perché è lì, in un avviso che resta, e ha la palestra e le schede appena create già spuntate (e solo loro).
+     */
+    @Test
+    @DisplayName("«Nuovo piano» dalla creazione guidata: la frase, la palestra, le schede nuove spuntate e solo loro")
+    void theNewPlanFormFromTheGuidedBuilder() {
+        UUID push = UUID.randomUUID();
+        UUID legs = UUID.randomUUID();
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", PlanBookController.PlanDraft.forTheCards(List.of(push.toString()), 3));
+            model.setVariable("successKey", "saved.plan.toAPlan");
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("gymCards", List.of(
+                    new app.hybrx.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 0),
+                    new app.hybrx.dto.PlanGymCard(push, "Spinta", "Spinta · Massa", "5 esercizi", 0)));
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(TemplatePages.element(html, "class=\"alert alert-notice\"")).contains("role=\"status\"")
+                .contains("Scheda creata. Per metterla in calendario serve un piano: qui sotto la palestra e la scheda"
+                        + " nuova sono già scelte.");
+        assertThat(html).containsPattern("value=\"STRENGTH\"[^>]*selected");
+        String gym = html.substring(html.indexOf("data-plan-gym"), html.indexOf("data-plan-alike"));
+        assertThat(gym).contains("data-toccate=\"1\"").contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
+                .containsPattern("value=\"" + push + "\"\\s+checked")
+                .doesNotContainPattern("value=\"" + legs + "\"\\s+checked");
+    }
+
     @Test
     @DisplayName("un secondo blocco verso una gara: il modulo torna con la domanda aperta")
     void theConflictAsks() {

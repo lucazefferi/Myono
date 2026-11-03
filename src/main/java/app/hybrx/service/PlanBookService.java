@@ -411,6 +411,81 @@ public class PlanBookService {
     }
 
     /**
+     * Dove sono andate le schede della creazione guidata: il piano che ora le usa, con il suo nome, e quante sedute ha
+     * riscritto.
+     */
+    public record GymDaysTaken(UUID planId, String title, int written) {
+    }
+
+    /**
+     * Il piano a cui vanno le schede della creazione guidata con «Mettila anche in calendario» (03/11, Luca: <i>«Mettila
+     * anche in calendario anche in guidata»</i>; DA-FARE §65, una strada sola): il piano aperto più recente scritto da Hybrx
+     * che ha la palestra - non un piano di schede, non il blocco di una gara -, o vuoto. Una lettura sola, per l'atleta: la
+     * pagina della proposta lo nomina ({@link #planWithGymTitle}), e {@link #takeTheGymDays} lo usa.
+     */
+    private Optional<MacroCycle> planWithGym(UUID userId) {
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE).stream()
+                .filter(plan -> !plan.isOfSchedules() && !plan.isRaceBlock()
+                        && PlanCalendar.sportsOf(plan).contains(SportType.STRENGTH))
+                .max(java.util.Comparator.comparing(MacroCycle::getStartedOn));
+    }
+
+    /** Il nome del piano di {@link #planWithGym}, per la casella sotto la proposta: «Mettile nel tuo piano «…»». */
+    @Transactional(readOnly = true)
+    public Optional<String> planWithGymTitle(UUID userId, Locale locale) {
+        return planWithGym(userId).map(plan -> titleOf(plan, plan.getPurposes(), locale));
+    }
+
+    /**
+     * Le schede appena scritte dalla creazione guidata prendono le palestre del piano dell'atleta ({@link #planWithGym}),
+     * come «Uso le mie»: diventano le sue schede ({@code macro_cycle_cards}, scritte da Hybrx), al posto di quelle che il
+     * piano aveva - che restano nella libreria -, e le settimane si riscrivono da oggi: le sedute fatte e quelle cambiate a
+     * mano restano. Più schede che palestre ruotano, settimana A e settimana B; oltre il doppio delle palestre restano
+     * fuori ({@link #MOST_CARDS_PER_GYM_DAY}). Fino al 03/11 la casella creava un piano di schede nuovo
+     * ({@code GymBuilder.putOnTheCalendar}), l'ultima porta di una strada che dal 02/11 non c'è più.
+     *
+     * @param cards le schede appena create, nell'ordine dei giorni; solo quelle di palestra dell'atleta contano
+     * @return il piano che le usa, o vuoto quando l'atleta non ne ha uno con la palestra: allora le schede vanno in un piano
+     *         nuovo, da «Nuovo piano»
+     */
+    @Transactional
+    public Optional<GymDaysTaken> takeTheGymDays(UUID userId, List<UUID> cards) {
+        Optional<MacroCycle> found = planWithGym(userId);
+        if (found.isEmpty() || cards == null || cards.isEmpty()) {
+            return Optional.empty();
+        }
+        MacroCycle plan = found.get();
+        Set<UUID> strength = schedules.findByUserIdAndIdIn(userId, cards).stream()
+                .filter(card -> card.getSport() == SportType.STRENGTH).map(app.hybrx.model.TrainingPlan::getId)
+                .collect(Collectors.toSet());
+        List<UUID> mine = cards.stream().filter(strength::contains).distinct()
+                .limit(Math.min(MOST_CARD_ROWS, (long) MOST_CARDS_PER_GYM_DAY * gymDaysOf(plan))).toList();
+        if (mine.isEmpty()) {
+            return Optional.empty();
+        }
+        planCards.deleteAll(planCards.ofPlan(userId, plan.getId()));
+        planCards.flush();
+        for (int i = 0; i < mine.size(); i++) {
+            planCards.save(new MacroCycleCard(userId, plan.getId(), mine.get(i), i, true));
+        }
+        PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
+        return Optional.of(new GymDaysTaken(plan.getId(), titleOf(plan, plan.getPurposes(), LocaleHolder.current()),
+                written.written()));
+    }
+
+    /** Le palestre a settimana di un piano aperto: la parte del mix, o le sedute di un piano di palestra. */
+    private static int gymDaysOf(MacroCycle plan) {
+        if (plan.disciplineMix().isMixed()) {
+            return plan.disciplineMix().parts().stream().filter(part -> part.sport() == SportType.STRENGTH)
+                    .mapToInt(app.hybrx.dto.DisciplineMix.Part::times).findFirst().orElse(0);
+        }
+        return plan.getDaysPerWeek() == null ? PlanCalendar.SESSIONS_IF_UNSAID : plan.getDaysPerWeek();
+    }
+
+    /**
      * Le schede spuntate si controllano qui, non nella pagina: al più il doppio delle palestre a settimana ({@link
      * #MOST_CARDS_PER_GYM_DAY}), e ogni scheda dell'atleta e di palestra - una query per tutte, con l'atleta dentro.
      *

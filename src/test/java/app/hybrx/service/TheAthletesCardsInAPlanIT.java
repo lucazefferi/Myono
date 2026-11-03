@@ -224,6 +224,44 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .allSatisfy(row -> assertThat(row.tag()).isEqualTo("trainingPlan.weeks.byHybrx"));
     }
 
+    /**
+     * «Mettila anche in calendario» della creazione guidata (03/11, Luca: «Mettila anche in calendario anche in guidata»):
+     * le schede appena create prendono le palestre del piano aperto dell'atleta, al posto di quelle che aveva, e le sedute
+     * del piano da oggi le portano. Nessun piano di schede nuovo; la scheda di un altro atleta non entra, e l'altro
+     * atleta, senza un piano, non riceve niente.
+     */
+    @Test
+    @DisplayName("le schede della guidata prendono le palestre del piano aperto: righe, sedute, nessun piano di schede")
+    void theGuidedCardsTakeTheGymDays() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-guided");
+        UUID other = ItUsers.insert(jdbc, "plan-cards-guided-other");
+        UUID legs = aGym(athlete, "Gambe");
+        var outcome = book.create(athlete, runAndGym(List.of(legs), true));
+        assertThat(outcome.error()).isNull();
+        UUID push = aGym(athlete, "Spinta guidata");
+        UUID pull = aGym(athlete, "Trazione guidata");
+        UUID theirs = aGym(other, "Gambe d'altri");
+
+        var taken = book.takeTheGymDays(athlete, List.of(push, theirs, pull)).orElseThrow();
+
+        assertThat(taken.planId()).isEqualTo(outcome.planId());
+        assertThat(planCards.ofPlan(athlete, outcome.planId())).extracting(card -> card.getPlanId())
+                .as("al posto della scheda di prima, nell'ordine dei giorni, senza quella di un altro")
+                .containsExactly(push, pull);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE user_id = ? AND macro_cycle_id = ? AND plan_id IN (?, ?)
+                  AND status = 'PLANNED' AND planned_on >= current_date
+                """, Long.class, athlete, outcome.planId(), push, pull)).as("le sedute del piano le portano").isPositive();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE user_id = ? AND macro_cycle_id = ? AND plan_id = ?
+                  AND planned_on >= current_date AND status = 'PLANNED'
+                """, Long.class, athlete, outcome.planId(), legs)).as("la scheda di prima non è più del piano").isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycles WHERE user_id = ? AND kind = 'SCHEDULES'",
+                Long.class, athlete)).as("nessun piano di schede").isZero();
+        assertThat(book.takeTheGymDays(other, List.of(theirs))).as("senza un piano: «Nuovo piano»").isEmpty();
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
+    }
+
     @Test
     @DisplayName("la scheda di un altro, una di corsa, o più del doppio delle palestre: il piano non nasce")
     void otherCardsDoNotEnter() {

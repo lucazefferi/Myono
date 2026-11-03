@@ -92,4 +92,27 @@ class APainThatPassesGivesTheSessionsBackTest {
         assertThat(PainAdaptation.back(0, TODAY, List.of(friday), List.of(pain(BodyArea.CALF, 2))))
                 .as("un polpaccio a 2 non tiene niente").containsExactly(friday);
     }
+
+    /**
+     * Una seduta tolta per il dolore («Toglile») torna in programma quando passa (03/11, V196; Luca: «Seduta tolta
+     * riappare se dolore passa»): con 0, 1 o 2, da oggi in avanti, e se nessun altro dolore da 3 in su la carica. Non ha
+     * km da confrontare: il «come l'aveva lasciata» è la lettura, che dà solo le sedute ancora tolte.
+     */
+    @Test
+    @DisplayName("una seduta tolta torna con 0, 1 o 2, da oggi in avanti, se un altro dolore non la carica")
+    void aDroppedSessionComesBack() {
+        PainAdaptation.Planned friday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                SessionKind.EASY_RUN, TODAY.plusDays(3), new BigDecimal("6"), null, null);
+        PainAdaptation.Planned yesterday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                SessionKind.EASY_RUN, TODAY.minusDays(1), new BigDecimal("6"), null, null);
+
+        assertThat(PainAdaptation.backFromDropped(0, TODAY, List.of(yesterday, friday), List.of()))
+                .containsExactly(friday);
+        assertThat(PainAdaptation.backFromDropped(2, TODAY, List.of(friday), List.of())).containsExactly(friday);
+        assertThat(PainAdaptation.backFromDropped(3, TODAY, List.of(friday), List.of())).isEmpty();
+        assertThat(PainAdaptation.backFromDropped(0, TODAY, List.of(friday), List.of(pain(BodyArea.CALF, 4))))
+                .as("il polpaccio la carica ancora").isEmpty();
+        assertThat(PainAdaptation.backFromDropped(0, TODAY, List.of(friday), List.of(pain(BodyArea.WRIST, 6))))
+                .containsExactly(friday);
+    }
 }

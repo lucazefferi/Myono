@@ -157,6 +157,8 @@ public class TrainingPlanController {
     private final CurrentUserProvider currentUser;
 
     private final app.hybrx.service.ScheduleTemplates templates;
+    /** Il piano dell'atleta che prende le schede della creazione guidata (03/11, «Mettila anche in calendario»). */
+    private final app.hybrx.service.PlanBookService book;
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
@@ -165,7 +167,9 @@ public class TrainingPlanController {
             PhotoUploadLimit photoLimit,
             PhotoIntake intake,
             GymBuilder builder,
-            app.hybrx.service.ScheduleTemplates templates) {
+            app.hybrx.service.ScheduleTemplates templates,
+            app.hybrx.service.PlanBookService book) {
+        this.book = book;
         this.builder = builder;
         this.templates = templates;
         this.photoLimit = photoLimit;
@@ -458,10 +462,10 @@ public class TrainingPlanController {
         } else {
             BuilderProposal stored = new BuilderProposal(proposal.days(), brief);
             session.setAttribute(BUILDER_PROPOSAL, stored);
-            showProposal(stored, 0, model);
+            showProposal(userId, stored, 0, model);
         }
         if (proposal.days().size() == 1) {
-            calendarOf(brief, 1, model);
+            calendarOf(userId, brief, 1, model);
         }
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
@@ -473,25 +477,27 @@ public class TrainingPlanController {
     }
 
     /** Le schede proposte in linguette, con quella accesa: dopo la proposta, e tornando da «Modifica o integra». */
-    private static void showProposal(BuilderProposal proposal, int tab, Model model) {
+    private void showProposal(UUID userId, BuilderProposal proposal, int tab, Model model) {
         model.addAttribute("draft", PlanDraftView.blank());
         model.addAttribute("proposal", proposal.days());
         model.addAttribute("proposalTab", tab);
         model.addAttribute("brief", proposal.brief());
-        calendarOf(proposal.brief(), proposal.days().size(), model);
+        calendarOf(userId, proposal.brief(), proposal.days().size(), model);
     }
 
     /**
      * La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: la prima scheda è del
-     * primo giorno scelto, e così via (GymPlanWriter.briefBlock lo dice al modello nello stesso ordine). Solo quando le
-     * schede sono quante chieste: GymBrief.fitsTheDays.
+     * primo giorno scelto, e così via (GymPlanWriter.briefBlock lo dice al modello nello stesso ordine). I giorni solo
+     * quando le schede sono quante chieste (GymBrief.fitsTheDays); la casella sempre, perché dal 03/11 (Luca: «Mettila
+     * anche in calendario anche in guidata») le schede vanno nel piano dell'atleta, e lì il giorno lo decide il piano. La
+     * casella dice dove vanno: nel piano che ha la palestra, con il suo nome ({@code calendarPlan}), o in un piano nuovo.
      */
-    private static void calendarOf(GymBrief brief, int written, Model model) {
+    private void calendarOf(UUID userId, GymBrief brief, int written, Model model) {
+        model.addAttribute("calendarShown", true);
+        model.addAttribute("calendarPlan", book.planWithGymTitle(userId, LocaleContextHolder.getLocale()).orElse(null));
         if (!brief.fitsTheDays(written)) {
             return;
         }
-        model.addAttribute("calendarDays", dayNames(brief));
-        model.addAttribute("calendarWeeks", GymBuilder.CALENDAR_WEEKS);
         model.addAttribute("cardDays", brief.days().stream()
                 .map(day -> day.getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
                 .toList());
@@ -544,7 +550,7 @@ public class TrainingPlanController {
                 edited.exercises()));
         BuilderProposal changed = new BuilderProposal(List.copyOf(days), proposal.brief());
         session.setAttribute(BUILDER_PROPOSAL, changed);
-        showProposal(changed, index, model);
+        showProposal(userId, changed, index, model);
         return answer(userId, htmx, model);
     }
 
@@ -558,7 +564,7 @@ public class TrainingPlanController {
             return expired(redirect, request, response);
         }
         int at = tab == null || tab < 0 || tab >= proposal.days().size() ? 0 : tab;
-        showProposal(proposal, at, model);
+        showProposal(userId, proposal, at, model);
         return answer(userId, htmx, model);
     }
 
@@ -590,19 +596,6 @@ public class TrainingPlanController {
         return HtmxRedirect.answer("redirect:/plans/new?strada=hybrx", redirect, request, response);
     }
 
-    /** «martedì, giovedì e sabato»: i giorni del brief in una frase, nella lingua di chi guarda. */
-    private static String dayNames(GymBrief brief) {
-        java.util.Locale locale = LocaleContextHolder.getLocale();
-        List<String> names = brief.days().stream()
-                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
-                .toList();
-        if (names.size() == 1) {
-            return names.get(0);
-        }
-        String and = "it".equals(locale.getLanguage()) ? " e " : " and ";
-        return String.join(", ", names.subList(0, names.size() - 1)) + and + names.get(names.size() - 1);
-    }
-
     /** Il primo giorno proposto, che e' l'unico chiesto. */
     private static PlanDraftView firstDayOf(GymPlanWriter.Draft proposal) {
         GymPlanWriter.Day day = proposal.days().get(0);
@@ -610,8 +603,8 @@ public class TrainingPlanController {
     }
 
     /**
-     * Crea tutte le schede proposte dal builder, quelle che la pagina ha mostrato, e se l'atleta l'ha chiesto
-     * le mette in calendario (04/10, Luca: «calendario sì»).
+     * Crea tutte le schede proposte dal builder, quelle che la pagina ha mostrato, e se l'atleta l'ha chiesto le porta nel
+     * suo piano ({@link #toThePlan}).
      *
      * <p>Le schede vengono dalla sessione, non dal modulo. Una proposta che non c'e' piu' - la sessione
      * scaduta, un'altra scheda gia' creata - riporta al builder con la frase, e non crea niente.
@@ -625,22 +618,25 @@ public class TrainingPlanController {
             redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
             return "redirect:/plans/new?strada=hybrx";
         }
-        GymBuilder.Created created = builder.createAll(userId, proposal.days(), proposal.brief(),
-                gym.isGymCalendar());
+        GymBuilder.Created created = builder.createAll(userId, proposal.days());
         if (created.failed()) {
             redirect.addFlashAttribute("draftError", created.errorKey());
             return "redirect:/plans/new?strada=hybrx";
         }
         session.removeAttribute(BUILDER_PROPOSAL);
-        redirect.addFlashAttribute("savedKey", savedKey(created.sessions(), created.calendarError(), true));
+        if (gym.isGymCalendar()) {
+            return toThePlan(userId, created.ids(), proposal.brief().days().size(), true, redirect);
+        }
+        redirect.addFlashAttribute("savedKey", "saved.plans");
         return "redirect:/allenamento";
     }
 
     /**
      * Crea la scheda dell'editor: scritta dall'atleta, o una sola proposta da Hybrx e corretta qui.
      *
-     * <p>Dal builder (04/10) puo' anche metterla in calendario, nei giorni scelti: la casella c'e' solo
-     * sotto una proposta di Hybrx, e i giorni sono quelli dei passi prima, che stanno nello stesso modulo.
+     * <p>Dal builder (04/10) la casella «Mettila anche in calendario» c'e' sotto una proposta di Hybrx; dal 03/11 la porta
+     * nel piano dell'atleta ({@link #toThePlan}), e le volte a settimana sono quelle dei passi prima, che stanno nello
+     * stesso modulo.
      */
     @PostMapping("/plans/new")
     public String createStarted(
@@ -657,26 +653,32 @@ public class TrainingPlanController {
                     }
                     GymBrief brief = gym.isGymCalendar()
                             ? gym.read(times -> builder.chooseDays(userId, times)).brief() : null;
-                    var put = brief == null ? null : builder.putOnTheCalendar(userId, List.of(id), brief);
-                    redirect.addFlashAttribute("savedKey", savedKey(put == null ? 0 : put.written(),
-                            put == null ? null : put.error(), false));
+                    if (brief != null) {
+                        return toThePlan(userId, List.of(id), brief.days().size(), false, redirect);
+                    }
+                    redirect.addFlashAttribute("savedKey", "saved.plan");
                     return "redirect:/plans/" + id;
                 })
                 .orElse("redirect:/allenamento");
     }
 
     /**
-     * La frase dopo la creazione dal builder: con le sedute in calendario, o le schede salvate e basta. Con un piano di
-     * schede già aperto lo dice, invece di tacere che il calendario non le ha (31/10).
+     * «Mettila anche in calendario» della creazione guidata, dal 03/11 (Luca: <i>«Mettila anche in calendario anche in
+     * guidata»</i>; DA-FARE §65, una strada sola): le schede appena create prendono le palestre del piano dell'atleta che ha
+     * la palestra ({@code PlanBookService.takeTheGymDays}), e si arriva alla pagina del piano con la frase che lo dice; senza
+     * un piano così si arriva a «Nuovo piano» con la palestra e queste schede gia' scelte sotto «Uso le mie», e la frase che
+     * dice perche'. Un piano di schede nuovo non nasce piu': era l'ultima porta che lo creava.
+     *
+     * @param days le volte a settimana dei passi prima, per le sedute del piano nuovo
      */
-    static String savedKey(int sessions, String calendarError, boolean many) {
-        if (sessions > 0) {
-            return many ? "saved.plans.calendar" : "saved.plan.calendar";
+    private String toThePlan(UUID userId, List<UUID> cards, int days, boolean many, RedirectAttributes redirect) {
+        var taken = book.takeTheGymDays(userId, cards);
+        if (taken.isPresent()) {
+            redirect.addFlashAttribute("successKey", many ? "saved.plans.inThePlan" : "saved.plan.inThePlan");
+            return "redirect:/piani/" + taken.get().planId();
         }
-        if ("schedulePlan.error.oneOpen".equals(calendarError)) {
-            return many ? "saved.plans.oneOpen" : "saved.plan.oneOpen";
-        }
-        return many ? "saved.plans" : "saved.plan";
+        redirect.addFlashAttribute("successKey", many ? "saved.plans.toAPlan" : "saved.plan.toAPlan");
+        return "redirect:" + PlanBookController.newPlanWith(cards, days);
     }
 
     @PostMapping("/plans")

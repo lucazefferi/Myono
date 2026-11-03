@@ -112,15 +112,29 @@ public class PlanBookController {
      * <p>Con {@code ?evento=} ci si arriva da «Crea un piano per questa gara»: la data e' gia' scelta,
      * e una gara o un test sono la fine del piano. Un id che non e' dell'atleta, o di una data gia'
      * passata, vale come nessuno.
+     *
+     * <p>Con {@code ?scheda=} (ripetuto) e {@code ?sedute=} ci si arriva dalla creazione guidata, con «Mettila anche in
+     * calendario» e nessun piano con la palestra (03/11, {@link #newPlanWith}): la palestra, le volte a settimana dei passi
+     * di prima e le schede appena create gia' spuntate sotto «Uso le mie». Solo le schede di palestra dell'atleta: un id che
+     * non e' suo non si spunta.
      */
     @GetMapping("/piani/nuovo")
-    public String create(@RequestParam(required = false) UUID evento, Locale locale, Model model) {
+    public String create(@RequestParam(required = false) UUID evento,
+            @RequestParam(required = false) List<String> scheda, @RequestParam(required = false) String sedute,
+            Locale locale, Model model) {
         var user = currentUser.get();
         LocalDate today = athlete.now().today();
         var fromEvent = events.view(user.id(), evento, today).filter(found -> !found.isPast());
         fromEvent.ifPresent(found -> model.addAttribute("fromEvent", found));
+        var gymCards = book.gymCards(user.id(), locale);
         if (!model.containsAttribute("draft")) {
-            model.addAttribute("draft", PlanDraft.fresh(fromEvent.map(AthleteEventView::kind).orElse(null)));
+            Set<String> mine = gymCards.stream().map(card -> card.id().toString())
+                    .collect(java.util.stream.Collectors.toSet());
+            List<String> chosen = scheda == null ? List.of()
+                    : uuids(scheda).stream().map(UUID::toString).filter(mine::contains).distinct().toList();
+            model.addAttribute("draft", chosen.isEmpty() || fromEvent.isPresent()
+                    ? PlanDraft.fresh(fromEvent.map(AthleteEventView::kind).orElse(null))
+                    : PlanDraft.forTheCards(chosen, whole(sedute, TextLimits.WHOLE_COUNT)));
         }
         model.addAttribute("purposes", PlanPurpose.values());
         model.addAttribute("disciplines", SportType.declarable());
@@ -134,7 +148,7 @@ public class PlanBookController {
                 .limit(PlanBookService.MOST_CANDIDATES).toList());
         // Con la palestra (02/11, DA-FARE §65): le schede di palestra dell'atleta con che scheda è, e la risposta di prima a
         // «Due attività uguali di fila», che il modulo chiede di nuovo.
-        model.addAttribute("gymCards", book.gymCards(user.id(), locale));
+        model.addAttribute("gymCards", gymCards);
         model.addAttribute("alikeAnswer", book.alikeInARow(user.id()));
         return "training/plan-new";
     }
@@ -280,6 +294,16 @@ public class PlanBookController {
             redirect.addFlashAttribute("countedCount", written.counted());
         }
         return "redirect:/piani/" + outcome.planId() + "?collega=true";
+    }
+
+    /**
+     * «Nuovo piano» con le schede della creazione guidata gia' spuntate e le volte a settimana dei suoi passi (03/11): dove
+     * porta «Mettila anche in calendario» quando l'atleta non ha un piano con la palestra ({@link #create}).
+     */
+    public static String newPlanWith(List<UUID> cards, int times) {
+        StringBuilder url = new StringBuilder("/piani/nuovo?sedute=").append(times);
+        cards.forEach(card -> url.append("&scheda=").append(card));
+        return url.toString();
     }
 
     /** Il piano: le sue date, la sua durata, le sue settimane una alla volta, e quello che si puo' fare. */
@@ -546,6 +570,18 @@ public class PlanBookController {
             };
             return new PlanDraft(purpose, null, null, null, "settimane", "8", null, null, null, null,
                     null, null, (short) 5, null, null, null, null);
+        }
+
+        /**
+         * Il modulo per le schede appena create dalla creazione guidata (03/11): la palestra, migliorare nello sport, le volte
+         * a settimana dei passi di prima (da 2 a 7 come le pastiglie) e le schede spuntate sotto «Uso le mie».
+         */
+        public static PlanDraft forTheCards(List<String> cards, Integer times) {
+            int perWeek = times == null ? PlanBookService.MOST_CARDS_PER_GYM_DAY : Math.max(2, Math.min(7, times));
+            return new PlanDraft(PlanPurpose.IMPROVE_SPORT.name(), null, SportType.STRENGTH.name(), null, "settimane", "8",
+                    null, null, null, null, null, null, (short) perWeek, null, null, null, null, List.of(),
+                    Map.of(SportType.STRENGTH.name(), Integer.toString(Math.min(perWeek,
+                            app.hybrx.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null);
         }
 
         public boolean is(String wanted) {

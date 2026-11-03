@@ -54,6 +54,7 @@ INSERT INTO macro_cycle_cards (id, user_id, cycle_id, plan_id, position) VALUES 
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, plan_id, note, done_activity_id, macro_cycle_id) VALUES
  ('{ID19}', '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
 INSERT INTO planned_session_eases (session_id, km_before, km_after) VALUES ('{ID19}', 10, 8);
+INSERT INTO planned_session_drops (session_id, pain_area, pain_side) VALUES ('{ID19}', 'KNEE', 'RIGHT');
 INSERT INTO persistent_logins (username, series, token, last_used) VALUES ('{EMAIL}', '{MARK}-serie', 'tok', now());
 INSERT INTO user_disciplines (user_id, discipline) VALUES ('{A}', 'RUN');
 INSERT INTO user_goals (user_id, goal, detail_text) VALUES ('{A}', 'LOSE_WEIGHT', '{MARK} dimagrire');
@@ -84,6 +85,7 @@ INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VAL
 INSERT INTO macro_cycle_cards (id, user_id, cycle_id, plan_id, position) VALUES (gen_random_uuid(), '{B}', '{ID16}', '{ID12}', 0);
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID20}', '{B}', 'RUN', current_date);
 INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
+INSERT INTO planned_session_drops (session_id, pain_area, pain_side) VALUES ('{ID20}', 'CALF', 'LEFT');
 INSERT INTO phone_reads_off (user_id, what, off_at) VALUES ('{A}', 'location', now());
 INSERT INTO athlete_weeks (user_id, week_start) VALUES ('{A}', date_trunc('week', now())::date);
 INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments) VALUES ('{A}', date_trunc('week', now())::date, 1, 90, 16);

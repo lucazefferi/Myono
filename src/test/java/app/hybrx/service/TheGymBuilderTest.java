@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -62,18 +61,8 @@ class TheGymBuilderTest {
     private final GymPlanFromCatalog fromCatalog = mock(GymPlanFromCatalog.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
     private final MemoryService memory = mock(MemoryService.class);
-    private final SchedulePlanService schedulePlans = mock(SchedulePlanService.class);
     private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, hours, users,
-            mock(HistoryAndRecordsService.class), events, memory, clock, schedulePlans, mock(SessionLoads.class));
-
-    /** La richiesta del piano di schede: i giorni con la loro scheda, quattro settimane, senza gara né crescita. */
-    private static SchedulePlanService.Request asked(Object... dayAndCard) {
-        List<SchedulePlanService.Entry> entries = new java.util.ArrayList<>();
-        for (int i = 0; i < dayAndCard.length; i += 2) {
-            entries.add(new SchedulePlanService.Entry((DayOfWeek) dayAndCard[i], (UUID) dayAndCard[i + 1]));
-        }
-        return new SchedulePlanService.Request(null, entries, GymBuilder.CALENDAR_WEEKS, null, false, false);
-    }
+            mock(HistoryAndRecordsService.class), events, memory, clock, mock(SessionLoads.class));
 
     private static PlannedSessionView session(SportType sport, LocalDate on, SessionKind kind, String km) {
         return new PlannedSessionView(UUID.randomUUID(), sport, on, null, km == null ? null : new BigDecimal(km),
@@ -262,108 +251,42 @@ class TheGymBuilderTest {
         verify(fromCatalog).draft(eq(ATHLETE), eq(brief), any(), any());
     }
 
-    // ---------- il calendario ----------
-
-    /**
-     * Dal 31/10 le schede vanno in calendario con un piano di schede, che compare fra i piani e si chiude o si elimina
-     * (Luca: *«Il piano palestra non appare quindi non posso cancellarlo»*). Le regole del calendario - il lunedì dopo, i
-     * giorni occupati saltati - sono quelle del piano di schede ({@code ASchedulePlanFillsItsWeekTest},
-     * {@code AGymCardDoesNotLandOnARunTest}).
-     */
-    @Test
-    @DisplayName("una scheda sola va in tutti i giorni scelti, con un piano di schede da quattro settimane")
-    void oneCardGoesOnEveryDay() {
-        UUID card = UUID.randomUUID();
-
-        builder.putOnTheCalendar(ATHLETE, List.of(card),
-                brief(true, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY));
-
-        verify(schedulePlans).create(ATHLETE, asked(DayOfWeek.TUESDAY, card, DayOfWeek.THURSDAY, card,
-                DayOfWeek.SATURDAY, card));
-        verify(planned, never()).agendaChanged(any());
-    }
-
-    @Test
-    @DisplayName("una scheda per giorno: la prima al primo giorno scelto, e così via")
-    void oneCardPerDayInOrder() {
-        UUID push = UUID.randomUUID();
-        UUID pull = UUID.randomUUID();
-
-        builder.putOnTheCalendar(ATHLETE, List.of(push, pull), brief(false, DayOfWeek.MONDAY, DayOfWeek.THURSDAY));
-
-        verify(schedulePlans).create(ATHLETE, asked(DayOfWeek.MONDAY, push, DayOfWeek.THURSDAY, pull));
-    }
-
-    /**
-     * Il modello ne ha scritte due su tre: un giorno senza esercizi si scarta, e quale non si sa. Date per
-     * posizione, la scheda del sabato finirebbe sul giovedì: meglio nessuna in calendario, e lo si dice.
-     */
-    @Test
-    @DisplayName("meno schede dei giorni chiesti: niente calendario, invece di una scheda sul giorno sbagliato")
-    void fewerCardsThanDaysStayOffTheCalendar() {
-        SchedulePlanService.Outcome put = builder.putOnTheCalendar(ATHLETE, List.of(UUID.randomUUID(),
-                UUID.randomUUID()), brief(false, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY));
-
-        assertThat(put.created()).isFalse();
-        assertThat(put.written()).isZero();
-        verify(schedulePlans, never()).create(any(), any());
-    }
-
     // ---------- la creazione ----------
 
-    /** Le schede proposte si creano tutte, con il loro perché; il calendario solo se chiesto. */
+    /**
+     * Le schede proposte si creano tutte, con il loro perché, e la risposta dà i loro id nell'ordine dei giorni. Il
+     * calendario non è più qui (03/11): le schede vanno nel piano dell'atleta, e lo fa il controller
+     * ({@code PlanBookService.takeTheGymDays}, provato in {@code TheGuidedCardsGoToThePlanTest}).
+     */
     @Test
-    @DisplayName("creare le schede proposte: tutte insieme, con il perché, e in calendario solo se chiesto")
-    void createAllKeepsTheWordsAndAsksBeforeTheCalendar() {
+    @DisplayName("creare le schede proposte: tutte insieme, con il perché, e gli id nell'ordine dei giorni")
+    void createAllKeepsTheWordsAndGivesTheIds() {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         when(plans.createBuilderPlans(eq(ATHLETE), any())).thenReturn(Optional.of(
                 new TrainingPlanService.CoachPlansWritten(2, 2, List.of(first, second))));
         List<GymPlanWriter.Day> days = List.of(day("Spinta"), day("Trazione"));
-        GymBrief brief = brief(false, DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
 
-        assertThat(builder.createAll(ATHLETE, days, brief, false).cards()).isEqualTo(2);
-        verify(schedulePlans, never()).create(any(), any());
+        GymBuilder.Created created = builder.createAll(ATHLETE, days);
 
+        assertThat(created.cards()).isEqualTo(2);
+        assertThat(created.ids()).containsExactly(first, second);
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<TrainingPlanService.CoachPlanDraft>> drafts = ArgumentCaptor.forClass(List.class);
         verify(plans).createBuilderPlans(eq(ATHLETE), drafts.capture());
         assertThat(drafts.getValue()).extracting(TrainingPlanService.CoachPlanDraft::summary)
                 .containsExactly("Perché Spinta.", "Perché Trazione.");
-
-        when(schedulePlans.create(eq(ATHLETE), any()))
-                .thenReturn(new SchedulePlanService.Outcome(UUID.randomUUID(), null, 8, 0, 0));
-        assertThat(builder.createAll(ATHLETE, days, brief, true).sessions()).isEqualTo(8);
-        verify(schedulePlans).create(ATHLETE, asked(DayOfWeek.MONDAY, first, DayOfWeek.THURSDAY, second));
     }
 
     @Test
-    @DisplayName("con un piano di schede già aperto le schede si salvano, e la risposta dice perché non sono in calendario")
-    void anOpenPlanOfCardsIsSaid() {
-        when(plans.createBuilderPlans(eq(ATHLETE), any())).thenReturn(Optional.of(
-                new TrainingPlanService.CoachPlansWritten(1, 1, List.of(UUID.randomUUID()))));
-        when(schedulePlans.create(eq(ATHLETE), any()))
-                .thenReturn(new SchedulePlanService.Outcome(null, "schedulePlan.error.oneOpen", 0, 0, 0));
-
-        GymBuilder.Created created = builder.createAll(ATHLETE, List.of(day("Spinta")), brief(false, DayOfWeek.MONDAY),
-                true);
-
-        assertThat(created.failed()).isFalse();
-        assertThat(created.cards()).isEqualTo(1);
-        assertThat(created.sessions()).isZero();
-        assertThat(created.calendarError()).isEqualTo("schedulePlan.error.oneOpen");
-    }
-
-    @Test
-    @DisplayName("se le schede non si creano, la frase lo dice e il calendario non si tocca")
+    @DisplayName("se le schede non si creano, la frase lo dice")
     void aRefusedCreationSaysSo() {
         when(plans.createBuilderPlans(eq(ATHLETE), any())).thenReturn(Optional.empty());
 
-        GymBuilder.Created created = builder.createAll(ATHLETE, List.of(day("Spinta")),
-                brief(false, DayOfWeek.MONDAY), true);
+        GymBuilder.Created created = builder.createAll(ATHLETE, List.of(day("Spinta")));
 
         assertThat(created.errorKey()).isEqualTo("plan.brief.error.notCreated");
-        verify(schedulePlans, never()).create(any(), any());
+        assertThat(created.ids()).isEmpty();
     }
 
     private static GymPlanWriter.Day day(String name) {

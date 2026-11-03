@@ -77,7 +77,7 @@ class TypingSurvivesThePlusTest {
                 mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class),
                 mock(GymBuilder.class),
-                mock(app.hybrx.service.ScheduleTemplates.class));
+                mock(app.hybrx.service.ScheduleTemplates.class), mock(app.hybrx.service.PlanBookService.class));
     }
 
     /** La carta com'e' sullo schermo quando il comando viene premuto: due serie, una con un carico storto. */

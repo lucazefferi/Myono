@@ -474,6 +474,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (1) — Un dolore passato, o sceso a 1 o 2, rimette com'erano le sedute alleggerite per lui
 - 2026-11-03 (2) — Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri, e la settimana dopo la scheda è quella di prima
 - 2026-11-03 (3) — Le schede che Hybrx scrive per un piano completano quelle dell'atleta: ha Gambe, scrive una parte alta
+- 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
+- 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41944,3 +41946,121 @@ senza che il testo esca; il ginocchio con la scala colorata, il numero e la risp
 «Riorganizza la settimana», che apre il foglio di `/planned` su mercoledì, e tornati sulla home la carta «Check-up · da fare»
 c'è ancora; le parole tenute. In ogni stato la carta finisce sopra la prima domanda e ogni giro sotto il precedente, e due
 scelte fatte prima di mandare una frase restano (2/5).
+
+## 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
+
+Luca, 03/11, alle due cose lasciate fuori di proposito in 2026-11-03 (1): *«La X di un dolore rimette le sedute. Seduta tolta
+riappare se dolore passa.»*
+
+**Cosa c'era.** La X di un dolore in «Dolori e infortuni» lo cancellava e basta (2026-10-06 (20): una cancellazione non è «è
+passato»), e le sedute alleggerite per lui restavano a 7 km. «Toglile», la strada di un dolore forte nei primi giorni, salta la
+seduta (`SKIPPED`, «ho deciso di non farlo», la riga resta) senza ricordare per quale dolore: quando il dolore passava la seduta
+restava tolta, e la riapriva solo «annulla» in chat, finché valeva.
+
+**Ora.**
+
+- **La X è «è passato»**: `CoachOperations.forgetPain` toglie il dolore e passa dalla stessa strada del numero
+  (`WeekRearrangementService.restoreAfterPain`, con le stesse regole: solo da oggi, non le sedute cambiate a mano dopo, tenute
+  da un altro dolore aperto da 3 in su che le carica, solo dell'atleta, due volte non fa niente la seconda). La pagina lo dice
+  dove l'atleta è, sopra l'elenco: «Ginocchio, lato destro: l'hai tolto dai dolori, quindi le sedute che avevo cambiato per lui
+  tornano come erano:» e una riga per seduta (flash `painBack`, `role="status"`). Quando non torna niente, niente frase. La
+  testa è sua e non quella del numero («sta meglio»): con la X l'atleta non ha detto come sta.
+- **Una seduta tolta per un dolore ricorda per quale** (V196, `planned_session_drops`: la seduta, la zona e il lato). La scrive
+  `apply` sul passo `DROP` di una proposta nata da un dolore, con il suo «annulla»; un `DROP` senza dolore la cancella, e un
+  `REOPEN` («annulla», o la seduta chiave rifatta) anche. Una tabella sua e non una riga di `planned_session_eases`: una seduta
+  tolta non ha km da ricordare, e una palestra nemmeno i minuti, quindi non sta nel vincolo di V146.
+- **Passato, sceso a 1 o 2, o tolto con la X, la seduta torna in programma** sul suo giorno (`PainAdaptation.backFromDropped`):
+  solo se è ancora tolta con «ho deciso di non farlo» (riaperta a mano non c'è più niente da rimettere), solo da oggi in
+  avanti, e non se un altro dolore aperto da 3 in su la carica - resta tolta e passa al suo nome (`blameDrop`), come una seduta
+  alleggerita. **Anche se il giorno nel frattempo ne ha un'altra**: la si rimette e l'atleta la vede, e la sposta o la toglie
+  lui; riorganizzare la settimana da soli per farle posto sarebbe una proposta, non un ritorno.
+- **La frase la dice**, nella stessa lista delle alleggerite, in ordine di giorno: «- Lento, venerdì 06/11: di nuovo in
+  programma» (`pain.back.again`). In chat sotto il numero, nel quadro della home, nella pagina dopo la X.
+
+**Non fatto, di proposito.** Le sedute tolte **prima** del rilascio non hanno la riga e non tornano (OPERAZIONI, V196). Una
+seduta di palestra tolta torna anche se la scheda carica la zona di un altro dolore aperto: `PainAdaptation.loadedBy` non
+guarda dentro la scheda (la stessa misura delle alleggerite, 2026-11-03 (1)). Un giorno passato resta com'è.
+
+Provato, viste rosse togliendo il pezzo: `APainThatPassesGivesTheSessionsBackTest.aDroppedSessionComesBack` (0, 1-2 rimettono e
+3 no, il giorno passato resta, il polpaccio la tiene, il polso no - rossa con la regola che rimette tutto);
+`TheWeekIsRearrangedAsAWholeTest.aDroppedSessionComesBackWithTheX` («Toglile» con il polpaccio a 6 ricorda il dolore, la X il
+giorno dopo rimette il lento di venerdì con la frase, mercoledì resta) e `aDroppedSessionAnotherPainLoadsStaysOff` (da 3 non si
+guarda, il ginocchio la tiene e la prende, con 1 torna) - rosse senza `rememberDrop` e senza la riapertura; `anUndoDoesNotReopenAPastDay`
+che «annulla» cancella la riga (rossa senza); `ThePainsAreOnTheInjuriesPageTest.theXSaysWhichSessionsCameBack` (la frase nel
+flash e sopra l'elenco, una riga per seduta - rossa senza il flash) e `theXForgetsThePain` sulla strada nuova;
+`AnEaseRemembersItsPainIT.aDroppedSessionComesBackOnceAndOnlyHis` su PostgreSQL (solo le sue, ancora tolte con «ho deciso di non
+farlo», da oggi, di quella zona e quel lato; la riga di un altro né scritta né rinominata né cancellata; la riapertura una volta
+sola; il polpaccio che la tiene e la prende) - rossa con la lettura senza atleta e senza stato. V196 in
+`EveryStoredEnumFitsItsCheckIT`, `AnAthletesDataLeavesWholeIT` (l'export), `ThePasswordDeletesEverythingIT`.
+
+Visto in Chromium a 360 e 402 su una copia del database (il ginocchio a 6, le ripetute di venerdì alleggerite da 9 a 7 km e il
+fondo lento di sabato tolto): la X, «Sì, toglilo», e sopra l'elenco la frase con «Ripetute, venerdì 06/11: 9 km» e «Fondo
+lento, sabato 07/11: di nuovo in programma», nell'avviso che resta (`alert-notice`: `alert-success` è il messaggio a comparsa,
+fisso in cima, e la prima prova lo metteva sopra «Aggiungi dolore o infortunio»); nel database le due sedute in programma, a 9
+e 8 km, e nessuna riga di alleggerimento o di seduta tolta.
+
+## 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
+
+Luca, 03/11: *«I chili anche in guidata. Mettila anche in calendario anche in guidata.»* (la seconda, dopo la spiegazione
+delle due strade, confermata così: l'opzione A).
+
+**Cosa c'era.** 2026-11-03 (4) diceva che i chili dell'ultima volta arrivavano «anche [nel]la creazione guidata», perché
+passano dalla strada comune `createBuilderPlans`. Vero solo a metà, guardato nel codice: la guidata con **due o più** schede
+le crea con «Crea le N schede» (`GymBuilder.createAll` → `createBuilderPlans`) e i chili c'erano; con **una scheda sola** la
+proposta si apre nell'editor della creazione e «Crea scheda» la salva con `TrainingPlanService.createStarted`, la strada di una
+scheda scritta a mano, che i chili non li metteva. Chi chiede una palestra a settimana riceveva la scheda vuota.
+
+**Ora.** `createStarted` mette i chili dell'ultima volta nelle serie senza carico quando la scheda porta «Perché questa
+scheda» - il campo nascosto che c'è solo sotto una proposta di Hybrx, e che resta suo (non si modifica). La stessa regola e la
+stessa lettura (`loadsOfLastTime`, una volta per esercizio): un carico scritto nella proposta resta, un esercizio mai fatto
+resta da riempire. Una scheda scritta a mano o letta da una foto non ha la spiegazione e resta com'era scritta: i chili li
+prende nell'editor, all'esercizio che prende il nome.
+
+Provato, vista rossa prima del pezzo: `AHybrxCardIsLikeAnEditorCardTest.theGuidedSingleCardCarriesTheLoadsToo` (la scheda
+con la spiegazione: 60 nella prima serie vuota, il 70 scritto resta, la terza che l'ultima volta non c'era vuota; la stessa
+senza spiegazione com'era scritta).
+
+**«Mettila anche in calendario».** Era l'ultima porta che creava un piano di schede (`GymBuilder.putOnTheCalendar` →
+`SchedulePlanService.create`), dopo che dal 02/11 «una strada sola» (2026-11-02 (42)) le aveva chiuse tutte: la domanda era in
+DA-FARE §65. Ora la casella sotto la proposta porta le schede appena create **nel piano dell'atleta**:
+
+- **Con un piano aperto scritto da Hybrx che ha la palestra** (il più recente; non un piano di schede, non il blocco di una
+  gara) le schede **prendono le sue palestre**, come «Uso le mie»: diventano le schede del piano (`macro_cycle_cards`, «Scritta da
+  Hybrx»), **al posto** di quelle che aveva - che restano nella libreria - e le settimane si riscrivono da oggi
+  (`PlanBookService.takeTheGymDays`, la stessa scrittura di `attachHybrxCards`): le sedute fatte e quelle cambiate a mano restano.
+  Più schede che palestre ruotano, settimana A e settimana B; oltre il doppio delle palestre restano fuori, come nel modulo. Si
+  arriva alla pagina del piano con «Schede create, e nel tuo piano: prendono il posto delle sue palestre da oggi.».
+- **Senza un piano così** si arriva a «Nuovo piano» con la palestra, «Migliorare in uno sport», le volte a settimana dei passi di
+  prima e **le schede appena create già spuntate** sotto «Uso le mie» (`/piani/nuovo?sedute=N&scheda=…`; il server spunta solo
+  schede di palestra dell'atleta), e sopra un avviso che resta: «Schede create. Per metterle in calendario serve un piano: qui
+  sotto la palestra e le schede nuove sono già scelte.». Il piano lo crea l'atleta, con «Crea il piano».
+- **La casella dice dove vanno**, prima di premere: «Mettile anche in calendario, nel tuo piano «…»: prendono il posto delle sue
+  palestre.», o «Mettile anche in calendario: dopo apro «Nuovo piano» con la palestra e queste schede già scelte.». L'etichetta
+  comincia come prima («Mettila/Mettile anche in calendario», le parole di Luca); i giorni e le «4 settimane dalla prossima» non
+  ci sono più, perché i giorni li decide il piano. Per lo stesso motivo la casella c'è anche quando il modello scrive meno schede
+  dei giorni chiesti (fino ad allora spariva: una scheda per giorno sarebbe finita sul giorno sbagliato).
+- `GymBuilder.createAll` crea le schede e basta, e dà i loro id; `putOnTheCalendar` e `CALENDAR_WEEKS` sono tolti, con le loro
+  prove (in `TheGymBuilderTest` provavano il piano di schede che non nasce più).
+
+**Non fatto, di proposito.** Le schede di prima del piano non si tengono accanto alle nuove: le nuove le sostituiscono, perché
+«mettila in calendario» vuol dire questa scheda, adesso; restano nella libreria e si rimettono dal modulo del piano. Con una
+scheda sola «da ripetere in tutti i giorni» il piano ne mette una sola nelle sue palestre: la stessa scheda due volte nello stesso
+piano non è una rotazione (il vincolo di V193). **`SchedulePlanService.create` non ha più chiamanti** fuori dalle prove:
+`ASchedulePlanLandsOnTheCalendarIT` lo usa per preparare i piani di schede che ci sono, e toglierlo vuol dire riscrivere quelle
+preparazioni - in DA-FARE §65, per Luca.
+
+Provato, viste rosse togliendo il pezzo: `TheGuidedCardsGoToThePlanTest` (le schede prendono le palestre del piano più recente
+con la palestra, al posto delle sue, scritte da Hybrx, solo le sue di palestra nell'ordine dei giorni; al più il doppio delle
+palestre; senza un piano con la palestra niente; «Nuovo piano» con la palestra, le volte e solo le sue schede spuntate - rosse
+senza il cambio delle righe e senza la lettura di `scheda`), `TheBuilderShowsEveryCardFirstTest` (la casella con il nome del piano
+o con «Nuovo piano»; «Crea le N schede» spuntata va alla pagina del piano o a «Nuovo piano» con gli id, non spuntata alle schede;
+la scheda sola lo stesso - rosse con il ramo del calendario tolto e con l'etichetta di sempre), `ThePlansPagesRenderTest` («Nuovo
+piano» con l'avviso, la palestra e le schede spuntate) e `TheAthletesCardsInAPlanIT.theGuidedCardsTakeTheGymDays` su PostgreSQL
+(le righe al posto di quella di prima, le sedute da oggi che le portano, nessun piano di schede, la scheda di un altro fuori -
+rossa senza il cambio delle righe).
+
+Visto in Chromium a 360 e 402 su una copia del database, con un modello finto che non risponde (il ripiego di Java scrive le
+schede): la proposta con «Mettile anche in calendario, nel tuo piano «Migliorare in uno sport · Palestra»: prendono il posto delle
+sue palestre.», «Crea le 3 schede», la pagina del piano con la frase e nella settimana «Total body A · Scritta da Hybrx» che si
+apre; poi, con i piani di palestra chiusi, la casella con «Nuovo piano», l'arrivo su «Nuovo piano» con l'avviso, Palestra, 3 volte
+e le tre schede nuove spuntate in cima all'elenco.

@@ -184,7 +184,37 @@ class ThePainsAreOnTheInjuriesPageTest {
 
         assertThat(gone.redirect()).isEqualTo("/storico/infortuni#dolori");
         assertThat(forged.redirect()).isEqualTo("/storico/infortuni#dolori");
-        verify(storico.painRows).forget(HistoryPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT);
-        verify(storico.painRows, org.mockito.Mockito.times(1)).forget(any(), any(), any());
+        // Dal 03/11 la X passa dalla strada che rimette le sedute (CoachOperations.forgetPain), non dal solo repository.
+        verify(storico.chat).forgetPain(HistoryPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT);
+        verify(storico.chat, org.mockito.Mockito.times(1)).forgetPain(any(), any(), any());
+        assertThat(gone.flash()).as("niente è tornato: niente frase").doesNotContainKey("painBack");
+    }
+
+    /**
+     * <b>La X di un dolore rimette le sedute, e lo dice dove l'atleta è</b> (03/11, Luca: «La X di un dolore rimette le
+     * sedute»). La frase torna nel flash e la pagina la scrive sopra all'elenco, con una riga per seduta: quella
+     * alleggerita con i suoi km, quella tolta di nuovo in programma.
+     */
+    @Test
+    @DisplayName("la X che rimette le sedute lo dice sopra all'elenco, una riga per seduta")
+    void theXSaysWhichSessionsCameBack() {
+        HistoryPages.Storico storico = withPains();
+        app.hybrx.service.CoachOperations.SessionsBack back = new app.hybrx.service.CoachOperations.SessionsBack(
+                "Ginocchio, lato destro: l'hai tolto dai dolori, quindi le sedute che avevo cambiato per lui tornano come"
+                        + " erano:",
+                List.of("Ripetute, venerdì 06/11: 9 km", "Corsa, sabato 07/11: di nuovo in programma"));
+        when(storico.chat.forgetPain(HistoryPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(back));
+
+        BodyPages.Answer gone = storico.post("/storico/dolori/delete", "area", "KNEE", "side", "RIGHT");
+        assertThat(gone.flash()).containsEntry("painBack", back);
+
+        String page = storico.render(storico.get("/storico/infortuni", gone.flash()));
+        String said = TemplatePages.element(page, "class=\"alert alert-notice pain-back\"");
+        assertThat(said).contains("role=\"status\"").contains("data-arrive-here")
+                .contains("l&#39;hai tolto dai dolori").contains("<li>Ripetute, venerdì 06/11: 9 km</li>")
+                .contains("<li>Corsa, sabato 07/11: di nuovo in programma</li>");
+        assertThat(page.indexOf("pain-back")).as("sopra all'elenco").isLessThan(page.indexOf("id=\"elenco\""));
+        assertThat(storico.render(storico.get("/storico/infortuni"))).doesNotContain("pain-back");
     }
 }

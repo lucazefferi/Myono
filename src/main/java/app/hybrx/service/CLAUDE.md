@@ -249,7 +249,9 @@ una lettura del testo libero oltre quell'elenco. **E quello che non si sa misura
 (06/10): una seduta o una gara senza i dati che servono va in `PainAdaptation.Missing`, mai saltata in silenzio - saltata,
 la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza durata in calendario. **E un taglio nato da un
 dolore lo dice ad `apply`** (`WeekRearrangementService.apply(…, ForPain)`, V194, 03/11): è il nome sulla riga che fa tornare
-la seduta quando il dolore passa o scende a 1 o 2 (`restoreAfterPain`). Una proposta nuova per un dolore che passa da
+la seduta quando il dolore passa o scende a 1 o 2 (`restoreAfterPain`); per una seduta tolta («Toglile», `DROP`) il nome sta in
+`planned_session_drops` (V196), e la seduta torna in programma. Ogni strada che toglie un dolore passa da lì: anche la X di
+«Dolori e infortuni» (`CoachOperations.forgetPain`), non il solo `PainReportRepository.forget`. Una proposta nuova per un dolore che passa da
 `applySteps` senza il dolore lascia sedute che non tornano più da sole, senza che niente diventi rosso a schermo.
 
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una

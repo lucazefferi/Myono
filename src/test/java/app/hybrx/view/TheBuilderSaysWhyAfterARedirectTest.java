@@ -60,7 +60,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
                 mock(PhotoUploadLimit.class),
                 intake,
                 mock(GymBuilder.class),
-                mock(app.hybrx.service.ScheduleTemplates.class));
+                mock(app.hybrx.service.ScheduleTemplates.class), mock(app.hybrx.service.PlanBookService.class));
     }
 
     /** La pagina di là: il frammento, con nel modello quello che il redirect ha portato. */
