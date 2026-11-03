@@ -54,42 +54,29 @@ usavano sempre il ripiego di 120 s/100 m (riprodotto: 1:45 dichiarato, serie a 1
 
 ## 3. Le regole
 
-### 3.1 La ricalibrazione ogni due settimane (risposta 1, rivista il 03/11)
+### 3.1 La crescita e il passo (risposta 1, decisa al terzo giro del 03/11)
 
-Al posto del +7% fisso, **ogni due settimane** Java guarda le sedute delle due settimane finite e **propone**, non chiede: una
-carta che dice cosa ha visto e dove andare, con i due verbi di casa per una proposta, «Applica» e «Lascia com'è». Non si
-chiede all'atleta di scegliere fra avanti, tieni e indietro.
+Luca, al terzo giro: *«Il 2%, mi riferivo solamente alla tua proposta di movimento sul passo [...] Prima che facessimo i piani di
+allenamento avevano delle progressioni che erano ben fatte e anche la stima del passo delle ripetute era ben fatta, quindi
+applica quelle regole.»* Quindi:
 
-- **Le sedute chiave** sono le ripetute, la soglia, il progressivo, il lungo e la simulazione Hyrox; per ognuna conta quello che
-  si sa: i tempi delle ripetute (`WorkoutBlockRep.time_s`, dal tracker o dai giri dell'orologio), altrimenti il passo medio
-  dell'attività abbinata; la FC media, se c'è; il dolore.
-- **Una ripetuta è «nel passo»** se è al più il 2% più lenta del passo previsto. **Una seduta chiave è riuscita** se almeno due
-  ripetute su tre sono nel passo (per il lungo e il lento: la distanza o la durata fatte almeno al 90%).
-
-| Cosa ha visto | Cosa propone |
-|---|---|
-| fatte almeno l'80% delle sedute, tre chiavi su quattro riuscite, nessun dolore sopra 2 | **avanti**: «Ho visto che stai migliorando: propongo di salire così», e sale **tutto insieme**, un po' per volta |
-| tutto il resto | **restare**: «Restiamo così altre due settimane», con il perché in parole (le sedute saltate, le ripetute fuori passo); niente da applicare |
-
-**Avanti, tutto insieme** (per le due settimane dopo):
-
-| Cosa | Quanto |
-|---|---|
-| chilometri (o minuti) della settimana | +10% sulle due settimane |
-| volume delle sedute lente e del lungo | dentro quel +10%, il lungo al più il 30% della settimana |
-| ripetute | +1 ripetuta per blocco di lavoro (o +10% di tempo di qualità per i blocchi a tempo) |
-| passo | verso quello fatto nelle ripetute, **al più il 5%** (circa 15 s/km a 5′/km); se le ripetute erano solo nel passo e non più veloci, il 2% |
-
-- **Il passo si muove sui risultati**: il 5% solo se almeno due ripetute su tre sono state più veloci del previsto di quel tanto;
-  un test (§3.4) lo rimette dal suo risultato, senza tetto.
-- **I tetti restano**: mai più del +10% di chilometri a settimana (`ProgrammeWriter.MOST_WEEKLY_RISE`); salire insieme su volume,
-  ripetute e passo è la scelta di Luca, e il tetto sui chilometri è quello che la tiene prudente (Gabbett 2016).
-- **Niente «indietro» dalla ricalibrazione**: le sedute si alleggeriscono per il dolore (§3.6), per la settimana saltata (§3.5) e
-  per la condizione del mattino (la settimana adattiva), non per un giudizio sulle due settimane.
-- **«Lascia com'è» non cambia niente**, e la proposta dopo arriva fra due settimane.
-- **Nello scarico e nell'avvicinamento a una gara non si ricalibra**: le due settimane si contano fuori da quelle.
-- **Fonti**: Daniels, *Daniels' Running Formula* (passi da una prestazione); Seiler 2010 (distribuzione dell'intensità); Mujika e
-  Padilla 2003 (scarico); Gabbett 2016 (salti di carico e infortuni).
+- **Volume, ripetute e carichi crescono come prima**: +7% a settimana nei piani per migliorare, tre settimane su e una di
+  scarico al 65%, il tetto a +25% (+30% in vasca), le ripetute che salgono con il livello della settimana (`PlanWriter`,
+  `LoadGrowth`); i piani verso una gara con la loro crescita (`Periodisation`, `ProgrammeWriter`, mai oltre il +10% a
+  settimana); la palestra con la sua progressione per esercizio (`LoadProgression`).
+- **Il passo si stima come prima**, dal chilometro secco dichiarato con gli scarti dei piani (ripetute +10 s/km, soglia +25,
+  lento +95, lungo +85), e **si muove solo con i test, al più del 2% per test**, sempre come proposta con «Applica» e
+  «Lascia com'è»:
+  - entro il 2% dal passo di riferimento il test **conferma**, e non si propone niente;
+  - meglio di così **propone di alzare**, del 2% al più (circa 6 s/km a 5′/km);
+  - peggio di oltre il 3% **propone di ripeterlo** entro dieci giorni, e solo se il secondo conferma **propone di abbassare**,
+    del 2% al più.
+- **Un test ogni sei settimane almeno**, nella settimana di scarico (si arriva riposati), oltre a quello della prima settimana
+  e a quello dell'ultima; mai nell'avvicinamento a una gara. **Fatto il 03/11** nei piani per migliorare
+  (`PlanWriter.TEST_EVERY_WEEKS`, `Load.DELOAD_TEST`).
+- **Niente proposta ogni due settimane**: il passo lo muove solo il test, e una seconda strada direbbe cose diverse.
+- **Fonti**: Daniels, *Daniels' Running Formula* (passi da una prestazione); Mujika e Padilla 2003 (scarico); Gabbett 2016
+  (salti di carico e infortuni).
 
 ### 3.2 Lo scarico e l'avvicinamento (risposta 2)
 
@@ -146,6 +133,19 @@ esercizi né rep né test»*). Mock mandati lo stesso giorno, in attesa del via:
 - **la proposta** in «Hybrx propone», con «Applica» e «Lascia com'è»: i passi e le zone delle prossime sedute, e nient'altro;
 - **la palestra**: alla prossima esecuzione di una scheda, nella scheda in corso, i carichi nuovi con «Applica» e «Lascia com'è»;
   esercizi, serie e ripetizioni restano.
+
+**Per ogni disciplina dei piani** (Luca, 03/11: *«Test e carta test devono esserci per tutte le discipline disponibili nei
+piani»*; la tabella approvata con *«Va bene a tutte le tue proposte»*):
+
+| Disciplina | Il test | Il modulo del risultato |
+|---|---|---|
+| Corsa, trail | 5 km (3 km sotto i 15 km a settimana) | tempo, distanza, frequenza media |
+| Nuoto | 400 m e 200 m | due tempi |
+| Palestra | 5 ripetizioni massime su squat, panca e stacco | chili e ripetizioni per alzata |
+| Camminata | 3 km a passo svelto | tempo, frequenza media |
+| Trekking | una salita fissa, sempre la stessa | tempo, dislivello, frequenza media |
+| Hyrox, CrossFit, OCR | il circuito di riferimento | tempo totale |
+| Bici, canottaggio e gli altri di resistenza | 20 minuti a tutta (nuovo: oggi non c'è) | distanza, frequenza media |
 
 ### 3.5 Fatta, e la settimana saltata (risposte 4 e 5)
 
@@ -227,8 +227,10 @@ da 8 a 8,5 km, il lungo da 16 a 17,5, le ripetute restano 6. I problemi, ognuno 
    Proposta: il 2% solo per i piani senza gara; quelli verso una gara tengono la loro crescita, con il tetto del +10% a
    settimana.
 
-- **Il risultato dei test (§3.4)**: subito o in `DA-FARE.md`? Con i mock prima.
-- **Le fasi 1-5**: subito, una per volta, o in `DA-FARE.md`?
+**Come è finita** (Luca, 03/11): *«Va bene a tutte le tue proposte»*, e poi la correzione: il 2% era per il passo, non per il
+volume. Quindi i problemi 1, 2 e 3 non ci sono (nascevano dal 2% sul volume), il 4 è fatto, il 5, il 6 e il 7 sono la §3.1.
+
+- ~~**Il risultato dei test (§3.4)**~~ e ~~**le fasi**~~: decisi il 03/11 (*«Va bene a tutte le tue proposte»*), una fase per volta.
 - **Davide** può rivedere i numeri della §3 quando vuole; restano provvisori il ×0,97 della soglia cardiaca e le fasce della §3.7.
 
 ## 5. Le fasi
@@ -240,5 +242,5 @@ da 8 a 8,5 km, il lungo da 16 a 17,5, le ripetute restano 6. I problemi, ognuno 
 | 2 | Lo scarico e l'avvicinamento | §3.2: le chiavi tenute nello scarico, l'avvicinamento per distanza anche nei piani di schede | da fare |
 | 3 | La settimana saltata | §3.5 | da fare |
 | 4 | I modelli per livello | §3.7 in `ScheduleTemplates` e nei generatori | da fare |
-| 5 | La ricalibrazione | §3.1, al posto del +7% fisso: la carta con «Applica» e «Lascia com'è», con i mock prima | da fare |
+| 5 | Il test che muove il passo | §3.1: il test ogni sei settimane nello scarico (**fatto il 03/11**), poi il risultato che conferma, alza o abbassa del 2% al più, con la carta della proposta | in corso |
 | 6 | Il risultato dei test e le zone | §3.3 e §3.4, dopo i mock | da decidere |

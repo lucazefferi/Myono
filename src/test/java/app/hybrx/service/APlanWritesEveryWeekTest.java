@@ -118,20 +118,26 @@ class APlanWritesEveryWeekTest {
         }
     }
 
+    /**
+     * Luca, 03/11, sulla simulazione: il test di fine piano non calibra niente, quindi un test ogni sei settimane almeno,
+     * nella settimana di scarico (si arriva riposati).
+     */
     @Test
-    @DisplayName("migliorare: un test la prima settimana e uno l'ultima, che e' anche lo scarico")
+    @DisplayName("migliorare: un test la prima settimana, uno nello scarico ogni sei settimane almeno, e uno l'ultima")
     void improvingIsMeasured() {
         for (SportType sport : DISCIPLINES) {
             List<Week> weeks = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, sport, 4, 12));
             assertThat(weeks.get(0).load()).isEqualTo(Load.START_TEST);
-            assertThat(weeks.get(11).load()).isEqualTo(Load.FINAL_TEST);
+            assertThat(weeks.get(7).load()).as("%s: il test di mezzo, nello scarico", sport).isEqualTo(Load.DELOAD_TEST);
+            assertThat(weeks.get(7).sessions()).as("%s", sport)
+                    .anyMatch(one -> one.workout().name().endsWith("_TEST"));
+            assertThat(weeks.get(11).load()).isEqualTo(Load.DELOAD_TEST);
             assertThat(weeks.get(0).sessions()).as("%s", sport)
                     .anyMatch(one -> one.workout().name().endsWith("_TEST"));
             assertThat(weeks.get(11).sessions()).as("%s", sport)
                     .anyMatch(one -> one.workout().name().endsWith("_TEST"));
             assertThat(weeks.get(3).load()).as("tre di carico e una di scarico, contate dalla fine")
                     .isEqualTo(Load.DELOAD);
-            assertThat(weeks.get(7).load()).isEqualTo(Load.DELOAD);
         }
     }
 
@@ -149,7 +155,7 @@ class APlanWritesEveryWeekTest {
                 assertThat(written.get(0).load()).as("%d settimane, %d sedute", weeks, perWeek)
                         .isNotEqualTo(Load.DELOAD);
                 if (weeks >= 4) {
-                    assertThat(written.get(weeks - 1).load()).isEqualTo(Load.FINAL_TEST);
+                    assertThat(written.get(weeks - 1).load()).isEqualTo(Load.DELOAD_TEST);
                 }
             }
         }
@@ -163,7 +169,7 @@ class APlanWritesEveryWeekTest {
         double previousLoad = first;
         for (int i = 2; i < weeks.size(); i++) {
             double now = km(weeks.get(i));
-            if (weeks.get(i).load() == Load.DELOAD || weeks.get(i).load() == Load.FINAL_TEST) {
+            if (weeks.get(i).load() == Load.DELOAD || weeks.get(i).load() == Load.DELOAD_TEST) {
                 assertThat(now).as("lo scarico toglie volume, settimana %d", i + 1).isLessThan(previousLoad);
                 continue;
             }
@@ -203,7 +209,7 @@ class APlanWritesEveryWeekTest {
             List<Week> weeks = PlanWriter.write(spec(PlanPurpose.ACTIVITY_RETURN, sport, 4, 8));
             assertThat(weeks.subList(0, 2)).as("%s", sport)
                     .allSatisfy(week -> assertThat(week.sessions()).noneMatch(one -> one.workout().hard()));
-            assertThat(weeks.get(7).load()).isEqualTo(Load.FINAL_TEST);
+            assertThat(weeks.get(7).load()).isEqualTo(Load.DELOAD_TEST);
         }
     }
 

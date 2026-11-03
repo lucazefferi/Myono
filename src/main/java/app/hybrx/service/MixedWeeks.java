@@ -94,7 +94,7 @@ final class MixedWeeks {
     }
 
     /** Le settimane in cui le schede dell'atleta scaricano: lo scarico, il test finale (che è anche scarico) e la gara. */
-    private static final Set<PlanWriter.Load> DELOADS = EnumSet.of(PlanWriter.Load.DELOAD, PlanWriter.Load.FINAL_TEST,
+    private static final Set<PlanWriter.Load> DELOADS = EnumSet.of(PlanWriter.Load.DELOAD, PlanWriter.Load.DELOAD_TEST,
             PlanWriter.Load.TAPER, PlanWriter.Load.RACE_WEEK);
 
     /** Il giorno dopo pesa sulle gambe: la palestra pesante (intera o di gambe) e i circuiti, che le caricano. */

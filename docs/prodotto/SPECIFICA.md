@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.389] (2026-11-03)** **I modelli del nuoto** («Nuova scheda», nuoto) **prendono il passo dichiarato sui 100 m** in
+  > **[v4.390] (2026-11-03)** **Un piano per migliorare rifà il test anche a metà**, nella settimana di scarico, ogni sei
+> settimane almeno: su dodici settimane alla 1, alla 8 e alla 12 (era solo alla prima e all'ultima) (`docs/DECISIONI.md`,
+> 2026-11-03 (15)).
+> **[v4.389] (2026-11-03)** **I modelli del nuoto** («Nuova scheda», nuoto) **prendono il passo dichiarato sui 100 m** in
 > «Cosa alleni»: lo leggevano dal passo sul km, vuoto per il nuoto dal 31/10, e davano a tutti le serie di chi nuota a 2:00
 > (`docs/DECISIONI.md`, 2026-11-03 (15)).
 > **[v4.388] (2026-11-03)** **Sotto la settimana «Crea un piano»**, con il più, al posto di «Aggiungi attività»: porta a «Nuovo
