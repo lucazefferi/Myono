@@ -37,9 +37,11 @@ public class RacesWaitingForAResult {
     public static final int DAYS_TO_ASK = 3;
 
     private final AthleteResultRepository results;
+    private final RaceRuns runs;
 
-    public RacesWaitingForAResult(AthleteResultRepository results) {
+    public RacesWaitingForAResult(AthleteResultRepository results, RaceRuns runs) {
         this.results = results;
+        this.runs = runs;
     }
 
     /**
@@ -55,11 +57,15 @@ public class RacesWaitingForAResult {
     @Transactional(readOnly = true)
     public List<ResultPrompt> waitingFor(UUID userId, AthleteNow now) {
         LocalDateTime moment = now.moment().toLocalDateTime();
-        return results.finishedWithoutAResult(userId, now.today().minusDays(DAYS_TO_ASK), now.today())
-                .stream()
+        List<app.hybrx.model.AthleteEvent> found = results.finishedWithoutAResult(userId,
+                now.today().minusDays(DAYS_TO_ASK), now.today());
+        // Un test si chiede anche prima della sua fine, quando è arrivato il suo allenamento (03/11).
+        java.util.Set<UUID> alreadyRun = runs.testsAlreadyRun(userId, found.stream()
+                .map(event -> app.hybrx.dto.AthleteEventView.of(event, now.today())).toList(), moment);
+        return found.stream()
                 .filter(event -> {
                     LocalDateTime ended = event.endsAt();
-                    return ended != null && !ended.isAfter(moment);
+                    return alreadyRun.contains(event.getId()) || (ended != null && !ended.isAfter(moment));
                 })
                 .map(event -> ResultPrompt.of(event, now.today()))
                 .toList();

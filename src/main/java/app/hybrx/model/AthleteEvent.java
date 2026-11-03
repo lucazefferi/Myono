@@ -154,7 +154,9 @@ public class AthleteEvent {
         }
         java.time.LocalDateTime start = eventOn.atTime(
                 startsAt == null ? java.time.LocalTime.MIDNIGHT : startsAt);
-        return expectedMinutes == null
+        // Un test senza ora finisce con il giorno (03/11): a mezzanotte più la durata chiedeva il risultato al mattino, prima
+        // di farlo. Prima lo chiede l'allenamento della sua disciplina, se arriva (RaceRuns.testsAlreadyRun).
+        return expectedMinutes == null || (kind == EventKind.TEST && startsAt == null)
                 ? eventOn.plusDays(1).atStartOfDay()
                 : start.plusMinutes(expectedMinutes);
     }

@@ -153,15 +153,19 @@ public class ProgrammeController {
           con cui la home comincia a chiedere «Com'e' andata?».
         */
         java.time.LocalDateTime moment = athlete.now().moment().toLocalDateTime();
-        model.addAttribute("endedToday", races.stream()
-                .filter(race -> race.isToday() && race.hasEndedBy(moment))
+        // E i test di oggi con l'allenamento già arrivato (03/11): si chiedono come finiti, come sulla home.
+        java.util.Set<java.util.UUID> alreadyRun = raceRuns.testsAlreadyRun(user.id(), races, moment);
+        java.util.Set<java.util.UUID> ended = races.stream()
+                .filter(race -> race.isToday() && (race.hasEndedBy(moment) || alreadyRun.contains(race.id())))
                 .map(app.hybrx.dto.AthleteEventView::id)
-                .collect(java.util.stream.Collectors.toSet()));
+                .collect(java.util.stream.Collectors.toSet());
+        model.addAttribute("endedToday", ended);
         // E la corsa dell'orologio di ogni gara finita, per il suo foglio (04/10, «bisogna che siano
         // collegate»): quale e' collegata, le altre del giorno fra cui sceglierla, e il risultato
         // precompilato. Una query per la pagina.
         model.addAttribute("raceRuns", raceRuns.forRaces(user.id(), races.stream()
-                .filter(race -> race.kind() != null && race.kind().canHaveAResult() && race.hasEndedBy(moment))
+                .filter(race -> race.kind() != null && race.kind().canHaveAResult()
+                        && (race.hasEndedBy(moment) || ended.contains(race.id())))
                 .toList()));
 
         if (open.isEmpty()) {

@@ -41954,6 +41954,14 @@ palestra», «Il test giovedì». Le colonne della settimana e il giorno toccato
 **Trovato guardandola**: una data senza ora finisce, per la regola delle gare, a mezzanotte più la sua durata, e un test di oggi
 senza ora chiedeva già il risultato al mattino. Lo sistema il passo dopo, la carta del risultato.
 
+**Il terzo passo: il risultato** (mock B). Un test senza ora finisce con il giorno (`AthleteEvent.endOf`; una gara resta com'era).
+Il risultato si chiede dopo la fine, **o appena arriva l'allenamento della sua disciplina** quel giorno
+(`RaceRuns.testsAlreadyRun`, la stessa regola che trova la corsa dell'orologio di una gara): sulla home la carta del risultato,
+su «Le tue gare» il modulo, già riempito dall'allenamento. La carta del risultato di un test è gialla, con la foto della sua
+disciplina, il cronometro e «Risultato» (`ResultPrompt.isTest`, `cardPhoto`); quella di una gara resta con le medaglie. Il
+modulo è quello delle gare: tempo, distanza, frequenza media, dislivello. Viste rosse: `ATestAsksForItsResultTest` (la fine
+del giorno, l'allenamento che arriva prima, la carta gialla).
+
 Provato, viste rosse togliendo il pezzo che guardano: `TheTestHasItsCardTest` (la carta, la foto, la seduta che lascia il
 posto), `TheComingUpHeadTest.theCornerIsTheKindsColour` e `theColoursAreFixed` (il giallo), `ComingUpLineTest.theTest`. Vista
 nell'app a 360 e 402.
