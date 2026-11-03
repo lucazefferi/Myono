@@ -1,0 +1,108 @@
+package app.hybrx.service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.model.EventKind;
+import app.hybrx.model.PlanEvent;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.AthleteEventRepository;
+import app.hybrx.repository.PlanEventRepository;
+
+/**
+ * <b>I test di un piano sono date «Test» del calendario</b>, legate al piano (Luca, 03/11: *«crea una card apposita in "in
+ * programma" [...] e trattalo come fosse una gara»*; `docs/lavoro/SCHEDE-A-BLOCCHI.md` §3.4). Una data «Test» ha già quello
+ * che serve a una gara: la carta dei risultati, il modulo, l'abbinamento con l'allenamento dell'orologio
+ * ({@code RacesWaitingForAResult}, {@code AthleteResultService}, {@code RaceRuns}). Prima il test era solo la nota di una
+ * seduta («Segna il tempo»), e il tempo non aveva un posto dove andare.
+ *
+ * <p>La seduta di test resta nel calendario (conta nella settimana, e si chiude con l'allenamento come le altre); la data la
+ * affianca. Riscritto o chiuso il piano, le date dei test da oggi in poi senza un risultato se ne vanno, e si rimettono con
+ * le sedute nuove: un risultato scritto non si perde mai.
+ */
+@Service
+public class PlanTests {
+
+    /** Quanto tiene la nota di una data ({@code athlete_events.note}). */
+    static final int MOST_NOTE = 300;
+
+    private final AthleteEventService events;
+    private final AthleteEventRepository dates;
+    private final PlanEventRepository links;
+    private final MessageSource messages;
+
+    public PlanTests(AthleteEventService events, AthleteEventRepository dates, PlanEventRepository links,
+            MessageSource messages) {
+        this.events = events;
+        this.dates = dates;
+        this.links = links;
+        this.messages = messages;
+    }
+
+    /**
+     * Una seduta di test del piano, come la scrive {@link PlanCalendar}.
+     *
+     * @param args    gli argomenti della seduta: la distanza del test per corsa e nuoto
+     * @param note    la nota della seduta, che diventa quella della data: cosa fare
+     * @param minutes la durata prevista, o null
+     */
+    public record Test(LocalDate day, SportType sport, PlanWriter.Workout workout, List<Object> args, String note,
+            Integer minutes) {
+
+        /** Se una seduta del generatore e' un test: le voci {@code *_TEST} di {@link PlanWriter.Workout}. */
+        public static boolean is(PlanWriter.Workout workout) {
+            return workout != null && workout.name().endsWith("_TEST");
+        }
+    }
+
+    /**
+     * Segna le date dei test di un piano da {@code from} in poi: prima toglie quelle che il piano aveva da lì in avanti senza
+     * un risultato, poi una data per test, riusata se c'è già ({@link AthleteEventService#markOnce}) e legata al piano.
+     */
+    @Transactional
+    public void mark(UUID userId, UUID planId, LocalDate from, List<Test> tests, Locale locale) {
+        if (userId == null || planId == null || from == null) {
+            return;
+        }
+        dates.forgetPlanTestsFrom(userId, planId, from);
+        for (Test test : tests) {
+            if (test.day().isBefore(from)) {
+                continue;
+            }
+            Short minutes = test.minutes() == null ? null : (short) Math.min(Short.MAX_VALUE, test.minutes());
+            events.markOnce(userId, test.day(), EventKind.TEST, titleOf(test, locale), clip(test.note()), test.sport(),
+                    null, minutes)
+                    .filter(id -> !links.existsByUserIdAndCycleIdAndEventId(userId, planId, id))
+                    .ifPresent(id -> links.save(new PlanEvent(userId, planId, id)));
+        }
+    }
+
+    /** Toglie le date dei test del piano da {@code from} in poi che non hanno un risultato: il piano è chiuso o sostituito. */
+    @Transactional
+    public void forget(UUID userId, UUID planId, LocalDate from) {
+        if (userId != null && planId != null && from != null) {
+            dates.forgetPlanTestsFrom(userId, planId, from);
+        }
+    }
+
+    /**
+     * Il nome della data: «Test dei 5 km», «Test di forza» (le chiavi {@code planTest.title.*}, per la parola prima del
+     * trattino basso: {@code RUN_TEST} è {@code run}). Gli argomenti sono quelli della seduta: la distanza del test.
+     */
+    String titleOf(Test test, Locale locale) {
+        String name = test.workout().name();
+        String suffix = name.substring(0, name.indexOf('_')).toLowerCase(Locale.ROOT);
+        Object[] args = test.args() == null ? new Object[0] : test.args().toArray();
+        return messages.getMessage("planTest.title." + suffix, args, "Test", locale);
+    }
+
+    private static String clip(String note) {
+        return note == null || note.length() <= MOST_NOTE ? note : note.substring(0, MOST_NOTE - 1) + "…";
+    }
+}

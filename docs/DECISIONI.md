@@ -477,6 +477,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (6) — La X di un dolore rimette le sedute, e una seduta tolta per un dolore torna quando passa
 - 2026-11-03 (7) — La creazione guidata segue il piano: i chili dell'ultima volta anche nella scheda sola, e «Mettila anche in calendario» porta le schede nel piano dell'atleta
 - 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
+- 2026-11-03 (16) — I test di un piano sono date «Test», come una gara
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41917,6 +41918,30 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (16) — I test di un piano sono date «Test», come una gara
+
+Luca, 03/11: *«Per le giornate in cui sono presenti test, crea una card apposita in "in programma" con triangolo giallo con
+stessa foto della disciplina del test e trattalo come fosse una gara, quindi dopo l'orario previsto o quando entra un
+allenamento della stessa disciplina deve apparire un form come quello attuale per registrare risultati di una gara»*; e *«Test e
+carta test devono esserci per tutte le discipline disponibili nei piani»*. Mock del 03/11, approvati.
+
+**Prima.** Il test di un piano era una seduta con la nota «Segna il tempo: è il riferimento del piano»: il tempo non aveva un
+posto dove andare, e niente lo rileggeva.
+
+**Ora, il primo passo: la data.** Quando un piano scrive le sue settimane, ogni seduta di test (`PlanWriter.Workout` `*_TEST`)
+diventa anche una data «Test» del calendario (`PlanTests`): con il nome («Test dei 5 km», «Test di forza»), la nota della seduta,
+la disciplina e i minuti, legata al piano (`plan_events`). Una data «Test» ha già quello che ha una gara: la carta dei
+risultati, il modulo, l'abbinamento con l'allenamento dell'orologio. La seduta resta (conta nella settimana e si chiude con
+l'allenamento come le altre). Riscritto o chiuso il piano, le date dei suoi test da oggi in poi **senza un risultato** se ne
+vanno (`AthleteEventRepository.forgetPlanTestsFrom`): un risultato scritto non si perde.
+
+**Deliberatamente non fatto, per ora**: una data «Test» che l'atleta aveva già segnato lo stesso giorno con lo stesso nome viene
+riusata e legata al piano, e riscrivendo il piano se ne andrebbe con le altre (se non ha un risultato): un caso raro, detto qui.
+La carta in «In programma», la carta del risultato e i moduli di palestra e nuoto sono i passi dopo.
+
+Provato, viste rosse: `APlanMarksItsTestsTest` (le date dalla scrittura del piano, la chiusura, la data legata) e
+`APlanForgetsItsTestsIT` su PostgreSQL (rossa senza la condizione «senza risultato»).
 
 ## 2026-11-03 (15) — Le regole delle schede a blocchi: le risposte di Luca e le linee guida, in un piano; i modelli del nuoto al passo sui 100 m
 

@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.390] (2026-11-03)** **Un piano per migliorare rifà il test anche a metà**, nella settimana di scarico, ogni sei
+  > **[v4.391] (2026-11-03)** **I test di un piano sono anche date «Test»** del calendario, come una gara: nome, nota, disciplina
+> e minuti, legate al piano; riscritto o chiuso il piano, quelle da oggi senza risultato se ne vanno (`docs/DECISIONI.md`,
+> 2026-11-03 (16)).
+> **[v4.390] (2026-11-03)** **Un piano per migliorare rifà il test anche a metà**, nella settimana di scarico, ogni sei
 > settimane almeno: su dodici settimane alla 1, alla 8 e alla 12 (era solo alla prima e all'ultima) (`docs/DECISIONI.md`,
 > 2026-11-03 (15)).
 > **[v4.389] (2026-11-03)** **I modelli del nuoto** («Nuova scheda», nuoto) **prendono il passo dichiarato sui 100 m** in

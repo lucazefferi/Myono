@@ -243,4 +243,4 @@ volume. Quindi i problemi 1, 2 e 3 non ci sono (nascevano dal 2% sul volume), il
 | 3 | La settimana saltata | §3.5 | da fare |
 | 4 | I modelli per livello | §3.7 in `ScheduleTemplates` e nei generatori | da fare |
 | 5 | Il test che muove il passo | §3.1: il test ogni sei settimane nello scarico (**fatto il 03/11**), poi il risultato che conferma, alza o abbassa del 2% al più, con la carta della proposta | in corso |
-| 6 | Il risultato dei test e le zone | §3.3 e §3.4, dopo i mock | da decidere |
+| 6 | Il risultato dei test e le zone | §3.3 e §3.4: le date «Test» del piano (**fatte il 03/11**, `PlanTests`), la carta in «In programma», la carta del risultato, i moduli di palestra e nuoto, il test della bici | in corso |
