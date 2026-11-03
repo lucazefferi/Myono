@@ -40,6 +40,16 @@ import app.hybrx.model.SportType;
 @RequiresDocker
 class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
 
+    /**
+     * Le date del piano che queste prove guardano: le gare e le altre date collegate, non i test, che dal 03/11 il piano segna
+     * da sé con le sue settimane (PlanTests) e che hanno le loro prove (APlanMarksItsTestsTest, APlanForgetsItsTestsIT).
+     */
+    private static final String PLAN_DATES = "SELECT count(*) FROM plan_events l JOIN athlete_events e ON e.id = l.event_id"
+            + " WHERE l.cycle_id = ? AND e.kind <> 'TEST'";
+    private static final String PLAN_DATE_IDS = "SELECT l.event_id FROM plan_events l JOIN athlete_events e"
+            + " ON e.id = l.event_id WHERE l.cycle_id = ? AND e.kind <> 'TEST'";
+
+
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PlanBookService book;
     @Autowired private AthleteEventService events;
@@ -76,9 +86,9 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT discipline FROM macro_cycles WHERE id = ?", String.class, swim.planId()))
                 .as("migliorare in uno sport che e' una disciplina di Hybrx: la disciplina, non un nome scritto")
                 .isEqualTo("SWIMMING");
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class, swim.planId()))
+        assertThat(jdbc.queryForObject(PLAN_DATES, Integer.class, swim.planId()))
                 .as("nessuna data: un piano non ha bisogno di una gara").isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject(PLAN_DATES, Integer.class,
                 marathon.planId()))
                 .as("lo scopo «Gara» segna la gara sul calendario e la collega").isEqualTo(1);
     }
@@ -103,7 +113,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
                 .as("la gara piu' lontana diventa il traguardo").isEqualTo("MARATHON");
         assertThat(jdbc.queryForObject("SELECT race_on FROM macro_cycles WHERE id = ?", LocalDate.class, half.planId()))
                 .isEqualTo(TODAY.plusWeeks(20));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject(PLAN_DATES, Integer.class,
                 half.planId())).as("e la mezza resta una data del piano, la tappa").isEqualTo(2);
     }
 
@@ -140,7 +150,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
                 .isEqualTo("MERGED");
         assertThat(jdbc.queryForObject("SELECT purposes FROM macro_cycles WHERE id = ?", String.class,
                 marathon.planId())).isEqualTo("RACE,IMPROVE_SPORT");
-        assertThat(jdbc.queryForList("SELECT event_id FROM plan_events WHERE cycle_id = ?", UUID.class,
+        assertThat(jdbc.queryForList(PLAN_DATE_IDS, UUID.class,
                 marathon.planId())).contains(rientro);
         assertThat(book.book(athlete, 0, Locale.ITALIAN).open()).hasSize(1);
     }
@@ -157,7 +167,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
 
         book.link(mine, myPlan.planId(), List.of(theirRace), List.of(theirPlan.planId()));
 
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject(PLAN_DATES, Integer.class,
                 myPlan.planId())).isZero();
         assertThat(jdbc.queryForObject("SELECT status FROM macro_cycles WHERE id = ?", String.class,
                 theirPlan.planId())).isEqualTo("ACTIVE");
@@ -176,7 +186,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
 
         assertThat(events.remove(athlete, test)).isTrue();
 
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM plan_events WHERE cycle_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject(PLAN_DATES, Integer.class,
                 plan.planId())).isZero();
         assertThat(book.card(athlete, plan.planId(), Locale.ITALIAN)).isPresent();
     }

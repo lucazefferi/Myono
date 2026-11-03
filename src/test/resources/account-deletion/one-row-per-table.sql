@@ -22,7 +22,7 @@ INSERT INTO athlete_events (id, user_id, event_on, kind, title, note) VALUES
  ('{ID9}', '{A}', current_date+30, 'RACE', '{MARK} Hyrox Milano', '{MARK} nota'),
  ('{ID10}', '{A}', current_date+60, 'SURGERY', '{MARK} menisco', null);
 INSERT INTO athlete_results (id, user_id, event_id, happened_on, note) VALUES
- (gen_random_uuid(), '{A}', '{ID9}', current_date, '{MARK} tempo');
+ ('{ID26}', '{A}', '{ID9}', current_date, '{MARK} tempo');
 INSERT INTO athlete_hidden_records (id, user_id, area, label) VALUES (gen_random_uuid(), '{A}', 'RUN', '{MARK} 5k');
 INSERT INTO athlete_injuries (id, user_id, name, started_on, note) VALUES (gen_random_uuid(), '{A}', '{MARK} spalla', current_date-10, '{MARK}');
 INSERT INTO athlete_records (id, user_id, area, label, measure, value, note) VALUES (gen_random_uuid(), '{A}', 'GYM', '{MARK} squat', 'LOAD', 100, '{MARK}');
@@ -49,6 +49,7 @@ INSERT INTO nutrition_entry_items (id, entry_id, user_id, position, name, quanti
 INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID0}', '{A}', '{MARK} scheda', '{MARK}');
 INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID1}', 1, '{MARK} squat', '{MARK}', '{ID0}');
 INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID1}', 1, '8');
+INSERT INTO test_load_answers (result_id, plan_id, user_id, applied) VALUES ('{ID26}', '{ID0}', '{A}', true);
 INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, distance_m, target) VALUES ('{ID23}', '{A}', '{ID0}', 1, 'WORK', 1000, '{MARK}');
 INSERT INTO training_plan_block_sets (id, user_id, block_id, position, distance_m, target) VALUES (gen_random_uuid(), '{A}', '{ID23}', 1, 1000, '{MARK}');
 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VALUES (gen_random_uuid(), '{A}', '{ID8}', 1, 1, '{ID0}');

@@ -20,6 +20,9 @@ public interface AthleteResultRepository extends JpaRepository<AthleteResult, UU
     /** Il risultato di una data segnata, se è già stato registrato. */
     Optional<AthleteResult> findByEventIdAndUserId(UUID eventId, UUID userId);
 
+    /** Un risultato dell'atleta, per la risposta alla proposta del passo dal test (03/11): l'atleta nella query. */
+    Optional<AthleteResult> findByIdAndUserId(UUID id, UUID userId);
+
     /**
      * La riga del risultato di una gara, creata vuota se non c'è ancora, <b>una volta sola</b> anche con
      * due salvataggi nello stesso istante.
