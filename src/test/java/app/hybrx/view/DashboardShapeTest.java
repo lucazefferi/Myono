@@ -66,8 +66,9 @@ class DashboardShapeTest {
                 "id=\"sezione-oggi\"",         // le carte-sezione (29/09): una carta per argomento
                 "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
                                                 // and beside the ring what it is made of (28/09)
-                "week-strip :: resultCards",    // com'e' andata la gara di oggi: una carta in «In programma» dal 01/11
-                "week-strip :: today",          // cosa devo fare ora: le carte di oggi, dal 30/09 subito sotto «Oggi»
+                "week-strip :: today",          // cosa devo fare ora: la prossima seduta, prima del risultato e della gara
+                                                // (Luca, 02/11 sera: check-up, seduta, risultato, gara)
+                "week-strip :: resultCards",    // com'e' andata la gara: una carta in «In programma» dal 01/11
                 "id=\"sezione-programma\"",    // dal 05/10 sopra al cibo: «sposta intero box piano di allenamento sopra a nutrizione»
                 "next-workout :: nextWorkout",  // cosa tiene la settimana
                 "nutrition-card :: nutritionCard", // cosa ho mangiato: l'azione ripetuta piu' spesso (30/09)

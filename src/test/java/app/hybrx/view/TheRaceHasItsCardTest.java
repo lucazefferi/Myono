@@ -65,10 +65,12 @@ class TheRaceHasItsCardTest {
     }
 
     @Test
-    @DisplayName("la home la mette sopra «In programma»")
-    void itSitsAboveThePlannedCard() throws Exception {
+    @DisplayName("la home la mette sotto la prossima seduta (dal 02/11 sera)")
+    void itSitsBelowThePlannedCard() throws Exception {
+        // Dal 02/11 sera sotto la prossima seduta (Luca: «per secondo [...] la prossima attività di allenamento programmata
+        // [...], poi sotto la gara da cui inserire i risultati se c'è e sotto ancora la prossima gara»); prima stava sopra.
         String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
-        assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isPositive().isLessThan(home.indexOf("~{fragments/week-strip :: today}"));
+        assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isGreaterThan(home.indexOf("~{fragments/week-strip :: today}"));
     }
 
     /** La foto alta quanto la carta chiusa, e non la passa (Luca, 03/10: «Se la card è più alta mostra anche la parte bassa della foto»). */
