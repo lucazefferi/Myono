@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.385] (2026-11-03)** **In «In programma» la prossima seduta dice solo il giorno, e sotto c'è «Seduta successiva»**
+  > **[v4.386] (2026-11-03)** **La pagina di un piano mostra il calendario del mese**, lo stesso del calendario delle attività,
+> sopra le settimane, e le frecce sfogliano i mesi restando sul piano. **Nel menu laterale c'è «Piani allenamento»**, con
+> «Calendario attività» e «Piani di allenamento», che erano in «Allenamento» (`docs/DECISIONI.md`, 2026-11-03 (12)).
+> **[v4.385] (2026-11-03)** **In «In programma» la prossima seduta dice solo il giorno, e sotto c'è «Seduta successiva»**
 > (Luca, mock C): l'occhiello delle carte in cima è «Oggi», «Domani» o il nome del giorno, senza la data e senza «In programma»;
 > sotto, la scritta bianca «Seduta successiva» e le carte del primo giorno dopo con una seduta da fare. Tutto dentro la scheda,
 > sopra i risultati e la gara (`docs/DECISIONI.md`, 2026-11-03 (11)).

@@ -77,6 +77,14 @@
       elenco della casa con un'eccezione scritta: la spiegazione va a capo intera, come una nota (.memory-row) - e' il
       contenuto che l'atleta viene a leggere, e nessun foglio la mostrerebbe altrove in questa pagina.
     */-->
+    <!--/* IL CALENDARIO DEL MESE (03/11, Luca: «Dopo aver confermato un piano di allenamento, la schermata che si apre deve
+         mostrarmi anche il calendario del mese»): la carta del calendario delle attività, la stessa (training/planned ::
+         monthCard), con le frecce che sfogliano il mese restando sul piano e sulla sua settimana (monthBase e monthWeek, dal
+         controller). */-->
+    <th:block th:if="${month != null}">
+        <th:block th:replace="~{training/planned :: monthCard}"></th:block>
+    </th:block>
+
     <section class="card plan-weeks" id="settimane" th:if="${generatorOn == true and planWeek != null}">
         <div class="card-head">
             <div class="card-title-row">

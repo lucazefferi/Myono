@@ -406,6 +406,38 @@ class ThePlansPagesRenderTest {
                 .contains("Sì, eliminalo");
     }
 
+    /**
+     * Luca, 03/11, con la pagina del piano appena confermato e il calendario delle attività accanto: <i>«Dopo aver confermato un
+     * piano di allenamento, la schermata che si apre deve mostrarmi anche il calendario del mese»</i>. La stessa carta del
+     * calendario delle attività (un frammento solo), sopra le settimane, con le frecce che sfogliano il mese restando sul piano.
+     */
+    @Test
+    @DisplayName("il piano mostra il calendario del mese, quello delle attività, e le frecce restano sul piano")
+    void thePlanShowsTheMonth() {
+        var cell = new app.hybrx.service.PlannedSessionService.MonthCell(java.time.LocalDate.of(2026, 11, 9), true, false,
+                false, List.of("strength"), List.of());
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("month", new app.hybrx.service.PlannedSessionService.MonthGrid(java.time.YearMonth.of(2026, 11),
+                    List.of(cell)));
+            model.setVariable("monthOffset", 0);
+            model.setVariable("agendaWeekOffset", 0);
+            model.setVariable("monthBase", "/piani/" + SWIM);
+            model.setVariable("monthWeek", 2);
+        });
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        String month = TemplatePages.element(html, "class=\"card agenda-month-card\"");
+        assertThat(month).as("la carta del calendario delle attività").contains("novembre 2026").contains("agenda-month-grid")
+                .contains("data-sport=\"strength\"")
+                .as("le frecce sfogliano il piano, senza ancore come sull'agenda")
+                .contains("href=\"/piani/" + SWIM + "?mese=-1&amp;settimana=2\"")
+                .contains("href=\"/piani/" + SWIM + "?mese=1&amp;settimana=2\"");
+        assertThat(html.indexOf("agenda-month-card")).as("sopra le settimane").isLessThan(html.indexOf("id=\"settimane\""));
+    }
+
     @Test
     @DisplayName("a generatore spento le settimane non ci sono, e al loro posto niente (D4, 09/10)")
     void withoutTheGeneratorThereAreNoWeeks() {

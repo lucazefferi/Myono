@@ -764,6 +764,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (34) — «In programma» torna come carta-testata con la riga di cosa c'è sotto, le carte sotto hanno l'angolo del loro colore, il coach nel piano e la settimana compatta
 - 2026-11-03 (5) — «In programma» è una scheda sola: la testata in cima, le carte in programma dentro
 - 2026-11-03 (11) — In «In programma» la prossima seduta col solo giorno, e sotto «Seduta successiva»
+- 2026-11-03 (12) — La pagina di un piano mostra il calendario del mese, e nel menu «Piani allenamento»
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 
@@ -41910,6 +41911,38 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-03 (12) — La pagina di un piano mostra il calendario del mese, e nel menu «Piani allenamento»
+
+Luca, 03/11, con la pagina di un piano appena confermato e il calendario delle attività accanto: *«Dopo aver confermato un piano di
+allenamento, la schermata che si apre deve mostrarmi anche il calendario del mese»*; e con il menu laterale, sottolineando
+«Calendario attività» e «Piani di allenamento»: *«Crea una voce nel menu laterale chiamata piani allenamento, che sottintende la
+voce piani di allenamento e l'altra voce sottolineata»*.
+
+**Prima.** La pagina di un piano aveva le date, lo scheletro e le settimane una alla volta: per vedere dove cadevano le sedute nel
+mese si andava sul calendario delle attività. Nel menu, «Calendario attività» e «Piani di allenamento» stavano in «Allenamento»,
+con «Inizia un allenamento» e lo storico.
+
+**Ora.**
+
+- **La carta del mese del calendario delle attività è un frammento** (`training/planned :: monthCard`), sempre la stessa: la pagina
+  di un piano la mostra sopra le settimane, con le sedute di tutti i piani e le date segnate. Senza `?mese` è il mese di oggi, come
+  sul calendario; le frecce sfogliano la pagina dove la carta sta - sul piano `/piani/{id}?mese=N&settimana=N`, tenendo la sua
+  settimana - da `monthBase` e `monthWeek` nel modello; senza, quelle dell'agenda. Senza ancore, come sull'agenda: un'ancora su un
+  collegamento che ricarica la stessa pagina litiga con il ritorno al punto di prima. Il frammento è senza parametri perché una
+  prova rende il blocco `#mese` da solo (`TheMonthLeafsThroughTest`). Toccare un giorno porta al calendario con «Nuova seduta» su
+  quel giorno, come sull'agenda.
+- **«Piani allenamento»** è un gruppo del menu, sotto «Allenamento», con l'icona del calendario: dentro «Calendario attività» e
+  «Piani di allenamento». Si apre da solo sul calendario e su ogni pagina dei piani. «Allenamento» tiene «Inizia un allenamento»
+  e lo storico.
+
+**Non fatto, di proposito.** Il mese non si apre sul mese in cui il piano comincia: la carta del piano non porta la data d'inizio,
+e un piano che parte il mese dopo si raggiunge con una freccia. Se serve, è un campo in più in `PlanCard`.
+
+Provato, viste rosse: `ThePlansPagesRenderTest.thePlanShowsTheMonth` (la carta, il mese, una seduta, le frecce sul piano con la
+sua settimana, sopra le settimane) sulla pagina di prima; `TheDrawerHasTheMockGroupsTest` (i gruppi nell'ordine, le voci di
+«Allenamento» e di «Piani allenamento», il gruppo che si apre su `/planned` e `/piani/nuovo`) sul menu di prima;
+`TheMonthLeafsThroughTest` portata sulle espressioni nuove, e rende ancora le frecce dell'agenda. Viste nell'app vera a 360 e 402.
 
 ## 2026-11-03 (11) — In «In programma» la prossima seduta col solo giorno, e sotto «Seduta successiva»
 

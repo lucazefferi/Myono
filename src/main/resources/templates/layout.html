@@ -446,12 +446,11 @@
         <a th:href="@{/planned(ripianifica='')}" th:text="#{menu.organize.replan}">Rearrange the week</a>
     </details>
 
-    <!--/* Allenarsi: iniziare (la pagina del bottone della home), quando, cosa si e' fatto, i piani. Si apre anche sulla
-         libreria delle schede e su un'attivita', che si raggiungono da qui dentro. */-->
+    <!--/* Allenarsi: iniziare (la pagina del bottone della home) e cosa si e' fatto. Si apre anche sulla libreria delle schede e
+         su un'attivita', che si raggiungono da qui dentro. */-->
     <details class="menu-group"
-             th:attr="open=${currentPath != null and (currentPath == '/planned'
-                             or #strings.startsWith(currentPath, '/allenamento') or #strings.startsWith(currentPath, '/sessions')
-                             or #strings.startsWith(currentPath, '/piani') or #strings.startsWith(currentPath, '/plans')
+             th:attr="open=${currentPath != null and (#strings.startsWith(currentPath, '/allenamento')
+                             or #strings.startsWith(currentPath, '/sessions') or #strings.startsWith(currentPath, '/plans')
                              or #strings.startsWith(currentPath, '/activities'))} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
@@ -460,12 +459,23 @@
         <a th:href="@{/allenamento}"
            th:attr="aria-current=${currentPath == '/allenamento'} ? 'page' : null"
            th:text="#{menu.plan.mine}">Start a workout</a>
-        <a th:href="@{/planned}"
-           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
-           th:text="#{menu.scheduled}">Activity calendar</a>
         <a th:href="@{/sessions}"
            th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
            th:text="#{menu.history}">Workout history</a>
+    </details>
+
+    <!--/* «Piani allenamento» (03/11, Luca: «Crea una voce nel menu laterale chiamata piani allenamento, che sottintende la voce
+         piani di allenamento e l'altra voce sottolineata»): il calendario delle attività e i piani, che erano in «Allenamento». */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath != null and (currentPath == '/planned'
+                             or #strings.startsWith(currentPath, '/piani'))} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+            <span class="menu-label" th:text="#{menu.group.plans}">Training plans</span>
+        </summary>
+        <a th:href="@{/planned}"
+           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
+           th:text="#{menu.scheduled}">Activity calendar</a>
         <!--/* Accesa anche sul piano e sul modulo «Nuovo piano», che stanno sotto lo stesso indirizzo. */-->
         <a th:href="@{/piani}"
            th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/piani')} ? 'page' : null"

@@ -187,9 +187,13 @@ class TheMonthLeafsThroughTest {
     void theArrowsAreRealLinks() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
 
+        // Dal 03/11 la carta la mostra anche la pagina di un piano: l'indirizzo e la settimana vengono dal modello, e senza
+        // niente sono quelli dell'agenda (theMonthBlockActuallyRenders li vede resi).
         assertThat(page)
-                .contains("@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})}")
-                .contains("@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})}");
+                .contains("monthAt=${monthBase != null ? monthBase : '/planned'}")
+                .contains("monthWeekAt=${monthBase != null ? monthWeek : agendaWeekOffset}")
+                .contains("@{${monthAt}(mese=${monthOffset - 1},settimana=${monthWeekAt})}")
+                .contains("@{${monthAt}(mese=${monthOffset + 1},settimana=${monthWeekAt})}");
         assertThat(page)
                 .as("e quelle della settimana non perdono il mese")
                 .contains("@{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})}")

@@ -1038,7 +1038,11 @@
       sopra, quello che si guarda sta sotto.
     */-->
 
-    <section class="card agenda-month-card">
+    <!--/* UN FRAMMENTO, SENZA PARAMETRI (03/11): la carta la mostra anche la pagina di un piano - Luca: «Dopo aver confermato un
+         piano di allenamento, la schermata che si apre deve mostrarmi anche il calendario del mese». Le frecce sfogliano la
+         pagina dove sta, senza ancore come sull'agenda: l'agenda senza niente nel modello, un'altra pagina con `monthBase` (il
+         suo indirizzo) e `monthWeek` (la sua settimana). Senza parametri perche' una prova rende il blocco #mese da solo. */-->
+    <section class="card agenda-month-card" th:fragment="monthCard">
         <!--/* Ha preso il posto delle sette righe della "settimana prossima", che comparivano solo
              il sabato e la domenica: erano sette giorni scelti dal momento in cui uno guardava, e
              chi apriva la pagina di mercoledi' non vedeva niente oltre domenica. Chiesto cosi': "la
@@ -1068,18 +1072,20 @@
           JavaScript si sfoglia uguale. Portano con se' anche ?settimana=N, altrimenti cambiare mese
           rimetterebbe la settimana su oggi - due comandi per il prezzo di uno.
         */-->
-        <div class="agenda-month" id="mese">
+        <div class="agenda-month" id="mese"
+             th:with="monthAt=${monthBase != null ? monthBase : '/planned'},
+                      monthWeekAt=${monthBase != null ? monthWeek : agendaWeekOffset}">
 
             <!--/* La stessa riga della settimana qui sopra: freccia, nome, freccia. Non frecce
                  assolute sopra a una pista come nella home - li' galleggiano su qualcosa che
                  scorre, qui sono tre elementi di una riga e basta. */-->
             <div class="agenda-month-nav">
                 <a class="week-nav week-nav-prev"
-                   th:href="@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})}"
+                   th:href="@{${monthAt}(mese=${monthOffset - 1},settimana=${monthWeekAt})}"
                    th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
                 <h3 class="agenda-month-h" th:text="${month.label(#locale)}">August 2026</h3>
                 <a class="week-nav week-nav-next"
-                   th:href="@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})}"
+                   th:href="@{${monthAt}(mese=${monthOffset + 1},settimana=${monthWeekAt})}"
                    th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
             </div>
 

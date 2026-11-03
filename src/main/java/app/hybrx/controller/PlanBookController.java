@@ -309,8 +309,8 @@ public class PlanBookController {
     /** Il piano: le sue date, la sua durata, le sue settimane una alla volta, e quello che si puo' fare. */
     @GetMapping("/piani/{planId}")
     public String plan(@PathVariable UUID planId, @RequestParam(required = false) String collega,
-            @RequestParam(required = false) Integer settimana, Locale locale, Model model,
-            RedirectAttributes redirect) {
+            @RequestParam(required = false) Integer settimana, @RequestParam(required = false) Integer mese,
+            Locale locale, Model model, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         var card = book.card(userId, planId, locale);
         if (card.isEmpty()) {
@@ -332,6 +332,19 @@ public class PlanBookController {
         // settimane aperte e' una pagina che non si legge. A generatore spento resta «Proponi la settimana».
         model.addAttribute("generatorOn", programme.isAvailable());
         book.week(userId, planId, settimana, locale).ifPresent(week -> model.addAttribute("planWeek", week));
+        // Il calendario del mese, quello delle attività (03/11, Luca: «Dopo aver confermato un piano di allenamento, la
+        // schermata che si apre deve mostrarmi anche il calendario del mese»): lo stesso mese, con le date segnate sopra, e
+        // senza ?mese quello di oggi, come il calendario.
+        int centre = PlannedSessionController.centreMonth(mese);
+        var month = planned.month(userId, centre);
+        var marked = events.between(userId, month.cells().get(0).day(), month.cells().get(month.cells().size() - 1).day());
+        model.addAttribute("month", month.withEvents(marked));
+        model.addAttribute("monthOffset", centre);
+        model.addAttribute("agendaWeekOffset", 0);
+        // Le frecce del mese restano sul piano e sulla sua settimana.
+        model.addAttribute("monthBase", "/piani/" + planId);
+        model.addAttribute("monthWeek", model.getAttribute("planWeek") instanceof app.hybrx.dto.PlanWeekView week
+                ? week.number() : 1);
         return "training/plan";
     }
 

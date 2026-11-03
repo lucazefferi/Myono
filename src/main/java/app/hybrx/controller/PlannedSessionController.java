@@ -333,8 +333,11 @@ public class PlannedSessionController {
         return "training/planned";
     }
 
-    /** Il mese chiesto, entro un anno per parte: e' lo stesso numero che la pagina ricorda. */
-    private static int centreMonth(Integer requested) {
+    /**
+     * Il mese chiesto (?mese=N), entro un anno per parte, e senza quello di oggi: e' lo stesso numero che la pagina ricorda.
+     * Lo usa anche la pagina di un piano, per il suo calendario del mese (03/11).
+     */
+    static int centreMonth(Integer requested) {
         return Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, requested == null ? 0 : requested));
     }
 
