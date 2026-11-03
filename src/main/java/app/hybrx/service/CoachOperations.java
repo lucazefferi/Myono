@@ -1822,6 +1822,34 @@ public class CoachOperations {
     }
 
     /**
+     * Quante sedute cambia la proposta nata da questo dolore, per la riga del check-up: «Ho una proposta per 2 sedute: la
+     * trovi in chat» (Luca, 03/11). Le sedute distinte dei passi - di «Toglile» per le due strade, che le tocca tutte -, e
+     * 0 per ogni altra proposta: una di un'altra zona, rimasta aperta, non è quella che il numero ha appena scritto.
+     */
+    public int sessionsProposedFor(CoachPendingActions.Pending proposal, BodyArea area, BodyArea.Side side) {
+        if (proposal == null || proposal.payload() == null) {
+            return 0;
+        }
+        ForPain mine = new ForPain(area, side);
+        try {
+            List<WeekRearrangementService.Step> steps;
+            if (proposal.offersTwoWays()) {
+                PainChoicePayload ways = json.readValue(proposal.payload(), PainChoicePayload.class);
+                steps = mine.equals(ways.pain()) ? ways.drop() : null;
+            } else if (proposal.movesSessions()) {
+                RearrangePayload payload = json.readValue(proposal.payload(), RearrangePayload.class);
+                steps = mine.equals(payload.pain()) ? payload.steps() : null;
+            } else {
+                steps = null;
+            }
+            return steps == null ? 0
+                    : (int) steps.stream().map(WeekRearrangementService.Step::sessionId).distinct().count();
+        } catch (JacksonException corrupt) {
+            return 0;
+        }
+    }
+
+    /**
      * Il riepilogo che l'atleta conferma: ogni cambiamento su una riga, poi le regole rispettate e
      * quello che resta storto anche così.
      */

@@ -24,8 +24,9 @@ import app.hybrx.model.BodyArea;
  * <p>Una frase diventa un giro: le parole dell'atleta e la risposta del server, scritta da Java con le frasi del
  * pacchetto ({@link CheckUpWords} dice cosa c'è). Un dolore con la zona mostra la scala dei dolori di sempre per ogni zona,
  * e il numero toccato passa dalla strada di «Aggiungi un dolore» ({@link ChatService#newPainFromCheckUp}): le stesse
- * regole, la stessa proposta per le sedute, che si conferma in chat. Un cambio di programma porta a «Riorganizza la
- * settimana», sul giorno detto quando è di questa settimana o della prossima. Tutto il resto si tiene con il check-up di
+ * regole, la stessa proposta per le sedute, che si conferma in chat: qui ne resta una riga, «Ho una proposta per 2 sedute: la
+ * trovi in chat» (Luca, 03/11), perché il riepilogo intero copriva la carta senza i bottoni per rispondere. Un
+ * cambio di programma porta a «Riorganizza la settimana», sul giorno detto quando è di questa settimana o della prossima. Tutto il resto si tiene con il check-up di
  * oggi, dove prima stavano «Tue considerazioni» ({@link DailyCheckInService#addWords}). Nessuna chiamata al modello qui: la
  * sola lettura pagata è quella delle note, nella sua corsia, come prima.
  */
@@ -83,7 +84,8 @@ public class CheckUpTalk {
      * Un dolore del giro.
      *
      * @param label  «Ginocchio, lato destro», nella lingua dell'atleta
-     * @param answer la risposta del server dopo il numero, o null finché la scala aspetta
+     * @param answer la risposta del server dopo il numero - con una proposta per le sedute, la riga che la manda in chat -
+     *               o null finché la scala aspetta
      * @param inChat una proposta per le sedute aspetta un sì in chat
      */
     public record Pain(String area, String side, String label, String answer, boolean inChat) implements Serializable {
@@ -138,18 +140,23 @@ public class CheckUpTalk {
 
     /**
      * Il numero di un dolore del giro: segnato come «Aggiungi un dolore», e la risposta del server al posto della scala.
+     * Quando il numero ha scritto una proposta per le sedute, la bolla dice solo quante e dove trovarla
+     * ({@code checkin.say.proposal}): il riepilogo, con le sedute e la domanda, sta in chat sopra ai suoi bottoni.
      *
      * @param rating da 1 a 10
+     * @param locale la lingua della pagina, per la riga della proposta
      * @return la risposta, o vuoto quando la domanda non c'è più
      */
-    public Optional<Pain> rate(UUID userId, Pain pain, int rating) {
+    public Optional<Pain> rate(UUID userId, Pain pain, int rating, Locale locale) {
         Optional<BodyArea> area = BodyArea.from(pain.area());
         Optional<BodyArea.Side> side = BodyArea.Side.from(pain.side());
         if (rating < 1 || rating > 10 || area.isEmpty() || side.isEmpty()) {
             return Optional.empty();
         }
         return chat.newPainFromCheckUp(userId, area.get(), side.get(), rating)
-                .map(answer -> new Pain(pain.area(), pain.side(), pain.label(), answer.text(), answer.waitsInChat()));
+                .map(answer -> new Pain(pain.area(), pain.side(), pain.label(), answer.sessions() > 0
+                        ? messages.getMessage("checkin.say.proposal", new Object[] {answer.sessions()}, locale)
+                        : answer.text(), answer.waitsInChat()));
     }
 
     /** Il giorno detto, se è di questa settimana o della prossima; il nome come si legge sempre. */

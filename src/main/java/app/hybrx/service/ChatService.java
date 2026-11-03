@@ -686,11 +686,18 @@ public class ChatService {
         if (said == null) {
             return Optional.empty();
         }
-        return Optional.of(new PainAnswer(said, actionTurns.current(userId, reply.conversationId()).isPresent()));
+        Optional<CoachPendingActions.Pending> waiting = actionTurns.current(userId, reply.conversationId());
+        return Optional.of(new PainAnswer(said, waiting.isPresent(),
+                waiting.map(proposal -> actionTurns.sessionsProposedFor(proposal, area, side)).orElse(0)));
     }
 
-    /** La risposta del server a un dolore del check-up, e se una proposta aspetta in chat. */
-    public record PainAnswer(String text, boolean waitsInChat) {
+    /**
+     * La risposta del server a un dolore del check-up, e se una proposta aspetta in chat.
+     *
+     * @param sessions quante sedute cambia la proposta nata da questo numero, o 0: senza proposta, o con un'altra
+     *                 rimasta aperta ({@link CoachActionTurns#sessionsProposedFor})
+     */
+    public record PainAnswer(String text, boolean waitsInChat, int sessions) {
     }
 
     /**

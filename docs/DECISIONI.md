@@ -41902,9 +41902,10 @@ riconosce non si indovina.
   adesso?» con la scala dei dolori di sempre, `fragments/pain-pills :: first`, i dieci gradini colorati senza «È passato». Il
   numero va a `POST /check-up/dolore` e passa da `ChatService.newPainFromCheckUp`, cioè dalla strada di «Aggiungi un dolore»
   (`newPainFromPage`): le due righe in chat, il numero segnato, la proposta per le sedute di `PainAdaptation`. Nella bolla, al
-  posto della scala, la risposta del server; se una proposta aspetta un sì, anche «Apri in chat», dove si conferma come ogni
-  proposta (i due verbi della casa stanno lì, e una proposta che cambia la settimana non si conferma in un foglio). È la cosa
-  meno sorprendente: lo stesso dolore detto in chat o nella pagina degli infortuni fa la stessa strada;
+  posto della scala, la risposta del server; se una proposta aspetta un sì, una riga sola - «Ho una proposta per 2 sedute: la
+  trovi in chat.» (nota del 03/11 qui sotto) - e «Apri in chat», dove si conferma come ogni proposta (i due verbi della casa
+  stanno lì, e una proposta che cambia la settimana non si conferma in un foglio). È la cosa meno sorprendente: lo stesso dolore
+  detto in chat o nella pagina degli infortuni fa la stessa strada;
 - **un dolore senza zona**: «Dove ti fa male? Scrivimi la zona…»;
 - **un cambio di programma**: «Ok, domani niente allenamento. Vuoi spostare le sedute?» (la frase del mock) e «Riorganizza la
   settimana», il foglio di `/planned?ripianifica` sul giorno detto quando è di questa settimana o della prossima
@@ -41931,6 +41932,19 @@ L'atleta è quello della sessione, e un giro si cerca fra quelli della sessione 
 invece le prende solo al salvataggio, come prima. Il testo della frase non si porta nel foglio di «Riorganizza la settimana»
 (viaggerebbe nell'indirizzo): lì si sceglie il giorno, già aperto. Gli elenchi delle parole sono stretti apposta: una parola che
 manca rende la frase parole tenute, e il dolore si segna lo stesso in chat o negli infortuni.
+
+**03/11, poi: con una proposta, nel check-up una riga sola.** Luca, sulla prima versione: nella bolla arrivava il riepilogo
+intero della proposta - il dolore, ogni seduta con il suo taglio, le regole, la domanda «Le tolgo, le riduco…?» - che copriva la
+carta e chiedeva una risposta lì dove i bottoni non ci sono. Ora, quando il numero scrive una proposta per le sedute, la bolla
+dice solo quante e dove trovarla, «Ho una proposta per 2 sedute: la trovi in chat.» (`checkin.say.proposal`, contata: «1
+seduta», «N sedute»; in inglese «I have a proposal for 1 session / N sessions: you'll find it in the chat.»), con «Apri in chat»
+sotto; il riepilogo resta in chat sopra ai suoi bottoni. Le sedute le conta `CoachOperations.sessionsProposedFor` dai passi
+della proposta (le sedute distinte; per le due strade quelle di «Toglile», che le tocca tutte), solo se la proposta è di quel
+dolore: con un'altra proposta rimasta aperta il numero non si segna, e la bolla dice intera la frase che lo spiega, con «Apri in
+chat». Senza proposta resta la risposta corta di sempre («Segnato: ginocchio, lato destro, 2/10.»). Provato in
+`TheCheckUpOpensWithHowAreYouTest` (due sedute, una al singolare e in inglese, nessuna proposta, un'altra proposta aperta),
+`CoachOperationsTest` (2 sedute per il polpaccio e 0 per il ginocchio; 1 per le due strade) e `HowIsItGoingFromTheHomeTest` (il
+conto arriva a `PainAnswer`), viste rosse con il conto a zero.
 
 Provato, viste rosse togliendo il pezzo: `CheckUpWordsTest` (le frasi del mock e quelle che lo sbaglierebbero - rossa senza la
 negazione), `TheCheckUpOpensWithHowAreYouTest` sui controller veri con MockMvc, una sessione e i template veri (la casella prima

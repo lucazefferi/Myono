@@ -285,6 +285,12 @@ public class CoachActionTurns {
                 : pending.current(userId, conversationId, Instant.now());
     }
 
+    /** Quante sedute cambia la proposta di questo dolore, o 0 ({@link CoachOperations#sessionsProposedFor}). */
+    public int sessionsProposedFor(CoachPendingActions.Pending proposal, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side) {
+        return operations.sessionsProposedFor(proposal, area, side);
+    }
+
     /**
      * La settimana che la proposta disegna sotto di sé, con le frecce di «Riorganizza» (F6 di DA-FARE §49, 31/10): solo per
      * una proposta che sposta sedute dentro una settimana.

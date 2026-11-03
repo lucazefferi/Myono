@@ -138,7 +138,8 @@ public class CheckUpTalkController {
         if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
             return answer(turn.get(), "chat.error.dailyLimit", model, redirect, request);
         }
-        Optional<CheckUpTalk.Pain> answered = talk.rate(userId, waiting.get(), Integer.parseInt(tap));
+        Optional<CheckUpTalk.Pain> answered = talk.rate(userId, waiting.get(), Integer.parseInt(tap),
+                LocaleContextHolder.getLocale());
         if (answered.isEmpty()) {
             return answer(turn.get(), "chat.action.expired", model, redirect, request);
         }

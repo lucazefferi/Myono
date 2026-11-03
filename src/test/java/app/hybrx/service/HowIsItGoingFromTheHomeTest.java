@@ -138,6 +138,28 @@ class HowIsItGoingFromTheHomeTest {
     }
 
     @Test
+    @DisplayName("il check-up: la risposta del server, e quante sedute ha la proposta che aspetta in chat")
+    void theCheckUpLearnsHowManySessions() {
+        when(operations.askNew(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .thenReturn(Optional.of(new CoachOperations.AskedAgain("Ginocchio, lato destro", null)));
+        CoachPendingActions.Pending asked = new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now());
+        CoachPendingActions.Pending proposal = new CoachPendingActions.Pending("WEEK_REARRANGE", "Dolore 6/10",
+                Instant.now(), "{}");
+        when(pending.current(eq(athlete), eq(conversationId), any())).thenReturn(Optional.of(asked),
+                Optional.of(proposal));
+        when(operations.ratePain(athlete, conversationId, 6))
+                .thenReturn(Map.of("status", "rated", "reply", "Dolore 6/10, ginocchio, lato destro."));
+        ChatMessage said = new ChatMessage(UUID.randomUUID(), conversationId, athlete, ChatMessage.Role.ASSISTANT,
+                "Dolore 6/10, ginocchio.");
+        when(messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(eq(conversationId), eq(athlete), any()))
+                .thenReturn(List.of(said));
+        when(operations.sessionsProposedFor(proposal, BodyArea.KNEE, BodyArea.Side.RIGHT)).thenReturn(2);
+
+        assertThat(service.newPainFromCheckUp(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6))
+                .contains(new ChatService.PainAnswer("Dolore 6/10, ginocchio.", true, 2));
+    }
+
+    @Test
     @DisplayName("un'altra proposta aperta: il numero non si segna, e la risposta la ripete")
     void anOpenProposalStopsTheNumber() {
         when(operations.askNew(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))

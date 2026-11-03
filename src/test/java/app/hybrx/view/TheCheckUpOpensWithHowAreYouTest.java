@@ -130,12 +130,17 @@ class TheCheckUpOpensWithHowAreYouTest {
         verifyNoInteractions(chat);
     }
 
+    /**
+     * Con una proposta per le sedute la bolla dice una riga sola, e il riepilogo intero sta in chat (Luca, 03/11): nel
+     * check-up la proposta per due sedute occupava tutta la carta, con le sedute, le regole e la domanda che lì non ha i
+     * bottoni per rispondere.
+     */
     @Test
-    @DisplayName("un numero segna il dolore come «Aggiungi un dolore», e il giro torna con la risposta e «Apri in chat»")
+    @DisplayName("un numero con una proposta: una riga sola, «Ho una proposta per 2 sedute», e «Apri in chat»")
     void aLevelRecordsThePain() throws Exception {
         when(chat.newPainFromCheckUp(BodyPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT, 6)).thenReturn(Optional.of(new ChatService.PainAnswer(
                         "Dolore 6/10, ginocchio, lato destro. Nei prossimi giorni queste sedute caricano la zona:",
-                        true)));
+                        true, 2)));
         String turn = render(mvc.perform(htmx(say("Mi fa male il ginocchio destro"))).andReturn());
         String id = idOf(turn);
 
@@ -143,12 +148,54 @@ class TheCheckUpOpensWithHowAreYouTest {
                 "decision", "6"))).andReturn();
         verify(chat).newPainFromCheckUp(BodyPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
         String answered = render(rated);
-        assertThat(answered).contains("Dolore 6/10, ginocchio").contains("Apri in chat")
+        assertThat(TemplatePages.element(answered, "checkin-say-answer"))
+                .contains("Ho una proposta per 2 sedute: la trovi in chat.");
+        assertThat(answered).contains("Apri in chat").as("il riepilogo resta in chat").doesNotContain("Dolore 6/10")
                 .doesNotContain("checkin-say-pain").doesNotContain("is-asking");
 
         // Il giro resta nella sessione con la risposta: riaprendo il foglio la scala non torna.
         assertThat(sheet(Map.of("checkUpThread", CheckUpTalkController.turnsOf(session, BodyPages.ATHLETE, DAY))))
-                .contains("Dolore 6/10, ginocchio").doesNotContain("checkin-say-pain");
+                .contains("Ho una proposta per 2 sedute").doesNotContain("checkin-say-pain");
+    }
+
+    @Test
+    @DisplayName("una seduta sola si dice al singolare, e in inglese con la sua frase")
+    void oneSessionIsSingular() throws Exception {
+        when(chat.newPainFromCheckUp(BodyPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT, 7)).thenReturn(Optional.of(
+                new ChatService.PainAnswer("Dolore 7/10, ginocchio, lato destro. Domani la corsa carica la zona:", true, 1)));
+        String id = idOf(render(mvc.perform(htmx(say("Mi fa male il ginocchio destro"))).andReturn()));
+        String answered = render(mvc.perform(htmx(post("/check-up/dolore", "giro", id, "area", "KNEE", "side", "RIGHT",
+                "decision", "7"))).andReturn());
+        assertThat(answered).contains("Ho una proposta per 1 seduta: la trovi in chat.").contains("Apri in chat");
+
+        assertThat(messages().getMessage("checkin.say.proposal", new Object[] {1}, Locale.ENGLISH))
+                .isEqualTo("I have a proposal for 1 session: you'll find it in the chat.");
+        assertThat(messages().getMessage("checkin.say.proposal", new Object[] {3}, Locale.ENGLISH))
+                .isEqualTo("I have a proposal for 3 sessions: you'll find it in the chat.");
+    }
+
+    @Test
+    @DisplayName("un numero senza proposta: la risposta corta di sempre, e niente «Apri in chat»")
+    void aLevelWithoutAProposalKeepsTheReply() throws Exception {
+        when(chat.newPainFromCheckUp(BodyPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT, 2)).thenReturn(Optional.of(
+                new ChatService.PainAnswer("Segnato: ginocchio, lato destro, 2/10.", false, 0)));
+        String id = idOf(render(mvc.perform(htmx(say("Mi fa male il ginocchio destro"))).andReturn()));
+        String answered = render(mvc.perform(htmx(post("/check-up/dolore", "giro", id, "area", "KNEE", "side", "RIGHT",
+                "decision", "2"))).andReturn());
+        assertThat(answered).contains("Segnato: ginocchio, lato destro, 2/10.").doesNotContain("Apri in chat")
+                .doesNotContain("Ho una proposta");
+    }
+
+    @Test
+    @DisplayName("un'altra proposta aperta in chat: la frase che lo dice, intera, e «Apri in chat»")
+    void anotherOpenProposalIsSaidWhole() throws Exception {
+        when(chat.newPainFromCheckUp(BodyPages.ATHLETE, BodyArea.KNEE, BodyArea.Side.RIGHT, 6)).thenReturn(Optional.of(
+                new ChatService.PainAnswer("Prima va chiusa la proposta ancora aperta.", true, 0)));
+        String id = idOf(render(mvc.perform(htmx(say("Mi fa male il ginocchio destro"))).andReturn()));
+        String answered = render(mvc.perform(htmx(post("/check-up/dolore", "giro", id, "area", "KNEE", "side", "RIGHT",
+                "decision", "6"))).andReturn());
+        assertThat(answered).contains("Prima va chiusa la proposta ancora aperta.").contains("Apri in chat")
+                .doesNotContain("Ho una proposta");
     }
 
     @Test

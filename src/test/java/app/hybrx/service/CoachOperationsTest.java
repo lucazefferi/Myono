@@ -723,6 +723,12 @@ class CoachOperationsTest {
         verify(pains).save(athlete, app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY);
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
         verify(rearrangements, never()).apply(any(), any());
+        // La riga del check-up (03/11): «Ho una proposta per 2 sedute», e solo per il dolore che l'ha fatta.
+        CoachPendingActions.Pending proposal = CoachPendingActions.Pending.of(conversation);
+        assertThat(operations.sessionsProposedFor(proposal, app.hybrx.model.BodyArea.CALF,
+                app.hybrx.model.BodyArea.Side.RIGHT)).isEqualTo(2);
+        assertThat(operations.sessionsProposedFor(proposal, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT)).as("un'altra zona").isZero();
     }
 
     /**
@@ -768,6 +774,9 @@ class CoachOperationsTest {
         assertThat(rated.get("reply").toString()).contains("giovedì 27/08: da togliere, o da fare di 4,5 km.")
                 .doesNotContain("Perché").doesNotContain("sopra 5").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHOICE);
+        assertThat(operations.sessionsProposedFor(CoachPendingActions.Pending.of(conversation),
+                app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.NONE)).as("le due strade, una seduta")
+                .isEqualTo(1);
 
         app.hybrx.repository.PlannedSessionEaseRepository.ForPain calf =
                 new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(app.hybrx.model.BodyArea.CALF,

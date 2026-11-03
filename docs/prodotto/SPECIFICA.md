@@ -3057,7 +3057,8 @@ informativo senza vendor lock-in.
   > scala dei dolori colorata e il numero si segna come «Aggiungi un dolore», con la proposta in chat («Apri in chat»); un
   > cambio di programma porta a «Riorganizza la settimana» sul giorno detto, e il check-up non salvato resta da fare; il resto
   > si tiene con il check-up di oggi. Sostituisce «Tue considerazioni», il campo chiuso in fondo al foglio: le sue parole
-  > vanno ora dalla casella alla stessa colonna (`docs/DECISIONI.md`, 2026-11-03 (8)).
+  > vanno ora dalla casella alla stessa colonna (`docs/DECISIONI.md`, 2026-11-03 (8)). Con una proposta per le sedute la
+  > bolla non riporta il riepilogo: una riga sola, «Ho una proposta per 2 sedute: la trovi in chat.», e «Apri in chat» (03/11).
   > **[v4.36] (2026-09-26)** La carta di oggi era una piega sempre aperta con il titolo ripetuto,
   > e l'andamento cinque carte (DECISIONI 2026-09-26 (13)).
   > **[v4.35] (2026-09-26)** Diceva «nessuna tastiera e nessun testo libero», falso dalla V62. E

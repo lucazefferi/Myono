@@ -86,7 +86,10 @@ le cinque domande: niente si sovrappone.
 - **La risposta la scrive il server** (`CheckUpTalk`), nella bolla del coach: per un dolore con la zona «Ginocchio, lato destro ·
   quanto fa male adesso?» con la scala dei dolori di tutta l'app (`pain-pills :: first`); il numero (`POST /check-up/dolore`) si
   segna come «Aggiungi un dolore» (`ChatService.newPainFromCheckUp`: due righe in chat, la proposta di `PainAdaptation`), e al
-  posto della scala arriva la risposta, con «Apri in chat» quando una proposta aspetta un sì. Per un dolore senza zona chiede
+  posto della scala arriva la risposta. Quando una proposta aspetta un sì, una riga sola - «Ho una proposta per 2 sedute: la
+  trovi in chat.», contata (`checkin.say.proposal`, le sedute da `CoachOperations.sessionsProposedFor`) - e «Apri in chat»: il
+  riepilogo sta in chat, sopra ai bottoni (03/11). Con un'altra proposta già aperta, la frase che lo dice e «Apri in chat»;
+  senza proposta, la risposta corta di sempre. Per un dolore senza zona chiede
   dove. Per un cambio di programma «Riorganizza la settimana» (`/planned?ripianifica` sul giorno detto, se è di questa
   settimana o della prossima): porta via dal foglio, e il check-up non salvato resta «da fare» in «In programma». Il resto:
   «Aggiunto al check-up di oggi» o «Lo tengo con il check-up di oggi».
