@@ -18,12 +18,18 @@ import jakarta.servlet.http.HttpServletResponse;
  * ({@code /dashboard/comment/}), la sincronizzazione del telefono e la corsa dal vivo ({@code /api/}), il controllo del
  * mattino che la home chiede aprendosi ({@code /oggi/mattino}). Contate, ogni apertura dell'app avrebbe spostato di cinque
  * minuti il primo consiglio della giornata.
+ *
+ * <p>E il check-up non è un tocco: è il contrario (04/11, Luca: <i>«Dopo check-up deve sempre aggiornarsi immediatamente il
+ * consiglio in testa»</i>). Salvarlo cancella i tocchi di prima, e tornando sulla home il consiglio si riscrive subito.
  */
 @Component
 public class TouchInterceptor implements HandlerInterceptor {
 
     /** Le richieste che partono senza un gesto dell'atleta. */
     static final List<String> NOT_A_TOUCH = List.of("/dashboard/comment/", "/api/", "/oggi/mattino");
+
+    /** Il check-up, dalle due porte: dopo, il consiglio non aspetta. */
+    static final List<String> SETTLES = List.of("/check-in", "/check-up");
 
     private final AthleteTouches touches;
     private final CurrentUserProvider currentUser;
@@ -41,6 +47,10 @@ public class TouchInterceptor implements HandlerInterceptor {
         }
         String path = request.getRequestURI();
         if (NOT_A_TOUCH.stream().anyMatch(path::startsWith)) {
+            return true;
+        }
+        if (SETTLES.contains(path)) {
+            currentUser.find().ifPresent(user -> touches.settled(user.id()));
             return true;
         }
         currentUser.find().ifPresent(user -> touches.touched(user.id(), Instant.now()));

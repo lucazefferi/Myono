@@ -144,7 +144,7 @@ public class Condition {
                 reasons.add(Reason.PROTEIN_LOW);
             }
         }
-        return new ConditionToday(reasons, missing);
+        return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt());
     }
 
     /**

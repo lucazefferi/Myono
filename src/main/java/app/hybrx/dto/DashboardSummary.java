@@ -507,6 +507,17 @@ public record DashboardSummary(
     }
 
     /**
+     * Il check-up letto dall'anello, per l'impronta del consiglio in testa: vuoto senza, e un segno che cambia a ogni
+     * salvataggio con (Luca, 04/11: <i>«Dopo check-up deve sempre aggiornarsi immediatamente il consiglio in testa»</i>).
+     * L'anello entra nell'impronta a decine, e un check-up che lo spostava da 61 a 63 non faceva riscrivere niente: alle
+     * 11:31 il consiglio era quello delle 11:12. Non nell'impronta di tutti ({@link #factsFingerprint()}): un check-up non
+     * cambia cosa si dice dell'ultima sessione o delle schede, e lì costerebbe una riscrittura per riquadro.
+     */
+    public String checkUpMark() {
+        return condition == null || condition.checkUp() == null ? "" : "c" + condition.checkUp().getEpochSecond();
+    }
+
+    /**
      * Every recent workout, not just the newest one.
      *
      * <p>This was the id of the most recent session alone, and that is too narrow in three ways an

@@ -696,6 +696,9 @@ informativo senza vendor lock-in.
 > data resta a mano (`docs/DECISIONI.md`, 2026-11-04 (7)).
   > **[v4.409] (2026-11-04)** **I consigli della home aspettano che l'atleta abbia finito di cambiare**: un consiglio di oggi
   > **[v4.410] (2026-11-04)** **I limiti si riempiono un po' alla volta, invece di azzerarsi l'indomani**: ogni riserva
+  > **[v4.411] (2026-11-04)** **Dopo il check-up il consiglio in testa si riscrive subito**: ogni check-up salvato, anche
+> se l'anello si sposta di poco, e senza i cinque minuti di attesa dei tocchi di prima (`docs/DECISIONI.md`, 2026-11-04 (11)).
+> **[v4.410] (2026-11-04)** **I limiti si riempiono un po' alla volta, invece di azzerarsi l'indomani**: ogni riserva
 > dell'atleta (domande, foto, commenti della home, note) ne tiene alcune di fila e ne restituisce una a ritmo regolare - una
 > domanda all'incirca ogni ora, un commento ogni ora e mezza, una foto ogni due ore e mezza. La barra si chiama «Uso adesso»
 > (`docs/DECISIONI.md`, 2026-11-04 (10)).

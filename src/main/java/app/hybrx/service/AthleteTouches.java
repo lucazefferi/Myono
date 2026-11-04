@@ -44,6 +44,17 @@ public class AthleteTouches {
     }
 
     /**
+     * Un gesto dopo il quale il consiglio non aspetta più: il check-up (Luca, 04/11: <i>«Dopo check-up deve sempre
+     * aggiornarsi immediatamente il consiglio in testa»</i>). I tocchi di prima non contano: l'atleta ha appena detto come
+     * sta, e il consiglio che lo legge è quello che vuole vedere tornando sulla home.
+     */
+    public void settled(UUID userId) {
+        if (userId != null) {
+            lastTouch.invalidate(userId);
+        }
+    }
+
+    /**
      * Quanto manca perché l'atleta sia fermo da {@link #QUIET}: zero quando lo è già, o quando non si sa.
      */
     public Duration stillTouching(UUID userId, Instant now) {

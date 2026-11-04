@@ -17,8 +17,11 @@ import java.util.Set;
  *
  * @param reasons i motivi di oggi, ognuno con i suoi punti
  * @param missing le fonti che oggi non dicono niente: non tolgono niente, e la «?» lo dice invece di nasconderlo
+ * @param checkUp quando è stato salvato il check-up che la condizione ha letto, o null senza: lo legge l'impronta dei
+ *                consigli della home ({@link DashboardSummary#factsFingerprint()}), perché ogni check-up li faccia
+ *                riscrivere subito (04/11)
  */
-public record ConditionToday(List<Reason> reasons, Set<Source> missing) {
+public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.time.Instant checkUp) {
 
     /** Le sottrazioni non vanno oltre questo, tutte insieme: il carico resta la base. */
     public static final int MOST = 30;
@@ -60,6 +63,11 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing) {
     /** Niente da togliere e niente detto mancante: chi non ha letto le fonti, come le prove del solo carico. */
     public static ConditionToday none() {
         return new ConditionToday(List.of(), Set.of());
+    }
+
+    /** Senza il momento del check-up: chi non l'ha letto, come le prove. */
+    public ConditionToday(List<Reason> reasons, Set<Source> missing) {
+        this(reasons, missing, null);
     }
 
     /** Quanto toglie oggi, al più {@link #MOST}. */

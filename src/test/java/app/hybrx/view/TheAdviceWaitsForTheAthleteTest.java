@@ -118,4 +118,20 @@ class TheAdviceWaitsForTheAthleteTest {
         interceptor.preHandle(new MockHttpServletRequest("POST", "/orari/giorno"), new MockHttpServletResponse(), null);
         assertThat(touches.stillTouching(athlete, Instant.now())).isGreaterThan(Duration.ofMinutes(4));
     }
+
+    /**
+     * Il check-up non fa aspettare, e cancella l'attesa dei tocchi di prima (Luca, 04/11: <i>«Dopo check-up deve sempre
+     * aggiornarsi immediatamente il consiglio in testa»</i>): tornando sulla home il consiglio si riscrive subito.
+     */
+    @Test
+    @DisplayName("il check-up, da tutte e due le porte, toglie l'attesa: il consiglio si riscrive subito")
+    void aCheckUpEndsTheWait() throws Exception {
+        TouchInterceptor interceptor = new TouchInterceptor(touches, currentUser);
+        for (String door : new String[] {"/check-in", "/check-up"}) {
+            interceptor.preHandle(new MockHttpServletRequest("POST", "/orari/giorno"), new MockHttpServletResponse(), null);
+            assertThat(touches.stillTouching(athlete, Instant.now())).isPositive();
+            interceptor.preHandle(new MockHttpServletRequest("POST", door), new MockHttpServletResponse(), null);
+            assertThat(touches.stillTouching(athlete, Instant.now())).as(door).isZero();
+        }
+    }
 }
