@@ -41974,6 +41974,9 @@ casella.
   più (`AdaptedWeek.stays` tolto), e la linea di uno spostamento scende fino in fondo alla banda, dove comincia la casella sotto
   (`Change.path`), senza la punta (`adapt-head` tolta). L'arrivo animato prende da dove a dove dall'arco stesso. Vale ovunque
   si disegna la settimana adattata: sotto gli orari e in chat.
+  E una seduta che salta non ha la linea, solo la croce nel piano (*«Le sedute eliminate niente linea serve esclusivamente a
+  comprendere visivamente, graficamente, quelle che sono state spostate»*): era già così, e ora lo tiene una prova
+  (`TheReplanSheetRendersTest.aDroppedSessionHasNoLine`).
 - *«Dice solo mostra anteprima e non permette di salvarla quindi settimana rimane uguale»*. La settimana di Luca aveva già
   saltate le sedute di mercoledì e giovedì (il «Sì» in chat dopo un dolore, alle 00:33), e il riorganizzatore conta solo le
   sedute da fare: la settimana con martedì, mercoledì e giovedì di riposo era già quella, e l'anteprima diceva «non cambia
