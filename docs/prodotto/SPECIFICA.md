@@ -682,6 +682,14 @@ informativo senza vendor lock-in.
 > sposta; una linea solo per una seduta che si sposta, che arriva a toccare il suo giorno nuovo, senza punta; e
 > **«Applica» c'è sempre**: su una settimana che va già bene chiude con «Fatto» senza cambiare niente (`docs/DECISIONI.md`,
 > 2026-11-04 (17)).
+> **[v4.413] (2026-11-04)** **«Questa settimana» ha sette pillole, una per giorno da lunedì**: nell'accento i giorni con un
+> allenamento fatto, oggi nel colore di dettaglio e gli altri grigi, più alte le accese; sostituiscono le colonnine per seduta
+> del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)).
+> **[v4.412] (2026-11-04)** **Ritocchi della home e dell'app**: chiedendo al coach di aprire un pasto, il peso o un
+> allenamento da registrare, sotto la risposta c'è il collegamento che apre quel foglio; l'icona Home, toccata sulla home, riporta
+> in cima anche nell'app; la foto nell'angolo di «Attività recenti» e del piano si scioglie senza spigoli; e su un iPhone in
+> italiano il menu delle foto e le richieste di permesso sono in italiano, dalla prossima app pubblicata (`docs/DECISIONI.md`,
+> 2026-11-04 (12)-(15)).
 > **[v4.411] (2026-11-04)** **Dopo il check-up il consiglio in testa si riscrive subito**: ogni check-up salvato, anche
 > se l'anello si sposta di poco, e senza i cinque minuti di attesa dei tocchi di prima (`docs/DECISIONI.md`, 2026-11-04 (11)).
 > **[v4.410] (2026-11-04)** **I limiti si riempiono un po' alla volta, invece di azzerarsi l'indomani**: ogni riserva
@@ -705,15 +713,6 @@ informativo senza vendor lock-in.
 > piano, segnare un allenamento fatto oggi senza foto (con la durata e i km detti nel messaggio), aggiungere, sostituire o
 > togliere un esercizio di una scheda. Sempre una proposta con «Sì» / «No», scritta al sì dal servizio della pagina; togliere una
 > data resta a mano (`docs/DECISIONI.md`, 2026-11-04 (7)).
-  > **[v4.412] (2026-11-04)** **Ritocchi della home e dell'app**: chiedendo al coach di aprire un pasto, il peso o un
-  > **[v4.413] (2026-11-04)** **«Questa settimana» ha sette pillole, una per giorno da lunedì**: nell'accento i giorni con un
-> allenamento fatto, oggi nel colore di dettaglio e gli altri grigi, più alte le accese; sostituiscono le colonnine per seduta
-> del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)).
-> **[v4.412] (2026-11-04)** **Ritocchi della home e dell'app**: chiedendo al coach di aprire un pasto, il peso o un
-> allenamento da registrare, sotto la risposta c'è il collegamento che apre quel foglio; l'icona Home, toccata sulla home, riporta
-> in cima anche nell'app; la foto nell'angolo di «Attività recenti» e del piano si scioglie senza spigoli; e su un iPhone in
-> italiano il menu delle foto e le richieste di permesso sono in italiano, dalla prossima app pubblicata (`docs/DECISIONI.md`,
-> 2026-11-04 (12)-(15)).
 > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
 > «segna il ginocchio guarito» non la chiude più intera, e il coach propone di riscriverla con la sola spalla. Un dolore di
 > sette giorni diventato infortunio lascia le sedute alleggerite all'infortunio, e quando l'infortunio guarisce, o si toglie
