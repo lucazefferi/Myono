@@ -439,6 +439,72 @@ class ThePlansPagesRenderTest {
         assertThat(html.indexOf("agenda-month-card")).as("sopra le settimane").isLessThan(html.indexOf("id=\"settimane\""));
     }
 
+    /**
+     * Il piano appena nato (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello grande che si riadatterà ogni
+     * volta alle mie disponibilità», e con la prima settimana inserita «deve sempre aprirmi anche il form di selezione della
+     * disponibilità»; mock B): la carta grande dopo «Crea il piano», e i giorni di questa settimana quando parte da questa.
+     */
+    @Test
+    @DisplayName("appena creato: la carta grande «si adatta a te»; da questa settimana anche i giorni, i passati spenti, e «Sistema da oggi»")
+    void aNewPlanSaysItAdapts() {
+        java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 2);
+        var week = new app.hybrx.dto.AvailableWeek(monday, java.util.Arrays.stream(java.time.DayOfWeek.values())
+                .map(day -> day == java.time.DayOfWeek.THURSDAY
+                        ? new app.hybrx.dto.DayAvailability(day, 90, null) : app.hybrx.dto.DayAvailability.rest(day))
+                .toList(), app.hybrx.dto.AvailableWeek.neverSet(monday).state(), null);
+        java.util.function.Consumer<WebContext> base = model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", false);
+        };
+        String thisWeek = render("training/plan", model -> {
+            base.accept(model);
+            model.setVariable("planAdapts", true);
+            model.setVariable("adaptsWeek", week);
+            model.setVariable("adaptsMonday", monday);
+            model.setVariable("adaptsToday", monday.plusDays(2));
+            model.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+        assertThat(thisWeek).doesNotContain("??").endsWith("</main>");
+        String card = TemplatePages.element(thisWeek, "<section class=\"card plan-adapts\"");
+        assertThat(card).contains("Ogni settimana si risistema sui tuoi giorni").contains("href=\"/chat\"")
+                .contains("Quando puoi, da oggi?").contains("action=\"/settimana/mostra\"").contains("Sistema da oggi")
+                .as("lunedì e martedì passati: spenti, non collegamenti")
+                .contains("<span class=\"avail-day is-past\"").doesNotContain("giorno=MONDAY")
+                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=THURSDAY#orari-giorni\"");
+        assertThat(thisWeek.indexOf("plan-adapts")).as("in cima, sopra il riassunto del piano")
+                .isLessThan(thisWeek.indexOf("plan-summary"));
+
+        String nextWeek = render("training/plan", model -> {
+            base.accept(model);
+            model.setVariable("planAdapts", true);
+        });
+        assertThat(TemplatePages.element(nextWeek, "<section class=\"card plan-adapts\""))
+                .contains("Ogni settimana si risistema sui tuoi giorni").doesNotContain("Quando puoi, da oggi?");
+
+        String later = render("training/plan", base::accept);
+        assertThat(later).as("la carta solo dopo la creazione").doesNotContain("plan-adapts");
+    }
+
+    @Test
+    @DisplayName("il rifiuto del tetto dei piani aperti dice il numero, non «{0}»")
+    void theCapRefusalSaysTheNumber() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, null, null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 3, null, null, null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("planError", "trainingPlan.error.tooMany");
+            model.setVariable("planErrorArg", 6);
+        });
+        assertThat(html).contains("Hai già 6 piani aperti").doesNotContain("{0}");
+    }
+
     @Test
     @DisplayName("a generatore spento le settimane non ci sono, e al loro posto niente (D4, 09/10)")
     void withoutTheGeneratorThereAreNoWeeks() {

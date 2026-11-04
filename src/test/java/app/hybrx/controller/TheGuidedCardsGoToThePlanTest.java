@@ -150,7 +150,7 @@ class TheGuidedCardsGoToThePlanTest {
                 mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS),
                 currentUser, athlete,
                 new app.hybrx.util.RateLimiter(), 30, mock(app.hybrx.service.OnboardingService.class),
-                mock(app.hybrx.service.GymBuilder.class));
+                mock(app.hybrx.service.GymBuilder.class), mock(app.hybrx.service.WeekAvailabilityService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         controller.create(null, List.of(mine.toString(), UUID.randomUUID().toString()), "3", Locale.ITALIAN, model);

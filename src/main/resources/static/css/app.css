@@ -17305,6 +17305,19 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan.checkup-card .next-planned-when { color: var(--accent-text); }
 .week-plan.checkup-card .next-planned-title { padding-right: 0; }
 
+/* LA CARTA GRANDE DEL PIANO APPENA NATO (04/11, mock B): il titolo grande, la spiegazione, i due modi di cambiarlo, e con il piano
+   partito da questa settimana i giorni degli orari (le regole `.availability` della pagina «Orari») e «Sistema da oggi». Un
+   giorno passato e' spento: non si cambia. */
+.plan-adapts .plan-adapts-h { margin: 8px 0 8px; font-size: 26px; line-height: 1.15; font-weight: 500; }
+.plan-adapts .plan-adapts-p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.plan-adapts .plan-adapts-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.plan-adapts .plan-adapts-ways .btn { width: 100%; margin: 0; }
+.plan-adapts .plan-adapts-now { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.plan-adapts .plan-adapts-sub { margin: 4px 0 8px; font-size: 19px; font-weight: 500; }
+.plan-adapts .plan-adapts-now .avail-week { margin-top: 16px; }
+.plan-adapts .plan-adapts-now form.plan-adapts-ways { grid-template-columns: minmax(0, 1fr); }
+.plan-adapts .avail-day.is-past { opacity: .35; }
+
 /* «ALIMENTAZIONE» IN UNA CARTA SOLA, SOLO SULLA HOME (04/11, Luca: «Anche alimentazione rendilo una card unica che racchiude le
    altre come "in programma", ridimensiona le card dentro per rispettare proporzione bordi», «rendi lo sfondo della card dello
    stesso colore dello sfondo generale e metti un bordino», «card sfumata sotto» e «Fai i bordi color dettaglio»). Non e' una

@@ -38,7 +38,8 @@
         <p class="muted" th:if="${fromEvent}"
            th:text="#{trainingPlan.form.fromEvent(${fromEvent.title()}, ${fromEvent.dayLabel(#locale)})}">For Rome Half, Sun 16 Nov</p>
     </header>
-    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
+    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}"
+         th:text="${planErrorArg != null} ? #{${planError}(${planErrorArg})} : #{${planError}}">
         Pick at least one purpose.
     </div>
     <!--/* Dalla creazione guidata con «Mettila anche in calendario» e nessun piano con la palestra (03/11): le schede sono

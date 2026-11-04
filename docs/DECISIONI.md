@@ -776,6 +776,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
+- 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
 
 ### Mobile e integrazioni
 
@@ -41923,6 +41924,35 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
+
+Luca, 03/11: *«Quando creo un nuovo piano deve essere scritto bello grande che si riadatterà ogni volta alle mie disponibilità,
+sia scritte in chat che tramite organizzazione. Inoltre la prima settimana se decido di [inserirla] [...] deve sempre aprirmi anche
+il form di selezione della disponibilità oltre al calendario generale e spiegare che il piano smista le attività preventivamente
+ma ogni volta si riadatterà alle necessità dell'utente, a partire da quel momento essendo che ha scelto di inserirlo già nella
+settimana corrente e potrebbe già (come nel mio caso) non andare bene»*. Due mock il 04/11; scelto il B, tutto in una carta.
+
+**Prima.** Dopo «Crea il piano» la pagina del piano diceva «Piano creato: N sedute nel calendario» in un avviso, e una riga piccola
+(`trainingPlan.detail.skeleton`) diceva che i giorni sono di partenza. Che il piano si risistema, e come chiederlo, non lo diceva in
+grande da nessuna parte; e chi partiva da questa settimana trovava le sedute in giorni scelti senza sapere i suoi.
+
+**Ora.** Dopo «Crea il piano» (un flash, `planAdapts`), in cima alla pagina del piano, la carta «Il tuo piano si adatta a te» con il
+titolo grande «Ogni settimana si risistema sui tuoi giorni», la spiegazione e i due modi di cambiarlo: «Scrivi al coach» (la chat) e
+«Riorganizza» (il foglio di «Riorganizza la settimana»). Se il piano parte da questa settimana (`planThisWeek`, cioè non «dalla
+prossima»), nella stessa carta «Quando puoi, da oggi?»: i giorni degli orari di questa settimana, i passati spenti, gli altri che
+aprono gli orari su quel giorno, e «Sistema da oggi», che è «Mostra la settimana» degli orari (`/settimana/mostra`, il passo 2 di
+«Sistema la settimana»). Le strade sono quelle che ci sono già: la carta non aggiunge un modo nuovo di cambiare la settimana.
+
+**Di passaggio.** Il rifiuto del modulo per troppi piani aperti usciva «Hai già {0} piani aperti»: la chiave vuole il numero, e il
+rifiuto la rendeva senza. Ora il rifiuto porta il numero (`planErrorArg`, `PlanBookService.MOST_OPEN`).
+
+**Deliberatamente non fatto.** La carta c'è solo subito dopo la creazione (è un flash): rientrando sulla pagina del piano resta la
+riga piccola di sempre. Il foglio «Vuoi collegarlo?» si apre ancora da solo sopra la carta quando c'è qualcosa da collegare.
+
+Provato, viste rosse senza la correzione: `ThePlansPagesRenderTest` (`aNewPlanSaysItAdapts`, `theCapRefusalSaysTheNumber`) e
+`TheMissingCardsAreWrittenTest` (`aNewPlanSaysItAdapts`, `theCapSaysItsNumber`). Guardata nel browser creando un piano da questa
+settimana.
 
 ## 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 

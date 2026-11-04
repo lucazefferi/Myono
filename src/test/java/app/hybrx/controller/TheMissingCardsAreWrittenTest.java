@@ -50,7 +50,7 @@ class TheMissingCardsAreWrittenTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.hybrx.service.OnboardingService.class), builder);
+                mock(app.hybrx.service.OnboardingService.class), builder, mock(app.hybrx.service.WeekAvailabilityService.class));
         when(programme.isAvailable()).thenReturn(true);
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
     }
@@ -98,5 +98,37 @@ class TheMissingCardsAreWrittenTest {
 
         verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt(), org.mockito.ArgumentMatchers.anyList());
         assertThat(redirect.getFlashAttributes().get("writtenCount")).as("e le sedute sono quelle del piano").isEqualTo(16);
+    }
+
+    /**
+     * Dopo «Crea il piano» la pagina del piano dice in grande che si adatta, e con il piano da questa settimana chiede i
+     * giorni (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello grande che si riadatterà ogni volta alle mie
+     * disponibilità»; mock B).
+     */
+    @Test
+    @DisplayName("dopo «Crea il piano»: la carta «si adatta a te», e i giorni solo se parte da questa settimana")
+    void aNewPlanSaysItAdapts() {
+        RedirectAttributesModelMap now = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
+                (short) 3, null, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, now);
+        assertThat(now.getFlashAttributes().get("planAdapts")).isEqualTo(true);
+        assertThat(now.getFlashAttributes().get("planThisWeek")).isEqualTo(true);
+
+        RedirectAttributesModelMap next = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
+                (short) 3, null, null, null, "next", null, null, null, null, null, null, Map.of(), Locale.ITALIAN, next);
+        assertThat(next.getFlashAttributes().get("planAdapts")).isEqualTo(true);
+        assertThat(next.getFlashAttributes().get("planThisWeek")).isEqualTo(false);
+    }
+
+    @Test
+    @DisplayName("il tetto dei piani aperti, rifiutato dal modulo, dice il numero")
+    void theCapSaysItsNumber() {
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
+                (short) 3, null, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, redirect);
+        assertThat(redirect.getFlashAttributes().get("planError")).isEqualTo("trainingPlan.error.tooMany");
+        assertThat(redirect.getFlashAttributes().get("planErrorArg")).isEqualTo(PlanBookService.MOST_OPEN);
     }
 }

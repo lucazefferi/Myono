@@ -71,12 +71,17 @@ public class PlanBookController {
     /** Le schede che mancano a un piano con la palestra (02/11): le scrive il builder, fuori dalla transazione del piano. */
     private final app.hybrx.service.GymBuilder gymBuilder;
 
+    /** I giorni degli orari di questa settimana, nella carta del piano appena nato da questa settimana (04/11). */
+    private final app.hybrx.service.WeekAvailabilityService orari;
+
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.hybrx.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
-            app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder) {
+            app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder,
+            app.hybrx.service.WeekAvailabilityService orari) {
+        this.orari = orari;
         this.onboarding = onboarding;
         this.gymBuilder = gymBuilder;
         this.book = book;
@@ -298,6 +303,11 @@ public class PlanBookController {
             redirect.addFlashAttribute("droppedCount", written.dropped());
             redirect.addFlashAttribute("countedCount", written.counted());
         }
+        // La carta grande «Il tuo piano si adatta a te» (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello
+        // grande che si riadatterà ogni volta alle mie disponibilità»), e con il piano che parte da questa settimana anche i
+        // giorni di questa settimana: le sedute sono già nei giorni senza sapere i suoi, e da adesso si sistemano (mock B).
+        redirect.addFlashAttribute("planAdapts", true);
+        redirect.addFlashAttribute("planThisWeek", !request.fromNextWeek());
         return "redirect:/piani/" + outcome.planId() + "?collega=true";
     }
 
@@ -328,6 +338,14 @@ public class PlanBookController {
             return "forward:/piani/" + planId + "/schede";
         }
         model.addAttribute("plan", card.get());
+        // Il piano appena nato da questa settimana: i giorni degli orari di questa settimana nella carta grande, da oggi.
+        if (Boolean.TRUE.equals(model.getAttribute("planAdapts")) && Boolean.TRUE.equals(model.getAttribute("planThisWeek"))) {
+            java.time.LocalDate today = athlete.now().today();
+            java.time.LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
+            model.addAttribute("adaptsWeek", orari.week(userId, monday));
+            model.addAttribute("adaptsMonday", monday);
+            model.addAttribute("adaptsToday", today);
+        }
         var candidates = book.candidatesFor(userId, planId, locale);
         model.addAttribute("candidates", candidates);
         // Il foglio si apre da solo dopo «Crea il piano», e solo se c'e' qualcosa da collegare: un
@@ -443,6 +461,10 @@ public class PlanBookController {
 
     private static String refused(String why, PlanDraft draft, RedirectAttributes redirect) {
         redirect.addFlashAttribute("planError", why);
+        // Il tetto dei piani aperti dice il numero: senza, la frase usciva «Hai già {0} piani aperti» (04/11).
+        if ("trainingPlan.error.tooMany".equals(why)) {
+            redirect.addFlashAttribute("planErrorArg", PlanBookService.MOST_OPEN);
+        }
         redirect.addFlashAttribute("draft", draft);
         return "redirect:/piani/nuovo";
     }

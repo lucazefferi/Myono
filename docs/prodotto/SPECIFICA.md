@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.401] (2026-11-04)** **Sulla home:** la settimana di oggi è una tessera scura con il bordo nell'accento, alta come le
+  > **[v4.402] (2026-11-04)** **Dopo «Crea il piano»** la pagina del piano mostra in cima, in grande, che il piano si risistema
+> ogni settimana sui giorni dell'atleta, con «Scrivi al coach» e «Riorganizza»; se il piano parte da questa settimana, nella stessa
+> carta i giorni degli orari di questa settimana (i passati spenti) e «Sistema da oggi». Il rifiuto per troppi piani aperti dice il
+> numero (`docs/DECISIONI.md`, 2026-11-04 (2)).
+> **[v4.401] (2026-11-04)** **Sulla home:** la settimana di oggi è una tessera scura con il bordo nell'accento, alta come le
 > frecce accanto, con la data sotto più staccata; «Alimentazione» è una carta sola con il fondo della pagina, la testata che sfuma
 > in basso e il bordo nel colore di dettaglio; «Inizia un allenamento» è una tessera di vetro con il bordo di dettaglio, centrata e
 > larga come «Avvia, registra o programma un'attività», che sta su una riga sola (`docs/DECISIONI.md`, 2026-11-04 (1)).
