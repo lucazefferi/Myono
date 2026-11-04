@@ -3899,7 +3899,10 @@ può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e 
    2. **«Cosa segnalarci»**, chiave `report`: i quattro casi e «Scrivici su …» se c'è `TESTER_CONTACT`;
    3. **«Condividi i tuoi allenamenti» + «Da sapere»**, chiave `share`: la condivisione (con Instagram e hashtag se ci sono),
       poi il secondo titolo con la fine del test se c'è `TESTER_ENDS_ON`, il medico, i dati, «Buon allenamento!» e la firma.
-   In cima un segno di dove si è, «1 di 3». Si vede la card del momento; le card già accettate non si vedono durante il
+   In cima un segno di dove si è, «1 di 3», e **le frecce per tornare indietro e rileggere** (Luca, 04/11: *«metti le frecce
+   per tornare indietro e rileggere»*): «‹» sulla card 2 e 3 riporta alla precedente, che si rilegge con la sua accettazione
+   già data (il bottone dice «Accettata» e «›» riporta avanti); tornare indietro non toglie niente. L'ordine è quello del
+   mock, confermato da Luca il 04/11. Si vede la card del momento; le card già accettate non si vedono durante il
    percorso (riletto dal menu si vedono tutte, sotto).
 2. **In fondo a ogni card il bottone «Accetta e continua»**, a tutta larghezza, che salva l'accettazione di quella card e apre
    la successiva. **La card scivola a sinistra e la successiva entra da destra** (Luca, 04/11: *«una volta che l'utente scrive
@@ -3939,8 +3942,8 @@ può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e 
 prima di queste o dopo «Benvenuto», con lo stesso «Accetta e continua»: un meccanismo solo per tutto quello che si accetta
 all'ingresso.
 
-**Da decidere prima di scriverlo.**
-- Si può tornare alla card prima durante il percorso (un «‹» in alto)? Proposta: sì, solo per rileggere, senza disaccettare.
+**Deciso il 04/11.**
+- Si torna alla card prima con le frecce, solo per rileggere, senza disaccettare (sopra).
 - Chi usa già l'app (Luca, Davide, i tester di oggi) fa il percorso alla prossima apertura: sì, come per la versione con la
   spunta sola.
 
