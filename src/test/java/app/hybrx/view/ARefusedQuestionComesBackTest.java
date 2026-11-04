@@ -44,7 +44,7 @@ class ARefusedQuestionComesBackTest {
         assertThat(TemplatePages.element(thread, "id=\"thread\""))
                 .as("il filo del rifiuto lo dice, e lo script rimette il testo che aveva tolto")
                 .contains("data-question-kept=\"false\"")
-                .contains("Hai raggiunto il limite di messaggi per oggi");
+                .contains("Hai usato i messaggi disponibili per ora");
         assertThat(thread)
                 .as("il testo dell'atleta non torna nella risposta: lo riscriverebbe sopra a quello nuovo")
                 .doesNotContain("diciotto chilometri");
@@ -85,7 +85,7 @@ class ARefusedQuestionComesBackTest {
                 .as("la domanda torna nella casella")
                 .contains("diciotto chilometri");
         assertThat(TemplatePages.element(main, "id=\"chat-errore\""))
-                .contains("Hai raggiunto il limite di messaggi per oggi");
+                .contains("Hai usato i messaggi disponibili per ora");
     }
 
     @Test

@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -23,7 +24,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 
 import app.hybrx.model.AiCall;
 import app.hybrx.repository.AiCallRepository;
-import app.hybrx.repository.AthleteAiSpend;
+import app.hybrx.repository.AiCallMoment;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -39,9 +40,9 @@ import app.hybrx.util.RateLimiter;
  * <ol>
  *   <li><b>10 calls a minute per athlete</b> — stops a script hammering an endpoint.
  *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository}, so a
- *       restart does not hand anyone a fresh allowance, over a window that opens at the first
- *       call after the previous one expired and runs to the athlete's next local midnight, but
- *       never less than twenty hours ({@link AthleteClock#allowanceWindowStart}, V71). One
+ *       restart does not hand anyone a fresh allowance. Since 04/11 a bucket rather than a window
+ *       ({@link AllowanceBucket}): ten in a row, then one back every fifty-eight minutes, so nobody
+ *       who runs out in the morning waits for tomorrow; every lane of the athlete the same way. One
  *       interaction is one completion the athlete asked for. Four kinds are not among them, each
  *       with a lane and a ceiling of its own: photographs ({@link #PHOTO_PREFIX}, an upload counts
  *       once and not once per image, because every picture in it travels in the same request),
@@ -369,26 +370,19 @@ public class AiBudgetGuard {
             // paragraph above promised otherwise.
             return platformCeiling();
         }
-        // Una finestra, non ventiquattro ore scorrevoli: con quelle l'allowance non si azzera mai,
-        // torna indietro una domanda alla volta, all'ora in cui era stata spesa. La finestra si
-        // apre alla prima chiamata dopo che la precedente e' scaduta e dura fino alla mezzanotte
-        // locale, ma mai meno di venti ore - quindi, per chi fa la prima domanda di giorno, venti
-        // ore da li'.
-        //
-        // DECISA ALL'APERTURA E SCRITTA, non ricalcolata qui a ogni chiamata. La riga che c'era
-        // prima - clock.startOfToday(userId) - leggeva la mezzanotte nel fuso di adesso, e il fuso
-        // lo cambia l'atleta con POST /timezone: sceglieva un fuso in cui mezzanotte era appena
-        // passata, l'inizio della finestra diventava "adesso", il conteggio tornava a zero e questo
-        // tetto smetteva di essere un tetto. Vedi AthleteClock.allowanceWindowStart.
-        Instant since = clock.allowanceWindowStart(userId);
-        long today = calls.countCappedFor(userId, since);
-        if (today >= capsFor(userId).calls()) {
-            securityLog.info("AI daily cap reached userId={} count={}", userId, today);
+        // UN SECCHIO, NON UNA FINESTRA (04/11, Luca: «Applica secchio a tutto»). Fino ad allora un conto dalla prima chiamata
+        // a mezzanotte, mai meno di venti ore: chi finiva le domande al mattino aspettava l'indomani. Ora ne tiene al più
+        // dieci di fila e una torna ogni cinquantotto minuti (AllowanceBucket), dal registro delle ultime ventiquattro ore -
+        // nessun fuso da scegliere, nessuna finestra da aprire, e un riavvio non regala niente.
+        List<AiCallMoment> moments = momentsOf(userId);
+        AllowanceBucket questions = AllowanceBucket.daily(capsFor(userId).calls());
+        if (questions.level(lane(moments, null), one -> 1, Instant.now()) < 1) {
+            securityLog.info("AI question bucket empty userId={}", userId);
             metrics.recordRefusal("daily_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
 
-        return athleteThenPlatform(userId, since);
+        return athleteThenPlatform(userId, moments);
     }
 
     /**
@@ -453,10 +447,14 @@ public class AiBudgetGuard {
      * tokens are written when the call ends, so the last call of the day can go over by one answer. The caller has
      * already set the unlimited accounts aside.
      *
-     * @param since the athlete's window, opened by the call about to happen or only read
+     * <p>Un secchio anche lui dal 04/11 ({@link AllowanceBucket}): tre ottavi del numero al giorno di fila, e il resto
+     * restituito un po' alla volta. Chi lo vuota aspetta minuti, non l'indomani.
+     *
+     * @param moments le chiamate dell'atleta delle ultime ventiquattro ore ({@link #momentsOf})
      */
-    private Refusal athleteTokens(UUID userId, Instant since) {
-        if (athleteTokensPerDay <= 0 || calls.sumTokensFor(userId, since) < athleteTokensPerDay) {
+    private Refusal athleteTokens(UUID userId, List<AiCallMoment> moments) {
+        if (athleteTokensPerDay <= 0 || AllowanceBucket.daily(athleteTokensPerDay)
+                .level(moments, AiCallMoment::tokenCount, Instant.now()) > 0) {
             return null;
         }
         securityLog.info("AI athlete token cap reached userId={}", userId);
@@ -464,9 +462,24 @@ public class AiBudgetGuard {
     }
 
     /** The athlete's tokens, then the platform's ceiling: what every lane asks after its own count. */
-    private Refusal athleteThenPlatform(UUID userId, Instant since) {
-        Refusal tokens = athleteTokens(userId, since);
+    private Refusal athleteThenPlatform(UUID userId, List<AiCallMoment> moments) {
+        Refusal tokens = athleteTokens(userId, moments);
         return tokens != null ? tokens : platformCeiling();
+    }
+
+    /** Le chiamate dell'atleta delle ultime ventiquattro ore, una lettura per tutte le corsie (04/11). */
+    private List<AiCallMoment> momentsOf(UUID userId) {
+        return calls.momentsFor(userId, Instant.now().minus(AllowanceBucket.LOOK_BACK));
+    }
+
+    /** Le chiamate di una corsia: con il suo prefisso, o le domande (le righe senza corsia) con null. */
+    private static List<AiCallMoment> lane(List<AiCallMoment> moments, String prefix) {
+        return moments.stream().filter(one -> prefix == null ? one.isQuestion() : one.isOf(prefix)).toList();
+    }
+
+    /** Se resta un uso intero nel secchio di una corsia, adesso. */
+    private static boolean roomIn(long perDay, List<AiCallMoment> moments, String prefix) {
+        return AllowanceBucket.daily(perDay).level(lane(moments, prefix), one -> 1, Instant.now()) >= 1;
     }
 
     /**
@@ -559,24 +572,21 @@ public class AiBudgetGuard {
                     true);
         }
         Caps caps = capsFor(userId);
-        // La stessa finestra del tetto: la barra contava dalla mezzanotte e il tetto da un'altra
-        // finestra, e l'atleta leggeva un numero che il tetto non rispettava (S-075).
-        Instant since = clock.activeWindowStart(userId);
-        // Una lettura sola per i tre numeri: la barra e' su ogni pagina (TheHomeCountsItsQueriesIT).
-        AthleteAiSpend spend = calls.spentFor(userId, since, ADVICE_PREFIX + "%");
-        long spent = spend.questions();
-        long spentOnAdvice = spend.advice();
-        if (athleteTokensPerDay > 0 && spend.tokens() >= athleteTokensPerDay) {
-            // Al tetto in token le domande e i commenti sono finiti anche se il conto delle righe no: la barra che dice
+        // I due secchi, dalla stessa lettura dei rifiuti (04/11): la barra dice quanto c'è adesso nel secchio, e un secchio
+        // che si riempie risale da solo. Una lettura sola per i tre numeri: la barra e' su ogni pagina
+        // (TheHomeCountsItsQueriesIT).
+        List<AiCallMoment> moments = momentsOf(userId);
+        AllowanceBucket questions = AllowanceBucket.daily(caps.calls());
+        AllowanceBucket advice = AllowanceBucket.daily(caps.advice());
+        if (athleteTokens(userId, moments) != null) {
+            // Al tetto in token le domande e i commenti sono finiti anche se i secchi no: la barra che dice
             // «ne restano 10» sopra a un rifiuto dice il falso.
-            return new Allowance(0, caps.calls(), 0, caps.advice(), false);
+            return new Allowance(0, questions.capacity(), 0, advice.capacity(), false);
         }
-        // Mai sotto zero: il conteggio puo' superare il tetto di uno, perche' la chiamata si
-        // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
-        // numero che non vuol dire niente per chi lo legge.
+        Instant now = Instant.now();
         return new Allowance(
-                Math.max(0, caps.calls() - spent), caps.calls(),
-                Math.max(0, caps.advice() - spentOnAdvice), caps.advice(),
+                questions.left(questions.level(lane(moments, null), one -> 1, now)), questions.capacity(),
+                advice.left(advice.level(lane(moments, ADVICE_PREFIX), one -> 1, now)), advice.capacity(),
                 false);
     }
 
@@ -591,15 +601,14 @@ public class AiBudgetGuard {
         if (isUnlimited(userId)) {
             return platformCeiling();
         }
-        // Dalla finestra dell'atleta e non dalla mezzanotte del fuso di adesso: scegliendo ogni ora il
-        // fuso in cui mezzanotte era appena passata, i sedici consigli diventavano 384 (S-051).
-        Instant since = clock.activeWindowStart(userId);
-        long spent = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
-        if (spent >= capsFor(userId).advice()) {
+        // Il secchio dei commenti (04/11), dal registro e non dal fuso di adesso: scegliendo ogni ora il fuso in cui
+        // mezzanotte era appena passata, i sedici consigli diventavano 384 (S-051), e un secchio non ha mezzanotte.
+        List<AiCallMoment> moments = momentsOf(userId);
+        if (!roomIn(capsFor(userId).advice(), moments, ADVICE_PREFIX)) {
             metrics.recordRefusal("advice_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
-        return athleteThenPlatform(userId, since);
+        return athleteThenPlatform(userId, moments);
     }
 
     /**
@@ -626,14 +635,13 @@ public class AiBudgetGuard {
         if (isUnlimited(userId)) {
             return platformCeiling();
         }
-        Instant since = clock.allowanceWindowStart(userId);
-        long spent = calls.countWithPrefixFor(userId, since, PHOTO_PREFIX + "%");
-        if (spent >= capsFor(userId).photos()) {
-            securityLog.info("AI photo cap reached userId={} count={}", userId, spent);
+        List<AiCallMoment> moments = momentsOf(userId);
+        if (!roomIn(capsFor(userId).photos(), moments, PHOTO_PREFIX)) {
+            securityLog.info("AI photo bucket empty userId={}", userId);
             metrics.recordRefusal("photo_cap");
             return Refusal.PHOTO_CAP_REACHED;
         }
-        return athleteThenPlatform(userId, since);
+        return athleteThenPlatform(userId, moments);
     }
 
     /**
@@ -699,10 +707,9 @@ public class AiBudgetGuard {
                 if (isUnlimited(userId)) {
                     refusal = platformCeiling();
                 } else {
-                    Instant since = clock.allowanceWindowStart(userId);
-                    long spent = calls.countWithPrefixFor(userId, since, PHOTO_PREFIX + "%");
-                    refusal = spent >= capsFor(userId).photos()
-                            ? laneFull("photo_cap", Refusal.PHOTO_CAP_REACHED) : athleteThenPlatform(userId, since);
+                    List<AiCallMoment> moments = momentsOf(userId);
+                    refusal = !roomIn(capsFor(userId).photos(), moments, PHOTO_PREFIX)
+                            ? laneFull("photo_cap", Refusal.PHOTO_CAP_REACHED) : athleteThenPlatform(userId, moments);
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
@@ -724,10 +731,9 @@ public class AiBudgetGuard {
                 if (isUnlimited(userId)) {
                     refusal = platformCeiling();
                 } else {
-                    Instant since = clock.allowanceWindowStart(userId);
-                    long spent = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
-                    refusal = spent >= capsFor(userId).advice()
-                            ? laneFull("advice_cap", Refusal.DAILY_CAP_REACHED) : athleteThenPlatform(userId, since);
+                    List<AiCallMoment> moments = momentsOf(userId);
+                    refusal = !roomIn(capsFor(userId).advice(), moments, ADVICE_PREFIX)
+                            ? laneFull("advice_cap", Refusal.DAILY_CAP_REACHED) : athleteThenPlatform(userId, moments);
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
@@ -753,10 +759,9 @@ public class AiBudgetGuard {
                 if (isUnlimited(userId)) {
                     refusal = platformCeiling();
                 } else {
-                    Instant since = clock.allowanceWindowStart(userId);
-                    long spent = calls.countWithPrefixFor(userId, since, NOTES_PREFIX + "%");
-                    refusal = spent >= noteReadsPerDay
-                            ? laneFull("note_cap", Refusal.DAILY_CAP_REACHED) : athleteThenPlatform(userId, since);
+                    List<AiCallMoment> moments = momentsOf(userId);
+                    refusal = !roomIn(noteReadsPerDay, moments, NOTES_PREFIX)
+                            ? laneFull("note_cap", Refusal.DAILY_CAP_REACHED) : athleteThenPlatform(userId, moments);
                 }
                 return new Reservation(refusal,
                         refusal == null ? recordCall(userId, NOTES_PREFIX + feature) : null);
@@ -788,8 +793,7 @@ public class AiBudgetGuard {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
             try {
-                if (!isUnlimited(userId) && calls.countWithPrefixFor(userId,
-                        clock.allowanceWindowStart(userId), FORM_NOTE) >= FORM_NOTES_PER_DAY) {
+                if (!isUnlimited(userId) && !roomIn(FORM_NOTES_PER_DAY, momentsOf(userId), FORM_NOTE)) {
                     return new Reservation(laneFull("form_note_cap", Refusal.DAILY_CAP_REACHED), null);
                 }
                 return new Reservation(null, recordCall(userId, FORM_NOTE));
@@ -815,8 +819,9 @@ public class AiBudgetGuard {
                 Refusal refusal = null;
                 if (!isUnlimited(userId)) {
                     Instant since = clock.allowanceWindowStart(userId);
+                    // Il lavoro notturno resta a finestra: non lo aspetta nessuno, e il suo tetto difende il conto.
                     refusal = calls.countWithPrefixFor(userId, since, SERVICE_PREFIX + "%") >= SERVICE_CALLS_PER_DAY
-                            ? laneFull("service_cap", Refusal.DAILY_CAP_REACHED) : athleteTokens(userId, since);
+                            ? laneFull("service_cap", Refusal.DAILY_CAP_REACHED) : athleteTokens(userId, momentsOf(userId));
                 }
                 if (refusal == null) {
                     refusal = serviceShare();
@@ -877,7 +882,7 @@ public class AiBudgetGuard {
      * and a bug that retries in a loop is exactly the case this cap exists to catch.
      *
      * <p>A colon in the tag names a lane, and nothing else may have one: the athlete's allowance
-     * is counted as the rows without ({@link AiCallRepository#countCappedFor}), so a tag like
+     * is counted as the rows without ({@link AiCallMoment#isQuestion}), so a tag like
      * "gym:feedback" would have left the twenty-five without anybody deciding it.
      *
      * @param feature a short tag identifying the caller, for the metric breakdown — "chat",

@@ -334,26 +334,6 @@ public class AthleteClock {
     }
 
     /**
-     * L'inizio della finestra aperta, senza aprirne una: per chi conta e non spende.
-     *
-     * <p>La barra «le tue domande» e il controllo della corsia dei consigli contavano dalla
-     * mezzanotte nel fuso di adesso, e il tetto da questa finestra: tre promesse diverse, e cambiando
-     * fuso la corsia dei consigli si azzerava a ogni ora (scan S-051, S-075). Adesso contano tutti da
-     * qui. Quando nessuna finestra e' aperta non c'e' niente da contare, quindi l'inizio e' adesso:
-     * la prossima chiamata ne aprira' una ({@link #allowanceWindowStart}).
-     */
-    @Transactional(readOnly = true)
-    public Instant activeWindowStart(UUID userId) {
-        Instant now = Instant.now();
-        return users.findById(userId)
-                .filter(account -> account.getAiAllowanceFrom() != null
-                        && account.getAiAllowanceUntil() != null
-                        && now.isBefore(account.getAiAllowanceUntil()))
-                .map(account -> account.getAiAllowanceFrom())
-                .orElse(now);
-    }
-
-    /**
      * Il minimo che una finestra puo' durare.
      *
      * <p>Una finestra si apre alla prima chiamata, non a mezzanotte, quindi questo minimo morde

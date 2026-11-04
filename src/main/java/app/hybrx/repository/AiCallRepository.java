@@ -13,48 +13,22 @@ import org.springframework.transaction.annotation.Transactional;
 public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
     /**
-     * How many calls this athlete has made since a given moment, minus the calls that do not
-     * consume the athlete's daily allowance.
-     *
-     * <p>This is {@link app.hybrx.service.AiBudgetGuard}'s daily cap (spec §9.9), counted from
-     * stored data rather than an in-memory counter, so a restart does not hand anyone a fresh
-     * allowance.
-     *
-     * <p><b>The athlete's questions are the rows that name no lane.</b> Every lane - embeddings,
-     * advice, photographs, note reading, service work - is a prefix ending in a colon, and
-     * {@code AiBudgetGuard.recordCall} refuses a colon anywhere else, so "no colon" is exactly "one
-     * of the twenty-five". It used to be four named exclusions, one parameter each, with the note
-     * that a fifth lane would be the moment to change the shape: the service lane was the fifth
-     * (scan S-113), and this is the shape. A new lane needs no new query, and a lane forgotten in a
-     * list can no longer end up among the questions.
+     * Ogni chiamata dell'atleta da un istante, in ordine di tempo, con la sua corsia e i suoi token: quello che i secchi
+     * leggono ({@code AllowanceBucket}, 04/11), tutte le corsie in una lettura sola. Le ultime ventiquattro ore, sull'indice
+     * {@code (user_id, created_at)}: per un atleta qualche decina di righe, qualche centinaio con le note e i controlli.
      */
     @Query("""
-            SELECT count(c) FROM AiCall c
-            WHERE c.userId = :userId AND c.createdAt > :since AND c.feature NOT LIKE '%:%'
-            """)
-    long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since);
-
-    /**
-     * The athlete's questions, comments and tokens since the instant, in one statement: the three numbers of the bar
-     * «Uso di oggi», which is on every page. The same conditions as {@link #countCappedFor}, {@link #countWithPrefixFor}
-     * and {@link #sumTokensFor}, on the same index.
-     */
-    @Query("""
-            SELECT new app.hybrx.repository.AthleteAiSpend(
-                       COALESCE(SUM(CASE WHEN c.feature NOT LIKE '%:%' THEN 1 ELSE 0 END), 0),
-                       COALESCE(SUM(CASE WHEN c.feature LIKE :advicePrefix THEN 1 ELSE 0 END), 0),
-                       COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0))
+            SELECT new app.hybrx.repository.AiCallMoment(c.createdAt, c.feature,
+                       CAST(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0) AS Long))
             FROM AiCall c WHERE c.userId = :userId AND c.createdAt > :since
+            ORDER BY c.createdAt
             """)
-    AthleteAiSpend spentFor(@Param("userId") UUID userId, @Param("since") Instant since,
-            @Param("advicePrefix") String advicePrefix);
+    java.util.List<AiCallMoment> momentsFor(@Param("userId") UUID userId, @Param("since") Instant since);
 
     /**
-     * Calls of one kind, for a budget of its own.
-     *
-     * <p>The mirror image of the query above: that one counts what the athlete's allowance pays
-     * for, this one counts what a separate allowance pays for. Written as a prefix for the same
-     * reason — a sixth dashboard box must not need a new query.
+     * Calls of one kind in a window, for the one lane still counted per day: the work done at night
+     * ({@code AiBudgetGuard.reserveService}). Every lane of the athlete is a bucket since 04/11, read from
+     * {@link #momentsFor}.
      */
     @Query("""
             SELECT count(c) FROM AiCall c
@@ -159,16 +133,6 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             FROM AiCall c WHERE c.createdAt > :since
             """)
     long sumTokensSince(@Param("since") Instant since);
-
-    /**
-     * Tokens one athlete has spent since the instant, every lane included: the athlete's own token
-     * ceiling (S-251). On the {@code (user_id, created_at)} index, like {@link #countCappedFor}.
-     */
-    @Query("""
-            SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)
-            FROM AiCall c WHERE c.userId = :userId AND c.createdAt > :since
-            """)
-    long sumTokensFor(@Param("userId") UUID userId, @Param("since") Instant since);
 
     /**
      * Drops ledger rows older than a cut-off, in bounded slices.

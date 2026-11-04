@@ -101,9 +101,10 @@ class UnaskedWorkHasALaneOfItsOwnTest {
     @Test
     @DisplayName("ogni corsia piena arriva al contatore dei rifiuti")
     void everyFullLaneIsCounted() {
-        when(calls.countWithPrefixFor(eq(athlete), any(Instant.class), eq(AiBudgetGuard.PHOTO_PREFIX + "%"))).thenReturn(5L);
-        when(calls.countWithPrefixFor(eq(athlete), any(Instant.class), eq(AiBudgetGuard.ADVICE_PREFIX + "%"))).thenReturn(16L);
-        when(calls.countWithPrefixFor(eq(athlete), any(Instant.class), eq(AiBudgetGuard.NOTES_PREFIX + "%"))).thenReturn(30L);
+        // Ogni secchio vuotato un minuto fa (04/11): più chiamate di quante ne tenga di fila.
+        TestLedger.on(calls).called(athlete, AiBudgetGuard.PHOTO_PREFIX + "chat", 5)
+                .called(athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run", 16)
+                .called(athlete, AiBudgetGuard.NOTES_PREFIX + "self-report", 30);
 
         assertThat(guard.reservePhoto(athlete, AiBudgetGuard.PHOTO_PREFIX + "chat").refused()).isTrue();
         assertThat(guard.reserveAdvice(athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run").refused()).isTrue();

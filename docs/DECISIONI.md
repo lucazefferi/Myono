@@ -168,6 +168,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (7) — Il coach sposta una data, rimette o cambia una seduta, mette in pausa o chiude un piano, scrive un allenamento senza foto e cambia gli esercizi di una scheda
 - 2026-11-04 (8) — Il coach toglie una data, e dopo il «Sì» apre il suo foglio; del passato si scrive solo com'è andata
 - 2026-11-04 (9) — I consigli della home aspettano che l'atleta smetta di toccare; l'ultima sessione non si riscrive per le ore; al tetto resta l'ultimo consiglio
+- 2026-11-04 (10) — Ogni corsia dell'atleta è un secchio che si riempie: chi finisce le domande al mattino aspetta un'ora, non l'indomani
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42100,6 +42101,43 @@ su PostgreSQL (rossa senza la colonna scritta); `TheReplanSheetRendersTest.theEm
 (rossa con una fila sola, con «Applica» solo quando qualcosa cambia, e senza le lettere sopra il piano) e `ThePlanFitsTheHoursTest.aWeekThatFitsIsApplied`
 (rossa con il rifiuto su una settimana che va bene). Guardato col dito a 375 punti: tocco, ritocco, ritocco con le ore
 di prima, «Riorganizza», l'anteprima con «Applica», e «Riorganizza» che torna scrivendo.
+## 2026-11-04 (10) — Ogni corsia dell'atleta è un secchio che si riempie: chi finisce le domande al mattino aspetta un'ora, non l'indomani
+
+Luca, il 04/11: *«fargli raggiungere il limite al mattino e poi costringere l'utente ad aspettare fino al giorno dopo non va
+bene. Piuttosto suddividiamo i limiti in tranche da 4 ore»*; valutato insieme (le tranche fisse tagliano la mattina, quando
+i consigli servono di più), il secchio proposto per i commenti; poi *«Applica secchio a tutto»*.
+
+**Prima.** Ogni corsia dell'atleta era un conto in una finestra che si apriva alla prima chiamata e durava fino a mezzanotte,
+mai meno di venti ore (V71): chi finiva i sedici commenti o le venticinque domande alle nove aspettava l'indomani.
+
+**Ora.** Un secchio per corsia (`AllowanceBucket`): tiene di fila i tre ottavi del numero al giorno e ne restituisce uno ogni
+giorno diviso quel numero. Le domande (25) sono 10 di fila e una ogni 58 minuti; i commenti della home (16) 6 e uno ogni 90;
+le foto (10) 4 e una ogni 2 ore e 24; le riletture per le note e le note dai moduli (30) 12 e una ogni 48 minuti; i token
+(500.000) 187.500 e 347 al minuto. I numeri della configurazione restano quelli al giorno: il secchio ne ricava capacità e
+ritmo, quindi nessuna variabile nuova su Railway.
+- **Dal registro, non in memoria**: il livello si ricalcola dalle chiamate dell'atleta delle ultime ventiquattro ore, partendo
+  pieni (`AiCallRepository.momentsFor`, una lettura per tutte le corsie e per la barra). Un riavvio non regala niente, e il
+  secchio non ha una mezzanotte: il fuso cambiato per azzerare il conto (S-051) non ha più niente da azzerare.
+- **La barra «Uso adesso»** (era «Uso di oggi») dice quanto c'è nel secchio, e sotto che si riempie da solo.
+- **Le frasi del tetto** dicono «per ora» e il ritmo («se ne libera uno all'incirca ogni ora»), non «di oggi» e «riprova
+  domani»; sotto un consiglio della home, «Tetto raggiunto, attendi: si aggiorna fra un'ora e mezza al massimo».
+- **Restano a giorno, apposta**: il lavoro notturno (12 per atleta, `SERVICE_CALLS_PER_DAY`, non lo aspetta nessuno), i tetti
+  della piattaforma intera (difendono il conto, su 24 ore scorrevoli), le 6 riscritture del riquadro del cibo (una regola del
+  riquadro, non una corsia) e il limite al minuto, che è già un secchio.
+
+**Il costo.** In 24 ore un atleta può arrivare a capacità più numero al giorno (35 domande invece di 25) solo restando sveglio
+e usandolo tutto il giorno; in una giornata sveglia di sedici ore fa quanto prima (10 + 16 ore di ritmo, circa 26). Il tetto in
+token è un secchio anche lui, e il fusibile della piattaforma non cambia.
+
+**Tolto.** Le letture che contavano le finestre (`countCappedFor`, `spentFor`, `sumTokensFor`, `AthleteAiSpend`) e
+`AthleteClock.activeWindowStart`, rimasti senza chiamanti; la regola «le domande sono le righe senza corsia» sta ora in
+`AiCallMoment.isQuestion`, provata su PostgreSQL.
+
+Provato, viste rosse: `AllowanceBucketTest` (rossa senza il riempimento e con le chiamate dello stesso istante saltate - un
+difetto vero della prima stesura), `AiBudgetGuardTest.theBucketRefillsWithinHours` e `refusesBeyondDailyCap` (rossa senza il
+secchio delle domande); le prove dei limiti riscritte sul registro finto `TestLedger`; `AnAthletesTokensAreTheirRowsIT` e
+`TheAthletesQuestionsAreTheRowsWithoutALaneIT` sulla lettura nuova, `TheHomeCountsItsQueriesIT` con la barra in una lettura.
+
 ## 2026-11-04 (9) — I consigli della home aspettano che l'atleta smetta di toccare; l'ultima sessione non si riscrive per le ore; al tetto resta l'ultimo consiglio
 
 Luca, il 04/11, con la cattura del consiglio della home: *«Il consiglio in home, che a noi costa, è stato riscritto 3 volte
