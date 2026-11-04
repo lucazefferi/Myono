@@ -165,6 +165,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
 - 2026-11-04 (5) — Il coach segna guarito un infortunio, toglie un dolore passato, riscrive una nota, scrive il risultato di una gara e la pesata
 - 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
+- 2026-11-04 (9) — I consigli della home aspettano che l'atleta smetta di toccare; l'ultima sessione non si riscrive per le ore; al tetto resta l'ultimo consiglio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -41927,6 +41928,45 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (9) — I consigli della home aspettano che l'atleta smetta di toccare; l'ultima sessione non si riscrive per le ore; al tetto resta l'ultimo consiglio
+
+Luca, il 04/11, con la cattura del consiglio della home: *«Il consiglio in home, che a noi costa, è stato riscritto 3 volte
+in 15 min, perché?»*. Dai log: il riquadro sotto l'anello riscritto alle 07:16, 07:18, 07:19, 07:20 e 07:21, e con lui quello
+dell'ultima sessione, tre volte trattenuto dal secondo controllo («DIAGNOSIS»). Ogni riscrittura era giusta per la regola
+dell'impronta (i fatti cambiati): il check-up compilato, «Applica» in «Riorganizza», le ore dei giorni cambiate tre volte.
+E il suo account non ha il tetto giornaliero (`AI_UNLIMITED_ACCOUNTS`). Approvato: *«Va bene, fai quello che consigli»*, e
+*«aspettare che smetti di toccare, lo porterei a 5 minuti»*.
+
+**Ora.**
+- **A. Un consiglio di oggi aspetta cinque minuti dall'ultimo tocco** (`AthleteTouches.QUIET`). Un tocco è ogni richiesta
+  dell'atleta che non è una lettura, tranne quelle che la pagina fa da sola (i consigli stessi, la sincronizzazione del
+  telefono, il controllo del mattino: `TouchInterceptor.NOT_A_TOUCH`). Finché non sono passati, il riquadro mostra il
+  consiglio che c'è, non attenuato, con «Si aggiorna fra poco, quando hai finito di cambiare», e richiede da solo quando sono
+  passati (il ritardo di htmx è il tempo che manca). Un consiglio che non c'è, o di un altro giorno, si scrive subito: la
+  prima apertura della mattina non aspetta. Stamattina sarebbero state due riscritture invece di cinque. In memoria, con un
+  tetto e una scadenza: dopo un riavvio non si sa quando l'atleta ha toccato, e il consiglio si riscrive subito come prima.
+  Non il riquadro del cibo, che ha il suo bottone e le sue regole.
+- **B. Il riquadro dell'ultima sessione non dipende dalle ore dell'atleta**: le ore non entrano nel suo prompt né nella sua
+  impronta (`DashboardCommentService.Shared`). Parla dell'allenamento fatto; le sedute in programma restano, perché il suo
+  prompt le legge.
+- **C. Sul dolore, il riquadro dell'ultima sessione dice solo cosa cambia nell'allenamento**: più leggero, più corto, un
+  riposo, un professionista se continua; mai cosa potrebbe essere né da dove viene. Il testo trattenuto non va nei log (è
+  salute), quindi la frase che il controllo ha fermato non si è potuta leggere: la regola è stretta sul caso che i fatti di
+  stamattina rendono probabile (il ginocchio dopo la gara). La frase sta nell'argomento del riquadro, fuori dall'impronta
+  del prompt: nessun consiglio di nessun atleta si riscrive per lei.
+- **Al tetto del giorno resta l'ultimo consiglio, e niente di rosso** (Luca: *«non gli appare un messaggio rosso di errore,
+  come ho visto su un beta tester, ma gli rimane l'ultimo consiglio valido, con scritto in fondo, tetto giornaliero
+  raggiunto, attendi»*): la riga grigia «Tetto giornaliero raggiunto, attendi.» sotto il consiglio che c'è
+  (`DashboardCommentService.isTheDailyCap`). Gli altri errori (il fornitore che non risponde) restano con «Riprova».
+
+**Deliberatamente non fatto.** I limiti a tranche (quattro riscritture ogni quattro ore) e la finestra del giorno: la
+valutazione è nella risposta a Luca, e si decide con lui. «Aspettare cinque minuti» non vale per la chat né per il pasto,
+che l'atleta chiede lui.
+
+Provato, viste rosse: `TheAdviceWaitsForTheAthleteTest` (rossa senza l'attesa, con il tetto in rosso, e con ogni richiesta
+contata come tocco), `ScheduleFingerprintTest.theHoursLeaveTheLastSessionAlone` (rossa con le ore nell'impronta
+dell'ultima sessione); `ScheduleFingerprintTest` rispecchia l'impronta senza le ore per quel riquadro.
 
 ## 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 

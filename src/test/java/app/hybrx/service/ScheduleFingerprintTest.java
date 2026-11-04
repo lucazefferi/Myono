@@ -186,13 +186,32 @@ class ScheduleFingerprintTest {
                 DashboardBox.NUTRITION,
                 new BoxAdvice("<p>Colazione.</p>", Instant.now(), TODAY, false, 1, shared),
                 DashboardBox.LAST_SESSION,
-                new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1, shared)));
+                new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1, lastSessionFingerprint(""))));
 
         athleteHas(schedule("Gambe", 11, 33));
 
         assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("the gym programme changed; what they ate did not")
                 .doesNotContain(DashboardBox.NUTRITION)
+                .doesNotContain(DashboardBox.LAST_SESSION);
+    }
+
+    /**
+     * Le ore dell'atleta non riscrivono il riquadro dell'ultima sessione (04/11): parla dell'allenamento fatto, e il 04/11
+     * quattro cambi delle ore in sei minuti l'hanno fatto riscrivere quattro volte. Il consiglio sotto l'anello sì: dice
+     * cosa fare, e quando.
+     */
+    @Test
+    @DisplayName("le ore cambiate riscrivono il consiglio della giornata, non quello dell'ultima sessione")
+    void theHoursLeaveTheLastSessionAlone() {
+        athleteHas();
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1,
+                        DashboardCommentService.storable(sharedFacts("ore-di-prima", true))),
+                DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
+                        lastSessionFingerprint("ore-di-prima"))));
+
+        assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
     }
 
@@ -220,7 +239,7 @@ class ScheduleFingerprintTest {
 
     /** La stessa verifica di {@link #pendingFingerprintFor}, per un riquadro senza schede. */
     private String pendingSharedFingerprintFor(DashboardBox box) {
-        String candidate = sharedFingerprint();
+        String candidate = box == DashboardBox.LAST_SESSION ? lastSessionFingerprint("") : sharedFingerprint();
         when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
                 new BoxAdvice("<p>x</p>", Instant.now(), TODAY, false, 1, candidate)));
         assertThat(service.needingAdvice(ATHLETE, summary))
@@ -285,12 +304,24 @@ class ScheduleFingerprintTest {
         return DashboardCommentService.storable(sharedFacts());
     }
 
+    /** L'impronta del riquadro dell'ultima sessione: la stessa, senza le ore dell'atleta (04/11). */
+    private String lastSessionFingerprint(String hoursDigest) {
+        return DashboardCommentService.storable(sharedFacts(hoursDigest, false));
+    }
+
     /**
      * I fatti condivisi come il servizio li compone, prima di ridurli alla lunghezza della colonna.
      * La riduzione e' quella del servizio ({@link DashboardCommentService#storable}), non una copia:
      * quello che si rispecchia qui e' cosa entra nei fatti, che e' la parte che puo' divergere.
      */
     private String sharedFacts() {
+        return sharedFacts(digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
+                app.hybrx.repository.WeekAvailabilityRepository.class))).fingerprint(java.util.UUID.randomUUID(),
+                        NOW.today())), true);
+    }
+
+    /** I fatti condivisi con un'impronta delle ore data, con le ore o senza (il riquadro dell'ultima sessione). */
+    private String sharedFacts(String hoursDigest, boolean withHours) {
         // L'ora dell'istante fissato in setUp, e non l'orologio di sistema. Il servizio non legge
         // piu' l'orologio per conto suo: riceve un AthleteNow e usa quello, quindi un rispecchiamento
         // che leggesse LocalTime.now() combacerebbe solo per caso - e smetterebbe di combaciare a
@@ -300,8 +331,7 @@ class ScheduleFingerprintTest {
                 // Le note (vuote), gli orari (non compilati: il blocco fisso che lo dice, 03/10), gli
                 // infortuni (vuoti), poi la fascia del giorno.
                 + digest("none") + "-" + digest("") + "-"
-                + digest(new LifestyleHours(new WeekAvailabilityService(org.mockito.Mockito.mock(
-                        app.hybrx.repository.WeekAvailabilityRepository.class))).fingerprint(java.util.UUID.randomUUID(), NOW.today())) + "-" + digest("")
+                + (withHours ? hoursDigest + "-" : "") + digest("")
                 + "-" + stretch;
     }
 

@@ -675,7 +675,12 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
+  > **[v4.409] (2026-11-04)** **I consigli della home aspettano che l'atleta abbia finito di cambiare**: un consiglio di oggi
+> si riscrive cinque minuti dopo l'ultimo gesto che salva qualcosa, e intanto resta quello di prima con «Si aggiorna fra
+> poco». Il commento sull'ultima sessione non si riscrive più quando cambiano le ore della settimana. Al tetto giornaliero
+> resta l'ultimo consiglio, con «Tetto giornaliero raggiunto, attendi.» in grigio, mai un avviso rosso
+> (`docs/DECISIONI.md`, 2026-11-04 (9)).
+> **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
 > «segna il ginocchio guarito» non la chiude più intera, e il coach propone di riscriverla con la sola spalla. Un dolore di
 > sette giorni diventato infortunio lascia le sedute alleggerite all'infortunio, e quando l'infortunio guarisce, o si toglie
 > mentre è aperto, tornano come erano. Il coach non aggiunge più sedute oltre le 200 aperte, come la pagina

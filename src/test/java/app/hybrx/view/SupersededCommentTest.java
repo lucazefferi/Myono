@@ -57,8 +57,9 @@ class SupersededCommentTest {
     @DisplayName("la lettura superata è attenuata e resta leggibile")
     void theOldReadingIsDimmedAndKept() throws IOException {
         assertThat(fragment())
-                .as("segnata mentre il rifacimento è in corso")
-                .contains("${boxCommentPending ? ' is-superseded' : ''}");
+                .as("segnata mentre il rifacimento è in corso, e non mentre aspetta che l'atleta smetta di toccare (04/11):"
+                        + " allora il consiglio è ancora quello valido")
+                .contains("${boxCommentPending and !settling ? ' is-superseded' : ''}");
         assertThat(fragment())
                 .as("e non tolta: se la chiamata fallisce, una lettura vecchia dichiarata tale è"
                         + " meglio del vuoto")

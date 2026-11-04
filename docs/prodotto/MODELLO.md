@@ -322,6 +322,11 @@ competitor vedano le nostre logiche e gli algoritmi dietro le decisioni che pren
 
 ## 4. Il controllo del server, su ogni superficie
 
+**Il riquadro dell'ultima sessione e il dolore** (04/11): con un dolore o un infortunio nei fatti dice solo cosa cambia
+nell'allenamento - più leggero, più corto, un riposo, un professionista se continua - e niente su cosa potrebbe essere o da
+dove viene. Il 04/11 il secondo controllo l'aveva trattenuto tre volte su tre come diagnosi, ogni volta con la sua
+riscrittura pagata. Le ore dell'atleta non entrano nel suo prompt (DECISIONI 2026-11-04 (9)).
+
 Ogni risposta del modello che arriva all'atleta - chat, riquadri della home e di «Alimentazione», coach della palestra,
 lettura delle foto, programma, schede, stima dei pasti, analisi notturna, riassunto notturno della
 chat, data segnata proposta in chat, alternativa più leggera di un esercizio - passa da

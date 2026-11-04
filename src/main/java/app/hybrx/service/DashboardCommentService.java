@@ -552,7 +552,7 @@ public class DashboardCommentService {
         String plannedFacts = shortDigest(planned.fingerprint(userId));
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
-        String shared = sharedFacts(userId, now, summaryFacts, plannedFacts);
+        Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -733,7 +733,7 @@ public class DashboardCommentService {
      * factsFor, e quindi dentro il ciclo sui riquadri: quattro letture delle note e quattro degli
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
-    private String sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts) {
+    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
         // box only), and the difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -763,11 +763,26 @@ public class DashboardCommentService {
         // cambiato: il consiglio che proponeva la corsa alle sette va riscritto quando alle sette
         // c'e' il turno. L'impronta sono le fasce, senza le date del blocco: a settimana tipo immutata
         // un lunedi' nuovo non riscrive niente (analisi del 03/10).
-        return PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
-                + "-" + shortDigest(notesFingerprint(userId))
-                + "-" + shortDigest(hours.fingerprint(userId, now.today()))
-                + "-" + shortDigest(injuries.fingerprint(userId))
+        //
+        // MA NON PER L'ULTIMA SESSIONE (04/11). Il suo riquadro parla dell'allenamento fatto, e le ore che l'atleta ha per
+        // allenarsi non lo cambiano: il 04/11 quattro cambi delle ore in sei minuti l'hanno fatto riscrivere quattro volte,
+        // tre trattenute dal controllo. Le ore non entrano nel suo prompt (contextFor), e quindi nemmeno nella sua impronta.
+        String before = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
+                + "-" + shortDigest(notesFingerprint(userId));
+        String after = "-" + shortDigest(injuries.fingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
+        return new Shared(before + "-" + shortDigest(hours.fingerprint(userId, now.today())) + after, before + after);
+    }
+
+    /**
+     * I fatti di tutti i riquadri, letti una volta: con le ore dell'atleta, e senza per il riquadro che non le legge
+     * ({@link DashboardBox#LAST_SESSION}).
+     */
+    private record Shared(String withHours, String withoutHours) {
+
+        String of(DashboardBox box) {
+            return box == DashboardBox.LAST_SESSION ? withoutHours : withHours;
+        }
     }
 
     /**
@@ -794,7 +809,8 @@ public class DashboardCommentService {
      * completion spent on a card whose subject did not move, which is the mistake
      * {@code StoredAdviceTest} exists to catch.
      */
-    private String factsFor(DashboardBox box, String shared, Supplier<List<TrainingPlanView>> allPlans) {
+    private String factsFor(DashboardBox box, Shared facts, Supplier<List<TrainingPlanView>> allPlans) {
+        String shared = facts.of(box);
         if (box != DashboardBox.PLANS) {
             return storable(shared);
         }
@@ -943,6 +959,15 @@ public class DashboardCommentService {
         return reply;
     }
 
+    /**
+     * Se una risposta è il tetto giornaliero dei consigli (04/11): la home tiene allora l'ultimo consiglio, con la riga
+     * del tetto in fondo, e niente di rosso (Luca: «non gli appare un messaggio rosso di errore [...] ma gli rimane
+     * l'ultimo consiglio valido, con scritto in fondo tetto giornaliero raggiunto, attendi»).
+     */
+    public static boolean isTheDailyCap(GymCoachReply reply) {
+        return reply != null && ERRORS.dailyCap().equals(reply.messageKey());
+    }
+
     /** What is on file, as a reply: the advice, or the reason there is none to show. */
     private static GymCoachReply onFile(BoxAdvice existing) {
         return existing.isWithheld()
@@ -984,7 +1009,10 @@ public class DashboardCommentService {
         appendAthlete(text, userId, now);
         // Quando puo' allenarsi e quando lavora, come il profilo (Luca, 03/10): un consiglio per
         // domani mattina a chi domani mattina e' in turno e' un consiglio sbagliato con i dati giusti.
-        hours.appendTo(text, userId, now.today());
+        // Non sotto l'ultima sessione (04/11): parla dell'allenamento fatto, e le ore non entrano nella sua impronta.
+        if (box != DashboardBox.LAST_SESSION) {
+            hours.appendTo(text, userId, now.today());
+        }
         appendHowFarTheyHaveCome(text, userId, now);
         // Una lettura delle date per i due blocchi: gli obiettivi di gara dicono la gara che li serve, dalle stesse righe.
         MarkedDates.Window marked = athleteEvents.forThePrompt(userId, now.today(), now.zone());
@@ -1469,7 +1497,10 @@ public class DashboardCommentService {
                     two sessions today, they are one day's training and you talk about the day, not
                     about whichever came last. This is also where the BALANCE BETWEEN DISCIPLINES
                     belongs - too much running and no lifting, or the reverse - because this card is
-                    the only one that sees them all.""";
+                    the only one that sees them all. A pain or an injury in the facts: say only what
+                    it changes in the training - lighter, shorter, a rest, a professional if it
+                    persists - and nothing about what it is or where it comes from: no tissue, no
+                    cause, no name of a condition, not even as a possibility.""";
             case PLANS -> """
                     GYM TRAINING and nothing else: the schedules, which to run next, what was
                     completed and what was skipped, and how the weights are progressing. Do not
