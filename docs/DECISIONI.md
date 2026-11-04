@@ -794,6 +794,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
+- 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 
 ### Mobile e integrazioni
 
@@ -41942,6 +41943,22 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
+
+Luca: *«Dopo aver premuto, attivato un'icona, la campana rimane dilatata in alto»*. Tenendo il dito su un'icona della barra,
+l'icona scelta sale di 34 punti sopra il dito e la campana la avvolge (2026-11-04 (21)). Al dito alzato la campana tornava
+sotto l'icona misurando il disegno com'era in quel momento: l'icona era ancora lassù (la classe che la alza si toglie dopo,
+e il ritorno è animato), e la campana restava fuori dalla barra. Col dito vero a 390: a riposo la cima a 10, col dito giù a
+−29, dopo il rilascio a −10.
+
+Ora `bersaglio` misura l'icona a riposo (`misuraIcona`, che non conta spostamento e ingrandimento) e torna alla larghezza
+normale: dopo il rilascio la cima è di nuovo a 10, anche scorrendo fino al Calendario e aprendolo. E la campana si ridisegna
+quando le icone finiscono di cambiare misura (la barra che si stringe scorrendo arriva alla misura nuova prima di loro), ma
+non mentre il dito la guida. Portata su `main` da sola, prima del resto delle rifiniture (ramo `rifiniture-tocchi`, Luca:
+*«Porta su main la campana corretta»*).
+
+`TheBellFollowsTheFingerTest.theBellComesBackToTheIconAtRest`, rossa senza la correzione.
 
 ## 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 

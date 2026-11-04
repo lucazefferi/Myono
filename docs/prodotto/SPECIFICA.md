@@ -677,6 +677,8 @@ informativo senza vendor lock-in.
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
   > **[v4.419] (2026-11-04)** **L'icona scelta sale sopra il dito**, a 1,5 come le tessere, e la campana la avvolge uscendo
 > dalla barra: col dito sopra, prima, non si vedevano (`docs/DECISIONI.md`, 2026-11-04 (21)).
+> **[v4.422] (2026-11-04)** **La campana della barra in basso torna dentro la barra quando il dito si alza**: restava alta,
+> sopra l'icona che era salita sotto il dito. `docs/DECISIONI.md`, 2026-11-04 (24).
 > **[v4.418] (2026-11-04)** **La campana della barra in basso segue il dito**: mentre il dito scorre sulla barra la campana
 > gli sta sotto; sull'icona che si ingrandisce si ferma e si allarga con lei; sul «+» passa senza allargarsi, e salendo sulle
 > tessere resta sotto il «+». Alzato il dito torna sotto la pagina, o va a quella aperta (`docs/DECISIONI.md`, 2026-11-04 (21)).

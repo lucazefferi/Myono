@@ -8650,17 +8650,18 @@ window.hybrxDito = (function () {
   }
 
   /* Dove sta la campana e quanto e' larga: il centro dell'icona accesa, e la larghezza del suo posto nella fila. */
+  /*
+   * Il tetto a meta' strada fra la cima del disegno dell'icona e il bordo di sopra (Luca, 01/10, al terzo giro: «troppo alto,
+   * a meta' strada tra fine icone e bordo superiore»), con la larghezza di sempre. **L'icona a riposo** (misuraIcona): fino al
+   * 04/11 sera si misurava il disegno com'era in quel momento, e al dito alzato l'icona scelta era ancora 34 punti sopra la
+   * barra (la classe che la alza si toglie dopo, e il ritorno e' animato) - la campana restava fuori dalla barra, a -10
+   * invece che a 10 (Luca: «la campana rimane dilatata in alto»).
+   */
   function bersaglio() {
     var m = misure();
-    if (!attiva) return { cx: ora.cx || m.w / 2, h: 0 };
-    var r = bar.getBoundingClientRect();
-    var a = attiva.getBoundingClientRect();
-    // Il tetto a meta' strada fra la cima del disegno dell'icona e il bordo di sopra (Luca, 01/10, al terzo giro: «troppo alto,
-    // a meta' strada tra fine icone e bordo superiore»). Misurato sul disegno, non sul bersaglio da 44 che lo contiene.
-    var disegno = (attiva.querySelector('svg') || attiva).getBoundingClientRect();
-    var cima = disegno.top - r.top;
-    var tetto = FILO / 2 + (cima - FILO / 2) / 2;
-    return { cx: a.left - r.left + a.width / 2, h: Math.max(0, m.hb - FILO / 2 - tetto) };
+    if (!attiva) return { cx: ora.cx || m.w / 2, h: 0, k: 1 };
+    var riposo = misuraIcona(attiva);
+    return { cx: riposo.cx, h: riposo.h, k: 1 };
   }
 
   /*
@@ -8789,6 +8790,15 @@ window.hybrxDito = (function () {
       disegna(bersaglio());
     }).observe(bar);
   }
+  // E quando le icone hanno finito di cambiare misura (04/11, Luca: «la campana rimane dilatata in alto»): stringendosi
+  // scorrendo, la barra arriva alla misura nuova prima delle icone, e l'ultima misura dell'osservatore le trovava ancora
+  // grandi - la cima dell'icona piu' in alto, la campana piu' alta della barra. Le transizioni dei figli arrivano qui.
+  // Solo una misura: un colore che finisce di cambiare fermerebbe a meta' la corsa d'arrivo.
+  bar.addEventListener('transitionend', function (event) {
+    if (meta_ || !/width|height|margin|padding/.test(event.propertyName)) return;
+    corsa++;
+    disegna(bersaglio());
+  });
   window.addEventListener('pagehide', function () {
     ora = bersaglio();
     ricorda();

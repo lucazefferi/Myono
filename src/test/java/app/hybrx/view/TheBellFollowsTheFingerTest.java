@@ -48,6 +48,19 @@ class TheBellFollowsTheFingerTest {
         assertThat(ScriptSource.function(w, "insegui")).contains("requestAnimationFrame(insegui)");
     }
 
+    /**
+     * Al dito alzato la campana torna sotto l'icona A RIPOSO (04/11 sera, Luca: «la campana rimane dilatata in alto»): l'icona
+     * scelta e' ancora 34 punti sopra la barra quando il dito si alza, e misurando il disegno com'era la campana restava fuori
+     * dalla barra - col dito vero a 390, cima a -10 invece che a 10.
+     */
+    @Test
+    @DisplayName("tornando, la campana misura l'icona a riposo, e torna larga come sempre")
+    void theBellComesBackToTheIconAtRest() throws IOException {
+        String bersaglio = ScriptSource.function(wave(code()), "bersaglio");
+        assertThat(bersaglio).contains("misuraIcona(attiva)").contains("k: 1")
+                .as("non il disegno com'e' adesso, che puo' essere ancora alzato").doesNotContain("getBoundingClientRect");
+    }
+
     @Test
     @DisplayName("l'icona scelta sale sopra il dito, a 1,5 come le tessere")
     void theChosenIconRisesAboveTheFinger() throws IOException {
