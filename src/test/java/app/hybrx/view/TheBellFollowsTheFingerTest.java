@@ -82,4 +82,33 @@ class TheBellFollowsTheFingerTest {
         // La logica del «+» e delle tessere non cambia.
         assertThat(follow).contains("casella.checked = true;").contains("(qui.icona || !qui.sopra)");
     }
+
+    /**
+     * La campana elastico (04/11, Luca, con il mock approvato: «la base della campana non si muove [...] il vertice della
+     * campana si muove in linea retta puntando a dove sta toccando il dito», e «quando stacco il dito torna normale e se torno
+     * nella barra col dito riprende a comportarsi come prima»). Col dito vero a 390: sulla chat la cima a 254, fuori in alto a
+     * sinistra a 213, a destra a 287, di nuovo sulla chat a 254.
+     */
+    @Test
+    @DisplayName("col dito fuori dalla barra la cima punta il dito; sulla barra e al dito alzato torna dritta")
+    void theBellIsAnElastic() throws IOException {
+        String code = code();
+        String w = wave(code);
+        assertThat(w).contains("function tracciato(cx, h, k, a)");
+        assertThat(ScriptSource.function(w, "tracciato")).as("la cima ruota attorno alla base, alla stessa distanza")
+                .contains("var cimaX = cx + seno * h;")
+                .contains("var cimaY = giu - coseno * h;");
+        assertThat(w).contains("var ELASTICO_MAX = 55 * Math.PI / 180;").contains("tira: function (x, y)");
+        assertThat(ScriptSource.function(w, "insegui")).as("una molla verso l'angolo del dito")
+                .contains("Math.atan2(tiro.x - baseX, baseY - tiro.y)").contains("* MOLLA) * ATTRITO");
+        int dito = w.indexOf("dito: function (x, icona)");
+        assertThat(w.substring(dito, w.indexOf("lascia: function ()", dito))).as("tornato sulla barra: dritta")
+                .contains("tiro = null;");
+        assertThat(w.substring(w.indexOf("lascia: function ()"))).as("dito alzato: dritta").contains("tiro = null;");
+        String g = gesture(code);
+        assertThat(ScriptSource.function(g, "campana")).as("solo partito da un'icona e con le tessere chiuse")
+                .contains("!gesto.daPiu && !casella.checked").contains("fuoriDallaBarra(event)")
+                .contains("window.hybrxOnda.tira(event.clientX, event.clientY)");
+    }
 }
+
