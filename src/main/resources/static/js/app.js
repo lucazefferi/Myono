@@ -9011,14 +9011,21 @@ document.addEventListener('toggle', function (event) {
     if (event.defaultPrevented || event.button !== 0
         || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     var link = event.target.closest && event.target.closest('.bottom-bar a[href]');
-    if (!link || !qui()) return;
+    if (!link) return;
     var destinazione = new URL(link.getAttribute('href'), window.location.href);
-    if (destinazione.origin !== window.location.origin || !suaPagina(destinazione.pathname)) return;
-    event.preventDefault();
-    if (destinazione.pathname === window.location.pathname && !destinazione.search) {
+    // L'icona della pagina dove si è riporta in cima, su ogni pagina e prima di ogni altra condizione (Luca, 04/11: «premendo
+    // tasto home deve riportare alla schermata iniziale di intestazione app»). Stava dopo qui(), e nell'app sulla Home c'è la
+    // lettura della salute (data-health-sync-root): il tocco ricaricava la pagina, e il modulo che la rimette dov'era la
+    // rimetteva allo stesso punto - non succedeva niente.
+    if (destinazione.origin === window.location.origin && destinazione.pathname === window.location.pathname
+        && !destinazione.search) {
+      event.preventDefault();
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
+    if (!qui()) return;
+    if (destinazione.origin !== window.location.origin || !suaPagina(destinazione.pathname)) return;
+    event.preventDefault();
     vai(destinazione.href, true);
   });
 

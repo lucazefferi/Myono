@@ -205,6 +205,61 @@ async function configureIosPrivacyManifest() {
 }
 
 /**
+ * Le frasi dei permessi in italiano (04/11): l'Info.plist le ha in inglese, e iOS mostra quelle di it.lproj/InfoPlist.strings
+ * a un telefono in italiano. Le stesse cose dette in inglese sopra, una per una: la frase è quella a cui l'atleta e App Review
+ * tengono l'app, e le due lingue non devono dire due cose diverse (native-projects.test.mjs le confronta per chiave).
+ */
+const IOS_ITALIAN = {
+  NSHealthShareUsageDescription: 'Hybrx legge i passi di ogni giorno e le calorie attive e a riposo, quanto hai dormito ogni notte e i riepiloghi degli allenamenti, come durata, distanza, frequenza cardiaca, potenza, cadenza, dislivello e calorie, e li manda al tuo account, dove il coach AI li usa per i suoi consigli. Dopo che l\'hai permesso nell\'app, li rilegge ogni volta che apri l\'app e quando lo chiedi; mai in sottofondo o ad app chiusa.',
+  NSHealthUpdateUsageDescription: 'Hybrx non scrive mai niente in Salute: legge solo i dati descritti sopra, dopo che l\'hai permesso.',
+  NSCameraUsageDescription: 'Hybrx usa la fotocamera solo quando scegli di scattare una foto: un pasto da stimare, una scheda di palestra o una dieta da trascrivere, o la tua foto del profilo. Le foto si leggono e si buttano; si tiene solo la foto del profilo.',
+  NSMicrophoneUsageDescription: 'Hybrx usa il microfono solo mentre detti un messaggio al coach: da quando tocchi il microfono a quando tocchi invia.',
+  NSSpeechRecognitionUsageDescription: 'Hybrx trasforma la tua voce in testo mentre detti un messaggio al coach.',
+  NSLocationWhenInUseUsageDescription: 'Hybrx usa la tua posizione per misurare distanza e passo mentre corri: da quando tocchi Avvia a quando metti in pausa, fermi o salvi, anche a schermo bloccato o con un\'altra app aperta, e iOS mostra che è in uso. La posizione resta sul telefono e non viene mandata a Hybrx né salvata; quando tocchi Salva si salvano solo i totali.'
+};
+
+/**
+ * Scrive it.lproj/InfoPlist.strings e lo mette nel progetto come gruppo di lingue, con l'italiano fra le regioni note. A mano,
+ * come il manifesto della privacy: addLocalizationVariantGroup della libreria cerca un gruppo «Resources», che il modello di
+ * Capacitor non ha. Le quattro sezioni sono quelle che la libreria scrive per un gruppo di lingue: il gruppo nel gruppo App, il
+ * file di compilazione e la fase delle risorse per il gruppo, il riferimento del file dentro al gruppo.
+ */
+async function configureIosItalian() {
+  const quoted = value => '"' + value.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+  const strings = Object.entries(IOS_ITALIAN).map(([key, value]) => `${quoted(key)} = ${quoted(value)};`).join('\n') + '\n';
+  await mkdir('ios/App/App/it.lproj', { recursive: true });
+  await writeFile('ios/App/App/it.lproj/InfoPlist.strings', strings);
+
+  const projectPath = 'ios/App/App.xcodeproj/project.pbxproj';
+  const project = require('xcode').project(projectPath);
+  project.parseSync();
+  project.addKnownRegion('it');
+  if (!project.hasFile('it.lproj/InfoPlist.strings')) {
+    const groups = project.hash.project.objects.PBXGroup;
+    const group = Object.entries(groups)
+      .find(([key, value]) => !key.endsWith('_comment') && value
+        && (value.name === 'App' || value.path === 'App'));
+    if (!group) throw new Error(`Native template changed: ${projectPath}`);
+    const variant = project.pbxCreateVariantGroup('InfoPlist.strings');
+    project.addToPbxGroup(variant, group[0]);
+    const bundled = { uuid: project.generateUuid(), fileRef: variant, basename: 'InfoPlist.strings', group: 'Resources' };
+    project.addToPbxBuildFileSection(bundled);
+    project.addToPbxResourcesBuildPhase(bundled);
+    const PbxFile = require('xcode/lib/pbxFile');
+    const file = new PbxFile('it.lproj/InfoPlist.strings', { lastKnownFileType: 'text.plist.strings' });
+    file.basename = 'it';
+    file.uuid = project.generateUuid();
+    file.fileRef = project.generateUuid();
+    project.addToPbxFileReferenceSection(file);
+    // Il riferimento senza i campi che la libreria lascia vuoti: scritti, sarebbero un «undefined» nel progetto.
+    const reference = project.pbxFileReferenceSection()[file.fileRef];
+    Object.keys(reference).filter(key => reference[key] === undefined).forEach(key => delete reference[key]);
+    project.addToPbxVariantGroup(file, variant);
+  }
+  await writeFile(projectPath, project.writeSync());
+}
+
+/**
  * The iOS side of scan S-035, and scan S-124.
  *
  * S-035: CapacitorCookies and CapacitorHttp are registered on iOS too, whatever the configuration
@@ -318,7 +373,13 @@ for (const platform of platforms) {
     // export-compliance questionnaire and answered by hand - which is how the wrong answer gets
     // given eventually.
     info.ITSAppUsesNonExemptEncryption = false;
+    // Le lingue dell'app (04/11, Luca, con il menu della foto in inglese: «Tutti i popup tradotti sempre nella lingua
+    // corrente»): «Photo Library», «Take Photo», «Choose Files» li scrive iOS, nella lingua che l'app dichiara di avere, e
+    // l'app dichiarava solo l'inglese. Con l'italiano, su un telefono in italiano i menu e le finestre di sistema sono in
+    // italiano; le frasi dei permessi qui sopra lo sono da it.lproj (configureIosItalian).
+    info.CFBundleLocalizations = ['en', 'it'];
     await writeFile(plistPath, plist.build(info) + '\n');
+    await configureIosItalian();
     const entitlements = { 'com.apple.developer.healthkit': true };
     await writeFile('ios/App/App/App.entitlements', plist.build(entitlements) + '\n');
     await configureIosPrivacyManifest();

@@ -21,7 +21,13 @@ public enum AppSection {
     CONNECTIONS("/connections", "chat.link.connections"),
     // «Gare, eventi e obiettivi» (04/11): dopo una data tolta dalla chat, la pagina delle date. Un indirizzo fisso come gli
     // altri: il modello, se la nomina, sceglie quale pagina, mai dove.
-    DATES("/programma#gare", "chat.link.dates");
+    DATES("/programma#gare", "chat.link.dates"),
+    // I fogli che si compilano, aperti dal server come dal «+» (04/11, Luca, con «Apri inserimento pasto» e la risposta «Non
+    // posso aprire direttamente l'inserimento del pasto da qui»): fino ad allora il coach aveva solo le pagine, e diceva di
+    // non poterlo fare.
+    MEAL_LOG("/diet?pasto=true#pasto", "chat.link.mealLog"),
+    WEIGH_IN("/weight?pesa=true#pesa", "chat.link.weighIn"),
+    WORKOUT_LOG("/sessions?inserisci#manual-sheet", "chat.link.workoutLog");
 
     private final String path;
     private final String labelKey;
