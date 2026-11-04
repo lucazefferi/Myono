@@ -702,6 +702,9 @@ informativo senza vendor lock-in.
 > **[v4.425] (2026-11-04)** **La casella di «Riorganizza la settimana» ha la freccia e il microfono** nell'angolo in basso a
 > destra: la freccia manda le parole come «Riorganizza» in fondo, il microfono le detta nella casella come quello del pasto
 > (`docs/DECISIONI.md`, 2026-11-04 (27)).
+> **[v4.426] (2026-11-04)** **Nell'app anche la Home cambia senza ricaricare**: fra Home, Calendario e Chat nessun tocco della
+> barra ricarica più la pagina, nemmeno con la lettura della salute attiva, che si riaggancia da sola alla Home nuova: fino ad
+> allora, nell'app, ogni tocco da o verso la Home la ricaricava, con lo schermo nero in mezzo (`docs/DECISIONI.md`, 2026-11-04 (28)).
 > **[v4.420] (2026-11-04)** **Ogni cosa che si tocca batte**, collegamenti compresi; una riga batte intera con i suoi
 > comandi, una carta grande più piano. **I giorni degli orari si spuntano e si tolgono al primo tocco**, e scegliere le ore su
 > un riposo lo fa tornare un giorno di allenamento. **I «?» della home dicono a cosa serve il riquadro**, in una frase.

@@ -230,7 +230,9 @@ un ascolto sul documento, accende un intervallo) si registra in `hybrxPagina` - 
 intervalli con `pagina.ogni` - e si chiama da solo al caricamento; o cerca gli elementi quando gli servono, o si riaggancia a
 `htmx:afterSwap`, che arriva anche sul `<main>` nuovo. Altrimenti resta legato alla pagina di prima: la barra «Salva» del calendario
 avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno script nuovo dentro a una delle tre pagine** va in `SCRIPT_NOTI` e deve sapersi
-caricare una volta sola (`story.js`), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
+caricare una volta sola (`story.js`), e se si aggancia a un elemento della pagina rifarsi su quello nuovo (`health-sync.js`,
+`window.hybrxHealthSync`, che lo scambio richiama), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
+Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barra era una pagina nera (DECISIONI 2026-11-04 (28)).
 **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
 scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata

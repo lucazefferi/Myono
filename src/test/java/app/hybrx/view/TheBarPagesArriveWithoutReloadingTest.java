@@ -30,6 +30,7 @@ class TheBarPagesArriveWithoutReloadingTest {
 
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path STORY = Path.of("src/main/resources/static/js/story.js");
+    private static final Path HEALTH = Path.of("src/main/resources/static/js/health-sync.js");
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
     private static final List<Path> PAGINE = List.of(
             Path.of("src/main/resources/templates/dashboard/index.html"),
@@ -80,18 +81,22 @@ class TheBarPagesArriveWithoutReloadingTest {
             Matcher script = Pattern.compile("<script[^>]*th:src=\"@\\{([^}]+)\\}\"").matcher(html);
             while (script.find()) {
                 String src = script.group(1);
-                // La lettura della salute sul telefono si prepara una volta e non si sa rifare: la sua
-                // pagina si carica intera (data-health-sync-root, nello script).
-                if (src.equals("/js/health-sync.js")) {
-                    assertThat(js).contains("[data-health-sync-root]");
-                    continue;
-                }
                 assertThat(js)
                         .as(pagina + " carica " + src + ": va in SCRIPT_NOTI, e deve sapersi caricare una volta"
                                 + " sola come story.js, o la pagina nuova lo caricherebbe due volte")
                         .containsPattern("var SCRIPT_NOTI = \\[[^\\]]*'" + Pattern.quote(src) + "'");
             }
         }
+        // Nell'app la Home ha la lettura della salute, e fino al 04/11 la sua pagina si caricava intera: ogni tocco della
+        // barra da o verso la Home era una schermata nera (Luca: «ricarica sempre la pagina con una schermata nera in
+        // mezzo»). Ora si rifà sulla Home nuova: il cambio la richiama, e lei si aggancia una volta per contenitore.
+        assertThat(js).as("il cambio di pagina non esclude piu' la Home dell'app").doesNotContain("data-health-sync-root");
+        assertThat(js).as("e richiama la lettura sulla Home nuova").contains("window.hybrxHealthSync()");
+        String salute = withoutCodeComments(read(HEALTH));
+        assertThat(salute).as("health-sync.js si rifa' su un contenitore nuovo").contains("root.hybrxHealthSync = start;")
+                .contains("card.dataset.initialised = 'true';")
+                .as("un ascolto solo del ritorno in primo piano, per il contenitore di adesso")
+                .containsOnlyOnce("addEventListener('visibilitychange'");
         assertThat(withoutCodeComments(read(STORY)))
                 .as("story.js si aggancia una volta sola per documento")
                 .contains("window.hybrxStoria")
