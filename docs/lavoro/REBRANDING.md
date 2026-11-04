@@ -1,0 +1,133 @@
+# Rebranding: da «Hybrx» a «myono» — il piano
+
+Scritto il 04/11/2026 su richiesta di Luca: *«Metti versione C dell'app e favicon nel documento e versione 7 del logo come versioni
+per il rebranding, non spingere niente su codice ma mettile in modo che altre sessioni possano vederle. Voglio anche sapere il
+processo di rebranding cosa comporterà, dove dovremo intervenire, dove dovremo modificare il nome»*.
+
+**È un piano, non è fatto niente.** Nel codice e nell'app il nome è ancora «Hybrx», e le versioni scelte qui sotto sono solo in
+`docs/`. Il perché del cambio: Hybrx ha problemi di SEO e tanti progetti simili (Luca, 03/11), e assomiglia al marchio HYROX
+(`COMUNICAZIONE.md`, «Da decidere: il nome»). I conteggi della §3 sono del 04/11: chi riprende il lavoro li rifà con `git grep -i hybrx`.
+
+---
+
+## 1. Le versioni scelte (04/11)
+
+| Cosa | File | Com'è |
+|---|---|---|
+| **Il logo** (la parola) | [`logo-myono/angoli/myono-angoli-7.svg`](logo-myono/angoli/myono-angoli-7.svg) | la parola «myono» con le regole di [`logo-myono/`](logo-myono/README.md); solo l'ultima «o» ha l'angolo in alto a destra retto fuori e curvo dentro. Gradiente rosa-ciano |
+| **L'icona dell'app** | [`logo-myono/icona/myono-icona.svg`](logo-myono/icona/myono-icona.svg) | la versione C: l'ultima «o» della 7 sulla tessera scura, con il gradiente in diagonale (rosa, viola, ciano), l'alone largo, i bordi chiari in alto e nel vuoto in basso, nessuna patina sulla faccia e un'ombra netta sotto, che la fa sembrare appena sollevata |
+| **La favicon** | [`logo-myono/icona/favicon-16.svg`](logo-myono/icona/favicon-16.svg), `-32`, `-48`, `-64` (`.svg` e `.png`) | la stessa «o» sulla tessera, una per misura, disegnata sulla griglia dei pixel, piatta, con un alone viola leggerissimo |
+
+Per vederle: `logo-myono/icona/tavola-grande.jpg`, `tavola-misure.jpg` (60, 40, 29 e 20 punti su iPhone),
+`tavola-home-scura.jpg`, `tavola-home-chiara.jpg`, e `anteprima.jpg` (con la favicon nella scheda del browser);
+`logo-myono/angoli/confronto.jpg` per la parola.
+
+**Cosa manca ancora, prima di metterle nell'app** (lo preparo io quando si parte, §4 passo 3):
+- l'icona nei formati degli store: il quadrato pieno da 1024 senza angoli (li taglia il telefono), le icone adattive di Android
+  (primo piano e sfondo separati), quelle della webapp (192, 512, *maskable*) e l'`apple-touch-icon` da 180;
+- la favicon in `favicon.ico` (16, 32 e 48 in un file solo);
+- il logo nelle altre sei palette con la regola della 7, e una versione bianca piena per le foto e i video.
+
+---
+
+## 2. Prima di cominciare: il nome deve essere libero
+
+Sono i controlli di `COMUNICAZIONE.md` («Da decidere: il nome»), e vanno fatti prima di spendere lavoro sul codice:
+- **i domini**: `myono.com`, `.it`, `.app`;
+- **il marchio**: una ricerca su EUIPO e UIBM nelle classi del software (9) e dei servizi di allenamento (41, 44), e poi il deposito
+  (le misure contro la copia sono in `DA-FARE.md` §69);
+- **gli store**: il nome libero su App Store Connect (due app non possono avere lo stesso nome) e su Google Play;
+- **i social**: `@myono` su Instagram e TikTok.
+
+---
+
+## 3. Dove compare «Hybrx»
+
+Il 04/11 il repository nomina Hybrx in circa 12.500 righe fuori da `docs/` e 786 righe in 46 documenti. Quasi tutte sono il nome del
+pacchetto Java `app.hybrx`, che l'atleta non vede mai. Quello che conta si divide in tre.
+
+### 3.1 Quello che l'atleta vede: si cambia
+
+| Dove | Cosa | Note |
+|---|---|---|
+| `messages.properties`, `messages_it.properties` | circa 155 righe per lingua | il coach si chiama «Hybrx»: «Chiedi a Hybrx», «Hybrx sta scrivendo…», «Hybrx ti suggerisce…». Va deciso se il coach prende il nome nuovo o diventa «il coach» |
+| 52 template in `templates/` | titoli delle pagine, `aria-label`, landing, onboarding, `fragments/brand.html` (il marchio della barra) | |
+| Informative e termini | `templates/legal/privacy-policy-it.html` e `-en`, `terms-it.html` e `-en` | il nome del servizio compare nel testo. Chi cambia il testo alza `UserAccount.POLICY_VERSION` (oggi 1.25). Chi ha già accettato non deve riaccettare: la versione si registra, non si richiede di nuovo. Ma un avviso agli iscritti va mandato (§4 passo 6). I segnaposto del titolare restano |
+| I prompt del modello | `CoachPrompt`, `DashboardCommentService`, `GymCoachPrompt`, `MorningCheck`, `SecureCoachPrompt` | dicono *«You are Hybrx»*. `SecureCoachPrompt` decide chi dice di essere il modello quando gli si chiede. I blocchi hanno un'impronta e delle prove (`src/main/java/app/hybrx/service/CLAUDE.md`) |
+| Il marchio grafico | `static/img/`: `hybrx-logo.svg`, `hybrx-mark-*.png`, `hybrx-story-*.png`, `icon-anello-192/512/maskable-512.png`, `favicon-anello-32.png`, `apple-touch-icon-anello.png`; `static/favicon.ico`; `static/manifest.json` (`name`, `short_name`) | le storie da condividere hanno in fondo `hybrx.it` (`story.foot.brand`, `story.js`) |
+| L'app iOS e Android | `mobile/capacitor.config.json` e `mobile/scripts/configure.mjs` (`appName`, la pagina offline); `mobile/scripts/prepare.mjs` (i testi dei permessi, in italiano e in inglese: Salute, fotocamera, microfono, dettatura, posizione); `mobile/assets/` (`AppIcon-1024.png`, `android-icons/`), costruite da `tools/build-icons.py` | i testi dei permessi li legge chi revisiona l'app su Apple: il nome deve essere quello dell'app |
+| Il dominio e gli indirizzi | `hybrx.it` in `application-prod.properties` (`app.public-base-url`), in `capacitor.config.json` (`server.url` e l'`origin` del plugin della salute), in `.github/workflows/ci.yml` e `mobile.yml` (`HYBRX_APP_URL`); `info@hybrx.it` in `SupportContactAdvice` e `application.properties` (`PRIVACY_EMAIL`) | §4 passo 3: il server risponde su tutti e due i domini finché le app vecchie esistono |
+| Le prove | le prove che controllano un testo con il nome | cambiano con il testo, nello stesso commit |
+
+### 3.2 Quello che non si vede: consiglio di lasciarlo
+
+| Cosa | Perché lasciarlo |
+|---|---|
+| il pacchetto Java `app.hybrx`, `HybrxApplication`, i nomi delle classi (circa 1.900 file fra codice e prove) | non lo vede nessuno. Rinominarlo è un lavoro meccanico, ma tocca tutti i file e va in conflitto con ogni ramo aperto: se mai, si fa quando non c'è altro lavoro in corso |
+| il cookie `hybrx-remember` | rinominarlo fa uscire tutti dal «ricordami» |
+| la chiave del browser `hybrxSeen` | rinominarla fa perdere a tutti quello che il browser ricorda |
+| il marcatore `HybrxApp/1` nello *user agent* | il server riconosce l'app da lì (`NativeAppAdvice`). Se si cambia, il server deve accettare il vecchio e il nuovo finché tutte le app installate non sono aggiornate |
+| il *bundle id* e l'`applicationId` `app.hybrx.mobile` | si vedono solo in App Store Connect. Cambiarli vuol dire un'app nuova: TestFlight da rifare, tester da reinvitare, permessi di Salute richiesti di nuovo |
+| il plugin `HybrxHealth` / `@hybrx/health`, il *namespace* `app.hybrx.health` | interni all'app |
+| le variabili `HYBRX_*` nei workflow e i segreti GitHub `HYBRX_KEYSTORE_*` | interni alla CI: rinominarli vuol dire rifare i segreti |
+| il nome del database (`hybrx` in `.env.example`), il servizio Railway «Hybrx», il repository `Koraei`, i nomi degli artefatti | non li vede nessuno fuori dal team |
+
+### 3.3 I documenti
+
+46 documenti nominano Hybrx. Si aggiornano quelli che descrivono il presente:
+- `README.md`, cioè cos'è il prodotto;
+- `OPERAZIONI.md`: il dominio, le variabili, i passi a mano;
+- i file di `docs/prodotto/` dove nominano l'app o le sue schermate;
+- il `CLAUDE.md` in radice (*«Working on Hybrx»*) e le skill.
+
+Non si riscrive la storia. In `DECISIONI.md` si aggiunge una voce datata «Da Hybrx a myono» e le voci vecchie restano. In
+`SPECIFICA.md` si lascia la nota `> **[vN]**`. In `SCAN-PRODUZIONE.md` non si tocca niente.
+
+---
+
+## 4. L'ordine
+
+1. **Il nome** (Luca): i controlli della §2, poi la decisione. Si decide anche se il coach nell'app prende il nome nuovo.
+2. **Dominio, casella e marchio** (Luca): si compra il dominio, si apre una casella (`info@` del dominio nuovo) e si deposita il
+   marchio.
+3. **Il codice, in un rilascio solo** (io), su un ramo. Il merge si fa quando Luca lo dice. Dentro ci sono:
+   - tutto quello della §3.1: testi, pagine, informative (la bozza la rilegge Luca), prompt, marchio grafico, manifest;
+   - le icone in tutte le misure della §1, e l'app con il nome nuovo, i permessi, le icone e il dominio nuovo;
+   - le prove e i documenti della §3.3.
+
+   Il server risponde su tutti e due i domini. **Le app già installate caricano `hybrx.it`** (`server.url`) e il plugin della
+   salute controlla quell'origine. Per questo `hybrx.it` deve continuare a servire l'app così com'è, senza reindirizzare, finché
+   tutti non hanno la build nuova.
+4. **Railway**: si aggiunge il dominio personalizzato nuovo e si cambiano le variabili dell'indirizzo della privacy e del mittente
+   delle email (le variabili le decide Luca: le cambio io con il suo via libera, o le cambia lui). Il dominio nuovo va abilitato
+   anche dal fornitore delle email (SPF e DKIM), altrimenti le email finiscono nello spam. Poi il deploy.
+5. **L'app** (Luca, con me):
+   - una build nuova su TestFlight: il workflow `mobile.yml` con la casella «testflight», che lancio io se Luca lo autorizza;
+   - in App Store Connect: il nome, il sottotitolo, gli indirizzi della privacy e del supporto, le catture. Lì l'icona arriva
+     con la build;
+   - Google Play, quando ci sarà.
+6. **L'avviso** agli iscritti e ai tester: il testo lo scrivo io, l'invio lo fa Luca. Dice che il nome cambia, che non cambia
+   niente dei dati e che l'app si aggiorna da TestFlight.
+7. **Dopo qualche settimana**, quando le app vecchie non ci sono più, `hybrx.it` reindirizza al dominio nuovo. Il dominio vecchio
+   resta registrato almeno un anno, perché i link condivisi e le email vecchie continuino ad arrivare.
+
+---
+
+## 5. Chi fa cosa
+
+**Luca, a mano:**
+- la decisione sul nome e i controlli della §2;
+- il deposito del marchio;
+- l'acquisto del dominio, il DNS e la casella email;
+- in Railway: il dominio personalizzato e le variabili. Le cambia lui, o mi dà il via libera;
+- in App Store Connect: il nome, i testi, gli indirizzi, le catture, e l'eventuale revisione Apple;
+- l'invio dell'avviso agli iscritti e ai tester;
+- i profili social.
+
+**Io:**
+- tutto quello che sta nel repository: testi, pagine, prompt, informative in bozza, marchio grafico, manifest, app, prove e
+  documenti, in un rilascio solo come al passo 3;
+- le icone e la favicon in tutti i formati degli store e del sito, partendo dai file della §1;
+- i controlli: la suite intera, le catture delle pagine con il nome nuovo, l'app nel simulatore del banco;
+- con il via libera di Luca: le variabili su Railway, il deploy, il workflow di TestFlight;
+- le bozze dell'avviso, dei testi per App Store Connect e del post che annuncia il nome.

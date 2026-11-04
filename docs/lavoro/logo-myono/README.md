@@ -7,6 +7,16 @@ altre sessioni li possano vedere e partire da loro. Non sono serviti dal sito: n
 Su altre versioni (con l'anello, con la riga «TRAIN / NUTRITION / HEALTH / AI», i nomi «myoto», «myoko», «monvo», «myondo») si è
 ragionato e sono state mostrate a Luca nella sessione, ma **non sono qui**: la scelta fatta è questa.
 
+## Le versioni per il rebranding (04/11)
+
+Luca, 04/11: *«Metti versione C dell'app e favicon nel documento e versione 7 del logo come versioni per il rebranding»*. Sono:
+- **il logo**: `angoli/myono-angoli-7.svg`;
+- **l'icona dell'app**: `icona/myono-icona.svg`, la versione C;
+- **la favicon**: `icona/favicon-16`, `-32`, `-48` e `-64`.
+
+Il piano del cambio di nome, cioè dove compare «Hybrx», l'ordine dei passi e chi fa cosa, è in
+[`../REBRANDING.md`](../REBRANDING.md).
+
 ## I file
 
 Vettoriali, fondo trasparente, lettere tracciate come forme (non servono font). Il gradiente va dal colore principale al dettaglio da
@@ -64,7 +74,7 @@ iPhone (60, 40, 29 e 20 punti) e in una schermata Home scura e una chiara, fra i
 
 | File | Cos'è |
 |---|---|
-| `icona/myono-icona.svg` | l'icona dell'app (iPhone, Android, la webapp aggiunta alla schermata Home): la tessera scura e la «o» larga il 65% della tessera. La luce l'ha chiesta Luca *«più marcata»*: il bordo della tessera la prende dall'alto, e la «o» getta luce colorata sulla tessera. Attorno alla «o», fuori e dentro il vuoto, c'è un alone largo. Il distacco fra la lettera e l'alone è un'ombra sottile: la «o» sembra appena sollevata e, con la luce dall'alto, proietta un'ombra leggerissima sull'alone, sotto il bordo di fuori e, dentro il vuoto, sotto il tratto in alto (*«il distacco trattalo come un ombra in modo che la O sembri leggermente staccata dallo sfondo e proietti una leggerissima ombra sull'alone sotto»*). Prima era un filo scuro uguale tutto attorno, e la richiesta era stata *«ancora meno distacco e più gradiente tra nero e colore alone»*. Prima c'era un bagliore stretto, attaccato al bordo, che lo faceva sembrare sfocato (*«sembra sempre sfocata, fai o netta e il bagliore dietro allargalo in modo da creare distacco visivo percettibile»*, poi *«distacca ancora un pelo il bagliore»*). Il bordo della faccia si accende in alto, quello del vuoto in basso. Sulla faccia non c'è nessuna patina, solo il gradiente: una luce chiara sopra spegneva i colori (*«colori più accesi come erano prima»*, poi *«i bordi chiari sulla O devono rimanere, non deve avere la patina sopra»*). La «o» è piatta: lo spessore, con la sua ombra, è stato provato e tolto (*«elimina lo spessore della o»*) |
+| `icona/myono-icona.svg` | l'icona dell'app (iPhone, Android, la webapp aggiunta alla schermata Home): la tessera scura e la «o» larga il 65% della tessera. La luce l'ha chiesta Luca *«più marcata»*: il bordo della tessera la prende dall'alto, e la «o» getta luce colorata sulla tessera. Attorno alla «o», fuori e dentro il vuoto, c'è un alone largo. Il distacco fra la lettera e l'alone è un'ombra netta, spostata di 3,5 unità in basso e sfumata poco (la versione C del 04/11): la «o» sembra appena sollevata e, con la luce dall'alto, proietta un'ombra sull'alone, sotto il bordo di fuori e, dentro il vuoto, sotto il tratto in alto (*«il distacco trattalo come un ombra in modo che la O sembri leggermente staccata dallo sfondo e proietti una leggerissima ombra sull'alone sotto»*). Prima era un filo scuro uguale tutto attorno, e la richiesta era stata *«ancora meno distacco e più gradiente tra nero e colore alone»*. Prima c'era un bagliore stretto, attaccato al bordo, che lo faceva sembrare sfocato (*«sembra sempre sfocata, fai o netta e il bagliore dietro allargalo in modo da creare distacco visivo percettibile»*, poi *«distacca ancora un pelo il bagliore»*). Il bordo della faccia si accende in alto, quello del vuoto in basso. Sulla faccia non c'è nessuna patina, solo il gradiente: una luce chiara sopra spegneva i colori (*«colori più accesi come erano prima»*, poi *«i bordi chiari sulla O devono rimanere, non deve avere la patina sopra»*). La «o» è piatta: lo spessore, con la sua ombra, è stato provato e tolto (*«elimina lo spessore della o»*). Accanto alla C sono state provate la B (un bordino scuro netto tutto attorno, anche nel vuoto, più spesso sotto) e la D (il vuoto scuro come la tessera, l'alone solo fuori, un contorno netto). Luca ha scelto la C |
 | `icona/favicon-16`, `-32`, `-48`, `-64` (`.svg` e `.png`) | la favicon della landing e della webapp: la stessa tessera con la «o» larga circa l'80%, senza la luce e senza il rilievo, che a quelle misure impastano la lettera. **Una per misura, disegnata sulla griglia dei pixel**: ogni lato dritto cade sul confine di un pixel. La prima, un vettoriale solo rimpicciolito, aveva i lati a metà fra due pixel e i bordi sfocati (Luca: *«mi sembrano un po' sfocati i bordi della favicon»*). Dietro la «o» c'è un alone rotondo viola leggerissimo, che si vede soprattutto nel vuoto. Su uno schermo retina la scheda del browser usa quella da 32 al posto di quella da 16 |
 
 Il gradiente non è quello della parola, che va da sinistra a destra: va in diagonale, dal rosa in basso a sinistra al ciano in alto

@@ -300,3 +300,6 @@ di decidere restano da fare, fuori da questa sessione:
 - **i domini** (`.com`, `.it`, `.app`): da qui non si potevano controllare, la rete della sessione blocca i registri;
 - **i marchi**: una ricerca su EUIPO e UIBM nelle classi del software e dei servizi di allenamento;
 - **gli store e i social**: il nome libero su App Store, Google Play, Instagram e TikTok.
+
+Il 04/11 Luca ha scelto le versioni per il rebranding verso «myono»: il logo 7, l'icona C dell'app e la favicon. Il piano del cambio,
+con questi controlli come primo passo, è in [`REBRANDING.md`](REBRANDING.md).
