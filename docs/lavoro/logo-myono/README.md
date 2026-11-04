@@ -36,6 +36,20 @@ Lo spazio è quello dell'immagine corretta a mano (1290 px di larghezza); le mis
 - **«o» e «n» larghe 145** come la «y». La «m» è larga 254,5.
 - **Spaziatura ottica:** 17 fra due bordi dritti, 13 fra dritto e tondo, 9 fra due tondi.
 
+## Gli angoli retti (04/11)
+
+Il 04/11 Luca ha chiesto di provare alcuni angoli retti al posto di quelli tondi, segnandoli su una cattura, e fra sei prove ne
+tiene due, *«per ora»*. Sono in `angoli/`, nel gradiente rosa-ciano, e `angoli/confronto.jpg` le mette sotto la parola com'è oggi:
+
+| Versione | Cosa cambia | File |
+|---|---|---|
+| 1 | in alto a sinistra della «m» e in alto a destra dell'ultima «o», retto tutto lo spessore: il bordo esterno e quello del vuoto | `angoli/myono-angoli-1.svg` |
+| 4 | in alto a destra di «m», «o», «n» e dell'ultima «o», retto solo il bordo esterno: il vuoto resta curvo, di raggio 19 | `angoli/myono-angoli-4.svg` |
+
+Le altre quattro prove non sono qui. La 2 e la 3 sono gli angoli in alto a destra di ogni lettera e la diagonale (in alto a sinistra
+della «m», in basso a destra dell'ultima «o»), retti tutto lo spessore. La 5 e la 6 hanno gli angoli retti ai due lati della «y»,
+con o senza quelli della 1. Le sei varianti di colore qui sopra restano con tutti gli angoli tondi finché la scelta non è fatta.
+
 ## Cosa non è fatto
 
 - Non c'è la versione che segue la palette scelta dall'atleta (servirebbero due livelli, come il marchio di oggi, `brand.html`):
