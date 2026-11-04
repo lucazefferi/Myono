@@ -151,4 +151,23 @@ class TheBarPagesArriveWithoutReloadingTest {
                 .as("ed e' da li' che HTMX lo legge")
                 .contains("document.querySelector('meta[name=\"_csrf\"]')");
     }
+
+    /**
+     * <b>L'icona della pagina dove si è riporta in cima, anche nell'app</b> (04/11, Luca, con la Home cerchiata: «premendo
+     * tasto home deve riportare alla schermata iniziale di intestazione app»). Il ritorno in cima stava dopo {@code qui()}, che
+     * è falso dove c'è la lettura della salute - la Home dell'app: il tocco ricaricava la pagina e il modulo che la rimette
+     * dov'era la rimetteva allo stesso punto. Provato nel browser con l'elemento della salute: da 1600 a 0 senza ricaricare,
+     * e con lo script di prima ricaricata a 1751.
+     */
+    @Test
+    @DisplayName("la stessa pagina torna in cima prima di ogni condizione del cambio pagina")
+    void theSamePageGoesBackToTheTop() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        int handler = js.indexOf("var link = event.target.closest && event.target.closest('.bottom-bar a[href]');\n    if (!link) return;");
+        assertThat(handler).as("il click sulla barra").isNotNegative();
+        int top = js.indexOf("window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });", handler);
+        int here = js.indexOf("if (!qui()) return;", handler);
+        assertThat(top).isNotNegative();
+        assertThat(here).as("e la condizione delle tre pagine viene dopo").isGreaterThan(top);
+    }
 }

@@ -18,7 +18,13 @@ public enum AppSection {
     WEIGHT("/weight", "chat.link.weight"),
     CHECK_IN("/check-up", "chat.link.checkIn"),
     NOTES("/memory", "chat.link.notes"),
-    CONNECTIONS("/connections", "chat.link.connections");
+    CONNECTIONS("/connections", "chat.link.connections"),
+    // I fogli che si compilano, aperti dal server come dal «+» (04/11, Luca, con «Apri inserimento pasto» e la risposta «Non
+    // posso aprire direttamente l'inserimento del pasto da qui»): fino ad allora il coach aveva solo le pagine, e diceva di
+    // non poterlo fare.
+    MEAL_LOG("/diet?pasto=true#pasto", "chat.link.mealLog"),
+    WEIGH_IN("/weight?pesa=true#pesa", "chat.link.weighIn"),
+    WORKOUT_LOG("/sessions?inserisci#manual-sheet", "chat.link.workoutLog");
 
     private final String path;
     private final String labelKey;

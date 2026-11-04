@@ -154,10 +154,11 @@ class TheWeekIsABentoTest {
             assertThat(photo.apply("right")).isEqualTo("0");
             assertThat(photo.apply("z-index")).isEqualTo("-1");
             assertThat(photo.apply("width")).as("piu' piccola dell'85%% del primo giro").isEqualTo("70%");
-            assertThat(photo.apply("background"))
-                    .isEqualTo("linear-gradient(to right, #000 0%, transparent 43%), linear-gradient(to bottom, transparent 45%,"
-                            + " #000 100%), var(--angolo-foto) center / cover no-repeat");
-            assertThat(photo.apply("mask-composite")).isEqualTo("intersect");
+            assertThat(photo.apply("background")).as("il nero in passi, mai dritto (04/11: «troppo netta»)")
+                    .startsWith("linear-gradient(to right, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .5) 16%")
+                    .endsWith("var(--angolo-foto) center / cover no-repeat");
+            assertThat(photo.apply("mask-image")).as("un'ellisse dall'angolo, non due rettangoli che si incontrano ad angolo retto")
+                    .startsWith("radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%").endsWith("transparent 100%)");
             assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
         }
         assertThat(css.winner(plan, "--angolo-foto", phone).value()).isEqualTo("url('/img/home/piano-cronometro-tavolo.webp')");

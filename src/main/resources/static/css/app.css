@@ -18188,7 +18188,12 @@ h2.home-section-title {
    carta; il nero entra da sinistra fino al 43% della foto, cioe' al 60% della carta - il punto in cui e' piena la foto di una
    seduta (`.week-plan[data-photo]::before`) - e sale dal basso dalla meta' della foto; solo l'ultimo tratto del nero (un quinto
    a sinistra, un ottavo sotto) si scioglie nella carta, perche' il nero non e' la faccia e il suo bordo si vedrebbe. Le due carte
-   cambiano solo la foto (`--angolo-foto`) e le sue proporzioni. */
+   cambiano solo la foto (`--angolo-foto`) e le sue proporzioni.
+   E PIU' MORBIDA, SENZA SPIGOLI (04/11, Luca, con il bordo cerchiato: «Questa sfumatura è troppo netta, rendila in graduale e
+   meno squadrata»): il nero a sinistra e in basso andava dritto, e le due maschere lineari si incontravano ad angolo retto - un
+   rettangolo nero con un bordo verticale e uno orizzontale sulla carta. Ora il nero scende in quattro passi e la maschera e'
+   un'ellisse dall'angolo in alto a destra, che si scioglie nella carta in cinque: la foto e' piena nell'angolo, e il punto
+   in cui la foto e' intera resta circa al 60% della carta. */
 #sezione-programma::before,
 #sezione-allenamenti::before {
   content: "";
@@ -18198,11 +18203,9 @@ h2.home-section-title {
   z-index: -1;
   width: 70%;
   border-top-right-radius: calc(var(--r) - 1px);
-  background: linear-gradient(to right, #000 0%, transparent 43%), linear-gradient(to bottom, transparent 45%, #000 100%), var(--angolo-foto) center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%), linear-gradient(to bottom, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 20%), linear-gradient(to bottom, #000 88%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  background: linear-gradient(to right, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .5) 16%, rgba(0, 0, 0, .18) 32%, transparent 48%), linear-gradient(to bottom, transparent 38%, rgba(0, 0, 0, .3) 62%, rgba(0, 0, 0, .75) 100%), var(--angolo-foto) center / cover no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%, rgba(0, 0, 0, .75) 58%, rgba(0, 0, 0, .4) 74%, rgba(0, 0, 0, .12) 88%, transparent 100%);
+  mask-image: radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%, rgba(0, 0, 0, .75) 58%, rgba(0, 0, 0, .4) 74%, rgba(0, 0, 0, .12) 88%, transparent 100%);
   pointer-events: none;
 }
 #sezione-programma { --angolo-foto: url('/img/home/piano-cronometro-tavolo.webp'); }

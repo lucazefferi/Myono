@@ -921,6 +921,13 @@ sbagliato fa tornare l'elenco giusto. **Restano solo a mano**: cancellare l'acco
 esami, le diete e gli obiettivi dei macro, i caricamenti di file, ed eliminare piani, schede, attività, gare, note e
 infortuni - il coach propone di chiudere o mettere in pausa, mai di cancellare (`docs/DECISIONI.md` 2026-11-04 (5)).
 
+**Apre i fogli, non li compila (04/11).** «Apri inserimento pasto» aveva per risposta «Non posso aprire direttamente
+l'inserimento del pasto da qui»: fra le destinazioni dei collegamenti c'erano solo pagine. Ora ci sono anche `MEAL_LOG`
+(«Registra un pasto»), `WEIGH_IN` («Segna il peso») e `WORKOUT_LOG` («Registra un allenamento»), che aprono il foglio come dal
+«+», e la descrizione di `suggestSections` gli dice di offrirli quando l'atleta chiede di aprire qualcosa, invece di dire che
+non può. Il nome lo sceglie il modello, l'indirizzo lo scrive il server (`AppSection`); il foglio lo compila l'atleta
+(`docs/DECISIONI.md` 2026-11-04 (12)).
+
 **Una settimana intera non la scrive (09/10, L7).** Lo strumento `draftTrainingWeek` e la sua conferma sono tolti con
 «Programma una settimana»: quando l'atleta chiede una settimana o un piano, il prompt (`SecureCoachPrompt`) gli fa dire che
 un piano si fa da «Nuovo piano» e offrirlo con il collegamento `AI_PLAN` (`/piani/nuovo`); una seduta alla volta la propone

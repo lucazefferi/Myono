@@ -165,6 +165,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
 - 2026-11-04 (5) — Il coach segna guarito un infortunio, toglie un dolore passato, riscrive una nota, scrive il risultato di una gara e la pesata
 - 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
+- 2026-11-04 (12) — Il coach apre i fogli che si compilano: un pasto, il peso, un allenamento senza dispositivo
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -780,6 +781,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
+- 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
+- 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
 
 ### Mobile e integrazioni
 
@@ -825,6 +828,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (5) — «I tuoi consensi»: l'interruttore di una lettura mai concessa si accende, con il pop-up del consenso
 - 2026-10-25 (6) — Un consenso per lettura, e «Sincronizza» legge solo quello concesso e acceso, con l'elenco sotto il bottone
 - 2026-10-26 (11) — Il trail dal vivo e la «Corsa» di Apple Salute sono un allenamento solo
+- 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 
 ### Sicurezza, dati e produzione
 
@@ -41927,6 +41931,75 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
+
+Luca, il 04/11, con il menu della foto aperto sulla home dell'app: «Photo Library», «Take Photo», «Choose Files» - *«Tutti i
+popup tradotti sempre nella lingua corrente»*.
+
+**Prima.** Quel menu, come le finestre dei permessi, lo scrive iOS e non la pagina, nelle lingue che l'app dichiara: l'app non
+ne dichiarava nessuna oltre all'inglese del modello di Capacitor, e le frasi dei permessi (fotocamera, microfono, posizione,
+Salute) erano solo in inglese nell'`Info.plist`.
+
+**Ora.** `mobile/scripts/prepare.mjs` dichiara `CFBundleLocalizations` inglese e italiano, e scrive
+`it.lproj/InfoPlist.strings` con le sei frasi dei permessi tradotte, una per ogni frase inglese (`IOS_ITALIAN`), nel progetto
+Xcode come gruppo di lingue (`configureIosItalian`: a mano, perché la libreria cerca un gruppo «Resources» che il modello non
+ha). Su un iPhone in italiano il menu delle foto, i permessi e le altre finestre di sistema sono in italiano. Arriva con la
+prossima app pubblicata dal workflow `mobile` (TestFlight), non con il deploy del server.
+
+**Deliberatamente non fatto.** La lingua è quella del telefono, non quella scelta nel profilo dell'app: un telefono in
+inglese con l'app in italiano vede il menu in inglese. Farlo seguire al profilo vuol dire cambiare la lingua dell'app da
+codice nativo a ogni cambio, e riaprirla; da decidere se serve. Android sceglie già la lingua del telefono per i suoi menu.
+
+Provato: `native-projects.test.mjs` («iOS declares Italian…», rossa togliendo una traduzione); il passo nuovo eseguito due
+volte sul modello di progetto iOS di Capacitor 8: il file fra le risorse, `it` fra le regioni, niente duplicati, niente
+`undefined` nel progetto. La build iOS la prova il workflow `mobile`.
+
+## 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
+
+Luca, il 04/11, con la carta «Attività recenti» e il bordo della foto cerchiato: *«Questa sfumatura è troppo netta, rendila in
+graduale e meno squadrata»*.
+
+**Prima.** Il nero entrava da sinistra e dal basso in una rampa sola, e la foto finiva con due maschere lineari che si
+incontravano ad angolo retto: sulla carta un rettangolo nero con un bordo verticale e uno orizzontale.
+
+**Ora.** Il nero scende in quattro passi per lato, e la maschera è un'ellisse dall'angolo in alto a destra che si scioglie
+nella carta in cinque (`#sezione-programma::before, #sezione-allenamenti::before`). Vale per tutte e due le foto
+nell'angolo, il cronometro del piano e lo stacco, che hanno una regola sola (03/11); il punto in cui la foto è intera resta
+intorno al 60% della carta. Guardata a 390 punti, prima e dopo.
+
+## 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
+
+Luca, il 04/11, con la Home cerchiata nella barra: *«premendo tasto home deve riportare alla schermata iniziale di intestazione
+app»*.
+
+**Prima.** Il ritorno in cima c'era, ma dentro al modulo che cambia pagina senza ricaricare, dopo la sua condizione: sulla Home
+dell'app c'è la lettura della salute (`data-health-sync-root`), e lì il modulo si fa da parte. Il tocco ricaricava la Home, e
+il modulo che rimette la pagina dov'era la rimetteva allo stesso punto: sembrava che non succedesse niente. Nel browser con
+l'elemento della salute: da 1600 punti, ricaricata, a 1751.
+
+**Ora.** L'icona della pagina in cui si è riporta in cima, senza ricaricare, prima di ogni altra condizione (`app.js`, il click
+sulla barra): su ogni pagina della barra, nell'app e nel browser. Nel browser con l'elemento della salute: da 1600 a 0, nessun
+caricamento. `TheBarPagesArriveWithoutReloadingTest.theSamePageGoesBackToTheTop` tiene l'ordine.
+
+## 2026-11-04 (12) — Il coach apre i fogli che si compilano: un pasto, il peso, un allenamento senza dispositivo
+
+Luca, il 04/11, con la cattura della chat: «Apri inserimento pasto», e la risposta *«Non posso aprire direttamente
+l'inserimento del pasto da qui; ti ho messo a disposizione la sezione Dieta»*.
+
+**Prima.** Le destinazioni che il coach può mettere sotto una risposta (`AppSection`, un elenco chiuso: il modello sceglie un
+nome, mai un indirizzo) erano solo pagine, e lo strumento le offriva solo quando l'atleta annunciava una decisione.
+
+**Ora.** Tre destinazioni in più, i fogli che la pagina apre già da indirizzo come dal «+»: `MEAL_LOG` («Registra un pasto»,
+`/diet?pasto`), `WEIGH_IN` («Segna il peso», `/weight?pesa`), `WORKOUT_LOG` («Registra un allenamento», `/sessions?inserisci`).
+E la descrizione di `suggestSections` dice al modello di offrirle quando l'atleta chiede di aprire una schermata o un foglio,
+invece di rispondere che non può. Qualche decina di caratteri in più nelle descrizioni degli strumenti.
+
+**Deliberatamente non fatto.** Il coach non compila il foglio: lo apre, e scrive l'atleta (il pasto ha il suo modo di
+stimare, con la foto o le parole). Il check-up resta la pagina (`CHECK_IN`), che ha il suo foglio in cima.
+
+Provato: `TheCoachOpensTheFormsTest` (la risposta resa con i tre collegamenti e le loro parole, rossa con il pasto che porta
+alla sola pagina).
 
 ## 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 

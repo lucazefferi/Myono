@@ -429,3 +429,30 @@ test('the Health permission sentence says the app reads every time it is opened'
   assert.match(sentence[1], /workout summaries/);
   assert.doesNotMatch(sentence[1], /only after|fifteen minutes/);
 });
+
+/**
+ * I menu e le finestre di iOS nella lingua dell'atleta (04/11, Luca, con «Photo Library», «Take Photo», «Choose Files» in
+ * inglese: «Tutti i popup tradotti sempre nella lingua corrente»). Li scrive iOS, nelle lingue che l'app dichiara: l'app
+ * dichiarava solo l'inglese. Ora l'italiano c'è, e le frasi dei permessi hanno la loro traduzione, una per ogni frase inglese
+ * che prepare.mjs scrive. Dal sorgente, perché gira anche dove il progetto iOS non c'è; e sul progetto quando c'è.
+ */
+test('iOS declares Italian, and every permission sentence has its Italian one', () => {
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  assert.match(prepare, /info\.CFBundleLocalizations = \['en', 'it'\];/);
+  assert.match(prepare, /await configureIosItalian\(\);/);
+  const english = [...prepare.matchAll(/info\.(NS\w+UsageDescription) = '/g)].map(m => m[1]).sort();
+  const italian = prepare.slice(prepare.indexOf('const IOS_ITALIAN = {'), prepare.indexOf('};', prepare.indexOf('const IOS_ITALIAN = {')));
+  const translated = [...italian.matchAll(/^\s+(NS\w+UsageDescription): '/gm)].map(m => m[1]).sort();
+  assert.ok(english.length >= 6, 'le frasi inglesi lette');
+  assert.deepEqual(translated, english, 'una traduzione per ogni frase, e nessuna in più');
+  assert.doesNotMatch(italian, /Hybrx (uses|reads|turns|never writes)/, 'in italiano, non copiata');
+  if (existsSync('ios/App/App.xcodeproj/project.pbxproj')) {
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    assert.match(project, /path = "it\.lproj\/InfoPlist\.strings"/);
+    assert.match(project, /InfoPlist\.strings in Resources/);
+    assert.match(project, /knownRegions = \([^)]*\bit,/s);
+    assert.doesNotMatch(project, /= undefined;/);
+    const info = plist.parse(readFileSync('ios/App/App/Info.plist', 'utf8'));
+    assert.deepEqual(info.CFBundleLocalizations, ['en', 'it']);
+  }
+});
