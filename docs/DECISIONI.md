@@ -42028,8 +42028,7 @@ Provato, viste rosse: `CoachOperationsTest.aDateMovesKeepingWhatItHad` (rossa se
 un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata detta), `anExerciseOfACardChanges` (rossa senza
 il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
-## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi «Applica»
-## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
+
 ## 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 
 Luca, il 04/11, con due catture del foglio: *«Quando tocco un giorno deve automaticamente selezionarsi, quando lo ritocco deve
