@@ -167,6 +167,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 - 2026-11-04 (9) — I consigli della home aspettano che l'atleta smetta di toccare; l'ultima sessione non si riscrive per le ore; al tetto resta l'ultimo consiglio
 - 2026-11-04 (10) — Ogni corsia dell'atleta è un secchio che si riempie: chi finisce le domande al mattino aspetta un'ora, non l'indomani
+- 2026-11-04 (11) — Dopo il check-up il consiglio in testa si riscrive subito
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -41929,6 +41930,32 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (11) — Dopo il check-up il consiglio in testa si riscrive subito
+
+Luca, il 04/11 alle 11:35, con la cattura della home a check-up fatto e «Hybrx dice» delle 11:12: *«Dopo check-up deve sempre
+aggiornarsi immediatamente il consiglio in testa»*.
+
+**Prima.** Due cose lo tenevano fermo. In produzione, l'impronta del consiglio in testa conta l'anello a decine: il check-up
+delle 11:31 lo ha spostato di pochi punti nella stessa decina, nessun fatto risultava cambiato, e il consiglio delle 11:12 è
+rimasto (i log: dopo `/check-in` nessuna richiesta del riquadro). E su questo ramo, dal mattino, il check-up era un tocco come
+gli altri, quindi la riscrittura avrebbe aspettato comunque cinque minuti (2026-11-04 (9)).
+
+**Ora.**
+- **Il check-up entra nell'impronta del consiglio in testa**, con il momento in cui è stato salvato
+  (`ConditionToday.checkUp`, `DashboardSummary.checkUpMark`): ogni check-up salvato lo fa riscrivere. Solo lui: l'ultima
+  sessione, le schede e il cibo non parlano del check-up, e lì costerebbe una riscrittura per riquadro. Chi non ha un check-up
+  recente ha l'impronta di prima, quindi il rilascio fa riscrivere una volta solo chi ne ha uno nelle ultime 48 ore.
+- **Il check-up toglie l'attesa dei tocchi** (`AthleteTouches.settled`, `TouchInterceptor.SETTLES`, dalle due porte
+  `/check-in` e `/check-up`): tornando sulla home il consiglio si riscrive subito, anche se un minuto prima l'atleta aveva
+  cambiato le ore.
+
+**Deliberatamente non fatto.** Il tetto resta: al tetto giornaliero il check-up non fa riscrivere, e resta l'ultimo consiglio
+con la riga grigia. Un check-up rifiutato dal modulo toglie l'attesa lo stesso (il controllo è sul percorso, prima di sapere
+se il modulo passa): al più il consiglio si riscrive qualche minuto prima, una volta.
+
+Provato, viste rosse: `ScheduleFingerprintTest.aCheckUpRewritesTheHeadline` (rossa senza il check-up nell'impronta) e
+`TheAdviceWaitsForTheAthleteTest.aCheckUpEndsTheWait` (rossa con il check-up contato come tocco).
 
 ## 2026-11-04 (10) — Ogni corsia dell'atleta è un secchio che si riempie: chi finisce le domande al mattino aspetta un'ora, non l'indomani
 

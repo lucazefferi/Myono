@@ -216,6 +216,30 @@ class ScheduleFingerprintTest {
     }
 
     /**
+     * Un check-up salvato riscrive il consiglio in testa, e solo lui (Luca, 04/11: <i>«Dopo check-up deve sempre aggiornarsi
+     * immediatamente il consiglio in testa»</i>). L'anello entra nell'impronta a decine, e un check-up che lo spostava di due
+     * punti non riscriveva niente; l'ultima sessione non parla del check-up, e non si riscrive per lui.
+     */
+    @Test
+    @DisplayName("un check-up nuovo riscrive il consiglio in testa, non quello dell'ultima sessione; lo stesso check-up niente")
+    void aCheckUpRewritesTheHeadline() {
+        athleteHas();
+        when(summary.checkUpMark()).thenReturn("c1762255860");
+        String before = DashboardCommentService.storable(sharedFacts());
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, before),
+                DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
+                        lastSessionFingerprint(""))));
+        assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.LOAD)
+                .doesNotContain(DashboardBox.LAST_SESSION);
+
+        String after = DashboardCommentService.storable(sharedFacts() + "-c1762255860");
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, after)));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("scritto dopo quel check-up").doesNotContain(DashboardBox.LOAD);
+    }
+
+    /**
      * L'impronta che il servizio salva sta nella sua colonna, {@code varchar(64)}, per ogni riquadro.
      *
      * <p>Rotta due volte dallo stesso difetto. Prima il solo riquadro delle schede (scan di

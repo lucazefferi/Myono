@@ -552,7 +552,7 @@ public class DashboardCommentService {
         String plannedFacts = shortDigest(planned.fingerprint(userId));
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
-        Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts);
+        Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts, summary.checkUpMark());
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -733,7 +733,7 @@ public class DashboardCommentService {
      * factsFor, e quindi dentro il ciclo sui riquadri: quattro letture delle note e quattro degli
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
-    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts) {
+    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts, String checkUp) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
         // box only), and the difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -771,17 +771,21 @@ public class DashboardCommentService {
                 + "-" + shortDigest(notesFingerprint(userId));
         String after = "-" + shortDigest(injuries.fingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
-        return new Shared(before + "-" + shortDigest(hours.fingerprint(userId, now.today())) + after, before + after);
+        // IL CHECK-UP (04/11), solo per il consiglio in testa: ogni check-up salvato lo fa riscrivere subito
+        // (DashboardSummary.checkUpMark). Vuoto senza un check-up recente, e allora l'impronta è quella di prima.
+        return new Shared(before + "-" + shortDigest(hours.fingerprint(userId, now.today())) + after, before + after,
+                checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp);
     }
 
     /**
      * I fatti di tutti i riquadri, letti una volta: con le ore dell'atleta, e senza per il riquadro che non le legge
      * ({@link DashboardBox#LAST_SESSION}).
      */
-    private record Shared(String withHours, String withoutHours) {
+    private record Shared(String withHours, String withoutHours, String checkUp) {
 
         String of(DashboardBox box) {
-            return box == DashboardBox.LAST_SESSION ? withoutHours : withHours;
+            return box == DashboardBox.LAST_SESSION ? withoutHours
+                    : box == DashboardBox.LOAD ? withHours + checkUp : withHours;
         }
     }
 
@@ -919,9 +923,9 @@ public class DashboardCommentService {
         // di domenica, e due totali diversi per la stessa settimana a cinque minuti di distanza.
         AthleteNow now = clock.now(userId);
         LocalDate day = daysFor(now).of(box);
-        String facts = factsFor(box, sharedFacts(userId, now,
-                dashboard.summaryFor(userId).factsFingerprint(), shortDigest(planned.fingerprint(userId))),
-                () -> plans.all(userId));
+        DashboardSummary summary = dashboard.summaryFor(userId);
+        String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(),
+                shortDigest(planned.fingerprint(userId)), summary.checkUpMark()), () -> plans.all(userId));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
