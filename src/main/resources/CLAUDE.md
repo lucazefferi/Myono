@@ -557,7 +557,10 @@ apre anche tenendo premuto il «+»** (02/11): la pagina non scorre (`touch-acti
 (`elementFromPoint`, ingrandita a 1,5 con un tic; le tre dritte, in fila, su un box scuro senza bordo) e rilasciando la tocca; il microfono si tiene premuto per parlare,
 e ascolta solo dopo un secondo di dito fermo (`MICROFONO_MS`: passandoci sopra partiva); finché il dito è giù la barra non si chiude da
 sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
-`<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). Si apre con una casella
+`<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). **Dal 04/11 il gesto è
+di tutta la barra in basso**: il dito parte da qualunque icona e la barra lo cattura; l'icona sotto il dito si ingrandisce (il segno a
+1,5) e alzato la si tocca, fuori dalla barra niente; passando sul «+» si aprono le tre, uscendo dal «+» di lato si richiudono, salendo
+si scelgono. Un'icona nuova nella barra è una `.bar-icon` figlia della barra, e il gesto la prende da sé. Si apre con una casella
 come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
 documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 

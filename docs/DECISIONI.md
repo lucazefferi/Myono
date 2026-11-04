@@ -790,6 +790,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
 - 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
+- 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
 
 ### Mobile e integrazioni
 
@@ -42208,6 +42209,33 @@ che l'atleta chiede lui.
 Provato, viste rosse: `TheAdviceWaitsForTheAthleteTest` (rossa senza l'attesa, con il tetto in rosso, e con ogni richiesta
 contata come tocco), `ScheduleFingerprintTest.theHoursLeaveTheLastSessionAlone` (rossa con le ore nell'impronta
 dell'ultima sessione); `ScheduleFingerprintTest` rispecchia l'impronta senza le ore per quel riquadro.
+## 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
+
+Luca, il 04/11, con la barra in basso cerchiata: *«Voglio che anche queste icone della barra principale abbiano logica di
+trascinamento e attivazione al rilascio e anche loro devono ingrandirsi quando arrivate, solo quando lo rilascio le
+arriverebbe, spostando dito fuori si disattivano. Nel momento in cui il dito passa sopra il più, si aprono le tre icone
+secondarie. Se il dito esce dal più lateralmente, si richiudono le tre icone secondarie, mentre se il dito passa sopra
+toccandole, rimane come adesso che le icone si attivano.»*
+
+**Prima** (02/11). Il gesto c'era solo sul «+»: tenuto premuto apriva le tre tessere, il dito ne sceglieva una e il rilascio la
+toccava. Le altre icone della barra si toccavano e basta.
+
+**Ora** (`app.js`, «TUTTA LA BARRA»). Il gesto parte da qualunque icona della barra, e la barra cattura il dito: l'icona sotto il
+dito si ingrandisce (il segno a 1,5, `is-chosen`) con un tic, e alzato su un'icona la si tocca; alzato fuori dalla barra non
+succede niente. Il dito che passa sul «+» apre le tre tessere; uscendo dal «+» di lato - su un'altra icona, o fuori senza
+salire - si richiudono, se le aveva aperte questo gesto; salendo si scelgono come prima, il microfono compreso. Le icone hanno
+`touch-action: none`, così il dito che trascina non fa scorrere la pagina. Il tocco veloce, sul «+» e sulle icone, e il click
+del mouse fanno quello di prima. Provato col dito vero (CDP) in cinque percorsi: da Home a Hybrx, da Home al «+» e di lato su
+Hybrx, da Home al «+» e su sulla prima tessera, da Home fuori dalla barra, e il tocco sul calendario; e il tocco sul «+» e il
+mouse.
+
+**Deliberatamente non fatto.** La barra con le scritte e il filo che sale attorno al «+» (la foto di Luca), con il fumetto
+degli avvisi del coach al posto del calendario, è per ora un mock: è una funzionalità nuova (gli avvisi) e aspetta la sua
+decisione.
+
+Provato: `TheHoldOnThePlusTest.theWholeBarFollowsTheFinger` (lo stile e le regole del gesto), le prove del gesto sul «+»
+aggiornate, e i percorsi col dito nel browser.
+
 ## 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
 
 Luca, il 04/11, con la tessera cerchiata: *«Non va bene, lo deve mostrare 7 pillole grigie corrispondenti a ogni giorno della

@@ -6057,8 +6057,24 @@ label.actions-fab {
    lati inclinate di dodici gradi, poi Luca (02/11): «rimettile dritte», «microfono alto come le altre». */
 .actions-bar > .mic-fab { transition: scale var(--motion-tap) var(--ease-snap); }
 .actions-bar > .mic-fab.is-chosen { scale: 1.5; }
+/* E le icone della barra in basso (04/11, Luca: «anche queste icone della barra principale abbiano logica di trascinamento e
+   attivazione al rilascio e anche loro devono ingrandirsi»): il dito che parte da un'icona non fa scorrere la pagina, e
+   l'icona sotto il dito si ingrandisce di 1,5 - il segno, non la casella, che non cambia misura nella riga. */
+.bottom-bar > .bar-icon {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Con le transizioni della barra che si stringe, scritte sopra con lo stesso peso: questa le ripete, o le toglierebbe. */
+.bottom-bar > .bar-icon > svg {
+  transition: scale var(--motion-tap) var(--ease-snap), width var(--motion-in) ease-out, height var(--motion-in) ease-out,
+    padding var(--motion-in) ease-out;
+}
+.bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .actions-bar > .mic-fab { transition: none; }
+  .bottom-bar > .bar-icon > svg { transition: none; }
 }
 .actions-toggle:checked ~ .bottom-bar .actions-fab { color: var(--accent-text); }
 .actions-toggle:focus-visible ~ .bottom-bar .actions-fab {

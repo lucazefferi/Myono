@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.414] (2026-11-04)** **«Riorganizza la settimana»: un tocco seleziona il giorno, un altro lo deseleziona**, e le sue
+  > **[v4.415] (2026-11-04)** **Il dito scorre su tutta la barra in basso**: da un'icona qualunque, l'icona sotto il dito si
+> ingrandisce e al rilascio si apre; fuori dalla barra non succede niente. Passando sul «+» si aprono le tre tessere, uscendo di
+> lato si richiudono, salendo si scelgono come prima (`docs/DECISIONI.md`, 2026-11-04 (18)).
+> **[v4.414] (2026-11-04)** **«Riorganizza la settimana»: un tocco seleziona il giorno, un altro lo deseleziona**, e le sue
 > ore restano ricordate per quando si ritocca. In fondo un bottone colorato solo: «Riorganizza», poi l'anteprima con «Applica»;
 > scrivendo ancora nella casella torna «Riorganizza». L'anteprima arriva solo dopo «Riorganizza», e segue i giorni toccati.
 > **L'anteprima ha sempre il grafico**, il piano sopra con le lettere dei giorni e la settimana sotto, anche quando niente si

@@ -1557,38 +1557,137 @@ window.hybrxDito = (function () {
       }
     }
 
-    function sotto(event) {
+    /*
+     * TUTTA LA BARRA (04/11, Luca: «anche queste icone della barra principale abbiano logica di trascinamento e attivazione al
+     * rilascio e anche loro devono ingrandirsi quando arrivate [...] spostando dito fuori si disattivano. Nel momento in cui il
+     * dito passa sopra il più, si aprono le tre icone secondarie. Se il dito esce dal più lateralmente, si richiudono [...]
+     * mentre se il dito passa sopra toccandole, rimane come adesso»). Il gesto parte da qualunque icona della barra, e la
+     * barra cattura il dito: l'icona sotto il dito si ingrandisce (`is-chosen`) con un tic, alzato su un'icona la si tocca,
+     * alzato fuori dalla barra non succede niente. Il «+» toccato dal dito apre la seconda barra; uscendo dal «+» di lato
+     * (non verso l'alto, dove ci sono le tessere) si richiude, se l'aveva aperta questo gesto.
+     */
+    const barraSotto = piu.closest('.bottom-bar');
+    const icone = () => barraSotto.querySelectorAll(':scope > .bar-icon');
+    let cliccoIo = false;   // il click che il gesto fa da se', che non va mangiato
+
+    function dove(event) {
       const qui = document.elementFromPoint(event.clientX, event.clientY);
-      const tessera = qui && qui.closest ? qui.closest('.actions-bar > .mic-fab') : null;
-      return tessera && barra.contains(tessera) ? tessera : null;
+      if (!qui || !qui.closest) {
+        return {};
+      }
+      const tessera = qui.closest('.actions-bar > .mic-fab');
+      if (tessera && barra.contains(tessera) && casella.checked) {
+        return { tessera };
+      }
+      if (piu.contains(qui)) {
+        return { piu: true };
+      }
+      const icona = qui.closest('.bottom-bar > .bar-icon');
+      if (icona && barraSotto.contains(icona)) {
+        return { icona };
+      }
+      return { sopra: event.clientY < piu.getBoundingClientRect().top };
     }
 
-    piu.addEventListener('pointerdown', (event) => {
-      if (event.button > 0) {
+    function puntaIcona(icona) {
+      if (!gesto || gesto.icona === icona) {
         return;
       }
-      gesto = { id: event.pointerId, inizio: Date.now(), eraAperta: casella.checked, scelta: null, mossa: false };
-      casella.checked = true;
+      if (gesto.icona) {
+        gesto.icona.classList.remove('is-chosen');
+      }
+      gesto.icona = icona;
+      if (icona) {
+        icona.classList.add('is-chosen');
+        if (typeof window.hybrxTic === 'function') {
+          window.hybrxTic();
+        }
+      }
+    }
+
+    function segui(event) {
+      const qui = dove(event);
+      if (qui.tessera) {
+        puntaIcona(null);
+        scegli(qui.tessera);
+        return;
+      }
+      scegli(null);
+      if (qui.piu) {
+        puntaIcona(null);
+        if (!casella.checked) {
+          casella.checked = true;
+          gesto.aperta = true;
+          if (typeof window.hybrxTic === 'function') {
+            window.hybrxTic();
+          }
+        }
+        gesto.suPiu = true;
+        return;
+      }
+      if (qui.icona && qui.icona !== gesto.partenza) {
+        gesto.mossa = true;
+      }
+      puntaIcona(qui.icona || null);
+      // Uscito dal «+» di lato, o sulle altre icone: le tre si richiudono, se le aveva aperte questo gesto. Verso l'alto
+      // restano: e' la strada per le tessere.
+      if (gesto.suPiu && gesto.aperta && (qui.icona || !qui.sopra)) {
+        casella.checked = false;
+        gesto.aperta = false;
+      }
+      if (qui.icona || !qui.sopra) {
+        gesto.suPiu = false;
+      }
+    }
+
+    barraSotto.addEventListener('pointerdown', (event) => {
+      if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const target = event.target instanceof Element ? event.target : null;
+      const sulPiu = !!(target && piu.contains(target));
+      const icona = target ? target.closest('.bottom-bar > .bar-icon') : null;
+      if (!sulPiu && !icona) {
+        return;
+      }
+      gesto = { id: event.pointerId, inizio: Date.now(), eraAperta: casella.checked, scelta: null, mossa: false,
+        icona: null, partenza: icona, aperta: false, suPiu: sulPiu, daPiu: sulPiu };
+      if (sulPiu) {
+        gesto.aperta = !casella.checked;
+        casella.checked = true;
+      } else {
+        puntaIcona(icona);
+      }
       try {
-        piu.setPointerCapture(event.pointerId);
+        barraSotto.setPointerCapture(event.pointerId);
       } catch (e) {
         // senza cattura i movimenti arrivano lo stesso finche' il dito resta sulla pagina
       }
     });
 
-    piu.addEventListener('pointermove', (event) => {
+    barraSotto.addEventListener('pointermove', (event) => {
       if (!gesto || event.pointerId !== gesto.id) {
         return;
       }
-      scegli(sotto(event));
+      segui(event);
     });
+
+    function clicca(cosa) {
+      cliccoIo = true;
+      try {
+        cosa.click();
+      } finally {
+        cliccoIo = false;
+      }
+    }
 
     function fine(event, annullato) {
       if (!gesto || event.pointerId !== gesto.id) {
         return;
       }
       const g = gesto;
-      const tessera = annullato ? null : sotto(event);
+      const qui = annullato ? {} : dove(event);
+      const tessera = qui.tessera || null;
       if (g.scelta && g.scelta !== tessera) {
         scegli(null);
       }
@@ -1596,6 +1695,7 @@ window.hybrxDito = (function () {
       gesto = null;
       mangiaClick = Date.now() + MANGIA_MS;
       tessere().forEach((t) => t.classList.remove('is-chosen'));
+      icone().forEach((i) => i.classList.remove('is-chosen'));
       const mic = dettatura();
       if (tessera && mic && tessera === mic) {
         if (g.parla) {
@@ -1608,29 +1708,41 @@ window.hybrxDito = (function () {
       }
       if (tessera) {
         casella.checked = false;
-        tessera.click();
+        clicca(tessera);
         return;
       }
-      const sulPiu = !annullato && piu.contains(document.elementFromPoint(event.clientX, event.clientY));
-      if (sulPiu && !g.mossa && Date.now() - g.inizio < TOCCO_MS) {
-        // Il tocco veloce: apre e resta aperta; con la barra gia' aperta, la chiude.
+      if (qui.icona) {
+        // Alzato su un'icona della barra: la si tocca, come un tocco. La seconda barra, se c'era, si chiude.
+        casella.checked = false;
+        clicca(qui.icona);
+        return;
+      }
+      if (qui.piu && g.daPiu && !g.mossa && Date.now() - g.inizio < TOCCO_MS) {
+        // Il tocco veloce sul «+»: apre e resta aperta; con la barra gia' aperta, la chiude.
         casella.checked = !g.eraAperta;
         return;
       }
+      // Alzato altrove - fuori dalla barra, o sul «+» dopo un giro: niente si attiva, e la seconda barra si chiude.
       casella.checked = false;
     }
-    piu.addEventListener('pointerup', (event) => fine(event, false));
-    piu.addEventListener('pointercancel', (event) => fine(event, true));
+    barraSotto.addEventListener('pointerup', (event) => fine(event, false));
+    barraSotto.addEventListener('pointercancel', (event) => fine(event, true));
 
-    // Il click della <label> dopo il gesto: il gesto ha gia' deciso. Lo si mangia una volta, e il tocco dopo lo disarma.
-    piu.addEventListener('click', (event) => {
-      if (Date.now() < mangiaClick) {
+    // Il click che il browser manda dopo il gesto (alla <label> del «+», o all'icona): il gesto ha gia' deciso. Lo si mangia
+    // una volta, in cattura e prima del passaggio fra le pagine senza ricaricare; il tocco dopo lo disarma.
+    document.addEventListener('click', (event) => {
+      if (cliccoIo || Date.now() >= mangiaClick) {
+        return;
+      }
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && (target.closest('.bottom-bar') || target.closest('label.actions-fab'))) {
         mangiaClick = 0;
         event.preventDefault();
+        event.stopImmediatePropagation();
       }
-    });
+    }, true);
     document.addEventListener('pointerdown', (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest('label.actions-fab')) {
+      if (!(event.target instanceof Element) || !event.target.closest('.bottom-bar')) {
         mangiaClick = 0;
       }
     }, true);

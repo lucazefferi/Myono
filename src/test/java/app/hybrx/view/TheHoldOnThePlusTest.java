@@ -38,16 +38,18 @@ class TheHoldOnThePlusTest {
     @DisplayName("il dito sul «+» apre subito e viene catturato; si sceglie con elementFromPoint; il click dopo si mangia")
     void theFingerChoosesWhileDown() throws IOException {
         String g = gesture();
-        String down = g.substring(g.indexOf("piu.addEventListener('pointerdown'"), g.indexOf("piu.addEventListener('pointermove'"));
-        assertThat(down).contains("casella.checked = true;").contains("piu.setPointerCapture(event.pointerId);");
-        assertThat(ScriptSource.function(g, "sotto")).contains("document.elementFromPoint(event.clientX, event.clientY)");
+        // Dal 04/11 il gesto è di tutta la barra: il dito catturato dalla barra, il «+» che apre subito.
+        String down = g.substring(g.indexOf("barraSotto.addEventListener('pointerdown'"),
+                g.indexOf("barraSotto.addEventListener('pointermove'"));
+        assertThat(down).contains("casella.checked = true;").contains("barraSotto.setPointerCapture(event.pointerId);");
+        assertThat(ScriptSource.function(g, "dove")).contains("document.elementFromPoint(event.clientX, event.clientY)");
         assertThat(ScriptSource.function(g, "scegli")).contains("tessera.classList.add('is-chosen');")
                 .contains("window.hybrxTic();");
         // Il rilascio su una tessera la tocca; altrove chiude; il tocco veloce resta com'era.
         String end = ScriptSource.function(g, "fine");
-        assertThat(end).contains("tessera.click();").contains("casella.checked = !g.eraAperta;")
+        assertThat(end).contains("clicca(tessera);").contains("casella.checked = !g.eraAperta;")
                 .contains("casella.checked = false;");
-        assertThat(g).contains("piu.addEventListener('pointercancel', (event) => fine(event, true));");
+        assertThat(g).contains("barraSotto.addEventListener('pointercancel', (event) => fine(event, true));");
         // Il click della <label> dopo il gesto si mangia, e l'ascolto si disarma (src/main/resources/static/CLAUDE.md).
         assertThat(g).contains("event.preventDefault();").contains("mangiaClick = 0;");
     }
@@ -98,5 +100,28 @@ class TheHoldOnThePlusTest {
                 .doesNotContain(".actions-bar > .mic-fab:nth-child(2) { translate");
         Winner gap = css.winner(Cascade.chain("html", "body", "nav.actions-bar"), "gap", Context.PHONE);
         assertThat(gap == null ? null : gap.value()).isEqualTo("32px");
+    }
+
+    /**
+     * <b>Tutta la barra</b> (04/11, Luca: «anche queste icone della barra principale abbiano logica di trascinamento e
+     * attivazione al rilascio e anche loro devono ingrandirsi quando arrivate [...] spostando dito fuori si disattivano. Nel
+     * momento in cui il dito passa sopra il più, si aprono le tre icone secondarie. Se il dito esce dal più lateralmente, si
+     * richiudono»). Provato col dito vero (CDP) nel browser; qui le regole che lo tengono.
+     */
+    @Test
+    @DisplayName("le icone della barra: non fanno scorrere, la scelta è a 1,5, il rilascio la tocca, il «+» apre e di lato richiude")
+    void theWholeBarFollowsTheFinger() throws IOException {
+        Cascade css = Cascade.app();
+        Winner touch = css.winner(Cascade.chain("html", "body", "nav.bottom-bar", "a.bar-icon"), "touch-action", Context.PHONE);
+        assertThat(touch == null ? null : touch.value()).isEqualTo("none");
+        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        assertThat(sheet).contains(".bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; }");
+        String g = gesture();
+        assertThat(ScriptSource.function(g, "puntaIcona")).contains("icona.classList.add('is-chosen');")
+                .contains("window.hybrxTic();");
+        String follow = ScriptSource.function(g, "segui");
+        assertThat(follow).contains("casella.checked = true;").contains("casella.checked = false;")
+                .contains("(qui.icona || !qui.sopra)");
+        assertThat(ScriptSource.function(g, "fine")).contains("clicca(qui.icona);");
     }
 }
