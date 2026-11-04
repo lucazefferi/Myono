@@ -444,6 +444,23 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         return skipNote;
     }
 
+    /**
+     * Per quanti giorni una seduta passata si cambia ancora (Luca, 04/11: «Sedute passate nel calendario possono essere
+     * modificabili per 3 giorni, dopodiché diventano definitive»). Tre giorni fa si corregge, si salta, si rimette e si
+     * toglie; quattro giorni fa è com'è andata. Vale per la pagina, che toglie i comandi, e per il servizio, che li rifiuta.
+     */
+    public static final int DAYS_STILL_CHANGEABLE = 3;
+
+    /**
+     * Se una seduta di quel giorno è definitiva: più vecchia di {@link #DAYS_STILL_CHANGEABLE} giorni. Una regola sola per
+     * la pagina ({@code PlannedSessionView.isFinal}) e per il servizio ({@code PlannedSessionService}).
+     *
+     * @param today il giorno dell'atleta, nel suo fuso
+     */
+    public static boolean isFinal(java.time.LocalDate day, java.time.LocalDate today) {
+        return day != null && today != null && day.isBefore(today.minusDays(DAYS_STILL_CHANGEABLE));
+    }
+
     /** The athlete deciding not to do it, which is a decision worth keeping rather than a delete. */
     public void skip() {
         skip(null);

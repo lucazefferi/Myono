@@ -3663,7 +3663,7 @@ stringe scorrendo in giù. **Per riprovarla**: rebase del ramo su `main`, poi le
 `TheBellIsWholeUnderEveryIconTest` con la sua misura in `SpacingIsOnTheScaleTest`), i documenti e le catture. **Se non si
 fa:** resta la barra di sempre, con la campana.
 
-## 64. Lanciare il workflow `mobile` per l'app nuova — *iPhone fatto il 02/11 (build 55 su TestFlight); Android aspetta i segreti della firma*
+## 64. Lanciare il workflow `mobile` per l'app nuova — *iPhone fatto il 02/11 (build 55 su TestFlight); Android aspetta i segreti della firma, in lista dal 04/11*
 
 Dal 02/11 (`docs/DECISIONI.md`, 2026-11-02 (18)) le vibrazioni nell'app passano dal pezzo nativo: il comando `haptic` ha lo stile
 `tap` su iPhone ed esiste anche su Android. Il sito è già in produzione, ma il pezzo nativo arriva ai telefoni solo con un'app
@@ -3927,6 +3927,27 @@ esserci stati prima.
 **Se non si fa.** Chi copia il nome o l'aspetto non si ferma, e il giorno che serve dimostrare di esserci stati prima, o che
 le informazioni erano riservate, mancano le prove.
 
+## 70. Il pallino sul fumetto di Hybrx quando il coach ha scritto — *in lista il 04/11*
+
+**Cos'è.** Il 04/11, guardando la barra in basso, Luca ha chiesto il mock di un'icona di avvisi; poi *«metti un'icona
+identica a quella del mockup, col fumetto e la pallina che indica che il coach gli ha scritto qualcosa»*. Il calendario resta
+(variante B): il pallino va sul fumetto di Hybrx, che c'è già. Alla domanda «adesso o in lista?», il 04/11: *«Avvisi del coach
+in da fare»*. Il colore resta quello del mock, il secondo colore della tavolozza (*«Il pallino deve essere rosso e sposta
+la... Niente, lascialo così»*), e di norma non c'è: compare solo quando il coach ha scritto qualcosa che l'atleta non ha
+ancora letto.
+
+**Da decidere prima di scriverlo.**
+- Che cosa accende il pallino: un messaggio del coach che l'atleta non ha chiesto (il parere del mattino, una proposta di
+  settimana, un risultato letto da una foto), una risposta arrivata mentre l'atleta era su un'altra pagina, o tutte e due.
+- Quando si spegne: aprendo la chat, o leggendo il messaggio (la chat aperta in fondo).
+- Se, nell'app, vale anche una notifica del telefono: è un altro lavoro (il permesso, il pezzo nativo, un'app nuova).
+
+**Come.** Il server sa da sé che cosa non è letto (l'ultimo messaggio del coach contro l'ultima apertura della chat, per
+atleta), e la barra lo disegna con la pagina: nessuna richiesta in più da ogni pagina. Fra Home, Calendario e Chat la pagina
+non si ricarica, quindi il pallino segue lo scambio (`src/main/resources/static/CLAUDE.md`, «Home, Calendario e Chat»).
+
+**Se non si fa.** Quello che il coach scrive da solo si vede solo entrando in chat, e chi non ci entra non lo legge.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3965,6 +3986,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§67** | Il messaggio per i tester | il testo intero, al primo accesso e nel menu | i dati fra parentesi quadre da Luca | testo deciso (03/11), da fare |
 | **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
+| **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
+| **§70** | Il pallino sul fumetto di Hybrx quando il coach ha scritto | il pallino di norma non c'è; si accende con un messaggio del coach non letto, si spegne in chat | Luca: che cosa lo accende, quando si spegne, le notifiche del telefono | in lista (04/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

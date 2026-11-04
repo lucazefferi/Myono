@@ -764,16 +764,16 @@ public class PlannedSessionController {
     @PostMapping("/planned/{sessionId}/skip")
     public String skip(@PathVariable UUID sessionId,
             @RequestParam(name = "back", required = false) String back, RedirectAttributes redirect) {
-        planned.skip(currentUserProvider.get().id(), sessionId);
-        return answer(null, "planned.skipped", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
+        String refused = planned.skip(currentUserProvider.get().id(), sessionId);
+        return gesture(refused, "planned.skipped", back, redirect);
     }
 
     /** Back to planned, for a skip made by mistake. */
     @PostMapping("/planned/{sessionId}/reopen")
     public String reopen(@PathVariable UUID sessionId,
             @RequestParam(name = "back", required = false) String back, RedirectAttributes redirect) {
-        planned.reopen(currentUserProvider.get().id(), sessionId);
-        return answer(null, "planned.reopened", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
+        String refused = planned.reopen(currentUserProvider.get().id(), sessionId);
+        return gesture(refused, "planned.reopened", back, redirect);
     }
 
     /**
@@ -786,7 +786,17 @@ public class PlannedSessionController {
     public String remove(@PathVariable UUID sessionId,
             @RequestParam(name = "back", required = false) String back, RedirectAttributes redirect) {
         planned.remove(currentUserProvider.get().id(), sessionId);
-        return answer(null, "planned.deleted", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
+        return gesture(null, "planned.deleted", back, redirect);
+    }
+
+    /**
+     * La risposta di Salta, Rimetti ed Elimina: dove si era, o, respinto - una seduta di più di tre giorni fa, definitiva
+     * (04/11) -, all'agenda con la frase in cima, come ogni gesto respinto che non è di un campo: la home non ha il posto
+     * della frase. La pagina non offre il gesto su una seduta definitiva; ci arriva una pagina aperta da giorni.
+     */
+    private String gesture(String refused, String successKey, String back, RedirectAttributes redirect) {
+        return refused != null ? answer(refused, null, redirect, AGENDA)
+                : answer(null, successKey, redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
     }
 
     /**

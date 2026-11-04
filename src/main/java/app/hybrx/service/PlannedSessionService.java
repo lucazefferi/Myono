@@ -74,6 +74,9 @@ public class PlannedSessionService {
     private static final int MOST_DAYS_AHEAD = 366;
     private static final int MOST_DAYS_BEHIND = 31;
 
+    /** La frase di un gesto su una seduta di più di tre giorni fa ({@link PlannedSession#isFinal}). */
+    static final String FINAL = "planned.error.final";
+
     /** Bounds on the two figures, matching the CHECK constraints in the migration. */
     private static final BigDecimal SHORTEST_KM = new BigDecimal("0.1");
     private static final BigDecimal LONGEST_KM = new BigDecimal("500");
@@ -908,10 +911,14 @@ public class PlannedSessionService {
      */
     @Transactional
     public String moveTo(UUID userId, UUID sessionId, LocalDate day) {
-        return move(userId, sessionId, day, false);
+        return move(userId, sessionId, day, false, false);
     }
 
-    private String move(UUID userId, UUID sessionId, LocalDate day, boolean byHand) {
+    /**
+     * @param fromTheWhyBox «l'ho spostata» dal riquadro «perché l'hai saltata?», che risponde anche su una seduta
+     *     definitiva ({@link #explainSkip}); ogni altra strada rifiuta una seduta di più di tre giorni fa
+     */
+    private String move(UUID userId, UUID sessionId, LocalDate day, boolean byHand, boolean fromTheWhyBox) {
         if (day == null) {
             return "planned.error.noDay";
         }
@@ -936,6 +943,9 @@ public class PlannedSessionService {
         // l'aveva chiusa (scan, giro 3, S-168). La pagina non la offre; qui la regola.
         if (session.getStatus() == app.hybrx.model.PlannedStatus.DONE) {
             return "planned.error.done";
+        }
+        if (!fromTheWhyBox && PlannedSession.isFinal(session.getPlannedOn(), today)) {
+            return FINAL;
         }
         if (byHand) {
             session.moveByHand(day);
@@ -992,7 +1002,7 @@ public class PlannedSessionService {
             LocalDate was = sessions.findByIdAndUserId(wanted.getKey(), userId)
                     .map(PlannedSession::getPlannedOn)
                     .orElse(null);
-            String errorKey = move(userId, wanted.getKey(), wanted.getValue(), true);
+            String errorKey = move(userId, wanted.getKey(), wanted.getValue(), true, false);
             if (errorKey != null) {
                 firstProblem = firstProblem == null ? errorKey : firstProblem;
             } else if (!wanted.getValue().equals(was)) {
@@ -1388,9 +1398,18 @@ public class PlannedSessionService {
         // accettata da una settimana del coach, che segue le discipline dichiarate e non queste -
         // deve poter essere spostata di giorno senza che salvarla la trasformi in una corsa o la
         // faccia rifiutare.
+        // Definitiva, o portata nel passato definitivo dal foglio «Quando» (04/11): prima del resto, come la data passata
+        // di una gara (AthleteEventService.Change.PAST).
+        LocalDate today = clock.today(userId);
+        if (PlannedSession.isFinal(found.get().getPlannedOn(), today)) {
+            return FINAL;
+        }
         Parsed parsed = parse(userId, form, found.get().getSport());
         if (parsed.errorKey() != null) {
             return parsed.errorKey();
+        }
+        if (PlannedSession.isFinal(parsed.day(), today)) {
+            return FINAL;
         }
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
@@ -1456,7 +1475,11 @@ public class PlannedSessionService {
         return loose.size();
     }
 
-    /** Removes one entirely: the athlete deciding it should never have been written down. */
+    /**
+     * Removes one entirely: the athlete deciding it should never have been written down. Also one of more than three days
+     * ago, which is otherwise final (04/11): «Elimina» is not a correction, and a session written by mistake in the past
+     * would never go - the same reason a past race stays deletable (DECISIONI 2026-11-04 (8)).
+     */
     @Transactional
     public void remove(UUID userId, UUID sessionId) {
         sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
@@ -1466,17 +1489,34 @@ public class PlannedSessionService {
     }
 
     /**
+     * Un gesto senza campi - Salta, Rimetti - su una seduta che si cambia ancora: una di più di tre giorni fa è
+     * definitiva (Luca, 04/11), e il gesto la lascia com'è. Una seduta che non c'è non risponde niente di particolare,
+     * come prima.
+     */
+    private String onAChangeable(UUID userId, UUID sessionId, java.util.function.Consumer<PlannedSession> gesture) {
+        PlannedSession session = sessions.findByIdAndUserId(sessionId, userId).orElse(null);
+        if (session == null) {
+            return null;
+        }
+        if (PlannedSession.isFinal(session.getPlannedOn(), clock.today(userId))) {
+            return FINAL;
+        }
+        gesture.accept(session);
+        trainingChanged(userId);
+        return null;
+    }
+
+    /**
      * The athlete deciding not to do it — kept, not deleted.
      *
      * <p>Three skipped strength sessions is something a coach needs to see. A deleted row is a week
-     * that looks like it was never planned.
+     * that looks like it was never planned. Not one of more than three days ago (04/11): that one is final.
+     *
+     * @return null, or {@code planned.error.final}
      */
     @Transactional
-    public void skip(UUID userId, UUID sessionId) {
-        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
-            session.skip();
-            trainingChanged(userId);
-        });
+    public String skip(UUID userId, UUID sessionId) {
+        return onAChangeable(userId, sessionId, PlannedSession::skip);
     }
 
     /**
@@ -1523,7 +1563,7 @@ public class PlannedSessionService {
                 // Dalla stessa strada dello «Sposta»: qui la seduta si spostava direttamente, anche
                 // fatta e anche al 2023 (scan, giro 4). moveTo dice di no a tutte e due, e chiude la
                 // seduta se sul giorno nuovo c'e' gia' l'allenamento.
-                return moveTo != null && move(userId, sessionId, moveTo, true) == null;
+                return moveTo != null && move(userId, sessionId, moveTo, true, true) == null;
             }
 
             // Le parole sulla seduta, tagliate alla lunghezza di una nota: e' testo dell'atleta che
@@ -1540,13 +1580,14 @@ public class PlannedSessionService {
         }).orElse(false);
     }
 
-    /** Back to planned, for the athlete who skipped by mistake or did it after all. */
+    /**
+     * Back to planned, for the athlete who skipped by mistake or did it after all - within three days (04/11).
+     *
+     * @return null, or {@code planned.error.final}
+     */
     @Transactional
-    public void reopen(UUID userId, UUID sessionId) {
-        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
-            session.reopen();
-            trainingChanged(userId);
-        });
+    public String reopen(UUID userId, UUID sessionId) {
+        return onAChangeable(userId, sessionId, PlannedSession::reopen);
     }
 
     // ---------- fulfilment ----------

@@ -490,6 +490,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (19) — Ogni piano comincia con il test: la prima seduta di ogni disciplina, e «Applica» ricalibra davvero il piano
 - 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
 - 2026-11-04 (4) — Una scheda scritta a mano sa cosa carica: il catalogo per nome, le zone lette dal nome, e i nomi che restano detti
+- 2026-11-04 (19) — Una seduta passata si cambia per tre giorni, poi è definitiva; «Elimina» resta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41940,6 +41941,45 @@ posto che lo dice.
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
 
+## 2026-11-04 (19) — Una seduta passata si cambia per tre giorni, poi è definitiva; «Elimina» resta
+
+Luca, il 04/11, alla domanda lasciata aperta da 2026-11-04 (8) (*«il calendario lascia ancora «Rimetti» e «Modifica» su una
+seduta dei giorni scorsi»*): *«Sedute passate nel calendario possono essere modificabili per 3 giorni, dopodiché diventano
+definitive»*.
+
+**Prima.** Nessun gesto guardava il giorno della seduta. Dal foglio di una riga «Fuori da questa settimana», dalla carta di un
+giorno sulla home (tre settimane, i giorni passati compresi) e dal coach («annulla» una seduta di inizio settimana) una seduta
+di un mese fa si correggeva in ogni casella, si saltava e si rimetteva; il foglio «Quando» la spostava fino a 31 giorni
+indietro. Solo la settimana dell'agenda non offriva comandi sui giorni passati, ma per la pagina, non per il server.
+
+**Ora.**
+- **La regola è una**, `PlannedSession.isFinal(giorno, oggi)`: più vecchia di `DAYS_STILL_CHANGEABLE` (3) giorni. Tre giorni fa
+  si cambia tutto; quattro giorni fa è com'è andata.
+- **Il servizio rifiuta** con `planned.error.final` (*«Una seduta di più di tre giorni fa è definitiva: resta com'è andata.»*),
+  prima di ogni altro controllo, come la data passata di una gara: il foglio delle caselle (`update`, anche per un giorno
+  nuovo nel passato definitivo), «Salta» (`skip`), «Rimetti» (`reopen`), lo spostamento (`moveTo`, `moveAll`). Il gesto
+  respinto torna all'agenda con la frase in cima.
+- **La pagina toglie i comandi**: su una seduta definitiva le caselle si leggono e non aprono fogli (come una seduta fatta,
+  `PlannedSessionView.isLocked`), i tre fogli non si rendono (agenda e home), «Salta» e «Rimettila» non ci sono, e al loro
+  posto *«Più di tre giorni fa: questa seduta è definitiva.»*
+- **Il coach** rifiuta di annullare o spostare una seduta definitiva (`session_already_final`), e al «Sì» rilegge la risposta
+  del servizio. «Rimetti» e «Modifica» dalla chat leggevano già da oggi in avanti, e restano così.
+
+**Deliberatamente non fatto.**
+- **«Elimina» resta su una seduta definitiva**: non è una correzione, e una seduta scritta per sbaglio nel passato altrimenti
+  non se ne andrebbe più - la stessa ragione per cui una gara passata si toglie ancora (confermato da Luca lo stesso giorno,
+  *«Gare passate eliminabili, sì»*). Da togliere se Luca la vuole definitiva anche lì.
+- **Il riquadro «perché l'hai saltata?» risponde ancora** su una seduta di quattro o più giorni fa (ne chiede fino a sette): è
+  il racconto di com'è andata, come il risultato di una gara, e «l'ho spostata» la porta a oggi o dopo, come fa il
+  riorganizzatore con una seduta saltata da recuperare.
+- **Il riorganizzatore** (M1, la seduta saltata che si recupera) e il dolore che rimette le sedute scrivono sulle righe
+  direttamente e non passano da qui: riportano in avanti, non correggono il passato.
+- **La settimana dell'agenda non mostra comandi sui giorni passati**, nemmeno ieri: era già così, e aprirla ai tre giorni
+  vorrebbe dire un disegno nuovo della colonna passata (un mock prima).
+
+Provato, viste rosse: `APastSessionIsFinalAfterThreeDaysTest` (rossa con la regola che risponde sempre falso: due prove su
+cinque), `AFinalSessionIsReadNotChangedTest` (la pagina resa; rossa con il frammento di prima).
+
 ## 2026-11-04 (8) — Il coach toglie una data, e dopo il «Sì» apre il suo foglio; del passato si scrive solo com'è andata
 
 Luca, il 04/11: *«Coach deve poter togliere una data gara o evento tramite chat idem metterle, sempre chiedendo conferma a
@@ -41974,9 +42014,10 @@ saltata fino a 14 giorni prima.
 **Deliberatamente non fatto.**
 - **Le sedute passate sulle pagine**: il calendario lascia ancora «Rimetti» e «Modifica» su una seduta dei giorni scorsi. La
   regola è stata detta per tutto, ma cambiare le pagine del calendario tocca il riorganizzatore e il giorno saltato: la
-  domanda è a Luca.
+  domanda è a Luca. *Decisa il 04/11*: una seduta passata si cambia per tre giorni, poi è definitiva (2026-11-04 (19)).
 - **Togliere una data passata resta possibile**, dalla pagina e non dalla chat: «Elimina» non è una correzione, e una gara
-  segnata per sbaglio nel passato altrimenti non se ne andrebbe più. Anche questo è da confermare con Luca.
+  segnata per sbaglio nel passato altrimenti non se ne andrebbe più. Confermato da Luca il 04/11: *«Gare passate
+  eliminabili, sì»*.
 - **Segnare una data nel passato** dal foglio «Fissa una gara o un evento» resta possibile: è il modo di scrivere il risultato
   di una gara non segnata prima.
 
@@ -42275,7 +42316,8 @@ prossima app pubblicata dal workflow `mobile` (TestFlight), non con il deploy de
 
 **Deliberatamente non fatto.** La lingua è quella del telefono, non quella scelta nel profilo dell'app: un telefono in
 inglese con l'app in italiano vede il menu in inglese. Farlo seguire al profilo vuol dire cambiare la lingua dell'app da
-codice nativo a ogni cambio, e riaprirla; da decidere se serve. Android sceglie già la lingua del telefono per i suoi menu.
+codice nativo a ogni cambio, e riaprirla. Deciso da Luca il 04/11: *«Minuti sistema su iPhone devono seguire la lingua del
+profilo. Anzi no, lascia la lingua del telefono»*. Android sceglie già la lingua del telefono per i suoi menu.
 
 Provato: `native-projects.test.mjs` («iOS declares Italian…», rossa togliendo una traduzione); il passo nuovo eseguito due
 volte sul modello di progetto iOS di Capacitor 8: il file fra le risorse, `it` fra le regioni, niente duplicati, niente

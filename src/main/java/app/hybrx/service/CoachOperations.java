@@ -455,6 +455,10 @@ public class CoachOperations {
                 if (target == null) {
                     return Map.of("status", "rejected", "reason", "session_not_this_week_or_next");
                 }
+                // Una seduta di più di tre giorni fa è definitiva (Luca, 04/11), anche per il coach: è com'è andata.
+                if (target.isFinal(today)) {
+                    return Map.of("status", "rejected", "reason", "session_already_final");
+                }
                 var payload = new WeekSessionEditPayload("CANCEL", id, null, null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
                         cancelSummary(target, locale));
@@ -465,6 +469,10 @@ public class CoachOperations {
                 PlannedSessionView target = id == null ? null : find(changeable, id);
                 if (target == null) {
                     return Map.of("status", "rejected", "reason", "session_not_this_week_or_next");
+                }
+                // Una seduta di più di tre giorni fa è definitiva (Luca, 04/11), anche per il coach: è com'è andata.
+                if (target.isFinal(today)) {
+                    return Map.of("status", "rejected", "reason", "session_already_final");
                 }
                 if (day == null || day.isBefore(today) || day.isAfter(lastDay)) {
                     return Map.of("status", "rejected", "reason", "day_not_this_week_or_next");
@@ -837,8 +845,9 @@ public class CoachOperations {
                 if (payload.sessionId() == null || find(changeable, payload.sessionId()) == null) {
                     return Map.of("status", "not_applied", "reason", "session_no_longer_available");
                 }
-                planned.skip(userId, payload.sessionId());
-                return Map.of("status", "applied", "action", "session_cancelled");
+                String refused = planned.skip(userId, payload.sessionId());
+                return refused == null ? Map.of("status", "applied", "action", "session_cancelled")
+                        : Map.of("status", "not_applied", "reason", refused);
             }
             case "MOVE" -> {
                 PlannedSessionView target = payload.sessionId() == null ? null

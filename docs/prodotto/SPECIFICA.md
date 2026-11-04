@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.415] (2026-11-04)** **Il dito scorre su tutta la barra in basso**: da un'icona qualunque, l'icona sotto il dito si
+  > **[v4.416] (2026-11-04)** **Una seduta passata si cambia per tre giorni, poi è definitiva**: dal quarto giorno le sue
+> caselle si leggono e basta, «Salta» e «Rimettila» non ci sono, e una frase dice perché; «Elimina» resta. Sostituisce «si
+> salta, si riapre, si corregge, si elimina» senza limiti di giorno (`docs/DECISIONI.md`, 2026-11-04 (19)).
+> **[v4.415] (2026-11-04)** **Il dito scorre su tutta la barra in basso**: da un'icona qualunque, l'icona sotto il dito si
 > ingrandisce e al rilascio si apre; fuori dalla barra non succede niente. Passando sul «+» si aprono le tre tessere, uscendo di
 > lato si richiudono, salendo si scelgono come prima (`docs/DECISIONI.md`, 2026-11-04 (18)).
 > **[v4.414] (2026-11-04)** **«Riorganizza la settimana»: un tocco seleziona il giorno, un altro lo deseleziona**, e le sue
@@ -1983,7 +1986,9 @@ informativo senza vendor lock-in.
   della seduta, con la frase in vista e quello che era stato scritto; senza la seduta, la frase sta in
   cima. Una seduta nuova si scrive nel foglio «Nuova seduta» dell'agenda, che aprono il + di ogni giorno
   non passato, la casella libera del mese e la riga «Programma una seduta»; respinta, torna com'era
-  scritta, sul passo del campo sbagliato. [v4.24] [v4.171]
+  scritta, sul passo del campo sbagliato. [v4.24] [v4.171] **Una seduta passata si cambia per tre giorni**, poi è
+  definitiva: le sue caselle si leggono, non si salta, non si rimette e non si sposta, e una frase lo dice; si elimina
+  ancora, come una gara passata. [v4.416]
 - «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della
   home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce di «Stile di vita e
   orari», e «Applica».

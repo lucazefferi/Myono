@@ -296,8 +296,8 @@ public class CoachGestures {
             return notApplied("session_changed");
         }
         if (payload.form() == null) {
-            planned.reopen(userId, session.id());
-            return applied("session_reopened");
+            String refused = planned.reopen(userId, session.id());
+            return refused == null ? applied("session_reopened") : notApplied(refused);
         }
         String refused = planned.update(userId, session.id(), payload.form());
         return refused == null ? applied("session_updated") : notApplied(refused);

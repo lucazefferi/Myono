@@ -92,9 +92,9 @@
         <th:block th:replace="~{fragments/planned-actions :: buttons(${entry}, null)}"></th:block>
     </div>
 </div>
-<!--/* I fogli delle caselle. Una seduta fatta non si sposta e non si corregge (S-168): niente fogli, e le sue
-     caselle non aprono niente. */-->
-<th:block th:unless="${entry.isDone()}">
+<!--/* I fogli delle caselle. Una seduta fatta non si sposta e non si corregge (S-168), e nemmeno una di più di tre giorni
+     fa, definitiva (04/11): niente fogli, e le sue caselle non aprono niente. */-->
+<th:block th:unless="${entry.isLocked(today)}">
     <th:block th:replace="~{fragments/planned-actions :: whenSheet(${entry}, ${moveDays})}"></th:block>
     <th:block th:replace="~{fragments/planned-actions :: workoutSheet(${entry}, ${sports}, ${plans})}"></th:block>
     <th:block th:replace="~{fragments/planned-actions :: noteSheet(${entry})}"></th:block>
@@ -168,11 +168,11 @@
 </th:block>
 
 <!--/* Una casella: l'etichetta piccola e il valore. Un collegamento al suo foglio, o un blocco da leggere
-     quando la seduta e' fatta. wide: la nota scritta, a tutta riga e SENZA etichetta (Luca, 08/10: «togli la scritta NOTA»: e' il testo
+     quando la seduta e' fatta o definitiva (piu' di tre giorni fa, 04/11). wide: la nota scritta, a tutta riga e SENZA etichetta (Luca, 08/10: «togli la scritta NOTA»: e' il testo
      che dice cosa si fa, non un campo; il nome per chi legge con lo schermo e' l'aria-label); con le ripetute porta dentro anche il riscaldamento e il
      defaticamento (08/10: prima erano una riga sciolta sotto le caselle). */-->
 <li th:fragment="cell(entry, sheet, label, value, missing, wide)" th:class="${wide} ? 'is-wide'">
-    <a th:unless="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
+    <a th:unless="${entry.isLocked(today)}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
        th:href="${sheetsOnTheHome == true}
                 ? @{/dashboard(seduta=${entry.id()}, foglio=${sheet})} + '#' + ${sheet} + '-' + ${entry.id()}
                 : @{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
@@ -185,7 +185,7 @@
             <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
         </span>
     </a>
-    <div th:if="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'">
+    <div th:if="${entry.isLocked(today)}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'">
         <span class="agenda-cell-label" th:unless="${wide}" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
         <span class="agenda-cell-split" th:if="${wide and entry.hasSplit()}">
@@ -367,6 +367,9 @@
        th:text="#{planned.status.missed}">Not recorded</p>
     <p class="agenda-sheet-state agenda-state-skipped" th:if="${!entry.isOpen() and !entry.isDone()}"
        th:text="#{planned.status.skipped}">Skipped</p>
+    <!--/* Definitiva: piu' di tre giorni fa (04/11). Le caselle si leggono e i comandi che la cambiano non ci sono. */-->
+    <p class="agenda-sheet-state agenda-state-skipped" th:if="${entry.isFinal(today)}"
+       th:text="#{planned.final}">More than three days ago: final.</p>
 </th:block>
 
 <!--/*
@@ -428,7 +431,7 @@
 </dialog>
 <!--/* I fogli delle caselle, dopo il foglio della riga: con lo script si aprono sopra di lui. «Quando» senza le
      pastiglie di questa settimana. */-->
-<th:block th:unless="${entry.isDone()}">
+<th:block th:unless="${entry.isLocked(today)}">
     <th:block th:replace="~{fragments/planned-actions :: whenSheet(${entry}, null)}"></th:block>
     <th:block th:replace="~{fragments/planned-actions :: workoutSheet(${entry}, ${sports}, ${plans})}"></th:block>
     <th:block th:replace="~{fragments/planned-actions :: noteSheet(${entry})}"></th:block>
@@ -444,8 +447,12 @@
   back: "dashboard" dalla home, perche' il gesto ci riporti; null sull'agenda, che torna dov'era.
 */-->
 <th:block th:fragment="buttons(entry, back)">
+            <!--/* Piu' di tre giorni fa la seduta e' definitiva (Luca, 04/11: «Sedute passate nel calendario possono essere
+                 modificabili per 3 giorni, dopodiché diventano definitive»): niente Salta ne' Rimetti - la frase che lo dice sta
+                 nello stato, sopra le caselle. Elimina resta, come per una gara passata: non e' una correzione. Il servizio
+                 rifiuta comunque. */-->
             <div class="planned-actions">
-                <form th:if="${entry.isOpen()}"
+                <form th:if="${entry.isOpen() and !entry.isFinal(today)}"
                       th:action="@{'/planned/' + ${entry.id()} + '/skip'}" method="post">
                     <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
                     <!--/* Con la domanda, come Elimina (Luca, 06/10: «Il bottone salta deve avere pop up di conferma»):
@@ -456,7 +463,7 @@
                                      data-confirm-no=#{planned.skipConfirm.no}"
                             th:text="#{planned.skip}">Skip</button>
                 </form>
-                <form th:if="${!entry.isOpen() and !entry.isDone()}"
+                <form th:if="${!entry.isOpen() and !entry.isDone() and !entry.isFinal(today)}"
                       th:action="@{'/planned/' + ${entry.id()} + '/reopen'}" method="post">
                     <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
                     <button class="btn btn-secondary" type="submit"

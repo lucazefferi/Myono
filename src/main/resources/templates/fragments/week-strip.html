@@ -440,7 +440,7 @@
 */-->
 <th:block th:fragment="sessionSheets">
 <th:block th:each="plan : ${weekPlans}">
-    <th:block th:each="booked : ${plan.sessions()}" th:unless="${booked.isDone()}">
+    <th:block th:each="booked : ${plan.sessions()}" th:unless="${booked.isLocked(today)}">
         <th:block th:replace="~{fragments/planned-actions :: whenSheet(${booked}, null)}"></th:block>
         <th:block th:replace="~{fragments/planned-actions :: workoutSheet(${booked}, ${sports}, ${plans})}"></th:block>
         <th:block th:replace="~{fragments/planned-actions :: noteSheet(${booked})}"></th:block>

@@ -925,7 +925,8 @@ come le altre, applicata al «sì» con il servizio della pagina e ricontrollata
   `proposeRaceResult`). Dopo il «sì» di una data segnata o cambiata, sotto «Fatto» il server mette «Correggi la data», che
   apre il suo foglio (2026-11-04 (8));
 - `proposeSessionChange` rimette in programma una seduta saltata di oggi (REOPEN, dal 04/11 non quelle dei giorni scorsi) o cambia km, minuti, ora di una da fare (UPDATE), e
-  il giorno solo oltre la settimana dopo: dentro le due settimane si sposta con `proposePlannedSessionChange`;
+  il giorno solo oltre la settimana dopo: dentro le due settimane si sposta con `proposePlannedSessionChange`, che non annulla
+  né sposta una seduta di più di tre giorni fa (`session_already_final`: è definitiva, 2026-11-04 (19));
 - `proposePlanChange` mette in pausa o riprende un piano fatto di schede, e chiude un piano qualunque;
 - `proposeManualWorkout` segna un allenamento fatto oggi, senza foto, con la durata e i km che l'atleta ha scritto nel messaggio;
 - `proposeCardExercise` aggiunge un esercizio con le sue serie, ne sostituisce uno per sempre o lo toglie da una scheda.

@@ -113,8 +113,9 @@ class WhyDidYouSkipItTest {
         String branch = service.substring(moved, service.indexOf("session.skip(why, note);", moved));
         assertThat(branch)
                 .as("sposta, dalla stessa strada dello «Sposta» (giro 4: una seduta fatta non si sposta)")
-                // Dal 30/10 la strada comune ha un nome solo, e «l'ho spostata» la prende come l'agenda: a mano (V185).
-                .contains("move(userId, sessionId, moveTo, true)");
+                // Dal 30/10 la strada comune ha un nome solo, e «l'ho spostata» la prende come l'agenda: a mano (V185); dal 04/11
+                // anche su una seduta definitiva (il secondo true, 2026-11-04 (19)).
+                .contains("move(userId, sessionId, moveTo, true, true)");
         assertThat(branch)
                 .as("e non chiude: una seduta rimandata non è una seduta saltata")
                 .doesNotContain("session.skip(");
@@ -140,7 +141,7 @@ class WhyDidYouSkipItTest {
     void theFreeTextStaysOnTheSession() throws IOException {
         String service = read(SERVICE);
         int explain = service.indexOf("public boolean explainSkip(");
-        String method = service.substring(explain, service.indexOf("public void reopen(", explain));
+        String method = service.substring(explain, service.indexOf("public String reopen(", explain));
 
         assertThat(method)
                 .contains("session.skip(why, note);")

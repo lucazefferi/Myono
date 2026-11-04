@@ -271,6 +271,19 @@ public record PlannedSessionView(
         return isOpen() && today != null && plannedOn.isBefore(today);
     }
 
+    /**
+     * Passata da più di tre giorni: la pagina non offre più i fogli delle caselle, «Salta», «Rimetti» ed «Elimina»
+     * (04/11, {@link app.hybrx.model.PlannedSession#isFinal}). Il servizio li rifiuta comunque.
+     */
+    public boolean isFinal(LocalDate today) {
+        return app.hybrx.model.PlannedSession.isFinal(plannedOn, today);
+    }
+
+    /** Fatta o definitiva: le sue caselle si leggono e non aprono niente. */
+    public boolean isLocked(LocalDate today) {
+        return isDone() || isFinal(today);
+    }
+
     // ---------- una seduta di ripetute: il totale, e di cosa ----------
 
     /**
