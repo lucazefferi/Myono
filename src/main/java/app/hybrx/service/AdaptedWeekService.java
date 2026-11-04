@@ -160,7 +160,8 @@ public class AdaptedWeekService {
      * «Applica» sotto l'anteprima: i passi ricalcolati dalla stessa richiesta, tutti o nessuno, solo se sono quelli che
      * l'anteprima mostrava ({@code seen}); con «Il piano non torna», la soluzione scelta. La settimana degli orari non si
      * tocca: la richiesta vale per questa settimana, non per le prossime. Se i passi toccano una seduta spostata a mano e
-     * l'atleta non ha ancora risposto, non si scrive niente e torna {@link #HAND_MOVED}: la pagina fa la domanda.
+     * l'atleta non ha ancora risposto, non si scrive niente e torna {@link #HAND_MOVED}: la pagina fa la domanda. Una
+     * settimana che va già bene (nessun passo, la stessa impronta) è fatta senza scrivere niente (04/11).
      *
      * @return la chiave del rifiuto, {@link #HAND_MOVED}, o null quando è fatto
      */
@@ -170,8 +171,14 @@ public class AdaptedWeekService {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
         Reconciled reconciled = reconcile(userId, monday, week);
         List<WeekRearrangementService.Step> steps = reconciled.steps();
-        if (!fingerprint(steps).equals(seen) || steps.isEmpty()) {
+        if (!fingerprint(steps).equals(seen)) {
             return "replan.error.changed";
+        }
+        // Una settimana che va già bene si applica anche lei (04/11, Luca, sull'anteprima «non cambia niente» senza un modo di
+        // chiuderla: «non permette di salvarla»): niente da scrivere, ed è fatto. Fino a qui era «la settimana è cambiata
+        // intanto», che non era vero.
+        if (steps.isEmpty() && reconciled.key() == null) {
+            return null;
         }
         // Prima di toccare una seduta spostata a mano si chiede (Luca, 30/10: «hai spostato manualmente delle sedute, vuoi
         // spostarle o preferisci lasciarle così?»), una volta: la risposta viaggia nella richiesta.
