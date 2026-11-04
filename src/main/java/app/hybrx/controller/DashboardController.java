@@ -449,11 +449,15 @@ public class DashboardController {
         model.addAttribute("comingUp", comingUpLine.of(app.hybrx.dto.ComingUp.of(athlete.now().today(),
                 dailyCheckIn == null, waiting, raceCard, testCard, programmeDay, programmePlans),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()));
-        // Le colonnine di «Questa settimana» (02/11): una per seduta di questa settimana, dalle stesse sedute.
+        // Le pillole di «Questa settimana» (04/11): una per giorno, dalle stesse sedute e dagli ultimi sette giorni del riepilogo,
+        // che la home ha già (un allenamento registrato senza una seduta in calendario accende il suo giorno).
         java.time.LocalDate monday = athlete.now().today()
                 .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        java.util.Set<java.time.LocalDate> trained = summary.lastSevenDays() == null ? java.util.Set.of()
+                : summary.lastSevenDays().stream().filter(point -> !point.isRest())
+                        .map(app.hybrx.dto.DashboardSummary.DayPoint::day).collect(java.util.stream.Collectors.toSet());
         model.addAttribute("weekColumns", app.hybrx.dto.WeekColumns.of(byDay.values().stream().flatMap(List::stream).toList(),
-                monday, athlete.now().today()));
+                trained, monday, athlete.now().today()));
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
                 summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
         // «Inizia l'attivita'» sulle sedute di oggi, dalle sedute gia' lette: la corsa che la corsa salvata chiude (lotto

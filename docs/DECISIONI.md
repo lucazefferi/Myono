@@ -789,6 +789,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 - 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
+- 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
 
 ### Mobile e integrazioni
 
@@ -42207,6 +42208,28 @@ che l'atleta chiede lui.
 Provato, viste rosse: `TheAdviceWaitsForTheAthleteTest` (rossa senza l'attesa, con il tetto in rosso, e con ogni richiesta
 contata come tocco), `ScheduleFingerprintTest.theHoursLeaveTheLastSessionAlone` (rossa con le ore nell'impronta
 dell'ultima sessione); `ScheduleFingerprintTest` rispecchia l'impronta senza le ore per quel riquadro.
+## 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
+
+Luca, il 04/11, con la tessera cerchiata: *«Non va bene, lo deve mostrare 7 pillole grigie corrispondenti a ogni giorno della
+settimana. Evidenziare color accento le pillole con sedute completate e in dettaglio la pillola del giorno corrispondente (es: la
+quarta per giovedì) inoltre le 7 pillole devono avere stesso bordo a dx e sx e devono riempire meglio la pillola fai mock»*; dei
+tre mock la A, e poi *«i giorni con allenamento completato e giorno attuale devono essere più alti dei grigi (1.5x) e larghi
+uguali»*.
+
+**Prima** (02/11). Una colonnina per seduta programmata, larga otto punti e allineata a sinistra: quattro sedute erano quattro
+colonnine, non si capiva quale giorno fosse quale, e mezza tessera restava vuota. Fatta nel dettaglio, oggi nell'accento.
+
+**Ora.** Sette pillole da lunedì a domenica (`WeekColumns.of`), larghe uguali su tutta la riga, quindi con lo stesso margine ai
+due lati: nell'accento un giorno con un allenamento fatto - una seduta fatta, o un allenamento registrato senza seduta (gli
+ultimi sette giorni del riepilogo, che la home ha già) -, oggi nel colore di dettaglio, gli altri grigi; le accese alte 27 punti,
+le grigie 18. Guardata a 390 punti: larghe 15,9, margini 9 e 9.
+
+**Deliberatamente non fatto.** Oggi già fatto è nell'accento come gli altri giorni fatti, non nel dettaglio: la pillola dice
+che l'allenamento c'è. Le lettere dei giorni (i mock B e C) non ci sono: scelta la A.
+
+Provato, viste rosse: `WeekColumnsTest` (sette giorni; un allenamento registrato accende il suo giorno, rossa ignorandolo) e
+`LoadTilesTest.thePlanAndItsSessions` (la tessera resa con le sette classi).
+
 ## 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 
 Luca, il 04/11, con il menu della foto aperto sulla home dell'app: «Photo Library», «Take Photo», «Choose Files» - *«Tutti i
