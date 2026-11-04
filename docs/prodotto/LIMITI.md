@@ -34,7 +34,7 @@ corsie separate.
 | Lettura di «Ripianifica la settimana» (30/10) | Attività programmate | `week-request` | domande: nelle 25; una per «Mostra l'anteprima», nessuna per l'anteprima e «Applica» | 10 | `WeekRequestReader.MAX_REPLY_TOKENS = 300` |
 | Lettura degli obiettivi scritti («Analizza») | Ingresso, obiettivi | `goal-text` | domande: nelle 25 | 10 | `GoalTextReader.MAX_REPLY_TOKENS = 200` |
 | Coach in palestra: il riepilogo a fine seduta (dal 02/11 non più un esercizio o un blocco, «Chiedi al coach» sotto la carta) | Tracker | `gym-summary` | domande: nelle 25 | 10 | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
-| Nota scritta a mano | Note | `note` | domande: nelle 25 (la nota si legge con un embedding) | 10 | — |
+| Nota corretta a mano, o riscritta dalla chat con il sì dell'atleta (04/11, `proposeNoteRewrite`) | Note, chat | `note` | domande: nelle 25 (la nota si legge con un embedding) | 10 | — |
 | Commenti dei riquadri della home | Home | `advice:box-…` | commenti: **16**; il riquadro del cibo al massimo 6 riscritture | nessuno | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Commento sull'efficacia di un allenamento | Pagina dell'allenamento | `advice:effectiveness` | commenti: nei 16 | nessuno | come sopra |
 | Perché del controllo del mattino (29/10, fase C della settimana adattiva) | Home, carta «Controllo del mattino» | `advice:week-adaptation` | commenti: nei 16; al più una al giorno per atleta, solo con una proposta (`MorningCheck.card`) | nessuno | come sopra |
@@ -73,6 +73,11 @@ I valori delle corsie:
   embedding, un controllo o una nota da un modulo. I token si scrivono a chiamata finita, quindi l'ultima può sforare di
   una risposta. Al tetto «Uso di oggi» dice zero domande e zero commenti. Una giornata tipica è circa 230.000 token, una
   domanda con gli strumenti 43.000-65.000.
+- **Le descrizioni degli strumenti della chat viaggiano in ogni chiamata**, a ogni giro: per questo si tengono corte. Il
+  04/11 ne sono arrivati cinque (DA-FARE §54: l'infortunio guarito, il dolore passato, la nota riscritta, il risultato di una
+  gara, la pesata), circa 1.500 caratteri in più, poco meno di 500 token per chiamata, quasi sempre nella parte in cache del
+  prompt. Nessuno chiama il modello per conto suo: le scritture al «sì» sono del server, e solo la nota riscritta paga un
+  embedding, nella corsia `note` qui sopra.
 
 ## 2. I contatori dell'applicazione intera, e le azioni senza modello
 
@@ -105,5 +110,5 @@ I valori delle corsie:
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
 
 **Senza un contatore** restano i salvataggi che non chiamano il modello: le serie del tracker, le schede, il peso, il
-profilo, gli allenamenti scritti a mano, lo storico, la modifica delle note, le preferenze. Non costano niente; li
+profilo, gli allenamenti scritti a mano, lo storico, le preferenze. Non costano niente; li
 limitano l'accesso, il gettone CSRF, la proprietà nella query e la lunghezza dei campi (`TextLimits`).

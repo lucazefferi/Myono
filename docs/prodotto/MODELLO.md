@@ -899,6 +899,27 @@ scheda a un valore nuovo, al più il 15% lontano da quello di oggi (`CoachOperat
 ogni serie cambia in proporzione, al mezzo chilo, e niente cambia se l'atleta ha toccato quel carico nel frattempo
 (`TrainingPlanService.scaleLoad`). Lo usa quando l'andamento calcolato dal server dice fermo, in calo o in salita.
 
+**Quello che l'atleta fa nell'app, dalla chat (04/11, DA-FARE §54).** Luca: *«Il coach deve poter agire autonomamente per
+eseguire qualsiasi operazione che è disponibile anche per l'utente nell'app»*, dopo un coach che rispondeva *«Non posso
+segnare come guarita la voce del ginocchio da qui; chiudila nella sezione Infortuni»*. Cinque strumenti, ognuno una proposta
+come le altre, applicata al «sì» con il servizio della pagina e ricontrollata sul dato vivo:
+- `proposeInjuryHealed` segna guarito un infortunio aperto (la spunta di Storico → Infortuni), da oggi o da un giorno dopo
+  il suo inizio;
+- `proposePainGone` toglie un dolore detto alla chat (la X di «Dolori e infortuni»), e le sedute alleggerite o tolte per lui
+  tornano, con la frase del server sotto «Fatto»;
+- `proposeNoteRewrite` riscrive una nota (la penna della pagina delle note): la nota con quello che resta vero, mai con
+  qualcosa in più - non una zona del corpo che non nominava, non il segnaposto di un farmaco - e controllata come ogni testo
+  che il modello scrive per l'atleta (`CoachTopicPolicy`). Si scrive dopo il commit della conferma, perché paga un embedding;
+- `proposeRaceResult` scrive o corregge il risultato di una gara già corsa (non di un test): quello che non passa resta com'era;
+- `proposeWeighIn` segna la pesata di oggi, con il numero che l'atleta ha scritto nel messaggio.
+
+**«Guarito» e «passato» li dice l'atleta**: un infortunio e un dolore si propongono solo quando il messaggio lo dice passato
+per quella zona (`NoteCloseEvidence.saysItPassed`), e il riepilogo cita le sue parole, che il server cerca nel messaggio
+(`CoachOperations.theirWords`). Gli id: un infortunio aperto da `getInjuryHistory`, una gara da `getRecordsAndRaces`; uno
+sbagliato fa tornare l'elenco giusto. **Restano solo a mano**: cancellare l'account, i consensi, la password, i pagamenti, gli
+esami, le diete e gli obiettivi dei macro, i caricamenti di file, ed eliminare piani, schede, attività, gare, note e
+infortuni - il coach propone di chiudere o mettere in pausa, mai di cancellare (`docs/DECISIONI.md` 2026-11-04 (5)).
+
 **Una settimana intera non la scrive (09/10, L7).** Lo strumento `draftTrainingWeek` e la sua conferma sono tolti con
 «Programma una settimana»: quando l'atleta chiede una settimana o un piano, il prompt (`SecureCoachPrompt`) gli fa dire che
 un piano si fa da «Nuovo piano» e offrirlo con il collegamento `AI_PLAN` (`/piani/nuovo`); una seduta alla volta la propone
@@ -925,8 +946,11 @@ altra proposta; «È tornato», sulla pagina delle note, la riapre. **E la nota 
 modello la sceglie per id da un elenco, e «la spalla sta gradualmente guarendo» ha proposto di chiudere quella sul
 ginocchio operato. `NoteCloseEvidence` rifiuta la proposta quando la nota e il messaggio nominano parti del corpo
 diverse (`BodyArea.namedIn`), e quando l'atleta dice che migliora e non che è passato; il rifiuto torna al modello con il
-perché. Cambiarla, toglierla o cancellarla resta
-all'atleta, dalla pagina delle note (scan S-100: lo strumento che le cancellava ne cancellava tre per una).
+perché. **[04/11] E una nota con due zone non si chiude per una sola**: con «segna il ginocchio guarito» su una nota di
+spalla e ginocchio il rifiuto è `PARTLY`, e il modello propone la nota riscritta con la sola spalla (`proposeNoteRewrite`,
+qui sopra); «la spalla ancora fa male» conta come «migliora» (`docs/DECISIONI.md` 2026-11-04 (6)). Riscriverla lo propone
+dal 04/11; toglierla o cancellarla resta all'atleta, dalla pagina delle note (scan S-100: lo strumento che le cancellava ne
+cancellava tre per una).
 `docs/DECISIONI.md` 2026-10-03 (26) e (31).
 > Corretto il 04/10: fino a qui questo paragrafo diceva che il modello «può solo aggiungere» una nota e non
 > chiuderla, mentre il §6 diceva già il contrario (DECISIONI 2026-10-04 (13)).
@@ -993,6 +1017,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
 - (03/11) E le sedute tolte con «Toglile» tornano in programma, una riga «…: di nuovo in programma» nella stessa frase;
   la X del dolore in «Dolori e infortuni» fa lo stesso, e la frase la scrive la pagina. Niente modello, niente regola
   (`docs/DECISIONI.md`, 2026-11-03 (6)).
+- (04/11) Un dolore segnato fra gli infortuni al settimo giorno lascia le sedute alleggerite all'infortunio: tornano quando
+  l'infortunio guarisce o si toglie mentre è aperto, con le stesse regole, dalla pagina o dalla chat. Fino al 04/11 non
+  tornavano più (`docs/DECISIONI.md`, 2026-11-04 (6)). E «è passato» detto in chat si propone con `proposePainGone`, come la X.
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

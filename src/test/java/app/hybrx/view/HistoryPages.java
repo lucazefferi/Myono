@@ -208,7 +208,7 @@ public final class HistoryPages {
                     mock(app.hybrx.service.DashboardService.class), results,
                     mock(app.hybrx.service.RaceRuns.class));
             history = new app.hybrx.service.HistoryAndRecordsService(activities, lifts, recordRows,
-                    injuryRows, hidden, new app.hybrx.service.ExerciseCatalog(app.hybrx.TestJson.mapper()));
+                    injuryRows, hidden, new app.hybrx.service.ExerciseCatalog(app.hybrx.TestJson.mapper()), event -> { });
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
             app.hybrx.controller.CurrentAthlete athlete = mock(app.hybrx.controller.CurrentAthlete.class);

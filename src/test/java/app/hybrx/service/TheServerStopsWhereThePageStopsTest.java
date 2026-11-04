@@ -155,6 +155,6 @@ class TheServerStopsWhereThePageStopsTest {
             AthleteRecordRepository records) {
         return new HistoryAndRecordsService(mock(app.hybrx.repository.ActivityQueryRepository.class),
                 mock(app.hybrx.repository.GymRecordRepository.class), records, injuries,
-                mock(app.hybrx.repository.HiddenRecordRepository.class), CatalogLinks.EMPTY_CATALOG);
+                mock(app.hybrx.repository.HiddenRecordRepository.class), CatalogLinks.EMPTY_CATALOG, event -> { });
     }
 }

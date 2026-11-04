@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
  * methods model capabilities. Only methods declared here are registered on the tool-enabled
  * {@code ChatClient}.
  *
- * <p>Persistent memory is append-only except for one narrow lifecycle action: the model may delete
- * an old note only after a same-turn search and an explicit resolution statement copied from the
- * current athlete message. The server still owns identity, evidence and search-result validation;
- * the model never receives a general-purpose delete capability.
+ * <p>Every write is a proposal the athlete confirms ({@code CoachPendingActions}), applied with the service the page
+ * uses. A note can be proposed closed or rewritten (04/11), an injury healed, a pain removed: never deleted - the
+ * model never receives a delete capability, for notes, plans, cards or activities (S-100, DA-FARE §54). The server
+ * owns identity, the evidence in the current message and every validation.
  */
 @Service
 public class AiCoachToolCatalog {
@@ -434,6 +434,67 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeNoteClosed(noteId, because, context);
+    }
+
+    // 04/11 (DA-FARE §54): quello che l'atleta fa a mano nell'app, proposto dal coach e scritto solo al sì, con il servizio
+    // della pagina. Descrizioni corte: ogni strumento viaggia in ogni chiamata (docs/prodotto/LIMITI.md).
+
+    @Tool(description = "Propose rewriting ONE of the athlete's notes, for them to confirm: when they say in the CURRENT "
+            + "message that part of it has passed and the rest still holds. newText is the whole note as it becomes, "
+            + "in their words, with nothing added. because: their words from this message, copied exactly.")
+    public Map<String, Object> proposeNoteRewrite(
+            @ToolParam(description = "The id of the note") String noteId,
+            @ToolParam(description = "The whole note as it becomes") String newText,
+            @ToolParam(description = "Their words from this message") String because,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeNoteRewrite(noteId, newText, because, context);
+    }
+
+    @Tool(description = "Propose marking ONE open injury healed, for the athlete to confirm, only when THEY say in the "
+            + "CURRENT message that it has healed or passed - never when it is only better. An unknown injuryId "
+            + "returns the open injuries with their ids. because: their words from this message, copied exactly.")
+    public Map<String, Object> proposeInjuryHealed(
+            @ToolParam(description = "The injuryId") String injuryId,
+            @ToolParam(description = "The day it healed, YYYY-MM-DD; null for today", required = false) String isoDay,
+            @ToolParam(description = "Their words from this message") String because,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeInjuryHealed(injuryId, isoDay, because, context);
+    }
+
+    @Tool(description = "Propose removing ONE pain they told the chat, for the athlete to confirm, only when THEY say in "
+            + "the CURRENT message that it has passed; the sessions eased for it come back. because: their words from "
+            + "this message, copied exactly.")
+    public Map<String, Object> proposePainGone(
+            @ToolParam(description = "The area, as in reportPain") String area,
+            @ToolParam(description = "LEFT, RIGHT, BOTH, or null", required = false) String side,
+            @ToolParam(description = "Their words from this message") String because,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposePainGone(area, side, because, context);
+    }
+
+    @Tool(description = "Propose the result of a race they ran, or a correction to it, for the athlete to confirm. "
+            + "eventId from getRecordsAndRaces; an unknown one returns their last races with ids. What you leave null "
+            + "stays as it was.")
+    public Map<String, Object> proposeRaceResult(
+            @ToolParam(description = "The eventId of the race") String eventId,
+            @ToolParam(description = "Their time, h:mm:ss") String time,
+            @ToolParam(description = "Km, or null", required = false) String distanceKm,
+            @ToolParam(description = "Average heart rate, or null", required = false) Integer averageHeartRate,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeRaceResult(eventId, time, distanceKm, averageHeartRate, context);
+    }
+
+    @Tool(description = "Propose today's weigh-in, for the athlete to confirm, when they write in the CURRENT message "
+            + "what they weigh today.")
+    public Map<String, Object> proposeWeighIn(
+            @ToolParam(description = "Kilograms as they wrote them, e.g. '72.5'") String kg,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeWeighIn(kg, context);
     }
 
     @Tool(description = "The CURRENT message has a screenshot or photo of the athlete's OWN workout (a watch, Strava, "

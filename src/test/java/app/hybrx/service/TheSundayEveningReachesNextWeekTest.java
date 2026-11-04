@@ -123,7 +123,8 @@ class TheSundayEveningReachesNextWeekTest {
                 mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class),
                 mock(WorkoutFromPhoto.class), TheWeekIsRearrangedAsAWholeTest.adapted(rearrangements,
                         new WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class)), messages),
-                mock(org.springframework.beans.factory.ObjectProvider.class));
+                mock(org.springframework.beans.factory.ObjectProvider.class), mock(WeightLogService.class),
+                mock(AthleteResultService.class));
     }
 
     private static ToolContext context(String message) {

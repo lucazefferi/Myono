@@ -163,6 +163,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-02 (27) — Una gara corsa chiude il suo obiettivo: il coach ne parla al passato
 - 2026-11-02 (29) — Il coach dice cosa propone e perché a parole, mai la regola: le sue logiche sono segreti industriali
 - 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
+- 2026-11-04 (5) — Il coach segna guarito un infortunio, toglie un dolore passato, riscrive una nota, scrive il risultato di una gara e la pesata
+- 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -41922,6 +41924,113 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
+
+Tre difetti trovati rileggendo gli strumenti del coach per DA-FARE §54, approvati da Luca con i cinque strumenti
+(2026-11-04 (5)), e un quarto piccolo.
+
+**a. La nota di spalla e ginocchio si chiudeva per il ginocchio.** Il caso che ha aperto §54, il 31/10: *«È passato solo il
+ginocchio, la spalla ancora fa lievemente male»*, poi *«Segna te il ginocchio guarito»*, e il coach proponeva di chiudere la
+nota che teneva insieme spalla e ginocchio. `NoteCloseEvidence.refusal` rifiutava solo una nota di zone del tutto diverse da
+quelle del messaggio (il caso del 23/10, 2026-10-23 (2)): {SPALLA, GINOCCHIO} contro {GINOCCHIO} passava, e al «sì» la spalla
+usciva da ogni prompt. Ora ogni zona della nota deve essere chiusa dal messaggio - nominata, e non in una frase che dice che
+migliora o **fa ancora male** (un elenco nuovo, `STILL_THERE`: «ancora fa lievemente male» non lo leggeva nessuno); chiuse
+solo alcune, il rifiuto è `PARTLY`, e dice al modello di proporre la nota riscritta con quello che resta
+(`proposeNoteRewrite`, 2026-11-04 (5)). Lo stesso controllo vale per un infortunio e un dolore detti passati dalla chat.
+
+**b. Le sedute alleggerite per un dolore diventato infortunio non tornavano più.** Al settimo giorno «Segnalo fra gli
+infortuni» scrive l'infortunio con la zona e il lato del dolore, e `CoachOperations.applyInjury` toglieva la riga del dolore
+con `pains.forget`: non con `forgetPain` / `restoreAfterPain`, la strada che il `CLAUDE.md` dei servizi chiede a ogni modo di
+togliere un dolore. Le sedute alleggerite o tolte per lui portavano il suo nome (V194, V196), il dolore non poteva più
+passare perché non c'era, e restavano così. **Deciso**: quando il dolore diventa infortunio le sedute **restano**
+alleggerite - l'infortunio è peggio del dolore, e rimetterle subito avrebbe ridato il carico intero a una zona appena
+segnata fra gli infortuni - e **tornano quando l'infortunio guarisce, o si toglie mentre è aperto**, con le regole di un
+dolore passato (un altro dolore aperto che le carica le tiene al suo nome). `HistoryAndRecordsService.healed` e
+`forgetInjury` pubblicano `InjuryHealed` per un infortunio aperto con zona e lato (V145), qualunque strada arrivi lì - la
+spunta della pagina, il coach, il decimo infortunio - e `CoachOperations.onInjuryHealed` chiama `restoreAfterPain`. Un evento
+e non una chiamata: il servizio degli infortuni sta sotto a quello delle sedute. Uno scritto per nome non ha sedute legate.
+
+**c. Un javadoc diceva il falso.** `MemoryController.reopen` diceva che nessun `@Tool` aveva mai chiuso una nota e che «È
+tornato» non trovava niente da riaprire: vero al giro 3 dello scan, falso dal 03/10, quando è nato `proposeNoteClosed`.
+Corretto.
+
+**E il tetto delle sedute aperte.** `PlannedSessionService.schedule` rifiuta oltre le 200 sedute aperte, `adopt` (l'«aggiungi
+una corsa sabato» confermato in chat) no. Ora anche `adopt`, con la stessa frase (`planned.error.tooMany`).
+
+**Deliberatamente non fatto.** Fra la nota riscritta e l'infortunio segnato guarito c'è una conferma per uno: una
+conversazione ha una proposta viva sola (`CoachPendingActions`), e dopo il «sì» alla prima il coach non propone la seconda
+da sé - l'atleta glielo richiede. Unirle in una proposta sola vorrebbe dire un riepilogo con due scritture di tipo diverso,
+e un «no» che non si sa a quale vada.
+
+Provato, viste rosse: `NoteCloseEvidenceTest.aNoteWithTwoZonesIsNotClosedForOne` e `stillHurtingIsNotGone`,
+`CoachOperationsTest.theKneeHealedRewritesTheNote` (rosse senza `PARTLY` e senza `STILL_THERE`);
+`AnInjuryFromAPainGivesItsSessionsBackTest` e `CoachOperationsTest.anInjuryThatHealsGivesTheSessionsBack` (rosse senza
+l'evento e senza l'ascolto); `TheCoachAddsNoSessionPastTheCapTest.theCapHoldsForTheCoach` (rossa senza il controllo).
+
+## 2026-11-04 (5) — Il coach segna guarito un infortunio, toglie un dolore passato, riscrive una nota, scrive il risultato di una gara e la pesata
+
+DA-FARE §54. Luca, 31/10: *«Il coach deve poter agire autonomamente per eseguire qualsiasi operazione che è disponibile anche
+per l'utente nell'app»*. La risposta che l'ha fatto chiedere: *«Non posso segnare come guarita la voce del ginocchio da qui;
+chiudila nella sezione Infortuni»* - ed era il blocco degli infortuni a dirglielo, «suggest closing it on the Injuries page»
+(`OpenInjuries`). Luca ha approvato i primi cinque strumenti, e quali gesti restano solo a mano.
+
+**Ora.** Cinque strumenti nuovi in `AiCoachToolCatalog`, ognuno una proposta (`storePending`, una viva per conversazione) con
+un riepilogo scritto dal server, confermata solo dal «sì» o da «Sì» / «No» dell'atleta, e applicata **con il servizio della
+pagina**, ricontrollato sul dato vivo:
+
+| Strumento | Il gesto della pagina | Al «sì» | Ricontrollato |
+|---|---|---|---|
+| `proposeInjuryHealed` | «Segna guarito» in Storico → Infortuni | `HistoryAndRecordsService.healed` | ancora aperto |
+| `proposePainGone` | la X di «Dolori e infortuni» | `CoachOperations.forgetPain` (le sedute tornano) | ancora aperto |
+| `proposeNoteRewrite` | «Modifica la nota» | `MemoryService.editNote` | la nota com'era quando il coach l'ha letta |
+| `proposeRaceResult` | il foglio del risultato | `AthleteResultService.record` | la gara c'è, il risultato è quello letto |
+| `proposeWeighIn` | «Pesati» | `WeightLogService.record` | è ancora il giorno della proposta |
+
+- **«Guarito» e «passato» sono dell'atleta, mai del coach.** Un infortunio e un dolore si propongono solo quando il
+  messaggio di questo turno lo dice passato per quelle zone (`NoteCloseEvidence.saysItPassed`: «guarito», «passato», «non mi
+  fa più male»), e non dice che migliora o fa ancora male, né parla di un'altra parte del corpo. Il modello cita le parole
+  dell'atleta, e il server le cerca nel messaggio (`CoachOperations.theirWords`): il riepilogo dice «Hai detto: «…»» con le sue
+  parole, non con una parafrasi.
+- **La nota riscritta è testo del modello**, quindi passa da `CoachTopicPolicy` come ogni testo che il modello scrive per
+  l'atleta, sta nella misura di una nota (`TextLimits.MEMORY_NOTE`), non aggiunge zone che la nota non nominava, e non porta
+  il segnaposto di un farmaco (`[medicine]`) al posto del nome scritto dall'atleta. Il riepilogo mostra la nota prima e dopo.
+  **Si scrive dopo il commit della conferma**: `editNote` paga un embedding, e una chiamata esterna non tiene una
+  transazione (2026-08-25); la conferma chiude la proposta sotto il lucchetto e torna `AFTER_THE_YES`, e `CoachActionTurns`
+  chiama `writeAfterTheYes`. Costa come dalla pagina: una delle venticinque interazioni del giorno.
+- **Il risultato di una gara** solo per una gara dell'atleta già corsa (oggi o prima), mai un test: il foglio di un test ha
+  le alzate e il secondo tempo, che lo strumento non sa, e il servizio li riscriverebbe vuoti. Quello che il coach non passa
+  resta com'era - la frequenza, il dislivello e la nota del risultato - perché il servizio riscrive ogni colonna (la regola
+  di S-143). La forma è quella del foglio (`RaceResultForm`). Non sceglie la corsa dell'orologio (`RaceRuns.choose`): la
+  pagina la sceglie solo quando l'atleta la tocca nel foglio.
+- **La pesata** è solo quella di oggi, come «Pesati», e il numero deve stare nel messaggio in cifre (`72,5`): un peso lo
+  scrive l'atleta. La forma e la scala sono quelle del campo (`BodyWeightField`, 25-400 kg). Per questo lo strumento non ha
+  un giorno: la pagina non scrive pesate di altri giorni, e una strada nuova del servizio non era fra le cinque.
+- **Gli id.** L'id di un infortunio aperto arriva al modello da `getInjuryHistory`, quello di una gara da
+  `getRecordsAndRaces`; uno sbagliato fa tornare l'elenco giusto con gli id, come il decimo infortunio. Il blocco degli
+  infortuni nel prompt non li porta: lo leggono anche i riquadri, che non hanno strumenti.
+- **Il prompt.** Il blocco dei dolori dice di proporre `proposePainGone` per «è passato» (prima «call reportPain again»), e
+  quello degli infortuni di proporre `proposeInjuryHealed` dove lo strumento c'è, al posto di «suggest closing it on the
+  Injuries page»; la regola 14 della chat dice di proporre `proposeNoteRewrite` quando una nota tiene anche qualcosa di ancora
+  vero. Le descrizioni dei cinque sono corte: viaggiano in ogni chiamata della chat, circa 500 token in più su un catalogo
+  di 38 (`docs/prodotto/LIMITI.md`).
+
+**Restano solo a mano**, deciso con Luca: cancellare l'account, i consensi, la password, i pagamenti, gli esami di
+laboratorio, le diete e gli obiettivi dei macro, i caricamenti di file, ed **eliminare** piani, schede, attività, gare, note
+e infortuni. Il coach propone di chiudere o mettere in pausa, mai di cancellare.
+
+**Deliberatamente non fatto.** L'elenco completo dei gesti dell'app contro gli strumenti, e la prova che va rossa per un gesto
+nuovo senza il suo strumento o il suo perché (DA-FARE §54, punti 1 e 4), restano da fare; anche i gesti più chiesti che non
+sono fra questi cinque (un obiettivo lo cambia già `proposeGoalChanges`; una seduta, una scheda, un piano). E un infortunio con
+due zone di cui una sola è passata non si propone guarito: non c'è uno strumento che lo riscriva, e lo si dice all'atleta.
+
+Provato, viste rosse: `CoachOperationsTest.theKneeInjuryIsMarkedHealed`, `theInjuryIsNotHealedByTheCoach` (rossa senza il
+controllo delle parole), `aPainThatPassedIsForgotten` (rossa senza), `theKneeHealedRewritesTheNote`, `aRewriteKeepsToTheNote`
+(rossa senza il controllo delle zone e senza quello della nota cambiata), `aRaceResultIsRecorded` (rossa senza la frequenza
+che c'era), `aRaceResultIsCheckedAgain` (rossa senza il risultato ricontrollato), `aWeighInIsRecorded` (rossa senza il numero
+nel messaggio); `CoachActionTurnsTest.aRewrittenNoteIsWrittenAfterTheYes` (rossa senza `writeAfterTheYes`) e
+`aPainRemovedSaysWhatCameBack`; l'elenco degli strumenti in `AiCoachToolCatalogBoundaryTest`, e
+`EveryToolFailsClosedWithoutAnAthleteTest` che li chiama tutti senza atleta.
 
 ## 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
 

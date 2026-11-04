@@ -65,9 +65,17 @@ public class HistoryAndRecordsService {
     /** Il nome di un record scritto a mano letto come esercizio del catalogo, per accoppiarlo a quello calcolato. */
     private final ExerciseCatalog catalog;
 
+    /**
+     * Chi sente che un infortunio nato da un dolore non c'è più ({@link app.hybrx.event.InjuryHealed}, 04/11): un evento e
+     * non il servizio delle sedute, che sta sopra a questo e lo leggerebbe in cerchio.
+     */
+    private final org.springframework.context.ApplicationEventPublisher published;
+
     public HistoryAndRecordsService(ActivityQueryRepository activities, GymRecordRepository lifts,
             AthleteRecordRepository declared, AthleteInjuryRepository injuries,
-            HiddenRecordRepository hidden, ExerciseCatalog catalog) {
+            HiddenRecordRepository hidden, ExerciseCatalog catalog,
+            org.springframework.context.ApplicationEventPublisher published) {
+        this.published = published;
         this.activities = activities;
         this.lifts = lifts;
         this.declared = declared;
@@ -601,6 +609,9 @@ public class HistoryAndRecordsService {
      * <p><b>Un giorno prima dell'inizio si rifiuta prima di toccare la riga</b> (27/09, taglio 8, D6).
      * L'entità lo scriveva {@code null}, cioè «ancora aperto»: su un infortunio aperto non succedeva
      * niente, e su uno guarito lo <i>riapriva</i> in silenzio - e il coach tornava a tenerne conto.
+     *
+     * <p><b>Uno aperto, nato da un dolore, che guarisce rimette le sedute del dolore</b> (04/11, DA-FARE §54 difetto b):
+     * {@link #noLongerOpen}. Vale per ogni strada che arriva qui - la spunta della pagina, il coach, il decimo infortunio.
      */
     @Transactional
     public Healing healed(UUID userId, UUID injuryId, LocalDate when) {
@@ -611,13 +622,36 @@ public class HistoryAndRecordsService {
             if (when == null && injury.isResolved() && !hasRoomForAnOpenInjury(userId)) {
                 return Healing.FULL;
             }
+            boolean wasOpen = !injury.isResolved();
             injury.resolvedOn(when);
+            if (wasOpen && when != null) {
+                noLongerOpen(userId, injury);
+            }
             return Healing.DONE;
         }).orElse(Healing.NOT_FOUND);
     }
 
+    /**
+     * Lo toglie. Uno aperto nato da un dolore rimette le sedute del dolore come uno guarito ({@link #noLongerOpen}): la X
+     * di un dolore lo fa dal 03/11, e un infortunio tolto lascerebbe le sue alleggerite senza più nessuno che le rimetta.
+     */
     @Transactional
     public void forgetInjury(UUID userId, UUID injuryId) {
+        injuries.findByIdAndUserId(injuryId, userId).filter(injury -> !injury.isResolved())
+                .ifPresent(injury -> noLongerOpen(userId, injury));
         injuries.deleteByIdAndUserId(injuryId, userId);
+    }
+
+    /**
+     * Un infortunio aperto con la zona e il lato di un dolore (V145) non lo è più: lo si dice con
+     * {@link app.hybrx.event.InjuryHealed}, e le sedute che quel dolore aveva alleggerito o tolto tornano com'erano
+     * (04/11). Il dolore, diventato infortunio, se n'era andato senza rimetterle: l'infortunio governava, e quando
+     * guariva non le rimetteva nessuno. Uno scritto per nome non ha sedute legate: niente da dire.
+     */
+    private void noLongerOpen(UUID userId, AthleteInjury injury) {
+        if (injury.getBodyArea() != null && injury.getBodySide() != null) {
+            published.publishEvent(new app.hybrx.event.InjuryHealed(userId, injury.getBodyArea(),
+                    injury.getBodySide()));
+        }
     }
 }

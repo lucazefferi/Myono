@@ -3466,7 +3466,7 @@ Luca, con due catture di «Spinta» in esecuzione (27/10):
 Interfaccia: mock prima, poi il via. **Se non si fa:** quanto manca alla fine si legge solo come «10 / 26», e il recupero si
 legge male con il telefono appoggiato a terra fra una serie e l'altra.
 
-## 54. Il coach fa tutto quello che può fare l'atleta nell'app — *chiesto il 31/10, in lista*
+## 54. Il coach fa tutto quello che può fare l'atleta nell'app — *chiesto il 31/10; il 04/11 i primi cinque strumenti e i tre difetti; restano l'elenco intero e la sua prova*
 
 Luca, il 31/10, con quattro catture della chat: *«Il coach deve poter agire autonomamente per eseguire qualsiasi operazione
 che è disponibile anche per l'utente nell'app, aggiungilo in da fare»*. Il caso: «È passato solo il ginocchio, la spalla
@@ -3490,6 +3490,27 @@ Cosa vuol dire farlo bene:
 
 Da decidere con Luca: quali gesti restano solo a mano (eliminare l'account, i consensi, i pagamenti). **Se non si fa:** il
 coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta gli ha chiesto.
+
+**Fatto il 04/11** (`docs/DECISIONI.md` 2026-11-04 (5) e (6)), approvato da Luca:
+- ~~i primi cinque strumenti~~: `proposeInjuryHealed` (l'infortunio guarito), `proposePainGone` (il dolore passato, con le
+  sedute che tornano), `proposeNoteRewrite` (la nota riscritta con quello che resta vero), `proposeRaceResult` (il risultato di
+  una gara, o la sua correzione), `proposeWeighIn` (la pesata di oggi). Ognuno una proposta con «Sì» / «No», applicata con il
+  servizio della pagina; «guarito» e «passato» li dice l'atleta, e il riepilogo cita le sue parole.
+- ~~i tre difetti~~: la nota con due zone che si chiudeva per una sola (ora si propone riscritta: il caso di Luca); le sedute
+  alleggerite per un dolore diventato infortunio, che non tornavano più (tornano quando l'infortunio guarisce); il javadoc di
+  «È tornato» che diceva che il coach non chiude note. E il tetto delle 200 sedute aperte, che il coach saltava.
+- ~~cosa resta solo a mano~~, deciso: cancellare l'account, i consensi, la password, i pagamenti, gli esami di laboratorio, le
+  diete e gli obiettivi dei macro, i caricamenti di file, ed eliminare piani, schede, attività, gare, note e infortuni. Il
+  coach propone di chiudere o mettere in pausa, mai di cancellare.
+
+**Resta:**
+- il punto 1, l'elenco intero dei gesti dell'app contro gli strumenti, e il punto 4, la prova che lo tiene;
+- i gesti più chiesti che non sono fra i cinque: una seduta oltre la settimana dopo, una scheda (oltre al carico di un
+  esercizio), un piano da mettere in pausa o chiudere;
+- la nota riscritta e l'infortunio guarito sono due conferme, una per volta (una proposta viva per conversazione): dopo il
+  primo «sì» l'atleta deve richiedere il secondo;
+- un infortunio con due zone di cui una sola è passata non si propone guarito: non c'è uno strumento che lo riscriva;
+- la pesata è solo di oggi, come la pagina; il risultato di un test (con le alzate) resta dal foglio.
 
 ## 55. ~~I piani multidisciplinari: le discipline, quante volte, e il piano che le incastra~~ — *fatta il 31/10* (`docs/DECISIONI.md` 2026-10-31 (8) e (10): la palestra pesante divisa e i pesi dalla letteratura; il 01/11 il modulo con il «+» e le pastiglie, 2026-11-01 (2))
 
@@ -3941,7 +3962,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | **§53** | La scheda in esecuzione: la percentuale fatta, e il recupero più grande | la percentuale nella testata della seduta, e il recupero più grande in vista | — | in lista (27/10) |
-| **§54** | Il coach fa tutto quello che può fare l'atleta | l'elenco dei gesti dell'app contro gli strumenti del coach, ogni strumento con la proposta e «Applica», la prova che tiene l'elenco | Luca: cosa resta solo a mano | chiesto il 31/10, in lista |
+| **§54** | Il coach fa tutto quello che può fare l'atleta | fatti il 04/11 i primi cinque strumenti (infortunio guarito, dolore passato, nota riscritta, risultato di una gara, pesata) e i tre difetti; restano l'elenco intero dei gesti contro gli strumenti e la prova che lo tiene | cosa resta solo a mano: deciso il 04/11 | cinque strumenti fatti (04/11), il resto in lista |
 | **§55** | I piani multidisciplinari | fatta: il modulo (dal 01/11 il «+» sotto «Quale sport» e i giorni con le pastiglie, DECISIONI 2026-11-01 (2)), l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
 | **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |

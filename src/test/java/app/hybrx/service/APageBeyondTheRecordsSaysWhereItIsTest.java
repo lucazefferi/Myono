@@ -39,7 +39,7 @@ class APageBeyondTheRecordsSaysWhereItIsTest {
         HistoryAndRecordsService records = new HistoryAndRecordsService(activities,
                 mock(GymRecordRepository.class), mock(AthleteRecordRepository.class),
                 mock(AthleteInjuryRepository.class), mock(HiddenRecordRepository.class),
-                CatalogLinks.EMPTY_CATALOG);
+                CatalogLinks.EMPTY_CATALOG, event -> { });
 
         var screen = records.recordsPage(UUID.randomUUID(), ZoneId.of("Europe/Rome"), "run", 10_000);
 

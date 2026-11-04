@@ -675,7 +675,18 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
+  > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
+> «segna il ginocchio guarito» non la chiude più intera, e il coach propone di riscriverla con la sola spalla. Un dolore di
+> sette giorni diventato infortunio lascia le sedute alleggerite all'infortunio, e quando l'infortunio guarisce, o si toglie
+> mentre è aperto, tornano come erano. Il coach non aggiunge più sedute oltre le 200 aperte, come la pagina
+> (`docs/DECISIONI.md`, 2026-11-04 (6)).
+> **[v4.405] (2026-11-04)** **Il coach fa dalla chat cinque cose che l'atleta faceva solo a mano**: segnare guarito un
+> infortunio, togliere un dolore passato (le sedute alleggerite tornano), riscrivere una nota, scrivere o correggere il
+> risultato di una gara, segnare la pesata di oggi. Ognuna è una proposta con il riepilogo e «Sì» / «No», e al sì la scrive il
+> servizio della pagina; «guarito» e «passato» li deve dire l'atleta nel messaggio, e il riepilogo cita le sue parole. Restano
+> solo a mano: cancellare l'account, i consensi, la password, i pagamenti, gli esami, le diete e gli obiettivi dei macro, i
+> caricamenti di file, ed eliminare piani, schede o attività (`docs/DECISIONI.md`, 2026-11-04 (5)).
+> **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
 > cronometro, a che ritmo, e che nel risultato va solo la prova (il tempo dei 5 km, non tutta la seduta). Il nuoto è 400 e
 > 200 m per tutti. Il risultato di un test non si riempie dall'allenamento dell'orologio; quello di una gara sì
 > (`docs/DECISIONI.md`, 2026-11-03 (20)).

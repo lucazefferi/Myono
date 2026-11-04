@@ -97,6 +97,32 @@ public class CoachOperations {
      */
     private static final String NOTE_CLOSE = "NOTE_CLOSE";
     private static final String LOAD_CHANGE = "LOAD_CHANGE";
+
+    // Il coach fa quello che l'atleta fa nell'app (04/11, DA-FARE §54). Luca, 31/10: «Il coach deve poter agire
+    // autonomamente per eseguire qualsiasi operazione che è disponibile anche per l'utente nell'app»; la risposta che l'ha
+    // fatto chiedere era «Non posso segnare come guarita la voce del ginocchio da qui; chiudila nella sezione Infortuni».
+    // Ogni proposta chiama al sì il servizio che chiama la pagina, e niente si cancella.
+
+    /** Un infortunio aperto che l'atleta dice guarito: la spunta di «Segna guarito» in Storico → Infortuni. */
+    private static final String INJURY_HEAL = "INJURY_HEAL";
+    /** Un dolore che l'atleta dice passato: la X di «Dolori e infortuni», che rimette le sedute ({@link #forgetPain}). */
+    private static final String PAIN_GONE = "PAIN_GONE";
+    /** Una nota riscritta, con quello che resta vero: «Modifica la nota» della pagina delle note. */
+    private static final String NOTE_REWRITE = "NOTE_REWRITE";
+    /** Il risultato di una gara corsa, o la sua correzione: il foglio del risultato. */
+    private static final String RACE_RESULT = "RACE_RESULT";
+    /** La pesata di oggi: «Pesati» della pagina del peso. */
+    private static final String WEIGH_IN = "WEIGH_IN";
+
+    /**
+     * Il sì a una proposta che al momento di scrivere chiama il fornitore (la nota riscritta paga il suo embedding): sotto
+     * il lucchetto si chiude la proposta e si ricontrolla, e la scrittura la fa {@link #writeAfterTheYes} dopo il commit.
+     * Una chiamata esterna non tiene una transazione (DECISIONI 2026-08-25).
+     */
+    static final String AFTER_THE_YES = "confirmed_write_after_commit";
+
+    /** Quante lettere delle parole dell'atleta il riepilogo cita al più: una frase, non il messaggio intero. */
+    static final int THEIR_WORDS = 200;
     /** Di quanto al più il coach propone di cambiare un carico in una volta: oltre è un'altra scheda, non un passo (31/10). */
     static final int MOST_LOAD_CHANGE_PERCENT = 15;
 
@@ -153,6 +179,10 @@ public class CoachOperations {
     private final ObjectProvider<ScheduledSessions> scheduled;
     private final PainReportRepository pains;
     private final WorkoutFromPhoto photos;
+    /** La pesata di oggi, come la scrive la pagina del peso (04/11). */
+    private final WeightLogService weights;
+    /** Il risultato di una gara, come lo scrive il suo foglio (04/11). */
+    private final AthleteResultService results;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -167,7 +197,9 @@ public class CoachOperations {
             AthleteEventService events, WeekRearrangementService rearrangements,
             CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
             PainReportRepository pains, WorkoutFromPhoto photos, ObjectProvider<AdaptedWeekService> adaptedWeeks,
-            ObjectProvider<ScheduledSessions> scheduled) {
+            ObjectProvider<ScheduledSessions> scheduled, WeightLogService weights, AthleteResultService results) {
+        this.weights = weights;
+        this.results = results;
         this.scheduled = scheduled;
         this.adaptedWeeks = adaptedWeeks;
         this.pains = pains;
@@ -676,6 +708,9 @@ public class CoachOperations {
      *
      * <p>The model supplies no type, id or payload. A pessimistic lock and clearing inside the same
      * transaction make two simultaneous confirmations exactly-once.
+     *
+     * <p>Una nota riscritta (04/11) qui si ricontrolla e si chiude soltanto, e torna {@link #AFTER_THE_YES}: la scrive
+     * {@link #writeAfterTheYes} dopo il commit, perché scriverla chiama il fornitore dell'embedding.
      */
     @Transactional
     public Map<String, Object> confirmPendingChange(ToolContext context) {
@@ -707,6 +742,11 @@ public class CoachOperations {
                 case INJURY_CREATE -> applyInjury(userId, conversation.getPendingActionPayload());
                 case NOTE_CLOSE -> applyNoteClose(userId, conversation.getPendingActionPayload());
                 case LOAD_CHANGE -> applyLoadChange(userId, conversation.getPendingActionPayload());
+                case INJURY_HEAL -> applyInjuryHeal(userId, conversation.getPendingActionPayload());
+                case PAIN_GONE -> applyPainGone(userId, conversation.getPendingActionPayload());
+                case NOTE_REWRITE -> checkNoteRewrite(userId, conversation.getPendingActionPayload());
+                case RACE_RESULT -> applyRaceResult(userId, conversation.getPendingActionPayload());
+                case WEIGH_IN -> applyWeighIn(userId, conversation.getPendingActionPayload());
                 case WORKOUT_PHOTO -> applyWorkoutPhoto(userId,
                         json.readValue(conversation.getPendingActionPayload(), WorkoutPhotoPayload.class));
                 case WEEK_REARRANGE ->
@@ -718,7 +758,7 @@ public class CoachOperations {
             result = Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
         conversation.clearPendingAction();
-        if (!"applied".equals(result.get("status"))) {
+        if (!"applied".equals(result.get("status")) && !AFTER_THE_YES.equals(result.get("status"))) {
             return result;
         }
         Map<String, Object> answer = new LinkedHashMap<>(result);
@@ -774,7 +814,8 @@ public class CoachOperations {
      * have been touched elsewhere. So CANCEL and MOVE are re-validated against the athlete's live
      * sessions of this week and next here, not trusted from the stored payload. CANCEL is the
      * reversible skip; MOVE reports the service's own refusal key if the day no longer fits; ADD
-     * writes a fresh session through {@code adopt}, which takes values already parsed and bounded.
+     * writes a fresh session through {@code adopt}, which takes values already parsed and bounded, and since 04/11
+     * refuses past the open-sessions cap of the page.
      */
     private Map<String, Object> applyWeekSessionEdit(UUID userId, String document)
             throws JacksonException {
@@ -816,8 +857,10 @@ public class CoachOperations {
                         || day.isBefore(today) || day.isAfter(lastDay)) {
                     return Map.of("status", "not_applied", "reason", "day_not_this_week_or_next");
                 }
-                planned.adopt(userId, payload.sport(), day, null, payload.km(), null, null);
-                return Map.of("status", "applied", "action", "session_added");
+                // Il tetto delle sedute aperte della pagina vale anche per il coach (04/11).
+                String refused = planned.adopt(userId, payload.sport(), day, null, payload.km(), null, null);
+                return refused == null ? Map.of("status", "applied", "action", "session_added")
+                        : Map.of("status", "not_applied", "reason", refused);
             }
             default -> {
                 return Map.of("status", "not_applied", "reason", "unknown_action");
@@ -1318,9 +1361,14 @@ public class CoachOperations {
      */
     private String back(UUID userId, BodyArea area, BodyArea.Side side, int rating, LocalDate today, Locale locale) {
         return sessionsBack(userId, area, side, rating, today, locale, "pain.back.head")
-                .map(back -> "\n\n" + back.head() + back.rows().stream().map(row -> "\n- " + row)
-                        .collect(java.util.stream.Collectors.joining()))
+                .map(CoachOperations::asLines)
                 .orElse("");
+    }
+
+    /** La frase delle sedute che tornano come la scrive la chat: un a capo davanti, la testa e una riga per seduta. */
+    private static String asLines(SessionsBack back) {
+        return "\n\n" + back.head() + back.rows().stream().map(row -> "\n- " + row)
+                .collect(java.util.stream.Collectors.joining());
     }
 
     /**
@@ -1368,7 +1416,7 @@ public class CoachOperations {
      * «È passato» e rimette le sedute che aveva cambiato - le alleggerite com'erano, le tolte di nuovo in programma - con le
      * stesse regole ({@link WeekRearrangementService#restoreAfterPain}). Fino al 03/11 la X lo toglieva e basta (deciso il
      * 06/10: una cancellazione non è «è passato»). La frase la mostra la pagina; vuota quando non torna niente, o quando il
-     * dolore non c'è più o non è suo.
+     * dolore non c'è più o non è suo. Dal 04/11 la chiama anche il sì a {@link #proposePainGone}, e la frase va in chat.
      */
     @Transactional
     public java.util.Optional<SessionsBack> forgetPain(UUID userId, BodyArea area, BodyArea.Side side) {
@@ -1377,6 +1425,23 @@ public class CoachOperations {
         }
         pains.forget(userId, area, side);
         return sessionsBack(userId, area, side, 0, clock.today(userId), localeFor(userId), "pain.forgotten.head");
+    }
+
+    /**
+     * Un infortunio nato da un dolore è guarito, o è stato tolto mentre era aperto (04/11, DA-FARE §54 difetto b): le
+     * sedute che quel dolore aveva alleggerito o tolto tornano com'erano, con le regole di un dolore passato
+     * ({@link WeekRearrangementService#restoreAfterPain}).
+     *
+     * <p>Quando il dolore di sette giorni diventa infortunio ({@link #applyInjury}) le sedute restano alleggerite apposta:
+     * l'infortunio è peggio del dolore, e rimetterle subito come erano avrebbe ridato il carico intero a una zona appena
+     * segnata fra gli infortuni. Ma con la riga del dolore andata non le rimetteva più nessuno: tornano qui, quando
+     * l'infortunio che ha preso il suo posto finisce. Un altro dolore aperto che le carica le tiene com'erano, al suo nome.
+     */
+    @org.springframework.context.event.EventListener
+    @Transactional
+    public void onInjuryHealed(app.hybrx.event.InjuryHealed healed) {
+        rearrangements.restoreAfterPain(healed.userId(), new ForPain(healed.area(), healed.side()), 0,
+                clock.today(healed.userId()), pains.openFor(healed.userId()));
     }
 
     /**
@@ -2237,7 +2302,8 @@ public class CoachOperations {
      * intero e chiede un si', come per ogni altra scrittura (MODELLO §7); al si' {@link #applyNoteClose}
      * scrive {@code resolved_at}, e la nota esce da ogni prompt e va fra le «non piu' vere» della pagina. Dal 23/10
      * non si propone una nota che parla di un'altra parte del corpo rispetto al messaggio, ne' una che l'atleta dice
-     * solo in miglioramento ({@link NoteCloseEvidence}).
+     * solo in miglioramento ({@link NoteCloseEvidence}); dal 04/11 nemmeno una che nomina anche una zona che l'atleta
+     * non ha detto passata: per quella il coach propone di riscriverla ({@link #proposeNoteRewrite}).
      *
      * @param noteId  l'id della nota, com'e' arrivato nel blocco delle note
      * @param because quello che l'atleta ha detto, o null
@@ -2263,11 +2329,16 @@ public class CoachOperations {
         Optional<String> refused = NoteCloseEvidence.refusal(note.content(), currentMessageOrNull(context));
         if (refused.isPresent()) {
             return Map.of("status", "rejected", "reason", refused.get(),
-                    "instruction", NoteCloseEvidence.ANOTHER_AREA.equals(refused.get())
-                            ? "This note is not about what the athlete just said: do not propose closing it."
-                                    + " If another note of theirs is, use that note's id."
-                            : "The athlete says it is improving, not gone: keep the note open, and tell them"
-                                    + " to say so when it has fully passed.");
+                    "instruction", switch (refused.get()) {
+                        case NoteCloseEvidence.ANOTHER_AREA -> "This note is not about what the athlete just said: do"
+                                + " not propose closing it. If another note of theirs is, use that note's id.";
+                        // 04/11: «segna il ginocchio guarito» su una nota di spalla e ginocchio chiudeva anche la spalla.
+                        case NoteCloseEvidence.PARTLY -> "The note also holds something they did not say has passed:"
+                                + " do not close it. Propose proposeNoteRewrite with the note kept in their words"
+                                + " minus what passed.";
+                        default -> "The athlete says it is improving, not gone: keep the note open, and tell them"
+                                + " to say so when it has fully passed.";
+                    });
         }
         String why = because == null || because.isBlank() ? null : because.strip();
         var payload = new NotePayload(id, why);
@@ -2350,9 +2421,455 @@ public class CoachOperations {
                 : Map.of("status", "not_applied", "reason", "note_not_open");
     }
 
+    // ---------- quello che l'atleta fa nell'app, dalla chat (04/11, DA-FARE §54) ----------
+
+    /**
+     * Propone di segnare guarito uno degli infortuni aperti dell'atleta, da confermare con un sì: la spunta «Segna
+     * guarito» di Storico → Infortuni, con lo stesso servizio ({@link HistoryAndRecordsService#healed}).
+     *
+     * <p>Nata dalla risposta che ha aperto §54: <i>«Non posso segnare come guarita la voce del ginocchio da qui; chiudila
+     * nella sezione Infortuni»</i>. «Guarito» è una frase dell'atleta, mai un giudizio del coach: il messaggio di questo
+     * turno deve dirlo passato per le zone dell'infortunio - non «va meglio», non un'altra parte del corpo
+     * ({@link #notPassed}) - e il riepilogo cita le sue parole, trovate nel messaggio ({@link #theirWords}).
+     *
+     * @param injuryId l'id di un infortunio aperto; uno sbagliato, o nessuno, fa tornare quelli aperti con il loro id
+     * @param isoDay   il giorno in cui è guarito, YYYY-MM-DD, da quando è cominciato a oggi; vuoto per oggi
+     * @param because  le parole del messaggio in cui l'atleta lo dice guarito
+     */
+    public Map<String, Object> proposeInjuryHealed(String injuryId, String isoDay, String because,
+            ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        List<AthleteInjury> open = history.openInjuries(userId);
+        UUID id = injuryId == null ? null : parseId(injuryId);
+        AthleteInjury injury = open.stream().filter(one -> one.getId().equals(id)).findFirst().orElse(null);
+        if (injury == null) {
+            return Map.of("status", "rejected", "reason", "injury_not_open",
+                    "openInjuries", open.stream().map(one -> Map.of("injuryId", one.getId().toString(),
+                            "name", one.getName())).toList());
+        }
+        LocalDate today = clock.today(userId);
+        LocalDate day = isoDay == null || isoDay.isBlank() ? today : parseDate(isoDay);
+        if (day == null || day.isAfter(today)) {
+            return Map.of("status", "rejected", "reason", "day_not_today_or_earlier");
+        }
+        if (day.isBefore(injury.getStartedOn())) {
+            return Map.of("status", "rejected", "reason", "day_before_it_started",
+                    "startedOn", injury.getStartedOn().toString());
+        }
+        String message = currentMessageOrNull(context);
+        Optional<Map<String, Object>> refused = notPassed(injury.zones(), message, because);
+        if (refused.isPresent()) {
+            return refused.get();
+        }
+        return storePending(userId, conversationId, INJURY_HEAL, new InjuryHealPayload(id, day.toString()),
+                message(locale, "chat.action.summary.injuryHealed", injury.getName(), fullDay(day, locale)) + " "
+                        + message(locale, "chat.action.summary.theirWords", theirWords(because, message)));
+    }
+
+    /** L'infortunio da segnare guarito, e da quando, come resta mentre l'atleta decide. */
+    public record InjuryHealPayload(UUID injuryId, String isoDay) {
+    }
+
+    /** Lo segna guarito, se è ancora aperto: fra la proposta e il sì l'atleta può averlo chiuso dalla pagina. */
+    private Map<String, Object> applyInjuryHeal(UUID userId, String document) throws JacksonException {
+        InjuryHealPayload payload = json.readValue(document, InjuryHealPayload.class);
+        LocalDate day = payload.isoDay() == null ? null : parseDate(payload.isoDay());
+        if (day == null || payload.injuryId() == null) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        boolean stillOpen = history.openInjuries(userId).stream()
+                .anyMatch(open -> open.getId().equals(payload.injuryId()));
+        return stillOpen && history.healed(userId, payload.injuryId(), day) == HistoryAndRecordsService.Healing.DONE
+                ? Map.of("status", "applied", "action", "injury_healed")
+                : Map.of("status", "not_applied", "reason", "injury_not_open");
+    }
+
+    /**
+     * Propone di togliere un dolore che l'atleta dice passato, da confermare con un sì: la X di «Dolori e infortuni»
+     * ({@link #forgetPain}), che rimette le sedute alleggerite o tolte per lui. Le regole sono quelle di
+     * {@link #proposeInjuryHealed}: passato detto in questo messaggio, per quella zona, con le sue parole.
+     *
+     * <p>Un dolore che cambia resta di {@code reportPain}, con il numero dai bottoni; questo è solo «è passato».
+     *
+     * @param area    la zona, uno dei nomi di {@link BodyArea}
+     * @param side    il lato; vuoto quando l'atleta non l'ha detto e quella zona ha un dolore solo
+     * @param because le parole del messaggio in cui l'atleta lo dice passato
+     */
+    public Map<String, Object> proposePainGone(String area, String side, String because, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        BodyArea where = BodyArea.from(area).orElse(null);
+        BodyArea.Side which = BodyArea.Side.from(side).orElse(null);
+        List<PainReportRepository.PainReport> open = pains.openFor(userId);
+        PainReportRepository.PainReport pain = where == null || which == null ? null : open.stream()
+                .filter(one -> one.area() == where && one.side() == which).findFirst()
+                // Il lato non detto: l'unico dolore aperto di quella zona, se ce n'è uno solo.
+                .or(() -> which == BodyArea.Side.NONE ? onlyOne(open, where) : Optional.empty())
+                .orElse(null);
+        if (pain == null) {
+            return Map.of("status", "rejected", "reason", "pain_not_open",
+                    "openPains", open.stream().map(one -> Map.of("area", one.area().name(),
+                            "side", one.side().name())).toList());
+        }
+        String message = currentMessageOrNull(context);
+        Optional<Map<String, Object>> refused = notPassed(java.util.EnumSet.of(pain.area()), message, because);
+        if (refused.isPresent()) {
+            return refused.get();
+        }
+        return storePending(userId, conversationId, PAIN_GONE,
+                new PainGonePayload(pain.area().name(), pain.side().name()),
+                message(locale, "chat.action.summary.painGone", capitalized(painLabel(pain.area(), pain.side(), locale),
+                        locale)) + " " + message(locale, "chat.action.summary.theirWords", theirWords(because, message)));
+    }
+
+    /** L'unico dolore aperto di questa zona, o vuoto quando non ce n'è o ce n'è più d'uno. */
+    private static Optional<PainReportRepository.PainReport> onlyOne(List<PainReportRepository.PainReport> open,
+            BodyArea area) {
+        List<PainReportRepository.PainReport> there = open.stream().filter(one -> one.area() == area).toList();
+        return there.size() == 1 ? Optional.of(there.get(0)) : Optional.empty();
+    }
+
+    /** Il dolore da togliere, come resta mentre l'atleta decide. */
+    public record PainGonePayload(String area, String side) {
+    }
+
+    /**
+     * Lo toglie come la X della pagina, e le sedute che aveva cambiato tornano: la frase che lo dice viaggia con il
+     * risultato ({@code back}), e la chat la scrive sotto «Fatto». Un dolore già andato non toglie niente.
+     */
+    private Map<String, Object> applyPainGone(UUID userId, String document) throws JacksonException {
+        PainGonePayload payload = json.readValue(document, PainGonePayload.class);
+        BodyArea area = payload.area() == null ? null : BodyArea.from(payload.area()).orElse(null);
+        BodyArea.Side side = payload.side() == null ? null : BodyArea.Side.from(payload.side()).orElse(null);
+        if (area == null || side == null) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        if (pains.intensityOf(userId, area, side).isEmpty()) {
+            return Map.of("status", "not_applied", "reason", "pain_not_open");
+        }
+        String back = forgetPain(userId, area, side).map(CoachOperations::asLines).orElse("");
+        return Map.of("status", "applied", "action", "pain_forgotten", "back", back);
+    }
+
+    /**
+     * Propone di riscrivere una nota dell'atleta, da confermare con un sì: «Modifica la nota» della pagina delle note
+     * ({@link MemoryService#editNote}), con le stesse regole e lo stesso costo.
+     *
+     * <p>Il caso di Luca (31/10): una nota con spalla e ginocchio, <i>«Segna te il ginocchio guarito»</i>, e il coach poteva
+     * solo chiuderla intera. Ora la chiusura di una nota con una zona che l'atleta non ha detto passata si rifiuta
+     * ({@link NoteCloseEvidence#PARTLY}), e il coach propone questa: la nota con quello che resta vero.
+     *
+     * <p>Il testo nuovo lo scrive il modello, e la nota l'atleta la rilegge e ogni coach la legge: passa da
+     * {@link CoachTopicPolicy} come ogni testo libero che il modello scrive per l'atleta, sta nella misura di una nota
+     * ({@code TextLimits.MEMORY_NOTE}), non aggiunge parti del corpo che la nota non nominava, e non porta il segnaposto
+     * di un farmaco ({@link CoachTopicPolicy#UNNAMED_MEDICINE}) al posto del nome che l'atleta aveva scritto. E come le
+     * altre proposte che chiudono qualcosa, nasce da quello che l'atleta ha detto in questo messaggio ({@link #theirWords}).
+     *
+     * @param noteId  l'id della nota, com'è arrivato nel blocco delle note
+     * @param newText la nota intera come diventa
+     * @param because le parole del messaggio da cui nasce la modifica
+     */
+    public Map<String, Object> proposeNoteRewrite(String noteId, String newText, String because,
+            ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        UUID id = noteId == null ? null : parseId(noteId);
+        var note = id == null ? null : memory.listOpen(userId).stream()
+                .filter(open -> open.id().equals(id) && !open.isHabit())
+                .findFirst().orElse(null);
+        if (note == null) {
+            return Map.of("status", "rejected", "reason", "not_an_open_note_of_theirs");
+        }
+        String text = newText == null ? "" : newText.strip();
+        if (text.isEmpty()) {
+            return Map.of("status", "rejected", "reason", "text_required",
+                    "instruction", "To drop the whole note, use proposeNoteClosed.");
+        }
+        if (text.length() > MemoryService.MAX_CONTENT_LENGTH) {
+            return Map.of("status", "rejected", "reason", "text_too_long", "most", MemoryService.MAX_CONTENT_LENGTH);
+        }
+        if (text.equals(note.content().strip())) {
+            return Map.of("status", "rejected", "reason", "same_text");
+        }
+        if (text.contains(CoachTopicPolicy.UNNAMED_MEDICINE)) {
+            return Map.of("status", "rejected", "reason", "not_allowed",
+                    "instruction", "The note names a medicine you cannot read: tell them to correct it on their notes"
+                            + " page.");
+        }
+        if (!BodyArea.namedIn(note.content()).containsAll(BodyArea.namedIn(text))) {
+            return Map.of("status", "rejected", "reason", "adds_another_body_area",
+                    "instruction", "Keep only what the note already says: never add to it.");
+        }
+        if (!topicPolicy.passes(text, "athlete note")) {
+            return Map.of("status", "rejected", "reason", "not_allowed");
+        }
+        String message = currentMessageOrNull(context);
+        String words = theirWords(because, message);
+        if (words == null) {
+            return Map.of("status", "rejected", "reason", "their_words_required",
+                    "instruction", THEIR_WORDS_INSTRUCTION);
+        }
+        return storePending(userId, conversationId, NOTE_REWRITE, new NoteRewritePayload(id, note.content(), text),
+                message(locale, "chat.action.summary.noteRewrite", note.content(), text) + " "
+                        + message(locale, "chat.action.summary.theirWords", words));
+    }
+
+    /** La nota com'era quando il coach l'ha letta, e come diventa. */
+    public record NoteRewritePayload(UUID noteId, String fromText, String toText) {
+    }
+
+    /**
+     * Sotto il lucchetto della conferma: la nota c'è ancora, aperta e com'era quando il coach l'ha letta - una corretta
+     * dalla pagina nel frattempo non si riscrive sopra. Non scrive: torna {@link #AFTER_THE_YES}, e scrive
+     * {@link #writeAfterTheYes} dopo il commit.
+     */
+    private Map<String, Object> checkNoteRewrite(UUID userId, String document) throws JacksonException {
+        NoteRewritePayload payload = json.readValue(document, NoteRewritePayload.class);
+        boolean asSeen = payload.noteId() != null && memory.listOpen(userId).stream()
+                .anyMatch(open -> open.id().equals(payload.noteId()) && !open.isHabit()
+                        && open.content().equals(payload.fromText()));
+        return asSeen ? Map.of("status", AFTER_THE_YES, "rewrite", payload)
+                : Map.of("status", "not_applied", "reason", "note_changed");
+    }
+
+    /**
+     * La scrittura di un sì che chiama il fornitore, dopo il commit della conferma (04/11): oggi la nota riscritta, che
+     * {@link MemoryService#editNote} paga con un embedding e conta fra le interazioni del giorno, come la pagina. La chiama
+     * {@link CoachActionTurns} su quello che {@link #confirmPendingChange} ha restituito; ogni altro esito passa com'è.
+     */
+    public Map<String, Object> writeAfterTheYes(UUID userId, Map<String, Object> confirmed) {
+        if (!AFTER_THE_YES.equals(confirmed.get("status"))
+                || !(confirmed.get("rewrite") instanceof NoteRewritePayload rewrite)) {
+            return confirmed;
+        }
+        String refused = memory.editNote(userId, rewrite.noteId(), rewrite.toText());
+        if (refused != null) {
+            return Map.of("status", "not_applied", "reason",
+                    MemoryService.NO_SUCH_NOTE.equals(refused) ? "note_not_open" : refused);
+        }
+        Map<String, Object> answer = new LinkedHashMap<>();
+        answer.put("status", "applied");
+        answer.put("action", "note_rewritten");
+        if (confirmed.get("summary") != null) {
+            answer.put("summary", confirmed.get("summary"));
+        }
+        return answer;
+    }
+
+    /**
+     * Propone il risultato di una gara corsa, o la sua correzione, da confermare con un sì: il foglio del risultato
+     * ({@link AthleteResultService#record}), con la forma di {@link app.hybrx.dto.RaceResultForm}.
+     *
+     * <p>Solo una gara dell'atleta, già corsa (oggi o prima). Quello che il coach non passa resta com'era: la frequenza, il
+     * dislivello e la nota del risultato che c'è già - il servizio riscrive ogni colonna, e un campo non mandato
+     * cancellava (la regola di S-143). Non sceglie la corsa dell'orologio: quella la sceglie l'atleta nel foglio
+     * ({@code RaceRuns}), e qui non c'è. Un test no: il foglio di un test ha le sue alzate, che questo non sa.
+     *
+     * @param eventId    l'id della gara, da getRecordsAndRaces; uno sbagliato fa tornare le ultime gare con il loro id
+     * @param time       il tempo, h:mm:ss o mm:ss
+     * @param distanceKm i km, o null per tenere quelli che ci sono
+     * @param heartRate  la frequenza media, o null per tenere quella che c'è
+     */
+    public Map<String, Object> proposeRaceResult(String eventId, String time, String distanceKm, Integer heartRate,
+            ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        LocalDate today = clock.today(userId);
+        UUID id = eventId == null ? null : parseId(eventId);
+        var race = id == null ? null : events.view(userId, id, today)
+                .filter(one -> one.kind() == EventKind.RACE && !one.eventOn().isAfter(today)).orElse(null);
+        if (race == null) {
+            return Map.of("status", "rejected", "reason", "not_a_race_they_ran",
+                    "pastRaces", events.pastRaces(userId, 0, HistoryAndRecordsService.A_PAGE).stream()
+                            .filter(one -> one.kind() == EventKind.RACE)
+                            .map(one -> Map.of("eventId", one.id().toString(), "date", one.eventOn().toString(),
+                                    "title", one.title())).toList());
+        }
+        java.util.regex.Matcher typed = A_RACE_TIME.matcher(time == null ? "" : time.strip());
+        if (!typed.matches()) {
+            return Map.of("status", "rejected", "reason", "time_unreadable", "instruction", "Pass it as h:mm:ss.");
+        }
+        app.hybrx.dto.ResultView seen = results.byEvent(userId, List.of(id)).get(id);
+        String km = distanceKm == null || distanceKm.isBlank() ? (seen == null || seen.distanceKm() == null ? null
+                : seen.distanceKm().toPlainString()) : distanceKm.strip();
+        String bpm = heartRate != null ? heartRate.toString()
+                : seen == null || seen.averageHeartRate() == null ? null : seen.averageHeartRate().toString();
+        var payload = new RaceResultPayload(id, typed.group(1), typed.group(2), typed.group(3), km, bpm,
+                seen == null || seen.elevationMetres() == null ? null : seen.elevationMetres().toPlainString(),
+                seen == null ? null : seen.note(), String.valueOf(seen));
+        app.hybrx.dto.RaceResultForm form = payload.form();
+        if (!form.readable() || form.durationSeconds() == null) {
+            return Map.of("status", "rejected", "reason", "result_unreadable",
+                    "instruction", "Time as h:mm:ss, km from 0 to 1000, heart rate from 30 to 250.");
+        }
+        String written = Durations.asWritten(form.durationSeconds());
+        String what = form.distanceMetres() == null ? written
+                : written + ", " + kmText(form.distanceMetres().movePointLeft(3), locale) + " km";
+        String summary = seen == null || seen.durationAsWritten() == null
+                ? message(locale, "chat.action.summary.raceResult", race.title(), fullDay(race.eventOn(), locale), what)
+                : message(locale, "chat.action.summary.raceResultFix", race.title(), fullDay(race.eventOn(), locale),
+                        seen.durationAsWritten(), what);
+        return storePending(userId, conversationId, RACE_RESULT, payload, summary);
+    }
+
+    /** «1:42:07», «42:07»: le ore se ci sono, i minuti e i secondi sempre. */
+    private static final java.util.regex.Pattern A_RACE_TIME =
+            java.util.regex.Pattern.compile("(?:(\\d{1,2}):)?(\\d{1,2}):(\\d{2})");
+
+    /**
+     * Il risultato come il foglio lo manda, campo per campo, e il risultato che c'era quando il coach l'ha letto
+     * ({@code seen}, «null» se non c'era): al sì una correzione fatta dalla pagina nel frattempo non si riscrive.
+     */
+    public record RaceResultPayload(UUID eventId, String hours, String minutes, String seconds, String distanceKm,
+            String heartRate, String elevation, String note, String seen) {
+
+        app.hybrx.dto.RaceResultForm form() {
+            return new app.hybrx.dto.RaceResultForm(hours, minutes, seconds, distanceKm, heartRate, elevation, note);
+        }
+    }
+
+    /** Lo scrive, se la gara c'è ancora e il suo risultato è quello che il coach aveva letto. */
+    private Map<String, Object> applyRaceResult(UUID userId, String document) throws JacksonException {
+        RaceResultPayload payload = json.readValue(document, RaceResultPayload.class);
+        if (payload.eventId() == null) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        boolean stillARace = events.view(userId, payload.eventId(), clock.today(userId))
+                .filter(one -> one.kind() == EventKind.RACE).isPresent();
+        String now = String.valueOf(results.byEvent(userId, List.of(payload.eventId())).get(payload.eventId()));
+        if (!stillARace || !now.equals(payload.seen())) {
+            return Map.of("status", "not_applied", "reason", "result_changed");
+        }
+        return switch (results.record(userId, payload.eventId(), payload.form())) {
+            case WRITTEN -> Map.of("status", "applied", "action", "race_result_recorded");
+            case NOT_FOUND -> Map.of("status", "not_applied", "reason", "result_changed");
+            case UNREADABLE -> Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        };
+    }
+
+    /**
+     * Propone la pesata di oggi, da confermare con un sì: «Pesati» della pagina del peso ({@link WeightLogService#record}),
+     * che scrive solo oggi e sostituisce quella di oggi se c'è. Il numero ha la forma del campo
+     * ({@link app.hybrx.dto.BodyWeightField}) e la sua scala, e deve stare nel messaggio di questo turno, in cifre: un peso
+     * lo scrive l'atleta, non il modello.
+     *
+     * @param kg i chili, «72,5» o «72.5»
+     */
+    public Map<String, Object> proposeWeighIn(String kg, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        BigDecimal weight = app.hybrx.dto.BodyWeightField.parse(kg);
+        if (weight == null) {
+            return Map.of("status", "rejected", "reason", "weight_unreadable", "instruction", "Pass kilograms, e.g. 72.5");
+        }
+        if (weight.compareTo(app.hybrx.model.WeightEntry.MIN_KG) < 0
+                || weight.compareTo(app.hybrx.model.WeightEntry.MAX_KG) > 0) {
+            return Map.of("status", "rejected", "reason", "weight_out_of_range",
+                    "min", app.hybrx.model.WeightEntry.MIN_KG, "max", app.hybrx.model.WeightEntry.MAX_KG);
+        }
+        String plain = weight.stripTrailingZeros().toPlainString();
+        if (!saidInFigures(weight, currentMessageOrNull(context))) {
+            return Map.of("status", "rejected", "reason", "weight_not_in_their_message",
+                    "instruction", "Only a weight the athlete wrote in this message, in figures.");
+        }
+        LocalDate today = clock.today(userId);
+        String summary = message(locale, "chat.action.summary.weighIn", fullDay(today, locale), kmText(weight, locale));
+        BigDecimal before = weights.readingsOnChart(userId).stream()
+                .filter(entry -> today.equals(entry.getWeighedOn())).map(app.hybrx.model.WeightEntry::getWeightKg)
+                .findFirst().orElse(null);
+        if (before != null) {
+            summary += " " + message(locale, "chat.action.summary.weighInReplaces", kmText(before, locale));
+        }
+        return storePending(userId, conversationId, WEIGH_IN, new WeighInPayload(plain, today.toString()), summary);
+    }
+
+    /** Un numero del messaggio, con la virgola o il punto: «72,5», «72.50», «72». */
+    private static final java.util.regex.Pattern A_FIGURE = java.util.regex.Pattern.compile("\\d{1,3}(?:[.,]\\d{1,2})?");
+
+    /** Se il messaggio scrive questo peso in cifre: «peso 72,5 stamattina» sì, «settantadue» e un altro numero no. */
+    private static boolean saidInFigures(BigDecimal weight, String message) {
+        if (message == null) {
+            return false;
+        }
+        return A_FIGURE.matcher(message).results()
+                .map(figure -> app.hybrx.dto.Decimals.parse(figure.group()))
+                .anyMatch(figure -> figure.compareTo(weight) == 0);
+    }
+
+    /** I chili e il giorno della proposta: al sì del giorno dopo la pesata non va su un altro giorno. */
+    public record WeighInPayload(String kg, String isoDay) {
+    }
+
+    /** La scrive, se è ancora il giorno della proposta. */
+    private Map<String, Object> applyWeighIn(UUID userId, String document) throws JacksonException {
+        WeighInPayload payload = json.readValue(document, WeighInPayload.class);
+        BigDecimal weight = app.hybrx.dto.BodyWeightField.parse(payload.kg());
+        if (weight == null || !clock.today(userId).toString().equals(payload.isoDay())) {
+            return Map.of("status", "not_applied", "reason", "day_changed");
+        }
+        String refused = weights.record(userId, weight);
+        return refused == null ? Map.of("status", "applied", "action", "weight_recorded")
+                : Map.of("status", "not_applied", "reason", refused);
+    }
+
+    /** Cosa dice il modello quando le parole citate non sono nel messaggio. */
+    private static final String THEIR_WORDS_INSTRUCTION = "Pass as because the few words of THIS message in which"
+            + " they say it, copied exactly.";
+
+    /**
+     * Perché non proporre di chiudere quello che ha queste zone, o vuoto: il messaggio di questo turno lo deve dire
+     * passato ({@link NoteCloseEvidence}), e le parole citate devono stare lì ({@link #theirWords}). Per un infortunio e
+     * un dolore, dove «guarito» è dell'atleta.
+     */
+    private static Optional<Map<String, Object>> notPassed(Set<BodyArea> zones, String message, String because) {
+        String reason = NoteCloseEvidence.refusal(zones, message)
+                .orElse(NoteCloseEvidence.saysItPassed(zones, message) ? null : NoteCloseEvidence.NOT_SAID);
+        if (reason != null) {
+            return Optional.of(Map.of("status", "rejected", "reason", reason, "instruction", switch (reason) {
+                case NoteCloseEvidence.ANOTHER_AREA -> "They did not talk about this part of the body in this message:"
+                        + " do not propose it.";
+                case NoteCloseEvidence.PARTLY -> "They said only part of it has passed: keep it as it is.";
+                case NoteCloseEvidence.STILL_HEALING -> "They say it is improving or still hurts, not that it has"
+                        + " passed: keep it, and tell them to say so when it has.";
+                default -> "Only when they say in this message that it has healed or passed: ask them, never decide"
+                        + " it yourself.";
+            }));
+        }
+        if (theirWords(because, message) == null) {
+            return Optional.of(Map.of("status", "rejected", "reason", "their_words_required",
+                    "instruction", THEIR_WORDS_INSTRUCTION));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Le parole dell'atleta che il modello cita, se stanno davvero nel messaggio di questo turno, o null. Un riepilogo
+     * che dice «hai detto» mostra le sue parole e non una parafrasi del modello: confrontate senza maiuscole, accenti e
+     * spazi doppi, senza le virgolette ai bordi, e al più {@value #THEIR_WORDS} lettere.
+     */
+    static String theirWords(String because, String message) {
+        if (because == null || message == null) {
+            return null;
+        }
+        String quoted = because.strip().replaceAll("^[\"«“'‘]+|[\"»”'’.!]+$", "").strip();
+        if (quoted.isEmpty() || quoted.length() > THEIR_WORDS) {
+            return null;
+        }
+        return BodyArea.plain(normalizeEvidence(message)).contains(BodyArea.plain(normalizeEvidence(quoted)))
+                ? quoted : null;
+    }
+
     /**
      * Segna guarito da oggi quello che l'atleta ha indicato, se c'era, e scrive il nuovo. Tutto
-     * ricontrollato adesso: fra la proposta e il sì l'atleta può averne aggiunti dalla pagina.
+     * ricontrollato adesso: fra la proposta e il sì l'atleta può averne aggiunti dalla pagina. Un infortunio nato da un
+     * dolore toglie la riga del dolore, e le sue sedute alleggerite tornano quando l'infortunio guarisce
+     * ({@link #onInjuryHealed}).
      */
     private Map<String, Object> applyInjury(UUID userId, String document) throws JacksonException {
         InjuryPayload payload = json.readValue(document, InjuryPayload.class);
@@ -2371,7 +2888,10 @@ public class CoachOperations {
             return Map.of("status", "not_applied", "reason", "too_many_open_injuries");
         }
         // Un dolore di sette giorni (lotto 3, 06/10): l'infortunio prende la zona e il lato, e la riga del dolore se ne
-        // va - il consiglio in palestra lo porta l'infortunio da qui in poi (Luca, L1).
+        // va - il consiglio in palestra lo porta l'infortunio da qui in poi (Luca, L1). Le sedute alleggerite o tolte per
+        // il dolore restano così, con il suo nome, che è la zona e il lato dell'infortunio: non passano da
+        // restoreAfterPain qui, perché un infortunio non è un dolore passato, e tornano quando l'infortunio guarisce o si
+        // toglie (04/11, onInjuryHealed). Fino ad allora non le rimetteva più nessuno.
         BodyArea area = payload.area() == null ? null : BodyArea.from(payload.area()).orElse(null);
         BodyArea.Side side = payload.side() == null ? null : BodyArea.Side.from(payload.side()).orElse(null);
         if (history.hurt(userId, payload.name(), since, payload.note(), area, side).isEmpty()) {

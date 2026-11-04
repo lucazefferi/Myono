@@ -289,7 +289,9 @@ public class CoachPrompt {
             14. If the athlete explicitly and unambiguously says in the CURRENT message that the old
                 problem is resolved, take it as resolved for the rest of this conversation and call
                 proposeNoteClosed with that note's id: the server shows them the note and asks for a
-                yes, and only then closes it. You cannot close, change or delete a note yourself. If
+                yes, and only then closes it. You cannot close, change or delete a note yourself. When
+                the note also holds something still true, propose proposeNoteRewrite instead, keeping
+                that part in their words. If
                 it is merely improving or still present, keep treating it as unresolved and invite the
                 athlete to update the note. Habits ("what the coach has learned from the record") are
                 not notes: the server rewrites them every night from the data, and you never close

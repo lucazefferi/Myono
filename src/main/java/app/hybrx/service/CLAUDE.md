@@ -251,7 +251,11 @@ la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza dura
 dolore lo dice ad `apply`** (`WeekRearrangementService.apply(…, ForPain)`, V194, 03/11): è il nome sulla riga che fa tornare
 la seduta quando il dolore passa o scende a 1 o 2 (`restoreAfterPain`); per una seduta tolta («Toglile», `DROP`) il nome sta in
 `planned_session_drops` (V196), e la seduta torna in programma. Ogni strada che toglie un dolore passa da lì: anche la X di
-«Dolori e infortuni» (`CoachOperations.forgetPain`), non il solo `PainReportRepository.forget`. Una proposta nuova per un dolore che passa da
+«Dolori e infortuni» (`CoachOperations.forgetPain`) e dal 04/11 il suo strumento in chat (`proposePainGone`), non il solo
+`PainReportRepository.forget`. **L'eccezione è il dolore che diventa infortunio** al settimo giorno (`applyInjury`): la riga se
+ne va e le sedute restano alleggerite, perché l'infortunio governa; tornano quando l'infortunio guarisce o si toglie aperto
+(`HistoryAndRecordsService` pubblica `InjuryHealed`, `CoachOperations.onInjuryHealed` le rimette) - fino al 04/11 non tornavano
+più. Una proposta nuova per un dolore che passa da
 `applySteps` senza il dolore lascia sedute che non tornano più da sole, senza che niente diventi rosso a schermo.
 
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una

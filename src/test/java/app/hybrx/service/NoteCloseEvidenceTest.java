@@ -58,6 +58,45 @@ class NoteCloseEvidenceTest {
         assertThat(NoteCloseEvidence.refusal(KNEE, null)).isEmpty();
     }
 
+    private static final String BOTH = "Dolore alla spalla destra nelle spinte e al ginocchio destro in discesa";
+
+    /**
+     * Il caso di Luca del 31/10 (DA-FARE §54): una nota con spalla e ginocchio, e la chiusura proposta per il ginocchio solo.
+     * Il controllo rifiutava solo zone del tutto diverse, e la spalla se ne andava con il ginocchio.
+     */
+    @Test
+    @DisplayName("una nota con spalla e ginocchio non si chiude per il ginocchio solo")
+    void aNoteWithTwoZonesIsNotClosedForOne() {
+        assertThat(NoteCloseEvidence.refusal(BOTH, "Segna te il ginocchio guarito"))
+                .contains(NoteCloseEvidence.PARTLY);
+        assertThat(NoteCloseEvidence.refusal(BOTH, "È passato solo il ginocchio, la spalla ancora fa lievemente male"))
+                .contains(NoteCloseEvidence.PARTLY);
+        assertThat(NoteCloseEvidence.refusal(BOTH, "il ginocchio sta migliorando"))
+                .as("nessuna delle due passata").contains(NoteCloseEvidence.STILL_HEALING);
+        assertThat(NoteCloseEvidence.refusal(BOTH, "spalla e ginocchio sono guariti")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("«ancora fa male» non è passato, anche senza «va meglio»")
+    void stillHurtingIsNotGone() {
+        assertThat(NoteCloseEvidence.refusal(SHOULDER, "la spalla ancora fa lievemente male"))
+                .contains(NoteCloseEvidence.STILL_HEALING);
+        assertThat(NoteCloseEvidence.refusal(SHOULDER, "la spalla mi fa ancora male")).contains(NoteCloseEvidence.STILL_HEALING);
+    }
+
+    /** Per un infortunio o un dolore dalla chat (04/11) non basta che non dica «va meglio»: deve dirlo passato. */
+    @Test
+    @DisplayName("«guarito» lo deve dire l'atleta, per quella zona")
+    void healedIsTheirWord() {
+        java.util.Set<BodyArea> knee = java.util.EnumSet.of(BodyArea.KNEE);
+        assertThat(NoteCloseEvidence.saysItPassed(knee, "Segna te il ginocchio guarito")).isTrue();
+        assertThat(NoteCloseEvidence.saysItPassed(knee, "il ginocchio non mi fa più male")).isTrue();
+        assertThat(NoteCloseEvidence.saysItPassed(knee, "è passato")).as("senza zone, il messaggio intero").isTrue();
+        assertThat(NoteCloseEvidence.saysItPassed(knee, "segna l'infortunio al ginocchio")).isFalse();
+        assertThat(NoteCloseEvidence.saysItPassed(knee, "la spalla è guarita, il ginocchio così così")).isFalse();
+        assertThat(NoteCloseEvidence.saysItPassed(knee, null)).isFalse();
+    }
+
     @Test
     @DisplayName("le zone si trovano per parola, e le parole che vogliono dire altro non contano")
     void theAreasAreFoundByWord() {

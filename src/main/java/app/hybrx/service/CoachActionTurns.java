@@ -108,7 +108,7 @@ public class CoachActionTurns {
                 CoachOperations.CONVERSATION_ID_KEY, conversationId,
                 CoachTools.USER_MESSAGE_KEY, currentMessage));
         Map<String, Object> result = decision == CoachOperations.PendingDecision.CONFIRM
-                ? operations.confirmPendingChange(context)
+                ? confirmed(userId, context)
                 : operations.cancelPendingChange(context);
         return Optional.of(replyFor(userId, result));
     }
@@ -169,7 +169,7 @@ public class CoachActionTurns {
                     CoachOperations.CONVERSATION_ID_KEY, conversationId,
                     CoachTools.USER_MESSAGE_KEY, wordFor(userId, tap)));
             result = TAP_YES.equals(tap)
-                    ? operations.confirmPendingChange(context)
+                    ? confirmed(userId, context)
                     : operations.cancelPendingChange(context);
         } else {
             result = operations.ratePain(userId, conversationId, Integer.parseInt(tap));
@@ -256,6 +256,16 @@ public class CoachActionTurns {
         };
     }
 
+
+    /**
+     * Il sì, applicato: {@link CoachOperations#confirmPendingChange} sotto il lucchetto, e dopo il suo commit la scrittura
+     * che chiama il fornitore, quando la proposta ne ha una (04/11, la nota riscritta: {@link CoachOperations#writeAfterTheYes}).
+     */
+    private Map<String, Object> confirmed(UUID userId, ToolContext context) {
+        Map<String, Object> result = operations.confirmPendingChange(context);
+        return result != null && CoachOperations.AFTER_THE_YES.equals(result.get("status"))
+                ? operations.writeAfterTheYes(userId, result) : result;
+    }
 
     /** The proposal was closed between the unlocked check and the lock: another request decided it. */
     private static boolean closedMeanwhile(Map<String, Object> result) {
@@ -353,6 +363,16 @@ public class CoachActionTurns {
                     message(userId, "chat.action.workoutSaved"), List.of(AppSection.HISTORY));
             case "workout_attached" -> new ResolvedAction(
                     message(userId, "chat.action.workoutAttached"), List.of(AppSection.HISTORY));
+            // 04/11 (DA-FARE §54): quello che l'atleta faceva a mano, con il link alla pagina dove si vede.
+            case "pain_forgotten" -> new ResolvedAction(message(userId, "chat.action.painGoneApplied")
+                    + String.valueOf(result.getOrDefault("back", "")), List.of());
+            case "injury_healed" -> new ResolvedAction(message(userId, "chat.action.injuryHealedApplied"), List.of());
+            case "note_rewritten" -> new ResolvedAction(
+                    message(userId, "chat.action.noteRewritten"), List.of(AppSection.NOTES));
+            case "race_result_recorded" -> new ResolvedAction(
+                    message(userId, "chat.action.raceResultApplied"), List.of());
+            case "weight_recorded" -> new ResolvedAction(
+                    message(userId, "chat.action.weightApplied"), List.of(AppSection.WEIGHT));
             default -> new ResolvedAction(
                     message(userId, "chat.action.applied"), List.of());
         };
