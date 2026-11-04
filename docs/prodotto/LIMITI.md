@@ -41,7 +41,7 @@ corsie separate.
 | Rilettura di quello che scrivi per ricavarne note | Chat, check-up (le frasi di «Come stai oggi?», dal 03/11; solo le parole nuove), note di allenamento, ingresso | `notes:self-report` | letture: **30**; al tetto salta la nota, mai la risposta | nessuno | — |
 | Unione delle note di giorno | Note | `notes:note-merge` | letture: nelle 30 | nessuno | — |
 | Note dai moduli (data segnata, seduta saltata) | Calendario, sedute | `embed:form` | `AiBudgetGuard.FORM_NOTES_PER_DAY = 30` | nessuno | — (un embedding) |
-| Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge` | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 1500` |
+| Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge` | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 3000` (dal 04/11 la lettura dice anche le zone, V200) |
 | Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda | nessuno | — |
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 

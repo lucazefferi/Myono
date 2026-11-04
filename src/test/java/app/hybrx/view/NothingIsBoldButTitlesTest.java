@@ -41,7 +41,9 @@ class NothingIsBoldButTitlesTest {
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
             ".adapt-card .adapt-compromises li, .replan-doubles p",
             // I titoletti del coach (03/11, Luca: «dovrebbero essere un titoletto del testo, in grassetto»).
-            "strong.coach-head");
+            "strong.coach-head",
+            // Il titolo grande della carta del piano appena nato e quello dei giorni di questa settimana (04/11, mock B).
+            ".plan-adapts .plan-adapts-h", ".plan-adapts .plan-adapts-sub");
 
     // Anche la scorciatoia `font:`, dove il peso viene prima della misura: il 1846 dentro l'anello di «Bruciate oggi» era
     // `font: 700 10px` e la pulizia del 31/10, che cercava solo `font-weight`, l'ha lasciato in grassetto (Luca, 02/11).

@@ -84,6 +84,18 @@ public class TrainingPlanExercise {
     @Column(name = "read_name", length = 120)
     private String readName;
 
+    /**
+     * Le zone del corpo che carica, lette per {@link #readName} (V200, 04/11): i nomi di {@link BodyArea} separati da
+     * virgole. Null finché non sono lette - per un esercizio collegato al catalogo non servono, le dice il catalogo -;
+     * vuoto quando la lettura c'è stata e il modello non le ha sapute dire, così il nome non si richiede a ogni pagina.
+     *
+     * <p>Nate da Luca, 03/11: con un dolore il coach rispondeva «Forza, giovedì 05/11: non so cosa carica» su una sua
+     * scheda di dieci esercizi scritti a mano - <i>«dovrebbe leggere la scheda e capire cosa tocca, analizza»</i>. La
+     * lettura grossa ({@link #muscleLoad}) dice «busto» o «gambe leggere», che non distinguono una panca da un curl.
+     */
+    @Column(name = "loaded_zones", length = 200)
+    private String loadedZones;
+
     /** Un esercizio più leggero per gli stessi muscoli, per il giorno prima di una corsa dura. */
     @Column(name = "lighter_alternative", length = 120)
     private String lighterAlternative;
@@ -194,17 +206,61 @@ public class TrainingPlanExercise {
      * @return false quando il nome nel frattempo è cambiato, e non si è scritto niente
      */
     public boolean read(String forName, ExerciseLoad load, String alternative) {
+        return read(forName, load, alternative, null);
+    }
+
+    /**
+     * Scrive la lettura con le zone che carica (04/11), per il nome che è stato letto: come {@link #read(String,
+     * ExerciseLoad, String)}, e le zone si scrivono sempre insieme al carico, perché valgono per lo stesso nome.
+     *
+     * @param zones le zone lette; null quando non sono state lette (si chiederanno di nuovo), vuoto quando la lettura
+     *              non le ha sapute dire
+     * @return false quando il nome nel frattempo è cambiato, e non si è scritto niente
+     */
+    public boolean read(String forName, ExerciseLoad load, String alternative, java.util.Set<BodyArea> zones) {
         if (loadSetByAthlete || forName == null || !forName.equalsIgnoreCase(name) || load == null) {
             return false;
         }
         this.muscleLoad = load;
         this.readName = forName;
         this.lighterAlternative = alternative;
+        this.loadedZones = zones == null ? null
+                : zones.stream().sorted().map(BodyArea::name).collect(java.util.stream.Collectors.joining(","));
         return true;
     }
 
-    /** L'atleta dice che non carica le gambe: vale finché non lo rinomina. */
+    /**
+     * Se le zone sono ancora da leggere (04/11): un nome libero, senza la correzione dell'atleta, le cui zone non sono
+     * state lette per il nome di adesso. Un esercizio del catalogo le ha dal catalogo. La stessa regola nella query di
+     * {@code toRead}.
+     */
+    public boolean needsZones() {
+        return catalogId == null && !loadSetByAthlete && (loadedZones == null || needsReading());
+    }
+
+    /**
+     * Le zone lette per il nome di adesso (04/11), o vuoto: mai lette, rinominato da allora, o una lettura che non le ha
+     * sapute dire. Una voce che non è più di {@link BodyArea} si scarta.
+     */
+    public java.util.Optional<java.util.Set<BodyArea>> getLoadedZones() {
+        if (loadedZones == null || loadedZones.isBlank() || readName == null || !readName.equalsIgnoreCase(name)) {
+            return java.util.Optional.empty();
+        }
+        java.util.Set<BodyArea> zones = java.util.EnumSet.noneOf(BodyArea.class);
+        for (String zone : loadedZones.split(",")) {
+            BodyArea.from(zone).ifPresent(zones::add);
+        }
+        return zones.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(zones);
+    }
+
+    /**
+     * L'atleta dice che non carica le gambe: vale finché non lo rinomina. Le zone lette per un altro nome se ne vanno: da
+     * qui in avanti {@link #readName} è il nome di adesso, e le farebbe valere per lui.
+     */
     public void notHeavyLegs() {
+        if (readName == null || !readName.equalsIgnoreCase(name)) {
+            this.loadedZones = null;
+        }
         this.muscleLoad = ExerciseLoad.OTHER;
         this.readName = name;
         this.lighterAlternative = null;

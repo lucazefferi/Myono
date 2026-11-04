@@ -560,7 +560,8 @@ public class WeekRearrangementService {
                 .filter(s -> after == null || s.getCreatedAt().isAfter(after)).toList();
         List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);
         // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
-        Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
+        // E quali esercizi non si sanno collocare (04/11): la frase li nomina invece di dire «non so cosa carica».
+        GymPain.Cards cards = gymPain.plansLoading(userId, rows.stream()
                 .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
                 .filter(Objects::nonNull).collect(Collectors.toSet()), area);
         List<PainAdaptation.Race> races = after != null ? List.of()
@@ -568,7 +569,7 @@ public class WeekRearrangementService {
                         || event.getKind() == app.hybrx.model.EventKind.TEST)
                 .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
                 .toList();
-        return PainAdaptation.week(area, intensity, today, planned, loads, races);
+        return PainAdaptation.week(area, intensity, today, planned, cards.loads(), cards.unplaced(), races);
     }
 
     /**

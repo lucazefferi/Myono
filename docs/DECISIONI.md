@@ -481,6 +481,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (16) — I test di un piano sono date «Test», come una gara
 - 2026-11-03 (19) — Ogni piano comincia con il test: la prima seduta di ogni disciplina, e «Applica» ricalibra davvero il piano
 - 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
+- 2026-11-04 (4) — Una scheda scritta a mano sa cosa carica: il catalogo per nome, le zone lette dal nome, e i nomi che restano detti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -41924,6 +41925,57 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (4) — Una scheda scritta a mano sa cosa carica: il catalogo per nome, le zone lette dal nome, e i nomi che restano detti
+
+Luca, 03/11, dopo aver detto un dolore in chat. Il coach: *«Non ho i dati che mi servono per capire se e quanto il dolore
+tocca: Forza, giovedì 05/11: non so cosa carica. Ti consiglio comunque di stare attento...»*. La scheda del giovedì è una delle
+sue, «Metabolico», dieci esercizi di una scheda vecchia della libreria, scritti a mano. Luca: *«Dovrebbe leggere la scheda e
+capire cosa tocca, analizza»*.
+
+**Prima.** Le zone di un esercizio le diceva il collegamento al catalogo (`catalog_id`) o, per un nome libero, la lettura grossa
+del nome (`muscle_load`), che dice una zona solo per «gambe pesanti» e «core»: «gambe leggere», «busto», «condizionamento» e
+«altro» non distinguono una panca da un curl, e sono «non si sa» (`PainAdaptation.loadedBy(ExerciseLoad)`, voluto). E
+`GymPain.plansLoading` fa la scheda intera «non si sa» appena un esercizio non si sa e nessuno carica la zona: un solo nome
+libero letto «busto» bastava. La frase poi diceva «non so cosa carica», senza dire cosa: l'atleta non sapeva a cosa rispondere.
+`RecentlyTrained` cercava già nel catalogo anche per nome (`find(id).or(named(name))`); `GymPain` no.
+
+**Ora.**
+- **Le zone di un nome libero le cerca prima Java** (`GymPain.placed`): il catalogo per l'esercizio collegato, o per quello che
+  il nome dice senza dubbi (`ExerciseCatalog.named`: «squat», «Push up»); poi gli esercizi che il nome vuole dire
+  (`ExerciseCatalog.meaning`: «Rematore» sono nove rematori), **sulla zona su cui sono tutti d'accordo** - nessuno carica il
+  ginocchio, tutti la schiena alta, sulla lombare il bilanciere sì e il cavo no, e lì non si sa.
+- **Quello che Java non colloca, il modello lo legge una volta** (V200, `training_plan_exercises.loaded_zones`): la lettura
+  degli esercizi (`ExerciseReader`, la stessa chiamata `service:exercise-load`, nella corsia di servizio, con `AiBudgetGuard`)
+  restituisce anche le zone, dall'elenco chiuso delle 17 di `BodyArea`; una voce fuori elenco si scarta, e una risposta senza
+  zone si scrive vuota («letto, non si sa»), così il nome non si richiede a ogni pagina. Il carico resta quello di Java quando la
+  tabella dei nomi lo sa: del modello si tengono solo le zone. Valgono per il nome per cui sono state lette, come il carico
+  (`read_name`). Il tetto della risposta passa da 1500 a 3000 token: una riga con le zone ne prende una cinquantina, e un giro
+  porta fino a 40 esercizi (`docs/prodotto/LIMITI.md`). Sono le istruzioni di una lettura interna, non un consiglio: niente
+  impronta del prompt, e l'unico testo libero (l'alternativa più leggera) passa da `CoachTopicPolicy` come prima.
+- **Gli esercizi già letti si rileggono una volta**: la colonna nulla è il segno (la query `toRead`), e a un esercizio
+  collegato al catalogo le zone non servono. Gratis quelli che il catalogo riconosce per nome; gli altri, al più 40 per
+  chiamata, quando l'atleta salva una scheda o apre una pagina che le legge (`OPERAZIONI.md`, V200).
+- **Il verdetto della scheda è lo stesso**: un esercizio che carica la zona fa la scheda «la carica»; tutti collocati e nessuno
+  la carica, «non la carica»; altrimenti «non si sa». La riga «Nuovo esercizio» di una carta appena creata non conta più: non è
+  ancora un esercizio (come in `SessionLoads`).
+- **Quello che resta non collocato si dice per nome** (`GymPain.Cards.unplaced`, `PainAdaptation.Unclear.exercises`):
+  «Palestra, giovedì 05/11: non so cosa caricano Burpee e Rematore con elastico.», al più quattro nomi e poi «e altri N»
+  (`pain.unclear.loadOf`, contata con `choice`, nelle due lingue).
+
+**Non fatto, di proposito.**
+- **La correzione dell'atleta** («non carica le gambe», `load_set_by_athlete`) resta fuori dalla rilettura delle zone, come dal
+  carico: la sua parola non si rilegge. Un esercizio così, se Java non lo colloca, resta «non si sa» e si nomina.
+- **L'esercizio aggiunto in palestra senza scheda** (nessuna voce della scheda) nella seduta non prende le zone dal catalogo per
+  nome: l'avviso esercizio per esercizio (`forWorkout`) resta com'era, con le zone sicure soltanto.
+- **Nessuna lettura delle zone senza il modello oltre il catalogo**: la tabella dei nomi (`ExerciseTable`) dice il carico, non
+  le zone, e una seconda tabella di parole sarebbe una copia del catalogo che invecchia.
+
+Provato, ognuna vista rossa togliendo la sua correzione: `GymPainTest.aWrittenNameTheCatalogueKnowsIsPlaced` e
+`theMeaningsAgreeOrItIsNotKnown` (senza la ricerca per nome nel catalogo), `theZonesReadFromTheNameDecide` (senza le zone
+lette), `OnlyTheChangedExerciseIsReadTest.theReadingSaysTheZones` (senza le zone della risposta),
+`CoachOperationsTest.theUnplacedExercisesAreNamed` (con la frase di prima), e su PostgreSQL
+`TheZonesOfAnExerciseAreReadOnceIT` (senza la condizione nella query, e senza il `CHECK`).
 
 ## 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
 
