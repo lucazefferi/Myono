@@ -27,6 +27,10 @@ import app.hybrx.model.SportType;
  * «Salva com'è andata» dentro alla piega e «Salva le modifiche» in fondo - e dai mock la A: «Fai a». Il tempo scritto
  * con il salva in fondo non si salvava, senza una parola. Ora i campi del risultato stanno nel modulo della data, e il
  * salva in fondo manda tutto: dal controller vero, con la gara e il risultato di prima.
+ *
+ * <p>Dal 04/11 una data passata non si corregge (Luca: <i>«Si deve poter modificare solo cose di oggi e future non cose
+ * passate (tranne i risultati delle gare e degli allenamenti e test)»</i>): il foglio di una gara dei giorni scorsi ha solo
+ * com'è andata, e «tutto insieme» vale per una gara di oggi già finita.
  */
 class ARaceThatIsOverHasOneSaveTest {
 
@@ -57,18 +61,18 @@ class ARaceThatIsOverHasOneSaveTest {
         assertThat(TemplatePages.element(sheet, "data-sheet-save")).contains(">Salva<");
         assertThat(form).contains("name=\"hours\"").contains("name=\"distanceKm\"").contains("name=\"resultNote\"")
                 .contains("name=\"withResult\" value=\"1\" data-result-asked");
-        assertThat(form.split("name=\"note\"", -1).length - 1).as("una nota sola per nome: quella della data")
-                .isEqualTo(1);
+        assertThat(form).as("una gara di due giorni fa: niente giorno, nome o nota della data (04/11)")
+                .doesNotContainPattern("name=\"(eventOn|title|note)\"");
         assertThat(TemplatePages.element(form, "class=\"card-fold result-entry event-fold\""))
                 .as("aperta per chi non ha lo script, come «Altri dettagli»: la chiude app.js").contains("data-event-more")
                 .contains("open=\"open\"").contains(">Com&#39;è andata?<");
     }
 
     @Test
-    @DisplayName("con la piega aperta, il salva in fondo scrive la data e com'è andata")
+    @DisplayName("una gara di oggi: con la piega aperta, il salva in fondo scrive la data e com'è andata")
     void oneSaveWritesBoth() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
-        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        AthleteEvent verona = storico.race("Mezza di Verona", 0);
         AthleteResult before = storico.resultOf(verona, 6420, new BigDecimal("21100.0"));
 
         BodyPages.Answer sent = storico.post("/events/" + verona.getId(), edit(verona, "Mezza di Verona 2026", true, "1"));
@@ -82,7 +86,7 @@ class ARaceThatIsOverHasOneSaveTest {
     @DisplayName("senza aprire «Com'è andata?» si salva la data, e il risultato non si tocca")
     void aClosedFoldLeavesTheResult() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
-        AthleteEvent verona = storico.race("Mezza di Verona", 2);
+        AthleteEvent verona = storico.race("Mezza di Verona", 0);
         AthleteResult before = storico.resultOf(verona, 6420, new BigDecimal("21100.0"));
 
         storico.post("/events/" + verona.getId(), edit(verona, "Mezza di Verona 2026", false, "1"));
@@ -136,8 +140,9 @@ class ARaceThatIsOverHasOneSaveTest {
         String form = TemplatePages.element(sheet, "id=\"race-" + verona.getId() + "-res\"");
 
         assertThat(form).contains("action=\"/events/" + verona.getId() + "\"").contains("name=\"withResult\" value=\"1\"")
-                .contains("name=\"hours\"").contains("name=\"resultNote\"").contains("name=\"eventOn\"")
-                .contains("name=\"title\"").contains("name=\"from\" value=\"storico\"")
+                .contains("name=\"hours\"").contains("name=\"resultNote\"").contains("name=\"from\" value=\"storico\"")
+                .as("una gara corsa non si corregge (04/11): niente giorno, niente nome")
+                .doesNotContain("name=\"eventOn\"").doesNotContain("name=\"title\"")
                 .as("niente modulo dentro al modulo").doesNotContain("/delete");
         assertThat(form.split("<form", -1).length - 1).isEqualTo(1);
         assertThat(sheet.split("<form", -1).length - 1).as("il modulo e «Elimina la gara»").isEqualTo(2);
@@ -147,7 +152,7 @@ class ARaceThatIsOverHasOneSaveTest {
     }
 
     @Test
-    @DisplayName("lo storico: il salva scrive la data e com'è andata; un tempo illeggibile torna al foglio di quella gara")
+    @DisplayName("lo storico: il salva scrive com'è andata e la gara resta com'era; un tempo illeggibile torna al foglio")
     void theStoricoSaveWritesBoth() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
         AthleteEvent verona = storico.race("Mezza di Verona", 2);
@@ -157,7 +162,8 @@ class ARaceThatIsOverHasOneSaveTest {
         form.set(form.indexOf("programma"), "storico");
 
         BodyPages.Answer sent = storico.post("/events/" + verona.getId(), form.toArray(String[]::new));
-        assertThat(verona.getTitle()).isEqualTo("Mezza di Verona 2026");
+        assertThat(verona.getTitle()).as("passata: il nome non cambia, anche se il modulo lo mandasse")
+                .isEqualTo("Mezza di Verona");
         verify(before).record(6480, new BigDecimal("21100.0"), (short) 150, null, "caldo");
         assertThat(sent.redirect()).startsWith("/storico/gare");
 

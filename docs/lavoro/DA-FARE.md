@@ -3500,19 +3500,20 @@ coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta
   alleggerite per un dolore diventato infortunio, che non tornavano più (tornano quando l'infortunio guarisce); il javadoc di
   «È tornato» che diceva che il coach non chiude note. E il tetto delle 200 sedute aperte, che il coach saltava.
 - ~~cosa resta solo a mano~~, deciso: cancellare l'account, i consensi, la password, i pagamenti, gli esami di laboratorio, le
-  diete e gli obiettivi dei macro, i caricamenti di file, ed eliminare piani, schede, attività, gare, note e infortuni. Il
-  coach propone di chiudere o mettere in pausa, mai di cancellare.
+  diete e gli obiettivi dei macro, i caricamenti di file, ed eliminare piani, schede, attività, note e infortuni. Il
+  coach propone di chiudere o mettere in pausa, mai di cancellare. Le date (gare ed eventi) le toglie anche il coach, dal
+  04/11 (Luca: *«Coach deve poter togliere una data gara o evento tramite chat»*).
 
 **Fatto il 04/11, il secondo giro** (`docs/DECISIONI.md` 2026-11-04 (7)), chiesto da Luca («Il secondo giro di strumenti»):
 - ~~una data spostata o rinominata~~ (`proposeEventChange`), ~~una seduta saltata rimessa o una da fare cambiata, anche oltre
   la settimana dopo~~ (`proposeSessionChange`), ~~un piano in pausa, ripreso o chiuso~~ (`proposePlanChange`), ~~un allenamento
   scritto senza foto~~ (`proposeManualWorkout`), ~~un esercizio di una scheda aggiunto, sostituito o tolto~~
   (`proposeCardExercise`), in una classe sua (`CoachGestures`).
+- ~~togliere una data dalla chat~~, con «Sì» / «No», e dopo il «sì» di una data segnata o cambiata il bottone «Correggi la
+  data» che apre il suo foglio; e del passato solo il risultato (`docs/DECISIONI.md` 2026-11-04 (8)).
 
 **Resta:**
 - il punto 1, l'elenco intero dei gesti dell'app contro gli strumenti, e il punto 4, la prova che lo tiene;
-- **togliere una data o una gara dalla chat**: l'opzione del secondo giro la nominava, ma eliminare gare è fra i gesti che
-  restano a mano (04/11); da decidere con Luca;
 - la nota riscritta e l'infortunio guarito sono due conferme, una per volta (una proposta viva per conversazione): dopo il
   primo «sì» l'atleta deve richiedere il secondo;
 - un infortunio con due zone di cui una sola è passata non si propone guarito: non c'è uno strumento che lo riscriva;

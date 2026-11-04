@@ -166,6 +166,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (5) — Il coach segna guarito un infortunio, toglie un dolore passato, riscrive una nota, scrive il risultato di una gara e la pesata
 - 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 - 2026-11-04 (7) — Il coach sposta una data, rimette o cambia una seduta, mette in pausa o chiude un piano, scrive un allenamento senza foto e cambia gli esercizi di una scheda
+- 2026-11-04 (8) — Il coach toglie una data, e dopo il «Sì» apre il suo foglio; del passato si scrive solo com'è andata
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -41929,6 +41930,53 @@ posto che lo dice.
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
 
+## 2026-11-04 (8) — Il coach toglie una data, e dopo il «Sì» apre il suo foglio; del passato si scrive solo com'è andata
+
+Luca, il 04/11: *«Coach deve poter togliere una data gara o evento tramite chat idem metterle, sempre chiedendo conferma a
+utente e dopo conferma utente aprirgli il form per poterle modificare in caso di errore (verifica che ogni cosa sia
+effettivamente modificabile)»*; e subito dopo: *«Si deve poter modificare solo cose di oggi e future non cose passate (tranne
+i risultati delle gare e degli allenamenti e test)»*.
+
+**Prima.** Il coach segnava una data (`proposeAthleteEvent`) e la spostava o rinominava (`proposeEventChange`), ma non la
+toglieva: 2026-11-04 (7) l'aveva lasciato a mano. Dopo il «Sì» la risposta era «Fatto» e basta: per correggere un'ora o uno
+sport sbagliati bisognava trovare la data nell'elenco. E l'elenco aveva una finestra di 180 giorni per parte: una gara fra otto
+mesi non c'era, e «Modifica» arrivava su una pagina senza la sua riga - non si correggeva né si toglieva da nessuna parte.
+Del passato si correggeva tutto: dal foglio di una gara dello storico si spostava una gara corsa un mese fa, o la si
+rinominava, e il risultato restava attaccato a una gara che non era più quella; il coach rimetteva in calendario una seduta
+saltata fino a 14 giorni prima.
+
+**Ora.**
+- **Togliere una data dalla chat**: `proposeEventChange` con `remove`, «Sì» / «No», e al sì `AthleteEventService.remove`, la
+  strada di «Elimina» della pagina, solo se la data è ancora com'era. Il riepilogo di una gara di oggi dice che il suo
+  risultato se ne va con lei. Dopo, il collegamento a «Gare, eventi e obiettivi» (`AppSection.DATES`).
+- **Dopo il «Sì» di una data segnata o cambiata, «Correggi la data»** sotto «Fatto»: apre il foglio di quella data con ogni
+  campo (giorno, tipo, sport, nome, ora, durata, nota) e «Elimina». L'id lo scrive il server accanto alle sezioni della risposta
+  (`ChatMessage.offerEventToEdit`, il segno `EVENT:` nella colonna `links`): mai un indirizzo scelto dal modello.
+- **La data da correggere c'è sempre**: se è fuori dalla finestra, `ProgrammeController` la aggiunge all'elenco, al suo posto.
+- **Solo oggi e il futuro si correggono.** `AthleteEventService.change` risponde `PAST` a una data passata o spostata nel
+  passato, prima di ogni altro controllo; la pagina dice *«Una data già passata non si corregge, e una data non si sposta nel
+  passato: di quello che è stato si scrive com'è andata.»* Il foglio di una data passata non ha i campi: su una gara o un test
+  solo «Com'è andata?», su un evento la frase e «Elimina». Lo storico delle gare ha perso la piega «Modifica»: ogni gara lì è
+  passata. Il risultato si scrive ancora, dallo stesso modulo (`AthleteEventController.edit` scrive il risultato e torna).
+  Il coach rifiuta una data passata (`date_already_past`: del passato solo il risultato, con `proposeRaceResult`) e legge le
+  sedute da rimettere o cambiare da oggi in avanti.
+
+**Deliberatamente non fatto.**
+- **Le sedute passate sulle pagine**: il calendario lascia ancora «Rimetti» e «Modifica» su una seduta dei giorni scorsi. La
+  regola è stata detta per tutto, ma cambiare le pagine del calendario tocca il riorganizzatore e il giorno saltato: la
+  domanda è a Luca.
+- **Togliere una data passata resta possibile**, dalla pagina e non dalla chat: «Elimina» non è una correzione, e una gara
+  segnata per sbaglio nel passato altrimenti non se ne andrebbe più. Anche questo è da confermare con Luca.
+- **Segnare una data nel passato** dal foglio «Fissa una gara o un evento» resta possibile: è il modo di scrivere il risultato
+  di una gara non segnata prima.
+
+Provato, viste rosse: `APastDateIsNotChangedTest` (rossa senza `PAST` nel servizio, e senza il risultato scritto dal
+controller), `TheCorrectionIsASheetTest.aPastDateShowsOnlyItsResult` (rossa con i campi nel foglio),
+`AStoricoRefusalLandsInItsSheetTest.aRefusedCorrectionComesBackToItsRace` e `aResultSavedOnPageTwoStaysOnPageTwo` (rosse
+senza la regola e senza il risultato scritto), `WhatIsAheadIsRecappedTest.theDateBeingCorrectedIsAlwaysThere` (rossa senza la
+data aggiunta), `CoachOperationsTest.aDateIsRemovedAfterTheYes` (rossa senza la rimozione e senza il rifiuto del passato),
+`ADateFromTheChatOpensItsSheetTest` (rossa senza il bottone), `CoachActionTurnsTest.aMarkedDateOffersItsSheet`.
+
 ## 2026-11-04 (7) — Il coach sposta una data, rimette o cambia una seduta, mette in pausa o chiude un piano, scrive un allenamento senza foto e cambia gli esercizi di una scheda
 
 DA-FARE §54, il secondo giro. Luca, il 04/11, alla domanda su §54: *«Il secondo giro di strumenti»*, cioè i gesti più chiesti
@@ -41968,7 +42016,8 @@ servizio della pagina al sì, e il dato ricontrollato su come la proposta l'avev
 
 **Deliberatamente non fatto.** **Togliere una data o una gara**: l'opzione scelta diceva «modificare/togliere una data», ma il
 04/11 Luca aveva deciso che eliminare piani, schede, attività, gare, note e infortuni resta solo a mano; lo strumento sposta e
-rinomina, e la domanda è a Luca. Togliere un esercizio invece c'è: è una modifica della scheda, che resta, e le sedute fatte
+rinomina, e la domanda è a Luca. *Superato lo stesso giorno da 2026-11-04 (8): Luca ha chiesto che il coach tolga anche una
+data; le altre eliminazioni restano a mano.* Togliere un esercizio invece c'è: è una modifica della scheda, che resta, e le sedute fatte
 restano nello storico. Un allenamento di un altro giorno no: il foglio scrive solo adesso. La sostituzione «per sempre» prende
 il nome detto dall'atleta, non uno dei simili del catalogo che «Sostituisci» propone: il catalogo lo collega se riconosce il
 nome. Resta l'elenco intero dei gesti contro gli strumenti, con la sua prova (§54, punti 1 e 4).

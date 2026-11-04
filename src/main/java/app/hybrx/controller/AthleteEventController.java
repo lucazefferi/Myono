@@ -249,10 +249,16 @@ public class AthleteEventController {
                 EventKind.from(kind), title, note, discipline(sport), startsAt, duration.inMinutes());
         // Il risultato dopo la data, con il tipo appena salvato: una gara diventata «Intervento» non ne chiede uno, e il
         // servizio lo lascia (NOT_FOUND). La corsa dell'orologio scelta, come in recordResult, solo con il risultato scritto.
-        if (changed == app.hybrx.service.AthleteEventService.Change.CHANGED && result != null
+        // Una data passata non si corregge (04/11), ma com'è andata sì: il foglio di una gara corsa manda solo il risultato,
+        // e il servizio risponde PAST alla data. Allora si scrive il risultato e basta.
+        boolean pastWithAResult = changed == app.hybrx.service.AthleteEventService.Change.PAST && result != null;
+        if ((changed == app.hybrx.service.AthleteEventService.Change.CHANGED || pastWithAResult) && result != null
                 && results.record(userId, eventId, result, test) == app.hybrx.service.AthleteResultService.Outcome.WRITTEN
                 && run != null) {
             raceRuns.choose(userId, eventId, run);
+        }
+        if (pastWithAResult) {
+            return backTo(from, page);
         }
 
         return switch (changed) {
@@ -260,6 +266,7 @@ public class AthleteEventController {
             case INCOMPLETE -> editRefused(eventId, "event.error.incomplete", from, page, redirect);
             case NO_SPORT -> editRefused(eventId, "event.error.sport", from, page, redirect);
             case NOT_FOUND -> gone(from, page, redirect);
+            case PAST -> editRefused(eventId, "event.error.past", from, page, redirect);
         };
     }
 

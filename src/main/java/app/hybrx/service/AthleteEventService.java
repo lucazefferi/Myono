@@ -277,7 +277,13 @@ public class AthleteEventService {
         /** Non c'è, o non è dell'atleta: la stessa risposta, come {@link #remove}. */
         NOT_FOUND,
         /** Una gara che resterebbe senza sport (M6, 01/11): né scelto nel modulo, né quello che aveva. */
-        NO_SPORT
+        NO_SPORT,
+        /**
+         * Una data già passata, o spostata nel passato (04/11, Luca: <i>«Si deve poter modificare solo cose di oggi e
+         * future non cose passate (tranne i risultati delle gare e degli allenamenti e test)»</i>): del passato si scrive
+         * solo com'è andata, con il risultato.
+         */
+        PAST
     }
 
     /** La stessa, con l'ora e la durata. */
@@ -285,10 +291,15 @@ public class AthleteEventService {
     public Change change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
             String title, String note, SportType sport,
             java.time.LocalTime startsAt, Short expectedMinutes) {
-        if (when == null || title == null || title.isBlank()) {
-            return Change.INCOMPLETE;
-        }
+        LocalDate today = clock.today(userId);
         return events.findByIdAndUserId(eventId, userId).map(event -> {
+            // Prima di tutto il resto: una data passata non si corregge, nemmeno con un modulo incompleto (04/11).
+            if (event.getEventOn().isBefore(today) || (when != null && when.isBefore(today))) {
+                return Change.PAST;
+            }
+            if (when == null || title == null || title.isBlank()) {
+                return Change.INCOMPLETE;
+            }
             // Una gara tiene il suo sport (M6, 01/11): un modulo che non lo manda non lo toglie, e una gara che resterebbe
             // senza non si salva. Le gare segnate prima senza sport lo prendono alla prima correzione.
             SportType kept = kind == EventKind.RACE && sport == null ? event.getSport() : sport;

@@ -2941,10 +2941,10 @@ public class CoachOperations {
         // Lo sport che l'atleta ha visto nel riassunto (M6, 01/11), e solo quello. Fino al 01/11 la data si scriveva
         // senza: una disciplina indovinata dal modello sarebbe finita nella striscia come un fatto, e una gara senza sport
         // valeva come una corsa. Ora il coach la chiede, e il riassunto la mostra prima del sì.
-        boolean saved = events.add(userId, day, payload.kind(), payload.title(), payload.note(),
-                payload.sport()).isPresent();
-        return saved ? Map.of("status", "applied", "action", "event_created")
-                : Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        // Con l'id (04/11): sotto «Fatto» la chat mette il bottone che apre il foglio di questa data, per correggerla.
+        return events.add(userId, day, payload.kind(), payload.title(), payload.note(), payload.sport())
+                .<Map<String, Object>>map(id -> Map.of("status", "applied", "action", "event_created", "eventId", id))
+                .orElse(Map.of("status", "not_applied", "reason", "invalid_stored_proposal"));
     }
 
     /** The one session with this id in a list, or null. */

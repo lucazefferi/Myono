@@ -108,6 +108,38 @@ public class ChatMessage {
                 : sections.stream().map(Enum::name).collect(Collectors.joining(","));
     }
 
+    /** Il segno della data da correggere, in {@link #links} accanto alle sezioni: lo scrive solo il server. */
+    private static final String EVENT_LINK = "EVENT:";
+
+    /**
+     * Mette sotto questa risposta il bottone che apre il foglio di una data (04/11, Luca: <i>«dopo conferma utente aprirgli
+     * il form per poterle modificare in caso di errore»</i>). Accanto alle sezioni, nella stessa colonna: un id che il
+     * server ha appena scritto per questo atleta, mai un indirizzo che sceglie il modello.
+     */
+    public void offerEventToEdit(UUID eventId) {
+        if (eventId == null) {
+            return;
+        }
+        String mark = EVENT_LINK + eventId;
+        this.links = links == null || links.isBlank() ? mark : links + "," + mark;
+    }
+
+    /** La data che il bottone sotto questa risposta apre, o null. */
+    public UUID eventToEdit() {
+        if (links == null) {
+            return null;
+        }
+        return Arrays.stream(links.split(",")).map(String::strip).filter(part -> part.startsWith(EVENT_LINK))
+                .map(part -> {
+                    try {
+                        return UUID.fromString(part.substring(EVENT_LINK.length()));
+                    } catch (IllegalArgumentException unreadable) {
+                        return null;
+                    }
+                })
+                .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     /**
      * The sections offered under this reply, skipping any name that is no longer one.
      *

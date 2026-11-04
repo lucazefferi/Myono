@@ -131,14 +131,14 @@
                 </form>
 
                 <!--/*
-                  Il foglio: com'e' andata, e - piegata sotto - la gara stessa.
+                  Il foglio: com'e' andata, e basta.
 
-                  UN MODULO SOLO E UN SALVA SOLO dal 26/10 (Luca: «Fallo», come il foglio di «Gare, eventi
-                  e obiettivi», dai mock la A): il risultato aperto, perche' qui e' la domanda, e la data
-                  nella piega, perche' si corregge quasi mai; il modulo va alla correzione della gara con
-                  withResult, che scrive la data e poi il risultato. Erano due moduli con due salva, e quello
-                  della piega stava sotto al salva del risultato. «Elimina la gara» e' un modulo suo, fratello
-                  e non dentro: un <form> dentro a un altro <form> il browser lo butta via.
+                  UN MODULO SOLO E UN SALVA SOLO dal 26/10 (Luca: «Fallo», dai mock la A); dal 04/11 SENZA LA
+                  PIEGA DELLA DATA (Luca: «Si deve poter modificare solo cose di oggi e future non cose passate
+                  (tranne i risultati delle gare e degli allenamenti e test)»): ogni gara di qui e' passata, e il
+                  server risponde PAST a una correzione e scrive solo il risultato. Il modulo va alla correzione
+                  della gara con withResult. «Elimina la gara» e' un modulo suo, fratello e non dentro: un <form>
+                  dentro a un altro <form> il browser lo butta via.
 
                   IL SALVA IN FONDO manda il modulo PER ATTRIBUTO, dalla barra ferma del check-up: e' fuori
                   dal modulo perche' la barra sta sotto al corpo che scorre.
@@ -165,8 +165,8 @@
                         </header>
 
                         <div class="record-sheet-body">
-                            <!--/* Una correzione respinta da qui: la frase in cima al foglio di questa
-                                 gara, con la piega della correzione aperta (D1). */-->
+                            <!--/* Un risultato o una correzione respinti da qui: la frase in cima al
+                                 foglio di questa gara (D1). */-->
                             <p class="alert alert-error" role="alert" data-arrive-here
                                th:if="${raceError != null and eventEditing != null
                                         and eventEditing.toString() == race.id().toString()}"
@@ -183,7 +183,6 @@
                                 <input type="hidden" name="withResult" value="1">
                                 <th:block th:replace="~{fragments/athlete-events :: resultFields(
                                         ${race}, ${done}, 'resultNote')}"></th:block>
-                                <th:block th:replace="~{fragments/athlete-events :: eventEdit(${race})}"></th:block>
                             </form>
 
                             <th:block th:replace="~{fragments/athlete-events :: eventDrop(${race}, 'storico')}"></th:block>

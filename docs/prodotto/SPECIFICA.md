@@ -675,7 +675,14 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.407] (2026-11-04)** **Il coach fa dalla chat altre cinque cose della pagina**: spostare o rinominare una data
+  > **[v4.408] (2026-11-04)** **Il coach toglie anche una data, e dopo il «Sì» apre il suo foglio**: «togli la gara di
+> domenica» diventa una proposta con «Sì» / «No», e al sì la data se ne va come da «Elimina» (il riepilogo di una gara di oggi
+> dice che il suo risultato va con lei). Una data segnata o cambiata dalla chat ha sotto «Fatto» il bottone **«Correggi la
+> data»**, che apre il suo foglio con ogni campo; e una data fuori dalla finestra dell'elenco ci entra quando la si apre.
+> **Del passato si scrive solo com'è andata**: una data già passata non si corregge, e nessuna data si sposta nel passato - il
+> foglio di una data passata ha solo «Com'è andata?» (o la frase, su un evento) ed «Elimina», e lo storico delle gare ha perso la
+> piega «Modifica». Supera, della nota v4.407, «togliere una data resta a mano» (`docs/DECISIONI.md`, 2026-11-04 (8)).
+> **[v4.407] (2026-11-04)** **Il coach fa dalla chat altre cinque cose della pagina**: spostare o rinominare una data
 > segnata, rimettere in programma una seduta saltata o cambiarne km, minuti e ora, mettere in pausa, riprendere o chiudere un
 > piano, segnare un allenamento fatto oggi senza foto (con la durata e i km detti nel messaggio), aggiungere, sostituire o
 > togliere un esercizio di una scheda. Sempre una proposta con «Sì» / «No», scritta al sì dal servizio della pagina; togliere una
@@ -2343,7 +2350,8 @@ informativo senza vendor lock-in.
 > 2026-10-26 (7)).
 > **Lo stesso sullo storico** (26/10, la sera): nel foglio di una gara corsa `/storico/gare` il risultato è aperto e la
 > gara è nella piega «Modifica», in un modulo solo, con un «Salva» solo; «Elimina la gara» resta sotto, fuori dal modulo.
-> Prima la piega aveva un «Salva le modifiche» suo, sotto al salva del risultato.
+> Prima la piega aveva un «Salva le modifiche» suo, sotto al salva del risultato. *Dal 04/11 (v4.408) la piega «Modifica»
+> non c'è più: una gara passata non si corregge, e il foglio ha solo com'è andata.*
 >
 > **[v4.302] (2026-10-29)** **I giorni in cui non ti alleni sono una cosa sola: «Non mi alleno questo giorno» negli orari**,
 > settimana per settimana. «Come organizzi la settimana» in Attività programmate non ha più la scelta dei giorni fissi:

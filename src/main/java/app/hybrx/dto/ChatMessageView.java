@@ -20,5 +20,11 @@ import app.hybrx.model.AppSection;
  *                  for every athlete not in {@code AI_CONTEXT_ACCOUNTS}, and after fourteen days (04/10)
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
-        List<AppSection> links, String lookedAt, ChatTurnContext context) {
+        List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit) {
+
+    /** Senza la data da correggere: la forma di prima del 04/11. */
+    public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
+            String lookedAt, ChatTurnContext context) {
+        this(fromCoach, content, createdAt, links, lookedAt, context, null);
+    }
 }

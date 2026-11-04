@@ -138,6 +138,20 @@ public class ProgrammeController {
         // sono gia' state lette per lui - e non dice niente in particolare.
         model.addAttribute("resultOpen", risultato);
         var races = events.forTheDashboard(user.id());
+        // LA DATA DA CORREGGERE C'E' SEMPRE (04/11, Luca: «verifica che ogni cosa sia effettivamente modificabile»): la
+        // finestra e' di 180 giorni per parte, e una gara fra otto mesi - scritta a mano o dal coach - non era nell'elenco,
+        // quindi «Modifica» (/events?edit=) e il bottone «Correggi la data» della chat arrivavano su una pagina senza la sua
+        // riga: non si correggeva ne' si toglieva da nessuna parte. Quella aperta si aggiunge, al suo posto per data.
+        if (model.getAttribute("eventEditing") instanceof java.util.UUID editing
+                && races.stream().noneMatch(race -> race.id().equals(editing))) {
+            var outside = events.view(user.id(), editing, athlete.now().today());
+            if (outside.isPresent()) {
+                var all = new java.util.ArrayList<>(races);
+                all.add(outside.get());
+                all.sort(java.util.Comparator.comparing(app.hybrx.dto.AthleteEventView::eventOn));
+                races = java.util.List.copyOf(all);
+            }
+        }
         model.addAttribute("races", races);
         // I risultati gia' registrati, in una query sola per tutta la pagina: il modulo di ogni
         // gara passata si riapre con dentro quello che c'era, e una query per riga qui sarebbe la

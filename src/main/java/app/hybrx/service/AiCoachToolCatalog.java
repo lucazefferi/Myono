@@ -503,17 +503,18 @@ public class AiCoachToolCatalog {
     }
 
     // Il secondo giro (04/11, DA-FARE §54): date, sedute, piani, allenamenti scritti, esercizi di una scheda. Le stesse
-    // regole: una proposta, il servizio della pagina al sì, niente che si cancella.
+    // regole: una proposta, il servizio della pagina al sì; si toglie solo una data (04/11), come da «Elimina».
 
-    @Tool(description = "Propose moving or renaming ONE marked date (race, test...), for the athlete to confirm. Null "
-            + "keeps a field. An unknown eventId returns the dates with ids. Removing one is done on the page.")
+    @Tool(description = "Propose moving, renaming or removing ONE marked date (race, test...), for the athlete to "
+            + "confirm. Null keeps a field. An unknown eventId returns the dates with ids.")
     public Map<String, Object> proposeEventChange(
             @ToolParam(description = "The eventId") String eventId,
             @ToolParam(description = "New day YYYY-MM-DD, or null", required = false) String isoDate,
             @ToolParam(description = "New name, or null", required = false) String title,
+            @ToolParam(description = "true to remove it", required = false) Boolean remove,
             ToolContext context) {
         requireAthlete(context);
-        return gestures.proposeEventChange(eventId, isoDate, title, context);
+        return gestures.proposeEventChange(eventId, isoDate, title, remove, context);
     }
 
     @Tool(description = "Propose REOPEN of a session they skipped, or UPDATE of an open one (km, minutes, time; a day "

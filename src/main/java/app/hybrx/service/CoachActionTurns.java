@@ -374,8 +374,13 @@ public class CoachActionTurns {
             case "weight_recorded" -> new ResolvedAction(
                     message(userId, "chat.action.weightApplied"), List.of(AppSection.WEIGHT));
             // Il secondo giro (04/11, CoachGestures).
-            case "event_changed" -> new ResolvedAction(
-                    message(userId, "chat.action.eventChanged"), List.of(AppSection.SCHEDULED));
+            // Una data segnata o cambiata (04/11): sotto «Fatto» il bottone che apre il suo foglio, con ogni campo da
+            // correggere; una tolta porta a «Gare, eventi e obiettivi».
+            case "event_created", "event_changed" -> new ResolvedAction(message(userId, "event_created".equals(action)
+                    ? "chat.action.eventCreated" : "chat.action.eventChanged"), List.of(),
+                    result.get("eventId") instanceof UUID id ? id : null);
+            case "event_removed" -> new ResolvedAction(
+                    message(userId, "chat.action.eventRemoved"), List.of(AppSection.DATES));
             case "session_reopened" -> new ResolvedAction(
                     message(userId, "chat.action.sessionReopened"), List.of(AppSection.SCHEDULED));
             case "session_updated" -> new ResolvedAction(
@@ -397,11 +402,16 @@ public class CoachActionTurns {
     }
 
     /** Text stored as the assistant reply and server-owned destinations drawn directly below it. */
-    public record ResolvedAction(String markdown, List<AppSection> sections) {
+    public record ResolvedAction(String markdown, List<AppSection> sections, UUID eventToEdit) {
 
         public ResolvedAction {
             markdown = markdown == null ? "" : markdown;
             sections = sections == null ? List.of() : List.copyOf(sections);
+        }
+
+        /** Senza una data da correggere: tutte le risposte tranne quelle di una data segnata o cambiata. */
+        public ResolvedAction(String markdown, List<AppSection> sections) {
+            this(markdown, sections, null);
         }
     }
 }

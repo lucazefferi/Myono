@@ -1137,6 +1137,7 @@ public class ChatService {
         ChatMessage reply =
                 storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, action.markdown());
         reply.offerSections(action.sections());
+        reply.offerEventToEdit(action.eventToEdit());
         messages.save(reply);
         return ChatReply.answered(conversation.getId());
     }

@@ -56,16 +56,18 @@ class ADecimalInTheRaceDurationIsSaidTest {
     @Test
     @DisplayName("90 minuti restano 90 minuti (E7); 24 ore e 30 minuti sono un rifiuto, non un null")
     void theMinutesKeepTheirRoom() {
+        // Una gara fra cinque settimane: una passata non si corregge più (04/11), e la durata si scrive prima.
         HistoryPages.Storico storico = new HistoryPages.Storico();
-        AthleteEvent verona = storico.race("Mezza di Verona", 35);
+        AthleteEvent verona = storico.race("Mezza di Verona", -35);
+        String day = HistoryPages.TODAY.plusDays(35).toString();
 
-        storico.post("/events/" + verona.getId(), "eventOn", "2026-08-22", "kind", "RACE", "sport", "RUNNING",
-                "title", "Mezza di Verona", "expectedHours", "", "expectedMinutes", "90", "from", "storico");
+        storico.post("/events/" + verona.getId(), "eventOn", day, "kind", "RACE", "sport", "RUNNING",
+                "title", "Mezza di Verona", "expectedHours", "", "expectedMinutes", "90", "from", "programma");
         assertThat(verona.getExpectedMinutes()).isEqualTo((short) 90);
 
-        BodyPages.Answer tooLong = storico.post("/events/" + verona.getId(), "eventOn", "2026-08-22",
+        BodyPages.Answer tooLong = storico.post("/events/" + verona.getId(), "eventOn", day,
                 "kind", "RACE", "sport", "RUNNING", "title", "Mezza di Verona", "expectedHours", "24", "expectedMinutes", "30",
-                "from", "storico");
+                "from", "programma");
         assertThat(tooLong.flash()).containsEntry("raceError", "event.error.duration");
         assertThat(verona.getExpectedMinutes()).isEqualTo((short) 90);
     }

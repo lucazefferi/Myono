@@ -46,7 +46,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class CoachGestures {
 
-    /** Una data segnata spostata o rinominata: «Modifica» del foglio della data. */
+    /** Una data segnata spostata, rinominata o tolta: «Modifica» ed «Elimina» del foglio della data. */
     static final String EVENT_CHANGE = "EVENT_CHANGE";
     /** Una seduta saltata rimessa in programma («Rimetti»), o cambiata: la piega «Modifica» della seduta. */
     static final String SESSION_CHANGE = "SESSION_CHANGE";
@@ -62,8 +62,6 @@ public class CoachGestures {
 
     /** Quante serie al più il coach propone per un esercizio nuovo: oltre è un'altra scheda, non un'aggiunta. */
     static final int MOST_SETS = 6;
-    /** Fin dove si cercano le sedute saltate da rimettere: due settimane, quelle che si recuperano ancora. */
-    static final int REOPEN_DAYS_BEHIND = 14;
     /** Fin dove si cercano le sedute da cambiare. */
     static final int SESSIONS_AHEAD = 120;
 
@@ -100,15 +98,19 @@ public class CoachGestures {
     // ---------- una data segnata ----------
 
     /**
-     * Propone di spostare o rinominare una data segnata - una gara, un test, un rientro - come il foglio della data. Tutto
-     * quello che il coach non passa resta com'era: il tipo, lo sport, la nota, l'ora e la durata (un campo non mandato
-     * cancellava, S-147). Il giorno nuovo è da oggi in poi. Togliere una data no: resta a mano (04/11).
+     * Propone di spostare, rinominare o togliere una data segnata - una gara, un test, un rientro - come il foglio della
+     * data. Tutto quello che il coach non passa resta com'era: il tipo, lo sport, la nota, l'ora e la durata (un campo non
+     * mandato cancellava, S-147). Il giorno nuovo è da oggi in poi. Togliere sì, dal 04/11 (Luca: <i>«Coach deve poter
+     * togliere una data gara o evento tramite chat idem metterle, sempre chiedendo conferma a utente»</i>): il riepilogo
+     * dice che il risultato di una gara se ne va con lei, come nella pagina (V115).
      *
      * @param eventId l'id della data; uno sbagliato fa tornare quelle dei prossimi mesi con il loro id
      * @param isoDate il giorno nuovo, YYYY-MM-DD, o null per tenerlo
      * @param title   il nome nuovo, o null per tenerlo
+     * @param remove  true per toglierla: allora giorno e nome non contano
      */
-    public Map<String, Object> proposeEventChange(String eventId, String isoDate, String title, ToolContext context) {
+    public Map<String, Object> proposeEventChange(String eventId, String isoDate, String title, Boolean remove,
+            ToolContext context) {
         UUID userId = CoachOperations.userIdFrom(context);
         Locale locale = localeFor(userId);
         LocalDate today = clock.today(userId);
@@ -116,10 +118,26 @@ public class CoachGestures {
         AthleteEventView event = id == null ? null : events.view(userId, id, today).orElse(null);
         if (event == null) {
             return Map.of("status", "rejected", "reason", "unknown_date",
-                    "dates", events.between(userId, today.minusDays(REOPEN_DAYS_BEHIND), today.plusYears(1)).stream()
+                    "dates", events.between(userId, today, today.plusYears(1)).stream()
                             .map(one -> Map.of("eventId", one.id().toString(), "date", one.eventOn().toString(),
                                     "title", one.title()))
                             .toList());
+        }
+        // Del passato si scrive solo com'è andata (04/11, Luca: «Si deve poter modificare solo cose di oggi e future non
+        // cose passate (tranne i risultati delle gare e degli allenamenti e test)»): una data già passata non si sposta,
+        // non si rinomina e non si toglie da qui.
+        if (event.eventOn().isBefore(today)) {
+            return Map.of("status", "rejected", "reason", "date_already_past",
+                    "instruction", "A date already past is not changed: only its result, with proposeRaceResult.");
+        }
+        if (Boolean.TRUE.equals(remove)) {
+            String kindName = message(locale, "event.kind." + event.kind().messageSuffix());
+            String summary = message(locale, "chat.action.summary.eventRemove", kindName, event.title(),
+                    CoachOperations.fullDay(event.eventOn(), locale));
+            if (event.kind().canHaveAResult() && event.eventOn().equals(today)) {
+                summary += " " + message(locale, "chat.action.summary.eventRemoveResult");
+            }
+            return store(userId, context, EVENT_CHANGE, new EventPayload(id, null, null, seen(event), true), summary);
         }
         LocalDate day = isoDate == null || isoDate.isBlank() ? event.eventOn() : parseDate(isoDate);
         if (day == null || (!day.equals(event.eventOn()) && day.isBefore(today))) {
@@ -140,7 +158,8 @@ public class CoachGestures {
         if (!day.equals(event.eventOn()) && !name.equals(event.title())) {
             summary += " " + message(locale, "chat.action.summary.eventRenameToo", name);
         }
-        return store(userId, context, EVENT_CHANGE, new EventPayload(id, day.toString(), name, seen(event)), summary);
+        return store(userId, context, EVENT_CHANGE, new EventPayload(id, day.toString(), name, seen(event), false),
+                summary);
     }
 
     /** La data come la proposta l'ha vista: tutto tranne i giorni che mancano, che cambiano da soli a mezzanotte. */
@@ -150,28 +169,36 @@ public class CoachGestures {
                 String.valueOf(event.expectedMinutes()));
     }
 
-    /** La data da cambiare, come resta mentre l'atleta decide. */
-    public record EventPayload(UUID eventId, String isoDay, String title, String seen) {
+    /** La data da cambiare o togliere, come resta mentre l'atleta decide. */
+    public record EventPayload(UUID eventId, String isoDay, String title, String seen, boolean remove) {
     }
 
     private Map<String, Object> applyEvent(UUID userId, String document) throws JacksonException {
         EventPayload payload = json.readValue(document, EventPayload.class);
-        LocalDate day = payload.isoDay() == null ? null : parseDate(payload.isoDay());
         AthleteEventView event = payload.eventId() == null ? null
                 : events.view(userId, payload.eventId(), clock.today(userId)).orElse(null);
-        if (day == null || event == null || !seen(event).equals(payload.seen())) {
+        if (event == null || !seen(event).equals(payload.seen())) {
             return notApplied("date_changed");
         }
+        if (payload.remove()) {
+            return events.remove(userId, event.id()) ? applied("event_removed") : notApplied("date_changed");
+        }
+        LocalDate day = payload.isoDay() == null ? null : parseDate(payload.isoDay());
+        if (day == null) {
+            return notApplied("invalid_stored_proposal");
+        }
+        // Con l'id: la chat mette sotto «Fatto» il bottone che apre il foglio di questa data, per correggerla (04/11).
         return events.change(userId, event.id(), day, event.kind(), payload.title(), event.note(), event.sport(),
                 event.startsAt(), event.expectedMinutes()) == AthleteEventService.Change.CHANGED
-                        ? applied("event_changed")
+                        ? Map.of("status", "applied", "action", "event_changed", "eventId", event.id())
                         : notApplied("date_changed");
     }
 
     // ---------- una seduta ----------
 
     /**
-     * Propone di rimettere in programma una seduta saltata ({@code REOPEN}, «Rimetti»), o di cambiare una seduta da fare
+     * Propone di rimettere in programma una seduta saltata di oggi o dei giorni dopo ({@code REOPEN}, «Rimetti»; del
+     * passato no, dal 04/11), o di cambiare una seduta da fare
      * ({@code UPDATE}: i km, i minuti, l'ora, e il giorno quando è oltre la settimana dopo) come la piega «Modifica». Lo
      * sport, la scheda, la nota e le stazioni restano: il modulo li rimanda com'erano. Uno spostamento dentro questa
      * settimana o la prossima resta di {@code proposePlannedSessionChange}, che guarda le regole della settimana.
@@ -188,8 +215,8 @@ public class CoachGestures {
         if (!reopen && !"UPDATE".equalsIgnoreCase(action == null ? "" : action.strip())) {
             return Map.of("status", "rejected", "reason", "action_must_be_REOPEN_or_UPDATE");
         }
-        List<PlannedSessionView> around = planned.plannedBetween(userId,
-                reopen ? today.minusDays(REOPEN_DAYS_BEHIND) : today, reopen ? today : today.plusDays(SESSIONS_AHEAD));
+        // Solo da oggi in poi, anche per rimetterne una saltata (04/11, la regola del passato): una seduta di ieri è andata.
+        List<PlannedSessionView> around = planned.plannedBetween(userId, today, today.plusDays(SESSIONS_AHEAD));
         UUID id = parseId(sessionId);
         PlannedStatus wanted = reopen ? PlannedStatus.SKIPPED : PlannedStatus.PLANNED;
         PlannedSessionView session = around.stream().filter(one -> one.id().equals(id) && one.status() == wanted)
@@ -263,7 +290,7 @@ public class CoachGestures {
         SessionPayload payload = json.readValue(document, SessionPayload.class);
         LocalDate today = clock.today(userId);
         PlannedSessionView session = payload.sessionId() == null ? null
-                : planned.plannedBetween(userId, today.minusDays(REOPEN_DAYS_BEHIND), today.plusDays(SESSIONS_AHEAD))
+                : planned.plannedBetween(userId, today, today.plusDays(SESSIONS_AHEAD))
                         .stream().filter(one -> one.id().equals(payload.sessionId())).findFirst().orElse(null);
         if (session == null || !seen(session).equals(payload.seen())) {
             return notApplied("session_changed");

@@ -1659,22 +1659,73 @@ class CoachOperationsTest {
         when(events.change(any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(AthleteEventService.Change.CHANGED);
 
-        assertThat(gestures.proposeEventChange(eventId.toString(), "2026-08-01", null, context("spostala")))
+        assertThat(gestures.proposeEventChange(eventId.toString(), "2026-08-01", null, null, context("spostala")))
                 .containsEntry("reason", "day_not_today_or_later");
-        Map<String, Object> proposed = gestures.proposeEventChange(eventId.toString(), "2026-10-18", null,
+        Map<String, Object> proposed = gestures.proposeEventChange(eventId.toString(), "2026-10-18", null, null,
                 context("la mezza è slittata al 18 ottobre"));
         assertThat(proposed.get("summary").toString()).contains("Mezza di Verona", "11 ottobre 2026", "18 ottobre 2026");
         verify(events, never()).change(any(), any(), any(), any(), any(), any(), any(), any(), any());
 
-        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "event_changed");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "event_changed")
+                .as("con l'id, per il bottone che apre il foglio della data").containsEntry("eventId", eventId);
         verify(events).change(athlete, eventId, LocalDate.of(2026, 10, 18), app.hybrx.model.EventKind.RACE,
                 "Mezza di Verona", "con Marco", SportType.RUNNING, java.time.LocalTime.of(9, 30), (short) 110);
 
-        gestures.proposeEventChange(eventId.toString(), null, "Mezza di Verona 2026", context("chiamala così"));
+        gestures.proposeEventChange(eventId.toString(), null, "Mezza di Verona 2026", null, context("chiamala così"));
         when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
                 new app.hybrx.dto.AthleteEventView(eventId, LocalDate.of(2026, 10, 25), race.kind(), race.title(),
                         race.note(), race.sport(), 60, race.startsAt(), race.expectedMinutes(), null, false)));
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "date_changed");
+    }
+
+    /**
+     * Togliere una data dalla chat (04/11, Luca: «Coach deve poter togliere una data gara o evento tramite chat idem
+     * metterle, sempre chiedendo conferma a utente»): il riepilogo dice che il risultato di una gara corsa se ne va con lei,
+     * e al sì la toglie il servizio della pagina, solo se è ancora com'era.
+     */
+    @Test
+    @DisplayName("una data si toglie al sì, e il riepilogo dice che il risultato va con lei; cambiata nel frattempo no")
+    void aDateIsRemovedAfterTheYes() {
+        UUID eventId = UUID.randomUUID();
+        app.hybrx.dto.AthleteEventView race = new app.hybrx.dto.AthleteEventView(eventId, LocalDate.of(2026, 8, 26),
+                app.hybrx.model.EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, 0, null, null, null, false);
+        when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(race));
+        when(events.remove(athlete, eventId)).thenReturn(true);
+
+        Map<String, Object> proposed = gestures.proposeEventChange(eventId.toString(), null, null, true,
+                context("toglila, non la corro"));
+        assertThat(proposed.get("summary").toString()).contains("Togliere Gara «Mezza di Verona»", "26 agosto 2026",
+                "Il suo risultato se ne va con lei.");
+        verify(events, never()).remove(any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "event_removed");
+        verify(events).remove(athlete, eventId);
+
+        gestures.proposeEventChange(eventId.toString(), null, null, true, context("toglila"));
+        when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.empty());
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "date_changed");
+
+        // Del passato solo il risultato (04/11): una gara di tre giorni fa non si toglie, né si sposta, da qui.
+        UUID ran = UUID.randomUUID();
+        when(events.view(athlete, ran, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
+                new app.hybrx.dto.AthleteEventView(ran, LocalDate.of(2026, 8, 23), app.hybrx.model.EventKind.RACE,
+                        "Dieci di Bra", null, SportType.RUNNING, -3, null, null, null, false)));
+        assertThat(gestures.proposeEventChange(ran.toString(), null, null, true, context("toglila")))
+                .containsEntry("reason", "date_already_past");
+        assertThat(gestures.proposeEventChange(ran.toString(), "2026-09-01", null, null, context("spostala")))
+                .containsEntry("reason", "date_already_past");
+    }
+
+    /** Una data messa dalla chat torna con il suo id: sotto «Fatto» c'è il bottone che apre il suo foglio. */
+    @Test
+    @DisplayName("una data segnata al sì porta il suo id")
+    void aDateMarkedCarriesItsId() {
+        UUID created = UUID.randomUUID();
+        when(events.add(any(), any(), any(), any(), any(), any())).thenReturn(java.util.Optional.of(created));
+        operations.proposeAthleteEvent("2026-10-11", "RACE", "Mezza di Verona", null, "RUNNING",
+                context("segna la mezza di Verona l'11 ottobre"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "event_created")
+                .containsEntry("eventId", created);
     }
 
     private PlannedSessionView aSession(UUID id, LocalDate day, PlannedStatus status) {
@@ -1688,8 +1739,9 @@ class CoachOperationsTest {
     void aSkippedSessionComesBackAndAnOpenOneChanges() {
         UUID skipped = UUID.randomUUID();
         UUID open = UUID.randomUUID();
-        when(planned.plannedBetween(eq(athlete), any(), any())).thenReturn(List.of(
-                aSession(skipped, LocalDate.of(2026, 8, 24), PlannedStatus.SKIPPED),
+        // Saltata per giovedì: una di ieri non si rimette (04/11, del passato solo i risultati), e la lettura parte da oggi.
+        when(planned.plannedBetween(eq(athlete), eq(LocalDate.of(2026, 8, 26)), any())).thenReturn(List.of(
+                aSession(skipped, LocalDate.of(2026, 8, 27), PlannedStatus.SKIPPED),
                 aSession(open, LocalDate.of(2026, 9, 20), PlannedStatus.PLANNED)));
 
         assertThat(gestures.proposeSessionChange(open.toString(), "REOPEN", null, null, null, null, context("rimettila")))

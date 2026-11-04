@@ -63,13 +63,17 @@ class WhatIsAheadIsRecappedTest {
     }
 
     private Model open() {
+        return open(new ExtendedModelMap());
+    }
+
+    /** Con il modello già scritto: un flash, come {@code eventEditing}, ci arriva prima del metodo. */
+    private Model open(Model model) {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "Atleta", Role.USER));
         when(athlete.now())
                 .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
         when(programme.isAvailable()).thenReturn(true);
         when(programme.view(any(), any())).thenReturn(Optional.empty());
 
-        Model model = new ExtendedModelMap();
         new ProgrammeController(programme, athlete, currentUser, events,
                 mock(app.hybrx.service.AthleteResultService.class), mock(app.hybrx.service.RaceRuns.class),
                 mock(app.hybrx.service.PlanBookService.class))
@@ -85,7 +89,7 @@ class WhatIsAheadIsRecappedTest {
      * una riga su cui non si può fare niente.
      *
      * <p>Da quando è anche <b>il posto in cui le date si scrivono e si correggono</b>, una gara
-     * passata è esattamente una riga su cui c'è da fare: correggerla o toglierla. Senza, non si
+     * passata è esattamente una riga su cui c'è da fare: scriverne il risultato o toglierla (correggerla no, dal 04/11). Senza, non si
      * vedeva e non si correggeva da nessuna parte — e «Modifica» da una casella del calendario del
      * mese atterrava qui su una pagina che quella riga non ce l'aveva. Proprio il caso per cui la
      * correzione esiste: <i>«una gara di ieri si corregge eccome, è il caso in cui il nome o la data
@@ -143,5 +147,27 @@ class WhatIsAheadIsRecappedTest {
     private AthleteEventView timed(String title, int hour, int minutes) {
         return new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.RACE, title, null,
                 SportType.RUNNING, 0, LocalTime.of(hour, 0), (short) minutes, null, false);
+    }
+
+    /**
+     * <b>La data da correggere c'è sempre</b> (04/11, Luca: <i>«verifica che ogni cosa sia effettivamente
+     * modificabile»</i>). L'elenco ha una finestra di 180 giorni per parte, e una gara fra otto mesi - scritta a mano o
+     * dal coach, che dopo il «Sì» offre «Correggi la data» - non c'era: «Modifica» arrivava su una pagina senza la sua
+     * riga, e non si correggeva né si toglieva da nessuna parte. Ora la riga aperta si aggiunge, al suo posto per data.
+     */
+    @Test
+    @DisplayName("una data fuori dalla finestra, aperta per correggerla, entra nell'elenco al suo posto")
+    void theDateBeingCorrectedIsAlwaysThere() {
+        AthleteEventView near = race("10k Milano", 8);
+        AthleteEventView far = race("Maratona di Roma", 240);
+        when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(near));
+        when(events.view(ATHLETE, far.id(), TODAY)).thenReturn(Optional.of(far));
+        Model model = new ExtendedModelMap();
+        model.addAttribute("eventEditing", far.id());
+
+        @SuppressWarnings("unchecked")
+        List<AthleteEventView> recap = (List<AthleteEventView>) open(model).getAttribute("races");
+
+        assertThat(recap).extracting(AthleteEventView::title).containsExactly("10k Milano", "Maratona di Roma");
     }
 }

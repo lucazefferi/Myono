@@ -69,7 +69,9 @@ class ARaceSaysItsSportTest {
     @DisplayName("correggere una gara: un modulo senza sport tiene quello che aveva, e una gara che resterebbe senza non si salva")
     void anEditKeepsTheSport() {
         AthleteEventRepository rows = mock(AthleteEventRepository.class);
-        AthleteEventService service = new AthleteEventService(rows, mock(AthleteClock.class),
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(DAY.minusDays(10));
+        AthleteEventService service = new AthleteEventService(rows, clock,
                 mock(DashboardService.class), mock(AthleteResultService.class), mock(RaceRuns.class));
         AthleteEvent swim = new AthleteEvent(ATHLETE, DAY, EventKind.RACE, "Traversata", null, SportType.SWIMMING);
         AthleteEvent old = new AthleteEvent(ATHLETE, DAY, EventKind.RACE, "Gara di prima", null, null);

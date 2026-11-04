@@ -241,6 +241,8 @@ class CoachActionTurnsTest {
         source.addMessage("chat.action.workoutSaved", java.util.Locale.ITALIAN, "Fatto: nel tuo storico.");
         source.addMessage("chat.action.workoutAttached", java.util.Locale.ITALIAN, "Fatto: sullo scritto a mano.");
         source.addMessage("chat.action.stillOpen", java.util.Locale.ITALIAN, "È ancora aperta questa proposta.");
+        source.addMessage("chat.action.eventCreated", java.util.Locale.ITALIAN, "Fatto: la data è segnata.");
+        source.addMessage("chat.action.eventRemoved", java.util.Locale.ITALIAN, "Fatto: la data è tolta.");
         source.addMessage("chat.action.confirmYes", java.util.Locale.ITALIAN, "Sì");
         source.addMessage("chat.action.noteRewritten", java.util.Locale.ITALIAN, "Fatto: ho riscritto la nota.");
         source.addMessage("chat.action.painGoneApplied", java.util.Locale.ITALIAN, "Fatto: ho tolto il dolore.");
@@ -283,5 +285,31 @@ class CoachActionTurnsTest {
         assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().markdown())
                 .isEqualTo("Fatto: ho tolto il dolore.\n\nGinocchio: tornano come erano:\n- Corsa, sabato 07/11: 10 km");
         verify(operations, never()).writeAfterTheYes(any(), any());
+    }
+
+    /**
+     * Dopo il sì a una data segnata o cambiata, sotto «Fatto» il bottone che apre il suo foglio (04/11, Luca: «dopo conferma
+     * utente aprirgli il form per poterle modificare in caso di errore»); dopo una tolta, la pagina delle date.
+     */
+    @Test
+    @DisplayName("una data segnata dalla chat lascia sotto «Fatto» il suo foglio da aprire; una tolta, la pagina delle date")
+    void aMarkedDateOffersItsSheet() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        when(operations.pendingDecision("Sì")).thenReturn(CoachOperations.PendingDecision.CONFIRM);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending("EVENT_CREATE", "Segnare Gara.", Instant.now())));
+        UUID eventId = UUID.randomUUID();
+        when(operations.confirmPendingChange(any(ToolContext.class)))
+                .thenReturn(Map.of("status", "applied", "action", "event_created", "eventId", eventId));
+
+        CoachActionTurns.ResolvedAction resolved = turns.resolve(athlete, conversation, "Sì").orElseThrow();
+        assertThat(resolved.eventToEdit()).isEqualTo(eventId);
+        assertThat(resolved.markdown()).isEqualTo("Fatto: la data è segnata.");
+
+        when(operations.confirmPendingChange(any(ToolContext.class)))
+                .thenReturn(Map.of("status", "applied", "action", "event_removed"));
+        CoachActionTurns.ResolvedAction removed = turns.resolve(athlete, conversation, "Sì").orElseThrow();
+        assertThat(removed.eventToEdit()).isNull();
+        assertThat(removed.sections()).containsExactly(AppSection.DATES);
     }
 }

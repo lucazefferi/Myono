@@ -176,7 +176,7 @@ class AStaleYesNeverReachesTheModelTest {
         ArgumentCaptor<ChatMessage> stored = ArgumentCaptor.forClass(ChatMessage.class);
         verify(messages, org.mockito.Mockito.atLeast(2)).save(stored.capture());
         assertThat(stored.getAllValues()).extracting(ChatMessage::getContent)
-                .contains("Sì", "Fatto: ho applicato la modifica.");
+                .contains("Sì", "Fatto: la data è segnata. Se c'è qualcosa da correggere, aprila qui sotto.");
         verifyNoInteractions(coach, budget, topicPolicy, selfReports);
     }
 

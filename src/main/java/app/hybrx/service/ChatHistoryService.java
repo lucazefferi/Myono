@@ -155,6 +155,7 @@ public class ChatHistoryService {
                 message.getCreatedAt(),
                 message.offeredSections(),
                 fromCoach ? message.lookedAt() : null,
-                fromCoach ? context : null);
+                fromCoach ? context : null,
+                fromCoach ? message.eventToEdit() : null);
     }
 }

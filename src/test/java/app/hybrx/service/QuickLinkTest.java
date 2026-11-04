@@ -123,7 +123,9 @@ class QuickLinkTest {
                 .contains("th:text=\"#{${section.labelKey()}}\"");
         assertThat(thread)
                 .as("only under the coach, and only when there are any")
-                .contains("th:if=\"${message.fromCoach() and !#lists.isEmpty(message.links())}\"");
+                .contains("th:if=\"${message.fromCoach() and (!#lists.isEmpty(message.links())")
+                // e accanto, dal 04/11, il foglio della data che il server ha appena scritto: un id, mai un indirizzo
+                .contains("th:href=\"@{/events(edit=${message.eventToEdit()}, from='programma')} + '#evento'\"");
 
         String prompt = Files.readString(PROMPT, StandardCharsets.UTF_8);
         assertThat(prompt)

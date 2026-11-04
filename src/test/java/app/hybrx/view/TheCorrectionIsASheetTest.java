@@ -52,6 +52,32 @@ class TheCorrectionIsASheetTest {
                 .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])");
     }
 
+    /**
+     * <b>Una data passata nel foglio non ha i suoi campi</b> (04/11, Luca: <i>«Si deve poter modificare solo cose di oggi
+     * e future non cose passate (tranne i risultati delle gare e degli allenamenti e test)»</i>): una gara corsa ha solo
+     * «Com'è andata?» e la frase che lo dice; un evento passato, che un risultato non lo chiede, la frase e «Elimina» -
+     * e nessun salva, perché non c'è niente da salvare. Il confine resta il server ({@code APastDateIsNotChangedTest}).
+     */
+    @Test
+    @DisplayName("il foglio di una data passata: niente giorno né nome; il risultato su una gara, solo la frase su un evento")
+    void aPastDateShowsOnlyItsResult() {
+        AthleteEventView run = new AthleteEventView(UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 20),
+                EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, -15, null, null, null, false);
+        String sheet = TemplatePages.element(TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(run),
+                "eventEditing", run.id())), "id=\"event-edit-" + run.id() + "\"");
+        assertThat(sheet).doesNotContainPattern("name=\"(eventOn|title|kind|sport)\"")
+                .contains("si scrive solo com").contains("data-event-more").contains("name=\"withResult\"")
+                .contains("data-sheet-save");
+
+        AthleteEventView wedding = new AthleteEventView(UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 20),
+                EventKind.OTHER, "Matrimonio", null, null, -15, null, null, null, false);
+        String itsSheet = TemplatePages.element(TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(wedding),
+                "eventEditing", wedding.id())), "id=\"event-edit-" + wedding.id() + "\"");
+        assertThat(itsSheet).doesNotContainPattern("name=\"(eventOn|title|kind|sport)\"")
+                .contains("una data passata non si corregge").doesNotContain("data-sheet-save")
+                .contains("action=\"/events/" + wedding.id() + "/delete\"");
+    }
+
     @Test
     @DisplayName("una correzione respinta da «Gare, eventi e obiettivi» torna nel foglio della data, con la frase")
     void aRefusalComesBackToItsSheet() {

@@ -134,7 +134,13 @@
               quello che l'atleta ha incollato, quindi un modello capace di scrivere un indirizzo
               sarebbe un modello convincibile a metterci quello di qualcun altro.
             */-->
-            <p class="bubble-links" th:if="${message.fromCoach() and !#lists.isEmpty(message.links())}">
+            <!--/* E il foglio di una data appena segnata o cambiata dal coach (04/11, Luca: «dopo conferma utente aprirgli il
+                 form per poterle modificare in caso di errore»): l'id l'ha scritto il server, con il «sì» dell'atleta. */-->
+            <p class="bubble-links" th:if="${message.fromCoach() and (!#lists.isEmpty(message.links())
+                                             or message.eventToEdit() != null)}">
+                <a th:if="${message.eventToEdit() != null}" class="bubble-link"
+                   th:href="@{/events(edit=${message.eventToEdit()}, from='programma')} + '#evento'"
+                   th:text="#{chat.link.editDate}">Correct the date</a>
                 <a th:each="section : ${message.links()}" class="bubble-link"
                    th:href="@{${section.path()}}" th:text="#{${section.labelKey()}}">Goals</a>
             </p>

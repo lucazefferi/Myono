@@ -18,7 +18,10 @@ public enum AppSection {
     WEIGHT("/weight", "chat.link.weight"),
     CHECK_IN("/check-up", "chat.link.checkIn"),
     NOTES("/memory", "chat.link.notes"),
-    CONNECTIONS("/connections", "chat.link.connections");
+    CONNECTIONS("/connections", "chat.link.connections"),
+    // «Gare, eventi e obiettivi» (04/11): dopo una data tolta dalla chat, la pagina delle date. Un indirizzo fisso come gli
+    // altri: il modello, se la nomina, sceglie quale pagina, mai dove.
+    DATES("/programma#gare", "chat.link.dates");
 
     private final String path;
     private final String labelKey;

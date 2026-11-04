@@ -61,24 +61,32 @@ class AStoricoRefusalLandsInItsSheetTest {
                 .doesNotContain("caldo");
     }
 
+    /**
+     * <b>Una gara passata non si corregge</b> (04/11, Luca: <i>«Si deve poter modificare solo cose di oggi e future non
+     * cose passate (tranne i risultati delle gare e degli allenamenti e test)»</i>). Fino ad allora il foglio di una gara
+     * dello storico aveva sotto al risultato la piega «Modifica», con il giorno, il nome e lo sport: si spostava una gara
+     * corsa un mese fa, o la si rinominava. Ora la correzione torna al foglio con la frase, e la gara resta com'era; e nel
+     * foglio i campi della data non ci sono più.
+     */
     @Test
-    @DisplayName("una correzione respinta dallo storico: il foglio della gara con la piega della correzione aperta")
+    @DisplayName("una correzione di una gara passata, dallo storico: rifiutata con la frase, e la gara com'era")
     void aRefusedCorrectionComesBackToItsRace() {
         HistoryPages.Storico storico = new HistoryPages.Storico();
         AthleteEvent verona = storico.race("Mezza di Verona", 35);
 
         BodyPages.Answer sent = storico.post("/events/" + verona.getId(),
-                "eventOn", HistoryPages.TODAY.minusDays(35).toString(), "kind", "RACE", "sport", "RUNNING", "title", "   ",
-                "from", "storico", "p", "0");
+                "eventOn", HistoryPages.TODAY.minusDays(30).toString(), "kind", "RACE", "sport", "RUNNING",
+                "title", "Mezza di Vicenza", "from", "storico", "p", "0");
 
         assertThat(sent.redirect()).startsWith("/storico/gare?risultato=" + verona.getId());
         String page = storico.render(storico.follow(sent));
         String itsSheet = TemplatePages.element(page, "id=\"race-" + verona.getId() + "\"");
-        assertThat(itsSheet).contains(" open=\"open\"").contains("Servono il giorno e il nome")
-                .as("la piega della correzione aperta")
-                .containsPattern("<details[^>]*class=\"event-edit card-fold\"[^>]*open=\"open\"");
+        assertThat(itsSheet).contains(" open=\"open\"").contains("Una data già passata non si corregge")
+                .as("nel foglio solo com'è andata: niente giorno, niente nome")
+                .doesNotContainPattern("name=\"(eventOn|title|kind)\"");
         assertThat(TemplatePages.element(page, "id=\"event-sheet\"")).doesNotContain(" open=\"open\"");
         assertThat(verona.getTitle()).isEqualTo("Mezza di Verona");
+        assertThat(verona.getEventOn()).isEqualTo(HistoryPages.TODAY.minusDays(35));
     }
 
     @Test
@@ -130,6 +138,8 @@ class AStoricoRefusalLandsInItsSheetTest {
         BodyPages.Answer saved = storico.post(form);
 
         assertThat(saved.redirect()).isEqualTo("/storico/gare?p=1#elenco");
+        // Il foglio manda solo il risultato (04/11): la data è passata, e il risultato si scrive lo stesso.
+        verify(storico.resultRows).claim(any(), any(), any(), any(), any());
     }
 
     /**

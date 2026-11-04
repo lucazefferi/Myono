@@ -13101,10 +13101,7 @@ h3.session-exercise-name {
    Stesso riquadro dell'inserimento manuale, subito sotto: i due fanno la stessa cosa - scrivere a
    mano qualcosa che nessun dispositivo ha registrato - e due comandi vicini che si comportano in
    modo diverso sono due comandi da imparare invece di uno. */
-/* Dentro al foglio di una gara e' il secondo modulo, sotto al primo, a tutta larghezza e con un
-   filo sopra che dice dove finisce il risultato e comincia la gara. Nella riga di una gara la piega
-   va a capo sotto la riga, a tutta larghezza (.event-row, piu' su). */
-.record-sheet-body > .event-edit,
+/* «Altri dettagli», a tutta larghezza e con un filo sopra che dice dove finisce il resto. */
 .event-step > .event-more,
 .event-sheet-form > .event-more {
   justify-self: stretch;
@@ -13114,13 +13111,11 @@ h3.session-exercise-name {
 /* L'etichetta a sinistra e il segno a destra: `.card-fold` spinge tutto a destra, che e' giusto per
    una voce in un angolo di carta e sbagliato per il titolo di una sezione. Vale anche per «Altri
    dettagli» nel foglio delle date, che e' la stessa cosa: una sezione del foglio che si apre. */
-.record-sheet-body > .event-edit > summary,
 .event-step > .event-more > summary,
 .event-sheet-form > .event-more > summary {
   justify-content: space-between;
   text-align: left;
 }
-.event-edit[open] { margin-top: 4px; }
 .event-drop { margin-top: 4px; }
 /* «Elimina la gara» (25/10): una scritta rossa, per esteso e in minuscolo, sul bersaglio da 44 - non la faccia dei bottoni
    che ogni button[class] prende da solo. Chiede prima di cancellare (data-confirm sul modulo). */

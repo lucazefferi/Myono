@@ -915,8 +915,11 @@ come le altre, applicata al «sì» con il servizio della pagina e ricontrollata
 - `proposeWeighIn` segna la pesata di oggi, con il numero che l'atleta ha scritto nel messaggio.
 
 **Il secondo giro (04/11, `CoachGestures`)**, con le stesse regole:
-- `proposeEventChange` sposta o rinomina una data segnata, tenendo il tipo, lo sport, la nota, l'ora e la durata; toglierla no;
-- `proposeSessionChange` rimette in programma una seduta saltata (REOPEN) o cambia km, minuti, ora di una da fare (UPDATE), e
+- `proposeEventChange` sposta, rinomina o toglie (`remove`) una data segnata, tenendo il tipo, lo sport, la nota, l'ora e la
+  durata; solo una data di oggi o futura, e mai nel passato (`date_already_past`: del passato si scrive il risultato, con
+  `proposeRaceResult`). Dopo il «sì» di una data segnata o cambiata, sotto «Fatto» il server mette «Correggi la data», che
+  apre il suo foglio (2026-11-04 (8));
+- `proposeSessionChange` rimette in programma una seduta saltata di oggi (REOPEN, dal 04/11 non quelle dei giorni scorsi) o cambia km, minuti, ora di una da fare (UPDATE), e
   il giorno solo oltre la settimana dopo: dentro le due settimane si sposta con `proposePlannedSessionChange`;
 - `proposePlanChange` mette in pausa o riprende un piano fatto di schede, e chiude un piano qualunque;
 - `proposeManualWorkout` segna un allenamento fatto oggi, senza foto, con la durata e i km che l'atleta ha scritto nel messaggio;
