@@ -88,7 +88,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
-        assertThat(groups.get("Account")).as("gli orari sono in «Organizza» dal 30/10").containsExactly("/profile");
+        assertThat(groups.get("Account")).as("gli orari sono in «Organizza» dal 30/10; il messaggio del test si rilegge qui (04/11)")
+                .containsExactly("/profile", "/il-test");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
     }

@@ -71,6 +71,7 @@ class EveryPageHasAWayBackTest {
             "error/500",
             "training/start",       // «Scegli la scheda», a schermo intero come il mock (23/10): la X in alto torna alla home
             "training/live-run",    // a schermo intero: la X da pronta, poi si esce con STOP e il riepilogo
+            "user/tester-welcome",  // il messaggio del test (04/11): a schermo intero, si esce con la spunta, o con «Torna a Hybrx»
             "training/live-intervals", // a schermo intero, come la corsa (lotto 2): la X da pronte, poi STOP e il riepilogo
             "layout");           // non è una pagina, è il guscio di tutte
 

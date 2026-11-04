@@ -203,3 +203,4 @@ V199__a_test_says_exactly_what_to_do.sql -26316998
 V200__the_zones_an_exercise_loads.sql 115133328
 V201__a_rest_day_remembers_its_hours.sql 1959552341
 V202__every_release_has_a_number.sql 988837360
+V203__the_tester_reads_and_accepts.sql -843629314

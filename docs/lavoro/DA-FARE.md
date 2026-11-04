@@ -3819,7 +3819,7 @@ segno `moved`, senza quando).
 **Se non si fa.** Il pilota si giudica a sensazione e con quello che i tester raccontano: i numeri che dicono se il servizio
 crea l'abitudine (check-up, proposte approvate, attivi alla quarta settimana) non li vede nessuno.
 
-## 67. Il messaggio per i tester, al primo accesso — *testo deciso il 03/11, da fare in un'altra sessione*
+## 67. ~~Il messaggio per i tester, al primo accesso~~ — *fatto il 04/11* (`docs/DECISIONI.md`, 2026-11-04 (23)): dopo l'onboarding, a schermo intero, con la spunta; i valori del test da mettere su Railway (`OPERAZIONI.md`, V203); la riga sui dati aspetta la §66
 
 **Cos'è.** Luca, 03/11: un messaggio al primo accesso, o alla prima riapertura dell'app dopo l'aggiornamento, che spieghi ai
 tester cosa vogliamo che facciano, cosa provare e segnalare, e di condividere gli allenamenti nelle storie taggandoci.
@@ -3983,7 +3983,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
 | **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 lo scheletro sulla settimana tipo (fatta), F3 «Organizza» (fatta), F4 la settimana in un foglio (fatta), F5 una carta in home (fatta), F6 un disegno solo (fatta), M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), F4, F2, F5 e F6 (31/10), il resto in lista |
 | **§66** | La pagina Tester | un registro degli eventi d'uso senza contenuto e una pagina, solo per un elenco di account, con chi usa l'app, quanto e cosa; un'eccezione alla S7 per il solo pilota | l'informativa e le spunte (§68) | decisa (03/11), da fare |
-| **§67** | Il messaggio per i tester | il testo intero, al primo accesso e nel menu | i dati fra parentesi quadre da Luca | testo deciso (03/11), da fare |
+| ~~**§67**~~ | Il messaggio per i tester | fatto: dopo l'onboarding, a schermo intero, con la spunta (2026-11-04 (23)) | le variabili `TESTER_*` su Railway, da Luca | fatto il 04/11 |
 | **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |

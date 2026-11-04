@@ -1226,6 +1226,14 @@ chiamate `service:exercise-load` salgono per qualche giorno. Si annulla senza da
 Quanti esercizi aspettano ancora le zone, in sola lettura:
 `SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`.
 
+**V203: il messaggio del test, accettato** (04/11, DECISIONI 2026-11-04 (23)). Aggiunge a `users` la colonna
+`tester_terms_accepted_at TIMESTAMPTZ`, nullabile e senza default: istantanea. **Dopo il rilascio ogni account che ha finito
+l'onboarding vede il messaggio alla prossima pagina**, finché non spunta «Ho letto e accetto»; chi l'ha accettato, in sola
+lettura: `SELECT count(*) FROM users WHERE tester_terms_accepted_at IS NOT NULL;`. **Le variabili del messaggio**, da
+mettere su Railway prima di mandare i tester (vuote, la riga non si scrive): `TESTER_CONTACT` (dove scrivere, «WhatsApp al
+…»), `TESTER_INSTAGRAM` (l'account da taggare, «@…»), `TESTER_HASHTAG`, `TESTER_ENDS_ON` (la data di fine, scritta come la
+si legge: «30 novembre»), `TESTER_SIGNED` (la firma; «Luca e Davide» se vuota).
+
 **V202: ogni versione che parte ha un numero** (04/11, DECISIONI 2026-11-04 (20)). Crea `app_releases` (numero dalla
 sequenza, `build_key` unico, `created_at` quando è partita), vuota: istantanea. All'avvio l'applicazione scrive la riga del suo commit
 (`RAILWAY_GIT_COMMIT_SHA`, che Railway mette da sé a ogni deploy da GitHub; fuori da Railway l'ora della build) e il numero

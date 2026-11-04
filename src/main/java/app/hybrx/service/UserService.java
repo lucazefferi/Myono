@@ -536,6 +536,24 @@ public class UserService {
         require(userId).setSeparateRunAndGym(separateRunAndGym);
     }
 
+    /**
+     * Quando l'atleta ha letto e accettato il messaggio del test (04/11), o vuoto. Il cancello dell'ingresso lo chiede dopo
+     * l'onboarding, e la pagina lo mostra a chi la rilegge dal menu.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<java.time.Instant> testerTermsAcceptedAt(UUID userId) {
+        return java.util.Optional.ofNullable(require(userId).getTesterTermsAcceptedAt());
+    }
+
+    /** Lo segna accettato, una volta: chi lo rilegge e lo rimanda non sposta la data della prima volta. */
+    @Transactional
+    public void acceptTesterTerms(UUID userId, java.time.Instant now) {
+        UserAccount account = require(userId);
+        if (account.getTesterTermsAcceptedAt() == null) {
+            account.setTesterTermsAcceptedAt(now);
+        }
+    }
+
     /** Due attivita' uguali di fila: vero e' «mai», falso o null «si puo'», che e' il default (Davide, 30/10). */
     @Transactional
     public void updateAlikeDaysApart(UUID userId, boolean apart) {

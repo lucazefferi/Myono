@@ -62,12 +62,22 @@ public class OnboardingGate implements HandlerInterceptor {
     /** Session key: the setup is over for this athlete, so stop asking the database. */
     private static final String SETUP_FINISHED = "hybrx.setupFinished";
 
+    /**
+     * Il messaggio del test, dopo l'onboarding e prima di ogni altra pagina (04/11, Luca: «finito l'onboarding, appare quel
+     * messaggio, si legge tutto, metti una spunta alla fine con scritto ho letto e accetto le condizioni. A quel punto poi si
+     * apre l'app»). La sua pagina e i suoi due indirizzi sono aperti; tutto il resto porta li' finché non c'è la spunta.
+     */
+    static final String TESTER_PAGE = "/il-test";
+
     private final OnboardingService onboarding;
     private final CurrentUserProvider currentUser;
+    private final app.hybrx.service.UserService users;
 
-    public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser) {
+    public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser,
+            app.hybrx.service.UserService users) {
         this.onboarding = onboarding;
         this.currentUser = currentUser;
+        this.users = users;
     }
 
     @Override
@@ -104,6 +114,14 @@ public class OnboardingGate implements HandlerInterceptor {
 
         try {
             if (!onboarding.isOpen(user.get().id())) {
+                // L'onboarding è finito: manca il messaggio del test? Finché manca, la porta è chiusa e non si ricorda.
+                if (users.testerTermsAcceptedAt(user.get().id()).isEmpty()) {
+                    if (path.equals(TESTER_PAGE) || path.startsWith(TESTER_PAGE + "/")) {
+                        return true;
+                    }
+                    send(response, request, request.getContextPath() + TESTER_PAGE);
+                    return false;
+                }
                 if (session == null) {
                     session = request.getSession();
                 }
@@ -140,7 +158,10 @@ public class OnboardingGate implements HandlerInterceptor {
      */
     private void redirect(HttpServletResponse response, HttpServletRequest request,
             OnboardingStep step) {
-        String target = request.getContextPath() + "/welcome/" + step.id();
+        send(response, request, request.getContextPath() + "/welcome/" + step.id());
+    }
+
+    private static void send(HttpServletResponse response, HttpServletRequest request, String target) {
         if (request.getHeader("HX-Request") != null) {
             response.setHeader("HX-Redirect", target);
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);

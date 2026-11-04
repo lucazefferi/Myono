@@ -794,6 +794,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
+- 2026-11-04 (23) — Il messaggio del test, subito dopo l'onboarding: a schermo intero, si legge tutto e si accetta con una spunta
 
 ### Mobile e integrazioni
 
@@ -41942,6 +41943,37 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (23) — Il messaggio del test, subito dopo l'onboarding: a schermo intero, si legge tutto e si accetta con una spunta
+
+Luca, visto il mock: *«deve essere un messaggio che c'è solo quello, nessuna barra, e deve essere immediatamente dopo aver
+finito l'onboarding. Onboarding, finito l'onboarding, appare quel messaggio, si legge tutto, metti una spunta alla fine con
+scritto ho letto e accetto le condizioni. A quel punto poi si apre l'app»*. Il testo è quello deciso il 03/11 (DA-FARE §67).
+
+- **Dove**: `/il-test`, a schermo intero (`fullScreen`: niente barra in alto, cassetto, barra in basso né piè di pagina).
+  Ci porta il cancello dell'ingresso (`OnboardingGate`): finito l'onboarding, finché la spunta non c'è, ogni pagina - anche
+  una richiesta htmx, con `HX-Redirect` - porta lì. La sessione si ricorda la porta aperta solo dopo la spunta.
+- **La spunta**: «Ho letto e accetto le condizioni», in fondo, dopo tutto il testo, e «Entra in Hybrx». Il server la chiede
+  davvero: senza, si torna sulla pagina con «Spunta la casella per entrare.»; con, si salva il momento
+  (`users.tester_terms_accepted_at`, V203) e si apre la home. Una seconda volta non sposta la data della prima.
+- **Si rilegge** da «Account» → «Il test»: al posto della spunta la data dell'accettazione e «Torna a Hybrx».
+- **Le parti che cambiano con il test vengono dall'ambiente** (`TESTER_CONTACT`, `TESTER_INSTAGRAM`, `TESTER_HASHTAG`,
+  `TESTER_ENDS_ON`, `TESTER_SIGNED`, in `OPERAZIONI.md`): una riga senza il suo valore non si scrive, perché un tester non
+  deve leggere «[data]». La firma è «Luca e Davide» se non si dice altro.
+
+**Scostamenti dal testo del 03/11, detti.** Nel punto 2 «Applica» e «Lascia com'è» al posto di «Approva» (le parole dell'app
+dal 31/10); «riorganizzare» al posto di «ripianificare», come il comando. **La riga sui dati non dice** «guardiamo quanto
+vengono usate le funzioni»: la pagina Tester (§66) non c'è e l'informativa non lo scrive, e una frase che promette una cosa
+che non succede, o ne nasconde una che succede, in un'accettazione non ci va; dice che i dati restano dell'atleta e si
+cancellano dal profilo. Quando la §66 arriva, la riga torna con l'informativa.
+
+**Chi lo vede**: ogni account che ha finito l'onboarding e non l'ha accettato, quindi anche chi usa già l'app, alla prossima
+pagina che apre. Le spunte di riservatezza e non concorrenza (§68) non ci sono ancora: quando arrivano vanno prima di questo.
+
+Prove viste rosse togliendo il controllo: `OnboardingGateTest.theTesterMessageComesRightAfterTheSetup`; `TheTesterMessageTest`
+rende la pagina (la spunta in fondo, nessun segnaposto, la data riletta) e prova il rifiuto senza spunta. Nell'app locale a
+360 e 390 con il dito: chiedendo la chat si arriva al messaggio, «Entra» senza spunta torna con la frase, spuntata si apre la
+home; niente barre, niente scorrimento di lato.
 
 ## 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 

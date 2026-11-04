@@ -116,6 +116,10 @@ public class UserAccount {
     @Column(name = "alike_days_apart")
     private Boolean alikeDaysApart;
 
+    /** Quando ha letto e accettato il messaggio del test (04/11). Null: non ancora, e il cancello lo porta lì. */
+    @Column(name = "tester_terms_accepted_at")
+    private java.time.Instant testerTermsAcceptedAt;
+
     /** Neck and hip, for the Navy body-fat estimate. Optional, like the waist they go with. */
     @Column(name = "neck_cm", precision = 4, scale = 1)
     private BigDecimal neckCm;
@@ -441,6 +445,14 @@ public class UserAccount {
 
     public void setAlikeDaysApart(Boolean value) {
         this.alikeDaysApart = value;
+    }
+
+    public java.time.Instant getTesterTermsAcceptedAt() {
+        return testerTermsAcceptedAt;
+    }
+
+    public void setTesterTermsAcceptedAt(java.time.Instant value) {
+        this.testerTermsAcceptedAt = value;
     }
 
     public BigDecimal getNeckCm() {

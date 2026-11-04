@@ -37,12 +37,16 @@ class OnboardingGateTest {
     private OnboardingService onboarding;
     private CurrentUserProvider currentUser;
     private OnboardingGate gate;
+    private app.hybrx.service.UserService users;
 
     @BeforeEach
     void setUp() {
         onboarding = mock(OnboardingService.class);
         currentUser = mock(CurrentUserProvider.class);
-        gate = new OnboardingGate(onboarding, currentUser);
+        users = mock(app.hybrx.service.UserService.class);
+        // Chi ha già accettato il messaggio del test: le prove di prima parlano dell'onboarding.
+        when(users.testerTermsAcceptedAt(ATHLETE)).thenReturn(Optional.of(java.time.Instant.parse("2026-11-04T10:00:00Z")));
+        gate = new OnboardingGate(onboarding, currentUser, users);
 
         signedIn();
         when(onboarding.isOpen(ATHLETE)).thenReturn(true);
@@ -171,5 +175,32 @@ class OnboardingGateTest {
         assertThat(gate.preHandle(request, response, new Object())).isFalse();
         assertThat(response.getHeader("HX-Redirect")).isEqualTo("/welcome/body");
         assertThat(response.getStatus()).isEqualTo(204);
+    }
+
+    /**
+     * Il messaggio del test, subito dopo l'onboarding (04/11, Luca: «finito l'onboarding, appare quel messaggio [...] A quel
+     * punto poi si apre l'app»): finché non c'è la spunta, ogni pagina porta lì, e la sua pagina resta aperta.
+     */
+    @Test
+    @DisplayName("finito l'onboarding, senza la spunta del test ogni pagina porta al messaggio; con la spunta si entra")
+    void theTesterMessageComesRightAfterTheSetup() throws Exception {
+        when(onboarding.isOpen(ATHLETE)).thenReturn(false);
+        when(users.testerTermsAcceptedAt(ATHLETE)).thenReturn(Optional.empty());
+
+        MockHttpServletResponse home = visit("/dashboard");
+        assertThat(home.getStatus()).isEqualTo(302);
+        assertThat(home.getHeader("Location")).isEqualTo("/il-test");
+        assertThat(allowed("/il-test")).as("la pagina del messaggio").isTrue();
+        assertThat(allowed("/css/app.css")).as("e il suo foglio di stile").isTrue();
+
+        MockHttpServletRequest swap = new MockHttpServletRequest("GET", "/chat");
+        swap.setRequestURI("/chat");
+        swap.addHeader("HX-Request", "true");
+        MockHttpServletResponse htmx = new MockHttpServletResponse();
+        gate.preHandle(swap, htmx, new Object());
+        assertThat(htmx.getHeader("HX-Redirect")).as("una richiesta htmx non riceve un redirect").isEqualTo("/il-test");
+
+        when(users.testerTermsAcceptedAt(ATHLETE)).thenReturn(Optional.of(java.time.Instant.parse("2026-11-04T10:00:00Z")));
+        assertThat(allowed("/dashboard")).as("con la spunta si apre l'app").isTrue();
     }
 }

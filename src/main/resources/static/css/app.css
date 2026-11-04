@@ -19555,3 +19555,31 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 /* Le regole che uno spostamento a mano rompe (M2, 01/11): la frase e una riga per regola, nell'avviso di sempre. */
 .move-warnings p { margin: 0; }
 .move-warnings ul { margin: 8px 0 0; padding-left: 16px; }
+
+/* ---------- Il messaggio del test (04/11, DA-FARE §67) ----------
+   A schermo intero, dopo l'onboarding: carte con i titoli, i passi numerati nell'accento, la spunta e il bottone in fondo. */
+.tester-welcome .tester-intro { margin: 8px 0 24px; line-height: 1.5; }
+.tester-welcome .tester-card h2 { margin: 0 0 16px; font-size: 20px; }
+.tester-welcome .tester-card p { margin: 0; line-height: 1.5; }
+.tester-welcome .tester-card .tester-more { margin-top: 16px; }
+.tester-welcome .tester-card .tester-signed { margin-top: 4px; }
+.tester-steps { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 16px; }
+.tester-steps li { counter-increment: passo; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 16px; }
+.tester-steps li::before {
+  content: counter(passo);
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+}
+.tester-steps span { margin-top: 4px; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
+.tester-list { margin: 0; padding-left: 24px; display: grid; gap: 8px; line-height: 1.45; }
+.tester-accept { margin-top: 24px; }
+.tester-welcome .tester-go { display: block; width: 100%; margin-top: 16px; text-align: center; }
+.tester-welcome .tester-accepted { margin-top: 24px; text-align: center; }
+
