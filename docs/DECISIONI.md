@@ -782,7 +782,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
-- 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
+- 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 
 ### Mobile e integrazioni
 
@@ -42030,6 +42030,7 @@ il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachTo
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
 ## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi «Applica»
 ## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
+## 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 
 Luca, il 04/11, con due catture del foglio: *«Quando tocco un giorno deve automaticamente selezionarsi, quando lo ritocco deve
 deselezionarsi. Ora devo toccare due volte, prima tocco una volta e dice che sto parlando di quel giorno, poi lo tocco di nuovo

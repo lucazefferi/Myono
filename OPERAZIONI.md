@@ -1226,7 +1226,7 @@ chiamate `service:exercise-load` salgono per qualche giorno. Si annulla senza da
 Quanti esercizi aspettano ancora le zone, in sola lettura:
 `SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`.
 
-**V201: un giorno di riposo ricorda le ore** (04/11, DECISIONI 2026-11-04 (8)). Aggiunge `athlete_week_days.kept_minutes`,
+**V201: un giorno di riposo ricorda le ore** (04/11, DECISIONI 2026-11-04 (17)). Aggiunge `athlete_week_days.kept_minutes`,
 vuota, con il suo `CHECK` (solo su un riposo, da 60 a 600 a mezz'ore): istantanea, nessuna riga riscritta, niente da fare su
 Railway. Si annulla senza danni: un'immagine di prima non scrive la colonna, e i riposi dimenticano le ore come prima.
 
