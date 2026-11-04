@@ -383,4 +383,28 @@ class TheReplanSheetRendersTest {
         assertThat(home.indexOf("week-replan")).as("prima delle date segnate")
                 .isLessThan(home.indexOf("id=\"date-segnate\""));
     }
+
+    @Test
+    @DisplayName("la casella ha il microfono e la freccia nell'angolo in basso a destra (Luca, 04/11)")
+    void theBoxSpeaksAndSends() throws Exception {
+        String sheet = sheet(Map.of());
+        int form = sheet.indexOf("<form id=\"ripianifica-testo\"");
+        String box = sheet.substring(form, sheet.indexOf("</form>", form));
+
+        assertThat(box).as("«deve esserci il tasto di invio del testo e anche il microfono per parlare»")
+                .containsPattern("(?s)<span class=\"replan-field\">\\s*<textarea id=\"ripianifica-parole\".*?</textarea>"
+                        + "\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden[^>]*aria-label=\"Detta cosa cambia\""
+                        + "[^>]*data-listening-label=\"Smetti di dettare\".*?</button>"
+                        + "\\s*<button class=\"replan-send\" type=\"submit\" data-sheet-save-proxy aria-label=\"Riorganizza\"");
+        assertThat(sheet).as("il bottone colorato in fondo resta uno").containsOnlyOnce("checkin-submit");
+
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        int rule = css.indexOf(".replan-field .replan-mic {");
+        assertThat(rule).as("il microfono si tiene premuto: niente scorrimento sotto al dito").isPositive();
+        assertThat(css.substring(rule, css.indexOf('}', rule))).contains("touch-action: none");
+
+        String js = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
+        assertThat(js).as("la freccia fa dire «Leggo…» al bottone in fondo, come lui")
+                .contains("premuto.matches('[data-sheet-save-proxy]')");
+    }
 }
