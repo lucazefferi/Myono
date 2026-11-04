@@ -100,6 +100,41 @@ class TheReplanSheetRendersTest {
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
     }
 
+    /**
+     * <b>Il grafico sempre</b> (04/11, Luca, sulla carta di produzione con la sola «La tua settimana»: <i>«nella
+     * riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una dell'informazione proposition
+     * forte utente deve vederla»</i>). Una settimana che non cambia ha anche lei il piano sopra, un filo dritto per ogni
+     * seduta che resta e la settimana sotto, e poi la frase; sotto gli orari resta una fila sola
+     * ({@code TheLifestylePageRendersTest.aPlanThatAlreadyFits}).
+     */
+    @Test
+    @DisplayName("una riorganizzazione che non sposta niente: le due file e i fili dritti, poi «va già bene»")
+    void nothingMovesAndTheGraphIsStillThere() {
+        // Una corsa martedì e il lungo sabato, che restano dove sono.
+        AdaptedWeek.Item run = new AdaptedWeek.Item(SportType.RUNNING, new BigDecimal("8"), 45, null, false, false);
+        AdaptedWeek.Item longRun = new AdaptedWeek.Item(SportType.RUNNING, new BigDecimal("18"), 110, null, false, false);
+        List<AdaptedWeek.Day> days = new ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            days.add(new AdaptedWeek.Day(col, MONDAY.plusDays(col),
+                    col == 1 ? List.of(run) : col == 5 ? List.of(longRun) : List.of(), null, ""));
+        }
+        AdaptedWeek still = new AdaptedWeek(MONDAY, days, days, List.of(), "abc123");
+        String sheet = sheet(Map.of("replanText", "", "replanRequest", new WeekRequest(Set.of(), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(still, true)));
+        String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
+
+        assertThat(card).contains("adapt-week adapt-week-plan").contains("adapt-mini").contains(">Il piano<")
+                .as("un filo dritto per ogni seduta che resta, e nessuna freccia").contains("<path class=\"adapt-stay\"")
+                .doesNotContain("adapt-arc").doesNotContain(">La tua settimana<")
+                .contains("va già bene");
+        // E il bottone è «Applica», anche qui (Luca, 04/11: «non permette di salvarla»).
+        assertThat(sheet.substring(sheet.indexOf("replan-foot")))
+                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply")
+                .containsPattern("data-replan-reread=\"1\"[^>]*hidden=\"hidden\"");
+        assertThat(still.stays()).containsExactly(1, 5);
+        assertThat(card.split("class=\"adapt-stay\"", -1).length - 1).isEqualTo(2);
+    }
+
     @Test
     @DisplayName("un compromesso che la settimana migliore non evita: detto sotto i perché, con la frase della chat")
     void theCompromiseIsSaid() {

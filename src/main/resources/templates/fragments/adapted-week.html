@@ -5,14 +5,20 @@
   la settimana» in Attività programmate (30/10): due pagine, un markup solo. Chi lo include mette la carta intorno (la classe
   adapt-card e data-adapt, che app.js cerca), l'occhiello e i comandi, e dice la frase di una settimana che non cambia
   (same, una chiave): sotto gli orari «il piano ci sta già», nell'anteprima «va già bene così».
+
+  LE DUE FILE SEMPRE, nell'anteprima di una riorganizzazione (04/11, Luca, sulla carta di produzione con la sola «La tua
+  settimana»: «nella riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una
+  dell'informazione proposition forte utente deve vederla»). Chi include mette alwaysTwoRows=true in un th:with intorno:
+  allora anche una settimana che non cambia ha il piano sopra, i fili dritti di ogni seduta che resta e la settimana sotto,
+  e la frase «va già bene così». Sotto gli orari una settimana che non cambia resta una fila sola.
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
 <th:block th:fragment="rows(adapted, same)"
           th:with="moved=${adapted.moved()}, shortened=${adapted.shortened()}, dropped=${adapted.dropped()},
-                   longer=${adapted.longer()}">
-        <th:block th:unless="${adapted.changesNothing()}">
+                   longer=${adapted.longer()}, twoRows=${!adapted.changesNothing() or alwaysTwoRows == true}">
+        <th:block th:if="${twoRows}">
             <p class="adapt-row-name" th:text="#{adapted.plan}">The plan</p>
             <div class="adapt-week adapt-week-plan">
                 <a class="adapt-mini" th:each="d : ${adapted.plan()}"
@@ -36,7 +42,7 @@
                       th:attr="data-col=${m.to()}, data-adapt-from=${m.from()}, data-adapt-k=${m.k()}"></span>
             </div>
         </th:block>
-        <p class="adapt-row-name" th:if="${adapted.changesNothing()}" th:text="#{adapted.yours}">Your week</p>
+        <p class="adapt-row-name" th:unless="${twoRows}" th:text="#{adapted.yours}">Your week</p>
 
         <div class="adapt-week">
             <a class="adapt-day" th:each="d : ${adapted.adapted()}"

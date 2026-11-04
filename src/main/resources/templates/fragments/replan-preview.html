@@ -19,8 +19,11 @@
             keeps your rules with that.</p>
         <th:block th:if="${anteprima.possible()}">
             <!--/* Dal passo 2 di «Sistema la settimana» la settimana è letta dagli orari, e le parole possono mancare. */-->
+            <!--/* Le due file con i fili sempre, anche quando niente si sposta (04/11, Luca: «nella riorganizzazione si deve
+                 SEMPRE mostrare grafico con linee che spostano sedute»). */-->
             <th:block th:with="same=${from != 'settimana' ? 'replan.same'
-                    : (testo == null or #strings.isEmpty(#strings.trim(testo)) ? 'setup.same' : 'setup.sameSaid')}">
+                    : (testo == null or #strings.isEmpty(#strings.trim(testo)) ? 'setup.same' : 'setup.sameSaid')},
+                    alwaysTwoRows=true">
                 <th:block th:replace="~{fragments/adapted-week :: rows(${anteprima.week()}, ${same})}"></th:block>
             </th:block>
             <p class="adapt-summary replan-kept" th:if="${chiesto != null and chiesto.keepsTheHandMoved()}"

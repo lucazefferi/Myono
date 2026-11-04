@@ -782,7 +782,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
-- 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi «Applica»
+- 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 
 ### Mobile e integrazioni
 
@@ -42029,6 +42029,7 @@ un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata det
 il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
 ## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi «Applica»
+## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 
 Luca, il 04/11, con due catture del foglio: *«Quando tocco un giorno deve automaticamente selezionarsi, quando lo ritocco deve
 deselezionarsi. Ora devo toccare due volte, prima tocco una volta e dice che sto parlando di quel giorno, poi lo tocco di nuovo
@@ -42051,7 +42052,7 @@ casella.
   si cambiano con le caselle sotto, che compaiono solo per il giorno appena selezionato. La disciplina preferita del giorno no:
   un riposo non la tiene (il vincolo di V180), e tornando il giorno è senza.
 - **In fondo, un bottone colorato solo.** Prima «Riorganizza» (legge le parole, se ci sono, e mostra l'anteprima: era «Mostra
-  l'anteprima»); dopo, con un'anteprima che cambia qualcosa, «Applica». «Riorganizza» sotto la casella non c'è più: se dopo
+  l'anteprima»); dopo, «Applica» - sempre, anche quando la settimana non cambia (sotto). «Riorganizza» sotto la casella non c'è più: se dopo
   l'anteprima si scrive ancora, lo script rimette «Riorganizza» al posto di «Applica», perché le parole nuove si leggano prima di
   applicare. Senza script si vedono tutti e due.
 - **L'anteprima arriva solo con «Riorganizza», e poi resta.** Il ritorno dalle parole porta `anteprima` nell'indirizzo, e i tocchi
@@ -42061,7 +42062,22 @@ casella.
   giorni in cui puoi allenarti e le ore che hai: quelli non selezionati sono di riposo» (`replan.days.hint`). Come si tocca e
   che le ore restano ricordate non lo spiega: si vede toccando.
 
-**Deliberatamente non fatto.** «Stile di vita e orari» (`/orari`) tiene i due tocchi: la richiesta era sul foglio, e la pagina
+**E lo stesso giorno, due cose dette sull'anteprima.**
+- *«nella riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una dell'informazione proposition
+  forte utente deve vederla»*, con la cattura di produzione: una settimana che non cambiava mostrava una fila sola, «La tua
+  settimana». Ora l'anteprima ha sempre le due file, il piano sopra e la settimana sotto, con un filo dritto per ogni seduta che
+  resta (`adapted-week :: rows`, con `alwaysTwoRows` messo da `replan-preview`). Sotto gli orari una settimana che ci sta resta
+  una fila sola: la richiesta era sulla riorganizzazione.
+- *«Dice solo mostra anteprima e non permette di salvarla quindi settimana rimane uguale»*. La settimana di Luca aveva già
+  saltate le sedute di mercoledì e giovedì (il «Sì» in chat dopo un dolore, alle 00:33), e il riorganizzatore conta solo le
+  sedute da fare: la settimana con martedì, mercoledì e giovedì di riposo era già quella, e l'anteprima diceva «non cambia
+  niente» senza un bottone per chiudere. Ora «Applica» c'è sempre dopo «Riorganizza», e su una settimana che non cambia è
+  «Fatto» senza scrivere niente (`AdaptedWeekService.applyRequest`): prima rispondeva «la settimana è cambiata intanto», che non
+  era vero.
+
+**Deliberatamente non fatto.** Una seduta saltata non torna con «Riorganizza» in un giorno libero (le corse di un piano
+riprendono solo i km sui lenti, M1): saltata per un dolore, rimetterla da sola sarebbe sbagliato; da decidere con Luca se
+offrirlo. «Stile di vita e orari» (`/orari`) tiene i due tocchi: la richiesta era sul foglio, e la pagina
 degli orari ha la spunta dentro al giorno aperto con le ore sotto, lo stesso disegno; da decidere se cambiarla uguale. Dopo un
 tocco sui giorni le parole lette non restano nell'anteprima (non c'erano nemmeno prima): l'anteprima segue gli orari, e
 «Riorganizza» le rilegge.
@@ -42070,7 +42086,9 @@ Provato, viste rosse: `ADayIsSetInOneTapTest.theHoursAreKept` (rossa con il ripo
 (rossa senza il ramo del tocco), `ANewSessionComesBackWhereItWasWrittenTest.theReplanSheet` (rossa con l'anteprima calcolata
 sempre), `TheReplanSheetRendersTest.theDaysComeFirst` (rossa con le ore su un giorno a riposo), `WeekAvailabilityRepositoryIT.aRestDayKeepsItsHours`
 su PostgreSQL (rossa senza la colonna scritta); `TheReplanSheetRendersTest.theEmptySheet` e `thePreview` per il bottone solo,
-`TheReplanSheetStaysOpenTest` per i nomi che lo script cerca. Guardato col dito a 375 punti: tocco, ritocco, ritocco con le ore
+`TheReplanSheetStaysOpenTest` per i nomi che lo script cerca; `TheReplanSheetRendersTest.nothingMovesAndTheGraphIsStillThere`
+(rossa con una fila sola, e con «Applica» solo quando qualcosa cambia) e `ThePlanFitsTheHoursTest.aWeekThatFitsIsApplied`
+(rossa con il rifiuto su una settimana che va bene). Guardato col dito a 375 punti: tocco, ritocco, ritocco con le ore
 di prima, «Riorganizza», l'anteprima con «Applica», e «Riorganizza» che torna scrivendo.
 
 ## 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce

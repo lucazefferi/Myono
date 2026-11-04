@@ -987,12 +987,14 @@
             <!--/* UN BOTTONE COLORATO SOLO (Luca, 04/11, con la cattura di «Riorganizza» e «Applica» uno sopra l'altro: «Nella
                  schermata deve apparire solo, prima, solo riorganizza nel box, nel bottone colorato. Dopo che ho fatto
                  riorganizza mi deve mostrare sempre l'anteprima, a quel punto diventa applica»). Prima «Riorganizza», che legge
-                 le parole e mostra l'anteprima; con un'anteprima che cambia qualcosa «Applica». Se dopo si scrive ancora nella
+                 le parole e mostra l'anteprima; poi «Applica», SEMPRE - anche quando la settimana non cambia (04/11, Luca, sull'anteprima
+                 «va già bene» con il solo «Mostra l'anteprima»: «non permette di salvarla quindi settimana rimane uguale»):
+                 applicata, la settimana si chiude con «Fatto» invece di lasciare il foglio senza un'uscita. Se dopo si scrive ancora nella
                  casella, lo script rimette «Riorganizza» al posto di «Applica» (data-replan-reread): le parole nuove si leggono
                  prima di applicare. Quando «Applica» ha chiesto delle sedute spostate a mano, al suo posto le due risposte:
                  «Lasciale così» e «Spostale». */-->
             <div class="checkin-save-row replan-foot"
-                 th:with="applica=${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()},
+                 th:with="applica=${anteprima != null and anteprima.possible()},
                           chiede=${replanAskHand == true}">
                 <th:block th:if="${applica and chiede}">
                     <button class="btn btn-secondary" type="submit" form="ripianifica-applica" name="risposta" value="lascia"

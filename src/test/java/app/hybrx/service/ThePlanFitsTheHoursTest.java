@@ -441,6 +441,29 @@ class ThePlanFitsTheHoursTest {
         verify(hours, never()).save(any(), any(), any(), anyBoolean());
     }
 
+    /**
+     * «Applica» su una settimana che va già bene (04/11, Luca: <i>«Dice solo mostra anteprima e non permette di salvarla»</i>):
+     * dopo «Riorganizza» il bottone è sempre «Applica», e su una settimana che non cambia rispondeva «la settimana è cambiata
+     * intanto». Ora è fatto, senza scrivere niente; un'impronta diversa resta un rifiuto.
+     */
+    @Test
+    @DisplayName("«Applica» su una settimana che non cambia: fatto, niente scritto; con un'altra impronta resta il rifiuto")
+    void aWeekThatFitsIsApplied() {
+        app.hybrx.dto.WeekRequest nothing = new app.hybrx.dto.WeekRequest(java.util.Set.of(), java.util.Map.of(),
+                java.util.Map.of());
+        // Prima la settimana si sistema sugli orari, come col primo «Applica»; poi «Riorganizza» non ha più niente da fare.
+        String first = adapted.ofRequest(ATHLETE, MON, nothing, Locale.ITALIAN).orElseThrow().week().fingerprint();
+        assertThat(adapted.applyRequest(ATHLETE, MON, nothing, first, null, Locale.ITALIAN)).isNull();
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, nothing, Locale.ITALIAN).orElseThrow().week();
+        assertThat(week.changesNothing()).as("sistemata, la settimana va già bene").isTrue();
+        List<LocalDate> before = rows.stream().map(PlannedSession::getPlannedOn).toList();
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, nothing, "un'altra", null, Locale.ITALIAN))
+                .isEqualTo("replan.error.changed");
+        assertThat(adapted.applyRequest(ATHLETE, MON, nothing, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(rows.stream().map(PlannedSession::getPlannedOn).toList()).isEqualTo(before);
+    }
+
     @Test
     @DisplayName("una seduta spostata a mano: «Applica» prima chiede; «Spostale» applica, «Lasciale così» la tiene ferma")
     void theHandMovedAreAskedFirst() {
