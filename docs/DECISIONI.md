@@ -42432,6 +42432,12 @@ Provato, viste rosse con il foglio di prima: `TheWeekIsABentoTest` (la tessera, 
 `TheQuickActionsAreGlassTest` (il vetro, il raggio, il bordo di dettaglio, la riga sola, il più da 32), `TheHomeHoldsTheMonitorTest`
 (la cornice solo sulla home, le caselle strette). Guardato nel browser a 360 e 390.
 
+**Nel pomeriggio, la faccia chiara e il distacco** (Luca, con due catture della home: *«fallo con colore chiaro come le altre»*,
+e lo stacco fra «Piano di allenamento» e «Alimentazione»). La carta di «Alimentazione» prende la faccia, il fianco e l'ombra
+delle altre carte, e tiene il bordo color dettaglio; e torna a 69 punti dalla carta sopra (`--stacco-sezione`), come ogni
+sezione della home: la regola che toglieva il margine alla testata dentro la cornice toglieva anche quello, e le due carte
+stavano a 16 punti. Guardato a 390 punti.
+
 ## 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
 
 Luca, 03/11, sul test dei 5 km: *«Non capisco se dovrei fare 15 riscaldamento e poi 5 km a tutta o 15 riscaldamento e poi il

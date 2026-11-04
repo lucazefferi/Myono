@@ -17317,16 +17317,26 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 
 /* «ALIMENTAZIONE» IN UNA CARTA SOLA, SOLO SULLA HOME (04/11, Luca: «Anche alimentazione rendilo una card unica che racchiude le
    altre come "in programma", ridimensiona le card dentro per rispettare proporzione bordi», «rendi lo sfondo della card dello
-   stesso colore dello sfondo generale e metti un bordino», «card sfumata sotto» e «Fai i bordi color dettaglio»). Non e' una
-   `.card`: il fondo e' quello della pagina, il bordo nel colore di dettaglio, niente fianco ne' ombra. La testata con la padella
-   sta a filo in cima e sfuma in basso nel fondo; le tessere sotto rientrano di 16. Su `/diet` il contenitore resta una pila di
+   stesso colore dello sfondo generale e metti un bordino», «card sfumata sotto» e «Fai i bordi color dettaglio»; nel pomeriggio
+   «fallo con colore chiaro come le altre»). Non e' una `.card` - dentro ci sono le tessere del monitor, che `.card .card`
+   spoglierebbe - ma ne ha la faccia, il fianco e l'ombra, con il bordo nel colore di dettaglio. La testata con la padella sta a
+   filo in cima e sfuma in basso nella faccia; le tessere sotto rientrano di 16. Su `/diet` il contenitore resta una pila di
    tessere senza cornice (`data-on-home` lo mette il frammento solo sulla home). */
 #nutrition[data-on-home] > .nutrition-today {
   position: relative;
+  /* Il distacco delle sezioni della home, come «Piano di allenamento» sopra (Luca, 04/11 pomeriggio: «stacca un po'
+     alimentazione e allenamento»): stava sulla testata, che qui non ha margine. */
+  margin-top: var(--stacco-sezione);
   padding: 0 0 16px;
   border: 1px solid var(--accent-2);
   border-radius: var(--r);
-  background: var(--bg);
+  /* La faccia chiara delle altre carte (Luca, 04/11 pomeriggio: «fallo con colore chiaro come le altre»): la stessa di
+     `.card`, con la luce dell'accento nell'angolo e il fianco; resta il bordo color dettaglio. */
+  --solid: var(--surface);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-details {
   margin: 0;
