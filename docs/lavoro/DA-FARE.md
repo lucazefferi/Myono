@@ -3819,7 +3819,7 @@ segno `moved`, senza quando).
 **Se non si fa.** Il pilota si giudica a sensazione e con quello che i tester raccontano: i numeri che dicono se il servizio
 crea l'abitudine (check-up, proposte approvate, attivi alla quarta settimana) non li vede nessuno.
 
-## 67. ~~Il messaggio per i tester, al primo accesso~~ — *fatto il 04/11* (`docs/DECISIONI.md`, 2026-11-04 (23)): dopo l'onboarding, a schermo intero, con la spunta; i valori del test da mettere su Railway (`OPERAZIONI.md`, V203); la riga sui dati aspetta la §66
+## 67. Il messaggio per i tester, al primo accesso — *fatto il 04/11 con una spunta sola (ramo `messaggio-tester`), da rifare a card con «Accetta e continua»: deciso il 04/11, non ancora scritto*
 
 **Cos'è.** Luca, 03/11: un messaggio al primo accesso, o alla prima riapertura dell'app dopo l'aggiornamento, che spieghi ai
 tester cosa vogliamo che facciano, cosa provare e segnalare, e di condividere gli allenamenti nelle storie taggandoci.
@@ -3871,6 +3871,70 @@ e scritta nell'informativa.
 
 **Se non si fa.** I tester aprono l'app senza sapere cosa ci si aspetta da loro: provano due schermate e smettono, e le
 segnalazioni arrivano a caso.
+
+### 67b. La versione a card, con «Accetta e continua» su ognuna — *decisa il 04/11, da implementare*
+
+**Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni
+card di quelle che hai mostrato metti un bottone "accetta e continua" che apre la card successiva. Come detto, deve essere la
+prima cosa che si trovano davanti dopo l'onboarding e non possono fare nessun'altra operazione finché non hanno completato
+tutte le card e spuntate tutte le card con accetta e continua»*, e *«non scrivere ancora niente a codice, mettilo solo con
+tutti i dettagli nel documento pronto da richiamare e implementare quando sarà»*.
+
+**Da dove si parte.** Il ramo `messaggio-tester` (DECISIONI 2026-11-04 (23)), non ancora su `main`, ha già:
+- la pagina `/il-test` a schermo intero (`fullScreen`), `user/tester-welcome.html`, `TesterWelcomeController`;
+- il cancello in `OnboardingGate`: finito l'onboarding, finché manca l'accettazione, ogni pagina (anche htmx, con
+  `HX-Redirect`) porta lì, e la porta aperta si ricorda in sessione solo dopo;
+- la colonna `users.tester_terms_accepted_at` (V203), i testi `tester.*` in italiano e inglese, i valori dall'ambiente
+  (`TESTER_CONTACT`, `TESTER_INSTAGRAM`, `TESTER_HASHTAG`, `TESTER_ENDS_ON`, `TESTER_SIGNED`: senza valore la riga non c'è);
+- la voce «Account» → «Il test» per rileggerlo; le prove `TheTesterMessageTest` e `OnboardingGateTest`.
+Si cambia quello, non si riscrive da capo. **Se il ramo non è ancora su `main`**, V203 non è mai partita in produzione e si
+può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e la colonna resta come «tutte accettate».
+
+**Come deve essere.**
+1. **Le card, una alla volta, nell'ordine del mock**:
+   1. *Benvenuto*: il titolo «Benvenuto nel test 👋», le due righe su cos'è Hybrx, e «Ogni giorno, 2 minuti» con i quattro
+      passi numerati;
+   2. *Prova almeno una volta*;
+   3. *Cosa segnalarci* (con «Scrivici su …» se c'è `TESTER_CONTACT`);
+   4. *Condividi i tuoi allenamenti* (con Instagram e hashtag se ci sono);
+   5. *Da sapere* (la fine del test se c'è `TESTER_ENDS_ON`, il medico, i dati, «Buon allenamento!» e la firma).
+   In cima un segno di dove si è, «1 di 5». Si vede la card del momento; le card già accettate non si vedono durante il
+   percorso (riletto dal menu si vedono tutte, sotto).
+2. **In fondo a ogni card il bottone «Accetta e continua»**, a tutta larghezza, che salva l'accettazione di quella card e apre
+   la successiva. Sull'ultima card il bottone dice **«Accetta ed entra»** e apre la home. Non c'è la spunta sola di oggi: il
+   bottone di ogni card È l'accettazione.
+3. **Niente altro finché non sono accettate tutte**: il cancello porta alla **prima card non ancora accettata** da qualunque
+   pagina (anche dopo un'uscita, un altro telefono, il giorno dopo: lo stato è sul server, non nella pagina). Nessuna barra,
+   nessun menu, nessun «Indietro» verso l'app.
+4. **Sul server, una riga per card accettata**: tabella `tester_acceptances (user_id, card, version, accepted_at)`, chiave
+   `(user_id, card, version)`, `user_id` con `ON DELETE CASCADE` e il suo indice (`EveryForeignKeyIsIndexedTest`); `card`
+   una delle cinque chiavi (`welcome`, `try`, `report`, `share`, `know`) con il `CHECK`; `version` la versione del testo
+   (`v1`). Chi cancella: va via con l'account. «Accetta e continua» è un `POST /il-test/{card}`: il server accetta solo la
+   **prima card mancante** (una card fuori ordine, o già accettata, non scrive niente e riporta alla card giusta), e l'ultima
+   scrive anche `users.tester_terms_accepted_at` (o la sua erede), che è quello che il cancello guarda per lasciar passare.
+5. **Senza script funziona**: ogni card è un modulo con il suo bottone, e la risposta è la pagina con la card successiva.
+   Con lo script, la card nuova entra con il movimento di casa (`--motion-in`), e il battito sul bottone.
+6. **Riletto dal menu** («Account» → «Il test»): tutte le card una sotto l'altra, ognuna con «Accettata il …» al posto del
+   bottone, e in fondo «Torna a Hybrx».
+7. **Se il testo cambia** (una versione nuova di una card), da decidere: chi l'aveva accettata la riaccetta, o no. Proposta:
+   la versione nella chiave permette di chiederlo; si decide al primo cambio.
+
+**Le spunte della §68** (riservatezza, non concorrenza), quando Luca avrà i testi, diventano **card dello stesso percorso**,
+prima di queste o dopo «Benvenuto», con lo stesso «Accetta e continua»: un meccanismo solo per tutto quello che si accetta
+all'ingresso.
+
+**Da decidere prima di scriverlo.**
+- Si può tornare alla card prima durante il percorso (un «‹» in alto)? Proposta: sì, solo per rileggere, senza disaccettare.
+- Chi usa già l'app (Luca, Davide, i tester di oggi) fa il percorso alla prossima apertura: sì, come per la versione con la
+  spunta sola.
+
+**Le prove da scrivere**: il cancello porta alla prima card mancante da ogni pagina e lascia passare solo con tutte; un `POST`
+fuori ordine non scrive; l'ultima apre la home; la pagina resa con una card sola e «1 di 5»; riletta, tutte con la data;
+nessun segnaposto senza i valori dell'ambiente. Poi col dito a 360 e 390: cinque «Accetta e continua» e si entra; uscire a
+metà e rientrare riporta alla card giusta.
+
+**Se non si fa.** Resta la pagina lunga con una spunta sola in fondo: si scorre fino alla spunta senza leggere, e
+l'accettazione vale per un testo che nessuno ha guardato.
 
 ## 68. Le spunte di riservatezza e non concorrenza, al primo accesso — *decise il 03/11; i testi li fornisce Luca*
 
@@ -3983,7 +4047,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§48** | La scheda palestra in esecuzione: il carico consigliato su un esercizio mai fatto o con un dolore aperto, il passo dallo storico, il riepilogo senza serie, l'icona sbiadita | segnalate da Luca il 29/10 durante una seduta | dopo la settimana adattiva | in lista (29/10) |
 | **§49** | L'adattività: un motore solo, e le fusioni e i miglioramenti dello scan | F1 (la chat con il motore di «Riorganizza») e M1 (la seduta saltata si recupera) fatte, M1b in lista; F2 lo scheletro sulla settimana tipo (fatta), F3 «Organizza» (fatta), F4 la settimana in un foglio (fatta), F5 una carta in home (fatta), F6 un disegno solo (fatta), M2-M6 | Davide per l'intensità della vigilia | F1, M1 e F3 fatte (30/10), F4, F2, F5 e F6 (31/10), il resto in lista |
 | **§66** | La pagina Tester | un registro degli eventi d'uso senza contenuto e una pagina, solo per un elenco di account, con chi usa l'app, quanto e cosa; un'eccezione alla S7 per il solo pilota | l'informativa e le spunte (§68) | decisa (03/11), da fare |
-| ~~**§67**~~ | Il messaggio per i tester | fatto: dopo l'onboarding, a schermo intero, con la spunta (2026-11-04 (23)) | le variabili `TESTER_*` su Railway, da Luca | fatto il 04/11 |
+| **§67** | Il messaggio per i tester | fatto con una spunta sola (2026-11-04 (23)); **da rifare a card, una alla volta, con «Accetta e continua» su ognuna (§67b)** | le variabili `TESTER_*` su Railway, e il ritorno alla card prima, da Luca | deciso il 04/11, da implementare |
 | **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
