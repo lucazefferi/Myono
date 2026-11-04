@@ -108,6 +108,7 @@ public class PlannedSessionController {
             @RequestParam(required = false) String nuova,
             @RequestParam(required = false) String da,
             @RequestParam(required = false) String ripianifica, @RequestParam(required = false) String giorno,
+            @RequestParam(required = false) String anteprima,
             java.util.Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
@@ -152,7 +153,7 @@ public class PlannedSessionController {
                 : newSession ? "new-session"
                 : replan ? "replan" : null);
         if ("replan".equals(model.getAttribute("openSheet"))) {
-            replanSheet(user.id(), settimana, giorno, locale, model);
+            replanSheet(user.id(), settimana, giorno, anteprima != null, locale, model);
         } else {
             model.addAttribute("replanMonday", WeekRequestController.mondayFor(athlete.now().today(), settimana));
             model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
@@ -410,8 +411,16 @@ public class PlannedSessionController {
      * in base a quello (mostrare sempre grafico con linee di sedute spostate)». Quindi i sette giorni degli orari di quella
      * settimana, con il giorno toccato ({@code giorno}) e le sue ore, e l'anteprima sempre: dalle parole lette, se ci sono, o
      * dagli orari soli.
+     *
+     * <p><b>Ma solo dopo «Riorganizza»</b> (Luca, 04/11: <i>«Nella schermata deve apparire solo, prima, solo riorganizza nel
+     * box, nel bottone colorato. Dopo che ho fatto riorganizza mi deve mostrare sempre l'anteprima, a quel punto diventa
+     * applica»</i>): prima i giorni, le parole e il bottone; dopo, l'anteprima, che resta ({@code anteprima} nell'indirizzo)
+     * e segue i giorni toccati.
+     *
+     * @param shown se l'atleta ha già premuto «Riorganizza» in questo foglio
      */
-    private void replanSheet(java.util.UUID userId, Integer settimana, String giorno, java.util.Locale locale, Model model) {
+    private void replanSheet(java.util.UUID userId, Integer settimana, String giorno, boolean shown,
+            java.util.Locale locale, Model model) {
         java.time.LocalDate monday = WeekRequestController.mondayFor(athlete.now().today(), settimana);
         model.addAttribute("replanMonday", monday);
         model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
@@ -424,8 +433,10 @@ public class PlannedSessionController {
         model.addAttribute("minuteChoices", app.hybrx.dto.DayAvailability.choices());
         app.hybrx.dto.WeekRequest request = model.getAttribute("replanRequest") instanceof app.hybrx.dto.WeekRequest asked
                 ? asked : WeekRequestController.NOTHING_ASKED;
+        boolean pressed = shown || model.getAttribute("replanRequest") instanceof app.hybrx.dto.WeekRequest;
         model.addAttribute("replanRequest", request);
-        if (!model.containsAttribute("replanError")) {
+        model.addAttribute("replanShown", pressed);
+        if (pressed && !model.containsAttribute("replanError")) {
             model.addAttribute("replanPreview", adaptedWeeks.ofRequest(userId, monday, request, locale).orElse(null));
         }
     }

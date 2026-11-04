@@ -82,7 +82,7 @@ class TheAgendaComesBackToTheSameWeekTest {
                 mock(AthleteEventService.class), mock(ProgrammeService.class), current, mock(app.hybrx.service.AdaptedWeekService.class), PlannedSessionTestAthlete.today(),
                 mock(app.hybrx.service.WeekAvailabilityService.class));
 
-        controller.agenda(1, 3, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, new ExtendedModelMap());
+        controller.agenda(1, 3, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, new ExtendedModelMap());
         String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
                 null, null, null, null, null, new RedirectAttributesModelMap());
 

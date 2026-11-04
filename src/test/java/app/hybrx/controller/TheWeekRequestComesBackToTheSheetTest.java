@@ -86,7 +86,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
-        assertThat(controller.read("sabato sono via", null, flash)).isEqualTo("redirect:/planned?ripianifica#settimana");
+        assertThat(controller.read("sabato sono via", null, flash)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read)
                 .containsEntry("replanText", "sabato sono via");
 
@@ -109,7 +109,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn("replan.error.changed");
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         assertThat(controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", null, null, null, null, null, null, Locale.ITALIAN,
-                refused)).isEqualTo("redirect:/planned?ripianifica#settimana");
+                refused)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(flashOf(refused)).containsEntry("replanError", "replan.error.changed")
                 .containsEntry("replanText", "sabato").containsKey("replanRequest");
 
@@ -136,7 +136,7 @@ class TheWeekRequestComesBackToTheSheetTest {
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
         assertThat(controller.read("mercoledì prossimo no", 1, flash))
-                .isEqualTo("redirect:/planned?ripianifica&settimana=1#settimana");
+                .isEqualTo("redirect:/planned?ripianifica&settimana=1&anteprima#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read);
 
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(next), any(), eq("abc"), any(), any())).thenReturn(null);
@@ -155,13 +155,13 @@ class TheWeekRequestComesBackToTheSheetTest {
 
         RedirectAttributesModelMap asked = new RedirectAttributesModelMap();
         assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", "accept", "sabato", null, null, null, null,
-                null, null, Locale.ITALIAN, asked)).isEqualTo("redirect:/planned?ripianifica#settimana");
+                null, null, Locale.ITALIAN, asked)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(flashOf(asked)).containsEntry("replanAskHand", true).doesNotContainKey("replanError")
                 .as("la soluzione scelta in «Il piano non torna» torna scelta").containsEntry("conflictChoice", "accept");
 
         RedirectAttributesModelMap keep = new RedirectAttributesModelMap();
         assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, "lascia", null, null,
-                null, null, Locale.ITALIAN, keep)).isEqualTo("redirect:/planned?ripianifica#settimana");
+                null, null, Locale.ITALIAN, keep)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(((WeekRequest) flashOf(keep).get("replanRequest")).keepsTheHandMoved()).isTrue();
         verify(adaptedWeeks, never()).applyRequest(any(), any(), org.mockito.ArgumentMatchers.argThat(
                 r -> r != null && Boolean.FALSE.equals(r.handMoved())), anyString(), any(), any());
@@ -185,7 +185,7 @@ class TheWeekRequestComesBackToTheSheetTest {
     void theDoublesAnswerComesBack() {
         RedirectAttributesModelMap yes = new RedirectAttributesModelMap();
         assertThat(controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, "doppie-si", null, null,
-                null, null, Locale.ITALIAN, yes)).isEqualTo("redirect:/planned?ripianifica#settimana");
+                null, null, Locale.ITALIAN, yes)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(((WeekRequest) flashOf(yes).get("replanRequest")).allowsDoubles()).isTrue();
 
         RedirectAttributesModelMap no = new RedirectAttributesModelMap();

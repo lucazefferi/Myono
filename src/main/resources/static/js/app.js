@@ -8222,7 +8222,7 @@ window.hybrxDito = (function () {
 
   document.addEventListener('click', function (event) {
     var collegamento = event.target.closest
-        && event.target.closest('#ripianifica a.avail-day[href], #ripianifica a.replan-week[href]');
+        && event.target.closest('#ripianifica a.replan-week[href]');
     if (!collegamento || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     vai(collegamento.href, {}, null, function () { window.location.href = collegamento.href; });
@@ -8231,7 +8231,8 @@ window.hybrxDito = (function () {
   document.addEventListener('submit', function (event) {
     var modulo = event.target;
     if (!(modulo instanceof HTMLFormElement) || event.defaultPrevented) return;
-    if ((modulo.id !== 'ripianifica-giorno' && modulo.id !== 'ripianifica-testo') || !modulo.closest('#ripianifica')) return;
+    if ((modulo.id !== 'ripianifica-giorno' && modulo.id !== 'ripianifica-testo' && modulo.id !== 'ripianifica-tocco')
+        || !modulo.closest('#ripianifica')) return;
     if (typeof window.hybrxRefuses === 'function' && window.hybrxRefuses(modulo, event.submitter)) return;
     event.preventDefault();
     // I campi del modulo, anche quelli fuori che lo nominano con form= (la spunta del giorno), e il bottone premuto.
@@ -8242,7 +8243,28 @@ window.hybrxDito = (function () {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: campi.toString()
-    }, modulo.id === 'ripianifica-testo' ? 'anteprima' : null, function () { modulo.submit(); });
+    }, modulo.id === 'ripianifica-testo' ? 'anteprima' : null, function () {
+      // Senza il bottone premuto un invio a mano perde il giorno toccato: lo si rimette come campo.
+      if (event.submitter && event.submitter.name && !modulo.querySelector('input[name="' + event.submitter.name + '"]')) {
+        var campo = document.createElement('input');
+        campo.type = 'hidden';
+        campo.name = event.submitter.name;
+        campo.value = event.submitter.value;
+        modulo.appendChild(campo);
+      }
+      modulo.submit();
+    });
+  });
+
+  /* Un bottone colorato solo (04/11): con l'anteprima è «Applica»; scrivendo ancora nella casella torna «Riorganizza», che
+     rilegge le parole nuove prima di applicare (Luca: «Dopo che ho fatto riorganizza [...] a quel punto diventa applica»). */
+  document.addEventListener('input', function (event) {
+    if (!(event.target instanceof Element) || event.target.id !== 'ripianifica-parole') return;
+    var foglio = event.target.closest('#ripianifica');
+    var rileggi = foglio && foglio.querySelector('[data-replan-reread]');
+    if (!rileggi || !rileggi.hidden) return;
+    rileggi.hidden = false;
+    foglio.querySelectorAll('[data-replan-apply]').forEach(function (applica) { applica.hidden = true; });
   });
 })();
 

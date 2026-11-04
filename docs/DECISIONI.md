@@ -782,6 +782,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
+- 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi «Applica»
 
 ### Mobile e integrazioni
 
@@ -42027,6 +42028,46 @@ Provato, viste rosse: `CoachOperationsTest.aDateMovesKeepingWhatItHad` (rossa se
 un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata detta), `anExerciseOfACardChanges` (rossa senza
 il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
+## 2026-11-04 (8) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi «Applica»
+
+Luca, il 04/11, con due catture del foglio: *«Quando tocco un giorno deve automaticamente selezionarsi, quando lo ritocco deve
+deselezionarsi. Ora devo toccare due volte, prima tocco una volta e dice che sto parlando di quel giorno, poi lo tocco di nuovo
+per selezionare o deselezionare. [...] sono quattro passaggi anziché due. [...] Quando deseleziono mantiene memorizzata la
+scelta precedente sulle ore disponibili, semplicemente non la applica. Quando tocco di nuovo la seleziona e riapplica. Nella
+schermata deve apparire solo, prima, solo riorganizza nel box, nel bottone colorato. Dopo che ho fatto riorganizza mi deve
+mostrare sempre l'anteprima, a quel punto diventa applica»*. Nella seconda cattura «Riorganizza» (sotto la casella) e
+«Applica» (in fondo) stavano uno sopra l'altro.
+
+**Prima.** Un giorno del foglio era un collegamento che lo apriva (`?giorno=`), e la spunta stava dentro al giorno aperto: due
+tocchi per selezionare, due per deselezionare. Deselezionato, il giorno perdeva le ore (la riga di riposo non ne ha). E
+l'anteprima si calcolava a ogni apertura, dagli orari soli: il foglio arrivava già con «Applica», e «Riorganizza» sotto la
+casella.
+
+**Ora.**
+- **Un tocco, un cambio.** Ogni giorno è un bottone del modulo `ripianifica-tocco` (`/orari/giorno` con `tocco`): il server
+  legge il giorno com'è adesso e lo cambia (`WeekAvailabilityService.touch`, `DayAvailability.touched`). Un giorno con le ore
+  diventa riposo **e le ricorda** in una colonna nuova, `athlete_week_days.kept_minutes` (V201, solo su un riposo); un riposo
+  torna con quelle ore. Uno che non ne ricorda prende le ore più frequenti della settimana (le più lunghe a parità), o un'ora;
+  si cambiano con le caselle sotto, che compaiono solo per il giorno appena selezionato. La disciplina preferita del giorno no:
+  un riposo non la tiene (il vincolo di V180), e tornando il giorno è senza.
+- **In fondo, un bottone colorato solo.** Prima «Riorganizza» (legge le parole, se ci sono, e mostra l'anteprima: era «Mostra
+  l'anteprima»); dopo, con un'anteprima che cambia qualcosa, «Applica». «Riorganizza» sotto la casella non c'è più: se dopo
+  l'anteprima si scrive ancora, lo script rimette «Riorganizza» al posto di «Applica», perché le parole nuove si leggano prima di
+  applicare. Senza script si vedono tutti e due.
+- **L'anteprima arriva solo con «Riorganizza», e poi resta.** Il ritorno dalle parole porta `anteprima` nell'indirizzo, e i tocchi
+  sui giorni lo rimandano: l'anteprima segue i giorni toccati (`PlannedSessionController.replanSheet`).
+
+**Deliberatamente non fatto.** «Stile di vita e orari» (`/orari`) tiene i due tocchi: la richiesta era sul foglio, e la pagina
+degli orari ha la spunta dentro al giorno aperto con le ore sotto, lo stesso disegno; da decidere se cambiarla uguale. Dopo un
+tocco sui giorni le parole lette non restano nell'anteprima (non c'erano nemmeno prima): l'anteprima segue gli orari, e
+«Riorganizza» le rilegge.
+
+Provato, viste rosse: `ADayIsSetInOneTapTest.theHoursAreKept` (rossa con il riposo che non ricorda) e `aTapTogglesTheDay`
+(rossa senza il ramo del tocco), `ANewSessionComesBackWhereItWasWrittenTest.theReplanSheet` (rossa con l'anteprima calcolata
+sempre), `TheReplanSheetRendersTest.theDaysComeFirst` (rossa con le ore su un giorno a riposo), `WeekAvailabilityRepositoryIT.aRestDayKeepsItsHours`
+su PostgreSQL (rossa senza la colonna scritta); `TheReplanSheetRendersTest.theEmptySheet` e `thePreview` per il bottone solo,
+`TheReplanSheetStaysOpenTest` per i nomi che lo script cerca. Guardato col dito a 375 punti: tocco, ritocco, ritocco con le ore
+di prima, «Riorganizza», l'anteprima con «Applica», e «Riorganizza» che torna scrivendo.
 
 ## 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 

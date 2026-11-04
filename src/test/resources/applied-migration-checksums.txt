@@ -201,3 +201,4 @@ V197__what_a_test_measures.sql 933770620
 V198__the_foods_of_a_meal.sql 151342750
 V199__a_test_says_exactly_what_to_do.sql -26316998
 V200__the_zones_an_exercise_loads.sql 115133328
+V201__a_rest_day_remembers_its_hours.sql 1959552341

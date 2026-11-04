@@ -53,14 +53,15 @@ public class WeekAvailabilityRepository {
     public Optional<Stored> inForce(UUID userId, LocalDate monday) {
         List<Object[]> rows = new ArrayList<>();
         jdbc.query("""
-                SELECT w.week_start, w.confirmed_at IS NOT NULL AS confirmed, d.weekday, d.minutes, d.moments, d.sport
+                SELECT w.week_start, w.confirmed_at IS NOT NULL AS confirmed, d.weekday, d.minutes, d.moments, d.sport,
+                       d.kept_minutes
                   FROM athlete_weeks w
                   LEFT JOIN athlete_week_days d ON d.user_id = w.user_id AND d.week_start = w.week_start
                  WHERE w.user_id = ?
                    AND w.week_start = (SELECT max(week_start) FROM athlete_weeks WHERE user_id = ? AND week_start <= ?)
                 """, rs -> {
             rows.add(new Object[] {rs.getDate(1).toLocalDate(), rs.getBoolean(2), rs.getObject(3, Integer.class),
-                    rs.getObject(4, Integer.class), rs.getInt(5), rs.getString(6)});
+                    rs.getObject(4, Integer.class), rs.getInt(5), rs.getString(6), rs.getObject(7, Integer.class)});
         }, userId, userId, Date.valueOf(monday));
         if (rows.isEmpty()) {
             return Optional.empty();
@@ -71,7 +72,7 @@ public class WeekAvailabilityRepository {
                 continue;
             }
             DayOfWeek day = DayOfWeek.of((Integer) row[2]);
-            days[day.getValue() - 1] = row[3] == null ? DayAvailability.rest(day)
+            days[day.getValue() - 1] = row[3] == null ? new DayAvailability(day, null, null, (Integer) row[6])
                     : new DayAvailability(day, (Integer) row[3],
                             row[5] == null ? null : SportType.valueOf((String) row[5]));
         }
@@ -94,8 +95,8 @@ public class WeekAvailabilityRepository {
                 """, userId, Date.valueOf(monday), confirmed);
         jdbc.update("DELETE FROM athlete_week_days WHERE user_id = ? AND week_start = ?", userId, Date.valueOf(monday));
         jdbc.batchUpdate("""
-                INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments, sport)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO athlete_week_days (user_id, week_start, weekday, minutes, moments, sport, kept_minutes)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, days, 7, (statement, day) -> {
                     statement.setObject(1, userId);
                     statement.setDate(2, Date.valueOf(monday));
@@ -103,6 +104,7 @@ public class WeekAvailabilityRepository {
                     statement.setObject(4, day.minutes(), java.sql.Types.SMALLINT);
                     statement.setInt(5, day.trains() ? EVERY_MOMENT : 0);
                     statement.setString(6, day.sport() == null ? null : day.sport().name());
+                    statement.setObject(7, day.kept(), java.sql.Types.SMALLINT);
                 });
     }
 }

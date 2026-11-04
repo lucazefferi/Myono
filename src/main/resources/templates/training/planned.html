@@ -908,67 +908,65 @@
                 <!--/*
                   I TUOI GIORNI, PRIMA DELLE PAROLE (Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
                   ore disponibili oltre al campo di testo [...] Il campo di selezione dei giorni e delle ore disponibili deve sempre
-                  essere prioritario»). Gli stessi orari di «Stile di vita e orari» di questa settimana, con lo stesso disegno: la
-                  casella dice «mi alleno», sotto le ore del giorno toccato. Ogni tocco salva negli orari (app.js, «Gli orari a un
-                  tocco», con data-avail-autosave) e torna qui con l'anteprima ricalcolata; la disciplina del giorno
-                  resta com'era, nel campo nascosto.
+                  essere prioritario»). Gli stessi orari di «Stile di vita e orari» di questa settimana, con lo stesso disegno.
+
+                  UN TOCCO SELEZIONA, UN ALTRO DESELEZIONA (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»; prima erano
+                  quattro: un tocco apriva il giorno, uno sulla spunta). Ogni giorno è un bottone del modulo del tocco, che salva
+                  negli orari (LifestyleController, tocco): un giorno con le ore diventa riposo e le ricorda, un riposo torna con
+                  le ore di prima (V201). Sotto, le ore del giorno appena selezionato; la disciplina resta com'era, nel campo
+                  nascosto. Con lo script il foglio resta aperto (app.js, «Il foglio Riorganizza resta aperto»).
                 */-->
                 <!--/* «availability» porta le regole dei giorni di «Stile di vita e orari»: lo stesso disegno, non una copia. */-->
                 <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}"
                          th:with="d=${replanChosenDay}">
                     <p class="replan-days-h" th:text="#{replan.days}">Your days</p>
+                    <form id="ripianifica-tocco" th:action="@{/orari/giorno}" method="post">
+                        <input type="hidden" name="settimana" th:value="${replanMonday}">
+                        <input type="hidden" name="da" value="ripianifica">
+                        <input type="hidden" name="tocco" value="1">
+                        <input type="hidden" name="anteprima" value="1" th:if="${replanShown == true}">
+                    </form>
                     <div class="avail-week">
                         <th:block th:each="g : ${replanDays.days()}"
                                   th:with="date=${replanMonday.plusDays(g.day().value - 1)}, name=${g.day().name()},
                                            chosen=${replanOpenDay == name}">
-                            <label class="avail-day is-on" th:if="${chosen}" th:for="'rip-allena-' + ${name}"
-                                   th:classappend="${g.trains()} ? 'is-set'">
-                                <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                                <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
-                                <input class="avail-box-input" type="checkbox" name="allena" value="si" form="ripianifica-giorno"
-                                       th:id="'rip-allena-' + ${name}" th:checked="${g.trains()}"
-                                       th:attr="aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
-                                <span class="avail-box" aria-hidden="true">&#10003;</span>
-                                <span class="avail-t" th:text="${g.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
-                            </label>
-                            <a class="avail-day" th:unless="${chosen}" th:classappend="${g.trains()} ? 'is-set'"
-                               th:href="${replanNext == true} ? @{/planned(ripianifica='', settimana=1, giorno=${name})} + '#ripianifica-giorni'
-                                        : @{/planned(ripianifica='', giorno=${name})} + '#ripianifica-giorni'"
-                               th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
+                            <button class="avail-day" type="submit" form="ripianifica-tocco" name="giorno" th:value="${name}"
+                                    th:classappend="${(g.trains() ? 'is-set' : '') + (chosen ? ' is-on' : '')}"
+                                    th:attr="aria-pressed=${g.trains()},
+                                             aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
                                 <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                                 <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                                 <span class="avail-box" aria-hidden="true" th:text="${g.trains()} ? '✓' : ''">&#10003;</span>
                                 <span class="avail-t" th:text="${g.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(g.minutes())} : '—'">2h</span>
-                            </a>
+                            </button>
                         </th:block>
                     </div>
                     <form class="avail-panel" id="ripianifica-giorno" th:action="@{/orari/giorno}" method="post"
-                          data-avail-autosave th:if="${d != null}">
+                          data-avail-autosave th:if="${d != null and d.trains()}">
                         <input type="hidden" name="settimana" th:value="${replanMonday}">
                         <input type="hidden" name="giorno" th:value="${replanOpenDay}">
                         <input type="hidden" name="spunta" value="1">
+                        <input type="hidden" name="allena" value="si">
                         <input type="hidden" name="da" value="ripianifica">
-                        <th:block th:if="${d.trains()}">
-                            <input type="hidden" name="sport" th:if="${d.sport() != null}" th:value="${d.sport().name()}">
-                        </th:block>
+                        <input type="hidden" name="anteprima" value="1" th:if="${replanShown == true}">
+                        <input type="hidden" name="sport" th:if="${d.sport() != null}" th:value="${d.sport().name()}">
                         <fieldset class="avail-step">
                             <legend class="avail-step-h"
                                     th:text="#{availability.hours.of(${#strings.capitalize(when.formatDate(replanMonday.plusDays(d.day().value - 1), 'EEE d'))})}">How many hours?</legend>
                             <div class="avail-hours">
                                 <th:block th:each="m : ${minuteChoices}">
                                     <input class="avail-input" type="radio" name="minuti" th:id="'rip-ore-' + ${m}" th:value="${m}"
-                                           th:checked="${d.trains() and d.minutes() == m}">
+                                           th:checked="${d.minutes() == m}">
                                     <label class="avail-chip" th:for="'rip-ore-' + ${m}">
                                         <b th:text="${m / 60}">1</b><small th:text="#{availability.hours.unit(${m / 60})}">hour</small>
                                     </label>
                                 </th:block>
                             </div>
-                            <p class="avail-hint" th:text="#{availability.rest.how}">Untick the day for a rest.</p>
                         </fieldset>
                         <button class="btn btn-secondary avail-save" type="submit" th:text="#{availability.save}">Save</button>
                     </form>
-                    <p class="replan-hint" th:text="#{replan.days.hint}">Tap a day: the tick is a training day, then the hours. The
-                        preview below follows your days.</p>
+                    <p class="replan-hint" th:text="#{replan.days.hint}">Tap a day to train on it, tap it again for a rest: its
+                        hours are kept. Every tap saves in your hours.</p>
                 </section>
 
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
@@ -979,16 +977,6 @@
                               th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
                     <p class="replan-hint" th:text="#{replan.hint}">I read the days you cannot train, a session to move and
                         the days with less time; the week is worked out by the app.</p>
-                    <!--/* Con un'anteprima da applicare, «Riorganizza» sotto la casella (Luca, 30/10: «anche se scrivo nuove cose qua
-                         non posso comunque integrarle al mio scritto di prima, aggiungi un bottone "riorganizza"»): rilegge tutto
-                         quello che c'è scritto, con le righe aggiunte. Era «Rileggi» in fondo al foglio, che con la tastiera aperta
-                         non si vede. */-->
-                    <button class="btn btn-secondary replan-again" type="submit" data-sheet-save
-                            th:if="${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()}"
-                            th:attr="data-saving-label=#{replan.reading}">
-                        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
-                        <span data-sheet-save-label th:text="#{replan.again}">Reorganise</span>
-                    </button>
                 </form>
 
                 <th:block th:if="${anteprima != null}">
@@ -996,9 +984,13 @@
                 </th:block>
             </div>
 
-            <!--/* Senza anteprima, un comando: «Mostra l'anteprima». Con un'anteprima che cambia qualcosa, «Applica» a tutta
-                 larghezza («Riorganizza» sta sotto la casella). Quando «Applica» ha chiesto delle sedute spostate a mano, al suo
-                 posto le due risposte: «Lasciale così» e «Spostale». */-->
+            <!--/* UN BOTTONE COLORATO SOLO (Luca, 04/11, con la cattura di «Riorganizza» e «Applica» uno sopra l'altro: «Nella
+                 schermata deve apparire solo, prima, solo riorganizza nel box, nel bottone colorato. Dopo che ho fatto
+                 riorganizza mi deve mostrare sempre l'anteprima, a quel punto diventa applica»). Prima «Riorganizza», che legge
+                 le parole e mostra l'anteprima; con un'anteprima che cambia qualcosa «Applica». Se dopo si scrive ancora nella
+                 casella, lo script rimette «Riorganizza» al posto di «Applica» (data-replan-reread): le parole nuove si leggono
+                 prima di applicare. Quando «Applica» ha chiesto delle sedute spostate a mano, al suo posto le due risposte:
+                 «Lasciale così» e «Spostale». */-->
             <div class="checkin-save-row replan-foot"
                  th:with="applica=${anteprima != null and anteprima.possible() and !anteprima.week().changesNothing()},
                           chiede=${replanAskHand == true}">
@@ -1012,13 +1004,15 @@
                     </button>
                 </th:block>
                 <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" th:if="${applica and !chiede}"
-                        data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                        data-sheet-save data-replan-apply th:attr="data-saving-label=#{records.saving}">
                     <span data-sheet-save-label th:text="#{replan.apply}">Apply</span>
                     <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                 </button>
-                <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-testo" th:unless="${applica}"
-                        data-sheet-save th:attr="data-saving-label=#{replan.reading}">
-                    <span data-sheet-save-label th:text="#{replan.show}">Show the preview</span>
+                <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-testo"
+                        data-sheet-save th:attr="data-saving-label=#{replan.reading}, data-replan-reread=${applica} ? '1' : null,
+                                                 hidden=${applica} ? 'hidden' : null">
+                    <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+                    <span data-sheet-save-label th:text="#{replan.again}">Reorganise</span>
                     <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                 </button>
             </div>
