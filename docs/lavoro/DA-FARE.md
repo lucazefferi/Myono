@@ -3902,11 +3902,26 @@ può cambiare; se è già su `main`, la tabella sotto è una migrazione nuova e 
    In cima un segno di dove si è, «1 di 3». Si vede la card del momento; le card già accettate non si vedono durante il
    percorso (riletto dal menu si vedono tutte, sotto).
 2. **In fondo a ogni card il bottone «Accetta e continua»**, a tutta larghezza, che salva l'accettazione di quella card e apre
-   la successiva. Sull'ultima card il bottone dice **«Accetta ed entra»** e apre la home. Non c'è la spunta sola di oggi: il
-   bottone di ogni card È l'accettazione.
+   la successiva. **La card scivola a sinistra e la successiva entra da destra** (Luca, 04/11: *«una volta che l'utente scrive
+   accetta e continua, quella attuale scivola a sinistra e la successiva entra da destra»*): un `translate` sulle due card,
+   con le durate e le curve di casa (`--motion-in`, `--ease-exit` per quella che esce, `--ease-snap` per quella che entra),
+   niente con «riduci movimento»; senza script la pagina arriva già sulla card successiva.
+   **Alla fine dell'ultima card** (Luca: *«Alla fine dell'ultima card metti accetto le condizioni e ci metti la spunta con la
+   data e l'orario»*): la casella **«Accetto le condizioni»**, e il bottone **«Accetta ed entra»** che la richiede (il server
+   la chiede davvero, come oggi). Spuntata e inviata, accanto alla spunta compaiono **la data e l'ora dell'accettazione**
+   («Accettate il 4 novembre 2026 alle 16:42», nel fuso dell'atleta), e così resta quando si rilegge dal menu.
 3. **Niente altro finché non sono accettate tutte**: il cancello porta alla **prima card non ancora accettata** da qualunque
    pagina (anche dopo un'uscita, un altro telefono, il giorno dopo: lo stato è sul server, non nella pagina). Nessuna barra,
    nessun menu, nessun «Indietro» verso l'app.
+3b. **Prima dell'onboarding, non dopo** (Luca, 04/11: *«Prima dell'onboarding non dopo. Subito dopo primo accesso o al primo
+   riaccesso ogni utente, dopo averlo pushato»*). Quindi:
+   - **un account nuovo**: registrazione → **le tre card** → l'onboarding → l'app. Il cancello guarda prima le card e poi
+     l'onboarding (oggi `OnboardingGate` fa il contrario: le card vanno prima di `onboarding.isOpen`), e le pagine
+     dell'onboarding (`/welcome/**`) restano chiuse finché le card non sono accettate;
+   - **un account che c'è già**, al primo accesso dopo il rilascio che le porta: le tre card prima di qualunque altra pagina,
+     anche se ha finito l'onboarding da settimane (Luca e Davide compresi);
+   - le pagine sempre aperte del cancello (l'uscita, l'informativa, i termini, gli errori, i fogli di stile) restano aperte:
+     chi deve accettare delle condizioni deve poter leggere l'informativa e poter uscire.
 4. **Sul server, una riga per card accettata**: tabella `tester_acceptances (user_id, card, version, accepted_at)`, chiave
    `(user_id, card, version)`, `user_id` con `ON DELETE CASCADE` e il suo indice (`EveryForeignKeyIsIndexedTest`); `card`
    una delle tre chiavi (`daily`, `report`, `share`) con il `CHECK`; `version` la versione del testo
@@ -3929,7 +3944,8 @@ all'ingresso.
 - Chi usa già l'app (Luca, Davide, i tester di oggi) fa il percorso alla prossima apertura: sì, come per la versione con la
   spunta sola.
 
-**Le prove da scrivere**: il cancello porta alla prima card mancante da ogni pagina e lascia passare solo con tutte; un `POST`
+**Le prove da scrivere**: il cancello porta alla prima card mancante da ogni pagina, **anche dall'onboarding**, e lascia
+passare solo con tutte (poi l'onboarding, se non è finito); la spunta finale con la data e l'ora scritte; un `POST`
 fuori ordine non scrive; l'ultima apre la home; la pagina resa con una card sola e «1 di 3»; riletta, tutte con la data;
 nessun segnaposto senza i valori dell'ambiente. Poi col dito a 360 e 390: tre «Accetta e continua» (l'ultimo «Accetta ed entra») e si entra; uscire a
 metà e rientrare riporta alla card giusta.
