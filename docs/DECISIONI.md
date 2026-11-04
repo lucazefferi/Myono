@@ -788,7 +788,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
 - 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
-- 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana che restava alta dopo il dito
+- 2026-11-04 (22) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana che restava alta dopo il dito
 - 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
 - 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
@@ -42184,7 +42184,7 @@ un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata det
 il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
 
-## 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana che restava alta dopo il dito
+## 2026-11-04 (22) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana che restava alta dopo il dito
 
 Un giro di Luca dal telefono, con le catture.
 

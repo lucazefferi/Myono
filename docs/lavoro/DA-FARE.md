@@ -3973,7 +3973,7 @@ quale delle due cambia la settimana.
 
 ## 72. I «?» che restano, e «Modifica» su un piano generato — *decisi il 04/11, da fare*
 
-- **I sessanta «?» fuori dalla home** dicono a cosa serve il riquadro, in una frase, come quelli della home (2026-11-04 (18);
+- **I sessanta «?» fuori dalla home** dicono a cosa serve il riquadro, in una frase, come quelli della home (2026-11-04 (22);
   la regola in `src/main/resources/CLAUDE.md`). I più lunghi stanno nel piano, nel costruttore delle schede, nella creazione
   guidata, nei dispositivi e negli import.
 - **«Modifica» sulla pagina di un piano generato da Hybrx** (quella con il calendario): oggi solo i piani a schede si
