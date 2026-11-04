@@ -3466,7 +3466,7 @@ Luca, con due catture di «Spinta» in esecuzione (27/10):
 Interfaccia: mock prima, poi il via. **Se non si fa:** quanto manca alla fine si legge solo come «10 / 26», e il recupero si
 legge male con il telefono appoggiato a terra fra una serie e l'altra.
 
-## 54. Il coach fa tutto quello che può fare l'atleta nell'app — *chiesto il 31/10; il 04/11 i primi cinque strumenti e i tre difetti; restano l'elenco intero e la sua prova*
+## 54. Il coach fa tutto quello che può fare l'atleta nell'app — *chiesto il 31/10; il 04/11 i primi cinque strumenti, i tre difetti e il secondo giro; restano l'elenco intero e la sua prova*
 
 Luca, il 31/10, con quattro catture della chat: *«Il coach deve poter agire autonomamente per eseguire qualsiasi operazione
 che è disponibile anche per l'utente nell'app, aggiungilo in da fare»*. Il caso: «È passato solo il ginocchio, la spalla
@@ -3503,10 +3503,16 @@ coach dice «fallo tu dalla pagina», che è il contrario di quello che l'atleta
   diete e gli obiettivi dei macro, i caricamenti di file, ed eliminare piani, schede, attività, gare, note e infortuni. Il
   coach propone di chiudere o mettere in pausa, mai di cancellare.
 
+**Fatto il 04/11, il secondo giro** (`docs/DECISIONI.md` 2026-11-04 (7)), chiesto da Luca («Il secondo giro di strumenti»):
+- ~~una data spostata o rinominata~~ (`proposeEventChange`), ~~una seduta saltata rimessa o una da fare cambiata, anche oltre
+  la settimana dopo~~ (`proposeSessionChange`), ~~un piano in pausa, ripreso o chiuso~~ (`proposePlanChange`), ~~un allenamento
+  scritto senza foto~~ (`proposeManualWorkout`), ~~un esercizio di una scheda aggiunto, sostituito o tolto~~
+  (`proposeCardExercise`), in una classe sua (`CoachGestures`).
+
 **Resta:**
 - il punto 1, l'elenco intero dei gesti dell'app contro gli strumenti, e il punto 4, la prova che lo tiene;
-- i gesti più chiesti che non sono fra i cinque: una seduta oltre la settimana dopo, una scheda (oltre al carico di un
-  esercizio), un piano da mettere in pausa o chiudere;
+- **togliere una data o una gara dalla chat**: l'opzione del secondo giro la nominava, ma eliminare gare è fra i gesti che
+  restano a mano (04/11); da decidere con Luca;
 - la nota riscritta e l'infortunio guarito sono due conferme, una per volta (una proposta viva per conversazione): dopo il
   primo «sì» l'atleta deve richiedere il secondo;
 - un infortunio con due zone di cui una sola è passata non si propone guarito: non c'è uno strumento che lo riscriva;
@@ -3962,7 +3968,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
 | **§53** | La scheda in esecuzione: la percentuale fatta, e il recupero più grande | la percentuale nella testata della seduta, e il recupero più grande in vista | — | in lista (27/10) |
-| **§54** | Il coach fa tutto quello che può fare l'atleta | fatti il 04/11 i primi cinque strumenti (infortunio guarito, dolore passato, nota riscritta, risultato di una gara, pesata) e i tre difetti; restano l'elenco intero dei gesti contro gli strumenti e la prova che lo tiene | cosa resta solo a mano: deciso il 04/11 | cinque strumenti fatti (04/11), il resto in lista |
+| **§54** | Il coach fa tutto quello che può fare l'atleta | fatti il 04/11 i primi cinque strumenti (infortunio guarito, dolore passato, nota riscritta, risultato di una gara, pesata), i tre difetti e il secondo giro (data, seduta, piano, allenamento scritto, esercizi di una scheda); restano l'elenco intero dei gesti contro gli strumenti e la prova che lo tiene | cosa resta solo a mano: deciso il 04/11; togliere una data dalla chat: da decidere | dieci strumenti fatti (04/11), il resto in lista |
 | **§55** | I piani multidisciplinari | fatta: il modulo (dal 01/11 il «+» sotto «Quale sport» e i giorni con le pastiglie, DECISIONI 2026-11-01 (2)), l'incastro (`MixedWeeks`), il perché; dal 31/10 la palestra divisa gambe/busto e i pesi dalla letteratura (DECISIONI 2026-10-31 (10)) | Davide può rivederli | fatta il 31/10 |
 | **§56** | Una nota per ogni dolore | una nota per zona e lato, la chiusura di una sola, le note di prima che ne contengono due | Luca: cosa fare delle note di prima | chiesto il 31/10, in lista |
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |

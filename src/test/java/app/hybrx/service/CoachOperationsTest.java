@@ -60,6 +60,10 @@ class CoachOperationsTest {
     private final TrainingPlanService trainingPlans = mock(TrainingPlanService.class);
     private final WeightLogService weights = mock(WeightLogService.class);
     private final AthleteResultService results = mock(AthleteResultService.class);
+    private final ManualActivityService manual = mock(ManualActivityService.class);
+    private final PlanBookService book = mock(PlanBookService.class);
+    private final SchedulePlanService schedulePlans = mock(SchedulePlanService.class);
+    private CoachGestures gestures;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -112,7 +116,21 @@ class CoachOperationsTest {
                 events,
                 rearrangements, new CoachTopicPolicy(), history,
                 memory, pains, photos, org.mockito.Mockito.mock(ObjectProvider.class),
-                org.mockito.Mockito.mock(ObjectProvider.class), weights, results);
+                org.mockito.Mockito.mock(ObjectProvider.class), weights, results, gesturesFor(pending, messageSource));
+    }
+
+    /** Il secondo giro (04/11), con la stessa proposta in attesa e gli stessi servizi finti della pagina. */
+    @SuppressWarnings("unchecked")
+    private ObjectProvider<CoachGestures> gesturesFor(CoachPendingActions pending, ResourceBundleMessageSource source) {
+        ObjectProvider<PlanBookService> books = mock(ObjectProvider.class);
+        when(books.getObject()).thenReturn(book);
+        ObjectProvider<SchedulePlanService> schedules = mock(ObjectProvider.class);
+        when(schedules.getObject()).thenReturn(schedulePlans);
+        gestures = new CoachGestures(pending, app.hybrx.TestJson.mapper(), language, source, clock, events,
+                planned, trainingPlans, manual, books, schedules);
+        ObjectProvider<CoachGestures> provider = mock(ObjectProvider.class);
+        when(provider.getObject()).thenReturn(gestures);
+        return provider;
     }
 
     private ToolContext context(String currentMessage) {
@@ -1622,5 +1640,170 @@ class CoachOperationsTest {
         verify(rearrangements).restoreAfterPain(eq(athlete), eq(new app.hybrx.repository.PlannedSessionEaseRepository
                 .ForPain(app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT)), eq(0),
                 eq(LocalDate.of(2026, 8, 26)), any());
+    }
+
+    // ---------- il secondo giro (04/11, DA-FARE §54): CoachGestures ----------
+
+    /**
+     * Una data spostata dalla chat tiene tutto quello che il coach non cambia - lo sport, la nota, l'ora, la durata - perché
+     * il servizio riscrive ogni colonna (S-147); una data cambiata dalla pagina nel frattempo non si riscrive.
+     */
+    @Test
+    @DisplayName("una data si sposta al sì tenendo sport, nota, ora e durata; cambiata nel frattempo no")
+    void aDateMovesKeepingWhatItHad() {
+        UUID eventId = UUID.randomUUID();
+        app.hybrx.dto.AthleteEventView race = new app.hybrx.dto.AthleteEventView(eventId, LocalDate.of(2026, 10, 11),
+                app.hybrx.model.EventKind.RACE, "Mezza di Verona", "con Marco", SportType.RUNNING, 46,
+                java.time.LocalTime.of(9, 30), (short) 110, null, false);
+        when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(race));
+        when(events.change(any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(AthleteEventService.Change.CHANGED);
+
+        assertThat(gestures.proposeEventChange(eventId.toString(), "2026-08-01", null, context("spostala")))
+                .containsEntry("reason", "day_not_today_or_later");
+        Map<String, Object> proposed = gestures.proposeEventChange(eventId.toString(), "2026-10-18", null,
+                context("la mezza è slittata al 18 ottobre"));
+        assertThat(proposed.get("summary").toString()).contains("Mezza di Verona", "11 ottobre 2026", "18 ottobre 2026");
+        verify(events, never()).change(any(), any(), any(), any(), any(), any(), any(), any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "event_changed");
+        verify(events).change(athlete, eventId, LocalDate.of(2026, 10, 18), app.hybrx.model.EventKind.RACE,
+                "Mezza di Verona", "con Marco", SportType.RUNNING, java.time.LocalTime.of(9, 30), (short) 110);
+
+        gestures.proposeEventChange(eventId.toString(), null, "Mezza di Verona 2026", context("chiamala così"));
+        when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
+                new app.hybrx.dto.AthleteEventView(eventId, LocalDate.of(2026, 10, 25), race.kind(), race.title(),
+                        race.note(), race.sport(), 60, race.startsAt(), race.expectedMinutes(), null, false)));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "date_changed");
+    }
+
+    private PlannedSessionView aSession(UUID id, LocalDate day, PlannedStatus status) {
+        return new PlannedSessionView(id, SportType.RUNNING, day, java.time.LocalTime.of(7, 0), new BigDecimal("8"),
+                (short) 45, null, null, "ripetute 6x800", status, null, null, null, null, null);
+    }
+
+    /** «Rimetti» e la piega «Modifica»: lo sport e la nota restano, e uno spostamento nelle due settimane è dell'altro strumento. */
+    @Test
+    @DisplayName("una seduta saltata si rimette, una da fare si cambia tenendo la nota")
+    void aSkippedSessionComesBackAndAnOpenOneChanges() {
+        UUID skipped = UUID.randomUUID();
+        UUID open = UUID.randomUUID();
+        when(planned.plannedBetween(eq(athlete), any(), any())).thenReturn(List.of(
+                aSession(skipped, LocalDate.of(2026, 8, 24), PlannedStatus.SKIPPED),
+                aSession(open, LocalDate.of(2026, 9, 20), PlannedStatus.PLANNED)));
+
+        assertThat(gestures.proposeSessionChange(open.toString(), "REOPEN", null, null, null, null, context("rimettila")))
+                .containsEntry("reason", "not_a_skipped_session");
+        gestures.proposeSessionChange(skipped.toString(), "REOPEN", null, null, null, null, context("rimettila"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "session_reopened");
+        verify(planned).reopen(athlete, skipped);
+
+        assertThat(gestures.proposeSessionChange(open.toString(), "UPDATE", "2026-08-29", null, null, null,
+                context("sabato"))).containsEntry("reason", "move_within_two_weeks");
+        Map<String, Object> proposed = gestures.proposeSessionChange(open.toString(), "UPDATE", null, null, "10", 50,
+                context("falla di 10 km"));
+        assertThat(proposed.get("summary").toString()).contains("10 km", "50 minuti", "07:00");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "session_updated");
+        verify(planned).update(athlete, open, new app.hybrx.dto.PlannedSessionForm("2026-09-20", "07:00", "RUNNING",
+                "10", "50", null, "ripetute 6x800", null));
+    }
+
+    private app.hybrx.dto.PlanCard aPlan(UUID id, boolean ofSchedules, boolean paused) {
+        return new app.hybrx.dto.PlanCard(id, "Forza d'autunno", List.of(), null, null, null, null, true, false,
+                ofSchedules, paused, 2, 8, List.of());
+    }
+
+    /** I bottoni della pagina del piano: la pausa solo per un piano di schede, la chiusura per tutti. */
+    @Test
+    @DisplayName("un piano si mette in pausa, riprende o si chiude al sì; un piano generato non va in pausa")
+    void aPlanPausesResumesOrCloses() {
+        UUID schedules = UUID.randomUUID();
+        UUID written = UUID.randomUUID();
+        when(book.book(eq(athlete), eq(0), any())).thenReturn(new PlanBookService.Book(
+                List.of(aPlan(schedules, true, false), aPlan(written, false, false)), List.of(), 0));
+        when(schedulePlans.pause(athlete, schedules)).thenReturn(true);
+        when(book.close(athlete, written)).thenReturn(true);
+
+        assertThat(gestures.proposePlanChange(written.toString(), "PAUSE", context("mettilo in pausa")))
+                .containsEntry("reason", "only_a_plan_of_schedules_pauses");
+        assertThat(gestures.proposePlanChange(schedules.toString(), "RESUME", context("riprendi")))
+                .containsEntry("reason", "not_paused");
+
+        gestures.proposePlanChange(schedules.toString(), "PAUSE", context("mettilo in pausa"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "plan_pause");
+        verify(schedulePlans).pause(athlete, schedules);
+
+        Map<String, Object> closing = gestures.proposePlanChange(written.toString(), "CLOSE", context("chiudilo"));
+        assertThat(closing.get("summary").toString()).contains("Chiudere il piano «Forza d'autunno»", "quelle fatte restano");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "plan_close");
+        verify(book).close(athlete, written);
+    }
+
+    /** Il foglio «Registra» dalla chat: la durata e i km scritti dall'atleta in questo messaggio, e solo oggi. */
+    @Test
+    @DisplayName("un allenamento detto in chat si scrive al sì; una durata che non ha scritto no")
+    void aWorkoutToldInTheChatIsRecorded() {
+        when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null, null));
+
+        assertThat(gestures.proposeManualWorkout("RUNNING", "10", 3000, null, context("ho corso 10 km stamattina")))
+                .containsEntry("reason", "duration_not_in_their_message");
+        assertThat(gestures.proposeManualWorkout("RUNNING", "12", 3000, null, context("10 km in 50 minuti")))
+                .containsEntry("reason", "distance_not_in_their_message");
+        Map<String, Object> proposed = gestures.proposeManualWorkout("RUNNING", "10,5", 3012, null,
+                context("oggi 10,5 km in 50:12"));
+        assertThat(proposed.get("summary").toString()).contains("Corsa 10.5 km", "50:12");
+        verify(manual, never()).record(any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "manual_workout_saved");
+        verify(manual).record(athlete, new app.hybrx.dto.ManualActivityForm("RUNNING", "10", "500", "0", "50", "12",
+                List.of(), null));
+    }
+
+    /** Le durate come le scrive un atleta. */
+    @Test
+    @DisplayName("la durata detta: 50:12, 1:05:00, 45 minuti, 1h05, un'ora")
+    void aDurationIsReadAsWritten() {
+        assertThat(CoachGestures.durationSaid(3012, "10 km in 50:12")).isTrue();
+        assertThat(CoachGestures.durationSaid(3900, "lungo da 1:05:00")).isTrue();
+        assertThat(CoachGestures.durationSaid(2700, "45 minuti di bici")).isTrue();
+        assertThat(CoachGestures.durationSaid(3900, "1h05 di corsa")).isTrue();
+        assertThat(CoachGestures.durationSaid(3600, "un'ora di nuoto")).isTrue();
+        assertThat(CoachGestures.durationSaid(3000, "ho corso 10 km")).isFalse();
+    }
+
+    private app.hybrx.dto.TrainingPlanView aCard(UUID planId, UUID squatId) {
+        return new app.hybrx.dto.TrainingPlanView(planId, "Gambe", null, List.of(
+                new app.hybrx.dto.PlanExerciseView(squatId, "Squat", null, List.of(), null)), 3);
+    }
+
+    /** La pagina della scheda dalla chat: aggiungere con le serie, sostituire per sempre, togliere; cambiata nel frattempo no. */
+    @Test
+    @DisplayName("un esercizio si aggiunge, si sostituisce o si toglie al sì; con la scheda cambiata no")
+    void anExerciseOfACardChanges() {
+        UUID planId = UUID.randomUUID();
+        UUID squatId = UUID.randomUUID();
+        when(trainingPlans.find(athlete, planId)).thenReturn(java.util.Optional.of(aCard(planId, squatId)));
+        when(trainingPlans.addNamedExercise(athlete, planId, "Affondi", 3, "10")).thenReturn(
+                java.util.Optional.of(UUID.randomUUID()));
+        when(trainingPlans.replaceForGood(athlete, planId, squatId, "Leg press", null, "it")).thenReturn(true);
+
+        assertThat(gestures.proposeCardExercise(planId.toString(), "ADD", null, "Affondi", 9, "10", context("aggiungi")))
+                .containsEntry("reason", "sets_and_reps_required");
+        Map<String, Object> added = gestures.proposeCardExercise(planId.toString(), "ADD", null, "Affondi", 3, "10",
+                context("aggiungi gli affondi"));
+        assertThat(added.get("summary")).isEqualTo("Aggiungere Affondi, 3 serie da 10, alla scheda «Gambe».");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "exercise_added");
+
+        assertThat(gestures.proposeCardExercise(planId.toString(), "REPLACE", "Panca", "Leg press", null, null,
+                context("cambia"))).containsEntry("reason", "unknown_exercise");
+        gestures.proposeCardExercise(planId.toString(), "REPLACE", "squat", "Leg press", null, null, context("cambia"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "exercise_replaced");
+
+        gestures.proposeCardExercise(planId.toString(), "REMOVE", "Squat", null, null, null, context("toglilo"));
+        when(trainingPlans.find(athlete, planId)).thenReturn(java.util.Optional.of(new app.hybrx.dto.TrainingPlanView(
+                planId, "Gambe", null, List.of(new app.hybrx.dto.PlanExerciseView(squatId, "Squat bulgaro", null,
+                        List.of(), null)), 3)));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "schedule_changed");
+        verify(trainingPlans, never()).removeExercise(any(), any(), any());
     }
 }

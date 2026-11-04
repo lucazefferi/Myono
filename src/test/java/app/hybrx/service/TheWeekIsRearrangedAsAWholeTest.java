@@ -136,7 +136,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class),
                 adapted(rearrangements, new WeekAvailabilityService(availability), messages),
                 mock(org.springframework.beans.factory.ObjectProvider.class), mock(WeightLogService.class),
-                mock(AthleteResultService.class));
+                mock(AthleteResultService.class), mock(org.springframework.beans.factory.ObjectProvider.class));
     }
 
     /** Il calcolo di «Riorganizza», che la chat usa dal 30/10 (F1), sullo stesso servizio della settimana della prova. */

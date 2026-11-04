@@ -373,6 +373,20 @@ public class CoachActionTurns {
                     message(userId, "chat.action.raceResultApplied"), List.of());
             case "weight_recorded" -> new ResolvedAction(
                     message(userId, "chat.action.weightApplied"), List.of(AppSection.WEIGHT));
+            // Il secondo giro (04/11, CoachGestures).
+            case "event_changed" -> new ResolvedAction(
+                    message(userId, "chat.action.eventChanged"), List.of(AppSection.SCHEDULED));
+            case "session_reopened" -> new ResolvedAction(
+                    message(userId, "chat.action.sessionReopened"), List.of(AppSection.SCHEDULED));
+            case "session_updated" -> new ResolvedAction(
+                    message(userId, "chat.action.sessionUpdated"), List.of(AppSection.SCHEDULED));
+            case "plan_pause" -> new ResolvedAction(message(userId, "chat.action.planPaused"), List.of());
+            case "plan_resume" -> new ResolvedAction(message(userId, "chat.action.planResumed"), List.of());
+            case "plan_close" -> new ResolvedAction(message(userId, "chat.action.planClosed"), List.of());
+            case "manual_workout_saved" -> new ResolvedAction(
+                    message(userId, "chat.action.manualWorkoutSaved"), List.of(AppSection.HISTORY));
+            case "exercise_added", "exercise_replaced", "exercise_removed" -> new ResolvedAction(
+                    message(userId, "chat.action.exerciseChanged"), List.of(AppSection.GYM_PLANS));
             default -> new ResolvedAction(
                     message(userId, "chat.action.applied"), List.of());
         };

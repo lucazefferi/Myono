@@ -55,6 +55,11 @@ public class ManualActivityService {
      */
     private static final Set<SportType> OFFERED = offered();
 
+    /** Le discipline del foglio, anche per il coach che propone un allenamento scritto in chat ({@code CoachGestures}). */
+    public static Set<SportType> recordable() {
+        return OFFERED;
+    }
+
     private static Set<SportType> offered() {
         Set<SportType> all = java.util.EnumSet.copyOf(SportType.declarable());
         all.add(SportType.OTHER);

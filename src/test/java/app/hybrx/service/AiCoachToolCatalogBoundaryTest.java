@@ -116,6 +116,13 @@ class AiCoachToolCatalogBoundaryTest {
                 "proposeNoteRewrite",
                 "proposeRaceResult",
                 "proposeWeighIn",
+                // 04/11, il secondo giro: spostare una data, rimettere o cambiare una seduta, un piano in pausa o chiuso,
+                // un allenamento scritto senza foto, un esercizio di una scheda. Togliere una data o un piano no.
+                "proposeEventChange",
+                "proposeSessionChange",
+                "proposePlanChange",
+                "proposeManualWorkout",
+                "proposeCardExercise",
                 "suggestSections");
     }
 

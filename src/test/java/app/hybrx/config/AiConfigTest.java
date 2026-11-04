@@ -123,7 +123,8 @@ class AiConfigTest {
         @Bean
         AiCoachToolCatalog coachToolCatalog(CoachTools coachTools, CoachOperations coachOperations,
                 CoachLongView coachLongView) {
-            return new AiCoachToolCatalog(coachTools, coachOperations, coachLongView);
+            return new AiCoachToolCatalog(coachTools, coachOperations, coachLongView,
+                    org.mockito.Mockito.mock(app.hybrx.service.CoachGestures.class));
         }
     }
 }

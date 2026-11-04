@@ -18,8 +18,10 @@ import org.springframework.stereotype.Service;
  *
  * <p>Every write is a proposal the athlete confirms ({@code CoachPendingActions}), applied with the service the page
  * uses. A note can be proposed closed or rewritten (04/11), an injury healed, a pain removed: never deleted - the
- * model never receives a delete capability, for notes, plans, cards or activities (S-100, DA-FARE §54). The server
- * owns identity, the evidence in the current message and every validation.
+ * model never receives a delete capability, for notes, plans, cards, races or activities (S-100, DA-FARE §54). The
+ * second round ({@link CoachGestures}, 04/11) moves a date, reopens or changes a session, pauses or closes a plan,
+ * records a workout and changes the exercises of a card - removing one exercise is an edit of the card, which stays.
+ * The server owns identity, the evidence in the current message and every validation.
  */
 @Service
 public class AiCoachToolCatalog {
@@ -27,11 +29,14 @@ public class AiCoachToolCatalog {
     private final CoachTools tools;
     private final CoachOperations operations;
     private final CoachLongView longView;
+    private final CoachGestures gestures;
 
-    public AiCoachToolCatalog(CoachTools tools, CoachOperations operations, CoachLongView longView) {
+    public AiCoachToolCatalog(CoachTools tools, CoachOperations operations, CoachLongView longView,
+            CoachGestures gestures) {
         this.tools = tools;
         this.operations = operations;
         this.longView = longView;
+        this.gestures = gestures;
     }
 
     @Tool(description = "Today's workouts for the athlete, with every figure the workout page "
@@ -495,6 +500,72 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeWeighIn(kg, context);
+    }
+
+    // Il secondo giro (04/11, DA-FARE §54): date, sedute, piani, allenamenti scritti, esercizi di una scheda. Le stesse
+    // regole: una proposta, il servizio della pagina al sì, niente che si cancella.
+
+    @Tool(description = "Propose moving or renaming ONE marked date (race, test...), for the athlete to confirm. Null "
+            + "keeps a field. An unknown eventId returns the dates with ids. Removing one is done on the page.")
+    public Map<String, Object> proposeEventChange(
+            @ToolParam(description = "The eventId") String eventId,
+            @ToolParam(description = "New day YYYY-MM-DD, or null", required = false) String isoDate,
+            @ToolParam(description = "New name, or null", required = false) String title,
+            ToolContext context) {
+        requireAthlete(context);
+        return gestures.proposeEventChange(eventId, isoDate, title, context);
+    }
+
+    @Tool(description = "Propose REOPEN of a session they skipped, or UPDATE of an open one (km, minutes, time; a day "
+            + "only after next week), for the athlete to confirm. Null keeps a field. An unknown sessionId returns ids.")
+    public Map<String, Object> proposeSessionChange(
+            @ToolParam(description = "The sessionId") String sessionId,
+            @ToolParam(description = "REOPEN or UPDATE") String action,
+            @ToolParam(description = "New day YYYY-MM-DD, or null", required = false) String isoDate,
+            @ToolParam(description = "New time HH:mm, or null", required = false) String time,
+            @ToolParam(description = "New km, or null", required = false) String distanceKm,
+            @ToolParam(description = "New minutes, or null", required = false) Integer durationMin,
+            ToolContext context) {
+        requireAthlete(context);
+        return gestures.proposeSessionChange(sessionId, action, isoDate, time, distanceKm, durationMin, context);
+    }
+
+    @Tool(description = "Propose PAUSE, RESUME or CLOSE of ONE open training plan, for the athlete to confirm, only "
+            + "when they ask. An unknown planId returns the open plans with ids.")
+    public Map<String, Object> proposePlanChange(
+            @ToolParam(description = "The planId") String planId,
+            @ToolParam(description = "PAUSE, RESUME or CLOSE") String action,
+            ToolContext context) {
+        requireAthlete(context);
+        return gestures.proposePlanChange(planId, action, context);
+    }
+
+    @Tool(description = "Propose recording a workout they did TODAY and describe in the CURRENT message with its time "
+            + "in figures, without a photo, for the athlete to confirm. Never guess a figure.")
+    public Map<String, Object> proposeManualWorkout(
+            @ToolParam(description = "RUNNING, TRAIL, WALKING, HIKING, CYCLING, SWIMMING, STRENGTH, HYROX, OCR, "
+                    + "CROSSFIT or OTHER") String sport,
+            @ToolParam(description = "Km as they wrote it, for a distance sport", required = false) String km,
+            @ToolParam(description = "Total time in seconds") Integer durationSeconds,
+            @ToolParam(description = "What they did, for OTHER", required = false) String description,
+            ToolContext context) {
+        requireAthlete(context);
+        return gestures.proposeManualWorkout(sport, km, durationSeconds, description, context);
+    }
+
+    @Tool(description = "Propose ADD, REPLACE (for good) or REMOVE of ONE exercise of ONE schedule, for the athlete to "
+            + "confirm. An unknown exercise returns the schedule's exercises.")
+    public Map<String, Object> proposeCardExercise(
+            @ToolParam(description = "The planId of the schedule") String planId,
+            @ToolParam(description = "ADD, REPLACE or REMOVE") String action,
+            @ToolParam(description = "The exercise as named in the schedule, for REPLACE and REMOVE", required = false)
+            String exerciseName,
+            @ToolParam(description = "The new exercise, for ADD and REPLACE", required = false) String newName,
+            @ToolParam(description = "Sets, 1 to 6, for ADD", required = false) Integer sets,
+            @ToolParam(description = "Reps of each set, e.g. '10' or '8-10', for ADD", required = false) String reps,
+            ToolContext context) {
+        requireAthlete(context);
+        return gestures.proposeCardExercise(planId, action, exerciseName, newName, sets, reps, context);
     }
 
     @Tool(description = "The CURRENT message has a screenshot or photo of the athlete's OWN workout (a watch, Strava, "

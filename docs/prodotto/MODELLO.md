@@ -914,6 +914,14 @@ come le altre, applicata al «sì» con il servizio della pagina e ricontrollata
 - `proposeRaceResult` scrive o corregge il risultato di una gara già corsa (non di un test): quello che non passa resta com'era;
 - `proposeWeighIn` segna la pesata di oggi, con il numero che l'atleta ha scritto nel messaggio.
 
+**Il secondo giro (04/11, `CoachGestures`)**, con le stesse regole:
+- `proposeEventChange` sposta o rinomina una data segnata, tenendo il tipo, lo sport, la nota, l'ora e la durata; toglierla no;
+- `proposeSessionChange` rimette in programma una seduta saltata (REOPEN) o cambia km, minuti, ora di una da fare (UPDATE), e
+  il giorno solo oltre la settimana dopo: dentro le due settimane si sposta con `proposePlannedSessionChange`;
+- `proposePlanChange` mette in pausa o riprende un piano fatto di schede, e chiude un piano qualunque;
+- `proposeManualWorkout` segna un allenamento fatto oggi, senza foto, con la durata e i km che l'atleta ha scritto nel messaggio;
+- `proposeCardExercise` aggiunge un esercizio con le sue serie, ne sostituisce uno per sempre o lo toglie da una scheda.
+
 **«Guarito» e «passato» li dice l'atleta**: un infortunio e un dolore si propongono solo quando il messaggio lo dice passato
 per quella zona (`NoteCloseEvidence.saysItPassed`), e il riepilogo cita le sue parole, che il server cerca nel messaggio
 (`CoachOperations.theirWords`). Gli id: un infortunio aperto da `getInjuryHistory`, una gara da `getRecordsAndRaces`; uno

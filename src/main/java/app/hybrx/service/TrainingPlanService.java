@@ -970,6 +970,30 @@ public class TrainingPlanService {
                 });
     }
 
+    /**
+     * Un esercizio con il suo nome e le sue serie, in fondo alla scheda: l'aggiunta che il coach propone in chat e l'atleta
+     * conferma ({@code CoachGestures}, 04/11). Il «+» della pagina aggiunge una riga vuota e poi l'atleta scrive; qui il nome
+     * arriva già, e passa da {@link #addNamed} come ogni altra strada (il nome del catalogo, il collegamento), con i carichi
+     * dell'ultima volta e il recupero delle ripetizioni. Lo stesso tetto del «+».
+     *
+     * @return l'id della riga nuova, o vuoto quando la scheda non è dell'atleta o è piena
+     */
+    @Transactional
+    public java.util.Optional<UUID> addNamedExercise(UUID userId, UUID planId, String name, int sets, String reps) {
+        return plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getExercises().size() < WorkoutSessionService.MAX_EXERCISES_PER_SESSION)
+                .map(plan -> {
+                    TrainingPlanExercise added = addNamed(plan, userId, name, null, null);
+                    String written = clean(reps, null, TextLimits.SET_REPS);
+                    for (int i = 0; i < Math.min(sets, WorkoutSessionService.MAX_SETS_PER_EXERCISE); i++) {
+                        added.addSet(ids.newId(), written, null, rest.suggestFor(written));
+                    }
+                    loadsOfLastTime(userId, added);
+                    exercisesWritten(userId);
+                    return added.getId();
+                });
+    }
+
     @Transactional
     public void removeExercise(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.removeExercise(exerciseId));

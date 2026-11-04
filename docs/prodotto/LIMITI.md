@@ -77,7 +77,9 @@ I valori delle corsie:
   04/11 ne sono arrivati cinque (DA-FARE §54: l'infortunio guarito, il dolore passato, la nota riscritta, il risultato di una
   gara, la pesata), circa 1.500 caratteri in più, poco meno di 500 token per chiamata, quasi sempre nella parte in cache del
   prompt. Nessuno chiama il modello per conto suo: le scritture al «sì» sono del server, e solo la nota riscritta paga un
-  embedding, nella corsia `note` qui sopra.
+  embedding, nella corsia `note` qui sopra. Lo stesso giorno il secondo giro (una data, una seduta, un piano, un allenamento
+  scritto, gli esercizi di una scheda): circa 1.700 caratteri, con lo schema circa 550 token per chiamata, e nessuna chiamata
+  al modello in più.
 
 ## 2. I contatori dell'applicazione intera, e le azioni senza modello
 

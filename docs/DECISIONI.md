@@ -165,6 +165,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (17) — I titoletti del coach in grassetto, e con i due punti
 - 2026-11-04 (5) — Il coach segna guarito un infortunio, toglie un dolore passato, riscrive una nota, scrive il risultato di una gara e la pesata
 - 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
+- 2026-11-04 (7) — Il coach sposta una data, rimette o cambia una seduta, mette in pausa o chiude un piano, scrive un allenamento senza foto e cambia gli esercizi di una scheda
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -41927,6 +41928,56 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (7) — Il coach sposta una data, rimette o cambia una seduta, mette in pausa o chiude un piano, scrive un allenamento senza foto e cambia gli esercizi di una scheda
+
+DA-FARE §54, il secondo giro. Luca, il 04/11, alla domanda su §54: *«Il secondo giro di strumenti»*, cioè i gesti più chiesti
+che i primi cinque (2026-11-04 (5)) lasciavano a mano: una data e la gara, una seduta saltata o da cambiare, un piano, un
+allenamento fatto senza foto, gli esercizi di una scheda.
+
+**Ora.** Cinque strumenti nuovi, con le regole del primo giro: una proposta con il riepilogo del server e «Sì» / «No», il
+servizio della pagina al sì, e il dato ricontrollato su come la proposta l'aveva visto.
+
+| Strumento | Il gesto della pagina | Al «sì» | Ricontrollato |
+|---|---|---|---|
+| `proposeEventChange` | «Modifica» del foglio della data: il giorno e il nome | `AthleteEventService.change` | la data com'era (giorno, tipo, nome, nota, sport, ora, durata) |
+| `proposeSessionChange` | «Rimetti» (REOPEN) e la piega «Modifica» (UPDATE: km, minuti, ora, giorno oltre la settimana dopo) | `PlannedSessionService.reopen` / `update` | la seduta com'era, e il suo stato |
+| `proposePlanChange` | «Metti in pausa», «Riprendi», «Chiudi il piano» | `SchedulePlanService.pause` / `resume`, `PlanBookService.close` | il servizio rifiuta un piano non più aperto o non più in pausa |
+| `proposeManualWorkout` | il foglio «Registra» | `ManualActivityService.record` | è ancora il giorno della proposta |
+| `proposeCardExercise` | la pagina della scheda: aggiungi (ADD), «Per sempre nella scheda» (REPLACE), togli (REMOVE) | `TrainingPlanService.addNamedExercise` / `replaceForGood` / `removeExercise` | quanti esercizi aveva la scheda, e il nome di quello toccato |
+
+- **Una classe sua, `CoachGestures`**, e non altre seicento righe in `CoachOperations`: le proposte rifanno i gesti delle
+  pagine di calendario, piani e schede. La conferma resta una (il lucchetto e la proposta viva in
+  `CoachOperations.confirmPendingChange`, che per questi tipi chiama `CoachGestures.apply`). I piani arrivano da un
+  `ObjectProvider`, come gli altri servizi sopra agli strumenti (il cerchio fra bean di `a3a3f44`).
+- **Quello che il coach non passa resta com'era.** Il servizio della data e il modulo della seduta riscrivono ogni colonna, e
+  un campo non mandato cancellava (S-143, S-147): la proposta li rimanda com'erano - lo sport, la nota, l'ora e la durata di
+  una gara; la scheda, la nota e le stazioni di una seduta.
+- **Una seduta si sposta dentro le due settimane con l'altro strumento** (`proposePlannedSessionChange`, MOVE), che guarda le
+  regole della settimana; questo cambia il giorno solo oltre la settimana dopo, dove prima non arrivava niente.
+- **La pausa è dei piani fatti di schede**, come nella pagina; un piano scritto da Hybrx si chiude e basta. Il riepilogo
+  della chiusura dice che le sedute ancora da fare escono dal calendario.
+- **Un allenamento scritto ha i numeri dell'atleta**, come la pesata: la durata (50:12, 1:05:00, «45 minuti», «1h05», «un'ora»)
+  e i km devono stare nel messaggio di questo turno, in cifre (`CoachGestures.durationSaid`). Solo oggi, come il foglio.
+- **Un esercizio aggiunto** passa dalla strada di tutti (`TrainingPlanService.addNamed`: il nome del catalogo, il
+  collegamento, la lettura), con le serie (al più sei) e le ripetizioni dette, i carichi dell'ultima volta e il recupero delle
+  ripetizioni; lo stesso tetto del «+». Un metodo nuovo nel servizio, `addNamedExercise`, perché il «+» della pagina aggiunge
+  una riga vuota e il nome lo scrive poi l'atleta.
+- **Il costo**: circa 1.700 caratteri di descrizioni in più, con lo schema circa 550 token per chiamata della chat, quasi
+  sempre nella parte in cache (`docs/prodotto/LIMITI.md`). Nessuno strumento chiama il modello.
+
+**Deliberatamente non fatto.** **Togliere una data o una gara**: l'opzione scelta diceva «modificare/togliere una data», ma il
+04/11 Luca aveva deciso che eliminare piani, schede, attività, gare, note e infortuni resta solo a mano; lo strumento sposta e
+rinomina, e la domanda è a Luca. Togliere un esercizio invece c'è: è una modifica della scheda, che resta, e le sedute fatte
+restano nello storico. Un allenamento di un altro giorno no: il foglio scrive solo adesso. La sostituzione «per sempre» prende
+il nome detto dall'atleta, non uno dei simili del catalogo che «Sostituisci» propone: il catalogo lo collega se riconosce il
+nome. Resta l'elenco intero dei gesti contro gli strumenti, con la sua prova (§54, punti 1 e 4).
+
+Provato, viste rosse: `CoachOperationsTest.aDateMovesKeepingWhatItHad` (rossa senza l'ora tenuta e senza il ricontrollo),
+`aSkippedSessionComesBackAndAnOpenOneChanges` (rossa senza la nota tenuta), `aPlanPausesResumesOrCloses` (rossa con la pausa a
+un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata detta), `anExerciseOfACardChanges` (rossa senza
+il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
+`EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
 
 ## 2026-11-04 (6) — Una nota con due zone non si chiude per una sola; le sedute di un dolore diventato infortunio tornano quando guarisce
 

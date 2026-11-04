@@ -183,6 +183,8 @@ public class CoachOperations {
     private final WeightLogService weights;
     /** Il risultato di una gara, come lo scrive il suo foglio (04/11). */
     private final AthleteResultService results;
+    /** Il secondo giro dei gesti dell'app (04/11): le proposte di date, sedute, piani e schede, e il loro sì. */
+    private final ObjectProvider<CoachGestures> gestures;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -197,9 +199,11 @@ public class CoachOperations {
             AthleteEventService events, WeekRearrangementService rearrangements,
             CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
             PainReportRepository pains, WorkoutFromPhoto photos, ObjectProvider<AdaptedWeekService> adaptedWeeks,
-            ObjectProvider<ScheduledSessions> scheduled, WeightLogService weights, AthleteResultService results) {
+            ObjectProvider<ScheduledSessions> scheduled, WeightLogService weights, AthleteResultService results,
+            ObjectProvider<CoachGestures> gestures) {
         this.weights = weights;
         this.results = results;
+        this.gestures = gestures;
         this.scheduled = scheduled;
         this.adaptedWeeks = adaptedWeeks;
         this.pains = pains;
@@ -752,6 +756,9 @@ public class CoachOperations {
                 case WEEK_REARRANGE ->
                     applyRearrangement(userId, conversation, conversation.getPendingActionPayload(),
                             now);
+                // Il secondo giro (04/11): date, sedute, piani, allenamenti scritti, esercizi di una scheda.
+                case String type when CoachGestures.TYPES.contains(type) ->
+                    gestures.getObject().apply(type, userId, conversation.getPendingActionPayload());
                 default -> Map.of("status", "not_applied", "reason", "unknown_action");
             };
         } catch (JacksonException corrupt) {
@@ -2217,7 +2224,7 @@ public class CoachOperations {
         return normalizeEvidence(value).replaceAll("[.!]+$", "").strip();
     }
 
-    private static UUID userIdFrom(ToolContext context) {
+    static UUID userIdFrom(ToolContext context) {
         Object value = context == null ? null : context.getContext().get(CoachTools.USER_ID_KEY);
         if (!(value instanceof UUID id)) {
             throw new IllegalStateException("Tool executed without an athlete in the context");
@@ -2225,7 +2232,7 @@ public class CoachOperations {
         return id;
     }
 
-    private static UUID conversationIdFrom(ToolContext context) {
+    static UUID conversationIdFrom(ToolContext context) {
         Object value = context == null ? null : context.getContext().get(CONVERSATION_ID_KEY);
         if (!(value instanceof UUID id)) {
             throw new IllegalStateException("Operational tool executed without a conversation");
@@ -2242,7 +2249,7 @@ public class CoachOperations {
     }
 
     /** Il messaggio dell'atleta di questo turno, o null dove il turno non lo porta. */
-    private static String currentMessageOrNull(ToolContext context) {
+    static String currentMessageOrNull(ToolContext context) {
         Object value = context == null ? null : context.getContext().get(CoachTools.USER_MESSAGE_KEY);
         return value instanceof String message ? message : null;
     }
@@ -2813,7 +2820,7 @@ public class CoachOperations {
     private static final java.util.regex.Pattern A_FIGURE = java.util.regex.Pattern.compile("\\d{1,3}(?:[.,]\\d{1,2})?");
 
     /** Se il messaggio scrive questo peso in cifre: «peso 72,5 stamattina» sì, «settantadue» e un altro numero no. */
-    private static boolean saidInFigures(BigDecimal weight, String message) {
+    static boolean saidInFigures(BigDecimal weight, String message) {
         if (message == null) {
             return false;
         }
@@ -3031,7 +3038,7 @@ public class CoachOperations {
     }
 
     /** "12 ottobre 2026", nella lingua dell'atleta e senza un formato scritto a mano. */
-    private static String fullDay(LocalDate day, Locale locale) {
+    static String fullDay(LocalDate day, Locale locale) {
         return day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale));
     }
 
