@@ -81,8 +81,9 @@ class EveryTapIsFeltTest {
                 .contains("function isIconControl(el)");
         assertThat(js).as("niente resta a meta': un timer di sicurezza e la pagina che torna dalla cache")
                 .contains("var SAFETY_MS = 800;").contains("addEventListener('pageshow'");
-        assertThat(js).as("le voci del menu laterale non battono, e nemmeno il pannello che le contiene")
-                .contains("var NEVER_MOVES = '.menu-panel';").contains("el.closest(NEVER_MOVES)");
+        // E le icone della barra in basso, dal 04/11 (Luca: «le icone devono rimanere immobili col tocco normale»).
+        assertThat(js).as("le voci del menu laterale non battono, e nemmeno il pannello che le contiene; le icone della barra ferme")
+                .contains("var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon';").contains("el.closest(NEVER_MOVES)");
         assertThat(js).as("mai un riquadro: ne' la carta ne' la tessera che contiene il comando")
                 .doesNotContain("boxAround").doesNotContain("is-tapped-box").doesNotContain("MAX_BOX_HEIGHT")
                 .doesNotContain("NOT_A_BOX");

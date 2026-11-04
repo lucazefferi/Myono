@@ -110,5 +110,24 @@ class TheBellFollowsTheFingerTest {
                 .contains("!gesto.daPiu && !casella.checked").contains("fuoriDallaBarra(event)")
                 .contains("window.hybrxOnda.tira(event.clientX, event.clientY)");
     }
+
+    /**
+     * Il tocco veloce lascia ferme le icone, e il ritorno e' a gelatina (04/11, Luca: «le icone devono rimanere immobili col
+     * tocco normale. Devono alzarsi solo quando le evidenzio col tocco prolungato», e «fa un po' come una gelatina, fa qualche
+     * fluttuazione, qualche rimbalzo e poi torna normale»).
+     */
+    @Test
+    @DisplayName("un'icona sale solo col dito tenuto; tornando giu' la campana fa la gelatina")
+    void aQuickTapLeavesTheIconStillAndTheBellWobblesBack() throws IOException {
+        String code = code();
+        String g = gesture(code);
+        assertThat(g).as("al dito giu' su un'icona, l'icona e la campana aspettano TOCCO_MS")
+                .contains("gesto.alza = window.setTimeout(() => {").contains("}, TOCCO_MS);");
+        assertThat(ScriptSource.function(g, "segui")).as("fermo sulla sua icona prima del tocco prolungato: niente sale")
+                .contains("if (dove(event).icona === gesto.partenza) {");
+        String w = wave(code);
+        assertThat(w).contains("var GELATINA_MS = 1000;").contains("1 - Math.exp(-4.2 * p) * Math.cos(4.4 * Math.PI * p)");
+        assertThat(ScriptSource.function(w, "scorri")).as("da alzata scende a gelatina").contains("var e = scende ? gelatina(p) : liscia;");
+    }
 }
 

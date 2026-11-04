@@ -682,6 +682,9 @@ informativo senza vendor lock-in.
 > **[v4.423] (2026-11-04)** **La campana elastico**: tenendo il dito su un'icona della barra e portandolo fuori dalla barra,
 > la campana resta alzata con la base ferma e la cima che punta il dito, come un elastico tirato (non oltre 55 gradi);
 > tornando sulla barra si raddrizza e segue le icone, e staccando il dito torna normale. `docs/DECISIONI.md`, 2026-11-04 (25).
+> **[v4.424] (2026-11-04)** **Le icone della barra in basso restano ferme al tocco veloce** (niente scatto, niente battito) e
+> salgono solo tenendo il dito; **staccando il dito la campana torna giù a gelatina**, con qualche oscillazione prima di
+> fermarsi. `docs/DECISIONI.md`, 2026-11-04 (26).
 > **[v4.418] (2026-11-04)** **La campana della barra in basso segue il dito**: mentre il dito scorre sulla barra la campana
 > gli sta sotto; sull'icona che si ingrandisce si ferma e si allarga con lei; sul «+» passa senza allargarsi, e salendo sulle
 > tessere resta sotto il «+». Alzato il dito torna sotto la pagina, o va a quella aperta (`docs/DECISIONI.md`, 2026-11-04 (21)).
