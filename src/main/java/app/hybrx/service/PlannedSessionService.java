@@ -1411,16 +1411,24 @@ public class PlannedSessionService {
      * <p>Package-private on purpose: a confirmed proposal is the only caller, and a public method
      * that writes a plan without going through the form's validation is not something a controller
      * should be able to reach for. (Until 09/10 the coach's proposed week used it too, L7.)
+     *
+     * <p><b>Il tetto delle sedute aperte vale anche qui</b> (04/11, DA-FARE §54): {@link #schedule} lo controllava e questo
+     * no, e dalla chat se ne aggiungevano oltre le {@value #MOST_OPEN_SESSIONS}, una per sì.
+     *
+     * @return null quando è scritta, o {@code planned.error.tooMany} con il tetto già pieno
      */
     @Transactional
-    void adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,
+    String adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,
             BigDecimal distanceKm, Short durationMin, String note) {
-
+        if (sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED) >= MOST_OPEN_SESSIONS) {
+            return "planned.error.tooMany";
+        }
         PlannedSession session = new PlannedSession(userId);
         session.describe(sport, day, time, distanceKm, durationMin, null, note);
         sessions.save(session);
         closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
+        return null;
     }
 
     /**

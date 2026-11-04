@@ -241,6 +241,47 @@ class CoachActionTurnsTest {
         source.addMessage("chat.action.workoutSaved", java.util.Locale.ITALIAN, "Fatto: nel tuo storico.");
         source.addMessage("chat.action.workoutAttached", java.util.Locale.ITALIAN, "Fatto: sullo scritto a mano.");
         source.addMessage("chat.action.stillOpen", java.util.Locale.ITALIAN, "È ancora aperta questa proposta.");
+        source.addMessage("chat.action.confirmYes", java.util.Locale.ITALIAN, "Sì");
+        source.addMessage("chat.action.noteRewritten", java.util.Locale.ITALIAN, "Fatto: ho riscritto la nota.");
+        source.addMessage("chat.action.painGoneApplied", java.util.Locale.ITALIAN, "Fatto: ho tolto il dolore.");
         return source;
+    }
+
+    /**
+     * La nota riscritta (04/11, DA-FARE §54) paga un embedding: la conferma la chiude sotto il lucchetto, e la scrittura
+     * viene dopo il suo commit, non dentro alla transazione (DECISIONI 2026-08-25).
+     */
+    @Test
+    @DisplayName("il sì a una nota riscritta: prima la conferma, poi la scrittura fuori dalla transazione")
+    void aRewrittenNoteIsWrittenAfterTheYes() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending("NOTE_REWRITE", "Riscrivere la nota.", Instant.now())));
+        Map<String, Object> confirmed = Map.of("status", CoachOperations.AFTER_THE_YES);
+        when(operations.confirmPendingChange(any(ToolContext.class))).thenReturn(confirmed);
+        when(operations.writeAfterTheYes(athlete, confirmed))
+                .thenReturn(Map.of("status", "applied", "action", "note_rewritten"));
+
+        CoachActionTurns.ResolvedAction resolved = turns.decide(athlete, conversation, CoachActionTurns.TAP_YES)
+                .orElseThrow();
+
+        assertThat(resolved.markdown()).isEqualTo("Fatto: ho riscritto la nota.");
+        assertThat(resolved.sections()).containsExactly(AppSection.NOTES);
+        verify(operations).writeAfterTheYes(athlete, confirmed);
+    }
+
+    @Test
+    @DisplayName("un dolore tolto dalla chat dice sotto «Fatto» le sedute che tornano")
+    void aPainRemovedSaysWhatCameBack() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        when(operations.pendingDecision("Sì")).thenReturn(CoachOperations.PendingDecision.CONFIRM);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(
+                new CoachPendingActions.Pending("PAIN_GONE", "Togliere il dolore.", Instant.now())));
+        when(operations.confirmPendingChange(any(ToolContext.class))).thenReturn(Map.of("status", "applied",
+                "action", "pain_forgotten", "back", "\n\nGinocchio: tornano come erano:\n- Corsa, sabato 07/11: 10 km"));
+
+        assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().markdown())
+                .isEqualTo("Fatto: ho tolto il dolore.\n\nGinocchio: tornano come erano:\n- Corsa, sabato 07/11: 10 km");
+        verify(operations, never()).writeAfterTheYes(any(), any());
     }
 }

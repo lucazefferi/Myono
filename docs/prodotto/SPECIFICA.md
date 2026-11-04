@@ -675,7 +675,18 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.404] (2026-11-04)** **Con un dolore, una scheda di esercizi scritti a mano dice cosa carica**: un nome che il
+  > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
+> «segna il ginocchio guarito» non la chiude più intera, e il coach propone di riscriverla con la sola spalla. Un dolore di
+> sette giorni diventato infortunio lascia le sedute alleggerite all'infortunio, e quando l'infortunio guarisce, o si toglie
+> mentre è aperto, tornano come erano. Il coach non aggiunge più sedute oltre le 200 aperte, come la pagina
+> (`docs/DECISIONI.md`, 2026-11-04 (6)).
+> **[v4.405] (2026-11-04)** **Il coach fa dalla chat cinque cose che l'atleta faceva solo a mano**: segnare guarito un
+> infortunio, togliere un dolore passato (le sedute alleggerite tornano), riscrivere una nota, scrivere o correggere il
+> risultato di una gara, segnare la pesata di oggi. Ognuna è una proposta con il riepilogo e «Sì» / «No», e al sì la scrive il
+> servizio della pagina; «guarito» e «passato» li deve dire l'atleta nel messaggio, e il riepilogo cita le sue parole. Restano
+> solo a mano: cancellare l'account, i consensi, la password, i pagamenti, gli esami, le diete e gli obiettivi dei macro, i
+> caricamenti di file, ed eliminare piani, schede o attività (`docs/DECISIONI.md`, 2026-11-04 (5)).
+> **[v4.404] (2026-11-04)** **Con un dolore, una scheda di esercizi scritti a mano dice cosa carica**: un nome che il
 > catalogo conosce prende le sue zone, uno che vuol dire più esercizi del catalogo («Rematore») vale sulla zona su cui sono
 > tutti d'accordo, e degli altri la lettura degli esercizi dice anche le zone, una volta per nome (`loaded_zones`, V200). Basta
 > un esercizio che carica la zona perché la scheda la carichi, come prima; quello che resta non collocato si dice per nome:

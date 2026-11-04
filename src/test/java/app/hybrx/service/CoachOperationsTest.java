@@ -58,6 +58,8 @@ class CoachOperationsTest {
     private MemoryService memory;
 
     private final TrainingPlanService trainingPlans = mock(TrainingPlanService.class);
+    private final WeightLogService weights = mock(WeightLogService.class);
+    private final AthleteResultService results = mock(AthleteResultService.class);
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -110,7 +112,7 @@ class CoachOperationsTest {
                 events,
                 rearrangements, new CoachTopicPolicy(), history,
                 memory, pains, photos, org.mockito.Mockito.mock(ObjectProvider.class),
-                org.mockito.Mockito.mock(ObjectProvider.class));
+                org.mockito.Mockito.mock(ObjectProvider.class), weights, results);
     }
 
     private ToolContext context(String currentMessage) {
@@ -1392,5 +1394,233 @@ class CoachOperationsTest {
                 .thenReturn(true);
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied")
                 .containsEntry("action", "load_changed");
+    }
+
+    // ---------- il coach fa quello che l'atleta fa nell'app (04/11, DA-FARE §54) ----------
+
+    /** Quello che Luca ha scritto il 31/10, dopo «È passato solo il ginocchio, la spalla ancora fa lievemente male». */
+    private static final String KNEE_HEALED = "Segna te il ginocchio guarito";
+
+    private final UUID bothNote = UUID.randomUUID();
+
+    private void aNoteWithShoulderAndKnee() {
+        java.time.Instant written = java.time.Instant.parse("2026-07-01T10:00:00Z");
+        when(memory.listOpen(athlete)).thenReturn(List.of(new app.hybrx.dto.MemoryEntry(bothNote,
+                "Fastidio alla spalla destra e al ginocchio destro", app.hybrx.model.MemorySource.SELF_REPORT,
+                written, written, null)));
+    }
+
+    /**
+     * Il caso di Luca, intero: la nota con spalla e ginocchio non si chiude per il ginocchio (era il difetto a), si propone
+     * riscritta con la sola spalla, e al sì la riscrive il servizio della pagina - dopo il commit della conferma, perché
+     * paga un embedding.
+     */
+    @Test
+    @DisplayName("«segna il ginocchio guarito» su spalla e ginocchio: non si chiude, si riscrive con la spalla, al sì")
+    void theKneeHealedRewritesTheNote() {
+        aNoteWithShoulderAndKnee();
+
+        assertThat(operations.proposeNoteClosed(bothNote.toString(), "ginocchio guarito", context(KNEE_HEALED)))
+                .containsEntry("status", "rejected").containsEntry("reason", NoteCloseEvidence.PARTLY);
+        assertThat(conversation.getPendingActionType()).isNull();
+
+        Map<String, Object> proposed = operations.proposeNoteRewrite(bothNote.toString(),
+                "Fastidio alla spalla destra", "il ginocchio guarito", context(KNEE_HEALED));
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString()).isEqualTo("Riscrivere la nota «Fastidio alla spalla destra e al"
+                + " ginocchio destro» così: «Fastidio alla spalla destra». Hai detto: «il ginocchio guarito».");
+        verify(memory, never()).editNote(any(), any(), any());
+
+        Map<String, Object> confirmed = operations.confirmPendingChange(context("Sì"));
+        assertThat(confirmed).containsEntry("status", CoachOperations.AFTER_THE_YES);
+        verify(memory, never()).editNote(any(), any(), any());
+        assertThat(operations.writeAfterTheYes(athlete, confirmed)).containsEntry("status", "applied")
+                .containsEntry("action", "note_rewritten");
+        verify(memory).editNote(athlete, bothNote, "Fastidio alla spalla destra");
+    }
+
+    @Test
+    @DisplayName("una nota riscritta non aggiunge zone, cita le parole dell'atleta, e non si riscrive se è cambiata")
+    void aRewriteKeepsToTheNote() {
+        aNoteWithShoulderAndKnee();
+
+        assertThat(operations.proposeNoteRewrite(bothNote.toString(), "Fastidio alla spalla e al polso destro",
+                "il ginocchio guarito", context(KNEE_HEALED))).containsEntry("reason", "adds_another_body_area");
+        assertThat(operations.proposeNoteRewrite(bothNote.toString(), "Fastidio alla spalla destra",
+                "il ginocchio è guarito del tutto", context(KNEE_HEALED)))
+                .as("parole che l'atleta non ha scritto").containsEntry("reason", "their_words_required");
+        assertThat(conversation.getPendingActionType()).isNull();
+
+        operations.proposeNoteRewrite(bothNote.toString(), "Fastidio alla spalla destra", "ginocchio guarito",
+                context(KNEE_HEALED));
+        // Corretta dalla pagina fra la proposta e il sì: non si riscrive sopra.
+        java.time.Instant written = java.time.Instant.parse("2026-07-01T10:00:00Z");
+        when(memory.listOpen(athlete)).thenReturn(List.of(new app.hybrx.dto.MemoryEntry(bothNote,
+                "Fastidio alla spalla destra, e il ginocchio a posto", app.hybrx.model.MemorySource.SELF_REPORT,
+                written, written, null)));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "note_changed");
+        verify(memory, never()).editNote(any(), any(), any());
+    }
+
+    /** «Ginocchio destro», aperto dal 1° agosto e scritto per nome: l'unico infortunio aperto dell'atleta. */
+    private app.hybrx.model.AthleteInjury openKneeInjury() {
+        app.hybrx.model.AthleteInjury knee = new app.hybrx.model.AthleteInjury(athlete, "Ginocchio destro",
+                LocalDate.of(2026, 8, 1), null);
+        when(history.openInjuries(athlete)).thenReturn(List.of(knee));
+        return knee;
+    }
+
+    /**
+     * La risposta che ha aperto §54 era «Non posso segnare come guarita la voce del ginocchio da qui; chiudila nella
+     * sezione Infortuni». Ora si propone, con le parole dell'atleta nel riepilogo, e al sì la scrive il servizio della
+     * spunta della pagina.
+     */
+    @Test
+    @DisplayName("l'infortunio al ginocchio si propone guarito dalle parole dell'atleta, e il sì lo segna")
+    void theKneeInjuryIsMarkedHealed() {
+        app.hybrx.model.AthleteInjury knee = openKneeInjury();
+        when(history.healed(athlete, knee.getId(), LocalDate.of(2026, 8, 26)))
+                .thenReturn(HistoryAndRecordsService.Healing.DONE);
+
+        Map<String, Object> proposed = operations.proposeInjuryHealed(knee.getId().toString(), null, "il ginocchio guarito",
+                context(KNEE_HEALED));
+        assertThat(proposed.get("summary")).isEqualTo("Segnare «Ginocchio destro» come guarito dal 26 agosto 2026."
+                + " Hai detto: «il ginocchio guarito».");
+        verify(history, never()).healed(any(), any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied")
+                .containsEntry("action", "injury_healed");
+        verify(history).healed(athlete, knee.getId(), LocalDate.of(2026, 8, 26));
+    }
+
+    @Test
+    @DisplayName("«va meglio», un'altra zona, nessuna parola o un id sbagliato: l'infortunio resta aperto")
+    void theInjuryIsNotHealedByTheCoach() {
+        app.hybrx.model.AthleteInjury knee = openKneeInjury();
+
+        assertThat(operations.proposeInjuryHealed(knee.getId().toString(), null, "il ginocchio va meglio",
+                context("il ginocchio va meglio"))).containsEntry("reason", NoteCloseEvidence.STILL_HEALING);
+        assertThat(operations.proposeInjuryHealed(knee.getId().toString(), null, "la spalla è guarita",
+                context("la spalla è guarita"))).containsEntry("reason", NoteCloseEvidence.ANOTHER_AREA);
+        assertThat(operations.proposeInjuryHealed(knee.getId().toString(), null, "segnalo",
+                context("segnalo per il ginocchio"))).containsEntry("reason", NoteCloseEvidence.NOT_SAID);
+        assertThat(operations.proposeInjuryHealed(knee.getId().toString(), "2026-09-01", "il ginocchio guarito",
+                context(KNEE_HEALED))).containsEntry("reason", "day_not_today_or_earlier");
+        Map<String, Object> unknown = operations.proposeInjuryHealed(UUID.randomUUID().toString(), null,
+                "il ginocchio guarito", context(KNEE_HEALED));
+        assertThat(unknown).containsEntry("reason", "injury_not_open");
+        assertThat(unknown.get("openInjuries").toString()).contains(knee.getId().toString(), "Ginocchio destro");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    /** La X di «Dolori e infortuni» detta in chat: il dolore se ne va, e le sedute alleggerite per lui tornano. */
+    @Test
+    @DisplayName("un dolore passato si propone tolto, e il sì lo toglie come la X, rimettendo le sedute")
+    void aPainThatPassedIsForgotten() {
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY.minusDays(3),
+                java.time.Instant.now())));
+        when(pains.intensityOf(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(4));
+
+        assertThat(operations.proposePainGone("KNEE", null, "il ginocchio va meglio",
+                context("il ginocchio va meglio"))).containsEntry("reason", NoteCloseEvidence.STILL_HEALING);
+        Map<String, Object> proposed = operations.proposePainGone("KNEE", null, "il ginocchio non mi fa più male",
+                context("Il ginocchio non mi fa più male!"));
+        assertThat(proposed.get("summary").toString()).startsWith("Togliere «Ginocchio, lato destro» dai tuoi dolori")
+                .endsWith("Hai detto: «il ginocchio non mi fa più male».");
+        verify(pains, never()).forget(any(), any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied")
+                .containsEntry("action", "pain_forgotten");
+        verify(pains).forget(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT);
+        verify(rearrangements).restoreAfterPain(eq(athlete), eq(new app.hybrx.repository.PlannedSessionEaseRepository
+                .ForPain(app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT)), eq(0), any(), any());
+    }
+
+    private final UUID raceId = UUID.randomUUID();
+
+    private void aRaceRunOn(LocalDate day) {
+        app.hybrx.model.AthleteEvent race = new app.hybrx.model.AthleteEvent(athlete, day,
+                app.hybrx.model.EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING);
+        org.springframework.test.util.ReflectionTestUtils.setField(race, "id", raceId);
+        when(events.view(athlete, raceId, LocalDate.of(2026, 8, 26)))
+                .thenReturn(java.util.Optional.of(app.hybrx.dto.AthleteEventView.of(race, LocalDate.of(2026, 8, 26))));
+    }
+
+    /**
+     * Il risultato di una gara: quello che il coach non passa resta com'era - la frequenza e la nota scritte dalla pagina
+     * - perché il servizio riscrive ogni colonna, e un campo non mandato cancellava (S-143).
+     */
+    @Test
+    @DisplayName("il risultato di una gara: si propone, si corregge senza perdere quello che c'era, si scrive al sì")
+    void aRaceResultIsRecorded() {
+        aRaceRunOn(LocalDate.of(2026, 8, 23));
+        app.hybrx.dto.ResultView before = new app.hybrx.dto.ResultView("1:45:00", new BigDecimal("21.1"), (short) 150,
+                null, "Caldo");
+        when(results.byEvent(athlete, List.of(raceId))).thenReturn(Map.of(raceId, before));
+
+        Map<String, Object> proposed = operations.proposeRaceResult(raceId.toString(), "1:42:07", null, null,
+                context("Ho sbagliato, la mezza l'ho chiusa in 1:42:07"));
+        assertThat(proposed.get("summary")).isEqualTo("Correggere il risultato di «Mezza di Verona» del 23 agosto 2026:"
+                + " da 1:45:00 a 1:42:07, 21,1 km.");
+        verify(results, never()).record(any(), any(), any());
+
+        when(results.record(eq(athlete), eq(raceId), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "race_result_recorded");
+        org.mockito.ArgumentCaptor<app.hybrx.dto.RaceResultForm> written =
+                org.mockito.ArgumentCaptor.forClass(app.hybrx.dto.RaceResultForm.class);
+        verify(results).record(eq(athlete), eq(raceId), written.capture());
+        assertThat(written.getValue().durationSeconds()).isEqualTo(6127);
+        assertThat(written.getValue().averageHeartRate()).as("la frequenza che c'era").isEqualTo((short) 150);
+        assertThat(written.getValue().cleanNote()).as("la nota che c'era").isEqualTo("Caldo");
+    }
+
+    @Test
+    @DisplayName("un risultato corretto dalla pagina dopo la proposta non si riscrive; una gara futura non si propone")
+    void aRaceResultIsCheckedAgain() {
+        aRaceRunOn(LocalDate.of(2026, 8, 23));
+        when(results.byEvent(athlete, List.of(raceId))).thenReturn(Map.of());
+        operations.proposeRaceResult(raceId.toString(), "1:42:07", "21,1", 152, context("chiusa in 1:42:07"));
+
+        when(results.byEvent(athlete, List.of(raceId))).thenReturn(Map.of(raceId,
+                new app.hybrx.dto.ResultView("1:43:00", null, null, null, null)));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "result_changed");
+        verify(results, never()).record(any(), any(), any());
+
+        aRaceRunOn(LocalDate.of(2026, 9, 20));
+        assertThat(operations.proposeRaceResult(raceId.toString(), "1:42:07", null, null, context("chiusa in 1:42:07")))
+                .containsEntry("reason", "not_a_race_they_ran");
+    }
+
+    /** La pesata di oggi, come «Pesati»: il numero scritto dall'atleta in questo messaggio, e niente il giorno dopo. */
+    @Test
+    @DisplayName("una pesata scritta in chat si propone e si segna al sì; un numero che non ha scritto no")
+    void aWeighInIsRecorded() {
+        assertThat(operations.proposeWeighIn("72,5", context("stamattina ho fatto 73"))
+        ).containsEntry("reason", "weight_not_in_their_message");
+        assertThat(operations.proposeWeighIn("500", context("peso 500"))).containsEntry("reason", "weight_out_of_range");
+
+        Map<String, Object> proposed = operations.proposeWeighIn("72.5", context("Stamattina peso 72,5"));
+        assertThat(proposed.get("summary")).isEqualTo("Segnare la pesata di oggi, 26 agosto 2026: 72,5 kg.");
+        verify(weights, never()).record(any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "weight_recorded");
+        verify(weights).record(athlete, new BigDecimal("72.5"));
+    }
+
+    /**
+     * Il difetto b (04/11): quando il dolore di sette giorni diventa infortunio la riga del dolore se ne va e le sedute
+     * restano alleggerite, con il suo nome. Quando l'infortunio guarisce tornano, con le regole di un dolore passato.
+     */
+    @Test
+    @DisplayName("un infortunio nato da un dolore che guarisce rimette le sedute alleggerite per quel dolore")
+    void anInjuryThatHealsGivesTheSessionsBack() {
+        operations.onInjuryHealed(new app.hybrx.event.InjuryHealed(athlete, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT));
+
+        verify(rearrangements).restoreAfterPain(eq(athlete), eq(new app.hybrx.repository.PlannedSessionEaseRepository
+                .ForPain(app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT)), eq(0),
+                eq(LocalDate.of(2026, 8, 26)), any());
     }
 }

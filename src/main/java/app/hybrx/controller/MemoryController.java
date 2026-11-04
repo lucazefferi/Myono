@@ -258,10 +258,11 @@ public class MemoryController {
      * <p>Written as the other half of letting the coach close a note (V52): a close is right nearly
      * always and wrong sometimes - it misheard, or the calves came back a fortnight later - and
      * without this the only way out of a wrong close is to delete the note and write it again, which
-     * loses the date it started. But no version of the application ever closed one: the only writer
-     * of {@code resolved_at} was {@code closeAthleteNote}, which no {@code @Tool} ever offered to the
-     * model (scan, giro 3). So today this finds nothing to reopen. Whether the chat should close
-     * notes - and this stays - or not - and this goes, with the two columns - is S-100, still open.
+     * loses the date it started. Since 03/10 the coach does close notes: {@code proposeNoteClosed}
+     * proposes it, the athlete's yes writes {@code resolved_at} ({@code MemoryService.closeNote}),
+     * and the note goes among the ones that no longer hold, which is where this button is. Until
+     * 04/11 this javadoc said that no {@code @Tool} ever closed one and that this found nothing to
+     * reopen - true at giro 3 of the scan, false for a month (DA-FARE §54).
      *
      * <p>Same two answers as deleting, for the same reason: the list alone for HTMX, a redirect for
      * a plain form post.

@@ -64,8 +64,10 @@ class TheExercisesToReadIT extends DatabaseIntegrationTestBase {
         TrainingPlanExercise squat = plan.addExercise(UUID.randomUUID(), "Squat", null);
         TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca", null);
         plan.addExercise(UUID.randomUUID(), TrainingPlanService.NEW_EXERCISE_NAME, null);
-        squat.read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat");
-        bench.read("Panca", ExerciseLoad.UPPER, null);
+        // Letti per intero, zone comprese (V200, 04/11): un esercizio letto senza le zone si rilegge una volta, e lo prova
+        // TheZonesOfAnExerciseAreReadOnceIT. Qui le zone vuote: «letto, non si sa».
+        squat.read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat", java.util.Set.of());
+        bench.read("Panca", ExerciseLoad.UPPER, null, java.util.Set.of());
         plans.save(plan);
         TrainingPlan elsewhere = new TrainingPlan(UUID.randomUUID(), other, "Altro");
         elsewhere.addExercise(UUID.randomUUID(), "Affondi", null);

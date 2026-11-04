@@ -324,9 +324,14 @@ public class CoachLongView {
         return record;
     }
 
+    /**
+     * Una gara passata, con il suo risultato. L'id dal 04/11: è quello che {@code proposeRaceResult} chiede per segnare o
+     * correggere il risultato di questa gara (DA-FARE §54); al modello serve per nominarla, all'atleta non si dice.
+     */
     private static Map<String, Object> race(AthleteEventView race, ResultView result,
             app.hybrx.dto.ActivitySummary run, java.time.ZoneId zone) {
         Map<String, Object> row = new LinkedHashMap<>();
+        row.put("eventId", race.id().toString());
         row.put("date", race.eventOn().toString());
         row.put("kind", race.kind().name());
         row.put("title", race.title());
@@ -355,8 +360,15 @@ public class CoachLongView {
         return row;
     }
 
+    /**
+     * Un infortunio, aperto o guarito. L'id di quelli aperti dal 04/11: è quello che {@code proposeInjuryHealed} chiede
+     * per segnarlo guarito (DA-FARE §54); di uno guarito non serve.
+     */
     private static Map<String, Object> injury(AthleteInjury injury) {
         Map<String, Object> row = new LinkedHashMap<>();
+        if (injury.getResolvedOn() == null) {
+            row.put("injuryId", injury.getId().toString());
+        }
         row.put("name", injury.getName());
         row.put("startedOn", injury.getStartedOn().toString());
         row.put("resolvedOn", injury.getResolvedOn() == null ? "still open" : injury.getResolvedOn().toString());
