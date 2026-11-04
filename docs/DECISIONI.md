@@ -796,6 +796,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 - 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
+- 2026-11-04 (27) — La casella di «Riorganizza la settimana» ha il microfono e la freccia d'invio
 
 ### Mobile e integrazioni
 
@@ -41944,6 +41945,32 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (27) — La casella di «Riorganizza la settimana» ha il microfono e la freccia d'invio
+
+Luca, con la cattura del foglio e la casella «Qualcos'altro da dire? (facoltativo)» cerchiata nell'angolo in basso a destra:
+*«in riorganizzare settimana, questo campo di inserimento testo, deve esserci il tasto di invio del testo e anche il microfono
+per parlare»*.
+
+**Prima.** Nella casella si poteva solo scrivere, e le parole partivano solo con «Riorganizza», il bottone colorato in fondo al
+foglio.
+
+**Ora.** Nell'angolo in basso a destra della casella **la freccia** e, accanto, **il microfono**; il testo va a capo sopra di
+loro.
+- **Il microfono è quello della casella del pasto** (`data-dictate`, app.js «Dettare in una casella»), non uno nuovo: nasce
+  nascosto e si accende solo dove il browser sa trascrivere; toccato detta e continua da solo, ritoccato smette e aspetta la
+  freccia, tenuto e alzato manda; quello che c'era scritto resta, il detto si aggiunge. Si chiude da ogni uscita come l'altro.
+- **La freccia manda le parole per la strada di «Riorganizza»**: lo stesso modulo, la stessa lettura, l'anteprima nello stesso
+  foglio. Con `data-sheet-save-proxy` fa dire «Leggo…» al bottone in fondo, che resta l'unico colorato (la regola del 04/11,
+  2026-11-04 (17)).
+- La maniglia per allungare la casella non c'è più: il suo angolo è della freccia.
+
+**Deliberatamente non fatto.** «Riorganizza» in fondo resta: legge anche i giorni toccati senza parole, e dopo l'anteprima
+diventa «Applica». La freccia e lui fanno la stessa cosa, e questo è voluto: la freccia sta dove si è appena finito di scrivere.
+
+Provato, viste rosse: `TheReplanSheetRendersTest.theBoxSpeaksAndSends` (rossa prima del codice). Col dito vero (CDP) a 390 e
+360, con un riconoscitore finto: il microfono si accende, il detto arriva nella casella, il secondo tocco lo ferma; la freccia
+manda il testo nel foglio, e il bottone in fondo dice «Leggo…» finché arriva la risposta.
 
 ## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 

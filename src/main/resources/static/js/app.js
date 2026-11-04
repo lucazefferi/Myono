@@ -366,7 +366,10 @@ window.hybrxSchermoAcceso = (function () {
     var premuto = event.submitter;
     // Un modulo che la validazione sta per fermare non sta salvando niente.
     if (window.hybrxRefuses && window.hybrxRefuses(form, premuto)) return;
-    if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')) return;
+    // Un bottone che manda lo stesso modulo del salva, senza esserlo (data-sheet-save-proxy: la freccia nella casella di
+    // «Riorganizza la settimana», 04/11), fa cambiare parola al salva: il bottone colorato resta uno, e dice «Leggo…».
+    if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')
+        && !premuto.matches('[data-sheet-save-proxy]')) return;
     var salva = premuto && premuto.matches && premuto.matches('[data-sheet-save]')
         ? premuto
         // Dentro al modulo, o fuori e legato per attributo: il salva del foglio di una gara sta

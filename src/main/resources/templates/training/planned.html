@@ -976,9 +976,32 @@
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
                     <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                     <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
-                    <textarea id="ripianifica-parole" name="testo" rows="3"
-                              th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_REQUEST}"
-                              th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
+                    <!--/* LA VOCE E LA FRECCIA (Luca, 04/11, con la cattura della casella cerchiata nell'angolo in basso a destra:
+                         «deve esserci il tasto di invio del testo e anche il microfono per parlare»). Il microfono è quello della
+                         casella del pasto (app.js, «Dettare in una casella»: data-dictate, nasce nascosto e si accende solo dove il
+                         browser sa trascrivere; toccato detta e continua da solo, tenuto e alzato manda). La freccia manda le parole
+                         per la stessa strada di «Riorganizza» in fondo - lo stesso modulo, la stessa lettura - e con
+                         data-sheet-save-proxy fa dire «Leggo…» a lui: il bottone colorato resta uno. Tutti e due figli diretti della
+                         casella, perché il microfono cerca il campo nel suo genitore. */-->
+                    <span class="replan-field">
+                        <textarea id="ripianifica-parole" name="testo" rows="3"
+                                  th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_REQUEST}"
+                                  th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
+                        <button type="button" class="replan-mic" data-dictate hidden
+                                th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                            </svg>
+                        </button>
+                        <button class="replan-send" type="submit" data-sheet-save-proxy th:attr="aria-label=#{replan.again}">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>
+                            </svg>
+                        </button>
+                    </span>
                     <p class="replan-hint" th:text="#{replan.hint}">I read the days you cannot train, a session to move and
                         the days with less time; the week is worked out by the app.</p>
                 </form>

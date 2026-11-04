@@ -8325,7 +8325,8 @@ input, select, textarea { color-scheme: inherit; }
    nell'accento, e il testo gli lascia il posto (has-dictate, da app.js quando lo accende). Con una foto scelta la X
    prende il suo posto: dettare accanto a una foto non ha niente da scrivere. Mentre ascolta, un anello che si allarga,
    lo stesso del microfono della barra. */
-.meal-field .meal-mic {
+.meal-field .meal-mic,
+.replan-field .replan-mic {
   position: absolute;
   right: 2px;
   display: inline-flex;
@@ -8347,10 +8348,12 @@ input, select, textarea { color-scheme: inherit; }
   -webkit-user-select: none;
   user-select: none;
 }
-.meal-field .meal-mic svg { display: block; }
+.meal-field .meal-mic svg,
+.replan-field .replan-mic svg { display: block; }
 .meal-field.has-dictate input:not(.has-photo) { padding-right: 48px; }
 .meal-field .meal-photo-clear:not([hidden]) ~ .meal-mic { display: none; }
-.meal-field .meal-mic.is-listening::after {
+.meal-field .meal-mic.is-listening::after,
+.replan-field .replan-mic.is-listening::after {
   content: "";
   position: absolute;
   inset: 8px;
@@ -8360,7 +8363,8 @@ input, select, textarea { color-scheme: inherit; }
   animation: mic-ring 1.4s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .meal-field .meal-mic.is-listening::after { animation: none; }
+  .meal-field .meal-mic.is-listening::after,
+  .replan-field .replan-mic.is-listening::after { animation: none; }
 }
 /* Con una foto dentro, la casella smette di suggerire e dice cosa porta: il segnaposto passa
    dal grigio dei suggerimenti all'inchiostro della pagina - nero su fondo chiaro, chiaro su fondo
@@ -14103,7 +14107,8 @@ button.btn-primary,
 .btn.btn-primary,
 button.plan-new,
 button.chat-send,
-button.meal-send {
+button.meal-send,
+button.replan-send {
   --solid: var(--accent);
 }
 
@@ -16650,7 +16655,8 @@ input.weight-sheet-field {
 .meal-log .meal-analyse { margin: 16px 0 0; }
 /* L'invio: tondo, 44, come quello della chat. La materia - la faccia bombata, il taglio, il fianco - e il
    pieno nell'accento vengono dalla regola comune dei bottoni (button[class], button.meal-send). */
-.meal-send {
+.meal-send,
+.replan-field .replan-send {
   flex: 0 0 44px;
   display: inline-flex;
   align-items: center;
@@ -16664,8 +16670,10 @@ input.weight-sheet-field {
   color: var(--on-accent);
   cursor: pointer;
 }
-.meal-send svg { display: block; }
-.meal-send:hover { filter: brightness(1.08); }
+.meal-send svg,
+.replan-field .replan-send svg { display: block; }
+.meal-send:hover,
+.replan-field .replan-send:hover { filter: brightness(1.08); }
 
 /* ---------- l'account: profilo, sincronizzazioni, i tuoi dati, le pagine d'errore (taglio 9, 27/09) ----------
 
@@ -18464,6 +18472,14 @@ h2.home-section-title {
 .btn.week-replan { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn.week-replan .ico { width: 18px; height: 18px; }
 .replan-sheet textarea { min-height: 96px; }
+/* Il microfono e la freccia nell'angolo in basso a destra della casella (Luca, 04/11): la freccia sul bordo, il microfono
+   accanto. Il testo va a capo sopra di loro (il fondo della casella è loro) invece di passarci sotto; display: block toglie
+   lo spazio dei discendenti sotto alla casella in linea, che staccava i due bottoni dal bordo; la maniglia per allungarla non c'è,
+   perché il suo angolo è della freccia. La materia dei due viene dal microfono del pasto e dalla sua freccia, sopra. */
+.replan-field { position: relative; display: block; }
+.replan-field textarea { display: block; padding-bottom: 56px; resize: none; }
+.replan-field .replan-send { position: absolute; right: 6px; bottom: 6px; }
+.replan-field .replan-mic { right: 54px; bottom: 6px; }
 /* Questa settimana o la prossima (30/10): due pastiglie di scelta a mezza riga, quella scelta piena nell'accento, come le
    cifre della pagina del telefono. */
 .replan-weeks { display: flex; gap: 8px; margin: 0 0 16px; }
