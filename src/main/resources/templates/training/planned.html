@@ -300,7 +300,7 @@
       Dal 26/10 (Luca: «Fai mock per migliorare questo», con la carta chiusa e vuota in cima e tre righe sotto; dai mock
       la A) la settimana non si richiude piu': e' la carta per cui si apre la pagina, e chiusa - lo restava, ricordato
       dal browser - era una carta grande con un titolo e basta. La frase su come spostare sta nel «?» accanto al titolo;
-      sotto i giorni il comando pieno «+ Programma una seduta» e, in una riga, «Come organizzi» e «Storico»: erano le
+      sotto i giorni il comando pieno «+ Programma una seduta» e, in una riga, «Riorganizza» e «Storico»: erano le
       righe della carta sotto (agenda-links), che non c'e' piu'. Fino ad allora era un <details> con data-remember, e
       il controller lo riapriva quando arrivava con una seduta aperta dentro.
     */-->
@@ -825,7 +825,7 @@
         </th:block>
 
         <!--/* I comandi della settimana (26/10, mock A): «Programma una seduta» apre il foglio «Nuova seduta» (senza script
-             ?nuova, e il server lo manda aperto), «Come organizzi» la pagina «Organizza» (era un foglio fino al 30/10), «Storico» lo
+             ?nuova, e il server lo manda aperto), «Riorganizza» il foglio di «Riorganizza la settimana» (dal 04/11; era «Come organizzi», le regole), «Storico» lo
              storico degli allenamenti, l'altra meta' del calendario. Con due piani o piu' che si sommano, sotto, la porta
              all'elenco dei piani: e' qui che il calendario pieno si spiega. */-->
         <div class="agenda-commands">
@@ -835,9 +835,13 @@
                 <span th:text="#{planned.new.open}">Plan a session</span>
             </a>
             <div class="agenda-command-row">
-                <a class="agenda-command" id="abitudini" th:href="@{/organizza}">
-                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-                    <span th:text="#{planned.habits.pill}">How you organise</span>
+                <!--/* «Riorganizza» (04/11, Luca: «Queste diventa riorganizza»): il foglio di «Riorganizza la settimana», per la
+                     settimana che si guarda; fino ad allora «Come organizzi» portava alle regole di «Organizza», che stanno nel
+                     menu. */-->
+                <a class="agenda-command" id="riorganizza"
+                   th:href="@{/planned(ripianifica='',settimana=${agendaWeekOffset == 1 ? 1 : 0})}">
+                    <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+                    <span th:text="#{planned.replan.pill}">Rearrange</span>
                 </a>
                 <a class="agenda-command" id="storico" th:href="@{/sessions}">
                     <span th:replace="~{fragments/icons :: icon('record')}"></span>

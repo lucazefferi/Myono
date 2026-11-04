@@ -27,9 +27,26 @@
 <body>
 <main class="app-shell plans-page schedule-plan">
     <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
-    <header class="page-top">
+    <header class="page-top has-sign" th:classappend="${plan.open()} ? 'has-two-signs'">
         <p class="eyebrow" th:text="${plan.openEnded()} ? #{schedulePlan.page.eyebrow.forever} : #{schedulePlan.page.eyebrow(${plan.weeks()})}">Plan · 8 weeks</p>
         <h1 class="page-title" th:text="${plan.title()}">Verso Hyrox Milano</h1>
+        <!--/* Modifica ed elimina in testata (04/11, Luca, con il riquadro disegnato accanto al titolo: «Bottoni elimina piano
+             e modifica qua»): erano in fondo alla pagina, dopo il calendario. La forma è quella della voce delle analisi. */-->
+        <div class="page-top-signs">
+            <a class="page-top-sign" th:if="${plan.open()}" th:href="@{/piani/{id}/modifica(id=${plan.id()})}"
+               th:attr="aria-label=#{schedulePlan.edit.title}" th:title="#{schedulePlan.edit.title}">
+                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+            </a>
+            <form class="page-top-sign-form" method="post" th:action="@{'/piani/' + ${plan.id()} + '/elimina'}">
+                <button class="orb-x plan-erase" type="submit"
+                        th:attr="aria-label=#{trainingPlan.detail.delete}, data-confirm=#{programme.plans.confirm},
+                                 data-confirm-yes=#{programme.plans.confirm.yes},
+                                 data-confirm-no=#{programme.plans.confirm.no}"
+                        th:title="#{trainingPlan.detail.delete}">
+                    <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                </button>
+            </form>
+        </div>
     </header>
     <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
          th:text="#{schedulePlan.created(${writtenCount})}">Plan created: 32 sessions on your calendar.</div>
@@ -103,8 +120,6 @@
         <form th:if="${plan.paused()}" th:action="@{'/piani/' + ${plan.id()} + '/riprendi'}" method="post">
             <button class="btn btn-secondary" type="submit" th:text="#{schedulePlan.resume}">Resume</button>
         </form>
-        <a class="btn btn-secondary" th:href="@{/piani/{id}/modifica(id=${plan.id()})}"
-           th:text="#{schedulePlan.edit.title}">Edit the plan</a>
     </div>
     <p class="muted schedule-plan-foot" th:text="#{schedulePlan.page.foot}">
         The sessions are on your calendar too: move them and skip them from there.</p>
@@ -115,13 +130,6 @@
                              data-confirm-yes=#{trainingPlan.detail.close.confirm.yes},
                              data-confirm-no=#{programme.plans.confirm.no}"
                     th:text="#{trainingPlan.detail.close}">Close the plan</button>
-        </form>
-        <form th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
-            <button class="schedule-plan-quiet" type="submit"
-                    th:attr="data-confirm=#{programme.plans.confirm},
-                             data-confirm-yes=#{programme.plans.confirm.yes},
-                             data-confirm-no=#{programme.plans.confirm.no}"
-                    th:text="#{trainingPlan.detail.delete}">Delete the plan</button>
         </form>
     </div>
 </main>

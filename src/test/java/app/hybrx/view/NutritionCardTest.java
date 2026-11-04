@@ -93,9 +93,11 @@ class NutritionCardTest {
                         + "it costs nothing")
                 .contains("ricalcolati")
                 .contains("non costa nulla");
+        // Dal 04/11 il «?» dice a cosa serve, non le regole (Luca: «non dobbiamo spiegare all'utente le logiche ma solo a cosa
+        // gli serve»): il prezzo della correzione lo dicono le due frasi sopra, dove si spende.
         assertThat(it.getProperty("explain.nutrition.cost"))
-                .as("and the explainer must not still list the pencil among the free things")
-                .contains("correggere una voce in parole mai registrate");
+                .as("the explainer says that it costs a question")
+                .contains("una delle domande");
     }
 
     /**
@@ -190,14 +192,14 @@ class NutritionCardTest {
         // The correction is the gesture that exists: sending them to delete and relog costs an interaction,
         // and since 26/09 (taglio 6) the pencil is not a command any more - the row opens its sheet, and the
         // pencil is only the mark of a typed meal (verifica delle regole, M4).
+        // Dal 04/11 il «?» non spiega più come si corregge (dice a cosa serve la carta), ma non deve tornare a mandare alla
+        // matita o a cancellare e riscrivere.
         assertThat(bundle("/messages_it.properties").getProperty("explain.nutrition"))
                 .doesNotContain("rimuovila")
-                .doesNotContain("matita")
-                .contains("toccando la riga");
+                .doesNotContain("matita");
         assertThat(bundle("/messages.properties").getProperty("explain.nutrition"))
                 .doesNotContain("Remove an entry to correct it")
-                .doesNotContain("pencil")
-                .contains("tapping the row");
+                .doesNotContain("pencil");
     }
 
     /**

@@ -699,6 +699,12 @@ informativo senza vendor lock-in.
 > sposta; una linea solo per una seduta che si sposta, che arriva a toccare il suo giorno nuovo, senza punta; e
 > **«Applica» c'è sempre**: su una settimana che va già bene chiude con «Fatto» senza cambiare niente (`docs/DECISIONI.md`,
 > 2026-11-04 (17)).
+> **[v4.415] (2026-11-04)** **Ogni cosa che si tocca batte**, collegamenti compresi; una riga batte intera con i suoi
+> comandi, una carta grande più piano. **I giorni degli orari si spuntano e si tolgono al primo tocco**, e scegliere le ore su
+> un riposo lo fa tornare un giorno di allenamento. **I «?» della home dicono a cosa serve il riquadro**, in una frase.
+> **Nel calendario «Come organizzi» è diventato «Riorganizza»**, che apre il foglio di «Riorganizza la settimana». **La
+> testata di un piano ha il cestino** (e la penna, sui piani a schede); **i giorni a settimana scelti in «Nuovo piano» sono
+> pieni nell'accento**; la campana della barra in basso si ridisegna quando le icone finiscono di cambiare misura. `docs/DECISIONI.md`, 2026-11-04 (18).
 > **[v4.413] (2026-11-04)** **«Questa settimana» ha sette pillole, una per giorno da lunedì**: nell'accento i giorni con un
 > allenamento fatto, oggi nel colore di dettaglio e gli altri grigi, più alte le accese; sostituiscono le colonnine per seduta
 > del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)).

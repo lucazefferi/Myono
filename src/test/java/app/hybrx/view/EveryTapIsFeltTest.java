@@ -163,6 +163,27 @@ class EveryTapIsFeltTest {
                 .contains(".page-top-sign").contains(".week-nav").contains(".mic-fab").contains(".bottom-bar a")
                 .contains("[data-sheet-open]").contains("[data-sheet-close]")
                 .contains("a.record-open").as("i campi non sono comandi").doesNotContain("input");
+        // Dal 04/11 ogni collegamento (Luca: «deve farlo qualsiasi elemento interagibile dell'app»).
+        assertThat(selector).contains("a[href]");
+    }
+
+    /**
+     * Una riga che si tocca batte intera, cornice e comandi compresi, e una carta grande batte del 4% (04/11, Luca: «Card Test
+     * dei 5 km se toccata si comprime e sposta assieme anche l'icona di modifica»: batteva il collegamento dentro alla
+     * tessera, penna compresa, con la cornice e la X ferme).
+     */
+    @Test
+    @DisplayName("una riga batte intera, e una carta grande batte piano")
+    void aRowBeatsWhole() throws IOException {
+        String js = js();
+        int from = js.indexOf("function beating(el)");
+        String beating = js.substring(from, js.indexOf("\n  }\n", from));
+        assertThat(beating).contains("el.matches('.record-open') && el.parentElement && el.parentElement.matches('.record-tile')")
+                .contains("return el.parentElement;");
+        assertThat(js).contains("'is-tapped-card'").contains("box.width > CARD_WIDTH || box.height > CARD_HEIGHT");
+        String css = new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/main/resources/static/css/app.css")),
+                java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(css).contains(".is-tapped-card { animation: tap-beat-card ").contains("40% { scale: .96; }");
     }
 
     /**

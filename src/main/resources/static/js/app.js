@@ -7837,9 +7837,11 @@ window.hybrxDito = (function () {
  *  - IL BATTITO parte al `pointerdown`, non al click: al rilascio un collegamento sta gia' cambiando pagina. Un'icona
  *    (toccata lei, o un comando tutto icona) si stringe del 20% da sola (`is-tapped-icon`); una scritta - il comando
  *    intero - del 10% (`is-tapped`). Il foglio di stile le anima (`scale` a 0,8 o 0,9 e ritorno), e le classi si tolgono da
- *    sole a fine animazione - o dopo `SAFETY_MS` se quell'evento non arriva, e a ogni `pageshow`. **Mai un riquadro**
- *    (Luca, 29/09: «togliere dai box, lasciale solo su icone singole e scritte»): ne' la carta ne' la tessera che li
- *    contiene. Non battono la barra in basso come riquadro, e niente di quello che sta nel menu laterale (`NEVER_MOVES`).
+ *    sole a fine animazione - o dopo `SAFETY_MS` se quell'evento non arriva, e a ogni `pageshow`. Il riquadro che CONTIENE
+ *    un comando sta fermo (Luca, 29/09: «togliere dai box, lasciale solo su icone singole e scritte»); quello che E' il
+ *    comando batte intero, del 4% se e' grande come una carta (`is-tapped-card`): dal 04/11 batte ogni elemento che si
+ *    tocca, collegamenti compresi (Luca: «deve farlo qualsiasi elemento interagibile dell'app»). Non battono la barra in
+ *    basso come riquadro, e niente di quello che sta nel menu laterale (`NEVER_MOVES`).
  *    La vibrazione c'e' anche li'.
  *  - LA VIBRAZIONE, in ordine: nell'app, il comando `haptic` del plugin di casa con lo stile "tap", su iPhone e su
  *    Android (02/11, Luca: «implementa tutte le vibrazioni nelle app che avevamo messo (ora non va)»: nell'app su iPhone
@@ -7858,7 +7860,7 @@ window.hybrxDito = (function () {
  *    bottone che vibra da se' porta `data-haptic-own`, e il tic di casa lo salta: su iPhone i due si sommavano, e un
  *    tocco nei 400 ms di quiete della corsa avrebbe vibrato senza che succedesse niente.
  *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
- *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi. Una riga che apre un foglio e' un comando anche
+ *    (`summary`) e i fogli, le righe che aprono qualcosa, e dal 04/11 ogni collegamento; non i campi. Una riga che apre un foglio e' un comando anche
  *    quando e' un collegamento: «Sostituisci» lo e' (senza script porta al foglio aperto dal server) e batte come
  *    «Trend carichi», che e' un bottone (Luca, 05/10: «anche sostituisci deve avere lo stesso effetto»).
  * ------------------------------------------------------------------------ */
@@ -7867,7 +7869,7 @@ window.hybrxDito = (function () {
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.running-workout, '
-      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open';
+      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open, a[href]';
   /*
    * Le caselle che SONO il comando (23/10, cerchiate sulla home: «devono presentare la stessa animazione di "battito"
    * degli altri elementi interagibili»): «Bruciate oggi», «Passi» e «Sonno», e le medie della pagina dell'andamento,
@@ -7876,10 +7878,23 @@ window.hybrxDito = (function () {
    * (23/10: «Questa settimana togli effetto battito»): il tocco apre la sua «V», e battono solo il «?» e la «V».
    */
   function beating(el) {
-    return el.matches('a.tile-open') ? el.parentElement : el;
+    if (el.matches('a.tile-open')) {
+      return el.parentElement;
+    }
+    /* Una riga che si tocca batte intera, con la sua cornice e i suoi comandi (04/11, Luca: «Card Test dei 5 km se toccata
+       si comprime e sposta assieme anche l'icona di modifica»): batteva il collegamento dentro alla tessera, e la penna con
+       lui, mentre la cornice e la X restavano ferme. */
+    if (el.matches('.record-open') && el.parentElement && el.parentElement.matches('.record-tile')) {
+      return el.parentElement;
+    }
+    return el;
   }
+  /* Oltre questa misura un comando e' una carta: il 10% di una carta larga quanto lo schermo e' uno scatto, non un battito,
+     e batte del 4% (`is-tapped-card`). */
+  var CARD_WIDTH = 200;
+  var CARD_HEIGHT = 120;
   var NEVER_MOVES = '.menu-panel';
-  var CLASSES = ['is-tapped', 'is-tapped-icon'];
+  var CLASSES = ['is-tapped', 'is-tapped-icon', 'is-tapped-card'];
   var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
       + '.event-row-edit, .memory-row-edit';
   var ICON_MAX = 64;
@@ -7937,19 +7952,21 @@ window.hybrxDito = (function () {
       restart(el, 'is-tapped-icon');
       return;
     }
-    restart(el, 'is-tapped');
+    var box = el.getBoundingClientRect();
+    restart(el, box.width > CARD_WIDTH || box.height > CARD_HEIGHT ? 'is-tapped-card' : 'is-tapped');
   }, { passive: true });
 
   /* Tornando a una pagina dalla cache (indietro, o il gesto del bordo) niente resta a meta'. */
   window.addEventListener('pageshow', function () {
-    document.querySelectorAll('.is-tapped, .is-tapped-icon').forEach(function (el) {
+    document.querySelectorAll('.is-tapped, .is-tapped-icon, .is-tapped-card').forEach(function (el) {
       el.classList.remove.apply(el.classList, CLASSES);
     });
   });
 
   /* Ognuno si toglie le sue classi quando la sua animazione finisce. */
   document.addEventListener('animationend', function (event) {
-    if ((event.animationName === 'tap-beat' || event.animationName === 'tap-beat-soft') && event.target.classList) {
+    if ((event.animationName === 'tap-beat' || event.animationName === 'tap-beat-soft'
+        || event.animationName === 'tap-beat-card') && event.target.classList) {
       event.target.classList.remove.apply(event.target.classList, CLASSES);
     }
   }, true);
@@ -8106,9 +8123,9 @@ window.hybrxDito = (function () {
  * «Stile di vita e orari», gli orari a un tocco (30/10, il mock approvato da Luca: «selezionare tutto al primo tocco senza
  * dover aprire menu a tendina»).
  *
- * Ogni scelta del giorno si salva da sola, e la pagina torna sullo stesso giorno. Le ore mettono la spunta
- * al giorno; togliere la spunta fa del giorno un riposo, e le ore se ne vanno; mettere la spunta senza le ore non salva
- * niente, aspetta le ore. Senza script si tocca tutto e salva il bottone in fondo.
+ * Ogni scelta del giorno si salva da sola, e la pagina torna sullo stesso giorno. La spunta di un giorno e' un bottone
+ * del server dal 04/11 (un tocco la mette o la toglie); le ore, scelte anche su un riposo, lo fanno tornare un giorno di
+ * allenamento. Senza script salva il bottone in fondo.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -8117,14 +8134,6 @@ window.hybrxDito = (function () {
     var scelta = event.target;
     var modulo = scelta.form;
     if (!modulo || !modulo.hasAttribute('data-avail-autosave')) return;
-    if (scelta.name === 'minuti') {
-      var spunta = document.querySelector('input[name="allena"][form="' + modulo.id + '"]');
-      if (spunta) spunta.checked = true;
-    }
-    if (scelta.name === 'allena') {
-      if (scelta.checked) return;
-      modulo.querySelectorAll('input[name="minuti"]').forEach(function (ora) { ora.checked = false; });
-    }
     if (modulo.requestSubmit) {
       modulo.requestSubmit();
     } else {

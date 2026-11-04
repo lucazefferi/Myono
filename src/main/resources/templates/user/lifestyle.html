@@ -60,27 +60,26 @@
           Fino al 30/10 c'era un foglio per giorno, con il tempo e i momenti in due tendine.
         */-->
         <p class="avail-sub" th:text="#{availability.intro}">Tap a day, then how many hours and when: every tap saves.</p>
+        <!--/* Un tocco spunta o toglie il giorno, e lo sceglie (04/11, Luca: «continua a non selezionare e deselezionare i giorni
+             al primo tocco»): fino ad allora un giorno non scelto era un collegamento che lo apriva, e la spunta voleva un
+             secondo tocco. Ora è il tocco del foglio «Riorganizza la settimana» (LifestyleController, tocco): un giorno con
+             le ore diventa riposo e le ricorda, un riposo torna con le ore di prima. */-->
+        <form id="orari-tocco" th:action="@{/orari/giorno}" method="post">
+            <input type="hidden" name="settimana" th:value="${monday}">
+            <input type="hidden" name="tocco" value="1">
+        </form>
         <div class="avail-week" id="orari-giorni">
             <th:block th:each="d : ${week.days()}"
                       th:with="date=${monday.plusDays(d.day().value - 1)}, name=${d.day().name()}, chosen=${openDay == name}">
-                <label class="avail-day is-on" th:if="${chosen}" th:for="'allena-' + ${name}"
-                       th:classappend="${d.trains()} ? 'is-set'">
-                    <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                    <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
-                    <input class="avail-box-input" type="checkbox" name="allena" value="si" form="orari-giorno"
-                           th:id="'allena-' + ${name}" th:checked="${d.trains()}"
-                           th:attr="aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
-                    <span class="avail-box" aria-hidden="true">&#10003;</span>
-                    <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
-                </label>
-                <a class="avail-day" th:unless="${chosen}" th:classappend="${d.trains()} ? 'is-set'"
-                   th:href="@{/orari(settimana=${monday},giorno=${name})} + '#orari-giorni'"
-                   th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
+                <button class="avail-day" type="submit" form="orari-tocco" name="giorno" th:value="${name}"
+                        th:classappend="${(d.trains() ? 'is-set ' : '') + (chosen ? 'is-on' : '')}"
+                        th:attr="aria-pressed=${d.trains()},
+                                 aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
                     <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
                     <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
                     <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
                     <span class="avail-t" th:text="${d.trains()} ? ${T(app.hybrx.dto.DayAvailability).shortLabel(d.minutes())} : '—'">2h</span>
-                </a>
+                </button>
             </th:block>
         </div>
 
@@ -89,6 +88,8 @@
             <input type="hidden" name="settimana" th:value="${monday}">
             <input type="hidden" name="giorno" th:value="${openDay}">
             <input type="hidden" name="spunta" value="1">
+            <!--/* Scegliere le ore vuol dire allenarsi quel giorno: anche su un riposo, il giorno torna spuntato. */-->
+            <input type="hidden" name="allena" value="si">
             <p class="field-error" data-arrive-here th:if="${dayErrorKey}" th:text="#{${dayErrorKey}}">Refused.</p>
 
             <fieldset class="avail-step" th:disabled="${d == null}" th:classappend="${d == null} ? 'is-off'">

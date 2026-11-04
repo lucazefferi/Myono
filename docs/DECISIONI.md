@@ -788,6 +788,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
 - 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
+- 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana ridisegnata a fine transizione
 - 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
 - 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
@@ -42182,6 +42183,46 @@ Provato, viste rosse: `CoachOperationsTest.aDateMovesKeepingWhatItHad` (rossa se
 un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata detta), `anExerciseOfACardChanges` (rossa senza
 il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
+
+## 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana ridisegnata a fine transizione
+
+Un giro di Luca dal telefono, con le catture.
+
+- **Il battito** (*«Card Test dei 5 km se toccata si comprime e sposta assieme anche l'icona di modifica»*, *«Non tutte le
+  card e bottoni interagibili si comprimono: deve farlo qualsiasi elemento interagibile dell'app»*). Batteva il collegamento
+  dentro alla riga, con la penna, mentre la cornice e la X restavano ferme. Ora una riga (`.record-tile`) batte intera, ogni
+  collegamento è un comando che batte (`a[href]` in `TAPPABLE`), e un elemento grande come una carta (oltre 200 per 120)
+  batte del 4% invece del 10% (`is-tapped-card`): il 10% di una carta larga quanto lo schermo è uno scatto. La regola del
+  29/09 «mai un riquadro» resta per il riquadro che *contiene* un comando.
+- **I giorni degli orari a un tocco** (*«continua a non selezionare e deselezionare i giorni al primo tocco inoltre ricarica
+  … in una posizione strana»*). Il foglio di «Riorganizza» spuntava già al primo tocco (2026-11-04 (17)); la pagina degli
+  orari no: un giorno non scelto era un collegamento che lo apriva, e la spunta voleva un secondo tocco. Ora ogni giorno è
+  un bottone del tocco del server (`tocco`), e scegliere le ore su un riposo lo fa tornare un giorno di allenamento
+  (`allena=si` nel pannello). La pagina torna con i giorni sotto la barra in alto (`#orari-giorni` nel gruppo dello
+  scarto da 90): finivano dietro la barra.
+- **I «?» dicono a cosa serve il riquadro, non come funziona** (*«devono solo spiegare a cosa si riferisce il box senza
+  entrare troppo nel dettaglio: non dobbiamo spiegare all'utente le logiche ma solo a cosa gli serve l'app»*). Riscritti i
+  dieci della home: la condizione, la settimana, le calorie bruciate, il cibo con le sue quattro note. Gli altri sessanta
+  sono in DA-FARE §72. Quattro prove chiedevano parole dei testi lunghi: la giornata dalle 04:00 e «aprendo Alimentazione»
+  restano (dicono dove e quando); il prezzo della correzione resta nelle frasi dove si spende; come si corregge un pasto
+  il «?» non lo dice più.
+- **«Come organizzi» diventa «Riorganizza»** nel calendario (*«Queste diventa riorganizza»*): il foglio di «Riorganizza la
+  settimana» della settimana che si guarda. Le regole di «Organizza» restano nel menu.
+- **Penna e cestino nella testata del piano** (*«Bottoni elimina piano e modifica qua»*), con il disegno della testata delle
+  analisi; in fondo restano «Chiudi», la pausa e la ripresa. **La penna c'è solo sui piani a schede**: un piano generato da
+  Hybrx (la pagina con il calendario) non ha ancora un modo di essere modificato, ed è in DA-FARE §72.
+- **I giorni a settimana di «Nuovo piano» pieni nell'accento** quando scelti (*«Evidenzia maggiormente i giorni selezionati
+  non capivo pensavo non funzionasse»*): erano il bordo e la cifra nell'accento su una pastiglia da 44.
+- **La barra in basso** (*«togli l'effetto glow da tutte le icone nella barra»*, *«la campana rimane dilatata in alto»*): il
+  bagliore sotto la cima della campana l'aveva già tolto un'altra sessione lo stesso giorno, con l'alone che resta solo sulla
+  linea (rebase su `main`, si tiene la sua barra); qui la campana si ridisegna anche quando le icone hanno finito di cambiare misura
+  (la barra che si stringe scorrendo arriva alla misura nuova prima di loro). Misurata nell'app locale, ferma e stretta, la
+  cima sta a metà fra le icone e il bordo; il caso della cattura, con la campana oltre il bordo, qui non si è riprodotto:
+  si riprova sul telefono dopo il rilascio.
+
+Prove viste rosse: `TheLifestylePageRendersTest` sul template di prima, `EveryTapIsFeltTest.aRowBeatsWhole`. Guardato
+nell'app locale a 360 e 390 con il dito: giovedì spuntato e tolto al primo tocco, la riga dei giorni a 90 punti sotto la
+barra; «Riorganizza» porta al foglio; il cestino in testata; la pastiglia scelta piena.
 
 ## 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
 

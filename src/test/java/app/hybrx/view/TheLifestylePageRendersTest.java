@@ -100,8 +100,13 @@ class TheLifestylePageRendersTest {
                 .contains("ogni tocco salva").contains("Senza spunta il giorno è di riposo")
                 .contains("3 giorni · 6 h 30′")
                 .contains("action=\"/orari/conferma\"").contains("Conferma e riformula la settimana");
-        assertThat(page).as("ogni giorno porta a sé, sotto i giorni")
-                .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=MONDAY#orari-giorni\"");
+        // Un tocco spunta o toglie il giorno (04/11, Luca: «continua a non selezionare e deselezionare i giorni al primo
+        // tocco»): ogni giorno è un bottone del modulo del tocco, non un collegamento che lo apre.
+        assertThat(page).as("ogni giorno spunta al primo tocco")
+                .containsPattern("<form id=\"orari-tocco\" action=\"/orari/giorno\" method=\"post\">")
+                .contains("name=\"tocco\" value=\"1\"")
+                .containsPattern("<button class=\"avail-day[^\"]*\" type=\"submit\" form=\"orari-tocco\" name=\"giorno\" value=\"MONDAY\"")
+                .doesNotContain("giorno=MONDAY#orari-giorni");
         assertThat(page).as("i fogli di un giorno non ci sono più").doesNotContain("avail-sheet").doesNotContain("<select id=\"minuti");
         assertThat(panel(page)).as("senza un giorno scelto le righe sono spente")
                 .containsPattern("<fieldset class=\"avail-step is-off\" disabled=\"disabled\"");
@@ -113,9 +118,9 @@ class TheLifestylePageRendersTest {
         String page = render(copied(), "WEDNESDAY", null);
         String panel = panel(page);
 
-        assertThat(page).containsPattern("<label class=\"avail-day is-on is-set\" for=\"allena-WEDNESDAY\"")
-                .containsPattern("<input class=\"avail-box-input\" type=\"checkbox\" name=\"allena\" value=\"si\" form=\"orari-giorno\"[^>]*checked");
+        assertThat(page).containsPattern("<button class=\"avail-day is-set is-on\" type=\"submit\" form=\"orari-tocco\" name=\"giorno\" value=\"WEDNESDAY\"[^>]*aria-pressed=\"true\"");
         assertThat(panel).contains("data-avail-autosave").contains("name=\"giorno\" value=\"WEDNESDAY\"")
+                .as("le ore fanno del giorno un giorno di allenamento").contains("name=\"allena\" value=\"si\"")
                 .contains("Quante ore hai · Mer 4?")
                 .containsPattern("name=\"minuti\" id=\"ore-120\" value=\"120\" checked")
                 .contains("value=\"360\"").doesNotContain("value=\"90\"").doesNotContain("value=\"420\"")
@@ -130,7 +135,7 @@ class TheLifestylePageRendersTest {
     @DisplayName("un giorno di riposo scelto ha le ore accese e la disciplina spenta")
     void aRestDay() throws Exception {
         String rest = render(copied(), "TUESDAY", "availability.error.refused");
-        assertThat(rest).containsPattern("<input class=\"avail-box-input\" type=\"checkbox\" name=\"allena\" value=\"si\" form=\"orari-giorno\"\\s+id=\"allena-TUESDAY\" aria-label=\"[^\"]*\">");
+        assertThat(rest).containsPattern("<button class=\"avail-day is-on\" type=\"submit\" form=\"orari-tocco\" name=\"giorno\" value=\"TUESDAY\"[^>]*aria-pressed=\"false\"");
         String panel = panel(rest);
         assertThat(panel).contains("Questa scelta non si poteva leggere").doesNotContainPattern("name=\"minuti\"[^>]*checked");
         assertThat(Pattern.compile("<fieldset class=\"avail-step is-off\">").matcher(panel).results().count())

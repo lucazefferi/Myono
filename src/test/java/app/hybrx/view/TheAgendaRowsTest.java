@@ -236,14 +236,14 @@ class TheAgendaRowsTest {
     }
 
     @Test
-    @DisplayName("la settimana vuota dice cosa fare: il + di ogni giorno e «Programma una seduta», con «Come organizzi»")
+    @DisplayName("la settimana vuota dice cosa fare: il + di ogni giorno e «Programma una seduta», con «Riorganizza»")
     void anEmptyWeekSaysWhatToDo() {
         // Dal 26/10 (mock A) la frase «Non hai ancora niente in programma» non c'e' piu': la settimana vuota ha un + su ogni
         // giorno e, sotto, il comando pieno, sempre.
         String empty = AgendaPages.planned(model -> { });
         String commands = AgendaPages.element(empty, "class=\"agenda-commands\"");
         assertThat(commands).contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")
-                .contains("Programma una seduta").contains("href=\"/organizza\"");
+                .contains("Programma una seduta").contains("href=\"/planned?ripianifica=&amp;settimana=0\"");
         assertThat(empty).doesNotContain("Non hai ancora niente in programma");
     }
 

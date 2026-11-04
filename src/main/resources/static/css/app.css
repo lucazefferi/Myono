@@ -4993,9 +4993,11 @@ html { scroll-behavior: smooth; }
    l'occhiello, il titolo e la X finivano dietro la barra, 16 casi su 16 col dito a 360 e 390 (verifica
    del browser del taglio 6, D1, 26/09). E le frasi dove un rifiuto senza script riporta (taglio 7): quella
    del check-up era a 736 punti su 800, sotto la barra in basso; quella della chat e delle note, e l'ultimo
-   messaggio dopo una risposta. */
+   messaggio dopo una risposta. E i sette giorni degli orari, dove torna un tocco su un giorno (04/11: finivano sotto la
+   barra, Luca con la cattura). */
 section[id],
 dialog[id],
+#orari-giorni,
 details#pasto,
 #macro-oggi,
 #checkin-errore,
@@ -9549,7 +9551,7 @@ body.is-dragging-session * {
 .agenda-week-range { font-size: 12px; color: var(--mut2); }
 
 /* La riga del titolo della settimana (26/10, sempre aperta): il titolo e il «?» con la frase su come spostare. Sotto i
-   giorni i comandi: «+ Programma una seduta» pieno, e in una riga «Come organizzi» e «Storico», pastiglie con il fianco
+   giorni i comandi: «+ Programma una seduta» pieno, e in una riga «Riorganizza» e «Storico», pastiglie con il fianco
    dei riquadri (le scelte, non il comando della pagina); sotto ancora, con due piani, la porta all'elenco. */
 .agenda-week-fold > .card-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
 .agenda-commands { display: grid; gap: 8px; margin-top: 16px; }
@@ -13438,6 +13440,15 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .programme-days-choice .programme-pill {
   min-width: 44px;
   padding: 8px 8px;
+}
+/* Il numero scelto pieno nell'accento (04/11, Luca, sui giorni a settimana di «Nuovo piano»: «Evidenzia maggiormente i giorni
+   selezionati non capivo pensavo non funzionasse»): il bordo e la cifra nell'accento, su una pastiglia rotonda da 44, non si
+   distinguevano dalle altre. Come i giorni e le settimane di «Programma una settimana». */
+.programme-days-choice .programme-pill:has(input:checked) {
+  --solid: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 /* I TRE GRUPPI DI PASTIGLIE SONO CONTENITORI FLEX, e il margine destro sparisce.
@@ -17908,9 +17919,15 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   0%, 100% { scale: 1; }
   40% { scale: .9; }
 }
+/* Una carta che si tocca tutta batte del 4% (04/11): il 10% su una carta larga quanto lo schermo e' uno scatto. */
+@keyframes tap-beat-card {
+  0%, 100% { scale: 1; }
+  40% { scale: .96; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .is-tapped-icon { animation: tap-beat .28s ease-in-out; }
   .is-tapped { animation: tap-beat-soft .28s ease-in-out; }
+  .is-tapped-card { animation: tap-beat-card .28s ease-in-out; }
 }
 
 /* ---------- LA SETTIMANA IN BENTO (Luca, 29/09) ----------
