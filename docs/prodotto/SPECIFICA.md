@@ -679,6 +679,9 @@ informativo senza vendor lock-in.
 > dalla barra: col dito sopra, prima, non si vedevano (`docs/DECISIONI.md`, 2026-11-04 (21)).
 > **[v4.422] (2026-11-04)** **La campana della barra in basso torna dentro la barra quando il dito si alza**: restava alta,
 > sopra l'icona che era salita sotto il dito. `docs/DECISIONI.md`, 2026-11-04 (24).
+> **[v4.423] (2026-11-04)** **La campana elastico**: tenendo il dito su un'icona della barra e portandolo fuori dalla barra,
+> la campana resta alzata con la base ferma e la cima che punta il dito, come un elastico tirato (non oltre 55 gradi);
+> tornando sulla barra si raddrizza e segue le icone, e staccando il dito torna normale. `docs/DECISIONI.md`, 2026-11-04 (25).
 > **[v4.418] (2026-11-04)** **La campana della barra in basso segue il dito**: mentre il dito scorre sulla barra la campana
 > gli sta sotto; sull'icona che si ingrandisce si ferma e si allarga con lei; sul «+» passa senza allargarsi, e salendo sulle
 > tessere resta sotto il «+». Alzato il dito torna sotto la pagina, o va a quella aperta (`docs/DECISIONI.md`, 2026-11-04 (21)).

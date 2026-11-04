@@ -1614,10 +1614,22 @@ window.hybrxDito = (function () {
       if (!window.hybrxOnda || !window.hybrxOnda.dito) {
         return;
       }
+      // Fuori dalla barra, partito da un'icona e con le tre tessere chiuse: la campana resta alzata e la cima punta il dito
+      // (la campana elastico, 04/11). Sul cammino del «+» verso le tessere, invece, resta sotto il «+».
+      if (!qui.tessera && !qui.icona && !qui.piu && gesto && !gesto.daPiu && !casella.checked
+          && window.hybrxOnda.tira && fuoriDallaBarra(event)) {
+        window.hybrxOnda.tira(event.clientX, event.clientY);
+        return;
+      }
       if (qui.tessera || qui.sopra) {
         return;
       }
       window.hybrxOnda.dito(event.clientX, qui.icona || null);
+    }
+
+    function fuoriDallaBarra(event) {
+      const r = barraSotto.getBoundingClientRect();
+      return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
     }
 
     function segui(event) {
@@ -8706,7 +8718,12 @@ window.hybrxDito = (function () {
    * uguale sotto ogni icona (larghezzaCampana), e dal 06/10 intera anche sotto la Home. Fino al 04/11 era il contorno intero
    * della barra; dal 04/11 il bordo basso soltanto, e la curva e' la stessa.
    */
-  function tracciato(cx, h, k) {
+  /*
+   * a: l'angolo della cima, 0 dritta in su (04/11, la campana elastico): con il dito fuori dalla barra la cima ruota attorno
+   * alla base e punta il dito, alla stessa distanza; i piedi e le maniglie basse restano fermi e la testa si piega. Con a = 0
+   * il tracciato e' quello di sempre.
+   */
+  function tracciato(cx, h, k, a) {
     var m = misure();
     var i = FILO / 2;
     var w = m.w;
@@ -8720,12 +8737,19 @@ window.hybrxDito = (function () {
     var destra = Math.min(cx + meta, w - RAGGIO);
     var sinistra = Math.max(cx - meta, RAGGIO);
     var giu = hb - i;
-    var su = giu - h;
+    var seno = Math.sin(a || 0);
+    var coseno = Math.cos(a || 0);
+    // La cima a h dalla base, sulla retta dell'angolo; il lato della testa ruota con lei (con a = 0: (cx, giu - h) e (1, 0)).
+    var cimaX = cx + seno * h;
+    var cimaY = giu - coseno * h;
+    var dx = (destra - cx) * 0.8;
+    var sx = (cx - sinistra) * 0.8;
     function n(v) { return Math.round(v * 100) / 100; }
     return 'M' + (w - RAGGIO) + ' ' + giu
       + ' L' + n(destra) + ' ' + giu
-      + ' C' + n(cx + (destra - cx) * 0.4) + ' ' + giu + ' ' + n(cx + (destra - cx) * 0.8) + ' ' + n(su) + ' ' + n(cx) + ' ' + n(su)
-      + ' C' + n(cx - (cx - sinistra) * 0.8) + ' ' + n(su) + ' ' + n(cx - (cx - sinistra) * 0.4) + ' ' + giu + ' '
+      + ' C' + n(cx + (destra - cx) * 0.4) + ' ' + giu + ' ' + n(cimaX + coseno * dx) + ' ' + n(cimaY + seno * dx) + ' '
+      + n(cimaX) + ' ' + n(cimaY)
+      + ' C' + n(cimaX - coseno * sx) + ' ' + n(cimaY - seno * sx) + ' ' + n(cx - (cx - sinistra) * 0.4) + ' ' + giu + ' '
       + n(sinistra) + ' ' + giu
       + ' L' + RAGGIO + ' ' + giu;
   }
@@ -8735,7 +8759,7 @@ window.hybrxDito = (function () {
     svg.setAttribute('viewBox', '0 0 ' + m.w + ' ' + m.hb);
     sfumatura.setAttribute('x1', '0');
     sfumatura.setAttribute('x2', String(m.w));
-    var d = tracciato(stato.cx, stato.h, stato.k);
+    var d = tracciato(stato.cx, stato.h, stato.k, stato.a);
     passate.forEach(function (tratto) { tratto.setAttribute('d', d); });
     ora = stato;
   }
@@ -8775,7 +8799,9 @@ window.hybrxDito = (function () {
       var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
       var kDa = da.k || 1;
       var kA = a.k || 1;
-      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e, k: kDa + (kA - kDa) * e });
+      var aDa = da.a || 0;
+      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e, k: kDa + (kA - kDa) * e,
+        a: aDa + ((a.a || 0) - aDa) * e });
       if (p < 1) requestAnimationFrame(passo);
     }
     requestAnimationFrame(passo);
@@ -8827,6 +8853,20 @@ window.hybrxDito = (function () {
   var ALLARGATA = 1.5;     // come l'icona e le tessere (04/11, «come le secondarie»)
   var meta_ = null;        // dove deve andare mentre il dito e' giu', o null
   var inseguo = false;
+  /*
+   * LA CAMPANA ELASTICO (Luca, 04/11, con il mock approvato: «nel momento in cui esci lei rimanesse ancora bloccata come è
+   * ora ma si comportasse come una specie di elastico collegato al dito da un filo invisibile [...] la base della campana non
+   * si muove [...] la lunghezza della campana in verticale rimane fissa, ma il vertice della campana si muove in linea retta
+   * puntando a dove sta toccando il dito»; e «quando stacco il dito torna normale e se torno nella barra col dito riprende a
+   * comportarsi come prima»). Con il dito fuori dalla barra (`tira`) la cima ruota verso il dito, non oltre ELASTICO_MAX, con
+   * una molla (MOLLA, ATTRITO) che arriva e rimbalza appena: «quasi liquida». Il dito che torna sulla barra (`dito`) e il dito
+   * alzato (`lascia`) la rimettono dritta.
+   */
+  var ELASTICO_MAX = 55 * Math.PI / 180;
+  var MOLLA = 0.16;
+  var ATTRITO = 0.74;
+  var tiro = null;         // il punto del dito fuori dalla barra, o null
+  var velocita = 0;        // dell'angolo, per la molla
 
   /** Il centro di un'icona e le due altezze della campana sotto di lei: come sempre, e allargata con l'icona cresciuta. */
   function misuraIcona(icona) {
@@ -8853,9 +8893,26 @@ window.hybrxDito = (function () {
     }
     var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var f = lento ? 1 : 0.35;
-    var da = { cx: ora.cx, h: ora.h, k: ora.k || 1 };
+    var da = { cx: ora.cx, h: ora.h, k: ora.k || 1, a: ora.a || 0 };
     var a = meta_;
-    disegna({ cx: da.cx + (a.cx - da.cx) * f, h: da.h + (a.h - da.h) * f, k: da.k + (a.k - da.k) * f });
+    // L'angolo verso il dito, dalla base della campana (il centro sul bordo basso); dritto quando il dito e' sulla barra.
+    var verso = 0;
+    if (tiro) {
+      var r = bar.getBoundingClientRect();
+      var baseX = r.left + da.cx;
+      var baseY = r.top + misure().hb - FILO / 2;
+      verso = Math.atan2(tiro.x - baseX, baseY - tiro.y);
+      verso = Math.max(-ELASTICO_MAX, Math.min(ELASTICO_MAX, verso));
+    }
+    var angolo;
+    if (lento) {
+      angolo = verso;
+      velocita = 0;
+    } else {
+      velocita = (velocita + (verso - da.a) * MOLLA) * ATTRITO;
+      angolo = da.a + velocita;
+    }
+    disegna({ cx: da.cx + (a.cx - da.cx) * f, h: da.h + (a.h - da.h) * f, k: da.k + (a.k - da.k) * f, a: angolo });
     requestAnimationFrame(insegui);
   }
 
@@ -8863,6 +8920,7 @@ window.hybrxDito = (function () {
     vai: function (icona) {
       attiva = icona;
       meta_ = null;
+      tiro = null;
       scorri(ora, bersaglio());
     },
     /** Il dito sulla barra: x del dito (della pagina); l'icona che ha scelto, o null fra due icone e sul «+». */
@@ -8876,15 +8934,30 @@ window.hybrxDito = (function () {
         var r = bar.getBoundingClientRect();
         meta_ = { cx: x - r.left, h: base.h, k: 1 };
       }
+      tiro = null;             // tornato sulla barra: la campana si raddrizza e torna a seguire le icone
       corsa++;                 // una corsa in volo si ferma: ora comanda il dito
-      if (!ora.h) ora = { cx: meta_.cx, h: 0, k: meta_.k };
+      if (!ora.h) ora = { cx: meta_.cx, h: 0, k: meta_.k, a: 0 };
       if (!inseguo) {
         inseguo = true;
         requestAnimationFrame(insegui);
       }
     },
-    /** Il dito alzato: la campana torna, con la sua corsa, sotto la pagina in cui si e'. */
+    /**
+     * Il dito fuori dalla barra, in coordinate della pagina: la campana resta dov'era, alzata, e la cima punta il dito. Solo
+     * se il dito l'aveva gia' alzata su un'icona; altrimenti non c'e' niente da tirare.
+     */
+    tira: function (x, y) {
+      if (!meta_) return;
+      tiro = { x: x, y: y };
+      if (!inseguo) {
+        inseguo = true;
+        requestAnimationFrame(insegui);
+      }
+    },
+    /** Il dito alzato: la campana torna dritta, con la sua corsa, sotto la pagina in cui si e'. */
     lascia: function () {
+      tiro = null;
+      velocita = 0;
       if (!meta_) return;
       meta_ = null;
       scorri(ora, bersaglio());

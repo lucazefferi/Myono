@@ -796,6 +796,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 - 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
+- 2026-11-04 (25) — La campana elastico: col dito fuori dalla barra la cima punta il dito
 
 ### Mobile e integrazioni
 
@@ -41944,6 +41945,28 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (25) — La campana elastico: col dito fuori dalla barra la cima punta il dito
+
+Luca, con due catture della campana alzata e il dito portato fuori dalla barra: *«piacerebbe che nel momento in cui esci lei
+rimanesse ancora bloccata come è ora ma si comportasse come una specie di elastico collegato al dito da un filo invisibile [...]
+la base della campana non si muove, ma il vertice della campana [...] si muove in linea retta puntando a dove sta toccando il
+dito dell'utente, in una maniera un po' quasi liquida»*. Visto il mock: *«Quando stacco dito torna normale e se torno nella
+barra col dito riprende a comportarsi come prima»*, e *«Adesso»*.
+
+- **Il tracciato ha un angolo** (`tracciato(cx, h, k, a)`): la cima ruota attorno al centro della base, alla stessa distanza
+  `h`; i piedi e le maniglie basse restano fermi, e il lato della testa ruota con la cima, così la campana si piega. Con
+  l'angolo a zero il tracciato è quello di prima, numero per numero.
+- **Il gesto della barra** chiama `hybrxOnda.tira(x, y)` quando il dito è fuori dalla barra, se il gesto è partito da
+  un'icona e le tre tessere sono chiuse (sul cammino del «+» la campana resta sotto il «+», come prima).
+- **La molla**: l'angolo va verso quello del dito con `MOLLA` 0,16 e `ATTRITO` 0,74, a ogni fotogramma - arriva e rimbalza
+  appena. Non oltre 55 gradi (`ELASTICO_MAX`): più in là la testa si sdraiava sulla barra e sopra il «+» (visto nel mock).
+  Con «riduci movimento» va subito all'angolo, senza molla.
+- **Tornato sulla barra** (`dito`) la campana si raddrizza e segue le icone; **dito alzato** (`lascia`) torna dritta sotto la
+  pagina in cui si è, con la sua corsa; fuori dalla barra il dito alzato non apre niente, come prima.
+
+Col dito vero (CDP): a 390 la cima sulla chat a 254, col dito fuori in alto a sinistra a 213, a destra a 287, di nuovo
+sulla chat a 254; a 360 233, 195, 263, 233. `TheBellFollowsTheFingerTest.theBellIsAnElastic`, rossa sul codice di prima.
 
 ## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 
