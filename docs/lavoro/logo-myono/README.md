@@ -54,6 +54,25 @@ La 2 e la 3 erano gli angoli in alto a destra di ogni lettera e la diagonale (in
 dell'ultima «o»), retti tutto lo spessore. La 5 e la 6 avevano gli angoli retti ai due lati della «y». Le sei varianti di colore qui
 sopra restano con tutti gli angoli tondi finché la scelta non è fatta.
 
+## L'icona e la favicon (04/11)
+
+Luca, 04/11: l'icona non avrà la parola, ma un simbolo: *«Fai un mock della o finale con angolo retto con gradiente di colore come
+questo»*, con la cattura di un'icona scura con l'anello sfumato. Il simbolo è l'ultima «o» della 7: il bordo esterno in alto a
+destra retto, il vuoto curvo. Sta in `icona/`, e `icona/anteprima.jpg` lo mostra come icona dell'app, come favicon e in una scheda
+del browser, chiara e scura.
+
+| File | Cos'è |
+|---|---|
+| `icona/myono-icona.svg` | l'icona dell'app (iPhone, Android, la webapp aggiunta alla schermata Home): la tessera scura e la «o» larga il 65% della tessera. La luce l'ha chiesta Luca *«più marcata»*: il bordo della tessera la prende dall'alto, la «o» getta luce colorata sulla tessera e ha un bagliore attorno. La «o» è in rilievo, *«come fosse illuminata come la card della app e con spessore»*: sotto si vede il suo spessore, più scuro; il bordo della faccia si accende in alto, quello del vuoto in basso; sulla tessera c'è la sua ombra. Sulla faccia c'è solo un filo di luce lungo il bordo in alto: una patina più chiara spegneva i colori (*«colori più accesi come erano prima»*) |
+| `icona/myono-favicon.svg` | la favicon della landing e della webapp: la stessa tessera con la «o» larga l'80%, senza la luce, che a 16 e 32 pixel impasta la lettera |
+
+Il gradiente non è quello della parola, che va da sinistra a destra: va in diagonale, dal rosa in basso a sinistra al ciano in alto
+a destra passando dal viola (`#e9398a`, `#d932b0`, `#b041dd`, `#8a55ec`, `#6697f4`, `#69e2ff`), con i colori presi dalla cattura di
+Luca. Così il ciano più chiaro cade sull'angolo retto.
+
+Non è un'icona pronta per gli store: iOS e Android vogliono il quadrato pieno, senza gli angoli della tessera, che li taglia il
+telefono, e in più misure. Le icone di oggi sono quelle di Hybrx (`mobile/`, `static/`).
+
 ## Cosa non è fatto
 
 - Non c'è la versione che segue la palette scelta dall'atleta (servirebbero due livelli, come il marchio di oggi, `brand.html`):
