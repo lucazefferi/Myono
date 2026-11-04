@@ -699,6 +699,9 @@ informativo senza vendor lock-in.
 > sposta; una linea solo per una seduta che si sposta, che arriva a toccare il suo giorno nuovo, senza punta; e
 > **«Applica» c'è sempre**: su una settimana che va già bene chiude con «Fatto» senza cambiare niente (`docs/DECISIONI.md`,
 > 2026-11-04 (17)).
+> **[v4.426] (2026-11-04)** **Nell'app anche la Home cambia senza ricaricare**: fra Home, Calendario e Chat nessun tocco della
+> barra ricarica più la pagina, nemmeno con la lettura della salute attiva, che si riaggancia da sola alla Home nuova: fino ad
+> allora, nell'app, ogni tocco da o verso la Home la ricaricava, con lo schermo nero in mezzo (`docs/DECISIONI.md`, 2026-11-04 (28)).
 > **[v4.420] (2026-11-04)** **Ogni cosa che si tocca batte**, collegamenti compresi; una riga batte intera con i suoi
 > comandi, una carta grande più piano. **I giorni degli orari si spuntano e si tolgono al primo tocco**, e scegliere le ore su
 > un riposo lo fa tornare un giorno di allenamento. **I «?» della home dicono a cosa serve il riquadro**, in una frase.

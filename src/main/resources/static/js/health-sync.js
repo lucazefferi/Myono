@@ -273,6 +273,23 @@
   // vuoto sulla home, che non ne ha. E' lo stesso lavoro - leggi, valida, carica - e la differenza
   // e' solo se c'e' qualcuno che guarda. Tutto cio' che disegna e' facoltativo piu' sotto, perche'
   // la seconda pagina lo trova assente.
+  //
+  // E si rifa' su un contenitore nuovo (04/11). Nell'app la Home ha questo elemento, e la Home arriva senza ricaricare
+  // (app.js, «Fra Home, Calendario e Chat»): fino ad allora il cambio di pagina non sapeva rifare questo script, e ogni
+  // tocco della barra da o verso la Home ricaricava la pagina intera, con il nero in mezzo (Luca: «La barra stuttera e
+  // ricarica sempre la pagina con una schermata nera in mezzo»). Ora il file si carica una volta, e app.js chiama
+  // hybrxHealthSync() sul <main> nuovo: start si aggancia al contenitore che trova, una volta per contenitore.
+  //
+  // Fuori da start quello che vale per il documento e non per il contenitore: quando e' stata tentata l'ultima lettura
+  // automatica (sotto, maybeAuto: una Home ritrovata non riparte a leggere dopo un tentativo appena fallito) e l'ascolto
+  // del ritorno in primo piano, uno solo, che sveglia il contenitore di adesso e non quelli delle Home di prima.
+  var lastAttempt = 0;
+  var awake = null;
+  root.document.addEventListener('visibilitychange', function () { if (awake) awake(); });
+  root.hybrxHealthSync = start;
+  start();
+
+  function start() {
   var card = root.document.querySelector('[data-health-sync-root]');
   if (!card || card.dataset.initialised) return;
   card.dataset.initialised = 'true';
@@ -311,11 +328,10 @@
   // Le letture che l'ultima lettura ha potuto chiedere, dal server: per dire «senza consenso» dove non c'era.
   var allowed = null;
   var lastRead = Number(card.dataset.lastRead);
-  // Quando e' stata *tentata* l'ultima lettura automatica, che non e' quando ne e' riuscita una.
-  // Senza, un permesso negato o un provider assente farebbero ripartire la lettura a ogni ritorno
-  // in primo piano, per sempre: l'ultima lettura riuscita resterebbe vecchia comunque. Il tetto
-  // per minuto risponderebbe con un rifiuto, che e' il posto sbagliato dove accorgersene.
-  var lastAttempt = 0;
+  // lastAttempt, fuori da start: quando e' stata *tentata* l'ultima lettura automatica, che non e'
+  // quando ne e' riuscita una. Senza, un permesso negato o un provider assente farebbero ripartire la
+  // lettura a ogni ritorno in primo piano, per sempre: l'ultima lettura riuscita resterebbe vecchia
+  // comunque. Il tetto per minuto risponderebbe con un rifiuto, che e' il posto sbagliato dove accorgersene.
 
   function message(key) {
     if (status) status.textContent = card.dataset[key] || card.dataset.error;
@@ -698,10 +714,10 @@
 
   function maybeAuto() {
     var now = Date.now();
-    if (provider && !busy && !root.document.hidden && now - lastAttempt > AUTO_WINDOW_MS &&
+    if (card.isConnected && provider && !busy && !root.document.hidden && now - lastAttempt > AUTO_WINDOW_MS &&
         dueForAutoSync(consented, lastRead, now)) run(true);
   }
-  root.document.addEventListener('visibilitychange', maybeAuto);
+  awake = maybeAuto;
 
   // No request during page load: what was read is on the page already, written by the server.
   if (native && typeof native.status === 'function' && typeof native.readSteps === 'function') {
@@ -738,5 +754,6 @@
       message('ready');
       maybeAuto();
     }).catch(failure);
+  }
   }
 })(typeof window === 'undefined' ? globalThis : window);

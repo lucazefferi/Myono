@@ -8959,7 +8959,10 @@ document.addEventListener('toggle', function (event) {
  * Si passa alla pagina intera, come prima, ogni volta che non si e' sicuri: un tasto modificatore, una
  * pagina di partenza o d'arrivo che non e' una delle tre, un rinvio del server (la sessione scaduta porta
  * al login), una risposta senza <main>, uno script nel contenuto che questo file non conosce (oggi:
- * la lettura della salute sul telefono, che si prepara una volta e non si sa rifare), o un errore di rete.
+ * nessuno dal 04/11), o un errore di rete. La lettura della salute sul telefono, che nell'app sta sulla Home, si sa rifare
+ * dal 04/11 (health-sync.js, hybrxHealthSync): fino ad allora la Home dell'app si caricava sempre intera, e ogni tocco della
+ * barra da o verso la Home era una pagina nera in mezzo e la barra che ripartiva (Luca: «La barra stuttera e ricarica
+ * sempre la pagina con una schermata nera in mezzo. No, deve essere tutto fluido»).
  * E «indietro» rifa' lo stesso giro, all'indirizzo a cui si torna.
  * ------------------------------------------------------------------------- */
 (function () {
@@ -8970,7 +8973,7 @@ document.addEventListener('toggle', function (event) {
 
   var PAGINE = ['/dashboard', '/planned', '/chat'];
   // Gli script che possono arrivare dentro al contenuto e che si sanno caricare una volta sola.
-  var SCRIPT_NOTI = ['/js/story.js', '/js/run.js'];
+  var SCRIPT_NOTI = ['/js/story.js', '/js/run.js', '/js/health-sync.js'];
   var inCorso = null;
 
   /*
@@ -9038,7 +9041,6 @@ document.addEventListener('toggle', function (event) {
 
   function qui() {
     return suaPagina(window.location.pathname)
-        && !document.querySelector('[data-health-sync-root]')
         && document.querySelector('main.app-shell');
   }
 
@@ -9130,6 +9132,9 @@ document.addEventListener('toggle', function (event) {
     ['htmx:afterSwap', 'htmx:afterSettle', 'htmx:load'].forEach(function (nome) {
       arrivato.dispatchEvent(new CustomEvent(nome, { bubbles: true, detail: { elt: arrivato, target: arrivato } }));
     });
+    // Uno script gia' caricato non riparte da solo: la lettura della salute si richiama sulla Home nuova (una caricata
+    // adesso, sotto, si avvia da se'; tutte e due si agganciano una volta per contenitore).
+    if (typeof window.hybrxHealthSync === 'function') window.hybrxHealthSync();
     daCaricare.forEach(function (src) {
       var tag = document.createElement('script');
       tag.src = src;
@@ -9164,7 +9169,7 @@ document.addEventListener('toggle', function (event) {
         var ignoti = nuovo ? Array.prototype.filter.call(nuovo.querySelectorAll('script'), function (tag) {
           return !tag.getAttribute('src') || !noto(tag.getAttribute('src'));
         }) : [];
-        if (!nuovo || ignoti.length || doc.querySelector('[data-health-sync-root]')) {
+        if (!nuovo || ignoti.length) {
           throw new Error('pagina intera');
         }
         scambia(doc, destinazione.href, conStoria);
@@ -9177,12 +9182,10 @@ document.addEventListener('toggle', function (event) {
 
   /*
    * Alla chat senza ricaricare, per il microfono (23/10): la dettatura parte al tocco e deve restare viva mentre la chat
-   * arriva. Anche dalla home con la lettura della salute, che per i tocchi della barra si ricarica intera: lasciarla
-   * cosi' non rompe niente (lo script della lettura resta caricato su un elemento che non c'e' piu', e al ritorno la home
-   * si ricarica intera come sempre). E dal 02/11 da ogni pagina con il guscio, non solo dalle tre (Luca: «il microfono
+   * arriva. E dal 02/11 da ogni pagina con il guscio, non solo dalle tre (Luca: «il microfono
    * toccato deve sempre avviare trascrizione ovunque»): fuori dalle tre la chat arrivava come pagina intera, che
    * spegneva l'ascolto acceso dal tocco e doveva riaccenderlo senza un dito - su iPhone non partiva. Gli script della
-   * pagina di partenza restano caricati come quelli della lettura della salute, su elementi che non ci sono piu'; e
+   * pagina di partenza restano caricati, su elementi che non ci sono piu'; e
    * «indietro» dalla chat torna alla pagina di partenza ricaricandola intera (popstate, sotto), come ogni pagina fuori
    * dalle tre. Falso solo senza il guscio: li' la chat arriva come pagina intera.
    */

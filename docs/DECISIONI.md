@@ -796,6 +796,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 - 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
+- 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
 
 ### Mobile e integrazioni
 
@@ -41944,6 +41945,35 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
+
+Luca: *«il passaggio tra schede diverse della barra con il semplice tocco è molto grezzo. La barra stuttera e ricarica sempre
+la pagina con una schermata nera in mezzo. No, deve essere tutto fluido»*.
+
+**La causa.** Fra Home, Calendario e Chat la pagina cambia senza ricaricare dal 01/10 (2026-10-01 (3)), ma lasciava la
+pagina intera a «uno script che `app.js` non sa rifare», cioè alla lettura della salute dal telefono (`health-sync.js`).
+Quella lettura sta sulla Home **solo nell'app** e solo con un consenso dato: è proprio il telefono di chi usa l'app. Lì ogni
+tocco che partiva dalla Home o ci tornava ricaricava la pagina intera: il nero in mezzo, e la barra ridisegnata da capo.
+Nel browser non succedeva, ed è per questo che nessuna prova l'aveva visto. Riprodotto sul banco con il telefono che si
+presenta come l'app: Home → Calendario, Chat → Home e Home → Chat ricaricate; solo Calendario → Chat era fluido.
+
+**Ora.**
+- `health-sync.js` si carica una volta e si rifà sul contenitore nuovo: `start` si aggancia al `[data-health-sync-root]` che
+  trova, una volta per contenitore, ed è `window.hybrxHealthSync`, che il cambio di pagina chiama dopo ogni scambio.
+- Fuori da `start` resta quello che è del documento e non della Home: un ascolto solo del ritorno in primo piano, che sveglia
+  il contenitore di adesso (non quelli delle Home di prima), e il momento dell'ultimo tentativo automatico, così una Home
+  ritrovata non riparte a leggere dopo un tentativo appena fallito.
+- `app.js` mette lo script in `SCRIPT_NOTI` e non esclude più la Home dell'app.
+
+**Deliberatamente non fatto.** A ogni arrivo sulla Home lo script chiede al telefono il suo stato, una volta, come faceva la
+pagina ricaricata; la lettura vera parte solo se l'ultima è più vecchia della sua finestra, come prima. Le pagine fuori dalle
+tre (il Menu porta altrove) si caricano ancora intere: la barra le apre come collegamenti, e non sono fra le sue schede.
+
+Provato, viste rosse: `TheBarPagesArriveWithoutReloadingTest.theScriptsInsideTheThreePagesAreKnown` (rossa prima del codice).
+Col dito vero (CDP) a 390 e 360, con il telefono che si presenta come l'app e un ponte della salute finto: cinque tocchi fra
+le tre schede, nessuno ricarica; la lettura si riaggancia a ogni Home nuova e chiede al telefono una volta; in 74 fotogrammi
+del passaggio Home → Calendario la barra non si muove di un punto, e a 40 ms dal tocco il Calendario sta già entrando.
 
 ## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 
