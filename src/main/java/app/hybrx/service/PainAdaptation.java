@@ -211,7 +211,10 @@ final class PainAdaptation {
     enum Missing {
         /** Carica la zona, ma non ha km o minuti da ridurre. */
         MEASURE,
-        /** Un corso, «altro», una scheda che nessuno ha ancora letto: non si sa cosa carica. */
+        /**
+         * Un corso, «altro», una scheda con esercizi che non si sanno collocare (dal 04/11 la frase li nomina,
+         * {@link Unclear#exercises}): non si sa cosa carica.
+         */
         LOAD,
         /** Una palestra senza scheda. */
         CARD,
@@ -227,8 +230,18 @@ final class PainAdaptation {
     record Race(LocalDate day, String title, SportType sport) {
     }
 
-    /** Una seduta, o una gara, dei sette giorni di cui mancano i dati, e quale. Una delle due è nulla. */
-    record Unclear(LocalDate day, Planned session, Race race, Missing missing) {
+    /**
+     * Una seduta, o una gara, dei sette giorni di cui mancano i dati, e quale. Una delle due è nulla.
+     *
+     * @param exercises per una scheda che non si sa ({@link Missing#LOAD}), gli esercizi che non si sono saputi collocare
+     *                  (04/11): la frase li nomina, «non so cosa caricano Burpee e Rematore con elastico», così l'atleta
+     *                  sa a cosa rispondere. Vuoto altrimenti
+     */
+    record Unclear(LocalDate day, Planned session, Race race, Missing missing, List<String> exercises) {
+
+        Unclear(LocalDate day, Planned session, Race race, Missing missing) {
+            this(day, session, race, missing, List.of());
+        }
     }
 
     /**
@@ -345,6 +358,17 @@ final class PainAdaptation {
      */
     static Week week(BodyArea area, int intensity, LocalDate today, List<Planned> planned,
             java.util.Map<UUID, Boolean> loads, List<Race> marked) {
+        return week(area, intensity, today, planned, loads, java.util.Map.of(), marked);
+    }
+
+    /**
+     * Lo stesso, con gli esercizi che non si sono saputi collocare per ogni scheda che non si sa (04/11): la riga di
+     * quella seduta li nomina.
+     *
+     * @param unplaced per scheda, da {@code GymPain.plansLoading}: i nomi, nell'ordine della scheda
+     */
+    static Week week(BodyArea area, int intensity, LocalDate today, List<Planned> planned,
+            java.util.Map<UUID, Boolean> loads, java.util.Map<UUID, List<String>> unplaced, List<Race> marked) {
         List<Row> rows = rows(area, intensity, today, planned);
         List<Race> races = new ArrayList<>();
         List<Unclear> unclear = new ArrayList<>();
@@ -360,7 +384,9 @@ final class PainAdaptation {
             boolean hasARow = rows.stream().anyMatch(row -> row.session().equals(session));
             Missing missing = missing(area, session, hasARow, loads);
             if (missing != null) {
-                unclear.add(new Unclear(session.day(), session, null, missing));
+                List<String> names = missing == Missing.LOAD && session.planId() != null
+                        ? unplaced.getOrDefault(session.planId(), List.of()) : List.of();
+                unclear.add(new Unclear(session.day(), session, null, missing, List.copyOf(names)));
             } else if (!hasARow && loadedBy(session).contains(area)) {
                 // Carica la zona e ha i km o i minuti: già alleggerita (V146), o il taglio non lascerebbe niente.
                 (alreadyEased(session, keeps(Band.of(intensity), today, session)) ? eased : tooShort).add(session);

@@ -1723,12 +1723,32 @@ public class CoachOperations {
             for (PainAdaptation.Unclear unclear : week.unclear()) {
                 String what = unclear.race() != null ? unclear.race().title()
                         : sessionLabel(unclear.session(), locale);
+                String why = unclear.exercises().isEmpty() ? message(locale, unclear.missing().messageKey())
+                        : unplacedText(unclear.exercises(), locale);
                 text.append("\n- ").append(message(locale, "pain.unclear.row", what, dayLabel(unclear.day(), locale),
-                        message(locale, unclear.missing().messageKey())));
+                        why));
             }
             text.append("\n").append(message(locale, "pain.unclear.tail"));
         }
         return text.toString();
+    }
+
+    /** Quanti esercizi che non si sanno collocare la frase nomina al più; gli altri li conta. */
+    static final int UNPLACED_NAMED = 4;
+
+    /**
+     * «non so cosa caricano Burpee e Rematore con elastico.» (04/11): gli esercizi di una scheda che non si sanno
+     * collocare, per nome, al più {@link #UNPLACED_NAMED} e poi quanti altri. Fino ad allora la riga diceva solo «non so
+     * cosa carica», e Luca, su una sua scheda di dieci esercizi: <i>«Dovrebbe leggere la scheda e capire cosa tocca,
+     * analizza»</i>. Con i nomi l'atleta sa a cosa rispondere.
+     */
+    private String unplacedText(List<String> names, Locale locale) {
+        List<String> shown = names.subList(0, Math.min(UNPLACED_NAMED, names.size()));
+        String last = names.size() > UNPLACED_NAMED
+                ? message(locale, "pain.unclear.others", names.size() - UNPLACED_NAMED) : shown.get(shown.size() - 1);
+        List<String> before = names.size() > UNPLACED_NAMED ? shown : shown.subList(0, shown.size() - 1);
+        return names.size() == 1 ? message(locale, "pain.unclear.loadOf", 1, last, "")
+                : message(locale, "pain.unclear.loadOf", names.size(), String.join(", ", before), last);
     }
 
     /**

@@ -63,6 +63,10 @@ class GymPainTest {
     private final TrainingPlan empty = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Vuota");
 
     private Map<UUID, Boolean> verdict(BodyArea area) {
+        return cards(area).loads();
+    }
+
+    private GymPain.Cards cards(BodyArea area) {
         when(exercises.inPlans(eq(ATHLETE), anyCollection())).thenReturn(java.util.stream.Stream
                 .of(legs, chest, mystery).flatMap(plan -> plan.getExercises().stream()).toList());
         return gymPain.plansLoading(ATHLETE, List.of(legs.getId(), chest.getId(), mystery.getId(), empty.getId()),
@@ -88,18 +92,72 @@ class GymPainTest {
     }
 
     @Test
-    @DisplayName("un nome letto «gambe pesanti» carica il ginocchio; letto «busto» non si sa, e non si rilegge")
+    @DisplayName("un nome letto «gambe pesanti» carica il ginocchio; letto «busto», senza zone, non si sa, e non si rilegge")
     void aCoarseReadingCountsOnlyWhenItIsSure() {
         var press = legs.addExercise(UUID.randomUUID(), "Pressa a modo mio", null);
-        press.read("Pressa a modo mio", ExerciseLoad.HEAVY_LEGS, null);
+        press.read("Pressa a modo mio", ExerciseLoad.HEAVY_LEGS, null, java.util.Set.of());
         var curl = chest.addExercise(UUID.randomUUID(), "Curl strano", null);
-        curl.read("Curl strano", ExerciseLoad.UPPER, null);
+        // Letto, e il modello non ha saputo dire le zone (V200): non si richiede a ogni pagina.
+        curl.read("Curl strano", ExerciseLoad.UPPER, null, java.util.Set.of());
+
+        GymPain.Cards knee = cards(BodyArea.KNEE);
+
+        assertThat(knee.loads().get(legs.getId())).isTrue();
+        assertThat(knee.loads().get(chest.getId())).as("non si sa").isNull();
+        assertThat(knee.unplaced().get(chest.getId())).as("e la frase lo nomina").containsExactly("Curl strano");
+        assertThat(knee.unplaced()).as("una scheda che si sa non ha nomi da dire").doesNotContainKey(legs.getId());
+        verify(events, never()).publishEvent(any());
+    }
+
+    /**
+     * Luca, 03/11: «Forza, giovedì 05/11: non so cosa carica» su una sua scheda di dieci esercizi scritti a mano - «Dovrebbe
+     * leggere la scheda e capire cosa tocca, analizza». Un nome libero che è il nome di un esercizio del catalogo ha le
+     * zone del catalogo, come in {@link RecentlyTrained}: prima del 04/11 era «non so» finché non era collegato.
+     */
+    @Test
+    @DisplayName("i nomi scritti a mano che il catalogo conosce si collocano: la scheda di petto non carica il ginocchio")
+    void aWrittenNameTheCatalogueKnowsIsPlaced() {
+        legs.addExercise(UUID.randomUUID(), "squat", null);
+        chest.addExercise(UUID.randomUUID(), "Push up", null).read("Push up", ExerciseLoad.UPPER, null);
+        chest.addExercise(UUID.randomUUID(), "Crunch", null).read("Crunch", ExerciseLoad.CORE, null);
 
         Map<UUID, Boolean> knee = verdict(BodyArea.KNEE);
+        Map<UUID, Boolean> chestArea = verdict(BodyArea.CHEST);
 
         assertThat(knee.get(legs.getId())).isTrue();
-        assertThat(knee.get(chest.getId())).as("non si sa").isNull();
-        verify(events, never()).publishEvent(any());
+        assertThat(knee.get(chest.getId())).as("si sa, e non la carica").isFalse();
+        assertThat(chestArea.get(chest.getId())).isTrue();
+    }
+
+    /**
+     * «Rematore» scritto da solo vuol dire nove rematori del catalogo: sul ginocchio sono tutti d'accordo (no), sulla
+     * schiena alta anche (sì); sulla zona lombare no - quello col bilanciere la carica, quello al cavo no - e allora non si
+     * sa, e la frase lo nomina.
+     */
+    @Test
+    @DisplayName("un nome che vuol dire più esercizi del catalogo vale sulla zona su cui sono tutti d'accordo")
+    void theMeaningsAgreeOrItIsNotKnown() {
+        chest.addExercise(UUID.randomUUID(), "Rematore", null).read("Rematore", ExerciseLoad.UPPER, null);
+
+        assertThat(verdict(BodyArea.KNEE).get(chest.getId())).as("nessun rematore carica il ginocchio").isFalse();
+        assertThat(verdict(BodyArea.UPPER_BACK).get(chest.getId())).as("tutti la schiena alta").isTrue();
+        GymPain.Cards back = cards(BodyArea.LOWER_BACK);
+        assertThat(back.loads().get(chest.getId())).as("sulla lombare non sono d'accordo").isNull();
+        assertThat(back.unplaced().get(chest.getId())).containsExactly("Rematore");
+    }
+
+    /** Il nome che Java non sa collocare: le zone le dice la lettura del nome (V200), per il nome di adesso. */
+    @Test
+    @DisplayName("le zone lette dal nome decidono, finché il nome non cambia")
+    void theZonesReadFromTheNameDecide() {
+        var curl = chest.addExercise(UUID.randomUUID(), "Curl strano", null);
+        curl.read("Curl strano", ExerciseLoad.UPPER, null, java.util.EnumSet.of(BodyArea.BICEPS, BodyArea.ELBOW));
+
+        assertThat(verdict(BodyArea.ELBOW).get(chest.getId())).isTrue();
+        assertThat(verdict(BodyArea.KNEE).get(chest.getId())).as("letto: il ginocchio no").isFalse();
+
+        curl.update("Curl ancora più strano", null);
+        assertThat(verdict(BodyArea.KNEE).get(chest.getId())).as("rinominato: le zone erano dell'altro nome").isNull();
     }
 
     // ---------- l'allenamento ----------

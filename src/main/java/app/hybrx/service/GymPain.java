@@ -37,8 +37,8 @@ import app.hybrx.repository.TrainingPlanExerciseRepository;
  * bean sarebbe quello di {@code a3a3f44}.
  *
  * <p>Le zone di un esercizio le dice il catalogo ({@link PainAdaptation#loadedBy(app.hybrx.dto.CatalogExercise)}: lo
- * schema, l'attrezzo e dal 10/10 i muscoli principali); per un nome non collegato, solo la lettura «gambe pesanti» o
- * «core».
+ * schema, l'attrezzo e dal 10/10 i muscoli principali); per un nome non collegato, dal 04/11 il catalogo per nome, poi le
+ * zone lette dal nome, e solo alla fine la lettura «gambe pesanti» o «core» ({@link #placed}).
  * <b>Uno sconosciuto non è leggero</b>: non fa scattare un avviso, ma non dice nemmeno che la scheda non carica la zona.
  *
  * <p>Cosa alleggerisce un esercizio nella seduta ({@link #forWorkout}): un dolore aperto da 3 in su, un infortunio aperto
@@ -85,40 +85,144 @@ public class GymPain {
     }
 
     /**
+     * Cosa carica ogni scheda per una zona, e cosa non si sa (04/11).
+     *
+     * @param loads    per scheda: TRUE se almeno un esercizio carica la zona, FALSE se si sa di tutti e nessuno la carica,
+     *                 null se non si sa
+     * @param unplaced per una scheda che non si sa, i nomi degli esercizi che non si sono saputi collocare, nell'ordine
+     *                 della scheda: la frase del coach li nomina, così l'atleta può rispondere (Luca, 03/11, su «non so
+     *                 cosa carica»: <i>«dovrebbe leggere la scheda e capire cosa tocca, analizza»</i>)
+     */
+    public record Cards(Map<UUID, Boolean> loads, Map<UUID, List<String>> unplaced) {
+    }
+
+    /**
      * Per ogni scheda: TRUE se almeno un esercizio carica la zona, FALSE se si sa di tutti e nessuno la carica, null
-     * se non si sa. Una scheda senza esercizi è FALSE: non c'è niente che carichi.
+     * se non si sa, con gli esercizi che lo lasciano non detto. Una scheda senza esercizi è FALSE: non c'è niente che
+     * carichi. La riga «Nuovo esercizio» di una carta appena creata non conta: non è ancora un esercizio.
+     *
+     * <p>Fino al 04/11 bastava un esercizio scritto a mano letto «busto» o «condizionamento» per fare la scheda intera
+     * «non so cosa carica»: le zone le diceva solo il collegamento al catalogo o la lettura grossa. Ora le cerca nel
+     * catalogo anche per nome, e le legge dalla lettura del nome ({@link #placed}).
      */
     @Transactional(readOnly = true)
-    public Map<UUID, Boolean> plansLoading(UUID userId, Collection<UUID> planIds, BodyArea area) {
+    public Cards plansLoading(UUID userId, Collection<UUID> planIds, BodyArea area) {
         Map<UUID, Boolean> verdict = new HashMap<>();
+        Map<UUID, List<String>> unplaced = new HashMap<>();
         if (planIds == null || planIds.isEmpty()) {
-            return verdict;
+            return new Cards(verdict, unplaced);
         }
         planIds.forEach(id -> verdict.put(id, Boolean.FALSE));
         boolean anyToRead = false;
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, planIds)) {
-            Optional<Set<BodyArea>> zones = zonesOf(exercise);
+            if (TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getName())) {
+                continue;
+            }
+            anyToRead |= HeavyLegs.unread(exercise) || exercise.needsZones();
+            Boolean loads = placed(exercise).map(zones -> zones.loads(area)).orElse(null);
             UUID plan = exercise.getPlanId();
-            if (zones.isPresent() && zones.get().contains(area)) {
+            if (Boolean.TRUE.equals(loads)) {
                 verdict.put(plan, Boolean.TRUE);
-            } else if (zones.isEmpty()) {
-                anyToRead |= HeavyLegs.unread(exercise);
+            } else if (loads == null) {
                 verdict.computeIfPresent(plan, (id, was) -> Boolean.TRUE.equals(was) ? was : null);
+                List<String> names = unplaced.computeIfAbsent(plan, id -> new java.util.ArrayList<>());
+                if (names.stream().noneMatch(exercise.getName()::equalsIgnoreCase)) {
+                    names.add(exercise.getName());
+                }
             }
         }
+        // I nomi servono solo a una scheda che non si sa: una che carica la zona lo dice già.
+        unplaced.keySet().removeIf(plan -> verdict.get(plan) != null);
         if (anyToRead) {
             events.publishEvent(new UnreadExercisesSeen(userId));
         }
-        return verdict;
+        return new Cards(verdict, unplaced);
     }
 
-    /** Le zone di un esercizio della scheda, o vuoto quando non si sa. */
-    Optional<Set<BodyArea>> zonesOf(TrainingPlanExercise exercise) {
-        if (exercise.getCatalogId() != null) {
-            return catalog.find(exercise.getCatalogId())
-                    .flatMap(PainAdaptation::loadedBy);
+    /**
+     * Cosa si sa delle zone di un esercizio (04/11): quelle che carica di sicuro, e quelle su cui le letture possibili
+     * del nome non sono d'accordo. Fuori da tutte e due, non le carica.
+     */
+    record Zones(Set<BodyArea> loaded, Set<BodyArea> unsure) {
+
+        static Zones sure(Set<BodyArea> zones) {
+            return new Zones(Set.copyOf(zones), Set.of());
         }
-        return PainAdaptation.loadedBy(exercise.getMuscleLoad());
+
+        /** TRUE se la carica, FALSE se no, null se le letture possibili non sono d'accordo. */
+        Boolean loads(BodyArea area) {
+            return loaded.contains(area) ? Boolean.TRUE : unsure.contains(area) ? null : Boolean.FALSE;
+        }
+    }
+
+    /** Le zone che un esercizio della scheda carica di sicuro, o vuoto quando non si sa (vedi {@link #placed}). */
+    Optional<Set<BodyArea>> zonesOf(TrainingPlanExercise exercise) {
+        return placed(exercise).map(Zones::loaded);
+    }
+
+    /**
+     * Le zone di un esercizio della scheda, o vuoto quando non si sa niente. Prima Java, poi la lettura del modello, poi la
+     * lettura grossa (04/11; fino ad allora il collegamento al catalogo, o la lettura grossa e basta):
+     * <ol>
+     * <li>il catalogo, per l'esercizio collegato o per quello che il nome dice senza dubbi
+     * ({@link ExerciseCatalog#named}), come fa già {@link RecentlyTrained};</li>
+     * <li>gli esercizi che il nome vuole dire ({@link ExerciseCatalog#meaning}, «Rematore»: i rematori), quando
+     * caricano tutti le stesse zone;</li>
+     * <li>le zone lette dal nome ({@code ExerciseReader}, V200);</li>
+     * <li>gli esercizi che il nome vuole dire anche quando non sono d'accordo su tutto: sulla zona su cui lo sono,
+     * vale;</li>
+     * <li>la lettura grossa, che dice una zona solo per «gambe pesanti» e «core».</li>
+     * </ol>
+     */
+    Optional<Zones> placed(TrainingPlanExercise exercise) {
+        Optional<Set<BodyArea>> linked = catalog.find(exercise.getCatalogId()).flatMap(PainAdaptation::loadedBy);
+        if (linked.isPresent()) {
+            return linked.map(Zones::sure);
+        }
+        Optional<Zones> meant = meant(catalog, exercise.getName());
+        if (meant.isPresent() && meant.get().unsure().isEmpty()) {
+            return meant;
+        }
+        Optional<Set<BodyArea>> read = exercise.getLoadedZones();
+        if (read.isPresent()) {
+            return read.map(Zones::sure);
+        }
+        return meant.or(() -> PainAdaptation.loadedBy(exercise.getMuscleLoad()).map(Zones::sure));
+    }
+
+    /**
+     * Le zone di un nome che il catalogo colloca senza dubbi, per tutte le zone: l'esercizio che il nome dice, o gli
+     * esercizi che vuole dire quando caricano tutti le stesse. Vuoto quando il catalogo non basta, e allora la lettura del
+     * nome chiede le zone al modello ({@code ExerciseReader}). Statico, perché il lettore non può dipendere da questa
+     * classe senza un cerchio fra bean (vedi la testata).
+     */
+    static Optional<Set<BodyArea>> placedByTheCatalogue(ExerciseCatalog catalog, String name) {
+        return meant(catalog, name).filter(zones -> zones.unsure().isEmpty()).map(Zones::loaded);
+    }
+
+    /**
+     * Le zone degli esercizi del catalogo che un nome vuole dire ({@link ExerciseCatalog#meaning}: quello che nomina, o
+     * quelli che portano il nome fra le parole di ricerca): sicure quelle che caricano tutti, incerte quelle che caricano
+     * solo alcuni. Vuoto quando il nome non vuole dire niente, o uno degli esercizi non sa dire le sue zone.
+     */
+    private static Optional<Zones> meant(ExerciseCatalog catalog, String name) {
+        List<app.hybrx.dto.CatalogExercise> candidates = catalog.meaning(name);
+        if (candidates.isEmpty()) {
+            return Optional.empty();
+        }
+        Set<BodyArea> all = java.util.EnumSet.noneOf(BodyArea.class);
+        Set<BodyArea> every = java.util.EnumSet.allOf(BodyArea.class);
+        for (app.hybrx.dto.CatalogExercise candidate : candidates) {
+            Optional<Set<BodyArea>> zones = PainAdaptation.loadedBy(candidate);
+            if (zones.isEmpty()) {
+                return Optional.empty();
+            }
+            all.addAll(zones.get());
+            every.retainAll(zones.get());
+        }
+        Set<BodyArea> unsure = java.util.EnumSet.copyOf(all);
+        unsure.removeAll(every);
+        return Optional.of(new Zones(Set.copyOf(every), Set.copyOf(unsure)));
     }
 
     // ---------- l'allenamento (lotto 2, 06/10) ----------

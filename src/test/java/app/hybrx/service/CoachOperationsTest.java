@@ -869,6 +869,42 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionType()).as("niente da confermare: nessuna seduta si cambia").isNull();
     }
 
+    /**
+     * Luca, 03/11, su «Forza, giovedì 05/11: non so cosa carica»: <i>«Dovrebbe leggere la scheda e capire cosa tocca,
+     * analizza»</i>. Quello che ancora non si sa collocare si dice per nome, così l'atleta sa a cosa rispondere: uno, due, e
+     * oltre quattro quanti altri.
+     */
+    @Test
+    @DisplayName("una scheda che non si sa nomina gli esercizi che non si sono saputi collocare")
+    void theUnplacedExercisesAreNamed() {
+        operations.reportPain("KNEE", null, false, null, context("mi fa male il ginocchio"));
+        UUID metabolic = UUID.randomUUID();
+        UUID legs = UUID.randomUUID();
+        UUID circuit = UUID.randomUUID();
+        PainAdaptation.Planned thursday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null,
+                PAIN_DAY.plusDays(1), null, null, metabolic);
+        PainAdaptation.Planned friday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null,
+                PAIN_DAY.plusDays(2), null, null, legs);
+        PainAdaptation.Planned saturday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null,
+                PAIN_DAY.plusDays(3), null, null, circuit);
+        java.util.Map<UUID, Boolean> loads = new java.util.HashMap<>();
+        loads.put(metabolic, null);
+        loads.put(legs, null);
+        loads.put(circuit, null);
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY,
+                        List.of(thursday, friday, saturday), loads,
+                        Map.of(metabolic, List.of("Burpee", "Rematore con elastico"), legs, List.of("Pressa a modo mio"),
+                                circuit, List.of("A", "B", "C", "D", "E", "F")),
+                        List.of()));
+
+        String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
+
+        assertThat(reply).contains("- Palestra, giovedì 27/08: non so cosa caricano Burpee e Rematore con elastico.\n")
+                .contains("- Palestra, venerdì 28/08: non so cosa carica Pressa a modo mio.\n")
+                .contains("- Palestra, sabato 29/08: non so cosa caricano A, B, C, D e altri 2.\n");
+    }
+
     /** Luca, 06/10: una seduta che carica la zona ma è troppo corta per ridurla, «dirlo», e non fra quelle senza dati. */
     @Test
     @DisplayName("mezzo chilometro di corsa con il ginocchio a 4: la seduta è già corta, resta com'è, e se fa male si salta")

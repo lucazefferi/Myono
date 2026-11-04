@@ -1216,6 +1216,16 @@ cancellazione di dati e la decide Luca. Si annulla senza danni: un'immagine di p
 commenti restano, in sola lettura:
 `SELECT (SELECT count(*) FROM workout_exercise_notes WHERE ai_feedback IS NOT NULL), (SELECT count(*) FROM workout_blocks WHERE ai_feedback IS NOT NULL);`.
 
+**V200: le zone che carica un esercizio** (04/11, DECISIONI 2026-11-04 (4)). Aggiunge `training_plan_exercises.loaded_zones`,
+vuota, con il suo `CHECK` (solo nomi di `BodyArea` separati da virgole): istantanea, nessuna riga riscritta. **Dopo il deploy
+ogni esercizio con un nome libero già letto si rilegge una volta** (la colonna nulla è il segno): quelli che il catalogo
+riconosce per nome gratis, gli altri con una chiamata `service:exercise-load` per giro di al più 40 esercizi, nella corsia di
+servizio (`AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` per atleta), quando l'atleta salva una scheda o apre una pagina che le
+legge. Una libreria grande si legge quindi in qualche giorno, non in uno: niente da fare su Railway, ma nel registro le
+chiamate `service:exercise-load` salgono per qualche giorno. Si annulla senza danni: un'immagine di prima non mappa la colonna.
+Quanti esercizi aspettano ancora le zone, in sola lettura:
+`SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`.
+
 **V199: le note dei test dicono esattamente cosa fare** (03/11, DECISIONI 2026-11-03 (20)). Riscrive la nota delle sedute
 `PLANNED` da oggi in poi e delle date `TEST` da oggi in poi che cominciano con uno dei testi vecchi dei sette test (italiano e
 inglese), con il protocollo nuovo: riscaldamento, prova, dove parte e si ferma il cronometro, cosa si scrive nel risultato.

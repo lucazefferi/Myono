@@ -26,12 +26,17 @@ public interface TrainingPlanExerciseRepository extends JpaRepository<TrainingPl
      * cambiato</b>: uno con {@code readName = name}, maiuscole a parte, è letto, qualunque cosa sia successa alle
      * sue serie o al resto della scheda. La correzione dell'atleta non si rilegge mai, e il segnaposto
      * di una carta appena creata nemmeno - non è ancora un esercizio, è un nome da cambiare.
+     *
+     * <p>Dal 04/11 (V200) anche un nome libero letto prima che la lettura dicesse le zone ({@code loadedZones} nullo):
+     * una volta per esercizio, poi la colonna non è più nulla. La stessa regola di
+     * {@link TrainingPlanExercise#needsZones}.
      */
     @Query("""
             SELECT e FROM TrainingPlanExercise e JOIN e.plan p
             WHERE p.userId = :userId
               AND e.loadSetByAthlete = false
-              AND (e.muscleLoad IS NULL OR e.readName IS NULL OR LOWER(e.readName) <> LOWER(e.name))
+              AND (e.muscleLoad IS NULL OR e.readName IS NULL OR LOWER(e.readName) <> LOWER(e.name)
+                   OR (e.catalogId IS NULL AND e.loadedZones IS NULL))
               AND e.name <> :placeholder
             ORDER BY p.updatedAt DESC, e.position ASC
             """)

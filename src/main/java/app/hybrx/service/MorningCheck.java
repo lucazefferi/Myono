@@ -160,7 +160,7 @@ public class MorningCheck {
         tired.addAll(worked.yesterday());
         tired.addAll(worked.dayBefore());
         for (BodyArea area : tired) {
-            gymPain.plansLoading(userId, plans, area).forEach((plan, loads) -> {
+            gymPain.plansLoading(userId, plans, area).loads().forEach((plan, loads) -> {
                 if (Boolean.TRUE.equals(loads)) {
                     zones.computeIfAbsent(plan, p -> EnumSet.noneOf(BodyArea.class)).add(area);
                 }

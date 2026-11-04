@@ -38,8 +38,18 @@ class ExerciseReadingStore {
         }
     }
 
-    /** Una lettura da scrivere, per il nome che è stato letto. */
-    record Written(UUID id, String forName, ExerciseTable.Reading reading) {
+    /**
+     * Una lettura da scrivere, per il nome che è stato letto.
+     *
+     * @param zones le zone che carica (04/11, V200): null quando non sono state lette, e si chiederanno di nuovo; vuoto
+     *              quando la lettura non le ha sapute dire
+     */
+    record Written(UUID id, String forName, ExerciseTable.Reading reading, java.util.Set<app.hybrx.model.BodyArea> zones) {
+
+        /** Una lettura senza le zone: si chiederanno di nuovo. */
+        Written(UUID id, String forName, ExerciseTable.Reading reading) {
+            this(id, forName, reading, null);
+        }
     }
 
     private final TrainingPlanExerciseRepository exercises;
@@ -70,7 +80,7 @@ class ExerciseReadingStore {
         for (var exercise : exercises.findOwned(userId, byId.keySet())) {
             Written reading = byId.get(exercise.getId());
             if (exercise.read(reading.forName(), reading.reading().load(),
-                    reading.reading().lighterAlternative())) {
+                    reading.reading().lighterAlternative(), reading.zones())) {
                 written++;
             }
         }

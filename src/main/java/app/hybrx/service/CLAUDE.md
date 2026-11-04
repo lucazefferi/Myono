@@ -239,7 +239,7 @@ dove (zona e lato, elenchi chiusi); il numero da 1 a 10 lo chiede il server con 
 accanto; uno strumento che fa dire il numero al modello, o un prompt che gli fa cambiare le sedute, è la strada che
 questa scelta chiude. Una disciplina nuova in `SportType` non compila finché `PainAdaptation.loadedBy` non dice cosa
 carica. **Un esercizio** carica le zone che dice `PainAdaptation.loadedBy` (schema e attrezzo del catalogo), e
-quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti. Non dipende
+quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti; le zone di un nome libero dal catalogo per nome, poi lette dal nome (`GymPain.placed`, V200, 04/11), e quello che resta non collocato si nomina. Non dipende
 dal lettore degli esercizi né dal servizio del check-up (il cerchio fra bean di `a3a3f44`): i DOMS e gli infortuni con
 una zona (V145) li legge dai repository, con la finestra di `DailyCheckInService.RECENT_WINDOW`. **Dal 02/11 anche la
 stanchezza dei giorni prima e gli infortuni scritti per nome**: le zone lavorate ieri e l'altro ieri (allenamenti, palestra,

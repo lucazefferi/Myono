@@ -213,8 +213,8 @@ class OnlyTheChangedExerciseIsReadTest {
     void theModelReadsTheRest() {
         when(store.pending(ATHLETE)).thenReturn(List.of(
                 new ExerciseReadingStore.Pending(squat, "Squat"),
-                new ExerciseReadingStore.Pending(swing, "Kettlebell swing"),
-                new ExerciseReadingStore.Pending(odd, "Turkish get up")));
+                new ExerciseReadingStore.Pending(swing, "Swing a modo mio"),
+                new ExerciseReadingStore.Pending(odd, "Alzata turca lenta")));
         // Un numero che non è nella domanda, un carico fuori elenco, un'alternativa pesante.
         modelAnswers("""
                 [{"n": 1, "load": "HEAVY_LEGS", "lighter": "Front squat"},
@@ -226,7 +226,7 @@ class OnlyTheChangedExerciseIsReadTest {
 
         ArgumentCaptor<String> asked = ArgumentCaptor.forClass(String.class);
         verify(request).user(asked.capture());
-        assertThat(asked.getValue()).contains("1. Kettlebell swing").contains("2. Turkish get up")
+        assertThat(asked.getValue()).contains("1. Swing a modo mio").contains("2. Alzata turca lenta")
                 .doesNotContain("Squat\n");
         verify(budget).reserveService(ATHLETE, "exercise-load");
 
@@ -244,7 +244,7 @@ class OnlyTheChangedExerciseIsReadTest {
     void aRefusalWritesOnlyTheTable() {
         when(store.pending(ATHLETE)).thenReturn(List.of(
                 new ExerciseReadingStore.Pending(squat, "Squat"),
-                new ExerciseReadingStore.Pending(swing, "Kettlebell swing")));
+                new ExerciseReadingStore.Pending(swing, "Swing a modo mio")));
         when(budget.reserveService(any(UUID.class), anyString())).thenReturn(
                 new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
 
@@ -252,6 +252,48 @@ class OnlyTheChangedExerciseIsReadTest {
 
         assertThat(written()).containsOnlyKeys(squat);
         verify(budget).releaseCallSlot(any());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<UUID, ExerciseReadingStore.Written> writtenWithZones() {
+        ArgumentCaptor<List<ExerciseReadingStore.Written>> captor = ArgumentCaptor.forClass(List.class);
+        verify(store).write(eq(ATHLETE), captor.capture());
+        return captor.getValue().stream().collect(Collectors.toMap(ExerciseReadingStore.Written::id, w -> w));
+    }
+
+    /**
+     * Luca, 03/11: «Forza, giovedì 05/11: non so cosa carica» su una scheda di nomi scritti a mano - <i>«Dovrebbe leggere
+     * la scheda e capire cosa tocca, analizza»</i>. Dal 04/11 la lettura dice anche le zone (V200): il catalogo per i nomi
+     * che conosce, gratis; il modello per gli altri, anche quando la tabella ne sa il carico, e del modello si tengono solo
+     * le zone dell'elenco chiuso.
+     */
+    @Test
+    @DisplayName("la lettura dice le zone: dal catalogo per nome, dal modello per gli altri, solo dall'elenco chiuso")
+    void theReadingSaysTheZones() {
+        UUID pushUp = UUID.randomUUID();
+        UUID curl = UUID.randomUUID();
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(pushUp, "Push up"),
+                new ExerciseReadingStore.Pending(curl, "Curl strano"),
+                new ExerciseReadingStore.Pending(odd, "Il giro della morte")));
+        modelAnswers("""
+                [{"n": 1, "load": "OTHER", "lighter": null, "zones": ["BICEPS", "ELBOW", "TOES", 7]},
+                 {"n": 2, "load": "OTHER", "lighter": null, "zones": "CHEST"}]
+                """);
+
+        reader.readPending(ATHLETE);
+
+        ArgumentCaptor<String> asked = ArgumentCaptor.forClass(String.class);
+        verify(request).user(asked.capture());
+        assertThat(asked.getValue()).as("la tabella ne sa il carico, non le zone")
+                .contains("1. Curl strano").contains("2. Il giro della morte").doesNotContain("Push up");
+        Map<UUID, ExerciseReadingStore.Written> readings = writtenWithZones();
+        assertThat(readings.get(pushUp).zones()).as("dal catalogo, per nome").contains(app.hybrx.model.BodyArea.CHEST);
+        assertThat(readings.get(curl).reading().load()).as("il carico resta quello della tabella")
+                .isEqualTo(ExerciseLoad.UPPER);
+        assertThat(readings.get(curl).zones()).as("una voce fuori elenco si scarta")
+                .containsExactlyInAnyOrder(app.hybrx.model.BodyArea.BICEPS, app.hybrx.model.BodyArea.ELBOW);
+        assertThat(readings.get(odd).zones()).as("risposto senza zone: letto, non si sa").isEmpty();
     }
 
     /**

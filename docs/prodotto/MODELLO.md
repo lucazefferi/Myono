@@ -28,7 +28,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
 esercizio (dal 10/10 solo di un nome libero: un esercizio collegato al catalogo prende il carico dal catalogo, e i
-muscoli e le zone che lavora sono scritti lì), la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
+muscoli e le zone che lavora sono scritti lì; dal 04/11 un nome libero che il catalogo riconosce per nome prende le zone dal
+catalogo, e degli altri la lettura dice anche le zone, dall'elenco chiuso di `BodyArea`, V200), la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
 05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6). Dal 30/10 anche la lettura di «Ripianifica la settimana»
 (`WeekRequestReader`): le parole dell'atleta sulla settimana diventano un elenco chiuso - date in cui non può, i codici delle
 sedute con il loro giorno (più d'una, dal 30/10), giorni con i minuti - e la settimana la calcola Java (`WeekRearranger`), come per lo strumento del
@@ -970,7 +971,13 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza
   scheda, una gara senza disciplina - con il consiglio di stare attenti e di scrivere in chat cosa si fa e quanto
   dura; e quelle troppo corte per ridurle, che restano com'è con il consiglio di saltarle se fa male (2026-10-06 (18)). Quando l'atleta lo scrive, il coach risponde a parole: il blocco dei dolori glielo dice («say in words how to
-  keep it lighter on the area»), e non calcola chili (`docs/DECISIONI.md`, 2026-10-06 (9)).
+  keep it lighter on the area»), e non calcola chili (`docs/DECISIONI.md`, 2026-10-06 (9)). **[04/11] Una scheda di
+  esercizi scritti a mano non è più «non so cosa carica» per un esercizio solo**: le zone di un nome libero le dice il
+  catalogo per nome (o gli esercizi che il nome vuole dire, sulla zona su cui sono d'accordo), e per i nomi che Java non
+  colloca la lettura degli esercizi (`ExerciseReader`, `service:exercise-load`) restituisce anche le zone, dall'elenco
+  chiuso delle 17 zone, una volta per esercizio e per nome (V200); una voce fuori elenco si scarta. Quello che resta non
+  collocato si dice per nome, «non so cosa caricano Burpee e Rematore con elastico.», così l'atleta sa a cosa rispondere
+  (`docs/DECISIONI.md`, 2026-11-04 (4)).
 - (06/10) «Come va?» sulla home: il numero toccato lì entra nella conversazione come un tocco sulle pillole, con la
   risposta del server; il modello non lo vede passare, e lo legge nel blocco dei dolori alla domanda dopo
   (`docs/DECISIONI.md`, 2026-10-06 (13)).
