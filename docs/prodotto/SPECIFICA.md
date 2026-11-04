@@ -704,7 +704,7 @@ informativo senza vendor lock-in.
 > un riposo lo fa tornare un giorno di allenamento. **I «?» della home dicono a cosa serve il riquadro**, in una frase.
 > **Nel calendario «Come organizzi» è diventato «Riorganizza»**, che apre il foglio di «Riorganizza la settimana». **La
 > testata di un piano ha il cestino** (e la penna, sui piani a schede); **i giorni a settimana scelti in «Nuovo piano» sono
-> pieni nell'accento**; la campana della barra in basso si ridisegna quando le icone finiscono di cambiare misura. `docs/DECISIONI.md`, 2026-11-04 (18).
+> pieni nell'accento**; **la campana della barra in basso torna dentro la barra quando il dito si alza** (restava alta, sopra l'icona che era salita). `docs/DECISIONI.md`, 2026-11-04 (18).
 > **[v4.413] (2026-11-04)** **«Questa settimana» ha sette pillole, una per giorno da lunedì**: nell'accento i giorni con un
 > allenamento fatto, oggi nel colore di dettaglio e gli altri grigi, più alte le accese; sostituiscono le colonnine per seduta
 > del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)).

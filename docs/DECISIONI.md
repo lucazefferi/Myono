@@ -788,7 +788,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
 - 2026-11-04 (17) — «Riorganizza»: un tocco seleziona o deseleziona il giorno e ne ricorda le ore; in fondo un bottone solo, «Riorganizza» e poi sempre «Applica», e il grafico con i fili anche quando niente si sposta
-- 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana ridisegnata a fine transizione
+- 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana che restava alta dopo il dito
 - 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
 - 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
@@ -42184,7 +42184,7 @@ un piano generato), `aWorkoutToldInTheChatIsRecorded` (rossa senza la durata det
 il ricontrollo della scheda), `aDurationIsReadAsWritten`; l'elenco in `AiCoachToolCatalogBoundaryTest` e
 `EveryToolFailsClosedWithoutAnAthleteTest` con i cinque nuovi.
 
-## 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana ridisegnata a fine transizione
+## 2026-11-04 (18) — Ogni cosa che si tocca batte, la riga intera; i giorni degli orari a un tocco; i «?» della home dicono a cosa servono; «Riorganizza» nel calendario; penna e cestino in testata al piano; la campana che restava alta dopo il dito
 
 Un giro di Luca dal telefono, con le catture.
 
@@ -42213,12 +42213,14 @@ Un giro di Luca dal telefono, con le catture.
   Hybrx (la pagina con il calendario) non ha ancora un modo di essere modificato, ed è in DA-FARE §72.
 - **I giorni a settimana di «Nuovo piano» pieni nell'accento** quando scelti (*«Evidenzia maggiormente i giorni selezionati
   non capivo pensavo non funzionasse»*): erano il bordo e la cifra nell'accento su una pastiglia da 44.
-- **La barra in basso** (*«togli l'effetto glow da tutte le icone nella barra»*, *«la campana rimane dilatata in alto»*): il
+- **La barra in basso** (*«togli l'effetto glow da tutte le icone nella barra»*, *«la campana rimane dilatata in alto»*). Il
   bagliore sotto la cima della campana l'aveva già tolto un'altra sessione lo stesso giorno, con l'alone che resta solo sulla
-  linea (rebase su `main`, si tiene la sua barra); qui la campana si ridisegna anche quando le icone hanno finito di cambiare misura
-  (la barra che si stringe scorrendo arriva alla misura nuova prima di loro). Misurata nell'app locale, ferma e stretta, la
-  cima sta a metà fra le icone e il bordo; il caso della cattura, con la campana oltre il bordo, qui non si è riprodotto:
-  si riprova sul telefono dopo il rilascio.
+  linea (rebase su `main`, si tiene la sua barra). **La campana alta è trovata e corretta**: al dito alzato la campana tornava
+  sotto l'icona misurando il disegno com'era in quel momento, e l'icona scelta era ancora 34 punti sopra la barra (la classe
+  che la alza si toglie dopo, e il ritorno è animato). Col dito vero a 390: a riposo la cima a 10, col dito giù a −29, dopo il
+  rilascio a −10, fuori dalla barra; ora `bersaglio` misura l'icona a riposo (`misuraIcona`, che non conta spostamento e
+  ingrandimento) e torna alla larghezza normale, e dopo il rilascio la cima è di nuovo a 10, anche scorrendo fino al
+  Calendario. In più la campana si ridisegna quando le icone finiscono di cambiare misura, con la barra che si stringe.
 
 Prove viste rosse: `TheLifestylePageRendersTest` sul template di prima, `EveryTapIsFeltTest.aRowBeatsWhole`. Guardato
 nell'app locale a 360 e 390 con il dito: giovedì spuntato e tolto al primo tocco, la riga dei giorni a 90 punti sotto la
