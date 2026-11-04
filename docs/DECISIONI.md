@@ -783,6 +783,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (2) — Un piano appena creato dice in grande che si adatta, e se parte da questa settimana chiede subito i giorni; il tetto dei piani aperti dice il numero
 - 2026-11-04 (13) — L'icona della pagina in cui si è riporta in cima, anche nell'app
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
+- 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
 
 ### Mobile e integrazioni
 
@@ -41931,6 +41932,28 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
+
+Luca, il 04/11, con la tessera cerchiata: *«Non va bene, lo deve mostrare 7 pillole grigie corrispondenti a ogni giorno della
+settimana. Evidenziare color accento le pillole con sedute completate e in dettaglio la pillola del giorno corrispondente (es: la
+quarta per giovedì) inoltre le 7 pillole devono avere stesso bordo a dx e sx e devono riempire meglio la pillola fai mock»*; dei
+tre mock la A, e poi *«i giorni con allenamento completato e giorno attuale devono essere più alti dei grigi (1.5x) e larghi
+uguali»*.
+
+**Prima** (02/11). Una colonnina per seduta programmata, larga otto punti e allineata a sinistra: quattro sedute erano quattro
+colonnine, non si capiva quale giorno fosse quale, e mezza tessera restava vuota. Fatta nel dettaglio, oggi nell'accento.
+
+**Ora.** Sette pillole da lunedì a domenica (`WeekColumns.of`), larghe uguali su tutta la riga, quindi con lo stesso margine ai
+due lati: nell'accento un giorno con un allenamento fatto - una seduta fatta, o un allenamento registrato senza seduta (gli
+ultimi sette giorni del riepilogo, che la home ha già) -, oggi nel colore di dettaglio, gli altri grigi; le accese alte 27 punti,
+le grigie 18. Guardata a 390 punti: larghe 15,9, margini 9 e 9.
+
+**Deliberatamente non fatto.** Oggi già fatto è nell'accento come gli altri giorni fatti, non nel dettaglio: la pillola dice
+che l'allenamento c'è. Le lettere dei giorni (i mock B e C) non ci sono: scelta la A.
+
+Provato, viste rosse: `WeekColumnsTest` (sette giorni; un allenamento registrato accende il suo giorno, rossa ignorandolo) e
+`LoadTilesTest.thePlanAndItsSessions` (la tessera resa con le sette classi).
 
 ## 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 

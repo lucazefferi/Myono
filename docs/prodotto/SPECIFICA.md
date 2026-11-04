@@ -675,7 +675,10 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.412] (2026-11-04)** **Ritocchi della home e dell'app**: chiedendo al coach di aprire un pasto, il peso o un
+  > **[v4.413] (2026-11-04)** **«Questa settimana» ha sette pillole, una per giorno da lunedì**: nell'accento i giorni con un
+> allenamento fatto, oggi nel colore di dettaglio e gli altri grigi, più alte le accese; sostituiscono le colonnine per seduta
+> del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)).
+> **[v4.412] (2026-11-04)** **Ritocchi della home e dell'app**: chiedendo al coach di aprire un pasto, il peso o un
 > allenamento da registrare, sotto la risposta c'è il collegamento che apre quel foglio; l'icona Home, toccata sulla home, riporta
 > in cima anche nell'app; la foto nell'angolo di «Attività recenti» e del piano si scioglie senza spigoli; e su un iPhone in
 > italiano il menu delle foto e le richieste di permesso sono in italiano, dalla prossima app pubblicata (`docs/DECISIONI.md`,
@@ -2442,7 +2445,8 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-11-02 (7)).
 > **[v4.336] (2026-11-02)** **«Questa settimana» in home**: la percentuale del programma e sotto una colonnina per seduta della
 > settimana - fatta nel colore di dettaglio, quella di oggi nell'accento e più alta, le altre grigie e più basse. Il carico
-> totale non c'è più (`docs/DECISIONI.md`, 2026-11-02 (6)).
+> totale non c'è più (`docs/DECISIONI.md`, 2026-11-02 (6)). *Dal 04/11 (v4.413) sette pillole, una per giorno, al posto delle
+> colonnine.*
 > **[v4.335] (2026-11-02)** **«Riorganizza» lascia oggi com'è e non mette due sedute nello stesso giorno**: la seduta di oggi
 > resta, salvo che oggi sia un giorno in cui non puoi; una seduta che non ha posto salta invece di finire accanto a un'altra, e
 > quando due nello stesso giorno ne salverebbero qualcuna l'anteprima chiede «Lascia saltare» o «Due nello stesso giorno». Il

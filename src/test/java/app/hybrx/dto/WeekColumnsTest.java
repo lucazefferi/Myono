@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -13,8 +14,9 @@ import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SportType;
 
 /**
- * Le colonnine di «Questa settimana» (Luca, 02/11): una per seduta della settimana, nell'ordine dei giorni - fatta, di oggi, o
- * il resto (da fare o mancata). L'esempio del mock: due fatte, una oggi, una mancata.
+ * Le pillole di «Questa settimana» (Luca, 04/11, mock A): sette, una per giorno da lunedì - nell'accento i giorni con un
+ * allenamento fatto, oggi nel dettaglio, il resto grigio. Fino al 04/11 erano una colonnina per seduta, e una settimana con
+ * quattro sedute ne aveva quattro.
  */
 class WeekColumnsTest {
 
@@ -26,16 +28,24 @@ class WeekColumnsTest {
     }
 
     @Test
-    @DisplayName("due fatte, una oggi, una mancata, nell'ordine dei giorni; la settimana prima e dopo non contano")
-    void theMockExample() {
+    @DisplayName("sette giorni: lunedì fatto, mercoledì oggi, il resto grigio; la settimana prima e dopo non contano")
+    void sevenDays() {
         LocalDate wednesday = MONDAY.plusDays(2);
         List<PlannedSessionView> sessions = List.of(session(4, PlannedStatus.PLANNED), session(0, PlannedStatus.DONE),
-                session(2, PlannedStatus.PLANNED), session(1, PlannedStatus.DONE), session(-1, PlannedStatus.DONE),
-                session(7, PlannedStatus.PLANNED));
+                session(2, PlannedStatus.PLANNED), session(1, PlannedStatus.SKIPPED), session(-1, PlannedStatus.DONE),
+                session(7, PlannedStatus.DONE));
 
-        assertThat(WeekColumns.of(sessions, MONDAY, wednesday).states()).containsExactly("done", "done", "today", "todo");
-        assertThat(WeekColumns.of(List.of(session(2, PlannedStatus.DONE)), MONDAY, wednesday).states())
-                .as("quella di oggi già fatta è fatta").containsExactly("done");
-        assertThat(WeekColumns.of(List.of(), MONDAY, wednesday).any()).isFalse();
+        assertThat(WeekColumns.of(sessions, Set.of(), MONDAY, wednesday).states())
+                .containsExactly("done", "todo", "today", "todo", "todo", "todo", "todo");
+        assertThat(WeekColumns.of(List.of(), Set.of(), MONDAY, wednesday).states()).as("anche senza sedute, sette")
+                .hasSize(7).containsOnly("todo", "today");
+    }
+
+    @Test
+    @DisplayName("un allenamento registrato senza una seduta accende il suo giorno, e oggi fatto è fatto")
+    void aWorkoutLightsItsDay() {
+        LocalDate wednesday = MONDAY.plusDays(2);
+        assertThat(WeekColumns.of(List.of(), Set.of(MONDAY.plusDays(1), wednesday, MONDAY.minusDays(1)), MONDAY, wednesday)
+                .states()).containsExactly("todo", "done", "done", "todo", "todo", "todo", "todo");
     }
 }

@@ -81,7 +81,8 @@ class LoadTilesTest {
                 new app.hybrx.dto.DashboardSummary.PlannedWeek(java.util.List.of(new app.hybrx.dto.DashboardSummary.DisciplineProgress(
                         app.hybrx.model.SportType.RUNNING, app.hybrx.dto.DashboardSummary.DisciplineProgress.Unit.SESSIONS, 2, 4))),
                 app.hybrx.dto.ConditionToday.none()));
-        model.put("weekColumns", new app.hybrx.dto.WeekColumns(java.util.List.of("done", "done", "today", "todo")));
+        model.put("weekColumns", new app.hybrx.dto.WeekColumns(java.util.List.of("done", "todo", "today", "todo", "todo", "todo",
+                "todo")));
         model.put("checkInForm", new app.hybrx.dto.DailyCheckInForm());
         model.put("energy", new app.hybrx.dto.DailyEnergy(0, false, 0));
         model.put("healthEnabled", false);
@@ -90,7 +91,7 @@ class LoadTilesTest {
 
         assertThat(tile).contains(">50%<").contains("programma").doesNotContain("carico totale").doesNotContain("macro-track");
         assertThat(java.util.regex.Pattern.compile("class=\"week-col is-(\\w+)\"").matcher(tile).results()
-                .map(m -> m.group(1)).toList()).containsExactly("done", "done", "today", "todo");
+                .map(m -> m.group(1)).toList()).containsExactly("done", "todo", "today", "todo", "todo", "todo", "todo");
     }
 
     /**

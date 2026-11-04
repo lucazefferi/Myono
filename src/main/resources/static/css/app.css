@@ -17148,10 +17148,13 @@ label.error-page-menu {
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
 /* Le colonnine delle sedute (02/11, mock approvato da Luca): una per seduta di questa settimana. Fatta nel colore di dettaglio
    a tre quarti, oggi nell'accento a tutta altezza, le altre grigie a metà (WeekColumns). */
-.condition-numbers .tile-week .week-cols { display: flex; align-items: flex-end; gap: 4px; height: 28px; margin-top: 8px; }
-.condition-numbers .tile-week .week-col { flex: 0 0 8px; height: 50%; border-radius: 4px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
-.condition-numbers .tile-week .week-col.is-done { height: 75%; background: var(--accent-2); }
-.condition-numbers .tile-week .week-col.is-today { height: 100%; background: var(--accent); }
+/* Sette pillole, una per giorno (04/11, mock A): larghe uguali su tutta la riga, quindi con lo stesso margine ai due lati della
+   tessera; grigie alte 18, e i giorni fatti (accento) e oggi (dettaglio) alti una volta e mezza, 27, appoggiati sotto. */
+.condition-numbers .tile-week .week-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 4px;
+  height: 27px; margin-top: 8px; }
+.condition-numbers .tile-week .week-col { height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.condition-numbers .tile-week .week-col.is-done { height: 27px; background: var(--accent); }
+.condition-numbers .tile-week .week-col.is-today { height: 27px; background: var(--accent-2); }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
