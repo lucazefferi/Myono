@@ -797,6 +797,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 - 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 - 2026-11-04 (25) — La campana elastico: col dito fuori dalla barra la cima punta il dito
+- 2026-11-04 (26) — Le icone della barra ferme al tocco veloce, e la campana che torna giù a gelatina
 - 2026-11-04 (27) — La casella di «Riorganizza la settimana» ha il microfono e la freccia d'invio
 - 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
 - 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
@@ -42224,6 +42225,28 @@ e la campana le segue dal suo `ResizeObserver`. Il gesto della barra non cambia.
 
 `TheBarShrinksWhenScrollingTest.theFingerOpensItBackUp`, rossa prima del codice. Col dito vero (CDP) a 390 e 360: stretta a 294
 per 46 (264 a 360), il dito la riporta a 346 per 62 (316), e alzato sul Calendario lo apre.
+## 2026-11-04 (26) — Le icone della barra ferme al tocco veloce, e la campana che torna giù a gelatina
+
+Luca, provata la campana elastico: *«La campana deve muoversi quasi in maniera gelatinosa quando stacco il dito e lei torna
+alla dimensione base nella barra, fa un po' come una gelatina, fa qualche fluttuazione, qualche rimbalzo e poi torna
+normale»*; e *«quando tocco delle icone, queste icone fanno uno scatto in alto e poi tornano a posto. No, le icone devono
+rimanere immobili col tocco normale. Devono alzarsi solo quando le evidenzio col tocco prolungato»*. L'icona che resta nella
+testa della campana con il dito fuori dalla barra va bene così (*«No, va bene così»*).
+
+- **Il tocco prolungato**: al dito giù su un'icona niente sale per `TOCCO_MS` (350 ms, la soglia che il gesto del «+» usa già
+  per il tocco veloce); tenuto di più, l'icona sale e la campana la avvolge. Spostato su un'altra icona, o fuori dalla barra,
+  è un gesto voluto e sale subito. Un tocco veloce lascia l'icona ferma e apre la pagina, con la campana che scorre.
+- **Niente battito sulle icone della barra**: `.bottom-bar > .bar-icon` in `NEVER_MOVES`, come le voci del menu laterale; il
+  tic resta. Il «+» batte ancora.
+- **La gelatina**: da alzata (più alta, allargata o piegata dall'elastico) la campana torna alla misura di riposo con una molla
+  smorzata, `1 - e^(-4,2 p) · cos(4,4 π p)` in `GELATINA_MS` (1000 ms): passa sotto la misura di riposo, risale, e dopo tre
+  oscillazioni si ferma. Il centro scorre liscio come prima; con «riduci movimento» è già al suo posto. La prima curva
+  provata (`-5,5`, `2,6`) faceva un rimbalzo solo di sei punti, e non si vedeva.
+
+Col dito vero a 390 e 360: tenuto 150 ms l'icona ferma, tenuto 600 ms su; la cima della campana dopo il rilascio, ogni 60 ms,
+−29 −20 5 23 25 18 9 4 5 8 11 12 12 10 9 9 10 (a riposo 10); un tocco veloce sulla chat la apre con l'icona ferma e senza
+battito. `TheBellFollowsTheFingerTest.aQuickTapLeavesTheIconStillAndTheBellWobblesBack` e `EveryTapIsFeltTest`, rosse senza.
+
 ## 2026-11-04 (25) — La campana elastico: col dito fuori dalla barra la cima punta il dito
 
 Luca, con due catture della campana alzata e il dito portato fuori dalla barra: *«piacerebbe che nel momento in cui esci lei

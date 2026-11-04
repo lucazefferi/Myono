@@ -1636,6 +1636,16 @@ window.hybrxDito = (function () {
     }
 
     function segui(event) {
+      // Ancora fermo sull'icona da cui e' partito, prima del tocco prolungato: niente sale (04/11, Luca: «le icone devono
+      // rimanere immobili col tocco normale. Devono alzarsi solo quando le evidenzio col tocco prolungato»). Spostato su
+      // un'altra icona, o fuori, e' un gesto voluto: sale subito.
+      if (gesto && !gesto.alzata) {
+        if (dove(event).icona === gesto.partenza) {
+          return;
+        }
+        gesto.alzata = true;
+        window.clearTimeout(gesto.alza);
+      }
       const qui = dove(event);
       campana(event, qui);
       if (qui.tessera) {
@@ -1686,10 +1696,23 @@ window.hybrxDito = (function () {
       if (sulPiu) {
         gesto.aperta = !casella.checked;
         casella.checked = true;
+        gesto.alzata = true;
+        campana(event, { piu: true });
       } else {
-        puntaIcona(icona);
+        // Un'icona sale, e la campana con lei, solo col dito tenuto (TOCCO_MS): un tocco veloce la lascia ferma, e la pagina
+        // nuova arriva con la campana che scorre (hybrxOnda.vai).
+        gesto.alzata = false;
+        const id = event.pointerId;
+        const x = event.clientX;
+        gesto.alza = window.setTimeout(() => {
+          if (!gesto || gesto.id !== id || gesto.alzata) {
+            return;
+          }
+          gesto.alzata = true;
+          puntaIcona(icona);
+          campana({ clientX: x, clientY: 0 }, { icona });
+        }, TOCCO_MS);
       }
-      campana(event, sulPiu ? { piu: true } : { icona });
       try {
         barraSotto.setPointerCapture(event.pointerId);
       } catch (e) {
@@ -1724,6 +1747,7 @@ window.hybrxDito = (function () {
         scegli(null);
       }
       window.clearTimeout(g.attesa);
+      window.clearTimeout(g.alza);
       gesto = null;
       mangiaClick = Date.now() + MANGIA_MS;
       // La campana torna sotto la pagina in cui si e'; se il rilascio apre un'altra pagina, la porta li' hybrxOnda.vai.
@@ -7908,7 +7932,9 @@ window.hybrxDito = (function () {
      e batte del 4% (`is-tapped-card`). */
   var CARD_WIDTH = 200;
   var CARD_HEIGHT = 120;
-  var NEVER_MOVES = '.menu-panel';
+  // E le icone della barra in basso (04/11, Luca: «le icone devono rimanere immobili col tocco normale»): salgono solo col
+  // dito tenuto, nel gesto della barra. Il «+» batte ancora.
+  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon';
   var CLASSES = ['is-tapped', 'is-tapped-icon', 'is-tapped-card'];
   var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
       + '.event-row-edit, .memory-row-edit';
@@ -8783,6 +8809,17 @@ window.hybrxDito = (function () {
     return null;
   }
 
+  /*
+   * IL RITORNO A GELATINA (04/11, Luca: «quando stacco il dito e lei torna alla dimensione base nella barra, fa un po' come
+   * una gelatina, fa qualche fluttuazione, qualche rimbalzo e poi torna normale»). Da alzata (piu' alta, allargata o piegata
+   * dall'elastico) la campana scende con una molla smorzata: passa sotto la misura di riposo, risale, e si ferma in
+   * GELATINA_MS. Il centro scorre come sempre. Con «riduci movimento» e' gia' al suo posto.
+   */
+  var GELATINA_MS = 1000;
+  function gelatina(p) {
+    return p >= 1 ? 1 : 1 - Math.exp(-4.2 * p) * Math.cos(4.4 * Math.PI * p);
+  }
+
   var corsa = 0;
   /** Il passo piu' lungo che la corsa della campana conta per un fotogramma: due fotogrammi a 60 al secondo. */
   var FOTOGRAMMA_MAX = 34;
@@ -8802,16 +8839,19 @@ window.hybrxDito = (function () {
     var ultimo = null;
     var trascorso = 0;
     var mia = ++corsa;
+    var scende = da.h > a.h + 1 || (da.k || 1) > (a.k || 1) + 0.01 || Math.abs(da.a || 0) > 0.01;
+    var quanto = scende ? GELATINA_MS : DURATA;
     function passo(t) {
       if (mia !== corsa) return;
       if (ultimo !== null) trascorso += Math.min(t - ultimo, FOTOGRAMMA_MAX);
       ultimo = t;
-      var p = Math.min(1, trascorso / DURATA);
-      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
+      var p = Math.min(1, trascorso / quanto);
+      var liscia = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
+      var e = scende ? gelatina(p) : liscia;
       var kDa = da.k || 1;
       var kA = a.k || 1;
       var aDa = da.a || 0;
-      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e, k: kDa + (kA - kDa) * e,
+      disegna({ cx: da.cx + (a.cx - da.cx) * liscia, h: da.h + (a.h - da.h) * e, k: kDa + (kA - kDa) * e,
         a: aDa + ((a.a || 0) - aDa) * e });
       if (p < 1) requestAnimationFrame(passo);
     }
