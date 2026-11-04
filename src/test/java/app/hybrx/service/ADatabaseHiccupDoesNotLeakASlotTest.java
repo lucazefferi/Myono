@@ -37,7 +37,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         AiCallRepository calls = mock(AiCallRepository.class);
         DataAccessResourceFailureException down =
                 new DataAccessResourceFailureException("Connection is not available, request timed out");
-        when(calls.countCappedFor(any(), any())).thenThrow(down);
+        when(calls.momentsFor(any(), any())).thenThrow(down);
         when(calls.countWithPrefixFor(any(), any(), anyString())).thenThrow(down);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),

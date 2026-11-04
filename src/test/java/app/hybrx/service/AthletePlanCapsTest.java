@@ -35,6 +35,8 @@ class AthletePlanCapsTest {
     private final AiCallRepository calls = mock(AiCallRepository.class);
     private final UserAccountRepository accounts = mock(UserAccountRepository.class);
     private final UUID athlete = UUID.randomUUID();
+    /** Le chiamate come le leggono i secchi (04/11). */
+    private final TestLedger ledger = TestLedger.on(calls);
 
     /** @param free the free plan's three ceilings; the paid ones are fixed at ten */
     private AiBudgetGuard guardWhereFreeGets(long free) {
@@ -50,15 +52,16 @@ class AthletePlanCapsTest {
         when(accounts.findById(athlete)).thenReturn(Optional.of(account));
     }
 
-    private void alreadySpent(long spent) {
-        when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(spent);
+    private void alreadySpent(int spent) {
+        ledger.called(athlete, "chat", spent);
     }
 
     @Test
     @DisplayName("the same athlete is refused on the free plan and served on the paid one")
     void theplanDecidesTheCeiling() {
+        // Tre al giorno sono due di fila, dieci sono quattro (04/11, i secchi): tre domande di fila stanno solo nel secondo.
         AiBudgetGuard guard = guardWhereFreeGets(3);
-        alreadySpent(4);
+        alreadySpent(3);
 
         onPlan(AthletePlan.FREE);
         assertThat(guard.checkAllowance(athlete))
@@ -66,7 +69,7 @@ class AthletePlanCapsTest {
 
         onPlan(AthletePlan.PAID);
         assertThat(guard.checkAllowance(athlete))
-                .as("four calls is inside the paid ten")
+                .as("three in a row are inside the paid bucket of four")
                 .isNull();
     }
 
@@ -81,8 +84,9 @@ class AthletePlanCapsTest {
     @Test
     @DisplayName("an unknown plan, or no account at all, is treated as not paying")
     void theUnknownIsNeverPaying() {
+        // Tre al giorno sono due di fila, dieci sono quattro (04/11, i secchi): tre domande di fila stanno solo nel secondo.
         AiBudgetGuard guard = guardWhereFreeGets(3);
-        alreadySpent(4);
+        alreadySpent(3);
 
         when(accounts.findById(athlete)).thenReturn(Optional.empty());
         assertThat(guard.checkAllowance(athlete))
@@ -111,8 +115,7 @@ class AthletePlanCapsTest {
         onPlan(AthletePlan.FREE);
 
         // Cinque foto spese, nessuna domanda.
-        when(calls.countWithPrefixFor(any(), any(Instant.class), any())).thenReturn(5L);
-        alreadySpent(0);
+        ledger.called(athlete, "photo:chat", 5);
 
         assertThat(guard.photoAllowance(athlete))
                 .isEqualTo(AiBudgetGuard.Refusal.PHOTO_CAP_REACHED);

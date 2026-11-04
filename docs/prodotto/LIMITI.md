@@ -59,8 +59,13 @@ I valori delle corsie:
 | Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
 | Giri di strumenti per una risposta della chat | `app.ai.max-tool-rounds = 5` | 5 |
 
-- **«Al giorno»** è una finestra: si apre alla prima chiamata e dura fino alla mezzanotte dell'atleta, mai meno di 20
-  ore (`AthleteClock.allowanceWindowStart`).
+- **«Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
+  corsia dell'atleta - domande, foto, commenti, riletture, note dai moduli, token - tiene di fila i tre ottavi del suo numero
+  al giorno e ne restituisce uno ogni giorno diviso quel numero, contati dal registro delle ultime 24 ore. Le domande sono 10
+  di fila e una ogni 58 minuti; i commenti 6 e uno ogni 90 minuti; le foto 4 e una ogni 2 ore e 24; riletture e note dai
+  moduli 12 e una ogni 48 minuti; i token 187.500 e 347 al minuto. In una giornata sveglia fa quanto il numero di prima, e
+  chi finisce una corsia aspetta al più un'unità, non l'indomani. Fino al 04/11 era una finestra dalla prima chiamata alla
+  mezzanotte, mai meno di 20 ore: resta solo per il lavoro notturno (`AthleteClock.allowanceWindowStart`).
 - **I commenti della home aspettano cinque minuti dall'ultimo tocco** (04/11, `AthleteTouches.QUIET`): un consiglio di oggi
   non si riscrive mentre l'atleta cambia cose, e al tetto resta l'ultimo, con la riga grigia del tetto. Il commento
   sull'ultima sessione non si riscrive per le ore dell'atleta.

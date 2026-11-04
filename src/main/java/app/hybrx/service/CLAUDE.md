@@ -7,9 +7,9 @@ Si carica quando Claude Code lavora in `src/main/java/app/hybrx/service/`, insie
 
 The expected bill is a few euros a month, and it stays there because four independent limits say
 so. They live in `AiBudgetGuard`: ten calls a minute per athlete, twenty-five interactions a day
-per athlete counted from the `AiCall` ledger over a window that opens at their first call and runs
-to their next local midnight but never less than twenty hours (`AthleteClock.allowanceWindowStart`
-— not "since midnight", which is what the comments said for a while), twenty concurrent calls
+per athlete counted from the `AiCall` ledger as a bucket since 04/11 (`AllowanceBucket`: ten in a row, one back every
+fifty-eight minutes, every lane of the athlete the same way; until then a window from the first call to midnight, and
+whoever ran out in the morning waited for tomorrow), twenty concurrent calls
 across the process (eight of them at most for one athlete, S-216), and a daily cap for the whole
 deployment. Four, and not one, so that no single mistake removes them all.
 

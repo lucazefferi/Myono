@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.409] (2026-11-04)** **I consigli della home aspettano che l'atleta abbia finito di cambiare**: un consiglio di oggi
+  > **[v4.410] (2026-11-04)** **I limiti si riempiono un po' alla volta, invece di azzerarsi l'indomani**: ogni riserva
+> dell'atleta (domande, foto, commenti della home, note) ne tiene alcune di fila e ne restituisce una a ritmo regolare - una
+> domanda all'incirca ogni ora, un commento ogni ora e mezza, una foto ogni due ore e mezza. La barra si chiama «Uso adesso»
+> (`docs/DECISIONI.md`, 2026-11-04 (10)).
+> **[v4.409] (2026-11-04)** **I consigli della home aspettano che l'atleta abbia finito di cambiare**: un consiglio di oggi
 > si riscrive cinque minuti dopo l'ultimo gesto che salva qualcosa, e intanto resta quello di prima con «Si aggiorna fra
 > poco». Il commento sull'ultima sessione non si riscrive più quando cambiano le ore della settimana. Al tetto giornaliero
 > resta l'ultimo consiglio, con «Tetto giornaliero raggiunto, attendi.» in grigio, mai un avviso rosso

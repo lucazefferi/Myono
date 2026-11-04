@@ -54,20 +54,15 @@ class TheNotesFromAFormHaveACeilingTest {
             ledger.add(call.getArgument(0));
             return call.getArgument(0);
         });
-        when(calls.countWithPrefixFor(any(UUID.class), any(Instant.class), anyString()))
-                .thenAnswer(call -> {
-                    String like = call.getArgument(2);
-                    return ledger.stream()
-                            .filter(row -> like.endsWith("%")
-                                    ? row.getFeature().startsWith(like.substring(0, like.length() - 1))
-                                    : row.getFeature().equals(like))
-                            .count();
-                });
+        // I secchi leggono le righe con il loro istante (04/11): quelle salvate qui, adesso.
+        when(calls.momentsFor(any(UUID.class), any(Instant.class))).thenAnswer(call -> ledger.stream()
+                .map(row -> new app.hybrx.repository.AiCallMoment(Instant.now().minusSeconds(1), row.getFeature(), 0L))
+                .toList());
         return calls;
     }
 
     @Test
-    @DisplayName("quaranta correzioni di una data: fino al tetto, e il registro ha una riga per embedding")
+    @DisplayName("quaranta correzioni di una data di fila: fino al secchio, e il registro ha una riga per embedding")
     void aDateEditedInALoopStopsAtTheCeiling() {
         EmbeddingModel model = mock(EmbeddingModel.class);
         when(model.embed(anyString())).thenReturn(new float[1536]);
@@ -87,7 +82,8 @@ class TheNotesFromAFormHaveACeilingTest {
                     MemorySource.SELF_REPORT));
         }
 
-        int ceiling = (int) AiBudgetGuard.FORM_NOTES_PER_DAY;
+        // Il secchio delle note dai moduli ne tiene i tre ottavi di fila (04/11): quaranta di fila si fermano lì.
+        int ceiling = (int) AllowanceBucket.daily(AiBudgetGuard.FORM_NOTES_PER_DAY).capacity();
         verify(model, times(ceiling)).embed(anyString());
         assertThat(ledger).as("una riga per embedding, non una di più").hasSize(ceiling)
                 .allMatch(row -> row.getFeature().equals(AiBudgetGuard.FORM_NOTE));

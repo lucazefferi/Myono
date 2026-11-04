@@ -44,7 +44,7 @@ class TheAthletesQuestionsAreTheRowsWithoutALaneIT extends DatabaseIntegrationTe
             calls.save(new AiCall(UUID.randomUUID(), athlete, feature));
         }
 
-        assertThat(calls.countCappedFor(athlete, before)).isEqualTo(2);
+        assertThat(calls.momentsFor(athlete, before).stream().filter(AiCallMoment::isQuestion).count()).isEqualTo(2);
         // Il secondo controllo (§13.10) non è una domanda e non conta nel tetto della piattaforma:
         // sette righe nuove, e il tetto ne vede sei, tutte tranne l'embedding e il controllo.
         assertThat(calls.countCappedAcrossAllUsers(before,

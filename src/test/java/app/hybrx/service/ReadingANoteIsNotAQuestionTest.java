@@ -67,8 +67,7 @@ class ReadingANoteIsNotAQuestionTest {
     @Test
     @DisplayName("the note lane has its own ceiling, and past it nothing is written")
     void theLaneHasACeiling() {
-        when(calls.countWithPrefixFor(eq(athlete), any(Instant.class),
-                eq(AiBudgetGuard.NOTES_PREFIX + "%"))).thenReturn(30L);
+        TestLedger.on(calls).called(athlete, AiBudgetGuard.NOTES_PREFIX + "self-report", 30);
 
         assertThat(guard.reserveNoteRead(athlete, "self-report").refused()).isTrue();
         verify(calls, never()).save(any());

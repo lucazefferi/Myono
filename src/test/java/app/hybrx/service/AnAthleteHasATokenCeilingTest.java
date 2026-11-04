@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.model.AiCall;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.AiCallRepository;
-import app.hybrx.repository.AthleteAiSpend;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -34,7 +33,8 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
  *
  * <p>I contatori dicono quante volte; i token quanto. Dentro le sue 25 domande, facendole tutte con gli strumenti e le
  * foto, un'atleta arrivava a 7-8 milioni di token, e il fusibile di tutta l'app è a 10: due così spegnevano il coach a
- * tutti per un giorno. Il tetto somma tutte le righe dell'atleta nella sua finestra, e ferma ogni corsia che si prenota;
+ * tutti per un giorno. Il tetto somma tutte le righe dell'atleta - dal 04/11 come un secchio, che si riempie un po' alla volta -
+ * e ferma ogni corsia che si prenota;
  * le ricerche nelle note e i controlli delle risposte no, perché sono parte di una risposta già pagata.
  */
 class AnAthleteHasATokenCeilingTest {
@@ -45,7 +45,6 @@ class AnAthleteHasATokenCeilingTest {
     private final UserAccountRepository accounts = mock(UserAccountRepository.class);
     private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
     private final UUID athlete = UUID.randomUUID();
-    private final Instant midnight = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
 
     // 10 al minuto, 25 domande, 16 commenti, 5 foto, 100 per la piattaforma, 20 insieme, nessun tetto
     // in token di piattaforma, 30 riletture, e il tetto in token dell'atleta.
@@ -54,10 +53,18 @@ class AnAthleteHasATokenCeilingTest {
                 TestClocks.utc(), accounts, unlimited, 10, 25, 16, 5, 25, 16, 5, 100, 20, 0, 30, cap);
     }
 
+    private final TestLedger ledger = TestLedger.on(calls);
+
+    /**
+     * I token spesi un minuto fa, su una riga di una corsia senza tetto (una ricerca nelle note): così pesano solo sul
+     * secchio dei token, non su quello delle domande o delle foto.
+     */
     private void spent(long tokens) {
-        when(calls.sumTokensFor(eq(athlete), any(Instant.class))).thenReturn(tokens);
-        when(calls.spentFor(eq(athlete), any(Instant.class), anyString())).thenReturn(new AthleteAiSpend(0L, 0L, tokens));
+        ledger.called(athlete, "embed:recall", 1, java.time.Duration.ofMinutes(1), tokens);
     }
+
+    /** Il secchio dei token tiene i tre ottavi del numero al giorno di fila (04/11, AllowanceBucket). */
+    private static final long BUCKET = AllowanceBucket.daily(CAP).capacity();
 
     private double refusals() {
         Counter counter = registry.find("ai.refusals").tag("reason", "athlete_token_cap").counter();
@@ -65,16 +72,16 @@ class AnAthleteHasATokenCeilingTest {
     }
 
     @Test
-    @DisplayName("sotto il tetto ogni corsia passa, e la somma si legge dalla finestra dell'atleta")
+    @DisplayName("sotto il tetto ogni corsia passa, e i token si leggono dal registro dell'atleta")
     void underTheCeilingEveryLanePasses() {
-        spent(CAP - 1);
+        spent(BUCKET - 10_000);
         AiBudgetGuard guard = guard("", CAP);
 
         assertThat(guard.checkAllowance(athlete)).isNull();
         assertThat(guard.reserve(athlete, "chat").refused()).isFalse();
         assertThat(guard.photoAllowance(athlete)).isNull();
         assertThat(guard.reserveAdvice(athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run").refused()).isFalse();
-        verify(calls, org.mockito.Mockito.atLeastOnce()).sumTokensFor(athlete, midnight);
+        verify(calls, org.mockito.Mockito.atLeastOnce()).momentsFor(eq(athlete), any(Instant.class));
     }
 
     @Test
@@ -113,7 +120,7 @@ class AnAthleteHasATokenCeilingTest {
         AiBudgetGuard.Allowance left = guard("", CAP).allowance(athlete);
         assertThat(left.left()).isZero();
         assertThat(left.adviceLeft()).isZero();
-        assertThat(left.cap()).isEqualTo(25);
+        assertThat(left.cap()).as("dieci di fila delle venticinque al giorno").isEqualTo(10);
     }
 
     @Test
@@ -135,6 +142,5 @@ class AnAthleteHasATokenCeilingTest {
         spent(CAP * 10);
 
         assertThat(guard("", 0).checkAllowance(athlete)).isNull();
-        verify(calls, never()).sumTokensFor(any(), any(Instant.class));
     }
 }

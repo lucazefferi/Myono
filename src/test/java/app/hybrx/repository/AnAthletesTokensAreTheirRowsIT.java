@@ -40,13 +40,13 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
         calls.save(new AiCall(UUID.randomUUID(), athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run"));
         spend(other, "chat", 9_000, 900);
 
-        assertThat(calls.sumTokensFor(athlete, before)).isEqualTo(1_555);
-        assertThat(calls.sumTokensFor(athlete, Instant.now().plusSeconds(60))).isZero();
-        // E i tre numeri della barra in una lettura sola: una domanda, un commento, gli stessi token.
-        assertThat(calls.spentFor(athlete, before, AiBudgetGuard.ADVICE_PREFIX + "%"))
-                .isEqualTo(new AthleteAiSpend(1L, 1L, 1_555L));
-        assertThat(calls.spentFor(athlete, Instant.now().plusSeconds(60), AiBudgetGuard.ADVICE_PREFIX + "%"))
-                .as("nessuna riga: zeri, non null").isEqualTo(new AthleteAiSpend(0L, 0L, 0L));
+        // Le righe che leggono i secchi (04/11): solo le sue, in ordine di tempo, con i token di ognuna.
+        var mine = calls.momentsFor(athlete, before);
+        assertThat(mine).hasSize(5);
+        assertThat(mine.stream().mapToLong(AiCallMoment::tokenCount).sum()).isEqualTo(1_555);
+        assertThat(mine.stream().filter(AiCallMoment::isQuestion).count()).as("una domanda").isEqualTo(1);
+        assertThat(mine).extracting(AiCallMoment::at).isSorted();
+        assertThat(calls.momentsFor(athlete, Instant.now().plusSeconds(60))).isEmpty();
     }
 
     private void spend(UUID user, String feature, Integer in, Integer out) {
