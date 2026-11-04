@@ -137,6 +137,31 @@ class TheReplanSheetRendersTest {
                 .containsPattern("data-replan-reread=\"1\"[^>]*hidden=\"hidden\"");
     }
 
+    /**
+     * <b>Una seduta che salta non ha la linea</b> (04/11, Luca: <i>«Le sedute eliminate niente linea serve esclusivamente a
+     * comprendere visivamente, graficamente, quelle che sono state spostate»</i>): nel piano ha la croce, e nessun arco
+     * parte da lei. Le linee sono solo degli spostamenti.
+     */
+    @Test
+    @DisplayName("una seduta che salta: la croce nel piano, nessuna linea")
+    void aDroppedSessionHasNoLine() {
+        AdaptedWeek.Item longRun = new AdaptedWeek.Item(SportType.RUNNING, new BigDecimal("18"), 110, null, false, true);
+        List<AdaptedWeek.Day> plan = new ArrayList<>();
+        List<AdaptedWeek.Day> adapted = new ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            LocalDate date = MONDAY.plusDays(col);
+            plan.add(new AdaptedWeek.Day(col, date, col == 5 ? List.of(longRun) : List.of(), null, col == 5 ? "0" : ""));
+            adapted.add(new AdaptedWeek.Day(col, date, List.of(), null, col == 5 ? "0" : "", col == 5));
+        }
+        AdaptedWeek dropped = new AdaptedWeek(MONDAY, plan, adapted, List.of(new AdaptedWeek.Change(0, AdaptedWeek.Op.DROP, 5,
+                5, null, "Il lungo · 18 km", "Sabato non puoi, e non c'era un altro posto.")), "abc123");
+        String sheet = sheet(Map.of("replanText", "", "replanRequest", new WeekRequest(Set.of(), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(dropped, true)));
+        String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
+
+        assertThat(card).contains("is-dropped").contains("1 salta").doesNotContain("adapt-arc");
+    }
+
     @Test
     @DisplayName("un compromesso che la settimana migliore non evita: detto sotto i perché, con la frase della chat")
     void theCompromiseIsSaid() {
