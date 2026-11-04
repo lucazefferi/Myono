@@ -694,6 +694,11 @@ informativo senza vendor lock-in.
 > piano, segnare un allenamento fatto oggi senza foto (con la durata e i km detti nel messaggio), aggiungere, sostituire o
 > togliere un esercizio di una scheda. Sempre una proposta con «Sì» / «No», scritta al sì dal servizio della pagina; togliere una
 > data resta a mano (`docs/DECISIONI.md`, 2026-11-04 (7)).
+  > **[v4.409] (2026-11-04)** **I consigli della home aspettano che l'atleta abbia finito di cambiare**: un consiglio di oggi
+> si riscrive cinque minuti dopo l'ultimo gesto che salva qualcosa, e intanto resta quello di prima con «Si aggiorna fra
+> poco». Il commento sull'ultima sessione non si riscrive più quando cambiano le ore della settimana. Al tetto giornaliero
+> resta l'ultimo consiglio, con «Tetto giornaliero raggiunto, attendi.» in grigio, mai un avviso rosso
+> (`docs/DECISIONI.md`, 2026-11-04 (9)).
 > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
 > «segna il ginocchio guarito» non la chiude più intera, e il coach propone di riscriverla con la sola spalla. Un dolore di
 > sette giorni diventato infortunio lascia le sedute alleggerite all'infortunio, e quando l'infortunio guarisce, o si toglie

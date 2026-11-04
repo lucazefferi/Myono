@@ -79,10 +79,13 @@ public class LocaleConfig implements WebMvcConfigurer {
 
     private final PersistLanguageInterceptor persistLanguage;
     private final OnboardingGate onboardingGate;
+    private final TouchInterceptor touches;
 
-    public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate) {
+    public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate,
+            TouchInterceptor touches) {
         this.persistLanguage = persistLanguage;
         this.onboardingGate = onboardingGate;
+        this.touches = touches;
     }
 
     @Bean
@@ -119,5 +122,7 @@ public class LocaleConfig implements WebMvcConfigurer {
         // they just picked - a gate that fired first would redirect before ?lang= had been read, and
         // the athlete would answer the first question in the wrong language.
         registry.addInterceptor(onboardingGate);
+        // I gesti che salvano qualcosa: i consigli della home aspettano che l'atleta abbia smesso (04/11).
+        registry.addInterceptor(touches);
     }
 }

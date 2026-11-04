@@ -306,7 +306,7 @@ class PlannedSessionTest {
                 .contains("+ \"-\" + summaryFacts + \"-\" + plannedFacts")
                 .as("behind the fingerprint of the prompt that wrote it, so rewording the coach"
                         + " retires every sentence the previous one produced")
-                .contains("return PROMPT_FINGERPRINT + \"-\" + summaryFacts")
+                .contains("String before = PROMPT_FINGERPRINT + \"-\" + summaryFacts")
                 .as("beside the two that were added with it: a note the athlete wrote and the third"
                         + " of the day, which make a morning's sentence stale just as surely as a"
                         + " session landing does")

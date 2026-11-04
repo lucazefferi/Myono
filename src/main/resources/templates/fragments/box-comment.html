@@ -62,10 +62,14 @@
 <!--/* `is-empty`: niente da mostrare - nessun parere, nessuna attesa, nessun rifiuto. Lo scrive questo frammento e non la
      pagina, perche' e' lui che la risposta sostituisce: il segno e' sempre quello del contenuto che c'e' (nel monitor del
      cibo il parere vuoto non e' una tessera, dal 30/09). */-->
+<!--/* `settling` (04/11): l'atleta sta ancora toccando, e il consiglio di oggi resta com'è finché non ha smesso da cinque
+     minuti (AthleteTouches). Il riquadro richiede da solo quando sono passati, e intanto il consiglio non è attenuato: è
+     ancora quello valido, con «si aggiorna fra poco» in fondo. */-->
 <div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
+     th:with="settling=${boxCommentPending and boxAdvice != null and boxQuietMs != null and boxQuietMs > 0}"
      th:classappend="${boxAdvice == null and !boxCommentPending and boxCommentError == null} ? 'is-empty'"
      th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}(auto=true)} : null,
-              hx-trigger=${boxCommentPending} ? 'load delay:' + ${box.loadDelay()} : null,
+              hx-trigger=${boxCommentPending} ? 'load delay:' + (${settling} ? ${boxQuietMs} + 'ms' : ${box.loadDelay()}) : null,
               hx-swap=${boxCommentPending} ? 'outerHTML' : null">
 
     <div class="alert alert-error" th:if="${boxCommentError}" th:text="#{${boxCommentError}}">
@@ -116,7 +120,7 @@
          this is allowed to contain. Nothing else writes to this field. */-->
     <div class="ai-feedback" th:if="${boxAdvice != null}"
          th:classappend="${boxAdvice.isLong() ? ' advice-fold' : ''}
-                       + ${boxCommentPending ? ' is-superseded' : ''}">
+                       + ${boxCommentPending and !settling ? ' is-superseded' : ''}">
         <span class="set-label" th:text="#{dashboard.comment.heading}">Hybrx says</span>
         <!--/*
           Three lines, then "Espandi".
@@ -215,6 +219,11 @@
       and the controller answering that request has none of the caller's locals, so a rule passed in
       from outside would vanish the moment the comment did.
     */-->
+    <!--/* Due righe grigie, mai un avviso rosso (Luca, 04/11): il consiglio che aspetta che l'atleta smetta di toccare, e
+         quello che resta al tetto del giorno. */-->
+    <p class="muted box-comment-note" th:if="${settling}" th:text="#{dashboard.comment.settling}">Updating shortly.</p>
+    <p class="muted box-comment-note" th:if="${boxCommentCapped == true}" th:text="#{dashboard.comment.capped}">Daily
+        limit reached, please wait.</p>
     <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
           th:action="@{/chat/ask}" method="post">
         <!--/*

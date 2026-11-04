@@ -4070,6 +4070,8 @@ html.chat-fixed, html.chat-fixed body { overflow: hidden; overscroll-behavior: n
 }
 .box-comment .ai-feedback { margin: 0 0 4px; }
 .box-comment-wait { font-size: 13px; margin: 0; }
+/* Le due righe grigie sotto un consiglio (04/11): «si aggiorna fra poco» e il tetto del giorno. */
+.box-comment-note { font-size: 13px; margin: 8px 0 0; }
 /* When the advice was written. Small, under it: advice is rewritten when something happens rather
    than every day, so a sentence from Tuesday can be correct on Thursday and must say so. */
 /* L'ora sta in basso a destra del messaggio, sotto il controllo che lo apre.

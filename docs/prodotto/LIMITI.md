@@ -61,6 +61,9 @@ I valori delle corsie:
 
 - **«Al giorno»** è una finestra: si apre alla prima chiamata e dura fino alla mezzanotte dell'atleta, mai meno di 20
   ore (`AthleteClock.allowanceWindowStart`).
+- **I commenti della home aspettano cinque minuti dall'ultimo tocco** (04/11, `AthleteTouches.QUIET`): un consiglio di oggi
+  non si riscrive mentre l'atleta cambia cose, e al tetto resta l'ultimo, con la riga grigia del tetto. Il commento
+  sull'ultima sessione non si riscrive per le ore dell'atleta.
 - **«Al minuto»** è un contatore solo per tutte le funzioni che l'atleta chiede in quel momento; i commenti della home
   no, perché la home ne apre cinque insieme.
 - **I due piani** (`app.ai.paid.*`, `app.ai.free.*`) per ora ricadono sugli stessi valori: abbonati e non abbonati hanno

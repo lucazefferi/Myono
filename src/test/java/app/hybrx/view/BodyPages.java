@@ -61,7 +61,7 @@ public final class BodyPages {
     /** Il convertitore dei decimali che l'applicazione registra per ogni modulo. */
     static FormattingConversionService conversions() {
         FormattingConversionService conversions = new FormattingConversionService();
-        new LocaleConfig(null, null).addFormatters(conversions);
+        new LocaleConfig(null, null, null).addFormatters(conversions);
         return conversions;
     }
 

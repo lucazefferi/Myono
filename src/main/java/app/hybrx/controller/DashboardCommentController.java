@@ -42,13 +42,16 @@ public class DashboardCommentController {
     private final CurrentUserProvider currentUser;
     private final PainFollowUp pains;
     private final AthleteClock clock;
+    private final app.hybrx.service.AthleteTouches touches;
 
     public DashboardCommentController(DashboardCommentService comments,
-            CurrentUserProvider currentUser, PainFollowUp pains, AthleteClock clock) {
+            CurrentUserProvider currentUser, PainFollowUp pains, AthleteClock clock,
+            app.hybrx.service.AthleteTouches touches) {
         this.comments = comments;
         this.currentUser = currentUser;
         this.pains = pains;
         this.clock = clock;
+        this.touches = touches;
     }
 
     /** Today's advice for one section, generated if it does not exist yet. */
@@ -69,10 +72,31 @@ public class DashboardCommentController {
         if (automatic && section != DashboardBox.NUTRITION && pains.askDue(userId, clock.now(userId))) {
             return render(model, section, storedAdvice(userId, section), null);
         }
+        // Finché l'atleta tocca, il consiglio che c'è resta (Luca, 04/11: «aspettare che smetti di toccare, lo porterei a 5
+        // minuti»): il riquadro torna a chiedere quando sono passati cinque minuti dall'ultimo gesto che ha salvato qualcosa,
+        // e la riscrittura paga i fatti di quel momento una volta sola. Solo con un consiglio di oggi da mostrare: uno che
+        // non c'è, o di un altro giorno, si scrive subito. Non il cibo, che ha il suo bottone e le sue regole.
+        if (automatic && section != DashboardBox.NUTRITION) {
+            BoxAdvice shown = storedAdvice(userId, section);
+            java.time.Duration wait = touches.stillTouching(userId, java.time.Instant.now());
+            if (shown != null && !wait.isZero()) {
+                model.addAttribute("box", section);
+                model.addAttribute("boxAdvice", shown);
+                model.addAttribute("boxCommentError", null);
+                model.addAttribute("boxCommentPending", true);
+                model.addAttribute("boxQuietMs", wait.toMillis());
+                return "fragments/box-comment :: comment";
+            }
+        }
         GymCoachReply reply = comments.generate(userId, section, automatic);
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.
+        if (DashboardCommentService.isTheDailyCap(reply)) {
+            // Il tetto del giorno (04/11): l'ultimo consiglio resta com'è, con la riga del tetto in fondo, e niente di rosso.
+            model.addAttribute("boxCommentCapped", true);
+            return render(model, section, storedAdvice(userId, section), null);
+        }
         return render(model, section, storedAdvice(userId, section), notice(reply));
     }
 

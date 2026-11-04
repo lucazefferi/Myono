@@ -62,7 +62,7 @@ class AWithheldAnswerLeavesTheBoxEmptyTest {
         return render(model);
     }
 
-    private static String render(java.util.Map<String, Object> model) {
+    static String render(java.util.Map<String, Object> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -111,7 +111,7 @@ class AWithheldAnswerLeavesTheBoxEmptyTest {
         when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", Role.USER));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        new DashboardCommentController(comments, currentUser, org.mockito.Mockito.mock(app.hybrx.service.PainFollowUp.class), org.mockito.Mockito.mock(app.hybrx.service.AthleteClock.class)).comment("load", true, model);
+        new DashboardCommentController(comments, currentUser, org.mockito.Mockito.mock(app.hybrx.service.PainFollowUp.class), org.mockito.Mockito.mock(app.hybrx.service.AthleteClock.class), new app.hybrx.service.AthleteTouches()).comment("load", true, model);
         String markup = render(model);
 
         assertThat(markup).doesNotContain(CoachTopicPolicy.WITHHELD_KEY).doesNotContain("alert-error");
