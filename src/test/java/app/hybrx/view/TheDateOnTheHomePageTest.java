@@ -117,15 +117,17 @@ class TheDateOnTheHomePageTest {
      * che una gara fosse domani.
      */
     @Test
-    @DisplayName("il giorno della settimana è scritto nella lingua dell'atleta, non dedotto")
+    @DisplayName("il giorno della settimana è scritto nella lingua dell'atleta, non dedotto; senza l'ora")
     void theWeekdayIsWrittenOut() {
         AthleteNow sundayNight = new AthleteNow(ZoneId.of("Europe/Rome"),
                 LocalDate.of(2026, 9, 13), LocalTime.of(22, 9));
 
+        // Dal 04/11 senza l'ora (Luca, con la cattura della home: la riga «Mercoledì 4 novembre, 17:27» con l'ora barrata):
+        // il giorno resta, ed è ancora lo stesso valore dei prompt.
         assertThat(sundayNight.readable(Locale.ITALIAN))
-                .isEqualTo("domenica 13 settembre, 22:09");
+                .isEqualTo("domenica 13 settembre");
         assertThat(sundayNight.readable(Locale.ENGLISH))
-                .isEqualTo("Sunday 13 September, 22:09");
+                .isEqualTo("Sunday 13 September");
     }
 
     /**

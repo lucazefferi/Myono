@@ -67,7 +67,8 @@ public record AthleteNow(ZoneId zone, LocalDate today, LocalTime time) {
     }
 
     /**
-     * "domenica 13 settembre, 22:09" — come lo legge una persona, nella sua lingua.
+     * "domenica 13 settembre" — come lo legge una persona, nella sua lingua. Fino al 04/11 con l'ora ("…, 22:09"), che Luca
+     * ha tolto dalla home: il giorno basta, ed e' ancora lo stesso valore dei prompt.
      *
      * <p>Per la riga in cima alla home. Il giorno della settimana per esteso e' la meta' che serve:
      * chi apre l'applicazione la domenica sera sa che e' domenica, ma la settimana di allenamento
@@ -77,6 +78,6 @@ public record AthleteNow(ZoneId zone, LocalDate today, LocalTime time) {
     public String readable(Locale locale) {
         String weekday = today.getDayOfWeek().getDisplayName(TextStyle.FULL, locale);
         String month = today.getMonth().getDisplayName(TextStyle.FULL, locale);
-        return weekday + " " + today.getDayOfMonth() + " " + month + ", " + time;
+        return weekday + " " + today.getDayOfMonth() + " " + month;
     }
 }

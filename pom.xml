@@ -269,6 +269,15 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <!-- META-INF/build-info.properties, con l'ora della build: fuori da Railway e' la chiave della versione
+                     (ReleaseNumber), dove il commit non c'e'. -->
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                </executions>
                 <configuration>
                     <excludes>
                         <exclude>

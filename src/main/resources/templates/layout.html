@@ -149,10 +149,12 @@
             value="/dashboard">
         <span th:replace="~{fragments/brand :: mark}"></span>
         <span th:replace="~{fragments/brand :: beta}"></span>
+        <span th:replace="~{fragments/brand :: version}"></span>
     </button>
     <a th:unless="${stepId == 'done'}" class="logo" th:href="@{/dashboard}">
         <span th:replace="~{fragments/brand :: mark}"></span>
         <span th:replace="~{fragments/brand :: beta}"></span>
+        <span th:replace="~{fragments/brand :: version}"></span>
     </a>
 
     <!--/*
@@ -846,8 +848,12 @@
                  x = -0,89, cioe' fuori dal viewBox, dove il browser lo taglia.
 
                  Riscritto come un rettangolo arrotondato con la coda: nessun arco che possa
-                 riscalarsi, e la geometria si legge dai numeri. Misurato dopo, non supposto. */-->
-            <path d="M20 4.5H4A1.6 1.6 0 0 0 2.4 6.1v9.4A1.6 1.6 0 0 0 4 17.1h3.1v3.4l4-3.4H20a1.6 1.6 0 0 0 1.6-1.6V6.1A1.6 1.6 0 0 0 20 4.5z"/>
+                 riscalarsi, e la geometria si legge dai numeri. Misurato dopo, non supposto.
+
+                 Dal 04/11 gli angoli hanno raggio 4,4 e non 1,6 (Luca, sul mock della barra di vetro: «Il fumetto fagli gli
+                 angoli un po' più arrotondati», poi «Ancora più arrotondato»), e la coda parte un poco piu' a destra, fuori
+                 dalla curva dell'angolo. Ogni arco ha la sua corda dentro il diametro: niente si riscala. */-->
+            <path d="M17.2 4.5H6.8A4.4 4.4 0 0 0 2.4 8.9v3.8A4.4 4.4 0 0 0 6.8 17.1h0.8v3.4l4-3.4h5.6a4.4 4.4 0 0 0 4.4-4.4V8.9A4.4 4.4 0 0 0 17.2 4.5z"/>
         </svg>
     </a>
 

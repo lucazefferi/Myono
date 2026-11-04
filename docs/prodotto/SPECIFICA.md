@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.416] (2026-11-04)** **Una seduta passata si cambia per tre giorni, poi è definitiva**: dal quarto giorno le sue
+  > **[v4.417] (2026-11-04)** **La barra in basso è di vetro nero**, come quella delle azioni, con il filo colorato solo sul
+> bordo basso (la campana sotto l'icona accesa, senza alone sulle icone) e il fumetto di Hybrx più tondo. **Accanto a «Beta» il
+> numero della versione del sito**, in grigio, che cresce da solo a ogni versione nuova; **la data in cima alla home è senza
+> l'ora** (`docs/DECISIONI.md`, 2026-11-04 (20)).
+> **[v4.416] (2026-11-04)** **Una seduta passata si cambia per tre giorni, poi è definitiva**: dal quarto giorno le sue
 > caselle si leggono e basta, «Salta» e «Rimettila» non ci sono, e una frase dice perché; «Elimina» resta. Sostituisce «si
 > salta, si riapre, si corregge, si elimina» senza limiti di giorno (`docs/DECISIONI.md`, 2026-11-04 (19)).
 > **[v4.415] (2026-11-04)** **Il dito scorre su tutta la barra in basso**: da un'icona qualunque, l'icona sotto il dito si

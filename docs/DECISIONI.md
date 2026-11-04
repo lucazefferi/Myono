@@ -792,6 +792,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (14) — La foto nell'angolo delle carte si scioglie in un'ellisse, senza spigoli
 - 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
 - 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
+- 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 
 ### Mobile e integrazioni
 
@@ -41940,6 +41941,52 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
+
+Luca, il 04/11, dopo i mock della barra: *«Lo sfondo scuro della barra e delle icone secondarie rendilo Liquid Glass»*, poi
+*«Solo lo sfondo, le caselle delle icone lasciale piene, idem il bordo colorato. E meno trasparenza»*, *«sembra grigio non
+nero»*, *«mantienilo nero e aumenta trasparenza»*, e con la cattura del mock B: *«La barra Liquid Glass usa questa [...].
+Implementala adesso. E la versione a fianco al logo anche»*; mentre la facevo, *«Le icone dentro al barra senza glow, linea
+colorata si»*. Prima ancora, sullo stesso mock: *«con la linea solo bassa»*, la campana con la curvatura di oggi, e il fumetto
+*«ancora più arrotondato»*. Sulla testata della home, con la cattura e l'ora barrata: *«Elimina orario e affianco a logo
+[...] numero della versione attualmente installata senza grassetto in grigio. Ogni push che aggiorna una versione deve
+aggiornare anche quel numero»*; alla domanda su quale versione, quella del sito.
+
+**Prima.** La barra in basso e quella delle azioni erano un fondo scuro pieno (`--bar`); la barra in basso aveva il filo
+colorato su tutto il contorno, e sotto la cima della campana un alone dell'accento dietro l'icona accesa. Il fumetto di Hybrx
+aveva gli angoli da 1,6. La data in cima alla home aveva l'ora; accanto al logo c'era solo «Beta».
+
+**Ora.**
+- **Il vetro nero** è un gettone solo in `:root`, `--glass-face` (nero al 66% con un filo di luce in alto e uno in basso), con
+  `--glass-edge` (il filo chiaro intorno) e `--glass-shadow`, per le due barre (`.bottom-bar::before`, `.actions-bar::before`).
+  Uguale in ogni tavolozza. Le tessere delle azioni e il «+» restano piene, con il loro bordo colorato.
+- **Senza sfocatura di quello che c'è dietro**: il mock scelto è il B, quello senza; la regola del 29/09 resta
+  (`NothingBlursWhatIsBehindItTest`), e la barra non costa niente in più mentre si scorre.
+- **Il filo colorato corre solo sul bordo basso** (`app.js`, «Il filo della barra in basso»): da dove comincia la curva
+  dell'angolo destro a quella del sinistro, con la campana di prima sotto l'icona accesa, i capi che sfumano e un bagliore
+  della linea fatto di due passate più larghe e trasparenti, senza filtri. Spesso 2 (era 1,5). Senza script, al posto del
+  filo, una riga colorata in fondo al vetro.
+- **Le icone non hanno bagliore**: l'alone sotto la cima (02/10) non c'è più.
+- **Il fumetto** ha gli angoli da 4,4, nella barra e in `fragments/icons.html`, e la coda un poco più a destra.
+- **Il numero della versione** sta accanto a «Beta», grigio, a 400, alto come «Beta» (`fragments/brand :: version`). Lo dà
+  `ReleaseNumber` all'avvio: una riga di `app_releases` (V202) per ogni commit che parte, la chiave è
+  `RAILWAY_GIT_COMMIT_SHA`, il numero la sequenza. Nessun passo a mano a ogni push, e nessun file riscritto a ogni commit (sarebbe
+  un conflitto a ogni rebase); la build su Railway non vede la storia di git, quindi il numero dei commit non c'è. Lo stesso
+  commit ridistribuito tiene il suo numero. Il primo deploy con V202 è «v1».
+- **La data in cima alla home** è «mercoledì 4 novembre», senza l'ora (`AthleteNow.readable`): resta lo stesso giorno dei prompt.
+
+**Deliberatamente non fatto.**
+- **Il pallino sul fumetto** c'era solo nel mock: di norma non c'è, e quando si accende è in `docs/lavoro/DA-FARE.md` §70.
+- **Il numero non è quello dell'app installata** sul telefono (0.1.N di TestFlight): Luca ha scelto quello del sito, che
+  cambia a ogni push e dice se l'aggiornamento è arrivato. La vetrina e l'accesso non lo mostrano.
+- **«v1» riparte da uno**: è il primo rilascio con un numero, e non si inventa un passato.
+
+Provato, viste rosse: `TheBarIsBlackGlassTest` (rossa con il foglio e lo script di prima), `EveryReleaseHasANumberIT` (sul
+database vero; rossa senza l'`ON CONFLICT`), `ReleaseNumberTest`, `TheDateOnTheHomePageTest.theWeekdayIsWrittenOut` (rossa con
+l'ora); `TheBarShrinksWhenScrollingTest` aggiornata al vetro; `NoGlowTest`, la cui guardia prendeva il gradiente del vetro per un
+alone (un gradiente è un fondo), con il caso nuovo nella prova della guardia. Guardata nel browser a 360 e 390, in tiffany e viola,
+con la barra delle azioni aperta.
 
 ## 2026-11-04 (19) — Una seduta passata si cambia per tre giorni, poi è definitiva; «Elimina» resta
 

@@ -1226,6 +1226,15 @@ chiamate `service:exercise-load` salgono per qualche giorno. Si annulla senza da
 Quanti esercizi aspettano ancora le zone, in sola lettura:
 `SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`.
 
+**V202: ogni versione che parte ha un numero** (04/11, DECISIONI 2026-11-04 (20)). Crea `app_releases` (numero dalla
+sequenza, `build_key` unico, `created_at` quando è partita), vuota: istantanea. All'avvio l'applicazione scrive la riga del suo commit
+(`RAILWAY_GIT_COMMIT_SHA`, che Railway mette da sé a ogni deploy da GitHub; fuori da Railway l'ora della build) e il numero
+compare in grigio accanto al logo: il primo deploy dopo questa migrazione è «v1», il push dopo «v2». Lo stesso commit
+ridistribuito tiene il suo numero. Niente da fare su Railway; se la variabile mancasse, ogni build sarebbe comunque un numero
+nuovo. Nessuno cancella le righe, di proposito (una per rilascio). Quale numero ha la versione in produzione, in sola lettura:
+`SELECT number, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni: un'immagine di
+prima non legge la tabella, e il logo resta senza numero.
+
 **V201: un giorno di riposo ricorda le ore** (04/11, DECISIONI 2026-11-04 (17)). Aggiunge `athlete_week_days.kept_minutes`,
 vuota, con il suo `CHECK` (solo su un riposo, da 60 a 600 a mezz'ore): istantanea, nessuna riga riscritta, niente da fare su
 Railway. Si annulla senza danni: un'immagine di prima non scrive la colonna, e i riposi dimenticano le ore come prima.

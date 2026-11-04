@@ -48,5 +48,14 @@
     <span class="beta-tag" th:text="#{brand.beta}">Beta</span>
 </th:block>
 
+<!--/*
+  Il numero della versione del sito, in grigio accanto a «Beta» (Luca, 04/11: «affianco a logo [...] numero della versione
+  attualmente installata senza grassetto in grigio. Ogni push che aggiorna una versione deve aggiornare anche quel numero»).
+  Lo da' ReleaseNumber, una riga di app_releases per ogni commit che parte: nessun passo a mano. Senza il numero, niente.
+*/-->
+<th:block th:fragment="version">
+    <span class="brand-version" th:if="${appVersion != null}" th:text="${appVersion}">v12</span>
+</th:block>
+
 </body>
 </html>

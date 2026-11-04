@@ -225,7 +225,7 @@ public class DashboardController {
         // scritta a mano ancora davanti, finché non la tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è
         // ancora (PlanNudge). Una query: la riga dell'account e un EXISTS sui piani e uno sulle sedute. Letto solo dal template.
         model.addAttribute("planNudge", planNudge.showsFor(user.id(), athlete.now()));
-        // La data e l'ora dell'atleta, in cima alla pagina. Chiesta dopo una sera in cui i coach
+        // La data dell'atleta, in cima alla pagina (l'ora c'e' stata fino al 04/11). Chiesta dopo una sera in cui i coach
         // hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
         // corrente". Serve a chi legge - la settimana di allenamento finisce domenica notte, e
         // saperlo cambia come si legge tutto il resto della pagina - e serve a chi indaga, perche'

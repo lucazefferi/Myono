@@ -65,6 +65,8 @@ class NoGlowTest {
         assertThat(glows(".a { box-shadow: 0 0 0 1px var(--accent-line), inset 0 0 0 2px var(--accent); }")).isEmpty();
         assertThat(glows(".a { filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5)); }")).isEmpty();
         assertThat(glows(".a { --solid: var(--accent); }")).isEmpty();
+        assertThat(glows(":root { --face: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 34%) padding-box; }"))
+                .isEmpty();
     }
 
     private static List<String> glows(String css) {
@@ -81,7 +83,8 @@ class NoGlowTest {
     }
 
     private static boolean isGlow(String layer) {
-        if (layer.startsWith("inset") || isBlack(layer)) {
+        // Un gradiente e' un fondo, non un'ombra: il vetro delle barre (--glass-face, 04/11) ha i suoi bianchi nei numeri.
+        if (layer.startsWith("inset") || isBlack(layer) || layer.contains("gradient(")) {
             return false;
         }
         String bare = layer.replace("drop-shadow(", "");

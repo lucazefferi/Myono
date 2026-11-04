@@ -54,7 +54,9 @@ public class EveryTableGoesWithTheAccountTest {
             // Ha lo username e non l'id: è la tabella di Spring Security.
             "persistent_logins", "UserService.deleteAccount, per email",
             // Il catalogo degli esercizi (V138): lo stesso per tutti, lo riempie l'avvio, e non si cancella mai.
-            "exercise_catalog", "niente di personale: il catalogo degli esercizi, uguale per tutti");
+            "exercise_catalog", "niente di personale: il catalogo degli esercizi, uguale per tutti",
+            // Il numero della versione accanto al logo (V202, 04/11): una riga per rilascio del sito, di nessun atleta.
+            "app_releases", "niente di personale: una riga per ogni versione del sito che parte");
 
     @Test
     @DisplayName("ogni tabella cade con l'account, o è nell'elenco di chi la cancella a mano")

@@ -76,13 +76,15 @@ class TheBarShrinksWhenScrollingTest {
     }
 
     @Test
-    @DisplayName("la barra delle azioni è un box scuro senza bordo, e le tre tessere hanno il filo della barra in basso")
+    @DisplayName("la barra delle azioni è di vetro nero, e le tre tessere hanno il filo della barra in basso")
     void theActionsBarIsJustItsTiles() throws IOException {
         String css = css();
-        // Un box scuro senza bordo (02/11, Luca: «mettigli un box scuro di sfondo senza bordo»): il fondo della barra, niente filo.
+        // Un box scuro senza bordo colorato (02/11, Luca: «mettigli un box scuro di sfondo senza bordo»); dal 04/11 il vetro nero
+        // della barra in basso, con il suo filo chiaro (la cattura del mock B), e mai il gradiente.
         String box = css.substring(css.indexOf("\n.actions-bar::before {"));
         box = box.substring(0, box.indexOf('}'));
-        assertThat(box).contains("background: var(--bar);").doesNotContain("border:").doesNotContain("border-box");
+        assertThat(box).contains("background: var(--glass-face);").contains("border: 1px solid var(--glass-edge);")
+                .doesNotContain("gradient").doesNotContain("backdrop-filter");
         Winner border = Cascade.app().winner(Cascade.chain("html", "body", "nav.actions-bar", "a.mic-fab.actions-tile"),
                 "border-color", Context.PHONE);
         // Il filo della barra in basso, steso sulle tre (Luca, 02/11: «Icone secondarie seguono gradiente della barra
@@ -93,7 +95,7 @@ class TheBarShrinksWhenScrollingTest {
         assertThat(ring).contains("linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent)))")
                 .contains("background-size: 300% 100%;");
         assertThat(css).contains(".actions-bar > .mic-fab:nth-child(3)::before { background-position: 100% 0; }");
-        // Lo stesso gradiente del filo della barra in basso.
-        assertThat(css).contains("linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) border-box;");
+        // Lo stesso gradiente del filo della barra in basso: dal 04/11, senza script, la riga in fondo al vetro.
+        assertThat(css).contains("linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) bottom / 100% 1.5px no-repeat border-box");
     }
 }

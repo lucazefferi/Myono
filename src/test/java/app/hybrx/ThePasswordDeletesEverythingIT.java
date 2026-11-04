@@ -45,7 +45,9 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
             "training_plan_exercises", "training_plan_sets", "macro_cycle_feedback",
             "workout_exercise_notes", "workout_set_logs", "exercise_catalog",
             "planned_session_eases", "planned_session_drops", "workout_blocks",
-            "workout_block_reps");
+            "workout_block_reps",
+            // Il numero della versione accanto al logo (V202): una riga per rilascio, di nessun atleta; la scrive l'avvio.
+            "app_releases");
 
     @Autowired
     private JdbcTemplate jdbc;
