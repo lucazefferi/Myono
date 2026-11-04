@@ -246,11 +246,12 @@ public class WeekRequestController {
 
     /**
      * Al foglio, con la settimana in cima: si arriva ai giorni, non al foglio, perche' si scrive guardandoli (30/10). La
-     * settimana dopo torna sulla settimana dopo, che l'agenda mostra con {@code settimana=1}.
+     * settimana dopo torna sulla settimana dopo, che l'agenda mostra con {@code settimana=1}. E con {@code anteprima}: dopo
+     * «Riorganizza» il foglio mostra sempre l'anteprima, anche quando poi si toccano i giorni (04/11).
      */
     private static String back(Integer settimana) {
-        return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1#settimana"
-                : "redirect:/planned?ripianifica#settimana";
+        return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1&anteprima#settimana"
+                : "redirect:/planned?ripianifica&anteprima#settimana";
     }
 
     /**

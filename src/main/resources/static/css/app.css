@@ -18285,6 +18285,15 @@ h2.home-section-title {
 .availability .avail-box-input, .availability .avail-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .availability .avail-day.is-on .avail-box { color: transparent; border-color: var(--accent-2); }
 .availability .avail-box-input:checked + .avail-box { background: var(--accent-2); color: var(--bg); }
+/* Nel foglio «Riorganizza» il giorno è un bottone dal 04/11 (Luca: «Tocco, seleziona, lo ritocco, lo deseleziono»): un tocco
+   salva. Non prende la materia dei bottoni - è una casella della settimana, come la colonna degli orari - quindi la regola
+   ha la settimana davanti, per pesare più di button[class] anche alla pressione. Acceso (l'ultimo toccato) e selezionato, la
+   casella è piena nel colore dettaglio, come la spunta. */
+.availability .avail-week > button.avail-day,
+.availability .avail-week > button.avail-day:active { width: 100%; margin: 0; font: inherit; letter-spacing: 0; text-transform: none;
+  box-shadow: none; cursor: pointer; }
+.availability .avail-week > button.avail-day.is-on { box-shadow: 0 0 0 1px var(--accent-2); }
+.availability .avail-day.is-on.is-set .avail-box { background: var(--accent-2); border-color: var(--accent-2); color: var(--bg); }
 .availability .avail-panel { position: relative; }
 .availability .avail-step { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
 .availability .avail-step-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0; font-family: var(--cond);

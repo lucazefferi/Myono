@@ -57,7 +57,7 @@ class ADayIsSetInOneTapTest {
     void fromTheReplanSheetBackToIt() {
         // Luca, 02/11: i giorni e le ore stanno anche nel foglio «Riorganizza la settimana», e ogni tocco torna lì.
         String next = controller.saveDay(MONDAY, "TUESDAY", "120", null, "si", "1", "ripianifica",
-                new RedirectAttributesModelMap());
+                null, null, new RedirectAttributesModelMap());
         assertThat(next).startsWith("redirect:/planned?ripianifica").contains("giorno=TUESDAY")
                 .endsWith("#ripianifica-giorni");
     }
@@ -65,7 +65,7 @@ class ADayIsSetInOneTapTest {
     @Test
     @DisplayName("le ore toccate si salvano, e si torna sul giorno")
     void theHoursAreSaved() {
-        String next = controller.saveDay(MONDAY, "TUESDAY", "120", null, "si", "1", null, new RedirectAttributesModelMap());
+        String next = controller.saveDay(MONDAY, "TUESDAY", "120", null, "si", "1", null, null, null, new RedirectAttributesModelMap());
 
         assertThat(next).isEqualTo("redirect:/orari?settimana=2026-11-02&giorno=TUESDAY#orari-giorni");
         assertThat(saved().minutes()).isEqualTo(120);
@@ -74,7 +74,7 @@ class ADayIsSetInOneTapTest {
     @Test
     @DisplayName("la spunta tolta fa del giorno un riposo, anche con le ore rimaste nel modulo")
     void untickedIsARest() {
-        controller.saveDay(MONDAY, "TUESDAY", "120", null, null, "1", null, new RedirectAttributesModelMap());
+        controller.saveDay(MONDAY, "TUESDAY", "120", null, null, "1", null, null, null, new RedirectAttributesModelMap());
 
         assertThat(saved()).isEqualTo(DayAvailability.rest(DayOfWeek.TUESDAY));
     }
@@ -82,7 +82,7 @@ class ADayIsSetInOneTapTest {
     @Test
     @DisplayName("la spunta messa senza le ore non salva niente: aspetta le ore")
     void tickedWithoutHoursWaits() {
-        String next = controller.saveDay(MONDAY, "TUESDAY", null, null, "si", "1", null, new RedirectAttributesModelMap());
+        String next = controller.saveDay(MONDAY, "TUESDAY", null, null, "si", "1", null, null, null, new RedirectAttributesModelMap());
 
         assertThat(next).endsWith("giorno=TUESDAY#orari-giorni");
         verify(weeks, never()).saveDay(any(), any(), any(), any());
@@ -94,10 +94,48 @@ class ADayIsSetInOneTapTest {
         when(weeks.saveDay(any(), any(), any(), any())).thenReturn(true);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String next = controller.saveDay(MONDAY, "TUESDAY", "90", null, "si", "1", null, redirect);
+        String next = controller.saveDay(MONDAY, "TUESDAY", "90", null, "si", "1", null, null, null, redirect);
 
         assertThat(next).endsWith("giorno=TUESDAY#orari-giorni");
         assertThat(redirect.getFlashAttributes().get("dayErrorKey")).isEqualTo("availability.error.refused");
         verify(weeks, never()).saveDay(any(), any(), any(), any());
+    }
+
+    /**
+     * Il tocco nel foglio «Riorganizza» (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»): il controller chiede al
+     * servizio di cambiare il giorno com'è adesso, e torna al foglio sullo stesso giorno, con l'anteprima se c'era.
+     */
+    @Test
+    @DisplayName("un tocco sul giorno del foglio lo seleziona o deseleziona, e torna lì con l'anteprima")
+    void aTapTogglesTheDay() {
+        when(weeks.touch(athleteId, TODAY, LocalDate.parse(MONDAY), java.time.DayOfWeek.TUESDAY)).thenReturn(true);
+        String next = controller.saveDay(MONDAY, "TUESDAY", null, null, null, null, "ripianifica", "1", "1",
+                new RedirectAttributesModelMap());
+        verify(weeks).touch(athleteId, TODAY, LocalDate.parse(MONDAY), java.time.DayOfWeek.TUESDAY);
+        verify(weeks, never()).saveDay(any(), any(), any(), any());
+        assertThat(next).startsWith("redirect:/planned?ripianifica").contains("anteprima").contains("giorno=TUESDAY")
+                .endsWith("#ripianifica-giorni");
+    }
+
+    /** Il giorno e le sue ore: un tocco deseleziona e ricorda, il tocco dopo rimette le ore di prima. */
+    @Test
+    @DisplayName("deselezionato ricorda le ore, riselezionato le rimette; senza ricordo prende quelle della settimana")
+    void theHoursAreKept() {
+        DayAvailability twoHours = new DayAvailability(java.time.DayOfWeek.FRIDAY, 120, app.hybrx.model.SportType.RUNNING);
+        DayAvailability off = twoHours.touched(60);
+        assertThat(off.trains()).isFalse();
+        assertThat(off.kept()).isEqualTo(120);
+        assertThat(off.sport()).isNull();
+        assertThat(off.touched(60).minutes()).isEqualTo(120);
+        assertThat(DayAvailability.rest(java.time.DayOfWeek.FRIDAY).touched(180).minutes()).isEqualTo(180);
+        assertThat(new DayAvailability(java.time.DayOfWeek.FRIDAY, 120, null, 60).kept())
+                .as("un giorno con le ore non ricorda niente").isNull();
+
+        java.util.List<DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
+                .map(day -> day.getValue() <= 3 ? new DayAvailability(day, 120, null)
+                        : day == java.time.DayOfWeek.THURSDAY ? new DayAvailability(day, 60, null) : DayAvailability.rest(day))
+                .toList();
+        assertThat(app.hybrx.service.WeekAvailabilityService.usualMinutes(new app.hybrx.dto.AvailableWeek(
+                LocalDate.parse(MONDAY), days, app.hybrx.dto.AvailableWeek.State.OWN, null))).isEqualTo(120);
     }
 }

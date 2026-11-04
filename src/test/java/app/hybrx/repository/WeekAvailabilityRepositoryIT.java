@@ -45,6 +45,27 @@ class WeekAvailabilityRepositoryIT extends DatabaseIntegrationTestBase {
                 .toList();
     }
 
+    /** V201 (04/11): un riposo toccato nel foglio «Riorganizza» ricorda le ore, e il database non le accetta su un giorno con le ore. */
+    @Test
+    @DisplayName("un giorno di riposo ricorda le ore che aveva, e solo un giorno di riposo")
+    void aRestDayKeepsItsHours() {
+        UUID athlete = ItUsers.insert(jdbc, "settimana-ricorda");
+        List<DayAvailability> week = java.util.Arrays.stream(DayOfWeek.values())
+                .map(day -> day == DayOfWeek.MONDAY ? new DayAvailability(day, 120, null).touched(60)
+                        : DayAvailability.rest(day))
+                .toList();
+        repository.save(athlete, MONDAY, week, false);
+
+        DayAvailability monday = repository.inForce(athlete, MONDAY).orElseThrow().days().get(0);
+        assertThat(monday.trains()).isFalse();
+        assertThat(monday.kept()).isEqualTo(120);
+        assertThat(monday.touched(60)).isEqualTo(new DayAvailability(DayOfWeek.MONDAY, 120, null));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
+                "UPDATE athlete_week_days SET minutes = 60, moments = 31, kept_minutes = 120 WHERE user_id = ?", athlete))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    }
+
     @Test
     @DisplayName("la settimana scritta vale per sé e per le settimane dopo, non per quelle prima; un altro atleta non la vede")
     void theWeekInForceIsTheLastWritten() {

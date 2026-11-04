@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
+  > **[v4.408] (2026-11-04)** **«Riorganizza la settimana»: un tocco seleziona il giorno, un altro lo deseleziona**, e le sue
+> ore restano ricordate per quando si ritocca. In fondo un bottone colorato solo: «Riorganizza», poi l'anteprima con «Applica»;
+> scrivendo ancora nella casella torna «Riorganizza». L'anteprima arriva solo dopo «Riorganizza», e segue i giorni toccati
+> (`docs/DECISIONI.md`, 2026-11-04 (8)).
+> **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,
 > «segna il ginocchio guarito» non la chiude più intera, e il coach propone di riscriverla con la sola spalla. Un dolore di
 > sette giorni diventato infortunio lascia le sedute alleggerite all'infortunio, e quando l'infortunio guarisce, o si toglie
 > mentre è aperto, tornano come erano. Il coach non aggiunge più sedute oltre le 200 aperte, come la pagina

@@ -15,8 +15,31 @@ import app.hybrx.model.SportType;
  *                scala era da 60 a 600 a mezz'ore; le settimane scritte prima tengono i loro minuti, e la pagina mostra
  *                le ore intere (Luca, 30/10: «ore solo intere»)
  * @param sport   la disciplina preferita, o null; mai senza i minuti
+ * @param kept    su un giorno di riposo, le ore che aveva prima di diventarlo, o null (V201, 04/11): il foglio «Riorganizza»
+ *                le rimette quando il giorno si tocca di nuovo ({@link #touched}). Mai su un giorno con le ore
  */
-public record DayAvailability(DayOfWeek day, Integer minutes, SportType sport) {
+public record DayAvailability(DayOfWeek day, Integer minutes, SportType sport, Integer kept) {
+
+    public DayAvailability {
+        kept = minutes == null ? kept : null;
+    }
+
+    /** Un giorno con le ore, o un riposo che non ricorda niente: la forma di prima di V201. */
+    public DayAvailability(DayOfWeek day, Integer minutes, SportType sport) {
+        this(day, minutes, sport, null);
+    }
+
+    /**
+     * Il giorno dopo un tocco nel foglio «Riorganizza» (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»): un
+     * giorno con le ore diventa riposo e le ricorda; un riposo torna con le ore che ricordava, o con {@code otherwise} se
+     * non ne ricorda.
+     *
+     * @param otherwise le ore di un riposo che non ricorda niente
+     */
+    public DayAvailability touched(int otherwise) {
+        return trains() ? new DayAvailability(day, null, null, minutes)
+                : new DayAvailability(day, kept == null ? otherwise : kept, null);
+    }
 
     public static final int FEWEST = 60;
     public static final int MOST = 360;

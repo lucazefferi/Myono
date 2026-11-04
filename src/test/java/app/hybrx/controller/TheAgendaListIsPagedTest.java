@@ -87,7 +87,7 @@ class TheAgendaListIsPagedTest {
     private ExtendedModelMap arrive(Integer week, UUID session, Integer page) {
         ExtendedModelMap model = new ExtendedModelMap();
         model.addAttribute("today", MONDAY.plusDays(2));
-        controller.agenda(null, week, session, null, page, null, null, null, null, java.util.Locale.ITALIAN, model);
+        controller.agenda(null, week, session, null, page, null, null, null, null, null, java.util.Locale.ITALIAN, model);
         return model;
     }
 
@@ -142,7 +142,7 @@ class TheAgendaListIsPagedTest {
 
         ExtendedModelMap browsing = new ExtendedModelMap();
         browsing.addAttribute("today", MONDAY.plusDays(2));
-        controller.agenda(1, 3, null, null, 1, null, null, null, null, java.util.Locale.ITALIAN, browsing);
+        controller.agenda(1, 3, null, null, 1, null, null, null, null, null, java.util.Locale.ITALIAN, browsing);
         assertThat(browsing.getAttribute("plannedBack")).isEqualTo("/planned?settimana=3&mese=1#fuori");
         assertThat(browsing.getAttribute("plannedForward")).isEqualTo("/planned?settimana=3&mese=1&pagina=2#fuori");
     }

@@ -55,7 +55,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, «Mostra l'anteprima»")
+    @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, e solo «Riorganizza»")
     void theEmptySheet() {
         String sheet = sheet(Map.of());
 
@@ -64,8 +64,10 @@ class TheReplanSheetRendersTest {
                 .as("il nome di Luca del 30/10, sul comando e sul foglio").doesNotContain("Ripianifica")
                 .contains("action=\"/planned/ripianifica\"").contains("name=\"testo\"")
                 .contains("maxlength=\"" + app.hybrx.dto.TextLimits.WEEK_REQUEST + "\"")
-                .contains("Mostra l&#39;anteprima").doesNotContain("Applica").doesNotContain("??")
-                .as("senza anteprima basta «Mostra l'anteprima»").doesNotContain("replan-again");
+                .doesNotContain("Applica").doesNotContain("??").doesNotContain("replan-again")
+                .as("Luca, 04/11: «prima, solo riorganizza [...] nel bottone colorato»").containsOnlyOnce("checkin-submit")
+                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-testo\"").contains(">Riorganizza<")
+                .doesNotContain("data-replan-reread");
     }
 
     @Test
@@ -86,14 +88,15 @@ class TheReplanSheetRendersTest {
                 .contains("name=\"sposta\" value=\"" + LONG_RUN + ":2026-11-01\"")
                 .contains("name=\"sposta\" value=\"" + easy + ":2026-10-30\"").doesNotContain("name=\"il\"")
                 .contains("name=\"minuti\" value=\"2026-10-30:45\"")
-                .contains(">Applica<").doesNotContain("Mostra l&#39;anteprima").doesNotContain("Rileggi");
-        // Luca, 30/10: «anche se scrivo nuove cose qua non posso comunque integrarle al mio scritto di prima, aggiungi un
-        // bottone "riorganizza"». Sotto la casella, nel modulo delle parole: con la tastiera aperta il fondo del foglio non si vede.
+                .contains(">Applica<").doesNotContain("Rileggi");
+        // Luca, 04/11, con «Riorganizza» e «Applica» uno sopra l'altro: «Dopo che ho fatto riorganizza [...] a quel punto
+        // diventa applica». Un bottone colorato solo: «Riorganizza» c'è, nascosto, e torna se si scrive ancora (app.js).
         String words = sheet.substring(sheet.indexOf("<form id=\"ripianifica-testo\""),
                 sheet.indexOf("</form>", sheet.indexOf("<form id=\"ripianifica-testo\"")));
-        assertThat(words).contains(">Riorganizza<").contains("type=\"submit\"");
-        assertThat(sheet.indexOf(">Riorganizza<")).as("sotto la casella, prima dell'anteprima")
-                .isLessThan(sheet.indexOf("replan-preview"));
+        assertThat(words).as("niente più «Riorganizza» sotto la casella").doesNotContain(">Riorganizza<");
+        String foot = sheet.substring(sheet.indexOf("replan-foot"));
+        assertThat(foot).containsPattern("data-replan-reread=\"1\"[^>]*hidden=\"hidden\"")
+                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply");
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
     }
 
@@ -146,7 +149,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("i tuoi giorni prima delle parole: i sette giorni degli orari, e il giorno toccato con le sue ore, che salvano qui")
+    @DisplayName("i tuoi giorni prima delle parole: un tocco sul giorno lo seleziona o deseleziona, e le ore del giorno selezionato")
     void theDaysComeFirst() {
         // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e ore disponibili oltre al campo di testo».
         java.util.List<app.hybrx.dto.DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
@@ -162,9 +165,21 @@ class TheReplanSheetRendersTest {
         assertThat(sheet).contains("I tuoi giorni").contains("id=\"ripianifica-giorni\"")
                 .containsPattern("action=\"/orari/giorno\"[^>]*data-avail-autosave")
                 .contains("name=\"da\" value=\"ripianifica\"").doesNotContain("name=\"momento\"")
-                .contains("href=\"/planned?ripianifica=&amp;giorno=TUESDAY#ripianifica-giorni\"")
                 .doesNotContain("required");
+        // Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono». Ogni giorno è un bottone del modulo del tocco.
+        assertThat(sheet).containsPattern("<form id=\"ripianifica-tocco\" action=\"/orari/giorno\" method=\"post\">")
+                .contains("name=\"tocco\" value=\"1\"")
+                .containsPattern("<button class=\"avail-day\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"TUESDAY\"")
+                .contains("<button class=\"avail-day is-set is-on\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"MONDAY\"")
+                .doesNotContain("?ripianifica=&amp;giorno=")
+                .as("le ore del giorno selezionato dicono che si allena").contains("name=\"allena\" value=\"si\"")
+                .contains("id=\"rip-ore-120\" value=\"120\" checked=\"checked\"");
         assertThat(sheet.indexOf("ripianifica-giorni")).as("prima delle parole").isLessThan(sheet.indexOf("ripianifica-parole"));
+
+        String resting = sheet(Map.of("replanDays", week, "replanOpenDay", "TUESDAY", "replanChosenDay", days.get(1),
+                "minuteChoices", app.hybrx.dto.DayAvailability.choices(), "replanShown", true));
+        assertThat(resting).as("un giorno appena messo a riposo non chiede le ore").doesNotContain("id=\"ripianifica-giorno\"")
+                .as("dopo «Riorganizza» il tocco tiene l'anteprima").contains("name=\"anteprima\" value=\"1\"");
     }
 
     @Test

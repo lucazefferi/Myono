@@ -77,6 +77,37 @@ public class WeekAvailabilityService {
     }
 
     /**
+     * Un tocco su un giorno nel foglio «Riorganizza» (Luca, 04/11: <i>«Tocco, seleziona, lo ritocco, lo deseleziono»</i>, al
+     * posto di un tocco per aprirlo e uno per la spunta): un giorno con le ore diventa riposo e le ricorda, un riposo torna
+     * con le ore che ricordava ({@link DayAvailability#touched}). Uno che non ne ricorda prende le ore più frequenti fra gli
+     * altri giorni della settimana, o un'ora: si cambiano poi con le caselle sotto.
+     *
+     * @return false se la settimana non si può più impostare
+     */
+    @Transactional
+    public boolean touch(UUID userId, LocalDate today, LocalDate monday, java.time.DayOfWeek day) {
+        if (!settable(monday, today)) {
+            return false;
+        }
+        AvailableWeek now = week(userId, monday);
+        DayAvailability touched = now.days().stream().filter(one -> one.day() == day).findFirst()
+                .orElse(DayAvailability.rest(day)).touched(usualMinutes(now));
+        weeks.save(userId, monday, now.with(touched), false);
+        return true;
+    }
+
+    /** Le ore più frequenti fra i giorni con le ore, le più lunghe a parità; un'ora se non ce n'è. */
+    public static int usualMinutes(AvailableWeek week) {
+        return week.days().stream().filter(DayAvailability::trains)
+                .collect(java.util.stream.Collectors.groupingBy(DayAvailability::minutes,
+                        java.util.stream.Collectors.counting()))
+                .entrySet().stream()
+                .max(java.util.Map.Entry.<Integer, Long>comparingByValue()
+                        .thenComparing(java.util.Map.Entry.comparingByKey()))
+                .map(java.util.Map.Entry::getKey).orElse(DayAvailability.FEWEST);
+    }
+
+    /**
      * Conferma una settimana com'è in vigore: copiata o sua, diventa sua e confermata. Una settimana mai impostata non si
      * conferma: sette giorni di riposo non sono quello che l'atleta ha detto.
      */

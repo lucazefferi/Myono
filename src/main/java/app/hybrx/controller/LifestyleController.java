@@ -93,6 +93,7 @@ public class LifestyleController {
             @RequestParam(required = false) String minuti,
             @RequestParam(required = false) String sport, @RequestParam(required = false) String allena,
             @RequestParam(required = false) String spunta, @RequestParam(required = false) String da,
+            @RequestParam(required = false) String tocco, @RequestParam(required = false) String anteprima,
             RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
@@ -107,6 +108,11 @@ public class LifestyleController {
             if (monday != null && monday.equals(WeekRequestController.mondayFor(today, 1))) {
                 back.queryParam("settimana", 1);
             }
+            // Dopo «Riorganizza» l'anteprima resta, e segue i giorni toccati (Luca, 04/11: «Dopo che ho fatto riorganizza mi
+            // deve mostrare sempre l'anteprima»).
+            if (anteprima != null) {
+                back.queryParam("anteprima", "");
+            }
         } else if (monday != null) {
             back.queryParam("settimana", monday);
         }
@@ -114,6 +120,14 @@ public class LifestyleController {
             back.queryParam("giorno", day.name());
         }
         String there = "redirect:" + back.build().toUriString() + (fromTheSheet ? "#ripianifica-giorni" : "#orari-giorni");
+        // Il tocco sul giorno del foglio (04/11): seleziona o deseleziona, con le ore ricordate. Il server legge lo stato di
+        // adesso, non quello che la pagina credeva.
+        if (tocco != null) {
+            if (monday == null || day == null || !weeks.touch(userId, today, monday, day)) {
+                redirect.addFlashAttribute("dayErrorKey", "availability.error.refused");
+            }
+            return there;
+        }
         boolean rest = spunta != null && allena == null;
         if (!rest && allena != null && (minuti == null || minuti.isBlank())) {
             return there;
