@@ -38,17 +38,20 @@ Lo spazio è quello dell'immagine corretta a mano (1290 px di larghezza); le mis
 
 ## Gli angoli retti (04/11)
 
-Il 04/11 Luca ha chiesto di provare alcuni angoli retti al posto di quelli tondi, segnandoli su una cattura, e fra sei prove ne
-tiene due, *«per ora»*. Sono in `angoli/`, nel gradiente rosa-ciano, e `angoli/confronto.jpg` le mette sotto la parola com'è oggi:
+Il 04/11 Luca ha chiesto di provare alcuni angoli retti al posto di quelli tondi, segnandoli su una cattura. Delle prove tiene due
+versioni accanto alla parola com'è oggi (*«lascia base, 1b e 4»*). Sono in `angoli/`, nel gradiente rosa-ciano, e
+`angoli/confronto.jpg` le mette sotto la parola com'è oggi. In tutte e due è retto solo il bordo esterno: il vuoto resta curvo, di
+raggio 19, come in tutte le altre lettere.
 
 | Versione | Cosa cambia | File |
 |---|---|---|
-| 1 | in alto a sinistra della «m» e in alto a destra dell'ultima «o», retto tutto lo spessore: il bordo esterno e quello del vuoto | `angoli/myono-angoli-1.svg` |
-| 4 | in alto a destra di «m», «o», «n» e dell'ultima «o», retto solo il bordo esterno: il vuoto resta curvo, di raggio 19 | `angoli/myono-angoli-4.svg` |
+| 1b | in alto a sinistra della «m» e in alto a destra dell'ultima «o»: una cornice della parola | `angoli/myono-angoli-1b.svg` |
+| 4 | in alto a destra di «m», «o», «n» e dell'ultima «o»: un tratto di ogni lettera | `angoli/myono-angoli-4.svg` |
 
-Le altre quattro prove non sono qui. La 2 e la 3 sono gli angoli in alto a destra di ogni lettera e la diagonale (in alto a sinistra
-della «m», in basso a destra dell'ultima «o»), retti tutto lo spessore. La 5 e la 6 hanno gli angoli retti ai due lati della «y»,
-con o senza quelli della 1. Le sei varianti di colore qui sopra restano con tutti gli angoli tondi finché la scelta non è fatta.
+Le altre prove non sono qui. La 1 aveva gli stessi angoli della 1b retti per tutto lo spessore, anche nel vuoto: Luca l'ha tolta.
+La 2 e la 3 erano gli angoli in alto a destra di ogni lettera e la diagonale (in alto a sinistra della «m», in basso a destra
+dell'ultima «o»), retti tutto lo spessore. La 5 e la 6 avevano gli angoli retti ai due lati della «y». Le sei varianti di colore qui
+sopra restano con tutti gli angoli tondi finché la scelta non è fatta.
 
 ## Cosa non è fatto
 
