@@ -562,7 +562,9 @@ sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
 `<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). **Dal 04/11 il gesto è
 di tutta la barra in basso**: il dito parte da qualunque icona e la barra lo cattura; l'icona sotto il dito si ingrandisce (il segno a
 1,5) e alzato la si tocca, fuori dalla barra niente; passando sul «+» si aprono le tre, uscendo dal «+» di lato si richiudono, salendo
-si scelgono. Un'icona nuova nella barra è una `.bar-icon` figlia della barra, e il gesto la prende da sé. Si apre con una casella
+si scelgono. Un'icona nuova nella barra è una `.bar-icon` figlia della barra, e il gesto la prende da sé. **E la campana segue il dito**
+(04/11): il gesto la muove con `hybrxOnda.dito` e la rilascia con `hybrxOnda.lascia`, e sull'icona scelta si allarga
+(`ALLARGATA`); salendo verso le tessere resta sotto il «+». Si apre con una casella
 come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
 documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 

@@ -793,6 +793,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (16) — «Questa settimana» ha sette pillole, una per giorno: accese i giorni fatti, oggi nel dettaglio
 - 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
+- 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 
 ### Mobile e integrazioni
 
@@ -41941,6 +41942,36 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
+
+Luca, il 04/11: *«La campana sulla barra home deve sempre seguire dove sta toccando il dito. Deve seguire il dito. E quando si
+attiva un'icona, la campana si ferma su quell'icona e si espande insieme a lei»*; sul mock (sei momenti, più il «+» e le
+tessere): *«ovviamente deve ancora funzionare la logica del + e delle icone secondarie»*, e *«Fai adesso campana che segue dito e
+pushala»*.
+
+**Prima.** Durante il gesto sulla barra (2026-11-04 (18)) l'icona sotto il dito si ingrandiva, ma la campana restava sotto la
+pagina in cui si era, e si spostava solo dopo il rilascio, verso la pagina nuova.
+
+**Ora.**
+- **Il dito sulla barra porta la campana con sé**: sotto il dito, alta come sempre (`hybrxOnda.dito`, nel modulo «Il filo della
+  barra in basso»). Un inseguimento morbido, un passo a ogni fotogramma, che cambia solo l'attributo `d` del tracciato: nessun
+  transform sulla barra.
+- **Sull'icona che il dito ingrandisce** la campana si ferma al suo centro e si allarga con lei: 1,3 volte più larga
+  (`ALLARGATA`) e alta quanto l'icona cresciuta a 1,5. Vale per ogni icona della barra, il menu compreso.
+- **Sul «+»** la campana passa sotto il dito senza allargarsi: il «+» non è una pagina. **Salendo verso le tessere** resta dov'era,
+  sotto il «+»: le tessere hanno il loro ingrandimento. La logica del «+», delle tre tessere e del microfono tenuto premuto non
+  cambia.
+- **Alzato il dito** torna con la sua corsa sotto la pagina in cui si è (`hybrxOnda.lascia`); se il rilascio apre un'altra
+  pagina, ci va con `hybrxOnda.vai`, come prima. Con «riduci movimento» va subito al suo posto.
+
+**Deliberatamente non fatto.** Fra due icone vicine lo spazio libero è di pochi punti: quasi sempre il dito è sopra un'icona, e
+la campana salta da un'icona all'altra; si muove libera sotto il dito sopra il «+», fra un'icona e il bordo, e negli spazi.
+Ingrandire l'area libera vorrebbe dire rimpicciolire il bersaglio delle icone, che resta di 44 punti.
+
+Provato, viste rosse: `TheBellFollowsTheFingerTest` (rossa prima del codice). Col dito vero (CDP, 390 punti): sulla Home e sul
+Calendario la campana si centra sull'icona, larga 55 invece di 42 e alta 59 invece di 51; sul «+» torna normale con le tessere
+aperte; salendo sulle tessere resta sotto il «+».
 
 ## 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 

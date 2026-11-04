@@ -1605,8 +1605,24 @@ window.hybrxDito = (function () {
       }
     }
 
+    /*
+     * La campana segue il dito (04/11, il modulo «Il filo della barra in basso», hybrxOnda.dito): sotto il dito sulla barra,
+     * ferma e allargata sull'icona che il dito ha scelto, sotto il «+» passandoci (non e' una pagina, non si allarga). Salendo
+     * verso le tessere resta dov'era: il dito e' sopra la barra, e le tessere hanno il loro ingrandimento.
+     */
+    function campana(event, qui) {
+      if (!window.hybrxOnda || !window.hybrxOnda.dito) {
+        return;
+      }
+      if (qui.tessera || qui.sopra) {
+        return;
+      }
+      window.hybrxOnda.dito(event.clientX, qui.icona || null);
+    }
+
     function segui(event) {
       const qui = dove(event);
+      campana(event, qui);
       if (qui.tessera) {
         puntaIcona(null);
         scegli(qui.tessera);
@@ -1658,6 +1674,7 @@ window.hybrxDito = (function () {
       } else {
         puntaIcona(icona);
       }
+      campana(event, sulPiu ? { piu: true } : { icona });
       try {
         barraSotto.setPointerCapture(event.pointerId);
       } catch (e) {
@@ -1694,6 +1711,10 @@ window.hybrxDito = (function () {
       window.clearTimeout(g.attesa);
       gesto = null;
       mangiaClick = Date.now() + MANGIA_MS;
+      // La campana torna sotto la pagina in cui si e'; se il rilascio apre un'altra pagina, la porta li' hybrxOnda.vai.
+      if (window.hybrxOnda && window.hybrxOnda.lascia) {
+        window.hybrxOnda.lascia();
+      }
       tessere().forEach((t) => t.classList.remove('is-chosen'));
       icone().forEach((i) => i.classList.remove('is-chosen'));
       const mic = dettatura();
@@ -8675,7 +8696,7 @@ window.hybrxDito = (function () {
    * uguale sotto ogni icona (larghezzaCampana), e dal 06/10 intera anche sotto la Home. Fino al 04/11 era il contorno intero
    * della barra; dal 04/11 il bordo basso soltanto, e la curva e' la stessa.
    */
-  function tracciato(cx, h) {
+  function tracciato(cx, h, k) {
     var m = misure();
     var i = FILO / 2;
     var w = m.w;
@@ -8684,7 +8705,8 @@ window.hybrxDito = (function () {
     // Larga come sotto il Calendario, su tutte le icone (Luca, 02/10: «campana di home troppo stretta, uguale a quella su
     // calendario, identica, e raccorda con bordo barra»). I due limiti restano per una campana che parte da dove l'aveva
     // lasciata una pagina con un'altra misura.
-    var meta = larghezzaCampana() / 2;
+    // k: 1 la campana di sempre, ALLARGATA sotto l'icona che il dito ha scelto (04/11).
+    var meta = larghezzaCampana() / 2 * (k || 1);
     var destra = Math.min(cx + meta, w - RAGGIO);
     var sinistra = Math.max(cx - meta, RAGGIO);
     var giu = hb - i;
@@ -8703,7 +8725,7 @@ window.hybrxDito = (function () {
     svg.setAttribute('viewBox', '0 0 ' + m.w + ' ' + m.hb);
     sfumatura.setAttribute('x1', '0');
     sfumatura.setAttribute('x2', String(m.w));
-    var d = tracciato(stato.cx, stato.h);
+    var d = tracciato(stato.cx, stato.h, stato.k);
     passate.forEach(function (tratto) { tratto.setAttribute('d', d); });
     ora = stato;
   }
@@ -8730,7 +8752,7 @@ window.hybrxDito = (function () {
     // Dal piatto la campana sale sul posto, e verso il piatto scende dove stava: scorrere a terra non si vedrebbe.
     if (da.h === 0) da = { cx: a.cx, h: 0 };
     if (a.h === 0) a = { cx: da.cx, h: 0 };
-    if (lento || (Math.abs(da.cx - a.cx) < 0.5 && Math.abs(da.h - a.h) < 0.5)) {
+    if (lento || (Math.abs(da.cx - a.cx) < 0.5 && Math.abs(da.h - a.h) < 0.5 && Math.abs((da.k || 1) - (a.k || 1)) < 0.01)) {
       disegna(a);
       return;
     }
@@ -8741,7 +8763,9 @@ window.hybrxDito = (function () {
       if (inizio === null) inizio = t;
       var p = Math.min(1, (t - inizio) / DURATA);
       var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
-      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e });
+      var kDa = da.k || 1;
+      var kA = a.k || 1;
+      disegna({ cx: da.cx + (a.cx - da.cx) * e, h: da.h + (a.h - da.h) * e, k: kDa + (kA - kDa) * e });
       if (p < 1) requestAnimationFrame(passo);
     }
     requestAnimationFrame(passo);
@@ -8772,9 +8796,74 @@ window.hybrxDito = (function () {
 
   // Per le pagine che arrivano senza ricaricare (in fondo al file): la campana parte verso l'icona toccata
   // subito, al tocco, mentre il contenuto e' ancora per strada.
+  /*
+   * LA CAMPANA SEGUE IL DITO (Luca, 04/11: «La campana sulla barra home deve sempre seguire dove sta toccando il dito [...] E
+   * quando si attiva un'icona, la campana si ferma su quell'icona e si espande insieme a lei»; il mock approvato). Mentre il
+   * dito e' sulla barra (il gesto, piu' su: «TUTTA LA BARRA»), la campana sta sotto il dito, alta come sempre; sull'icona che
+   * il dito ingrandisce si ferma al suo centro e si allarga con lei: ALLARGATA volte piu' larga, e alta quanto l'icona
+   * cresciuta (lo `scale` a 1,5 della regola `.is-chosen`). Alzato il dito, torna alla pagina in cui si e' (lascia), o va a
+   * quella nuova (vai). Un inseguimento morbido, un passo verso il bersaglio a ogni fotogramma, e mai un transform: cambia
+   * solo l'attributo `d`. Con «riduci movimento» va subito al suo posto.
+   */
+  var ALLARGATA = 1.3;
+  var meta_ = null;        // dove deve andare mentre il dito e' giu', o null
+  var inseguo = false;
+
+  /** Il centro di un'icona e le due altezze della campana sotto di lei: come sempre, e allargata con l'icona cresciuta. */
+  function misuraIcona(icona) {
+    var m = misure();
+    var r = bar.getBoundingClientRect();
+    var a = icona.getBoundingClientRect();
+    var segno = icona.querySelector('svg');
+    // L'altezza del segno senza lo `scale` (lo stile calcolato non lo conta), e la sua cima a riposo, centrato nell'icona.
+    var alto = segno ? parseFloat(getComputedStyle(segno).height) || 24 : 24;
+    var cima = a.top - r.top + (a.height - alto) / 2;
+    var tetto = FILO / 2 + (cima - FILO / 2) / 2;
+    var h = Math.max(0, m.hb - FILO / 2 - tetto);
+    return { cx: a.left - r.left + a.width / 2, h: h, hGrande: Math.min(m.hb - FILO, h + alto * 0.25 * 1.4) };
+  }
+
+  function insegui() {
+    if (!meta_) {
+      inseguo = false;
+      return;
+    }
+    var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var f = lento ? 1 : 0.35;
+    var da = { cx: ora.cx, h: ora.h, k: ora.k || 1 };
+    var a = meta_;
+    disegna({ cx: da.cx + (a.cx - da.cx) * f, h: da.h + (a.h - da.h) * f, k: da.k + (a.k - da.k) * f });
+    requestAnimationFrame(insegui);
+  }
+
   window.hybrxOnda = {
     vai: function (icona) {
       attiva = icona;
+      meta_ = null;
+      scorri(ora, bersaglio());
+    },
+    /** Il dito sulla barra: x del dito (della pagina); l'icona che ha scelto, o null fra due icone e sul «+». */
+    dito: function (x, icona) {
+      var icone = bar.querySelectorAll('.bar-icon');
+      if (!icone.length) return;
+      var base = misuraIcona(icona || attiva || icone[0]);
+      if (icona) {
+        meta_ = { cx: base.cx, h: base.hGrande, k: ALLARGATA };
+      } else {
+        var r = bar.getBoundingClientRect();
+        meta_ = { cx: x - r.left, h: base.h, k: 1 };
+      }
+      corsa++;                 // una corsa in volo si ferma: ora comanda il dito
+      if (!ora.h) ora = { cx: meta_.cx, h: 0, k: meta_.k };
+      if (!inseguo) {
+        inseguo = true;
+        requestAnimationFrame(insegui);
+      }
+    },
+    /** Il dito alzato: la campana torna, con la sua corsa, sotto la pagina in cui si e'. */
+    lascia: function () {
+      if (!meta_) return;
+      meta_ = null;
       scorri(ora, bersaglio());
     }
   };
