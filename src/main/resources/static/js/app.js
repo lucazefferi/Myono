@@ -8800,12 +8800,12 @@ window.hybrxDito = (function () {
    * LA CAMPANA SEGUE IL DITO (Luca, 04/11: «La campana sulla barra home deve sempre seguire dove sta toccando il dito [...] E
    * quando si attiva un'icona, la campana si ferma su quell'icona e si espande insieme a lei»; il mock approvato). Mentre il
    * dito e' sulla barra (il gesto, piu' su: «TUTTA LA BARRA»), la campana sta sotto il dito, alta come sempre; sull'icona che
-   * il dito ingrandisce si ferma al suo centro e si allarga con lei: ALLARGATA volte piu' larga, e alta quanto l'icona
-   * cresciuta (lo `scale` a 1,5 della regola `.is-chosen`). Alzato il dito, torna alla pagina in cui si e' (lascia), o va a
+   * il dito ingrandisce si ferma al suo centro e si allarga con lei: ALLARGATA volte piu' larga, e dal 04/11 sera alta fin
+   * sopra l'icona, che sale sopra il dito (`--icona-alzata`, la regola `.is-chosen`: «ora rimane tutto nascosto dal dito»). Alzato il dito, torna alla pagina in cui si e' (lascia), o va a
    * quella nuova (vai). Un inseguimento morbido, un passo verso il bersaglio a ogni fotogramma, e mai un transform: cambia
    * solo l'attributo `d`. Con «riduci movimento» va subito al suo posto.
    */
-  var ALLARGATA = 1.3;
+  var ALLARGATA = 1.5;     // come l'icona e le tessere (04/11, «come le secondarie»)
   var meta_ = null;        // dove deve andare mentre il dito e' giu', o null
   var inseguo = false;
 
@@ -8820,7 +8820,11 @@ window.hybrxDito = (function () {
     var cima = a.top - r.top + (a.height - alto) / 2;
     var tetto = FILO / 2 + (cima - FILO / 2) / 2;
     var h = Math.max(0, m.hb - FILO / 2 - tetto);
-    return { cx: a.left - r.left + a.width / 2, h: h, hGrande: Math.min(m.hb - FILO, h + alto * 0.25 * 1.4) };
+    // Allargata: la cima sopra l'icona scelta, che sale di --icona-alzata e cresce a 1,5 (mezzo quarto della sua altezza
+    // per lato), con otto punti d'aria. Esce dalla barra verso l'alto, come le tessere stanno sopra di lei.
+    var alzata = parseFloat(getComputedStyle(bar).getPropertyValue('--icona-alzata')) || 0;
+    var cimaSu = cima - alzata - alto * 0.25 - 8;
+    return { cx: a.left - r.left + a.width / 2, h: h, hGrande: Math.max(h, m.hb - FILO / 2 - cimaSu) };
   }
 
   function insegui() {

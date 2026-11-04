@@ -40,10 +40,20 @@ class TheBellFollowsTheFingerTest {
         String w = wave(code());
         assertThat(w).contains("dito: function (x, icona)").contains("lascia: function ()");
         // Allargata insieme all'icona: piu' larga e piu' alta, e la larghezza entra nel tracciato.
-        assertThat(w).contains("var ALLARGATA = 1.3;");
+        assertThat(w).contains("var ALLARGATA = 1.5;");
+        // Sopra il dito (04/11 sera): la campana sale fin sopra l'icona alzata.
+        assertThat(ScriptSource.function(w, "misuraIcona")).contains("getPropertyValue('--icona-alzata')");
         assertThat(ScriptSource.function(w, "tracciato")).contains("larghezzaCampana() / 2 * (k || 1)");
         // Un inseguimento morbido, un fotogramma alla volta; con «riduci movimento» va subito al suo posto.
         assertThat(ScriptSource.function(w, "insegui")).contains("requestAnimationFrame(insegui)");
+    }
+
+    @Test
+    @DisplayName("l'icona scelta sale sopra il dito, a 1,5 come le tessere")
+    void theChosenIconRisesAboveTheFinger() throws IOException {
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).contains("  --icona-alzata: 34px;")
+                .contains(".bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; translate: 0 calc(-1 * var(--icona-alzata)); }");
     }
 
     @Test

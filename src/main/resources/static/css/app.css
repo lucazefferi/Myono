@@ -5773,6 +5773,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
      (29/10), perche' e' ricavata e non scelta: a 32 la campana a 360 punti resta tagliata, a 40 le cinque icone non ci
      stanno (TheBellIsWholeUnderEveryIconTest). */
   padding: 8px 34px;
+  /* Di quanto sale l'icona scelta dal dito (04/11, `.is-chosen` piu' giu'), e la campana con lei (app.js, misuraIcona). */
+  --icona-alzata: 34px;
 }
 /* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
@@ -6075,10 +6077,14 @@ label.actions-fab {
 }
 /* Con le transizioni della barra che si stringe, scritte sopra con lo stesso peso: questa le ripete, o le toglierebbe. */
 .bottom-bar > .bar-icon > svg {
-  transition: scale var(--motion-tap) var(--ease-snap), width var(--motion-in) ease-out, height var(--motion-in) ease-out,
-    padding var(--motion-in) ease-out;
+  transition: scale var(--motion-tap) var(--ease-snap), translate var(--motion-tap) var(--ease-snap), width var(--motion-in) ease-out,
+    height var(--motion-in) ease-out, padding var(--motion-in) ease-out;
 }
-.bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; }
+/* E sale sopra il dito (04/11, Luca: «Icone primarie e campana devono ingrandirsi come le secondarie, ora rimane tutto nascosto
+   dal dito»): come le tessere, che stanno sopra la barra, l'icona scelta si alza di --icona-alzata e la campana la segue in alto
+   (app.js, misuraIcona); --icona-alzata sta nella regola della barra. Il segno e basta: la casella resta al suo posto nella
+   riga, e la barra non si muove. */
+.bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; translate: 0 calc(-1 * var(--icona-alzata)); }
 @media (prefers-reduced-motion: reduce) {
   .actions-bar > .mic-fab { transition: none; }
   .bottom-bar > .bar-icon > svg { transition: none; }

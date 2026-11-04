@@ -41973,6 +41973,15 @@ Provato, viste rosse: `TheBellFollowsTheFingerTest` (rossa prima del codice). Co
 Calendario la campana si centra sull'icona, larga 55 invece di 42 e alta 59 invece di 51; sul «+» torna normale con le tessere
 aperte; salendo sulle tessere resta sotto il «+».
 
+**La sera dello stesso giorno, sopra il dito.** Luca, in produzione: *«Icone primarie e campana devono ingrandirsi come le
+secondarie, ora rimane tutto nascosto dal dito»*. Ingrandita sul posto, l'icona restava sotto il polpastrello. Ora l'icona scelta
+sale di `--icona-alzata` (34 punti, sulla regola `.is-chosen` della barra) mentre cresce a 1,5, come le tessere stanno sopra la
+barra; la campana la segue in alto, fin sopra l'icona con otto punti d'aria (`misuraIcona`), e si allarga 1,5 volte come lei
+(`ALLARGATA`, era 1,3): esce dalla barra verso l'alto. Si muove solo il segno, con `translate` accanto a `scale`; la casella
+resta nella riga e la barra non si muove. Col dito vero: sulla Home e sul Calendario la campana è larga 63 e alta 90 (la barra
+è alta 62), l'icona sopra il dito; sul «+» la campana torna normale. `TheBellFollowsTheFingerTest.theChosenIconRisesAboveTheFinger`
+e `TheHoldOnThePlusTest` rosse senza la modifica.
+
 ## 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 
 Luca, il 04/11, dopo i mock della barra: *«Lo sfondo scuro della barra e delle icone secondarie rendilo Liquid Glass»*, poi

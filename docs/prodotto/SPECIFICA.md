@@ -675,7 +675,9 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.418] (2026-11-04)** **La campana della barra in basso segue il dito**: mentre il dito scorre sulla barra la campana
+  > **[v4.419] (2026-11-04)** **L'icona scelta sale sopra il dito**, a 1,5 come le tessere, e la campana la avvolge uscendo
+> dalla barra: col dito sopra, prima, non si vedevano (`docs/DECISIONI.md`, 2026-11-04 (21)).
+> **[v4.418] (2026-11-04)** **La campana della barra in basso segue il dito**: mentre il dito scorre sulla barra la campana
 > gli sta sotto; sull'icona che si ingrandisce si ferma e si allarga con lei; sul «+» passa senza allargarsi, e salendo sulle
 > tessere resta sotto il «+». Alzato il dito torna sotto la pagina, o va a quella aperta (`docs/DECISIONI.md`, 2026-11-04 (21)).
 > **[v4.417] (2026-11-04)** **La barra in basso è di vetro nero**, come quella delle azioni, con il filo colorato solo sul

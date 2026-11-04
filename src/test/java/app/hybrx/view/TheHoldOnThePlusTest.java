@@ -115,7 +115,7 @@ class TheHoldOnThePlusTest {
         Winner touch = css.winner(Cascade.chain("html", "body", "nav.bottom-bar", "a.bar-icon"), "touch-action", Context.PHONE);
         assertThat(touch == null ? null : touch.value()).isEqualTo("none");
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(sheet).contains(".bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; }");
+        assertThat(sheet).contains(".bottom-bar > .bar-icon.is-chosen > svg { scale: 1.5; translate: 0 calc(-1 * var(--icona-alzata)); }");
         String g = gesture();
         assertThat(ScriptSource.function(g, "puntaIcona")).contains("icona.classList.add('is-chosen');")
                 .contains("window.hybrxTic();");
