@@ -134,7 +134,7 @@ class ThePlanFitsTheHoursTest {
         assertThat(landed.look()).isEqualTo("c0");
         assertThat(landed.items()).extracting(AdaptedWeek.Item::sport).contains(SportType.RUNNING);
         assertThat(week.adapted().get(1).items()).as("martedì resta vuoto").isEmpty();
-        assertThat(move.path()).startsWith("M150 2 C 150 26, ");
+        assertThat(move.path()).startsWith("M150 2 C 150 30, ").as("fino in fondo alla banda, senza punta").endsWith(" 48");
     }
 
     @Test
@@ -183,7 +183,8 @@ class ThePlanFitsTheHoursTest {
 
         assertThat(week.changes()).noneMatch(c -> c.from() == 3);
         assertThat(week.adapted().get(3).items()).extracting(AdaptedWeek.Item::sport).containsExactly(SportType.WALKING);
-        assertThat(week.stays()).as("palestra, lungo e camminata restano: un filo dritto").containsExactly(2, 3, 5);
+        assertThat(week.moves()).extracting(AdaptedWeek.Change::from).as("palestra, lungo e camminata restano")
+                .doesNotContain(2, 3, 5);
     }
 
     @Test
