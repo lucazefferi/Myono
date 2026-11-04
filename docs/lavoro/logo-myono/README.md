@@ -38,15 +38,16 @@ Lo spazio è quello dell'immagine corretta a mano (1290 px di larghezza); le mis
 
 ## Gli angoli retti (04/11)
 
-Il 04/11 Luca ha chiesto di provare alcuni angoli retti al posto di quelli tondi, segnandoli su una cattura. Delle prove tiene due
-versioni accanto alla parola com'è oggi (*«lascia base, 1b e 4»*). Sono in `angoli/`, nel gradiente rosa-ciano, e
-`angoli/confronto.jpg` le mette sotto la parola com'è oggi. In tutte e due è retto solo il bordo esterno: il vuoto resta curvo, di
-raggio 19, come in tutte le altre lettere.
+Il 04/11 Luca ha chiesto di provare alcuni angoli retti al posto di quelli tondi, segnandoli su una cattura. Delle prove tiene tre
+versioni accanto alla parola com'è oggi (*«lascia base, 1b e 4»*, e poi la 7, *«solo la o finale con angolo retto alto dx e
+bordo curvo»*). Sono in `angoli/`, nel gradiente rosa-ciano, e `angoli/confronto.jpg` le mette sotto la parola com'è oggi. In
+tutte e tre è retto solo il bordo esterno: il vuoto resta curvo, di raggio 19, come in tutte le altre lettere.
 
 | Versione | Cosa cambia | File |
 |---|---|---|
 | 1b | in alto a sinistra della «m» e in alto a destra dell'ultima «o»: una cornice della parola | `angoli/myono-angoli-1b.svg` |
 | 4 | in alto a destra di «m», «o», «n» e dell'ultima «o»: un tratto di ogni lettera | `angoli/myono-angoli-4.svg` |
+| 7 | solo in alto a destra dell'ultima «o»: un segno solo, dove la parola finisce | `angoli/myono-angoli-7.svg` |
 
 Le altre prove non sono qui. La 1 aveva gli stessi angoli della 1b retti per tutto lo spessore, anche nel vuoto: Luca l'ha tolta.
 La 2 e la 3 erano gli angoli in alto a destra di ogni lettera e la diagonale (in alto a sinistra della «m», in basso a destra
