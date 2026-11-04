@@ -30,8 +30,8 @@ import app.hybrx.util.IdGenerator;
  * Il tetto delle note da un modulo, contato sul registro vero (scan S-097, riaperta al giro 3).
  *
  * <p>Lo stesso ciclo di {@link TheNotesFromAFormHaveACeilingTest} - una data corretta quaranta volte -
- * con il tetto, il registro e la tabella delle note di PostgreSQL: la finestra dell'atleta aperta
- * dall'orologio vero, la riga contata dalla query vera. Ogni correzione è un testo diverso, quindi
+ * con il tetto, il registro e la tabella delle note di PostgreSQL: il secchio della corsia letto dal registro
+ * vero, la riga contata dalla query vera. Ogni correzione è un testo diverso, quindi
  * nessuna si ferma sul controllo dei doppioni: si ferma sul tetto, o non si ferma.
  */
 @SpringBootTest
@@ -68,7 +68,8 @@ class TheNotesFromAFormHaveACeilingIT extends DatabaseIntegrationTestBase {
                     MemorySource.SELF_REPORT));
         }
 
-        int ceiling = (int) AiBudgetGuard.FORM_NOTES_PER_DAY;
+        // Il tetto è il secchio della corsia (04/11, AllowanceBucket): quelle che tiene di fila, non le trenta del giorno.
+        int ceiling = (int) AllowanceBucket.daily(AiBudgetGuard.FORM_NOTES_PER_DAY).capacity();
         assertThat(embedded.get()).as("embedding chiesti al fornitore").isEqualTo(ceiling);
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM ai_calls WHERE user_id = ? AND feature LIKE 'embed:%'",
