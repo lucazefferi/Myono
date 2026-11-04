@@ -158,11 +158,14 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
      */
     public record Change(int k, Op op, int from, int to, String look, String title, String why) {
 
-        /** Il tracciato del collegamento, in una scatola larga 700 e alta {@link #LINK_HEIGHT}: da una colonna all'altra. */
+        /**
+         * Il tracciato del collegamento, in una scatola larga 700 e alta {@link #LINK_HEIGHT}: da una colonna all'altra, fino in
+         * fondo alla scatola, dove comincia la seduta sotto (04/11: senza punta, la linea la tocca).
+         */
         public String path() {
             int x1 = from * 100 + 50;
             int x2 = to * 100 + 50;
-            return "M" + x1 + " 2 C " + x1 + " 26, " + x2 + " 14, " + x2 + " " + (LINK_HEIGHT - 10);
+            return "M" + x1 + " 2 C " + x1 + " 30, " + x2 + " 18, " + x2 + " " + LINK_HEIGHT;
         }
     }
 
@@ -196,11 +199,5 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
 
     public boolean changesNothing() {
         return changes.isEmpty();
-    }
-
-    /** Le colonne del piano con una seduta che non si sposta: un filo grigio dritto fino al suo giorno. */
-    public List<Integer> stays() {
-        return plan.stream().filter(day -> day.hasItems() && day.look() == null
-                && day.items().stream().noneMatch(Item::dropped)).map(Day::col).toList();
     }
 }

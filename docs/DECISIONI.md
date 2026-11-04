@@ -42065,9 +42065,15 @@ casella.
 **E lo stesso giorno, due cose dette sull'anteprima.**
 - *«nella riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una dell'informazione proposition
   forte utente deve vederla»*, con la cattura di produzione: una settimana che non cambiava mostrava una fila sola, «La tua
-  settimana». Ora l'anteprima ha sempre le due file, il piano sopra e la settimana sotto, con un filo dritto per ogni seduta che
-  resta (`adapted-week :: rows`, con `alwaysTwoRows` messo da `replan-preview`). Sotto gli orari una settimana che ci sta resta
-  una fila sola: la richiesta era sulla riorganizzazione.
+  settimana». Ora l'anteprima ha sempre le due file, il piano sopra e la settimana sotto (`adapted-week :: rows`, con
+  `alwaysTwoRows` messo da `replan-preview`). Sotto gli orari una settimana che ci sta resta una fila sola: la richiesta era
+  sulla riorganizzazione.
+- Poi, sulla cattura dell'anteprima: *«Qua sopra metti sempre lmmgvsd»*, e *«Solo le sedute che si spostano hanno la linea
+  quelle che rimangono ugual non mettere linee dritte, line finisce a contatto con seduta sotto senza triangolino finale della
+  freccia»*. Il piano ha sopra le lettere dei giorni (`adapt-week-letters`); i fili grigi delle sedute che restano non ci sono
+  più (`AdaptedWeek.stays` tolto), e la linea di uno spostamento scende fino in fondo alla banda, dove comincia la casella sotto
+  (`Change.path`), senza la punta (`adapt-head` tolta). L'arrivo animato prende da dove a dove dall'arco stesso. Vale ovunque
+  si disegna la settimana adattata: sotto gli orari e in chat.
 - *«Dice solo mostra anteprima e non permette di salvarla quindi settimana rimane uguale»*. La settimana di Luca aveva già
   saltate le sedute di mercoledì e giovedì (il «Sì» in chat dopo un dolore, alle 00:33), e il riorganizzatore conta solo le
   sedute da fare: la settimana con martedì, mercoledì e giovedì di riposo era già quella, e l'anteprima diceva «non cambia
@@ -42087,7 +42093,7 @@ Provato, viste rosse: `ADayIsSetInOneTapTest.theHoursAreKept` (rossa con il ripo
 sempre), `TheReplanSheetRendersTest.theDaysComeFirst` (rossa con le ore su un giorno a riposo), `WeekAvailabilityRepositoryIT.aRestDayKeepsItsHours`
 su PostgreSQL (rossa senza la colonna scritta); `TheReplanSheetRendersTest.theEmptySheet` e `thePreview` per il bottone solo,
 `TheReplanSheetStaysOpenTest` per i nomi che lo script cerca; `TheReplanSheetRendersTest.nothingMovesAndTheGraphIsStillThere`
-(rossa con una fila sola, e con «Applica» solo quando qualcosa cambia) e `ThePlanFitsTheHoursTest.aWeekThatFitsIsApplied`
+(rossa con una fila sola, con «Applica» solo quando qualcosa cambia, e senza le lettere sopra il piano) e `ThePlanFitsTheHoursTest.aWeekThatFitsIsApplied`
 (rossa con il rifiuto su una settimana che va bene). Guardato col dito a 375 punti: tocco, ritocco, ritocco con le ore
 di prima, «Riorganizza», l'anteprima con «Applica», e «Riorganizza» che torna scrivendo.
 

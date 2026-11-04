@@ -193,9 +193,10 @@ class TheLifestylePageRendersTest {
         assertThat(Pattern.compile("class=\"adapt-mini").matcher(card).results().count()).isEqualTo(7);
         assertThat(Pattern.compile("class=\"adapt-day").matcher(card).results().count()).isEqualTo(7);
         assertThat(card).as("il collegamento, con la sua tinta e il suo tracciato")
-                .containsPattern("<path class=\"adapt-arc is-c0\"[^>]*d=\"M150 2 C 150 26, 50 14, 50 38\"")
-                .containsPattern("class=\"adapt-head is-c0\"[^>]*data-col=\"0\"")
-                .as("la palestra resta: un filo dritto").contains("d=\"M250 2 L250 46\"")
+                .as("fino in fondo alla banda, dove comincia la seduta sotto: senza punta (04/11)")
+                .containsPattern("<path class=\"adapt-arc is-c0\"[^>]*d=\"M150 2 C 150 30, 50 18, 50 48\"")
+                .containsPattern("<path class=\"adapt-arc is-c0\"[^>]*data-adapt-from=\"1\"[^>]*data-col=\"0\"")
+                .as("la palestra resta: nessuna linea, e nessuna punta").doesNotContain("adapt-stay").doesNotContain("adapt-head")
                 .as("il giorno lasciato e quello d'arrivo").contains("adapt-mini is-set is-left is-c0").contains("is-landed is-c0")
                 .as("un giorno si tocca, e senza script porta al perché")
                 .containsPattern("href=\"#perche-0\"[^>]*data-adapt-touch=\"0\"")

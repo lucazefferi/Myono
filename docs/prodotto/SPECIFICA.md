@@ -690,7 +690,8 @@ informativo senza vendor lock-in.
   > **[v4.408] (2026-11-04)** **«Riorganizza la settimana»: un tocco seleziona il giorno, un altro lo deseleziona**, e le sue
 > ore restano ricordate per quando si ritocca. In fondo un bottone colorato solo: «Riorganizza», poi l'anteprima con «Applica»;
 > scrivendo ancora nella casella torna «Riorganizza». L'anteprima arriva solo dopo «Riorganizza», e segue i giorni toccati.
-> **L'anteprima ha sempre il grafico**, il piano sopra e la settimana sotto con i fili, anche quando niente si sposta, e
+> **L'anteprima ha sempre il grafico**, il piano sopra con le lettere dei giorni e la settimana sotto, anche quando niente si
+> sposta; una linea solo per una seduta che si sposta, che arriva a toccare il suo giorno nuovo, senza punta; e
 > **«Applica» c'è sempre**: su una settimana che va già bene chiude con «Fatto» senza cambiare niente (`docs/DECISIONI.md`,
 > 2026-11-04 (8)).
 > **[v4.406] (2026-11-04)** **Una nota con due cose dentro non si chiude per una sola**: con una nota su spalla e ginocchio,

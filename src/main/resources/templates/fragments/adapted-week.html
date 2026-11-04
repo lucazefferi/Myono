@@ -9,8 +9,7 @@
   LE DUE FILE SEMPRE, nell'anteprima di una riorganizzazione (04/11, Luca, sulla carta di produzione con la sola «La tua
   settimana»: «nella riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una
   dell'informazione proposition forte utente deve vederla»). Chi include mette alwaysTwoRows=true in un th:with intorno:
-  allora anche una settimana che non cambia ha il piano sopra, i fili dritti di ogni seduta che resta e la settimana sotto,
-  e la frase «va già bene così». Sotto gli orari una settimana che non cambia resta una fila sola.
+  allora anche una settimana che non cambia ha il piano sopra e la settimana sotto, e la frase «va già bene così». Sotto gli orari una settimana che non cambia resta una fila sola.
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -20,6 +19,13 @@
                    longer=${adapted.longer()}, twoRows=${!adapted.changesNothing() or alwaysTwoRows == true}">
         <th:block th:if="${twoRows}">
             <p class="adapt-row-name" th:text="#{adapted.plan}">The plan</p>
+            <!--/* Le lettere dei giorni anche sopra il piano (04/11, Luca, sull'anteprima con lo spostamento: «Qua sopra metti
+                 sempre lmmgvsd»): le icone piccole del piano non dicevano di che giorno erano. Nascoste a chi legge con lo
+                 schermo: ogni casella del piano ha già il giorno per esteso nell'aria-label. */-->
+            <div class="adapt-week adapt-week-letters" aria-hidden="true">
+                <span class="adapt-l" th:each="d : ${adapted.plan()}"
+                      th:text="${#strings.toUpperCase(when.formatDate(d.date(), 'EEEEE'))}">L</span>
+            </div>
             <div class="adapt-week adapt-week-plan">
                 <a class="adapt-mini" th:each="d : ${adapted.plan()}"
                    th:classappend="${(d.hasItems() or d.race() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
@@ -31,15 +37,16 @@
                     <th:block th:if="${d.race()}"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></th:block>
                 </a>
             </div>
+            <!--/* Solo le sedute che si spostano hanno la linea, e la linea arriva a toccare la seduta sotto, senza punta (04/11,
+                 Luca: «Solo le sedute che si spostano hanno la linea quelle che rimangono ugual non mettere linee dritte, line
+                 finisce a contatto con seduta sotto senza triangolino finale della freccia»). Fino ad allora una seduta che
+                 restava aveva un filo grigio dritto, e ogni spostamento una punta di freccia. L'arco porta da dove parte e dove
+                 arriva: l'arrivo animato di app.js li legge da lui. */-->
             <div class="adapt-links" aria-hidden="true">
                 <svg class="adapt-svg" viewBox="0 0 700 48" preserveAspectRatio="none" focusable="false">
-                    <path class="adapt-stay" th:each="col : ${adapted.stays()}"
-                          th:attr="d='M' + ${col * 100 + 50} + ' 2 L' + ${col * 100 + 50} + ' 46'"/>
                     <path class="adapt-arc" th:each="m : ${adapted.moves()}" th:classappend="'is-' + ${m.look()}"
-                          th:attr="d=${m.path()}, data-adapt-k=${m.k()}"/>
+                          th:attr="d=${m.path()}, data-adapt-k=${m.k()}, data-adapt-from=${m.from()}, data-col=${m.to()}"/>
                 </svg>
-                <span class="adapt-head" th:each="m : ${adapted.moves()}" th:classappend="'is-' + ${m.look()}"
-                      th:attr="data-col=${m.to()}, data-adapt-from=${m.from()}, data-adapt-k=${m.k()}"></span>
             </div>
         </th:block>
         <p class="adapt-row-name" th:unless="${twoRows}" th:text="#{adapted.yours}">Your week</p>

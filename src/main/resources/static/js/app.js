@@ -8046,7 +8046,8 @@ window.hybrxDito = (function () {
     });
 
     // L'arrivo: una sagoma per spostamento, dal centro della casella del piano a quello della sagoma nel giorno nuovo.
-    var punte = carta.querySelectorAll('.adapt-head[data-adapt-from]');
+    // Gli archi degli spostamenti dicono da dove a dove (le punte delle frecce non ci sono più dal 04/11).
+    var punte = carta.querySelectorAll('.adapt-arc[data-adapt-from]');
     var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (lento || !punte.length || typeof carta.animate !== 'function') return;
     carta.classList.add('is-arriving');

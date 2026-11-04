@@ -103,12 +103,12 @@ class TheReplanSheetRendersTest {
     /**
      * <b>Il grafico sempre</b> (04/11, Luca, sulla carta di produzione con la sola «La tua settimana»: <i>«nella
      * riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una dell'informazione proposition
-     * forte utente deve vederla»</i>). Una settimana che non cambia ha anche lei il piano sopra, un filo dritto per ogni
-     * seduta che resta e la settimana sotto, e poi la frase; sotto gli orari resta una fila sola
+     * forte utente deve vederla»</i>). Una settimana che non cambia ha anche lei il piano sopra, con le lettere dei giorni, e
+     * la settimana sotto, e poi la frase; senza linee, che sono solo degli spostamenti. Sotto gli orari resta una fila sola
      * ({@code TheLifestylePageRendersTest.aPlanThatAlreadyFits}).
      */
     @Test
-    @DisplayName("una riorganizzazione che non sposta niente: le due file e i fili dritti, poi «va già bene»")
+    @DisplayName("una riorganizzazione che non sposta niente: le due file con le lettere, nessuna linea, poi «va già bene»")
     void nothingMovesAndTheGraphIsStillThere() {
         // Una corsa martedì e il lungo sabato, che restano dove sono.
         AdaptedWeek.Item run = new AdaptedWeek.Item(SportType.RUNNING, new BigDecimal("8"), 45, null, false, false);
@@ -123,16 +123,18 @@ class TheReplanSheetRendersTest {
                 "replanPreview", new AdaptedWeekService.Preview(still, true)));
         String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
 
+        // Le lettere dei giorni anche sopra il piano (Luca, 04/11: «Qua sopra metti sempre lmmgvsd»), prima delle caselle.
+        String letters = card.substring(card.indexOf("adapt-week-letters"), card.indexOf("adapt-week adapt-week-plan"));
+        assertThat(java.util.regex.Pattern.compile(">([A-Z])</span>").matcher(letters).results()
+                .map(m -> m.group(1)).collect(java.util.stream.Collectors.joining())).isEqualTo("LMMGVSD");
         assertThat(card).contains("adapt-week adapt-week-plan").contains("adapt-mini").contains(">Il piano<")
-                .as("un filo dritto per ogni seduta che resta, e nessuna freccia").contains("<path class=\"adapt-stay\"")
-                .doesNotContain("adapt-arc").doesNotContain(">La tua settimana<")
+                .as("niente si sposta: nessuna linea (Luca, 04/11: «quelle che rimangono ugual non mettere linee dritte»)")
+                .doesNotContain("adapt-arc").doesNotContain("adapt-stay").doesNotContain(">La tua settimana<")
                 .contains("va già bene");
         // E il bottone è «Applica», anche qui (Luca, 04/11: «non permette di salvarla»).
         assertThat(sheet.substring(sheet.indexOf("replan-foot")))
                 .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply")
                 .containsPattern("data-replan-reread=\"1\"[^>]*hidden=\"hidden\"");
-        assertThat(still.stays()).containsExactly(1, 5);
-        assertThat(card.split("class=\"adapt-stay\"", -1).length - 1).isEqualTo(2);
     }
 
     @Test

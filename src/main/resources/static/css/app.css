@@ -18467,21 +18467,11 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   background: var(--warn); transform: rotate(-35deg); }
 .adapt-card .adapt-links { position: relative; }
 .adapt-card .adapt-svg { display: block; width: 100%; height: 48px; overflow: visible; }
-.adapt-card .adapt-stay { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
 .adapt-card .adapt-arc { fill: none; stroke: var(--arc); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke;
   transition: opacity .2s; }
 .adapt-card .adapt-arc.is-c1 { stroke-dasharray: 9 6; stroke-linecap: butt; }
 .adapt-card .adapt-arc.is-c2 { stroke-dasharray: 0 7; }
 .adapt-card .adapt-arc.is-c3 { stroke-dasharray: 10 5 0 5; }
-.adapt-card .adapt-head { position: absolute; top: 36px; width: 0; height: 0; border-left: 7px solid transparent;
-  border-right: 7px solid transparent; border-top: 11px solid var(--arc); transition: opacity .2s; }
-.adapt-card .adapt-head[data-col="0"] { left: calc(1 / 14 * 100% - 7px); }
-.adapt-card .adapt-head[data-col="1"] { left: calc(3 / 14 * 100% - 7px); }
-.adapt-card .adapt-head[data-col="2"] { left: calc(5 / 14 * 100% - 7px); }
-.adapt-card .adapt-head[data-col="3"] { left: calc(7 / 14 * 100% - 7px); }
-.adapt-card .adapt-head[data-col="4"] { left: calc(9 / 14 * 100% - 7px); }
-.adapt-card .adapt-head[data-col="5"] { left: calc(11 / 14 * 100% - 7px); }
-.adapt-card .adapt-head[data-col="6"] { left: calc(13 / 14 * 100% - 7px); }
 .adapt-card .adapt-day { box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 4px;
   min-height: 92px; padding: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field);
   color: var(--ink); text-decoration: none; transition: background .2s; }
@@ -18489,6 +18479,9 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .adapt-card .adapt-day.is-eased { border-color: var(--warn); }
 .adapt-card .adapt-day.is-landed { border: 2px solid var(--arc); }
 .adapt-card .adapt-l { font-size: 13px; letter-spacing: 1px; color: var(--mut); }
+/* Le lettere sopra il piano (04/11): la stessa riga della settimana sotto, centrate sulle caselle piccole. */
+.adapt-card .adapt-week-letters { margin-bottom: 4px; }
+.adapt-card .adapt-week-letters .adapt-l { text-align: center; }
 .adapt-card .adapt-day.is-set .adapt-l { color: var(--accent-text); }
 .adapt-card .adapt-ico { display: flex; align-items: center; justify-content: center; gap: 4px; height: 28px; color: var(--ink); }
 .adapt-card .adapt-ico .ico { width: 24px; height: 24px; }
@@ -18528,12 +18521,10 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .card.adapt-card.has-script .adapt-why.is-on { display: block; }
 .card.adapt-card.has-script .adapt-whys { margin-top: 0; }
 .card.adapt-card.has-script .adapt-whys.is-open { margin-top: 16px; }
-.card.adapt-card.is-focus .adapt-arc:not(.is-on),
-.card.adapt-card.is-focus .adapt-head:not(.is-on) { opacity: .18; }
+.card.adapt-card.is-focus .adapt-arc:not(.is-on) { opacity: .18; }
 .card.adapt-card.is-focus .adapt-day.is-on { background: color-mix(in oklab, var(--accent-2) 14%, var(--field)); }
 /* L'arrivo: le sagome in volo dal piano al giorno nuovo (app.js); i collegamenti compaiono quando sono arrivate. */
-.card.adapt-card.is-arriving .adapt-arc,
-.card.adapt-card.is-arriving .adapt-head { opacity: 0; }
+.card.adapt-card.is-arriving .adapt-arc { opacity: 0; }
 .card.adapt-card.is-arriving .adapt-day.is-landed .adapt-ico,
 .card.adapt-card.is-arriving .adapt-day.is-landed .adapt-t { visibility: hidden; }
 .adapt-card .adapt-fly { position: absolute; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px;
