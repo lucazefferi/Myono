@@ -965,8 +965,8 @@
                         </fieldset>
                         <button class="btn btn-secondary avail-save" type="submit" th:text="#{availability.save}">Save</button>
                     </form>
-                    <p class="replan-hint" th:text="#{replan.days.hint}">Tap a day to train on it, tap it again for a rest: its
-                        hours are kept. Every tap saves in your hours.</p>
+                    <p class="replan-hint" th:text="#{replan.days.hint}">Select the days you can train and the hours you have: the
+                        days left unselected are rest days.</p>
                 </section>
 
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>

@@ -41957,6 +41957,10 @@ casella.
   applicare. Senza script si vedono tutti e due.
 - **L'anteprima arriva solo con «Riorganizza», e poi resta.** Il ritorno dalle parole porta `anteprima` nell'indirizzo, e i tocchi
   sui giorni lo rimandano: l'anteprima segue i giorni toccati (`PlannedSessionController.replanSheet`).
+- **La frase sotto i giorni dice solo cosa scegliere** (Luca, con la cattura, poco dopo: *«Quindi solo selezione giorni e le
+  ore in cui puoi allenarti e quelli di riposo. Quindi solo che i giorni non selezionati contano come riposo»*): «Seleziona i
+  giorni in cui puoi allenarti e le ore che hai: quelli non selezionati sono di riposo» (`replan.days.hint`). Come si tocca e
+  che le ore restano ricordate non lo spiega: si vede toccando.
 
 **Deliberatamente non fatto.** «Stile di vita e orari» (`/orari`) tiene i due tocchi: la richiesta era sul foglio, e la pagina
 degli orari ha la spunta dentro al giorno aperto con le ore sotto, lo stesso disegno; da decidere se cambiarla uguale. Dopo un
