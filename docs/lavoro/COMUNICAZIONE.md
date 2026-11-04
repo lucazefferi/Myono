@@ -294,8 +294,9 @@ Telefono in verticale e fermo, luce davanti alla faccia, posto silenzioso per le
 
 Hybrx non convince fino in fondo (Luca, 03/11: problemi di SEO e tanti progetti simili). Il 30/10 è stata disegnata la parola
 «myono» (`logo-myono/`); il 03/11 Luca ha proposto anche «Nooen», «Nuuen», «Daena», «Myonos» e «None», con le bozze di logo
-nei colori delle sei palette dell'app. La valutazione è nella conversazione del 03/11; prima di decidere restano da fare,
-fuori da questa sessione:
+nei colori delle sei palette dell'app. Il 04/11 sono state disegnate con le stesse regole di «myono» «dæna» (`logo-daena/`) e
+«nooem» (`logo-nooem/`), che Luca ha chiesto al posto di «Nooen» e «Nuem». La valutazione è nella conversazione del 03/11; prima
+di decidere restano da fare, fuori da questa sessione:
 - **i domini** (`.com`, `.it`, `.app`): da qui non si potevano controllare, la rete della sessione blocca i registri;
 - **i marchi**: una ricerca su EUIPO e UIBM nelle classi del software e dei servizi di allenamento;
 - **gli store e i social**: il nome libero su App Store, Google Play, Instagram e TikTok.
