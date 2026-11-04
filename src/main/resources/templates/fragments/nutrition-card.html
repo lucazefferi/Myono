@@ -38,7 +38,7 @@
   looked for a button INSIDE the card's first element and found none - an error in the console on every
   visit, and nothing switched off while sending. Each sheet's form says what it switches off itself.
 */-->
-<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page"
+<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page" th:data-on-home="${foodPage == '/dashboard'} ? 'si' : null"
      th:with="mealFold=${nutritionEstimateAvailable and foodPage == '/dashboard'}">
     <section class="nutrition-today">
         <!--/* In cima alla carta solo un rifiuto che non ha un foglio suo (la X non ne ha): quelli del

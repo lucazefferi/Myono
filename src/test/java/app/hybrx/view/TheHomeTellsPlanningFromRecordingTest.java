@@ -79,8 +79,7 @@ class TheHomeTellsPlanningFromRecordingTest {
         assertThat(tile).contains("data-sheet-open=\"add-activity\"")
                 .contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
                 .contains("<span class=\"manual-entry-plus\" aria-hidden=\"true\">+</span>")
-                .contains(">Avvia, registra o<")
-                .contains("<span class=\"recent-add-second\">programma un’attività</span>");
+                .contains("<span class=\"manual-entry-what\">Avvia, registra o programma un’attività</span>");
         assertThat(recent.indexOf("recent-add")).as("sotto il titolo, sopra l'ultima sessione")
                 .isGreaterThan(recent.indexOf("sezione-allenamenti-titolo"));
     }

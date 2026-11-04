@@ -77,7 +77,7 @@ class TheWeekIsABentoTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         int name = css.indexOf(".week-panel-name {");
         assertThat(css.substring(name, css.indexOf('}', name))).as("il rientro sta sul nome, non solo su quello di oggi")
-                .contains("padding: 4px 8px;");
+                .contains("padding: 8px 16px;").contains("border: 1px solid transparent;");
         int now = css.indexOf(".week-panel-now .week-panel-name {");
         assertThat(css.substring(now, css.indexOf('}', now))).doesNotContain("padding");
         int cycle = css.indexOf(".week-cycle {");
@@ -111,7 +111,14 @@ class TheWeekIsABentoTest {
                 .isEqualTo("column");
         List<Cascade.El> arrow = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
                 "section.next-workout", "div.week-carousel", "a.week-nav.week-nav-next");
-        assertThat(css.winner(arrow, "top", phone).value()).isEqualTo("62px");
+        assertThat(css.winner(arrow, "top", phone).value()).as("alla stessa altezza della tessera del nome").isEqualTo("57px");
+        // La settimana di oggi e' una tessera scura con il bordo nell'accento e il raggio delle frecce (04/11, mock A).
+        List<Cascade.El> name = with(with(head, "p.week-panel-when.week-panel-now"), "span.week-panel-name");
+        assertThat(css.winner(name, "border-radius", phone).value()).isEqualTo("12px");
+        assertThat(css.winner(name, "border-color", phone).value()).isEqualTo("var(--accent)");
+        assertThat(css.winner(name, "background", phone).value()).as("scura, non piena nell'accento")
+                .isNotEqualTo("var(--accent)");
+        assertThat(css.winner(with(head, "p.week-panel-when"), "gap", phone).value()).isEqualTo("8px");
         assertThat(css.winner(arrow, "width", phone).value()).isEqualTo("36px");
         assertThat(css.winner(arrow, "height", phone).value()).isEqualTo("36px");
         List<Cascade.El> strip = with(panel, "ul.week-strip");

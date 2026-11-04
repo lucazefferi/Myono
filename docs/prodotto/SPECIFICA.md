@@ -675,7 +675,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
-  > **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
+  > **[v4.401] (2026-11-04)** **Sulla home:** la settimana di oggi è una tessera scura con il bordo nell'accento, alta come le
+> frecce accanto, con la data sotto più staccata; «Alimentazione» è una carta sola con il fondo della pagina, la testata che sfuma
+> in basso e il bordo nel colore di dettaglio; «Inizia un allenamento» è una tessera di vetro con il bordo di dettaglio, centrata e
+> larga come «Avvia, registra o programma un'attività», che sta su una riga sola (`docs/DECISIONI.md`, 2026-11-04 (1)).
+> **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
 > cronometro, a che ritmo, e che nel risultato va solo la prova (il tempo dei 5 km, non tutta la seduta). Il nuoto è 400 e
 > 200 m per tutti. Il risultato di un test non si riempie dall'allenamento dell'orologio; quello di una gara sì
 > (`docs/DECISIONI.md`, 2026-11-03 (20)).

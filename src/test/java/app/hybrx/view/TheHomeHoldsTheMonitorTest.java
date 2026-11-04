@@ -86,7 +86,21 @@ class TheHomeHoldsTheMonitorTest {
             assertThat(stack).contains("id=\"nutrition-coach\"").contains("id=\"pasti\"")
                     .contains("class=\"nutrition-more\"").contains("class=\"nutrition-actions\"");
             assertThat(monitor).as("il contenitore non e' una carta").doesNotContain("class=\"card nutrition-today");
-            String outside = monitor.replace(stack, "");
+        }
+        // Sulla home la cornice della carta sola (04/11: «una card unica che racchiude le altre come "in programma"»), con il
+        // bordo nel colore di dettaglio; su /diet no.
+        assertThat(home).contains("<div id=\"nutrition\" class=\"nutrition-page\" data-on-home=\"si\"");
+        assertThat(diet).doesNotContain("data-on-home");
+        List<Cascade.El> framed = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page[data-on-home]",
+                "section.nutrition-today");
+        assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--accent-2)");
+        // Dentro alla cornice le caselle hanno 32 punti in meno: a 360 «Carboidrati» toccava la percentuale.
+        List<Cascade.El> macro = new java.util.ArrayList<>(framed);
+        macro.addAll(Cascade.chain("ul.macro-list", "li.macro.macro-carbs"));
+        assertThat(Cascade.app().winner(macro, "padding-inline", Cascade.Context.PHONE).value()).isEqualTo("8px");
+        assertThat(Cascade.app().winner(macro, "column-gap", Cascade.Context.PHONE).value()).isEqualTo("4px");
+        for (String monitor : List.of(home, diet)) {
+            String outside = monitor.replace(TemplatePages.element(monitor, "<section class=\"nutrition-today\""), "");
             assertThat(outside).as("nessuna carta fuori dal contenitore del cibo, fogli a parte")
                     .doesNotContainPattern("<(section|div)[^>]*class=\"card\\b");
         }
@@ -174,7 +188,7 @@ class TheHomeHoldsTheMonitorTest {
      * in home col monitor come era prima»; lo stesso modulo, {@code TheMealLogIsInTheMonitorTest}).
      */
     @Test
-    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna, la forma del pasto e la carta dei dettagli")
+    @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna, la forma del pasto, la carta dei dettagli e il segno della cornice")
     void oneMonitorTwoPages() throws Exception {
         String home = monitor(new HomePages().render(Map.of()));
         String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
@@ -209,7 +223,8 @@ class TheHomeHoldsTheMonitorTest {
     /** I collegamenti della home scritti come quelli di /diet. */
     private static String toTheFoodPage(String markup) {
         // E lo storico (30/10) dice da quale pagina viene: il suo «da» è la pagina.
-        return markup.replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
+        // E dal 04/11 il segno della home (`data-on-home`), che le da' la cornice della carta sola.
+        return markup.replace(" data-on-home=\"si\"", "").replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
                 .replace("\"/dashboard#", "\"/diet#").replace("storico?da=home", "storico?da=diet");
     }
 

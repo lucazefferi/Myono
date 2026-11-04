@@ -11020,8 +11020,12 @@ body.is-dragging-session * {
   letter-spacing: 1.4px;
   /* Il rientro della pastiglia ce l'hanno tutte e tre le settimane, anche quelle senza sfondo: con il rientro solo su
      quella di oggi la sua testata era piu' alta di sei punti e tutto quello che sta sotto scorreva sfalsato (Luca, 29/09,
-     con lo screenshot di due settimane affiancate). */
-  padding: 4px 8px;
+     con lo screenshot di due settimane affiancate). Dal 04/11 anche il bordo e il raggio della tessera di oggi: alta 36
+     come le frecce accanto (18 di riga, 8 e 8 di rientro, il filo da 1). */
+  padding: 8px 16px;
+  line-height: 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
 }
 /* L'intervallo non e' maiuscolo e non e' spaziato: e' una data, e una data spaziata si legge peggio
    di una data scritta normale. Cifre tabulari cosi' le tre settimane non ballano mentre si scorre. */
@@ -11033,13 +11037,17 @@ body.is-dragging-session * {
   color: var(--mut2);
   font-variant-numeric: tabular-nums;
 }
-/* Quella di oggi, accesa. Una pastiglia e non solo un colore: il colore da solo si perde fra sette
-   colonne che sono gia' dell'accento, mentre una forma piena si riconosce prima di leggerla - ed e'
-   l'unica delle tre a portarla, che e' il punto. */
+/* Quella di oggi, accesa: una tessera e non solo un colore, perche' il colore da solo si perde fra sette colonne che sono
+   gia' dell'accento, ed e' l'unica delle tre a portarla. Dal 04/11 scura con il bordo nell'accento, il fianco e l'ombra delle
+   tessere e il raggio delle frecce accanto (Luca, sulla pastiglia piena: «È orribile mettilo in una card scura con bordo
+   accento e solite regole grafiche di spessore ombra ecc [...] i bordi della card devono avere stesso raggio [...] delle
+   altre card»; mock A). */
 .week-panel-now .week-panel-name {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-radius: 999px;
+  --solid: var(--surface-2);
+  color: var(--accent-text);
+  background: var(--plain-face);
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
 .week-panel-now .week-panel-range { color: var(--accent-text); }
 .week-panel-here .week-panel-when { color: var(--accent-text); }
@@ -17297,6 +17305,39 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan.checkup-card .next-planned-when { color: var(--accent-text); }
 .week-plan.checkup-card .next-planned-title { padding-right: 0; }
 
+/* «ALIMENTAZIONE» IN UNA CARTA SOLA, SOLO SULLA HOME (04/11, Luca: «Anche alimentazione rendilo una card unica che racchiude le
+   altre come "in programma", ridimensiona le card dentro per rispettare proporzione bordi», «rendi lo sfondo della card dello
+   stesso colore dello sfondo generale e metti un bordino», «card sfumata sotto» e «Fai i bordi color dettaglio»). Non e' una
+   `.card`: il fondo e' quello della pagina, il bordo nel colore di dettaglio, niente fianco ne' ombra. La testata con la padella
+   sta a filo in cima e sfuma in basso nel fondo; le tessere sotto rientrano di 16. Su `/diet` il contenitore resta una pila di
+   tessere senza cornice (`data-on-home` lo mette il frammento solo sulla home). */
+#nutrition[data-on-home] > .nutrition-today {
+  position: relative;
+  padding: 0 0 16px;
+  border: 1px solid var(--accent-2);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+#nutrition[data-on-home] > .nutrition-today > .nutrition-details {
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+#nutrition[data-on-home] > .nutrition-today > .nutrition-head,
+#nutrition[data-on-home] > .nutrition-today > .macro-list,
+#nutrition[data-on-home] > .nutrition-today > .nutrition-fold,
+#nutrition[data-on-home] > .nutrition-today > .nutrition-actions { margin-inline: 16px; }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-head { margin-top: 0; }
+/* Dentro alla cornice le quattro caselle hanno 32 punti in meno: a 360 «Carboidrati» toccava la percentuale (119%). Otto fra le
+   caselle e di rientro laterale, quattro fra il nome e la percentuale, e sotto i 375 il nome a 13 (misurato il 04/11 a 360 e
+   390, con «119%» in tutte e quattro). */
+#nutrition[data-on-home] > .nutrition-today > .macro-list { gap: 8px; }
+#nutrition[data-on-home] > .nutrition-today .macro { padding-inline: 8px; column-gap: 4px; }
+@media (max-width: 374px) { #nutrition[data-on-home] > .nutrition-today .macro-name { font-size: 13px; } }
+
 /* LA TESTATA «IN PROGRAMMA» E LE CARTE SOTTO (Luca, 02/11, mock B). Una carta con il calendario, l'occhiello «Settimana», il
    titolo e la riga che il server scrive su cosa c'e' sotto (ComingUpLine); sotto, il check-up, i risultati, la gara e le sedute
    del giorno «un pelino piu' piccole»: 16 punti di rientro per lato e il nome a 0,92 em. Il passo fra le carte resta quello. */
@@ -17430,9 +17471,38 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* «Inizia un allenamento», il grande della home, fra la carta «Oggi» e «In programma» (11/10): a tutta riga. */
 /* Sotto, lo stacco fra le sezioni (02/11): era il titolo «In programma», che non c'e' piu' (Luca: «lascia invariati gli spazi
    tra le card»). */
-.home-start-workout { margin: 0 0 var(--stacco-sezione); }
-.home-start-workout .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; }
-.home-start-workout .btn .ico { width: 16px; height: 16px; }
+/* «Inizia un allenamento» e' una tessera di vetro come «Avvia, registra o programma un'attività» (04/11, Luca: «L'effetto
+   Liquid Glass è molto bello potremmo espanderlo alle altre pillole di azione rapida come "inizia un allenamento" [...] che ora
+   è tonda e fa schifo», poi «Centrato e card larga come quella di avvia registra o programma un'attività» e «Fai i bordi color
+   dettaglio»): il fondo velato, il filo di luce, il fianco e l'ombra delle tessere, il raggio 16, il bordo nel colore di
+   dettaglio, il segno in un quadrato pieno da 32. Larga come la tessera, che sta dentro alla sua carta: 16 di rientro per lato.
+   Il vetro e' il fondo velato, non una sfocatura di quello che c'e' dietro (`NothingBlursWhatIsBehindItTest`). */
+.home-start-workout { margin: 0 16px var(--stacco-sezione); }
+.home-start-workout .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 16px 8px 8px;
+  border: 1px solid var(--accent-2);
+  border-radius: 16px;
+  --solid: var(--surface-2);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+  font-weight: 400;
+}
+.home-start-workout .btn .ico {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--on-accent);
+  background: var(--accent);
+}
 .week-plan .next-planned-plan {
   margin-top: 4px;
   padding: 8px 16px;
@@ -17811,12 +17881,14 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-head .week-head-title { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 500; }
 .week-head-month { font-family: var(--cond); font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
 /* Quattro sopra: la riga del titolo e' gia' alta quanto il bersaglio di «Il mese», e sotto il titolo restano 14 punti d'aria.
-   Misurato a 360 e a 402: 18 fra il fondo del titolo e la pastiglia, 17 fra l'intervallo e il bordo; testata 131 -> 119. */
-.week-head .week-panel-when { margin: 4px 0 0; }
-/* Le frecce sono due tessere di bottone, ai due lati del blocco della settimana e centrate sulla sua meta': 36 punti, il
-   centro a 80 dalla cima della testata e quello del blocco a 79,5. */
+   Misurato a 360 e a 402: 18 fra il fondo del titolo e la tessera del nome, 17 fra l'intervallo e il bordo; testata 131 -> 119,
+   e 136 dal 04/11 con la tessera alta 36 e 8 punti fra lei e le date («la data sotto spostala di qualche pixel»). */
+.week-head .week-panel-when { margin: 4px 0 0; gap: 8px; }
+/* Le frecce sono due tessere di bottone ai due lati della settimana, alla stessa altezza della tessera del nome (04/11):
+   36 punti tutte e tre, in fila, la cima a 57 dalla cima della testata. Fino al 04/11 erano centrate sul blocco nome piu'
+   date (a 62), quando il nome era una pastiglia piu' bassa. */
 .week-carousel .week-nav {
-  top: 62px;
+  top: 57px;
   width: 36px;
   height: 36px;
   border-radius: 12px;
@@ -17938,9 +18010,18 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .next-commands-one { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
 /* «Avvia, registra o programma un'attività» in cima ad «Attività recenti» (03/11): sotto il titolo, e 16 sopra l'ultima sessione. */
 #sezione-allenamenti > .recent-add { margin: 0 0 16px; }
-/* Due righe volute (03/11: «porta programma un'attività nella seconda riga»), nel carattere delle altre tessere: a 17 era «troppo
-   grosso». La seconda e' una riga sua, cosi' non va a capo dove capita a 360. */
-.recent-add-second { display: block; }
+/* Su una riga sola dal 04/11 (Luca: «Il testo sta su una riga sola, così riempie meglio sennò card mezza vuota [...]
+   Ridimensiona anche il bottone + e rendi la card meno alta»): il piu' da 32 con il raggio 8, concentrico ai 16 della tessera
+   con gli 8 di rientro, e la tessera alta 48 (era 68). Fino al 04/11 due righe volute. */
+#sezione-allenamenti > .recent-add .manual-entry-open {
+  grid-template-columns: 32px minmax(0, 1fr);
+  /* Otto e non sedici: a 360 la frase chiede 226 punti, e con sedici ne aveva 220 (misurato il 04/11). */
+  column-gap: 8px;
+  min-height: 0;
+  padding: 8px 16px 8px 8px;
+}
+#sezione-allenamenti > .recent-add .manual-entry-plus { width: 32px; height: 32px; border-radius: 8px; }
+#sezione-allenamenti > .recent-add .manual-entry-what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .manual-entry-kicker { display: none; }
 /* Il titolo a destra del segno, e basta: l'occhiello («Attivita'», «Gara o evento») ripeteva la stessa cosa e costava una
    riga (Luca, 29/09: le tessere piu' basse, perche' nella stessa schermata si veda la prima attivita' in programma). Nel

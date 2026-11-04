@@ -775,6 +775,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (14) — Sotto la settimana «Crea un piano»; «Avvia, registra o programma un'attività» in «Attività recenti»
 - 2026-11-03 (9) — La scala del dolore senza numeri: i gradini colorati e le fasce sotto
 - 2026-11-03 (10) — Le foto delle carte in programma: a caso, mai la stessa due volte di fila; la corsa e le gare di corsa con le foto scelte
+- 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
 
 ### Mobile e integrazioni
 
@@ -41922,6 +41923,47 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-04 (1) — La settimana di oggi è una tessera scura con il bordo nell'accento; «Alimentazione» in una carta sola; «Inizia un allenamento» di vetro; «Avvia, registra o programma un'attività» su una riga
+
+Quattro ritocchi della home, tutti con il mock prima (03-04/11).
+
+**La settimana di oggi.** Luca, sulla pastiglia piena di «Questa settimana»: *«È orribile mettilo in una card scura con bordo
+accento e solite regole grafiche di spessore ombra ecc, la data sotto spostala di qualche pixel è troppo vicina e i bordi della
+card devono avere stesso raggio o rapporto di curva degli angoli delle altre card»*. Scelta la A: una tessera scura con il bordo
+nell'accento, il filo di luce, il fianco e l'ombra delle tessere, il raggio 12 delle frecce accanto, alta 36 come loro; la data 8
+punti sotto. Il rientro, il bordo trasparente e il raggio li hanno tutte e tre le settimane, perché le testate restino alte uguali
+(136, era 119); le frecce salgono alla cima della tessera (`top` 57, erano centrate sul blocco a 62). Il blocco resta a metà fra il
+titolo e il bordo: 18 sopra e 17 sotto, misurato a 360 e 402.
+
+**«Alimentazione» in una carta sola, solo sulla home.** *«Anche alimentazione rendilo una card unica che racchiude le altre come
+"in programma", ridimensiona le card dentro per rispettare proporzione bordi»*, poi *«rendi lo sfondo della card dello stesso
+colore dello sfondo generale e metti un bordino»*, *«card sfumata sotto»* e *«Fai i bordi color dettaglio»*. Non è una `.card`
+(la regola del 29/09, «il cibo è una pila di tessere», resta su `/diet`): il fondo è quello della pagina, il bordo nel colore di
+dettaglio (`--accent-2`), la testata con la padella a filo in cima che sfuma in basso nel fondo (una maschera, non una sfocatura),
+le tessere dentro rientrate di 16. Il frammento è lo stesso delle due pagine: la cornice la accende `data-on-home`, che il frammento
+scrive solo sulla home. Dentro alla cornice le caselle hanno 32 punti in meno, e a 360 «Carboidrati» toccava «119%»: otto fra le
+caselle e di rientro laterale, quattro fra nome e percentuale, e sotto i 375 punti il nome a 13.
+
+**«Inizia un allenamento» di vetro.** *«L'effetto Liquid Glass è molto bello potremmo espanderlo alle altre pillole di azione
+rapida come "inizia un allenamento" [...] che ora è tonda e fa schifo»*, poi *«Centrato e card larga come quella di avvia
+registra o programma un'attività»*. Scelta la A: il fondo velato, il filo di luce, il fianco e l'ombra delle tessere, il raggio 16,
+il bordo nel colore di dettaglio, il segno ▶ in un quadrato pieno da 32 (raggio 8), centrata, larga come la tessera di «Attività
+recenti» (16 di rientro per lato: 324 punti a 390). Il vetro è il fondo velato e basta: niente `backdrop-filter`, che la casa tiene
+fuori dai fogli (`NothingBlursWhatIsBehindItTest`, 29/09).
+
+**«Avvia, registra o programma un'attività» su una riga.** *«Il testo sta su una riga sola, così riempie meglio sennò card mezza
+vuota fa cagare. Ridimensiona anche il bottone + e rendi la card meno alta»*. Una frase sola (`home.recent.add`, erano due chiavi
+su due righe), il più da 32 con il raggio 8 (concentrico ai 16 della tessera con gli 8 di rientro), la tessera alta 48 (era 68).
+A 360 la frase chiede 226 punti: otto e non sedici fra il segno e il testo, perché con sedici ne aveva 220.
+
+**Deliberatamente non fatto.** Le altre azioni rapide tonde non sono ancora passate al vetro: la regola è scritta per «Inizia un
+allenamento», e le altre si portano quando le si tocca, guardandole. «In programma» resta con la sua carta metallica: la cornice
+col fondo della pagina è chiesta per «Alimentazione».
+
+Provato, viste rosse con il foglio di prima: `TheWeekIsABentoTest` (la tessera, il raggio, il bordo, le frecce a 57),
+`TheQuickActionsAreGlassTest` (il vetro, il raggio, il bordo di dettaglio, la riga sola, il più da 32), `TheHomeHoldsTheMonitorTest`
+(la cornice solo sulla home, le caselle strette). Guardato nel browser a 360 e 390.
 
 ## 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
 

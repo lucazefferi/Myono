@@ -372,15 +372,14 @@
          scheda prima dell'ultima attività eseguita», «Il più colorato uguale al più che ti ho mandato prima», e nel testo «avvia,
          registra o programma un'attività»). Il più apre «Che attività aggiungi?», il foglio che sta nella carta del piano
          (fragments/next-workout :: add-activity); senza script l'indirizzo lo apre lo stesso. Era sotto la settimana come «Aggiungi
-         attività», dove ora c'è «Crea un piano». Su due righe volute («porta programma un'attività nella seconda riga»), nel carattere
-         delle altre tessere («il font è troppo grosso, riportalo come era prima, ma sempre su due righe»): la seconda è una riga sua,
-         non un a capo che cade dove capita alla larghezza del telefono. */-->
+         attività», dove ora c'è «Crea un piano». Dal 04/11 su una riga sola, con il più da 32 e la tessera bassa (Luca: «Il testo sta
+         su una riga sola, così riempie meglio sennò card mezza vuota [...] Ridimensiona anche il bottone + e rendi la card meno
+         alta»); fino ad allora su due righe volute. */-->
     <div class="next-commands next-commands-one recent-add">
         <a class="manual-entry manual-entry-open" data-sheet-open="add-activity"
            th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span class="manual-entry-what"><span th:text="#{home.recent.add.first}">Start, log or</span>
-                <span class="recent-add-second" th:text="#{home.recent.add.second}">plan an activity</span></span>
+            <span class="manual-entry-what" th:text="#{home.recent.add}">Start, log or plan an activity</span>
         </a>
     </div>
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
