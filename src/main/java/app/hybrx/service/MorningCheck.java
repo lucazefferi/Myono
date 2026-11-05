@@ -239,9 +239,16 @@ public class MorningCheck {
                 .filter(s -> week.ofAPlan(s.id()) && !s.day().isBefore(monday)).toList());
         java.math.BigDecimal without = asks.subtract(key.sport() == SportType.RUNNING && key.km() != null ? key.km()
                 : java.math.BigDecimal.ZERO);
+        // «Due attività uguali di fila» (05/11, Luca: «La domanda, sì, di fila deve arrivare anche dal controllo del mattino»):
+        // con «Mai» la seduta chiave non va accanto a un'attività uguale, con «Quando approvo io» quel giorno è una scelta a
+        // parte, «Sì, di fila».
+        UserService.WeekPreferences stated = rearrangement.preferencesOf(userId);
+        PlanReconciliation.Alike alike = stated == null ? PlanReconciliation.Alike.FREE
+                : stated.asksForAlike() ? PlanReconciliation.Alike.ASKS
+                : stated.neverAlikeBackToBack() ? PlanReconciliation.Alike.APART : PlanReconciliation.Alike.FREE;
         List<PlanReconciliation.Solution> solutions = PlanReconciliation.solutions(key, after, week.minutes(),
                 facts.today().plusDays(1), monday.plusDays(6), true, calendar.canReplan(userId, planId, monday),
-                week.races());
+                week.races(), alike);
         return Optional.of(new Conflict(key, planId, solutions, asks, without));
     }
 

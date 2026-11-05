@@ -356,7 +356,8 @@ public class AiCoachToolCatalog {
             + "the choices they made in 'Organizza' and ask which they would rather change - never how "
             + "the week is computed. If it is plan_does_not_fit, a key session of their plan "
             + "finds no day: send them to 'Riorganizza la settimana' on the home, where they choose "
-            + "the solution. The week is computed exactly as that page computes it.")
+            + "the solution. If it is asks_first, ask the question it gives and propose nothing; call it "
+            + "again with their answer in alikeInARow. The week is computed exactly as that page computes it.")
     public Map<String, Object> proposeWeekRearrangement(
             @ToolParam(description = "Days they cannot train, YYYY-MM-DD, all in this week or all in next week; empty if none",
                     required = false)
@@ -366,9 +367,12 @@ public class AiCoachToolCatalog {
             String pinnedSessionId,
             @ToolParam(description = "The day for that session, YYYY-MM-DD, or null", required = false)
             String pinnedDate,
+            @ToolParam(description = "Only after an asks_first reply, with their answer: true if two sessions of the same"
+                    + " kind may go on consecutive days this time, false if not; null otherwise", required = false)
+            Boolean alikeInARow,
             ToolContext context) {
         requireAthlete(context);
-        return operations.proposeWeekRearrangement(unavailableDates, pinnedSessionId, pinnedDate,
+        return operations.proposeWeekRearrangement(unavailableDates, pinnedSessionId, pinnedDate, alikeInARow,
                 context);
     }
 

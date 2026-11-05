@@ -902,6 +902,19 @@ public class CoachOperations {
      */
     public Map<String, Object> proposeWeekRearrangement(List<String> unavailableDates,
             String pinnedSessionId, String pinnedDate, ToolContext context) {
+        return proposeWeekRearrangement(unavailableDates, pinnedSessionId, pinnedDate, null, context);
+    }
+
+    /**
+     * Come sopra, con la risposta a «due attività uguali di fila, stavolta?» (05/11, Luca: «La domanda, sì, di fila deve
+     * arrivare anche dal controllo del mattino della chat»): per chi ha scelto «Quando approvo io» in «Organizza», quando
+     * tenerle separate farebbe saltare delle sedute la risposta è {@code asks_first} e il coach lo chiede; poi richiama con
+     * {@code alikeInARow}, vero o falso. Come nell'anteprima di «Riorganizza», vale per questa proposta.
+     *
+     * @param alikeInARow la risposta dell'atleta, o null quando non gliel'ha ancora chiesto
+     */
+    public Map<String, Object> proposeWeekRearrangement(List<String> unavailableDates,
+            String pinnedSessionId, String pinnedDate, Boolean alikeInARow, ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         Set<LocalDate> unavailable = new java.util.HashSet<>();
@@ -944,7 +957,13 @@ public class CoachOperations {
         LocalDate monday = proposal.nextWeek() != null ? proposal.nextWeek()
                 : TrainingWeek.containing(clock.today(userId)).monday();
         AdaptedWeekService.ForChat week = adaptedWeeks.getObject().forChat(userId, monday, new app.hybrx.dto.WeekRequest(
-                unavailable, pinned == null ? Map.of() : Map.of(pinned, pinnedDay), Map.of()));
+                unavailable, pinned == null ? Map.of() : Map.of(pinned, pinnedDay), Map.of()).allowingAlike(alikeInARow));
+        // «Quando approvo io» (05/11): tenerle separate farebbe saltare delle sedute, e prima si chiede.
+        if (week.alikeWouldKeep() > 0) {
+            return Map.of("status", "asks_first",
+                    "sessions_it_would_keep", week.alikeWouldKeep(),
+                    "tell them", ALIKE_QUESTION);
+        }
         if (!week.plan().found()) {
             return Map.of("status", "not_possible",
                     "reason", "their rules leave no room for it",
@@ -968,6 +987,16 @@ public class CoachOperations {
         return storePending(userId, conversationId, WEEK_REARRANGE, payload,
                 rearrangementSummary(same, week.extensions(), week.handMoved(), locale));
     }
+
+    /**
+     * Cosa dire quando la proposta chiede prima delle attività uguali di fila: la domanda, e come richiamare. Nessuna regola
+     * del calcolo, come per ogni proposta ({@code SecureCoachPrompt.HOW_HYBRX_DECIDES}).
+     */
+    static final String ALIKE_QUESTION = "In 'Organizza' they chose to approve two sessions of the same kind on consecutive"
+            + " days themselves. Keeping them apart this week would drop sessions_it_would_keep session(s). Ask them, in"
+            + " their language and in one short question, whether two of the same kind on consecutive days are fine this"
+            + " time. Propose nothing yet. When they answer, call this tool again with the same days and alikeInARow true"
+            + " for yes, false for no.";
 
     /**
      * Propone di rimettere la settimana com'era prima dell'ultima riorganizzazione confermata qui.

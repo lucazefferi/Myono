@@ -129,9 +129,18 @@ public class AdaptedWeekService {
      *
      * @param planDoesNotFit una seduta chiave non sta: le soluzioni si scelgono nell'anteprima di «Riorganizza», non in chat
      * @param handMoved      i passi toccano sedute che l'atleta ha spostato a mano nell'agenda: la proposta lo dice
+     * @param alikeWouldKeep quante sedute in meno salterebbero con due attività uguali di fila, per chi ha scelto «Quando
+     *                       approvo io» e non ha ancora risposto (05/11): il coach lo chiede prima di proporre
      */
     public record ForChat(WeekRearranger.Plan plan, List<WeekRearrangementService.Step> steps,
-            List<PlanReconciliation.Extension> extensions, boolean planDoesNotFit, boolean handMoved) {
+            List<PlanReconciliation.Extension> extensions, boolean planDoesNotFit, boolean handMoved,
+            long alikeWouldKeep) {
+
+        /** Senza la domanda delle attività uguali di fila. */
+        public ForChat(WeekRearranger.Plan plan, List<WeekRearrangementService.Step> steps,
+                List<PlanReconciliation.Extension> extensions, boolean planDoesNotFit, boolean handMoved) {
+            this(plan, steps, extensions, planDoesNotFit, handMoved, 0);
+        }
     }
 
     /** La proposta della chat per la settimana del lunedì {@code monday}, con la richiesta tradotta dal coach. */
@@ -140,7 +149,7 @@ public class AdaptedWeekService {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
         Reconciled reconciled = reconcile(userId, monday, week);
         return new ForChat(week.plan(), reconciled.steps(), reconciled.extensions(), reconciled.key() != null,
-                touchesTheHandMoved(week, reconciled.steps()));
+                touchesTheHandMoved(week, reconciled.steps()), week.alikeWouldKeep());
     }
 
     /**

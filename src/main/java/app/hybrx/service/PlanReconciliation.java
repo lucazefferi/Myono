@@ -140,6 +140,11 @@ final class PlanReconciliation {
     enum Kind {
         /** Un altro giorno della settimana, con il tempo e il posto. */
         MOVE,
+        /**
+         * Lo stesso, nel giorno accanto a un'attività uguale: «Sì, di fila», solo per chi ha scelto «Quando approvo io» in
+         * «Organizza» (05/11, Luca: «La domanda, sì, di fila deve arrivare anche dal controllo del mattino»).
+         */
+        MOVE_IN_A_ROW,
         /** Più corta: oggi la metà (il mattino), o quanto ci sta nel giorno con più tempo (gli orari). */
         SHORTEN,
         /** La settimana più leggera, e il piano va avanti com'è. */
@@ -189,12 +194,40 @@ final class PlanReconciliation {
      */
     static List<Solution> solutions(Session key, List<Session> after, Map<LocalDate, Integer> minutes, LocalDate firstDay,
             LocalDate lastDay, boolean halfToday, boolean replan, Set<LocalDate> races) {
+        return solutions(key, after, minutes, firstDay, lastDay, halfToday, replan, races, Alike.FREE);
+    }
+
+    /**
+     * Come l'atleta ha risposto a «Due attività uguali di fila» in «Organizza», per il giorno dove spostare la seduta chiave.
+     * Il mattino lo guarda dal 05/11; l'anteprima di «Riorganizza» e gli orari ancora no ({@link #FREE}), perché lì la regola
+     * la tiene il riorganizzatore e la domanda è la loro.
+     */
+    enum Alike {
+        /** «Si può», o non ha risposto: il giorno più vicino che la prende. */
+        FREE,
+        /** «Mai»: mai accanto a un'attività uguale. */
+        APART,
+        /** «Quando approvo io»: come «Mai», e il giorno accanto si propone a parte, «Sì, di fila». */
+        ASKS
+    }
+
+    /** Le soluzioni, con la regola delle attività uguali di fila ({@link Alike}). */
+    static List<Solution> solutions(Session key, List<Session> after, Map<LocalDate, Integer> minutes, LocalDate firstDay,
+            LocalDate lastDay, boolean halfToday, boolean replan, Set<LocalDate> races, Alike alike) {
         // Per cercare un giorno libero un giorno di gara vale come un riposo: zero minuti per un'altra seduta.
         Map<LocalDate, Integer> room = new java.util.HashMap<>(minutes);
         races.forEach(day -> room.put(day, 0));
         minutes = room;
         List<Solution> found = new ArrayList<>();
-        moveTo(key, after, minutes, firstDay, lastDay).ifPresent(found::add);
+        Optional<Solution> apart = moveTo(key, after, minutes, firstDay, lastDay, alike != Alike.FREE);
+        apart.ifPresent(found::add);
+        if (alike == Alike.ASKS) {
+            // Il giorno che si sarebbe preso senza la regola, se è un altro: è accanto a un'attività uguale, e lo sceglie lui.
+            moveTo(key, after, minutes, firstDay, lastDay, false)
+                    .filter(near -> apart.isEmpty() || !near.day().equals(apart.get().day()))
+                    .map(near -> new Solution(Kind.MOVE_IN_A_ROW, near.day(), null, null, near.room()))
+                    .ifPresent(found::add);
+        }
         (halfToday ? half(key) : shorterOn(key, after, minutes, firstDay, lastDay)).ifPresent(found::add);
         found.add(new Solution(Kind.ACCEPT, null, null, null, null));
         if (replan) {
@@ -205,9 +238,10 @@ final class PlanReconciliation {
 
     /** Il giorno più vicino dopo il suo, poi prima, che la prende intera. */
     private static Optional<Solution> moveTo(Session key, List<Session> after, Map<LocalDate, Integer> minutes,
-            LocalDate firstDay, LocalDate lastDay) {
+            LocalDate firstDay, LocalDate lastDay, boolean apart) {
         return free(key, after, minutes, firstDay, lastDay).stream()
                 .filter(day -> !day.equals(key.day()))
+                .filter(day -> !apart || !(alikeOn(key, after, day.minusDays(1)) || alikeOn(key, after, day.plusDays(1))))
                 .filter(day -> roomOn(minutes, day) == null || key.minutes() == null || roomOn(minutes, day) >= key.minutes())
                 .min(Comparator.comparingLong((LocalDate day) -> Math.abs(ChronoUnit.DAYS.between(key.day(), day)))
                         .thenComparing(day -> day.isBefore(key.day())))
@@ -292,6 +326,8 @@ final class PlanReconciliation {
             String text = switch (solution.kind()) {
                 case MOVE -> messages.getMessage("conflict." + (skipped.isEmpty() ? "move." : "redo.") + kind,
                         new Object[] {dayName(solution.day(), locale), room}, locale);
+                case MOVE_IN_A_ROW -> messages.getMessage("conflict.inARow." + (skipped.isEmpty() ? "move." : "redo.") + kind,
+                        new Object[] {dayName(solution.day(), locale), room}, locale);
                 case SHORTEN -> messages.getMessage("conflict.shorten." + kind, new Object[] {
                         new app.hybrx.dto.AdaptedWeek.Item(key.sport(), solution.km(), solution.minutes(), null, false,
                                 false).label(locale),
@@ -325,12 +361,12 @@ final class PlanReconciliation {
         String day = key.day().toString();
         if (!key.open()) {
             // Già saltata (M1b, 02/11): rifarla la riapre nel giorno nuovo; lasciarla la segna ripresa, e non si chiede più.
-            return List.of(solution.kind() == Kind.MOVE
+            return List.of(solution.kind() == Kind.MOVE || solution.kind() == Kind.MOVE_IN_A_ROW
                     ? new WeekRearrangementService.Step("REOPEN", key.id(), day, key.km(), solution.day().toString(), null)
                     : new WeekRearrangementService.Step("RECOVERED", key.id(), day, null, null, null));
         }
         return switch (solution.kind()) {
-            case MOVE -> List.of(new WeekRearrangementService.Step("MOVE", key.id(), day, key.km(),
+            case MOVE, MOVE_IN_A_ROW -> List.of(new WeekRearrangementService.Step("MOVE", key.id(), day, key.km(),
                     solution.day().toString(), null));
             case SHORTEN -> {
                 List<WeekRearrangementService.Step> steps = new ArrayList<>();
@@ -367,6 +403,12 @@ final class PlanReconciliation {
             }
         }
         return days;
+    }
+
+    /** Un'attività uguale alla seduta chiave quel giorno: lo stesso sport, non una camminata (la regola del riorganizzatore). */
+    private static boolean alikeOn(Session key, List<Session> week, LocalDate day) {
+        return week.stream().anyMatch(s -> !s.id().equals(key.id()) && s.day().equals(day) && s.sport() == key.sport()
+                && s.weight() != Weight.LIGHT);
     }
 
     private static boolean hardOn(List<Session> week, LocalDate day) {

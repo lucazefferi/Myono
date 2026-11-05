@@ -102,6 +102,46 @@ class PlanReconciliationTest {
         assertThat(found.get(1).km()).isEqualByComparingTo("9");
     }
 
+    /**
+     * «Due attività uguali di fila» anche il mattino (05/11, Luca: «La domanda, sì, di fila deve arrivare anche dal controllo
+     * del mattino»). Il lungo di mercoledì salta; giovedì la palestra, venerdì un lento: sabato è il giorno più vicino, ed è
+     * accanto alla corsa di venerdì.
+     */
+    @Test
+    @DisplayName("il lungo che salta, con un lento venerdì: «Si può» sabato, «Mai» domenica, «Quando approvo io» tutti e due")
+    void twoRunsInARowAsTheyChose() {
+        Session longRun = run(SessionKind.LONG_RUN, 2, "18", 110);
+        List<Session> after = List.of(gym(3), run(SessionKind.EASY_RUN, 4, "6", 40));
+        LocalDate thu = MON.plusDays(3);
+        LocalDate sat = MON.plusDays(5);
+        LocalDate sun = MON.plusDays(6);
+
+        List<Solution> free = PlanReconciliation.solutions(longRun, after, Map.of(), thu, sun, true, false, Set.of(),
+                PlanReconciliation.Alike.FREE);
+        List<Solution> apart = PlanReconciliation.solutions(longRun, after, Map.of(), thu, sun, true, false, Set.of(),
+                PlanReconciliation.Alike.APART);
+        List<Solution> asks = PlanReconciliation.solutions(longRun, after, Map.of(), thu, sun, true, false, Set.of(),
+                PlanReconciliation.Alike.ASKS);
+
+        assertThat(free).filteredOn(s -> s.kind() == Kind.MOVE).extracting(Solution::day).containsExactly(sat);
+        assertThat(free).extracting(Solution::kind).doesNotContain(Kind.MOVE_IN_A_ROW);
+        assertThat(apart).filteredOn(s -> s.kind() == Kind.MOVE).extracting(Solution::day).containsExactly(sun);
+        assertThat(apart).extracting(Solution::kind).doesNotContain(Kind.MOVE_IN_A_ROW);
+        assertThat(asks).extracting(Solution::kind).startsWith(Kind.MOVE, Kind.MOVE_IN_A_ROW);
+        assertThat(asks.get(0).day()).isEqualTo(sun);
+        assertThat(asks.get(1).day()).as("«Sì, di fila»").isEqualTo(sat);
+        assertThat(asks.get(1).code()).isEqualTo("move_in_a_row");
+        assertThat(PlanReconciliation.stepsOf(longRun, asks.get(1))).singleElement()
+                .satisfies(step -> assertThat(step.toDay()).isEqualTo(sat.toString()));
+        org.springframework.context.support.ResourceBundleMessageSource messages =
+                new org.springframework.context.support.ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        assertThat(PlanReconciliation.conflict(longRun, BigDecimal.ZERO, BigDecimal.ZERO, asks, messages,
+                java.util.Locale.ITALIAN).options()).extracting(app.hybrx.dto.PlanConflict.Option::text)
+                .startsWith("Spostarlo a domenica", "Sì, di fila: spostarlo a sabato, il giorno accanto a un’altra corsa");
+    }
+
     @Test
     @DisplayName("una gara segnata sabato: il lungo non ci va, né intero né accorciato")
     void notOnARaceDay() {

@@ -152,6 +152,14 @@ public class WeekRearrangementService {
 
     /** Cosa dice lo storico di questo atleta, per la pagina della settimana e per il coach. */
     @Transactional(readOnly = true)
+    /**
+     * Come l'atleta ha risposto in «Organizza», per chi sposta una seduta fuori da qui: il controllo del mattino, che dal
+     * 05/11 guarda «Due attività uguali di fila» quando sposta la seduta chiave.
+     */
+    public UserService.WeekPreferences preferencesOf(UUID userId) {
+        return users.getWeekPreferences(userId);
+    }
+
     public WeekHabits.Learned learned(UUID userId) {
         LocalDate today = clock.today(userId);
         return WeekHabits.learn(sessions.between(userId,

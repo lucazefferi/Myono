@@ -42133,14 +42133,26 @@ Luca, sul modulo «Nuovo piano», cerchiando il posto accanto a «Mai»: *«Aggi
   viaggia fino ad «Applica» nel campo nascosto `difila` (`WeekRequest.alike`, `ForTheWeek.alikeWouldKeep`).
 - Vale per questa richiesta: la volta dopo si chiede di nuovo. La scelta in «Organizza» resta «Quando approvo io».
 - In «Nuovo piano» le tre pillole stanno in una riga anche a 360 (più strette ai lati, `.plan-alike-choice`).
+- **E dal mattino e dalla chat** (Luca, alla domanda se dovesse arrivare anche lì: *«La domanda, sì, di fila deve arrivare
+  anche dal controllo del mattino della chat»*):
+  - **il mattino**, quando il lungo o le ripetute saltano e «Il piano non torna» propone un altro giorno: con «Mai» il giorno
+    non è più accanto a un'altra corsa (fino ad allora il mattino la regola non la guardava), e con «Quando approvo io» il
+    giorno accanto è una scelta in più, *«Sì, di fila: spostarlo a sabato, il giorno accanto a un'altra corsa»*
+    (`PlanReconciliation.Alike`, `Kind.MOVE_IN_A_ROW`);
+  - **la chat**, quando riorganizza la settimana: se tenerle separate farebbe saltare delle sedute, lo strumento risponde
+    `asks_first` e il coach lo chiede prima di proporre; la risposta torna nello strumento (`alikeInARow`) e arriva al calcolo
+    come il sì dell'anteprima.
 
 **Deliberatamente non fatto.** Il piano appena scritto non chiede: le settimane del piano le calcola `MixedWeeks` come con
-«Mai», e la domanda arriva quando si riorganizza una settimana. Il mattino e la chat non chiedono: fanno come con «Mai», come
-già per le sedute doppie.
+«Mai», e la domanda arriva quando si riorganizza una settimana. L'anteprima sotto gli orari e quella di «Riorganizza» spostano
+la seduta chiave come prima, senza guardare la regola: lì le attività uguali le tiene il riorganizzatore, e la domanda è già la
+sua.
 
 Provato, viste rosse: `ThePlanFitsTheHoursTest.theAthleteApprovesTwoInARow` (due palestre, liberi solo lunedì e martedì: con
 «Quando approvo io» una salta e si chiede, con il sì vanno lunedì e martedì, con «Mai» non si chiede), e
-`TheWeekRequestComesBackToTheSheetTest.theAlikeAnswerComesBack`; il disegno in `TheReplanSheetRendersTest.theAlikeQuestion` e
+`TheWeekRequestComesBackToTheSheetTest.theAlikeAnswerComesBack`; il mattino in `PlanReconciliationTest.twoRunsInARowAsTheyChose`
+(il lungo che salta con un lento venerdì: «Si può» sabato, «Mai» domenica, «Quando approvo io» tutti e due, con la frase) e la
+chat in `TheWeekIsRearrangedAsAWholeTest.theChatAsksBeforeTwoInARow`; il disegno in `TheReplanSheetRendersTest.theAlikeQuestion` e
 `ThePlansPagesRenderTest`, il salvataggio in `TheWeekRulesAreSavedInOneTapTest`. Sul banco col dito a 360 e 390: la scelta si
 salva in «Organizza» e resta ricaricando, e in «Nuovo piano» arriva già scelta, con le tre pillole in fila.
 

@@ -128,15 +128,64 @@ class TheWeekIsRearrangedAsAWholeTest {
         AthleteLanguage language = mock(AthleteLanguage.class);
         when(language.of(ATHLETE)).thenReturn(SupportedLanguage.ITALIAN);
 
-        operations = new CoachOperations(conversations, new CoachPendingActions(conversations, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class)), users,
+        this.conversations = conversations;
+        this.language = language;
+        this.messages = messages;
+        operations = operationsWith(adapted(rearrangements, new WeekAvailabilityService(availability), messages));
+    }
+
+    private ChatRepository conversations;
+    private AthleteLanguage language;
+    private ResourceBundleMessageSource messages;
+
+    @SuppressWarnings("unchecked")
+    private CoachOperations operationsWith(ObjectProvider<AdaptedWeekService> adaptedWeeks) {
+        return new CoachOperations(conversations, new CoachPendingActions(conversations, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class)), users,
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class), mock(ObjectProvider.class),
                 app.hybrx.TestJson.mapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class),
-                adapted(rearrangements, new WeekAvailabilityService(availability), messages),
+                mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class), adaptedWeeks,
                 mock(org.springframework.beans.factory.ObjectProvider.class), mock(WeightLogService.class),
                 mock(AthleteResultService.class), mock(org.springframework.beans.factory.ObjectProvider.class));
+    }
+
+    /**
+     * «Quando approvo io» anche in chat (05/11, Luca: «La domanda, sì, di fila deve arrivare anche dal controllo del mattino
+     * della chat»): quando tenerle separate farebbe saltare una seduta il coach chiede prima di proporre, e la risposta torna
+     * nella richiesta - sì, e la settimana le mette di fila; no, e resta come con «Mai».
+     */
+    @SuppressWarnings("unchecked")
+    @Test
+    @DisplayName("«Quando approvo io»: la chat chiede prima, e la risposta arriva al calcolo")
+    void theChatAsksBeforeTwoInARow() {
+        AdaptedWeekService weeks = mock(AdaptedWeekService.class);
+        ObjectProvider<AdaptedWeekService> provider = mock(ObjectProvider.class);
+        when(provider.getObject()).thenReturn(weeks);
+        WeekRearranger.Plan found = rearrangements.propose(ATHLETE, java.util.Set.of(WED), null, null).plan();
+        List<WeekRearrangementService.Step> steps = List.of(new WeekRearrangementService.Step("MOVE", quality.getId(),
+                WED.toString(), new BigDecimal("8"), THU.toString(), null));
+        when(weeks.forChat(eq(ATHLETE), any(), any())).thenAnswer(ask -> {
+            app.hybrx.dto.WeekRequest request = ask.getArgument(2);
+            return request.alike() == null ? new AdaptedWeekService.ForChat(found, steps, List.of(), false, false, 1)
+                    : new AdaptedWeekService.ForChat(found, steps, List.of(), false, false, 0);
+        });
+        CoachOperations asking = operationsWith(provider);
+
+        Map<String, Object> first = asking.proposeWeekRearrangement(List.of(WED.toString()), null, null, null,
+                context("oggi non riesco"));
+        assertThat(first).containsEntry("status", "asks_first").containsEntry("sessions_it_would_keep", 1L);
+        assertThat(first.get("tell them").toString()).contains("alikeInARow").contains("Propose nothing yet");
+        assertThat(conversation.getPendingActionType()).as("niente in attesa finché non risponde").isNull();
+
+        Map<String, Object> yes = asking.proposeWeekRearrangement(List.of(WED.toString()), null, null, true,
+                context("sì, di fila va bene"));
+        assertThat(yes).containsEntry("status", "confirmation_required");
+        org.mockito.ArgumentCaptor<app.hybrx.dto.WeekRequest> sent =
+                org.mockito.ArgumentCaptor.forClass(app.hybrx.dto.WeekRequest.class);
+        org.mockito.Mockito.verify(weeks, org.mockito.Mockito.times(2)).forChat(eq(ATHLETE), any(), sent.capture());
+        assertThat(sent.getAllValues().get(0).alike()).isNull();
+        assertThat(sent.getAllValues().get(1).allowsAlike()).as("il sì arriva al calcolo").isTrue();
     }
 
     /** Il calcolo di «Riorganizza», che la chat usa dal 30/10 (F1), sullo stesso servizio della settimana della prova. */

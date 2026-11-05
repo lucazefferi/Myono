@@ -716,7 +716,8 @@ informativo senza vendor lock-in.
 > sono le date di oggi o future, legate a quel piano soltanto e senza un risultato (`docs/DECISIONI.md`, 2026-11-05 (6)).
 > **[v4.432] (2026-11-05)** **«Due attività uguali di fila» ha una terza risposta, «Quando approvo io»**, in «Nuovo piano» e in
 > «Organizza»: separate come con «Mai», e quando tenerle separate farebbe saltare una seduta «Riorganizza» chiede «Sì, di fila» o
-> «Lascia saltare» (`docs/DECISIONI.md`, 2026-11-05 (5)).
+> «Lascia saltare»; lo chiedono anche il controllo del mattino, fra le scelte di «Il piano non torna», e la chat prima di
+> proporre la settimana (`docs/DECISIONI.md`, 2026-11-05 (5)).
 > **[v4.431] (2026-11-05)** **Le modifiche piccole salgono dopo il punto, le grandi prima**: v18.0, v18.1, v18.2, poi v19.0
 > (`docs/DECISIONI.md`, 2026-11-05 (4)).
 > **[v4.430] (2026-11-05)** **Il numero della versione accanto al logo finisce sempre con la cifra dopo il punto**: «v15.0»
