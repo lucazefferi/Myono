@@ -77,6 +77,21 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
             @org.springframework.data.repository.query.Param("activityId") UUID activityId);
 
     /**
+     * Le date che se ne andrebbero con un piano, se l'atleta lo chiede eliminandolo (05/11): legate a quel piano e a nessun altro,
+     * da {@code from} in poi, e senza un risultato. Una gara già corsa o un test con il suo risultato restano nello storico; una
+     * data che prepara anche un altro piano resta per lui.
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT e FROM AthleteEvent e WHERE e.userId = :userId "
+            + "AND e.eventOn >= :from "
+            + "AND e.id IN (SELECT l.eventId FROM PlanEvent l WHERE l.userId = :userId AND l.cycleId = :planId) "
+            + "AND NOT EXISTS (SELECT o.eventId FROM PlanEvent o WHERE o.userId = :userId AND o.eventId = e.id "
+            + "AND o.cycleId <> :planId) "
+            + "AND NOT EXISTS (SELECT r.id FROM AthleteResult r WHERE r.eventId = e.id) ORDER BY e.eventOn")
+    List<AthleteEvent> goingWithThePlan(@org.springframework.data.repository.query.Param("userId") UUID userId,
+            @org.springframework.data.repository.query.Param("planId") UUID planId,
+            @org.springframework.data.repository.query.Param("from") LocalDate from);
+
+    /**
      * Toglie le date «Test» di un piano da {@code from} in poi che non hanno un risultato ({@code PlanTests}): il piano le
      * riscrive con le sue settimane, o è chiuso. Il legame se ne va con la data (V128, {@code ON DELETE CASCADE}).
      */

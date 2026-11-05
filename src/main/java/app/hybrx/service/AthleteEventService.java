@@ -126,6 +126,39 @@ public class AthleteEventService {
     }
 
     /**
+     * Le date di oggi e future legate solo a questo piano e senza un risultato: quelle che il foglio «Eliminare il piano?» elenca
+     * e che «Elimina anche gli eventi» toglie (05/11). Vuoto quando non ce ne sono, e allora il cestino chiede come sempre.
+     */
+    @Transactional(readOnly = true)
+    public List<AthleteEventView> goingWithThePlan(UUID userId, UUID planId) {
+        if (userId == null || planId == null) {
+            return List.of();
+        }
+        LocalDate today = clock.today(userId);
+        return events.goingWithThePlan(userId, planId, today).stream().map(event -> AthleteEventView.of(event, today)).toList();
+    }
+
+    /**
+     * Toglie le date che vanno con il piano, prima di eliminarlo (05/11, Luca: «eliminando un piano si deve chiedere se
+     * eliminare anche gli eventi correlati o tenerli per integrarli in piani futuri»): le stesse di {@link #goingWithThePlan}. Va
+     * chiamata prima di eliminare il piano, perché i legami se ne vanno con lui (V128, {@code ON DELETE CASCADE}).
+     *
+     * @return quante date ha tolto
+     */
+    @Transactional
+    public int forgetWithThePlan(UUID userId, UUID planId) {
+        if (userId == null || planId == null) {
+            return 0;
+        }
+        List<AthleteEvent> going = events.goingWithThePlan(userId, planId, clock.today(userId));
+        if (!going.isEmpty()) {
+            events.deleteAll(going);
+            dashboard.invalidate(userId);
+        }
+        return going.size();
+    }
+
+    /**
      * Le date con questi id, se sono di questo atleta, in ordine di data.
      *
      * <p>Per la pagina dei piani, che mostra quali date prepara ognuno: una query per tutte, non una

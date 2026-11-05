@@ -326,6 +326,7 @@ public class PlanBookController {
     /** Il piano: le sue date, la sua durata, le sue settimane una alla volta, e quello che si puo' fare. */
     @GetMapping("/piani/{planId}")
     public String plan(@PathVariable UUID planId, @RequestParam(required = false) String collega,
+            @RequestParam(required = false) String elimina,
             @RequestParam(required = false) Integer settimana, @RequestParam(required = false) Integer mese,
             Locale locale, Model model, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -353,6 +354,11 @@ public class PlanBookController {
         // Il foglio si apre da solo dopo «Crea il piano», e solo se c'e' qualcosa da collegare: un
         // foglio con zero scelte e un bottone «No» e' una domanda a cui si risponde per forza di no.
         model.addAttribute("linkOpen", collega != null && card.get().open() && !candidates.isEmpty());
+        // Le date che se ne andrebbero con il piano (05/11): con almeno una, il cestino apre il foglio «Eliminare il piano?» che
+        // chiede se toglierle o tenerle; senza, chiede come sempre. Con ?elimina il foglio arriva aperto, anche senza script.
+        var going = events.goingWithThePlan(userId, planId);
+        model.addAttribute("eraseEvents", going);
+        model.addAttribute("eraseOpen", elimina != null && !going.isEmpty());
         // Le settimane scritte nel calendario, una alla volta (?settimana=N): una pagina con cinquantadue
         // settimane aperte e' una pagina che non si legge. A generatore spento resta «Proponi la settimana».
         model.addAttribute("generatorOn", programme.isAvailable());
@@ -423,12 +429,20 @@ public class PlanBookController {
      * Elimina il piano e le sedute che aveva scritto, tranne quelle fatte: la regola di
      * {@link ProgrammeService#deletePlan}, che fino al 03/10 era la X della carta dei piani su «Gare, eventi e
      * obiettivi».
+     *
+     * <p>E le date collegate, se l'atleta lo chiede (05/11, Luca: «eliminando un piano si deve chiedere se eliminare anche gli
+     * eventi correlati o tenerli per integrarli in piani futuri»): con {@code eventi=elimina} se ne vanno prima quelle che vanno
+     * con lui ({@link AthleteEventService#forgetWithThePlan}), perché i legami se ne vanno con il piano; ogni altra risposta, e
+     * nessuna, le tiene.
      */
     @PostMapping("/piani/{planId}/elimina")
-    public String delete(@PathVariable UUID planId, RedirectAttributes redirect) {
-        int removed = programme.deletePlan(currentUser.get().id(), planId);
-        redirect.addFlashAttribute(removed < 0 ? "planError" : "successKey",
-                removed < 0 ? "trainingPlan.error.gone" : "programme.plans.deleted");
+    public String delete(@PathVariable UUID planId, @RequestParam(required = false) String eventi,
+            RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        int forgotten = "elimina".equals(eventi) ? events.forgetWithThePlan(userId, planId) : 0;
+        int removed = programme.deletePlan(userId, planId);
+        redirect.addFlashAttribute(removed < 0 ? "planError" : "successKey", removed < 0 ? "trainingPlan.error.gone"
+                : forgotten > 0 ? "programme.plans.deletedWithEvents" : "programme.plans.deleted");
         return "redirect:/piani";
     }
 

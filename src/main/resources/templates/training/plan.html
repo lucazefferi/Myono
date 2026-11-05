@@ -29,7 +29,16 @@
         <!--/* Modifica ed elimina in testata (04/11, Luca, con il riquadro disegnato accanto al titolo: «Bottoni elimina piano
              e modifica qua»): erano in fondo alla pagina, dopo il calendario. La forma è quella della voce delle analisi. */-->
         <div class="page-top-signs">
-            <form class="page-top-sign-form" method="post" th:action="@{'/piani/' + ${plan.id()} + '/elimina'}">
+            <!--/* Con date collegate solo a questo piano (05/11, Luca: «eliminando un piano si deve chiedere se eliminare anche gli
+                 eventi correlati o tenerli per integrarli in piani futuri») il cestino apre il foglio «Eliminare il piano?», che le
+                 elenca e chiede; senza, la conferma di sempre. */-->
+            <a class="orb-x plan-erase" th:if="${eraseEvents != null and !eraseEvents.isEmpty()}"
+               th:href="@{/piani/{id}(id=${plan.id()}, elimina=true)} + '#elimina'" data-sheet-open="elimina"
+               th:attr="aria-label=#{trainingPlan.detail.delete}" th:title="#{trainingPlan.detail.delete}">
+                <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+            </a>
+            <form class="page-top-sign-form" method="post" th:action="@{'/piani/' + ${plan.id()} + '/elimina'}"
+                  th:if="${eraseEvents == null or eraseEvents.isEmpty()}">
                 <button class="orb-x plan-erase" type="submit"
                         th:attr="aria-label=#{trainingPlan.detail.delete}, data-confirm=#{programme.plans.confirm},
                                  data-confirm-yes=#{programme.plans.confirm.yes},
@@ -246,6 +255,47 @@
       aperti. Caselle e non radio: se ne sceglie piu' d'una, o nessuna. Il modulo e il foglio sono una cosa sola, e i
       due comandi in fondo stanno dentro al modulo.
     */-->
+    <!--/* «Eliminare il piano?» (05/11): le date che se ne andrebbero con lui - di oggi o future, collegate solo a lui, senza un
+         risultato - e le due risposte. Una gara già corsa o un test con il risultato restano comunque nello storico. */-->
+    <dialog class="checkin-dialog" id="elimina" th:if="${eraseEvents != null and !eraseEvents.isEmpty()}"
+            th:attr="open=${eraseOpen} ? 'open' : null, data-sheet-autoopen=${eraseOpen} ? '1' : null,
+                     data-sheet-autoopen-drop=${eraseOpen} ? 'elimina' : null, aria-label=#{trainingPlan.erase.title}">
+        <form class="checkin-form" th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${plan.title()}">Swimming, 8 weeks</p>
+                    <h2 th:text="#{trainingPlan.erase.title}">Delete the plan?</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/piani/{id}(id=${plan.id()})}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body plan-link-body">
+                <p class="muted" th:text="#{trainingPlan.erase.events(${eraseEvents.size()})}">The sessions still to do go with
+                    the plan. These events are linked only to it: delete them too, or keep them for a future plan?</p>
+                <ul class="plan-erase-events">
+                    <li class="plan-link-choice" th:each="event : ${eraseEvents}">
+                        <span class="plan-link-text">
+                            <span class="plan-link-name" th:text="${event.title()}">Strength test</span>
+                            <span class="plan-link-sub" th:with="kind=${'event.kind.' + event.kind().messageSuffix()}"
+                                  th:text="${#messages.msg(kind)} + ' · ' + ${event.dayLabel(#locale)}">Test · Thu 5 Nov</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <div class="checkin-save-row event-sheet-foot">
+                <button class="btn btn-secondary" type="submit" name="eventi" value="tieni"
+                        th:text="#{trainingPlan.erase.keep}">Delete only the plan</button>
+                <button class="btn btn-primary checkin-submit" type="submit" name="eventi" value="elimina" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{trainingPlan.erase.all}">Delete the events too</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
     <dialog class="checkin-dialog" id="collega" th:if="${plan.open() and !candidates.isEmpty()}"
             th:attr="open=${linkOpen} ? 'open' : null, data-sheet-autoopen=${linkOpen} ? '1' : null,
                      data-sheet-autoopen-drop=${linkOpen} ? 'collega' : null, aria-label=#{trainingPlan.link.title}">

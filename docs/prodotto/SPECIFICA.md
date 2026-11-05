@@ -708,6 +708,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.433] (2026-11-05)** **Eliminando un piano con eventi collegati, l'app chiede**: «Elimina anche gli eventi» o «Elimina
+> solo il piano». Se ne vanno solo le date di oggi o future, legate a quel piano soltanto e senza un risultato; le altre restano
+> (`docs/DECISIONI.md`, 2026-11-05 (6)).
 > **[v4.432] (2026-11-05)** **«Due attività uguali di fila» ha una terza risposta, «Quando approvo io»**, in «Nuovo piano» e in
 > «Organizza»: separate come con «Mai», e quando tenerle separate farebbe saltare una seduta «Riorganizza» chiede «Sì, di fila» o
 > «Lascia saltare» (`docs/DECISIONI.md`, 2026-11-05 (5)).

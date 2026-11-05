@@ -804,6 +804,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
 - 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
 - 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
+- 2026-11-05 (6) — Eliminando un piano si chiede degli eventi collegati: eliminarli con lui, o tenerli per un piano futuro
 
 ### Mobile e integrazioni
 
@@ -42042,6 +42043,33 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (6) — Eliminando un piano si chiede degli eventi collegati: eliminarli con lui, o tenerli per un piano futuro
+
+Luca, con il «Test di forza» nel foglio «Collega» di un piano nuovo: *«Questo evento faceva parte di un piano che ho eliminato
+prima di provare a farne un altro però è rimasto, eliminando un piano si deve chiedere se eliminare anche gli eventi correlati
+o tenerli per integrarli in piani futuri»*.
+
+**Prima.** Eliminare un piano toglieva le sue sedute ancora da fare e il piano; le date segnate collegate (i test che il piano
+aveva messo, una gara collegata) perdevano solo il legame (V128, `ON DELETE CASCADE` sul legame) e restavano in calendario,
+senza dirlo.
+
+**Ora.** Se il piano ha date che se ne andrebbero con lui, il cestino in testata apre il foglio **«Eliminare il piano?»**, che le
+elenca e chiede: **«Elimina anche gli eventi»** o **«Elimina solo il piano»**; la X lascia tutto com'è. Senza date così resta la
+conferma di sempre. Vanno con il piano le date legate a lui e a nessun altro piano, di oggi o future, senza un risultato
+(`AthleteEventRepository.goingWithThePlan`): una gara già corsa o un test con il suo risultato restano nello storico, e una data
+che prepara anche un altro piano resta per lui. Si tolgono prima del piano (`AthleteEventService.forgetWithThePlan`), perché
+dopo il legame non c'è più. Senza script il cestino è un collegamento a `?elimina`, che apre lo stesso foglio.
+
+**Deliberatamente non fatto.** I piani fatti di schede hanno la loro pagina e la conferma di sempre: si collegano a una data
+molto di rado. Le date rimaste dai piani eliminati prima di oggi non si toccano: non c'è più il legame per riconoscerle, e si
+tolgono a mano da «Gare, eventi e obiettivi».
+
+Provato, viste rosse: `DeletingAPlanAsksAboutItsEventsTest` (con «Elimina anche gli eventi» prima le date e poi il piano; con
+«Elimina solo il piano» o senza risposta niente); il foglio in `ThePlansPagesRenderTest.deletingAskAboutTheEvents`; la query in
+`AnEventGoesWithItsPlanIT`, che gira sulla CI. Sul banco, con l'applicazione sul PostgreSQL vero, col dito a 360 e 390: il
+foglio elenca il test di oggi e non quello passato, «Elimina anche gli eventi» toglie il piano e il test di oggi, e quello
+passato resta.
+
 ## 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
 
 Luca, sul modulo «Nuovo piano», cerchiando il posto accanto a «Mai»: *«Aggiungi qua un bottone "quando approvo io"»*.

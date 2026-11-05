@@ -340,6 +340,43 @@ class ThePlansPagesRenderTest {
     private static final UUID HYBRX_CARD = UUID.randomUUID();
 
     @Test
+    @DisplayName("eliminando un piano con eventi collegati il cestino apre «Eliminare il piano?»; senza, la conferma di sempre")
+    void deletingAskAboutTheEvents() {
+        // Luca, 05/11, con il «Test di forza» rimasto da un piano eliminato: «eliminando un piano si deve chiedere se eliminare
+        // anche gli eventi correlati o tenerli per integrarli in piani futuri».
+        AthleteEventView test = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test di forza", null,
+                SportType.STRENGTH, 0, null, null, null, false);
+        String asking = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("eraseEvents", List.of(test));
+            model.setVariable("eraseOpen", false);
+        });
+        assertThat(asking).doesNotContain("??")
+                .containsPattern("<a class=\"orb-x plan-erase\"[^>]*data-sheet-open=\"elimina\"")
+                .contains("<dialog class=\"checkin-dialog\" id=\"elimina\"").contains(">Eliminare il piano?<")
+                .contains("Questo evento è collegato solo a lui: lo elimini, o lo tieni per un piano futuro?")
+                .contains(">Test di forza<")
+                .containsPattern("name=\"eventi\" value=\"tieni\"[^>]*>Elimina solo il piano<")
+                .contains("name=\"eventi\" value=\"elimina\"").contains(">Elimina anche gli eventi<");
+        String signs = asking.substring(asking.indexOf("page-top-signs"), asking.indexOf("</header>", asking.indexOf("page-top-signs")));
+        assertThat(signs).as("niente conferma generica sopra al foglio").doesNotContain("data-confirm=");
+
+        String plain = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("eraseEvents", List.of());
+        });
+        String plainSigns = plain.substring(plain.indexOf("page-top-signs"), plain.indexOf("</header>", plain.indexOf("page-top-signs")));
+        assertThat(plain).doesNotContain("id=\"elimina\"");
+        assertThat(plainSigns).containsPattern("<button class=\"orb-x plan-erase\" type=\"submit\"").contains("data-confirm=");
+    }
+
+    @Test
     @DisplayName("il piano: gli scopi, le date, le settimane una alla volta, e il foglio «lo colleghi?» aperto")
     void thePlanRendersWithTheQuestion() {
         String html = render("training/plan", model -> {
