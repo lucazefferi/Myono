@@ -129,6 +129,12 @@ final class MixedWeeks {
     static final double SWIM_AFTER_UPPER = 30;
     /** Due sedute dure di fila, di qualunque disciplina. */
     static final double HARD_AFTER_HARD = 15;
+    /**
+     * Due sedute dure della stessa disciplina con un giorno solo in mezzo (05/11, Luca, con le ripetute di sabato e quelle di
+     * lunedì: «Non ha senso mettere ripetute così vicine tra loro»): poco meno di due dure di fila. Vale anche fra la domenica
+     * e il lunedì dopo ({@link #acrossTheWeek}). Una regola di allenamento: Davide la può rivedere.
+     */
+    static final double HARD_TWO_DAYS_APART = 12;
     /** La stessa disciplina due giorni di fila: si preferisce alternare. */
     static final double SAME_SPORT_IN_A_ROW = 4;
     /**
@@ -196,6 +202,10 @@ final class MixedWeeks {
         }
         List<PlanWriter.Week> lead = byDiscipline.get(0).get(mix.parts().get(0).times());
         List<Week> weeks = new ArrayList<>();
+        // I test della prima settimana che non hanno trovato un giorno (05/11, Luca: «il primo allenamento nei piani deve
+        // sempre essere un test»): passano alla settimana dopo, al posto della prima seduta della loro disciplina.
+        List<PlanWriter.Session> pendingTests = new ArrayList<>();
+        PlanWriter.Session[] before = new PlanWriter.Session[8];
         for (int w = 0; w < count; w++) {
             List<PlanWriter.Session> pinned = pinnedByWeek.getOrDefault(w, List.of());
             List<PlanWriter.Session> sessions = new ArrayList<>();
@@ -218,11 +228,25 @@ final class MixedWeeks {
             if (mix.isMixed()) {
                 sessions = split(sessions);
             }
+            boolean testsHere = w == 0 || !pendingTests.isEmpty();
+            if (w > 0 && !pendingTests.isEmpty()) {
+                sessions = withTests(sessions, pendingTests);
+            }
             PlanWriter.Week first = lead.get(w);
-            weeks.add(new Week(first.number(), first.total(),
-                    place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeInARow(), w == 0,
-                            extras.wishes()), counted,
-                    DELOADS.contains(first.load())));
+            List<Placed> placed = place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeInARow(), testsHere,
+                    extras.wishes(), before);
+            List<PlanWriter.Session> testsAsked = sessions.stream().filter(one -> PlanTests.Test.is(one.workout())).toList();
+            pendingTests = new ArrayList<>(testsAsked.stream().filter(test -> placed.stream()
+                    .noneMatch(one -> one.session().sport() == test.sport() && PlanTests.Test.is(one.session().workout())))
+                    .toList());
+            before = new PlanWriter.Session[8];
+            for (PlanWriter.Session one : pinned) {
+                before[one.day().getDayOfWeek().getValue()] = one;
+            }
+            for (Placed one : placed) {
+                before[one.session().day().getDayOfWeek().getValue()] = one.session();
+            }
+            weeks.add(new Week(first.number(), first.total(), placed, counted, DELOADS.contains(first.load())));
         }
         return List.copyOf(weeks);
     }
@@ -335,11 +359,35 @@ final class MixedWeeks {
     }
 
     /**
+     * La settimana con i test rimasti indietro al posto della prima seduta della loro disciplina: la più dura, se ce n'è una,
+     * così la settimana resta con una seduta dura sola, come il test d'inizio dei blocchi verso una gara.
+     */
+    static List<PlanWriter.Session> withTests(List<PlanWriter.Session> sessions, List<PlanWriter.Session> tests) {
+        List<PlanWriter.Session> out = new ArrayList<>(sessions);
+        for (PlanWriter.Session test : tests) {
+            if (out.stream().anyMatch(one -> one.sport() == test.sport() && PlanTests.Test.is(one.workout()))) {
+                continue;
+            }
+            int at = -1;
+            for (int i = 0; i < out.size(); i++) {
+                if (out.get(i).sport() == test.sport() && (at < 0 || (hard(out.get(i)) && !hard(out.get(at))))) {
+                    at = i;
+                }
+            }
+            if (at >= 0) {
+                out.set(at, test.on(out.get(at).day()));
+            }
+        }
+        return out;
+    }
+
+    /**
      * I giorni della settimana e chi va dove. Senza sedute fissate i giorni li sceglie {@link ProgrammeWriter#chooseDays} e
      * qui si decide solo chi va in quale; con, si provano tutti i giorni liberi, e le fissate restano dove sono.
      */
     private static List<Placed> place(PlanWriter.Spec base, LocalDate monday, List<PlanWriter.Session> sessions,
-            List<PlanWriter.Session> pinned, boolean alikeInARow, boolean firstWeek, PlanWishes wishes) {
+            List<PlanWriter.Session> pinned, boolean alikeInARow, boolean firstWeek, PlanWishes wishes,
+            PlanWriter.Session[] before) {
         Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
         blocked.addAll(base.unavailable() == null ? Set.of() : base.unavailable());
         LocalDate from = base.writeFrom() == null ? base.planStart() : base.writeFrom();
@@ -375,7 +423,7 @@ final class MixedWeeks {
         // Meno giorni che sedute: restano fuori le ultime, cioè le più leggere di ogni disciplina (PlanWriter le mette
         // in coda), cominciando dalla disciplina che ne ha di più.
         List<PlanWriter.Session> kept = trimmed(sessions, days.size());
-        int[] order = new Search(kept, days, fixed, alikeInARow, spread, firstWeek, wishes).best();
+        int[] order = new Search(kept, days, fixed, alikeInARow, spread, firstWeek, wishes, before).best();
         PlanWriter.Session[] onDay = fixed.clone();
         for (int i = 0; i < kept.size(); i++) {
             onDay[days.get(order[i]).getValue()] = kept.get(i);
@@ -421,15 +469,17 @@ final class MixedWeeks {
         private final boolean spread;
         private final boolean firstWeek;
         private final PlanWishes wishes;
+        private final PlanWriter.Session[] before;
         private final int[] current;
         private final boolean[] used;
         private int[] best;
         private double bestCost = Double.MAX_VALUE;
 
         Search(List<PlanWriter.Session> sessions, List<DayOfWeek> days, PlanWriter.Session[] fixed,
-                boolean alikeInARow, boolean spread, boolean firstWeek, PlanWishes wishes) {
+                boolean alikeInARow, boolean spread, boolean firstWeek, PlanWishes wishes, PlanWriter.Session[] before) {
             this.sessions = sessions;
             this.wishes = wishes;
+            this.before = before;
             this.days = days;
             this.fixed = fixed;
             this.alikeInARow = alikeInARow;
@@ -455,7 +505,7 @@ final class MixedWeeks {
                     onDay[days.get(current[k]).getValue()] = sessions.get(k);
                 }
                 double cost = cost(onDay, alikeInARow, spread) + (firstWeek ? testsLate(sessions, current, days) : 0)
-                        + wishCost(onDay, wishes);
+                        + wishCost(onDay, wishes) + acrossTheWeek(before, onDay);
                 if (cost < bestCost) {
                     bestCost = cost;
                     best = current.clone();
@@ -533,6 +583,10 @@ final class MixedWeeks {
             if (hard(before) && hard(today)) {
                 cost += HARD_AFTER_HARD;
             }
+            PlanWriter.Session twoBefore = d >= 3 ? onDay[d - 2] : null;
+            if (twoBefore != null && hard(twoBefore) && hard(today) && twoBefore.sport() == today.sport()) {
+                cost += HARD_TWO_DAYS_APART;
+            }
             if ((legsHeavy(before) && legsHeavy(today)) || (upperHeavy(before) && upperHeavy(today))) {
                 cost += SAME_REGION_HEAVY_AGAIN;
             } else if (!alikeInARow && alikeAgain(before, today)) {
@@ -574,6 +628,37 @@ final class MixedWeeks {
             if (there != null && hard(there)) {
                 cost += HARD_ON_AN_EASY_DAY;
             }
+        }
+        return cost;
+    }
+
+    /**
+     * Le regole fra un giorno e il dopo anche a cavallo di due settimane (05/11): fino ad allora ogni settimana si disponeva
+     * da sola, e il lungo della domenica poteva avere le ripetute il lunedì dopo. {@code before} sono le sedute della
+     * settimana prima per giorno (6 sabato, 7 domenica), fatte, scritte a mano o del piano.
+     */
+    static double acrossTheWeek(PlanWriter.Session[] before, PlanWriter.Session[] onDay) {
+        if (before == null) {
+            return 0;
+        }
+        double cost = 0;
+        PlanWriter.Session saturday = before[6];
+        PlanWriter.Session sunday = before[7];
+        PlanWriter.Session monday = onDay[1];
+        PlanWriter.Session tuesday = onDay[2];
+        if (sunday != null && monday != null) {
+            if (hard(sunday) && hard(monday)) {
+                cost += HARD_AFTER_HARD;
+            }
+            if (legsHeavy(sunday) && WANTS_FRESH_LEGS.contains(monday.workout())) {
+                cost += FRESH_LEGS_AFTER_HEAVY;
+            }
+        }
+        if (saturday != null && monday != null && hard(saturday) && hard(monday) && saturday.sport() == monday.sport()) {
+            cost += HARD_TWO_DAYS_APART;
+        }
+        if (sunday != null && tuesday != null && hard(sunday) && hard(tuesday) && sunday.sport() == tuesday.sport()) {
+            cost += HARD_TWO_DAYS_APART;
         }
         return cost;
     }

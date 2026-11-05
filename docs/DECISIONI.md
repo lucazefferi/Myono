@@ -811,6 +811,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
 - 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
 - 2026-11-05 (10) — Eliminare una data dalla Home non ricarica la pagina e non sposta la vista
+- 2026-11-05 (11) — Le sedute dure stanno ad almeno tre giorni, anche fra due settimane, e il piano comincia sempre con un test
 
 ### Mobile e integrazioni
 
@@ -42049,6 +42050,39 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (11) — Le sedute dure stanno ad almeno tre giorni, anche fra due settimane, e il piano comincia sempre con un test
+
+Luca, con la proposta del dolore in chat che elencava le ripetute di sabato 07/11 e quelle di lunedì 09/11 della sua mezza:
+*«Non ha senso mettere ripetute così vicine tra loro, inoltre il primo allenamento nei piani deve sempre essere un test»*.
+
+**Prima.** Ogni settimana sceglieva i suoi giorni da sola. Nel blocco verso una gara (`ProgrammeWriter`) la seduta che si
+misura va nel primo giorno scelto e il lungo nell'ultimo: il lungo della domenica e le ripetute del lunedì dopo, ogni settimana;
+e una seduta dura spostata da un giorno occupato andava nel giorno libero più vicino, anche accanto a un'altra dura (il sabato
+e il lunedì di Luca). Negli altri piani (`MixedWeeks`) contavano solo due dure di fila, e non fra la domenica e il lunedì. E il
+test d'inizio cadeva su un giorno già di un altro piano, non trovava posto e se ne andava: sul banco, una mezza creata giovedì
+con venerdì, sabato e domenica occupati cominciava il lunedì con le ripetute.
+
+**Ora.**
+- **Le sedute dure di un blocco stanno ad almeno tre giorni** (`ProgrammeWriter.HARD_DAYS_APART`, due giorni interi in mezzo):
+  se le ripetute di una settimana cadono più vicine all'ultima dura della settimana prima, si scambiano con la prima seduta
+  facile che sta abbastanza lontana da tutte e due (`spacedFrom`); e una dura spostata da un giorno occupato cerca prima un
+  giorno a quella distanza (`PlanCalendar.spacedDayNear`), poi il più vicino come prima.
+- **Negli altri piani** due dure della stessa disciplina con un giorno solo in mezzo costano (`MixedWeeks.HARD_TWO_DAYS_APART`),
+  e le regole fra un giorno e il dopo valgono anche fra la domenica e il lunedì (`acrossTheWeek`).
+- **Il test è la prima seduta che il piano scrive davvero**: nel blocco, un giorno già di un altro piano non conta come prima
+  seduta (`StartTest.of(…, taken)`); negli altri piani un test che nella prima settimana non trova posto passa alla settimana
+  dopo, al posto della seduta più dura della sua disciplina (`MixedWeeks.withTests`).
+
+**Deliberatamente non fatto.** Con pochi giorni liberi, e nessuna seduta facile da scambiare, due dure possono restare più
+vicine: è il prezzo dei giorni, ed è meglio di una seduta tolta. Le settimane già scritte cambiano quando il piano si
+riscrive («Modifica il piano», la ripianificazione); il piano di Luca no, finché non si riscrive. La distanza di tre giorni è una
+regola di allenamento: Davide la può rivedere.
+
+Provato, viste rosse: `HardSessionsStayApartTest` (mezza e maratona da 3 a 6 giorni; corsa e palestra e corsa sola, settimana
+dopo settimana) e `APlanStartsWithATestTest` (la mezza e corsa e palestra create giovedì con il resto della settimana occupato).
+Sul banco, la mezza del 18/12 creata giovedì con i giorni dopo già di un altro piano: lunedì 9 il test dei 5 km, mercoledì 18 e
+25 le ripetute, tre giorni dopo il lungo della domenica.
+
 ## 2026-11-05 (10) — Eliminare una data dalla Home non ricarica la pagina e non sposta la vista
 
 Luca, con la cattura della conferma «Eliminando «Test dei 5 km» la togli dal calendario…» sulla Home: *«Eliminando un evento

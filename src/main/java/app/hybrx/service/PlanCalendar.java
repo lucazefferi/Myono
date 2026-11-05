@@ -717,8 +717,20 @@ public class PlanCalendar {
                 orari.restForThePlan(userId, today, planned.daysPerWeek(), planned.unavailable()));
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup);
-        StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested);
+        StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested,
+                taken);
         Set<LocalDate> used = new HashSet<>();
+        // I giorni delle sedute dure come il blocco li scrive, il test compreso: una seduta dura spostata da un giorno occupato
+        // non va a meno di ProgrammeWriter.HARD_DAYS_APART da un'altra (05/11, le ripetute di sabato e di lunedì).
+        Set<LocalDate> hardDays = new HashSet<>();
+        for (var week : weeks) {
+            for (PlannedDay planned0 : week.days()) {
+                PlannedDay day = start.moved(planned0);
+                if (start.isTest(day.day()) || ProgrammeWriter.hard(day.kind())) {
+                    hardDays.add(day.day());
+                }
+            }
+        }
         int dropped = 0;
         for (var week : weeks) {
             for (PlannedDay planned0 : week.days()) {
@@ -729,7 +741,8 @@ public class PlanCalendar {
                     }
                     LocalDate on = day.day();
                     if (taken.contains(on)) {
-                        on = freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
+                        on = spacedDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(),
+                                hardDays);
                         if (on == null) {
                             dropped++;
                             continue;
@@ -749,7 +762,10 @@ public class PlanCalendar {
                 }
                 LocalDate on = day.day();
                 if (taken.contains(on)) {
-                    on = freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
+                    on = ProgrammeWriter.hard(day.kind())
+                            ? spacedDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(),
+                                    hardDays)
+                            : freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
                     if (on == null) {
                         dropped++;
                         continue;
@@ -779,12 +795,25 @@ public class PlanCalendar {
 
         static StartTest of(RaceGoal goal, List<app.hybrx.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
                 Map<SportType, Set<LocalDate>> tested) {
+            return of(goal, weeks, start, weeklyKm, tested, Set.of());
+        }
+
+        /**
+         * Con i giorni già di un altro piano ({@code taken}): una seduta che sta su uno di quelli non è la prima del piano
+         * (05/11, Luca: «il primo allenamento nei piani deve sempre essere un test»). Creato un giovedì con venerdì,
+         * sabato e domenica già di un altro piano, il test cadeva su un giorno occupato, non trovava posto e se ne andava,
+         * e il piano cominciava il lunedì con le ripetute: ora è il test la prima seduta che il piano scrive davvero.
+         */
+        static StartTest of(RaceGoal goal, List<app.hybrx.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
+                Map<SportType, Set<LocalDate>> tested, Set<LocalDate> taken) {
             if (goal == null || start == null) {
                 return NONE;
             }
+            Set<LocalDate> busy = taken == null ? Set.of() : taken;
             for (var week : weeks) {
                 List<PlannedDay> sessions = week.days().stream()
-                        .filter(one -> sportOf(one.kind()) != null && !one.day().isBefore(start)).toList();
+                        .filter(one -> sportOf(one.kind()) != null && !one.day().isBefore(start)
+                                && !busy.contains(one.day())).toList();
                 if (sessions.isEmpty()) {
                     continue;
                 }
@@ -823,6 +852,32 @@ public class PlanCalendar {
             return new PlannedDay(movedTo, moved.kind(), moved.km(), moved.reps(), moved.repMetres(),
                     moved.repPaceSecPerKm(), moved.recoverySec(), moved.minutes(), moved.stations());
         }
+    }
+
+    /**
+     * Un giorno libero per una seduta dura: come {@link #freeDayNear}, e prima a non meno di {@link
+     * ProgrammeWriter#HARD_DAYS_APART} giorni dalle altre dure del blocco (05/11, Luca: «Non ha senso mettere ripetute così
+     * vicine tra loro»); se non ce n'è uno, il più vicino che c'è, come prima. Il giorno preso diventa duro anche lui.
+     */
+    private static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
+            Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays) {
+        Set<LocalDate> others = new HashSet<>(hardDays);
+        others.remove(wanted);
+        Set<LocalDate> tooNear = new HashSet<>(used);
+        for (LocalDate hard : others) {
+            for (int d = -(ProgrammeWriter.HARD_DAYS_APART - 1); d < ProgrammeWriter.HARD_DAYS_APART; d++) {
+                tooNear.add(hard.plusDays(d));
+            }
+        }
+        LocalDate on = freeDayNear(wanted, today, raceOn, taken, tooNear, unavailable, week);
+        if (on == null) {
+            on = freeDayNear(wanted, today, raceOn, taken, used, unavailable, week);
+        }
+        if (on != null) {
+            hardDays.remove(wanted);
+            hardDays.add(on);
+        }
+        return on;
     }
 
     /** Un giorno libero della stessa settimana: non passato, non di un altro piano, non occupato dal blocco. */

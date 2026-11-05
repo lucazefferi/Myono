@@ -145,9 +145,81 @@ public final class ProgrammeWriter {
         }
         List<WeekProgramme> programme = new ArrayList<>(block.size());
         for (CycleWeek week : block) {
-            programme.add(writeOne(goal, week, positionInPhase(block, week), raceOn, setup));
+            WeekProgramme written = writeOne(goal, week, positionInPhase(block, week), raceOn, setup);
+            programme.add(programme.isEmpty() ? written : spacedFrom(programme.get(programme.size() - 1), written));
         }
         return List.copyOf(programme);
+    }
+
+    /**
+     * Quanti giorni almeno fra due sedute dure (05/11, Luca, con le ripetute di sabato e quelle di lunedì: «Non ha senso
+     * mettere ripetute così vicine tra loro»): due, cioè due giorni interi in mezzo. Fino ad allora ogni settimana sceglieva
+     * i suoi giorni da sola, la seduta che si misura nel primo e il lungo nell'ultimo: il lungo della domenica e le ripetute
+     * del lunedì dopo, ogni settimana. Una regola di allenamento: Davide la può rivedere.
+     */
+    static final int HARD_DAYS_APART = 3;
+
+    /** Le sedute dure di un blocco: la seduta che si misura, il lungo, il circuito di Hyrox, la gara. */
+    static boolean hard(SessionKind kind) {
+        return kind == SessionKind.QUALITY || kind == SessionKind.LONG_RUN || kind == SessionKind.COMPROMISED
+                || kind == SessionKind.RACE;
+    }
+
+    /**
+     * La settimana con la sua seduta dura lontana dall'ultima della settimana prima: se cade a meno di {@link
+     * #HARD_DAYS_APART} giorni, si scambia con la prima seduta facile della settimana che sta abbastanza lontana da tutte e
+     * due le dure. Se non ce n'è una, la settimana resta com'è: con pochi giorni liberi la vicinanza è il prezzo dei giorni.
+     */
+    static WeekProgramme spacedFrom(WeekProgramme before, WeekProgramme week) {
+        LocalDate lastHard = null;
+        for (PlannedDay day : before.days()) {
+            if (hard(day.kind())) {
+                lastHard = day.day();
+            }
+        }
+        if (lastHard == null) {
+            return week;
+        }
+        List<PlannedDay> days = new ArrayList<>(week.days());
+        for (int q = 0; q < days.size(); q++) {
+            PlannedDay quality = days.get(q);
+            if (quality.kind() != SessionKind.QUALITY && quality.kind() != SessionKind.COMPROMISED) {
+                continue;
+            }
+            if (java.time.temporal.ChronoUnit.DAYS.between(lastHard, quality.day()) >= HARD_DAYS_APART) {
+                return week;
+            }
+            for (int e = q + 1; e < days.size(); e++) {
+                PlannedDay easy = days.get(e);
+                if (easy.isRest() || hard(easy.kind())
+                        || java.time.temporal.ChronoUnit.DAYS.between(lastHard, easy.day()) < HARD_DAYS_APART
+                        || !farFromTheOthers(days, easy.day(), q, e)) {
+                    continue;
+                }
+                days.set(q, on(easy, quality.day()));
+                days.set(e, on(quality, easy.day()));
+                return new WeekProgramme(week.week(), week.totalKm(), List.copyOf(days));
+            }
+            return week;
+        }
+        return week;
+    }
+
+    /** Se il giorno sta ad almeno {@link #HARD_DAYS_APART} giorni dalle altre dure della settimana. */
+    private static boolean farFromTheOthers(List<PlannedDay> days, LocalDate day, int skip, int alsoSkip) {
+        for (int i = 0; i < days.size(); i++) {
+            if (i != skip && i != alsoSkip && hard(days.get(i).kind())
+                    && Math.abs(java.time.temporal.ChronoUnit.DAYS.between(days.get(i).day(), day)) < HARD_DAYS_APART) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** La stessa seduta, un altro giorno. */
+    private static PlannedDay on(PlannedDay day, LocalDate other) {
+        return new PlannedDay(other, day.kind(), day.km(), day.reps(), day.repMetres(), day.repPaceSecPerKm(),
+                day.recoverySec(), day.minutes(), day.stations());
     }
 
     /**
