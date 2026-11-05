@@ -201,6 +201,7 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 |---|---|---|
 | how much the JVM may take | `Dockerfile`, the `ENTRYPOINT` (until 2026-10-03 `JAVA_TOOL_OPTIONS`, see below) | `-Xmx1536m` |
 | how much the container may take | Railway → service → limits | **3 GB**, 2 vCPU (memory set 2026-09-23, it was 2 GB; 2 vCPU read on 2026-11-05 - 5 since 2026-09-23, 6 before) |
+| how much the database may take | Railway → `Postgress + Timescale` → limits | **2 GB**, 2 vCPU (set 2026-11-05; it was 8 GB and 8 vCPU, the default, against 0.1 GB used) |
 
 **Why the heap is in the `Dockerfile` and not in Railway.** Railway decides the size of the box; the
 JVM does not read that panel. Left without an `-Xmx` it takes a percentage of whatever box it finds
@@ -218,6 +219,11 @@ service to add an option: both print the same line (and `JAVA_TOOL_OPTIONS` woul
 command line, so the `ENTRYPOINT` wins on any option set in both). A new option goes in the
 `Dockerfile`, and `TheJvmOptionsAreOnTheCommandLineTest` lists them. Railway has no custom start
 command on `Hybrx` (read 2026-10-03): one would replace the `ENTRYPOINT`, options included.
+
+**Changing the database's limits restarts it.** On 2026-11-05 the change from 8 to 2 GB redeployed
+`Postgress + Timescale`: PostgreSQL was down from 01:31:50 to 01:32:09 UTC, the application could not
+connect until about 01:32:21 (the import poller logged `Connection is not available` every 8 s) and
+then reconnected on its own. About half a minute without a database: do it at night, as that one was.
 
 **Operator step with the 1536 MB heap** (done 2026-09-23): the service's memory limit is **3 GB** on
 Railway. At 2 GB, 1.5 GB of heap plus 0.5–0.8 GB outside it can reach the container limit during a photo peak,
