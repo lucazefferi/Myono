@@ -42372,6 +42372,8 @@ e una riga dimenticata deve sbagliare dalla parte del numero che sale di poco. L
 
 **Deliberatamente non fatto.** Niente di automatico che guardi il codice cambiato: la build su Railway non vede la storia di
 git, e «piccola» è un giudizio, non una misura. Con più commit in un push conta quello in cima, l'unico che Railway costruisce.
+E resta così per scelta: messo in lista lo stesso giorno (DA-FARE §74), Luca lo ha chiuso - *«Numero di versione è uguale basta
+cambi e ci siano numeri dopo il punto»*.
 
 Provato: `ReleaseNumberTest` (la riga «Versione: grande», maiuscole o no, solo in una riga sua); l'istruzione sul PostgreSQL
 del banco, con quindici righe vecchie: piccola v15.1, piccola v15.2, grande v16.0, piccola v16.1, e lo stesso commit due volte

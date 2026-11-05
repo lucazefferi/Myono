@@ -4093,7 +4093,12 @@ sulle due, alla larghezza del telefono.
 
 **Se non si fa.** Le tavolozze restano quelle di oggi: nessun danno, solo la scelta in meno.
 
-## 74. Il numero di versione conta solo l'ultimo commit di un push — *difetto del 05/11, in lista*
+## 74. ~~Il numero di versione conta solo l'ultimo commit di un push~~ — *chiusa il 05/11: non si corregge*
+
+**Chiusa da Luca** lo stesso giorno: *«Numero di versione è uguale basta cambi e ci siano numeri dopo il punto»*. Il numero
+cambia a ogni rilascio e ha sempre la cifra dopo il punto: basta così (`docs/DECISIONI.md`, 2026-11-05 (4)). Quello che segue
+è la voce com'era.
+
 
 **Cos'è.** Luca, 05/11: *«Il numero di versione che conta solo l'ultimo commit, mettilo in da fare»*. `ReleaseNumber`
 legge la riga «Versione: grande» da `RAILWAY_GIT_COMMIT_MESSAGE`, cioè dal messaggio **dell'ultimo commit** del push: un push
@@ -4172,7 +4177,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§71** | «La tua settimana tipo» | la pagina degli orari diventa la base della settimana, con l'anteprima quando un cambio urta il piano | il mock, poi Luca | decisa (04/11), mock prima |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
-| **§74** | Il numero di versione conta solo l'ultimo commit | «Versione: grande» si legge dal messaggio dell'ultimo commit del push; tre strade per vedere tutta la serie | Luca: quale strada | in lista (05/11) |
+| ~~**§74**~~ | ~~Il numero di versione conta solo l'ultimo commit~~ | non si corregge: basta che cambi e abbia la cifra dopo il punto (Luca, 05/11) | — | chiusa (05/11) |
 | **§75** | Le notifiche del telefono per i messaggi del coach | i messaggi in chat ci sono (`CoachNudges`); la notifica sugli stessi motivi, con un giro a ore fisse | Luca: quali motivi, le ore di silenzio; un'app nuova | decise (05/11), aspettano |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
