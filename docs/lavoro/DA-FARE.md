@@ -4090,7 +4090,12 @@ grande alla volta. Alla domanda «adesso o in lista?»: *«Da fare»*.
 
 **Se non si fa.** Con pochi atleti niente: oggi sono cinque. Con molti che caricano nello stesso momento, lo spool pieno
 risponde «foto troppo grandi» anche a foto normali; e con poco segnale una scheda di sei foto impiega decine di secondi a
-partire invece di pochi.
+partire invece di pochi. E una foto oltre i 10 MB (una da 48-50 megapixel, o un'esportazione senza compressione) oggi è
+rifiutata con «foto troppo grande»: ridotta nel telefono diventa circa 1 MB, e passa.
+
+**Sul server non cambia il lavoro, solo il peso.** Una foto che arriva già entro i 2048 px non si rimpicciolisce di nuovo (il
+fattore di scala è al massimo 1), ma si decodifica e si riscrive lo stesso: è il passaggio che toglie l'EXIF e che verifica che
+sia un'immagine, e su 3 megapixel costa pochi millisecondi e una decina di MB.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
