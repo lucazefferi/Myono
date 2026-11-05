@@ -2,12 +2,14 @@ package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -26,11 +28,11 @@ import app.hybrx.service.ProgrammeService;
 import app.hybrx.util.RateLimiter;
 
 /**
- * Eliminando un piano si chiede degli eventi collegati (Luca, 05/11, con il «Test di forza» rimasto nel foglio «Collega» del piano
- * nuovo: <i>«Questo evento faceva parte di un piano che ho eliminato [...] però è rimasto, eliminando un piano si deve chiedere se
- * eliminare anche gli eventi correlati o tenerli per integrarli in piani futuri»</i>). Con «Elimina anche gli eventi» se ne vanno
- * prima gli eventi, poi il piano (il legame se ne va con il piano, e dopo non si saprebbe più quali erano); con «Elimina solo il
- * piano», o senza risposta, gli eventi restano.
+ * Eliminando un piano si scelgono gli eventi da eliminare con lui (Luca, 05/11, con il «Test di forza» rimasto nel foglio
+ * «Collega» del piano nuovo: <i>«eliminando un piano si deve chiedere se eliminare anche gli eventi correlati o tenerli per
+ * integrarli in piani futuri»</i>; e poi, con quattro eventi nel foglio: <i>«deve sempre chiedere di selezionare eventi del piano
+ * da eliminare. Diversamente devono rimanere»</i>). Se ne vanno prima gli eventi spuntati, poi il piano (il legame se ne va con
+ * il piano, e dopo non si saprebbe più quali erano); quelli non spuntati, e tutti senza una spunta, restano.
  */
 class DeletingAPlanAsksAboutItsEventsTest {
 
@@ -52,25 +54,28 @@ class DeletingAPlanAsksAboutItsEventsTest {
     }
 
     @Test
-    @DisplayName("«Elimina anche gli eventi»: prima gli eventi del piano, poi il piano")
-    void theEventsGoFirst() {
+    @DisplayName("gli eventi spuntati se ne vanno prima del piano, e solo loro")
+    void theTickedEventsGoFirst() {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        when(events.forgetWithThePlan(ATHLETE, PLAN)).thenReturn(1);
+        UUID ticked = UUID.randomUUID();
+        when(events.forgetWithThePlan(ATHLETE, PLAN, List.of(ticked))).thenReturn(1);
 
-        assertThat(controller.delete(PLAN, "elimina", redirect)).isEqualTo("redirect:/piani");
+        assertThat(controller.delete(PLAN, List.of(ticked.toString(), "non-un-id"), redirect)).isEqualTo("redirect:/piani");
 
         InOrder order = inOrder(events, programme);
-        order.verify(events).forgetWithThePlan(ATHLETE, PLAN);
+        order.verify(events).forgetWithThePlan(ATHLETE, PLAN, List.of(ticked));
         order.verify(programme).deletePlan(ATHLETE, PLAN);
         assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("programme.plans.deletedWithEvents");
     }
 
     @Test
-    @DisplayName("«Elimina solo il piano», o nessuna risposta: gli eventi restano per un piano futuro")
+    @DisplayName("senza una spunta gli eventi restano tutti, per un piano futuro")
     void theEventsStay() {
-        controller.delete(PLAN, "tieni", new RedirectAttributesModelMap());
-        controller.delete(PLAN, null, new RedirectAttributesModelMap());
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.delete(PLAN, null, redirect);
+        controller.delete(PLAN, List.of(), new RedirectAttributesModelMap());
 
-        verify(events, never()).forgetWithThePlan(any(), any());
+        verify(events, never()).forgetWithThePlan(any(), any(), anyCollection());
+        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("programme.plans.deleted");
     }
 }

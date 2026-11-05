@@ -127,7 +127,7 @@ public class AthleteEventService {
 
     /**
      * Le date di oggi e future legate solo a questo piano e senza un risultato: quelle che il foglio «Eliminare il piano?» elenca
-     * e che «Elimina anche gli eventi» toglie (05/11). Vuoto quando non ce ne sono, e allora il cestino chiede come sempre.
+     * fra cui l'atleta spunta quelle da togliere (05/11). Vuoto quando non ce ne sono, e allora il cestino chiede come sempre.
      */
     @Transactional(readOnly = true)
     public List<AthleteEventView> goingWithThePlan(UUID userId, UUID planId) {
@@ -139,18 +139,21 @@ public class AthleteEventService {
     }
 
     /**
-     * Toglie le date che vanno con il piano, prima di eliminarlo (05/11, Luca: «eliminando un piano si deve chiedere se
-     * eliminare anche gli eventi correlati o tenerli per integrarli in piani futuri»): le stesse di {@link #goingWithThePlan}. Va
-     * chiamata prima di eliminare il piano, perché i legami se ne vanno con lui (V128, {@code ON DELETE CASCADE}).
+     * Toglie le date spuntate fra quelle che vanno con il piano, prima di eliminarlo (05/11, Luca: «eliminando un piano si deve
+     * chiedere se eliminare anche gli eventi correlati o tenerli per integrarli in piani futuri», e poi: «deve sempre chiedere di
+     * selezionare eventi del piano da eliminare. Diversamente devono rimanere»). Solo quelle di {@link #goingWithThePlan} che
+     * l'atleta ha spuntato: un id che non è fra quelle - di un altro piano, già corsa, d'un altro atleta - resta dov'è. Va chiamata
+     * prima di eliminare il piano, perché i legami se ne vanno con lui (V128, {@code ON DELETE CASCADE}).
      *
      * @return quante date ha tolto
      */
     @Transactional
-    public int forgetWithThePlan(UUID userId, UUID planId) {
-        if (userId == null || planId == null) {
+    public int forgetWithThePlan(UUID userId, UUID planId, java.util.Collection<UUID> chosen) {
+        if (userId == null || planId == null || chosen == null || chosen.isEmpty()) {
             return 0;
         }
-        List<AthleteEvent> going = events.goingWithThePlan(userId, planId, clock.today(userId));
+        List<AthleteEvent> going = events.goingWithThePlan(userId, planId, clock.today(userId)).stream()
+                .filter(event -> chosen.contains(event.getId())).toList();
         if (!going.isEmpty()) {
             events.deleteAll(going);
             dashboard.invalidate(userId);

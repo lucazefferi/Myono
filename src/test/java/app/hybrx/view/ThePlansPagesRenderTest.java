@@ -357,10 +357,14 @@ class ThePlansPagesRenderTest {
         assertThat(asking).doesNotContain("??")
                 .containsPattern("<a class=\"orb-x plan-erase\"[^>]*data-sheet-open=\"elimina\"")
                 .contains("<dialog class=\"checkin-dialog\" id=\"elimina\"").contains(">Eliminare il piano?<")
-                .contains("Questo evento è collegato solo a lui: lo elimini, o lo tieni per un piano futuro?")
                 .contains(">Test di forza<")
-                .containsPattern("name=\"eventi\" value=\"tieni\"[^>]*>Elimina solo il piano<")
-                .contains("name=\"eventi\" value=\"elimina\"").contains(">Elimina anche gli eventi<");
+                // 05/11, la seconda volta: «deve sempre chiedere di selezionare eventi del piano da eliminare. Diversamente
+                // devono rimanere, spiegare bene». Una casella per evento, nessuna spuntata, e la frase che dice cosa resta.
+                .contains("Questo evento è collegato solo a lui: spuntalo per eliminarlo con il piano.")
+                .contains("Quelli che non spunti restano nel calendario")
+                .containsPattern("<input type=\"checkbox\" name=\"evento\" value=\"" + test.id() + "\">")
+                .doesNotContain("name=\"eventi\" value=\"elimina\"")
+                .contains(">Elimina il piano<").contains(">Annulla<");
         String signs = asking.substring(asking.indexOf("page-top-signs"), asking.indexOf("</header>", asking.indexOf("page-top-signs")));
         assertThat(signs).as("niente conferma generica sopra al foglio").doesNotContain("data-confirm=");
 

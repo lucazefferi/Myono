@@ -256,7 +256,9 @@
       due comandi in fondo stanno dentro al modulo.
     */-->
     <!--/* «Eliminare il piano?» (05/11): le date che se ne andrebbero con lui - di oggi o future, collegate solo a lui, senza un
-         risultato - e le due risposte. Una gara già corsa o un test con il risultato restano comunque nello storico. */-->
+         risultato - una casella ciascuna, nessuna spuntata (Luca, la seconda volta: «deve sempre chiedere di selezionare eventi
+         del piano da eliminare. Diversamente devono rimanere, spiegare bene»). Se ne vanno solo quelle spuntate; una gara già
+         corsa o un test con il risultato restano comunque nello storico. */-->
     <dialog class="checkin-dialog" id="elimina" th:if="${eraseEvents != null and !eraseEvents.isEmpty()}"
             th:attr="open=${eraseOpen} ? 'open' : null, data-sheet-autoopen=${eraseOpen} ? '1' : null,
                      data-sheet-autoopen-drop=${eraseOpen} ? 'elimina' : null, aria-label=#{trainingPlan.erase.title}">
@@ -273,23 +275,27 @@
             </header>
             <div class="record-sheet-body plan-link-body">
                 <p class="muted" th:text="#{trainingPlan.erase.events(${eraseEvents.size()})}">The sessions still to do go with
-                    the plan. These events are linked only to it: delete them too, or keep them for a future plan?</p>
-                <ul class="plan-erase-events">
-                    <li class="plan-link-choice" th:each="event : ${eraseEvents}">
+                    the plan. These events are linked only to it: tick the ones to delete with it.</p>
+                <p class="muted" th:text="#{trainingPlan.erase.keep}">The ones you leave unticked stay on your
+                    calendar, and you can link them to a future plan.</p>
+                <fieldset class="plan-link-group">
+                    <legend th:text="#{trainingPlan.erase.legend}">Delete with the plan</legend>
+                    <label class="plan-link-choice" th:each="event : ${eraseEvents}">
+                        <input type="checkbox" name="evento" th:value="${event.id()}">
                         <span class="plan-link-text">
                             <span class="plan-link-name" th:text="${event.title()}">Strength test</span>
                             <span class="plan-link-sub" th:with="kind=${'event.kind.' + event.kind().messageSuffix()}"
                                   th:text="${#messages.msg(kind)} + ' · ' + ${event.dayLabel(#locale)}">Test · Thu 5 Nov</span>
                         </span>
-                    </li>
-                </ul>
+                    </label>
+                </fieldset>
             </div>
             <div class="checkin-save-row event-sheet-foot">
-                <button class="btn btn-secondary" type="submit" name="eventi" value="tieni"
-                        th:text="#{trainingPlan.erase.keep}">Delete only the plan</button>
-                <button class="btn btn-primary checkin-submit" type="submit" name="eventi" value="elimina" data-sheet-save
+                <a class="btn btn-secondary" data-sheet-close th:href="@{/piani/{id}(id=${plan.id()})}"
+                   th:text="#{trainingPlan.erase.cancel}">Cancel</a>
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
                         th:attr="data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{trainingPlan.erase.all}">Delete the events too</span>
+                    <span data-sheet-save-label th:text="#{trainingPlan.erase.submit}">Delete the plan</span>
                     <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                 </button>
             </div>

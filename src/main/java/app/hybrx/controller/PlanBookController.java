@@ -430,16 +430,19 @@ public class PlanBookController {
      * {@link ProgrammeService#deletePlan}, che fino al 03/10 era la X della carta dei piani su «Gare, eventi e
      * obiettivi».
      *
-     * <p>E le date collegate, se l'atleta lo chiede (05/11, Luca: «eliminando un piano si deve chiedere se eliminare anche gli
-     * eventi correlati o tenerli per integrarli in piani futuri»): con {@code eventi=elimina} se ne vanno prima quelle che vanno
-     * con lui ({@link AthleteEventService#forgetWithThePlan}), perché i legami se ne vanno con il piano; ogni altra risposta, e
-     * nessuna, le tiene.
+     * <p>E le date collegate che l'atleta spunta (05/11, Luca: «eliminando un piano si deve chiedere se eliminare anche gli eventi
+     * correlati o tenerli per integrarli in piani futuri», e poi: «deve sempre chiedere di selezionare eventi del piano da
+     * eliminare. Diversamente devono rimanere»): gli {@code evento} spuntati se ne vanno prima ({@link
+     * AthleteEventService#forgetWithThePlan}), perché i legami se ne vanno con il piano; quelli non spuntati, e tutti senza una
+     * spunta, restano. Un valore che non è un id si ignora.
      */
     @PostMapping("/piani/{planId}/elimina")
-    public String delete(@PathVariable UUID planId, @RequestParam(required = false) String eventi,
+    public String delete(@PathVariable UUID planId, @RequestParam(required = false) List<String> evento,
             RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
-        int forgotten = "elimina".equals(eventi) ? events.forgetWithThePlan(userId, planId) : 0;
+        List<UUID> chosen = evento == null ? List.of() : evento.stream().map(PlanBookController::uuid)
+                .filter(java.util.Objects::nonNull).distinct().toList();
+        int forgotten = chosen.isEmpty() ? 0 : events.forgetWithThePlan(userId, planId, chosen);
         int removed = programme.deletePlan(userId, planId);
         redirect.addFlashAttribute(removed < 0 ? "planError" : "successKey", removed < 0 ? "trainingPlan.error.gone"
                 : forgotten > 0 ? "programme.plans.deletedWithEvents" : "programme.plans.deleted");

@@ -13880,7 +13880,6 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .plan-alike-choice .programme-pill { padding: 8px; white-space: nowrap; }
 /* Le date che se ne andrebbero con il piano, nel foglio «Eliminare il piano?» (05/11): le righe del foglio «Collega», senza la
    casella e senza il rientro che il browser dà a un elenco. */
-.plan-erase-events { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 
 /* Il promemoria sotto i sette giorni: si spostano, ma altrove.
 
