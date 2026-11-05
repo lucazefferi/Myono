@@ -76,6 +76,15 @@ class TheBarShrinksWhenScrollingTest {
     }
 
     @Test
+    @DisplayName("il dito sulla barra ristretta la riporta intera (Luca, 05/11)")
+    void theFingerOpensItBackUp() throws IOException {
+        String code = ScriptSource.code(ScriptSource.APP);
+        String tocco = ScriptSource.handler(code, "pointerdown", "is-small");
+        assertThat(tocco).as("«Quando passo il dito sulla barra se era ridotta deve tornare alla dimensione normale»")
+                .contains("classList.remove('is-small')");
+    }
+
+    @Test
     @DisplayName("la barra delle azioni è di vetro nero, e le tre tessere hanno il filo della barra in basso")
     void theActionsBarIsJustItsTiles() throws IOException {
         String css = css();

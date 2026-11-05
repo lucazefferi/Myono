@@ -799,6 +799,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (27) — La casella di «Riorganizza la settimana» ha il microfono e la freccia d'invio
 - 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
 - 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
+- 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
 
 ### Mobile e integrazioni
 
@@ -42037,6 +42038,17 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
+
+Luca: *«Quando passo il dito sulla barra se era ridotta deve tornare alla dimensione normale»*. Scorrendo in giù la barra si
+stringe (2026-11-02 (16)) e tornava intera solo scorrendo in su o cambiando pagina: il dito sceglieva fra icone piccole, sotto
+una campana bassa.
+
+Ora il dito che si posa sulla barra le toglie `is-small`, e lo scorrimento riparte da lì: le icone tornano grandi sotto il dito,
+e la campana le segue dal suo `ResizeObserver`. Il gesto della barra non cambia.
+
+`TheBarShrinksWhenScrollingTest.theFingerOpensItBackUp`, rossa prima del codice. Col dito vero (CDP) a 390 e 360: stretta a 294
+per 46 (264 a 360), il dito la riporta a 346 per 62 (316), e alzato sul Calendario lo apre.
 
 ## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 
