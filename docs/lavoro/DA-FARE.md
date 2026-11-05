@@ -3875,8 +3875,9 @@ segnalazioni arrivano a caso.
 ### 67b. La versione a card, con «Accetta e continua» su ognuna — *decisa il 04/11, da implementare*
 
 **Prima del merge, la migrazione del ramo si rinumera** (05/11): sul ramo `messaggio-tester` è V203, e su `main` la V203 è già
-la cifra dopo il punto della versione. Due migrazioni con lo stesso numero fermano l'avvio: quella del ramo diventa la prima
-libera (V204 o dopo), con la sua riga in `applied-migration-checksums.txt` e il suo controllo in `OPERAZIONI.md`.
+la cifra dopo il punto della versione, la V204 «Quando approvo io» e la V205 il riquadro di «Nuovo piano». Due migrazioni con lo
+stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V206 o dopo), con la sua riga in
+`applied-migration-checksums.txt` e il suo controllo in `OPERAZIONI.md`.
 
 **Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni
 card di quelle che hai mostrato metti un bottone "accetta e continua" che apre la card successiva. Come detto, deve essere la
