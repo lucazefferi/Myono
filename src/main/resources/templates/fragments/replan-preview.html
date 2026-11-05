@@ -44,7 +44,8 @@
             </div>
         </th:block>
     </section>
-    <!--/* L'elenco letto, come la pagina lo rimanda: date, sedute, minuti, la settimana. Il server lo ricontrolla. */-->
+    <!--/* L'elenco letto, come la pagina lo rimanda: date, sedute, minuti, i test segnati da spostare (04/11), la settimana. Il
+         server lo ricontrolla. */-->
     <form id="ripianifica-applica" th:action="@{/planned/ripianifica/applica}" method="post" data-send-once>
         <input type="hidden" name="visto" th:value="${anteprima.week().fingerprint()}">
         <input type="hidden" name="settimana" value="1" th:if="${next}">
@@ -57,6 +58,8 @@
                th:value="${mossa.key} + ':' + ${mossa.value}">
         <input type="hidden" name="minuti" th:each="giorno : ${chiesto.minutes().entrySet()}"
                th:value="${giorno.key} + ':' + ${giorno.value}">
+        <input type="hidden" name="test" th:each="mossa : ${chiesto.tests()}"
+               th:value="${mossa.key} + ':' + ${mossa.value}">
     </form>
 </th:block>
 </body>

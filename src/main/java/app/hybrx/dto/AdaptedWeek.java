@@ -106,9 +106,12 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
      * @param rest    un giorno in cui non si allena (un riposo degli orari, o un giorno che l'atleta ha detto di non poter
      *                usare): solo lui, vuoto, si scrive «riposo». Fino al 30/10 lo diceva ogni giorno vuoto, anche il
      *                lunedì con un'ora e mezza
+     * @param race    una gara segnata quel giorno
+     * @param test    un test segnato quel giorno (04/11): come la gara, una data e non una seduta, e si disegna in tutte e
+     *                due le file; spostato da una richiesta, nel piano resta dov'era e nella settimana arriva dove va
      */
     public record Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest,
-            boolean race) {
+            boolean race, boolean test) {
 
         public Day {
             items = List.copyOf(items);
@@ -122,6 +125,11 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         /** Un giorno senza una gara. */
         public Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest) {
             this(col, date, items, look, touches, rest, false);
+        }
+
+        /** Un giorno senza un test. */
+        public Day(int col, LocalDate date, List<Item> items, String look, String touches, boolean rest, boolean race) {
+            this(col, date, items, look, touches, rest, race, false);
         }
 
         public boolean hasItems() {

@@ -18569,6 +18569,12 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .adapt-card .adapt-up { flex: 0 0 auto; width: 10px; height: 14px; fill: none; stroke: var(--accent-text); stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round; }
 .adapt-card .adapt-off { font-size: 11px; color: var(--mut2); }
+/* Il test segnato, nell'angolo in alto a destra della casella (04/11): nel colore delle date segnate della Home, e piccolo,
+   perché la casella ha già le sue sedute. */
+.adapt-card .adapt-day { position: relative; }
+.adapt-card .adapt-test-mark { position: absolute; top: 4px; right: 4px; display: block; color: var(--accent-2-text); line-height: 0; }
+.adapt-card .adapt-test-mark .ico { display: block; width: 12px; height: 12px; }
+.adapt-card .adapt-day .adapt-test-mark .ico { width: 14px; height: 14px; }
 .adapt-card .adapt-t { font-size: 12px; font-weight: 400; color: var(--ink); }
 .adapt-card .adapt-summary { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
 .adapt-card .adapt-summary b { color: var(--ink); font-weight: 400; }

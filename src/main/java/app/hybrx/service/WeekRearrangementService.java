@@ -323,7 +323,18 @@ public class WeekRearrangementService {
      */
     public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
             List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
-            Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep) {
+            Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep, List<MarkedTest> tests) {
+
+        public ForTheWeek {
+            tests = tests == null ? List.of() : List.copyOf(tests);
+        }
+
+        /** Senza i test segnati della settimana. */
+        public ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
+                List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
+                Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep) {
+            this(rows, plan, days, sessions, firstDay, minutes, races, skipped, doublesWouldKeep, List.of());
+        }
 
         /** Senza sedute saltate da recuperare. */
         public ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
@@ -342,6 +353,33 @@ public class WeekRearrangementService {
             return rows.stream().filter(row -> row.getId().equals(id)).map(PlannedSession::getMacroCycleId)
                     .filter(Objects::nonNull).findFirst().orElse(null);
         }
+
+        /**
+         * I test che la richiesta sposta davvero: segnati in questa settimana, da oggi in poi, verso un altro giorno da
+         * {@link #firstDay} alla domenica. Il resto della richiesta sui test si butta, come un codice che non c'è.
+         */
+        public Map<UUID, LocalDate> testMoves(app.hybrx.dto.WeekRequest request) {
+            if (request == null || request.tests().isEmpty()) {
+                return Map.of();
+            }
+            LocalDate sunday = TrainingWeek.containing(firstDay).sunday();
+            Map<UUID, LocalDate> moves = new java.util.LinkedHashMap<>();
+            for (MarkedTest test : tests) {
+                LocalDate to = request.tests().get(test.id());
+                if (to != null && !test.day().isBefore(firstDay) && !to.equals(test.day()) && !to.isBefore(firstDay)
+                        && !to.isAfter(sunday)) {
+                    moves.put(test.id(), to);
+                }
+            }
+            return Map.copyOf(moves);
+        }
+    }
+
+    /**
+     * Un test segnato della settimana (una data di tipo «test»): il giorno, la disciplina, e il nome che l'atleta gli ha dato,
+     * per l'anteprima. Non è una seduta, e il riorganizzatore non lo sposta da solo: lo sposta solo la richiesta che lo nomina.
+     */
+    public record MarkedTest(UUID id, LocalDate day, SportType sport, String title) {
     }
 
     /**
@@ -382,7 +420,37 @@ public class WeekRearrangementService {
                 || request.asksToMove(session.id()) || request.moves().containsValue(session.day()));
     }
 
+    /**
+     * La settimana con i suoi test segnati, e con la richiesta che ne sposta uno: la seduta del test - da fare, lo stesso
+     * giorno e la stessa disciplina - va con lui (Luca, 04/11: «test corsa sabato»; il test restava mercoledì, perché la
+     * richiesta nominava solo sedute). Una seduta che la richiesta mette già in un giorno resta dove la richiesta la mette.
+     */
     private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
+        TrainingWeek week = TrainingWeek.containing(monday);
+        List<MarkedTest> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, week.monday(), week.sunday())
+                .stream().filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST)
+                .map(event -> new MarkedTest(event.getId(), event.getEventOn(), event.getSport(), event.getTitle()))
+                .toList();
+        app.hybrx.dto.WeekRequest asked = request;
+        if (request != null && !request.tests().isEmpty()) {
+            Map<UUID, LocalDate> sessionsToo = new java.util.HashMap<>(request.moves());
+            for (MarkedTest test : tests) {
+                LocalDate to = request.tests().get(test.id());
+                if (to == null || test.sport() == null) {
+                    continue;
+                }
+                sessions.between(userId, test.day(), test.day()).stream()
+                        .filter(row -> row.getStatus() == PlannedStatus.PLANNED && row.getSport() == test.sport())
+                        .forEach(row -> sessionsToo.putIfAbsent(row.getId(), to));
+            }
+            asked = request.moving(sessionsToo);
+        }
+        ForTheWeek computed = arrange(userId, monday, asked);
+        return new ForTheWeek(computed.rows(), computed.plan(), computed.days(), computed.sessions(), computed.firstDay(),
+                computed.minutes(), computed.races(), computed.skipped(), computed.doublesWouldKeep(), tests);
+    }
+
+    private ForTheWeek arrange(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(monday);
         LocalDate firstDay = today.isAfter(week.monday()) ? today : week.monday();
@@ -465,6 +533,48 @@ public class WeekRearrangementService {
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
                 plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races), skipped,
                 Math.max(0, doublesWouldKeep));
+    }
+
+    /**
+     * Se i test da spostare sono ancora quelli dell'anteprima: dell'atleta, test, sul giorno in cui l'anteprima li ha visti, e
+     * non nel passato. Si chiede prima di scrivere qualunque cosa, perché «Applica» scrive tutto o niente.
+     */
+    @Transactional(readOnly = true)
+    public boolean testsStillThere(UUID userId, ForTheWeek week, Map<UUID, LocalDate> moves) {
+        LocalDate today = clock.today(userId);
+        for (Map.Entry<UUID, LocalDate> move : moves.entrySet()) {
+            LocalDate seen = week.tests().stream().filter(test -> test.id().equals(move.getKey()))
+                    .map(MarkedTest::day).findFirst().orElse(null);
+            boolean holds = seen != null && events.findByIdAndUserId(move.getKey(), userId)
+                    .filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST && seen.equals(event.getEventOn())
+                            && !event.getEventOn().isBefore(today) && !move.getValue().isBefore(today))
+                    .isPresent();
+            if (!holds) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Sposta i test segnati nei giorni chiesti (04/11, Luca: «test corsa sabato»): solo la data, il resto della data segnata -
+     * il nome, la nota, la disciplina, l'ora - resta com'è. Tutti o nessuno: con un test cambiato intanto non scrive niente.
+     * La Home, il calendario e il prompt leggono le date segnate, quindi si spostano tutti con lui.
+     *
+     * @return false quando un test non è più quello dell'anteprima, e allora niente è scritto
+     */
+    @Transactional
+    public boolean moveTests(UUID userId, ForTheWeek week, Map<UUID, LocalDate> moves) {
+        if (moves.isEmpty()) {
+            return true;
+        }
+        if (!testsStillThere(userId, week, moves)) {
+            return false;
+        }
+        moves.forEach((id, to) -> events.findByIdAndUserId(id, userId).ifPresent(event -> event.correct(to, event.getKind(),
+                event.getTitle(), event.getNote(), event.getSport())));
+        planned.agendaChanged(userId);
+        return true;
     }
 
     /** Quante sedute una settimana fa saltare. */
