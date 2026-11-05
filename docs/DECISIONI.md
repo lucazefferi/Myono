@@ -809,6 +809,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
 - 2026-11-05 (7) — Scegliendo le azioni del «+» la campana sta centrata sotto il «+»
 - 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
+- 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
 
 ### Mobile e integrazioni
 
@@ -42047,6 +42048,20 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
+
+Luca, con la cattura del riquadro della home dal bordo blu: *«Contorno del Box nutrizione fallo grigio chiaro per tutte le
+palette»*.
+
+**Prima.** Il bordo del riquadro «Alimentazione» della home era il colore di dettaglio (`--accent-2`, dal 04/11 pomeriggio:
+«resta il bordo color dettaglio»), che cambia con la tavolozza: blu con il verde, e così via.
+
+**Ora.** Un gettone suo in `:root`, `--food-frame`, `#c9ccd1`: lo stesso grigio chiaro dell'angolo delle sedute, che nessuna
+tavolozza ridefinisce, come i colori fissi degli angoli.
+
+Provato, vista rossa: `TheFoodBoxHasAGreyFrameTest` (il bordo vincente sulla catena vera è `--food-frame`, dichiarato una volta
+sola). Nel browser a 360, nelle tavolozze rosa, neon, tiffany, atomic e chrome: il bordo calcolato è rgb(201, 204, 209) in tutte.
+
 ## 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
 
 Luca, cerchiando sul modulo il posto sotto «Due attività uguali di fila»: *«Qua aggiungi box testuale dove utente può anche

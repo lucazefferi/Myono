@@ -93,7 +93,8 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(diet).doesNotContain("data-on-home");
         List<Cascade.El> framed = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page[data-on-home]",
                 "section.nutrition-today");
-        assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--accent-2)");
+        // Il bordo grigio chiaro in ogni tavolozza dal 05/11 (era il colore di dettaglio): TheFoodBoxHasAGreyFrameTest.
+        assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--food-frame)");
         // Dentro alla cornice le caselle hanno 32 punti in meno: a 360 «Carboidrati» toccava la percentuale.
         List<Cascade.El> macro = new java.util.ArrayList<>(framed);
         macro.addAll(Cascade.chain("ul.macro-list", "li.macro.macro-carbs"));

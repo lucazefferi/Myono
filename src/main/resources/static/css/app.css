@@ -173,6 +173,9 @@
   --corner-checkup: #4fc3f7;
   /* Il test (03/11, Luca: «triangolo giallo»): fisso come gli altri, in ogni tavolozza. */
   --corner-test: #f5c518;
+  /* Il bordo del riquadro «Alimentazione» della home (05/11, Luca: «Contorno del Box nutrizione fallo grigio chiaro per tutte
+     le palette»): era il colore di dettaglio, che cambia con la tavolozza. Lo stesso grigio dell'angolo delle sedute. */
+  --food-frame: #c9ccd1;
 
   /* ---------- il fondo scuro e' blu navy, per tutte le tavolozze ----------
 
@@ -17398,10 +17401,10 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
      alimentazione e allenamento»): stava sulla testata, che qui non ha margine. */
   margin-top: var(--stacco-sezione);
   padding: 0 0 16px;
-  border: 1px solid var(--accent-2);
+  border: 1px solid var(--food-frame);
   border-radius: var(--r);
   /* La faccia chiara delle altre carte (Luca, 04/11 pomeriggio: «fallo con colore chiaro come le altre»): la stessa di
-     `.card`, con la luce dell'accento nell'angolo e il fianco; resta il bordo color dettaglio. */
+     `.card`, con la luce dell'accento nell'angolo e il fianco; il bordo è grigio chiaro (--food-frame, 05/11). */
   --solid: var(--surface);
   background:
     radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
