@@ -569,11 +569,13 @@ di tutta la barra in basso**: il dito parte da qualunque icona e la barra lo cat
 1,5) e alzato la si tocca, fuori dalla barra niente; passando sul «+» si aprono le tre, uscendo dal «+» di lato si richiudono, salendo
 si scelgono. Un'icona nuova nella barra è una `.bar-icon` figlia della barra, e il gesto la prende da sé. **E la campana segue il dito**
 (04/11): il gesto la muove con `hybrxOnda.dito` e la rilascia con `hybrxOnda.lascia`, e sull'icona scelta si allarga
-(`ALLARGATA`, 1,5); l'icona scelta sale sopra il dito (`--icona-alzata`) e la campana la segue fuori dalla barra; salendo verso
-le tessere resta sotto il «+». **E fuori dalla barra fa l'elastico** (04/11): partito da un'icona e con le tessere chiuse, il
-gesto chiama `hybrxOnda.tira` e la cima ruota verso il dito con la base ferma (`tracciato(cx, h, k, a)`, `ELASTICO_MAX`,
-una molla); tornando sulla barra e alzando il dito torna dritta. **Un'icona sale solo col dito tenuto** (`TOCCO_MS`, 04/11) o spostato su
-un'altra icona; **e da alzata la campana torna giù a gelatina** (`gelatina`, `GELATINA_MS`). Si apre con una casella
+(`ALLARGATA`, 1,5); l'icona scelta sale sopra il dito (`--icona-alzata`) e la campana la segue fuori dalla barra; sul «+», e
+salendo verso le tessere, sta centrata sotto il «+» (`hybrxOnda.sotto`, 05/11: *«la barra deve sempre centrarsi bene su icona +»*),
+e il centro si rimisura a ogni fotogramma, perché la barra ridotta si allarga sotto il dito. **E fuori dalla barra fa l'elastico**
+(04/11): partito da un'icona e con le tessere chiuse, il gesto chiama `hybrxOnda.tira` e la cima ruota verso il dito con la base
+ferma (`tracciato(cx, h, k, a)`, `ELASTICO_MAX`, una molla); tornando sulla barra e alzando il dito torna dritta. **Un'icona sale
+solo col dito tenuto** (`TOCCO_MS`, 04/11) o spostato su un'altra icona; **e da alzata la campana torna giù a gelatina**
+(`gelatina`, `GELATINA_MS`). Si apre con una casella
 come il cassetto, e la casella e' fissa: una `<label>` da' il fuoco alla sua casella, e una casella assoluta in fondo al
 documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 

@@ -70,14 +70,21 @@ class TheBellFollowsTheFingerTest {
     }
 
     @Test
-    @DisplayName("il gesto della barra muove la campana; sopra le tessere resta sotto il «+»")
+    @DisplayName("il gesto della barra muove la campana; sul «+» e sulle tessere sta centrata sotto il «+»")
     void theGestureMovesTheBell() throws IOException {
         String g = gesture(code());
         String follow = ScriptSource.function(g, "segui");
         assertThat(follow).contains("campana(event, qui)");
         String bell = ScriptSource.function(g, "campana");
         assertThat(bell).contains("window.hybrxOnda.dito(event.clientX, qui.icona || null)")
-                .as("salendo verso le tessere la campana resta dov'era").contains("if (qui.tessera || qui.sopra)");
+                // 05/11, Luca: «Quando scorro il dito sul + attivando icone secondarie la barra deve sempre centrarsi bene su
+                // icona +». Sul «+» e sulle tessere aperte la campana sta sotto il centro del «+», non sotto la x del dito.
+                .as("sul «+» e sulle tessere aperte, centrata sul «+»")
+                .contains("if (qui.piu || (casella.checked && (qui.tessera || qui.sopra))) {\n        window.hybrxOnda.sotto(piu);");
+        String w = wave(code());
+        assertThat(w).contains("sotto: function (elemento)");
+        assertThat(ScriptSource.function(w, "insegui")).as("il centro si rimisura mentre la barra si allarga")
+                .contains("if (a.sotto) {").contains("a.sotto.getBoundingClientRect()");
         assertThat(ScriptSource.function(g, "fine")).contains("window.hybrxOnda.lascia()");
         // La logica del «+» e delle tessere non cambia.
         assertThat(follow).contains("casella.checked = true;").contains("(qui.icona || !qui.sopra)");

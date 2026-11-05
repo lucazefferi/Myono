@@ -807,6 +807,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
 - 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
 - 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
+- 2026-11-05 (7) — Scegliendo le azioni del «+» la campana sta centrata sotto il «+»
 - 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
 
 ### Mobile e integrazioni
@@ -42087,6 +42088,24 @@ spuntato, rossa senza l'unione; nessuna chiamata senza parole), il modulo e la r
 con il modello finto, col dito a 360 e 390: un piano di corsa da tre con le parole di Luca ha le corse lunghe di domenica e
 niente di giovedì, e la riga dice «Giovedì: niente di pesante · Domenica: Corsa.».
 
+## 2026-11-05 (7) — Scegliendo le azioni del «+» la campana sta centrata sotto il «+»
+
+Luca, con la cattura della v17.0 e le tre tessere aperte sopra il «+»: *«Quando scorro il dito sul + attivando icone secondarie
+la barra deve sempre centrarsi bene su icona +»*.
+
+**Prima.** Sul «+» la campana della barra seguiva la x del dito, come fra due icone (2026-11-04 (21)), e salendo verso le
+tessere restava dov'era: il dito appoggiato a destra o a sinistra del centro la lasciava fuori centro per tutta la scelta. E con
+la barra ridotta, che torna intera sotto il dito (2026-11-05 (1)), il centro era quello misurato al primo tocco, e la barra
+allargandosi spostava il «+». Col dito vero sul banco: fino a 18 punti fuori centro sul «+», 9 e 22,5 sulla tessera del pasto,
+a 360 e a 390.
+
+**Ora.** Sul «+», e sulle tessere che ha aperto, la campana sta sotto il centro del «+» (`hybrxOnda.sotto`), alta come sempre e
+senza allargarsi; il centro si rimisura a ogni fotogramma (`insegui`), e cosi' anche quello dell'icona scelta, che la segue
+mentre la barra si allarga. Fra due icone segue il dito come prima; sopra la barra con le tessere chiuse resta dov'era.
+
+Provato, vista rossa: `TheBellFollowsTheFingerTest.theGestureMovesTheBell`. Col dito vero (CDP) a 360 e 390, con la barra
+intera e ridotta, il dito 18 punti a destra del centro del «+»: la campana a 0 punti dal centro del «+» fermi sul «+», sulla
+tessera del microfono e su quella del pasto; sulla chat scelta, a 0 dal centro della chat.
 ## 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
 
 Luca, con il «Test di forza» nel foglio «Collega» di un piano nuovo: *«Questo evento faceva parte di un piano che ho eliminato

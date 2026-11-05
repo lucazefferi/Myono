@@ -717,6 +717,9 @@ informativo senza vendor lock-in.
 > **[v4.435] (2026-11-05)** **«Nuovo piano» ha un riquadro di testo** («Qualcos'altro per il piano?»): il piano tiene i giorni
 > che nomina - quelli in cui non ci si allena, una disciplina in un giorno, i giorni senza sedute dure - e la pagina del piano
 > dice cosa ha tenuto. Per maratona, mezza e Hyrox solo i giorni «no» (`docs/DECISIONI.md`, 2026-11-05 (8)).
+> **[v4.434] (2026-11-05)** **Scegliendo le azioni del «+» la campana della barra sta centrata sotto il «+»**, sul «+» e
+> salendo sulle tessere, anche con il dito appoggiato fuori centro e con la barra ridotta che torna intera. Sostituisce «sul «+»
+> passa» di [v4.418]: sul «+» non segue più il dito (`docs/DECISIONI.md`, 2026-11-05 (7)).
 > **[v4.433] (2026-11-05)** **Eliminando un piano con eventi collegati, l'app chiede quali eliminare**: una casella per
 > evento, nessuna spuntata; se ne vanno con il piano solo quelli spuntati, gli altri restano nel calendario. Fra cui scegliere ci
 > sono le date di oggi o future, legate a quel piano soltanto e senza un risultato (`docs/DECISIONI.md`, 2026-11-05 (6)).

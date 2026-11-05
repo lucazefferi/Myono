@@ -1610,16 +1610,23 @@ window.hybrxDito = (function () {
 
     /*
      * La campana segue il dito (04/11, il modulo «Il filo della barra in basso», hybrxOnda.dito): sotto il dito sulla barra,
-     * ferma e allargata sull'icona che il dito ha scelto, sotto il «+» passandoci (non e' una pagina, non si allarga). Salendo
-     * verso le tessere resta dov'era: il dito e' sopra la barra, e le tessere hanno il loro ingrandimento.
+     * ferma e allargata sull'icona che il dito ha scelto. Sul «+», e salendo alle tessere che ha aperto, sta centrata sotto il
+     * «+» (hybrxOnda.sotto; non e' una pagina, non si allarga): fino al 05/11 seguiva la x del dito sul «+» e poi restava li',
+     * fino a 22 punti fuori centro col dito vero - Luca: «la barra deve sempre centrarsi bene su icona +». Fuori dalla
+     * barra, partito da un'icona e con le tessere chiuse, fa l'elastico (hybrxOnda.tira); sopra la barra altrimenti resta dov'era.
      */
     function campana(event, qui) {
       if (!window.hybrxOnda || !window.hybrxOnda.dito) {
         return;
       }
+      // Sul «+», e salendo alle tessere che ha aperto: centrata sotto il «+» (05/11).
+      if (qui.piu || (casella.checked && (qui.tessera || qui.sopra))) {
+        window.hybrxOnda.sotto(piu);
+        return;
+      }
       // Fuori dalla barra, partito da un'icona e con le tre tessere chiuse: la campana resta alzata e la cima punta il dito
-      // (la campana elastico, 04/11). Sul cammino del «+» verso le tessere, invece, resta sotto il «+».
-      if (!qui.tessera && !qui.icona && !qui.piu && gesto && !gesto.daPiu && !casella.checked
+      // (la campana elastico, 04/11).
+      if (!qui.tessera && !qui.icona && gesto && !gesto.daPiu && !casella.checked
           && window.hybrxOnda.tira && fuoriDallaBarra(event)) {
         window.hybrxOnda.tira(event.clientX, event.clientY);
         return;
@@ -8946,6 +8953,13 @@ window.hybrxDito = (function () {
     var f = lento ? 1 : 0.35;
     var da = { cx: ora.cx, h: ora.h, k: ora.k || 1, a: ora.a || 0 };
     var a = meta_;
+    // Sotto un elemento (l'icona scelta, il «+») il centro si rimisura a ogni fotogramma: la barra ridotta torna intera sotto
+    // il dito, e il centro di prima resterebbe indietro di quanto la barra si allarga (05/11, il «+»).
+    if (a.sotto) {
+      var barraOra = bar.getBoundingClientRect();
+      var sottoOra = a.sotto.getBoundingClientRect();
+      a.cx = sottoOra.left - barraOra.left + sottoOra.width / 2;
+    }
     // L'angolo verso il dito, dalla base della campana (il centro sul bordo basso); dritto quando il dito e' sulla barra.
     var verso = 0;
     if (tiro) {
@@ -8980,7 +8994,7 @@ window.hybrxDito = (function () {
       if (!icone.length) return;
       var base = misuraIcona(icona || attiva || icone[0]);
       if (icona) {
-        meta_ = { cx: base.cx, h: base.hGrande, k: ALLARGATA };
+        meta_ = { cx: base.cx, h: base.hGrande, k: ALLARGATA, sotto: icona };
       } else {
         var r = bar.getBoundingClientRect();
         meta_ = { cx: x - r.left, h: base.h, k: 1 };
@@ -9000,6 +9014,26 @@ window.hybrxDito = (function () {
     tira: function (x, y) {
       if (!meta_) return;
       tiro = { x: x, y: y };
+      if (!inseguo) {
+        inseguo = true;
+        requestAnimationFrame(insegui);
+      }
+    },
+    /**
+     * Ferma sotto il «+», alta come sempre: il dito ci e' sopra, o e' salito alle tessere che il «+» ha aperto (05/11, Luca:
+     * «Quando scorro il dito sul + attivando icone secondarie la barra deve sempre centrarsi bene su icona +»). Il centro e'
+     * quello del «+», non la x del dito, e si rimisura a ogni fotogramma (insegui).
+     */
+    sotto: function (elemento) {
+      var icone = bar.querySelectorAll('.bar-icon');
+      if (!icone.length || !elemento) return;
+      var base = misuraIcona(attiva || icone[0]);
+      var r = bar.getBoundingClientRect();
+      var e = elemento.getBoundingClientRect();
+      meta_ = { cx: e.left - r.left + e.width / 2, h: base.h, k: 1, sotto: elemento };
+      tiro = null;             // sul «+» la campana sta dritta
+      corsa++;
+      if (!ora.h) ora = { cx: meta_.cx, h: 0, k: 1, a: 0 };
       if (!inseguo) {
         inseguo = true;
         requestAnimationFrame(insegui);
