@@ -4067,6 +4067,31 @@ quale delle due cambia la settimana.
 **Se non si fa.** I «?» restano lunghi e tecnici fuori dalla home, e un piano generato si cambia solo eliminandolo e
 rifacendolo.
 
+## 73. Le foto ridotte nel telefono prima dell'invio — *in lista il 05/11*
+
+**Cos'è.** Ogni foto (pasti, schede, esami, corpo, foto profilo) parte dal telefono intera, fino a 10 MB l'una e 40 a
+richiesta, e solo il server la riduce a un JPEG da 2048 px (`ImageShrink.forTheModel`, S-048). Il 05/11, parlando dei picchi
+di memoria su Railway, Luca ha chiesto se tante foto pesanti potessero saturare il server: la memoria no, ma tutte le
+richieste nello stesso istante passano per lo spool di Tomcat su `/dev/shm`, 61 MB in tutto (S-241), e ci sta una richiesta
+grande alla volta. Alla domanda «adesso o in lista?»: *«Da fare»*.
+
+**Come.**
+1. In `app.js`, prima dell'invio di un modulo con foto: ogni file `image/*` diventa un JPEG con il lato lungo a **2048 px**
+   e qualità **0,9** (`createImageBitmap` con l'orientamento della foto, un canvas, `toBlob`), e prende il posto
+   dell'originale nel modulo. **Solo le immagini**: il `.FIT` dell'importatore resta com'è.
+2. Mai meno di 2048: è il primo passo del fornitore, e sotto quella misura il modello legge peggio il testo piccolo di una
+   scheda stampata. Una foto già più piccola parte com'è.
+3. Se il telefono non ci riesce (un formato che il browser non decodifica, un errore), parte l'originale: il server è il
+   confine e **il suo `ImageShrink` resta**, perché quello che arriva dal telefono non si dà per buono e perché è lui che
+   toglie l'EXIF. La doppia compressione (0,9 nel telefono, 0,85 sul server) su una scheda non si vede.
+4. I dieci campi che accettano foto (dieta, profilo, piano nuovo, chat, i due degli esami, onboarding, l'ultima seduta, la
+   carta della nutrizione, la storia; i due `.fit` no) passano tutti dallo stesso pezzo di `app.js`; si prova su iPhone (le
+   foto HEIC) e su Android, nel sito e nelle app (skill `controllo-ui`).
+
+**Se non si fa.** Con pochi atleti niente: oggi sono cinque. Con molti che caricano nello stesso momento, lo spool pieno
+risponde «foto troppo grandi» anche a foto normali; e con poco segnale una scheda di sei foto impiega decine di secondi a
+partire invece di pochi.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4109,6 +4134,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§70** | Il pallino sul fumetto di Hybrx quando il coach ha scritto | il pallino di norma non c'è; si accende con un messaggio del coach non letto, si spegne in chat | Luca: che cosa lo accende, quando si spegne, le notifiche del telefono | in lista (04/11) |
 | **§71** | «La tua settimana tipo» | la pagina degli orari diventa la base della settimana, con l'anteprima quando un cambio urta il piano | il mock, poi Luca | decisa (04/11), mock prima |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
+| **§73** | Le foto ridotte nel telefono prima dell'invio | ogni immagine a 2048 px e qualità 0,9 in `app.js` prima dell'invio, l'originale se il telefono non ci riesce; `ImageShrink` sul server resta | — | in lista (05/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
