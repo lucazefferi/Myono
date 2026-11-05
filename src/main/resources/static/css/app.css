@@ -5823,23 +5823,24 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* LA PAGINA ENTRA DAL LATO DELL'ICONA (Luca, 02/10, il gruppo «transizioni» dei mock «Hybrx in movimento»): fra Home,
    Calendario e Chat il contenuto nuovo arriva da destra se l'icona toccata sta a destra di quella di prima, da sinistra
    se sta a sinistra, con lo scatto del sistema. Lo dice app.js con data-arrive-from; senza (indietro, un'altra strada)
-   resta la dissolvenza di prima. Solo transform e opacity, e il <main> e basta: la barra non si muove. */
+   resta un passo piccolo dal basso. Solo transform, e il <main> e basta: la barra non si muove.
+   GIA' PIENA, MAI TRASPARENTE (Luca, 05/11: «La barra stuttera e ricarica sempre la pagina con una schermata nera in mezzo»,
+   nella webapp e nell'app). Il contenuto vecchio se ne va di colpo, e il nuovo partiva da opacita' zero: per un quarto di
+   secondo, su un telefono, si vedeva il fondo scuro e sembrava una pagina ricaricata. Ora entra di lato gia' disegnato. */
 main.app-shell.is-arriving { animation: page-arrive var(--motion-in) ease-out; }
 main.app-shell.is-arriving[data-arrive-from="right"] { animation: page-arrive-right var(--motion-big) var(--ease-snap); }
 main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-left var(--motion-big) var(--ease-snap); }
 @keyframes page-arrive {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { transform: translateY(8px); }
+  to { transform: none; }
 }
 @keyframes page-arrive-right {
-  from { opacity: 0; transform: translateX(36px); }
-  60% { opacity: 1; }
-  to { opacity: 1; transform: none; }
+  from { transform: translateX(24px); }
+  to { transform: none; }
 }
 @keyframes page-arrive-left {
-  from { opacity: 0; transform: translateX(-36px); }
-  60% { opacity: 1; }
-  to { opacity: 1; transform: none; }
+  from { transform: translateX(-24px); }
+  to { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   main.app-shell.is-arriving,

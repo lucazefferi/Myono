@@ -56,13 +56,19 @@ class TheMotionHasOneVocabularyTest {
         assertThat(css)
                 .contains("main.app-shell.is-arriving[data-arrive-from=\"right\"] { animation: page-arrive-right var(--motion-big) var(--ease-snap); }")
                 .contains("main.app-shell.is-arriving[data-arrive-from=\"left\"] { animation: page-arrive-left var(--motion-big) var(--ease-snap); }")
-                .containsPattern("(?s)@keyframes page-arrive-right \\{\\s*from \\{ opacity: 0; transform: translateX\\(36px\\); \\}")
+                .containsPattern("(?s)@keyframes page-arrive-right \\{\\s*from \\{ transform: translateX\\(24px\\); \\}")
                 .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*main\\.app-shell\\.is-arriving,\\s*main\\.app-shell\\.is-arriving\\[data-arrive-from\\] \\{ animation: none; \\}");
         String sheets = Files.readString(Path.of("src/main/resources/static/css/checkin.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(sheets).contains(".checkin-dialog[open] {\n  animation: checkin-sheet-in var(--motion-big) ease-out;")
                 .containsPattern("@keyframes checkin-sheet-in \\{\\s*from \\{ opacity: \\.4; transform: translateY\\(100%\\); \\}\\s*70% \\{ opacity: 1; transform: translateY\\(-6px\\); \\}");
+        // Luca, 05/11: «ricarica sempre la pagina con una schermata nera in mezzo», nella webapp e nell'app. La pagina nuova partiva
+        // da opacità zero: per un quarto di secondo si vedeva il fondo scuro. Entra di lato già piena, e niente la spegne.
+        String arrive = css.substring(css.indexOf("@keyframes page-arrive {"), css.indexOf("@media (prefers-reduced-motion", css.indexOf("@keyframes page-arrive {")));
+        assertThat(arrive).as("nessuna delle entrate parte trasparente").doesNotContain("opacity");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        assertThat(js).as("la campana conta al più un fotogramma alla volta: un blocco è una pausa, non un salto")
+                .contains("trascorso += Math.min(t - ultimo, FOTOGRAMMA_MAX);");
         assertThat(js).as("il lato lo decide l'ordine delle tre pagine nella barra")
                 .contains("arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');");
     }

@@ -708,6 +708,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.429] (2026-11-05)** **Fra Home, Calendario e Chat la pagina nuova entra di lato già disegnata**, senza il fondo scuro in
+> mezzo, e la campana scorre senza salti (`docs/DECISIONI.md`, 2026-11-05 (2)).
 > **[v4.428] (2026-11-05)** **La barra in basso ristretta torna intera quando il dito la tocca** (`docs/DECISIONI.md`,
 > 2026-11-05 (1)).
 > **[v4.420] (2026-11-04)** **Ogni cosa che si tocca batte**, collegamenti compresi; una riga batte intera con i suoi

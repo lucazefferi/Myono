@@ -800,6 +800,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
 - 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
 - 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
+- 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
 
 ### Mobile e integrazioni
 
@@ -42038,6 +42039,30 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
+
+Luca, sul v15: *«ha sempre gli stessi problemi alla barra»*, *«sia webapp che app»*. Erano quelli del 04/11: *«La barra stuttera
+e ricarica sempre la pagina con una schermata nera in mezzo»*. La correzione di ieri sera (2026-11-04 (28)) toglieva il
+ricaricamento vero della Home dell'app, ma non era tutta la causa: nella webapp la pagina non si ricaricava neanche prima.
+
+**Le due cause, misurate su un telefono simulato quattro volte più lento.**
+- **Il nero era l'animazione d'arrivo.** Il contenuto vecchio se ne va di colpo, e il nuovo partiva da opacità zero
+  (`page-arrive-right`, 36 punti di lato più la dissolvenza): per 200-250 ms si vedeva il fondo scuro, e sembrava una pagina
+  ricaricata. Misurato: l'opacità del contenuto a 0 a 563 ms dal tocco, poi 0,84.
+- **Lo scatto era la campana che saltava avanti.** Il cambio di pagina blocca lo schermo per 120-360 ms (leggere la pagina,
+  disegnarla, avviare i suoi moduli: la Home ha 2.600 elementi), e la corsa della campana contava il tempo dal primo
+  fotogramma: al fotogramma dopo il blocco era già quasi arrivata.
+
+**Ora.** La pagina entra di lato già piena (24 punti, solo `transform`), e senza un lato con un passo di 8 dal basso; la corsa
+della campana conta il tempo un fotogramma alla volta, al più `FOTOGRAMMA_MAX` (34 ms) per fotogramma: un blocco è una pausa,
+non un salto. Misurato dopo: l'opacità resta a 1 in ogni fotogramma, e la campana passa per tutte le posizioni in fila.
+
+**Deliberatamente non fatto.** Il blocco del cambio di pagina resta (120-180 ms su un telefono lento): accorciarlo vuol dire
+preparare la pagina prima del tocco anche nel disegno, non solo nel testo, ed è un lavoro più grande. Se sul telefono si vede
+ancora una pausa, il prossimo passo è quello.
+
+`TheMotionHasOneVocabularyTest.thePagesAndTheSheetsMoveWithTheSystem`, rossa prima del codice.
+
 ## 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
 
 Luca: *«Quando passo il dito sulla barra se era ridotta deve tornare alla dimensione normale»*. Scorrendo in giù la barra si

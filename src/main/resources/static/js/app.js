@@ -8760,6 +8760,9 @@ window.hybrxDito = (function () {
   }
 
   var corsa = 0;
+  /** Il passo piu' lungo che la corsa della campana conta per un fotogramma: due fotogrammi a 60 al secondo. */
+  var FOTOGRAMMA_MAX = 34;
+
   function scorri(da, a) {
     var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Dal piatto la campana sale sul posto, e verso il piatto scende dove stava: scorrere a terra non si vedrebbe.
@@ -8769,12 +8772,17 @@ window.hybrxDito = (function () {
       disegna(a);
       return;
     }
-    var inizio = null;
+    // Il tempo della corsa si conta un fotogramma alla volta, e un fotogramma vale al piu' FOTOGRAMMA_MAX (05/11, Luca: «La
+    // barra stuttera»). Il cambio di pagina blocca lo schermo per 200-350 ms su un telefono; contando dall'inizio, al
+    // fotogramma dopo la campana saltava avanti di colpo. Ora il blocco e' una pausa, e la corsa riprende dove era.
+    var ultimo = null;
+    var trascorso = 0;
     var mia = ++corsa;
     function passo(t) {
       if (mia !== corsa) return;
-      if (inizio === null) inizio = t;
-      var p = Math.min(1, (t - inizio) / DURATA);
+      if (ultimo !== null) trascorso += Math.min(t - ultimo, FOTOGRAMMA_MAX);
+      ultimo = t;
+      var p = Math.min(1, trascorso / DURATA);
       var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
       var kDa = da.k || 1;
       var kA = a.k || 1;

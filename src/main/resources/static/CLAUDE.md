@@ -266,8 +266,10 @@ si anima mai un testo mentre lo si legge, e della barra in basso solo due cose: 
 scorrendo** (Luca, 02/11), l'unica eccezione al «solo `transform` e `opacity`» - larghezza, altezza e margini, perché un
 `transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). Il primo uso: la seduta
 trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). Il secondo, le transizioni:
-fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), e un foglio
-sale dal fondo. **Su una cosa attaccata a un bordo il rimbalzo si scrive in punti nei passi, non con `--ease-snap`**:
+fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), **già piena e mai da
+opacità zero** (05/11: il fondo scuro fra le due pagine sembrava un ricaricamento), e un foglio sale dal fondo. **E un'animazione
+fatta in JavaScript conta il tempo un fotogramma alla volta, con un tetto** (`FOTOGRAMMA_MAX`): un blocco del cambio di pagina la
+ferma per un attimo invece di farla saltare avanti. **Su una cosa attaccata a un bordo il rimbalzo si scrive in punti nei passi, non con `--ease-snap`**:
 in percentuale la curva va oltre di un decimo della corsa, e un foglio alto 580 si staccava di 58 punti dal fondo.
 Dal 02/10 ci sono tutti e quattro i gruppi (2026-10-02 (13), (14), (15)). **Una figura che si anima quando la si
 guarda usa `data-when-seen`**, e se deve succedere una volta sola porta anche `data-seen-once` con una chiave: lo stato
