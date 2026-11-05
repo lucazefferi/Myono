@@ -746,8 +746,10 @@ public class PlanCalendar {
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup,
                 plan.wishes());
+        // I giorni senza sedute dure del riquadro di «Nuovo piano» (05/11): né il test né una dura spostata ci vanno.
+        Set<DayOfWeek> easy = plan.wishes().easy();
         StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested,
-                taken);
+                taken, easy);
         Set<LocalDate> used = new HashSet<>();
         // I giorni delle sedute dure come il blocco li scrive, il test compreso: una seduta dura spostata da un giorno occupato
         // non va a meno di ProgrammeWriter.HARD_DAYS_APART da un'altra (05/11, le ripetute di sabato e di lunedì).
@@ -773,7 +775,7 @@ public class PlanCalendar {
                     LocalDate on = day.day();
                     if (taken.contains(on)) {
                         on = spacedDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(),
-                                hardDays);
+                                hardDays, easy);
                         if (on == null) {
                             dropped++;
                             continue;
@@ -795,7 +797,7 @@ public class PlanCalendar {
                 if (taken.contains(on)) {
                     on = ProgrammeWriter.hard(day.kind())
                             ? spacedDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(),
-                                    hardDays)
+                                    hardDays, easy)
                             : freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
                     if (on == null) {
                         dropped++;
@@ -837,6 +839,16 @@ public class PlanCalendar {
          */
         static StartTest of(RaceGoal goal, List<app.hybrx.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
                 Map<SportType, Set<LocalDate>> tested, Set<LocalDate> taken) {
+            return of(goal, weeks, start, weeklyKm, tested, taken, Set.of());
+        }
+
+        /**
+         * Lo stesso, senza mettere il test su un giorno che l'atleta ha voluto senza sedute dure nel riquadro di «Nuovo piano»
+         * (05/11, {@code easy}): il test è una seduta dura, e va sulla prima seduta della settimana in un altro giorno; solo
+         * se non ce n'è nessuna, sulla prima come prima.
+         */
+        static StartTest of(RaceGoal goal, List<app.hybrx.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
+                Map<SportType, Set<LocalDate>> tested, Set<LocalDate> taken, Set<DayOfWeek> easy) {
             if (goal == null || start == null) {
                 return NONE;
             }
@@ -856,7 +868,9 @@ public class PlanCalendar {
                 if (tested.getOrDefault(sport, Set.of()).contains(week.week().monday())) {
                     return NONE;
                 }
-                PlannedDay first = sessions.get(0);
+                Set<DayOfWeek> gentle = easy == null ? Set.of() : easy;
+                PlannedDay first = sessions.stream().filter(one -> !gentle.contains(one.day().getDayOfWeek())).findFirst()
+                        .orElse(sessions.get(0));
                 SessionKind hard = hybrid ? SessionKind.COMPROMISED : SessionKind.QUALITY;
                 PlannedDay quality = sessions.stream().filter(one -> one.kind() == hard).findFirst().orElse(null);
                 boolean swap = quality != null && !quality.day().equals(first.day());
@@ -889,9 +903,13 @@ public class PlanCalendar {
      * Un giorno libero per una seduta dura: come {@link #freeDayNear}, e prima a non meno di {@link
      * ProgrammeWriter#HARD_DAYS_APART} giorni dalle altre dure del blocco (05/11, Luca: «Non ha senso mettere ripetute così
      * vicine tra loro»); se non ce n'è uno, il più vicino che c'è, come prima. Il giorno preso diventa duro anche lui.
+     * <b>E non un giorno che l'atleta ha voluto senza sedute dure</b> ({@code easy}, il riquadro di «Nuovo piano», 05/11:
+     * «Risolvi anche blocchi di gara»): fra i due, vince il giorno detto dall'atleta - una dura vicina a un'altra è il prezzo
+     * dei giorni, una dura nel giorno in cui ha detto che arriva distrutto no. Solo senza nessun altro giorno ci va lo stesso.
      */
-    private static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
-            Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays) {
+    static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
+            Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
+            Set<DayOfWeek> easy) {
         Set<LocalDate> others = new HashSet<>(hardDays);
         others.remove(wanted);
         Set<LocalDate> tooNear = new HashSet<>(used);
@@ -900,7 +918,24 @@ public class PlanCalendar {
                 tooNear.add(hard.plusDays(d));
             }
         }
-        LocalDate on = freeDayNear(wanted, today, raceOn, taken, tooNear, unavailable, week);
+        Set<LocalDate> gentle = new HashSet<>();
+        LocalDate monday = wanted.with(DayOfWeek.MONDAY);
+        for (int i = 0; i < 7 && easy != null; i++) {
+            if (easy.contains(monday.plusDays(i).getDayOfWeek())) {
+                gentle.add(monday.plusDays(i));
+            }
+        }
+        Set<LocalDate> spacedAndNotGentle = new HashSet<>(tooNear);
+        spacedAndNotGentle.addAll(gentle);
+        Set<LocalDate> notGentle = new HashSet<>(used);
+        notGentle.addAll(gentle);
+        LocalDate on = freeDayNear(wanted, today, raceOn, taken, spacedAndNotGentle, unavailable, week);
+        if (on == null) {
+            on = freeDayNear(wanted, today, raceOn, taken, notGentle, unavailable, week);
+        }
+        if (on == null) {
+            on = freeDayNear(wanted, today, raceOn, taken, tooNear, unavailable, week);
+        }
         if (on == null) {
             on = freeDayNear(wanted, today, raceOn, taken, used, unavailable, week);
         }

@@ -42115,12 +42115,20 @@ nell'ultimo. E il lettore aveva come discipline del blocco la sola corsa: «pale
   sono il circuito e il lavoro a stazioni: `ProgrammeWriter.isOf`).
 
 **Deliberatamente non fatto.** Quando uno scambio non c'è - pochi giorni, o tutte le facili vicine a una dura - la settimana
-resta com'era: la regola del piano vale più della preferenza, e l'atleta può sempre «Riorganizza». Una seduta spostata da un
-giorno già di un altro piano (`PlanCalendar.spacedDayNear`) non guarda i giorni voluti facili: è il caso raro di un giorno
-occupato sopra a un giorno detto.
+resta com'era: la regola del piano vale più della preferenza, e l'atleta può sempre «Riorganizza».
+
+**E le sedute spostate** (lo stesso giorno, Luca: *«Risolvi anche blocchi di Gara»*). Una dura che cade su un giorno già di un
+altro piano, e il test d'inizio, non vanno più su un giorno voluto senza dure: fino ad allora `PlanCalendar.spacedDayNear`
+prendeva il giorno libero più vicino, e la maratona con il giovedì occupato metteva le ripetute il mercoledì, il giorno detto
+«niente di duro»; e il test andava sulla prima seduta della settimana anche se era di un giorno facile. Ora il giorno si cerca
+prima lontano dalle altre dure e fuori dai giorni facili, poi fuori dai giorni facili anche se vicino a una dura, e solo senza
+nessun altro giorno come prima: fra la distanza fra due dure e il giorno detto dall'atleta vince il giorno detto. Il test va
+sulla prima seduta della settimana in un giorno non facile (`StartTest.of(…, easy)`).
 
 Provato, viste rosse: `ARaceBlockKeepsWhatTheAthleteWroteTest` (la mezza da quattro: palestra il lunedì, corsa il sabato, il
-mercoledì senza dure, le stesse sedute in ogni settimana; rossa senza `wished`).
+mercoledì senza dure, le stesse sedute in ogni settimana; rossa senza `wished`) e `ARaceBlockMovesAroundTheEasyDaysTest` (la
+maratona con i giovedì di un altro piano e il lunedì e il mercoledì facili: nessuna dura e nessun test in quei giorni; rossa con
+il test il lunedì e le ripetute il mercoledì).
 
 ## 2026-11-05 (12) — Un test vale come la seduta del suo giorno: niente accanto, né dal piano né dal riorganizzatore
 

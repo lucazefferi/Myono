@@ -720,7 +720,8 @@ informativo senza vendor lock-in.
 > come sempre (`docs/DECISIONI.md`, 2026-11-05 (14)).
 > **[v4.440] (2026-11-05)** **Quello che si scrive nel riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox**:
 > la disciplina chiesta in un giorno e i giorni senza sedute dure spostano le sedute del blocco, nel calendario e nella pagina
-> del programma; fino ad allora contavano solo i giorni «no» (`docs/DECISIONI.md`, 2026-11-05 (13)).
+> del programma; fino ad allora contavano solo i giorni «no». E una seduta dura spostata da un giorno già occupato, o il test
+> d'inizio, non va su un giorno voluto senza sedute dure (`docs/DECISIONI.md`, 2026-11-05 (13)).
 > **[v4.439] (2026-11-05)** **Un test vale come la seduta del suo giorno**: un piano nuovo non scrive niente sul giorno di un
 > test o di una gara segnati fuori da lui, e un test della sua disciplina conta fra le sedute della settimana; «Riorganizza» non
 > porta niente sul giorno di un test e toglie da lì una seduta di un'altra disciplina (`docs/DECISIONI.md`, 2026-11-05 (12)).
