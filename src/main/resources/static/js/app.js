@@ -8899,7 +8899,8 @@ window.hybrxDito = (function () {
  * ridimensionamento». Qui solo la classe `is-small`; le misure e la corsa graduale le scrive app.css (`.bottom-bar.is-small`),
  * e la campana la ridisegna da se' il suo ResizeObserver, qui sopra. Un passo sotto gli otto punti non conta (il dito che
  * trema), e in cima alla pagina la barra e' sempre intera. Una pagina nuova (Home, Calendario, Chat senza ricaricare) la
- * riapre intera.
+ * riapre intera, e anche il dito che la tocca (Luca, 05/11: «Quando passo il dito sulla barra se era ridotta deve tornare
+ * alla dimensione normale»): le icone tornano grandi sotto il dito che le sceglie, e la campana con loro.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -8925,6 +8926,11 @@ window.hybrxDito = (function () {
     barra.classList.remove('is-small');
     prima = window.scrollY;
   });
+  // Il dito sulla barra: intera subito, e lo scorrimento riparte da qui.
+  barra.addEventListener('pointerdown', function () {
+    barra.classList.remove('is-small');
+    prima = window.scrollY;
+  }, { passive: true });
 })();
 
 /*

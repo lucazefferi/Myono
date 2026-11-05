@@ -796,6 +796,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (20) — La barra in basso è di vetro nero con il filo colorato solo in basso; accanto al logo il numero della versione, e la data senza ora
 - 2026-11-04 (21) — La campana della barra in basso segue il dito, e sull'icona scelta si ferma e si allarga con lei
 - 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
+- 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
 
 ### Mobile e integrazioni
 
@@ -41944,6 +41945,18 @@ posto che lo dice.
 
 Provato, vista rossa: `ThePainIsAnsweredWithButtonsTest.theStepsShowNoNumbers` (dieci gradini, nessuno con un testo, ognuno
 con l'`aria-label`, le fasce sotto) rossa sul gradino 1 con il frammento di prima.
+
+## 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
+
+Luca: *«Quando passo il dito sulla barra se era ridotta deve tornare alla dimensione normale»*. Scorrendo in giù la barra si
+stringe (2026-11-02 (16)) e tornava intera solo scorrendo in su o cambiando pagina: il dito sceglieva fra icone piccole, sotto
+una campana bassa.
+
+Ora il dito che si posa sulla barra le toglie `is-small`, e lo scorrimento riparte da lì: le icone tornano grandi sotto il dito,
+e la campana le segue dal suo `ResizeObserver`. Il gesto della barra non cambia.
+
+`TheBarShrinksWhenScrollingTest.theFingerOpensItBackUp`, rossa prima del codice. Col dito vero (CDP) a 390 e 360: stretta a 294
+per 46 (264 a 360), il dito la riporta a 346 per 62 (316), e alzato sul Calendario lo apre.
 
 ## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 

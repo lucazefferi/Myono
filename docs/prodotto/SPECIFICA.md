@@ -699,6 +699,8 @@ informativo senza vendor lock-in.
 > sposta; una linea solo per una seduta che si sposta, che arriva a toccare il suo giorno nuovo, senza punta; e
 > **«Applica» c'è sempre**: su una settimana che va già bene chiude con «Fatto» senza cambiare niente (`docs/DECISIONI.md`,
 > 2026-11-04 (17)).
+> **[v4.428] (2026-11-05)** **La barra in basso ristretta torna intera quando il dito la tocca** (`docs/DECISIONI.md`,
+> 2026-11-05 (1)).
 > **[v4.420] (2026-11-04)** **Ogni cosa che si tocca batte**, collegamenti compresi; una riga batte intera con i suoi
 > comandi, una carta grande più piano. **I giorni degli orari si spuntano e si tolgono al primo tocco**, e scegliere le ore su
 > un riposo lo fa tornare un giorno di allenamento. **I «?» della home dicono a cosa serve il riquadro**, in una frase.
