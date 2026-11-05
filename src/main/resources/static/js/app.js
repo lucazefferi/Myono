@@ -9270,6 +9270,17 @@ document.addEventListener('toggle', function (event) {
     var cassetto = document.querySelector('.menu-panel');
     var cassettoNuovo = doc.querySelector('.menu-panel');
     if (cassetto && cassettoNuovo) cassetto.innerHTML = cassettoNuovo.innerHTML;
+    // Il pallino sul fumetto (05/11): la barra resta, e se il coach ha scritto lo dice la pagina nuova - con il nome del
+    // fumetto, che lo dice a chi non lo vede. Aperta la chat, la pagina nuova non ce l'ha piu'.
+    var fumetto = document.querySelector('[data-bar-chat]');
+    var fumettoNuovo = doc.querySelector('[data-bar-chat]');
+    if (fumetto && fumettoNuovo) {
+      var pallino = fumetto.querySelector('.bar-dot');
+      var pallinoNuovo = fumettoNuovo.querySelector('.bar-dot');
+      if (pallino && !pallinoNuovo) pallino.remove();
+      else if (!pallino && pallinoNuovo) fumetto.appendChild(document.importNode(pallinoNuovo, true));
+      fumetto.setAttribute('aria-label', fumettoNuovo.getAttribute('aria-label') || '');
+    }
 
     // Gli script del contenuto nuovo: quelli noti si caricano solo se non ci sono gia', e mai due volte.
     var daCaricare = [];

@@ -1252,6 +1252,12 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V207: fin dove l'atleta ha visto la chat** (05/11, DECISIONI 2026-11-05 (17)). Aggiunge
+`chat_conversations.coach_seen_at` e la mette a adesso su tutte le conversazioni (una riga per atleta: istantaneo), così nessuno
+trova il pallino sul fumetto per i messaggi già letti. Niente da fare su Railway, nessuna chiamata al modello. Ogni pagina fa una
+lettura in più (`EXISTS` sui messaggi della conversazione, sull'indice che c'è), e aprire la chat un `UPDATE` di una riga. Si
+annulla senza danni: un'immagine di prima non legge la colonna, e il pallino e «Nuovo» spariscono.
+
 **V206: i messaggi che il coach scrive da solo** (05/11, DECISIONI 2026-11-05 (14)). Crea `coach_nudges`, vuota: il segno
 che un motivo (la proposta di un dolore o dei DOMS, il risultato di un test, una notte corta, il cibo di un giorno di seduta, il
 pasto non registrato) ha già scritto il suo messaggio in chat. Niente da fare su Railway, e nessuna chiamata al modello: le

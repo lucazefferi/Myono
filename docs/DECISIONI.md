@@ -816,6 +816,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (13) — Il riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox
 - 2026-11-05 (14) — Il coach scrive in chat da solo, con le parole di Java: le proposte, il test, il sonno, il cibo
 - 2026-11-05 (15) — La X di un piano sta dopo il suo nome, nel colore di dettaglio
+- 2026-11-05 (16) — «Crea un piano», «Avvia, registra o programma» e «Registra un allenamento» hanno il quadrato nel colore di dettaglio; «Fissa una gara» resta nell'accento
+- 2026-11-05 (17) — Un pallino sul fumetto della barra quando il coach ha scritto, e «Nuovo» sui suoi messaggi in chat
 
 ### Mobile e integrazioni
 
@@ -42054,6 +42056,57 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (17) — Un pallino sul fumetto della barra quando il coach ha scritto, e «Nuovo» sui suoi messaggi in chat
+
+Luca, con le catture della Home e della chat: *«Quando ci sono nuovi messaggi dal coach deve apparire un pallino color dettaglio
+sul fumetto, che ogni 10 sec fa qualche rimbalzo per attirare attenzione utente; qua deve esserci scritto "NUOVO" non grassettato
+color dettaglio»*, e visto il mock: *«I pallini per tutti i messaggi anche Java»*. Era DA-FARE §70.
+
+**Prima.** Niente diceva che il coach aveva scritto: i messaggi di `CoachNudges` (2026-11-05 (14)) si vedevano solo entrando in
+chat.
+
+**Ora.** La conversazione tiene l'ora in cui l'atleta l'ha vista l'ultima volta (`chat_conversations.coach_seen_at`, V207). Un
+messaggio del coach scritto dopo - una risposta, una riga di Java, tutto quello che ha il ruolo del coach - accende il pallino sul
+fumetto di Hybrx nella barra in basso, su ogni pagina (`CoachUnreadAdvice`, una lettura con `EXISTS` sui messaggi:
+`ChatSeenRepository.unread`): un cerchio nel colore di dettaglio (`--accent-2`) che ogni dieci secondi fa due saltelli, fermo con
+«riduci movimento», e il nome del collegamento diventa «Hybrx, messaggi nuovi» per chi usa la lettura dello schermo. Aprire la
+chat segna l'ora in una sola istruzione che restituisce quella di prima (`seeNow`, `UPDATE … RETURNING` sulla riga com'era): i
+messaggi del coach arrivati dopo l'apertura di prima portano «Nuovo» in fondo alla loro riga, a destra, nel colore di dettaglio e
+non in grassetto, e il pallino si spegne. Anche la risposta che arriva nella chat aperta è vista, senza «Nuovo»: è la risposta
+alla domanda appena fatta. Fra Home, Calendario e Chat la barra non si ridisegna, e lo scambio delle pagine copia il pallino e il
+nome dalla pagina nuova (`app.js`, `scambia`).
+
+La migrazione segna come viste tutte le conversazioni che ci sono: senza, ogni atleta avrebbe trovato il pallino su mesi di
+messaggi già letti.
+
+**Deliberatamente non fatto.** Il pallino non si accende da solo su una pagina già aperta: lo legge la pagina quando si apre. Un
+messaggio che `CoachNudges` scrive aprendo la Home, in sottofondo, accende il pallino alla pagina dopo. Una lettura in più a
+intervalli costerebbe una richiesta a ogni atleta con l'app aperta, e le notifiche del telefono (§75) sono la strada per chi ha
+l'app chiusa. Il colore di dettaglio è per ora solo qui e nei quadrati della (16) (Luca: *«Colore dettaglio per ora solo lì»*).
+
+Provato, viste rosse: `TheCoachSaysWhatIsNewTest` (il pallino e il nome nella barra resa, «Nuovo» solo dopo l'apertura di prima e
+solo sui messaggi del coach, la risposta nella chat aperta segnata vista; rossa senza `seeNow` nell'invio), `ChatSeenRepositoryIT`
+(una conversazione mai vista, una vista, l'ora di prima restituita, l'atleta che non vede quella di un altro). Sul banco a 360 e
+390, con il dito vero: in Home il pallino celeste (57, 205, 254) con il rimbalzo, il tocco sul fumetto apre la chat con quattro
+«Nuovo» e senza pallino, tornando in Home il pallino non c'è; nessuno scorrimento di lato.
+
+## 2026-11-05 (16) — «Crea un piano», «Avvia, registra o programma» e «Registra un allenamento» hanno il quadrato nel colore di dettaglio; «Fissa una gara» resta nell'accento
+
+Luca, con tre catture della Home e i quadrati cerchiati, prima *«Mockup di queste color accento»*, poi *«Color dettaglio scusa
+non accento»*; visto il mock: *«Fissa una gara rimane accento»*, *«Colore dettaglio per ora solo lì»*.
+
+**Prima.** I quadrati con il «+» delle righe di comando della Home erano scuri, con il segno nell'accento, come quello della
+bandierina.
+
+**Ora.** I tre quadrati con il «+» (`.next-commands .manual-entry-plus`) sono pieni nel colore di dettaglio della tavolozza
+(`--accent-2`), con il segno scuro (`--on-accent-2`, nuovo: `#04111c`, che si legge su tutti e cinque i colori di dettaglio, dal
+celeste al corallo). La bandierina di «Fissa una gara o un evento» resta com'era, nell'accento.
+
+**Deliberatamente non fatto.** Gli altri comandi dell'app restano come sono: il colore di dettaglio pieno vale per ora solo qui.
+
+Provato, viste rosse: `TheCommandSquaresWearTheDetailTest` (la cascata vera sui tre quadrati e sulla bandierina; rossa sul foglio
+di prima). Sul banco a 360 e 390, scuro e chiaro: i tre quadrati celesti con il «+» scuro, la bandierina rosa.
+
 ## 2026-11-05 (15) — La X di un piano sta dopo il suo nome, nel colore di dettaglio
 
 Luca, con la cattura della pagina di un piano e il riquadro disegnato dopo il nome: *«Spostalo e rendilo colore dettaglio come

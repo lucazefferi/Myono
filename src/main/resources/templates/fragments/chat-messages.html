@@ -68,6 +68,11 @@
                 <time class="bubble-time"
                       th:datetime="${message.createdAt()}"
                       th:text="${when.format(message.createdAt(), 'HH:mm')}">10:24</time>
+                <!--/* «Nuovo» (05/11, Luca): un messaggio del coach arrivato dopo l'apertura di prima della chat. Solo alla pagina
+                     della chat (newSince); nella risposta a una domanda no, l'atleta la sta guardando arrivare. */-->
+                <span class="bubble-new"
+                      th:if="${newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince)}"
+                      th:text="#{chat.new}">New</span>
             </span>
 
             <!--/*

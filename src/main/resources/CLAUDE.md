@@ -27,6 +27,10 @@ dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigu
 **E i tipi dei blocchi di una scheda** (26/10, Luca: *«riscaldamento azzurro, lavoro arancione, recupero bianco,
 defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
 tavolozza; lo script lo cambia quando cambia la tendina del tipo.
+**E il colore di dettaglio pieno** (05/11, Luca: *«Colore dettaglio per ora solo lì»*): i tre quadrati con il «+» delle righe
+di comando della Home e il pallino sul fumetto della barra (messaggi del coach non visti) sono `--accent-2`, e un segno sopra al
+dettaglio pieno è `--on-accent-2`, scuro su tutti e cinque. La bandierina di «Fissa una gara» resta nell'accento, e gli altri
+comandi pure (`TheCommandSquaresWearTheDetailTest`, `TheCoachSaysWhatIsNewTest`).
 **E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
 grigio chiaro la seduta, rosso la gara, arancione il risultato da scrivere, azzurro il check-up, giallo il test (03/11), dai gettoni `--corner-*` di `:root`
 che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheComingUpHeadTest`). **Dal 03/11 la

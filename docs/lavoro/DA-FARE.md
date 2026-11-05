@@ -3876,7 +3876,7 @@ segnalazioni arrivano a caso.
 
 **Prima del merge, la migrazione del ramo si rinumera** (05/11): sul ramo `messaggio-tester` è V203, e su `main` la V203 è già
 la cifra dopo il punto della versione, la V204 «Quando approvo io» e la V205 il riquadro di «Nuovo piano». Due migrazioni con lo
-stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V207 o dopo: la V206 è dei messaggi del coach), con la sua riga in
+stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V208 o dopo: la V206 è dei messaggi del coach, la V207 del pallino sul fumetto), con la sua riga in
 `applied-migration-checksums.txt` e il suo controllo in `OPERAZIONI.md`.
 
 **Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni
@@ -4016,7 +4016,7 @@ esserci stati prima.
 **Se non si fa.** Chi copia il nome o l'aspetto non si ferma, e il giorno che serve dimostrare di esserci stati prima, o che
 le informazioni erano riservate, mancano le prove.
 
-## 70. Il pallino sul fumetto di Hybrx quando il coach ha scritto — *in lista il 04/11*
+## ~~70. Il pallino sul fumetto di Hybrx quando il coach ha scritto~~ — *fatta il 05/11 (DECISIONI 2026-11-05 (17)): ogni messaggio del coach, anche di Java; si spegne aprendo la chat; in chat «Nuovo». Le notifiche del telefono restano nella §75*
 
 **Cos'è.** Il 04/11, guardando la barra in basso, Luca ha chiesto il mock di un'icona di avvisi; poi *«metti un'icona
 identica a quella del mockup, col fumetto e la pallina che indica che il coach gli ha scritto qualcosa»*. Il calendario resta
@@ -4173,7 +4173,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§68** | Le spunte di riservatezza e non concorrenza | due spunte al primo accesso, l'accettazione registrata con la versione | i testi da Luca, e un avvocato | decise (03/11), da fare |
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
-| **§70** | Il pallino sul fumetto di Hybrx quando il coach ha scritto | il pallino di norma non c'è; si accende con un messaggio del coach non letto, si spegne in chat | Luca: che cosa lo accende, quando si spegne, le notifiche del telefono | in lista (04/11) |
+| ~~**§70**~~ | ~~Il pallino sul fumetto di Hybrx quando il coach ha scritto~~ | fatta: ogni messaggio del coach non visto, anche di Java, con il rimbalzo ogni dieci secondi; si spegne aprendo la chat, dove i messaggi nuovi portano «Nuovo» (V207) | — | **fatta (05/11)** |
 | **§71** | «La tua settimana tipo» | la pagina degli orari diventa la base della settimana, con l'anteprima quando un cambio urta il piano | il mock, poi Luca | decisa (04/11), mock prima |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |

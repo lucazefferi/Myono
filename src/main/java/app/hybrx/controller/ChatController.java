@@ -62,6 +62,8 @@ public class ChatController {
     private final PhotoBatches batches;
     /** I messaggi che il coach scrive da solo (05/11): scritti prima di disegnare la conversazione. */
     private final app.hybrx.service.CoachNudges nudges;
+    /** Fin dove l'atleta ha visto la chat (05/11): aprirla lo segna, e i messaggi del coach di dopo portano «Nuovo». */
+    private final app.hybrx.service.CoachUnread unread;
 
     @org.springframework.beans.factory.annotation.Autowired
     public ChatController(ChatService chat, ChatHistoryService history,
@@ -75,8 +77,10 @@ public class ChatController {
             @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay,
             ActivityService activities,
             PhotoBatches batches,
-            app.hybrx.service.CoachNudges nudges) {
+            app.hybrx.service.CoachNudges nudges,
+            app.hybrx.service.CoachUnread unread) {
         this.nudges = nudges;
+        this.unread = unread;
         this.activities = activities;
         this.batches = batches;
         this.rateLimiter = rateLimiter;
@@ -104,7 +108,7 @@ public class ChatController {
             ActivityService activities,
             PhotoBatches batches) {
         this(chat, history, currentUserProvider, messages, actionTurns, photoLimit, intake, comments, rateLimiter,
-                messagesPerDay, activities, batches, null);
+                messagesPerDay, activities, batches, null, null);
     }
 
     /**
@@ -327,6 +331,11 @@ public class ChatController {
             model.addAttribute("questionKept", false);
         }
         putThreadOnModel(model, user.id(), thread);
+        // La risposta arriva nella chat aperta, e l'atleta la sta guardando: è vista (05/11). Senza, tornando alla Home il
+        // pallino del fumetto si accendeva per la risposta appena letta. «Nuovo» no: è la risposta alla sua domanda.
+        if (unread != null) {
+            unread.seeNow(user.id());
+        }
         return "fragments/chat-messages :: threadRefresh";
     }
 
@@ -609,6 +618,12 @@ public class ChatController {
      */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
+        // Aperta la chat, è tutto visto (05/11): i messaggi del coach arrivati dopo l'apertura di prima portano «Nuovo», e il
+        // pallino della barra di questa pagina si spegne - l'advice l'aveva letto prima che l'apertura fosse segnata.
+        if (unread != null) {
+            model.addAttribute("newSince", unread.seeNow(userId).orElse(null));
+            model.addAttribute("coachUnread", false);
+        }
         // Whether to draw the clip. Nothing to attach a photograph to when no provider is
         // configured, and a control that can only fail is worse than no control.
         model.addAttribute("canSendPhotos", chat.canSendPhotos());

@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.444] (2026-11-05)** **Quando il coach ha scritto, il fumetto di Hybrx nella barra ha un pallino** nel colore di
+> dettaglio, che ogni dieci secondi rimbalza, e in chat i suoi messaggi arrivati dall'ultima apertura portano «Nuovo»; aprire la
+> chat li segna visti. Vale per ogni messaggio del coach, anche quelli scritti da Java (`docs/DECISIONI.md`, 2026-11-05 (17)).
+> **[v4.443] (2026-11-05)** **I quadrati con il «+» delle righe di comando della Home sono nel colore di dettaglio**, con il
+> segno scuro; la bandierina di «Fissa una gara o un evento» resta nell'accento (`docs/DECISIONI.md`, 2026-11-05 (16)).
 > **[v4.442] (2026-11-05)** **La X che elimina un piano sta dopo il suo nome**, nella riga del titolo e nel colore di
 > dettaglio, al posto del cestino nell'angolo (`docs/DECISIONI.md`, 2026-11-05 (15)).
 > **[v4.441] (2026-11-05)** **Il coach scrive in chat da solo, con frasi fisse**: la proposta di un dolore o dei DOMS che

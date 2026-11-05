@@ -236,7 +236,8 @@ Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barr
 **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
 scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
-che uno script legge a ogni richiesta va copiata anche lei. **E un comando che deve lasciare la pagina dov'è** (05/11, la X di una data sulla
+che uno script legge a ogni richiesta va copiata anche lei. Lo stesso per la barra in basso, che resta: il pallino sul fumetto di Hybrx e il nome del
+collegamento lo scambio li prende dalla pagina nuova (`[data-bar-chat]`, 05/11), o aperta la chat il pallino restava acceso. **E un comando che deve lasciare la pagina dov'è** (05/11, la X di una data sulla
 Home: *«non deve ricaricare a vista e non deve spostarsi la vista»*) porta `data-stay` sul suo modulo: sulle tre pagine parte in
 sottofondo e il contenuto rimandato si scambia fermo, con la vista dov'era (`restaQui`). Solo se il server rimanda alla stessa
 pagina; altrimenti torna la pagina intera.

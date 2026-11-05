@@ -449,6 +449,9 @@
      pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
      perche' una data e' un'altra famiglia di cose rispetto a un allenamento. */
   --accent-2-text: var(--accent-2);
+  /* L'inchiostro su un pieno nel colore di dettaglio (05/11, i quadrati delle righe di comando della home): scuro e fisso,
+     perche' il dettaglio e' chiaro in quasi ogni tavolozza (celeste, celeste chiarissimo, salmone) e il blu del neon lo regge. */
+  --on-accent-2: #04111c;
   /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente. Era
      meta' nel tema chiaro, tolto il 03/10, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
   --macro-shade: 0%;
@@ -4265,6 +4268,9 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
    left-aligned, because centred or right-aligned prose is harder to read. */
 .bubble-athlete .bubble-who { justify-content: flex-end; }
 .bubble-who { margin-bottom: 4px; letter-spacing: 2px; font-size: 12px; }
+/* «Nuovo» su un messaggio del coach non ancora visto (05/11, Luca: «qua deve esserci scritto "NUOVO" non grassettato color
+   dettaglio»): in fondo alla riga di chi scrive, nel suo maiuscoletto, senza grassetto. */
+.bubble-new { margin-left: auto; font-weight: 400; color: var(--accent-2-text); }
 .bubble-coach .bubble-who { color: var(--accent-text); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
 .bubble-text p { margin: 0 0 8px; }
@@ -5865,6 +5871,32 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   /* Al 78%, come le icone sulle tessere della barra delle azioni (02/11, Luca con la cattura delle due barre: «Le icone sopra
      sono più nitide di quelle sotto, rendi quelle sotto uguali»): al 62% si leggevano sfocate accanto a quelle. */
   color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+/* Il pallino sul fumetto (05/11, Luca: «Quando ci sono nuovi messaggi dal coach deve apparire un pallino color dettaglio sul
+   fumetto, che ogni 10 sec fa qualche rimbalzo per attirare attenzione utente»): in alto a destra del fumetto, con un anello del
+   nero della barra che lo stacca dall'icona. Ogni dieci secondi due salti, il secondo piu' basso, e poi fermo: il ciclo e' dieci
+   secondi e i salti stanno nel primo decimo. Si muove con `translate`, sul pallino e mai sulla barra; con «riduci movimento»
+   sta fermo. */
+.bar-dot {
+  position: absolute;
+  top: 9px;
+  right: 13px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 2px #05070d;
+  pointer-events: none;
+  animation: bar-dot-hop 10s var(--ease-exit) infinite;
+}
+@keyframes bar-dot-hop {
+  0%, 8%, 100% { translate: 0 0; }
+  2% { translate: 0 -7px; }
+  4% { translate: 0 0; }
+  6% { translate: 0 -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-dot { animation: none; }
 }
 /* La pagina in cui si e' (aria-current, scritto dal server): l'icona nell'accento e, sotto, la barretta del mock. */
 .bar-icon[aria-current="page"] { color: var(--accent-text); }
@@ -18082,14 +18114,17 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   text-align: left;
   border-radius: 16px;
 }
+/* Nel colore di dettaglio dal 05/11 (Luca, sul mock: «Color dettaglio», «Fissa una gara rimane accento», «Colore dettaglio per
+   ora solo lì»): «Crea un piano», «Avvia, registra o programma un'attività» e «Registra un allenamento», pieni come un bottone da
+   premere, con l'inchiostro scuro sopra. La bandierina, sotto, si riprende il suo tono. Fino ad allora pieni nell'accento. */
 .next-commands .manual-entry-plus {
   width: 44px;
   height: 44px;
   margin: 0;
   border-radius: 12px;
-  color: var(--on-accent);
-  background: var(--accent);
-  --solid: var(--accent);
+  color: var(--on-accent-2);
+  background: var(--accent-2);
+  --solid: var(--accent-2);
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
 }
 .next-commands .manual-entry-flag {

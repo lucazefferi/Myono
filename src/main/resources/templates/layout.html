@@ -835,7 +835,10 @@
       the chat": a speech bubble in the bottom bar means the chat, and answering it with a link to
       a link is one tap of ceremony on the page you were trying to leave.
     */-->
-    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat},aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null">
+    <!--/* Il pallino (05/11, Luca: «Quando ci sono nuovi messaggi dal coach deve apparire un pallino color dettaglio sul fumetto,
+         che ogni 10 sec fa qualche rimbalzo»): se il coach ha scritto dopo l'ultima apertura della chat (CoachUnreadAdvice), e il
+         nome del fumetto lo dice. Fra Home, Calendario e Chat la barra resta: lo scambio lo prende dalla pagina nuova (app.js). */-->
+    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=${coachUnread == true} ? #{nav.chat.unread} : #{nav.chat},aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null" data-bar-chat>
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <!--/* Il fumetto usciva dal riquadro a sinistra e veniva tagliato: "l'icona del
@@ -855,6 +858,7 @@
                  dalla curva dell'angolo. Ogni arco ha la sua corda dentro il diametro: niente si riscala. */-->
             <path d="M17.2 4.5H6.8A4.4 4.4 0 0 0 2.4 8.9v3.8A4.4 4.4 0 0 0 6.8 17.1h0.8v3.4l4-3.4h5.6a4.4 4.4 0 0 0 4.4-4.4V8.9A4.4 4.4 0 0 0 17.2 4.5z"/>
         </svg>
+        <span class="bar-dot" th:if="${coachUnread == true}" aria-hidden="true"></span>
     </a>
 
     <!--/*
