@@ -319,7 +319,10 @@ di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id`
 palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in
 `MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. **E quello che l'atleta ha
 scritto nel riquadro di «Nuovo piano»** (05/11) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
-regola nuova che viene dalle parole è un costo lì, e le parole le legge solo `PlanNoteReader`, una volta. **E le settimane non si
+regola nuova che viene dalle parole è un costo lì (nei blocchi verso una gara uno scambio di giorni in `ProgrammeWriter.wished`), e le
+parole le legge solo `PlanNoteReader`, una volta. **E un test vale come la seduta del suo giorno** (05/11): un piano non scrive sul giorno
+di un test o di una gara che non sono suoi (`PlanTests.ofOthers`), un test della sua disciplina è una seduta fissata, e il
+riorganizzatore sul giorno di un test lascia solo la sua seduta (`WeekRearranger.Ask#tests`). **E le settimane non si
 dispongono da sole** (05/11): le sedute dure stanno ad almeno `ProgrammeWriter.HARD_DAYS_APART` giorni anche fra la domenica e
 il lunedì (`ProgrammeWriter.spacedFrom`, `MixedWeeks.acrossTheWeek`), e il test d'inizio è la prima seduta che il piano scrive
 davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `MixedWeeks.withTests`). Una regola nuova di allenamento è una costante in `PlanWriter` con il

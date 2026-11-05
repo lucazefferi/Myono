@@ -276,16 +276,23 @@ public class PlanCalendar {
         LocalDate today = from;
         sessions.deleteAll(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
                 today));
-        Set<LocalDate> taken = takenByOthers(userId, planId, today, plan.getRaceOn());
+        // I test e le gare segnati che non sono del piano (05/11): il test vale come la seduta del suo giorno, e il piano non
+        // scrive niente lì - né in un giorno di gara. Un test della disciplina del piano è anche il suo test di quella settimana.
+        List<PlanTests.Marked> marked = tests.ofOthers(userId, planId, today, plan.getRaceOn());
+        Set<LocalDate> taken = new HashSet<>(takenByOthers(userId, planId, today, plan.getRaceOn()));
+        marked.forEach(one -> taken.add(one.day()));
 
         List<PlannedSession> rows = new ArrayList<>();
         List<PlanTests.Test> testDays = new ArrayList<>();
         // I test che ci sono già stati: riscrivere da oggi non li rimette nella loro settimana (03/11).
-        Map<SportType, Set<LocalDate>> tested = tests.behind(userId, planId, today);
+        Map<SportType, Set<LocalDate>> tested = new java.util.EnumMap<>(SportType.class);
+        tests.behind(userId, planId, today).forEach((sport, weeks) -> tested.put(sport, new HashSet<>(weeks)));
+        marked.stream().filter(one -> one.isTest() && one.sport() != null).forEach(one -> tested
+                .computeIfAbsent(one.sport(), sport -> new HashSet<>()).add(one.day().with(java.time.DayOfWeek.MONDAY)));
         int dropped;
         int counted = 0;
         if (plan.isRaceBlock()) {
-            dropped = raceBlock(userId, plan, today, taken, tested, locale, rows, testDays);
+            dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays);
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
             // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
@@ -293,7 +300,8 @@ public class PlanCalendar {
             DisciplineMix mix = plan.disciplineMix().isMixed() ? plan.disciplineMix()
                     : spec.discipline() == null ? DisciplineMix.NONE
                     : new DisciplineMix(List.of(new DisciplineMix.Part(spec.discipline(), spec.sessionsPerWeek())));
-            List<PlanWriter.Session> pinned = pinned(userId, mix, today, plan.getRaceOn());
+            List<PlanWriter.Session> pinned = new ArrayList<>(pinned(userId, mix, today, plan.getRaceOn()));
+            pinned.addAll(testsOf(marked, mix));
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
@@ -383,6 +391,25 @@ public class PlanCalendar {
             all.addAll(handWritten);
             return List.copyOf(all);
         }));
+    }
+
+    /**
+     * I test segnati delle discipline del piano come sedute fissate di {@link MixedWeeks} (05/11, Luca: «Il test vale come
+     * allenamento e in più si riportano i risultati. Quindi non può assolutamente stare assieme a una seduta dura»): contano
+     * fra le sedute della settimana, restano sul loro giorno, e per i giorni vicini sono la seduta dura che sono.
+     */
+    static List<PlanWriter.Session> testsOf(List<PlanTests.Marked> marked, DisciplineMix mix) {
+        List<PlanWriter.Session> out = new ArrayList<>();
+        for (PlanTests.Marked one : marked) {
+            if (!one.isTest() || one.sport() == null
+                    || mix.parts().stream().noneMatch(part -> part.sport() == one.sport())) {
+                continue;
+            }
+            PlanWriter.Workout workout = PlanTests.workoutOf(one.sport());
+            out.add(new PlanWriter.Session(one.day(), one.sport(), workout.kind(), workout, null, null, List.of(),
+                    one.sport() == SportType.STRENGTH ? SessionLoads.Load.UNKNOWN : null, null));
+        }
+        return out;
     }
 
     /**
@@ -711,18 +738,22 @@ public class PlanCalendar {
      * @return quante sono rimaste fuori
      */
     private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken,
-            Map<SportType, Set<LocalDate>> tested, Locale locale, List<PlannedSession> rows, List<PlanTests.Test> testDays) {
+            Map<SportType, Set<LocalDate>> tested, List<PlanTests.Marked> marked, Locale locale, List<PlannedSession> rows,
+            List<PlanTests.Test> testDays) {
         var planned = ProgrammeService.setupOf(plan);
         var setup = planned.withUnavailable(
                 orari.restForThePlan(userId, today, planned.daysPerWeek(), planned.unavailable()));
         var weeks = ProgrammeWriter.write(plan.getGoal(),
-                Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup);
+                Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup,
+                plan.wishes());
         StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested,
                 taken);
         Set<LocalDate> used = new HashSet<>();
         // I giorni delle sedute dure come il blocco li scrive, il test compreso: una seduta dura spostata da un giorno occupato
         // non va a meno di ProgrammeWriter.HARD_DAYS_APART da un'altra (05/11, le ripetute di sabato e di lunedì).
         Set<LocalDate> hardDays = new HashSet<>();
+        // E i test e le gare segnati fuori dal piano (05/11): un test è una seduta dura anche lui.
+        marked.forEach(one -> hardDays.add(one.day()));
         for (var week : weeks) {
             for (PlannedDay planned0 : week.days()) {
                 PlannedDay day = start.moved(planned0);

@@ -108,6 +108,48 @@ public class PlanTests {
         return weeks;
     }
 
+    /** Una data «Test» o «Gara» che non è di questo piano: il giorno, che cos'è, e lo sport (null quando non si sa). */
+    public record Marked(LocalDate day, EventKind kind, SportType sport) {
+
+        public boolean isTest() {
+            return kind == EventKind.TEST;
+        }
+    }
+
+    /**
+     * Le date «Test» e «Gara» da {@code from} alla gara del piano (esclusa) che non sono sue (05/11, Luca: «I test adesso
+     * devono essere trattati come un allenamento. Quindi non esiste che nel calendario lui mi metta allo stesso giorno un
+     * allenamento e un test»): segnate a mano, o di un altro piano. {@link PlanCalendar} non scrive niente in quei giorni, e
+     * un test della disciplina del piano conta come una sua seduta.
+     */
+    @Transactional(readOnly = true)
+    public List<Marked> ofOthers(UUID userId, UUID planId, LocalDate from, LocalDate to) {
+        if (userId == null || planId == null || from == null || to == null || !from.isBefore(to)) {
+            return List.of();
+        }
+        return dates.testsAndRacesOutsidePlan(userId, planId, from, to).stream()
+                .map(event -> new Marked(event.getEventOn(), event.getKind(), event.getSport())).toList();
+    }
+
+    /**
+     * La seduta del generatore che somiglia a un test segnato di questo sport, per le regole fra i giorni: un test di corsa è
+     * una seduta di qualità della corsa, uno di forza una palestra.
+     */
+    static PlanWriter.Workout workoutOf(SportType sport) {
+        if (sport == null) {
+            return PlanWriter.Workout.OTHER_TEST;
+        }
+        return switch (sport) {
+            case RUNNING, TRAIL -> PlanWriter.Workout.RUN_TEST;
+            case SWIMMING -> PlanWriter.Workout.SWIM_TEST;
+            case STRENGTH -> PlanWriter.Workout.GYM_TEST;
+            case WALKING -> PlanWriter.Workout.WALK_TEST;
+            case HIKING -> PlanWriter.Workout.HIKE_TEST;
+            case HYROX, OCR, CROSSFIT -> PlanWriter.Workout.HYB_TEST;
+            default -> PlanWriter.Workout.OTHER_TEST;
+        };
+    }
+
     /** Toglie le date dei test del piano da {@code from} in poi che non hanno un risultato: il piano è chiuso o sostituito. */
     @Transactional
     public void forget(UUID userId, UUID planId, LocalDate from) {

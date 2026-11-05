@@ -239,7 +239,8 @@ public class WeekRearrangementService {
                 asSessions(weekAfter, heavy), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes(),
                         raceDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1)))
-                        .withTired(tiredDays(userId)));
+                        .withTired(tiredDays(userId))
+                        .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1), Map.of())));
         return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
 
@@ -269,7 +270,8 @@ public class WeekRearrangementService {
         WeekRearranger.Habits habits = new WeekRearranger.Habits(Boolean.TRUE.equals(stated.separateRunAndGym()), false,
                 Set.of(), Set.of(), false, stated.neverAlikeBackToBack());
         WeekRearranger.Ask ask = new WeekRearranger.Ask(day, day, Set.of(), Map.of(), Map.of(),
-                raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId));
+                raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId))
+                .withTests(testDays(userId, day.minusDays(1), day.plusDays(1), Map.of()));
         return WeekRearranger.breaks(moved, day, read, habits, ask);
     }
 
@@ -535,7 +537,9 @@ public class WeekRearrangementService {
         Set<UUID> done = around.stream().filter(s -> s.getStatus() == PlannedStatus.DONE).map(PlannedSession::getId)
                 .collect(Collectors.toSet());
         WeekRearranger.Ask ask = new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(),
-                raceSports).withTired(tiredDays(userId)).withDone(done);
+                raceSports).withTired(tiredDays(userId)).withDone(done)
+                .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1),
+                        request == null ? Map.of() : request.tests()));
         boolean together = request != null && request.allowsDoubles();
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits, ask.withDoubles(together));
         // La domanda dell'anteprima (Luca, 02/11): se saltano sedute che due nello stesso giorno terrebbero, si chiede. Solo a
@@ -613,6 +617,19 @@ public class WeekRearrangementService {
     /** Quante sedute una settimana fa saltare. */
     private static long dropsOf(WeekRearranger.Plan plan) {
         return plan.found() ? plan.changes().stream().filter(c -> c.op() == WeekRearranger.Op.DROP).count() : 0;
+    }
+
+    /**
+     * Le date «Test» fra due giorni, ognuna con il suo sport (null quando non si sa), nel giorno dove la richiesta le porta
+     * ({@code moved}, per id): per il riorganizzatore un test è la seduta del suo giorno (05/11, Luca: «Il test vale come
+     * allenamento e in più si riportano i risultati. Quindi non può assolutamente stare assieme a una seduta dura»).
+     */
+    private Map<LocalDate, SportType> testDays(UUID userId, LocalDate from, LocalDate to, Map<UUID, LocalDate> moved) {
+        Map<LocalDate, SportType> tests = new java.util.HashMap<>();
+        events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, from, to).stream()
+                .filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST)
+                .forEach(event -> tests.put(moved.getOrDefault(event.getId(), event.getEventOn()), event.getSport()));
+        return tests;
     }
 
     /**

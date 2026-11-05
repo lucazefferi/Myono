@@ -408,12 +408,18 @@ public final class WeekRearranger {
      *                    quel giorno»). Una seduta che sta già lì non è spostata da qui. E la gara conta per i giorni vicini
      *                    come una seduta dura del suo sport ({@link Search#sameTwoDaysRunning}), e ha una vigilia e un giorno
      *                    dopo con regole loro ({@link Search#onTheEve}, {@link Search#afterARace})
+     * @param tests       le date «Test» segnate, ognuna con il suo sport (null quando non si sa), nel giorno in cui la richiesta
+     *                    le lascia o le porta (05/11, Luca: «non esiste che nel calendario lui mi metta allo stesso giorno un
+     *                    allenamento e un test. Il test vale come allenamento»): in quel giorno resta solo la seduta del test
+     *                    ({@link Search#arrivesOn}), e per i vicini il test è un giorno duro, come una gara
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
             Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races,
-            Map<LocalDate, Set<SessionLoads.Region>> tired, boolean doubles, Set<UUID> done) {
+            Map<LocalDate, Set<SessionLoads.Region>> tired, boolean doubles, Set<UUID> done,
+            Map<LocalDate, SportType> tests) {
 
         public Ask {
+            tests = tests == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(tests));
             done = done == null ? Set.of() : Set.copyOf(done);
             pins = pins == null ? Map.of() : Map.copyOf(pins);
             minutes = minutes == null ? Map.of() : minutes;
@@ -424,7 +430,7 @@ public final class WeekRearranger {
         /** Senza zone stanche: com'era fino al 01/11. */
         public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
                 Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races) {
-            this(firstDay, lastDay, unavailable, pins, minutes, races, Map.of(), false, Set.of());
+            this(firstDay, lastDay, unavailable, pins, minutes, races, Map.of(), false, Set.of(), Map.of());
         }
 
         /**
@@ -432,7 +438,7 @@ public final class WeekRearranger {
          * {@link #TIRED_ZONE}.
          */
         public Ask withTired(Map<LocalDate, Set<SessionLoads.Region>> days) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days, doubles, done);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days, doubles, done, tests);
         }
 
         /**
@@ -442,7 +448,7 @@ public final class WeekRearranger {
          * alla domanda dell'anteprima.
          */
         public Ask withDoubles(boolean allowed) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, allowed, done);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, allowed, done, tests);
         }
 
         /**
@@ -450,7 +456,25 @@ public final class WeekRearranger {
          * disciplina ({@link Search#afterADoneOne}).
          */
         public Ask withDone(Set<UUID> ids) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, ids);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, ids, tests);
+        }
+
+        /** La stessa richiesta, con le date «Test» della settimana e il loro sport ({@link #tests}). */
+        public Ask withTests(Map<LocalDate, SportType> days) {
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, days);
+        }
+
+        /**
+         * Se una seduta può stare in un giorno di test: solo se è la seduta del test, cioè del suo sport (o il test non ha uno
+         * sport), e già lì o chiesta lì - la seduta che va con il test spostato. Fuori da un giorno di test, sempre.
+         */
+        boolean fitsTheTest(Session session, LocalDate day) {
+            if (!tests.containsKey(day)) {
+                return true;
+            }
+            SportType sport = tests.get(day);
+            return (sport == null || sport == session.sport())
+                    && (day.equals(session.day()) || day.equals(pins.get(session.id())));
         }
 
         /** Le gare senza il loro sport: valgono come gare di corsa. */
@@ -553,6 +577,8 @@ public final class WeekRearranger {
     public enum Broken {
         /** Nel giorno di una gara segnata. */
         RACE_DAY,
+        /** Nel giorno di un test di un'altra disciplina (05/11): il test vale come la seduta del giorno. */
+        TEST_DAY,
         /** Il giorno prima di una gara dello stesso sport. */
         RACE_EVE,
         /** Il giorno dopo una gara, e pesa sulle gambe o è dello stesso sport. */
@@ -584,6 +610,9 @@ public final class WeekRearranger {
         if (race.apply(day) != null) {
             broken.add(Broken.RACE_DAY);
         }
+        if (ask.tests().containsKey(day) && ask.tests().get(day) != null && ask.tests().get(day) != moved.sport()) {
+            broken.add(Broken.TEST_DAY);
+        }
         Session eve = race.apply(day.plusDays(1));
         if (eve != null && Search.sameDiscipline(eve, there)) {
             broken.add(Broken.RACE_EVE);
@@ -597,7 +626,8 @@ public final class WeekRearranger {
                 .filter(other -> other.day().equals(day.minusDays(1)) || other.day().equals(day.plusDays(1)))
                 .toList();
         if (there.isHard() && (near.stream().anyMatch(Session::isHard)
-                || race.apply(day.minusDays(1)) != null || race.apply(day.plusDays(1)) != null)) {
+                || race.apply(day.minusDays(1)) != null || race.apply(day.plusDays(1)) != null
+                || ask.tests().containsKey(day.minusDays(1)) || ask.tests().containsKey(day.plusDays(1)))) {
             broken.add(Broken.HARD_BACK_TO_BACK);
         }
         if (habits.alikeApart() && there.weight() != Weight.LIGHT && near.stream()
@@ -751,9 +781,12 @@ public final class WeekRearranger {
                     && other.weight() != Weight.LIGHT && sameDiscipline(other, session)).findFirst().orElse(null);
         }
 
-        /** Se la seduta può stare in quel giorno: un giorno di gara solo se c'era già. */
+        /**
+         * Se la seduta può stare in quel giorno: un giorno di gara solo se c'era già, un giorno di test solo se è la seduta del
+         * test ({@link Ask#fitsTheTest}, 05/11).
+         */
         private boolean arrivesOn(Session session, LocalDate day) {
-            return day.equals(session.day()) || !ask.races().containsKey(day);
+            return (day.equals(session.day()) || !ask.races().containsKey(day)) && ask.fitsTheTest(session, day);
         }
 
         private boolean usable(LocalDate day) {
@@ -999,8 +1032,10 @@ public final class WeekRearranger {
                 cost += tiredCost(today, day);
                 List<Session> next = at(day.plusDays(1), chosen);
                 // Una gara è un giorno duro per i suoi vicini (30/10): la domenica prima della settimana compresa.
-                boolean hardToday = today.stream().anyMatch(Session::isHard) || raceOn(day);
-                boolean hardNext = next.stream().anyMatch(Session::isHard) || raceOn(day.plusDays(1));
+                // E un test (05/11): vale come una seduta dura, anche senza una seduta del piano accanto.
+                boolean hardToday = today.stream().anyMatch(Session::isHard) || raceOn(day) || ask.tests().containsKey(day);
+                boolean hardNext = next.stream().anyMatch(Session::isHard) || raceOn(day.plusDays(1))
+                        || ask.tests().containsKey(day.plusDays(1));
                 if (!day.plusDays(1).isAfter(ask.lastDay())) {
                     if (hardToday && hardNext) {
                         cost += HARD_BACK_TO_BACK;

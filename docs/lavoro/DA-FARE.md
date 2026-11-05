@@ -3876,7 +3876,7 @@ segnalazioni arrivano a caso.
 
 **Prima del merge, la migrazione del ramo si rinumera** (05/11): sul ramo `messaggio-tester` è V203, e su `main` la V203 è già
 la cifra dopo il punto della versione, la V204 «Quando approvo io» e la V205 il riquadro di «Nuovo piano». Due migrazioni con lo
-stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V206 o dopo), con la sua riga in
+stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V207 o dopo: la V206 è dei messaggi del coach), con la sua riga in
 `applied-migration-checksums.txt` e il suo controllo in `OPERAZIONI.md`.
 
 **Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni
@@ -4072,6 +4072,41 @@ quale delle due cambia la settimana.
 **Se non si fa.** I «?» restano lunghi e tecnici fuori dalla home, e un piano generato si cambia solo eliminandolo e
 rifacendolo.
 
+## 73. Due tavolozze rosa: «Synth chiaro» e «Synth scuro» — *mock del 05/11, in lista*
+
+**Cos'è.** Luca, 05/11, cerchiando due rosa su una locandina: *«Fai un mock della palette [...] intese come due palette
+diverse con accento come quei due campioni»*; visto il mock, *«Palette mettile in da fare»* (e *«Le tavolozze mettile in da
+fare»*).
+
+**Come, dal mock** (catture a 390, fatte con lo stesso CSS della tavolozza rosa di oggi):
+- **Synth chiaro**: accento `#DE58A7`, inchiostro sull'accento scuro (`#14000c`);
+- **Synth scuro**: accento `#C0416B`, inchiostro sull'accento bianco (`#ffffff`);
+- per tutte e due il fondo blu notte e il secondo colore `#39cdfe` restano quelli della tavolozza rosa; ognuna è un blocco
+  `:root[data-accent=...]` come le altre, con il suo bottone nel selettore del colore e le sue chiavi nelle due lingue.
+
+**Da decidere prima di scriverle.** Se il logo, la scritta «Beta» e l'onda del saluto seguono l'accento della tavolozza o
+restano nel rosa del marchio (nel mock restano rosa). E il contrasto del testo sull'accento si guarda con `controllo-ui`
+sulle due, alla larghezza del telefono.
+
+**Se non si fa.** Le tavolozze restano quelle di oggi: nessun danno, solo la scelta in meno.
+
+## 74. Il numero di versione conta solo l'ultimo commit di un push — *difetto del 05/11, in lista*
+
+**Cos'è.** Luca, 05/11: *«Il numero di versione che conta solo l'ultimo commit, mettilo in da fare»*. `ReleaseNumber`
+legge la riga «Versione: grande» da `RAILWAY_GIT_COMMIT_MESSAGE`, cioè dal messaggio **dell'ultimo commit** del push: un push
+con una funzionalità nuova in mezzo e una correzione in cima sale dopo il punto (v17.3) invece che prima (v18.0). Railway
+non vede la storia di git, quindi il messaggio degli altri commit non arriva.
+
+**Strade possibili, da scegliere.**
+- **A.** Prima del push si guarda tutta la serie, e se un commit è grande la riga va anche nell'ultimo (a mano, o un controllo
+  nell'hook prima del push che lo dice).
+- **B.** La CI, che vede la storia, scrive nel database (o in un file della build) se fra il deploy di prima e questo c'è un
+  commit grande; `ReleaseNumber` lo legge al posto del messaggio.
+- **C.** Il Dockerfile riceve la storia (un `git log` fra due SHA non c'è nella build di Railway: andrebbe passato come
+  argomento della build).
+
+**Se non si fa.** Un rilascio con una funzionalità nuova a metà del push si numera come una correzione.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4114,6 +4149,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§70** | Il pallino sul fumetto di Hybrx quando il coach ha scritto | il pallino di norma non c'è; si accende con un messaggio del coach non letto, si spegne in chat | Luca: che cosa lo accende, quando si spegne, le notifiche del telefono | in lista (04/11) |
 | **§71** | «La tua settimana tipo» | la pagina degli orari diventa la base della settimana, con l'anteprima quando un cambio urta il piano | il mock, poi Luca | decisa (04/11), mock prima |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
+| **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
+| **§74** | Il numero di versione conta solo l'ultimo commit | «Versione: grande» si legge dal messaggio dell'ultimo commit del push; tre strade per vedere tutta la serie | Luca: quale strada | in lista (05/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

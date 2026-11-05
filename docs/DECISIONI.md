@@ -812,6 +812,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
 - 2026-11-05 (10) — Eliminare una data dalla Home non ricarica la pagina e non sposta la vista
 - 2026-11-05 (11) — Le sedute dure stanno ad almeno tre giorni, anche fra due settimane, e il piano comincia sempre con un test
+- 2026-11-05 (12) — Un test vale come la seduta del suo giorno: niente accanto, né dal piano né dal riorganizzatore
+- 2026-11-05 (13) — Il riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox
 
 ### Mobile e integrazioni
 
@@ -42050,6 +42052,69 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (13) — Il riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox
+
+Luca, 05/11: *«Il nuovo piano deve tenere conto dei giorni no per qualsiasi disciplina»*.
+
+**Prima.** Il riquadro (2026-11-05 (8)) lo leggeva il modello per tutti i piani, ma dei blocchi verso una gara contavano solo i
+giorni «no», che vanno con quelli spuntati. La disciplina chiesta in un giorno e i giorni senza sedute dure si salvavano sul
+piano e non li leggeva nessuno: `ProgrammeWriter` mette sempre la seduta che si misura nel primo giorno scelto e il lungo
+nell'ultimo. E il lettore aveva come discipline del blocco la sola corsa: «palestra il lunedì» si buttava.
+
+**Ora.**
+- **`ProgrammeWriter.wished`** sistema ogni settimana prima della gara: la disciplina chiesta in un giorno prende l'ultima seduta
+  di quella disciplina della settimana (il lungo, per la corsa) con uno scambio di giorni; un giorno senza sedute dure scambia la
+  sua dura con una seduta facile, o con un riposo in un giorno in cui può, che stia lontana dalle altre dure. Le sedute restano
+  le stesse, cambiano i giorni; la settimana della gara resta com'è, e un giorno in cui non può non riceve niente.
+- **La distanza fra le dure di due settimane** (`spacedFrom`, 2026-11-05 (11)) non riporta una dura su un giorno voluto facile.
+- **La stessa per il calendario e per la pagina del programma** (`ProgrammeService.programme`): tutte e due passano le parole
+  del piano a `ProgrammeWriter.write`.
+- **Il lettore ha le discipline vere del blocco**: corsa e palestra, e per l'Hyrox anche le stazioni (`hyrox`, che nel blocco
+  sono il circuito e il lavoro a stazioni: `ProgrammeWriter.isOf`).
+
+**Deliberatamente non fatto.** Quando uno scambio non c'è - pochi giorni, o tutte le facili vicine a una dura - la settimana
+resta com'era: la regola del piano vale più della preferenza, e l'atleta può sempre «Riorganizza». Una seduta spostata da un
+giorno già di un altro piano (`PlanCalendar.spacedDayNear`) non guarda i giorni voluti facili: è il caso raro di un giorno
+occupato sopra a un giorno detto.
+
+Provato, viste rosse: `ARaceBlockKeepsWhatTheAthleteWroteTest` (la mezza da quattro: palestra il lunedì, corsa il sabato, il
+mercoledì senza dure, le stesse sedute in ogni settimana; rossa senza `wished`).
+
+## 2026-11-05 (12) — Un test vale come la seduta del suo giorno: niente accanto, né dal piano né dal riorganizzatore
+
+Luca, 05/11: *«I test adesso devono essere trattati come un allenamento. Quindi non esiste che nel calendario lui mi metta allo
+stesso giorno un allenamento e un test. Il test vale come allenamento e in più si riportano i risultati. Quindi non può
+assolutamente stare assieme a una seduta dura»*.
+
+**Prima.** Un piano nuovo guardava solo le sedute degli altri, non le date: sul banco un «Test dei 5 km» segnato lunedì 23/11
+senza piano aveva accanto le ripetute del piano appena creato. E il riorganizzatore spostava i test con le loro sedute
+(2026-11-04 (29)) ma non li conosceva come vincolo: una seduta poteva arrivare sul giorno di un test, e il giorno dopo un test
+non contava come un giorno duro. Quella sezione lo lasciava a Davide; la regola l'ha data Luca.
+
+**Ora.**
+- **Il piano non scrive niente sul giorno di un test o di una gara che non sono suoi** - segnati a mano o di un altro piano
+  (`AthleteEventRepository.testsAndRacesOutsidePlan`, `PlanTests.ofOthers`): sono giorni occupati come quelli di un'altra seduta.
+- **Un test della disciplina del piano conta come una sua seduta**: per `MixedWeeks` è una seduta fissata, che occupa uno dei
+  posti della settimana ed è la dura che è per i giorni vicini (`PlanCalendar.testsOf`); ed è il test di quella settimana, così
+  il piano non ne scrive un secondo (`PlanWriter.Spec#tested`). Nel blocco verso una gara il giorno del test, e della gara, è
+  un giorno duro per le sedute spostate (`hardDays`).
+- **Il riorganizzatore** (`WeekRearranger.Ask#tests`): sul giorno di un test resta solo la seduta del test, cioè del suo sport
+  (o qualunque, se il test non ne ha uno), già lì o portata lì con il test; nessuna seduta ci arriva da un altro giorno, nemmeno
+  con il permesso di due sedute in un giorno, e una di un'altra disciplina se ne va. Per i vicini il test è un giorno duro, come
+  una gara (`layoutCost`). Uno spostamento a mano sul giorno di un test di un'altra disciplina lo dice (`Broken.TEST_DAY`, «quel
+  giorno c'è un test, e il test vale come la seduta del giorno»).
+
+**Deliberatamente non fatto.** Un test segnato a mano su un giorno che ha già una seduta del piano non la sposta da solo: la
+seduta dello stesso sport è già «il test» per «In programma» (`DayPlan.withoutTests`), un'altra resta finché l'atleta non
+riorganizza la settimana, che ora la toglie da lì. La vigilia di un test non ha la regola della vigilia di una gara: il test è
+una seduta dura, non una gara.
+
+Provato, viste rosse: `ATestIsTheDaysSessionTest` (niente arriva sul test anche con due sedute al giorno, le ripetute se ne vanno
+dal giorno di un test di nuoto e restano su quello di corsa, il vicino duro, `TEST_DAY`), `APlanLeavesTheMarkedTestsAloneTest`
+(un piano di corsa con un test di corsa, uno di nuoto e una gara segnati: nessuna seduta su quei giorni, due sedute del piano
+nella settimana del test, nessun secondo test) e `AnEventGoesWithItsPlanIT.theDatesOutsideThePlan` su PostgreSQL (rossa senza il
+filtro sul piano).
+
 ## 2026-11-05 (11) — Le sedute dure stanno ad almeno tre giorni, anche fra due settimane, e il piano comincia sempre con un test
 
 Luca, con la proposta del dolore in chat che elencava le ripetute di sabato 07/11 e quelle di lunedì 09/11 della sua mezza:
@@ -42076,7 +42141,8 @@ con venerdì, sabato e domenica occupati cominciava il lunedì con le ripetute.
 **Deliberatamente non fatto.** Con pochi giorni liberi, e nessuna seduta facile da scambiare, due dure possono restare più
 vicine: è il prezzo dei giorni, ed è meglio di una seduta tolta. Le settimane già scritte cambiano quando il piano si
 riscrive («Modifica il piano», la ripianificazione); il piano di Luca no, finché non si riscrive. La distanza di tre giorni è una
-regola di allenamento: Davide la può rivedere.
+regola di allenamento: Davide la può rivedere. **Confermata da Luca lo stesso giorno**: *«La distanza di 2 giorni pieni fra 2
+sedute dure ci sta»*.
 
 Provato, viste rosse: `HardSessionsStayApartTest` (mezza e maratona da 3 a 6 giorni; corsa e palestra e corsa sola, settimana
 dopo settimana) e `APlanStartsWithATestTest` (la mezza e corsa e palestra create giovedì con il resto della settimana occupato).

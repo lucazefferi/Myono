@@ -116,4 +116,19 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
     List<AthleteEvent> planTestsBehind(@org.springframework.data.repository.query.Param("userId") UUID userId,
             @org.springframework.data.repository.query.Param("planId") UUID planId,
             @org.springframework.data.repository.query.Param("from") LocalDate from);
+
+    /**
+     * Le date «Test» e «Gara» da {@code from} (compreso) a {@code to} (escluso) che non sono legate a questo piano: per il
+     * piano che scrive le sue settimane quei giorni sono occupati (05/11, Luca: «non esiste che nel calendario lui mi metta allo
+     * stesso giorno un allenamento e un test»). Il giorno {@code to}, la gara del piano, resta fuori: è il suo.
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT e FROM AthleteEvent e WHERE e.userId = :userId "
+            + "AND e.kind IN (app.hybrx.model.EventKind.TEST, app.hybrx.model.EventKind.RACE) "
+            + "AND e.eventOn >= :from AND e.eventOn < :to "
+            + "AND e.id NOT IN (SELECT l.eventId FROM PlanEvent l WHERE l.userId = :userId AND l.cycleId = :planId) "
+            + "ORDER BY e.eventOn ASC, e.id ASC")
+    List<AthleteEvent> testsAndRacesOutsidePlan(@org.springframework.data.repository.query.Param("userId") UUID userId,
+            @org.springframework.data.repository.query.Param("planId") UUID planId,
+            @org.springframework.data.repository.query.Param("from") LocalDate from,
+            @org.springframework.data.repository.query.Param("to") LocalDate to);
 }

@@ -72,4 +72,30 @@ class AnEventGoesWithItsPlanIT extends DatabaseIntegrationTestBase {
         assertThat(going).doesNotContain(past, answered, shared, ofAnotherPlan, ofNoPlan, theirs);
         assertThat(events.goingWithThePlan(other, plan, today)).as("il piano di un altro atleta non dice niente").isEmpty();
     }
+
+    @Test
+    @DisplayName("i test e le gare fuori dal piano (05/11): segnati a mano o di un altro piano, fino alla gara esclusa; non i suoi")
+    void theDatesOutsideThePlan() {
+        UUID athlete = ItUsers.insert(jdbc, "date-fuori-dal-piano");
+        UUID other = ItUsers.insert(jdbc, "date-di-un-altro");
+        UUID plan = plan(athlete);
+        UUID anotherPlan = plan(athlete);
+        LocalDate today = LocalDate.now();
+        LocalDate raceDay = today.plusDays(30);
+
+        UUID byHand = date(athlete, today.plusDays(3), "TEST");
+        UUID ofAnother = date(athlete, today.plusDays(5), "RACE", anotherPlan);
+        UUID shared = date(athlete, today.plusDays(6), "TEST", plan, anotherPlan);
+        UUID mine = date(athlete, today.plusDays(7), "TEST", plan);
+        UUID return_ = date(athlete, today.plusDays(8), "RETURN");
+        UUID theRace = date(athlete, raceDay, "RACE");
+        UUID before = date(athlete, today.minusDays(1), "TEST");
+        UUID theirs = date(other, today.plusDays(4), "TEST");
+
+        List<UUID> outside = events.testsAndRacesOutsidePlan(athlete, plan, today, raceDay).stream()
+                .map(app.hybrx.model.AthleteEvent::getId).toList();
+
+        assertThat(outside).containsExactly(byHand, ofAnother);
+        assertThat(outside).doesNotContain(shared, mine, return_, theRace, before, theirs);
+    }
 }

@@ -282,7 +282,9 @@ public class PlanBookController {
         // giorni «no» vanno con quelli spuntati; il resto lo tiene il piano. Senza lettura il piano nasce lo stesso, e lo dice.
         List<SportType> planSports = chosenMix.isMixed()
                 ? chosenMix.parts().stream().map(DisciplineMix.Part::sport).toList()
-                : raceGoal != null ? List.of(SportType.RUNNING)
+                // Un blocco verso una gara corre e fa palestra, e l'Hyrox ha le sue stazioni (05/11: il riquadro per ogni disciplina).
+                : raceGoal == RaceGoal.HYROX ? List.of(SportType.RUNNING, SportType.STRENGTH, SportType.HYROX)
+                : raceGoal != null ? List.of(SportType.RUNNING, SportType.STRENGTH)
                 : discipline == null ? List.of() : List.of(discipline);
         app.hybrx.service.PlanNoteReader.Read note = noteReader == null || draft.note() == null || draft.note().isBlank()
                 ? new app.hybrx.service.PlanNoteReader.Read(app.hybrx.dto.PlanWishes.NONE, null)

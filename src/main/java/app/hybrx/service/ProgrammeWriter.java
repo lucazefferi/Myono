@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import app.hybrx.dto.CycleWeek;
+import app.hybrx.dto.PlanWishes;
 import app.hybrx.dto.PlannedDay;
 import app.hybrx.dto.ProgrammeSetup;
 import app.hybrx.dto.WeekProgramme;
@@ -140,13 +141,27 @@ public final class ProgrammeWriter {
      */
     public static List<WeekProgramme> write(RaceGoal goal, List<CycleWeek> block,
             LocalDate raceOn, ProgrammeSetup setup) {
+        return write(goal, block, raceOn, setup, PlanWishes.NONE);
+    }
+
+    /**
+     * Le settimane, con quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11, Luca: «Il nuovo piano deve
+     * tenere conto dei giorni no per qualsiasi disciplina»): i giorni «no» sono già fra quelli in cui non può, la disciplina
+     * chiesta in un giorno e i giorni senza sedute dure li sistema {@link #wished}. La stessa per il calendario e per la
+     * pagina del programma.
+     */
+    public static List<WeekProgramme> write(RaceGoal goal, List<CycleWeek> block,
+            LocalDate raceOn, ProgrammeSetup setup, PlanWishes wishes) {
         if (goal == null || block == null || block.isEmpty() || setup == null) {
             return List.of();
         }
+        PlanWishes asked = wishes == null ? PlanWishes.NONE : wishes;
         List<WeekProgramme> programme = new ArrayList<>(block.size());
         for (CycleWeek week : block) {
-            WeekProgramme written = writeOne(goal, week, positionInPhase(block, week), raceOn, setup);
-            programme.add(programme.isEmpty() ? written : spacedFrom(programme.get(programme.size() - 1), written));
+            WeekProgramme written = wished(writeOne(goal, week, positionInPhase(block, week), raceOn, setup), asked,
+                    setup.unavailable());
+            programme.add(programme.isEmpty() ? written
+                    : spacedFrom(programme.get(programme.size() - 1), written, asked.easy()));
         }
         return List.copyOf(programme);
     }
@@ -155,7 +170,8 @@ public final class ProgrammeWriter {
      * Quanti giorni almeno fra due sedute dure (05/11, Luca, con le ripetute di sabato e quelle di lunedì: «Non ha senso
      * mettere ripetute così vicine tra loro»): due, cioè due giorni interi in mezzo. Fino ad allora ogni settimana sceglieva
      * i suoi giorni da sola, la seduta che si misura nel primo e il lungo nell'ultimo: il lungo della domenica e le ripetute
-     * del lunedì dopo, ogni settimana. Una regola di allenamento: Davide la può rivedere.
+     * del lunedì dopo, ogni settimana. Una regola di allenamento, confermata da Luca lo stesso giorno: «La distanza di 2 giorni
+     * pieni fra 2 sedute dure ci sta».
      */
     static final int HARD_DAYS_APART = 3;
 
@@ -171,6 +187,11 @@ public final class ProgrammeWriter {
      * due le dure. Se non ce n'è una, la settimana resta com'è: con pochi giorni liberi la vicinanza è il prezzo dei giorni.
      */
     static WeekProgramme spacedFrom(WeekProgramme before, WeekProgramme week) {
+        return spacedFrom(before, week, java.util.Set.of());
+    }
+
+    /** La stessa, senza portare la seduta dura su un giorno che l'atleta ha voluto senza sedute dure ({@link #wished}). */
+    static WeekProgramme spacedFrom(WeekProgramme before, WeekProgramme week, java.util.Set<DayOfWeek> easyDays) {
         LocalDate lastHard = null;
         for (PlannedDay day : before.days()) {
             if (hard(day.kind())) {
@@ -191,7 +212,7 @@ public final class ProgrammeWriter {
             }
             for (int e = q + 1; e < days.size(); e++) {
                 PlannedDay easy = days.get(e);
-                if (easy.isRest() || hard(easy.kind())
+                if (easy.isRest() || hard(easy.kind()) || easyDays.contains(easy.day().getDayOfWeek())
                         || java.time.temporal.ChronoUnit.DAYS.between(lastHard, easy.day()) < HARD_DAYS_APART
                         || !farFromTheOthers(days, easy.day(), q, e)) {
                     continue;
@@ -203,6 +224,83 @@ public final class ProgrammeWriter {
             return week;
         }
         return week;
+    }
+
+    /**
+     * La settimana con quello che l'atleta ha chiesto nel riquadro di «Nuovo piano» ({@link PlanWishes}): prima la disciplina
+     * chiesta in un giorno - la sua ultima seduta della settimana, il lungo per la corsa, si scambia con quel giorno - poi i
+     * giorni senza sedute dure, dove una dura si scambia con una facile, o con un riposo in un giorno in cui può, che stia
+     * lontana dalle altre dure. La settimana della gara resta com'è, e un giorno in cui non può non riceve niente. Quando uno
+     * scambio non c'è, la settimana resta com'era: la regola del piano vale più della preferenza.
+     */
+    static WeekProgramme wished(WeekProgramme week, PlanWishes wishes, java.util.Set<DayOfWeek> unavailable) {
+        if (wishes == null || wishes.isEmpty() || week.days().size() != 7
+                || week.days().stream().anyMatch(day -> day.kind() == SessionKind.RACE)) {
+            return week;
+        }
+        java.util.Set<DayOfWeek> closed = unavailable == null ? java.util.Set.of() : unavailable;
+        List<PlannedDay> days = new ArrayList<>(week.days());
+        for (var wish : wishes.sports().entrySet()) {
+            int at = wish.getKey().getValue() - 1;
+            if (closed.contains(wish.getKey()) || isOf(days.get(at).kind(), wish.getValue())) {
+                continue;
+            }
+            for (int from = days.size() - 1; from >= 0; from--) {
+                DayOfWeek fromDay = days.get(from).day().getDayOfWeek();
+                if (from != at && isOf(days.get(from).kind(), wish.getValue())
+                        && !(wishes.sports().containsKey(fromDay) && isOf(days.get(from).kind(), wishes.sports().get(fromDay)))) {
+                    swap(days, at, from);
+                    break;
+                }
+            }
+        }
+        for (int at = 0; at < days.size(); at++) {
+            if (!wishes.easy().contains(days.get(at).day().getDayOfWeek()) || !hard(days.get(at).kind())) {
+                continue;
+            }
+            int best = -1;
+            for (int other = 0; other < days.size(); other++) {
+                PlannedDay there = days.get(other);
+                DayOfWeek otherDay = there.day().getDayOfWeek();
+                boolean wishedThere = wishes.sports().containsKey(otherDay)
+                        && isOf(there.kind(), wishes.sports().get(otherDay));
+                if (other == at || hard(there.kind()) || wishes.easy().contains(otherDay) || wishedThere
+                        || (there.isRest() && closed.contains(otherDay))
+                        || !farFromTheOthers(days, there.day(), at, other)) {
+                    continue;
+                }
+                // Prima uno scambio con una seduta (i giorni restano quelli del piano), poi con un riposo.
+                if (best < 0 || (days.get(best).isRest() && !there.isRest())) {
+                    best = other;
+                }
+            }
+            if (best >= 0) {
+                swap(days, at, best);
+            }
+        }
+        return days.equals(week.days()) ? week : new WeekProgramme(week.week(), week.totalKm(), List.copyOf(days));
+    }
+
+    /** Se una seduta del blocco è di quella disciplina: la corsa per le corse, la palestra, e Hyrox per le stazioni. */
+    static boolean isOf(SessionKind kind, app.hybrx.model.SportType sport) {
+        if (kind == null || sport == null) {
+            return false;
+        }
+        return switch (kind) {
+            case EASY_RUN, LONG_RUN, QUALITY -> sport == app.hybrx.model.SportType.RUNNING;
+            case COMPROMISED -> sport == app.hybrx.model.SportType.RUNNING || sport == app.hybrx.model.SportType.HYROX;
+            case METCON -> sport == app.hybrx.model.SportType.HYROX || sport == app.hybrx.model.SportType.TRAINING;
+            case STRENGTH -> sport == app.hybrx.model.SportType.STRENGTH;
+            case RACE, REST -> false;
+        };
+    }
+
+    /** Due giorni della settimana si scambiano le sedute, ognuna sul giorno dell'altra. */
+    private static void swap(List<PlannedDay> days, int one, int other) {
+        PlannedDay first = days.get(one);
+        PlannedDay second = days.get(other);
+        days.set(one, on(second, first.day()));
+        days.set(other, on(first, second.day()));
     }
 
     /** Se il giorno sta ad almeno {@link #HARD_DAYS_APART} giorni dalle altre dure della settimana. */
