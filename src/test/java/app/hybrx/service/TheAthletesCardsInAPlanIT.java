@@ -61,7 +61,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     private static PlanBookService.Request runAndGym(List<UUID> cards, Boolean alike) {
         return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, SportType.RUNNING, null, 6, null,
                 null, null, null, null, (short) 4, null, null, false, Set.of(), PlanBookService.Choice.ASK,
-                DisciplineMix.read("RUNNING:2,STRENGTH:2"), new PlanBookService.Gym(cards, alike));
+                DisciplineMix.read("RUNNING:2,STRENGTH:2"), new PlanBookService.Gym(cards, alike == null ? null : alike ? "si" : "mai"));
     }
 
     @Test

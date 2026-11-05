@@ -78,6 +78,12 @@ public class WeekRequestController {
     /** «Lascia saltare», alla stessa domanda. */
     static final String DOUBLES_NO = "doppie-no";
 
+    /** «Sì, di fila», alla domanda di «Quando approvo io» sulle due attività uguali di fila (05/11). */
+    static final String ALIKE_YES = "difila-si";
+
+    /** «Lascia saltare», alla stessa domanda. */
+    static final String ALIKE_NO = "difila-no";
+
     /** Il lunedì della settimana di oggi. */
     static LocalDate mondayOf(LocalDate today) {
         return today.with(DayOfWeek.MONDAY);
@@ -189,7 +195,8 @@ public class WeekRequestController {
             @RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
             @RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
-            @RequestParam(required = false) String doppie, @RequestParam(required = false) List<String> test,
+            @RequestParam(required = false) String doppie, @RequestParam(required = false) String difila,
+            @RequestParam(required = false) List<String> test,
             @RequestParam(required = false) String da, @RequestParam(required = false) String nulla,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -208,9 +215,15 @@ public class WeekRequestController {
         // campo nascosto doppie fino ad «Applica».
         Boolean together = DOUBLES_YES.equals(risposta) || "si".equals(doppie) ? Boolean.TRUE
                 : DOUBLES_NO.equals(risposta) || "no".equals(doppie) ? Boolean.FALSE : null;
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test).answering(moveThem).doubling(together);
+        // E la domanda di «Quando approvo io» sulle due attività uguali di fila (05/11), allo stesso modo: risposta, poi il campo
+        // nascosto difila.
+        Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
+                : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
+        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test).answering(moveThem).doubling(together)
+                .allowingAlike(inARow);
         String words = testo == null ? "" : testo;
-        if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta)) {
+        if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
+                || ALIKE_NO.equals(risposta)) {
             // Niente si scrive: la settimana con la risposta si guarda prima di applicarla.
             redirect.addFlashAttribute("replanRequest", request);
             redirect.addFlashAttribute("replanText", words);

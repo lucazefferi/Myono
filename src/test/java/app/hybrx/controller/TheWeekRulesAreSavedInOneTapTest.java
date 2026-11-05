@@ -1,6 +1,7 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -45,7 +46,14 @@ class TheWeekRulesAreSavedInOneTapTest {
     void bothChoicesAreSaved() {
         assertThat(controller.save("apart", "mai", new RedirectAttributesModelMap())).isEqualTo("redirect:/organizza");
         verify(users).updateWeekPreferences(ATHLETE, Boolean.TRUE);
-        verify(users).updateAlikeDaysApart(ATHLETE, true);
+        verify(users).updateAlike(ATHLETE, "mai");
+    }
+
+    @Test
+    @DisplayName("«Quando approvo io» si salva come terza risposta (Luca, 05/11)")
+    void theAthleteCanApprove() {
+        controller.save("apart", "chiedi", new RedirectAttributesModelMap());
+        verify(users).updateAlike(ATHLETE, "chiedi");
     }
 
     @Test
@@ -53,7 +61,7 @@ class TheWeekRulesAreSavedInOneTapTest {
     void anythingElseIsTheDefault() {
         controller.save("sempre", "MAI", new RedirectAttributesModelMap());
         verify(users).updateWeekPreferences(ATHLETE, null);
-        verify(users).updateAlikeDaysApart(ATHLETE, false);
+        verify(users).updateAlike(ATHLETE, "MAI");
     }
 
     @Test
@@ -61,6 +69,6 @@ class TheWeekRulesAreSavedInOneTapTest {
     void theOldSheetLeavesTheOtherChoice() {
         controller.saveFromTheOldSheet("together", new RedirectAttributesModelMap());
         verify(users).updateWeekPreferences(ATHLETE, Boolean.FALSE);
-        verify(users, never()).updateAlikeDaysApart(eq(ATHLETE), anyBoolean());
+        verify(users, never()).updateAlike(eq(ATHLETE), any());
     }
 }

@@ -32,6 +32,7 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.HistoryAndRecordsService;
 import app.hybrx.service.PlanBookService;
+import app.hybrx.service.UserService;
 import app.hybrx.service.PlanCalendar;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
@@ -157,7 +158,7 @@ public class PlanBookController {
         // Con la palestra (02/11, DA-FARE §65): le schede di palestra dell'atleta con che scheda è, e la risposta di prima a
         // «Due attività uguali di fila», che il modulo chiede di nuovo.
         model.addAttribute("gymCards", gymCards);
-        model.addAttribute("alikeAnswer", book.alikeInARow(user.id()));
+        model.addAttribute("alikeAnswer", book.alikeChoice(user.id()));
         return "training/plan-new";
     }
 
@@ -199,7 +200,8 @@ public class PlanBookController {
         UUID userId = currentUser.get().id();
         // Le schede di palestra spuntate valgono con «Uso le mie»: senza script le righe si vedono anche con «Nuove».
         List<UUID> cards = "nuove".equals(schede) ? List.of() : uuids(scheda);
-        Boolean alikeInARow = "si".equals(giorniDiFila) ? Boolean.TRUE : "mai".equals(giorniDiFila) ? Boolean.FALSE : null;
+        String alike = java.util.List.of(UserService.ALIKE_YES, UserService.ALIKE_NEVER, UserService.ALIKE_ASK)
+                .contains(giorniDiFila == null ? "" : giorniDiFila) ? giorniDiFila : null;
         // Le altre discipline del piano (01/11, Luca: «per quale sport deve esserci un più»): un menu per ognuna sotto
         // «Quale sport», e per ognuna i giorni a settimana, «volte_RUNNING». Un menu lasciato su «Scegli» non conta.
         List<String> others = altra == null ? List.of() : altra.stream().filter(one -> one != null && !one.isBlank())
@@ -264,7 +266,7 @@ public class PlanBookController {
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
                         whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), daysOff(off),
-                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alikeInARow));
+                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike));
         var outcome = book.create(userId, request);
 
         if (outcome.asks()) {
@@ -600,12 +602,9 @@ public class PlanBookController {
             return index < Integer.parseInt(timesOf(SportType.STRENGTH.name()));
         }
 
-        /** La risposta a «Due attività uguali di fila»: quella scritta, o quella di prima ({@code si}, {@code mai} o null). */
-        public String alikeOr(Boolean before) {
-            if (alike != null) {
-                return alike;
-            }
-            return before == null ? null : before ? "si" : "mai";
+        /** La risposta a «Due attività uguali di fila»: quella scritta, o quella di prima ({@code si}, {@code mai}, {@code chiedi} o null). */
+        public String alikeOr(String before) {
+            return alike != null ? alike : before;
         }
 
         /**

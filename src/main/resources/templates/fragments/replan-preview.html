@@ -42,6 +42,18 @@
                             value="doppie-si" th:text="#{replan.doubles.yes}">Two on one day</button>
                 </div>
             </div>
+            <!--/* «Quando approvo io» (Luca, 05/11): tenere separate due attività uguali farebbe saltare delle sedute, e lo si chiede.
+                 La risposta torna all'anteprima ricalcolata, e niente si scrive prima di «Applica». */-->
+            <div class="replan-doubles replan-alike" th:if="${anteprima.alikeWouldKeep() > 0}">
+                <p th:text="#{replan.alike.ask(${anteprima.alikeWouldKeep()})}">To keep a session I would put two alike in a
+                    row.</p>
+                <div class="replan-doubles-actions">
+                    <button type="submit" class="btn btn-secondary" form="ripianifica-applica" name="risposta"
+                            value="difila-no" th:text="#{replan.doubles.no}">Let it go</button>
+                    <button type="submit" class="btn btn-secondary" form="ripianifica-applica" name="risposta"
+                            value="difila-si" th:text="#{replan.alike.yes}">In a row</button>
+                </div>
+            </div>
         </th:block>
     </section>
     <!--/* L'elenco letto, come la pagina lo rimanda: date, sedute, minuti, i test segnati da spostare (04/11), la settimana. Il
@@ -52,6 +64,7 @@
         <input type="hidden" name="da" value="settimana" th:if="${from == 'settimana'}">
         <input type="hidden" name="amano" value="lascia" th:if="${chiesto.keepsTheHandMoved()}">
         <input type="hidden" name="doppie" th:if="${chiesto.doubles() != null}" th:value="${chiesto.allowsDoubles() ? 'si' : 'no'}">
+        <input type="hidden" name="difila" th:if="${chiesto.alike() != null}" th:value="${chiesto.allowsAlike() ? 'si' : 'no'}">
         <input type="hidden" name="testo" th:value="${testo}">
         <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
         <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"

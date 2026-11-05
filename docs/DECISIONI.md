@@ -803,6 +803,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
 - 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
 - 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
+- 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
 
 ### Mobile e integrazioni
 
@@ -42041,6 +42042,32 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
+
+Luca, sul modulo «Nuovo piano», cerchiando il posto accanto a «Mai»: *«Aggiungi qua un bottone "quando approvo io"»*.
+
+**Prima.** Due risposte, «Si può» e «Mai» (V188, 2026-10-30): con «Mai» il riorganizzatore tiene separate due attività uguali
+(due corse, due palestre sugli stessi muscoli) anche a costo di far saltare una seduta, senza chiedere.
+
+**Ora.** Una terza risposta, in «Nuovo piano» e in «Organizza» (la stessa scelta): **«Quando approvo io»**.
+- Il piano e il riorganizzatore le tengono separate come con «Mai» (`alike_days_apart` vero, e `alike_asks` vero, V204).
+- Quando tenerle separate farebbe saltare delle sedute che di fila starebbero, l'anteprima di «Riorganizza» lo chiede, come
+  per due sedute nello stesso giorno: *«Per non far saltare una seduta metterei due attività uguali in giorni di fila […]. Va
+  bene questa volta?»*, con «Lascia saltare» e «Sì, di fila». La risposta torna all'anteprima ricalcolata, niente si scrive, e
+  viaggia fino ad «Applica» nel campo nascosto `difila` (`WeekRequest.alike`, `ForTheWeek.alikeWouldKeep`).
+- Vale per questa richiesta: la volta dopo si chiede di nuovo. La scelta in «Organizza» resta «Quando approvo io».
+- In «Nuovo piano» le tre pillole stanno in una riga anche a 360 (più strette ai lati, `.plan-alike-choice`).
+
+**Deliberatamente non fatto.** Il piano appena scritto non chiede: le settimane del piano le calcola `MixedWeeks` come con
+«Mai», e la domanda arriva quando si riorganizza una settimana. Il mattino e la chat non chiedono: fanno come con «Mai», come
+già per le sedute doppie.
+
+Provato, viste rosse: `ThePlanFitsTheHoursTest.theAthleteApprovesTwoInARow` (due palestre, liberi solo lunedì e martedì: con
+«Quando approvo io» una salta e si chiede, con il sì vanno lunedì e martedì, con «Mai» non si chiede), e
+`TheWeekRequestComesBackToTheSheetTest.theAlikeAnswerComesBack`; il disegno in `TheReplanSheetRendersTest.theAlikeQuestion` e
+`ThePlansPagesRenderTest`, il salvataggio in `TheWeekRulesAreSavedInOneTapTest`. Sul banco col dito a 360 e 390: la scelta si
+salva in «Organizza» e resta ricaricando, e in «Nuovo piano» arriva già scelta, con le tre pillole in fila.
+
 ## 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
 
 Luca, sulla domanda di (3) - quando cambia la cifra dopo il punto: *«Si implementa i numeri dopo il . Per piccole modifiche»*.

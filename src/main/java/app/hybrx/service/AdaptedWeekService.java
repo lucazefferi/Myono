@@ -117,7 +117,7 @@ public class AdaptedWeekService {
             return Optional.empty();
         }
         return Optional.of(new Preview(build(monday, week, reconcile(userId, monday, week), request, locale),
-                week.plan().found(), week.doublesWouldKeep()));
+                week.plan().found(), week.doublesWouldKeep(), week.alikeWouldKeep()));
     }
 
     /**
@@ -148,11 +148,16 @@ public class AdaptedWeekService {
      *
      * @param possible false quando nessuna settimana tiene le regole con quello che è stato chiesto: niente cambia
      */
-    public record Preview(AdaptedWeek week, boolean possible, long doublesWouldKeep) {
+    public record Preview(AdaptedWeek week, boolean possible, long doublesWouldKeep, long alikeWouldKeep) {
 
         /** Senza la domanda sulle due sedute nello stesso giorno. */
         public Preview(AdaptedWeek week, boolean possible) {
             this(week, possible, 0);
+        }
+
+        /** Senza la domanda di «Quando approvo io» sulle attività uguali di fila (05/11). */
+        public Preview(AdaptedWeek week, boolean possible, long doublesWouldKeep) {
+            this(week, possible, doublesWouldKeep, 0);
         }
     }
 

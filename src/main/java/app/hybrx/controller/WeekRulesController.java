@@ -59,7 +59,7 @@ public class WeekRulesController {
         model.addAttribute("habitsApart", apart);
         model.addAttribute("habitsStated", stated.separateRunAndGym() == null ? ""
                 : stated.separateRunAndGym() ? "apart" : "together");
-        model.addAttribute("alikeApart", stated.neverAlikeBackToBack());
+        model.addAttribute("alikeChoice", stated.alikeChoice() == null ? UserService.ALIKE_YES : stated.alikeChoice());
         model.addAttribute("habitsOftenLabel", learned.oftenSkipped().stream().sorted()
                 .map(day -> day.getDisplayName(TextStyle.FULL, locale))
                 .collect(Collectors.joining(", ")));
@@ -70,14 +70,14 @@ public class WeekRulesController {
      * Le due scelte, salvate a ogni tocco (lo script di «Gli orari a un tocco» invia il modulo) o dal bottone senza script.
      *
      * <p>Il modulo manda sempre tutte e due: un valore sconosciuto per corsa e palestra vale «non l'ho detto», e per le
-     * attività uguali solo {@code mai} vale «mai». Sono impostazioni, non testo libero, e il coach le legge come fatti.
+     * attività uguali {@code mai} vale «mai», {@code chiedi} «Quando approvo io» (05/11), il resto «si può». Sono impostazioni, non testo libero, e il coach le legge come fatti.
      */
     @PostMapping("/organizza")
     public String save(@RequestParam(required = false) String apart, @RequestParam(required = false) String alike,
             RedirectAttributes redirect) {
         UUID userId = currentUserProvider.get().id();
         users.updateWeekPreferences(userId, runAndGym(apart));
-        users.updateAlikeDaysApart(userId, "mai".equals(alike));
+        users.updateAlike(userId, alike);
         redirect.addFlashAttribute("successKey", "organize.saved");
         return "redirect:/organizza";
     }

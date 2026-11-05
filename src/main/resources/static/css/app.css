@@ -13874,6 +13874,10 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 /* L'unica accesa delle tre: e' la sola domanda che compare a sorpresa, solo quando c'e' davvero
    qualcosa in calendario da perdere, e va letta invece che saltata. */
 .programme-start legend { color: var(--accent-text); }
+/* «Due attività uguali di fila» ha tre risposte dal 05/11, «Quando approvo io» compresa, e Luca l'ha cerchiata accanto a «Mai»:
+   in fila tutte e tre anche a 360, con le pillole strette ai lati (8 punti invece di 16) e senza andare a capo dentro. */
+.plan-alike-choice { flex-wrap: nowrap; }
+.plan-alike-choice .programme-pill { padding: 8px; white-space: nowrap; }
 
 /* Il promemoria sotto i sette giorni: si spostano, ma altrove.
 

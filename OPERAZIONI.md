@@ -1250,6 +1250,10 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V204: «Quando approvo io»** (05/11, DECISIONI 2026-11-05 (5)). Aggiunge `users.alike_asks`, falso per tutti: una colonna con un
+valore costante, che PostgreSQL aggiunge senza riscrivere la tabella. Nessuna risposta di prima cambia. Niente da fare su Railway.
+Si annulla senza danni: un'immagine di prima non legge la colonna, e «Quando approvo io» vale «Mai».
+
 **V201: un giorno di riposo ricorda le ore** (04/11, DECISIONI 2026-11-04 (17)). Aggiunge `athlete_week_days.kept_minutes`,
 vuota, con il suo `CHECK` (solo su un riposo, da 60 a 600 a mezz'ore): istantanea, nessuna riga riscritta, niente da fare su
 Railway. Si annulla senza danni: un'immagine di prima non scrive la colonna, e i riposi dimenticano le ore come prima.

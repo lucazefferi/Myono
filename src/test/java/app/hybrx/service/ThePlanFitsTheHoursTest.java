@@ -592,6 +592,39 @@ class ThePlanFitsTheHoursTest {
     }
 
     @Test
+    @DisplayName("«Quando approvo io»: separate come con «mai», e se così una seduta salta si chiede; con il sì stanno di fila")
+    void theAthleteApprovesTwoInARow() {
+        // Luca, 05/11, sul modulo «Nuovo piano»: «Aggiungi qua un bottone "quando approvo io"».
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(false, true, true));
+        rows.clear();
+        rows.addAll(List.of(row(SportType.STRENGTH, SessionKind.STRENGTH, MON, null, 60, true),
+                row(SportType.STRENGTH, SessionKind.STRENGTH, MON.plusDays(3), null, 60, true)));
+        List<DayAvailability> everyDay = Arrays.stream(DayOfWeek.values())
+                .map(day -> new DayAvailability(day, 180, null)).toList();
+        when(hours.inForce(eq(ATHLETE), any()))
+                .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(MON.minusWeeks(1), true, everyDay)));
+        // Liberi solo lunedì e martedì: la palestra di giovedì ha soltanto martedì, il giorno dopo l'altra.
+        app.hybrx.dto.WeekRequest onlyMondayAndTuesday = cannot(MON.plusDays(2), MON.plusDays(3), MON.plusDays(4),
+                MON.plusDays(5), MON.plusDays(6));
+
+        AdaptedWeekService.Preview apart = adapted.ofRequest(ATHLETE, MON, onlyMondayAndTuesday, Locale.ITALIAN).orElseThrow();
+        assertThat(apart.week().changes()).as("separate, come con «mai»: una salta")
+                .anyMatch(c -> c.op() == AdaptedWeek.Op.DROP);
+        assertThat(apart.alikeWouldKeep()).as("e di fila resterebbe: si chiede").isEqualTo(1);
+
+        AdaptedWeekService.Preview inARow = adapted.ofRequest(ATHLETE, MON, onlyMondayAndTuesday.allowingAlike(true),
+                Locale.ITALIAN).orElseThrow();
+        assertThat(inARow.alikeWouldKeep()).as("risposto: non si chiede più").isZero();
+        assertThat(inARow.week().changes()).as("con il sì non salta niente").noneMatch(c -> c.op() == AdaptedWeek.Op.DROP);
+        assertThat(inARow.week().adapted().get(1).items()).as("la palestra va martedì, il giorno dopo l'altra")
+                .anyMatch(item -> item.sport() == SportType.STRENGTH);
+
+        when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(false, true));
+        assertThat(adapted.ofRequest(ATHLETE, MON, onlyMondayAndTuesday, Locale.ITALIAN).orElseThrow().alikeWouldKeep())
+                .as("con «Mai» non si chiede: salta e basta").isZero();
+    }
+
+    @Test
     @DisplayName("il controllo del mattino guarda solo le sedute di un piano: quella scritta a mano non la tocca")
     void theMorningCheckLeavesTheHandWrittenAlone() {
         assertThat(rearrangement.fromAPlanOn(ATHLETE, MON.plusDays(3))).extracting(PainAdaptation.Planned::id)

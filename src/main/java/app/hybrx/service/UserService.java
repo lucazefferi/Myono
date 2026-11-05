@@ -527,7 +527,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public WeekPreferences getWeekPreferences(UUID userId) {
         UserAccount account = require(userId);
-        return new WeekPreferences(account.getSeparateRunAndGym(), account.getAlikeDaysApart());
+        return new WeekPreferences(account.getSeparateRunAndGym(), account.getAlikeDaysApart(), account.isAlikeAsks());
     }
 
     /** Corsa e palestra. Null vuol dire "non l'ha detto", e lo storico torna a decidere per lui. */
@@ -536,22 +536,48 @@ public class UserService {
         require(userId).setSeparateRunAndGym(separateRunAndGym);
     }
 
-    /** Due attivita' uguali di fila: vero e' «mai», falso o null «si puo'», che e' il default (Davide, 30/10). */
+    /**
+     * Due attivita' uguali di fila, con la parola del modulo: {@code mai}, {@code chiedi} («Quando approvo io», 05/11: «mai», e
+     * chiede quando costerebbe una seduta) o qualunque altra cosa per «si puo'», che e' il default (Davide, 30/10).
+     */
     @Transactional
-    public void updateAlikeDaysApart(UUID userId, boolean apart) {
-        require(userId).setAlikeDaysApart(apart);
+    public void updateAlike(UUID userId, String choice) {
+        UserAccount account = require(userId);
+        account.setAlikeDaysApart(ALIKE_NEVER.equals(choice) || ALIKE_ASK.equals(choice));
+        account.setAlikeAsks(ALIKE_ASK.equals(choice));
     }
+
+    /** Le tre parole di «Due attività uguali di fila», nei moduli di «Organizza» e di «Nuovo piano». */
+    public static final String ALIKE_YES = "si";
+    public static final String ALIKE_NEVER = "mai";
+    public static final String ALIKE_ASK = "chiedi";
 
     /**
      * Le scelte sulla settimana.
      *
      * @param separateRunAndGym null vuol dire "non l'ha detto"
      * @param alikeDaysApart    vero quando non vuole due attivita' uguali in giorni di fila; null o falso: si possono
+     * @param alikeAsks         «Quando approvo io» (05/11): separate, e si chiede quando costerebbe una seduta
      */
-    public record WeekPreferences(Boolean separateRunAndGym, Boolean alikeDaysApart) {
+    public record WeekPreferences(Boolean separateRunAndGym, Boolean alikeDaysApart, boolean alikeAsks) {
+
+        /** Senza «Quando approvo io». */
+        public WeekPreferences(Boolean separateRunAndGym, Boolean alikeDaysApart) {
+            this(separateRunAndGym, alikeDaysApart, false);
+        }
 
         public boolean neverAlikeBackToBack() {
             return Boolean.TRUE.equals(alikeDaysApart);
+        }
+
+        /** Se l'anteprima deve chiedere prima di far saltare una seduta per tenerle separate. */
+        public boolean asksForAlike() {
+            return alikeAsks && neverAlikeBackToBack();
+        }
+
+        /** La parola del modulo per la risposta di adesso: {@code si}, {@code mai}, {@code chiedi}, o null mai data. */
+        public String alikeChoice() {
+            return alikeDaysApart == null ? null : asksForAlike() ? ALIKE_ASK : alikeDaysApart ? ALIKE_NEVER : ALIKE_YES;
         }
     }
 

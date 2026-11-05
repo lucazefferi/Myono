@@ -172,10 +172,10 @@ public class PlanBookService {
      *
      * @param cards       le schede di palestra dell'atleta da usare, nell'ordine spuntato: vuoto per «Nuove, me le scrive
      *                    Hybrx» o per chi non ne ha
-     * @param alikeInARow la risposta a «Due attività uguali di fila»: vero «Si può», falso «Mai», null non risposto (la
-     *                    scelta di prima resta)
+     * @param alike       la risposta a «Due attività uguali di fila», con la parola del modulo: {@code si}, {@code mai},
+     *                    {@code chiedi} («Quando approvo io», 05/11), o null non risposto (la scelta di prima resta)
      */
-    public record Gym(List<UUID> cards, Boolean alikeInARow) {
+    public record Gym(List<UUID> cards, String alike) {
 
         public static final Gym NONE = new Gym(List.of(), null);
 
@@ -376,8 +376,11 @@ public class PlanBookService {
             }
         }
         // «Due attività uguali di fila», chiesta dal modulo con la palestra: la stessa scelta di «Organizza» (V188).
-        if (gym.alikeInARow() != null) {
-            users.findById(userId).ifPresent(account -> account.setAlikeDaysApart(!gym.alikeInARow()));
+        if (gym.alike() != null) {
+            users.findById(userId).ifPresent(account -> {
+                account.setAlikeDaysApart(!UserService.ALIKE_YES.equals(gym.alike()));
+                account.setAlikeAsks(UserService.ALIKE_ASK.equals(gym.alike()));
+            });
         }
         PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
         return new Outcome(plan.getId(), null, null, written.written(), written.dropped(), written.counted());
@@ -519,13 +522,14 @@ public class PlanBookService {
     }
 
     /**
-     * La risposta di prima a «Due attività uguali di fila» ({@code users.alike_days_apart}, V188): vero «Si può», falso
-     * «Mai», null mai data. Il modulo del piano la chiede di nuovo, già scelta.
+     * La risposta di prima a «Due attività uguali di fila» ({@code users.alike_days_apart}, V188, e {@code alike_asks}, V204),
+     * con la parola del modulo: {@code si}, {@code mai}, {@code chiedi}, o null mai data. Il modulo del piano la chiede di nuovo,
+     * già scelta.
      */
     @Transactional(readOnly = true)
-    public Boolean alikeInARow(UUID userId) {
-        return users.findById(userId).map(app.hybrx.model.UserAccount::getAlikeDaysApart).map(apart -> !apart)
-                .orElse(null);
+    public String alikeChoice(UUID userId) {
+        return users.findById(userId).map(account -> new UserService.WeekPreferences(account.getSeparateRunAndGym(),
+                account.getAlikeDaysApart(), account.isAlikeAsks()).alikeChoice()).orElse(null);
     }
 
     /**

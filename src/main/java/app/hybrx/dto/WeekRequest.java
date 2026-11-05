@@ -24,9 +24,11 @@ import java.util.UUID;
  * @param tests     i test segnati da mettere in un altro giorno, ognuno con il suo giorno (Luca, 04/11: «Metti palestra
  *                  venerdì, test corsa sabato e easy run domenica», e il test dei 5 km restava mercoledì: è una data segnata,
  *                  non una seduta, e la richiesta non sapeva nominarlo)
+ * @param alike     la risposta a «Per non far saltare una seduta metterei due attività uguali di fila» (05/11, per chi ha
+ *                  scelto «Quando approvo io»): null finché non è stata chiesta, vero «Sì, di fila», falso «Lascia saltare»
  */
 public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
-        Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests) {
+        Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests, Boolean alike) {
 
     /** Pochi minuti non fanno un allenamento: sotto, il giorno vale come uno in cui non si può. */
     public static final int LEAST_MINUTES = 15;
@@ -44,7 +46,13 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
     /** Senza test da spostare. */
     public WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
             Boolean handMoved, Boolean doubles) {
-        this(cannot, moves, minutes, handMoved, doubles, Map.of());
+        this(cannot, moves, minutes, handMoved, doubles, Map.of(), null);
+    }
+
+    /** Prima della domanda sulle attività uguali di fila. */
+    public WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
+            Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests) {
+        this(cannot, moves, minutes, handMoved, doubles, tests, null);
     }
 
     /** Prima della domanda sulle sedute spostate a mano. */
@@ -60,12 +68,22 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con la risposta sulle sedute spostate a mano. */
     public WeekRequest answering(Boolean moveThem) {
-        return new WeekRequest(cannot, moves, minutes, moveThem, doubles, tests);
+        return new WeekRequest(cannot, moves, minutes, moveThem, doubles, tests, alike);
     }
 
     /** La stessa richiesta con la risposta sulle due sedute nello stesso giorno. */
     public WeekRequest doubling(Boolean together) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, together, tests);
+        return new WeekRequest(cannot, moves, minutes, handMoved, together, tests, alike);
+    }
+
+    /** La stessa richiesta con la risposta sulle attività uguali di fila. */
+    public WeekRequest allowingAlike(Boolean inARow) {
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, inARow);
+    }
+
+    /** Se l'atleta ha detto che stavolta due attività uguali possono stare di fila: «Sì, di fila». */
+    public boolean allowsAlike() {
+        return Boolean.TRUE.equals(alike);
     }
 
     /** Se l'atleta ha detto che due sedute nello stesso giorno vanno bene: «Due nello stesso giorno». */
@@ -85,12 +103,12 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con i test da spostare. */
     public WeekRequest movingTests(Map<UUID, LocalDate> which) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, which);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, which, alike);
     }
 
     /** La stessa richiesta con altre sedute da mettere in un giorno: quelle dei test spostati, che vanno con loro. */
     public WeekRequest moving(Map<UUID, LocalDate> sessions) {
-        return new WeekRequest(cannot, sessions, minutes, handMoved, doubles, tests);
+        return new WeekRequest(cannot, sessions, minutes, handMoved, doubles, tests, alike);
     }
 
     /** Se chiede qualcosa: senza, non c'è niente da ripianificare. */

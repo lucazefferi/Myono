@@ -338,9 +338,10 @@
             </div>
             <!--/* «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), chiesta qui quando il piano ha la palestra:
                  due palestre medie sullo stesso distretto vanno in giorni di fila solo con «Si può» (Luca, 02/11), e finché
-                 l'atleta non risponde il piano fa come con «Mai». Già scelta con la risposta di prima. */-->
+                 l'atleta non risponde il piano fa come con «Mai». Già scelta con la risposta di prima. Dal 05/11 c'è anche
+                 «Quando approvo io». */-->
             <div class="plan-part" data-plan-alike>
-                <fieldset class="programme-start">
+                <fieldset class="programme-start plan-alike-choice">
                     <legend th:text="#{organize.alike}">Two of the same in a row</legend>
                     <label class="programme-pill">
                         <input type="radio" name="giorniDiFila" value="si" th:checked="${draft.alikeOr(alikeAnswer) == 'si'}">
@@ -349,6 +350,12 @@
                     <label class="programme-pill">
                         <input type="radio" name="giorniDiFila" value="mai" th:checked="${draft.alikeOr(alikeAnswer) == 'mai'}">
                         <span th:text="#{organize.alike.never}">Never</span>
+                    </label>
+                    <!--/* «Quando approvo io» (Luca, 05/11, cerchiando il posto accanto a «Mai»): il piano le tiene separate come con
+                         «Mai», e quando tenerle separate farebbe saltare una seduta «Riorganizza» chiede. */-->
+                    <label class="programme-pill">
+                        <input type="radio" name="giorniDiFila" value="chiedi" th:checked="${draft.alikeOr(alikeAnswer) == 'chiedi'}">
+                        <span th:text="#{organize.alike.ask}">When I approve</span>
                     </label>
                 </fieldset>
                 <p class="programme-help" th:text="#{trainingPlan.form.alike.help}">Two gym sessions on the same muscles only with your yes.</p>

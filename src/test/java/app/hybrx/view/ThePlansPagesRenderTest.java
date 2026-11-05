@@ -228,7 +228,7 @@ class ThePlansPagesRenderTest {
                     new app.hybrx.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 3),
                     new app.hybrx.dto.PlanGymCard(arms, "Braccia", "", "5 esercizi", 0),
                     new app.hybrx.dto.PlanGymCard(pull, "Trazione", "Trazione · Massa", "6 esercizi", 0)));
-            model.setVariable("alikeAnswer", Boolean.FALSE);
+            model.setVariable("alikeAnswer", "mai");
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
@@ -251,7 +251,9 @@ class ThePlansPagesRenderTest {
         String alike = html.substring(html.indexOf("data-plan-alike"));
         assertThat(alike).contains("Due attività uguali di fila")
                 .contains("name=\"giorniDiFila\" value=\"mai\" checked")
-                .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked");
+                .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked")
+                .as("Luca, 05/11: «Aggiungi qua un bottone quando approvo io»")
+                .contains("name=\"giorniDiFila\" value=\"chiedi\"").contains(">Quando approvo io<");
     }
 
     /**

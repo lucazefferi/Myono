@@ -320,13 +320,24 @@ public class WeekRearrangementService {
      *                 riconciliazione li conta fra quelli persi, una volta sola ({@link PlannedSession#isVolumeRecovered})
      * @param doublesWouldKeep quante sedute in meno salterebbero con due sedute nello stesso giorno (02/11): l'anteprima lo
      *                 chiede quando è più di zero; zero quando la richiesta ha già la risposta, o non c'è una richiesta
+     * @param alikeWouldKeep quante sedute in meno salterebbero con due attività uguali in giorni di fila (05/11), per chi ha
+     *                 scelto «Quando approvo io»: l'anteprima lo chiede quando è più di zero; zero per le altre risposte, quando la
+     *                 richiesta ha già la risposta, o non c'è una richiesta
      */
     public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
             List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
-            Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep, List<MarkedTest> tests) {
+            Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep, List<MarkedTest> tests,
+            long alikeWouldKeep) {
 
         public ForTheWeek {
             tests = tests == null ? List.of() : List.copyOf(tests);
+        }
+
+        /** Senza la domanda sulle attività uguali di fila. */
+        public ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
+                List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
+                Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep, List<MarkedTest> tests) {
+            this(rows, plan, days, sessions, firstDay, minutes, races, skipped, doublesWouldKeep, tests, 0);
         }
 
         /** Senza i test segnati della settimana. */
@@ -447,7 +458,8 @@ public class WeekRearrangementService {
         }
         ForTheWeek computed = arrange(userId, monday, asked);
         return new ForTheWeek(computed.rows(), computed.plan(), computed.days(), computed.sessions(), computed.firstDay(),
-                computed.minutes(), computed.races(), computed.skipped(), computed.doublesWouldKeep(), tests);
+                computed.minutes(), computed.races(), computed.skipped(), computed.doublesWouldKeep(), tests,
+                computed.alikeWouldKeep());
     }
 
     private ForTheWeek arrange(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
@@ -463,7 +475,13 @@ public class WeekRearrangementService {
             request.minutes().forEach((day, room) -> tighter.merge(day, room, Math::min));
             limits = new Limits(limits.cannot(), Map.copyOf(tighter), limits.days());
         }
-        WeekRearranger.Habits habits = habitsOf(userId, rows, today, users.getWeekPreferences(userId), limits.days());
+        UserService.WeekPreferences stated = users.getWeekPreferences(userId);
+        // «Quando approvo io» con il sì di questa richiesta (05/11): stavolta due attività uguali possono stare di fila.
+        boolean alikeThisTime = stated.asksForAlike() && request != null && request.allowsAlike();
+        WeekRearranger.Habits habits = habitsOf(userId, rows, today, stated, limits.days());
+        if (alikeThisTime) {
+            habits = habits.alikeApart(false);
+        }
         // Il giorno prima del lunedì resta fermo e conta come vicino: la domenica del lungo e il lunedì delle ripetute.
         List<PlannedSession> around = rows.stream()
                 .filter(s -> !s.getPlannedOn().isBefore(week.monday().minusDays(1))
@@ -519,6 +537,13 @@ public class WeekRearrangementService {
             doublesWouldKeep = dropsOf(plan)
                     - dropsOf(WeekRearranger.rearrange(asked, List.of(), habits, ask.withDoubles(true)));
         }
+        // E la domanda di «Quando approvo io» (Luca, 05/11): se tenere separate due attività uguali fa saltare sedute che di fila
+        // starebbero, si chiede. Solo a chi l'ha scelto, con una richiesta, e finché non ha risposto.
+        long alikeWouldKeep = 0;
+        if (stated.asksForAlike() && request != null && request.alike() == null && dropsOf(plan) > 0) {
+            alikeWouldKeep = dropsOf(plan)
+                    - dropsOf(WeekRearranger.rearrange(asked, List.of(), habits.alikeApart(false), ask.withDoubles(together)));
+        }
         Map<LocalDate, Integer> minutes = new java.util.HashMap<>(limits.minutes());
         limits.cannot().forEach(day -> minutes.put(day, 0));
         // Le corse di un piano saltate in settimana, da riprendere (M1, 30/10, DA-FARE §49): fino a qui un lento saltato martedì
@@ -532,7 +557,7 @@ public class WeekRearrangementService {
                 .toList();
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
                 plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races), skipped,
-                Math.max(0, doublesWouldKeep));
+                Math.max(0, doublesWouldKeep), List.of(), Math.max(0, alikeWouldKeep));
     }
 
     /**

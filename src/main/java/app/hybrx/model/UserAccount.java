@@ -116,6 +116,13 @@ public class UserAccount {
     @Column(name = "alike_days_apart")
     private Boolean alikeDaysApart;
 
+    /**
+     * «Quando approvo io» (V204, 05/11): con {@link #alikeDaysApart} vero, quando tenerle separate farebbe saltare una seduta
+     * l'anteprima di «Riorganizza» chiede.
+     */
+    @Column(name = "alike_asks", nullable = false)
+    private boolean alikeAsks;
+
     /** Neck and hip, for the Navy body-fat estimate. Optional, like the waist they go with. */
     @Column(name = "neck_cm", precision = 4, scale = 1)
     private BigDecimal neckCm;
@@ -441,6 +448,14 @@ public class UserAccount {
 
     public void setAlikeDaysApart(Boolean value) {
         this.alikeDaysApart = value;
+    }
+
+    public boolean isAlikeAsks() {
+        return alikeAsks;
+    }
+
+    public void setAlikeAsks(boolean value) {
+        this.alikeAsks = value;
     }
 
     public BigDecimal getNeckCm() {

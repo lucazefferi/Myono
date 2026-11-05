@@ -241,6 +241,23 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
+    @DisplayName("«Quando approvo io»: due attività uguali di fila ne salverebbero, la domanda, i due bottoni, e la risposta nascosta")
+    void theAlikeQuestion() {
+        WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of());
+        String asking = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true, 0, 1)));
+
+        assertThat(asking).as("Luca, 05/11: «quando approvo io»")
+                .contains("Per non far saltare una seduta metterei due attività uguali in giorni di fila")
+                .containsPattern("form=\"ripianifica-applica\"\\s+name=\"risposta\"\\s+value=\"difila-si\"")
+                .contains(">Sì, di fila<").doesNotContain("name=\"difila\"").doesNotContain("Due nello stesso giorno");
+
+        String answered = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request.allowingAlike(true),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true, 0, 0)));
+        assertThat(answered).doesNotContain("replan-alike").contains("name=\"difila\" value=\"si\"");
+    }
+
+    @Test
     @DisplayName("i tuoi giorni prima delle parole: un tocco sul giorno lo seleziona o deseleziona, e le ore del giorno selezionato")
     void theDaysComeFirst() {
         // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e ore disponibili oltre al campo di testo».

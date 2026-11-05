@@ -133,7 +133,7 @@ class TheWholePageRendersTest {
         String main = render("user/organize", context -> {
             context.setVariable("habitsApart", "learnedApart");
             context.setVariable("habitsStated", "");
-            context.setVariable("alikeApart", true);
+            context.setVariable("alikeChoice", "mai");
             context.setVariable("habitsOftenLabel", "mercoledì");
         });
 
@@ -144,6 +144,8 @@ class TheWholePageRendersTest {
         assertThat(main).containsPattern("<input[^>]*id=\"apart-unset\"[^>]*checked")
                 .containsPattern("<input[^>]*id=\"alike-mai\"[^>]*checked")
                 .doesNotContainPattern("<input[^>]*id=\"alike-si\"[^>]*checked")
+                .as("«Quando approvo io» c'è, e non è scelta (Luca, 05/11)").contains("id=\"alike-chiedi\"")
+                .doesNotContainPattern("<input[^>]*id=\"alike-chiedi\"[^>]*checked")
                 .doesNotContainPattern("<input[^>]*id=\"apart-apart\"[^>]*checked");
     }
 

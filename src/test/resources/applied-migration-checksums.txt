@@ -204,3 +204,4 @@ V200__the_zones_an_exercise_loads.sql 115133328
 V201__a_rest_day_remembers_its_hours.sql 1959552341
 V202__every_release_has_a_number.sql 988837360
 V203__a_small_change_moves_the_point.sql -1560010511
+V204__the_athlete_approves_alike_days.sql -1411310380

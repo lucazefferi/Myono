@@ -43,13 +43,19 @@
             <fieldset class="avail-step">
                 <legend class="avail-step-h" th:text="#{organize.alike}">Two of the same in a row</legend>
                 <div class="avail-moments">
-                    <input class="avail-input" type="radio" name="alike" id="alike-si" value="si" th:checked="${!alikeApart}">
+                    <input class="avail-input" type="radio" name="alike" id="alike-si" value="si" th:checked="${alikeChoice == 'si'}">
                     <label class="avail-chip" for="alike-si">
                         <b th:text="#{organize.alike.yes}">Fine</b><small th:text="#{organize.alike.yes.hint}">even seven</small>
                     </label>
-                    <input class="avail-input" type="radio" name="alike" id="alike-mai" value="mai" th:checked="${alikeApart}">
+                    <input class="avail-input" type="radio" name="alike" id="alike-mai" value="mai" th:checked="${alikeChoice == 'mai'}">
                     <label class="avail-chip" for="alike-mai">
                         <b th:text="#{organize.alike.never}">Never</b><small th:text="#{organize.alike.never.hint}">never two</small>
+                    </label>
+                    <!--/* «Quando approvo io» (Luca, 05/11): separate come con «Mai», e quando tenerle separate farebbe saltare una
+                         seduta l'anteprima di «Riorganizza» chiede. */-->
+                    <input class="avail-input" type="radio" name="alike" id="alike-chiedi" value="chiedi" th:checked="${alikeChoice == 'chiedi'}">
+                    <label class="avail-chip" for="alike-chiedi">
+                        <b th:text="#{organize.alike.ask}">When I approve</b><small th:text="#{organize.alike.ask.hint}">I am asked</small>
                     </label>
                 </div>
             </fieldset>
