@@ -200,7 +200,7 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 | what | where | value |
 |---|---|---|
 | how much the JVM may take | `Dockerfile`, the `ENTRYPOINT` (until 2026-10-03 `JAVA_TOOL_OPTIONS`, see below) | `-Xmx1536m` |
-| how much the container may take | Railway → service → limits | **3 GB**, 5 vCPU (set 2026-09-23; it was 2 GB, 6 vCPU) |
+| how much the container may take | Railway → service → limits | **3 GB**, 2 vCPU (memory set 2026-09-23, it was 2 GB; 2 vCPU read on 2026-11-05 - 5 since 2026-09-23, 6 before) |
 
 **Why the heap is in the `Dockerfile` and not in Railway.** Railway decides the size of the box; the
 JVM does not read that panel. Left without an `-Xmx` it takes a percentage of whatever box it finds
