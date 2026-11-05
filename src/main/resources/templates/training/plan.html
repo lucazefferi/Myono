@@ -22,20 +22,20 @@
 <body>
 <main class="app-shell plans-page">
     <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
-    <header class="page-top has-sign">
+    <header class="page-top">
         <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
+        <!--/* Elimina accanto al titolo (05/11, Luca, con il riquadro disegnato dopo il nome del piano: «Spostalo e rendilo
+             colore dettaglio come gli altri bottoni (metti X anziché cestino)»): era nell'angolo, all'altezza dell'occhiello. */-->
+        <div class="page-title-row">
         <h1 class="page-title" th:text="${plan.title()}">Swimming, 8 weeks</h1>
-        <p class="muted" th:text="#{trainingPlan.detail.from(${plan.startLabel()}, ${plan.endLabel()})}">From 6 Oct to 30 Nov</p>
-        <!--/* Modifica ed elimina in testata (04/11, Luca, con il riquadro disegnato accanto al titolo: «Bottoni elimina piano
-             e modifica qua»): erano in fondo alla pagina, dopo il calendario. La forma è quella della voce delle analisi. */-->
-        <div class="page-top-signs">
+        <div class="page-title-signs">
             <!--/* Con date collegate solo a questo piano (05/11, Luca: «eliminando un piano si deve chiedere se eliminare anche gli
-                 eventi correlati o tenerli per integrarli in piani futuri») il cestino apre il foglio «Eliminare il piano?», che le
+                 eventi correlati o tenerli per integrarli in piani futuri») la X apre il foglio «Eliminare il piano?», che le
                  elenca e chiede; senza, la conferma di sempre. */-->
             <a class="orb-x plan-erase" th:if="${eraseEvents != null and !eraseEvents.isEmpty()}"
                th:href="@{/piani/{id}(id=${plan.id()}, elimina=true)} + '#elimina'" data-sheet-open="elimina"
                th:attr="aria-label=#{trainingPlan.detail.delete}" th:title="#{trainingPlan.detail.delete}">
-                <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </a>
             <form class="page-top-sign-form" method="post" th:action="@{'/piani/' + ${plan.id()} + '/elimina'}"
                   th:if="${eraseEvents == null or eraseEvents.isEmpty()}">
@@ -44,10 +44,12 @@
                                  data-confirm-yes=#{programme.plans.confirm.yes},
                                  data-confirm-no=#{programme.plans.confirm.no}"
                         th:title="#{trainingPlan.detail.delete}">
-                    <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </button>
             </form>
         </div>
+        </div>
+        <p class="muted" th:text="#{trainingPlan.detail.from(${plan.startLabel()}, ${plan.endLabel()})}">From 6 Oct to 30 Nov</p>
     </header>
     <div class="alert alert-success" role="status" th:if="${successKey != null and writtenCount == null}"
          th:text="#{${successKey}}">Done.</div>

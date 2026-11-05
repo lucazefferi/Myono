@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.442] (2026-11-05)** **La X che elimina un piano sta dopo il suo nome**, nella riga del titolo e nel colore di
+> dettaglio, al posto del cestino nell'angolo (`docs/DECISIONI.md`, 2026-11-05 (15)).
 > **[v4.441] (2026-11-05)** **Il coach scrive in chat da solo, con frasi fisse**: la proposta di un dolore o dei DOMS che
 > aspetta in «Hybrx propone», il risultato di un test da scrivere, una notte corta, il cibo del mattino di un giorno con una
 > seduta, il pasto non registrato dopo le 13; una volta per motivo, senza il modello. Se l'atleta risponde, risponde il coach

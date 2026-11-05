@@ -373,8 +373,13 @@ class ThePlansPagesRenderTest {
                 .containsPattern("<input type=\"checkbox\" name=\"evento\" value=\"" + test.id() + "\">")
                 .doesNotContain("name=\"eventi\" value=\"elimina\"")
                 .contains(">Elimina il piano<").contains(">Annulla<");
-        String signs = asking.substring(asking.indexOf("page-top-signs"), asking.indexOf("</header>", asking.indexOf("page-top-signs")));
+        String signs = asking.substring(asking.indexOf("page-title-signs"), asking.indexOf("</header>", asking.indexOf("page-title-signs")));
         assertThat(signs).as("niente conferma generica sopra al foglio").doesNotContain("data-confirm=");
+        // 05/11, Luca: «Spostalo e rendilo colore dettaglio come gli altri bottoni (metti X anziché cestino)»: nella riga del
+        // titolo, dopo il nome, e con la X.
+        String titleRow = asking.substring(asking.indexOf("page-title-row"), asking.indexOf("</header>"));
+        assertThat(titleRow).contains("class=\"page-title\"").contains("page-title-signs")
+                .contains("M5.8 5.8 18.2 18.2").doesNotContain("M4 7h16M10 11v6");
 
         String plain = render("training/plan", model -> {
             model.setVariable("plan", swim());
@@ -383,7 +388,7 @@ class ThePlansPagesRenderTest {
             model.setVariable("planWeek", week());
             model.setVariable("eraseEvents", List.of());
         });
-        String plainSigns = plain.substring(plain.indexOf("page-top-signs"), plain.indexOf("</header>", plain.indexOf("page-top-signs")));
+        String plainSigns = plain.substring(plain.indexOf("page-title-signs"), plain.indexOf("</header>", plain.indexOf("page-title-signs")));
         assertThat(plain).doesNotContain("id=\"elimina\"");
         assertThat(plainSigns).containsPattern("<button class=\"orb-x plan-erase\" type=\"submit\"").contains("data-confirm=");
     }

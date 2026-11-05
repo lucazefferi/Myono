@@ -815,6 +815,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (12) — Un test vale come la seduta del suo giorno: niente accanto, né dal piano né dal riorganizzatore
 - 2026-11-05 (13) — Il riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox
 - 2026-11-05 (14) — Il coach scrive in chat da solo, con le parole di Java: le proposte, il test, il sonno, il cibo
+- 2026-11-05 (15) — La X di un piano sta dopo il suo nome, nel colore di dettaglio
 
 ### Mobile e integrazioni
 
@@ -42053,6 +42054,23 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (15) — La X di un piano sta dopo il suo nome, nel colore di dettaglio
+
+Luca, con la cattura della pagina di un piano e il riquadro disegnato dopo il nome: *«Spostalo e rendilo colore dettaglio come
+gli altri bottoni (metti X anziché cestino)»*.
+
+**Prima.** Il cestino stava nell'angolo in alto a destra della testata, all'altezza dell'occhiello (`.page-top-signs`, fuori dal
+flusso), grigio come chi toglie.
+
+**Ora.** Nella pagina di un piano, e in quella di un piano di schede con la penna accanto, i segni stanno nella riga del titolo,
+subito dopo il nome (`.page-title-row`, `.page-title-signs`): un titolo lungo va a capo e cede, i segni restano interi. È una X, e
+la X è nel colore di dettaglio della tavolozza (`--accent-2-text`, nel rosa il celeste): toglie, non è il comando che la pagina
+chiede di premere. Il foglio «Eliminare il piano?» e la conferma sono quelli di prima.
+
+Provato: `ThePlansPagesRenderTest.deletingAskAboutTheEvents` (la X nella riga del titolo, niente cestino; rossa sulla testata
+di prima). Sul banco a 360 e 390: la X dopo «Mezza di prova», celeste (57, 205, 254), nessuno scorrimento di lato; toccata col
+dito vero apre la conferma.
+
 ## 2026-11-05 (14) — Il coach scrive in chat da solo, con le parole di Java: le proposte, il test, il sonno, il cibo
 
 Luca, 05/11, con la carta «Hybrx propone» della home che consigliava di alleggerire per un dolore: *«può essere una buona
@@ -42376,7 +42394,10 @@ calcola da quella più alta già partita, nella stessa istruzione che la scrive;
 **Chi dice se è grande: il commit.** La riga `Versione: grande` nel messaggio del commit che Railway mette in produzione
 (`RAILWAY_GIT_COMMIT_MESSAGE`, `ReleaseNumber.isBig`). Senza, è piccola: la gran parte dei rilasci sono correzioni e rifiniture,
 e una riga dimenticata deve sbagliare dalla parte del numero che sale di poco. La regola per chi scrive i commit è nella skill
-`rilascio`: una funzionalità nuova porta la riga.
+`rilascio`: una funzionalità nuova porta la riga. **Stretta lo stesso giorno**, perché la riga era andata anche su rifiniture
+(«Quando approvo io», una terza risposta a una scelta): Luca, *«I piccoli update e modifiche incrementano numero dopo . Non
+possiamo creare 4 versione principali al giorno. Il numero principale cresce solo quando si fanno grossi update su logiche o si
+aggiungono funzionalità nuove»*. Grande solo una funzionalità nuova vera o un cambio grosso delle logiche; nel dubbio, piccola.
 
 **Deliberatamente non fatto.** Niente di automatico che guardi il codice cambiato: la build su Railway non vede la storia di
 git, e «piccola» è un giudizio, non una misura. Con più commit in un push conta quello in cima, l'unico che Railway costruisce.

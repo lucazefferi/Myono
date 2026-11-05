@@ -1244,7 +1244,9 @@ prima non legge la tabella, e il logo resta senza numero.
 **V203: la cifra dopo il punto** (05/11, DECISIONI 2026-11-05 (4)). Aggiunge `major` e `minor` ad `app_releases` e scrive
 `major = number, minor = 0` sulle righe che ci sono (qualche decina: istantaneo), così la versione in produzione si legge «v18.0»
 come prima del punto. Da qui una versione **piccola** sale dopo il punto (v18.0 → v18.1), una **grande** prima e torna a .0
-(→ v19.0). Grande la fa la riga `Versione: grande` nel messaggio del commit che Railway mette in produzione: lo legge da
+(→ v19.0), e grande è solo una funzionalità nuova o un cambio grosso delle logiche (Luca, 05/11: *«Non possiamo creare 4
+versione principali al giorno»*; la regola per chi scrive il commit è nella skill `rilascio`). Grande la fa la riga
+`Versione: grande` nel messaggio del commit che Railway mette in produzione: lo legge da
 `RAILWAY_GIT_COMMIT_MESSAGE`, che Railway scrive da sé a ogni deploy da GitHub, come il commit. Niente da fare su Railway; senza
 la variabile ogni versione è piccola. Con più commit in un push conta quello in cima, l'unico che Railway costruisce. In sola
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:

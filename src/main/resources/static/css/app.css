@@ -19511,6 +19511,15 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
    fondo). Il cestino e' un bottone nel suo modulo: il modulo non fa scatola, e il bottone e' un segno come la X, con la
    sua tessera da 27 e grigio come chi toglie; la penna resta nell'accento. */
 .page-top-signs > .page-top-sign-form { display: contents; }
+/* I segni di un piano accanto al suo titolo (05/11, Luca, con il riquadro disegnato dopo il nome: «Spostalo e rendilo colore
+   dettaglio come gli altri bottoni (metti X anziché cestino)»): nella riga del titolo, subito dopo il nome, e non piu'
+   nell'angolo all'altezza dell'occhiello. Un titolo lungo va a capo e cede, i segni restano interi. La X e' nel colore di
+   dettaglio della tavolozza: toglie, non e' il comando che la pagina chiede di premere. */
+.page-title-row { display: flex; align-items: center; gap: 8px; }
+.page-title-row > .page-title { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.page-title-signs { display: flex; flex: 0 0 auto; }
+.page-title-signs > .page-top-sign-form { display: contents; }
+.page-title-row .plan-erase { color: var(--accent-2-text); }
 /* La penna di un valore, sorella della riga: alta quanto la riga e larga 44, nell'accento come ogni penna. */
 .record-tile.lab-row > a.lab-edit {
   align-self: stretch;

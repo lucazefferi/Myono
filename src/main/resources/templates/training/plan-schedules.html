@@ -27,12 +27,13 @@
 <body>
 <main class="app-shell plans-page schedule-plan">
     <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
-    <header class="page-top has-sign" th:classappend="${plan.open()} ? 'has-two-signs'">
+    <header class="page-top">
         <p class="eyebrow" th:text="${plan.openEnded()} ? #{schedulePlan.page.eyebrow.forever} : #{schedulePlan.page.eyebrow(${plan.weeks()})}">Plan · 8 weeks</p>
+        <!--/* Modifica ed elimina accanto al titolo, come nel piano generato (05/11: «Spostalo e rendilo colore dettaglio come gli
+             altri bottoni (metti X anziché cestino)»). */-->
+        <div class="page-title-row">
         <h1 class="page-title" th:text="${plan.title()}">Verso Hyrox Milano</h1>
-        <!--/* Modifica ed elimina in testata (04/11, Luca, con il riquadro disegnato accanto al titolo: «Bottoni elimina piano
-             e modifica qua»): erano in fondo alla pagina, dopo il calendario. La forma è quella della voce delle analisi. */-->
-        <div class="page-top-signs">
+        <div class="page-title-signs">
             <a class="page-top-sign" th:if="${plan.open()}" th:href="@{/piani/{id}/modifica(id=${plan.id()})}"
                th:attr="aria-label=#{schedulePlan.edit.title}" th:title="#{schedulePlan.edit.title}">
                 <span th:replace="~{fragments/icons :: icon('edit')}"></span>
@@ -43,9 +44,10 @@
                                  data-confirm-yes=#{programme.plans.confirm.yes},
                                  data-confirm-no=#{programme.plans.confirm.no}"
                         th:title="#{trainingPlan.detail.delete}">
-                    <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </button>
             </form>
+        </div>
         </div>
     </header>
     <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
