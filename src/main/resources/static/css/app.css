@@ -174,8 +174,9 @@
   /* Il test (03/11, Luca: «triangolo giallo»): fisso come gli altri, in ogni tavolozza. */
   --corner-test: #f5c518;
   /* Il bordo del riquadro «Alimentazione» della home (05/11, Luca: «Contorno del Box nutrizione fallo grigio chiaro per tutte
-     le palette»): era il colore di dettaglio, che cambia con la tavolozza. Lo stesso grigio dell'angolo delle sedute. */
-  --food-frame: #c9ccd1;
+     le palette»): era il colore di dettaglio, che cambia con la tavolozza. Un grigio un po' più scuro di quello dell'angolo delle
+     sedute («Bordo un po' meno chiaro», lo stesso giorno). */
+  --food-frame: #a3a8b0;
 
   /* ---------- il fondo scuro e' blu navy, per tutte le tavolozze ----------
 

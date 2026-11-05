@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Il bordo del riquadro «Alimentazione» della home è grigio chiaro in ogni tavolozza (05/11, Luca, con la cattura del riquadro
- * dal bordo blu: <i>«Contorno del Box nutrizione fallo grigio chiaro per tutte le palette»</i>). Era il colore di dettaglio
+ * dal bordo blu: <i>«Contorno del Box nutrizione fallo grigio chiaro per tutte le palette»</i>, e poi <i>«Bordo un po' meno
+ * chiaro»</i>). Era il colore di dettaglio
  * ({@code --accent-2}), che cambia con la tavolozza: ora è un gettone suo di {@code :root}, che nessuna tavolozza ridefinisce.
  * Chiesto alla cascata, sulla catena vera.
  */
@@ -30,7 +31,7 @@ class TheFoodBoxHasAGreyFrameTest {
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css")).replace("\r\n", "\n");
         Matcher declared = Pattern.compile("--food-frame:\\s*([^;]+);").matcher(sheet);
         assertThat(declared.find()).isTrue();
-        assertThat(declared.group(1).strip()).isEqualTo("#c9ccd1");
+        assertThat(declared.group(1).strip()).isEqualTo("#a3a8b0");
         assertThat(declared.find()).as("dichiarato una volta sola, in :root: nessuna tavolozza lo ridefinisce").isFalse();
     }
 }

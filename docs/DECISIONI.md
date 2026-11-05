@@ -42056,11 +42056,11 @@ palette»*.
 **Prima.** Il bordo del riquadro «Alimentazione» della home era il colore di dettaglio (`--accent-2`, dal 04/11 pomeriggio:
 «resta il bordo color dettaglio»), che cambia con la tavolozza: blu con il verde, e così via.
 
-**Ora.** Un gettone suo in `:root`, `--food-frame`, `#c9ccd1`: lo stesso grigio chiaro dell'angolo delle sedute, che nessuna
-tavolozza ridefinisce, come i colori fissi degli angoli.
+**Ora.** Un gettone suo in `:root`, `--food-frame`, `#a3a8b0`, che nessuna tavolozza ridefinisce, come i colori fissi degli
+angoli. Prima era il grigio dell'angolo delle sedute, `#c9ccd1`; poi Luca, vistolo: *«Bordo un po' meno chiaro»*.
 
 Provato, vista rossa: `TheFoodBoxHasAGreyFrameTest` (il bordo vincente sulla catena vera è `--food-frame`, dichiarato una volta
-sola). Nel browser a 360, nelle tavolozze rosa, neon, tiffany, atomic e chrome: il bordo calcolato è rgb(201, 204, 209) in tutte.
+sola). Nel browser a 360, nelle tavolozze rosa, neon, tiffany, atomic e chrome: il bordo calcolato è rgb(163, 168, 176) in tutte.
 
 ## 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
 
