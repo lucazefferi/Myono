@@ -28,13 +28,15 @@
             </div>
             <div class="adapt-week adapt-week-plan">
                 <a class="adapt-mini" th:each="d : ${adapted.plan()}"
-                   th:classappend="${(d.hasItems() or d.race() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
-                                    + (d.hasDropped() ? ' is-dropped' : '') + (d.race() ? ' is-race' : '')}"
+                   th:classappend="${(d.hasItems() or d.race() or d.test() ? 'is-set' : '') + (d.look() != null ? ' is-left is-' + d.look() : '')
+                                    + (d.hasDropped() ? ' is-dropped' : '') + (d.race() ? ' is-race' : '') + (d.test() ? ' is-test' : '')}"
                    th:attr="href=${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null,
                             data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-from=${d.col()},
                             aria-label=${when.formatDate(d.date(), 'EEEE d')}">
                     <th:block th:each="it : ${d.items()}"><span th:replace="~{fragments/icons :: icon(${it.icon()})}"></span></th:block>
                     <th:block th:if="${d.race()}"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></th:block>
+                    <!--/* Il test segnato è un segno nell'angolo, non una terza sagoma: la casella piccola ne tiene due. */-->
+                    <span class="adapt-test-mark" th:if="${d.test()}"><span th:replace="~{fragments/icons :: icon('clock')}"></span></span>
                 </a>
             </div>
             <!--/* Solo le sedute che si spostano hanno la linea, e la linea arriva a toccare la seduta sotto, senza punta (04/11,
@@ -55,7 +57,7 @@
             <a class="adapt-day" th:each="d : ${adapted.adapted()}"
                th:classappend="${(d.hasItems() ? 'is-set' : '') + (d.look() != null ? ' is-landed is-' + d.look() : '')
                                 + (d.isEased() ? ' is-eased' : '') + (d.isLonger() ? ' is-longer' : '')
-                                + (d.items().size() > 1 ? ' has-two' : '') + (d.race() ? ' is-race' : '')}"
+                                + (d.items().size() > 1 ? ' has-two' : '') + (d.race() ? ' is-race' : '') + (d.test() ? ' is-test' : '')}"
                th:attr="href=${d.isTouched()} ? '#perche-' + ${#strings.substringBefore(d.touches() + ' ', ' ')} : null,
                         data-adapt-touch=${d.isTouched()} ? ${d.touches()} : null, data-adapt-to=${d.col()},
                         aria-label=${when.formatDate(d.date(), 'EEEE d')}">
@@ -68,9 +70,14 @@
                             d="M6 13V3M1.5 6.5 6 2l4.5 4.5"/></svg></th:block>
                     <span class="adapt-off" th:if="${!d.hasItems() and d.rest()}" th:text="#{availability.rest}">rest</span>
                     <th:block th:if="${d.race() and !d.hasItems()}"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></th:block>
+                    <!--/* Il test segnato (04/11): l'orologio dei test al posto della sagoma in un giorno senza sedute, e nell'angolo in
+                         uno che ne ha, come nel piano. */-->
+                    <th:block th:if="${d.test() and !d.hasItems()}"><span th:replace="~{fragments/icons :: icon('clock')}"></span></th:block>
                 </span>
+                <span class="adapt-test-mark" th:if="${d.test() and d.hasItems()}"><span th:replace="~{fragments/icons :: icon('clock')}"></span></span>
                 <span class="adapt-t" th:text="${d.race() and !d.hasItems()} ? #{adapted.race}
-                                                : (${d.items().size() == 1} ? ${d.items()[0].label(#locale)} : '')">8 km</span>
+                                                : (${d.test() and !d.hasItems()} ? #{adapted.test}
+                                                : (${d.items().size() == 1} ? ${d.items()[0].label(#locale)} : ''))">8 km</span>
             </a>
         </div>
 

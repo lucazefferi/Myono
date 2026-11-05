@@ -798,6 +798,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 - 2026-11-04 (27) — La casella di «Riorganizza la settimana» ha il microfono e la freccia d'invio
 - 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
+- 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
 
 ### Mobile e integrazioni
 
@@ -42000,6 +42001,42 @@ Provato, viste rosse: `TheBarPagesArriveWithoutReloadingTest.theScriptsInsideThe
 Col dito vero (CDP) a 390 e 360, con il telefono che si presenta come l'app e un ponte della salute finto: cinque tocchi fra
 le tre schede, nessuno ricarica; la lettura si riaggancia a ogni Home nuova e chiede al telefono una volta; in 74 fotogrammi
 del passaggio Home → Calendario la barra non si muove di un punto, e a 40 ms dal tocco il Calendario sta già entrando.
+## 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
+
+Luca, con tre catture (il foglio con l'anteprima, la Home, «In programma»): *«GRAVISSIMO: quando applico una riorganizzazione
+della settimana, anche la settimana in home e le schede del programma in home devono adeguarsi [...] in home è ancora ferma la
+versione vecchia»*. Aveva scritto *«Metti palestra venerdì, test corsa sabato e easy run domenica»*.
+
+**La causa.** La Home non era ferma: legge le sedute dal database, senza copie, e coincideva con l'anteprima (venerdì la
+palestra, sabato palestra e corsa, domenica la corsa). Il «test dei 5 km» di mercoledì e quello di giovedì sono **date
+segnate** di tipo test, non sedute: nella striscia della Home avevano il numero del giorno nel cerchio, il puntino delle date e
+l'icona sotto. «Riorganizza» sapeva spostare solo sedute: il lettore delle parole non vedeva i test, «test corsa sabato» si
+perdeva in silenzio, e l'anteprima diceva «la settimana va già bene: non cambia niente». Dalla Home sembrava che la
+riorganizzazione non fosse arrivata.
+
+**Ora.**
+- Il lettore delle parole riceve anche i test segnati della settimana, da oggi alla domenica, con un codice (T1, T2…), il
+  giorno e la disciplina - non il nome scritto dall'atleta - e risponde `"tests"`. Il server tiene solo un codice elencato, un
+  giorno della settimana in cui si può e diverso dal suo (`WeekRequestReader.parse`, `WeekRequest.tests`).
+- La settimana porta i suoi test (`ForTheWeek.tests`, `testMoves`), e un test spostato si porta dietro la sua seduta - da fare,
+  lo stesso giorno e la stessa disciplina, la regola con cui «In programma» la riconosce già (`DayPlan.withoutTests`).
+- L'anteprima disegna il test nelle due file: nel piano dov'è, nella settimana dove va, con l'orologio dei test (un segno
+  nell'angolo quando il giorno ha anche delle sedute), la linea, e il perché «Il test da giovedì a sabato, come hai chiesto».
+- I test spostati entrano nell'impronta che «Applica» ricontrolla e viaggiano in un campo nascosto loro. «Applica» li sposta,
+  tutti o nessuno: prima controlla che ognuno sia ancora un test dell'atleta, sul giorno visto, e non nel passato, poi scrive le
+  sedute e la data (`WeekRearrangementService.moveTests`): cambia solo il giorno, il nome, la nota, la disciplina e l'ora
+  restano. Anche quando le sedute non cambiano e si sposta solo il test.
+- Siccome la Home, «In programma», la carta del test, il calendario del mese e il prompt leggono le date segnate, si spostano
+  tutti con lui.
+
+**Deliberatamente non fatto.** Il riorganizzatore non sposta un test da solo, né gli sposta intorno le altre sedute: un test
+non è ancora un vincolo del calcolo, come lo è una gara (niente dello stesso sport il giorno dopo). Quale distanza tenere fra
+un test e una seduta dura è una regola di allenamento, e la decide Davide. Restano anche fuori le date segnate che non sono
+test (gare, interventi, altro).
+
+Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
+(rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
+test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
 
 ## 2026-11-04 (24) — La campana torna dentro la barra quando il dito si alza
 

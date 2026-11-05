@@ -122,7 +122,7 @@ public class WeekRequestController {
     private void readInto(UUID userId, AthleteNow now, LocalDate monday, String words, RedirectAttributes redirect) {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheWeek(userId, monday);
         WeekRequestReader.Read read = reader.read(userId, now.today(), week.firstDay(), monday,
-                WeekRequestReader.slotsOf(week), words);
+                WeekRequestReader.slotsOf(week), WeekRequestReader.testsOf(week), words);
         if (read.failed()) {
             redirect.addFlashAttribute("replanError", read.errorKey());
         } else {
@@ -189,7 +189,7 @@ public class WeekRequestController {
             @RequestParam(required = false) String visto, @RequestParam(required = false) String soluzione,
             @RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
-            @RequestParam(required = false) String doppie,
+            @RequestParam(required = false) String doppie, @RequestParam(required = false) List<String> test,
             @RequestParam(required = false) String da, @RequestParam(required = false) String nulla,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -208,7 +208,7 @@ public class WeekRequestController {
         // campo nascosto doppie fino ad «Applica».
         Boolean together = DOUBLES_YES.equals(risposta) || "si".equals(doppie) ? Boolean.TRUE
                 : DOUBLES_NO.equals(risposta) || "no".equals(doppie) ? Boolean.FALSE : null;
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti).answering(moveThem).doubling(together);
+        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test).answering(moveThem).doubling(together);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta)) {
             // Niente si scrive: la settimana con la risposta si guarda prima di applicarla.
@@ -256,9 +256,11 @@ public class WeekRequestController {
 
     /**
      * L'elenco dai campi nascosti, tenuto nella settimana: una data fuori, un id storto, dei minuti fuori misura si buttano.
-     * Ogni seduta da mettere in un giorno arriva come «id:giorno», i minuti come «giorno:minuti».
+     * Ogni seduta da mettere in un giorno arriva come «id:giorno», i minuti come «giorno:minuti», e ogni test segnato da
+     * spostare come «id:giorno» (04/11). Che il test sia dell'atleta, della settimana e ancora da fare lo ricontrolla il servizio.
      */
-    static WeekRequest requestOf(LocalDate monday, List<String> cannot, List<String> moves, List<String> minutes) {
+    static WeekRequest requestOf(LocalDate monday, List<String> cannot, List<String> moves, List<String> minutes,
+            List<String> tests) {
         LocalDate sunday = monday.plusDays(6);
         Set<LocalDate> days = new HashSet<>();
         for (String raw : cannot == null ? List.<String>of() : cannot) {
@@ -283,8 +285,14 @@ public class WeekRequestController {
                 // Un numero storto non chiede niente.
             }
         }
+        return new WeekRequest(days, idsToDays(moves, monday, sunday, days), room)
+                .movingTests(idsToDays(tests, monday, sunday, days));
+    }
+
+    /** «id:giorno», uno per voce: un id storto, un giorno fuori dalla settimana o in cui non si può si buttano. */
+    private static Map<UUID, LocalDate> idsToDays(List<String> raws, LocalDate monday, LocalDate sunday, Set<LocalDate> cannot) {
         Map<UUID, LocalDate> pins = new HashMap<>();
-        for (String raw : moves == null ? List.<String>of() : moves) {
+        for (String raw : raws == null ? List.<String>of() : raws) {
             int colon = raw == null ? -1 : raw.indexOf(':');
             if (colon < 0) {
                 continue;
@@ -292,14 +300,14 @@ public class WeekRequestController {
             LocalDate day = within(raw.substring(colon + 1), monday, sunday);
             try {
                 UUID id = UUID.fromString(raw.substring(0, colon));
-                if (day != null && !days.contains(day)) {
+                if (day != null && !cannot.contains(day)) {
                     pins.putIfAbsent(id, day);
                 }
             } catch (IllegalArgumentException unreadable) {
                 // Un id storto non chiede niente.
             }
         }
-        return new WeekRequest(days, pins, room);
+        return pins;
     }
 
     private static LocalDate within(String iso, LocalDate monday, LocalDate sunday) {

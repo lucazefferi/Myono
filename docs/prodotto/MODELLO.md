@@ -34,7 +34,9 @@ catalogo, e degli altri la lettura dice anche le zone, dall'elenco chiuso di `Bo
 (`WeekRequestReader`): le parole dell'atleta sulla settimana diventano un elenco chiuso - date in cui non può, i codici delle
 sedute con il loro giorno (più d'una, dal 30/10), giorni con i minuti - e la settimana la calcola Java (`WeekRearranger`), come per lo strumento del
 coach in chat. Al modello vanno i giorni con le date e le sedute con un codice, mai il testo scritto sulle sedute; quello che non
-sta nella settimana o fra le sedute elencate si butta.
+sta nella settimana o fra le sedute elencate si butta. **Dal 04/11 anche i test segnati** della settimana, con un codice loro
+(T1, T2…), il giorno e la disciplina e mai il nome che l'atleta gli ha dato: «test corsa sabato» sposta la data del test, che
+non è una seduta e fino ad allora restava ferma (`docs/DECISIONI.md`, 2026-11-04 (29)).
 
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il

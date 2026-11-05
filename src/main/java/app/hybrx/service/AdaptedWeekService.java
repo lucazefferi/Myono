@@ -171,14 +171,15 @@ public class AdaptedWeekService {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
         Reconciled reconciled = reconcile(userId, monday, week);
         List<WeekRearrangementService.Step> steps = reconciled.steps();
-        if (!fingerprint(steps).equals(seen)) {
+        Map<UUID, LocalDate> tests = week.testMoves(request);
+        if (!fingerprint(steps, tests).equals(seen)) {
             return "replan.error.changed";
         }
         // Una settimana che va già bene si applica anche lei (04/11, Luca, sull'anteprima «non cambia niente» senza un modo di
         // chiuderla: «non permette di salvarla»): niente da scrivere, ed è fatto. Fino a qui era «la settimana è cambiata
-        // intanto», che non era vero.
+        // intanto», che non era vero. I test spostati sì: la loro data si scrive anche senza passi (04/11).
         if (steps.isEmpty() && reconciled.key() == null) {
-            return null;
+            return rearrangement.moveTests(userId, week, tests) ? null : "replan.error.changed";
         }
         // Prima di toccare una seduta spostata a mano si chiede (Luca, 30/10: «hai spostato manualmente delle sedute, vuoi
         // spostarle o preferisci lasciarle così?»), una volta: la risposta viaggia nella richiesta.
@@ -193,9 +194,14 @@ public class AdaptedWeekService {
             }
             steps = reconciled.withSolution(solution);
         }
+        // I test prima delle sedute, e tutti o nessuno: un test cambiato intanto ferma tutto prima che si scriva una seduta.
+        if (!rearrangement.testsStillThere(userId, week, tests)) {
+            return "replan.error.changed";
+        }
         if (rearrangement.apply(userId, steps, TrainingWeek.containing(monday).sunday()).problem() != null) {
             return "replan.error.changed";
         }
+        rearrangement.moveTests(userId, week, tests);
         if (solution != null && solution.kind() == PlanReconciliation.Kind.REPLAN) {
             calendar.replanFrom(userId, week.planOf(reconciled.key().id()), monday.plusWeeks(1), locale);
         }
@@ -526,6 +532,12 @@ public class AdaptedWeekService {
         return Integer.toHexString(steps.toString().hashCode());
     }
 
+    /** L'impronta dei passi e dei test spostati (04/11): «Applica» sposta solo i test che l'anteprima mostrava. */
+    static String fingerprint(List<WeekRearrangementService.Step> steps, Map<UUID, LocalDate> tests) {
+        return tests.isEmpty() ? fingerprint(steps)
+                : fingerprint(steps) + "-" + Integer.toHexString(new java.util.TreeMap<>(tests).toString().hashCode());
+    }
+
     // ---------- le due file ----------
 
     private AdaptedWeek build(LocalDate monday, WeekRearrangementService.ForTheWeek week, Reconciled reconciled,
@@ -537,6 +549,15 @@ public class AdaptedWeekService {
         Map<UUID, String> lookOf = new HashMap<>();
         for (int n = 0; n < moves.size(); n++) {
             lookOf.put(moves.get(n).session().id(), AdaptedWeek.LOOKS.get(n % AdaptedWeek.LOOKS.size()));
+        }
+        // I test segnati che la richiesta sposta (04/11): dopo le sedute, con le tinte che seguono le loro.
+        Map<UUID, LocalDate> testTo = week.testMoves(request);
+        Map<UUID, String> testLook = new HashMap<>();
+        int n = moves.size();
+        for (WeekRearrangementService.MarkedTest test : week.tests()) {
+            if (testTo.containsKey(test.id())) {
+                testLook.put(test.id(), AdaptedWeek.LOOKS.get(n++ % AdaptedWeek.LOOKS.size()));
+            }
         }
         Map<UUID, LocalDate> dayOf = new HashMap<>();
         Map<UUID, BigDecimal> shorterOf = new HashMap<>();
@@ -556,6 +577,14 @@ public class AdaptedWeekService {
         for (Change move : moves) {
             drawn.add(change(drawn.size(), AdaptedWeek.Op.MOVE, move, lookOf.get(move.session().id()), week, request,
                     locale));
+        }
+        for (WeekRearrangementService.MarkedTest test : week.tests()) {
+            LocalDate to = testTo.get(test.id());
+            if (to != null) {
+                drawn.add(new AdaptedWeek.Change(drawn.size(), AdaptedWeek.Op.MOVE, col(monday, test.day()), col(monday, to),
+                        testLook.get(test.id()), test.title(),
+                        word("adapted.why.testMoved", locale, dayName(test.day(), locale), dayName(to, locale))));
+            }
         }
         // Il riorganizzatore accorcia solo un lento che ha spostato: il perché va sul giorno dove arriva, non su quello che lascia.
         changes.stream().filter(c -> c.op() == Op.SHORTEN)
@@ -578,12 +607,19 @@ public class AdaptedWeekService {
             List<AdaptedWeek.Item> planned = week.rows().stream().filter(row -> row.getPlannedOn().equals(date))
                     .map(row -> item(row, row.getDistanceKm(), lookOf.get(row.getId()), false, dropped.contains(row.getId())))
                     .toList();
-            String leaving = planned.stream().map(AdaptedWeek.Item::look).filter(java.util.Objects::nonNull).findFirst()
-                    .orElse(null);
+            // Il test segnato anche lui in tutte e due le file (04/11): nel piano dov'è, nella settimana dove va.
+            List<WeekRearrangementService.MarkedTest> testsHere = week.tests().stream()
+                    .filter(test -> test.day().equals(date)).toList();
+            List<WeekRearrangementService.MarkedTest> testsThere = week.tests().stream()
+                    .filter(test -> testTo.getOrDefault(test.id(), test.day()).equals(date)).toList();
+            String leaving = java.util.stream.Stream.concat(planned.stream().map(AdaptedWeek.Item::look),
+                            testsHere.stream().map(test -> testLook.get(test.id())))
+                    .filter(java.util.Objects::nonNull).findFirst().orElse(null);
             // La gara segnata in tutte e due le file (Luca, 30/10: «Gara mostrare nel piano»): è una data segnata e non una
             // seduta, e la domenica della 10k sembrava un giorno vuoto.
             boolean race = week.races().contains(date);
-            plan.add(new AdaptedWeek.Day(col, date, planned, leaving, touches(drawn, c -> c.from() == at), false, race));
+            plan.add(new AdaptedWeek.Day(col, date, planned, leaving, touches(drawn, c -> c.from() == at), false, race,
+                    !testsHere.isEmpty()));
 
             List<AdaptedWeek.Item> there = week.rows().stream()
                     .filter(row -> !dropped.contains(row.getId())
@@ -593,18 +629,24 @@ public class AdaptedWeekService {
                             : item(row, shorterOf.getOrDefault(row.getId(), row.getDistanceKm()), lookOf.get(row.getId()),
                                     shorterOf.containsKey(row.getId()), false))
                     .toList();
-            String arriving = week.rows().stream().filter(row -> date.equals(dayOf.get(row.getId())))
-                    .map(row -> lookOf.get(row.getId())).findFirst().orElse(null);
+            String arriving = java.util.stream.Stream.concat(
+                            week.rows().stream().filter(row -> date.equals(dayOf.get(row.getId())))
+                                    .map(row -> lookOf.get(row.getId())),
+                            testsThere.stream().filter(test -> testTo.containsKey(test.id()))
+                                    .map(test -> testLook.get(test.id())))
+                    .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+            boolean test = !testsThere.isEmpty();
             adapted.add(new AdaptedWeek.Day(col, date, there, arriving,
                     touches(drawn, c -> c.to() == at || c.from() == at),
-                    Integer.valueOf(0).equals(week.minutes().get(date)) && !race, race));
+                    Integer.valueOf(0).equals(week.minutes().get(date)) && !race && !test, race, test));
         }
         app.hybrx.dto.PlanConflict conflict = reconciled.key() == null ? null
                 : PlanReconciliation.conflict(reconciled.key(), reconciled.asks(), reconciled.without(),
                         reconciled.solutions(), messages, locale);
         // I compromessi (M5, 01/11): «Restano due corse vicine», detto nell'anteprima e non solo in chat. Le stesse frasi.
         List<String> compromises = week.plan().compromises().stream().map(WeekRearranger.Compromise::messageKey).toList();
-        return new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(reconciled.steps()), conflict, compromises);
+        return new AdaptedWeek(monday, plan, adapted, drawn, fingerprint(reconciled.steps(), testTo), conflict,
+                compromises);
     }
 
     private static AdaptedWeek.Item longer(PlannedSession row, PlanReconciliation.Extension extension) {

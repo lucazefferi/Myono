@@ -101,6 +101,36 @@ class TheReplanSheetRendersTest {
     }
 
     /**
+     * <b>Il test segnato si sposta anche lui</b> (Luca, 04/11: «Metti palestra venerdì, test corsa sabato e easy run domenica»,
+     * e in Home il test dei 5 km restava mercoledì). Nel piano resta dov'era, nella settimana arriva dove va, con il suo segno
+     * nell'angolo e il suo perché; e torna ad «Applica» in un campo nascosto suo.
+     */
+    @Test
+    @DisplayName("un test spostato: il segno nel piano e nella settimana, il perché, e il campo nascosto per «Applica»")
+    void aTestMoves() {
+        UUID test = UUID.randomUUID();
+        List<AdaptedWeek.Day> plan = new ArrayList<>();
+        List<AdaptedWeek.Day> adapted = new ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            plan.add(new AdaptedWeek.Day(col, MONDAY.plusDays(col), List.of(), col == 2 ? "c0" : null, col == 2 ? "0" : "",
+                    false, false, col == 2));
+            adapted.add(new AdaptedWeek.Day(col, MONDAY.plusDays(col), List.of(), col == 5 ? "c0" : null,
+                    col == 2 || col == 5 ? "0" : "", false, false, col == 5));
+        }
+        AdaptedWeek week = new AdaptedWeek(MONDAY, plan, adapted, List.of(new AdaptedWeek.Change(0, AdaptedWeek.Op.MOVE, 2, 5,
+                "c0", "Test dei 5 km", "Il test da mercoledì a sabato, come hai chiesto.")), "abc-1");
+        WeekRequest request = new WeekRequest(Set.of(), Map.of(), Map.of()).movingTests(Map.of(test, MONDAY.plusDays(5)));
+        String sheet = sheet(Map.of("replanText", "test corsa sabato", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(week, true)));
+
+        assertThat(sheet).contains("Il test da mercoledì a sabato, come hai chiesto.").contains("1 spostata")
+                .containsPattern("<path class=\"adapt-arc is-c0\"")
+                .contains("name=\"test\" value=\"" + test + ":2026-10-31\"")
+                .as("nel piano il segno nell'angolo, nella settimana l'orologio al posto della sagoma").containsOnlyOnce("adapt-test-mark")
+                .contains(">test<");
+    }
+
+    /**
      * <b>Il grafico sempre</b> (04/11, Luca, sulla carta di produzione con la sola «La tua settimana»: <i>«nella
      * riorganizzazione si deve SEMPRE mostrare grafico con linee che spostano sedute, è una dell'informazione proposition
      * forte utente deve vederla»</i>). Una settimana che non cambia ha anche lei il piano sopra, con le lettere dei giorni, e
