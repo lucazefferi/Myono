@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.446] (2026-11-05)** **Le sette pillole di «Questa settimana» dicono quando**: i giorni passati nel colore di
+> dettaglio, oggi nell'accento e più alto, i futuri grigi, alti come i passati; la riga parte sotto la cifra della percentuale
+> e lascia spazio a destra. Fino ad allora l'accento era dei giorni con un allenamento fatto, e oggi era nel dettaglio (`docs/DECISIONI.md`,
+> 2026-11-05 (19)).
 > **[v4.445] (2026-11-05)** **Il coach annuncia in chat che da oggi scrive da solo**: «Ciao» con il nome dell'account, una
 > volta, alla prima apertura dell'app, per gli account di prima del 06/11 e fino al 30/11 (`docs/DECISIONI.md`, 2026-11-05 (18)).
 > **[v4.444] (2026-11-05)** **Quando il coach ha scritto, il fumetto di Hybrx nella barra ha un pallino** nel colore di
@@ -770,7 +774,7 @@ informativo senza vendor lock-in.
 > pieni nell'accento**; **la campana della barra in basso torna dentro la barra quando il dito si alza** (restava alta, sopra l'icona che era salita). `docs/DECISIONI.md`, 2026-11-04 (22).
 > **[v4.413] (2026-11-04)** **«Questa settimana» ha sette pillole, una per giorno da lunedì**: nell'accento i giorni con un
 > allenamento fatto, oggi nel colore di dettaglio e gli altri grigi, più alte le accese; sostituiscono le colonnine per seduta
-> del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)).
+> del 02/11 (`docs/DECISIONI.md`, 2026-11-04 (16)). *Dal 05/11 (v4.446) i passati nel dettaglio, oggi nell'accento.*
 > **[v4.412] (2026-11-04)** **Ritocchi della home e dell'app**: chiedendo al coach di aprire un pasto, il peso o un
 > allenamento da registrare, sotto la risposta c'è il collegamento che apre quel foglio; l'icona Home, toccata sulla home, riporta
 > in cima anche nell'app; la foto nell'angolo di «Attività recenti» e del piano si scioglie senza spigoli; e su un iPhone in
@@ -2565,7 +2569,7 @@ informativo senza vendor lock-in.
 > **[v4.336] (2026-11-02)** **«Questa settimana» in home**: la percentuale del programma e sotto una colonnina per seduta della
 > settimana - fatta nel colore di dettaglio, quella di oggi nell'accento e più alta, le altre grigie e più basse. Il carico
 > totale non c'è più (`docs/DECISIONI.md`, 2026-11-02 (6)). *Dal 04/11 (v4.413) sette pillole, una per giorno, al posto delle
-> colonnine.*
+> colonnine; dal 05/11 (v4.446) i passati nel dettaglio e oggi nell'accento.*
 > **[v4.335] (2026-11-02)** **«Riorganizza» lascia oggi com'è e non mette due sedute nello stesso giorno**: la seduta di oggi
 > resta, salvo che oggi sia un giorno in cui non puoi; una seduta che non ha posto salta invece di finire accanto a un'altra, e
 > quando due nello stesso giorno ne salverebbero qualcuna l'anteprima chiede «Lascia saltare» o «Due nello stesso giorno». Il

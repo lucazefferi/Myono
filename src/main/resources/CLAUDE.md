@@ -28,7 +28,8 @@ dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigu
 defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
 tavolozza; lo script lo cambia quando cambia la tendina del tipo.
 **E il colore di dettaglio pieno** (05/11, Luca: *«Colore dettaglio per ora solo lì»*): i tre quadrati con il «+» delle righe
-di comando della Home e il pallino sul fumetto della barra (messaggi del coach non visti) sono `--accent-2`, e un segno sopra al
+di comando della Home, il pallino sul fumetto della barra (messaggi del coach non visti) e i giorni passati di «Questa
+settimana» (dove oggi è nell'accento, `TheWeekPillsSayWhenTest`) sono `--accent-2`, e un segno sopra al
 dettaglio pieno è `--on-accent-2`, scuro su tutti e cinque. La bandierina di «Fissa una gara» resta nell'accento, e gli altri
 comandi pure (`TheCommandSquaresWearTheDetailTest`, `TheCoachSaysWhatIsNewTest`).
 **E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):

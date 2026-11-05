@@ -72,7 +72,7 @@ class LoadTilesTest {
      * seduta; il carico totale, che dall'08/10 stava sotto con la sua barra, non c'è più. Resa con il modello, non letta.
      */
     @Test
-    @DisplayName("the tile says the plan and draws a column per session: done, today and the rest")
+    @DisplayName("the tile says the plan and draws a pill per day: the days gone, today and the days to come")
     void thePlanAndItsSessions() {
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("today", java.time.LocalDate.of(2026, 11, 4));
@@ -81,8 +81,8 @@ class LoadTilesTest {
                 new app.hybrx.dto.DashboardSummary.PlannedWeek(java.util.List.of(new app.hybrx.dto.DashboardSummary.DisciplineProgress(
                         app.hybrx.model.SportType.RUNNING, app.hybrx.dto.DashboardSummary.DisciplineProgress.Unit.SESSIONS, 2, 4))),
                 app.hybrx.dto.ConditionToday.none()));
-        model.put("weekColumns", new app.hybrx.dto.WeekColumns(java.util.List.of("done", "todo", "today", "todo", "todo", "todo",
-                "todo")));
+        model.put("weekColumns", new app.hybrx.dto.WeekColumns(java.util.List.of("past", "past", "today", "future", "future",
+                "future", "future")));
         model.put("checkInForm", new app.hybrx.dto.DailyCheckInForm());
         model.put("energy", new app.hybrx.dto.DailyEnergy(0, false, 0));
         model.put("healthEnabled", false);
@@ -91,7 +91,7 @@ class LoadTilesTest {
 
         assertThat(tile).contains(">50%<").contains("programma").doesNotContain("carico totale").doesNotContain("macro-track");
         assertThat(java.util.regex.Pattern.compile("class=\"week-col is-(\\w+)\"").matcher(tile).results()
-                .map(m -> m.group(1)).toList()).containsExactly("done", "todo", "today", "todo", "todo", "todo", "todo");
+                .map(m -> m.group(1)).toList()).containsExactly("past", "past", "today", "future", "future", "future", "future");
     }
 
     /**

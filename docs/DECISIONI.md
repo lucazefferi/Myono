@@ -819,6 +819,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (16) — «Crea un piano», «Avvia, registra o programma» e «Registra un allenamento» hanno il quadrato nel colore di dettaglio; «Fissa una gara» resta nell'accento
 - 2026-11-05 (17) — Un pallino sul fumetto della barra quando il coach ha scritto, e «Nuovo» sui suoi messaggi in chat
 - 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
+- 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 
 ### Mobile e integrazioni
 
@@ -42057,6 +42058,32 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
+
+Luca, con la tessera e la riga delle pillole sottolineata: *«Fallo un po più piccolo ora è troppo vicino ai bordi laterali,
+mantieni altezza uguale, tutti i giorni passati color dettaglio, giorno attuale color accento»*, con un pallino dentro per i
+giorni con un'attività programmata; visto il mock: *«Allineati a sinistra al numero sopra. Togli i pallini che sono brutti. I
+giorni passati tutti alti uguali solo il giorno attuale più alto»*; viste le catture: *«I futuri alti come i passati»*; e dopo
+il bordo provato: *«Elimina i bordi per ora, non mi piacciono, solo pillole coi colori e altezze e posizione scelti»*.
+
+**Prima** (2026-11-04 (16)). Sette pillole da bordo a bordo della tessera: nell'accento e alti i giorni con un allenamento
+fatto, oggi nel dettaglio e alto, gli altri grigi e bassi.
+
+**Ora.** Le pillole dicono quando, non cosa: `WeekColumns.of(lunedì, oggi)` dà `past`, `today` o `future`. I passati nel colore
+di dettaglio, oggi nell'accento e alto una volta e mezza (27 punti), i futuri grigi; passati e futuri alti 18, uguali. La riga
+occupa l'82% della tessera a partire dalla cifra della percentuale, con la stessa sinistra, e a destra resta l'aria della «V»: a
+390 punti pillole larghe 12,4 e 33 punti a destra, a 360 larghe 10,7.
+
+**Deliberatamente non fatto.** Un giorno passato fatto e uno saltato sono uguali: quanto della settimana è fatto lo dice la
+percentuale sopra. Due segni per le sedute sono stati provati e tolti: i pallini dentro alle pillole (il primo mock, *«brutti»*)
+e un bordo nell'accento sui giorni con una seduta fatta o in programma, prima di 2 punti e poi di 1 (*«per ora, non mi
+piacciono»*). Se torna, `WeekColumns` deve rileggere le sedute e gli allenamenti registrati della home, che oggi non legge più.
+
+Provato, viste rosse: `TheWeekPillsSayWhenTest` (colori, altezze, larghezza e sinistra chiesti alla cascata vera; rossa sul
+foglio di prima), `WeekColumnsTest` (passati, oggi e futuri dal lunedì alla domenica), `LoadTilesTest.thePlanAndItsSessions`.
+Sul banco a 390 e 360: la riga parte alla stessa ascissa della percentuale, tre celesti, la rosa più alta, tre grigie, tutte alte
+18 tranne oggi; nessuno scorrimento di lato.
+
 ## 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
 
 Luca: *«Manda un messaggio in chat a tutti gli utenti, così triggeriamo e testiamo pallino, con scritto "Ciao *nome utente da

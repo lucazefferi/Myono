@@ -17246,15 +17246,15 @@ label.error-page-menu {
 .condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 400; letter-spacing: -.01em; line-height: 1; }
 .condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
-/* Le colonnine delle sedute (02/11, mock approvato da Luca): una per seduta di questa settimana. Fatta nel colore di dettaglio
-   a tre quarti, oggi nell'accento a tutta altezza, le altre grigie a metà (WeekColumns). */
-/* Sette pillole, una per giorno (04/11, mock A): larghe uguali su tutta la riga, quindi con lo stesso margine ai due lati della
-   tessera; grigie alte 18, e i giorni fatti (accento) e oggi (dettaglio) alti una volta e mezza, 27, appoggiati sotto. */
+/* Sette pillole, una per giorno (04/11, mock A; 05/11, il ritocco: «Allineati a sinistra al numero sopra», «tutti i giorni passati
+   color dettaglio, giorno attuale color accento», «I giorni passati tutti alti uguali solo il giorno attuale più alto»): larghe
+   uguali su quattro quinti della riga, a partire dalla cifra, così a destra resta aria e la «V»; alte 18, e oggi una volta e
+   mezza, 27, appoggiato sotto. I passati nel dettaglio, oggi nell'accento, i futuri grigi. */
 .condition-numbers .tile-week .week-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 4px;
-  height: 27px; margin-top: 8px; }
+  width: 82%; height: 27px; margin-top: 8px; }
 .condition-numbers .tile-week .week-col { height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.condition-numbers .tile-week .week-col.is-done { height: 27px; background: var(--accent); }
-.condition-numbers .tile-week .week-col.is-today { height: 27px; background: var(--accent-2); }
+.condition-numbers .tile-week .week-col.is-past { background: var(--accent-2); }
+.condition-numbers .tile-week .week-col.is-today { height: 27px; background: var(--accent); }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
