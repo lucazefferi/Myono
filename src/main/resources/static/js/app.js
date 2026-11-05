@@ -9239,7 +9239,11 @@ document.addEventListener('toggle', function (event) {
     window.location.href = url;
   }
 
-  function scambia(doc, url, conStoria) {
+  /**
+   * Il contenuto nuovo al posto di quello di prima. {@code fermo}: la stessa pagina ridisegnata dopo un comando che resta
+   * qui ({@link #restaQui}) - niente animazione d'arrivo, niente storia, e la vista dov'era.
+   */
+  function scambia(doc, url, conStoria, fermo) {
     var nuovo = doc.querySelector('main.app-shell');
     var vecchio = document.querySelector('main.app-shell');
     // Il fumetto aperto e le cose appese al contenuto di prima: lo stesso segnale di uno scambio HTMX.
@@ -9281,15 +9285,18 @@ document.addEventListener('toggle', function (event) {
     });
 
     var arrivato = document.importNode(nuovo, true);
-    arrivato.classList.add('is-arriving');
-    // Dal lato dell'icona (02/10): a destra di quella di prima, il contenuto entra da destra. Il foglio di stile fa il resto.
-    var da = PAGINE.indexOf(mostrato);
-    var a = PAGINE.indexOf(new URL(url, window.location.href).pathname);
-    if (da >= 0 && a >= 0 && da !== a) arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');
+    var dovEra = window.scrollY;
+    if (!fermo) {
+      arrivato.classList.add('is-arriving');
+      // Dal lato dell'icona (02/10): a destra di quella di prima, il contenuto entra da destra. Il foglio di stile fa il resto.
+      var da = PAGINE.indexOf(mostrato);
+      var a = PAGINE.indexOf(new URL(url, window.location.href).pathname);
+      if (da >= 0 && a >= 0 && da !== a) arrivato.setAttribute('data-arrive-from', a > da ? 'right' : 'left');
+    }
     vecchio.replaceWith(arrivato);
     if (conStoria) window.history.pushState({ hybrx: true }, '', url);
     mostrato = new URL(url, window.location.href).pathname;
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.scrollTo({ top: fermo ? dovEra : 0, left: 0, behavior: 'instant' });
     if (window.htmx) window.htmx.process(arrivato);
 
     window.hybrxPagina.avvia(arrivato);
@@ -9305,6 +9312,7 @@ document.addEventListener('toggle', function (event) {
       tag.setAttribute('data-hybrx-src', percorsoDi(src));
       document.body.appendChild(tag);
     });
+    if (fermo) return;
     // Tolta a fine animazione, e comunque dopo mezzo secondo (con «riduci movimento» l'animazione non c'e').
     var allaFine = function (e) { if (e.target === arrivato) finita(); };
     var finita = function () {
@@ -9353,6 +9361,55 @@ document.addEventListener('toggle', function (event) {
    * «indietro» dalla chat torna alla pagina di partenza ricaricandola intera (popstate, sotto), come ogni pagina fuori
    * dalle tre. Falso solo senza il guscio: li' la chat arriva come pagina intera.
    */
+  /*
+   * UN COMANDO CHE RESTA QUI (05/11, Luca, eliminando un test dalla Home: «ricarica la pagina [...] con schermata nera lunga e
+   * poi scorre veloce fino alla schermata che vedi, no, non deve ricaricare a vista e non deve spostarsi la vista»). Un modulo
+   * con data-stay, su una delle tre pagine, parte in sottofondo: il server fa quello che fa sempre e rimanda alla pagina, e la
+   * pagina rimandata prende il posto del contenuto come fra Home, Calendario e Chat, senza animazione e con la vista dov'era.
+   * Il dialogo di conferma viene prima: questo ascolto lascia passare l'invio che lui ferma (defaultPrevented) e prende il
+   * replay. Un rimando altrove, un errore o una pagina con script che non si sanno caricare: la pagina intera, come prima.
+   */
+  function restaQui(form, premuto) {
+    var dati = new URLSearchParams();
+    new FormData(form).forEach(function (valore, nome) {
+      if (typeof valore === 'string') dati.append(nome, valore);
+    });
+    if (premuto && premuto.name) dati.append(premuto.name, premuto.value || '');
+    var gettone = document.querySelector('meta[name="_csrf"]');
+    var intestazione = document.querySelector('meta[name="_csrf_header"]');
+    var intestazioni = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+    if (gettone && intestazione) intestazioni[intestazione.getAttribute('content')] = gettone.getAttribute('content');
+    var azione = form.getAttribute('action') || window.location.href;
+    window.fetch(new URL(azione, window.location.href).href, {
+      method: 'POST', body: dati.toString(), headers: intestazioni, credentials: 'same-origin', redirect: 'follow'
+    })
+      .then(function (risposta) {
+        var arrivo = new URL(risposta.url || window.location.href, window.location.href);
+        if (!risposta.ok || arrivo.pathname !== window.location.pathname) throw new Error('altrove');
+        return risposta.text();
+      })
+      .then(function (testo) {
+        var doc = new DOMParser().parseFromString(testo, 'text/html');
+        var nuovo = doc.querySelector('main.app-shell');
+        var ignoti = nuovo ? Array.prototype.filter.call(nuovo.querySelectorAll('script'), function (tag) {
+          return !tag.getAttribute('src') || !noto(tag.getAttribute('src'));
+        }) : [];
+        if (!nuovo || ignoti.length) throw new Error('pagina intera');
+        scambia(doc, window.location.href, false, true);
+      })
+      .catch(function () {
+        interaPagina(window.location.pathname + window.location.search);
+      });
+  }
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !form.hasAttribute('data-stay') || !qui()) return;
+    if (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter)) return;
+    event.preventDefault();
+    restaQui(form, event.submitter);
+  });
+
   window.hybrxVersoLaChat = function () {
     if (!document.querySelector('main.app-shell')) return false;
     vai(new URL('/chat', window.location.href).href, true);

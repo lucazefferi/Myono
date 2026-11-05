@@ -810,6 +810,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (7) — Scegliendo le azioni del «+» la campana sta centrata sotto il «+»
 - 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
 - 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
+- 2026-11-05 (10) — Eliminare una data dalla Home non ricarica la pagina e non sposta la vista
 
 ### Mobile e integrazioni
 
@@ -42048,6 +42049,28 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (10) — Eliminare una data dalla Home non ricarica la pagina e non sposta la vista
+
+Luca, con la cattura della conferma «Eliminando «Test dei 5 km» la togli dal calendario…» sulla Home: *«Eliminando un evento
+programmato ricarica la pagina [...] con schermata nera lunga e poi scorre veloce fino alla schermata che vedi, no, non deve
+ricaricare a vista e non deve spostarsi la vista»*.
+
+**Prima.** La X della riga era un modulo normale: il server toglieva la data e rimandava a `/dashboard#date-segnate`, il
+telefono ricaricava la Home intera (lo schermo nero) e poi scorreva fino all'ancora. Col dito vero a 390: la vista da 2328 a
+2645 punti.
+
+**Ora.** Il modulo porta `data-stay`: sulla Home, dopo il «Sì, eliminala», parte in sottofondo (app.js, «Un comando che resta
+qui», `restaQui`), il server fa quello che faceva, e la Home rimandata prende il posto del contenuto come fra Home, Calendario
+e Chat, ma ferma (`scambia(…, fermo)`): niente animazione d'arrivo, niente storia, la vista allo stesso punto. Un rimando a
+un'altra pagina, un errore o una pagina con script che non si sanno caricare: la pagina intera, come prima. Senza script, e
+su «Gare, eventi e obiettivi», tutto come prima.
+
+**Deliberatamente non fatto.** Gli altri comandi della Home che mandano un modulo restano com'erano: `data-stay` si mette
+dove serve, uno alla volta, guardando che il server rimandi alla stessa pagina.
+
+Provato, vista rossa: `TheHomeStaysWhenADateGoesTest` (la X lo chiede, lo script lo fa dopo la conferma e solo sulle tre
+pagine, e il contenuto ridisegnato tiene la vista). Col dito vero (CDP) a 390 e 360: nessun caricamento della pagina, la vista
+a 2444 e 2322 prima e dopo, la riga tolta e la data tolta nel database; senza `data-stay` la pagina si ricaricava.
 ## 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
 
 Luca, con la cattura del riquadro della home dal bordo blu: *«Contorno del Box nutrizione fallo grigio chiaro per tutte le

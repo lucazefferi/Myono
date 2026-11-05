@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.437] (2026-11-05)** **Eliminare una data dalla Home non ricarica la pagina**: dopo la conferma la riga se ne va e
+> la Home resta dov'era, senza lo schermo nero né lo scorrimento fino all'elenco (`docs/DECISIONI.md`, 2026-11-05 (10)).
 > **[v4.436] (2026-11-05)** **Il riquadro «Alimentazione» della home ha il bordo grigio chiaro in ogni tavolozza**: era del
 > colore di dettaglio, che cambia con la tavolozza (`docs/DECISIONI.md`, 2026-11-05 (9)).
 > **[v4.435] (2026-11-05)** **«Nuovo piano» ha un riquadro di testo** («Qualcos'altro per il piano?»): il piano tiene i giorni

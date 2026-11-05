@@ -795,7 +795,10 @@
          dialogo dell'applicazione e' uno solo e le prende dal bottone premuto. Una data tolta per
          sbaglio si riscrive a mano, ma la si riscrive dopo essersene accorti - e di una riga sparita
          da un elenco ci si accorge tardi. */-->
-    <form class="record-erase" method="post"
+    <!--/* data-stay (05/11, Luca: «non deve ricaricare a vista e non deve spostarsi la vista»): sulla Home il modulo parte in
+         sottofondo e la Home si ridisegna dov'è (app.js, «Un comando che resta qui»); senza script, o su /programma, come
+         sempre. */-->
+    <form class="record-erase" method="post" data-stay
           th:action="@{'/events/' + ${event.id()} + '/delete'}">
         <input type="hidden" name="from" th:value="${from}">
         <button class="orb-x" type="submit"
