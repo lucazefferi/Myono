@@ -1252,6 +1252,12 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V208: l'annuncio del coach in chat** (05/11, DECISIONI 2026-11-05 (18)). Riscrive il `CHECK` di `coach_nudges.kind` con
+`ANNOUNCEMENT`: la tabella ha qualche riga, istantaneo. Niente da fare su Railway, nessuna chiamata al modello. Da guardare:
+`SELECT count(*) FROM coach_nudges WHERE kind = 'ANNOUNCEMENT';` dice quanti atleti l'hanno ricevuto. Dopo il 30/11 il motivo
+non scrive più; con il primo rilascio di dicembre si toglie, con un'altra riga del `CHECK`. Si annulla senza danni: un'immagine
+di prima non scrive il motivo, e le righe già scritte restano in chat.
+
 **V207: fin dove l'atleta ha visto la chat** (05/11, DECISIONI 2026-11-05 (17)). Aggiunge
 `chat_conversations.coach_seen_at` e la mette a adesso su tutte le conversazioni (una riga per atleta: istantaneo), così nessuno
 trova il pallino sul fumetto per i messaggi già letti. Niente da fare su Railway, nessuna chiamata al modello. Ogni pagina fa una

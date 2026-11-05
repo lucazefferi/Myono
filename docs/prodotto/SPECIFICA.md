@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.445] (2026-11-05)** **Il coach annuncia in chat che da oggi scrive da solo**: «Ciao» con il nome dell'account, una
+> volta, alla prima apertura dell'app, per gli account di prima del 06/11 e fino al 30/11 (`docs/DECISIONI.md`, 2026-11-05 (18)).
 > **[v4.444] (2026-11-05)** **Quando il coach ha scritto, il fumetto di Hybrx nella barra ha un pallino** nel colore di
 > dettaglio, che ogni dieci secondi rimbalza, e in chat i suoi messaggi arrivati dall'ultima apertura portano «Nuovo»; aprire la
 > chat li segna visti. Vale per ogni messaggio del coach, anche quelli scritti da Java (`docs/DECISIONI.md`, 2026-11-05 (17)).

@@ -3876,7 +3876,7 @@ segnalazioni arrivano a caso.
 
 **Prima del merge, la migrazione del ramo si rinumera** (05/11): sul ramo `messaggio-tester` è V203, e su `main` la V203 è già
 la cifra dopo il punto della versione, la V204 «Quando approvo io» e la V205 il riquadro di «Nuovo piano». Due migrazioni con lo
-stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V208 o dopo: la V206 è dei messaggi del coach, la V207 del pallino sul fumetto), con la sua riga in
+stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V209 o dopo: la V206 è dei messaggi del coach, la V207 del pallino sul fumetto, la V208 dell'annuncio in chat), con la sua riga in
 `applied-migration-checksums.txt` e il suo controllo in `OPERAZIONI.md`.
 
 **Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni

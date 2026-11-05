@@ -26,6 +26,7 @@ import app.hybrx.model.PlannedStatus;
 import app.hybrx.repository.CoachNudgeRepository;
 import app.hybrx.repository.NutritionEntryRepository;
 import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.SlicedPurge;
 
 /**
@@ -62,7 +63,12 @@ public class CoachNudges {
         /** Il mattino di un giorno con una seduta: il cibo che la sostiene. */
         FUEL_FOR_TODAY,
         /** Le 13 passate senza un pasto registrato, per chi i pasti li registra. */
-        NO_MEAL_YET
+        NO_MEAL_YET,
+        /**
+         * L'annuncio di Luca (05/11, «Manda un messaggio in chat a tutti gli utenti, così triggeriamo e testiamo pallino»): da
+         * oggi il coach scrive in chat. Una volta per atleta, agli account che c'erano, fino a {@link #ANNOUNCED_UNTIL}.
+         */
+        ANNOUNCEMENT
     }
 
     /** Dal mattino: il promemoria del cibo non parte di notte (Luca: «Al mattino gli ricorda: oggi hai previsto una seduta»). */
@@ -89,6 +95,17 @@ public class CoachNudges {
     /** Per quanti giorni si tiene il segno di un motivo già scritto (V206). */
     static final int KEEP_FOR_DAYS = 30;
 
+    /** Il soggetto dell'annuncio: uno solo per atleta, non per giorno. */
+    static final String ANNOUNCEMENT_SUBJECT = "2026-11-05:chat";
+    /** L'annuncio va agli account nati prima di questo istante, la mezzanotte dopo il rilascio a Roma. */
+    static final Instant ANNOUNCED_TO_BEFORE = Instant.parse("2026-11-05T23:00:00Z");
+    /**
+     * L'ultimo giorno in cui l'annuncio si scrive, per chi apre l'app tardi. Meno di {@link #KEEP_FOR_DAYS} giorni dopo il
+     * rilascio, e non è un caso: il segno che l'annuncio è stato scritto se ne va con la pulizia dopo trenta giorni, e una
+     * regola ancora accesa lo riscriverebbe.
+     */
+    static final LocalDate ANNOUNCED_UNTIL = LocalDate.of(2026, 11, 30);
+
     /** Un messaggio da scrivere: il motivo, il soggetto, la chiave della frase con i suoi argomenti, i bottoni sotto. */
     public record Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links) {
     }
@@ -105,10 +122,12 @@ public class CoachNudges {
      * @param tomorrow     i titoli delle sedute di domani
      * @param mealsToday   i pasti registrati nel giorno del cibo di oggi
      * @param logsMeals    se nei sette giorni prima ha registrato un pasto
+     * @param announce     se l'annuncio va scritto a questo atleta ({@link #announces})
+     * @param name         il nome dell'account, come lo saluta la Home, o null
      */
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
-            boolean logsMeals) {
+            boolean logsMeals, boolean announce, String name) {
     }
 
     private final CoachNudgeRepository claims;
@@ -121,10 +140,13 @@ public class CoachNudges {
     private final NutritionEntryRepository meals;
     private final PlannedSessionRepository sessions;
     private final MessageSource messages;
+    private final UserAccountRepository accounts;
 
     public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
             RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
-            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages) {
+            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
+            UserAccountRepository accounts) {
+        this.accounts = accounts;
         this.claims = claims;
         this.chat = chat;
         this.clock = clock;
@@ -146,6 +168,13 @@ public class CoachNudges {
         LocalDate today = facts.now().today();
         LocalTime time = facts.now().time();
         String day = today.toString();
+        // Prima di tutto l'annuncio, che dice perché da oggi arrivano gli altri.
+        if (facts.announce()) {
+            String name = facts.name() == null ? "" : facts.name().strip();
+            due.add(name.isEmpty()
+                    ? new Nudge(Kind.ANNOUNCEMENT, ANNOUNCEMENT_SUBJECT, "nudge.announcement.noName", List.of(), List.of())
+                    : new Nudge(Kind.ANNOUNCEMENT, ANNOUNCEMENT_SUBJECT, "nudge.announcement", List.of(name), List.of()));
+        }
         if (facts.painLine() != null) {
             due.add(new Nudge(Kind.PAIN_PROPOSAL, day + ":" + facts.painSubject(), "nudge.pain",
                     List.of(facts.painLine()), List.of(AppSection.PROPOSALS)));
@@ -221,6 +250,11 @@ public class CoachNudges {
         }
     }
 
+    /** Se l'annuncio va a un account nato in {@code createdAt}, oggi. */
+    static boolean announces(Instant createdAt, LocalDate today) {
+        return createdAt != null && createdAt.isBefore(ANNOUNCED_TO_BEFORE) && !today.isAfter(ANNOUNCED_UNTIL);
+    }
+
     /** I fatti di adesso, una lettura per fonte. */
     private Facts factsOf(UUID userId, Locale locale) {
         AthleteNow now = clock.now(userId);
@@ -235,10 +269,12 @@ public class CoachNudges {
         long mealsToday = meals.countByUserIdAndLoggedOn(userId, eating);
         boolean logs = mealsToday > 0 || !meals.findByUserIdAndLoggedOnBetweenOrderByLoggedOnDesc(userId,
                 eating.minusDays(MEAL_HABIT_DAYS), eating.minusDays(1)).isEmpty();
+        var account = accounts.findById(userId).orElse(null);
+        boolean announce = account != null && announces(account.getCreatedAt(), today);
         return new Facts(now, painAdded == null ? null : painAdded.line(),
                 painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, waiting,
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
-                logs);
+                logs, announce, announce ? account.getDisplayName() : null);
     }
 
     /** I titoli delle sedute da fare di un giorno, come li dice la riga del piano: la nota fino al primo « · ». */

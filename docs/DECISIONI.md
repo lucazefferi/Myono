@@ -818,6 +818,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (15) — La X di un piano sta dopo il suo nome, nel colore di dettaglio
 - 2026-11-05 (16) — «Crea un piano», «Avvia, registra o programma» e «Registra un allenamento» hanno il quadrato nel colore di dettaglio; «Fissa una gara» resta nell'accento
 - 2026-11-05 (17) — Un pallino sul fumetto della barra quando il coach ha scritto, e «Nuovo» sui suoi messaggi in chat
+- 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
 
 ### Mobile e integrazioni
 
@@ -42056,6 +42057,35 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
+
+Luca: *«Manda un messaggio in chat a tutti gli utenti, così triggeriamo e testiamo pallino, con scritto "Ciao *nome utente da
+oggi potrò scriverti messaggi in chat per aiutarti a organizzare i tuoi allenamenti e ricordarti le azioni più importanti! Se
+hai qualsiasi divivi chiedimi pure quello che vuoi e sarò felice di approfondire con te come ti potrò aiutare ancora meglio
+d'ora in poi! :)" Il nome utente, ovviamente bisogna mettere il nome utente registrato sull'app»*.
+
+**Come.** Non con una scrittura a mano nel database di produzione, ma come un motivo in più di `CoachNudges`
+(`Kind.ANNOUNCEMENT`, V208 per il `CHECK`): la frase `nudge.announcement` con il nome dell'account com'è scritto, quello con
+cui la Home saluta (`displayName`; senza nome, «Ciao,»), scritta come riga del coach alla prima apertura della Home o della
+chat dopo il rilascio, una volta per atleta (`ANNOUNCEMENT_SUBJECT`, il segno in `coach_nudges`). Accende il pallino come ogni
+messaggio del coach. Il testo è quello di Luca, con «dubbio» al posto di «divivi» e la virgola dopo il nome; in inglese per chi
+usa l'app in inglese.
+
+**A chi, e fino a quando.** Agli account nati prima della mezzanotte del 05/11 a Roma (`ANNOUNCED_TO_BEFORE`): chi si registra
+dopo non ha un «da oggi» da sentirsi dire. Fino al 30/11 (`ANNOUNCED_UNTIL`), e non oltre per una ragione: il segno «già
+scritto» lo toglie la pulizia notturna dopo trenta giorni (`KEEP_FOR_DAYS`), e una regola ancora accesa riscriverebbe
+l'annuncio a chi l'ha già letto. Chi apre l'app per la prima volta a dicembre non lo riceve. Dopo il 30/11 il motivo resta
+nell'elenco e non scrive più: si toglie insieme alla riga del `CHECK` con il primo rilascio di dicembre.
+
+**Deliberatamente non fatto.** Chi non apre l'app non lo riceve: senza le notifiche del telefono (§75) un messaggio che nessuno
+apre non serve. Sulla Home la riga si scrive in sottofondo, quindi il pallino si accende alla pagina dopo (il calendario, la
+chat, un ricaricamento). «Ricomincia da capo» cancella anche i segni, e a novembre l'annuncio torna nella chat vuota.
+
+Provato, viste rosse: `TheCoachWritesFirstTest.theAnnouncement` (il motivo, il soggetto unico, il nome, la frase italiana, la
+finestra: rossa senza la regola e senza il limite del 30/11), `EveryStoredEnumFitsItsCheckIT` (rossa senza la V208:
+`coach_nudges.kind=ANNOUNCEMENT`). Sul banco a 390 e 360: aperta la Home, il calendario ha il pallino, la chat dice «Ciao Prova,
+da oggi potrò scriverti…» con «Nuovo»; al secondo giro il messaggio è ancora uno solo, senza pallino.
+
 ## 2026-11-05 (17) — Un pallino sul fumetto della barra quando il coach ha scritto, e «Nuovo» sui suoi messaggi in chat
 
 Luca, con le catture della Home e della chat: *«Quando ci sono nuovi messaggi dal coach deve apparire un pallino color dettaglio

@@ -343,6 +343,11 @@ public class UserAccount {
         return role;
     }
 
+    /** Quando l'account è nato: l'annuncio in chat del 05/11 va solo agli account di prima ({@code CoachNudges}). */
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public String getDisplayName() {
         return displayName;
     }
