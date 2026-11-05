@@ -15,7 +15,10 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
    una voce dello scan cambia stato, skill `scan-voce`.
 3. **Il commit**: un lotto per commit. Messaggio in italiano: la prima riga dice cosa cambia, il resto
    il perché e come è stato provato. In fondo le righe di attribuzione che l'ambiente indica. Niente
-   dati personali, segreti o nomi di modelli.
+   dati personali, segreti o nomi di modelli. **Una funzionalità nuova porta la riga `Versione: grande`** prima delle
+   attribuzioni, nel commit in cima al push: il numero accanto al logo sale prima del punto (v18.1 → v19.0). Senza, la
+   versione è piccola e sale dopo il punto (Luca, 05/11: *«Si implementa i numeri dopo il . Per piccole modifiche»*): una
+   correzione, una rifinitura, un documento. Conta solo il commit in cima: è l'unico che Railway costruisce.
 4. **Il ramo, il rebase e il merge** (Luca, 08/10: *«ogni nuovo sviluppo deve essere fatto su un branch nuovo, prima di
    fare merge fare rebase partendo da main, risolvere conflitti in locale e poi merge in main»*).
    - **Uno sviluppo nuovo nasce su un ramo nuovo da `main` aggiornato**: `git fetch origin main` e

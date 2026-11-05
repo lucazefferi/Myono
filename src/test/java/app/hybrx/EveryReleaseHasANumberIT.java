@@ -25,20 +25,27 @@ class EveryReleaseHasANumberIT extends DatabaseIntegrationTestBase {
     @Autowired private ReleaseNumber running;
 
     @Test
-    @DisplayName("un commit nuovo prende il numero dopo; lo stesso commit ridistribuito ritrova il suo")
-    void aNewCommitTakesTheNextNumber() {
-        assertThat(running.label()).as("la versione che gira ha gia' il suo numero").matches("v\\d+\\.0");
+    @DisplayName("una modifica piccola sale dopo il punto, una grande prima e torna a .0; lo stesso commit ritrova il suo numero")
+    void aSmallChangeMovesThePoint() {
+        assertThat(running.label()).as("la versione che gira ha gia' il suo numero").matches("v\\d+\\.\\d+");
 
-        ReleaseNumber first = new ReleaseNumber(jdbc, "it-commit-aaaaaaa", build);
-        first.register();
-        ReleaseNumber again = new ReleaseNumber(jdbc, "it-commit-aaaaaaa", build);
-        again.register();
-        ReleaseNumber next = new ReleaseNumber(jdbc, "it-commit-bbbbbbb", build);
-        next.register();
+        ReleaseNumber big = release("it-commit-aaaaaaa", "Una cosa nuova\n\nVersione: grande\n");
+        ReleaseNumber small = release("it-commit-bbbbbbb", "Una correzione");
+        ReleaseNumber again = release("it-commit-bbbbbbb", "Una correzione");
+        ReleaseNumber smaller = release("it-commit-ccccccc", "Un'altra correzione");
+        ReleaseNumber bigger = release("it-commit-ddddddd", "Un'altra cosa nuova\n\nversione: GRANDE");
 
-        assertThat(again.label()).as("lo stesso commit, lo stesso numero").isEqualTo(first.label());
-        int a = Integer.parseInt(first.label().substring(1, first.label().indexOf('.')));
-        int b = Integer.parseInt(next.label().substring(1, next.label().indexOf('.')));
-        assertThat(b).as("un commit nuovo, il numero dopo").isGreaterThan(a);
+        int major = Integer.parseInt(big.label().substring(1, big.label().indexOf('.')));
+        assertThat(big.label()).as("Luca, 05/11: «Si implementa i numeri dopo il . Per piccole modifiche»").endsWith(".0");
+        assertThat(small.label()).isEqualTo("v" + major + ".1");
+        assertThat(again.label()).as("lo stesso commit, lo stesso numero").isEqualTo(small.label());
+        assertThat(smaller.label()).isEqualTo("v" + major + ".2");
+        assertThat(bigger.label()).isEqualTo("v" + (major + 1) + ".0");
+    }
+
+    private ReleaseNumber release(String commit, String message) {
+        ReleaseNumber one = new ReleaseNumber(jdbc, commit, message, build);
+        one.register();
+        return one;
     }
 }

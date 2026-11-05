@@ -1241,6 +1241,15 @@ nuovo. Nessuno cancella le righe, di proposito (una per rilascio). Quale numero 
 `SELECT number, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni: un'immagine di
 prima non legge la tabella, e il logo resta senza numero.
 
+**V203: la cifra dopo il punto** (05/11, DECISIONI 2026-11-05 (4)). Aggiunge `major` e `minor` ad `app_releases` e scrive
+`major = number, minor = 0` sulle righe che ci sono (qualche decina: istantaneo), così la versione in produzione si legge «v18.0»
+come prima del punto. Da qui una versione **piccola** sale dopo il punto (v18.0 → v18.1), una **grande** prima e torna a .0
+(→ v19.0). Grande la fa la riga `Versione: grande` nel messaggio del commit che Railway mette in produzione: lo legge da
+`RAILWAY_GIT_COMMIT_MESSAGE`, che Railway scrive da sé a ogni deploy da GitHub, come il commit. Niente da fare su Railway; senza
+la variabile ogni versione è piccola. Con più commit in un push conta quello in cima, l'unico che Railway costruisce. In sola
+lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
+un'immagine di prima legge solo `number`, e il logo torna «v19».
+
 **V201: un giorno di riposo ricorda le ore** (04/11, DECISIONI 2026-11-04 (17)). Aggiunge `athlete_week_days.kept_minutes`,
 vuota, con il suo `CHECK` (solo su un riposo, da 60 a 600 a mezz'ore): istantanea, nessuna riga riscritta, niente da fare su
 Railway. Si annulla senza danni: un'immagine di prima non scrive la colonna, e i riposi dimenticano le ore come prima.

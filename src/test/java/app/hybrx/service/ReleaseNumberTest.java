@@ -37,9 +37,15 @@ class ReleaseNumberTest {
         @SuppressWarnings("unchecked")
         org.springframework.beans.factory.ObjectProvider<BuildProperties> noBuild =
                 org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
-        ReleaseNumber release = new ReleaseNumber(jdbc, "730ea7608bf2b6f5945a5df69eaa7d5018eefe0e", noBuild);
+        org.mockito.Mockito.when(jdbc.queryForList(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.any(Object[].class)))
+                .thenReturn(java.util.List.of(java.util.Map.of("major", 15, "minor", 0)));
+        ReleaseNumber release = new ReleaseNumber(jdbc, "730ea7608bf2b6f5945a5df69eaa7d5018eefe0e", "", noBuild);
         release.register();
 
         assertThat(release.label()).isEqualTo("v15.0");
+        assertThat(ReleaseNumber.isBig("Nuova pagina\n\nVersione: grande\nCo-Authored-By: x")).isTrue();
+        assertThat(ReleaseNumber.isBig("Una correzione, non grande")).as("solo la riga apposta").isFalse();
+        assertThat(ReleaseNumber.isBig(null)).isFalse();
     }
 }

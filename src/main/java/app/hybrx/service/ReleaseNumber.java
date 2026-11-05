@@ -1,5 +1,8 @@
 package app.hybrx.service;
 
+import java.util.List;
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -22,6 +25,12 @@ import org.springframework.stereotype.Component;
  * a ogni push, e niente file riscritto a ogni commit (un conflitto a ogni rebase); la build su Railway non vede la storia di
  * git, e il numero dei commit non c'e'.
  *
+ * <p><b>E la cifra dopo il punto</b> (V203; Luca, 05/11: «Si implementa i numeri dopo il . Per piccole modifiche»): una
+ * versione piccola sale dopo il punto, una grande sale prima e torna a .0. Grande e' il commit con la riga «Versione: grande»
+ * nel messaggio ({@code RAILWAY_GIT_COMMIT_MESSAGE}, {@link #isBig}); senza, piccola, perche' la gran parte dei rilasci sono
+ * correzioni. Il numero di una versione nuova si calcola da quella piu' alta gia' partita, nella stessa istruzione che la
+ * scrive.
+ *
  * <p>Se il database non risponde all'avvio il numero non c'e', e il logo resta com'era: e' un'informazione, non qualcosa da
  * cui dipende la pagina.
  */
@@ -33,14 +42,25 @@ public class ReleaseNumber {
     /** La colonna {@code app_releases.build_key}. */
     static final int LONGEST_KEY = 64;
 
+    /** La riga che fa di un commit una versione grande: in una riga sua del messaggio, maiuscole o no. */
+    private static final java.util.regex.Pattern BIG =
+            java.util.regex.Pattern.compile("(?im)^\\s*versione:\\s*grande\\s*$");
+
     private final JdbcTemplate jdbc;
     private final String buildKey;
-    private volatile Integer number;
+    private final boolean big;
+    private volatile String label;
 
     public ReleaseNumber(JdbcTemplate jdbc, @Value("${RAILWAY_GIT_COMMIT_SHA:}") String commit,
-            ObjectProvider<BuildProperties> build) {
+            @Value("${RAILWAY_GIT_COMMIT_MESSAGE:}") String message, ObjectProvider<BuildProperties> build) {
         this.jdbc = jdbc;
         this.buildKey = keyOf(commit, build.getIfAvailable());
+        this.big = isBig(message);
+    }
+
+    /** Se il messaggio del commit dice «Versione: grande», in una riga sua. */
+    static boolean isBig(String message) {
+        return message != null && BIG.matcher(message).find();
     }
 
     /** Il commit se c'e', altrimenti l'ora della build, altrimenti una chiave sola per chi non ha nessuna delle due. */
@@ -54,19 +74,32 @@ public class ReleaseNumber {
     @EventListener(ApplicationReadyEvent.class)
     public void register() {
         try {
-            jdbc.update("INSERT INTO app_releases (build_key) VALUES (?) ON CONFLICT (build_key) DO NOTHING", buildKey);
-            number = jdbc.queryForObject("SELECT number FROM app_releases WHERE build_key = ?", Integer.class, buildKey);
+            // La versione dopo la piu' alta gia' partita: grande, il numero dopo e .0; piccola, lo stesso numero e la cifra
+            // dopo. Lo stesso commit ridistribuito non scrive niente e ritrova la sua riga.
+            jdbc.update("""
+                    INSERT INTO app_releases (build_key, major, minor)
+                    SELECT ?, CASE WHEN ? THEN COALESCE(top.major, 0) + 1 ELSE COALESCE(top.major, 1) END,
+                              CASE WHEN ? OR top.major IS NULL THEN 0 ELSE top.minor + 1 END
+                    FROM (SELECT 1) AS one
+                    LEFT JOIN (SELECT major, minor FROM app_releases WHERE major IS NOT NULL
+                               ORDER BY major DESC, minor DESC LIMIT 1) AS top ON true
+                    ON CONFLICT (build_key) DO NOTHING
+                    """, buildKey, big, big);
+            List<Map<String, Object>> mine = jdbc.queryForList(
+                    "SELECT major, minor FROM app_releases WHERE build_key = ?", buildKey);
+            if (!mine.isEmpty() && mine.get(0).get("major") != null) {
+                label = "v" + mine.get(0).get("major") + "." + mine.get(0).get("minor");
+            }
         } catch (DataAccessException unreadable) {
             log.warn("Release number not read: the logo goes without it");
         }
     }
 
     /**
-     * «v15.0», o null finché non c'e' un numero. Sempre con la cifra dopo il punto (Luca, 05/11: «Versione deve sempre finire
-     * con un .cifra, in questo caso V15 diventa V15.0»): il numero contato dal database e' quello prima del punto.
+     * «v15.0», «v15.1», o null finché non c'e' un numero. Sempre con la cifra dopo il punto (Luca, 05/11: «Versione deve sempre
+     * finire con un .cifra, in questo caso V15 diventa V15.0»).
      */
     public String label() {
-        Integer n = number;
-        return n == null ? null : "v" + n + ".0";
+        return label;
     }
 }

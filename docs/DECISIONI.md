@@ -802,6 +802,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
 - 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
 - 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
+- 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
 
 ### Mobile e integrazioni
 
@@ -42040,6 +42041,26 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
+
+Luca, sulla domanda di (3) - quando cambia la cifra dopo il punto: *«Si implementa i numeri dopo il . Per piccole modifiche»*.
+
+**Ora.** Una versione piccola sale dopo il punto (v18.0 → v18.1 → v18.2), una grande sale prima e torna a .0 (→ v19.0). Le
+righe di `app_releases` hanno `major` e `minor` (V203), e quelle che c'erano tengono il loro numero con .0. La versione nuova si
+calcola da quella più alta già partita, nella stessa istruzione che la scrive; lo stesso commit ridistribuito tiene la sua.
+
+**Chi dice se è grande: il commit.** La riga `Versione: grande` nel messaggio del commit che Railway mette in produzione
+(`RAILWAY_GIT_COMMIT_MESSAGE`, `ReleaseNumber.isBig`). Senza, è piccola: la gran parte dei rilasci sono correzioni e rifiniture,
+e una riga dimenticata deve sbagliare dalla parte del numero che sale di poco. La regola per chi scrive i commit è nella skill
+`rilascio`: una funzionalità nuova porta la riga.
+
+**Deliberatamente non fatto.** Niente di automatico che guardi il codice cambiato: la build su Railway non vede la storia di
+git, e «piccola» è un giudizio, non una misura. Con più commit in un push conta quello in cima, l'unico che Railway costruisce.
+
+Provato: `ReleaseNumberTest` (la riga «Versione: grande», maiuscole o no, solo in una riga sua); l'istruzione sul PostgreSQL
+del banco, con quindici righe vecchie: piccola v15.1, piccola v15.2, grande v16.0, piccola v16.1, e lo stesso commit due volte
+una riga sola. `EveryReleaseHasANumberIT` la rifà sulla CI, sul database vero (qui il banco delle IT non è in piedi).
+
 ## 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
 
 Luca: *«Versione deve sempre finire con un .cifra, in questo caso V15 diventa V15.0»*. Il numero accanto al logo
