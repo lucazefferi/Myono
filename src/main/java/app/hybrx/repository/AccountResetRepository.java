@@ -124,6 +124,9 @@ public class AccountResetRepository {
         // Il contesto di una risposta (V136): se ne andrebbe con chat_messages per CASCADE, ma l'elenco
         // nomina ogni tabella dell'atleta, e prima della risposta a cui e' legato.
         "chat_turn_contexts",
+        // I segni dei messaggi che il coach scrive da solo (V206): con la chat se ne vanno anche loro, o i motivi di oggi
+        // non si riscriverebbero nella chat nuova.
+        "coach_nudges",
         "chat_messages",
         "chat_conversations",
         "ai_memory",

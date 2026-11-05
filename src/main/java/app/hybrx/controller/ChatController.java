@@ -60,7 +60,10 @@ public class ChatController {
     private final long messagesPerDay;
     private final ActivityService activities;
     private final PhotoBatches batches;
+    /** I messaggi che il coach scrive da solo (05/11): scritti prima di disegnare la conversazione. */
+    private final app.hybrx.service.CoachNudges nudges;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
             MessageSource messages,
@@ -71,7 +74,9 @@ public class ChatController {
             RateLimiter rateLimiter,
             @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay,
             ActivityService activities,
-            PhotoBatches batches) {
+            PhotoBatches batches,
+            app.hybrx.service.CoachNudges nudges) {
+        this.nudges = nudges;
         this.activities = activities;
         this.batches = batches;
         this.rateLimiter = rateLimiter;
@@ -84,6 +89,22 @@ public class ChatController {
         this.currentUserProvider = currentUserProvider;
         this.messages = messages;
         this.actionTurns = actionTurns;
+    }
+
+    /** Senza i messaggi del coach in chat: le prove che costruiscono il controller a mano. */
+    public ChatController(ChatService chat, ChatHistoryService history,
+            CurrentUserProvider currentUserProvider,
+            MessageSource messages,
+            CoachActionTurns actionTurns,
+            PhotoUploadLimit photoLimit,
+            PhotoIntake intake,
+            DashboardCommentService comments,
+            RateLimiter rateLimiter,
+            long messagesPerDay,
+            ActivityService activities,
+            PhotoBatches batches) {
+        this(chat, history, currentUserProvider, messages, actionTurns, photoLimit, intake, comments, rateLimiter,
+                messagesPerDay, activities, batches, null);
     }
 
     /**
@@ -104,6 +125,10 @@ public class ChatController {
     @GetMapping("/chat")
     public String chatPage(Model model) {
         CurrentUser user = currentUserProvider.get();
+        // I messaggi che il coach scrive da solo (05/11, CoachNudges), prima di leggere la conversazione: possono crearla.
+        if (nudges != null) {
+            nudges.catchUp(user.id(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        }
         UUID theirs = history.mostRecentConversationId(user.id()).orElse(null);
         return renderThread(model, user.id(), theirs);
     }

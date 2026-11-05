@@ -814,6 +814,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (11) — Le sedute dure stanno ad almeno tre giorni, anche fra due settimane, e il piano comincia sempre con un test
 - 2026-11-05 (12) — Un test vale come la seduta del suo giorno: niente accanto, né dal piano né dal riorganizzatore
 - 2026-11-05 (13) — Il riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox
+- 2026-11-05 (14) — Il coach scrive in chat da solo, con le parole di Java: le proposte, il test, il sonno, il cibo
 
 ### Mobile e integrazioni
 
@@ -42052,6 +42053,47 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (14) — Il coach scrive in chat da solo, con le parole di Java: le proposte, il test, il sonno, il cibo
+
+Luca, 05/11, con la carta «Hybrx propone» della home che consigliava di alleggerire per un dolore: *«può essere una buona
+occasione per far mandare una notifica push e un messaggio in chat all'utente che glielo ricordi, glielo faccia notare e ce lo
+rimandi. Implementa subito i messaggi in chat. Per le notifiche push aspettiamo [...] L'importante è che siano messaggi sempre
+gestiti da Java, quindi che non costano calcolo. E poi, se l'utente risponde con un testo a quei messaggi, allora lì deve
+subentrare il modello che risponde nel merito, con logica»*. Con gli esempi: dopo un test il risultato da inserire, una notte
+corta o dormita male con il sonnellino e il letto presto se il giorno dopo ci si allena (*«pronto a spingere»*), nessun pasto
+entro le 13, e *«Al mattino gli ricorda: oggi hai previsto una seduta di quello che è, ricordati di assumere i macronutrienti,
+le calorie sufficienti a supportare il tuo allenamento»*.
+
+**Prima.** Il coach in chat parlava solo quando l'atleta scriveva o toccava qualcosa. Una proposta in «Hybrx propone» si vedeva
+solo aprendo la home, e niente ricordava un test senza risultato fuori dalla sua carta.
+
+**Ora.** `CoachNudges` scrive una riga del coach nella conversazione dell'atleta (`ChatService.fromTheCoach`), con le frasi
+`nudge.*` e un bottone sotto quando serve:
+- **la proposta di un dolore o dei DOMS** che aspetta in «Hybrx propone»: la riga della home, e «Apri «Hybrx propone»»
+  (`AppSection.PROPOSALS`, alla carta della home). Una volta al giorno per zona;
+- **un test finito senza risultato** (quelli che la home chiede, `RacesWaitingForAResult`): «Scrivi il risultato»
+  (`AppSection.RESULTS`). Una volta per test;
+- **una notte corta o dormita male** - sotto le sei ore dal telefono, o la qualità del sonno del check-up a 2 o meno, le soglie
+  della condizione dell'anello: il sonnellino, e con una seduta domani il letto presto, «pronto a spingere»;
+- **il mattino di un giorno con una seduta da fare**, dalle 5: la frase di Luca, con il titolo della seduta, e «Alimentazione»;
+- **le 13 passate senza un pasto registrato**, fino alle 21, solo per chi nei sette giorni prima ne ha registrato uno.
+
+Ogni motivo parla una volta per il suo soggetto: lo prende `CoachNudgeRepository.claim` (V206, `INSERT … ON CONFLICT DO
+NOTHING`), e solo chi lo prende scrive. Il giro è per atleta, all'apertura della home in sottofondo (`catchUpLater`, la pagina
+non aspetta) e della chat prima di disegnarla (`catchUp`): senza le notifiche del telefono un messaggio esiste per essere letto
+quando si apre l'app, e un giro all'apertura non cammina sulla lista di tutti gli atleti. Nessuna chiamata al modello; se
+l'atleta risponde con un testo, risponde il modello come a ogni domanda, con quella riga nella storia.
+
+**Deliberatamente non fatto.** Le notifiche del telefono (dopo, sugli stessi motivi: DA-FARE §75), il pallino sul fumetto
+(§70). Un motivo che arriva mentre l'app è chiusa si scrive alla prima apertura, con l'ora di quel momento: «al mattino» vuol
+dire dalla prima apertura dopo le 5. Gli altri esempi proposti (la vigilia di una gara, una seduta saltata, la pesata che manca)
+aspettano Luca. Le soglie del sonno sono quelle della condizione; la regola dei pasti delle 13 è di Luca.
+
+Provato, viste rosse: `TheCoachWritesFirstTest` (le regole una per una, la frase italiana, una volta per motivo; rossa senza il
+segno e senza la guardia di chi registra i pasti) e `CoachNudgeRepositoryIT` su PostgreSQL (rossa con il conflitto che
+riscrive). La tabella è nel reset, nell'export e nel fixture della cancellazione (`AnAthletesDataLeavesWholeIT`,
+`ThePasswordDeletesEverythingIT`, `TheResetKeepsWhatItPromisesIT`).
+
 ## 2026-11-05 (13) — Il riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox
 
 Luca, 05/11: *«Il nuovo piano deve tenere conto dei giorni no per qualsiasi disciplina»*.

@@ -42,6 +42,12 @@ sedute dure - e una disciplina in un giorno, fra quelle del piano; le settimane 
 mezza e Hyrox `ProgrammeWriter.wished`, con le discipline corsa e palestra e, per l'Hyrox, le stazioni), le parole non si
 tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)).
 
+**Dal 05/11 il coach scrive anche da solo, ma non con il modello** (`CoachNudges`): la proposta di un dolore o dei DOMS che
+aspetta in «Hybrx propone», il risultato di un test, una notte corta, il cibo del mattino di un giorno con una seduta, il pasto
+non registrato dopo le 13 sono frasi di Java (`nudge.*`), scritte come righe del coach nella conversazione, una volta per
+motivo. Non costano niente e non passano dai controlli delle risposte, perché non le scrive il modello; se l'atleta risponde,
+la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
+
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il
 test» senza dire chi). È la regola 8e di `DashboardCommentService.COMMENT_RULES`, per ogni riquadro: quando il coach consiglia

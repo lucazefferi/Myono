@@ -1250,6 +1250,14 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V206: i messaggi che il coach scrive da solo** (05/11, DECISIONI 2026-11-05 (14)). Crea `coach_nudges`, vuota: il segno
+che un motivo (la proposta di un dolore o dei DOMS, il risultato di un test, una notte corta, il cibo di un giorno di seduta, il
+pasto non registrato) ha già scritto il suo messaggio in chat. Niente da fare su Railway, e nessuna chiamata al modello: le
+frasi sono di Java. La pulisce di notte `CoachNudges.purgeOld` (alle 3:35, i segni oltre 30 giorni, a fette). Da guardare la
+prima settimana: `SELECT kind, count(*) FROM coach_nudges WHERE created_at > now() - interval '1 day' GROUP BY kind;` dice quanti
+messaggi al giorno per motivo. Si annulla senza danni: un'immagine di prima non legge la tabella, e il coach smette di scrivere
+da solo; i messaggi già scritti restano in chat.
+
 **V205: il piano tiene quello che l'atleta ha scritto** (05/11, DECISIONI 2026-11-05 (8)). Aggiunge
 `macro_cycles.athlete_wishes`, vuota per tutti i piani: una colonna senza valore, istantanea, nessuna riga riscritta. Niente da
 fare su Railway. Si annulla senza danni: un'immagine di prima non legge la colonna, e i piani tornano a non tenere i giorni del

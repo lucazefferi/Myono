@@ -206,3 +206,4 @@ V202__every_release_has_a_number.sql 988837360
 V203__a_small_change_moves_the_point.sql -1560010511
 V204__the_athlete_approves_alike_days.sql -1411310380
 V205__a_plan_keeps_what_the_athlete_wrote.sql 1952592713
+V206__the_coach_writes_first.sql 1315907475

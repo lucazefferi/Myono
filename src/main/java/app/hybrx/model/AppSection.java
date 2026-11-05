@@ -27,7 +27,11 @@ public enum AppSection {
     // non poterlo fare.
     MEAL_LOG("/diet?pasto=true#pasto", "chat.link.mealLog"),
     WEIGH_IN("/weight?pesa=true#pesa", "chat.link.weighIn"),
-    WORKOUT_LOG("/sessions?inserisci#manual-sheet", "chat.link.workoutLog");
+    WORKOUT_LOG("/sessions?inserisci#manual-sheet", "chat.link.workoutLog"),
+    // I messaggi che il coach scrive da solo (05/11, CoachNudges): la carta «Hybrx propone» della home, dove aspetta la
+    // proposta di cui il messaggio parla, e lo storico di gare e test, dove si scrive il risultato di un test.
+    PROPOSALS("/dashboard#proposte", "chat.link.proposals"),
+    RESULTS("/storico/gare", "chat.link.results");
 
     private final String path;
     private final String labelKey;

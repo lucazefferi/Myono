@@ -812,6 +812,19 @@ public class ChatService {
     }
 
     /**
+     * Un messaggio che il coach scrive da solo, con le parole di Java (05/11, {@link CoachNudges}): una riga del coach nella
+     * conversazione dell'atleta, con i bottoni delle sezioni sotto, e nessuna domanda prima. Nessuna chiamata al modello; se
+     * l'atleta risponde con un testo, risponde il modello come a ogni domanda, con questa riga nella storia.
+     */
+    public void fromTheCoach(UUID userId, String text, List<app.hybrx.model.AppSection> links) {
+        ChatConversation conversation = conversationOf(userId, null);
+        ChatMessage message = new ChatMessage(idGenerator.newId(), conversation.getId(), userId,
+                ChatMessage.Role.ASSISTANT, text);
+        message.offerSections(links);
+        messages.save(message);
+    }
+
+    /**
      * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
      * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
      * rather than a transient form error - so the athlete sees what happened and can go on with a

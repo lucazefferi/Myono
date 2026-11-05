@@ -71,6 +71,8 @@ class TheResetSaysWhatItErasesTest {
         // Il contesto di una risposta (V136) e' della chat: la frase che dice «la chat» lo copre.
         GOES.put("chat_turn_contexts", List.of("chat", "chat"));
         GOES.put("chat_conversations", List.of("chat", "chat"));
+        // I messaggi che il coach scrive da solo (V206) sono della chat: la stessa frase.
+        GOES.put("coach_nudges", List.of("chat", "chat"));
         GOES.put("ai_memory", List.of("il coach ricorda", "the coach remembers"));
         GOES.put("dashboard_comments", List.of("commenti della home", "home's comments"));
         // Il controllo del mattino (V183): la carta della home con il perché e la scelta.

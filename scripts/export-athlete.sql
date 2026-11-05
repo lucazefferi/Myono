@@ -74,6 +74,8 @@ SELECT jsonb_build_object('table', 'dashboard_comments', 'row', to_jsonb(t))::te
 UNION ALL
 SELECT jsonb_build_object('table', 'week_adaptations', 'row', to_jsonb(t))::text FROM week_adaptations t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'coach_nudges', 'row', to_jsonb(t))::text FROM coach_nudges t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'diet_plans', 'row', to_jsonb(t))::text FROM diet_plans t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'health_consents', 'row', to_jsonb(t))::text FROM health_consents t JOIN me ON t.user_id = me.id

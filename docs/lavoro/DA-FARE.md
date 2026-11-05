@@ -4035,6 +4035,9 @@ ancora letto.
 atleta), e la barra lo disegna con la pagina: nessuna richiesta in più da ogni pagina. Fra Home, Calendario e Chat la pagina
 non si ricarica, quindi il pallino segue lo scambio (`src/main/resources/static/CLAUDE.md`, «Home, Calendario e Chat»).
 
+**Dal 05/11 il coach scrive da solo** (`CoachNudges`, DECISIONI 2026-11-05 (14)): le proposte, il test, il sonno, il cibo. Sono
+i primi messaggi che il pallino accenderebbe.
+
 **Se non si fa.** Quello che il coach scrive da solo si vede solo entrando in chat, e chi non ci entra non lo legge.
 ## 71. «La tua settimana tipo» al posto di «Stile di vita e orari» — *decisa il 04/11, mock prima*
 
@@ -4107,6 +4110,25 @@ non vede la storia di git, quindi il messaggio degli altri commit non arriva.
 
 **Se non si fa.** Un rilascio con una funzionalità nuova a metà del push si numera come una correzione.
 
+## 75. Le notifiche del telefono per i messaggi del coach — *decise il 05/11, aspettano*
+
+**Cos'è.** Luca, 05/11, sulla carta «Hybrx propone» che consigliava di alleggerire per un dolore: *«può essere una buona
+occasione per far mandare una notifica push e un messaggio in chat [...] Implementa subito i messaggi in chat. Per le
+notifiche push aspettiamo, poi man mano che mi verranno in mente altri messaggi te li dirò»*. I messaggi in chat ci sono
+(`CoachNudges`, DECISIONI 2026-11-05 (14)); la notifica è la stessa frase sul telefono, sugli stessi motivi.
+
+**Come, quando si fa.**
+- Il permesso delle notifiche nell'app (iPhone e Android), il registro dei gettoni dei telefoni per atleta, e l'invio dal
+  server (APNs e FCM): è un pezzo nativo, con un'app nuova sugli store.
+- I motivi oggi si scrivono all'apertura dell'app; con la notifica servono a un'ora loro (il mattino, le 13): un giro ogni
+  quarto d'ora con una query per motivo su tutti gli atleti nel loro fuso, che chiama la stessa `CoachNudges.due`.
+- Da decidere con Luca: quali motivi notificano (tutti o solo le proposte), le ore di silenzio, e se l'atleta li sceglie.
+
+**E i messaggi nuovi** che Luca dirà man mano: un motivo nuovo è una voce di `CoachNudges.Kind`, una regola in `due` con la
+sua prova in `TheCoachWritesFirstTest`, le chiavi `nudge.*` nelle due lingue e il valore nel `CHECK` di `coach_nudges.kind`.
+
+**Se non si fa.** Il coach scrive solo a chi apre l'app: una proposta per un dolore resta in chat finché l'atleta non entra.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4151,6 +4173,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
 | **§74** | Il numero di versione conta solo l'ultimo commit | «Versione: grande» si legge dal messaggio dell'ultimo commit del push; tre strade per vedere tutta la serie | Luca: quale strada | in lista (05/11) |
+| **§75** | Le notifiche del telefono per i messaggi del coach | i messaggi in chat ci sono (`CoachNudges`); la notifica sugli stessi motivi, con un giro a ore fisse | Luca: quali motivi, le ore di silenzio; un'app nuova | decise (05/11), aspettano |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

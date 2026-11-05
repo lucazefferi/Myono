@@ -121,7 +121,10 @@ public class DashboardController {
     private final app.hybrx.service.PlanNudge planNudge;
     /** La riga sotto «In programma», dalle carte che la home mette sotto (02/11). */
     private final app.hybrx.service.ComingUpLine comingUpLine;
+    /** I messaggi che il coach scrive da solo in chat (05/11): li scrive all'apertura della home, in sottofondo. */
+    private final app.hybrx.service.CoachNudges nudges;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public DashboardController(
             DashboardService dashboard,
             MemoryService memory,
@@ -150,7 +153,9 @@ public class DashboardController {
             app.hybrx.service.WeekAvailabilityService weekAvailability,
             app.hybrx.service.AdaptedWeekService adaptedWeeks,
             app.hybrx.service.PlanNudge planNudge,
-            app.hybrx.service.ComingUpLine comingUpLine) {
+            app.hybrx.service.ComingUpLine comingUpLine,
+            app.hybrx.service.CoachNudges nudges) {
+        this.nudges = nudges;
         this.planNudge = planNudge;
         this.comingUpLine = comingUpLine;
         this.weekAvailability = weekAvailability;
@@ -181,6 +186,39 @@ public class DashboardController {
         this.painFollowUp = painFollowUp;
     }
 
+    /** Senza i messaggi del coach in chat: le prove che costruiscono il controller a mano. */
+    public DashboardController(
+            DashboardService dashboard,
+            MemoryService memory,
+            NutritionCardModel cardModel,
+            NextWorkoutService nextWorkout,
+            PlannedSessionService planned,
+            DailyEnergyService dailyEnergy,
+            app.hybrx.service.HealthStepsService healthSteps,
+            app.hybrx.service.HealthConsentService healthConsent,
+            app.hybrx.service.HealthSleepService healthSleep,
+            DailyCheckInService checkIns,
+            LastSessionsService lastSessions,
+            DashboardCommentService boxComments,
+            WeightLogService weights,
+            UserService users,
+            TrainingPlanService plans,
+            WorkoutSessionService workouts,
+            CurrentUserProvider currentUserProvider,
+            CurrentAthlete athlete,
+            app.hybrx.service.RacesWaitingForAResult racesWaiting,
+            AthleteEventService athleteEvents,
+            MacroCycleService cycles,
+            app.hybrx.service.HeavyLegs heavyLegs,
+            app.hybrx.service.PainFollowUp painFollowUp,
+            app.hybrx.service.SchedulePlanService schedulePlans,
+            app.hybrx.service.WeekAvailabilityService weekAvailability,
+            app.hybrx.service.AdaptedWeekService adaptedWeeks,
+            app.hybrx.service.PlanNudge planNudge,
+            app.hybrx.service.ComingUpLine comingUpLine) {
+        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null);
+    }
+
     /**
      * Quante settimane avanti e indietro si puo' scorrere la striscia.
      *
@@ -209,6 +247,10 @@ public class DashboardController {
         // La finestra mobile del piano di schede si allunga all'apertura dell'app (DA-FARE §37, decisione 6): prima di
         // leggere la settimana, cosi' la home mostra le sedute appena scritte. Una query quando non tocca.
         schedulePlans.topUpIfDue(user.id());
+        // I messaggi che il coach scrive da solo in chat (05/11, CoachNudges): in sottofondo, la home non li aspetta.
+        if (nudges != null) {
+            nudges.catchUpLater(user.id(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        }
         // Where a slow render went, logged only when it was slow. A load test found this page at a
         // p95 of fourteen seconds with about a second and a half of database behind it, no pool
         // contention and 281 ms of garbage collection across three minutes: nine tenths of the time

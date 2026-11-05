@@ -1,0 +1,42 @@
+package app.hybrx.repository;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Quello che il coach ha già scritto da solo in chat ({@code coach_nudges}, V206): un motivo e il suo soggetto, una volta.
+ * L'atleta è in ogni query.
+ */
+@Repository
+public class CoachNudgeRepository {
+
+    private final JdbcTemplate jdbc;
+
+    public CoachNudgeRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /**
+     * Prende il motivo per questo atleta, se nessuno l'ha già preso: due aperture insieme della home e della chat lo
+     * chiedono tutte e due, e lo scrive una sola (ON CONFLICT, la regola di {@code src/main/java/app/hybrx/repository/CLAUDE.md}).
+     *
+     * @return se è stato preso adesso, cioè se il messaggio va scritto
+     */
+    public boolean claim(UUID userId, String kind, String subject) {
+        return jdbc.update("""
+                INSERT INTO coach_nudges (user_id, kind, subject) VALUES (?, ?, ?)
+                ON CONFLICT (user_id, kind, subject) DO NOTHING
+                """, userId, kind, subject) == 1;
+    }
+
+    /** Una fetta delle righe scritte prima di {@code before}, per il lavoro notturno. */
+    public int deleteOlderThan(Instant before, int limit) {
+        return jdbc.update("""
+                DELETE FROM coach_nudges WHERE ctid IN (SELECT ctid FROM coach_nudges WHERE created_at < ? LIMIT ?)
+                """, Timestamp.from(before), limit);
+    }
+}
