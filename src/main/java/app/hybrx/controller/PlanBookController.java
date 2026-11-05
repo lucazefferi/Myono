@@ -74,14 +74,29 @@ public class PlanBookController {
 
     /** I giorni degli orari di questa settimana, nella carta del piano appena nato da questa settimana (04/11). */
     private final app.hybrx.service.WeekAvailabilityService orari;
+    /** Il riquadro di «Nuovo piano» (05/11), letto una volta alla creazione; null nelle prove che non lo guardano. */
+    private final app.hybrx.service.PlanNoteReader noteReader;
 
+    /** Senza la lettura del riquadro di «Nuovo piano»: le prove che non la guardano, e il piano nasce senza. */
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.hybrx.util.RateLimiter rateLimiter, long eventsPerHour,
+            app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder,
+            app.hybrx.service.WeekAvailabilityService orari) {
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+                orari, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.hybrx.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
             app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder,
-            app.hybrx.service.WeekAvailabilityService orari) {
+            app.hybrx.service.WeekAvailabilityService orari, app.hybrx.service.PlanNoteReader noteReader) {
+        this.noteReader = noteReader;
         this.orari = orari;
         this.onboarding = onboarding;
         this.gymBuilder = gymBuilder;
@@ -195,6 +210,7 @@ public class PlanBookController {
             @RequestParam(required = false) List<String> scheda,
             @RequestParam(required = false) String giorniDiFila,
             @RequestParam(required = false) List<String> off,
+            @RequestParam(required = false) String nota,
             @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -224,7 +240,8 @@ public class PlanBookController {
                 TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
                 shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
                 Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila),
-                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList());
+                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
+                TextLimits.clip(nota, TextLimits.PLAN_NOTE));
 
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", draft, redirect);
@@ -260,13 +277,26 @@ public class PlanBookController {
             discipline = chosenMix.parts().get(0).sport();
             perWeek = (short) chosenMix.total();
         }
+        // Il riquadro (05/11, Luca: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del
+        // piano le tiene in considerazione»): le parole lette una volta in un elenco chiuso, per le discipline del piano. I
+        // giorni «no» vanno con quelli spuntati; il resto lo tiene il piano. Senza lettura il piano nasce lo stesso, e lo dice.
+        List<SportType> planSports = chosenMix.isMixed()
+                ? chosenMix.parts().stream().map(DisciplineMix.Part::sport).toList()
+                : raceGoal != null ? List.of(SportType.RUNNING)
+                : discipline == null ? List.of() : List.of(discipline);
+        app.hybrx.service.PlanNoteReader.Read note = noteReader == null || draft.note() == null || draft.note().isBlank()
+                ? new app.hybrx.service.PlanNoteReader.Read(app.hybrx.dto.PlanWishes.NONE, null)
+                : noteReader.read(userId, planSports, draft.note());
+        java.util.Set<java.time.DayOfWeek> allOff = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
+        allOff.addAll(daysOff(off));
+        allOff.addAll(note.wishes().off());
         PlanBookService.Request request = new PlanBookService.Request(
                 purposes, titolo, discipline,
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
-                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), daysOff(off),
-                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike));
+                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.copyOf(allOff),
+                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike), note.wishes());
         var outcome = book.create(userId, request);
 
         if (outcome.asks()) {
@@ -282,6 +312,14 @@ public class PlanBookController {
             return refused(outcome.error(), draft, redirect);
         }
         redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        // Cosa il piano ha preso dal riquadro, detto sotto la frase: o che non l'ha potuto leggere (05/11).
+        if (note.failed()) {
+            redirect.addFlashAttribute("planNoteKey", note.errorKey());
+        } else if (!note.wishes().isEmpty()) {
+            redirect.addFlashAttribute("planNoteSaid", PlanNoteSaid.of(note.wishes(), locale));
+        } else if (draft.note() != null && !draft.note().isBlank()) {
+            redirect.addFlashAttribute("planNoteKey", "trainingPlan.note.nothingForTheDays");
+        }
         // Le schede di palestra che mancano le scrive Hybrx come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
         // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
         // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
@@ -581,6 +619,38 @@ public class PlanBookController {
     }
 
     /**
+     * Una regola che il piano ha preso dal riquadro di «Nuovo piano» (05/11), come la frase sotto «Piano creato» la dice: la
+     * chiave ({@code trainingPlan.note.rule.*}), il giorno già scritto nella lingua dell'atleta, e la chiave della
+     * disciplina quando c'è. Nel flash, quindi serializzabile.
+     */
+    public record PlanNoteSaid(String key, String day, String sportKey) implements Serializable {
+
+        /** Le regole nell'ordine dei giorni: i giorni «no», poi le discipline, poi i giorni senza sedute dure. */
+        static List<PlanNoteSaid> of(app.hybrx.dto.PlanWishes wishes, Locale locale) {
+            List<PlanNoteSaid> said = new ArrayList<>();
+            for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
+                if (wishes.off().contains(day)) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.off", dayName(day, locale), null));
+                }
+                if (wishes.sports().containsKey(day)) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.sport", dayName(day, locale),
+                            "sport." + wishes.sports().get(day).name().toLowerCase(Locale.ROOT)));
+                }
+                if (wishes.easy().contains(day)) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.easy", dayName(day, locale), null));
+                }
+            }
+            return List.copyOf(said);
+        }
+
+        private static String dayName(java.time.DayOfWeek day, Locale locale) {
+            String name = day.getDisplayName(java.time.format.TextStyle.FULL, locale == null ? Locale.ITALIAN : locale);
+            return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(locale == null ? Locale.ITALIAN : locale)
+                    + name.substring(1);
+        }
+    }
+
+    /**
      * Il modulo com'era scritto, per rimetterlo nei campi dopo un rifiuto o la domanda «collegali o
      * sostituisci?». Testi gia' tagliati alla loro misura: sta nella sessione fino alla pagina dopo.
      */
@@ -588,7 +658,16 @@ public class PlanBookController {
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, String baselineKm, String paceMin,
             String paceSec, String start, List<String> others, Map<String, String> times, String gymSource,
-            List<String> cards, String alike, List<String> off) implements Serializable {
+            List<String> cards, String alike, List<String> off, String note) implements Serializable {
+
+        /** Senza il riquadro di «Nuovo piano»: com'era il modulo fino al 05/11. */
+        public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
+                String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
+                String baselineKm, String paceMin, String paceSec, String start, List<String> others,
+                Map<String, String> times, String gymSource, List<String> cards, String alike, List<String> off) {
+            this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, null);
+        }
 
         /** Senza le altre discipline e senza la palestra: com'era il modulo fino al 31/10. */
         public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,

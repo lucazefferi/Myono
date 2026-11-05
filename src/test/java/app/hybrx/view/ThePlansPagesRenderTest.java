@@ -192,7 +192,15 @@ class ThePlansPagesRenderTest {
                 .contains("name=\"paceMin\"").contains("name=\"paceSec\"")
                 .contains("Settimane, da 1 a 52")
                 .as("nessuna domanda «collegali o sostituisci?» se nessuno l'ha posta")
-                .doesNotContain("id=\"conflitto\"");
+                .doesNotContain("id=\"conflitto\"")
+                // 05/11, Luca: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del
+                // piano le tiene in considerazione». Il riquadro con il suo tetto e il microfono di «Riorganizza».
+                .as("il riquadro di testo, con il microfono")
+                .contains("Qualcos’altro per il piano? (facoltativo)")
+                .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"400\"")
+                .contains("domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì");
+        String note = TemplatePages.element(html, "<span class=\"replan-field plan-note-field\"");
+        assertThat(note).contains("data-dictate").doesNotContain("type=\"submit\"");
         assertThat(html.indexOf("id=\"plan-title\""))
                 .as("il nome del piano sotto il nome della gara, prima del giorno")
                 .isGreaterThan(html.indexOf("id=\"plan-race-name\""))
@@ -527,6 +535,17 @@ class ThePlansPagesRenderTest {
 
         String later = render("training/plan", base::accept);
         assertThat(later).as("la carta solo dopo la creazione").doesNotContain("plan-adapts");
+
+        // Cosa il piano ha preso dal riquadro (05/11), detto in una riga sotto «Piano creato».
+        String kept = render("training/plan", model -> {
+            base.accept(model);
+            model.setVariable("planNoteSaid", List.of(
+                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.easy", "Giovedì", null),
+                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.sport", "Domenica", "sport.running")));
+        });
+        assertThat(TemplatePages.element(kept, "<div class=\"alert alert-success plan-note-said\""))
+                .contains("Dalle tue parole il piano tiene:").contains("Giovedì: niente di pesante ·")
+                .contains("Domenica: Corsa.");
     }
 
     @Test

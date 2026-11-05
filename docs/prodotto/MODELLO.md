@@ -36,7 +36,10 @@ sedute con il loro giorno (più d'una, dal 30/10), giorni con i minuti - e la se
 coach in chat. Al modello vanno i giorni con le date e le sedute con un codice, mai il testo scritto sulle sedute; quello che non
 sta nella settimana o fra le sedute elencate si butta. **Dal 04/11 anche i test segnati** della settimana, con un codice loro
 (T1, T2…), il giorno e la disciplina e mai il nome che l'atleta gli ha dato: «test corsa sabato» sposta la data del test, che
-non è una seduta e fino ad allora restava ferma (`docs/DECISIONI.md`, 2026-11-04 (29)).
+non è una seduta e fino ad allora restava ferma (`docs/DECISIONI.md`, 2026-11-04 (29)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
+(`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
+sedute dure - e una disciplina in un giorno, fra quelle del piano; le settimane le dispone Java (`MixedWeeks`), le parole non si
+tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8)).
 
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il

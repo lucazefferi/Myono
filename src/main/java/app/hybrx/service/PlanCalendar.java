@@ -296,10 +296,12 @@ public class PlanCalendar {
             List<PlanWriter.Session> pinned = pinned(userId, mix, today, plan.getRaceOn());
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
-            if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty()) {
+            // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
+            app.hybrx.dto.PlanWishes wishes = plan.wishes();
+            if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
-                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards);
+                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes);
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     counted += week.counted();
                     for (MixedWeeks.Placed placed : week.sessions()) {

@@ -805,6 +805,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
 - 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
 - 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
+- 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
 
 ### Mobile e integrazioni
 
@@ -42043,6 +42044,47 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (8) — «Nuovo piano» ha un riquadro di testo, e il piano tiene i giorni che nomina
+
+Luca, cerchiando sul modulo il posto sotto «Due attività uguali di fila»: *«Qua aggiungi box testuale dove utente può anche
+scrivere le sue preferenze (es: domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì)»*. Alla proposta
+di un riquadro di «preferenze» con le regole riconosciute mostrate sotto: *«il nuovo piano non deve essere delle preferenze,
+deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del piano le tiene in considerazione»*.
+
+**Prima.** Il modulo chiedeva i giorni in cui non ci si allena, e basta: «la domenica corro con il gruppo» o «il giovedì arrivo
+distrutto» non si potevano dire, e il piano metteva il lungo e le ripetute dove capitava.
+
+**Ora.**
+- **Un riquadro solo**, «Qualcos'altro per il piano? (facoltativo)», con il microfono di «Riorganizza» e senza la freccia: si
+  manda con «Crea il piano». Sotto, una riga dice cosa il piano ne prende: i giorni in cui non ti alleni, una disciplina in un
+  giorno, i giorni senza sedute dure.
+- **Le parole le legge il modello una volta**, alla creazione (`PlanNoteReader`, la corsia `plan-note`), in un elenco chiuso
+  (`PlanWishes`): giorni della settimana e discipline del piano. Una disciplina che il piano non ha si butta («lunedì
+  palestra» in un piano di sola corsa), un giorno «no» vince su una disciplina chiesta lo stesso giorno. Le parole non si tengono.
+- **I giorni «no» vanno con quelli spuntati**, e si salvano lì. **Il resto lo tiene il piano** (`macro_cycles.athlete_wishes`,
+  V205) e lo rispetta a ogni riscrittura: `MixedWeeks` prova tutti i giorni liberi e paga `WISHED_DAY` (40) per un giorno chiesto
+  per una disciplina che quel giorno non ce l'ha, quando la settimana ne ha una, e `HARD_ON_AN_EASY_DAY` (60) per una seduta
+  dura in un giorno senza sedute dure. Un piano di una disciplina con delle parole passa da `MixedWeeks`, come uno con sedute
+  scritte a mano.
+- **La pagina del piano lo dice** sotto «Piano creato»: *«Dalle tue parole il piano tiene: Giovedì: niente di pesante ·
+  Domenica: Corsa.»*. Senza modello o senza budget il piano nasce lo stesso, e la riga dice che le parole non si sono potute
+  leggere; con parole che non parlano dei giorni dice che il piano è fatto come sempre.
+
+**Deliberatamente non fatto.**
+- **I piani verso una maratona, una mezza o un Hyrox** (`ProgrammeWriter`) prendono dal riquadro solo i giorni «no»: le loro
+  settimane non passano da `MixedWeeks`, e il lungo sta già nel fine settimana.
+- **Quello che non riguarda i giorni** («ho male al ginocchio», «non ho il bilanciere») non cambia il piano: lo dicono già il
+  check-up, i dolori e le schede.
+- **Unendo il piano a un blocco già aperto** («Unisci») le parole non si tengono: il blocco ha le sue settimane. Rispondere
+  alla domanda «unisci o sostituisci?» rilegge il riquadro, una chiamata in più.
+
+Provato, viste rosse: `TheNoteShapesThePlanWeeksTest` (corsa 2, palestra 2, nuoto 1: ogni settimana la domenica corsa, il
+lunedì palestra, il giovedì niente di duro, rossa senza `wishCost`; la risposta del modello tenuta nel vocabolario; la
+colonna), `TheNewPlanReadsWhatTheAthleteWroteTest` (le discipline del piano al lettore, il lunedì scritto si unisce al sabato
+spuntato, rossa senza l'unione; nessuna chiamata senza parole), il modulo e la riga in `ThePlansPagesRenderTest`. Sul banco,
+con il modello finto, col dito a 360 e 390: un piano di corsa da tre con le parole di Luca ha le corse lunghe di domenica e
+niente di giovedì, e la riga dice «Giovedì: niente di pesante · Domenica: Corsa.».
+
 ## 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
 
 Luca, con il «Test di forza» nel foglio «Collega» di un piano nuovo: *«Questo evento faceva parte di un piano che ho eliminato

@@ -18487,6 +18487,9 @@ h2.home-section-title {
 .replan-field textarea { display: block; padding-bottom: 56px; resize: none; }
 .replan-field .replan-send { position: absolute; right: 6px; bottom: 6px; }
 .replan-field .replan-mic { right: 54px; bottom: 6px; }
+/* Il riquadro di «Nuovo piano» (05/11): il microfono senza la freccia, quindi nell'angolo; si manda con «Crea il piano». */
+.plan-note-field textarea { padding-bottom: 48px; }
+.replan-field.plan-note-field .replan-mic { right: 4px; bottom: 4px; }
 /* Questa settimana o la prossima (30/10): due pastiglie di scelta a mezza riga, quella scelta piena nell'accento, come le
    cifre della pagina del telefono. */
 .replan-weeks { display: flex; gap: 8px; margin: 0 0 16px; }

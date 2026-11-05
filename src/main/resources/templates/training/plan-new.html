@@ -360,6 +360,27 @@
                 </fieldset>
                 <p class="programme-help" th:text="#{trainingPlan.form.alike.help}">Two gym sessions on the same muscles only with your yes.</p>
             </div>
+            <!--/* IL RIQUADRO (Luca, 05/11, cerchiando il posto sotto «Due attività uguali di fila»: «Qua aggiungi box testuale dove
+                 utente può anche scrivere [...] (es: domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al
+                 giovedì)», e poi: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del piano
+                 le tiene in considerazione»). Le parole le legge il modello una volta, alla creazione (PlanNoteReader), in un
+                 elenco chiuso che le settimane rispettano; le parole non si tengono. Il microfono è quello di «Riorganizza»
+                 (data-dictate, figlio diretto della casella), senza la freccia: si manda con «Crea il piano». */-->
+            <label for="plan-note" th:text="#{trainingPlan.form.note}">Anything else for the plan? (optional)</label>
+            <span class="replan-field plan-note-field">
+                <textarea id="plan-note" name="nota" rows="3"
+                          th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NOTE}"
+                          th:attr="placeholder=#{trainingPlan.form.note.placeholder}" th:text="${draft.note()}"></textarea>
+                <button type="button" class="replan-mic" data-dictate hidden
+                        th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3"/>
+                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                    </svg>
+                </button>
+            </span>
+            <p class="programme-help" th:text="#{trainingPlan.form.note.help}">The plan keeps to the days you name.</p>
             <!--/* I GIORNI IN CUI NON PUOI ALLENARTI, tornati il 03/11 (Luca: «rimetti selezione di giorni in cui non puoi
                  allenarti che non vengano messi nel piano»): dal 01/11 (F2b) li diceva solo la settimana di «Stile di vita e
                  orari». Il piano li somma ai riposi degli orari (WeekAvailabilityService.restForThePlan), e un giorno spuntato

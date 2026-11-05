@@ -156,14 +156,24 @@ public class PlanBookService {
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.hybrx.dto.DisciplineMix mix,
-            Gym gym) {
+            Gym gym, app.hybrx.dto.PlanWishes wishes) {
+
+        /** Senza il riquadro di «Nuovo piano» (05/11): com'era la richiesta fino ad allora. */
+        public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
+                LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
+                BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice,
+                app.hybrx.dto.DisciplineMix mix, Gym gym) {
+            this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, app.hybrx.dto.PlanWishes.NONE);
+        }
 
         /** Un piano di una disciplina sola, com'erano tutti fino al 31/10. */
         public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
                 LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
                 BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice) {
             this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, pace, fromNextWeek, daysOff, choice, app.hybrx.dto.DisciplineMix.NONE, Gym.NONE);
+                    baselineKm, pace, fromNextWeek, daysOff, choice, app.hybrx.dto.DisciplineMix.NONE, Gym.NONE,
+                    app.hybrx.dto.PlanWishes.NONE);
         }
     }
 
@@ -359,6 +369,9 @@ public class PlanBookService {
                 }
             }
             plan.describe(purposes, title, request.discipline(), sport);
+            // Il riquadro di «Nuovo piano» (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
+            // rileggono a ogni riscrittura (MixedWeeks). I giorni «no» sono già fra quelli in cui non può (il controller).
+            plan.setWishes(request.wishes());
         }
 
         UUID raceId = null;

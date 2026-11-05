@@ -1250,6 +1250,12 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V205: il piano tiene quello che l'atleta ha scritto** (05/11, DECISIONI 2026-11-05 (8)). Aggiunge
+`macro_cycles.athlete_wishes`, vuota per tutti i piani: una colonna senza valore, istantanea, nessuna riga riscritta. Niente da
+fare su Railway. Si annulla senza danni: un'immagine di prima non legge la colonna, e i piani tornano a non tenere i giorni del
+riquadro (i giorni «no» restano, stanno in `unavailable_days`). Il riquadro chiama il modello una volta per piano creato
+(corsia `plan-note`, `docs/prodotto/LIMITI.md`).
+
 **V204: «Quando approvo io»** (05/11, DECISIONI 2026-11-05 (5)). Aggiunge `users.alike_asks`, falso per tutti: una colonna con un
 valore costante, che PostgreSQL aggiunge senza riscrivere la tabella. Nessuna risposta di prima cambia. Niente da fare su Railway.
 Si annulla senza danni: un'immagine di prima non legge la colonna, e «Quando approvo io» vale «Mai».

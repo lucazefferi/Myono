@@ -708,6 +708,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.435] (2026-11-05)** **«Nuovo piano» ha un riquadro di testo** («Qualcos'altro per il piano?»): il piano tiene i giorni
+> che nomina - quelli in cui non ci si allena, una disciplina in un giorno, i giorni senza sedute dure - e la pagina del piano
+> dice cosa ha tenuto. Per maratona, mezza e Hyrox solo i giorni «no» (`docs/DECISIONI.md`, 2026-11-05 (8)).
 > **[v4.433] (2026-11-05)** **Eliminando un piano con eventi collegati, l'app chiede quali eliminare**: una casella per
 > evento, nessuna spuntata; se ne vanno con il piano solo quelli spuntati, gli altri restano nel calendario. Fra cui scegliere ci
 > sono le date di oggi o future, legate a quel piano soltanto e senza un risultato (`docs/DECISIONI.md`, 2026-11-05 (6)).

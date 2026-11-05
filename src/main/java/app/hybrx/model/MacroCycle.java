@@ -160,6 +160,14 @@ public class MacroCycle {
     @Column(name = "discipline_mix", length = 160)
     private String disciplineMix;
 
+    /**
+     * Quello che l'atleta ha scritto nel riquadro di «Nuovo piano», letto in un elenco chiuso (V205, 05/11): una disciplina in
+     * un giorno, i giorni senza sedute dure. La forma la scrive e la legge {@link app.hybrx.dto.PlanWishes}; le parole no, non
+     * si tengono. Null quando non ha scritto niente, o niente che si sia letto.
+     */
+    @Column(name = "athlete_wishes", length = app.hybrx.dto.PlanWishes.COLUMN)
+    private String athleteWishes;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -497,6 +505,16 @@ public class MacroCycle {
     /** Le discipline del piano con le loro volte; vuoto per un piano di una disciplina. */
     public app.hybrx.dto.DisciplineMix disciplineMix() {
         return app.hybrx.dto.DisciplineMix.read(disciplineMix);
+    }
+
+    /** Quello che il riquadro di «Nuovo piano» ha chiesto alle settimane; vuoto quando niente. */
+    public app.hybrx.dto.PlanWishes wishes() {
+        return app.hybrx.dto.PlanWishes.read(athleteWishes);
+    }
+
+    public void setWishes(app.hybrx.dto.PlanWishes wishes) {
+        this.athleteWishes = wishes == null ? null : wishes.withoutOff().column();
+        touch();
     }
 
     public void setDisciplineMix(app.hybrx.dto.DisciplineMix mix) {

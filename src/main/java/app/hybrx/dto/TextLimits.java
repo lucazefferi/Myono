@@ -62,6 +62,8 @@ public final class TextLimits {
     public static final int GYM_PREFERENCES = 300;
     /** «Ripianifica la settimana»: perché e come, a parole (30/10). Poche righe: è una domanda, non un diario. */
     public static final int WEEK_REQUEST = 400;
+    /** Il riquadro di «Nuovo piano» (05/11): quello che l'atleta vuole che il piano tenga in conto. Poche righe, come sopra. */
+    public static final int PLAN_NOTE = 400;
 
     // ---------- la cartolina da condividere ----------
 
