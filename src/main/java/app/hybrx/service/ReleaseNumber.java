@@ -61,9 +61,12 @@ public class ReleaseNumber {
         }
     }
 
-    /** «v12», o null finché non c'e' un numero. */
+    /**
+     * «v15.0», o null finché non c'e' un numero. Sempre con la cifra dopo il punto (Luca, 05/11: «Versione deve sempre finire
+     * con un .cifra, in questo caso V15 diventa V15.0»): il numero contato dal database e' quello prima del punto.
+     */
     public String label() {
         Integer n = number;
-        return n == null ? null : "v" + n;
+        return n == null ? null : "v" + n + ".0";
     }
 }

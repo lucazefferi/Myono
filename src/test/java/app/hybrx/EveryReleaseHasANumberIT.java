@@ -27,7 +27,7 @@ class EveryReleaseHasANumberIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("un commit nuovo prende il numero dopo; lo stesso commit ridistribuito ritrova il suo")
     void aNewCommitTakesTheNextNumber() {
-        assertThat(running.label()).as("la versione che gira ha gia' il suo numero").matches("v\\d+");
+        assertThat(running.label()).as("la versione che gira ha gia' il suo numero").matches("v\\d+\\.0");
 
         ReleaseNumber first = new ReleaseNumber(jdbc, "it-commit-aaaaaaa", build);
         first.register();
@@ -37,8 +37,8 @@ class EveryReleaseHasANumberIT extends DatabaseIntegrationTestBase {
         next.register();
 
         assertThat(again.label()).as("lo stesso commit, lo stesso numero").isEqualTo(first.label());
-        int a = Integer.parseInt(first.label().substring(1));
-        int b = Integer.parseInt(next.label().substring(1));
+        int a = Integer.parseInt(first.label().substring(1, first.label().indexOf('.')));
+        int b = Integer.parseInt(next.label().substring(1, next.label().indexOf('.')));
         assertThat(b).as("un commit nuovo, il numero dopo").isGreaterThan(a);
     }
 }

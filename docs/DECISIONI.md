@@ -801,6 +801,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
 - 2026-11-05 (1) — Il dito sulla barra ristretta la riporta alla misura intera
 - 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
+- 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
 
 ### Mobile e integrazioni
 
@@ -42039,6 +42040,18 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
+
+Luca: *«Versione deve sempre finire con un .cifra, in questo caso V15 diventa V15.0»*. Il numero accanto al logo
+(2026-11-04 (20)) era «v15»; ora è «v15.0». Il numero prima del punto è quello di sempre, contato da `app_releases` a ogni
+commit che parte (`ReleaseNumber.label`).
+
+**Deliberatamente non fatto.** Quando la cifra dopo il punto cambia non è stato detto: per ora è sempre 0, e ogni versione
+nuova sale di uno prima del punto. Una regola per la seconda cifra (una correzione piccola, per esempio) si aggiunge qui.
+
+`ReleaseNumberTest.theNumberEndsWithAPoint`, rossa prima del codice («v15»); `EveryReleaseHasANumberIT` legge il numero prima del
+punto.
+
 ## 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
 
 Luca, sul v15: *«ha sempre gli stessi problemi alla barra»*, *«sia webapp che app»*. Erano quelli del 04/11: *«La barra stuttera

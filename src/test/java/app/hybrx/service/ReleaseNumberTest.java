@@ -27,4 +27,19 @@ class ReleaseNumberTest {
         assertThat(ReleaseNumber.keyOf(null, null)).isEqualTo("local");
         assertThat(ReleaseNumber.keyOf("x".repeat(80), null)).hasSize(ReleaseNumber.LONGEST_KEY);
     }
+
+    @Test
+    @DisplayName("il numero finisce sempre con la cifra dopo il punto: «v15.0» (Luca, 05/11)")
+    void theNumberEndsWithAPoint() {
+        org.springframework.jdbc.core.JdbcTemplate jdbc = org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class);
+        org.mockito.Mockito.when(jdbc.queryForObject(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.eq(Integer.class), org.mockito.ArgumentMatchers.any(Object[].class))).thenReturn(15);
+        @SuppressWarnings("unchecked")
+        org.springframework.beans.factory.ObjectProvider<BuildProperties> noBuild =
+                org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
+        ReleaseNumber release = new ReleaseNumber(jdbc, "730ea7608bf2b6f5945a5df69eaa7d5018eefe0e", noBuild);
+        release.register();
+
+        assertThat(release.label()).isEqualTo("v15.0");
+    }
 }
