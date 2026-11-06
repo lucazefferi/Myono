@@ -1053,16 +1053,17 @@
           ---------- il dolore: sopra l'esercizio, quanto alleggerire e perche' ----------
 
           Lotto 2 del dolore (06/10). Luca, sul mock: l'avviso «sopra l'esercizio in questione», non in cima alla
-          pagina; «Usa 50 kg» / «Tieni 62,5 kg», e dopo averlo usato «Rimetti 62,5 kg»; nessun «salta esercizio»
+          pagina; «Usa 50 kg» / «Tieni 62,5 kg» (dal 06/11 «Abbassa» / «Decido io»), e dopo averlo usato «Rimetti 62,5 kg»; nessun «salta esercizio»
           (basta non spuntare le serie); e il perche', sempre. La frase e i bottoni li scrive GymPain per lo stato
           dell'esercizio; qui si mostrano e basta. Ogni bottone e' un modulo vero (funziona senza script) che manda
           solo l'azione: i chili li ricalcola il server dal dolore aperto.
 
           Dal 02/11 lo stesso riquadro anche per la stanchezza dei giorni prima (una gara, una seduta pesante: Luca, «nello
-          stesso punto in cui il coach consiglia di salire di carico allo stesso modo consigliava di scendere»), e quando la
-          scheda ha un'alternativa piu' leggera per l'esercizio, «Fallo con ...»: la strada delle gambe pesanti (LIGHTEN su
-          /legs), che mette l'alternativa al posto dell'esercizio per oggi e risponde con il tracker intero - il riquadro
-          «Cambiati o tolti da te» in cima ha «Torna a ...». Il nome lo prende il server dalla scheda, non dal modulo.
+          stesso punto in cui il coach consiglia di salire di carico allo stesso modo consigliava di scendere»).
+
+          Dal 06/11 (Davide): la frase dice di quanto abbassare e chiede «Applico le modifiche?»; «Abbassa» e «Decido io»
+          affiancati, e sotto «Sostituisci con un altro esercizio», il foglio «Sostituisci per oggi». L'alternativa piu'
+          leggera della scheda, quando c'e', la nomina la frase («come Goblet squat»).
         */-->
         <th:block th:with="painHere=${painAdvice != null ? painAdvice.get(exercise.id()) : null}">
         <div class="coach-raise-ask pain-advice" th:if="${painHere != null}">
@@ -1070,23 +1071,31 @@
                 Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica una zona che ti fa male (spalla, lato destro).
             </p>
             <div class="coach-raise-ask-buttons"
-                 th:unless="${painHere.buttons().isEmpty() and painHere.lighter() == null}">
+                 th:unless="${painHere.buttons().isEmpty() and !painHere.swap()}">
                 <form method="post" th:each="button : ${painHere.buttons()}"
                       th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
                       th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
                     <input type="hidden" name="action" th:value="${button.action()}">
                     <button th:class="${button.primary()} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'"
-                            type="submit" th:text="${button.label()}">Usa 50 kg</button>
+                            type="submit" th:text="${button.label()}">Abbassa</button>
                 </form>
-                <form method="post" class="pain-lighter" th:if="${painHere.lighter() != null}"
+                <!--/* Sotto i due, a tutta riga (06/11, Davide: «sotto un bottone "sostituisci con altro esercizio"»): con
+                     un'alternativa piu' leggera nella scheda la mette a un tocco, la strada delle gambe pesanti (LIGHTEN su
+                     /legs, Luca 02/11: «consigliava esercizi più leggeri con cui sostituire»); senza, il foglio «Sostituisci
+                     per oggi» di sempre. Il nome lo prende il server dalla scheda, non dal modulo. */-->
+                <form method="post" class="pain-swap" th:if="${painHere.swap() and painHere.lighter() != null}"
                       th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/legs'}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/legs'}"
                       hx-target="#workout-tracker" hx-swap="outerHTML">
                     <input type="hidden" name="action" value="LIGHTEN">
                     <button class="btn btn-secondary btn-sm" type="submit"
-                            th:text="#{pain.gym.lighter(${painHere.lighter()})}">Fallo con Goblet squat</button>
+                            th:text="#{pain.gym.swapTo(${painHere.lighter()})}">Sostituisci con Goblet squat</button>
                 </form>
+                <button class="btn btn-secondary btn-sm pain-swap" type="button"
+                        th:if="${painHere.swap() and painHere.lighter() == null}"
+                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                        hx-target="#trend-slot" hx-swap="innerHTML" th:text="#{pain.gym.swap}">Sostituisci con un altro esercizio</button>
             </div>
         </div>
         </th:block>

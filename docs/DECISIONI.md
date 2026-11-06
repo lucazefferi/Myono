@@ -504,6 +504,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
 - 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
 - 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
+- 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42077,6 +42078,39 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
+
+Davide, il 06/11, sulla cattura del banco con «Fallo più leggero, con circa il 20% in meno…» e tre bottoni uno sotto l'altro:
+*«Fa schifo, prima c'era il messaggio in testa all'esercizio "questo esercizio carica una zona che ti fa male, consiglio di
+abbassare il carico o le rep/ sostituire esercizio con uno più leggero, applico le modifiche?" E indica di quanto abbassare (es:
+-8kg / -3 rep) e sotto due bottoni affiancati "abbassa" "decido io" e sotto un bottone "sostituisci con altro esercizio"»*.
+
+**Prima.** Nella storia del codice quella versione non c'è: dal lotto 2 del dolore (06/10) l'avviso era «Hybrx consiglia 50 kg
+invece di 62,5: …» con «Usa 50 kg» e «Tieni 62,5 kg», e sotto «Fallo con …» quando la scheda aveva un'alternativa più leggera
+(02/11). La cattura era una prova del banco di 2026-11-06 (19), mai andata in produzione con il «20%».
+
+**Ora**, il disegno di Davide:
+- **La frase in testa all'esercizio**: «Questo esercizio carica una zona che ti fa male (ginocchio, lato destro): ti consiglio
+  di abbassare il carico di 12,5 kg o di sostituirlo con uno più leggero, come Goblet squat. Applico le modifiche?». Il numero
+  (`GymPain.howMuch`) è dello stesso conto di «Abbassa»: i chili in meno sul carico della scheda; «fino a» con serie di carichi
+  diversi; senza chili nella scheda, dall'ultima volta («di 20 kg rispetto all'ultima volta (100 kg)»); a corpo libero, le
+  ripetizioni in meno («le ripetizioni di 3», `WorkoutSetLog.easedReps`); senza un numero da cui partire, «il carico». Mai la
+  percentuale (Luca, 02/11). La causa resta quella di prima: il dolore, l'infortunio, i DOMS, la stanchezza dei giorni prima.
+- **«Abbassa» e «Decido io» affiancati.** «Abbassa» abbassa le serie da fare (`easeForPain`): i chili della scheda; dove la
+  scheda non ne ha, il carico dell'ultima volta alleggerito; a corpo libero le ripetizioni. Dopo, «Oggi 50 kg invece di 62,5»
+  con «Rimetti», e la scheda resta com'è come prima. «Decido io» è il «Tieni» di prima: «Decidi tu. Se durante una serie il
+  dolore aumenta, fermati.», con «Abbassa» se ci si ripensa.
+- **Sotto, a tutta riga, la sostituzione**: «Sostituisci con Goblet squat» quando la scheda ha un'alternativa più leggera (la
+  strada a un tocco delle gambe pesanti, che Luca aveva chiesto il 02/11: *«consigliava esercizi più leggeri con cui
+  sostituire»*), «Sostituisci con un altro esercizio» quando non ce l'ha, che apre il foglio «Sostituisci per oggi».
+
+Sostituisce le frasi e i bottoni di 2026-11-06 (19) («Lo faccio più leggero», «Tieni i tuoi carichi»), non quello che (19) fa
+a «Termina»: un esercizio fatto più leggero a mano sotto l'avviso resta fuori dalla scheda.
+
+Provato, viste rosse: `GymPainTest` (le frasi con i numeri, per ogni causa), `AnExerciseEasedForAPainTest
+.loweringWithoutLoadsUsesLastTimeOrTheReps`, `ALighterLoadIsProposedWhereTheRaiseIsTest`. Sul banco a 390 e 360, ginocchio destro
+a 3 e la scheda del test senza chili: la frase con «di 20 kg rispetto all'ultima volta (100 kg)», «Abbassa» e «Decido io» a metà
+riga, «Sostituisci con Goblet squat» sotto; «Abbassa» mette 80 kg nelle tre serie.
 ## 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
 
 Davide, il 06/11, con la scheda del test di forza aperta, l'avviso «Questa scheda carica dove ti fa male (ginocchio, lato

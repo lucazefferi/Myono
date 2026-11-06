@@ -150,7 +150,7 @@ public class WorkoutSessionService {
      * per la stessa ragione.
      */
     private final ExerciseTrends exerciseTrends;
-    /** Il dolore in palestra (lotto 2, 06/10): l'aumento che non si applica, e quanto pesa «Usa» al tocco. */
+    /** Il dolore in palestra (lotto 2, 06/10): l'aumento che non si applica, e quanto pesa «Abbassa» al tocco. */
     private final GymPain gymPain;
     /** Gli esercizi dello stesso movimento: le alternative di «Sostituisci per oggi» (08/10), calcolate in Java. */
     private final GymCandidates candidates;
@@ -1293,7 +1293,7 @@ public class WorkoutSessionService {
      *
      * <p><b>Una seduta di scarico</b> (V195, 03/11) riscrive ripetizioni e recuperi, mai i carichi: sono quelli più
      * leggeri di una settimana, e la scheda resta la scheda. <b>Un esercizio alleggerito per un dolore</b> non riscrive
-     * niente: con «Usa», e dal 06/11 anche fatto più leggero a mano sotto l'avviso
+     * niente: con «Abbassa», e dal 06/11 anche fatto più leggero a mano sotto l'avviso
      * ({@link WorkoutExerciseLog#closeUnderPain}).
      */
     private void writeBackInto(UUID userId, WorkoutSession session) {
@@ -1302,7 +1302,7 @@ public class WorkoutSessionService {
         }
         plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
             boolean changed = false;
-            // Fatto più leggero per un dolore senza premere «Usa» (06/11): vale per oggi, non per la scheda.
+            // Fatto più leggero per un dolore senza premere «Abbassa» (06/11): vale per oggi, non per la scheda.
             java.util.Set<UUID> underPain = gymPain.linesUnderPain(userId, plan.getExercises(), Instant.now());
             session.getExercises().stream().filter(exercise -> underPain.contains(exercise.getPlanExerciseId()))
                     .forEach(WorkoutExerciseLog::closeUnderPain);
@@ -2078,6 +2078,28 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Il carico dell'ultima volta di un esercizio senza chili nella scheda, per «Abbassa» (06/11): lo stesso dell'avviso, e
+     * nessuna lettura quando la scheda i chili li ha.
+     */
+    private BigDecimal lastLoadOf(UUID userId, WorkoutExerciseLog exercise) {
+        if (exercise.getSets().stream().anyMatch(set -> set.getPlannedWeightKg() != null)) {
+            return null;
+        }
+        app.hybrx.dto.ExerciseKey key = app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName());
+        Instant before = exercise.getSession() == null ? null : exercise.getSession().getStartedAt();
+        return latest(exerciseHistory.points(userId, List.of(key), TREND_ROWS), key, before);
+    }
+
+    /** Il carico più alto della seduta più recente di questo esercizio prima di {@code before}, o null. */
+    private static BigDecimal latest(List<app.hybrx.dto.ExerciseLoadPoint> points, app.hybrx.dto.ExerciseKey key,
+            Instant before) {
+        return points.stream().filter(point -> point.key().equals(key) && point.kg() != null
+                        && (before == null || point.when().isBefore(before)))
+                .max(java.util.Comparator.comparing(app.hybrx.dto.ExerciseLoadPoint::when))
+                .map(app.hybrx.dto.ExerciseLoadPoint::kg).orElse(null);
+    }
+
+    /**
      * Il carico più alto dell'ultima volta di questi esercizi, prima di questo allenamento (06/11): l'avviso del dolore di
      * un esercizio senza chili nella scheda lo usa per dire i chili («invece dei 60 dell'ultima volta»). Le sedute
      * alleggerite per un dolore non contano, come negli andamenti ({@code ExerciseHistory.points}).
@@ -2089,11 +2111,11 @@ public class WorkoutSessionService {
                 .toList(), TREND_ROWS);
         Map<UUID, BigDecimal> last = new java.util.HashMap<>();
         for (app.hybrx.dto.WorkoutExerciseLogView exercise : exercises) {
-            app.hybrx.dto.ExerciseKey key = app.hybrx.dto.ExerciseKey.ofLine(exercise.catalogId(), exercise.exerciseName());
-            points.stream().filter(point -> point.key().equals(key) && point.kg() != null
-                            && (before == null || point.when().isBefore(before)))
-                    .max(java.util.Comparator.comparing(app.hybrx.dto.ExerciseLoadPoint::when))
-                    .ifPresent(point -> last.put(exercise.id(), point.kg()));
+            BigDecimal kg = latest(points, app.hybrx.dto.ExerciseKey.ofLine(exercise.catalogId(), exercise.exerciseName()),
+                    before);
+            if (kg != null) {
+                last.put(exercise.id(), kg);
+            }
         }
         return last;
     }
@@ -2113,8 +2135,8 @@ public class WorkoutSessionService {
     }
 
     /**
-     * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Usa» alleggerisce le serie non spuntate, «Tieni» lo
-     * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Usa» si ricalcola qui
+     * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Abbassa» alleggerisce le serie non spuntate, «Decido io» lo
+     * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Abbassa» si ricalcola qui
      * dalle cause aperte ({@link GymPain#keepsNow}: il dolore, l'infortunio, i DOMS, la stanchezza dei giorni prima): dal
      * modulo arriva solo l'azione. Una causa passata nel frattempo non alleggerisce niente.
      */
@@ -2126,7 +2148,8 @@ public class WorkoutSessionService {
         withOpenExercise(userId, sessionId, exerciseId, exercise -> {
             switch (choice) {
                 case EASE -> gymPain.keepsNow(userId, exercise.getCatalogId(), exercise.getPlanExerciseId(),
-                        Instant.now()).ifPresent(exercise::easeForPain);
+                        Instant.now()).ifPresent(keeps -> exercise.easeForPain(keeps,
+                                lastLoadOf(userId, exercise), gymPain.isBodyweight(exercise.getCatalogId())));
                 case KEEP -> exercise.keepForPain();
                 case RESTORE -> exercise.restoreForPain();
             }

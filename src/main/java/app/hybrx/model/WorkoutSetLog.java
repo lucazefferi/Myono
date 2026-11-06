@@ -181,7 +181,7 @@ public class WorkoutSetLog {
 
     /**
      * Il carico alleggerito: {@code keeps} del previsto, in giù al mezzo chilo. Null quando non resta niente. Uno solo,
-     * per il tasto «Usa» e per la frase che lo propone: due conti scritti due volte direbbero due numeri.
+     * per il tasto «Abbassa» e per la frase che lo propone: due conti scritti due volte direbbero due numeri.
      */
     public static BigDecimal easedLoad(BigDecimal planned, BigDecimal keeps) {
         if (planned == null || keeps == null) {
@@ -190,6 +190,41 @@ public class WorkoutSetLog {
         BigDecimal eased = planned.multiply(keeps).multiply(BigDecimal.TWO)
                 .setScale(0, java.math.RoundingMode.FLOOR).divide(BigDecimal.TWO, 1, java.math.RoundingMode.UNNECESSARY);
         return eased.signum() > 0 ? eased : null;
+    }
+
+    /**
+     * Le ripetizioni alleggerite di una serie a corpo libero (06/11, Davide: «-3 rep»): {@code keeps} delle previste, in
+     * giù, almeno una. Vuoto quando le previste non sono un numero intero («8-10», «max») o non scendono.
+     */
+    public static java.util.Optional<Integer> easedReps(String planned, BigDecimal keeps) {
+        if (planned == null || keeps == null || !planned.strip().matches("\\d{1,3}")) {
+            return java.util.Optional.empty();
+        }
+        int reps = Integer.parseInt(planned.strip());
+        int eased = Math.max(1, BigDecimal.valueOf(reps).multiply(keeps).setScale(0, java.math.RoundingMode.FLOOR)
+                .intValue());
+        return eased < reps ? java.util.Optional.of(eased) : java.util.Optional.empty();
+    }
+
+    /**
+     * «Abbassa» su una serie a corpo libero: le ripetizioni da fare passano a quelle alleggerite, se sono ancora quelle
+     * previste. Una serie fatta è successa, e un numero scritto a mano è una scelta sua.
+     */
+    void easeRepsTo(BigDecimal keeps) {
+        if (completed || reps == null || !reps.equals(plannedReps)) {
+            return;
+        }
+        easedReps(plannedReps, keeps).ifPresent(eased -> this.reps = String.valueOf(eased));
+    }
+
+    /**
+     * «Abbassa» su una serie senza chili nella scheda (06/11): il carico alleggerito dall'ultima volta, se la serie da fare
+     * non ne ha ancora uno scritto.
+     */
+    void fillEased(BigDecimal kg) {
+        if (!completed && plannedWeightKg == null && weightKg == null && kg != null) {
+            this.weightKg = kg;
+        }
     }
 
     /** «Rimetti»: una serie non spuntata torna al carico previsto. */

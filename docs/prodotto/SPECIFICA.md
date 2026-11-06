@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.468] (2026-11-06)** **L'avviso del dolore sopra un esercizio** dice la causa e di quanto abbassare («di 12,5 kg», «di 20
+> kg rispetto all'ultima volta», «le ripetizioni di 3») e chiede «Applico le modifiche?»; «Abbassa» e «Decido io» affiancati, e
+> sotto «Sostituisci con …» (l'alternativa più leggera della scheda) o «Sostituisci con un altro esercizio». Sostituisce «Usa …
+> kg» / «Tieni … kg» e «Fallo con …» (`docs/DECISIONI.md`, 2026-11-06 (21)).
 > **[v4.466] (2026-11-06)** **Senza chili nella scheda l'avviso del dolore dice quanto alleggerire**: i chili dall'ultima
 > volta («Hybrx consiglia 80 kg invece dei 100 dell'ultima volta»), o a parole senza uno storico; con «Lo faccio più leggero»
 > e «Tieni i tuoi carichi». Era «Fallo più leggero» senza bottoni. **E un esercizio sotto dolore fatto più leggero a mano, senza una scelta,
