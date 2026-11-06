@@ -126,6 +126,13 @@ public class CoachNudges {
     static final LocalDate ANNOUNCED_AGAIN_UNTIL = LocalDate.of(2026, 11, 8);
 
     /**
+     * Un messaggio di prova del pallino, agli stessi account e fino allo stesso giorno (06/11, Davide con la v17.10: «ancora
+     * non vedo pallini»): l'annuncio di nuovo era arrivato con la versione di prima, e la chat preparata in sottofondo l'aveva
+     * segnato visto, così il pallino aveva di nuovo niente da dire. Una frase sua, non un terzo annuncio.
+     */
+    static final String DOT_TEST_SUBJECT = "2026-11-06:prova-pallino";
+
+    /**
      * Ogni quanto la home fa il giro: ogni apertura rileggerebbe i fatti, una decina di query, e i motivi cambiano con le ore,
      * non con i minuti. La chat lo fa sempre.
      */
@@ -203,6 +210,10 @@ public class CoachNudges {
         // Prima di tutto l'annuncio, che dice perché da oggi arrivano gli altri.
         String name = facts.name() == null ? "" : facts.name().strip();
         for (String subject : facts.announcements()) {
+            if (DOT_TEST_SUBJECT.equals(subject)) {
+                due.add(new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.dotTest", List.of(), List.of()));
+                continue;
+            }
             due.add(name.isEmpty()
                     ? new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.announcement.noName", List.of(), List.of())
                     : new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.announcement", List.of(name), List.of()));
@@ -323,6 +334,7 @@ public class CoachNudges {
         }
         if (account != null && announcesAgain(today) && contexts.shownTo(userId)) {
             announcements.add(ANNOUNCED_AGAIN_SUBJECT);
+            announcements.add(DOT_TEST_SUBJECT);
         }
         return new Facts(now, painAdded == null ? null : painAdded.line(),
                 painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, asked,

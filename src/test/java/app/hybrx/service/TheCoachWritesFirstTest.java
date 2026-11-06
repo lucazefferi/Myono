@@ -222,6 +222,13 @@ class TheCoachWritesFirstTest {
                 List.of(CoachNudges.ANNOUNCEMENT_SUBJECT, CoachNudges.ANNOUNCED_AGAIN_SUBJECT), "Davide", List.of());
         assertThat(CoachNudges.due(both)).extracting(CoachNudges.Nudge::subject)
                 .containsExactly(CoachNudges.ANNOUNCEMENT_SUBJECT, CoachNudges.ANNOUNCED_AGAIN_SUBJECT);
+        CoachNudges.Facts probe = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(23, 0)), null, null,
+                null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(CoachNudges.DOT_TEST_SUBJECT), "Davide",
+                List.of());
+        CoachNudges.Nudge dot = CoachNudges.due(probe).get(0);
+        assertThat(dot.subject()).isEqualTo(CoachNudges.DOT_TEST_SUBJECT);
+        assertThat(dot.key()).as("la prova del pallino, non un terzo annuncio").isEqualTo("nudge.dotTest");
+        assertThat(words().getMessage(dot.key(), dot.args().toArray(), Locale.ITALIAN)).startsWith("Questo è un messaggio di prova");
         assertThat(CoachNudges.announcesAgain(LocalDate.of(2026, 11, 8))).isTrue();
         assertThat(CoachNudges.announcesAgain(LocalDate.of(2026, 11, 9))).isFalse();
     }

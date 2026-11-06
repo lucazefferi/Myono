@@ -174,6 +174,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (1) — Un test senza l'allenamento della sua disciplina non è fatto: il coach chiede perché è saltato, non il risultato
 - 2026-11-06 (2) — Il pallino si accende sulla Home che ha appena scritto i messaggi, e l'annuncio arriva di nuovo a Davide e Luca
 - 2026-11-06 (4) — La chat preparata in sottofondo non spegne più il pallino: era lei a segnare tutto come visto
+- 2026-11-06 (6) — Un messaggio di prova del pallino a Davide e Luca, perché l'annuncio di nuovo era già stato segnato visto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42063,6 +42064,26 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (6) — Un messaggio di prova del pallino a Davide e Luca, perché l'annuncio di nuovo era già stato segnato visto
+
+Davide, il 06/11, con la v17.10 in produzione: *«ancora non vedo pallini»*.
+
+**Perché.** L'annuncio di nuovo (2026-11-06 (2)) e la domanda sul test saltato erano arrivati con la v17.9, e la chat preparata
+in sottofondo li aveva segnati visti in pochi secondi: il difetto della (4), che la v17.10 corregge. Con la v17.10 non c'era più
+niente da leggere, e il pallino giustamente spento.
+
+**Ora.** Agli stessi account (`AI_CONTEXT_ACCOUNTS`) e fino allo stesso giorno (08/11) il coach scrive una volta un messaggio di
+prova, con una frase sua (`nudge.dotTest`, `CoachNudges.DOT_TEST_SUBJECT`), non un terzo annuncio: *«Questo è un messaggio di
+prova per il pallino del fumetto: se l'hai visto acceso prima di entrare qui, funziona. Puoi ignorarlo.»* Arriva alla prima
+apertura della Home dopo il rilascio, al più dieci minuti dopo il giro di prima.
+
+**Deliberatamente non fatto.** Nessuno strumento per mandare messaggi a mano: la prova è una regola con la data di fine, e si
+toglie con i motivi dell'annuncio a dicembre.
+
+Provato, vista rossa: `TheCoachWritesFirstTest.theAnnouncementAgain` (la frase di prova, non l'annuncio). Sul banco a 390, con
+l'account nella lista e il database letto a ogni passo: il pallino sulla Home appena entrati, ancora acceso dopo sei secondi con la
+chat preparata, sul calendario, «Nuovo» sul messaggio in chat, vista solo all'apertura, la Home senza pallino al ritorno.
+
 ## 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
 
 Davide, il 06/11: *«Pallino deve saltare due volte ogni 5 secondi»*; e, provati due salti uguali sul ramo: *«5 sec un salto
