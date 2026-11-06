@@ -506,6 +506,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
 - 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
 - 2026-11-06 (22) — Il «?» torna accanto a «Sostituisci per oggi»
+- 2026-11-06 (23) — L'avviso del dolore dice a che carico scendere, e dopo la scelta non c'è più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42079,6 +42080,35 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (23) — L'avviso del dolore dice a che carico scendere, e dopo la scelta non c'è più
+
+Davide, il 06/11, sulla cattura del tracker con l'avviso di (21) sopra lo squat: *«Una volta che utente decide non serve più
+mostrare questo. L'esercizio deve rimanere visionabile in una schermata questi allunga tutto, togli. Se l'utente ha male, abbassa
+da solo i carichi e rimangono registrati che è abbassato, e nelle note sotto può scrivere abbassato per dolore. È meglio dire a
+che carico consigli non di quanti abbassarlo»*.
+
+**Prima.** Dopo «Abbassa» il riquadro restava con «Oggi 50 kg invece di 62,5» e «Rimetti», dopo «Decido io» con «Decidi tu…» e
+«Abbassa»: l'esercizio non stava più in una schermata. E la frase diceva di quanto scendere («di 12,5 kg»), non a che carico.
+
+**Ora.**
+- **Il riquadro c'è solo finché non si è scelto** (`GymPain.adviceFor`: con `pain_eased` scritto, niente avviso). «Abbassa»
+  abbassa le serie da fare e il riquadro sparisce: l'esercizio torna corto, con il carico della scheda in colore sopra quello di
+  oggi. Che è stato abbassato resta scritto sulla riga (`pain_eased`), e la scheda resta com'è come prima
+  (`WorkoutExerciseLog.countsForThePlan`). «Decido io» toglie il riquadro e lascia i carichi. La nota sotto l'esercizio è quella
+  di sempre: chi vuole scrive lì «abbassato per dolore», nessuno la riempie al suo posto.
+- **«Rimetti» non c'è più** (`Choice.RESTORE`, `restoreForPain`, `WorkoutSetLog.restorePlanned` tolti): senza il riquadro non ha
+  un posto, e i chili si correggono nelle caselle come sempre.
+- **La frase dice a che carico** (`GymPain.howMuch`): «abbassare il carico a 50 kg»; con serie di carichi diversi ognuno,
+  nell'ordine delle serie, «a 48, 64 e 80 kg», e con più di tre carichi diversi «fra 48 e 80 kg» (al banco «da 48 a 80 kg» si
+  leggeva come una salita); senza chili nella scheda «a 80 kg (l'ultima volta 100 kg)»; a corpo libero «le ripetizioni a 12».
+  Mai la percentuale.
+
+Non fatto, di proposito: la nota «abbassato per dolore» scritta da sola - Davide ha detto che l'atleta *può* scriverla.
+
+Provato, viste rosse: `GymPainTest.aChoiceTakesTheAdviceAway` (con la scelta l'avviso è nullo), le frasi con il carico per ogni
+causa e `mixedLoadsAndNoLoad` (le due forme della piramide); `AnExerciseEasedForAPainTest`, `ALighterLoadIsProposedWhereTheRaiseIsTest`.
+Sul banco a 390 e 360, ginocchio destro a 3 e la piramide 60/80/100: «abbassare il carico a 48, 64 e 80 kg»; «Abbassa» mette 48,
+64 e 80 e il riquadro non c'è più, «Decido io» lo toglie e lascia 60, 80 e 100.
 ## 2026-11-06 (22) — Il «?» torna accanto a «Sostituisci per oggi»
 
 Davide, il 06/11: *«Metti ? affianco a sostituisci per oggi»*. Il 26/10 (2026-10-26 (8)), compattando la riga sotto il nome

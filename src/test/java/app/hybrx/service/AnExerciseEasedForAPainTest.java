@@ -192,19 +192,6 @@ class AnExerciseEasedForAPainTest {
     }
 
     @Test
-    @DisplayName("«Rimetti» torna a 62,5 sulle serie da fare, e l'esercizio resta fuori dalla scheda")
-    void restoringPutsTheLoadBackButNotThePlan() {
-        service.painChoice(athlete, sessionId, todaySquat.getId(), GymPain.Choice.EASE);
-        todaySquat.getSets().get(0).toggle();
-
-        service.painChoice(athlete, sessionId, todaySquat.getId(), GymPain.Choice.RESTORE);
-
-        assertThat(weights()).extracting(kg -> kg.stripTrailingZeros().toPlainString())
-                .containsExactly("50", "62.5", "62.5");
-        assertThat(todaySquat.countsForThePlan()).as("la prima serie è stata fatta a 50").isFalse();
-    }
-
-    @Test
     @DisplayName("«Tieni» si ricorda; senza un dolore aperto «Usa» non cambia niente")
     void keepingIsRememberedAndNoPainEasesNothing() {
         service.painChoice(athlete, sessionId, todaySquat.getId(), GymPain.Choice.KEEP);

@@ -2136,7 +2136,7 @@ public class WorkoutSessionService {
 
     /**
      * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Abbassa» alleggerisce le serie non spuntate, «Decido io» lo
-     * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Abbassa» si ricalcola qui
+     * ricorda. Solo su un allenamento aperto, e il carico di «Abbassa» si ricalcola qui
      * dalle cause aperte ({@link GymPain#keepsNow}: il dolore, l'infortunio, i DOMS, la stanchezza dei giorni prima): dal
      * modulo arriva solo l'azione. Una causa passata nel frattempo non alleggerisce niente.
      */
@@ -2151,7 +2151,6 @@ public class WorkoutSessionService {
                         Instant.now()).ifPresent(keeps -> exercise.easeForPain(keeps,
                                 lastLoadOf(userId, exercise), gymPain.isBodyweight(exercise.getCatalogId())));
                 case KEEP -> exercise.keepForPain();
-                case RESTORE -> exercise.restoreForPain();
             }
         });
     }
