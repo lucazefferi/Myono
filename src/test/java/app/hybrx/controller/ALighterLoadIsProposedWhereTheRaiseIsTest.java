@@ -69,7 +69,7 @@ class ALighterLoadIsProposedWhereTheRaiseIsTest {
 
     private static GymPain.Advice advice(String lighter) {
         return new GymPain.Advice(WHY, List.of(new GymPain.Button(GymPain.Choice.EASE, "Abbassa", true),
-                new GymPain.Button(GymPain.Choice.KEEP, "Decido io", false)), lighter, true);
+                new GymPain.Button(GymPain.Choice.KEEP, "Decido io", false)), lighter);
     }
 
     /** La carta di un esercizio, dalla sua apertura a quella dopo. */

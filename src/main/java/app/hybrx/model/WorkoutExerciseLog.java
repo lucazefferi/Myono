@@ -106,8 +106,9 @@ public class WorkoutExerciseLog {
 
     /**
      * La scelta davanti all'avviso del dolore (V144, 06/10): null non ha scelto, FALSE ha tenuto il carico, TRUE l'ha
-     * alleggerito almeno una volta in questo allenamento. TRUE resta anche dopo «Rimetti»: una serie fatta leggera prima
-     * finirebbe nella scheda a «Termina» ({@link #countsForThePlan}).
+     * alleggerito in questo allenamento, con «Abbassa» o, a «Termina», facendolo più leggero a mano ({@link #closeUnderPain}).
+     * Una volta scelto non si torna indietro dall'avviso, che non c'è più (06/11): l'esercizio resta fuori dalla scheda
+     * ({@link #countsForThePlan}).
      */
     @Column(name = "pain_eased")
     private Boolean painEased;
@@ -480,11 +481,6 @@ public class WorkoutExerciseLog {
         if (painEased == null) {
             this.painEased = Boolean.FALSE;
         }
-    }
-
-    /** «Rimetti 62,5 kg»: le serie non spuntate tornano al carico previsto. L'esercizio resta alleggerito per la scheda. */
-    public void restoreForPain() {
-        sets.forEach(WorkoutSetLog::restorePlanned);
     }
 
     /** La scelta davanti all'avviso del dolore: null, FALSE (tenuto), TRUE (alleggerito). */

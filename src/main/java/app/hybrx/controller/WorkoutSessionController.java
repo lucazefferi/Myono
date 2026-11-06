@@ -661,7 +661,8 @@ public class WorkoutSessionController {
     }
 
     /**
-     * La scelta davanti all'avviso del dolore sopra un esercizio (lotto 2, 06/10): «Abbassa», «Decido io», «Rimetti». Solo
+     * La scelta davanti all'avviso del dolore sopra un esercizio (lotto 2, 06/10): «Abbassa» o «Decido io», e dal 06/11 dopo la
+     * scelta l'avviso non c'è più («Rimetti» è stato tolto). Solo
      * l'azione arriva dal browser, letta da un elenco chiuso; i chili li ricalcola il servizio dalle cause aperte. Torna
      * la carta, come per l'aumento del coach.
      */

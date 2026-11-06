@@ -227,13 +227,6 @@ public class WorkoutSetLog {
         }
     }
 
-    /** «Rimetti»: una serie non spuntata torna al carico previsto. */
-    void restorePlanned() {
-        if (!completed && plannedWeightKg != null) {
-            this.weightKg = plannedWeightKg;
-        }
-    }
-
     /**
      * Svuota il peso di una serie non ancora fatta, perché l'esercizio è stato sostituito: il peso
      * della scheda era per l'esercizio di prima. Una serie già spuntata resta com'è, è successa.
