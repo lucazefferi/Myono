@@ -192,16 +192,19 @@ class GymPainTest {
     }
 
     @Test
-    @DisplayName("ginocchio 4/10 e uno squat da 62,5: «Usa 50 kg» o «Tieni 62,5 kg», con la causa a parole e senza la regola")
+    @DisplayName("ginocchio 4/10 e uno squat da 62,5: quanto abbassare, «Abbassa» o «Decido io», la causa a parole e non la regola")
     void aModeratePainOnASquat() {
         hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 4, 1);
         GymPain.Advice advice = adviceFor(exercise("Barbell_Squat", null,
                 set("62.5", "62.5", false), set("62.5", "62.5", false)));
 
         // Luca, 02/11: la regola («con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno») è un segreto industriale.
-        assertThat(advice.text()).isEqualTo("Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica una zona che"
-                + " ti fa male (ginocchio, lato sinistro).");
-        assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Usa 50 kg", "Tieni 62,5 kg");
+        // 06/11, Davide: «questo esercizio carica una zona che ti fa male, consiglio di abbassare il carico [...] applico le
+        // modifiche?», con di quanto, e «abbassa» «decido io».
+        assertThat(advice.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato sinistro): ti"
+                + " consiglio di abbassare il carico di 12,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
+        assertThat(advice.swap()).as("sotto, «Sostituisci con un altro esercizio»").isTrue();
         assertThat(advice.buttons()).extracting(GymPain.Button::action)
                 .containsExactly(GymPain.Choice.EASE, GymPain.Choice.KEEP);
     }
@@ -211,13 +214,13 @@ class GymPainTest {
     void aSeverePainHalvesTheLoadForThreeDays() {
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 1);
         GymPain.Advice early = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(early.buttons().get(0).label()).isEqualTo("Usa 31 kg");
-        assertThat(early.text()).isEqualTo("Hybrx consiglia 31 kg invece di 62,5: questo esercizio carica una zona che"
-                + " ti fa male (ginocchio, lato destro). Se preferisci saltarlo, non spuntare le serie.");
+        assertThat(early.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro): ti"
+                + " consiglio di abbassare il carico di 31,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?"
+                + " Se preferisci saltarlo, non spuntare le serie.");
 
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 5);
         GymPain.Advice later = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(later.buttons().get(0).label()).isEqualTo("Usa 50 kg");
+        assertThat(later.text()).contains("abbassare il carico di 12,5\u00a0kg");
         assertThat(later.text()).as("con il 20% in meno non si propone di saltarlo").doesNotContain("saltarlo");
     }
 
@@ -233,7 +236,7 @@ class GymPainTest {
     }
 
     @Test
-    @DisplayName("dopo «Usa»: «Oggi 50 kg invece di 62,5» e «Rimetti 62,5 kg»; dopo «Tieni», una riga e «Usa»")
+    @DisplayName("dopo «Abbassa»: «Oggi 50 kg invece di 62,5» e «Rimetti 62,5 kg»; dopo «Decido io», una riga e «Abbassa»")
     void theStateDecidesTheButtons() {
         hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 4, 1);
         GymPain.Advice eased = adviceFor(exercise("Barbell_Squat", true, set("62.5", "50", false)));
@@ -241,40 +244,40 @@ class GymPainTest {
         assertThat(eased.buttons()).extracting(GymPain.Button::label).containsExactly("Rimetti 62,5 kg");
 
         GymPain.Advice kept = adviceFor(exercise("Barbell_Squat", false, set("62.5", "62.5", false)));
-        assertThat(kept.text()).startsWith("Hai tenuto 62,5 kg");
-        assertThat(kept.buttons()).extracting(GymPain.Button::label).containsExactly("Usa 50 kg");
+        assertThat(kept.text()).isEqualTo("Decidi tu. Se durante una serie il dolore aumenta, fermati.");
+        assertThat(kept.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa");
+        assertThat(kept.swap()).isTrue();
+        assertThat(eased.swap()).as("alleggerito, la sostituzione non si propone più").isFalse();
     }
 
     @Test
-    @DisplayName("serie con carichi diversi: il 20% in meno; un piegamento senza carico: la frase senza bottoni")
+    @DisplayName("serie con carichi diversi: fino a quanto; un piegamento senza carico: le ripetizioni in meno")
     void mixedLoadsAndNoLoad() {
         hurts(BodyArea.WRIST, BodyArea.Side.NONE, 4, 1);
         GymPain.Advice mixed = adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null,
                 set("60", "60", false), set("65", "65", false)));
-        assertThat(mixed.buttons()).extracting(GymPain.Button::label)
-                .containsExactly("Usa un carico più leggero", "Tieni i tuoi carichi");
-        assertThat(mixed.text()).isEqualTo("Hybrx consiglia un carico più leggero su ogni serie: questo esercizio"
-                + " carica una zona che ti fa male (polso).");
+        assertThat(mixed.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
+        assertThat(mixed.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (polso): ti consiglio di"
+                + " abbassare il carico fino a 13\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
 
         var pushUps = new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Piegamenti", null, false, null,
                 false, List.of(new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "15", null, (short) 60, "15",
                         null, (short) 60, false)), false, null, false, false, "Pushups", null, null);
         GymPain.Advice bodyweight = adviceFor(pushUps);
-        // Dal 06/11 dice quanto (Davide: «Non mi ha detto come alleggerire»): a corpo libero, delle ripetizioni.
-        assertThat(bodyweight.text()).isEqualTo("Fallo più leggero, con meno ripetizioni del solito: questo esercizio"
-                + " carica una zona che ti fa male (polso).");
-        assertThat(bodyweight.buttons()).extracting(GymPain.Button::label)
-                .containsExactly("Lo faccio più leggero", "Tieni i tuoi carichi");
+        // Dal 06/11 dice quanto (Davide: «indica di quanto abbassare (es: -8kg / -3 rep)»): a corpo libero, le ripetizioni.
+        assertThat(bodyweight.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (polso): ti consiglio di"
+                + " abbassare le ripetizioni di 3 o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(bodyweight.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
     }
 
     /**
      * La scheda senza chili - la scheda del test di forza, con il ginocchio a 3 (06/11, Davide: «Non mi ha detto come
-     * alleggerire»): con un carico dell'ultima volta l'avviso dice i chili, dallo stesso conto di «Usa»; senza, a parole e
-     * senza percentuale (la regola resta dentro, Luca 02/11). Ha i due bottoni; scelto «Lo faccio più leggero» dice che la
-     * scheda resta com'è, e scelto «Tieni» lo ricorda.
+     * alleggerire»): con un carico dell'ultima volta l'avviso dice i chili in meno, dallo stesso conto di «Abbassa»; senza,
+     * «il carico» e basta, senza percentuale (la regola resta dentro, Luca 02/11). Scelto «Abbassa» dice che la scheda resta
+     * com'è, e scelto «Decido io» lo ricorda.
      */
     @Test
-    @DisplayName("uno squat senza chili nella scheda: i chili dall'ultima volta, o a parole; «Lo faccio più leggero» o «Tieni»")
+    @DisplayName("uno squat senza chili nella scheda: i chili in meno dall'ultima volta, o «il carico»; «Abbassa» o «Decido io»")
     void aSquatWithoutLoadsSaysHowMuch() {
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 3, 1);
         app.hybrx.dto.WorkoutSetLogView empty = new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "5", null,
@@ -282,20 +285,20 @@ class GymPainTest {
         var squat = exercise("Barbell_Squat", null, empty, empty);
         GymPain.Advice fromLastTime = gymPain.forWorkout(ATHLETE, List.of(squat), NOW, java.util.Locale.ITALIAN,
                 asked -> java.util.Map.of(squat.id(), new java.math.BigDecimal("60"))).get(squat.id());
-        assertThat(fromLastTime.text()).isEqualTo("Hybrx consiglia 48 kg invece dei 60 dell'ultima volta: questo esercizio"
-                + " carica una zona che ti fa male (ginocchio, lato destro).");
+        assertThat(fromLastTime.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro):"
+                + " ti consiglio di abbassare il carico di 12\u00a0kg rispetto all'ultima volta (60\u00a0kg) o di sostituirlo con uno più"
+                + " leggero. Applico le modifiche?");
 
         GymPain.Advice advice = adviceFor(squat);
-        assertThat(advice.text()).isEqualTo("Fallo più leggero del carico che useresti di solito: questo esercizio carica"
-                + " una zona che ti fa male (ginocchio, lato destro).");
-        assertThat(advice.buttons()).extracting(GymPain.Button::label)
-                .containsExactly("Lo faccio più leggero", "Tieni i tuoi carichi");
+        assertThat(advice.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro): ti"
+                + " consiglio di abbassare il carico o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
         assertThat(advice.buttons().get(0).action()).isEqualTo(GymPain.Choice.EASE);
 
         assertThat(adviceFor(exercise("Barbell_Squat", true, empty)).text())
                 .isEqualTo("Oggi più leggero: questo esercizio carica una zona che ti fa male (ginocchio, lato destro)."
                         + " La scheda resta com'è per le prossime volte.");
-        assertThat(adviceFor(exercise("Barbell_Squat", false, empty)).text()).startsWith("Hai tenuto i tuoi carichi");
+        assertThat(adviceFor(exercise("Barbell_Squat", false, empty)).text()).startsWith("Decidi tu");
     }
 
     // ---------- la scheda, sulla home e sulla sua pagina ----------
@@ -385,8 +388,8 @@ class GymPainTest {
         sore(4, 20, app.hybrx.model.SorenessArea.LEGS);
         GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
 
-        assertThat(squat.text()).isEqualTo("Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica muscoli che"
-                + " nel check-up hai segnato indolenziti (gambe).");
+        assertThat(squat.text()).isEqualTo("Questo esercizio carica muscoli che nel check-up hai segnato indolenziti"
+                + " (gambe): ti consiglio di abbassare il carico di 12,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
         assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("«Usa» ricalcola anche dai DOMS")
                 .hasValueSatisfying(keeps -> assertThat(keeps).isEqualByComparingTo("0.8"));
@@ -442,8 +445,8 @@ class GymPainTest {
         injured(BodyArea.KNEE, BodyArea.Side.RIGHT);
 
         assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
-                .isEqualTo("Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica la zona di un infortunio"
-                        + " aperto (ginocchio, lato destro).");
+                .isEqualTo("Questo esercizio carica la zona di un infortunio aperto (ginocchio, lato destro): ti consiglio"
+                        + " di abbassare il carico di 12,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
     }
 
@@ -493,8 +496,8 @@ class GymPainTest {
                         java.time.LocalDate.of(2026, 9, 30), null)));
 
         assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
-                .isEqualTo("Hybrx consiglia 50 kg invece di 62,5: questo esercizio carica la zona di un infortunio"
-                        + " aperto (ginocchio, lato destro).");
+                .isEqualTo("Questo esercizio carica la zona di un infortunio aperto (ginocchio, lato destro): ti consiglio"
+                        + " di abbassare il carico di 12,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
     }
 
@@ -519,9 +522,9 @@ class GymPainTest {
 
         GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
 
-        assertThat(squat.text()).isEqualTo("Hybrx consiglia 50 kg invece di 62,5: le zone che hai allenato ieri"
-                + " (gambe: gara «Corsa dei Santi») sono ancora stanche.");
-        assertThat(squat.buttons()).extracting(GymPain.Button::label).containsExactly("Usa 50 kg", "Tieni 62,5 kg");
+        assertThat(squat.text()).isEqualTo("Le zone che hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora"
+                + " stanche: ti consiglio di abbassare il carico di 12,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(squat.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false))))
                 .as("la panca non carica le gambe").isNull();
         assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("«Usa» ricalcola anche dalla stanchezza")
@@ -535,8 +538,8 @@ class GymPainTest {
                 new app.hybrx.repository.RecentTrainingRepository.Exercise("Barbell_Squat", "Squat", YESTERDAY)));
 
         assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
-                .startsWith("Hybrx consiglia 50 kg invece di 62,5:")
-                .contains("le zone che hai allenato ieri (gambe: palestra (squat))");
+                .startsWith("Le zone che hai allenato ieri (gambe: palestra (squat))")
+                .contains("abbassare il carico di 12,5\u00a0kg");
     }
 
     @Test
@@ -548,7 +551,7 @@ class GymPainTest {
         assertThat(adviceFor(squat)).as("un dolore equivalente da 1 non cambia niente").isNull();
 
         when(summary.readiness()).thenReturn(45);
-        assertThat(adviceFor(squat).text()).contains("le zone che hai allenato l'altro ieri (gambe: gara «Corsa dei"
+        assertThat(adviceFor(squat).text()).contains("Le zone che hai allenato l'altro ieri (gambe: gara «Corsa dei"
                 + " Santi») sono ancora stanche");
     }
 
@@ -560,9 +563,9 @@ class GymPainTest {
 
         GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
 
-        assertThat(squat.buttons().get(0).label()).isEqualTo("Usa 31 kg");
-        assertThat(squat.text()).isEqualTo("Hybrx consiglia 31 kg invece di 62,5: le zone che hai allenato ieri"
-                + " (gambe: gara «Corsa dei Santi») sono ancora stanche. Se preferisci saltarlo, non spuntare le serie.");
+        assertThat(squat.text()).isEqualTo("Le zone che hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora"
+                + " stanche: ti consiglio di abbassare il carico di 31,5\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?" + " Se preferisci saltarlo, non spuntare"
+                + " le serie.");
     }
 
     @Test
@@ -571,8 +574,8 @@ class GymPainTest {
         ranARace(YESTERDAY);
         when(summary.readiness()).thenReturn(null);
 
-        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).buttons().get(0).label())
-                .isEqualTo("Usa 50 kg");
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
+                .contains("abbassare il carico di 12,5\u00a0kg");
     }
 
     @Test
@@ -581,13 +584,13 @@ class GymPainTest {
         ranARace(YESTERDAY);
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 1);
         GymPain.Advice severe = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(severe.buttons().get(0).label()).as("il dolore da 7 lascia metà, non metà del 20% in meno")
-                .isEqualTo("Usa 31 kg");
+        assertThat(severe.text()).as("il dolore da 7 lascia metà, non metà del 20% in meno")
+                .contains("abbassare il carico di 31,5\u00a0kg");
         assertThat(severe.text()).contains("una zona che ti fa male").doesNotContain("allenato ieri");
 
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, 1);
         GymPain.Advice even = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(even.buttons().get(0).label()).as("il 20% una volta sola").isEqualTo("Usa 50 kg");
+        assertThat(even.text()).as("il 20% una volta sola").contains("abbassare il carico di 12,5\u00a0kg");
         assertThat(even.text()).as("a parità, il dolore detto dall'atleta").contains("una zona che ti fa male");
     }
 

@@ -431,22 +431,38 @@ public class WorkoutExerciseLog {
     }
 
     /**
-     * «Usa 50 kg» (lotto 2 del dolore): le serie non spuntate e non toccate dall'atleta passano al carico più leggero,
+     * «Abbassa» (lotto 2 del dolore; «Usa 50 kg» fino al 06/11): le serie non spuntate e non toccate dall'atleta passano al carico più leggero,
      * arrotondato in giù al mezzo chilo. Una serie già fatta è successa, e un carico scritto a mano è una scelta sua.
      *
      * @param keeps quanto resta del carico previsto: 0,8 o 0,5, da {@code PainAdaptation}
      */
     public void easeForPain(BigDecimal keeps) {
-        sets.forEach(set -> set.easeTo(keeps));
+        easeForPain(keeps, null, false);
+    }
+
+    /**
+     * «Abbassa» (06/11): come sopra, e dove la scheda non ha chili le serie da fare prendono il carico alleggerito
+     * dell'ultima volta ({@code lastLoad}, se c'è); a corpo libero scendono le ripetizioni invece dei chili.
+     */
+    public void easeForPain(BigDecimal keeps, BigDecimal lastLoad, boolean bodyweight) {
+        if (bodyweight) {
+            sets.forEach(set -> set.easeRepsTo(keeps));
+        } else {
+            sets.forEach(set -> set.easeTo(keeps));
+            BigDecimal fromLast = WorkoutSetLog.easedLoad(lastLoad, keeps);
+            if (fromLast != null) {
+                sets.forEach(set -> set.fillEased(fromLast));
+            }
+        }
         this.painEased = Boolean.TRUE;
     }
 
     /**
      * Alla fine di un allenamento, un esercizio che carica una zona che fa male ed è stato fatto più leggero senza premere
-     * «Usa» (06/11, Davide: «se una scheda viene alleggerita non deve venire salvata così per le prossime volte ma solo per
+     * «Abbassa» (06/11, Davide: «se una scheda viene alleggerita non deve venire salvata così per le prossime volte ma solo per
      * quella»): un carico scritto a mano sotto quello previsto, o una serie fatta dove la scheda non aveva chili (la scheda
-     * del test, che non ha bottoni con i chili). Si segna alleggerito come con «Usa», e {@link #countsForThePlan} lo tiene
-     * fuori dalla scheda e dagli andamenti. Una scelta già fatta («Usa», «Tieni») resta quella.
+     * del test, che non ha bottoni con i chili). Si segna alleggerito come con «Abbassa», e {@link #countsForThePlan} lo tiene
+     * fuori dalla scheda e dagli andamenti. Una scelta già fatta («Abbassa», «Decido io») resta quella.
      */
     public void closeUnderPain() {
         if (painEased != null) {
@@ -459,7 +475,7 @@ public class WorkoutExerciseLog {
         }
     }
 
-    /** «Tieni 62,5 kg»: niente cambia, e l'avviso non chiede più. Non cancella un «Usa» di prima. */
+    /** «Decido io» (era «Tieni 62,5 kg»): niente cambia, e l'avviso non chiede più. Non cancella un «Abbassa» di prima. */
     public void keepForPain() {
         if (painEased == null) {
             this.painEased = Boolean.FALSE;

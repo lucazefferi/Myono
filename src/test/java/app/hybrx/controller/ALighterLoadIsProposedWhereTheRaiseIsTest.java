@@ -68,8 +68,8 @@ class ALighterLoadIsProposedWhereTheRaiseIsTest {
     }
 
     private static GymPain.Advice advice(String lighter) {
-        return new GymPain.Advice(WHY, List.of(new GymPain.Button(GymPain.Choice.EASE, "Usa 50 kg", true),
-                new GymPain.Button(GymPain.Choice.KEEP, "Tieni 62,5 kg", false)), lighter);
+        return new GymPain.Advice(WHY, List.of(new GymPain.Button(GymPain.Choice.EASE, "Abbassa", true),
+                new GymPain.Button(GymPain.Choice.KEEP, "Decido io", false)), lighter, true);
     }
 
     /** La carta di un esercizio, dalla sua apertura a quella dopo. */
@@ -77,32 +77,40 @@ class ALighterLoadIsProposedWhereTheRaiseIsTest {
         return TemplatePages.element(page, "id=\"session-exercise-" + exercise.id() + "\"");
     }
 
+    /**
+     * Dal 06/11 (Davide: «sotto due bottoni affiancati "abbassa" "decido io" e sotto un bottone "sostituisci con altro
+     * esercizio"»): «Abbassa» e «Decido io», e sotto la sostituzione - a un tocco con l'alternativa più leggera della scheda.
+     */
     @Test
-    @DisplayName("lo squat il giorno dopo la gara: il perché, «Usa 50 kg», «Tieni 62,5 kg» e «Fallo con Goblet squat»")
+    @DisplayName("lo squat il giorno dopo la gara: la frase, «Abbassa», «Decido io» e «Sostituisci con Goblet squat»")
     void theBoxProposesTheLowerLoadAndTheLighterExercise() {
         String squatCard = card(page(advice("Goblet squat")), squat);
 
         String box = TemplatePages.element(squatCard, "class=\"coach-raise-ask pain-advice\"");
         assertThat(box).contains("allenata ieri (gambe: gara «Corsa dei Santi»)")
-                .contains(">Usa 50 kg</button>").contains(">Tieni 62,5 kg</button>")
+                .contains(">Abbassa</button>").contains(">Decido io</button>")
                 .contains("action=\"/sessions/" + workout.id() + "/exercises/" + squat.id() + "/pain\"")
                 .contains("value=\"EASE\"").contains("value=\"KEEP\"");
-        String lighter = TemplatePages.element(box, "class=\"pain-lighter\"");
-        assertThat(lighter).as("la strada delle gambe pesanti, che mette l'alternativa per oggi")
+        assertThat(box.indexOf(">Abbassa<")).as("«Abbassa» e «Decido io» prima della sostituzione")
+                .isLessThan(box.indexOf("pain-swap"));
+        String swap = TemplatePages.element(box, "class=\"pain-swap\"");
+        assertThat(swap).as("la strada delle gambe pesanti, che mette l'alternativa per oggi")
                 .contains("action=\"/sessions/" + workout.id() + "/exercises/" + squat.id() + "/legs\"")
                 .contains("value=\"LIGHTEN\"").contains("hx-target=\"#workout-tracker\"")
-                .contains(">Fallo con Goblet squat</button>");
+                .contains(">Sostituisci con Goblet squat</button>");
         assertThat(squatCard).as("salire e scendere non si chiedono insieme").doesNotContain("Il coach consiglia di salire");
         assertThat(card(page(advice("Goblet squat")), bench)).as("la panca non ha l'avviso, e tiene l'aumento")
                 .contains("Il coach consiglia di salire").doesNotContain("pain-advice");
     }
 
     @Test
-    @DisplayName("senza un'alternativa nella scheda il riquadro non ne inventa una")
-    void noLighterNoSwap() {
+    @DisplayName("senza un'alternativa nella scheda, «Sostituisci con un altro esercizio» apre il foglio di sempre")
+    void noLighterOpensTheSwapSheet() {
         String box = TemplatePages.element(card(page(advice(null)), squat), "class=\"coach-raise-ask pain-advice\"");
 
-        assertThat(box).contains(">Usa 50 kg</button>").doesNotContain("pain-lighter").doesNotContain("/legs");
+        assertThat(box).contains(">Abbassa</button>").doesNotContain("/legs")
+                .contains("hx-get=\"/sessions/" + workout.id() + "/exercises/" + squat.id() + "/similar\"")
+                .contains(">Sostituisci con un altro esercizio</button>");
     }
 
     @Test

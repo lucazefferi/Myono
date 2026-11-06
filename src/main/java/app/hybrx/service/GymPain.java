@@ -244,17 +244,15 @@ public class GymPain {
      *
      * @param lighter l'alternativa più leggera che la scheda ha per questo esercizio, o null (02/11, Luca: <i>«addirittura
      *                consigliava esercizi più leggeri con cui sostituire»</i>): quella della lettura «gambe pesanti»
-     *                ({@code TrainingPlanExercise#getLighterAlternative}), messa al suo posto per oggi dalla strada delle
-     *                gambe pesanti. Senza una lettura non se ne inventa una.
+     *                ({@code TrainingPlanExercise#getLighterAlternative}). Dal 06/11 la frase la nomina, e la sostituzione
+     *                passa da «Sostituisci con un altro esercizio». Senza una lettura non se ne inventa una.
+     * @param swap    se sotto i due bottoni c'è «Sostituisci con un altro esercizio» (06/11), il foglio «Sostituisci per
+     *                oggi»: finché l'esercizio non è alleggerito
      */
-    public record Advice(String text, List<Button> buttons, String lighter) {
+    public record Advice(String text, List<Button> buttons, String lighter, boolean swap) {
 
         public Advice(String text, List<Button> buttons) {
-            this(text, buttons, null);
-        }
-
-        Advice withLighter(String alternative) {
-            return new Advice(text, buttons, alternative);
+            this(text, buttons, null, false);
         }
     }
 
@@ -338,42 +336,45 @@ public class GymPain {
         List<WorkoutExerciseLogView> withoutWeights = candidates.stream()
                 .filter(exercise -> worsts.containsKey(exercise.id()) && plannedWeights(exercise).isEmpty()).toList();
         Map<UUID, BigDecimal> last = withoutWeights.isEmpty() ? Map.of() : lastLoads.apply(withoutWeights);
+        Map<UUID, String> lighters = lighterOf(userId, candidates, unlinked, worsts.keySet());
         for (WorkoutExerciseLogView exercise : candidates) {
             Worst worst = worsts.get(exercise.id());
             if (worst != null) {
-                advice.put(exercise.id(), adviceFor(exercise, worst, causes.tired(), last.get(exercise.id()), locale));
+                advice.put(exercise.id(), adviceFor(exercise, worst, causes.tired(), last.get(exercise.id()),
+                        lighters.get(exercise.id()), locale));
             }
         }
-        withLighter(userId, candidates, unlinked, advice);
         return advice;
     }
 
     /**
-     * L'alternativa più leggera della scheda sotto ogni avviso che ne ha una: una lettura sola delle voci che mancano,
-     * e solo quando c'è un avviso.
+     * L'alternativa più leggera della scheda per ogni esercizio con un avviso, per id della riga: una lettura sola delle voci
+     * che mancano, e solo quando c'è un avviso.
      */
-    private void withLighter(UUID userId, List<WorkoutExerciseLogView> candidates,
-            Map<UUID, TrainingPlanExercise> lines, Map<UUID, Advice> advice) {
+    private Map<UUID, String> lighterOf(UUID userId, List<WorkoutExerciseLogView> candidates,
+            Map<UUID, TrainingPlanExercise> lines, Set<UUID> advised) {
         List<UUID> missing = candidates.stream()
-                .filter(e -> advice.containsKey(e.id()) && e.planExerciseId() != null
+                .filter(e -> advised.contains(e.id()) && e.planExerciseId() != null
                         && !lines.containsKey(e.planExerciseId()))
                 .map(WorkoutExerciseLogView::planExerciseId).toList();
         Map<UUID, TrainingPlanExercise> all = new HashMap<>(lines);
         if (!missing.isEmpty()) {
             exercises.findOwned(userId, missing).forEach(line -> all.put(line.getId(), line));
         }
+        Map<UUID, String> lighter = new HashMap<>();
         for (WorkoutExerciseLogView exercise : candidates) {
             TrainingPlanExercise line = exercise.planExerciseId() == null ? null : all.get(exercise.planExerciseId());
-            String lighter = line == null ? null : line.getLighterAlternative();
-            if (lighter != null && !lighter.isBlank() && advice.containsKey(exercise.id())
-                    && !lighter.equalsIgnoreCase(exercise.exerciseName())) {
-                advice.computeIfPresent(exercise.id(), (id, found) -> found.withLighter(lighter));
+            String name = line == null ? null : line.getLighterAlternative();
+            if (name != null && !name.isBlank() && advised.contains(exercise.id())
+                    && !name.equalsIgnoreCase(exercise.exerciseName())) {
+                lighter.put(exercise.id(), name);
             }
         }
+        return lighter;
     }
 
     /**
-     * Quanto resta del carico di questo esercizio adesso, per il tasto «Usa»: ricalcolato al tocco dalle stesse cause
+     * Quanto resta del carico di questo esercizio adesso, per il tasto «Abbassa»: ricalcolato al tocco dalle stesse cause
      * dell'avviso, mai preso dal modulo. Vuoto quando la causa è passata o non c'entra.
      */
     @Transactional(readOnly = true)
@@ -599,7 +600,7 @@ public class GymPain {
      * dolore e la percentuale. I chili proposti restano: sono la proposta.
      */
     private Advice adviceFor(WorkoutExerciseLogView exercise, Worst worst, Tired tired, BigDecimal last,
-            Locale locale) {
+            String lighter, Locale locale) {
         // La causa: cosa carica l'esercizio (un dolore, un infortunio, i DOMS del check-up, la stanchezza dei giorni prima).
         String cause = worst.pain() != null
                 ? text("pain.gym.cause.pain", locale,
@@ -616,29 +617,27 @@ public class GymPain {
                 ? " " + messages.getMessage("pain.gym.skip", null, locale) : "";
         List<WorkoutSetLogView> toDo = exercise.sets().stream().filter(set -> !set.completed()).toList();
         List<BigDecimal> planned = plannedWeights(exercise);
+        boolean bodyweight = isBodyweight(exercise.catalogId());
+        Button lower = new Button(Choice.EASE, messages.getMessage("pain.gym.lower", null, locale), true);
+        Button mine = new Button(Choice.KEEP, messages.getMessage("pain.gym.mine", null, locale), false);
+        Button lowerAgain = new Button(Choice.EASE, lower.label(), false);
+        Boolean state = exercise.painEased();
+        if (state == null) {
+            String how = howMuch(toDo, planned, worst.keeps(), bodyweight, last, locale);
+            String swapTo = lighter == null ? "" : text("pain.gym.ask.lighter", locale, lighter);
+            return new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
+                    List.of(lower, mine), lighter, true);
+        }
+        if (!state) {
+            return new Advice(text("pain.gym.yours", locale), List.of(lowerAgain), lighter, true);
+        }
         if (planned.isEmpty()) {
-            boolean bodyweight = exercise.catalogId() != null && catalog.find(exercise.catalogId())
-                    .map(found -> found.equipment() == app.hybrx.dto.CatalogExercise.Equipment.BODY_ONLY).orElse(false);
-            return withoutWeights(exercise.painEased(), worst, cause, skip, bodyweight, last, locale);
+            return new Advice(text("pain.gym.easedByHand", locale, cause), List.of());
         }
         boolean same = planned.stream().allMatch(kg -> kg.compareTo(planned.get(0)) == 0);
         String from = same ? SetDescription.kg(planned.get(0), locale) : null;
         BigDecimal eased = same ? WorkoutSetLog.easedLoad(planned.get(0), worst.keeps()) : null;
         String to = eased == null ? null : SetDescription.kg(eased, locale);
-        Button use = to != null ? new Button(Choice.EASE, text("pain.gym.use", locale, to), true)
-                : new Button(Choice.EASE, messages.getMessage("pain.gym.useLess", null, locale), true);
-        Boolean state = exercise.painEased();
-        if (state == null) {
-            return to != null
-                    ? new Advice(text("pain.gym.advice", locale, to, from, cause) + skip, List.of(use,
-                            new Button(Choice.KEEP, text("pain.gym.keep", locale, from), false)))
-                    : new Advice(text("pain.gym.adviceLess", locale, cause) + skip, List.of(use,
-                            new Button(Choice.KEEP, text("pain.gym.keepAll", locale), false)));
-        }
-        if (!state) {
-            return new Advice(to != null ? text("pain.gym.kept", locale, from) : text("pain.gym.keptAll", locale),
-                    List.of(new Button(use.action(), use.label(), false)));
-        }
         boolean easedNow = toDo.stream().anyMatch(set -> set.plannedWeightKg() != null && set.weightKg() != null
                 && set.weightKg().compareTo(set.plannedWeightKg()) < 0);
         if (easedNow) {
@@ -651,36 +650,49 @@ public class GymPain {
                     : new Advice(text("pain.gym.easedAll", locale, cause) + ticked, List.of(
                             new Button(Choice.RESTORE, text("pain.gym.restoreAll", locale), false)));
         }
-        return new Advice(text("pain.gym.restored", locale), List.of(new Button(use.action(), use.label(), false)));
+        return new Advice(text("pain.gym.restored", locale), List.of(lowerAgain), lighter, true);
     }
 
     /**
-     * L'avviso di un esercizio senza chili nella scheda - la scheda del test, una scheda appena scritta (06/11, Davide, sul
-     * test di forza con il ginocchio a 3: «Non mi ha detto come alleggerire»). Fino ad allora era «Fallo più leggero» e
-     * basta, senza bottoni: non diceva come, e il carico più basso scritto a mano finiva nella scheda per le volte dopo.
-     * Ora, con un carico dell'ultima volta, i chili: «Hybrx consiglia 48 kg invece dei 60 dell'ultima volta», dallo stesso
-     * conto di «Usa» ({@link WorkoutSetLog#easedLoad}); senza, a parole - più leggero, o molto quando il consiglio è metà
-     * carico; a corpo libero, con meno ripetizioni. Mai la percentuale: è la regola, e resta dentro (Luca, 02/11). «Lo faccio
-     * più leggero» segna l'esercizio alleggerito, che {@code countsForThePlan} tiene fuori dalla scheda; «Tieni i tuoi
-     * carichi» come sempre.
+     * Quanto abbassare, in parole e numeri (06/11, Davide: «indica di quanto abbassare (es: -8kg / -3 rep)»): i chili in
+     * meno dello stesso conto di «Abbassa» ({@link WorkoutSetLog#easedLoad}) sul carico della scheda, o fino a quanti con
+     * serie di carichi diversi; senza chili nella scheda, dal carico dell'ultima volta; a corpo libero, le ripetizioni in
+     * meno ({@link WorkoutSetLog#easedReps}). Senza un numero da cui partire, «il carico» e basta. Mai la percentuale.
      */
-    private Advice withoutWeights(Boolean state, Worst worst, String cause, String skip, boolean bodyweight,
+    private String howMuch(List<WorkoutSetLogView> toDo, List<BigDecimal> planned, BigDecimal keeps, boolean bodyweight,
             BigDecimal last, Locale locale) {
-        boolean much = worst.keeps().compareTo(PainAdaptation.MODERATE_KEEPS) < 0;
-        Button ease = new Button(Choice.EASE, messages.getMessage("pain.gym.useLessByHand", null, locale), true);
-        if (state == null) {
-            BigDecimal eased = bodyweight || last == null ? null : WorkoutSetLog.easedLoad(last, worst.keeps());
-            String text = eased != null
-                    ? text("pain.gym.adviceLast", locale, SetDescription.kg(eased, locale),
-                            SetDescription.kg(last, locale), cause)
-                    : text(bodyweight ? (much ? "pain.gym.noWeight.reps.much" : "pain.gym.noWeight.reps")
-                            : much ? "pain.gym.noWeight.much" : "pain.gym.noWeight", locale, cause);
-            return new Advice(text + skip, List.of(ease, new Button(Choice.KEEP, text("pain.gym.keepAll", locale), false)));
+        if (!planned.isEmpty()) {
+            BigDecimal most = planned.stream().map(kg -> less(kg, keeps)).filter(java.util.Objects::nonNull)
+                    .max(java.util.Comparator.naturalOrder()).orElse(null);
+            boolean same = planned.stream().allMatch(kg -> kg.compareTo(planned.get(0)) == 0);
+            return most == null ? text("pain.gym.how.some", locale)
+                    : text(same ? "pain.gym.how.kg" : "pain.gym.how.kgUpTo", locale, SetDescription.kg(most, locale));
         }
-        if (!state) {
-            return new Advice(text("pain.gym.keptAll", locale), List.of(new Button(ease.action(), ease.label(), false)));
+        if (bodyweight) {
+            Integer fewer = toDo.stream().map(set -> WorkoutSetLog.easedReps(set.plannedReps(), keeps)
+                    .map(eased -> Integer.parseInt(set.plannedReps().strip()) - eased).orElse(null))
+                    .filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder()).orElse(null);
+            return fewer == null || fewer <= 0 ? text("pain.gym.how.some", locale) : text("pain.gym.how.reps", locale, fewer);
         }
-        return new Advice(text("pain.gym.easedByHand", locale, cause), List.of());
+        BigDecimal fromLast = last == null ? null : less(last, keeps);
+        return fromLast == null ? text("pain.gym.how.some", locale)
+                : text("pain.gym.how.kgLast", locale, SetDescription.kg(fromLast, locale), SetDescription.kg(last, locale));
+    }
+
+    /** I chili in meno da {@code kg}, con il conto di «Abbassa»; null quando non resta niente o non scende. */
+    private static BigDecimal less(BigDecimal kg, BigDecimal keeps) {
+        BigDecimal eased = WorkoutSetLog.easedLoad(kg, keeps);
+        return eased == null || eased.compareTo(kg) >= 0 ? null : kg.subtract(eased);
+    }
+
+    /** Un esercizio del catalogo a corpo libero: si alleggerisce nelle ripetizioni, non nei chili. */
+    boolean isBodyweight(String catalogId) {
+        return catalogId != null && catalog.find(catalogId)
+                .map(found -> found.equipment() == app.hybrx.dto.CatalogExercise.Equipment.BODY_ONLY).orElse(false);
+    }
+
+    private static String capitalized(String text, Locale locale) {
+        return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(locale) + text.substring(1);
     }
 
     /**

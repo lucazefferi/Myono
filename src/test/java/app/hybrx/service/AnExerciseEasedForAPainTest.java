@@ -176,6 +176,37 @@ class AnExerciseEasedForAPainTest {
         assertThat(added.getPainEased()).isNull();
     }
 
+    /**
+     * «Abbassa» dove la scheda non ha chili (06/11, Davide: «indica di quanto abbassare (es: -8kg / -3 rep)», e «applico le
+     * modifiche?»): le serie da fare prendono il carico dell'ultima volta alleggerito, e a corpo libero scendono le
+     * ripetizioni. Una serie fatta, o scritta a mano, resta com'è.
+     */
+    @Test
+    @DisplayName("«Abbassa» senza chili: i chili dall'ultima volta alleggeriti; a corpo libero meno ripetizioni")
+    void loweringWithoutLoadsUsesLastTimeOrTheReps() {
+        WorkoutSession session = new WorkoutSession(UUID.randomUUID(), athlete, planId, "Test");
+        WorkoutExerciseLog empty = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Squat");
+        empty.addSet(UUID.randomUUID(), "5", null, (short) 180);
+        empty.addSet(UUID.randomUUID(), "5", null, (short) 180);
+        empty.addSet(UUID.randomUUID(), "5", null, (short) 180);
+        empty.getSets().get(0).toggle();
+        empty.getSets().get(1).update("5", new BigDecimal("70"), (short) 180);
+
+        empty.easeForPain(new BigDecimal("0.8"), new BigDecimal("100"), false);
+
+        assertThat(empty.getSets()).extracting(WorkoutSetLog::getWeightKg)
+                .as("la fatta resta, quella scritta a mano resta, la terza prende 80").containsExactly(null,
+                        new BigDecimal("70"), new BigDecimal("80.0"));
+        assertThat(empty.getPainEased()).isTrue();
+
+        WorkoutExerciseLog pushUps = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Piegamenti");
+        pushUps.addSet(UUID.randomUUID(), "15", null, (short) 60);
+        pushUps.addSet(UUID.randomUUID(), "8-10", null, (short) 60);
+        pushUps.easeForPain(new BigDecimal("0.8"), null, true);
+        assertThat(pushUps.getSets()).extracting(WorkoutSetLog::getReps)
+                .as("15 diventa 12; «8-10» non è un numero e resta").containsExactly("12", "8-10");
+    }
+
     @Test
     @DisplayName("«Rimetti» torna a 62,5 sulle serie da fare, e l'esercizio resta fuori dalla scheda")
     void restoringPutsTheLoadBackButNotThePlan() {
