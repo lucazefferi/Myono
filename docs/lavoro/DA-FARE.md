@@ -4134,6 +4134,54 @@ sua prova in `TheCoachWritesFirstTest`, le chiavi `nudge.*` nelle due lingue e i
 
 **Se non si fa.** Il coach scrive solo a chi apre l'app: una proposta per un dolore resta in chat finché l'atleta non entra.
 
+## 76. «Riorganizza»: mai due attività lo stesso giorno senza permesso, e «annulla» toglie — *chiesta da Davide il 06/11, da fare*
+
+**Cos'è.** Davide, 06/11: nella riorganizzazione della settimana due attività non finiscono sullo stesso giorno se l'atleta non
+lo permette, e «annulla la palestra di domani» toglie quella seduta, non la sposta.
+
+**Cosa c'è oggi, visto nel codice.**
+- `WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike)` non ha un posto per «togli»: la richiesta letta dal
+  modello (`WeekRequestReader`, elenco chiuso) non sa dire un `DROP`, anche se `WeekRearranger` ha già `Op` MOVE, SHORTEN e
+  DROP. Dove la richiesta diventa passi (`WeekRearrangementService`, la parte che fa di `request.moves()` delle sedute fissate)
+  un «annulla» oggi finisce in uno spostamento o in niente.
+- In `WeekRearranger.Search`, `placedByUs(session, day)` è falso per una seduta fissata dalla richiesta: così una seduta
+  chiesta su un giorno resta accanto a un'altra già lì senza passare da `ask.doubles()`, cioè senza il permesso.
+
+**Come, quando si fa.**
+- Un campo `drops` in `WeekRequest` e nel prompt del lettore (sedute per giorno e sport, dall'elenco chiuso), mappato in passi
+  `DROP` come quelli di «Toglile»; l'anteprima li mostra come tolti.
+- Senza `doubles`, una seduta fissata non resta su un giorno occupato: si sposta l'altra, o si toglie se non ci sta, o
+  l'anteprima chiede (la chiave di compromesso `chat.action.summary.rearrangeCompromise.run_and_gym_same_day` c'è già).
+- Prove in `WeekRearrangerTest` e `TheWeekIsRearrangedAsAWholeTest` (le due regole), una per il lettore; documenti DECISIONI
+  e SPECIFICA. Il ramo `riorganizza-permesso` è nato da `main` il 06/11 ed è vuoto: si può ripartire da `main`.
+
+**Se non si fa.** «Annulla» non annulla, e la settimana riorganizzata può avere due attività lo stesso giorno contro il «no»
+dell'atleta.
+
+## 77. «Le tue schede» divise: quelle dell'atleta e quelle di Hybrx — *chiesta da Davide il 06/11, da fare*
+
+**Cos'è.** Davide, 06/11: nella libreria le schede create o caricate dall'atleta da una parte, quelle scritte da Hybrx (dai
+piani, dalla creazione guidata, la scheda del test di forza) dall'altra.
+
+**Come, quando si fa.** Prima si guarda come si riconosce chi l'ha scritta: `macro_cycle_cards.hybrx_wrote` lo dice per le
+schede di un piano, la scheda del test ha il suo segno (V211, `StrengthTestCard`); per le altre può servire una colonna
+(migrazione, con il valore delle righe che ci sono). Poi due gruppi nella pagina, con le regole delle righe di elenco
+(`src/main/resources/CLAUDE.md`), mock prima e catture a 360 e 390.
+
+**Se non si fa.** Le schede dell'atleta si perdono fra quelle che Hybrx scrive da solo a ogni piano.
+
+## 78. Il test segnato a mano si sceglie dai test di Hybrx — *chiesta da Davide il 06/11, da fare*
+
+**Cos'è.** Davide, 06/11: segnando un test a mano nel calendario, il nome non si scrive libero ma si sceglie da un elenco di
+test preimpostati di Hybrx.
+
+**Come, quando si fa.** L'elenco c'è già nei messaggi, `planTest.title.*` (corsa, nuoto, palestra, camminata, escursione,
+Hyrox, altro): il foglio «Fissa una gara o un evento» con il tipo «Test» mostra quella scelta al posto del nome libero, e il
+server accetta solo quei valori (con la disciplina che ne viene, così `AthleteEventService.testsFollow` e il riorganizzatore
+lo trattano come un test del piano). Prova sul modulo reso e sul rifiuto di un nome fuori elenco.
+
+**Se non si fa.** Un test scritto a mano ha un nome qualunque, e la sua disciplina si indovina dal testo.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
