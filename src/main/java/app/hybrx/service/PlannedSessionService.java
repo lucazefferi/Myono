@@ -1052,6 +1052,32 @@ public class PlannedSessionService {
     public record Moved(UUID id, SportType sport, LocalDate from, LocalDate to) {
     }
 
+    /**
+     * La seduta che «Inizia» apre (06/11, Davide: «Le attività programmate devono avere bottone per avviare direttamente la
+     * scheda relativa»), portata a oggi se era di un altro giorno: anticipata o recuperata, si fa oggi, e l'allenamento di
+     * oggi la chiude. Lo spostamento è quello del calendario ({@link #moveAll}), con le sue regole, e dice da dove a dove,
+     * perché il test segua la sua seduta. Vuoto se non è dell'atleta, non è da fare, è una gara o è passata da più di tre
+     * giorni.
+     */
+    @Transactional
+    public Optional<ToStart> bringToToday(UUID userId, UUID sessionId, LocalDate today) {
+        Optional<PlannedSession> found = sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getStatus() == PlannedStatus.PLANNED
+                        && session.getSessionKind() != app.hybrx.model.SessionKind.RACE
+                        && !PlannedSession.isFinal(session.getPlannedOn(), today));
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        PlannedSession session = found.get();
+        Rearranged moved = today.equals(session.getPlannedOn()) ? new Rearranged(0, null)
+                : moveAll(userId, Map.of(sessionId, today));
+        return Optional.of(new ToStart(sessionId, session.getPlanId(), session.getSport(), moved));
+    }
+
+    /** La seduta da iniziare: la sua scheda, se ne ha una, lo sport, e lo spostamento a oggi (niente, se era già oggi). */
+    public record ToStart(UUID id, UUID planId, SportType sport, Rearranged moved) {
+    }
+
     /** How many sessions one save of the week may move; far more than a week holds. S-047. */
     static final int MOST_MOVES_AT_ONCE = 50;
 

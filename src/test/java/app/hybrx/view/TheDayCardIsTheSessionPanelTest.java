@@ -27,7 +27,7 @@ import app.hybrx.model.SportType;
  * visualizzando una seduta»</i>, <i>«Salta ed Elimina devono essere come quando sei in visualizzazione nel calendario»</i>, e
  * <i>«Perfetto procedi»</i>.
  *
- * <p>Quindi: la scheda sotto il titolo, fuori dalla piega; «Esegui scheda» per primo, solo oggi; le sei caselle dell'agenda,
+ * <p>Quindi: la scheda sotto il titolo, fuori dalla piega; «Inizia l'attività» come ultima casella (dal 06/11; era «Esegui scheda» per primo, solo oggi); le sei caselle dell'agenda,
  * che aprono i loro fogli qui (resi una volta per seduta: la stessa seduta ha due carte, in alto e sotto la settimana);
  * Salta ed Elimina come nel calendario; le due tessere «Le altre schede» e «Storico». Niente piu' Sposta, «Modifica», i
  * numeri a tessere e l'elenco delle schede. La home vera, resa con il controller vero ({@link HomePages}).
@@ -39,7 +39,7 @@ class TheDayCardIsTheSessionPanelTest {
     private final UUID legs = UUID.randomUUID();
     private final PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null,
             null, (short) 75, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
-    /** Domani, con la stessa scheda: «Esegui» non c'e', quella scheda tocca a domani. */
+    /** Domani, con la stessa scheda: «Inizia» c'e', e chiede prima di portarla a oggi (06/11). */
     private final PlannedSessionView gymTomorrow = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
             today.plusDays(1), null, null, null, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
 
@@ -66,7 +66,7 @@ class TheDayCardIsTheSessionPanelTest {
     }
 
     @Test
-    @DisplayName("la scheda sotto il titolo, «Esegui scheda» per primo, le caselle, Salta ed Elimina; niente Sposta e Modifica")
+    @DisplayName("la scheda sotto il titolo, le caselle con «Inizia» per ultima, Salta ed Elimina; niente Sposta e Modifica")
     void theCardOfTodayIsThePanel() throws Exception {
         String main = home(Map.of());
         String card = TemplatePages.element(TemplatePages.element(main, "class=\"week-today\""), "data-photo=\"gym\"");
@@ -77,9 +77,13 @@ class TheDayCardIsTheSessionPanelTest {
                 .contains("href=\"/plans/" + legs + "\"").contains(">Gambe<").contains("6 esercizi");
 
         String fold = TemplatePages.element(card, "class=\"agenda-sheet next-planned-sheet\"");
-        int run = fold.indexOf("action=\"/plans/" + legs + "/execute\"");
-        assertThat(run).as("«Esegui scheda», il modulo della libreria").isPositive();
-        assertThat(run).as("per primo").isLessThan(fold.indexOf("agenda-cells"));
+        // «Inizia l'attività» e' l'ultima casella dal 06/11 (Davide, cerchiando il posto accanto alle caselle): prima era il
+        // modulo della libreria in cima alla piega, solo oggi.
+        String start = TemplatePages.element(fold, "class=\"agenda-cell-start\"");
+        assertThat(start).as("«Inizia», l'ultima casella, verso la seduta").contains("action=\"/planned/" + gym.id() + "/inizia\"")
+                .contains("name=\"da\" value=\"home\"").as("oggi non chiede niente").doesNotContain("data-confirm");
+        assertThat(fold.indexOf("agenda-cell-start")).isGreaterThan(fold.lastIndexOf("agenda-cell-value"));
+        assertThat(fold).as("il modulo della libreria non sta piu' nella piega").doesNotContain("/execute\"");
         assertThat(fold).contains("href=\"/dashboard?seduta=" + gym.id() + "&amp;foglio=quando#quando-" + gym.id() + "\"")
                 .contains("data-sheet-open=\"allenamento-" + gym.id() + "\"")
                 .contains("data-sheet-open=\"nota-" + gym.id() + "\"");
@@ -92,8 +96,11 @@ class TheDayCardIsTheSessionPanelTest {
         assertThat(fold).as("Sposta e «Modifica» sono le caselle").doesNotContain(">Sposta<")
                 .doesNotContain("next-planned-edit").doesNotContain("agenda-sheet-facts");
 
-        assertThat(count(main, "action=\"/plans/" + legs + "/execute\""))
-                .as("due carte di oggi (in alto e sotto la settimana), nessuna per la seduta di domani").isEqualTo(2);
+        assertThat(count(main, "action=\"/planned/" + gym.id() + "/inizia\""))
+                .as("due carte di oggi (in alto e sotto la settimana)").isEqualTo(2);
+        assertThat(main).as("la seduta di domani si inizia anche lei, e passa a oggi chiedendolo prima")
+                .contains("action=\"/planned/" + gymTomorrow.id() + "/inizia\"")
+                .containsPattern("data-confirm=\"Questa seduta è di [a-zì]+: iniziandola adesso passa a oggi.\"");
     }
 
     /**
@@ -186,7 +193,7 @@ class TheDayCardIsTheSessionPanelTest {
         when(pages.plans.find(any(), any())).thenReturn(Optional.of(scheda));
 
         String card = TemplatePages.element(pages.render(Map.of()), "class=\"week-today\"");
-        assertThat(card).contains("/plans/" + intervals + "/execute").doesNotContain("fatta=").doesNotContain(">Fatta<");
+        assertThat(card).contains("/planned/" + run.id() + "/inizia").doesNotContain("fatta=").doesNotContain(">Fatta<");
 
         String opened = pages.render(Map.of(), "inserisci", "true", "fatta", run.id().toString());
         assertThat(TemplatePages.element(opened, "id=\"manual-sheet\""))

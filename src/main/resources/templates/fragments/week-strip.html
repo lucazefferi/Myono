@@ -335,8 +335,29 @@
         </summary>
         <span class="next-planned-plan" th:if="${testCard.note() != null and !#strings.isEmpty(testCard.note())}"
               th:text="${testCard.note()}">Run 5 km flat out</span>
-        <a class="next-planned-edit" th:href="@{/events(edit=${testCard.id()}, from='dashboard')} + '#evento'"
-           th:text="#{test.card.edit}">Move the test</a>
+        <!--/* «Sposta il test» e, accanto, «Inizia il test» (06/11, Davide, cerchiando il posto a destra di «Sposta il test»):
+             la seduta del test come ogni seduta (PlannedSessionController.start, portata a oggi se il test è un altro giorno,
+             con la data del test che la segue); senza una seduta, dove si comincia un allenamento della sua disciplina. */-->
+        <div class="test-card-commands">
+            <a class="next-planned-edit" th:href="@{/events(edit=${testCard.id()}, from='dashboard')} + '#evento'"
+               th:text="#{test.card.edit}">Move the test</a>
+            <form method="post" th:if="${testSession != null and testSession.isStartable(today)}" data-send-once
+                  th:action="@{'/planned/' + ${testSession.id()} + '/inizia'}">
+                <input type="hidden" name="da" value="home">
+                <button class="btn btn-primary btn-small test-card-start" type="submit"
+                        th:attr="data-confirm=${today.equals(testSession.plannedOn())} ? null : #{planned.start.otherDay(${testSession.dayName(#locale)})},
+                                 data-confirm-yes=${today.equals(testSession.plannedOn())} ? null : #{planned.start.otherDay.yes},
+                             data-confirm-go=${today.equals(testSession.plannedOn())} ? null : 'true'">
+                    <span th:replace="~{fragments/icons :: icon('play')}"></span>
+                    <span th:text="#{test.card.start}">Start the test</span>
+                </button>
+            </form>
+            <a class="btn btn-primary btn-small test-card-start" th:if="${testSession == null}"
+               th:href="${testCard.sportSuffix() == null} ? @{/allenamento} : @{/allenamento(sport=${testCard.sport().id()})}">
+                <span th:replace="~{fragments/icons :: icon('play')}"></span>
+                <span th:text="#{test.card.start}">Start the test</span>
+            </a>
+        </div>
     </details>
 </div>
 </th:block>
@@ -543,40 +564,18 @@
                      Giorno, e ogni casella apre il suo foglio qui, sulla home (i fogli: sessionSheets, una volta per seduta).
                      Salta ed Elimina tornano alla home (back=dashboard), come i fogli.
 
-                     «INIZIA L'ATTIVITA'» PRIMA DI TUTTO, sulla seduta di oggi ancora da fare: e' la cosa che si fa aprendo la
-                     carta di oggi. Un bottone piccolo, lo stesso nome per ogni sport (Luca, 11/10: «Inizia attivita' piccola
-                     nella carta»; era «Esegui scheda» per la palestra e «Inizia» per la corsa). Con una scheda e' il modulo
-                     della libreria che la esegue; un altro giorno no, quella scheda tocca a quel giorno. Dal 09/10 anche per
-                     una scheda a blocchi (il suo tracker, V154), e il «Fatta» che la chiudeva a mano se n'e' andato (Luca:
-                     «Solo "Esegui"»): la chiude il tracker, o l'orologio. */-->
+                     «INIZIA L'ATTIVITA'» E' L'ULTIMA CASELLA (06/11, Davide, cerchiando il posto vuoto accanto alle caselle: «Le
+                     attività programmate devono avere bottone per avviare direttamente la scheda relativa»), su ogni seduta da
+                     fare e non solo su quella di oggi: una di un altro giorno passa a oggi, e il bottone lo chiede prima
+                     (planned-actions :: cells). Dall'11/10 al 06/11 era un bottone piccolo in cima alla piega, solo oggi
+                     (Luca, 11/10: «Inizia attivita' piccola nella carta»). La chiude il tracker, o l'orologio. */-->
                 <div class="agenda-sheet next-planned-sheet">
-                    <th:block th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())}">
-                        <form class="next-planned-run" th:action="@{'/plans/' + ${booked.planId()} + '/execute'}"
-                              method="post">
-                            <!--/* Le ripetute dal vivo (lotto 2) partite da qui tornano qui, con la X ed «Elimina». */-->
-                            <input type="hidden" name="da" value="home">
-                            <button class="btn btn-primary btn-small" type="submit">
-                                <span th:replace="~{fragments/icons :: icon('play')}"></span>
-                                <span th:text="#{next.planned.start}">Start the activity</span>
-                            </button>
-                        </form>
-                        <!--/* L'orologio insieme alla scheda (10/10): sotto «Esegui», con la sua stessa condizione. */-->
-                        <p th:replace="~{fragments/plan-builder :: watchTipStart}">Start your watch with Start.</p>
-                    </th:block>
-                    <!--/* «INIZIA L'ATTIVITA'» SENZA UNA SCHEDA (startsToday, LiveWorkoutController.startsOf): su una corsa, un
-                         trail o una bici libera la corsa dal vivo con il bersaglio della seduta, e la X ed «Elimina» tornano
-                         qui (lotto 1b, 10/10; la prima ancora da fare di oggi, non di qualita' ne' una gara: una regola sola con
-                         la pagina della corsa); su una seduta senza scheda di uno sport delle schede la scelta delle schede di
-                         quello sport (Luca, 11/10: «se non c'e' programma correlato apre la sezione di selezione»). Un
-                         collegamento normale: la pagina si apre intera, la corsa con il permesso della posizione. */-->
-                    <div class="next-planned-run" th:if="${startsToday != null and startsToday.get(booked.id()) != null}">
-                        <a class="btn btn-primary btn-small" th:href="@{${startsToday.get(booked.id())}}">
-                            <span th:replace="~{fragments/icons :: icon('play')}"></span>
-                            <span th:text="#{next.planned.start}">Start the activity</span>
-                        </a>
-                    </div>
                     <th:block th:replace="~{fragments/planned-actions :: state(${booked})}"></th:block>
                     <th:block th:replace="~{fragments/planned-actions :: cells(${booked})}"></th:block>
+                    <!--/* L'orologio insieme alla scheda (10/10), sotto «Inizia l'attività» della scheda di oggi. */-->
+                    <th:block th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())}">
+                        <p th:replace="~{fragments/plan-builder :: watchTipStart}">Start your watch with Start.</p>
+                    </th:block>
                     <div class="agenda-panel-controls">
                         <th:block th:replace="~{fragments/planned-actions :: buttons(${booked}, 'dashboard')}"></th:block>
                     </div>

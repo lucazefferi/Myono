@@ -669,6 +669,44 @@ public class PlannedSessionController {
     }
 
     /**
+     * «Inizia» su una seduta programmata (06/11, Davide: «Le attività programmate devono avere bottone per avviare
+     * direttamente la scheda relativa, per corsa ecc apre l'esecuzione della corsa se corsa normale e ripetute se
+     * ripetute»). La seduta passa a oggi se era di un altro giorno - il bottone lo chiede prima - con il test che la segue,
+     * e poi parte: con una scheda come «Esegui» sulla scheda ({@code TrainingPlanController.execute}: le ripetute dal vivo
+     * per un'attività di corsa a blocchi, il tracker per il resto); senza, dove porta «Inizia l'attività» di oggi
+     * ({@link LiveWorkoutController#startsOf}: la corsa dal vivo con il bersaglio della seduta, o «Scegli la scheda» del suo
+     * sport). Una seduta che non si inizia - di un altro, fatta, una gara - torna da dove si veniva.
+     *
+     * @param da {@code home} dalla Home: la corsa e le ripetute tornano lì; altrimenti al calendario. Un valore chiuso
+     */
+    @PostMapping("/planned/{sessionId}/inizia")
+    public String start(@PathVariable UUID sessionId, @RequestParam(name = "da", required = false) String da,
+            RedirectAttributes redirect) {
+        UUID userId = currentUserProvider.get().id();
+        LocalDate today = athlete.now().today();
+        String back = "home".equals(da) ? "/dashboard" : agendaWhereItWas();
+        java.util.Optional<PlannedSessionService.ToStart> found = planned.bringToToday(userId, sessionId, today);
+        if (found.isEmpty()) {
+            return "redirect:" + back;
+        }
+        PlannedSessionService.ToStart start = found.get();
+        if (start.moved().errorKey() != null) {
+            redirect.addFlashAttribute("plannedError", start.moved().errorKey());
+            return "redirect:" + back;
+        }
+        events.testsFollow(userId, start.moved().moves());
+        if (start.planId() != null) {
+            // Lo stesso «Esegui» della scheda, con la stessa richiesta (il «da» compreso): una regola sola su dove si va.
+            return "forward:/plans/" + start.planId() + "/execute";
+        }
+        String live = LiveWorkoutController.startsOf(planned.plannedFor(userId, today)).get(sessionId);
+        if (live != null) {
+            return "redirect:" + live;
+        }
+        return "redirect:/allenamento" + (start.sport() == null ? "" : "?sport=" + start.sport().id());
+    }
+
+    /**
      * Saves a whole rearrangement of the week at once.
      *
      * <p><i>"Ora spostando una sessione automaticamente ricarica la pagina, non va bene."</i> It did:

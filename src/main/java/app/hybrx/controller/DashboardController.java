@@ -489,6 +489,8 @@ public class DashboardController {
                         .findFirst().map(app.hybrx.dto.DayPlan::day)
                         .orElseGet(() -> app.hybrx.dto.DayPlan.after(programmePlans, openDay));
         model.addAttribute("programmePlans", programmePlans);
+        // «Inizia il test» sulla carta del test (06/11): la seduta del test, quella che le giornate qui sopra non mostrano.
+        model.addAttribute("testSession", app.hybrx.dto.DayPlan.testSessionOf(weekPlans, testCard).orElse(null));
         model.addAttribute("programmeDay", programmeDay);
         // La seduta dopo quella in cima a «In programma» (03/11, mock C): il primo giorno dopo con una seduta da fare.
         model.addAttribute("nextDay", app.hybrx.dto.DayPlan.after(programmePlans, programmeDay));
@@ -507,11 +509,9 @@ public class DashboardController {
         model.addAttribute("weekColumns", app.hybrx.dto.WeekColumns.of(monday, athlete.now().today()));
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
                 summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
-        // «Inizia l'attivita'» sulle sedute di oggi, dalle sedute gia' lette: la corsa che la corsa salvata chiude (lotto
-        // 1b, 10/10), la scelta delle schede per una seduta senza scheda (11/10); e l'impronta dell'atleta per la riga della corsa non salvata, dentro al contenuto della pagina,
-        // che uno scambio senza ricarica sostituisce (la testata no: dopo un cambio d'account restava quella di prima).
-        model.addAttribute("startsToday",
-                LiveWorkoutController.startsOf(byDay.getOrDefault(athlete.now().today(), List.of())));
+        // L'impronta dell'atleta per la riga della corsa non salvata, dentro al contenuto della pagina, che uno scambio senza
+        // ricarica sostituisce (la testata no: dopo un cambio d'account restava quella di prima). «Inizia l'attivita'» non
+        // legge piu' niente qui dal 06/11: e' un modulo della seduta (PlannedSessionController.start).
         model.addAttribute("draftOwner", LiveWorkoutController.draftOwnerOf(user.id()));
         trace.mark("planned");
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.

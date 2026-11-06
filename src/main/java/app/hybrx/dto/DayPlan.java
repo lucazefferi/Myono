@@ -102,6 +102,20 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
     }
 
     /**
+     * La seduta di un test: la prima da fare del suo giorno nella sua disciplina (con un test senza disciplina, la prima del
+     * giorno), quella che {@link #withoutTests} toglie perché la carta del test è lei. «Inizia il test» la apre (06/11).
+     */
+    public static java.util.Optional<PlannedSessionView> testSessionOf(List<DayPlan> plans, AthleteEventView test) {
+        if (plans == null || test == null) {
+            return java.util.Optional.empty();
+        }
+        return plans.stream().filter(plan -> plan.day().equals(test.eventOn()))
+                .flatMap(plan -> plan.sessions().stream())
+                .filter(session -> session.isOpen() && (test.sport() == null || test.sport() == session.sport()))
+                .findFirst();
+    }
+
+    /**
      * Il giorno senza le sedute di test (03/11): in «In programma» la carta di un test è il test, e la seduta del piano che
      * lo porta non ha una carta sua accanto. Una seduta è il test quando quel giorno c'è una data «Test» della sua
      * disciplina, o di nessuna; le altre sedute del giorno restano.

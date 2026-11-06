@@ -126,6 +126,32 @@ class TheSessionPanelIsTheSheetTest {
                 .isNegative();
     }
 
+    /**
+     * «Inizia» è l'ultima casella di ogni seduta da fare (06/11, Davide: «Le attività programmate devono avere bottone per
+     * avviare direttamente la scheda relativa»): un modulo verso {@code /planned/{id}/inizia}, che dal calendario torna al
+     * calendario; su una seduta di un altro giorno chiede prima, con il giorno e il «sì» pieno, perché passa a oggi. Una
+     * seduta fatta o saltata non si inizia.
+     */
+    @Test
+    @DisplayName("«Inizia» è l'ultima casella di una seduta da fare, e su un altro giorno chiede prima")
+    void aSessionToDoStartsFromItsLastCell() {
+        String page = page();
+        String cells = AgendaPages.element(panel(page, GIOVEDI), "class=\"agenda-cells has-note\"");
+        int start = cells.indexOf("action=\"/planned/" + GIOVEDI.id() + "/inizia\"");
+        assertThat(start).as("il modulo di «Inizia»").isPositive();
+        assertThat(start).as("dopo l'ultima casella").isGreaterThan(cells.lastIndexOf("agenda-cell-value"));
+        String form = cells.substring(start, cells.indexOf("</form>", start));
+        assertThat(form).contains("name=\"da\" value=\"calendario\"").contains(">Inizia l&#39;attività<");
+        if (GIOVEDI.plannedOn().equals(OGGI)) {
+            assertThat(form).doesNotContain("data-confirm");
+        } else {
+            assertThat(form).contains("data-confirm=\"Questa seduta è di giovedì: iniziandola adesso passa a oggi.\"")
+                    .contains("data-confirm-yes=\"Inizia oggi\"").contains("data-confirm-go=\"true\"");
+        }
+        assertThat(panel(page, OGGI_FATTA)).as("fatta").doesNotContain("/inizia\"");
+        assertThat(panel(page, VENERDI_SALTATA)).as("saltata").doesNotContain("/inizia\"");
+    }
+
     @Test
     @DisplayName("sei caselle dicono la seduta, e la nota è la casella larga, intera e per prima")
     void theCellsSayWhatItIs() {

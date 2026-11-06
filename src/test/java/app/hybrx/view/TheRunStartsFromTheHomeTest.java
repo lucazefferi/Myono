@@ -21,7 +21,7 @@ import app.hybrx.model.SportType;
 /**
  * La corsa dal vivo dalla home (lotto 1b dei moduli in esecuzione, Luca 10/10), sulla home resa con il controller vero.
  *
- * <p>«Inizia» nella carta di oggi di una corsa libera, verso la corsa con la seduta e il ritorno alla home; e la riga
+ * <p>«Inizia» nella carta di una corsa (dal 06/11 un modulo della seduta, anche di un altro giorno); e la riga
  * della corsa non salvata sul telefono, che nasce nascosta (la mostra run.js) e porta l'impronta dell'atleta <b>dentro al
  * contenuto della pagina</b>: uno scambio senza ricarica sostituisce il contenuto e non la testata, e un'impronta nella
  * testata sarebbe rimasta quella dell'account di prima (revisione di sicurezza del lotto 1b).
@@ -40,34 +40,42 @@ class TheRunStartsFromTheHomeTest {
         return pages.render(Map.of());
     }
 
+    /**
+     * Dal 06/11 «Inizia l'attività» è un modulo della seduta (l'ultima casella), e dove porta - la corsa dal vivo con la
+     * seduta e il ritorno alla home, «Scegli la scheda» della palestra - lo decide il controller
+     * ({@code EveryPlannedSessionStartsTest}). Qui la carta: il modulo, il ritorno alla home, e niente domanda oggi.
+     */
     @Test
-    @DisplayName("la corsa libera di oggi ha «Inizia» nella sua carta, verso la corsa con la seduta e il ritorno alla home")
+    @DisplayName("la corsa libera di oggi ha «Inizia» nella sua carta, verso la seduta e con il ritorno alla home")
     void todaysFreeRunHasStart() throws Exception {
         PlannedSessionView easy = run(BodyPages.NOW.today(), SessionKind.EASY_RUN);
-        String main = home(easy);
-
-        String card = TemplatePages.element(main, "class=\"week-today\"");
-        assertThat(card).contains("href=\"/allenamento/corsa?sport=RUNNING&amp;seduta=" + easy.id() + "&amp;da=home\"")
-                .contains("Inizia l&#39;attività");
-        assertThat(card).as("un collegamento normale: la corsa si apre intera, con il permesso della posizione")
-                .doesNotContain("hx-get=\"/allenamento");
+        String card = TemplatePages.element(home(easy), "class=\"week-today\"");
+        String start = TemplatePages.element(card, "class=\"agenda-cell-start\"");
+        assertThat(start).contains("action=\"/planned/" + easy.id() + "/inizia\"")
+                .contains("name=\"da\" value=\"home\"").contains("Inizia l&#39;attività")
+                .as("oggi non chiede niente").doesNotContain("data-confirm");
+        assertThat(card).as("un modulo normale: la corsa si apre intera, con il permesso della posizione")
+                .doesNotContain("hx-post=\"/planned");
     }
 
     @Test
-    @DisplayName("la palestra di oggi senza scheda ha «Inizia l'attivita'» verso «Scegli la scheda», sulla palestra")
+    @DisplayName("la palestra di oggi senza scheda ha «Inizia l'attivita'» anche lei")
     void todaysGymWithoutAPlanOpensTheChoice() throws Exception {
         PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(),
                 null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null);
         String card = TemplatePages.element(home(gym), "class=\"week-today\"");
-        assertThat(card).contains("href=\"/allenamento?sport=STRENGTH\"").contains("Inizia l&#39;attività");
+        assertThat(card).contains("action=\"/planned/" + gym.id() + "/inizia\"").contains("Inizia l&#39;attività");
     }
 
     @Test
-    @DisplayName("niente «Inizia» su una corsa di qualita' di oggi, ne' su una corsa di domani")
-    void notOnQualityNorTomorrow() throws Exception {
-        // Il collegamento della corsa, e non «da=home» ovunque: dal 30/10 lo storico del cibo chiede /diet/storico?da=home.
-        assertThat(home(run(BodyPages.NOW.today(), SessionKind.QUALITY))).doesNotContain("/allenamento/corsa?");
-        assertThat(home(run(BodyPages.NOW.today().plusDays(1), SessionKind.EASY_RUN))).doesNotContain("/allenamento/corsa?");
+    @DisplayName("la corsa di domani si inizia chiedendo prima; una gara non si inizia")
+    void tomorrowAsksAndARaceDoesNotStart() throws Exception {
+        PlannedSessionView tomorrow = run(BodyPages.NOW.today().plusDays(1), SessionKind.EASY_RUN);
+        String main = home(tomorrow);
+        assertThat(main).contains("action=\"/planned/" + tomorrow.id() + "/inizia\"")
+                .containsPattern("data-confirm=\"Questa seduta è di [a-zì]+: iniziandola adesso passa a oggi.\"");
+        PlannedSessionView race = run(BodyPages.NOW.today(), SessionKind.RACE);
+        assertThat(home(race)).doesNotContain("/planned/" + race.id() + "/inizia");
     }
 
     @Test

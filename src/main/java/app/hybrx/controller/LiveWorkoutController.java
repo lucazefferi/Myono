@@ -172,7 +172,8 @@ public class LiveWorkoutController {
      * Le sedute di oggi che «Inizia» apre dalla carta della home (lotto 1b, Luca 10/10), con il loro indirizzo: per ogni
      * sport della corsa quella di {@link PlannedSessionService#closedByALiveRun}, se e' una corsa libera - non di qualita',
      * che senza una scheda non ha le serie da correre (con la scheda la apre il modulo della carta, che porta alle ripetute
-     * dal vivo), ne' una gara. Il ritorno e' la home ({@code da=home}). Calcolato dalle sedute che la home ha gia' letto.
+     * dal vivo), ne' una gara. Il ritorno e' la home ({@code da=home}). Dalle sedute di oggi, dopo che «Inizia» ha portato a oggi
+     * quella scelta ({@link PlannedSessionController#start}).
      */
     static Map<UUID, String> liveStartsOf(List<PlannedSessionView> today) {
         Map<UUID, String> starts = new java.util.LinkedHashMap<>();
@@ -186,7 +187,7 @@ public class LiveWorkoutController {
     }
 
     /**
-     * Dove porta «Inizia l'attivita'» nella carta di oggi (Luca, 11/10: «apre direttamente l'attivita' programmata, se non
+     * Dove porta «Inizia l'attivita'» una seduta senza scheda ({@link PlannedSessionController#start}; Luca, 11/10: «apre direttamente l'attivita' programmata, se non
      * c'e' programma correlato apre la sezione di selezione»): una corsa, un trail o una bici libera la corsa dal vivo
      * ({@link #liveStartsOf}); una seduta senza scheda di uno sport delle schede - palestra, nuoto, Hyrox... - «Scegli la
      * scheda» aperta su quello sport (dal 23/10; erano le schede di quello sport, una pagina che non c'e' piu'). Una seduta

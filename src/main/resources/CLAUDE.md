@@ -368,6 +368,9 @@ mandare a capo.
   spostano e si saltano dal calendario. **Una seduta con una scheda e' la scheda** (03/11, `.has-card`): la riga intera
   e' un collegamento a `/plans/{id}` con il «›», il margine sul collegamento e non sulla tessera - Luca, sulle schede di
   Hybrx che si leggevano come testo: *«vere e proprie schede con l'editor, eseguibili»*.
+- **«Inizia l'attività» è l'ultima casella di ogni seduta da fare** (06/11, Davide), sulla Home e nel calendario: un modulo
+  verso `/planned/{id}/inizia`, mai un bottone suo in un'altra carta. Una seduta di un altro giorno passa a oggi e il bottone
+  lo chiede prima (`data-confirm-go`); dove si va lo decide `PlannedSessionController.start`, una regola sola.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno

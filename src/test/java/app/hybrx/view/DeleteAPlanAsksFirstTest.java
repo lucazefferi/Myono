@@ -128,6 +128,12 @@ class DeleteAPlanAsksFirstTest {
                 .as("letti prima di essere sovrascritti, se no il valore di partenza"
                         + " e' gia' quello dell'azione precedente")
                 .isLessThan(script.indexOf("button.dataset.confirmYes"));
+        // E il colore del «sì» (06/11, «Inizia oggi»): pieno nell'accento con data-confirm-go, rosso altrimenti, rimesso a
+        // ogni apertura - o l'eliminazione dopo avrebbe il «sì» verde di un inizio.
+        int yes = script.indexOf("button.dataset.confirmYes");
+        String branch = script.substring(yes, script.indexOf("if (no) {", yes));
+        assertThat(branch).contains("button.dataset.confirmGo === 'true'")
+                .contains("yes.classList.toggle('btn-danger', !go);").contains("yes.classList.toggle('btn-primary', go);");
     }
 
     /**

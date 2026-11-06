@@ -2396,6 +2396,11 @@ window.hybrxDito = (function () {
     // rimette a posto e' proprio il ramo che riassegna il valore di partenza.
     if (yes) {
       yes.textContent = (button && button.dataset && button.dataset.confirmYes) || yesByDefault;
+      // Un «sì» che non toglie niente («Inizia oggi», 06/11) e' pieno nell'accento, non rosso: data-confirm-go. Rimesso a
+      // ogni apertura, come le parole, o la domanda dopo - un'eliminazione - avrebbe il «sì» di un'altra.
+      var go = !!(button && button.dataset && button.dataset.confirmGo === 'true');
+      yes.classList.toggle('btn-danger', !go);
+      yes.classList.toggle('btn-primary', go);
     }
     if (no) {
       no.textContent = (button && button.dataset && button.dataset.confirmNo) || noByDefault;

@@ -164,6 +164,22 @@
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'nota', #{planned.field.note},
             ${entry.hasNote()} ? ${entry.note()} : #{planned.cell.add}, ${!entry.hasNote()}, ${entry.hasNote()})}"></li>
     </th:block>
+    <!--/* «INIZIA» (06/11, Davide, cerchiando il posto vuoto accanto all'ultima casella e la riga sotto le caselle: «Le attività
+         programmate devono avere bottone per avviare direttamente la scheda relativa»): l'ultima casella, quindi accanto
+         all'ultima o, se resta sola, a tutta riga. La scheda si esegue, la corsa libera parte dal vivo, le ripetute dal vivo
+         (PlannedSessionController.start). Una seduta di un altro giorno passa a oggi, e il bottone lo chiede prima. */-->
+    <li class="agenda-cell-start" th:if="${entry.isStartable(today)}">
+        <form method="post" th:action="@{'/planned/' + ${entry.id()} + '/inizia'}" data-send-once>
+            <input type="hidden" name="da" th:value="${sheetsOnTheHome == true} ? 'home' : 'calendario'">
+            <button class="agenda-cell agenda-start" type="submit"
+                    th:attr="data-confirm=${today.equals(entry.plannedOn())} ? null : #{planned.start.otherDay(${entry.dayName(#locale)})},
+                             data-confirm-yes=${today.equals(entry.plannedOn())} ? null : #{planned.start.otherDay.yes},
+                             data-confirm-go=${today.equals(entry.plannedOn())} ? null : 'true'">
+                <span class="agenda-start-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
+                <span class="agenda-start-label" th:text="#{next.planned.start}">Start the activity</span>
+            </button>
+        </form>
+    </li>
 </ul>
 </th:block>
 

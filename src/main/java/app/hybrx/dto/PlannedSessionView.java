@@ -279,6 +279,14 @@ public record PlannedSessionView(
         return app.hybrx.model.PlannedSession.isFinal(plannedOn, today);
     }
 
+    /**
+     * Con «Inizia» nelle sue caselle (06/11): da fare, non una gara e non passata da più di tre giorni. Di un altro giorno
+     * anche: iniziandola passa a oggi ({@code PlannedSessionService.bringToToday}).
+     */
+    public boolean isStartable(LocalDate today) {
+        return isOpen() && today != null && !isFinal(today) && kind != SessionKind.RACE;
+    }
+
     /** Fatta o definitiva: le sue caselle si leggono e non aprono niente. */
     public boolean isLocked(LocalDate today) {
         return isDone() || isFinal(today);

@@ -502,6 +502,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (13) — «Nuovo piano» propone prima di scrivere: «Visiona proposta del piano», poi «Conferma e metti a calendario»; la scheda del test non è una palestra del piano
 - 2026-11-06 (14) — Con il «no» dell'atleta due palestre uguali di fila restano solo quando non c'è un'altra disposizione, anche fra domenica e lunedì
 - 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
+- 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42075,6 +42076,41 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
+
+Davide, il 06/11, cerchiando sulle carte di «In programma» il posto vuoto accanto all'ultima casella, la riga sotto le
+caselle della palestra e il posto a destra di «Sposta il test»: *«Le attività programmate devono avere bottone per avviare
+direttamente la scheda relativa, per corsa ecc apre l'esecuzione della corsa se corsa normale e ripetute se ripetute»*.
+
+**Prima.** «Inizia l'attività» era un bottone piccolo in cima alla piega (11/10), e solo sulla seduta di oggi: le carte di
+domani e di «Seduta successiva» non avevano niente da premere, e la carta del test solo «Sposta il test».
+
+**Ora.**
+- **L'ultima casella di ogni seduta da fare è «Inizia l'attività»** (`planned-actions :: cells`), sulla Home e nel pannello
+  del calendario: accanto all'ultima casella, o a tutta riga quando resta sola (la regola delle caselle che c'era già). Non
+  c'è su una seduta fatta, saltata, su una gara, né su una passata da più di tre giorni (`PlannedSessionView.isStartable`).
+- **Una seduta di un altro giorno passa a oggi**, e il bottone lo chiede prima: «Questa seduta è di sabato: iniziandola
+  adesso passa a oggi», con «Inizia oggi». Anticipata o recuperata, si fa oggi, e l'allenamento di oggi la chiude come
+  chiude ogni seduta del suo giorno. Lo spostamento è quello dell'agenda (`PlannedSessionService.bringToToday`, che usa
+  `moveAll`: spostata a mano, con le sue regole), e il test della sua disciplina la segue (2026-11-06 (16)).
+- **Poi parte** (`PlannedSessionController.start`): con una scheda, l'«Esegui» della scheda - le ripetute dal vivo per
+  un'attività di corsa a blocchi, il tracker per il resto; una corsa libera senza scheda, la corsa dal vivo con il bersaglio
+  della seduta (`LiveWorkoutController.startsOf`); il resto, «Scegli la scheda» del suo sport.
+- **«Inizia il test»** accanto a «Sposta il test» apre la seduta del test nello stesso modo (`DayPlan.testSessionOf`); un
+  test senza seduta apre «Scegli la scheda» della sua disciplina.
+- Il dialogo di conferma di casa ha un «sì» pieno nell'accento per quello che non toglie niente (`data-confirm-go`), rimesso
+  rosso a ogni apertura come le parole.
+
+**Lasciato fuori, di proposito.** Con un'altra corsa già oggi, la corsa portata a oggi non parte dal vivo con il suo
+bersaglio: la corsa salvata chiuderebbe la prima delle due (la regola di `closedByALiveRun`), quindi si apre «Scegli la
+scheda» della corsa. Due corse lo stesso giorno sono il caso che il piano evita.
+
+Provato, viste rosse: `EveryPlannedSessionStartsTest` (le quattro strade del controller, e il test che segue),
+`TheSessionStartsTodayIT` (sul database: la corsa di dopodomani a oggi con il suo test, di un altro e fatta niente),
+`TheDayCardIsTheSessionPanelTest`, `TheSessionPanelIsTheSheetTest.aSessionToDoStartsFromItsLastCell`,
+`DeleteAPlanAsksFirstTest.theLabelsGoBackAfterwards` (il colore del «sì»). Sul banco a 390 e 360, col dito: la corsa di
+sabato chiede, «Inizia oggi» la porta a venerdì e apre la scelta della corsa (oggi c'era la corsa del test); la palestra di
+domenica con la sua scheda passa a oggi e apre il tracker.
 ## 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
 
 Davide, il 06/11: *«La campana deve spostarsi sul + e rimanerci centrata anche quando apro le icone secondarie con tocco»*.

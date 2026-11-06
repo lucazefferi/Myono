@@ -67,7 +67,7 @@ class TheWatchTipIsUnderRunTest {
     }
 
     @Test
-    @DisplayName("sulla seduta di oggi della home, sotto «Esegui scheda», una volta per carta")
+    @DisplayName("sulla seduta di oggi della home, sotto «Inizia l'attività», una volta per carta")
     void underRunOnTodaysSession() throws Exception {
         HomePages pages = new HomePages();
         LocalDate today = BodyPages.NOW.today();
@@ -80,12 +80,13 @@ class TheWatchTipIsUnderRunTest {
         when(pages.plans.all(any())).thenReturn(List.of(new TrainingPlanView(legs, "Gambe", null, List.of(), 0)));
         String main = pages.render(Map.of());
 
-        String run = "action=\"/plans/" + legs + "/execute\"";
+        // Dal 06/11 «Inizia l'attività» è l'ultima casella della seduta, e la scheda la esegue PlannedSessionController.start.
+        String run = "action=\"/planned/" + gym.id() + "/inizia\"";
         String sheet = TemplatePages.element(TemplatePages.element(main, "class=\"week-today\""),
                 "class=\"agenda-sheet next-planned-sheet\"");
         assertThat(sheet).contains(TIP);
         assertThat(sheet.indexOf(TIP)).isGreaterThan(sheet.indexOf(run));
-        assertThat(count(main, TIP)).as("tante quante le carte con «Esegui»").isEqualTo(count(main, run));
+        assertThat(count(main, TIP)).as("tante quante le carte con «Inizia»").isEqualTo(count(main, run));
     }
 
     private static int count(String text, String what) {

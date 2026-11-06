@@ -10681,6 +10681,37 @@ body.is-dragging-session * {
   text-overflow: ellipsis;
 }
 .agenda-cell.is-missing .agenda-cell-value { color: var(--accent-text); }
+/* «Inizia l'attività», l'ultima casella (06/11, Davide): una casella come le altre, con il filo nell'accento e il segno del
+   play in un quadrato pieno, come «Inizia un allenamento». E' un bottone di un modulo: senza l'antenato nel selettore la
+   faccia dei bottoni (button[class]) la batte, anche alla pressione. */
+.agenda-cell-start form { height: 100%; margin: 0; }
+.agenda-cells button.agenda-start,
+.agenda-cells button.agenda-start:active {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  background: none;
+  border: 1px solid var(--accent);
+  box-shadow: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.agenda-start-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.agenda-start-mark .ico { width: 14px; height: 14px; }
+.agenda-start-label { min-width: 0; font-size: 16px; line-height: 1.3; }
 /* La nota scritta: intera, a capo come una frase, in grassetto - e' «cosa e' previsto», quello che l'atleta e' venuto a
    leggere aprendo la seduta («quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento»). */
 .agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 400; line-height: 1.45; white-space: normal; }
@@ -17608,12 +17639,13 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    pseudo-elemento trasparente, come i comandi delle righe). */
 .week-plan .next-planned-schedule { position: relative; }
 .week-plan .next-planned-schedule::after { content: ""; position: absolute; inset: -9px 0; }
-/* «Inizia l'attivita'», il primo della piega: pieno nell'accento, la cosa che si fa aprendo la carta di oggi. Piccolo
-   dall'11/10, largo quanto la sua scritta e alto 44 (Luca: «Inizia attivita' piccola nella carta, inizia un allenamento
-   grosso in home»); era «Esegui scheda» a tutta riga. */
-.next-planned-run { margin: 0 0 16px; }
-.next-planned-run .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.next-planned-run .btn .ico { width: 14px; height: 14px; }
+/* «Inizia il test» accanto a «Sposta il test», sulla stessa riga (06/11, Davide): il collegamento a sinistra, il bottone
+   pieno a destra, largo quanto la sua scritta. */
+.week-plan .test-card-commands { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.week-plan .test-card-commands .next-planned-edit { margin-top: 0; }
+.week-plan .test-card-commands form { margin: 0; }
+.week-plan .test-card-start { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.week-plan .test-card-start .ico { width: 14px; height: 14px; }
 /* «Inizia un allenamento», il grande della home, fra la carta «Oggi» e «In programma» (11/10): a tutta riga. */
 /* Sotto, lo stacco fra le sezioni (02/11): era il titolo «In programma», che non c'e' piu' (Luca: «lascia invariati gli spazi
    tra le card»). */

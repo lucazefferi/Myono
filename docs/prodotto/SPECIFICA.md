@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.465] (2026-11-06)** **Ogni seduta da fare ha «Inizia l'attività» come ultima casella**, sulla Home e nel calendario, e
+> la carta del test «Inizia il test» accanto a «Sposta il test». Una seduta di un altro giorno passa a oggi, chiedendolo prima;
+> poi parte la scheda (le ripetute dal vivo per la corsa a blocchi), la corsa libera dal vivo, o «Scegli la scheda» del suo
+> sport. Sostituisce «Inizia l'attività» in cima alla piega, solo sulla seduta di oggi (`docs/DECISIONI.md`, 2026-11-06 (18)).
 > **[v4.464] (2026-11-06)** **Con le tessere del «+» aperte la campana della barra resta sotto il «+»**, anche aperte con un
 > tocco veloce e a dito alzato; chiusa la seconda barra torna sotto la pagina. Sostituisce, di [v4.434], il ritorno sotto la
 > pagina al dito alzato con le tessere aperte (`docs/DECISIONI.md`, 2026-11-06 (17)).
