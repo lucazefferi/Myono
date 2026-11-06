@@ -1252,6 +1252,13 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V210: i messaggi che la chat preparata aveva segnato visti** (06/11, DECISIONI 2026-11-06 (7)). Un `UPDATE` su
+`chat_conversations`: chi risulta visto fra le 22:00 UTC del 05/11 e le 6:50 UTC del 06/11 torna a «visto fino alle 22:00 del 05/11».
+Qualche decina di righe, istantaneo. Niente da fare su Railway. Non si annulla del tutto: l'ora di prima di quelle righe non si
+tiene, e un'immagine di prima lascia le righe come la V210 le ha messe - il danno è qualche «Nuovo» su messaggi già letti. In
+sola lettura, prima del rilascio: `SELECT count(*) FROM chat_conversations WHERE coach_seen_at > '2026-11-05 22:00+00' AND
+coach_seen_at < '2026-11-06 06:50+00';` dice quante righe tocca.
+
 **V209: il test saltato** (06/11, DECISIONI 2026-11-06 (1)). Riscrive il `CHECK` di `coach_nudges.kind` con `TEST_MISSED`:
 istantaneo. Niente da fare su Railway, nessuna chiamata al modello. Da guardare: `SELECT count(*) FROM coach_nudges WHERE kind =
 'TEST_MISSED';` dice quanti test saltati il coach ha chiesto. Si annulla senza danni: un'immagine di prima torna a scrivere «Hai

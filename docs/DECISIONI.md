@@ -175,6 +175,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (2) — Il pallino si accende sulla Home che ha appena scritto i messaggi, e l'annuncio arriva di nuovo a Davide e Luca
 - 2026-11-06 (4) — La chat preparata in sottofondo non spegne più il pallino: era lei a segnare tutto come visto
 - 2026-11-06 (6) — Un messaggio di prova del pallino a Davide e Luca, perché l'annuncio di nuovo era già stato segnato visto
+- 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42064,6 +42065,25 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
+
+Davide, il 06/11, al messaggio di prova: *«No dovrebbero essere segnati come letti visto che non ho aperto le chat apposta»*.
+
+**Prima.** La (4) ha corretto il difetto da lì in avanti, ma quello che il difetto aveva già scritto restava: le conversazioni
+segnate viste dalla chat preparata fra il rilascio della V207 (05/11, verso le 22 UTC) e la v17.10 (06/11, verso le 6:40 UTC)
+dicevano ancora «visto», e il coach aveva scritto dei messaggi che nessuno aveva letto.
+
+**Ora.** La V210 rimette ogni conversazione segnata vista in quella finestra a «vista fino alle 22:00 UTC del 05/11»: i messaggi
+del coach arrivati da allora tornano nuovi, con il pallino e «Nuovo». Chi ha aperto la chat dopo la v17.10 (oltre le 6:50 UTC) non
+si tocca, come una conversazione mai vista.
+
+**Deliberatamente non fatto.** Distinguere chi la chat l'ha aperta davvero in quella finestra: il server non lo sa più. Gli costa
+qualche «Nuovo» su messaggi già letti, ed è il danno minore. Il messaggio di prova della (6) resta: arriva comunque.
+
+Provato, vista rossa: `WhatTheAthleteDidNotSeeIT` (l'istruzione della migrazione su quattro conversazioni: vista nella finestra,
+vista dopo, mai vista, vista al rilascio; rossa con la finestra che lascia fuori le 5:12). Sul banco: la chat vista alle 6:10 di
+stamattina torna alle 22:00 di ieri all'avvio, e il pallino è acceso sulla Home e sul calendario.
+
 ## 2026-11-06 (6) — Un messaggio di prova del pallino a Davide e Luca, perché l'annuncio di nuovo era già stato segnato visto
 
 Davide, il 06/11, con la v17.10 in produzione: *«ancora non vedo pallini»*.
