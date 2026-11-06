@@ -3542,7 +3542,7 @@ Cosa vuol dire farlo bene:
 Interfaccia: mock prima. Da decidere con Davide: le regole d'incastro e i loro pesi. **Se non si fa:** chi fa più sport
 crea un piano per sport, e i piani si evitano solo per giorno: la corsa veloce resta possibile il giorno dopo lo squat.
 
-## 56. Una nota per ogni dolore o infortunio, che si chiude da sola — *chiesto il 31/10, in lista*
+## 56. Una nota per ogni dolore o infortunio, che si chiude da sola — *chiesto il 31/10, da fare (Davide, 06/11: in un'altra sessione)*
 
 Luca, il 31/10, con la cattura della chat: *«Coach deve creare una nota diversa per ogni dolore o infortunio segnalato in
 modo da poterne poi chiudere una singolarmente e non tutti i dolori assieme»*. Nella cattura il ginocchio è passato e la
@@ -3561,7 +3561,7 @@ Cosa vuol dire farlo bene:
 
 **Se non si fa:** un dolore guarito resta fra le note finché non guarisce anche l'altro, e il coach continua a dire «niente
 corsa domani» per un ginocchio passato, come nella cattura.
-## 57. L'andamento delle schede a blocchi: passi e tempi di corsa e nuoto — *seguito del 31/10, in lista*
+## 57. L'andamento delle schede a blocchi: passi e tempi di corsa e nuoto — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
 
 Il 31/10 il coach ha imparato a leggere l'andamento degli esercizi di palestra (`ExerciseTrends`, DECISIONI 2026-10-31
 (10)). Le schede a blocchi - corsa, trail, nuoto - hanno un andamento diverso: il passo delle ripetute contro quello
@@ -3571,7 +3571,7 @@ previsto, i recuperi, i tempi dei test. Oggi il coach ne legge i blocchi, non co
 e il coach legge una riga. **Se non si fa:** sulle ripetute il coach sa cosa c'era in programma ma non se l'atleta ci sta
 dentro.
 
-## 58. I riquadri della home leggono la scheda del giorno, come la chat — *seguito del 31/10, in lista*
+## 58. I riquadri della home leggono la scheda del giorno, come la chat — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
 
 Dal 31/10 la chat ha la seduta di oggi e di domani con la scheda letta per intero: esercizi, note, andamento, distretti, e il
 conflitto fra i due giorni (`ScheduledSessions`, DECISIONI 2026-10-31 (10)). I commenti dei riquadri della home no: hanno
@@ -3582,7 +3582,7 @@ prova che ogni coach lo chiama» (`src/main/java/app/hybrx/service/CLAUDE.md`), 
 della cache che cambia quando cambiano la scheda o le sue note. **Se non si fa:** la home può consigliare le ripetute di
 domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa.
 
-## 59. Le rifiniture dell'ingresso: il telefono per sistema, il benvenuto — *seguito del 31/10, in lista*
+## 59. Le rifiniture dell'ingresso: il telefono per sistema, il benvenuto — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
 
 Lasciate fuori di proposito dall'ingresso rifatto (DECISIONI 2026-10-31 (9)):
 1. **Le righe del telefono per sistema**: oggi «Collega il telefono» mostra sia Salute di Apple sia Health Connect. Luca: *«per
@@ -3592,7 +3592,7 @@ Lasciate fuori di proposito dall'ingresso rifatto (DECISIONI 2026-10-31 (9)):
 
 **Se non si fa:** chi ha un iPhone legge anche Health Connect, e viceversa; il benvenuto resta una schermata in più.
 
-## 60. I piani leggono il livello nuovo di ogni disciplina — *seguito del 31/10, in lista*
+## 60. I piani leggono il livello nuovo di ogni disciplina — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
 
 Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina: il passo sui 100 m del nuoto, i tempi di Hyrox intero e mezzo,
 principiante, intermedio o avanzato per CrossFit e OCR, i km a settimana di camminata e trekking (V190, DECISIONI 2026-10-31
