@@ -462,9 +462,12 @@
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <span class="menu-label" th:text="#{menu.group.training}">Training</span>
         </summary>
-        <!--/* «Schede palestra» e «Altre discipline» al posto di «Inizia un allenamento» (06/11, Davide, sottolineandola:
-             «Schede palestra: dedicato solo alla palestra / Altre discipline: tutte le altre schede»): la stessa pagina con le
-             sole discipline della voce (StartChoice.Scope). «Inizia un allenamento» della Home le mostra tutte. */-->
+        <!--/* «Inizia un allenamento», e sotto «Schede palestra» e «Altre discipline» (06/11, Davide: «Schede palestra: dedicato
+             solo alla palestra / Altre discipline: tutte le altre schede», e poi «Lascia anche inizia un allenamento anche se è
+             ridondante»): la stessa pagina, con tutte le discipline o con le sole della voce (StartChoice.Scope). */-->
+        <a th:href="@{/allenamento}"
+           th:attr="aria-current=${currentPath == '/allenamento' and (startScope == null or startScope.name() == 'ALL')} ? 'page' : null"
+           th:text="#{menu.plan.mine}">Start a workout</a>
         <a th:href="@{/allenamento(schede='palestra')}"
            th:attr="aria-current=${currentPath == '/allenamento' and startScope != null and startScope.name() == 'GYM'} ? 'page' : null"
            th:text="#{menu.plan.gym}">Gym schedules</a>

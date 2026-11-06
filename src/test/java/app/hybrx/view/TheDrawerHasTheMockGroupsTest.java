@@ -80,12 +80,13 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
                 .containsExactly("/orari", "/organizza", "/planned?ripianifica=");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        // «Schede palestra» e «Altre discipline» al posto di «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato
-        // solo alla palestra / Altre discipline: tutte le altre schede»).
+        // «Schede palestra» e «Altre discipline» sotto «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato solo
+        // alla palestra / Altre discipline: tutte le altre schede»).
         assertThat(groups.get("Le tue schede")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
-                .containsExactly("/allenamento?schede=palestra", "/allenamento?schede=altre", "/sessions");
-        assertThat(drawer("/dashboard")).contains(">Schede palestra<").contains(">Altre discipline<")
-                .doesNotContain(">Inizia un allenamento<");
+                .containsExactly("/allenamento", "/allenamento?schede=palestra", "/allenamento?schede=altre", "/sessions");
+        // «Lascia anche inizia un allenamento anche se è ridondante» (Davide, 06/11).
+        assertThat(drawer("/dashboard")).contains(">Inizia un allenamento<").contains(">Schede palestra<")
+                .contains(">Altre discipline<");
         assertThat(groups.get("Piano di allenamento")).as("il calendario delle attività e i piani, che erano in «Allenamento»")
                 .containsExactly("/planned", "/piani");
         assertThat(groups.get("Obiettivi e gare")).as("le gare in un gruppo solo: erano in «I miei piani» e in «Analisi»")

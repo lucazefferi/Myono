@@ -142,6 +142,7 @@ class SideMenuTest {
                 .contains("th:href=\"@{/dashboard}\"")
                 .contains("th:href=\"@{/chat}\"")
                 .as("«Schede palestra» e «Altre discipline» aprono «Scegli la scheda» (06/11), e da li' ogni scheda")
+                .contains("th:href=\"@{/allenamento}\"")
                 .contains("th:href=\"@{/allenamento(schede='palestra')}\"")
                 .contains("th:href=\"@{/allenamento(schede='altre')}\"")
                 .contains("th:href=\"@{/profile}\"")

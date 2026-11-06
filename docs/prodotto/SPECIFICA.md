@@ -714,9 +714,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
-> **[v4.467] (2026-11-06)** **Sotto «Le tue schede» del menu, «Schede palestra» e «Altre discipline»** al posto di «Inizia un
-> allenamento»: la pagina «Scegli la scheda» con la sola palestra, o con tutte le altre discipline. Dalla Home la pagina resta
-> con tutte (`docs/DECISIONI.md`, 2026-11-06 (20)).
+> **[v4.467] (2026-11-06)** **Sotto «Le tue schede» del menu, «Inizia un allenamento», «Schede palestra» e «Altre discipline»**:
+> la pagina «Scegli la scheda» con tutte le discipline, con la sola palestra, o con tutte le altre; in ognuna si esegue una scheda o
+> se ne crea una (`docs/DECISIONI.md`, 2026-11-06 (20)).
 > **[v4.466] (2026-11-06)** **Senza chili nella scheda l'avviso del dolore dice quanto alleggerire**: i chili dall'ultima
 > volta («Hybrx consiglia 80 kg invece dei 100 dell'ultima volta»), o a parole senza uno storico; con «Lo faccio più leggero»
 > e «Tieni i tuoi carichi». Era «Fallo più leggero» senza bottoni. **E un esercizio sotto dolore fatto più leggero a mano, senza una scelta,
