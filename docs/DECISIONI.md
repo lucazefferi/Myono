@@ -42168,12 +42168,16 @@ nutrizione" poi "analisi" "obiettivi e gare" "coach" "dispositivi" "account"»*.
 **Prima** (2026-10-25, poi 30/10 e 03/11). Home, Organizza, Allenamento, Piani allenamento, Obiettivi e gare, Corpo e nutrizione,
 Analisi, Coach, Dispositivi, Account.
 
-**Ora.** Home, **Piani allenamento**, Organizza, **Le tue schede** (le stesse due voci: «Inizia un allenamento» e lo storico),
+**Il primo rilascio.** Home, **Piani allenamento**, Organizza, **Le tue schede** (le stesse due voci: «Inizia un allenamento» e lo storico),
 Corpo e nutrizione, Analisi, **Obiettivi e gare**, Coach, Dispositivi, Account. In inglese «Your workouts». Le voci dentro ai
 gruppi e quando un gruppo si apre da solo non cambiano.
 
-**Deliberatamente non fatto.** «Le tue schede» non è subito sotto «Piani allenamento», come diceva la prima frase: fra le due c'è
-«Organizza», come nell'ordine scritto per intero. Il nome «Piani allenamento» resta com'è.
+**Corretto lo stesso giorno.** Il primo rilascio aveva messo «Organizza» fra le due, seguendo l'ordine scritto per intero
+invece della prima frase, e lasciato il nome «Piani allenamento»; Davide: *«Le tue schede sì, va subito sotto il piano di
+allenamento [...] Quante volte te le devo ridire le stesse cose»*. Ora l'ordine è Home, **Piano di allenamento** (il nome che
+Davide usa tutte e due le volte; in inglese «Training plan»), **Le tue schede**, Organizza, e poi come sopra. La lezione: quando
+due frasi della stessa richiesta dicono cose diverse, vale quella esplicita sul punto, e non si chiede di nuovo una cosa già
+detta.
 
 Provato, vista rossa: `TheDrawerHasTheMockGroupsTest` (l'ordine dei gruppi e il nome, e il gruppo che si apre sulle sue pagine).
 Sul banco a 390 e 360: il menu aperto con le dieci voci in quest'ordine, nessuno scorrimento di lato.

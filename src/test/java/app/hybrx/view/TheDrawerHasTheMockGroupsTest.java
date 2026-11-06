@@ -72,8 +72,9 @@ class TheDrawerHasTheMockGroupsTest {
         // che sottintende la voce piani di allenamento e l'altra voce sottolineata», il calendario delle attività).
         // L'ordine del 06/11 (Davide: «Nuovo ordine menu laterale "home", "piano di allenamento" poi "organizza" e poi "le tue
         // schede" poi "corpo e nutrizione" poi "analisi" "obiettivi e gare" "coach" "dispositivi" "account"»), e «Allenamento»
-        // si chiama «Le tue schede».
-        assertThat(groups.keySet()).containsExactly("singole-0", "Piani allenamento", "Organizza", "Le tue schede",
+        // si chiama «Le tue schede», e lo stesso giorno va subito sotto «Piano di allenamento», che era «Piani allenamento»
+        // (Davide: «Le tue schede sì, va subito sotto il piano di allenamento»).
+        assertThat(groups.keySet()).containsExactly("singole-0", "Piano di allenamento", "Le tue schede", "Organizza",
                 "Corpo e nutrizione", "singole-4", "Obiettivi e gare", "Coach", "Dispositivi", "Account");
         assertThat(groups.get("singole-4")).containsExactly("/analisi");
         assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
@@ -81,7 +82,7 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
         assertThat(groups.get("Le tue schede")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
                 .containsExactly("/allenamento", "/sessions");
-        assertThat(groups.get("Piani allenamento")).as("il calendario delle attività e i piani, che erano in «Allenamento»")
+        assertThat(groups.get("Piano di allenamento")).as("il calendario delle attività e i piani, che erano in «Allenamento»")
                 .containsExactly("/planned", "/piani");
         assertThat(groups.get("Obiettivi e gare")).as("le gare in un gruppo solo: erano in «I miei piani» e in «Analisi»")
                 .containsExactly("/goals", "/programma", "/storico/gare", "/storico/record");
@@ -114,8 +115,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(openGroup(drawer("/plans"))).as("la libreria delle schede si apre da «Inizia un allenamento»")
                 .isEqualTo("Le tue schede");
         assertThat(openGroup(drawer("/sessions"))).isEqualTo("Le tue schede");
-        assertThat(openGroup(drawer("/piani/nuovo"))).isEqualTo("Piani allenamento");
-        assertThat(openGroup(drawer("/planned"))).isEqualTo("Piani allenamento");
+        assertThat(openGroup(drawer("/piani/nuovo"))).isEqualTo("Piano di allenamento");
+        assertThat(openGroup(drawer("/planned"))).isEqualTo("Piano di allenamento");
         assertThat(openGroup(drawer("/storico/gare"))).isEqualTo("Obiettivi e gare");
         assertThat(openGroup(drawer("/check-up"))).isEqualTo("Corpo e nutrizione");
         assertThat(openGroup(drawer("/storico/infortuni"))).isEqualTo("Corpo e nutrizione");

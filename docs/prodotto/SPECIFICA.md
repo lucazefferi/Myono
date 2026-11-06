@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.456] (2026-11-06)** **«Le tue schede» è subito sotto «Piano di allenamento»** (era «Piani allenamento»), prima di
+> «Organizza» (`docs/DECISIONI.md`, 2026-11-06 (8)).
 > **[v4.455] (2026-11-06)** **Il test di forza di un piano ha la sua scheda**, «Test di forza»: squat con bilanciere, panca
 > piana con bilanciere e stacco da terra, tre serie ciascuno (8 e 5 leggere a salire, 5 al carico più alto pulito), 3′ di
 > recupero. Una per atleta, scritta la prima volta e riusata a ogni test; la seduta del test la apre dalla pagina del piano e con
@@ -725,7 +727,7 @@ informativo senza vendor lock-in.
 > **[v4.453] (2026-11-06)** **I messaggi nuovi del coach in chat** hanno il fondo e un bordino nel colore di dettaglio, oltre
 > a «Nuovo» (`docs/DECISIONI.md`, 2026-11-06 (9)).
 > **[v4.452] (2026-11-06)** **Il menu laterale ha un ordine nuovo**: Home, Piani allenamento, Organizza, Le tue schede (era
-> «Allenamento»), Corpo e nutrizione, Analisi, Obiettivi e gare, Coach, Dispositivi, Account (`docs/DECISIONI.md`, 2026-11-06 (8)).
+> «Allenamento»), Corpo e nutrizione, Analisi, Obiettivi e gare, Coach, Dispositivi, Account (`docs/DECISIONI.md`, 2026-11-06 (8)); *dal 06/11, v4.456, Home, Piano di allenamento, Le tue schede, Organizza*.
 > **[v4.451] (2026-11-06)** **Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati**
 > (`docs/DECISIONI.md`, 2026-11-06 (5)).
 > **[v4.450] (2026-11-06)** **La chat preparata in sottofondo non segna più i messaggi come visti**: lo fa solo quando si
