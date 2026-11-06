@@ -505,6 +505,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
 - 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
 - 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
+- 2026-11-06 (22) — Il «?» torna accanto a «Sostituisci per oggi»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42079,6 +42080,17 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (22) — Il «?» torna accanto a «Sostituisci per oggi»
+
+Davide, il 06/11: *«Metti ? affianco a sostituisci per oggi»*. Il 26/10 (2026-10-26 (8)), compattando la riga sotto il nome
+dell'esercizio come Luca aveva chiesto, il «?» era stato tolto con la sua spiegazione: non era nella richiesta.
+
+**Ora** il «?» sta accanto al bottone, nella stessa metà della riga (`.session-swap`: il bottone cede, il «?» no), con la frase
+di prima: «Serve a cambiare l'esercizio solo per questa volta: lo sostituisci con un'altra macchina o un altro esercizio, con
+carichi e profili di resistenza diversi ma lo stesso bersaglio muscolare. La scheda non cambia.».
+
+Provato, vista rossa: `ASwapForTodayIsOfferedUnderEveryExerciseTest`. Sul banco a 390 e 360 «Sostituisci per oggi» intero, il
+«?» accanto, e il tocco apre il fumetto.
 ## 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
 
 Davide, il 06/11, sulla cattura del banco con «Fallo più leggero, con circa il 20% in meno…» e tre bottoni uno sotto l'altro:

@@ -6710,8 +6710,12 @@ nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
 .session-tools > .session-how > summary { width: calc((100% - 10px) * 9 / 20); list-style: none; }
 .session-tools > .session-how > summary::-webkit-details-marker { display: none; }
 .session-tools > .session-how > summary::marker { content: ""; }
-.session-tools > .session-swap-open { grid-column: 2; grid-row: 1; align-self: start; }
-.session-tools > .session-swap-open:only-child { grid-column: 1; }
+.session-tools > .session-swap { grid-column: 2; grid-row: 1; align-self: start; display: flex; align-items: center; gap: 4px;
+  min-width: 0; }
+.session-tools > .session-swap:only-child { grid-column: 1; }
+/* Il «?» accanto a «Sostituisci per oggi» (06/11): il bottone cede, il «?» no. */
+.session-swap > .session-swap-open { flex: 1 1 0; min-width: 0; }
+.session-swap > .explain { flex: none; margin: 0; }
 .session-exercise > .session-tools .session-tool,
 .session-exercise > .session-tools button.session-tool,
 .session-exercise > .session-tools button.session-tool:active {

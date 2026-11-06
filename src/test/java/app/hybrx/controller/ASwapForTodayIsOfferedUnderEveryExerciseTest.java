@@ -70,11 +70,12 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
                     + "/similar\"");
         }
         // Dal 26/10 «Sostituisci per oggi», con la sua icona, accanto a «Come si esegue» in una riga sotto la testa della
-        // carta (Luca: «compatta la sezione cerchiata», dai mock la B), e senza il «?»: a cosa serve lo dice il foglio, in
-        // cima (theSheetWritesOnTheWorkoutNotOnThePlan).
+        // carta (Luca: «compatta la sezione cerchiata», dai mock la B); dal 06/11 di nuovo con il suo «?» accanto (Davide:
+        // «Metti ? affianco a sostituisci per oggi»), con la spiegazione di prima.
         assertThat(page).contains("hx-target=\"#trend-slot\"").contains(">Sostituisci per oggi</span>");
-        String tools = TemplatePages.element(page, "class=\"session-tools\"");
-        assertThat(tools).contains("session-swap-open").doesNotContain("explain");
+        String swap = TemplatePages.element(page, "class=\"session-swap\"");
+        assertThat(swap).contains("session-swap-open").contains("class=\"explain\"")
+                .contains("Serve a cambiare l&#39;esercizio solo per questa volta");
         String head = page.substring(page.indexOf("<summary class=\"card-top session-exercise-head\">"),
                 page.indexOf("</summary>"));
         assertThat(head).doesNotContain("session-swap");
