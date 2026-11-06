@@ -503,6 +503,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (14) — Con il «no» dell'atleta due palestre uguali di fila restano solo quando non c'è un'altra disposizione, anche fra domenica e lunedì
 - 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
 - 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
+- 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42076,6 +42077,38 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
+
+Davide, il 06/11, con la scheda del test di forza aperta, l'avviso «Questa scheda carica dove ti fa male (ginocchio, lato
+destro, 3 su 10): Squat con bilanciere. Quando apri l'allenamento, sopra ogni esercizio ti dico come alleggerirlo» e le
+caselle dei chili vuote: *«Non mi ha detto come alleggerire, controlla che non si sia rotta la logica. Inoltre se una scheda
+viene alleggerita non deve venire salvata così per le prossime volte ma solo per quella»*.
+
+**La causa.** La logica non era rotta: sul banco, con lo stesso dolore e la stessa scheda, l'avviso compariva sopra lo
+squat. Ma la scheda del test non ha chili, e senza chili l'avviso era «Fallo più leggero: questo esercizio carica una zona
+che ti fa male», senza un numero e senza bottoni: non diceva come. E siccome nessun bottone era stato premuto, l'esercizio
+non risultava alleggerito: il carico più basso scritto a mano andava nella scheda con «Termina» (`countsForThePlan` teneva
+fuori solo «Usa … kg» e «Fallo con …»).
+
+**Ora.**
+- **Senza chili l'avviso dice quanto** (`GymPain.withoutWeights`): con un carico dell'ultima volta, i chili - «Hybrx
+  consiglia 80 kg invece dei 100 dell'ultima volta: …», dallo stesso conto di «Usa» sul carico più alto dell'ultima seduta
+  prima di questa (`WorkoutSessionService.lastLoads`, senza le sedute alleggerite); senza, a parole: «Fallo più leggero del
+  carico che useresti di solito» («molto più leggero» quando il consiglio è metà carico; a corpo libero, con meno
+  ripetizioni). Mai la percentuale: `TheCoachKeepsItsRulesTest` la rifiuta, perché la regola resta dentro (Luca, 02/11). Con
+  i bottoni «Lo faccio più leggero», che segna l'esercizio alleggerito, e «Tieni i tuoi carichi». Dopo: «Oggi più leggero: …
+  La scheda resta com'è per le prossime volte». I chili non si scrivono da soli nelle caselle: senza un carico previsto
+  «Usa» non ha da dove scendere, e i chili li scrive l'atleta.
+- **A «Termina» un esercizio sotto dolore fatto più leggero senza una scelta si segna alleggerito**
+  (`WorkoutExerciseLog.closeUnderPain`, da `writeBackInto`): un carico sotto quello della scheda, o una serie fatta dove la
+  scheda non aveva chili. Non entra nella scheda né negli andamenti, come con «Usa». Fatto al carico della scheda, o più, la
+  scheda impara come sempre; un «Tieni» resta un «Tieni».
+
+Provato, viste rosse: `GymPainTest.aSquatWithoutLoadsSaysHowMuch` e `mixedLoadsAndNoLoad`;
+`AnExerciseEasedForAPainTest.aLoadLoweredByHandUnderPainStaysOffThePlan`, `anEmptyPlanDoesNotLearnFromAPainfulDay` (e
+`theFullLoadUnderPainStillTeachesThePlan`, che resta verde). Sul banco, ginocchio destro a 3 e la scheda del test senza
+chili: «Hybrx consiglia 80 kg invece dei 100 dell'ultima volta» sopra lo squat, e «Lo faccio più leggero» lo cambia in «Oggi
+più leggero: … La scheda resta com'è».
 ## 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
 
 Davide, il 06/11, cerchiando sulle carte di «In programma» il posto vuoto accanto all'ultima casella, la riga sotto le

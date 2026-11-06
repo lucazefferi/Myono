@@ -1292,7 +1292,9 @@ public class WorkoutSessionService {
      * {@code planExerciseId}; it joins the schedule the same way, in {@link #keepAddedExercises}.
      *
      * <p><b>Una seduta di scarico</b> (V195, 03/11) riscrive ripetizioni e recuperi, mai i carichi: sono quelli più
-     * leggeri di una settimana, e la scheda resta la scheda.
+     * leggeri di una settimana, e la scheda resta la scheda. <b>Un esercizio alleggerito per un dolore</b> non riscrive
+     * niente: con «Usa», e dal 06/11 anche fatto più leggero a mano sotto l'avviso
+     * ({@link WorkoutExerciseLog#closeUnderPain}).
      */
     private void writeBackInto(UUID userId, WorkoutSession session) {
         if (session.getPlanId() == null) {
@@ -1300,9 +1302,13 @@ public class WorkoutSessionService {
         }
         plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
             boolean changed = false;
+            // Fatto più leggero per un dolore senza premere «Usa» (06/11): vale per oggi, non per la scheda.
+            java.util.Set<UUID> underPain = gymPain.linesUnderPain(userId, plan.getExercises(), Instant.now());
+            session.getExercises().stream().filter(exercise -> underPain.contains(exercise.getPlanExerciseId()))
+                    .forEach(WorkoutExerciseLog::closeUnderPain);
             for (WorkoutExerciseLog exercise : session.getExercises()) {
                 // Un esercizio sostituito per oggi non riscrive la voce: i suoi pesi sono di un
-                // altro esercizio.
+                // altro esercizio; e nemmeno uno alleggerito per un dolore.
                 if (!exercise.countsForThePlan()) {
                     continue;
                 }
@@ -2067,7 +2073,29 @@ public class WorkoutSessionService {
      */
     public Map<UUID, GymPain.Advice> painAdvice(UUID userId, WorkoutSessionView workout, java.util.Locale locale) {
         return workout.isFinished() ? Map.of()
-                : gymPain.forWorkout(userId, workout.exercises(), Instant.now(), locale);
+                : gymPain.forWorkout(userId, workout.exercises(), Instant.now(), locale,
+                        without -> lastLoads(userId, without, workout.startedAt()));
+    }
+
+    /**
+     * Il carico più alto dell'ultima volta di questi esercizi, prima di questo allenamento (06/11): l'avviso del dolore di
+     * un esercizio senza chili nella scheda lo usa per dire i chili («invece dei 60 dell'ultima volta»). Le sedute
+     * alleggerite per un dolore non contano, come negli andamenti ({@code ExerciseHistory.points}).
+     */
+    private Map<UUID, BigDecimal> lastLoads(UUID userId, List<app.hybrx.dto.WorkoutExerciseLogView> exercises,
+            Instant before) {
+        List<app.hybrx.dto.ExerciseLoadPoint> points = exerciseHistory.points(userId, exercises.stream()
+                .map(exercise -> app.hybrx.dto.ExerciseKey.ofLine(exercise.catalogId(), exercise.exerciseName()))
+                .toList(), TREND_ROWS);
+        Map<UUID, BigDecimal> last = new java.util.HashMap<>();
+        for (app.hybrx.dto.WorkoutExerciseLogView exercise : exercises) {
+            app.hybrx.dto.ExerciseKey key = app.hybrx.dto.ExerciseKey.ofLine(exercise.catalogId(), exercise.exerciseName());
+            points.stream().filter(point -> point.key().equals(key) && point.kg() != null
+                            && (before == null || point.when().isBefore(before)))
+                    .max(java.util.Comparator.comparing(app.hybrx.dto.ExerciseLoadPoint::when))
+                    .ifPresent(point -> last.put(exercise.id(), point.kg()));
+        }
+        return last;
     }
 
     /**

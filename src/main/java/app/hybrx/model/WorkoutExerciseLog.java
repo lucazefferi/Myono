@@ -441,6 +441,24 @@ public class WorkoutExerciseLog {
         this.painEased = Boolean.TRUE;
     }
 
+    /**
+     * Alla fine di un allenamento, un esercizio che carica una zona che fa male ed è stato fatto più leggero senza premere
+     * «Usa» (06/11, Davide: «se una scheda viene alleggerita non deve venire salvata così per le prossime volte ma solo per
+     * quella»): un carico scritto a mano sotto quello previsto, o una serie fatta dove la scheda non aveva chili (la scheda
+     * del test, che non ha bottoni con i chili). Si segna alleggerito come con «Usa», e {@link #countsForThePlan} lo tiene
+     * fuori dalla scheda e dagli andamenti. Una scelta già fatta («Usa», «Tieni») resta quella.
+     */
+    public void closeUnderPain() {
+        if (painEased != null) {
+            return;
+        }
+        boolean lighter = sets.stream().anyMatch(set -> set.isCompleted() && (set.getPlannedWeightKg() == null
+                || set.getWeightKg() != null && set.getWeightKg().compareTo(set.getPlannedWeightKg()) < 0));
+        if (lighter) {
+            this.painEased = Boolean.TRUE;
+        }
+    }
+
     /** «Tieni 62,5 kg»: niente cambia, e l'avviso non chiede più. Non cancella un «Usa» di prima. */
     public void keepForPain() {
         if (painEased == null) {

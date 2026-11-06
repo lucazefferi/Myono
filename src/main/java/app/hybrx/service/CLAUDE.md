@@ -273,7 +273,8 @@ quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pub
 un'alternativa più leggera tiene il `planExerciseId` ma **non conta per la scheda**: né il
 write-back, né la progressione, né il grafico del carico della voce - conta per il suo nome, come nei record
 (`WorkoutExerciseLog.countsForThePlan`, `replaced_from IS NULL`). **E nemmeno uno alleggerito per un dolore**
-(`pain_eased`, 06/10): una query nuova sui pesi per voce di scheda filtra tutti e due. Una query nuova sui pesi per voce
+(`pain_eased`, 06/10; dal 06/11 anche fatto più leggero a mano sotto l'avviso, segnato a «Termina» da
+`WorkoutExerciseLog.closeUnderPain`): una query nuova sui pesi per voce di scheda filtra tutti e due. Una query nuova sui pesi per voce
 di scheda che se lo dimentica riscrive sedici chili di goblet squat su «Squat». **E una voce non è un
 esercizio**: «Sostituisci» lascia la voce e cambia l'esercizio, quindi chi legge la storia di una voce
 tiene solo le sedute dello stesso esercizio che la voce ha oggi (`ExerciseKey`, la chiave dei record;

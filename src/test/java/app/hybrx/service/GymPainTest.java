@@ -260,9 +260,42 @@ class GymPainTest {
                 false, List.of(new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "15", null, (short) 60, "15",
                         null, (short) 60, false)), false, null, false, false, "Pushups", null, null);
         GymPain.Advice bodyweight = adviceFor(pushUps);
-        assertThat(bodyweight.buttons()).isEmpty();
-        assertThat(bodyweight.text()).isEqualTo("Fallo più leggero: questo esercizio carica una zona che ti fa male"
-                + " (polso).");
+        // Dal 06/11 dice quanto (Davide: «Non mi ha detto come alleggerire»): a corpo libero, delle ripetizioni.
+        assertThat(bodyweight.text()).isEqualTo("Fallo più leggero, con meno ripetizioni del solito: questo esercizio"
+                + " carica una zona che ti fa male (polso).");
+        assertThat(bodyweight.buttons()).extracting(GymPain.Button::label)
+                .containsExactly("Lo faccio più leggero", "Tieni i tuoi carichi");
+    }
+
+    /**
+     * La scheda senza chili - la scheda del test di forza, con il ginocchio a 3 (06/11, Davide: «Non mi ha detto come
+     * alleggerire»): con un carico dell'ultima volta l'avviso dice i chili, dallo stesso conto di «Usa»; senza, a parole e
+     * senza percentuale (la regola resta dentro, Luca 02/11). Ha i due bottoni; scelto «Lo faccio più leggero» dice che la
+     * scheda resta com'è, e scelto «Tieni» lo ricorda.
+     */
+    @Test
+    @DisplayName("uno squat senza chili nella scheda: i chili dall'ultima volta, o a parole; «Lo faccio più leggero» o «Tieni»")
+    void aSquatWithoutLoadsSaysHowMuch() {
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 3, 1);
+        app.hybrx.dto.WorkoutSetLogView empty = new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "5", null,
+                (short) 180, "5", null, (short) 180, false);
+        var squat = exercise("Barbell_Squat", null, empty, empty);
+        GymPain.Advice fromLastTime = gymPain.forWorkout(ATHLETE, List.of(squat), NOW, java.util.Locale.ITALIAN,
+                asked -> java.util.Map.of(squat.id(), new java.math.BigDecimal("60"))).get(squat.id());
+        assertThat(fromLastTime.text()).isEqualTo("Hybrx consiglia 48 kg invece dei 60 dell'ultima volta: questo esercizio"
+                + " carica una zona che ti fa male (ginocchio, lato destro).");
+
+        GymPain.Advice advice = adviceFor(squat);
+        assertThat(advice.text()).isEqualTo("Fallo più leggero del carico che useresti di solito: questo esercizio carica"
+                + " una zona che ti fa male (ginocchio, lato destro).");
+        assertThat(advice.buttons()).extracting(GymPain.Button::label)
+                .containsExactly("Lo faccio più leggero", "Tieni i tuoi carichi");
+        assertThat(advice.buttons().get(0).action()).isEqualTo(GymPain.Choice.EASE);
+
+        assertThat(adviceFor(exercise("Barbell_Squat", true, empty)).text())
+                .isEqualTo("Oggi più leggero: questo esercizio carica una zona che ti fa male (ginocchio, lato destro)."
+                        + " La scheda resta com'è per le prossime volte.");
+        assertThat(adviceFor(exercise("Barbell_Squat", false, empty)).text()).startsWith("Hai tenuto i tuoi carichi");
     }
 
     // ---------- la scheda, sulla home e sulla sua pagina ----------

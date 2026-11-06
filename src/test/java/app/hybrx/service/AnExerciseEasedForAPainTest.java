@@ -109,6 +109,57 @@ class AnExerciseEasedForAPainTest {
                 assertThat(set.getWeightKg()).isEqualByComparingTo("62.5"));
     }
 
+    /**
+     * Fatto più leggero a mano sotto l'avviso, senza premere «Usa» (06/11, Davide: «se una scheda viene alleggerita non deve
+     * venire salvata così per le prossime volte ma solo per quella»): a «Termina» la scheda resta a 62,5, e l'esercizio è
+     * alleggerito. Fatto al carico della scheda, invece, la scheda impara come sempre.
+     */
+    @Test
+    @DisplayName("alleggerito a mano sotto un dolore: la scheda resta a 62,5; al carico pieno impara come sempre")
+    void aLoadLoweredByHandUnderPainStaysOffThePlan() {
+        when(gymPain.linesUnderPain(any(), anyCollection(), any())).thenReturn(Set.of(squat.getId()));
+        todaySquat.getSets().forEach(set -> {
+            set.update("5", new BigDecimal("50"), (short) 120);
+            set.toggle();
+        });
+
+        service.finish(athlete, sessionId);
+
+        assertThat(squat.getSets()).allSatisfy(set -> assertThat(set.getWeightKg()).isEqualByComparingTo("62.5"));
+        assertThat(todaySquat.getPainEased()).isTrue();
+    }
+
+    @Test
+    @DisplayName("sotto un dolore ma al carico della scheda, o più: la scheda impara")
+    void theFullLoadUnderPainStillTeachesThePlan() {
+        when(gymPain.linesUnderPain(any(), anyCollection(), any())).thenReturn(Set.of(squat.getId()));
+        todaySquat.getSets().forEach(set -> {
+            set.update("5", new BigDecimal("65"), (short) 120);
+            set.toggle();
+        });
+
+        service.finish(athlete, sessionId);
+
+        assertThat(squat.getSets()).allSatisfy(set -> assertThat(set.getWeightKg()).isEqualByComparingTo("65"));
+        assertThat(todaySquat.getPainEased()).isNull();
+    }
+
+    @Test
+    @DisplayName("la scheda senza chili, fatta sotto un dolore: i chili di oggi non entrano nella scheda")
+    void anEmptyPlanDoesNotLearnFromAPainfulDay() {
+        TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca", null);
+        bench.addSet(UUID.randomUUID(), "5", null, (short) 180);
+        WorkoutExerciseLog todayBench = todaySquat.getSession().addExercise(UUID.randomUUID(), bench.getId(), "Panca");
+        todayBench.addSet(UUID.randomUUID(), "5", null, (short) 180);
+        todayBench.getSets().get(0).update("5", new BigDecimal("40"), (short) 180);
+        todayBench.getSets().get(0).toggle();
+        when(gymPain.linesUnderPain(any(), anyCollection(), any())).thenReturn(Set.of(bench.getId()));
+
+        service.finish(athlete, sessionId);
+
+        assertThat(bench.getSets().get(0).getWeightKg()).isNull();
+    }
+
     @Test
     @DisplayName("«Rimetti» torna a 62,5 sulle serie da fare, e l'esercizio resta fuori dalla scheda")
     void restoringPutsTheLoadBackButNotThePlan() {

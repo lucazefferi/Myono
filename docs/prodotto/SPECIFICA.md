@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.466] (2026-11-06)** **Senza chili nella scheda l'avviso del dolore dice quanto alleggerire**: i chili dall'ultima
+> volta («Hybrx consiglia 80 kg invece dei 100 dell'ultima volta»), o a parole senza uno storico; con «Lo faccio più leggero»
+> e «Tieni i tuoi carichi». Era «Fallo più leggero» senza bottoni. **E un esercizio sotto dolore fatto più leggero a mano, senza una scelta,
+> a «Termina» è alleggerito**: non riscrive la scheda, come «Usa» (`docs/DECISIONI.md`, 2026-11-06 (19)).
 > **[v4.465] (2026-11-06)** **Ogni seduta da fare ha «Inizia l'attività» come ultima casella**, sulla Home e nel calendario, e
 > la carta del test «Inizia il test» accanto a «Sposta il test». Una seduta di un altro giorno passa a oggi, chiedendolo prima;
 > poi parte la scheda (le ripetute dal vivo per la corsa a blocchi), la corsa libera dal vivo, o «Scegli la scheda» del suo

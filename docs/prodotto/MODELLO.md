@@ -1069,8 +1069,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   tornavano più (`docs/DECISIONI.md`, 2026-11-04 (6)). E «è passato» detto in chat si propone con `proposePainGone`, come la X.
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
-il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un
-esercizio alleggerito, così non lo prende per un passo indietro.
+il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché; senza chili nella scheda, i chili dall'ultima volta («invece dei 100
+dell'ultima volta», 06/11) o a parole, con «Lo faccio più leggero». Il coach della palestra legge «EASED ON PURPOSE» su un esercizio alleggerito - dal 06/11 anche su
+uno fatto più leggero a mano sotto l'avviso - così non lo prende per un passo indietro.
 
 Un «sì» sotto la domanda del numero non la chiude: chiede il numero. Il modello non chiede il numero e non cambia le
 sedute per un dolore: il prompt lo dice, e lo strumento gli dice di non scrivere niente sulle sedute. Ogni coach
