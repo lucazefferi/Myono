@@ -966,7 +966,7 @@
               come testo per chi legge con lo screen reader - un punto da solo non gli direbbe niente
               - e il bordo acceso della colonna fa il resto per chi guarda.
             */-->
-            <span class="week-event" th:if="${col.hasEvent()}">
+            <span class="week-event" th:if="${col.hasEvent()}" th:classappend="${col.hasTest()} ? 'is-test'">
                 <span class="sr-only" th:each="event : ${col.events()}"
                       th:text="${event.title()}">Mezza di Verona</span>
             </span>
@@ -985,7 +985,8 @@
           marca il giorno anche quando la disciplina non c'e' (un intervento non ne ha una).
         */-->
         <span class="week-event-sport" th:each="event : ${col.events()}"
-              th:if="${event.sportSuffix() != null and !col.ran(event)}">
+              th:if="${event.sportSuffix() != null and !col.ran(event)}"
+              th:classappend="${event.kind() != null and event.kind().name() == 'TEST'} ? 'is-test'">
             <span th:switch="${event.sportSuffix()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>

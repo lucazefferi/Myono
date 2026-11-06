@@ -11594,6 +11594,10 @@ body.is-dragging-session * {
   color: var(--accent-2-text);
 }
 .week-event-sport .ico { display: block; width: var(--week-icon); height: var(--week-icon); }
+/* Il test ha il colore dell'angolo della sua carta (06/11, Davide: «icona del test nella griglia settimanale deve essere dello
+   stesso colore dell'angolo della card»): il puntino e la sagoma, nel giallo di --corner-test. Una gara resta nel dettaglio. */
+.week-event.is-test { background: var(--corner-test); }
+.week-event-sport.is-test { color: var(--corner-test); }
 
 /* Ogni disciplina e' una voce della colonna, LARGA QUANTO IL CERCHIO SOPRA.
 

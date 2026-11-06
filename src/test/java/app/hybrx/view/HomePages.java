@@ -58,6 +58,8 @@ import app.hybrx.service.WorkoutSessionService;
 final class HomePages {
 
     final CurrentUserProvider currentUser = BodyPages.signedIn();
+    /** I messaggi del coach in chat: finti, e senza il permesso di fare il giro non fanno niente. */
+    final app.hybrx.service.CoachNudges nudges = org.mockito.Mockito.mock(app.hybrx.service.CoachNudges.class);
     final CurrentAthlete athlete = BodyPages.athlete();
     final DashboardService dashboard = mock(DashboardService.class);
     final PlannedSessionService planned = mock(PlannedSessionService.class);
@@ -110,7 +112,7 @@ final class HomePages {
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
                 mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.hybrx.service.WeekAvailabilityService.class), mock(app.hybrx.service.AdaptedWeekService.class),
                 planNudge,
-                app.hybrx.view.TheHomeRendersWholeTest.comingUpLine());
+                app.hybrx.view.TheHomeRendersWholeTest.comingUpLine(), nudges);
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

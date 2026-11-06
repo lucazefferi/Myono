@@ -1252,6 +1252,13 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V209: il test saltato** (06/11, DECISIONI 2026-11-06 (1)). Riscrive il `CHECK` di `coach_nudges.kind` con `TEST_MISSED`:
+istantaneo. Niente da fare su Railway, nessuna chiamata al modello. Da guardare: `SELECT count(*) FROM coach_nudges WHERE kind =
+'TEST_MISSED';` dice quanti test saltati il coach ha chiesto. Si annulla senza danni: un'immagine di prima torna a scrivere «Hai
+fatto» per ogni test senza risultato. **Con lo stesso rilascio la Home scrive i messaggi prima di disegnarsi**, al più ogni dieci
+minuti per atleta: una dozzina di query in più su quella apertura (DECISIONI 2026-11-06 (2)); e l'annuncio arriva di nuovo agli
+account di `AI_CONTEXT_ACCOUNTS`, fino all'08/11.
+
 **V208: l'annuncio del coach in chat** (05/11, DECISIONI 2026-11-05 (18)). Riscrive il `CHECK` di `coach_nudges.kind` con
 `ANNOUNCEMENT`: la tabella ha qualche riga, istantaneo. Niente da fare su Railway, nessuna chiamata al modello. Da guardare:
 `SELECT count(*) FROM coach_nudges WHERE kind = 'ANNOUNCEMENT';` dice quanti atleti l'hanno ricevuto. Dopo il 30/11 il motivo

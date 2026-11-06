@@ -12,7 +12,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,9 +40,12 @@ import app.hybrx.util.SlicedPurge;
  * {@link CoachNudgeRepository#claim} (V206), e solo chi lo prende scrive. Le frasi sono chiavi {@code nudge.*}, nella lingua
  * dell'atleta, e non dicono soglie (la regola di {@code SecureCoachPrompt.HOW_HYBRX_DECIDES}): dicono cosa e perché.
  *
- * <p><b>Quando.</b> All'apertura della home, in sottofondo ({@link #catchUpLater}), e della chat, prima di disegnarla
- * ({@link #catchUp}): senza le notifiche del telefono un messaggio esiste per essere letto quando l'atleta apre l'app, e un
- * giro per atleta all'apertura non cammina sulla lista di tutti. Le regole stanno in {@link #due}, che non legge niente.
+ * <p><b>Quando.</b> All'apertura della home e della chat, prima di disegnarle ({@link #catchUp}): senza le notifiche del
+ * telefono un messaggio esiste per essere letto quando l'atleta apre l'app, e un giro per atleta all'apertura non cammina
+ * sulla lista di tutti. Prima di disegnare, e non in sottofondo, perché la home accenda il pallino del fumetto per quello che
+ * ha appena scritto (06/11, Davide: «non è apparso il pallino delle notifiche»): in sottofondo si accendeva alla pagina dopo,
+ * e se la pagina dopo era la chat non si vedeva mai. La home fa il giro al più una volta ogni {@link #HOME_EVERY} per atleta
+ * ({@link #homeMayCatchUp}). Le regole stanno in {@link #due}, che non legge niente.
  */
 @Service
 public class CoachNudges {
@@ -56,7 +58,7 @@ public class CoachNudges {
         PAIN_PROPOSAL,
         /** I DOMS del check-up su una seduta di oggi o di domani: la proposta aspetta in «Hybrx propone». */
         DOMS_PROPOSAL,
-        /** Un test fatto senza il risultato. */
+        /** Un test fatto, con l'allenamento della sua disciplina, senza il risultato. */
         TEST_RESULT,
         /** Una notte corta o dormita male. */
         SHORT_NIGHT,
@@ -65,10 +67,18 @@ public class CoachNudges {
         /** Le 13 passate senza un pasto registrato, per chi i pasti li registra. */
         NO_MEAL_YET,
         /**
-         * L'annuncio di Luca (05/11, «Manda un messaggio in chat a tutti gli utenti, così triggeriamo e testiamo pallino»): da
-         * oggi il coach scrive in chat. Una volta per atleta, agli account che c'erano, fino a {@link #ANNOUNCED_UNTIL}.
+         * L'annuncio (05/11, Davide: «Manda un messaggio in chat a tutti gli utenti, così triggeriamo e testiamo pallino»): da
+         * oggi il coach scrive in chat. Una volta per atleta, agli account che c'erano, fino a {@link #ANNOUNCED_UNTIL}; e di
+         * nuovo, una volta, agli account che vedono il contesto, fino a {@link #ANNOUNCED_AGAIN_UNTIL}.
          */
-        ANNOUNCEMENT
+        ANNOUNCEMENT,
+        /**
+         * Un test passato senza l'allenamento della sua disciplina (06/11, Davide: «i test vanno trattati come allenamenti, se
+         * non entra nessun allenamento di stessa disciplina deve contare come non fatto e chiedere perché e imparare dalle sue
+         * risposte»): non «Hai fatto», ma perché è saltato. La risposta va al modello come ogni altra, e la lettura delle note
+         * la impara.
+         */
+        TEST_MISSED
     }
 
     /** Dal mattino: il promemoria del cibo non parte di notte (Luca: «Al mattino gli ricorda: oggi hai previsto una seduta»). */
@@ -106,6 +116,21 @@ public class CoachNudges {
      */
     static final LocalDate ANNOUNCED_UNTIL = LocalDate.of(2026, 11, 30);
 
+    /**
+     * L'annuncio di nuovo (06/11, Davide: «rimanda messaggio solo a me per permettermi di testare il pallino», e poi «rimanda a
+     * entrambi va bene»): agli account di {@code AI_CONTEXT_ACCOUNTS}, che in produzione sono Davide e Luca, letti da
+     * {@link ChatTurnContexts#shownTo}. Il nome di nessuno nel codice.
+     */
+    static final String ANNOUNCED_AGAIN_SUBJECT = "2026-11-06:prova";
+    /** Fin quando l'annuncio di nuovo si scrive: il tempo di provarlo. */
+    static final LocalDate ANNOUNCED_AGAIN_UNTIL = LocalDate.of(2026, 11, 8);
+
+    /**
+     * Ogni quanto la home fa il giro: ogni apertura rileggerebbe i fatti, una decina di query, e i motivi cambiano con le ore,
+     * non con i minuti. La chat lo fa sempre.
+     */
+    static final java.time.Duration HOME_EVERY = java.time.Duration.ofMinutes(10);
+
     /** Un messaggio da scrivere: il motivo, il soggetto, la chiave della frase con i suoi argomenti, i bottoni sotto. */
     public record Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links) {
     }
@@ -115,19 +140,21 @@ public class CoachNudges {
      *
      * @param painLine     la riga della home sulle sedute nuove di un dolore, o null; con la zona in {@code painSubject}
      * @param domsLine     la riga della home sui DOMS, o null
-     * @param tests        i test finiti senza un risultato
+     * @param tests        i test finiti con il loro allenamento e senza un risultato
      * @param nightMinutes la notte appena passata dal telefono, o null
      * @param sleepQuality la qualità del sonno del check-up di oggi, o null
      * @param today        i titoli delle sedute ancora da fare oggi
      * @param tomorrow     i titoli delle sedute di domani
      * @param mealsToday   i pasti registrati nel giorno del cibo di oggi
      * @param logsMeals    se nei sette giorni prima ha registrato un pasto
-     * @param announce     se l'annuncio va scritto a questo atleta ({@link #announces})
+     * @param announcements i soggetti degli annunci da scrivere a questo atleta ({@link #announces},
+     *                     {@link #announcesAgain})
      * @param name         il nome dell'account, come lo saluta la Home, o null
+     * @param missedTests  i test dei giorni passati senza l'allenamento della loro disciplina
      */
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
-            boolean logsMeals, boolean announce, String name) {
+            boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests) {
     }
 
     private final CoachNudgeRepository claims;
@@ -141,12 +168,17 @@ public class CoachNudges {
     private final PlannedSessionRepository sessions;
     private final MessageSource messages;
     private final UserAccountRepository accounts;
+    private final ChatTurnContexts contexts;
+    /** Gli atleti per cui la home ha fatto il giro negli ultimi {@link #HOME_EVERY}: un tetto e una scadenza, come ogni cache. */
+    private final com.github.benmanes.caffeine.cache.Cache<UUID, Boolean> homeCaughtUp =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(HOME_EVERY).build();
 
     public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
             RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
             NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
-            UserAccountRepository accounts) {
+            UserAccountRepository accounts, ChatTurnContexts contexts) {
         this.accounts = accounts;
+        this.contexts = contexts;
         this.claims = claims;
         this.chat = chat;
         this.clock = clock;
@@ -169,11 +201,11 @@ public class CoachNudges {
         LocalTime time = facts.now().time();
         String day = today.toString();
         // Prima di tutto l'annuncio, che dice perché da oggi arrivano gli altri.
-        if (facts.announce()) {
-            String name = facts.name() == null ? "" : facts.name().strip();
+        String name = facts.name() == null ? "" : facts.name().strip();
+        for (String subject : facts.announcements()) {
             due.add(name.isEmpty()
-                    ? new Nudge(Kind.ANNOUNCEMENT, ANNOUNCEMENT_SUBJECT, "nudge.announcement.noName", List.of(), List.of())
-                    : new Nudge(Kind.ANNOUNCEMENT, ANNOUNCEMENT_SUBJECT, "nudge.announcement", List.of(name), List.of()));
+                    ? new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.announcement.noName", List.of(), List.of())
+                    : new Nudge(Kind.ANNOUNCEMENT, subject, "nudge.announcement", List.of(name), List.of()));
         }
         if (facts.painLine() != null) {
             due.add(new Nudge(Kind.PAIN_PROPOSAL, day + ":" + facts.painSubject(), "nudge.pain",
@@ -188,6 +220,10 @@ public class CoachNudges {
                 due.add(new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult",
                         List.of(test.title()), List.of(AppSection.RESULTS)));
             }
+        }
+        for (ResultPrompt test : facts.missedTests()) {
+            due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(), "nudge.testMissed",
+                    List.of(test.title(), test.eventOn()), List.of()));
         }
         boolean shortNight = facts.nightMinutes() != null && facts.nightMinutes() > 0
                 && facts.nightMinutes() < SHORT_NIGHT_MINUTES;
@@ -228,8 +264,8 @@ public class CoachNudges {
         int written = 0;
         for (Nudge nudge : due(factsOf(userId, locale))) {
             if (claims.claim(userId, nudge.kind().name(), nudge.subject())) {
-                chat.fromTheCoach(userId, messages.getMessage(nudge.key(), nudge.args().toArray(), nudge.key(), locale),
-                        nudge.links());
+                chat.fromTheCoach(userId, messages.getMessage(nudge.key(), wordsFor(nudge.args(), locale), nudge.key(),
+                        locale), nudge.links());
                 written++;
             }
         }
@@ -237,17 +273,21 @@ public class CoachNudges {
     }
 
     /**
-     * La stessa, in sottofondo: la home non aspetta i messaggi della chat. Un errore qui non tocca la pagina, e si dice nel
-     * registro senza niente dell'atleta.
+     * Se la home deve fare il giro adesso: al più una volta ogni {@link #HOME_EVERY} per atleta. Chi lo chiede lo segna.
      */
-    @Async
-    @Transactional
-    public void catchUpLater(UUID userId, Locale locale) {
-        try {
-            catchUp(userId, locale);
-        } catch (RuntimeException failed) {
-            log.warn("Coach nudges not written: {}", failed.getClass().getSimpleName());
-        }
+    public boolean homeMayCatchUp(UUID userId) {
+        return userId != null && homeCaughtUp.asMap().putIfAbsent(userId, Boolean.TRUE) == null;
+    }
+
+    /** Gli argomenti della frase: un giorno si dice con il giorno della settimana e del mese («mercoledì 4»). */
+    private static Object[] wordsFor(List<Object> args, Locale locale) {
+        return args.stream().map(arg -> arg instanceof LocalDate day
+                ? java.time.format.DateTimeFormatter.ofPattern("EEEE d", locale).format(day) : arg).toArray();
+    }
+
+    /** Se l'annuncio di nuovo si scrive ancora, oggi. */
+    static boolean announcesAgain(LocalDate today) {
+        return !today.isAfter(ANNOUNCED_AGAIN_UNTIL);
     }
 
     /** Se l'annuncio va a un account nato in {@code createdAt}, oggi. */
@@ -262,6 +302,13 @@ public class CoachNudges {
         var painAdded = pains.addedFor(userId, pains.open(userId), now, locale).orElse(null);
         String doms = pains.domsLine(userId, now, locale).orElse(null);
         List<ResultPrompt> waiting = results.waitingFor(userId, now);
+        // Un test vale come un allenamento: «Hai fatto» solo con l'allenamento della sua disciplina, e un giorno passato
+        // senza è un test saltato. Lo stesso giorno, dopo la sua ora, non si dice ancora niente: l'orologio può arrivare dopo.
+        java.util.Set<UUID> run = waiting.stream().anyMatch(ResultPrompt::isTest)
+                ? results.testsWithTheirWorkout(userId, now) : java.util.Set.of();
+        List<ResultPrompt> asked = waiting.stream().filter(one -> !one.isTest() || run.contains(one.eventId())).toList();
+        List<ResultPrompt> missed = waiting.stream().filter(one -> one.isTest() && !run.contains(one.eventId())
+                && one.eventOn() != null && one.eventOn().isBefore(today)).toList();
         Integer night = sleep.nightForTheCondition(userId, today).orElse(null);
         Integer quality = checkIns.today(userId).map(DailyCheckInView::sleepQuality).orElse(null);
         List<PlannedSession> planned = sessions.between(userId, today, today.plusDays(1));
@@ -270,11 +317,17 @@ public class CoachNudges {
         boolean logs = mealsToday > 0 || !meals.findByUserIdAndLoggedOnBetweenOrderByLoggedOnDesc(userId,
                 eating.minusDays(MEAL_HABIT_DAYS), eating.minusDays(1)).isEmpty();
         var account = accounts.findById(userId).orElse(null);
-        boolean announce = account != null && announces(account.getCreatedAt(), today);
+        List<String> announcements = new ArrayList<>();
+        if (account != null && announces(account.getCreatedAt(), today)) {
+            announcements.add(ANNOUNCEMENT_SUBJECT);
+        }
+        if (account != null && announcesAgain(today) && contexts.shownTo(userId)) {
+            announcements.add(ANNOUNCED_AGAIN_SUBJECT);
+        }
         return new Facts(now, painAdded == null ? null : painAdded.line(),
-                painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, waiting,
+                painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, asked,
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
-                logs, announce, announce ? account.getDisplayName() : null);
+                logs, announcements, account == null ? null : account.getDisplayName(), missed);
     }
 
     /** I titoli delle sedute da fare di un giorno, come li dice la riga del piano: la nota fino al primo « · ». */

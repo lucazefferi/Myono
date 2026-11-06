@@ -714,6 +714,13 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.449] (2026-11-06)** **Nella striscia della settimana il segno di un test è giallo**, come l'angolo della carta del
+> test: il puntino e la sagoma della sua disciplina (`docs/DECISIONI.md`, 2026-11-06 (3)).
+> **[v4.448] (2026-11-06)** **Il pallino del fumetto si accende sulla Home** che ha appena scritto un messaggio del coach, non
+> alla pagina dopo; e l'annuncio in chat arriva di nuovo agli account che vedono il contesto (`docs/DECISIONI.md`, 2026-11-06 (2)).
+> **[v4.447] (2026-11-06)** **Un test senza l'allenamento della sua disciplina non è fatto**: il coach non chiede il risultato
+> ma perché è saltato, e la risposta va al coach come ogni domanda. «Scrivi il risultato» resta per un test con il suo
+> allenamento (`docs/DECISIONI.md`, 2026-11-06 (1)).
 > **[v4.446] (2026-11-05)** **Le sette pillole di «Questa settimana» dicono quando**: i giorni passati nel colore di
 > dettaglio, oggi nell'accento e più alto, i futuri grigi, alti come i passati; la riga parte sotto la cifra della percentuale
 > e lascia spazio a destra. Fino ad allora l'accento era dei giorni con un allenamento fatto, e oggi era nel dettaglio (`docs/DECISIONI.md`,
@@ -730,7 +737,7 @@ informativo senza vendor lock-in.
 > **[v4.441] (2026-11-05)** **Il coach scrive in chat da solo, con frasi fisse**: la proposta di un dolore o dei DOMS che
 > aspetta in «Hybrx propone», il risultato di un test da scrivere, una notte corta, il cibo del mattino di un giorno con una
 > seduta, il pasto non registrato dopo le 13; una volta per motivo, senza il modello. Se l'atleta risponde, risponde il coach
-> come sempre (`docs/DECISIONI.md`, 2026-11-05 (14)).
+> come sempre (`docs/DECISIONI.md`, 2026-11-05 (14)). *Dal 06/11 (v4.447) un test senza il suo allenamento ha la domanda del perché, non del risultato.*
 > **[v4.440] (2026-11-05)** **Quello che si scrive nel riquadro di «Nuovo piano» vale anche per maratona, mezza e Hyrox**:
 > la disciplina chiesta in un giorno e i giorni senza sedute dure spostano le sedute del blocco, nel calendario e nella pagina
 > del programma; fino ad allora contavano solo i giorni «no». E una seduta dura spostata da un giorno già occupato, o il test

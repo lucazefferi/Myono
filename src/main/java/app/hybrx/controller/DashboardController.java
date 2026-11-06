@@ -247,9 +247,19 @@ public class DashboardController {
         // La finestra mobile del piano di schede si allunga all'apertura dell'app (DA-FARE §37, decisione 6): prima di
         // leggere la settimana, cosi' la home mostra le sedute appena scritte. Una query quando non tocca.
         schedulePlans.topUpIfDue(user.id());
-        // I messaggi che il coach scrive da solo in chat (05/11, CoachNudges): in sottofondo, la home non li aspetta.
-        if (nudges != null) {
-            nudges.catchUpLater(user.id(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        // I messaggi che il coach scrive da solo in chat (05/11, CoachNudges): prima di disegnare la home, che accende il pallino
+        // del fumetto per quello che ha appena scritto (06/11, Davide: «non è apparso il pallino delle notifiche» - in
+        // sottofondo si accendeva alla pagina dopo). Al più un giro ogni dieci minuti per atleta, e un errore lì non tocca la
+        // pagina: la home si disegna senza i messaggi, che il giro dopo riprende.
+        if (nudges != null && nudges.homeMayCatchUp(user.id())) {
+            try {
+                if (nudges.catchUp(user.id(), org.springframework.context.i18n.LocaleContextHolder.getLocale()) > 0) {
+                    model.addAttribute("coachUnread", true);
+                }
+            } catch (RuntimeException failed) {
+                org.slf4j.LoggerFactory.getLogger(DashboardController.class).warn("Coach nudges not written: {}",
+                        failed.getClass().getSimpleName());
+            }
         }
         // Where a slow render went, logged only when it was slow. A load test found this page at a
         // p95 of fourteen seconds with about a second and a half of database behind it, no pool

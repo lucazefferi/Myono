@@ -821,6 +821,32 @@ class TheDatesTheyMarkedTest {
                 .contains("10k Manesseno");
     }
 
+    /**
+     * Il segno di un test nella striscia è nel colore dell'angolo della carta del test (06/11, Davide: «icona del test nella
+     * griglia settimanale deve essere dello stesso colore dell'angolo della card»): il puntino e la sagoma, gialli. Una gara
+     * resta nel colore di dettaglio.
+     */
+    @Test
+    @DisplayName("il test nella striscia: il puntino e la sagoma nel giallo della carta del test; la gara come prima")
+    void aTestWearsTheColourOfItsCard() throws Exception {
+        AthleteEventView test = event(TODAY.plusDays(2), EventKind.TEST, "Test dei 5 km", app.hybrx.model.SportType.RUNNING);
+        String withTest = renderStrip(week(test), test);
+        assertThat(withTest).containsPattern("class=\"week-event is-test\"")
+                .containsPattern("class=\"week-event-sport is-test\"");
+        AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "10k", app.hybrx.model.SportType.RUNNING);
+        assertThat(renderStrip(week(race), race)).doesNotContain("is-test");
+
+        Cascade css = Cascade.app();
+        java.util.List<Cascade.El> column = Cascade.chain("html", "body", "main.app-shell", "ul.week-strip",
+                "li.week-day.week-day-event");
+        java.util.List<Cascade.El> dot = new java.util.ArrayList<>(column);
+        dot.addAll(Cascade.chain("span.week-disc", "span.week-event.is-test"));
+        assertThat(css.winner(dot, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-test)");
+        java.util.List<Cascade.El> sport = new java.util.ArrayList<>(column);
+        sport.addAll(Cascade.chain("span.week-event-sport.is-test"));
+        assertThat(css.winner(sport, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-test)");
+    }
+
     /** Il riquadro delle date, reso con l'elenco che gli si vuole dare. */
     private static String render(List<AthleteEventView> events) {
         return render("fragments/athlete-events", "athleteEvents",

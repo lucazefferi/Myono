@@ -47,7 +47,7 @@ class TheCoachWritesFirstTest {
 
     private static CoachNudges.Facts quiet(LocalTime at) {
         return new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, at), null, null, null, List.of(), null, null,
-                List.of(), List.of(), 0, false, false, null);
+                List.of(), List.of(), 0, false, List.of(), null, List.of());
     }
 
     private static List<Kind> kinds(CoachNudges.Facts facts) {
@@ -69,7 +69,7 @@ class TheCoachWritesFirstTest {
                 SportType.RUNNING);
         CoachNudges.Facts facts = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(8, 0)),
                 "Ginocchio destro, 6 su 10: da quando l'hai segnato hai aggiunto 2 sedute.", "KNEE:RIGHT", "I DOMS…",
-                List.of(test, race), null, null, List.of(), List.of(), 0, false, false, null);
+                List.of(test, race), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of());
 
         List<CoachNudges.Nudge> due = CoachNudges.due(facts);
 
@@ -85,18 +85,18 @@ class TheCoachWritesFirstTest {
     @DisplayName("la notte corta: il sonnellino, e se domani c'è una seduta il letto presto")
     void aShortNight() {
         CoachNudges.Facts shortOne = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 0)), null,
-                null, null, List.of(), 5 * 60 + 10, null, List.of(), List.of("Ripetute"), 0, false, false, null);
+                null, null, List.of(), 5 * 60 + 10, null, List.of(), List.of("Ripetute"), 0, false, List.of(), null, List.of());
         CoachNudges.Nudge night = CoachNudges.due(shortOne).get(0);
         assertThat(night.kind()).isEqualTo(Kind.SHORT_NIGHT);
         assertThat(night.key()).isEqualTo("nudge.night.short.tomorrow");
         assertThat(night.args()).containsExactly(5, 10, "Ripetute");
 
         CoachNudges.Facts poor = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 0)), null, null,
-                null, List.of(), 7 * 60, 2, List.of(), List.of(), 0, false, false, null);
+                null, List.of(), 7 * 60, 2, List.of(), List.of(), 0, false, List.of(), null, List.of());
         assertThat(CoachNudges.due(poor)).extracting(CoachNudges.Nudge::key).containsExactly("nudge.night.poor");
 
         CoachNudges.Facts enough = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 0)), null,
-                null, null, List.of(), 7 * 60, 4, List.of(), List.of(), 0, false, false, null);
+                null, null, List.of(), 7 * 60, 4, List.of(), List.of(), 0, false, List.of(), null, List.of());
         assertThat(CoachNudges.due(enough)).isEmpty();
     }
 
@@ -104,35 +104,35 @@ class TheCoachWritesFirstTest {
     @DisplayName("il cibo del mattino in un giorno di seduta, e il pasto dopo le 13 solo per chi li registra")
     void theFood() {
         CoachNudges.Facts night = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(3, 0)), null, null,
-                null, List.of(), null, null, List.of("Ripetute"), List.of(), 0, true, false, null);
+                null, List.of(), null, null, List.of("Ripetute"), List.of(), 0, true, List.of(), null, List.of());
         assertThat(kinds(night)).as("non di notte").isEmpty();
 
         CoachNudges.Facts morning = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 30)), null,
-                null, null, List.of(), null, null, List.of("Ripetute"), List.of(), 0, true, false, null);
+                null, null, List.of(), null, null, List.of("Ripetute"), List.of(), 0, true, List.of(), null, List.of());
         assertThat(kinds(morning)).containsExactly(Kind.FUEL_FOR_TODAY);
 
         CoachNudges.Facts lunch = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(13, 5)), null,
-                null, null, List.of(), null, null, List.of(), List.of(), 0, true, false, null);
+                null, null, List.of(), null, null, List.of(), List.of(), 0, true, List.of(), null, List.of());
         assertThat(kinds(lunch)).containsExactly(Kind.NO_MEAL_YET);
 
         CoachNudges.Facts eaten = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(13, 5)), null,
-                null, null, List.of(), null, null, List.of(), List.of(), 1, true, false, null);
+                null, null, List.of(), null, null, List.of(), List.of(), 1, true, List.of(), null, List.of());
         assertThat(kinds(eaten)).isEmpty();
 
         CoachNudges.Facts neverLogs = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(13, 5)), null,
-                null, null, List.of(), null, null, List.of(), List.of(), 0, false, false, null);
+                null, null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of());
         assertThat(kinds(neverLogs)).as("chi non registra i pasti non riceve il promemoria").isEmpty();
 
         CoachNudges.Facts evening = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(22, 0)), null,
-                null, null, List.of(), null, null, List.of(), List.of(), 0, true, false, null);
+                null, null, List.of(), null, null, List.of(), List.of(), 0, true, List.of(), null, List.of());
         assertThat(kinds(evening)).as("la giornata è finita").isEmpty();
     }
 
     @Test
-    @DisplayName("l'annuncio di Luca: una volta, con il nome dell'account, solo agli account di prima e fino a fine mese")
+    @DisplayName("l'annuncio: una volta, con il nome dell'account, solo agli account di prima e fino a fine mese")
     void theAnnouncement() {
         CoachNudges.Facts luca = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(23, 0)), null, null,
-                null, List.of(), null, null, List.of(), List.of(), 0, false, true, "Luca");
+                null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(CoachNudges.ANNOUNCEMENT_SUBJECT), "Luca", List.of());
         CoachNudges.Nudge hello = CoachNudges.due(luca).get(0);
         assertThat(hello.kind()).isEqualTo(Kind.ANNOUNCEMENT);
         assertThat(hello.subject()).as("una volta per atleta, non per giorno").isEqualTo(CoachNudges.ANNOUNCEMENT_SUBJECT);
@@ -140,7 +140,7 @@ class TheCoachWritesFirstTest {
         assertThat(hello.args()).containsExactly("Luca");
 
         CoachNudges.Facts noName = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(23, 0)), null, null,
-                null, List.of(), null, null, List.of(), List.of(), 0, false, true, "  ");
+                null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(CoachNudges.ANNOUNCEMENT_SUBJECT), "  ", List.of());
         assertThat(CoachNudges.due(noName)).extracting(CoachNudges.Nudge::key).containsExactly("nudge.announcement.noName");
 
         ResourceBundleMessageSource words = new ResourceBundleMessageSource();
@@ -158,6 +158,93 @@ class TheCoachWritesFirstTest {
         assertThat(CoachNudges.announces(java.time.Instant.parse("2026-10-01T09:00:00Z"), LocalDate.of(2026, 12, 1)))
                 .as("a dicembre non si scrive più: il segno se ne va dopo trenta giorni, e l'annuncio tornerebbe")
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName("un test con il suo allenamento chiede il risultato; passato senza, chiede perché è saltato")
+    void aTestIsAWorkout() {
+        ResultPrompt run = new ResultPrompt(UUID.randomUUID(), "Test dei 5 km", THURSDAY, 0, EventKind.TEST,
+                SportType.RUNNING);
+        ResultPrompt skipped = new ResultPrompt(UUID.randomUUID(), "Test di forza", THURSDAY.minusDays(1), 1, EventKind.TEST,
+                SportType.STRENGTH);
+        CoachNudges.Facts facts = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(21, 0)), null, null,
+                null, List.of(run), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of(skipped));
+
+        List<CoachNudges.Nudge> due = CoachNudges.due(facts);
+
+        assertThat(due).extracting(CoachNudges.Nudge::kind).containsExactly(Kind.TEST_RESULT, Kind.TEST_MISSED);
+        assertThat(due.get(1).subject()).as("una volta per test").isEqualTo(skipped.eventId().toString());
+        assertThat(due.get(1).key()).isEqualTo("nudge.testMissed");
+        assertThat(due.get(1).args()).containsExactly("Test di forza", THURSDAY.minusDays(1));
+        assertThat(due.get(1).links()).as("si risponde in chat").isEmpty();
+    }
+
+    @Test
+    @DisplayName("il test di ieri senza il suo allenamento: in chat la domanda del perché, non «Hai fatto»")
+    void theSkippedTestIsAskedWhy() {
+        CoachNudgeRepository claims = mock(CoachNudgeRepository.class);
+        ChatService chat = mock(ChatService.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        PainFollowUp pains = mock(PainFollowUp.class);
+        RacesWaitingForAResult results = mock(RacesWaitingForAResult.class);
+        HealthSleepService sleep = mock(HealthSleepService.class);
+        DailyCheckInService checkIns = mock(DailyCheckInService.class);
+        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        AthleteNow now = new AthleteNow(ROME, THURSDAY, LocalTime.of(0, 1));
+        when(clock.now(ATHLETE)).thenReturn(now);
+        when(clock.dayOfEating(ROME)).thenReturn(THURSDAY);
+        when(pains.addedFor(eq(ATHLETE), any(), eq(now), any())).thenReturn(Optional.empty());
+        when(pains.domsLine(eq(ATHLETE), eq(now), any())).thenReturn(Optional.empty());
+        when(sleep.nightForTheCondition(ATHLETE, THURSDAY)).thenReturn(Optional.empty());
+        when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
+        ResultPrompt strength = new ResultPrompt(UUID.randomUUID(), "Test di forza", THURSDAY.minusDays(1), 1,
+                EventKind.TEST, SportType.STRENGTH);
+        when(results.waitingFor(ATHLETE, now)).thenReturn(List.of(strength));
+        when(results.testsWithTheirWorkout(ATHLETE, now)).thenReturn(java.util.Set.of());
+        when(claims.claim(eq(ATHLETE), anyString(), anyString())).thenReturn(true);
+        CoachNudges nudges = new CoachNudges(claims, chat, clock, pains, results, sleep, checkIns,
+                mock(NutritionEntryRepository.class), sessions, words(), mock(app.hybrx.repository.UserAccountRepository.class),
+                mock(ChatTurnContexts.class));
+
+        assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isEqualTo(1);
+
+        verify(claims, never()).claim(ATHLETE, "TEST_RESULT", strength.eventId().toString());
+        verify(chat).fromTheCoach(eq(ATHLETE), eq("Non vedo un allenamento per «Test di forza» di mercoledì 4: se "
+                + "l'hai saltato, dimmi perché, così ne tengo conto per organizzare le prossime settimane. Se invece l'hai "
+                + "fatto senza registrarlo, scrivimi com'è andata."), eq(List.of()));
+    }
+
+    @Test
+    @DisplayName("l'annuncio di nuovo, per provare il pallino: solo agli account che vedono il contesto, e fino all'08/11")
+    void theAnnouncementAgain() {
+        CoachNudges.Facts both = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(23, 0)), null, null,
+                null, List.of(), null, null, List.of(), List.of(), 0, false,
+                List.of(CoachNudges.ANNOUNCEMENT_SUBJECT, CoachNudges.ANNOUNCED_AGAIN_SUBJECT), "Davide", List.of());
+        assertThat(CoachNudges.due(both)).extracting(CoachNudges.Nudge::subject)
+                .containsExactly(CoachNudges.ANNOUNCEMENT_SUBJECT, CoachNudges.ANNOUNCED_AGAIN_SUBJECT);
+        assertThat(CoachNudges.announcesAgain(LocalDate.of(2026, 11, 8))).isTrue();
+        assertThat(CoachNudges.announcesAgain(LocalDate.of(2026, 11, 9))).isFalse();
+    }
+
+    @Test
+    @DisplayName("la Home fa il giro al più una volta ogni dieci minuti per atleta: una seconda apertura non rilegge niente")
+    void theHomeAsksOnceInAWhile() {
+        CoachNudges nudges = new CoachNudges(mock(CoachNudgeRepository.class), mock(ChatService.class),
+                mock(AthleteClock.class), mock(PainFollowUp.class), mock(RacesWaitingForAResult.class),
+                mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(NutritionEntryRepository.class),
+                mock(PlannedSessionRepository.class), words(), mock(app.hybrx.repository.UserAccountRepository.class),
+                mock(ChatTurnContexts.class));
+        assertThat(nudges.homeMayCatchUp(ATHLETE)).isTrue();
+        assertThat(nudges.homeMayCatchUp(ATHLETE)).isFalse();
+        assertThat(nudges.homeMayCatchUp(UUID.randomUUID())).as("un altro atleta").isTrue();
+    }
+
+    private static ResourceBundleMessageSource words() {
+        ResourceBundleMessageSource words = new ResourceBundleMessageSource();
+        words.setBasename("messages");
+        words.setDefaultEncoding("UTF-8");
+        words.setFallbackToSystemLocale(false);
+        return words;
     }
 
     @Test
@@ -190,7 +277,7 @@ class TheCoachWritesFirstTest {
         when(claims.claim(ATHLETE, "FUEL_FOR_TODAY", "2026-11-05")).thenReturn(true, false);
         app.hybrx.repository.UserAccountRepository accounts = mock(app.hybrx.repository.UserAccountRepository.class);
         CoachNudges nudges = new CoachNudges(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions,
-                words, accounts);
+                words, accounts, mock(ChatTurnContexts.class));
 
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isEqualTo(1);
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isZero();

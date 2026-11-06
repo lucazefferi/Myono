@@ -153,6 +153,14 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
         }
 
         /**
+         * Se fra le date di questo giorno c'e' un test: il suo segno ha il colore dell'angolo della carta del test (06/11,
+         * Davide: «icona del test nella griglia settimanale deve essere dello stesso colore dell'angolo della card»).
+         */
+        public boolean hasTest() {
+            return events.stream().anyMatch(event -> event.kind() == app.hybrx.model.EventKind.TEST);
+        }
+
+        /**
          * Il numero del giorno nel mese, per il cerchio dei giorni senza niente in programma.
          *
          * <p><b>Chiesto col campione davanti:</b> <i>"copiamo queste icone e il formato con giorno e

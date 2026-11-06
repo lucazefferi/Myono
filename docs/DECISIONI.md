@@ -171,6 +171,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (10) — Ogni corsia dell'atleta è un secchio che si riempie: chi finisce le domande al mattino aspetta un'ora, non l'indomani
 - 2026-11-04 (11) — Dopo il check-up il consiglio in testa si riscrive subito
 - 2026-11-04 (12) — Il coach apre i fogli che si compilano: un pasto, il peso, un allenamento senza dispositivo
+- 2026-11-06 (1) — Un test senza l'allenamento della sua disciplina non è fatto: il coach chiede perché è saltato, non il risultato
+- 2026-11-06 (2) — Il pallino si accende sulla Home che ha appena scritto i messaggi, e l'annuncio arriva di nuovo a Davide e Luca
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -820,6 +822,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (17) — Un pallino sul fumetto della barra quando il coach ha scritto, e «Nuovo» sui suoi messaggi in chat
 - 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
 - 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
+- 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
 
 ### Mobile e integrazioni
 
@@ -42058,6 +42061,78 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
+
+Davide, il 06/11, con la cattura della Home e la sagoma del test di giovedì sottolineata: *«icona del test nella griglia
+settimanale deve essere dello stesso colore dell'angolo della card»*.
+
+**Prima.** Il puntino in alto a sinistra di un giorno con una data segnata e la sagoma della sua disciplina sotto il cerchio
+erano nel colore di dettaglio, per un test come per una gara; il triangolo della carta del test è giallo.
+
+**Ora.** Su un giorno con un test il puntino (`.week-event.is-test`) e la sagoma del test (`.week-event-sport.is-test`) sono nel
+giallo dell'angolo della carta, `--corner-test` (`#f5c518`); `WeekAtAGlance.Day.hasTest` dice quale giorno. Una gara, un rientro,
+un intervento restano come prima, e nelle settimane passate i segni prendono l'inchiostro come tutto il resto.
+
+**Deliberatamente non fatto.** Il bordo e la faccia tinta della colonna di un giorno con una data restano nel colore di
+dettaglio: la richiesta era l'icona.
+
+Provato, vista rossa: `TheDatesTheyMarkedTest.aTestWearsTheColourOfItsCard` (le classi nella striscia resa, il giallo chiesto
+alla cascata vera; una gara senza). Sul banco a 390 e 360: mercoledì e sabato, i due test, puntino e scarpa in (245, 197, 24).
+
+## 2026-11-06 (2) — Il pallino si accende sulla Home che ha appena scritto i messaggi, e l'annuncio arriva di nuovo a Davide e Luca
+
+Davide, il 06/11, con la chat dei messaggi arrivati a mezzanotte: *«non è apparso il pallino delle notifiche. Pallino deve
+apparire sia che ci sia un solo messaggio che più di uno. [...] rimanda messaggio solo a me per permettermi di testare il
+pallino»*; e alla domanda su come riconoscere il suo account senza scrivere la sua email nel codice: *«Io sono Davide ma
+rimanda a entrambi va bene»*.
+
+**Prima** (2026-11-05 (14), (17)). La Home scriveva i messaggi del coach in sottofondo, dopo essersi disegnata: il pallino lo
+leggeva la pagina prima che i messaggi ci fossero, e si accendeva alla pagina dopo - e se la pagina dopo era la chat, che li
+segna visti, non si vedeva mai. Il numero dei messaggi non c'entrava.
+
+**Ora.** La Home fa il giro dei messaggi prima di disegnarsi (`CoachNudges.catchUp`, nella stessa richiesta), e se ne ha scritto
+almeno uno accende il pallino della pagina che sta disegnando. Al più un giro ogni dieci minuti per atleta
+(`CoachNudges.homeMayCatchUp`, `HOME_EVERY`, una cache con tetto e scadenza): i motivi cambiano con le ore, e ogni apertura
+avrebbe riletto una dozzina di righe. La chat fa il giro sempre. Un errore nel giro non ferma la Home. `catchUpLater`, il giro
+in sottofondo, non c'è più. Misurato in `TheHomeCountsItsQueriesIT`: 76 query alla prima apertura (con il giro) e 53 alla
+seconda (senza), sotto la soglia di 60.
+
+**L'annuncio di nuovo.** Il nome di nessuno nel codice: va agli account di `AI_CONTEXT_ACCOUNTS`, già impostata su Railway con
+Davide e Luca (`ChatTurnContexts.shownTo`), con un soggetto suo (`ANNOUNCED_AGAIN_SUBJECT`), una volta, fino all'08/11. È la
+stessa frase, con il loro nome.
+
+**Deliberatamente non fatto.** Un pallino che si accende da solo su una pagina già aperta: lo legge la pagina quando si apre.
+
+Provato, viste rosse: `TheHomeLightsTheDotItWritesTest` (il pallino della Home acceso per un messaggio appena scritto, spento
+senza, nessun giro senza permesso, la Home in piedi con un errore: rossa senza la riga che lo accende),
+`TheCoachWritesFirstTest.theHomeAsksOnceInAWhile` e `theAnnouncementAgain`. Sul banco: aperta la Home, il pallino c'è subito.
+
+## 2026-11-06 (1) — Un test senza l'allenamento della sua disciplina non è fatto: il coach chiede perché è saltato, non il risultato
+
+Davide, il 06/11, con il messaggio di mezzanotte *«Hai fatto «Test di forza»: scrivi il risultato»*: *«Il test non l'ho fatto,
+i test vanno trattati come allenamenti se non entra nessun allenamento di stessa disciplina deve contare come non fatto e
+chiedere perché e imparare dalle sue risposte»*.
+
+**Prima** (2026-11-05 (14)). Il coach scriveva «Hai fatto» per ogni test passato senza un risultato, anche senza nessun
+allenamento quel giorno.
+
+**Ora.** «Hai fatto ...: scrivi il risultato» solo per un test con l'allenamento della sua disciplina nel suo giorno, con la
+regola che apre il foglio del risultato (`RacesWaitingForAResult.testsWithTheirWorkout`, `RaceRuns.forRaces`). Un test di un
+giorno passato senza quell'allenamento è saltato: il coach scrive *«Non vedo un allenamento per «Test di forza» di mercoledì 4:
+se l'hai saltato, dimmi perché, così ne tengo conto per organizzare le prossime settimane. Se invece l'hai fatto senza
+registrarlo, scrivimi com'è andata»* (`Kind.TEST_MISSED`, V209 per il `CHECK`), una volta per test, senza bottone: si risponde in
+chat. La risposta la legge il modello come ogni domanda, e la rilettura delle parole dell'atleta per le note la impara (la
+corsia `notes:self-report`). Lo stesso giorno, dopo l'ora del test e senza l'allenamento, non si scrive ancora niente:
+l'orologio può arrivare dopo.
+
+**Deliberatamente non fatto.** Il foglio del risultato in Home resta per i tre giorni anche per un test senza allenamento: un
+test fatto senza dispositivo ha comunque un risultato da scrivere. A chi aveva già ricevuto «Hai fatto» per un test saltato
+arriva anche la domanda, alla prima apertura.
+
+Provato, viste rosse: `TheCoachWritesFirstTest.aTestIsAWorkout` e `theSkippedTestIsAskedWhy` (la frase italiana, e nessun
+«Hai fatto»: rossa senza il controllo dell'allenamento), `EveryStoredEnumFitsItsCheckIT` (rossa senza la V209). Sul banco: il
+test di mercoledì senza corsa dà la domanda, non il risultato.
+
 ## 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 
 Luca, con la tessera e la riga delle pillole sottolineata: *«Fallo un po più piccolo ora è troppo vicino ai bordi laterali,

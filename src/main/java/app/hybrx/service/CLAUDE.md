@@ -33,7 +33,9 @@ deployment. Four, and not one, so that no single mistake removes them all.
 - **Quello che il coach scrive da solo in chat è di Java** (05/11, Luca: *«messaggi sempre gestiti da Java, quindi che non
   costano calcolo»*): `CoachNudges`, un motivo per voce di `Kind`, una regola in `due`, le frasi `nudge.*`, una volta per
   soggetto (`coach_nudges`, V206). Un messaggio nuovo di quel tipo va lì, non in un prompt; il modello entra solo quando
-  l'atleta risponde con un testo.
+  l'atleta risponde con un testo. Il giro si fa prima di disegnare la home (al più ogni dieci minuti) e la chat, perché il
+  pallino del fumetto lo legge la pagina: in sottofondo arrivava alla pagina dopo (06/11). Un motivo nuovo è anche una riga del
+  `CHECK` di `coach_nudges.kind`, in una migrazione (`EveryStoredEnumFitsItsCheckIT`).
 - **Si paga solo quello che cambia, e solo le parole dell'atleta.** Prima di un embedding o di una lettura si
   guarda se c'è qualcosa di nuovo: le stesse considerazioni del check-up non si rileggono, la stessa nota salvata
   di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,

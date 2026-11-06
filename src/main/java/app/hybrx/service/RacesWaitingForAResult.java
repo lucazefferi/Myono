@@ -70,4 +70,23 @@ public class RacesWaitingForAResult {
                 .map(event -> ResultPrompt.of(event, now.today()))
                 .toList();
     }
+
+    /**
+     * Dei test finiti e senza risultato, quelli con l'allenamento della loro disciplina nel loro giorno (06/11, Davide: «i
+     * test vanno trattati come allenamenti, se non entra nessun allenamento di stessa disciplina deve contare come non
+     * fatto»): con la stessa regola che apre il foglio del risultato ({@link RaceRuns#forRaces}). Il coach chiede il
+     * risultato di quelli, e di un test senza chiede perché è saltato ({@code CoachNudges}). Due query, e solo con un test.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> testsWithTheirWorkout(UUID userId, AthleteNow now) {
+        List<app.hybrx.dto.AthleteEventView> tests = results.finishedWithoutAResult(userId,
+                now.today().minusDays(DAYS_TO_ASK), now.today()).stream()
+                .filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST)
+                .map(event -> app.hybrx.dto.AthleteEventView.of(event, now.today())).toList();
+        if (tests.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return runs.forRaces(userId, tests).entrySet().stream().filter(run -> run.getValue().linked() != null)
+                .map(java.util.Map.Entry::getKey).collect(java.util.stream.Collectors.toSet());
+    }
 }
