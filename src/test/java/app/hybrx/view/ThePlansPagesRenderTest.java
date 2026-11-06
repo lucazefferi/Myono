@@ -524,7 +524,8 @@ class ThePlansPagesRenderTest {
         assertThat(thisWeek).doesNotContain("??").endsWith("</main>");
         String card = TemplatePages.element(thisWeek, "<section class=\"card plan-adapts\"");
         assertThat(card).contains("Ogni settimana si risistema sui tuoi giorni").contains("href=\"/chat\"")
-                .contains("Quando puoi, da oggi?").contains("action=\"/settimana/mostra\"").contains("Sistema da oggi")
+                .contains("Quando puoi questa settimana, da oggi?")
+                .contains("Vale solo per questa settimana, non per sempre").contains("action=\"/settimana/mostra\"").contains("Sistema da oggi")
                 .as("lunedì e martedì passati: spenti, non collegamenti")
                 .contains("<span class=\"avail-day is-past\"").doesNotContain("giorno=MONDAY")
                 .contains("href=\"/orari?settimana=2026-11-02&amp;giorno=THURSDAY#orari-giorni\"");

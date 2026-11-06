@@ -499,6 +499,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (4) — Una scheda scritta a mano sa cosa carica: il catalogo per nome, le zone lette dal nome, e i nomi che restano detti
 - 2026-11-04 (19) — Una seduta passata si cambia per tre giorni, poi è definitiva; «Elimina» resta
 - 2026-11-06 (12) — Il test di forza ha la sua scheda: «Esegui» la apre, e il risultato arriva dalla serie da 5
+- 2026-11-06 (13) — «Nuovo piano» propone prima di scrivere: «Visiona proposta del piano», poi «Conferma e metti a calendario»; la scheda del test non è una palestra del piano
+- 2026-11-06 (14) — Con il «no» dell'atleta due palestre uguali di fila restano solo quando non c'è un'altra disposizione, anche fra domenica e lunedì
 
 ### Nutrizione, peso, check-up e salute
 
@@ -832,6 +834,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
 - 2026-11-06 (8) — Il menu laterale in un ordine nuovo, e «Allenamento» si chiama «Le tue schede»
 - 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
+- 2026-11-06 (15) — Nel giorno del test la settimana della Home mostra solo il test, al posto della seduta; la gara ha il rosso del suo triangolo
 
 ### Mobile e integrazioni
 
@@ -42070,6 +42073,96 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (15) — Nel giorno del test la settimana della Home mostra solo il test, al posto della seduta; la gara ha il rosso del suo triangolo
+
+Davide, il 06/11, con la settimana della Home cerchiata su venerdì e domenica: *«nella settimana continua ad esporre sia icona
+allenamento che icona test, no nei giorni di test deve vedersi solo icona del test che sostituisce quella allenamento, il test
+deve essere trattato come un allenamento a cui inserisci e memorizzo i risultati»*; e *«icona gara falla dello stesso colore del
+triangolo della gara»*.
+
+**Prima** (2026-11-06 (3)). Il giorno di un test il cerchio disegnava la seduta della disciplina - che è il test stesso - e sotto
+la sagoma gialla del test: due icone per una cosa sola. La gara aveva il colore di dettaglio.
+
+**Ora.** Quando il test è della disciplina della seduta del giorno, il cerchio disegna il test, nel giallo dell'angolo della sua
+carta (`--corner-test`), e sotto non si ripete (`WeekAtAGlance.Day.primaryIsTest`, `coveredByTest`). Un test di un'altra
+disciplina resta sotto, come prima. Il puntino e la sagoma della gara prendono il rosso del triangolo della carta della gara
+(`--corner-race`, `is-race`).
+
+**Fuori, di proposito.** Fatto, il cerchio pieno nell'accento tiene la sagoma gialla: il segno resta quello del test.
+
+Provato, vista rossa: `TheDatesTheyMarkedTest.theTestTakesTheSessionsPlace` (rossa senza il nascondere sotto, senza il giallo
+nel cerchio e senza il rosso della gara, chiesti alla cascata).
+
+## 2026-11-06 (14) — Con il «no» dell'atleta due palestre uguali di fila restano solo quando non c'è un'altra disposizione, anche fra domenica e lunedì
+
+Davide, il 06/11, con «Quando approvo io» spuntato e un piano con quattro schede total body: *«ha inserito due palestre consecutive
+senza chiedermi permesso quando ho spuntato che devi sempre approvare io»*. Le coppie erano il 6 e il 7, il 10 e l'11, il 17 e il
+18, il 24 e il 25 novembre.
+
+**La causa.** Per il piano, due palestre medie o pesanti sugli stessi muscoli in giorni di fila erano un costo di 20 punti, come
+lo stesso distretto pesante due giorni di fila, anche quando l'atleta aveva detto «Mai» o «Quando approvo io»: meno delle gambe
+fresche per le ripetute (30). Quando le due regole si scontravano, vinceva la preferenza del piano e le palestre restavano
+attaccate, senza dire niente. E fra la domenica e il lunedì la regola non valeva: le settimane si dispongono una alla volta.
+
+**Ora.**
+- **Con il no dell'atleta** la regola pesa `MixedWeeks.ALIKE_SAID_NO` (500), più di tutte le regole di carico insieme: due
+  palestre uguali di fila restano solo quando non c'è un'altra disposizione dei giorni. Chi non ha ancora risposto tiene i 20
+  di prima (`ALIKE_REGION_AGAIN`).
+- **Anche fra due palestre pesanti**, dove prima contava solo «lo stesso distretto pesante».
+- **Fra domenica e lunedì**: il lunedì guarda la domenica prima (`acrossTheWeek`), e con il no la domenica guarda anche il lunedì
+  della stessa settimana, perché le settimane si somigliano. Senza, con i giorni scelti lunedì, mercoledì, giovedì, sabato e
+  domenica, ogni settimana chiudeva con una palestra e la dopo apriva con un'altra.
+
+**Fuori, di proposito.** Con il no, quando i giorni non lasciano scelta (cinque sedute in cinque giorni) le palestre di fila restano:
+il piano non toglie una seduta per conto suo. È la parte di «Quando approvo io» che dovrebbe chiedere, e la proposta del piano
+(2026-11-06 (13)) è il punto dove guardarla prima di confermare. Una palestra leggera dopo una pesante non è «uguale» (regola di
+Luca, 02/11). Pesa più delle gambe fresche anche per chi ha detto no: lo ha deciso Davide.
+
+Provato, viste rosse: `AMixedPlanFitsTogetherTest.noTwoGymsInARowWithoutTheYes` (corsa 3, 4 o 2 e palestra 3 con schede total
+body, ogni giorno libero: nessuna coppia, nemmeno fra domenica e lunedì; rossa con il peso di prima e senza la domenica contro il
+lunedì).
+
+## 2026-11-06 (13) — «Nuovo piano» propone prima di scrivere: «Visiona proposta del piano», poi «Conferma e metti a calendario»; la scheda del test non è una palestra del piano
+
+Davide, il 06/11, con la pagina del piano appena creato: *«in questa fase lui ha già creato e inserito il piano, no, nella schermata
+prima crea il piano diventa "visiona proposta del piano" e in questa diventa effettivamente "conferma e metti a calendario"»*; con
+«Uso le mie» e la scheda «Test di forza» spuntata: *«le schede di test non devono essere selezionabili nel piano di allenamento ma
+solo eseguibili con inizia allenamento e visionabili nelle schede ma nei piani di allenamento devono essere situazionali cioè usate
+una volta non ripetibili (sennò tempo inserisca un test a settimana trattandolo come un allenamento normale)»*; e *«durante
+creazione piano quando chiede le disponibilità della settimana corrente deve esplicitare che non sono le disponibilità per sempre
+ma solo quelle di quella settimana»*.
+
+**Prima.** «Crea il piano» scriveva subito il piano e tutte le sue sedute nel calendario, nella Home e nel prompt; la pagina che si
+apriva era già il piano fatto. La scheda del test (2026-11-06 (12)) compariva fra quelle di «Uso le mie», e spuntata il piano la
+metteva ogni settimana come una palestra qualunque. Il riquadro «Questa settimana · Quando puoi, da oggi?» non diceva che i giorni
+toccati valgono solo per questa settimana.
+
+**Ora.**
+- **Il bottone del modulo è «Visiona proposta del piano»** e porta a `/piani/proposta`: il titolo, le date, le settimane come le
+  scriverà la conferma (fino a 26), e due comandi in cima e in fondo, **«Conferma e metti a calendario»** e «Modifica», che torna
+  al modulo com'era scritto. Niente è nel calendario finché non si conferma.
+- **La proposta è la creazione vera, annullata** (`PlanProposals`): `PlanBookService.create` e le settimane lette da
+  `PlanCalendar.week`, in una transazione che si annulla. Così la proposta e il piano confermato sono la stessa disposizione, senza
+  una seconda copia delle regole. Nessuna chiamata al modello: il riquadro di testo libero si legge una volta, al modulo, e la
+  richiesta già letta aspetta nella sessione (`PlanBookController.PendingPlan`, una per atleta, solo sua); le schede che Hybrx
+  scrive per le palestre che mancano arrivano alla conferma, e la proposta lo dice.
+- **La scheda del test non è una palestra del piano**: «Uso le mie» non la offre (`PlanBookService.gymCards`), il server la
+  rifiuta (`refuseCards`, `takeTheGymDays`), e le settimane la ignorano anche se un legame scritto prima c'è
+  (`PlanCalendar.cardsOf`). V212 toglie i legami già scritti. Resta quella del giorno del test, che il piano mette da sé.
+- **«Quando puoi questa settimana, da oggi?»**, con *«Vale solo per questa settimana, non per sempre: le prossime seguono la tua
+  settimana in «Stile di vita e orari»»*.
+
+**Fuori, di proposito.** La proposta non ha il calendario del mese né i collegamenti alle schede: una scheda che nasce con il piano
+lì non esiste ancora. Le altre strade che creano un piano (la chat, la creazione guidata) scrivono come prima. Le sedute che un
+piano già confermato ha scritto con la scheda del test nelle palestre restano finché il piano non si riscrive.
+
+Provato, viste rosse: `ThePlanIsProposedBeforeItIsWrittenTest` (il modulo porta alla proposta senza creare; la conferma crea una
+volta; la proposta di un altro atleta non vale), `TheAthletesCardsInAPlanIT.theProposalWritesNothingAndShowsWhatTheConfirmationWrites`
+(rossa senza l'annullamento) e `.theTestCardIsNotAPlanCard` (rossa senza ciascuna delle tre esclusioni),
+`ThePlansPagesRenderTest.aNewPlanSaysItAdapts` (la frase della settimana). Sul banco a 390 e 360: il modulo senza «Test di forza»,
+la proposta con 8 settimane e 19 sedute e il database com'era, «Modifica» con il modulo com'era scritto, la conferma con le stesse
+19 sedute e le 3 schede di Hybrx.
+
 ## 2026-11-06 (12) — Il test di forza ha la sua scheda: «Esegui» la apre, e il risultato arriva dalla serie da 5
 
 Davide, il 06/11: *«Quando programma un test di forza deve anche creare la scheda eseguibile corrispondente»*. E le sue scelte,

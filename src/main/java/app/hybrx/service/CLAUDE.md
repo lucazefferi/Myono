@@ -333,7 +333,11 @@ di un test o di una gara che non sono suoi (`PlanTests.ofOthers`), un test della
 riorganizzatore sul giorno di un test lascia solo la sua seduta (`WeekRearranger.Ask#tests`). **E il test di forza apre la sua
 scheda** (06/11): una per atleta, `StrengthTestCard`, riconosciuta dal segno di V211 e mai dal nome, scritta da
 `createBuilderPlans` la prima volta e riusata dopo; `PlanCalendar.giveTheTestItsCard` la mette sulla palestra del giorno del
-test prima di salvare le righe, e `StrengthTestLoads` non le propone i carichi del test. **E le settimane non si
+test prima di salvare le righe, e `StrengthTestLoads` non le propone i carichi del test. Non è una palestra del piano: il modulo non la offre, il server
+la rifiuta e `cardsOf` la ignora (06/11). **E un piano nuovo dal modulo si propone prima di scriversi** (06/11, `PlanProposals`): la
+stessa `create`, in una transazione che si annulla, con le settimane lette da `PlanCalendar.week`; una regola nuova della creazione
+vale da sola anche per la proposta, e niente di quello che `create` fa deve uscire dal database prima del commit. **E il no
+dell'atleta su due palestre uguali di fila** pesa `MixedWeeks.ALIKE_SAID_NO`, più di ogni regola di carico (06/11). **E le settimane non si
 dispongono da sole** (05/11): le sedute dure stanno ad almeno `ProgrammeWriter.HARD_DAYS_APART` giorni anche fra la domenica e
 il lunedì (`ProgrammeWriter.spacedFrom`, `MixedWeeks.acrossTheWeek`), e il test d'inizio è la prima seduta che il piano scrive
 davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `MixedWeeks.withTests`). Una regola nuova di allenamento è una costante in `PlanWriter` con il

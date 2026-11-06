@@ -95,6 +95,16 @@ public class StrengthTestCard {
                 });
     }
 
+    /**
+     * La scheda del test dell'atleta, se c'è, senza scriverla: per chi la deve tenere fuori. Un test è una volta sola, e una
+     * scheda del test fra quelle di un piano lo ripeterebbe ogni settimana come una palestra qualunque (06/11, Davide: <i>«le
+     * schede di test non devono essere selezionabili nel piano di allenamento [...] usate una volta non ripetibili»</i>).
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> existing(UUID userId) {
+        return userId == null ? Optional.empty() : plans.findFirstByUserIdAndStrengthTestTrue(userId).map(TrainingPlan::getId);
+    }
+
     /** La scheda come la scrive Hybrx: il nome del test, la spiegazione, e le tre alzate con le loro tre serie. */
     static TrainingPlanService.CoachPlanDraft draft(MessageSource messages, Locale locale) {
         String notes = say(messages, "strengthTest.card.notes", locale);

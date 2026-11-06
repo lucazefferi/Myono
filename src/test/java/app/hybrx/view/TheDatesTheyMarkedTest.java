@@ -847,6 +847,38 @@ class TheDatesTheyMarkedTest {
         assertThat(css.winner(sport, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-test)");
     }
 
+    /**
+     * Il giorno del test (06/11, Davide, con la settimana della Home che mostrava palestra e test insieme: <i>«nei giorni di
+     * test deve vedersi solo icona del test che sostituisce quella allenamento»</i>; e <i>«icona gara falla dello stesso colore
+     * del triangolo della gara»</i>): la seduta della disciplina del test è il test, nel cerchio e nel giallo della sua carta, e
+     * sotto non si ripete; la gara ha il rosso del suo triangolo.
+     */
+    @Test
+    @DisplayName("il giorno del test: nel cerchio il test in giallo, e sotto niente; la gara nel rosso del suo triangolo")
+    void theTestTakesTheSessionsPlace() throws Exception {
+        AthleteEventView test = event(TODAY.plusDays(2), EventKind.TEST, "Test di forza", app.hybrx.model.SportType.STRENGTH);
+        WeekAtAGlance gymDay = new WeekAtAGlance(List.of(new WeekAtAGlance.Day(TODAY.plusDays(2),
+                List.of(new WeekAtAGlance.Sport("strength", false, false)), WeekAtAGlance.State.AHEAD)))
+                .withEvents(List.of(test));
+        String strip = renderStrip(gymDay, test);
+        assertThat(strip).containsPattern("class=\"week-disc-icon is-test\"")
+                .doesNotContain("week-event-sport");
+
+        AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "10k", app.hybrx.model.SportType.RUNNING);
+        assertThat(renderStrip(week(race), race)).containsPattern("class=\"week-event is-race\"")
+                .containsPattern("class=\"week-event-sport is-race\"");
+
+        Cascade css = Cascade.app();
+        java.util.List<Cascade.El> column = Cascade.chain("html", "body", "main.app-shell", "ul.week-strip",
+                "li.week-day.day-done.week-day-event");
+        java.util.List<Cascade.El> circle = new java.util.ArrayList<>(column);
+        circle.addAll(Cascade.chain("span.week-disc", "span.week-disc-icon.is-test"));
+        assertThat(css.winner(circle, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-test)");
+        java.util.List<Cascade.El> raceIcon = new java.util.ArrayList<>(column);
+        raceIcon.addAll(Cascade.chain("span.week-event-sport.is-race"));
+        assertThat(css.winner(raceIcon, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-race)");
+    }
+
     /** Il riquadro delle date, reso con l'elenco che gli si vuole dare. */
     private static String render(List<AthleteEventView> events) {
         return render("fragments/athlete-events", "athleteEvents",

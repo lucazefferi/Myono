@@ -906,8 +906,11 @@
                 <span class="week-disc-icon"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
                 <span class="sr-only" th:text="#{race.card.eyebrow}">Race</span>
             </th:block>
+            <!--/* Il giorno di un test della sua disciplina (06/11, Davide: «nei giorni di test deve vedersi solo icona del test
+                 che sostituisce quella allenamento»): la seduta è il test, e la sagoma ha il giallo della carta del test. */-->
             <th:block th:if="${col.primary() != null and !col.raceRun()}">
-                <span class="week-disc-icon" th:switch="${col.primary().name()}">
+                <span class="week-disc-icon" th:switch="${col.primary().name()}"
+                      th:classappend="${col.primaryIsTest()} ? 'is-test'">
                     <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                     <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
                     <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
@@ -966,7 +969,8 @@
               come testo per chi legge con lo screen reader - un punto da solo non gli direbbe niente
               - e il bordo acceso della colonna fa il resto per chi guarda.
             */-->
-            <span class="week-event" th:if="${col.hasEvent()}" th:classappend="${col.hasTest()} ? 'is-test'">
+            <span class="week-event" th:if="${col.hasEvent()}"
+                  th:classappend="${col.hasTest()} ? 'is-test' : (${col.hasRace()} ? 'is-race')">
                 <span class="sr-only" th:each="event : ${col.events()}"
                       th:text="${event.title()}">Mezza di Verona</span>
             </span>
@@ -984,9 +988,13 @@
           su questo giorno - e le risposte stanno in fila. Il puntino in alto a sinistra resta e
           marca il giorno anche quando la disciplina non c'e' (un intervento non ne ha una).
         */-->
+        <!--/* Un test della disciplina di una seduta del giorno non si ripete qui: la seduta è il test, e il cerchio lo
+             disegna (06/11). La gara ha il rosso del triangolo della sua carta (06/11, Davide: «icona gara falla dello stesso
+             colore del triangolo della gara»). */-->
         <span class="week-event-sport" th:each="event : ${col.events()}"
-              th:if="${event.sportSuffix() != null and !col.ran(event)}"
-              th:classappend="${event.kind() != null and event.kind().name() == 'TEST'} ? 'is-test'">
+              th:if="${event.sportSuffix() != null and !col.ran(event) and !col.coveredByTest(event)}"
+              th:classappend="${event.kind() != null and event.kind().name() == 'TEST'} ? 'is-test'
+                              : (${event.kind() != null and event.kind().name() == 'RACE'} ? 'is-race')">
             <span th:switch="${event.sportSuffix()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>

@@ -714,6 +714,15 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.459] (2026-11-06)** **Nel giorno del test la settimana della Home mostra solo il test**: il cerchio disegna il test nel giallo
+> della sua carta, al posto della seduta della stessa disciplina, e sotto non si ripete; la gara ha il rosso del triangolo della sua
+> carta (`docs/DECISIONI.md`, 2026-11-06 (15)).
+> **[v4.458] (2026-11-06)** **Con «Mai» o «Quando approvo io» due palestre uguali in giorni di fila restano solo quando non c'è
+> un'altra disposizione**, anche fra la domenica e il lunedì (`docs/DECISIONI.md`, 2026-11-06 (14)).
+> **[v4.457] (2026-11-06)** **«Nuovo piano» propone prima di scrivere**: il bottone è «Visiona proposta del piano», la proposta mostra le
+> settimane senza scrivere niente, e «Conferma e metti a calendario» le scrive; «Modifica» torna al modulo. La scheda del test di forza
+> non si sceglie fra le palestre del piano. Il riquadro «Questa settimana» dice che i giorni valgono solo per questa settimana
+> (`docs/DECISIONI.md`, 2026-11-06 (13)).
 > **[v4.456] (2026-11-06)** **«Le tue schede» è subito sotto «Piano di allenamento»** (era «Piani allenamento»), prima di
 > «Organizza» (`docs/DECISIONI.md`, 2026-11-06 (8)).
 > **[v4.455] (2026-11-06)** **Il test di forza di un piano ha la sua scheda**, «Test di forza»: squat con bilanciere, panca

@@ -1252,6 +1252,14 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V212: la scheda del test non è una palestra del piano** (06/11, DECISIONI 2026-11-06 (13)). Un `DELETE` su `macro_cycle_cards`
+delle righe che puntano alla scheda del test di forza (`training_plans.strength_test`): le poche spuntate in «Uso le mie» fra la V211
+e questo rilascio. Istantaneo, niente da fare su Railway. Si annulla senza danni: un'immagine di prima offrirebbe di nuovo la scheda
+nel modulo. In sola lettura, prima: `SELECT count(*) FROM macro_cycle_cards WHERE plan_id IN (SELECT id FROM training_plans WHERE
+strength_test);`. **Con lo stesso rilascio «Nuovo piano» propone prima di scrivere**: la proposta è la creazione fatta e annullata in
+una transazione, a ogni apertura di `/piani/proposta` (una dozzina di query per settimana mostrata, al più 26 settimane); la
+richiesta in attesa sta nella sessione.
+
 **V211: la scheda del test di forza** (06/11, DECISIONI 2026-11-06 (12)). Aggiunge `training_plans.strength_test` (booleano,
 falso per tutte le righe che ci sono: con il default è solo il catalogo, istantaneo) e un indice unico parziale sulle righe vere,
 che sono zero al rilascio. Niente da fare su Railway, nessuna chiamata al modello: la scheda la scrive Java la prima volta che

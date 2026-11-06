@@ -475,7 +475,8 @@ public class PlanBookService {
         }
         MacroCycle plan = found.get();
         Set<UUID> strength = schedules.findByUserIdAndIdIn(userId, cards).stream()
-                .filter(card -> card.getSport() == SportType.STRENGTH).map(app.hybrx.model.TrainingPlan::getId)
+                .filter(card -> card.getSport() == SportType.STRENGTH && !card.isStrengthTest())
+                .map(app.hybrx.model.TrainingPlan::getId)
                 .collect(Collectors.toSet());
         List<UUID> mine = cards.stream().filter(strength::contains).distinct()
                 .limit(Math.min(MOST_CARD_ROWS, (long) MOST_CARDS_PER_GYM_DAY * gymDaysOf(plan))).toList();
@@ -503,7 +504,8 @@ public class PlanBookService {
 
     /**
      * Le schede spuntate si controllano qui, non nella pagina: al più il doppio delle palestre a settimana ({@link
-     * #MOST_CARDS_PER_GYM_DAY}), e ogni scheda dell'atleta e di palestra - una query per tutte, con l'atleta dentro.
+     * #MOST_CARDS_PER_GYM_DAY}), e ogni scheda dell'atleta e di palestra, non quella del test di forza - una query per
+     * tutte, con l'atleta dentro.
      *
      * @return la chiave del rifiuto, o null
      */
@@ -512,7 +514,7 @@ public class PlanBookService {
             return "trainingPlan.error.cards.tooMany";
         }
         long mine = schedules.findByUserIdAndIdIn(userId, cards).stream()
-                .filter(card -> card.getSport() == SportType.STRENGTH).count();
+                .filter(card -> card.getSport() == SportType.STRENGTH && !card.isStrengthTest()).count();
         return mine == cards.size() ? null : "trainingPlan.error.cards";
     }
 
@@ -548,15 +550,19 @@ public class PlanBookService {
     /**
      * Le schede di palestra dell'atleta per la domanda del modulo «Vuoi usare le tue schede o crearne di nuove?», con la
      * riga che dice che scheda è («Gambe · Forza», e quanti esercizi): la libreria e una lettura sola degli esercizi di
-     * tutte ({@link SessionLoads#ofCards}). Nessuna soglia arriva a chi legge: solo i nomi della forma e dello scopo.
+     * tutte ({@link SessionLoads#ofCards}). Nessuna soglia arriva a chi legge: solo i nomi della forma e dello scopo. La
+     * scheda del test di forza non c'è: un test non si ripete ogni settimana.
      */
     @Transactional(readOnly = true)
     public List<app.hybrx.dto.PlanGymCard> gymCards(UUID userId, Locale locale) {
         if (userId == null) {
             return List.of();
         }
+        // La scheda del test di forza no (06/11): si esegue da sola, una volta, e il piano la mette solo nel giorno del test.
+        UUID testCard = schedules.findFirstByUserIdAndStrengthTestTrue(userId).map(app.hybrx.model.TrainingPlan::getId)
+                .orElse(null);
         List<app.hybrx.dto.TrainingPlanView> gym = library.library(userId).stream()
-                .filter(view -> view.sport() == SportType.STRENGTH).toList();
+                .filter(view -> view.sport() == SportType.STRENGTH && !view.id().equals(testCard)).toList();
         if (gym.isEmpty()) {
             return List.of();
         }

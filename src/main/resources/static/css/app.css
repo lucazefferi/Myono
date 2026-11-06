@@ -11605,6 +11605,12 @@ body.is-dragging-session * {
    stesso colore dell'angolo della card»): il puntino e la sagoma, nel giallo di --corner-test. Una gara resta nel dettaglio. */
 .week-event.is-test { background: var(--corner-test); }
 .week-event-sport.is-test { color: var(--corner-test); }
+/* Il giorno del test della sua disciplina il cerchio disegna il test, nello stesso giallo (06/11, Davide: «nei giorni di test
+   deve vedersi solo icona del test che sostituisce quella allenamento»); e la gara ha il rosso del triangolo della sua carta
+   (06/11: «icona gara falla dello stesso colore del triangolo della gara»). */
+.week-disc .week-disc-icon.is-test { color: var(--corner-test); }
+.week-event.is-race { background: var(--corner-race); }
+.week-event-sport.is-race { color: var(--corner-race); }
 
 /* Ogni disciplina e' una voce della colonna, LARGA QUANTO IL CERCHIO SOPRA.
 

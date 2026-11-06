@@ -161,6 +161,31 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
         }
 
         /**
+         * Se la disciplina del cerchio è quella di un test del giorno: la seduta è il test, e il cerchio disegna il test - la
+         * sagoma nel giallo della sua carta - al posto dell'allenamento (06/11, Davide: <i>«nei giorni di test deve vedersi
+         * solo icona del test che sostituisce quella allenamento»</i>).
+         */
+        public boolean primaryIsTest() {
+            Sport first = primary();
+            return first != null && events.stream().anyMatch(event -> event.kind() == app.hybrx.model.EventKind.TEST
+                    && first.name().equals(event.sportSuffix()));
+        }
+
+        /**
+         * Se questa data è un test della disciplina di una seduta del giorno: la sua sagoma non si ripete sotto il cerchio,
+         * perché la seduta è il test (06/11).
+         */
+        public boolean coveredByTest(AthleteEventView event) {
+            return event.kind() == app.hybrx.model.EventKind.TEST && event.sportSuffix() != null
+                    && sports.stream().anyMatch(sport -> sport.name().equals(event.sportSuffix()));
+        }
+
+        /** Se fra le date del giorno c'è una gara: il suo segno ha il rosso del triangolo della carta della gara (06/11). */
+        public boolean hasRace() {
+            return events.stream().anyMatch(event -> event.kind() == app.hybrx.model.EventKind.RACE);
+        }
+
+        /**
          * Il numero del giorno nel mese, per il cerchio dei giorni senza niente in programma.
          *
          * <p><b>Chiesto col campione davanti:</b> <i>"copiamo queste icone e il formato con giorno e

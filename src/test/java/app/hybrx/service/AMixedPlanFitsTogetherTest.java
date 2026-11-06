@@ -139,6 +139,45 @@ class AMixedPlanFitsTogetherTest {
 
     // ---------- le sedute scritte a mano (02/11, DA-FARE §65 passo 2) ----------
 
+    /**
+     * Davide, 06/11, con «Quando approvo io» e quattro schede total body: <i>«ha inserito due palestre consecutive senza
+     * chiedermi permesso»</i>. Con il no, due palestre medie o pesanti sugli stessi muscoli non stanno in giorni di fila,
+     * nemmeno fra la domenica e il lunedì dopo, quando c'è posto per alternarle: tre palestre in sei o sette giorni. Con il
+     * peso di prima lo stesso piano ne aveva fino a sei coppie, e senza la domenica contro il lunedì una a settimana.
+     */
+    @Test
+    @DisplayName("con il no: palestre total body mai uguali in giorni di fila, nemmeno fra domenica e lunedì, dove c'è posto")
+    void noTwoGymsInARowWithoutTheYes() {
+        List<MixedWeeks.Card> cards = List.of(
+                new MixedWeeks.Card(java.util.UUID.randomUUID(), SessionLoads.Load.UNKNOWN, true, 2, 20),
+                new MixedWeeks.Card(java.util.UUID.randomUUID(), SessionLoads.Load.UNKNOWN, true, 2, 20),
+                new MixedWeeks.Card(java.util.UUID.randomUUID(), SessionLoads.Load.UNKNOWN, true, 2, 20));
+        List<Set<DayOfWeek>> offs = new java.util.ArrayList<>(List.of(EnumSet.noneOf(DayOfWeek.class)));
+        for (DayOfWeek day : DayOfWeek.values()) {
+            offs.add(EnumSet.of(day));
+        }
+        for (String mix : List.of("RUNNING:3,STRENGTH:3", "RUNNING:4,STRENGTH:3", "RUNNING:2,STRENGTH:3")) {
+            for (Set<DayOfWeek> off : offs) {
+                PlanWriter.Spec base = spec(off);
+                PlanWriter.Spec plan = new PlanWriter.Spec(base.purpose(), base.discipline(), base.family(),
+                        base.planStart(), base.writeFrom(), base.end(), base.raceDay(), 6, base.unavailable(), Set.of(),
+                        base.weeklyKm(), base.flatPace(), base.novice());
+                List<PlanWriter.Session> all = MixedWeeks.write(plan, DisciplineMix.read(mix),
+                        new MixedWeeks.Extras(List.of(), false, cards, null, true)).stream()
+                        .flatMap(week -> week.sessions().stream()).map(MixedWeeks.Placed::session).toList();
+                for (PlanWriter.Session one : all) {
+                    for (PlanWriter.Session next : all) {
+                        if (next.day().equals(one.day().plusDays(1))) {
+                            assertThat(MixedWeeks.alikeAgain(one, next))
+                                    .as("%s senza %s: palestre uguali il %s e il giorno dopo", mix, off, one.day())
+                                    .isFalse();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private static PlanWriter.Session handWritten(LocalDate day, SportType sport, SessionLoads.Load load) {
         return new PlanWriter.Session(day, sport, null, MixedWeeks.workoutOf(sport, null), null, null, List.of(), load,
                 null);
@@ -209,7 +248,7 @@ class AMixedPlanFitsTogetherTest {
         week[4] = new PlanWriter.Session(MONDAY.plusDays(3), SportType.STRENGTH, app.hybrx.model.SessionKind.STRENGTH,
                 PlanWriter.Workout.GYM_VOLUME, null, 55, List.of(55, 3));
         assertThat(MixedWeeks.cost(week, false, false) - MixedWeeks.cost(week, true, false))
-                .as("senza il sì costa come lo stesso distretto pesante").isEqualTo(MixedWeeks.ALIKE_REGION_AGAIN);
+                .as("senza il sì, il costo della regola dell'atleta").isEqualTo(MixedWeeks.ALIKE_REGION_AGAIN);
 
         DisciplineMix gym = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.STRENGTH, 3)));
         for (MixedWeeks.Week one : MixedWeeks.write(takenOn(MONDAY.plusDays(2)), gym,

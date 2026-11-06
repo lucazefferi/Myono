@@ -76,6 +76,22 @@ public class PlanBookController {
     private final app.hybrx.service.WeekAvailabilityService orari;
     /** Il riquadro di «Nuovo piano» (05/11), letto una volta alla creazione; null nelle prove che non lo guardano. */
     private final app.hybrx.service.PlanNoteReader noteReader;
+    /**
+     * La proposta prima della conferma (06/11, Davide: «"visiona proposta del piano" [...] "conferma e metti a calendario"»);
+     * null nelle prove che costruiscono il controller a mano, e lì il modulo crea subito come prima.
+     */
+    private final app.hybrx.service.PlanProposals proposals;
+
+    /** La proposta in attesa di «Conferma», nella sessione dell'atleta: una alla volta, l'ultima vince. */
+    static final String PENDING = "hybrx.planProposal";
+
+    /**
+     * Quello che la conferma scrive: la richiesta già letta - il riquadro compreso, così il modello non lo legge due volte -,
+     * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
+     */
+    record PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
+            app.hybrx.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent) implements Serializable {
+    }
 
     /** Senza la lettura del riquadro di «Nuovo piano»: le prove che non la guardano, e il piano nasce senza. */
     public PlanBookController(PlanBookService book, ProgrammeService programme,
@@ -88,6 +104,17 @@ public class PlanBookController {
                 orari, null);
     }
 
+    /** Senza la proposta: il modulo crea subito, come prima del 06/11 (le prove che non la guardano). */
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.hybrx.util.RateLimiter rateLimiter, long eventsPerHour,
+            app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder,
+            app.hybrx.service.WeekAvailabilityService orari, app.hybrx.service.PlanNoteReader noteReader) {
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+                orari, noteReader, null);
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
@@ -95,7 +122,9 @@ public class PlanBookController {
             app.hybrx.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
             app.hybrx.service.OnboardingService onboarding, app.hybrx.service.GymBuilder gymBuilder,
-            app.hybrx.service.WeekAvailabilityService orari, app.hybrx.service.PlanNoteReader noteReader) {
+            app.hybrx.service.WeekAvailabilityService orari, app.hybrx.service.PlanNoteReader noteReader,
+            app.hybrx.service.PlanProposals proposals) {
+        this.proposals = proposals;
         this.noteReader = noteReader;
         this.orari = orari;
         this.onboarding = onboarding;
@@ -125,6 +154,16 @@ public class PlanBookController {
         // Le schede in calendario senza un piano, dalla creazione guidata di prima del 31/10: una carta per toglierle.
         model.addAttribute("looseCards", planned.looseCards(currentUser.get().id()));
         return "training/plans";
+    }
+
+    /** «Modifica» dalla proposta (06/11): il modulo torna com'era scritto, poi è il modulo di sempre. */
+    @GetMapping(value = "/piani/nuovo", params = "riprendi")
+    public String resume(jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
+        PendingPlan back = pendingOf(session, currentUser.get().id());
+        if (back != null && !model.containsAttribute("draft")) {
+            model.addAttribute("draft", back.draft());
+        }
+        return create(back == null ? null : back.fromEvent(), null, null, locale, model);
     }
 
     /**
@@ -299,6 +338,84 @@ public class PlanBookController {
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
                         whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.copyOf(allOff),
                 PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike), note.wishes());
+        if (proposals == null) {
+            return createNow(userId, request, draft, note, cards, fromEvent, locale, redirect);
+        }
+        // La proposta prima della conferma (06/11): la creazione si prova e si annulla, e un rifiuto o la domanda sul piano
+        // aperto tornano al modulo come prima.
+        var outcome = proposals.propose(userId, request, locale).outcome();
+        if (outcome.asks()) {
+            redirect.addFlashAttribute("draft", draft);
+            redirect.addFlashAttribute("conflict", outcome.conflict());
+            return fromEvent != null ? "redirect:/piani/nuovo?evento=" + fromEvent
+                    : "redirect:/piani/nuovo#conflitto";
+        }
+        if (!outcome.created()) {
+            if (fromEvent != null) {
+                redirect.addAttribute("evento", fromEvent);
+            }
+            return refused(outcome.error(), draft, redirect);
+        }
+        // La sessione dalla richiesta, non dalla firma: le prove chiamano questo metodo a mano, e senza proposta non serve.
+        ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request
+                .RequestContextHolder.currentRequestAttributes()).getRequest().getSession()
+                .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent));
+        return "redirect:/piani/proposta";
+    }
+
+    /**
+     * La proposta del piano (06/11, Davide: «"visiona proposta del piano" [...] "conferma e metti a calendario"»): le sue
+     * settimane come le scriverebbe la conferma, e niente nel calendario. Si ricalcola a ogni apertura, gratis; senza una
+     * proposta in attesa si torna al modulo.
+     */
+    @GetMapping("/piani/proposta")
+    public String proposal(jakarta.servlet.http.HttpSession session, Locale locale, Model model,
+            RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        var proposal = proposals.propose(userId, pending.request(), locale);
+        if (!proposal.created()) {
+            session.removeAttribute(PENDING);
+            return refused(proposal.outcome().error() == null ? "trainingPlan.error.gone" : proposal.outcome().error(),
+                    pending.draft(), redirect);
+        }
+        int gymDays = PlanBookService.gymDaysOf(pending.request());
+        model.addAttribute("proposal", proposal);
+        model.addAttribute("hybrxCards", programme.isAvailable()
+                ? Math.max(0, gymDays - Math.min(pending.cards().size(), gymDays)) : 0);
+        model.addAttribute("generatorOn", programme.isAvailable());
+        return "training/plan-proposal";
+    }
+
+    /** «Conferma e metti a calendario»: la richiesta della proposta, scritta davvero (06/11). */
+    @PostMapping("/piani/conferma")
+    public String confirm(jakarta.servlet.http.HttpSession session, Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        session.removeAttribute(PENDING);
+        return createNow(userId, pending.request(), pending.draft(), pending.note(), pending.cards(), pending.fromEvent(),
+                locale, redirect);
+    }
+
+    /** La proposta in attesa di questo atleta, o null: una della sessione di un altro non vale. */
+    private static PendingPlan pendingOf(jakarta.servlet.http.HttpSession session, UUID userId) {
+        Object found = session == null ? null : session.getAttribute(PENDING);
+        return found instanceof PendingPlan pending && pending.userId().equals(userId) ? pending : null;
+    }
+
+    /**
+     * Il piano scritto: la creazione, le schede che Hybrx scrive per le palestre che mancano, e la pagina del piano con le sue
+     * frasi. La strada di «Conferma e metti a calendario» (06/11), e del modulo quando la proposta non c'è.
+     */
+    private String createNow(UUID userId, PlanBookService.Request request, PlanDraft draft,
+            app.hybrx.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, Locale locale,
+            RedirectAttributes redirect) {
         var outcome = book.create(userId, request);
 
         if (outcome.asks()) {

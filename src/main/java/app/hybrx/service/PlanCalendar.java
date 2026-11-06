@@ -322,7 +322,8 @@ public class PlanCalendar {
             if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
-                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes);
+                MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
+                        alikeSaidNo(userId));
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     counted += week.counted();
                     for (MixedWeeks.Placed placed : week.sessions()) {
@@ -457,7 +458,11 @@ public class PlanCalendar {
      * più (o di palestra non è più) resta fuori: la sua seduta la scrive il generatore.
      */
     private List<MixedWeeks.Card> cardsOf(UUID userId, UUID planId, Map<UUID, String> names) {
-        List<UUID> ids = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId).toList();
+        // La scheda del test di forza non è una palestra del piano (06/11): spuntata prima che il modulo la togliesse, la si
+        // ignora qui, o il test tornerebbe ogni settimana.
+        UUID testCard = strengthTestCard == null ? null : strengthTestCard.existing(userId).orElse(null);
+        List<UUID> ids = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId)
+                .filter(id -> !id.equals(testCard)).toList();
         if (ids.isEmpty()) {
             return List.of();
         }
@@ -524,6 +529,14 @@ public class PlanCalendar {
      */
     private boolean alikeInARow(UUID userId) {
         return users.findById(userId).map(account -> Boolean.FALSE.equals(account.getAlikeDaysApart())).orElse(false);
+    }
+
+    /**
+     * Se l'atleta ha detto «Mai» o «Quando approvo io» (06/11): allora due palestre uguali di fila costano la sua regola, non
+     * una preferenza del piano ({@link MixedWeeks#ALIKE_SAID_NO}).
+     */
+    private boolean alikeSaidNo(UUID userId) {
+        return users.findById(userId).map(account -> Boolean.TRUE.equals(account.getAlikeDaysApart())).orElse(false);
     }
 
     /**

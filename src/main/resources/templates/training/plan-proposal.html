@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  La proposta del piano (06/11, Davide: «in questa fase lui ha già creato e inserito il piano, no, nella schermata prima crea il
+  piano diventa "visiona proposta del piano" e in questa diventa effettivamente "conferma e metti a calendario"»).
+
+  Le settimane sono quelle che la conferma scriverà: le calcola la creazione vera, in una transazione che si annulla
+  (PlanProposals). Niente è ancora nel calendario. Le righe non sono collegamenti: una scheda che nasce con il piano - quella
+  del test, quelle di Hybrx - qui non esiste ancora. «Modifica» torna al modulo com'era scritto; «Conferma e metti a calendario»
+  scrive il piano e porta alla sua pagina, come faceva «Crea il piano».
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{trainingPlan.proposal.eyebrow}">Plan proposal</title>
+</head>
+<body>
+<main class="app-shell plans-page plan-proposal">
+    <div th:replace="~{fragments/back-link :: back(@{/piani/nuovo(riprendi='')})}">Back.</div>
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{trainingPlan.proposal.eyebrow}">Plan proposal</p>
+        <h1 class="page-title" th:text="${proposal.plan() != null} ? ${proposal.plan().title()} : #{trainingPlan.proposal.eyebrow}">
+            Running and gym, 8 weeks</h1>
+        <p class="muted" th:if="${proposal.plan() != null}"
+           th:text="#{trainingPlan.proposal.dates(${proposal.plan().startLabel()}, ${proposal.plan().endLabel()})}">
+            From 9 Nov to 3 Jan</p>
+    </header>
+
+    <section class="card plan-proposal-head">
+        <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet: read it, change it, or confirm it.</p>
+        <p class="muted" th:if="${hybrxCards > 0}"
+           th:text="#{trainingPlan.proposal.hybrxCards(${hybrxCards})}">The gym sessions become cards written by Hybrx.</p>
+        <th:block th:replace="~{training/plan-proposal :: proposalCommands}"></th:block>
+    </section>
+
+    <section class="card plan-weeks" th:if="${generatorOn == true}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{trainingPlan.weeks.heading}">The weeks</h2>
+            </div>
+        </div>
+        <th:block th:each="week : ${proposal.weeks()}">
+            <p class="plan-weeks-label"
+               th:text="#{trainingPlan.weeks.label(${week.number()}, ${week.total()}, ${week.fromLabel()}, ${week.toLabel()})}">
+                Week 1 of 8 · 9 Nov – 15 Nov</p>
+            <ul class="record-list" th:unless="${week.isEmpty()}">
+                <li class="record-tile plan-session-row" th:each="row : ${week.rows()}">
+                    <th:block th:replace="~{training/plan :: planSessionBody(${row})}"></th:block>
+                </li>
+            </ul>
+            <p class="muted" th:if="${week.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
+        </th:block>
+        <p class="muted" th:if="${proposal.weeks().size() < (proposal.weeks().isEmpty() ? 0 : proposal.weeks().get(0).total())}"
+           th:text="#{trainingPlan.proposal.more}">The rest of the weeks are on the plan's page once confirmed.</p>
+        <th:block th:replace="~{training/plan-proposal :: proposalCommands}"></th:block>
+    </section>
+</main>
+
+<!--/* I due comandi, in cima e in fondo: la proposta è lunga quanto il piano, e il comando sta sotto a quello che decide. */-->
+<th:block th:fragment="proposalCommands">
+    <div class="plan-form-foot">
+        <form method="post" th:action="@{/piani/conferma}" data-send-once>
+            <button class="btn btn-primary" type="submit" th:text="#{trainingPlan.proposal.confirm}">Confirm and put it on
+                the calendar</button>
+        </form>
+        <a class="btn btn-secondary" th:href="@{/piani/nuovo(riprendi='')}" th:text="#{trainingPlan.proposal.edit}">Change it</a>
+    </div>
+</th:block>
+</body>
+</html>

@@ -64,6 +64,68 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 DisciplineMix.read("RUNNING:2,STRENGTH:2"), new PlanBookService.Gym(cards, alike == null ? null : alike ? "si" : "mai"));
     }
 
+    @Autowired private StrengthTestCard testCard;
+    @Autowired private PlanProposals proposals;
+
+    /**
+     * La proposta del piano (06/11, Davide: <i>«in questa fase lui ha già creato e inserito il piano, no»</i>): la stessa
+     * creazione, annullata. Niente resta nel database - né il piano, né le sedute, né la scheda del test - e le sedute che
+     * mostra sono quelle che la conferma scrive.
+     */
+    @Test
+    @DisplayName("la proposta non scrive niente, e mostra le stesse sedute che la conferma mette in calendario")
+    void theProposalWritesNothingAndShowsWhatTheConfirmationWrites() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-proposal");
+        UUID legs = aGym(athlete, "Gambe");
+        String counts = """
+                SELECT (SELECT count(*) FROM planned_sessions WHERE user_id = ?) || '/'
+                    || (SELECT count(*) FROM macro_cycles WHERE user_id = ?) || '/'
+                    || (SELECT count(*) FROM training_plans WHERE user_id = ?)""";
+        String before = jdbc.queryForObject(counts, String.class, athlete, athlete, athlete);
+
+        PlanProposals.Proposal proposal = proposals.propose(athlete, runAndGym(List.of(legs), null),
+                java.util.Locale.ITALIAN);
+
+        assertThat(proposal.created()).isTrue();
+        assertThat(proposal.plan()).isNotNull();
+        assertThat(proposal.weeks()).hasSize(6);
+        assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
+                .as("piani, sedute e schede come prima").isEqualTo(before);
+
+        var confirmed = book.create(athlete, runAndGym(List.of(legs), null));
+        long shown = proposal.weeks().stream().mapToLong(week -> week.rows().size()).sum();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ?", Long.class,
+                confirmed.planId())).as("le sedute della proposta").isEqualTo(shown);
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * La scheda del test di forza non è una palestra del piano (06/11, Davide: <i>«le schede di test non devono essere
+     * selezionabili nel piano di allenamento [...] usate una volta non ripetibili»</i>): il modulo non la offre, il server la
+     * rifiuta, e un legame scritto prima non la fa entrare nelle settimane.
+     */
+    @Test
+    @DisplayName("la scheda del test: non fra le schede del modulo, rifiutata dal server, ignorata dalle settimane")
+    void theTestCardIsNotAPlanCard() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-test");
+        UUID legs = aGym(athlete, "Gambe");
+        UUID test = testCard.idFor(athlete, java.util.Locale.ITALIAN).orElseThrow();
+
+        assertThat(book.gymCards(athlete, java.util.Locale.ITALIAN)).extracting(app.hybrx.dto.PlanGymCard::id)
+                .contains(legs).doesNotContain(test);
+        assertThat(book.create(athlete, runAndGym(List.of(legs, test), null)).error())
+                .as("spuntata a mano nel modulo").isEqualTo("trainingPlan.error.cards");
+
+        var outcome = book.create(athlete, runAndGym(List.of(legs), null));
+        transactions.executeWithoutResult(status -> planCards.save(new app.hybrx.model.MacroCycleCard(athlete,
+                outcome.planId(), test, 1, false)));
+        calendar.write(athlete, outcome.planId(), java.util.Locale.ITALIAN);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ? AND note NOT LIKE 'Test ·%'
+                """, Long.class, outcome.planId(), test)).as("la scheda del test solo nel giorno del test").isZero();
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
     @Test
     @DisplayName("due schede per due palestre: le righe in ordine, le sedute con scheda e piano, il «Si può» scritto, la scheda tenuta")
     void theCardsLandWithThePlan() {
