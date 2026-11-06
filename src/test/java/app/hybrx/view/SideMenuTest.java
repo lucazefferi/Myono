@@ -141,8 +141,9 @@ class SideMenuTest {
                 .as("everything the bottom bar reaches is here by name too, not only as an icon")
                 .contains("th:href=\"@{/dashboard}\"")
                 .contains("th:href=\"@{/chat}\"")
-                .as("«Le mie schede» apre «Scegli la scheda» (24/10), e da li' la penna apre ogni scheda")
-                .contains("th:href=\"@{/allenamento}\"")
+                .as("«Schede palestra» e «Altre discipline» aprono «Scegli la scheda» (06/11), e da li' ogni scheda")
+                .contains("th:href=\"@{/allenamento(schede='palestra')}\"")
+                .contains("th:href=\"@{/allenamento(schede='altre')}\"")
                 .contains("th:href=\"@{/profile}\"")
                 .contains("th:href=\"@{/check-up}\"");
     }

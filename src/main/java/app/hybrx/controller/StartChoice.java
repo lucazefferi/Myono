@@ -93,9 +93,17 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
      */
     public static StartChoice of(List<TrainingPlanView> library, Map<UUID, Instant> lastDone, AthleteNow now,
             PlannedSessionView today, String asked) {
+        return of(library, lastDone, now, today, asked, Scope.ALL);
+    }
+
+    /**
+     * Lo stesso, con le sole discipline di una voce del menu ({@link Scope}): la palestra, o tutte le altre.
+     */
+    public static StartChoice of(List<TrainingPlanView> library, Map<UUID, Instant> lastDone, AthleteNow now,
+            PlannedSessionView today, String asked, Scope scope) {
         UUID todaysPlan = today != null && today.hasPlan() ? today.planId() : null;
         List<Discipline> all = new ArrayList<>();
-        for (SportType sport : ORDER) {
+        for (SportType sport : ORDER.stream().filter(scope::shows).toList()) {
             List<TrainingPlanView> mine = library.stream().filter(plan -> plan.sport() == sport).toList();
             all.add(discipline(sport, mine, lastDone, now, todaysPlan));
         }
@@ -135,10 +143,47 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
     }
 
     /**
+     * Quali discipline mostra la pagina (06/11, Davide, sotto «Le tue schede» del menu: «Schede palestra: dedicato solo alla
+     * palestra / Altre discipline: tutte le altre schede»). Dall'indirizzo, {@code ?schede=palestra} o {@code ?schede=altre};
+     * senza, tutte, come «Inizia un allenamento» della Home. Un valore chiuso.
+     */
+    public enum Scope {
+        ALL, GYM, OTHERS;
+
+        public static Scope of(String asked) {
+            return "palestra".equals(asked) ? GYM : "altre".equals(asked) ? OTHERS : ALL;
+        }
+
+        boolean shows(SportType sport) {
+            return this == ALL || (this == GYM) == (sport == SportType.STRENGTH);
+        }
+
+        /** La seduta di oggi in cima alla pagina, se è di una disciplina della voce: un allenamento generico è palestra. */
+        public boolean showsToday(SportType sport) {
+            return shows(sport == SportType.TRAINING ? SportType.STRENGTH : sport);
+        }
+    }
+
+    /** Una disciplina sola (le schede di palestra): niente fila di pastiglie, c'e' solo lei. */
+    public boolean single() {
+        return disciplines.size() == 1;
+    }
+
+    /** La disciplina aperta, fra quelle della voce del menu ({@link #openedAmongAll}). */
+    private static SportType opened(List<Discipline> all, PlannedSessionView today, UUID todaysPlan, String asked) {
+        SportType found = openedAmongAll(all, today, todaysPlan, asked);
+        // Fra le discipline della voce del menu: la seduta di oggi di un'altra disciplina non apre una pastiglia che non c'e'.
+        return all.stream().anyMatch(one -> one.sport() == found) ? found
+                : all.stream().filter(one -> !one.plans().isEmpty()).map(Discipline::sport).findFirst()
+                        .orElse(all.get(0).sport());
+    }
+
+    /**
      * La disciplina aperta all'arrivo: quella chiesta, quella della scheda di oggi, quella della seduta di oggi (la palestra
      * per un circuito, come le foto della home), la prima che ha schede, la corsa.
      */
-    private static SportType opened(List<Discipline> all, PlannedSessionView today, UUID todaysPlan, String asked) {
+    private static SportType openedAmongAll(List<Discipline> all, PlannedSessionView today, UUID todaysPlan,
+            String asked) {
         Optional<SportType> wanted = all.stream().map(Discipline::sport).filter(sport -> sport.id().equals(asked))
                 .findFirst();
         if (wanted.isPresent()) {

@@ -140,14 +140,19 @@ public class LiveWorkoutController {
      * «Che allenamento fai?», che chiedeva la modalita' e poi portava a un'altra pagina: «Che disciplina fai?» per la corsa,
      * le schede di uno sport per il resto. La seduta di oggi e' la prima ancora da fare che non e' un riposo.
      *
-     * @param sport la disciplina da aprire, da «Inizia l'attivita'» della home ({@link #startsOf}); senza, quella di oggi
+     * @param sport  la disciplina da aprire, da «Inizia l'attivita'» della home ({@link #startsOf}); senza, quella di oggi
+     * @param schede {@code palestra} o {@code altre}, dalle due voci del menu (06/11): le sole discipline della voce, e la
+     *               seduta di oggi in cima solo se è di una di loro; senza, tutte
      */
     @GetMapping("/allenamento")
-    public String choose(@RequestParam(name = "sport", required = false) String sport, Model model) {
+    public String choose(@RequestParam(name = "sport", required = false) String sport,
+            @RequestParam(name = "schede", required = false) String schede, Model model) {
         UUID userId = currentUser.get().id();
         app.hybrx.dto.AthleteNow now = athlete.now();
+        StartChoice.Scope scope = StartChoice.Scope.of(schede);
         PlannedSessionView today = planned.plannedFor(userId, now.today()).stream()
                 .filter(PlannedSessionView::isOpen).filter(session -> session.kind() != SessionKind.REST)
+                .filter(session -> scope.showsToday(session.sport()))
                 .findFirst().orElse(null);
         // Con la cornice di ogni pagina, la barra in alto con il logo e il menu (Luca, 24/10: «deve esserci l'header con il
         // logo e il menù»; era a schermo intero come la corsa), ma senza il pie' di pagina: «Il footer non si deve vedere».
@@ -156,8 +161,11 @@ public class LiveWorkoutController {
         model.addAttribute("todaySession", today);
         // Con il GPS spento in «I tuoi consensi» l'attivita' libera misura solo il tempo, e la sua carta lo dice.
         model.addAttribute("gpsOff", consents.locationOff(userId));
+        // «Schede palestra» e «Altre discipline» del menu (06/11): la stessa pagina, con le sole discipline della voce.
         model.addAttribute("choice", StartChoice.of(plans.library(userId), sessions.lastDoneByPlan(userId), now, today,
-                sport));
+                sport, scope));
+        // La voce del menu accesa (layout: «Schede palestra» o «Altre discipline»).
+        model.addAttribute("startScope", scope);
         if (today != null) {
             // La foto della disciplina, come la carta di oggi della home e dallo stesso mazzo: lo stesso giorno, la stessa.
             String photo = today.photo(null);

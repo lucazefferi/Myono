@@ -80,8 +80,12 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
                 .containsExactly("/orari", "/organizza", "/planned?ripianifica=");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
+        // «Schede palestra» e «Altre discipline» al posto di «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato
+        // solo alla palestra / Altre discipline: tutte le altre schede»).
         assertThat(groups.get("Le tue schede")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
-                .containsExactly("/allenamento", "/sessions");
+                .containsExactly("/allenamento?schede=palestra", "/allenamento?schede=altre", "/sessions");
+        assertThat(drawer("/dashboard")).contains(">Schede palestra<").contains(">Altre discipline<")
+                .doesNotContain(">Inizia un allenamento<");
         assertThat(groups.get("Piano di allenamento")).as("il calendario delle attività e i piani, che erano in «Allenamento»")
                 .containsExactly("/planned", "/piani");
         assertThat(groups.get("Obiettivi e gare")).as("le gare in un gruppo solo: erano in «I miei piani» e in «Analisi»")
@@ -112,7 +116,7 @@ class TheDrawerHasTheMockGroupsTest {
     @Test
     @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che si raggiungono da dentro")
     void theGroupOpensOnItsPages() {
-        assertThat(openGroup(drawer("/plans"))).as("la libreria delle schede si apre da «Inizia un allenamento»")
+        assertThat(openGroup(drawer("/plans"))).as("la libreria delle schede si apre dalle schede del menu")
                 .isEqualTo("Le tue schede");
         assertThat(openGroup(drawer("/sessions"))).isEqualTo("Le tue schede");
         assertThat(openGroup(drawer("/piani/nuovo"))).isEqualTo("Piano di allenamento");
