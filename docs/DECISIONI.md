@@ -173,6 +173,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-04 (12) — Il coach apre i fogli che si compilano: un pasto, il peso, un allenamento senza dispositivo
 - 2026-11-06 (1) — Un test senza l'allenamento della sua disciplina non è fatto: il coach chiede perché è saltato, non il risultato
 - 2026-11-06 (2) — Il pallino si accende sulla Home che ha appena scritto i messaggi, e l'annuncio arriva di nuovo a Davide e Luca
+- 2026-11-06 (4) — La chat preparata in sottofondo non spegne più il pallino: era lei a segnare tutto come visto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -823,6 +824,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
 - 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 - 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
+- 2026-11-06 (5) — Il pallino del fumetto salta due volte, uguali, ogni cinque secondi
 
 ### Mobile e integrazioni
 
@@ -42061,6 +42063,43 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (5) — Il pallino del fumetto salta due volte, uguali, ogni cinque secondi
+
+Davide, il 06/11: *«Pallino deve saltare due volte ogni 5 secondi»*.
+
+**Prima** (2026-11-05 (17)). Ogni dieci secondi due salti, il secondo di 3 punti contro i 7 del primo: si vedeva un salto solo.
+
+**Ora.** Ogni cinque secondi due salti uguali di 7 punti, quattro decimi di secondo l'uno, poi fermo (`bar-dot-hop 5s`). Con
+«riduci movimento» resta fermo come prima.
+
+Provato, vista rossa: `TheCoachSaysWhatIsNewTest.theDotHops` (il ciclo di cinque secondi, due fermate in alto alla stessa
+altezza). Sul banco a 390 e 360, misurato ogni 50 millesimi per undici secondi: i due salti a 4,75 e 5,15 secondi, poi a 9,75 e
+10,15.
+
+## 2026-11-06 (4) — La chat preparata in sottofondo non spegne più il pallino: era lei a segnare tutto come visto
+
+Davide, il 06/11 alle 6:46, con la Home: *«Manca ancora pallino delle notifiche»*.
+
+**Prima.** Fra Home, Calendario e Chat lo script prepara in sottofondo, a telefono fermo, le altre due pagine della barra (dal
+01/10, perché il tocco le trovi pronte). La chat chiesta così era una chat aperta per il server: segnava visti i messaggi del
+coach (2026-11-05 (17)). Così, pochi secondi dopo l'apertura della Home, nessuno aveva guardato niente e tutto risultava visto:
+il pallino si spegneva alla pagina dopo, e la chat non diceva più «Nuovo». La correzione della (2) era giusta ma non bastava, e
+sul banco non si era vista perché il giro passava subito alla chat.
+
+**Ora.** La preparazione manda l'intestazione `X-Hybrx-Ahead` (`app.js`, `chiedi`), e la chat preparata conta i «Nuovo» senza
+segnare niente (`CoachUnread.seenUntil`, una lettura). Quando lo script mostra una chat preparata, manda `POST /chat/vista` con il
+gettone dei moduli (`ChatController.seen`), e solo allora è vista; le altre pagine pronte, che portano ancora il pallino acceso,
+si buttano. Una chat aperta senza preparazione - la pagina intera, un'altra strada - si segna vista come prima.
+
+**Deliberatamente non fatto.** La chat preparata scrive ancora i messaggi del coach che sono dovuti (`CoachNudges.catchUp`): restano
+da leggere, e accendono il pallino alla pagina dopo.
+
+Provato, viste rosse: `TheCoachSaysWhatIsNewTest.aChatPreparedAheadSeesNothing` (rossa con la chat preparata che segna) e
+`theScriptTellsWhenThePreparedChatIsShown` (rossa senza l'avviso dopo lo scambio), `ChatSeenRepositoryIT.readingDoesNotSee`. Sul
+banco a 390, con il database letto a ogni passo: sei secondi ferma sulla Home con la chat preparata e la chat ancora non vista,
+il pallino sul calendario, dieci «Nuovo» in chat e la chat vista solo dopo `/chat/vista`, la Home senza pallino al ritorno. Il
+primo giro sul banco aveva dato il risultato sbagliato perché rispondeva un'applicazione vecchia, rimasta accesa sulla porta.
+
 ## 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
 
 Davide, il 06/11, con la cattura della Home e la sagoma del test di giovedì sottolineata: *«icona del test nella griglia
@@ -42106,6 +42145,7 @@ stessa frase, con il loro nome.
 Provato, viste rosse: `TheHomeLightsTheDotItWritesTest` (il pallino della Home acceso per un messaggio appena scritto, spento
 senza, nessun giro senza permesso, la Home in piedi con un errore: rossa senza la riga che lo accende),
 `TheCoachWritesFirstTest.theHomeAsksOnceInAWhile` e `theAnnouncementAgain`. Sul banco: aperta la Home, il pallino c'è subito.
+*Non bastava: la chat preparata in sottofondo lo spegneva pochi secondi dopo (2026-11-06 (4)).*
 
 ## 2026-11-06 (1) — Un test senza l'allenamento della sua disciplina non è fatto: il coach chiede perché è saltato, non il risultato
 

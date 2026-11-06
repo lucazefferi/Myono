@@ -224,6 +224,11 @@ tempo di `Display::DrawAndSwap` per fotogramma. La prima traccia diceva «nessun
 sul telefono di Luca restava quella vecchia: stesso nome, il telefono non l'ha richiesta. Quindi un file ridisegnato prende un nome
 nuovo (`saluto-onda-pink-accesa.svg`) e il foglio di stile punta al nuovo; il vecchio si toglie.
 
+**Una pagina preparata in sottofondo non deve fare niente che solo il guardarla fa** (06/11): lo script chiede le altre due pagine
+della barra a telefono fermo, e la chat chiesta così segnava visti i messaggi del coach, e il pallino del fumetto si spegneva pochi
+secondi dopo l'apertura della Home. La preparazione manda `X-Hybrx-Ahead`, e il server non fa lì quello che vale solo per chi
+guarda; quando la pagina preparata si mostra, lo script lo dice (`/chat/vista`) e butta le altre pagine pronte.
+
 **Home, Calendario e Chat cambiano senza ricaricare la pagina (01/10), quindi un modulo di `app.js` non vede il caricamento una volta
 sola.** La pagina nuova sostituisce il `<main>` e basta. Un modulo che prepara il contenuto (cerca un elemento all'avvio, ci appende
 un ascolto sul documento, accende un intervallo) si registra in `hybrxPagina` - `quando(inizia)`, ascolti con `pagina.ascolta`,

@@ -31,6 +31,12 @@ public class CoachUnread {
         return userId != null && seen.unread(userId);
     }
 
+    /** Fin dove la chat è vista, senza segnarla (la chat preparata in sottofondo, 06/11). */
+    @Transactional(readOnly = true)
+    public Optional<Instant> seenUntil(UUID userId) {
+        return userId == null ? Optional.empty() : seen.seenUntil(userId);
+    }
+
     /**
      * L'atleta apre la chat: da adesso è tutto visto. Restituisce l'ora fino a cui era visto prima, per i «Nuovo» di questa
      * apertura; vuoto senza una conversazione.

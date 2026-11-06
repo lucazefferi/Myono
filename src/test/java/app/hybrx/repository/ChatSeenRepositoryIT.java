@@ -62,4 +62,19 @@ class ChatSeenRepositoryIT extends DatabaseIntegrationTestBase {
         assertThat(seen.unread(athlete)).isFalse();
         assertThat(seen.seeNow(other, ten)).as("senza conversazione, niente").isEmpty();
     }
+
+    @Test
+    @DisplayName("leggere fin dove è vista non la segna: la chat preparata in sottofondo lascia il pallino com'è")
+    void readingDoesNotSee() {
+        UUID athlete = ItUsers.insert(jdbc, "chat-letta");
+        UUID chat = conversation(athlete);
+        Instant ten = Instant.parse("2026-11-06T10:00:00Z");
+        message(chat, athlete, "ASSISTANT", ten);
+
+        assertThat(seen.seenUntil(athlete)).as("mai aperta").contains(Instant.EPOCH);
+        assertThat(seen.unread(athlete)).as("letta, non vista").isTrue();
+        seen.seeNow(athlete, ten.plusSeconds(60));
+        assertThat(seen.seenUntil(athlete)).contains(ten.plusSeconds(60));
+        assertThat(seen.seenUntil(ItUsers.insert(jdbc, "chat-letta-altro"))).as("senza conversazione").isEmpty();
+    }
 }

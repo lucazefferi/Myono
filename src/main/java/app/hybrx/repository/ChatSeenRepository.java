@@ -36,6 +36,19 @@ public class ChatSeenRepository {
     }
 
     /**
+     * Fin dove la conversazione è vista, senza segnarla: per la chat preparata in sottofondo (06/11), che conta i «Nuovo»
+     * ma non è ancora stata guardata. Vuoto senza una conversazione; {@link Instant#EPOCH} per una mai aperta.
+     */
+    public Optional<Instant> seenUntil(UUID userId) {
+        java.util.List<Instant> seen = jdbc.query("SELECT coach_seen_at FROM chat_conversations WHERE user_id = ?",
+                (rs, n) -> {
+                    Timestamp at = rs.getTimestamp(1);
+                    return at == null ? Instant.EPOCH : at.toInstant();
+                }, userId);
+        return seen.stream().min(Instant::compareTo);
+    }
+
+    /**
      * Segna la conversazione vista adesso, e dice fin dove era vista prima: i messaggi del coach dopo quell'ora sono i
      * «Nuovo» di questa apertura. Vuoto senza una conversazione; {@link Instant#EPOCH} per una mai aperta.
      */

@@ -125,14 +125,57 @@ class TheCoachSaysWhatIsNewTest {
     }
 
     @Test
-    @DisplayName("il pallino nel colore di dettaglio rimbalza ogni dieci secondi con translate, e sta fermo con «riduci movimento»")
+    @DisplayName("la chat preparata in sottofondo non segna niente come visto; mostrata, lo script lo dice al server")
+    void aChatPreparedAheadSeesNothing() {
+        UUID athlete = UUID.randomUUID();
+        UUID thread = UUID.randomUUID();
+        Instant before = Instant.parse("2026-11-06T05:00:00Z");
+        ChatHistoryService history = mock(ChatHistoryService.class);
+        CurrentUserProvider currentUser = mock(CurrentUserProvider.class, RETURNS_DEEP_STUBS);
+        when(currentUser.get()).thenReturn(new CurrentUser(athlete, "davide@example.com", "Davide", Role.USER));
+        when(history.mostRecentConversationId(athlete)).thenReturn(Optional.of(thread));
+        CoachUnread unread = mock(CoachUnread.class);
+        when(unread.seenUntil(athlete)).thenReturn(Optional.of(before));
+        ChatController controller = new ChatController(mock(ChatService.class), history, currentUser,
+                mock(MessageSource.class), mock(CoachActionTurns.class), mock(PhotoUploadLimit.class), mock(PhotoIntake.class),
+                mock(DashboardCommentService.class, RETURNS_DEEP_STUBS), new app.hybrx.util.RateLimiter(), 300,
+                mock(app.hybrx.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread);
+
+        ExtendedModelMap ahead = new ExtendedModelMap();
+        assertThat(controller.chatPage(ahead, "1")).isEqualTo("chat/index");
+        org.mockito.Mockito.verify(unread, org.mockito.Mockito.never()).seeNow(athlete);
+        assertThat(ahead.get("newSince")).as("i «Nuovo» si contano lo stesso").isEqualTo(before);
+
+        controller.chatPage(new ExtendedModelMap(), null);
+        verify(unread).seeNow(athlete);
+
+        assertThat(controller.seen().getStatusCode().value()).isEqualTo(204);
+        verify(unread, org.mockito.Mockito.times(2)).seeNow(athlete);
+    }
+
+    @Test
+    @DisplayName("lo script: la preparazione manda il suo segno, e la chat preparata e mostrata avvisa il server e butta le altre")
+    void theScriptTellsWhenThePreparedChatIsShown() throws Exception {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js")).replace("\r\n", "\n");
+        assertThat(js).contains("if (preparata) testate['X-Hybrx-Ahead'] = '1';").contains("chiedi(dove.href, true)")
+                .contains("fetch('/chat/vista', { method: 'POST'");
+        String vai = js.substring(js.indexOf("  function vai(url, conStoria) {"), js.indexOf("  function vai(url, conStoria) {") + 1800);
+        assertThat(vai).as("dopo lo scambio, se la chat mostrata era preparata").containsPattern("preparata[^;]*\\/chat");
+    }
+
+    @Test
+    @DisplayName("il pallino nel colore di dettaglio salta due volte, uguali, ogni cinque secondi con translate; fermo con «riduci movimento»")
     void theDotHops() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replace("\r\n", "\n");
         assertThat(css).containsPattern("\\.bar-dot \\{[^}]*background: var\\(--accent-2\\);")
-                .containsPattern("\\.bar-dot \\{[^}]*animation: bar-dot-hop 10s ")
-                .containsPattern("@keyframes bar-dot-hop \\{[^@]*translate: 0 -7px;")
+                .containsPattern("\\.bar-dot \\{[^}]*animation: bar-dot-hop 5s ")
                 .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*\\.bar-dot \\{ animation: none; \\}")
                 .containsPattern("\\.bubble-new \\{[^}]*font-weight: 400;[^}]*color: var\\(--accent-2-text\\);");
+        // Due salti uguali (06/11, Davide: «Pallino deve saltare due volte ogni 5 secondi»): due fermate in alto, alla stessa
+        // altezza, nel ciclo. Fino ad allora il secondo era alto meno della metà, e si vedeva un salto solo.
+        String hops = css.substring(css.indexOf("@keyframes bar-dot-hop {"), css.indexOf("@media", css.indexOf("@keyframes bar-dot-hop {")));
+        assertThat(java.util.regex.Pattern.compile("translate: 0 (-\\d+)px").matcher(hops).results().map(m -> m.group(1))
+                .toList()).as("due salti alla stessa altezza").containsExactly("-7", "-7");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"));
         assertThat(js).as("fra Home, Calendario e Chat la barra resta: lo scambio prende il pallino dalla pagina nuova")
                 .contains("doc.querySelector('[data-bar-chat]')");

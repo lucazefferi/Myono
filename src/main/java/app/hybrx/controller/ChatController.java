@@ -127,14 +127,35 @@ public class ChatController {
      * at the foot, and what the coach saw depended on the thread it was in.
      */
     @GetMapping("/chat")
-    public String chatPage(Model model) {
+    public String chatPage(Model model,
+            @RequestHeader(value = PREPARED_AHEAD, required = false) String ahead) {
         CurrentUser user = currentUserProvider.get();
         // I messaggi che il coach scrive da solo (05/11, CoachNudges), prima di leggere la conversazione: possono crearla.
         if (nudges != null) {
             nudges.catchUp(user.id(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
         }
         UUID theirs = history.mostRecentConversationId(user.id()).orElse(null);
-        return renderThread(model, user.id(), theirs);
+        return renderThread(model, user.id(), theirs, ahead != null);
+    }
+
+    /**
+     * L'intestazione della pagina preparata in sottofondo (06/11, app.js): fra Home, Calendario e Chat lo script chiede le
+     * altre due pagine a telefono fermo, perché il tocco le trovi pronte. Una chat chiesta così non è guardata da nessuno, e
+     * segnarla vista spegneva il pallino del fumetto pochi secondi dopo l'apertura della Home, e con lui i «Nuovo» - Davide,
+     * 06/11: «Manca ancora pallino delle notifiche».
+     */
+    static final String PREPARED_AHEAD = "X-Hybrx-Ahead";
+
+    /**
+     * La chat preparata è stata mostrata: adesso è vista (06/11). Lo manda lo script dopo averla messa al posto della pagina,
+     * con il gettone dei moduli; una riga sola, e nessuna risposta da disegnare.
+     */
+    @PostMapping("/chat/vista")
+    public org.springframework.http.ResponseEntity<Void> seen() {
+        if (unread != null) {
+            unread.seeNow(currentUserProvider.get().id());
+        }
+        return org.springframework.http.ResponseEntity.noContent().build();
     }
 
     /**
@@ -239,7 +260,7 @@ public class ChatController {
     public String conversation(@PathVariable UUID conversationId, Model model) {
         CurrentUser user = currentUserProvider.get();
         history.requireOwned(conversationId, user.id());
-        return renderThread(model, user.id(), conversationId);
+        return renderThread(model, user.id(), conversationId, false);
     }
 
     /**
@@ -616,12 +637,13 @@ public class ChatController {
      * <p>The camera's clip is for the page, not for the thread: it sat in {@link #putThreadOnModel}, so
      * every message sent computed what the fragment coming back never drew (scan round 3).
      */
-    private String renderThread(Model model, UUID userId, UUID conversationId) {
+    private String renderThread(Model model, UUID userId, UUID conversationId, boolean ahead) {
         putThreadOnModel(model, userId, conversationId);
         // Aperta la chat, è tutto visto (05/11): i messaggi del coach arrivati dopo l'apertura di prima portano «Nuovo», e il
-        // pallino della barra di questa pagina si spegne - l'advice l'aveva letto prima che l'apertura fosse segnata.
+        // pallino della barra di questa pagina si spegne - l'advice l'aveva letto prima che l'apertura fosse segnata. Una chat
+        // preparata in sottofondo conta i «Nuovo» senza segnare niente: lo segna /chat/vista, quando lo script la mostra.
         if (unread != null) {
-            model.addAttribute("newSince", unread.seeNow(userId).orElse(null));
+            model.addAttribute("newSince", ahead ? unread.seenUntil(userId).orElse(null) : unread.seeNow(userId).orElse(null));
             model.addAttribute("coachUnread", false);
         }
         // Whether to draw the clip. Nothing to attach a photograph to when no provider is

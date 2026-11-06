@@ -9150,14 +9150,21 @@ document.addEventListener('toggle', function (event) {
    * pagina pronta vale TRENTA secondi (poi si richiede: e' la pagina di adesso che si vuole vedere, non
    * quella di un minuto fa), e ogni invio - un messaggio, una spunta, un salvataggio - le butta tutte,
    * perche' potrebbe averle cambiate. Al massimo due alla volta: le pagine sono tre, e quella in cui si
-   * e' non si prepara. Chiedere queste tre pagine non scrive niente (misurato sul database, 01/10), e con
-   * il risparmio dati del telefono acceso la preparazione a telefono fermo non parte.
+   * e' non si prepara. Chiedere queste tre pagine non scrive niente (misurato sul database, 01/10) - tranne
+   * i messaggi che il coach scrive da solo (dal 05/11, che restano da leggere) - e la chat preparata non
+   * segna niente come visto: lo dice al server l'intestazione X-Hybrx-Ahead, e solo quando la si mostra lo
+   * script manda /chat/vista (06/11). Con il risparmio dati del telefono acceso la preparazione a telefono
+   * fermo non parte.
    */
   var VALIDITA = 30000;
   var pronte = {};
 
-  function chiedi(href) {
-    return fetch(href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+  // Una pagina preparata in sottofondo lo dice al server (06/11): la chat chiesta cosi' non segna i messaggi del coach come
+  // visti, o il pallino del fumetto si spegneva pochi secondi dopo l'apertura della Home senza che nessuno avesse guardato.
+  function chiedi(href, preparata) {
+    var testate = { Accept: 'text/html' };
+    if (preparata) testate['X-Hybrx-Ahead'] = '1';
+    return fetch(href, { credentials: 'same-origin', headers: testate })
       .then(function (risposta) {
         var finale = new URL(risposta.url || href);
         if (!risposta.ok || risposta.redirected || finale.pathname !== new URL(href).pathname) {
@@ -9177,13 +9184,23 @@ document.addEventListener('toggle', function (event) {
   function prepara(href) {
     var dove = new URL(href, window.location.href);
     if (!suaPagina(dove.pathname) || dove.pathname === window.location.pathname || pronta(dove.pathname)) return;
-    var testo = chiedi(dove.href);
+    var testo = chiedi(dove.href, true);
     testo.catch(function () { if (pronte[dove.pathname] && pronte[dove.pathname].testo === testo) delete pronte[dove.pathname]; });
     pronte[dove.pathname] = { testo: testo, at: Date.now() };
   }
 
   function dimentica() {
     pronte = {};
+  }
+
+  // «Ho visto la chat», con il gettone dei moduli della pagina nuova: lo scambio l'ha appena copiato nella testata.
+  function vista() {
+    var token = document.querySelector('meta[name="_csrf"]');
+    var testata = document.querySelector('meta[name="_csrf_header"]');
+    var testate = {};
+    if (token && testata && token.content && testata.content) testate[testata.content] = token.content;
+    dimentica();
+    fetch('/chat/vista', { method: 'POST', credentials: 'same-origin', headers: testate }).catch(function () {});
   }
 
   function preparaLeAltre() {
@@ -9342,7 +9359,8 @@ document.addEventListener('toggle', function (event) {
     inCorso = mia;
     // Quella pronta se c'e' (anche ancora per strada: si aspetta lei, non se ne chiede un'altra), e poi
     // si consuma: la prossima volta si richiede.
-    var testo = pronta(destinazione.pathname) || chiedi(destinazione.href);
+    var preparata = pronta(destinazione.pathname);
+    var testo = preparata || chiedi(destinazione.href);
     delete pronte[destinazione.pathname];
     testo
       .then(function (testo) {
@@ -9356,6 +9374,9 @@ document.addEventListener('toggle', function (event) {
           throw new Error('pagina intera');
         }
         scambia(doc, destinazione.href, conStoria);
+        // La chat preparata adesso si vede: e' vista (06/11). Le altre pagine pronte portano ancora il pallino acceso, e si
+        // buttano.
+        if (preparata && destinazione.pathname === '/chat') vista();
         preparaLeAltre();
       })
       .catch(function () {
