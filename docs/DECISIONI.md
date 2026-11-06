@@ -836,7 +836,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
 - 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
 - 2026-11-06 (8) — Il menu laterale in un ordine nuovo, e «Allenamento» si chiama «Le tue schede»
-- 2026-11-06 (20) — Nel menu «Schede palestra» e «Altre discipline» al posto di «Inizia un allenamento»
+- 2026-11-06 (20) — Nel menu, sotto «Inizia un allenamento», «Schede palestra» e «Altre discipline»
 - 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
 - 2026-11-06 (15) — Nel giorno del test la settimana della Home mostra solo il test, al posto della seduta; la gara ha il rosso del suo triangolo
 - 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
@@ -42078,7 +42078,7 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
-## 2026-11-06 (20) — Nel menu «Schede palestra» e «Altre discipline» al posto di «Inizia un allenamento»
+## 2026-11-06 (20) — Nel menu, sotto «Inizia un allenamento», «Schede palestra» e «Altre discipline»
 
 Davide, il 06/11, sottolineando «Inizia un allenamento» sotto «Le tue schede» del menu: *«Schede palestra: dedicato solo alla
 palestra / Altre discipline: tutte le altre schede»*.
@@ -42086,8 +42086,9 @@ palestra / Altre discipline: tutte le altre schede»*.
 **Ora.** Le due voci aprono la stessa pagina «Scegli la scheda» con le sole discipline della voce (`StartChoice.Scope`,
 `?schede=palestra` o `?schede=altre`): la palestra sola, senza la fila delle pastiglie perché c'è solo lei; tutte le altre
 senza la palestra, aperte su una di loro anche quando la seduta di oggi è di palestra. La seduta di oggi in cima c'è solo se è
-di una disciplina della voce. La voce accesa la dice il controller (`startScope`). «Inizia un allenamento» della Home resta
-com'era, con tutte le discipline.
+di una disciplina della voce. La voce accesa la dice il controller (`startScope`). «Inizia un allenamento» resta, nel menu e
+nella Home, con tutte le discipline: il primo giro l'aveva tolto dal menu, e Davide: *«Lascia anche inizia un allenamento anche se
+è ridondante»*. In ogni voce una scheda si esegue o se ne crea una sul momento («+ Nuova scheda» della disciplina), come prima.
 
 Provato, viste rosse: `StartChoiceTest.theMenuSplitsGymFromTheRest`, `TheDrawerHasTheMockGroupsTest.theGroups`. Sul banco a 390
 e 360: «Schede palestra» con le schede di palestra e nessuna pastiglia, «Altre discipline» con nove discipline e la corsa
