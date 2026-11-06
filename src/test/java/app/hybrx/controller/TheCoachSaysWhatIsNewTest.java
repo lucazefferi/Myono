@@ -164,18 +164,20 @@ class TheCoachSaysWhatIsNewTest {
     }
 
     @Test
-    @DisplayName("il pallino nel colore di dettaglio salta due volte, uguali, ogni cinque secondi con translate; fermo con «riduci movimento»")
+    @DisplayName("il pallino nel colore di dettaglio fa un salto grande e uno piccolo attaccati ogni cinque secondi; fermo con «riduci movimento»")
     void theDotHops() throws Exception {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replace("\r\n", "\n");
         assertThat(css).containsPattern("\\.bar-dot \\{[^}]*background: var\\(--accent-2\\);")
                 .containsPattern("\\.bar-dot \\{[^}]*animation: bar-dot-hop 5s ")
                 .containsPattern("prefers-reduced-motion: reduce\\)\\s*\\{\\s*\\.bar-dot \\{ animation: none; \\}")
                 .containsPattern("\\.bubble-new \\{[^}]*font-weight: 400;[^}]*color: var\\(--accent-2-text\\);");
-        // Due salti uguali (06/11, Davide: «Pallino deve saltare due volte ogni 5 secondi»): due fermate in alto, alla stessa
-        // altezza, nel ciclo. Fino ad allora il secondo era alto meno della metà, e si vedeva un salto solo.
+        // Un salto grande e uno piccolo attaccati (06/11, Davide: «5 sec un salto grande e uno piccolo attaccati»): due fermate
+        // in alto, la seconda più bassa, e fra le due il pallino torna giù una volta sola.
         String hops = css.substring(css.indexOf("@keyframes bar-dot-hop {"), css.indexOf("@media", css.indexOf("@keyframes bar-dot-hop {")));
         assertThat(java.util.regex.Pattern.compile("translate: 0 (-\\d+)px").matcher(hops).results().map(m -> m.group(1))
-                .toList()).as("due salti alla stessa altezza").containsExactly("-7", "-7");
+                .toList()).as("prima il grande, poi il piccolo").containsExactly("-7", "-4");
+        assertThat(hops).as("attaccati: il piccolo parte appena il grande è tornato giù")
+                .contains("4% { translate: 0 -7px; }").contains("8% { translate: 0 0; }").contains("11% { translate: 0 -4px; }");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"));
         assertThat(js).as("fra Home, Calendario e Chat la barra resta: lo scambio prende il pallino dalla pagina nuova")
                 .contains("doc.querySelector('[data-bar-chat]')");

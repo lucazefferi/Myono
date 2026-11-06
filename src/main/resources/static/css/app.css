@@ -5874,10 +5874,10 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 }
 /* Il pallino sul fumetto (05/11, Luca: «Quando ci sono nuovi messaggi dal coach deve apparire un pallino color dettaglio sul
    fumetto, che ogni 10 sec fa qualche rimbalzo per attirare attenzione utente»): in alto a destra del fumetto, con un anello del
-   nero della barra che lo stacca dall'icona. Ogni cinque secondi due salti uguali, di 7 punti, e poi fermo (06/11, Davide:
-   «Pallino deve saltare due volte ogni 5 secondi»; fino ad allora ogni dieci, e il secondo salto alto 3 si vedeva appena): i due
-   salti stanno nel primo sesto del ciclo, quattro decimi di secondo l'uno. Si muove con `translate`, sul pallino e mai sulla
-   barra; con «riduci movimento» sta fermo. */
+   nero della barra che lo stacca dall'icona. Ogni cinque secondi un salto grande, di 7 punti, e subito uno piccolo, di 4, e poi
+   fermo (06/11, Davide: «5 sec un salto grande e uno piccolo attaccati»; fino ad allora ogni dieci, con il piccolo di 3): i due
+   salti stanno nei primi sette decimi di secondo. Si muove con `translate`, sul pallino e mai sulla barra; con «riduci movimento»
+   sta fermo. */
 .bar-dot {
   position: absolute;
   top: 9px;
@@ -5891,10 +5891,10 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   animation: bar-dot-hop 5s var(--ease-exit) infinite;
 }
 @keyframes bar-dot-hop {
-  0%, 16%, 100% { translate: 0 0; }
+  0%, 14%, 100% { translate: 0 0; }
   4% { translate: 0 -7px; }
   8% { translate: 0 0; }
-  12% { translate: 0 -7px; }
+  11% { translate: 0 -4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bar-dot { animation: none; }

@@ -824,7 +824,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (18) — L'annuncio in chat a tutti gli atleti, con il loro nome: una volta, alla prima apertura, fino al 30/11
 - 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 - 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
-- 2026-11-06 (5) — Il pallino del fumetto salta due volte, uguali, ogni cinque secondi
+- 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
 
 ### Mobile e integrazioni
 
@@ -42063,18 +42063,19 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
-## 2026-11-06 (5) — Il pallino del fumetto salta due volte, uguali, ogni cinque secondi
+## 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
 
-Davide, il 06/11: *«Pallino deve saltare due volte ogni 5 secondi»*.
+Davide, il 06/11: *«Pallino deve saltare due volte ogni 5 secondi»*; e, provati due salti uguali sul ramo: *«5 sec un salto
+grande e uno piccolo attaccati»*.
 
-**Prima** (2026-11-05 (17)). Ogni dieci secondi due salti, il secondo di 3 punti contro i 7 del primo: si vedeva un salto solo.
+**Prima** (2026-11-05 (17)). Ogni dieci secondi un salto di 7 punti e subito uno di 3: il piccolo si vedeva appena, e così di
+rado sembrava un salto solo.
 
-**Ora.** Ogni cinque secondi due salti uguali di 7 punti, quattro decimi di secondo l'uno, poi fermo (`bar-dot-hop 5s`). Con
-«riduci movimento» resta fermo come prima.
+**Ora.** Ogni cinque secondi un salto grande di 7 punti e, attaccato, uno piccolo di 4 (`bar-dot-hop 5s`): i due nei primi sette
+decimi di secondo, poi fermo. Con «riduci movimento» resta fermo come prima. Due salti uguali sono stati provati e scartati.
 
-Provato, vista rossa: `TheCoachSaysWhatIsNewTest.theDotHops` (il ciclo di cinque secondi, due fermate in alto alla stessa
-altezza). Sul banco a 390 e 360, misurato ogni 50 millesimi per undici secondi: i due salti a 4,75 e 5,15 secondi, poi a 9,75 e
-10,15.
+Provato, vista rossa: `TheCoachSaysWhatIsNewTest.theDotHops` (il ciclo di cinque secondi, prima il grande e poi il piccolo,
+attaccati). Sul banco a 390 e 360, misurato ogni 50 millesimi per undici secondi.
 
 ## 2026-11-06 (4) — La chat preparata in sottofondo non spegne più il pallino: era lei a segnare tutto come visto
 
