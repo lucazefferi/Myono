@@ -75,7 +75,8 @@
     </section>
 
     <div class="start-form">
-        <nav class="programme-kinds sport-chips" th:attr="aria-label=#{live.choice.disciplines}">
+        <!--/* Con una disciplina sola («Schede palestra» del menu, 06/11) niente pastiglie: c'e' solo lei, aperta dal server. */-->
+        <nav class="programme-kinds sport-chips" th:unless="${choice.single()}" th:attr="aria-label=#{live.choice.disciplines}">
             <label class="programme-pill sport-chip" th:each="discipline : ${choice.disciplines()}"
                    th:with="glyph=${'sport-' + discipline.sport().name().toLowerCase()}">
                 <input type="radio" name="disciplina" th:value="${discipline.sport().id()}"

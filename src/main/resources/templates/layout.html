@@ -450,8 +450,8 @@
            th:text="#{menu.plans.training}">Training plans</a>
     </details>
 
-    <!--/* «Le tue schede» (era «Allenamento» fino al 06/11, Davide: «Chiamalo "le tue schede"»): iniziare (la pagina del bottone
-         della home, con le schede) e cosa si e' fatto. Si apre anche sulla libreria delle schede e su un'attivita', che si
+    <!--/* «Le tue schede» (era «Allenamento» fino al 06/11, Davide: «Chiamalo "le tue schede"»): le schede di palestra, quelle
+         delle altre discipline (la pagina del bottone della home, divisa in due) e cosa si e' fatto. Si apre anche sulla libreria delle schede e su un'attivita', che si
          raggiungono da qui dentro. Dal 06/11 subito sotto «Piano di allenamento» (Davide: «Le tue schede sì, va subito sotto il
          piano di allenamento»), prima di «Organizza». */-->
     <details class="menu-group"
@@ -462,9 +462,15 @@
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <span class="menu-label" th:text="#{menu.group.training}">Training</span>
         </summary>
-        <a th:href="@{/allenamento}"
-           th:attr="aria-current=${currentPath == '/allenamento'} ? 'page' : null"
-           th:text="#{menu.plan.mine}">Start a workout</a>
+        <!--/* «Schede palestra» e «Altre discipline» al posto di «Inizia un allenamento» (06/11, Davide, sottolineandola:
+             «Schede palestra: dedicato solo alla palestra / Altre discipline: tutte le altre schede»): la stessa pagina con le
+             sole discipline della voce (StartChoice.Scope). «Inizia un allenamento» della Home le mostra tutte. */-->
+        <a th:href="@{/allenamento(schede='palestra')}"
+           th:attr="aria-current=${currentPath == '/allenamento' and startScope != null and startScope.name() == 'GYM'} ? 'page' : null"
+           th:text="#{menu.plan.gym}">Gym schedules</a>
+        <a th:href="@{/allenamento(schede='altre')}"
+           th:attr="aria-current=${currentPath == '/allenamento' and startScope != null and startScope.name() == 'OTHERS'} ? 'page' : null"
+           th:text="#{menu.plan.others}">Other disciplines</a>
         <a th:href="@{/sessions}"
            th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
            th:text="#{menu.history}">Workout history</a>

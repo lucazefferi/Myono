@@ -109,7 +109,7 @@ class TheRunStartsFromTodaysCardTest {
                 mock(app.hybrx.service.HealthConsentService.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        assertThat(controller.choose(null, model)).isEqualTo("training/start");
+        assertThat(controller.choose(null, null, model)).isEqualTo("training/start");
         assertThat(model).as("la cornice di ogni pagina: la barra in alto, il menu, la barra in basso")
                 .doesNotContainKey("fullScreen");
         assertThat(model.get("footerHidden")).isEqualTo(true);

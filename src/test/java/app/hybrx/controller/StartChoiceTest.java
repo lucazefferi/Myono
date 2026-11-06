@@ -161,4 +161,30 @@ class StartChoiceTest {
         assertThat(StartChoice.daysAgo(on(TODAY), NOW)).isZero();
         assertThat(StartChoice.daysAgo(null, NOW)).isNull();
     }
+
+    /**
+     * «Schede palestra» e «Altre discipline» del menu (06/11, Davide: «Schede palestra: dedicato solo alla palestra / Altre
+     * discipline: tutte le altre schede»): la palestra sola, senza pastiglie; le altre senza la palestra, aperte su una di
+     * loro anche quando la seduta di oggi è di palestra; senza voce, tutte.
+     */
+    @Test
+    @org.junit.jupiter.api.DisplayName("la palestra sola, o tutte le altre; senza voce, tutte")
+    void theMenuSplitsGymFromTheRest() {
+        StartChoice gymOnly = StartChoice.of(List.of(), Map.of(), NOW, null, null, StartChoice.Scope.of("palestra"));
+        assertThat(gymOnly.disciplines()).extracting(StartChoice.Discipline::sport).containsExactly(SportType.STRENGTH);
+        assertThat(gymOnly.single()).isTrue();
+        assertThat(gymOnly.open()).isEqualTo(SportType.STRENGTH);
+
+        StartChoice others = StartChoice.of(List.of(), Map.of(), NOW, null, "STRENGTH", StartChoice.Scope.of("altre"));
+        assertThat(others.disciplines()).extracting(StartChoice.Discipline::sport).doesNotContain(SportType.STRENGTH)
+                .contains(SportType.RUNNING, SportType.SWIMMING);
+        assertThat(others.open()).as("la palestra chiesta non c'è: una delle altre").isNotEqualTo(SportType.STRENGTH);
+        assertThat(others.single()).isFalse();
+
+        assertThat(StartChoice.of(List.of(), Map.of(), NOW, null, null, StartChoice.Scope.of(null)).disciplines())
+                .extracting(StartChoice.Discipline::sport).contains(SportType.STRENGTH, SportType.RUNNING);
+        assertThat(StartChoice.Scope.of("qualunque")).isEqualTo(StartChoice.Scope.ALL);
+        assertThat(StartChoice.Scope.GYM.showsToday(SportType.TRAINING)).isTrue();
+        assertThat(StartChoice.Scope.GYM.showsToday(SportType.RUNNING)).isFalse();
+    }
 }
