@@ -4271,6 +4271,12 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 /* «Nuovo» su un messaggio del coach non ancora visto (05/11, Luca: «qua deve esserci scritto "NUOVO" non grassettato color
    dettaglio»): in fondo alla riga di chi scrive, nel suo maiuscoletto, senza grassetto. */
 .bubble-new { margin-left: auto; font-weight: 400; color: var(--accent-2-text); }
+/* E il riquadro intero, sullo stesso messaggio (06/11, Davide: «I nuovi messaggi in chat fagli sfondo con bordino color
+   dettaglio»): il fondo tinto del dettaglio al posto di quello del coach, e il bordo di un punto nel dettaglio. */
+.bubble-coach.is-new {
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  border-color: var(--accent-2-text);
+}
 .bubble-coach .bubble-who { color: var(--accent-text); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
 .bubble-text p { margin: 0 0 8px; }

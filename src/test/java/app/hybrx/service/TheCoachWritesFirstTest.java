@@ -246,6 +246,29 @@ class TheCoachWritesFirstTest {
         assertThat(nudges.homeMayCatchUp(UUID.randomUUID())).as("un altro atleta").isTrue();
     }
 
+    @Test
+    @DisplayName("nessuna frase del coach esce con l'apostrofo doppio: una senza argomenti non passa dal formattatore")
+    void noDoubledApostrophe() throws Exception {
+        // 06/11, nella cattura del messaggio di prova: «se l''hai visto». Spring rende una frase senza argomenti così com'è,
+        // e una con gli argomenti dal formattatore, che di «''» fa «'». Ogni frase nudge.* resa come la scrive il coach.
+        for (String bundle : List.of("messages_it.properties", "messages.properties")) {
+            java.util.Properties keys = new java.util.Properties();
+            try (var in = new java.io.InputStreamReader(getClass().getClassLoader().getResourceAsStream(bundle),
+                    java.nio.charset.StandardCharsets.UTF_8)) {
+                keys.load(in);
+            }
+            Locale locale = bundle.contains("_it") ? Locale.ITALIAN : Locale.ENGLISH;
+            for (String key : keys.stringPropertyNames()) {
+                if (!key.startsWith("nudge.")) {
+                    continue;
+                }
+                boolean hasArgs = keys.getProperty(key).matches("(?s).*\\{\\d.*");
+                String said = words().getMessage(key, hasArgs ? new Object[] {"x", "y", "z"} : new Object[0], locale);
+                assertThat(said).as("%s in %s", key, bundle).doesNotContain("''");
+            }
+        }
+    }
+
     private static ResourceBundleMessageSource words() {
         ResourceBundleMessageSource words = new ResourceBundleMessageSource();
         words.setBasename("messages");

@@ -55,8 +55,11 @@
                   th:text="${#temporals.format(day.date(), 'd MMMM yyyy')}">1 January 2026</span>
         </p>
 
+        <!--/* Un messaggio del coach non ancora visto (la condizione di «Nuovo», qui sotto) ha anche lo sfondo e il bordino nel
+             colore di dettaglio (06/11, Davide: «I nuovi messaggi in chat fagli sfondo con bordino color dettaglio»). */-->
         <div th:each="message, messageState : ${day.messages()}"
              th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'"
+             th:classappend="${newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince)} ? 'is-new'"
              th:attr="id=${dayState.last and messageState.last} ? 'chat-ultimo' : null">
 
             <!--/* The time costs nothing to show: createdAt is already loaded, already in

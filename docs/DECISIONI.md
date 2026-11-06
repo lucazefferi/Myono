@@ -176,6 +176,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (4) — La chat preparata in sottofondo non spegne più il pallino: era lei a segnare tutto come visto
 - 2026-11-06 (6) — Un messaggio di prova del pallino a Davide e Luca, perché l'annuncio di nuovo era già stato segnato visto
 - 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
+- 2026-11-06 (10) — Le frasi del coach senza argomenti non escono più con l'apostrofo doppio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -827,6 +828,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 - 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
 - 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
+- 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
 
 ### Mobile e integrazioni
 
@@ -42065,6 +42067,40 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (10) — Le frasi del coach senza argomenti non escono più con l'apostrofo doppio
+
+Visto nella cattura del messaggio di prova: *«se l''hai visto acceso»*.
+
+**Perché.** Spring rende una frase senza argomenti così com'è nel bundle, e una con gli argomenti dal formattatore, che di `''` fa
+`'`. Tre frasi del coach erano scritte con `''` e partivano senza argomenti: la prova del pallino, l'annuncio a chi non ha un
+nome (*«d''ora in poi»*, in produzione dal 05/11) e, in inglese, il pasto non registrato. «Dormito male» riceveva due numeri finti
+proprio per passare dal formattatore.
+
+**Ora.** Le frasi `nudge.*` senza argomenti hanno l'apostrofo singolo, e «dormito male» senza la seduta di domani non riceve più
+argomenti. `TheCoachWritesFirstTest.noDoubledApostrophe` rende ogni frase `nudge.*` dei due bundle come la scrive il coach - con
+gli argomenti se ne ha, senza se non ne ha - e rifiuta un `''`.
+
+**Deliberatamente non fatto.** Un messaggio già scritto con l'apostrofo doppio resta così in chat: è una riga della conversazione.
+
+Provato, vista rossa: `noDoubledApostrophe` (sulla frase dell'annuncio senza nome, la prima che trova).
+
+## 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
+
+Davide, il 06/11: *«I nuovi messaggi in chat fagli sfondo con bordino color dettaglio»*.
+
+**Ora.** Un messaggio del coach arrivato dopo l'apertura di prima della chat - quello che porta «Nuovo», con la stessa condizione -
+ha il fondo tinto del colore di dettaglio al 12% e il bordo di un punto nel dettaglio (`.bubble-coach.is-new`), al posto del fondo
+e del bordo rosati del coach. Alla visita dopo torna come gli altri.
+
+**Deliberatamente non fatto.** Il tema chiaro non l'ho guardato: sulla pagina della chat il banco non lo cambia dal browser. E
+`--card2`, il fondo di partenza dei riquadri della chat, non è definito da nessuna parte: per un messaggio dell'atleta e del coach
+lo coprono le loro regole, e qui non serve; resta da togliere.
+
+Provato, viste rosse: `TheCoachSaysWhatIsNewTest.newOnTheCoachMessagesAfterTheLastVisit` (la classe solo sul messaggio dopo
+l'apertura, e mai sulla risposta a una domanda), `ANewMessageWearsTheDetailTest` (il fondo e il bordo chiesti alla cascata vera
+della chat). Sul banco a 390 e 360: due messaggi nuovi con il fondo (57, 205, 254) al 12% e il bordo celeste di un punto, gli altri
+rosati.
+
 ## 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
 
 Davide, il 06/11, al messaggio di prova: *«No dovrebbero essere segnati come letti visto che non ho aperto le chat apposta»*.

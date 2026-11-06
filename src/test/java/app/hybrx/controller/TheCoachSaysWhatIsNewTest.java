@@ -95,9 +95,14 @@ class TheCoachSaysWhatIsNewTest {
         });
         assertThat(opened.split("class=\"bubble-new\"", -1)).as("uno solo: il messaggio del coach dopo l'apertura").hasSize(2);
         assertThat(opened.indexOf("bubble-new")).isGreaterThan(opened.indexOf("Mia domanda"));
+        // Il messaggio nuovo ha lo sfondo e il bordo nel colore di dettaglio (06/11, Davide: «I nuovi messaggi in chat fagli
+        // sfondo con bordino color dettaglio»): la stessa condizione di «Nuovo», sul riquadro intero.
+        assertThat(opened.split("bubble bubble-coach is-new", -1)).as("uno solo, quello dopo l'apertura").hasSize(2);
+        assertThat(opened.indexOf("is-new")).isGreaterThan(opened.indexOf("Mia domanda"));
 
         String answered = render("fragments/chat-messages", Set.of("thread"), thread);
-        assertThat(answered).as("la risposta a una domanda: l'atleta la sta guardando").doesNotContain("bubble-new");
+        assertThat(answered).as("la risposta a una domanda: l'atleta la sta guardando").doesNotContain("bubble-new")
+                .doesNotContain("is-new");
     }
 
     @Test

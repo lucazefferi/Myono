@@ -248,7 +248,8 @@ public class CoachNudges {
                 withTomorrow.add(String.join(", ", facts.tomorrow()));
                 due.add(new Nudge(Kind.SHORT_NIGHT, day, "nudge.night." + how + ".tomorrow", withTomorrow, List.of()));
             } else {
-                due.add(new Nudge(Kind.SHORT_NIGHT, day, "nudge.night." + how, args, List.of()));
+                // La notte dormita male non ha numeri: senza argomenti, come la scrive il bundle (06/11, l'apostrofo doppio).
+                due.add(new Nudge(Kind.SHORT_NIGHT, day, "nudge.night." + how, shortNight ? args : List.of(), List.of()));
             }
         }
         if (!facts.today().isEmpty() && !time.isBefore(MORNING)) {
