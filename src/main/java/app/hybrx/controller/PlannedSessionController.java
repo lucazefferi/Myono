@@ -688,6 +688,9 @@ public class PlannedSessionController {
 
         UUID userId = currentUserProvider.get().id();
         PlannedSessionService.Rearranged done = planned.moveAll(userId, daysIn(fields));
+        // Il test segue la sua seduta (06/11, Davide: «va solo lo spostamento delle icone degli allenamenti che doppiano i test
+        // e non quello dei test»): la seduta della sua disciplina è il test, e la data «Test» si sposta con lei.
+        events.testsFollow(userId, done.moves());
         // Le regole che lo spostamento rompe (M2, 01/11): si dicono sotto «Spostata», e le sedute restano dove sono.
         List<String> broken = adaptedWeeks.brokenByHand(userId, done.movedIds());
         if (!broken.isEmpty()) {

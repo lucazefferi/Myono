@@ -501,6 +501,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (12) — Il test di forza ha la sua scheda: «Esegui» la apre, e il risultato arriva dalla serie da 5
 - 2026-11-06 (13) — «Nuovo piano» propone prima di scrivere: «Visiona proposta del piano», poi «Conferma e metti a calendario»; la scheda del test non è una palestra del piano
 - 2026-11-06 (14) — Con il «no» dell'atleta due palestre uguali di fila restano solo quando non c'è un'altra disposizione, anche fra domenica e lunedì
+- 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42073,6 +42074,33 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
+
+Davide, il 06/11, sul calendario delle attività: *«non funziona più lo spostamento delle icone dalla settimana per spostare le
+sedute»*, e poi *«O meglio va solo lo spostamento delle icone degli allenamenti che doppiano i test e non quello dei test»*.
+
+**Prima.** Il giorno di un test il calendario disegnava due icone: la seduta della disciplina del test, che si trascinava, e la
+sagoma del test, un segno fisso («Non trascinabile e senza scheda: non è una seduta»). Spostando la seduta la data «Test» restava
+dov'era: il test e il suo allenamento si separavano. Sul banco, in Chromium, il trascinamento delle sedute funzionava in ogni
+strada provata; quello che non andava era il test.
+
+**Ora.**
+- **Un'icona sola**: la seduta della disciplina del test è il test, il suo cerchio lo disegna nel giallo della carta del test
+  (`AgendaDay.isTheTest`), e la sagoma fissa non si ripete (`coveredByTest`), come nella settimana della Home (2026-11-06 (15)).
+  Una sola seduta è il test: la prima della sua disciplina.
+- **Trascinata e salvata, la data «Test» la segue** (`PlannedSessionService.moveAll`, `AthleteEventService.testsFollow`): solo la
+  data, il resto della data segnata resta; e solo se nel giorno di partenza non resta un'altra seduta della sua disciplina, che
+  allora resta il test.
+
+**Fuori, di proposito.** Un test segnato a mano senza una sua seduta resta un segno fisso: si sposta dal suo foglio, dalla Home o
+con «Riorganizza la settimana», che sposta già i test (2026-11-04 (29)). Il foglio «Quando» di una seduta la sposta da sola, senza
+il test.
+
+Provato, viste rosse: `TheTestMovesWithItsSessionTest` (il calendario reso: il cerchio giallo, niente sagoma fissa, la seconda corsa
+non è un test) e `TheTestFollowsItsSessionIT` (il test segue la corsa, resta con l'altra corsa, quello di palestra non si muove;
+rossa senza lo spostamento e senza il controllo dell'altra corsa). Sul banco a 390: la corsa del «Test dei 5 km» trascinata da sabato
+7 a venerdì 6, salvata, e la data del test nel database il 6.
+
 ## 2026-11-06 (15) — Nel giorno del test la settimana della Home mostra solo il test, al posto della seduta; la gara ha il rosso del suo triangolo
 
 Davide, il 06/11, con la settimana della Home cerchiata su venerdì e domenica: *«nella settimana continua ad esporre sia icona

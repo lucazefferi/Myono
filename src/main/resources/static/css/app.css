@@ -9794,6 +9794,9 @@ body.is-dragging-session * {
   -webkit-touch-callout: none;
 }
 .agenda-disc:active { cursor: grabbing; }
+/* La seduta che e' il test del giorno (06/11, Davide: «va solo lo spostamento delle icone degli allenamenti che doppiano i test e
+   non quello dei test»): la sagoma nel giallo della carta del test, come nella settimana della Home, e si trascina con lui. */
+.agenda-day .agenda-disc.is-test { color: var(--corner-test); }
 /* Un giorno passato non si sposta piu': il cerchio resta, il gesto no. */
 .agenda-day-past .agenda-disc { cursor: default; touch-action: auto; }
 .agenda-disc .ico { width: 17px; height: 17px; }

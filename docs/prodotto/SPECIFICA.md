@@ -714,6 +714,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.460] (2026-11-06)** **Nel calendario delle attività il test è la sua seduta**: nel giorno di un test la seduta della sua
+> disciplina si disegna come test, in giallo, senza la sagoma fissa accanto, e trascinandola la data del test va con lei
+> (`docs/DECISIONI.md`, 2026-11-06 (16)).
 > **[v4.459] (2026-11-06)** **Nel giorno del test la settimana della Home mostra solo il test**: il cerchio disegna il test nel giallo
 > della sua carta, al posto della seduta della stessa disciplina, e sotto non si ripete; la gara ha il rosso del triangolo della sua
 > carta (`docs/DECISIONI.md`, 2026-11-06 (15)).

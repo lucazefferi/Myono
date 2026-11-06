@@ -579,4 +579,33 @@ public class AthleteEventService {
         String clean = text.strip().replaceAll("\\s+", " ");
         return clean.length() > most ? clean.substring(0, most) : clean;
     }
+
+    /**
+     * I test che seguono le loro sedute (06/11, Davide: «va solo lo spostamento delle icone degli allenamenti che doppiano i test
+     * e non quello dei test»): la seduta della disciplina di un test, spostata dall'agenda, è il test, e la data «Test» del suo
+     * giorno va con lei. Solo la data: il nome, la nota e la disciplina restano. Un test di un'altra disciplina resta dov'è.
+     *
+     * @return quante date si sono spostate
+     */
+    @Transactional
+    public int testsFollow(UUID userId, List<PlannedSessionService.Moved> moves) {
+        if (userId == null || moves == null || moves.isEmpty()) {
+            return 0;
+        }
+        int moved = 0;
+        java.util.Set<UUID> done = new java.util.HashSet<>();
+        for (PlannedSessionService.Moved one : moves) {
+            if (one.from() == null || one.to() == null || one.sport() == null) {
+                continue;
+            }
+            for (AthleteEvent test : events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, one.from(), one.from())) {
+                if (test.getKind() == EventKind.TEST && test.getSport() == one.sport() && done.add(test.getId())) {
+                    test.correct(one.to(), test.getKind(), test.getTitle(), test.getNote(), test.getSport());
+                    moved++;
+                    break;
+                }
+            }
+        }
+        return moved;
+    }
 }

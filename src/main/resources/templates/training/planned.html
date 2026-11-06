@@ -494,9 +494,13 @@
 
                   Non trascinabile e senza scheda: non e' una seduta. Si corregge dal calendario del
                   mese o dal riquadro della home, che e' dove le date segnate vivono.
+
+                  TRANNE IL TEST CHE HA LA SUA SEDUTA (06/11, Davide: «va solo lo spostamento delle icone degli
+                  allenamenti che doppiano i test e non quello dei test»): la seduta della sua disciplina e' il test, il
+                  suo cerchio lo disegna in giallo, e trascinandolo la data «Test» lo segue. Qui non si ripete.
                 */-->
                 <span class="agenda-event-sport" th:each="event : ${slot.events()}"
-                      th:if="${event.sportSuffix() != null}">
+                      th:if="${event.sportSuffix() != null and !slot.coveredByTest(event)}">
                     <span th:switch="${event.sportSuffix()}">
                         <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                         <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
@@ -632,7 +636,8 @@
                          dalla chat aveva la stessa icona piena della corsa. Si riapre lo stesso, e il
                          pannello offre «Rimettila». */-->
                     <label class="agenda-disc" th:for="'manage-' + ${booked.id()}"
-                           th:classappend="${booked.isSkipped()} ? 'agenda-disc-missed' : ''">
+                           th:classappend="(${booked.isSkipped()} ? 'agenda-disc-missed ' : '')
+                                           + (${slot.isTheTest(booked)} ? 'is-test' : '')">
                         <span class="agenda-disc-icon" th:switch="${booked.sportSuffix()}">
                             <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                             <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>

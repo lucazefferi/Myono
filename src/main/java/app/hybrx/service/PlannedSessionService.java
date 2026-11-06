@@ -998,19 +998,28 @@ public class PlannedSessionService {
         int moved = 0;
         String firstProblem = null;
         List<UUID> movedIds = new java.util.ArrayList<>();
+        List<Moved> moves = new java.util.ArrayList<>();
         for (Map.Entry<UUID, LocalDate> wanted : days.entrySet()) {
-            LocalDate was = sessions.findByIdAndUserId(wanted.getKey(), userId)
-                    .map(PlannedSession::getPlannedOn)
-                    .orElse(null);
+            Optional<PlannedSession> found = sessions.findByIdAndUserId(wanted.getKey(), userId);
+            LocalDate was = found.map(PlannedSession::getPlannedOn).orElse(null);
+            SportType sport = found.map(PlannedSession::getSport).orElse(null);
             String errorKey = move(userId, wanted.getKey(), wanted.getValue(), true, false);
             if (errorKey != null) {
                 firstProblem = firstProblem == null ? errorKey : firstProblem;
             } else if (!wanted.getValue().equals(was)) {
                 moved++;
                 movedIds.add(wanted.getKey());
+                moves.add(new Moved(wanted.getKey(), sport, was, wanted.getValue()));
             }
         }
-        return new Rearranged(moved, firstProblem, List.copyOf(movedIds));
+        // Il test segue la sua seduta solo se nel giorno di partenza non resta un'altra seduta della sua disciplina (06/11):
+        // quella resta il test.
+        List<Moved> carrying = moves.stream().filter(one -> one.sport() != null && one.from() != null
+                && sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, one.from(), one.sport(), PlannedStatus.PLANNED)
+                        .isEmpty()
+                && sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, one.from(), one.sport(), PlannedStatus.DONE)
+                        .isEmpty()).toList();
+        return new Rearranged(moved, firstProblem, List.copyOf(movedIds), carrying);
     }
 
     /**
@@ -1019,16 +1028,28 @@ public class PlannedSessionService {
      * @param moved   how many sessions changed day
      * @param errorKey the first refusal, or null when everything asked for was allowed
      */
-    public record Rearranged(int moved, String errorKey, List<UUID> movedIds) {
+    public record Rearranged(int moved, String errorKey, List<UUID> movedIds, List<Moved> moves) {
 
         /** Senza le sedute spostate: un rifiuto, o una prova scritta prima del 01/11. */
         public Rearranged(int moved, String errorKey) {
             this(moved, errorKey, List.of());
         }
 
+        /** Senza da dove a dove: una prova scritta prima del 06/11. */
+        public Rearranged(int moved, String errorKey, List<UUID> movedIds) {
+            this(moved, errorKey, movedIds, List.of());
+        }
+
         public boolean movedNothing() {
             return moved == 0;
         }
+    }
+
+    /**
+     * Una seduta spostata dall'agenda, da dove a dove, che lascia il suo giorno senza altre sedute della sua disciplina: il test
+     * della sua disciplina su quel giorno la segue (06/11, {@link AthleteEventService#testsFollow}).
+     */
+    public record Moved(UUID id, SportType sport, LocalDate from, LocalDate to) {
     }
 
     /** How many sessions one save of the week may move; far more than a week holds. S-047. */
@@ -1116,6 +1137,28 @@ public class PlannedSessionService {
             return new AgendaDay(day, sessions, marked.stream()
                     .filter(event -> event.eventOn().equals(day))
                     .toList(), recorded, activities);
+        }
+
+        /**
+         * Se questa seduta è il test del giorno: un test della sua disciplina segnato lo stesso giorno (06/11, Davide: «nei giorni
+         * di test deve vedersi solo icona del test che sostituisce quella allenamento»). Il cerchio la disegna come test, e
+         * trascinandola il test la segue.
+         */
+        public boolean isTheTest(PlannedSessionView session) {
+            if (session == null || session.sportSuffix() == null || events.stream()
+                    .noneMatch(event -> event.kind() == app.hybrx.model.EventKind.TEST
+                            && session.sportSuffix().equals(event.sportSuffix()))) {
+                return false;
+            }
+            // Una sola: la prima della sua disciplina. Due corse in un giorno di test non sono due test.
+            return sessions.stream().filter(one -> session.sportSuffix().equals(one.sportSuffix())).findFirst()
+                    .map(first -> first == session).orElse(false);
+        }
+
+        /** Se questo test è la seduta di una sua disciplina del giorno: la sua sagoma non si ripete accanto (06/11). */
+        public boolean coveredByTest(app.hybrx.dto.AthleteEventView event) {
+            return event.kind() == app.hybrx.model.EventKind.TEST && event.sportSuffix() != null
+                    && sessions.stream().anyMatch(session -> event.sportSuffix().equals(session.sportSuffix()));
         }
 
         /** Se su questa colonna c'e' una data segnata. */
