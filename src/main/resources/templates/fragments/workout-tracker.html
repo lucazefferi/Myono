@@ -964,12 +964,23 @@
                 </summary>
                 <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
             </details>
-            <button class="session-tool session-swap-open" type="button" th:if="${showSwap}"
-                    th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
-                    hx-target="#trend-slot" hx-swap="innerHTML">
-                <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
-                <span th:text="#{session.swap.open}">Sostituisci per oggi</span>
-            </button>
+            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
+                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
+            <div class="session-swap" th:if="${showSwap}">
+                <button class="session-tool session-swap-open" type="button"
+                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                        hx-target="#trend-slot" hx-swap="innerHTML">
+                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
+                    <span th:text="#{session.swap.open}">Sostituisci per oggi</span>
+                </button>
+                <details class="explain">
+                    <summary>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
+                </details>
+            </div>
         </div>
         </th:block>
 
