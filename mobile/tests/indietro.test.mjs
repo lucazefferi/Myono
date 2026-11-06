@@ -80,3 +80,19 @@ test('swiping replaces the page in the pile: after ten tests, back goes to the e
   assert.equal(indietro.precedente(pila, '/analisi/red-cells'), '/analisi/referto/r1');
   assert.deepEqual(indietro.sostituisci(['/a', '/b'], '/c'), ['/a', '/b'], 'a page not on top is not removed');
 });
+
+/*
+ * Dal bordo sinistro verso destra si torna indietro (06/11, Luca: «Implementiamo anche la funzione di trascinare bordo
+ * dello schermo verso dx per tornare indietro»): quanto del gesto è fatto, e quando non è quel gesto.
+ */
+test('from the left edge to the right is the way back, filled at 80 points', () => {
+  assert.equal(indietro.dalBordo(8, 40, 4), 0.5);
+  assert.equal(indietro.dalBordo(8, 80, 10), 1);
+  assert.equal(indietro.dalBordo(8, 200, 10), 1, 'never more than full');
+});
+
+test('not from the middle, not to the left, and not when the page is scrolling', () => {
+  assert.equal(indietro.dalBordo(40, 120, 0), null, 'started away from the edge');
+  assert.equal(indietro.dalBordo(8, -30, 0), null, 'towards the left');
+  assert.equal(indietro.dalBordo(8, 60, 50), null, 'more down than across');
+});

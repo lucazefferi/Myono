@@ -415,8 +415,8 @@ class TheReplanSheetRendersTest {
 
         assertThat(page.indexOf("id=\"ripianifica\"")).as("il foglio dopo la carta della settimana")
                 .isGreaterThan(page.indexOf("id=\"settimana\""));
-        assertThat(page.indexOf("id=\"ripianifica\"")).as("e prima del mese")
-                .isLessThan(page.indexOf("class=\"card agenda-month-card\""));
+        assertThat(page.indexOf("class=\"card agenda-month-card\"")).as("il mese sopra a tutti e due (06/11)")
+                .isLessThan(page.indexOf("id=\"settimana\""));
     }
 
     @Test

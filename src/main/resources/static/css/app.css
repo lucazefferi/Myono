@@ -12629,61 +12629,17 @@ h3.session-exercise-name {
   min-width: 0;
 }
 
-/* ----------------------------------------------------------------------------
-   IL COLORE DI UNA DISCIPLINA
-
-   "Anche qui devi usare icone in base alla disciplina e devono essere colorate."
-
-   Sei tinte fisse, una per disciplina, uguali su tutte le schermate: la corsa e' rosa dovunque
-   compaia. Fisse per DISCIPLINA e non per posizione in un elenco - la legenda del volume assegna i
-   suoi colori in ordine di comparsa, ed e' giusto li' dove servono a distinguere due barre fra
-   loro, ma un colore che cambia a seconda di quante discipline hai allenato questa settimana non
-   puo' essere l'identita' di una disciplina.
-
-   IL COLORE E' IL TERZO STRATO. La sagoma dice quale disciplina e', la parola accanto la dice per
-   esteso, e il colore viene dopo: nessuno deve riconoscere una corsa dal fatto che e' rosa. E'
-   anche la condizione che rende accettabili sei tinte - a occhio distinguerle tutte e sei sotto
-   daltonismo non si puo', e infatti sotto deuteranopia la bici e la camminata si avvicinano
-   parecchio: misurato, non stimato.
-   ---------------------------------------------------------------------------- */
-:root {
-  --sport-running: #ff5c8a;
-  --sport-strength: #8b5cf6;
-  --sport-cycling: #38bdf8;
-  --sport-swimming: #10b981;
-  --sport-hiking: #f59e0b;
-  --sport-walking: #e879f9;
-  /* Hyrox, OCR e CrossFit (03/10), discipline anche loro: giallo, lime e rosso, lontani dai sei di sopra. */
-  --sport-hyrox: #facc15;
-  /* Il trail (03/10): arancio, fra il rosa della corsa e l'ambra del trekking. */
-  --sport-trail: #fb923c;
-  --sport-ocr: #a3e635;
-  --sport-crossfit: #ef4444;
-}
-.sport-ink { display: inline-flex; align-items: center; color: var(--accent-text); }
-.sport-ink .ico { display: block; }
 /* ---------- la sagoma della disciplina, nel colore dell'accento ----------
 
-   "Le icone delle discipline devono avere il colore dell'accento ovunque, TRANNE nel calendario
-   mensile dove mantengono i loro colori distintivi per migliorare la lettura."
-
-   E' la stessa regola che questa applicazione ha gia' scritto altrove, vista da vicino: il colore
-   marca cio' su cui si puo' agire, e sei colori diversi in un elenco di allenamenti sono sei
-   categorie che nessuno ha chiesto di distinguere - li' la disciplina e' gia' scritta accanto.
-
-   Nel mese no: li' la sagoma e' sola dentro a una casella da quaranta pixel, senza una parola
-   accanto, e sei caselle di seguito dello stesso colore non si leggono. Il colore e' l'unica cosa
-   che le distingue, quindi li' resta. */
-.agenda-month-sport[data-sport="running"] { color: var(--sport-running); }
-.agenda-month-sport[data-sport="strength"] { color: var(--sport-strength); }
-.agenda-month-sport[data-sport="cycling"] { color: var(--sport-cycling); }
-.agenda-month-sport[data-sport="swimming"] { color: var(--sport-swimming); }
-.agenda-month-sport[data-sport="hiking"] { color: var(--sport-hiking); }
-.agenda-month-sport[data-sport="walking"] { color: var(--sport-walking); }
-.agenda-month-sport[data-sport="trail"] { color: var(--sport-trail); }
-.agenda-month-sport[data-sport="hyrox"] { color: var(--sport-hyrox); }
-.agenda-month-sport[data-sport="ocr"] { color: var(--sport-ocr); }
-.agenda-month-sport[data-sport="crossfit"] { color: var(--sport-crossfit); }
+   "Le icone delle discipline devono avere il colore dell'accento ovunque", e il colore marca cio' su cui si puo' agire: in
+   un elenco di allenamenti la disciplina e' gia' scritta accanto. Nel calendario del mese erano l'eccezione, una tinta per
+   disciplina, fino al 06/11 (Luca: «icone nel calendario tutte bianche»): la regola sta con quelle del mese
+   (`.agenda-month-sport`), e le dieci tinte - usate solo li' - sono uscite con lei. */
+.sport-ink { display: inline-flex; align-items: center; color: var(--accent-text); }
+.sport-ink .ico { display: block; }
+/* Nel mese bianche tutte (06/11, Luca: «icone nel calendario tutte bianche»). Le due classi perche' la sagoma del mese e'
+   anche `.sport-ink`, scritta qui sopra: con una classe sola vincerebbe l'accento, che sta dopo nel foglio. */
+.sport-ink.agenda-month-sport { color: var(--ink); }
 
 /* ----------------------------------------------------------------------------
    TREND CARICHI
@@ -18275,17 +18231,17 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 
 /* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci
-   sono passi e sonno importati ingrandisci le card e riempi le zone liberate»). La classe la scrive il server (`readiness-roomy`, in
-   readiness-hero.html: la stessa condizione che accende `tiles-with-pair`): le cifre e le scritte delle due tessere piu' grosse,
+   sono passi e sonno importati ingrandisci le card e riempi le zone liberate»). La classe la scrive il server (`readiness-roomy`, sui numeri in
+   readiness-hero.html: la stessa condizione che accende `tiles-with-pair`, scritta una volta dal 06/11): le cifre e le scritte delle due tessere piu' grosse,
    l'anello delle calorie piu' largo. L'anello grande no, dal 30/09: e' grande uguale nei due casi, perche' il suo riquadro da'
    l'altezza alla fila. */
-.readiness-roomy .condition-numbers .tile-value b { font-size: 26px; }
-.readiness-roomy .condition-numbers .tile-value em { font-size: 11px; }
-.readiness-roomy .condition-numbers .tile-hint,
-.readiness-roomy .condition-numbers .week-counters { font-size: 12.5px; }
-.readiness-roomy .condition-numbers .tile-bar { height: 4px; margin: 4px 0 4px; }
-.readiness-roomy .kcal-row { min-height: 72px; }
-.readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
+.condition-numbers.readiness-roomy .tile-value b { font-size: 26px; }
+.condition-numbers.readiness-roomy .tile-value em { font-size: 11px; }
+.condition-numbers.readiness-roomy .tile-hint,
+.condition-numbers.readiness-roomy .week-counters { font-size: 12.5px; }
+.condition-numbers.readiness-roomy .tile-bar { height: 4px; margin: 4px 0 4px; }
+.condition-numbers.readiness-roomy .kcal-row { min-height: 72px; }
+.condition-numbers.readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
 
 /* NIENTE VUOTO SOPRA E NIENTE SCRITTE SUL BORDO (Luca, 30/09, sul telefono di Davide: la riga fra «Questa settimana» e «17%» troppo
    larga, «e altre 1» a contatto con il bordo basso). La cifra alta quanto la sua scrittura (line-height 1: la riga da 26 punti ne
@@ -18294,10 +18250,10 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    prendeva tutto lo spazio avanzato, sotto «Questa settimana» (la riga vuota cerchiata). */
 .condition-numbers .tile-wide > .tile-explain { flex: none; }
 .condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }
-.readiness-roomy .condition-numbers .week-counter { line-height: 1.25; }
-.readiness-roomy .condition-numbers .tile-week .week-more { min-height: 18px; }
-.readiness-roomy .condition-numbers .week-more > summary { min-height: 18px; }
-.readiness-roomy .condition-numbers .week-more > summary::after { inset: -13px 0; }
+.condition-numbers.readiness-roomy .week-counter { line-height: 1.25; }
+.condition-numbers.readiness-roomy .tile-week .week-more { min-height: 18px; }
+.condition-numbers.readiness-roomy .week-more > summary { min-height: 18px; }
+.condition-numbers.readiness-roomy .week-more > summary::after { inset: -13px 0; }
 .condition-numbers .tile-wide { padding-bottom: 16px; }
 /* «Non hai ancora registrato nulla» su una riga (Luca, 30/09: «fallo stare su una sola riga»): a capo, la seconda riga toccava il
    bordo. La misura segue la larghezza della colonna (cqw), fino a 11 punti: a 390 la frase ne chiede 150 su 142. */
@@ -19419,6 +19375,38 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
   /* Ne' la rotazione ne' la risalita: il cerchio lasciato prima del pieno sparisce dov'e' (revisione del 22/10). */
   .pull-refresh { transition: none; }
   .pull-refresh.is-refreshing svg { animation: none; }
+}
+
+/* Scorrere dal bordo sinistro per tornare indietro (06/11, indietro.js). Il segno esce dal bordo seguendo il dito: lo
+   script scrive `--corsa` (da 0 a 1) e `--dove` (l'altezza del dito); pieno, prende il bordo dell'accento come il cerchio
+   del tirare giu', e lasciato prima rientra. Fermo sotto al dito, nascosto oltre il bordo, e senza tocchi suoi. */
+.edge-back {
+  --corsa: 0;
+  --dove: 50vh;
+  position: fixed;
+  top: var(--dove);
+  left: 0;
+  z-index: 25;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: var(--shadow-tile);
+  opacity: 0;
+  translate: calc(var(--corsa) * 64px - 44px) 0;
+  pointer-events: none;
+  transition: opacity var(--motion-tap) var(--ease-exit), translate var(--motion-in) var(--ease-exit);
+}
+.edge-back .ico { display: block; width: 20px; height: 20px; }
+.edge-back.is-pulling { opacity: 1; transition: none; }
+.edge-back.is-ready { border-color: var(--accent-line); color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) {
+  .edge-back { transition: none; }
 }
 
 /* «I tuoi consensi» (23/10), dal mock approvato del 20/10. L'interruttore e' quello del telefono: 51 per 31, il pallino

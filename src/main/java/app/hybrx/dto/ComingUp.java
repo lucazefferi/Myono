@@ -27,16 +27,24 @@ import java.util.List;
  * @param sports        le discipline delle sedute da fare di quel giorno, in ordine, come suffissi delle chiavi
  */
 public record ComingUp(LocalDate today, boolean checkUpToDo, int resultsToWrite, AthleteEventView race, LocalDate day,
-        boolean dayCards, List<String> sports, AthleteEventView test) {
+        boolean dayCards, List<String> sports, AthleteEventView test, List<AthleteEventView> laterTests) {
 
     /** Senza il test (la forma di prima del 03/11, che ogni prova costruisce). */
     public ComingUp(LocalDate today, boolean checkUpToDo, int resultsToWrite, AthleteEventView race, LocalDate day,
             boolean dayCards, List<String> sports) {
-        this(today, checkUpToDo, resultsToWrite, race, day, dayCards, sports, null);
+        this(today, checkUpToDo, resultsToWrite, race, day, dayCards, sports, null, List.of());
     }
 
+    /** Con un test solo (la forma di prima del 06/11). */
+    public ComingUp(LocalDate today, boolean checkUpToDo, int resultsToWrite, AthleteEventView race, LocalDate day,
+            boolean dayCards, List<String> sports, AthleteEventView test) {
+        this(today, checkUpToDo, resultsToWrite, race, day, dayCards, sports, test, List.of());
+    }
+
+    /** laterTests: i test dopo il primo, con la loro carta anche loro (06/11). */
     public ComingUp {
         sports = sports == null ? List.of() : List.copyOf(sports);
+        laterTests = laterTests == null ? List.of() : List.copyOf(laterTests);
     }
 
     /**
@@ -49,12 +57,20 @@ public record ComingUp(LocalDate today, boolean checkUpToDo, int resultsToWrite,
      */
     public static ComingUp of(LocalDate today, boolean checkUpToDo, List<ResultPrompt> waiting, AthleteEventView race,
             LocalDate openDay, List<DayPlan> weekPlans) {
-        return of(today, checkUpToDo, waiting, race, null, openDay, weekPlans);
+        return of(today, checkUpToDo, waiting, race, (AthleteEventView) null, openDay, weekPlans);
     }
 
     /** Con la carta del test (03/11): conta come una carta, e la riga lo dice. */
     public static ComingUp of(LocalDate today, boolean checkUpToDo, List<ResultPrompt> waiting, AthleteEventView race,
             AthleteEventView test, LocalDate openDay, List<DayPlan> weekPlans) {
+        return ofTests(today, checkUpToDo, waiting, race, test == null ? List.of() : List.of(test), openDay, weekPlans);
+    }
+
+    /** Con le carte di tutti i test della settimana (06/11): la prima e' {@link #test}, le altre {@link #laterTests}. */
+    public static ComingUp ofTests(LocalDate today, boolean checkUpToDo, List<ResultPrompt> waiting, AthleteEventView race,
+            List<AthleteEventView> tests, LocalDate openDay, List<DayPlan> weekPlans) {
+        AthleteEventView test = tests == null || tests.isEmpty() ? null : tests.get(0);
+        List<AthleteEventView> later = tests == null || tests.size() < 2 ? List.of() : tests.subList(1, tests.size());
         DayPlan plan = openDay == null || weekPlans == null ? null
                 : weekPlans.stream().filter(one -> openDay.equals(one.day())).findFirst().orElse(null);
         // In alto una seduta fatta non ha la carta (week-strip :: dayCards con lead): non la conta nemmeno la riga.
@@ -63,7 +79,7 @@ public record ComingUp(LocalDate today, boolean checkUpToDo, int resultsToWrite,
                         .map(PlannedSessionView::sportSuffix).toList();
         boolean cards = plan != null && (plan.isEmpty() || !sports.isEmpty());
         return new ComingUp(today, checkUpToDo, waiting == null ? 0 : waiting.size(), race,
-                cards ? openDay : null, cards, sports, test);
+                cards ? openDay : null, cards, sports, test, later);
     }
 
     /** Almeno una carta sotto la testata: senza, la testata non c'e'. */

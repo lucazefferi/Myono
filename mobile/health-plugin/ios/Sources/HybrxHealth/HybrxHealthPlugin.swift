@@ -84,7 +84,9 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
             if times == 0 {
-                let tick = UIImpactFeedbackGenerator(style: .light)
+                // .medium dal 06/11 (Luca: «È possibile rendere anche un po' più intensa la vibrazione?»): .light si
+                // sentiva appena.
+                let tick = UIImpactFeedbackGenerator(style: .medium)
                 tick.impactOccurred()
                 call.resolve()
                 return

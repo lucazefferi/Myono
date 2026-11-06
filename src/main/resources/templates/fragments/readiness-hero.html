@@ -62,7 +62,7 @@
       delle schede»). La colonna di sinistra e' una sola, cosi' senza numeri - un account appena
       creato - l'anello resta al centro della carta e non appeso a sinistra di uno spazio vuoto.
     */-->
-    <div class="readiness" th:classappend="${todaySteps == null and lastNight == null} ? 'readiness-roomy'">
+    <div class="readiness">
       <div class="readiness-left bento-tile">
         <!--/* data-when-seen: il disegno dell'arco, la scintilla e il battito cominciano quando
              l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,
@@ -358,7 +358,15 @@
   vedo i passi". Adesso la sezione c'e' quando c'e' almeno un numero, e ogni casella porta la sua
   condizione: il difetto resta chiuso, e il markup dei passi e' incluso una volta.
 */-->
-<div th:fragment="numbers" class="condition-numbers" id="numeri">
+<!--/* `pair`: la fila di passi e sonno sotto alle due grandi, con un numero dal telefono o vuota a chi ha già sincronizzato con
+     Salute (06/11). Senza la fila le tessere sono larghe (`readiness-roomy`, anello delle calorie più grande): la stessa
+     condizione, scritta una volta qui, decide le due cose. Fino al 06/11 erano due condizioni, e a chi non aveva mai
+     sincronizzato le caselle vuote abbassavano le grandi mentre l'anello restava quello largo: tagliato (la home di un beta
+     tester, Luca: «Anello è tagliato e quei box non dovrebbero esserci se non sincronizzato con salute»). */-->
+<div th:fragment="numbers" class="condition-numbers" id="numeri"
+     th:with="synced=${healthEnabled == true and healthConsent != null and healthConsent.lastRead() != null},
+              pair=${todaySteps != null or lastNight != null or synced}"
+     th:classappend="${!pair} ? 'readiness-roomy'">
     <!--/*
       ---------- one figure, in a unit people already own ----------
 
@@ -381,9 +389,11 @@
       LE DUE SCHEDE GRANDI HANNO UNA FOTO, e passi e sonno no (Luca, 28/09). Bianco e nero morbido e
       appena visibile, scritto dal foglio di stile e non qui: «devono essere meno visibili, altrimenti
       non fungono piu' da sfondo ma catturano l'attenzione». Con passi e sonno le due schede si
-      abbassano e sotto si apre la fila (tiles-with-pair): dal 25/10 sempre, tranne con il pilota salute spento.
+      abbassano e sotto si apre la fila (tiles-with-pair): con un numero dal telefono, o vuote a chi ha già
+      sincronizzato con Salute (06/11; dal 25/10 era sempre, e a chi non aveva mai letto niente due caselle «—»
+      abbassavano le due grandi e tagliavano l'anello).
     */-->
-    <div class="tiles tiles-twin" th:classappend="${healthEnabled == true} ? 'tiles-with-pair'">
+    <div class="tiles tiles-twin" th:classappend="${pair} ? 'tiles-with-pair'">
         <th:block th:if="${summary.hasData() and summary.weekPercent() != null}">
             <!--/* La festa della settimana completata: il programma della settimana fatto tutto, una volta per settimana. */-->
             <th:block th:if="${summary.weekPercent() != null and summary.isAgainstPlan() and summary.weekPercent() >= 100}">
@@ -655,8 +665,9 @@
     <!--/* Ancora niente (25/10, Luca: «mostrare sempre tutte le card»): «—» e il motivo, e il tocco porta dove si risolve -
          senza il consenso, o spenti, a «I tuoi consensi»; concessi e mai letti, alla carta Salute, che sincronizza. Il
          motivo lo dicono il consenso e le letture spente che la home legge già (healthConsent, phoneReadsOff): nessuna
-         query in più. */-->
-    <div class="tile tile-small is-empty" th:if="${todaySteps == null and healthEnabled == true}"
+         query in più. E solo a chi ha già sincronizzato con Salute (`pair`, sui numeri: una lettura, o l'altro numero arrivato; 06/11, Luca,
+         sulla home di un beta tester: «quei box non dovrebbero esserci se non sincronizzato con salute»). */-->
+    <div class="tile tile-small is-empty" th:if="${todaySteps == null and healthEnabled == true and pair == true}"
          th:with="why=${healthConsent == null or !healthConsent.granted().contains('steps')} ? 'noConsent'
                       : (${#strings.contains(' ' + phoneReadsOff + ' ', ' steps ')} ? 'off' : 'sync'),
                   said=#{${'dashboard.steps.empty.' + why}}">
@@ -714,7 +725,7 @@
     </div>
     <!--/* Ancora nessuna notte: come i passi (25/10). Guardava `todaySteps` (fino al 26/10): con i passi e senza notti la
          casella del sonno non c'era, e con le notti e senza passi c'erano tutte e due. */-->
-    <div class="tile tile-small is-empty" th:if="${lastNight == null and healthEnabled == true}"
+    <div class="tile tile-small is-empty" th:if="${lastNight == null and healthEnabled == true and pair == true}"
          th:with="why=${healthConsent == null or !healthConsent.granted().contains('sleep')} ? 'noConsent'
                       : (${#strings.contains(' ' + phoneReadsOff + ' ', ' sleep ')} ? 'off' : 'sync'),
                   said=#{${'dashboard.sleep.empty.' + why}}">

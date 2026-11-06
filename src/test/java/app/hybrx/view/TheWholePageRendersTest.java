@@ -111,12 +111,14 @@ class TheWholePageRendersTest {
         // quella che sta DOPO il punto in cui la pagina si spezzava, quindi e' la sola che una resa
         // troncata perderebbe mentre le prime due arrivano intatte - che e' il motivo per cui a
         // schermo il difetto non si vedeva.
-        assertThat(main.indexOf("agenda-week-card")).isGreaterThanOrEqualTo(0);
-        assertThat(main.indexOf("agenda-month-grid"))
-                .isGreaterThan(main.indexOf("agenda-week-card"));
+        // Il mese sta sopra alla settimana dal 06/11 (Luca: «Voglio che sopra ci sia il calendario mensile e sotto quello
+        // settimanale»).
+        assertThat(main.indexOf("agenda-month-grid")).isGreaterThanOrEqualTo(0);
+        assertThat(main.indexOf("agenda-week-card"))
+                .isGreaterThan(main.indexOf("agenda-month-grid"));
         assertThat(main.indexOf("agenda-outside"))
                 .as("la carta che sta dopo il punto di rottura: le sedute fuori da questa settimana")
-                .isGreaterThan(main.indexOf("agenda-month-grid"));
+                .isGreaterThan(main.indexOf("agenda-week-card"));
     }
 
     /**

@@ -240,10 +240,23 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * delle prossime, cosi' un test finito che chiede il risultato non ha piu' la carta: ha quella del risultato.
      */
     public static AthleteEventView testCardOf(List<AthleteEventView> ahead) {
+        List<AthleteEventView> all = testCardsOf(ahead);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /**
+     * Ogni test dei prossimi sette giorni, ognuno con la sua carta (06/11, Luca: «Test di corsa domani sta nella settimana
+     * rapida ma non nelle card delle prossime sedute, perché? Risolvere»): con il test di forza oggi, il test dei 5 km di
+     * domani non aveva carta, e il suo giorno era tolto dalle sedute perché la carta del test è lui. Al più tre.
+     */
+    public static List<AthleteEventView> testCardsOf(List<AthleteEventView> ahead) {
         return upcomingOf(ahead).stream()
                 .filter(event -> event.kind() == EventKind.TEST && event.daysAway() <= RACE_CARD_DAYS)
-                .findFirst().orElse(null);
+                .limit(MOST_TEST_CARDS).toList();
     }
+
+    /** Le carte dei test, al più: una settimana con piu' di tre test non ha bisogno di una carta per ognuno. */
+    static final int MOST_TEST_CARDS = 3;
 
     /** «9:30»: l'ora della partenza come si legge, o null. In Java e non con {@code #temporals}, come {@link #dayLabel}. */
     public String startsAtLabel() {

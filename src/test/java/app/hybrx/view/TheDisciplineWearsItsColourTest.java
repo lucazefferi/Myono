@@ -14,7 +14,9 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.model.SportType;
 
 /**
- * La sagoma della disciplina è accesa nel colore della disciplina.
+ * La sagoma della disciplina: accesa nell'accento dove una parola la nomina accanto, bianca nel calendario del mese (06/11).
+ * Fino al 06/11 il mese aveva una tinta per disciplina; i paragrafi qui sotto sono la storia del colore per disciplina,
+ * che oggi non c'è più in nessuna schermata.
  *
  * <p><b>Chiesto così:</b> <i>"anche qui devi usare icone in base alla disciplina e devono essere
  * colorate"</i>, con accanto lo storico e la carta dell'ultima sessione — le due schermate dove un
@@ -45,34 +47,25 @@ class TheDisciplineWearsItsColourTest {
     }
 
     /**
-     * Ogni disciplina che ha una sagoma ha anche un colore: un colore non dichiarato lascia l'icona nel
-     * colore del testo, che non è una rottura — è una riga che semplicemente non si accende, e nessuno se
-     * ne accorge dal diff.
+     * <b>Nel calendario del mese le sagome sono bianche</b> (06/11, Luca: <i>«icone nel calendario tutte bianche»</i>). Fino
+     * ad allora erano l'eccezione all'accento, una tinta per disciplina, e questa prova chiedeva un colore per ogni
+     * disciplina con una sagoma. La regola si chiede alla cascata, sulla catena vera: la sagoma del mese è anche
+     * {@code .sport-ink}, e una regola con la sola classe del mese perderebbe contro l'accento scritto dopo.
      */
     @Test
-    @DisplayName("ogni disciplina con una sagoma ha il suo colore")
-    void everySilhouetteHasAColour() throws IOException {
-        String css = senzaCommenti(CSS);
-
-        for (SportType sport : SportType.values()) {
-            String suffisso = sport.name().toLowerCase(Locale.ROOT);
-            if (!SportType.hasSilhouette(suffisso)) {
-                continue;
-            }
-            String token = "--sport-" + suffisso + ":";
-            assertThat(css.split(java.util.regex.Pattern.quote(token), -1).length - 1)
-                    .as(sport + " ha un colore")
-                    .isGreaterThanOrEqualTo(1);
-            // Spostata, non cancellata: il colore distintivo adesso vive SOLO nel calendario del
-            // mese - "le icone delle discipline devono avere il colore dell'accento ovunque, tranne
-            // nel calendario mensile dove mantengono i loro colori distintivi per migliorare la
-            // lettura". La garanzia e' la stessa - ogni disciplina con una sagoma ha il suo colore - e
-            // cambia dove la si cerca.
-            assertThat(css)
-                    .as("e la casella del mese lo legge dalla disciplina scritta nella riga")
-                    .contains(".agenda-month-sport[data-sport=\"" + suffisso + "\"]")
-                    .contains("color: var(--sport-" + suffisso + ")");
+    @DisplayName("nel calendario del mese la sagoma e' bianca, qualunque sia la disciplina")
+    void inTheMonthTheSilhouetteIsWhite() throws IOException {
+        {
+            String sport = "ogni disciplina";
+            Cascade.Winner colour = Cascade.app().winner(Cascade.chain("html", "body", "main.app-shell",
+                    "section.card.agenda-month-card", "div.agenda-month", "ol.agenda-month-grid",
+                    "li.agenda-month-cell.agenda-month-busy", "a", "span.agenda-month-sports",
+                    "span.sport-ink.agenda-month-sport[data-sport]"), "color", Cascade.Context.PHONE);
+            assertThat(colour).as(sport).isNotNull();
+            assertThat(colour.value()).as(sport).isEqualTo("var(--ink)");
         }
+        assertThat(senzaCommenti(CSS)).as("le tinte per disciplina sono uscite con l'eccezione")
+                .doesNotContain("--sport-running").doesNotContain(".agenda-month-sport[data-sport=");
     }
 
     /**

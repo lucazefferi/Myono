@@ -178,6 +178,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
 - 2026-11-06 (10) — Le frasi del coach senza argomenti non escono più con l'apostrofo doppio
 - 2026-11-06 (11) — Sotto i messaggi del coach su un test, «Scrivi il risultato» apre il foglio di quel test
+- 2026-11-06 (26) — Il coach scrive «domenica» e «domani», non «il domenica» e «il domani»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -507,6 +508,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
 - 2026-11-06 (22) — Il «?» torna accanto a «Sostituisci per oggi»
 - 2026-11-06 (23) — L'avviso del dolore dice a che carico scendere, e dopo la scelta non c'è più
+- 2026-11-06 (25) — Ogni test dei prossimi giorni ha la sua carta in «In programma», anche con un altro test oggi
+- 2026-11-06 (28) — Nel calendario il mese sta sopra alla settimana, e le icone del mese sono bianche
 
 ### Nutrizione, peso, check-up e salute
 
@@ -843,6 +846,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
 - 2026-11-06 (15) — Nel giorno del test la settimana della Home mostra solo il test, al posto della seduta; la gara ha il rosso del suo triangolo
 - 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
+- 2026-11-06 (24) — Le icone della barra vibrano anche al tocco veloce, la vibrazione è più forte, e il microfono dal «+» parte a mezzo secondo
+- 2026-11-06 (27) — Passi e sonno vuoti solo a chi ha già sincronizzato con Salute, e l'anello delle calorie non è più tagliato
 
 ### Mobile e integrazioni
 
@@ -889,6 +894,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-25 (6) — Un consenso per lettura, e «Sincronizza» legge solo quello concesso e acceso, con l'elenco sotto il bottone
 - 2026-10-26 (11) — Il trail dal vivo e la «Corsa» di Apple Salute sono un allenamento solo
 - 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
+- 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
 
 ### Sicurezza, dati e produzione
 
@@ -42081,6 +42087,122 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
+
+Luca, il 06/11, su una cattura della pagina delle calorie con una freccia dal bordo sinistro: *«Implementiamo anche la funzione
+di trascinare bordo dello schermo verso dx per tornare indietro»*.
+
+**Prima.** Nell'app su iPhone tornare indietro voleva dire salire fino a «‹ Indietro» in cima alla pagina: la vista web di iOS,
+dentro all'app, non ha il gesto del bordo che Safari ha. Su Android il gesto «indietro» del telefono c'era già.
+
+**Ora.** Il dito che parte entro 24 punti dal bordo sinistro e va verso destra fa uscire dal bordo un segno «‹» rotondo, che lo
+segue (`.edge-back`, nel layout solo nell'app; `indietro.js`). A 80 punti il segno è pieno - bordo e freccia nel colore
+dell'accento - e il telefono fa il tic; lasciato lì si torna dove porta «Indietro»: il collegamento della pagina se c'è, che
+segue la pila delle pagine (26/10), se no la pagina sotto la cima della pila. Lasciato prima, il segno rientra e non succede
+niente. Non parte con un foglio aperto, sulla barra in basso (ha il suo gesto), su un elemento che si trascina
+(`touch-action: none`: le sedute del calendario, il microfono), né dove non c'è una pagina a cui tornare; e più in verticale che
+di lato è la pagina che scorre. Ascolti passivi: lo scorrimento non si ferma mai.
+
+Non fatto, di proposito: il gesto su Android e nel browser - lì il sistema ne ha già uno, e due sarebbero due passi indietro; la
+pagina che scorre via sotto il dito come in iOS (un `transform` sul `<main>` sposterebbe con lui tutto quello che è fisso
+dentro).
+
+Provato: `mobile/tests/indietro.test.mjs` (quanto è fatto il gesto, e quando non lo è); col dito vero (CDP) sull'app simulata a
+390: da Calorie, dal bordo a 110 punti, si torna alla Home; partito dal centro non succede niente.
+
+## 2026-11-06 (28) — Nel calendario il mese sta sopra alla settimana, e le icone del mese sono bianche
+
+Luca, il 06/11, sulle catture di «Attività programmate»: *«icone nel calendario tutte bianche. Voglio che sopra ci sia il
+calendario mensile e sotto quello settimanale.»*
+
+**Prima.** La settimana stava in cima e il mese sotto (l'ordine era già stato rovesciato una volta: il mese era salito quando era
+la mappa, poi la settimana sopra quando è diventata l'editor). Nel mese ogni disciplina aveva la sua tinta (corsa rosa, palestra
+viola, nuoto verde…), l'unica eccezione all'accento delle sagome.
+
+**Ora.**
+- **Il mese apre la pagina, la settimana gli sta sotto**, poi «Fuori da questa settimana». Chi arriva per spostare una seduta ha
+  ancora l'ancora `#settimana`, e «Ripianifica» sta dopo la settimana.
+- **Le sagome del mese sono bianche** (`--ink`), tutte. La regola ha due classi, `.sport-ink.agenda-month-sport`: la sagoma del
+  mese è anche `.sport-ink`, e con la sola classe del mese vincerebbe l'accento scritto dopo. Le dieci tinte `--sport-*`, usate
+  solo lì, sono uscite con le loro regole.
+
+Provato, viste rosse: `AgendaPageTest` e `TheReplanSheetRendersTest` sull'ordine, `TheWholePageRendersTest` (le tre carte
+nell'ordine nuovo), `TheDisciplineWearsItsColourTest.inTheMonthTheSilhouetteIsWhite` sulla cascata (con la regola a una classe
+vince `var(--accent-text)`). Sul banco a 390: il colore calcolato di ogni sagoma del mese è uno solo, `rgb(244, 244, 250)`.
+
+## 2026-11-06 (27) — Passi e sonno vuoti solo a chi ha già sincronizzato con Salute, e l'anello delle calorie non è più tagliato
+
+Luca, il 06/11, sulla home di un beta tester: *«Anello è tagliato e quei box non dovrebbero esserci se non sincronizzato con
+salute»*. Nella cattura le caselle Passi e Sonno dicevano «— sincronizza dal telefono».
+
+**Prima.** Dal 25/10 (*«mostrare sempre tutte le card»*) le caselle di passi e sonno c'erano sempre col pilota salute acceso,
+vuote con il motivo anche a chi non aveva mai letto niente dal telefono. E le due grandi sopra avevano due condizioni diverse: la
+fila sotto (`tiles-with-pair`, che le abbassa) c'era sempre, e la tessera larga (`readiness-roomy`, anello delle calorie da 104
+punti) c'era quando passi e sonno mancavano. A chi non aveva numeri dal telefono capitavano tutte e due: l'anello grande in una
+tessera bassa, tagliato.
+
+**Ora.**
+- **La fila di passi e sonno c'è con un numero dal telefono, o vuota a chi ha già sincronizzato con Salute**: una lettura
+  registrata (`healthConsent.lastRead()`), o l'altro numero arrivato. Chi non ha mai sincronizzato - dal browser, o con l'app
+  senza Salute - vede le due grandi alte e niente caselle «—».
+- **Una condizione sola, scritta una volta sui numeri** (`pair`, in `readiness-hero :: numbers`), decide la fila e la tessera
+  larga: o l'una o l'altra, mai insieme. `readiness-roomy` è passata dal blocco della condizione al blocco dei numeri
+  (`.condition-numbers.readiness-roomy` nel foglio).
+
+Provato, viste rosse: `TheHeroFillsTheRoomWithoutStepsTest.roomyAndThePairNeverTogether` (mai sincronizzato, consenso senza
+letture, una lettura: larga o con la fila, una delle due) e `StepsOnTheHomeDoNotNeedTrainingTest.everyCardIsAlwaysThere`.
+
+## 2026-11-06 (26) — Il coach scrive «domenica» e «domani», non «il domenica» e «il domani»
+
+Luca, il 06/11, su una risposta della chat («già segnato per il domenica», «un secondo test massimale il domani»): *«Io domenica,
+il domani non va bene deve parlare la lingua selezionata correttamente»*.
+
+**Prima.** Il modello copia la data dal prompt con «il», «del», «dal» o «al» davanti, e il server riscrive la data nelle parole
+dei giorni (`DaysInWords.inWords`): «il 08/11/2026» diventava «il domenica», «per il 07/11» «per il domani». Le preposizioni
+articolate davanti alla data perdevano già l'articolo; «il» da solo no, e nemmeno davanti a «oggi», «ieri», «domani».
+
+**Ora.** In italiano, dopo la riscrittura, l'articolo davanti a «domenica», «oggi», «ieri» e «domani» se ne va: «il domenica» →
+«domenica», «del domani» → «di domani», «dal domenica» → «da domenica», «al domenica» → «a domenica»
+(`DaysInWords.withoutTheArticle`). Restano «al domani» («pensa al domani») e l'articolo davanti agli altri giorni («il lunedì»
+vuol dire ogni lunedì); la maiuscola d'inizio frase resta. Le altre lingue non cambiano.
+
+Provato, vista rossa: `DaysInWordsTest.noArticleBeforeADay`.
+
+## 2026-11-06 (25) — Ogni test dei prossimi giorni ha la sua carta in «In programma», anche con un altro test oggi
+
+Luca, il 06/11, sulla Home con il test di forza oggi e il test dei 5 km domani: *«Test di corsa domani sta nella settimana rapida
+ma non nelle card delle prossime sedute, perché? Risolvere»*.
+
+**Prima.** «In programma» aveva al più una carta di test (`AthleteEventView.testCardOf`, il primo dei prossimi sette giorni), e il
+giorno di ogni test era tolto dalle sedute (`DayPlan.withoutTests`), perché la carta del test è lei la seduta (2026-11-06 (15)).
+Con due test vicini il secondo spariva: niente carta, e la sua seduta tolta.
+
+**Ora.** Ogni test dei prossimi sette giorni ha la sua carta, nel suo giorno, prima o dopo la carta di oggi come il primo
+(`AthleteEventView.testCardsOf`, al più tre: `MOST_TEST_CARDS`), ognuna con la sua seduta (`testSessions`, dal controller). La
+riga di testa li nomina tutti: «Oggi il test · il test domani» (`ComingUp.laterTests`, `ComingUpLine`).
+
+Provato: `ComingUpLineTest.twoTests` (vista rossa), `TheTestHasItsCardTest`, `TheHomeRendersWholeTest`, `TheComingUpHeadTest`.
+
+## 2026-11-06 (24) — Le icone della barra vibrano anche al tocco veloce, la vibrazione è più forte, e il microfono dal «+» parte a mezzo secondo
+
+Luca, il 06/11: *«Se premo le icone della barra senza trascinare dirò non c'è feedback aptico. È possibile rendere anche un po'
+più intensa la vibrazione?»*, e *«con il trascinamento sul più e poi sul microfono, è necessario tenere il dito fermo sul
+microfono per quasi un secondo per attivarlo. Abbassalo a 0,5 secondi.»*
+
+**Prima.** Il tic arrivava quando un'icona si ingrandiva sotto il dito che scorre; al tocco veloce l'icona non si ingrandisce, e
+il click che il gesto manda da sé (`clicca`) non è un click vero, che il modulo delle vibrazioni ignora. Il tic era un impatto
+leggero su iPhone, `EFFECT_TICK` su Android, 15 ms nel browser. Il microfono dal «+» ascoltava dopo un secondo di dito fermo.
+
+**Ora.**
+- **Il tocco veloce su un'icona della barra, e sul «+», fa il tic** (`tic()` nel gesto della barra, prima di `clicca`), una volta:
+  un'icona già ingrandita sotto il dito il suo tic l'ha già fatto.
+- **Più forte**: su iPhone un impatto medio (`UIImpactFeedbackGenerator(style: .medium)`), su Android `EFFECT_CLICK` (con riserva
+  `createOneShot(30)`), nel browser 25 ms. Arriva su iPhone con la prossima build dell'app; su Android con la prima build firmata.
+- **Il microfono dal «+» ascolta dopo mezzo secondo di dito fermo** (`MICROFONO_MS = 500`).
+
+Provato: `TheHoldOnThePlusTest` (il mezzo secondo, vista rossa). La forza della vibrazione si sente solo sul telefono: va
+provata sulla prossima build.
+
 ## 2026-11-06 (23) — L'avviso del dolore dice a che carico scendere, e dopo la scelta non c'è più
 
 Davide, il 06/11, sulla cattura del tracker con l'avviso di (21) sopra lo squat: *«Una volta che utente decide non serve più

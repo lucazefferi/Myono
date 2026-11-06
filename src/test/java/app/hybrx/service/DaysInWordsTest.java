@@ -75,4 +75,23 @@ class DaysInWordsTest {
         assertThat(DaysInWords.inWords("il 31/02 non esiste", WEDNESDAY, IT)).isEqualTo("il 31/02 non esiste");
         assertThat(DaysInWords.inWords(null, WEDNESDAY, IT)).isNull();
     }
+
+    /**
+     * L'articolo davanti a un giorno che non lo vuole (06/11, Luca sulla chat: «Il test dei 5 km è già segnato per il
+     * domenica», «un secondo test massimale il domani» - «deve parlare la lingua selezionata correttamente»). Il modello copia
+     * la parola del giorno dal prompt e ci mette davanti l'articolo; il server la rimette italiana. «La domenica» e «il
+     * lunedì» (ogni domenica, ogni lunedì) restano.
+     */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("«per il domenica» e «il domani» tornano italiani; «la domenica» e «il lunedì» restano")
+    void noArticleBeforeADay() {
+        assertThat(DaysInWords.inWords("Il test dei 5 km è già segnato per il domenica.", WEDNESDAY, IT))
+                .isEqualTo("Il test dei 5 km è già segnato per domenica.");
+        assertThat(DaysInWords.inWords("Non aggiungerei un secondo test il domani, né dal domani.", WEDNESDAY, IT))
+                .isEqualTo("Non aggiungerei un secondo test domani, né da domani.");
+        assertThat(DaysInWords.inWords("Il oggi e del domenica: Il domani.", WEDNESDAY, IT))
+                .isEqualTo("Oggi e di domenica: Domani.");
+        String fine = "La domenica corri, il lunedì riposi, e pensa al domani.";
+        assertThat(DaysInWords.inWords(fine, WEDNESDAY, IT)).isEqualTo(fine);
+    }
 }

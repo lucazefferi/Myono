@@ -416,6 +416,9 @@ public class DashboardController {
         // E il test, come una gara (03/11, Luca: «crea una card apposita in "in programma" [...] e trattalo come fosse una gara»).
         AthleteEventView testCard = AthleteEventView.testCardOf(ahead);
         model.addAttribute("testCard", testCard);
+        // Ogni test della settimana con la sua carta (06/11): il test di corsa di domani, dopo quello di forza di oggi.
+        List<AthleteEventView> testCards = AthleteEventView.testCardsOf(ahead);
+        model.addAttribute("testCards", testCards);
         /*
           La striscia, e le due settimane che le stanno accanto.
 
@@ -491,6 +494,11 @@ public class DashboardController {
         model.addAttribute("programmePlans", programmePlans);
         // «Inizia il test» sulla carta del test (06/11): la seduta del test, quella che le giornate qui sopra non mostrano.
         model.addAttribute("testSession", app.hybrx.dto.DayPlan.testSessionOf(weekPlans, testCard).orElse(null));
+        // E la seduta di ogni carta di test, per «Inizia il test» su ciascuna.
+        java.util.Map<java.util.UUID, app.hybrx.dto.PlannedSessionView> testSessions = new java.util.HashMap<>();
+        testCards.forEach(test -> app.hybrx.dto.DayPlan.testSessionOf(weekPlans, test)
+                .ifPresent(session -> testSessions.put(test.id(), session)));
+        model.addAttribute("testSessions", testSessions);
         model.addAttribute("programmeDay", programmeDay);
         // La seduta dopo quella in cima a «In programma» (03/11, mock C): il primo giorno dopo con una seduta da fare.
         model.addAttribute("nextDay", app.hybrx.dto.DayPlan.after(programmePlans, programmeDay));
@@ -500,8 +508,8 @@ public class DashboardController {
           aspettano il risultato, la gara della carta, il giorno aperto e i suoi ventuno vicini - letti una volta sopra: la
           testata c'e' solo quando sotto c'e' una carta (null), e la riga la scrive ComingUpLine.
         */
-        model.addAttribute("comingUp", comingUpLine.of(app.hybrx.dto.ComingUp.of(athlete.now().today(),
-                dailyCheckIn == null, waiting, raceCard, testCard, programmeDay, programmePlans),
+        model.addAttribute("comingUp", comingUpLine.of(app.hybrx.dto.ComingUp.ofTests(athlete.now().today(),
+                dailyCheckIn == null, waiting, raceCard, testCards, programmeDay, programmePlans),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // Le pillole di «Questa settimana» (05/11): una per giorno, i passati, oggi e i futuri.
         java.time.LocalDate monday = athlete.now().today()

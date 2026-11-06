@@ -129,6 +129,43 @@ public final class DaysInWords {
             found.appendReplacement(out, Matcher.quoteReplacement(replacement));
         }
         found.appendTail(out);
+        return italian ? withoutTheArticle(out.toString()) : out.toString();
+    }
+
+    /**
+     * L'articolo che il modello mette davanti a un giorno copiato dal prompt (06/11, Luca sulla chat: «già segnato per il
+     * domenica», «un secondo test massimale il domani» - «deve parlare la lingua selezionata correttamente»). «Il domenica»
+     * non e' italiano («domenica» e' femminile, e «la domenica» vuol dire ogni domenica, e resta), e «il domani» davanti a un
+     * giorno e' il giorno, non il futuro. Le preposizioni articolate perdono l'articolo come nella riscrittura delle date;
+     * «al domani» resta («pensa al domani»), e il lunedi' con l'articolo pure: vuol dire ogni lunedi'.
+     */
+    private static final Pattern ARTICLE_BEFORE_A_DAY = Pattern.compile(
+            "\\b(?<prefix>il|del|dal|al)\\s+(?<day>domenica|oggi|ieri|domani)\\b",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
+
+    static String withoutTheArticle(String text) {
+        Matcher found = ARTICLE_BEFORE_A_DAY.matcher(text);
+        StringBuilder out = new StringBuilder(text.length());
+        while (found.find()) {
+            String prefix = found.group("prefix").toLowerCase(Locale.ROOT);
+            String day = found.group("day");
+            boolean sunday = day.equalsIgnoreCase("domenica");
+            if (prefix.equals("al") && !sunday) {
+                found.appendReplacement(out, Matcher.quoteReplacement(found.group()));
+                continue;
+            }
+            String replacement = switch (prefix) {
+                case "del" -> "di ";
+                case "dal" -> "da ";
+                case "al" -> "a ";
+                default -> "";
+            } + day.toLowerCase(Locale.ITALIAN);
+            if (Character.isUpperCase(found.group().charAt(0))) {
+                replacement = Character.toUpperCase(replacement.charAt(0)) + replacement.substring(1);
+            }
+            found.appendReplacement(out, Matcher.quoteReplacement(replacement));
+        }
+        found.appendTail(out);
         return out.toString();
     }
 

@@ -117,13 +117,15 @@ class AgendaPageTest {
         // spostare qualcosa, non per guardare il mese. Chiesto di nuovo indicando il punto, con una
         // freccia sul rendering: "sposta «la tua settimana» sopra al calendario mensile".
         //
-        // Quello che si fa sta sopra, quello che si controlla sta sotto. Il legame fra il
-        // calendario e il modulo regge comunque, ed e' quello che il resto di questa prova
-        // sorveglia: toccare un giorno libero ci porta, con il giorno gia' dentro.
-        assertThat(page.indexOf("class=\"card agenda-week-card\""))
-                .as("la settimana apre la pagina, e il calendario del mese sta sotto")
+        // E la terza (06/11, Luca): «Voglio che sopra ci sia il calendario mensile e sotto quello
+        // settimanale». Si guarda il mese e si scende nella settimana a spostare; chi arriva per
+        // spostare ha l'ancora #settimana. Il legame fra il calendario e il modulo regge comunque,
+        // ed e' quello che il resto di questa prova sorveglia: toccare un giorno libero ci porta,
+        // con il giorno gia' dentro.
+        assertThat(page.indexOf("class=\"agenda-month\""))
+                .as("il calendario del mese apre la pagina, e la settimana sta sotto")
                 .isGreaterThan(0)
-                .isLessThan(page.indexOf("class=\"agenda-month\""));
+                .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
         // Il modulo non e' piu' sotto il calendario: e' il foglio «Nuova seduta», che la casella apre.
         // Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato dalla casella.
         assertThat(read(PAGE))

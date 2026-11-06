@@ -551,7 +551,9 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   i riquadri della home hanno i giorni da oggi alla domenica dopo con la data intera (`TrainingWeekPosition.theDays`,
   «THE DAYS»), le altre superfici le righe datate del loro prompt. Poi il server riscrive ogni data in numeri nelle
   parole dei giorni rispetto a oggi (`DaysInWords.inWords`: «di lunedì», «martedì scorso», «mercoledì 12 dicembre»), in
-  `OneShotCoach` e in `ChatService`. I testi che si salvano e si rileggono altri giorni (note, riassunti, letture)
+  `OneShotCoach` e in `ChatService`; e in italiano toglie l'articolo che il modello aveva messo davanti alla data quando il giorno
+  è «domenica», «oggi», «ieri» o «domani» (06/11, Luca: *«Io domenica, il domani non va bene»*: «il domenica» → «domenica», «del
+  domani» → «di domani»; `DaysInWords.withoutTheArticle`). I testi che si salvano e si rileggono altri giorni (note, riassunti, letture)
   scrivono il giorno e il mese in lettere, mai «ieri» (`AthleteLanguage.instructionFor`).
 - **Le schede in calendario il coach le legge per intero, chiunque le abbia scritte** (31/10, Luca: *«a me spesso dice
   "non ho informazioni sulla scheda in programma oggi" perché ho schede create o scansionate da me»*). Della seduta di oggi

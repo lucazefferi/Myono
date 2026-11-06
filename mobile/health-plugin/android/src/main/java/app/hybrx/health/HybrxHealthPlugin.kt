@@ -201,10 +201,11 @@ class HybrxHealthPlugin : Plugin() {
     @PluginMethod
     fun haptic(call: PluginCall) {
         val effect = when (call.getString("style")) {
+            // EFFECT_CLICK dal 06/11, piu' deciso di EFFECT_TICK (Luca: «un po' più intensa la vibrazione»).
             "tap" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
+                VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
             } else {
-                VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE)
+                VibrationEffect.createOneShot(30, VibrationEffect.DEFAULT_AMPLITUDE)
             }
             "pause" -> VibrationEffect.createWaveform(longArrayOf(0, 220), -1)
             "resume" -> VibrationEffect.createWaveform(longArrayOf(0, 70, 120, 70), -1)

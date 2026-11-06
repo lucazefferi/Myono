@@ -667,7 +667,7 @@ informativo senza vendor lock-in.
     aspetta la freccia;
   - **tenuto premuto** (più di mezzo secondo) ascolta finché il dito è giù, anche zitto, e **alzato manda** da solo: il
     messaggio, o il pasto come la sua freccia; spostato via prima di alzarlo lascia perdere, e la casella torna com'era.
-    Lo stesso dal «+»: il dito portato sul microfono ascolta dopo un secondo, alzato manda;
+    Lo stesso dal «+»: il dito portato sul microfono ascolta dopo mezzo secondo (un secondo fino al 06/11, [v4.471]), alzato manda;
   - **un secondo giro aggiunge**: riacceso dopo una pausa, quello che si dice si mette dopo quello che c'era, e tenuto e alzato
     manda tutto.
 
@@ -714,6 +714,22 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.476] (2026-11-06)** **Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro**: un segno «‹» esce dal
+> bordo seguendo il dito e, pieno, lasciato porta dove porta «Indietro»; lasciato prima non succede niente (`docs/DECISIONI.md`,
+> 2026-11-06 (29)).
+> **[v4.475] (2026-11-06)** **Nel calendario il mese sta sopra alla settimana**, e **le icone del mese sono bianche**, tutte.
+> Sostituisce «la settimana sopra al calendario del mese» e le icone del mese nel colore di ogni disciplina (`docs/DECISIONI.md`,
+> 2026-11-06 (28)).
+> **[v4.474] (2026-11-06)** **Le caselle vuote di passi e sonno («—») ci sono solo a chi ha già sincronizzato con Salute**: chi
+> non ha mai letto niente dal telefono vede le due carte grandi alte e niente caselle, e l'anello di «Bruciate in allenamento» non
+> è più tagliato. Sostituisce, del 25/10, «passi e sonno sempre» (`docs/DECISIONI.md`, 2026-11-06 (27)).
+> **[v4.473] (2026-11-06)** **Il coach scrive i giorni senza articolo**: «domenica», «domani», «di domani», non «il domenica» o
+> «il domani» (`docs/DECISIONI.md`, 2026-11-06 (26)).
+> **[v4.472] (2026-11-06)** **Ogni test dei prossimi sette giorni ha la sua carta in «In programma»** (al più tre), anche con un
+> altro test oggi, e la riga in testa li nomina tutti («Oggi il test · il test domani»). Sostituisce «una carta di test sola»
+> (`docs/DECISIONI.md`, 2026-11-06 (25)).
+> **[v4.471] (2026-11-06)** **Le icone della barra in basso vibrano anche al tocco veloce**, e la vibrazione è più forte; **il
+> microfono dal «+» ascolta dopo mezzo secondo** di dito fermo, non dopo un secondo (`docs/DECISIONI.md`, 2026-11-06 (24)).
 > **[v4.470] (2026-11-06)** **L'avviso del dolore dice a che carico scendere** («a 50 kg», «a 48, 64 e 80 kg», «a 80 kg
 > (l'ultima volta 100 kg)», «le ripetizioni a 12») **e dopo «Abbassa» o «Decido io» non c'è più**: l'esercizio torna corto, e che
 > è stato abbassato resta scritto sulla riga. «Rimetti» non c'è più. Sostituisce, di [v4.468], «di quanto abbassare» e il

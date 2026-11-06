@@ -268,6 +268,127 @@
     </dialog>
 
     <!--/*
+      ---------- il calendario del mese sta SOPRA alla settimana (06/11) ----------
+
+      Terzo giro dell'ordine. Il mese era in cima quando era ancora la mappa; poi la settimana e' salita sopra, con una
+      freccia sul rendering («sposta "la tua settimana" sopra al calendario mensile»), perche' e' l'editor. Il 06/11 Luca:
+      «Voglio che sopra ci sia il calendario mensile e sotto quello settimanale». Si guarda il mese, si scende nella
+      settimana a spostare: l'indirizzo di chi arriva per spostare porta ancora a #settimana, e «Ripianifica» sta dopo di lei.
+    */-->
+
+    <!--/* UN FRAMMENTO, SENZA PARAMETRI (03/11): la carta la mostra anche la pagina di un piano - Luca: «Dopo aver confermato un
+         piano di allenamento, la schermata che si apre deve mostrarmi anche il calendario del mese». Le frecce sfogliano la
+         pagina dove sta, senza ancore come sull'agenda: l'agenda senza niente nel modello, un'altra pagina con `monthBase` (il
+         suo indirizzo) e `monthWeek` (la sua settimana). Senza parametri perche' una prova rende il blocco #mese da solo. */-->
+    <section class="card agenda-month-card" th:fragment="monthCard">
+        <!--/* Ha preso il posto delle sette righe della "settimana prossima", che comparivano solo
+             il sabato e la domenica: erano sette giorni scelti dal momento in cui uno guardava, e
+             chi apriva la pagina di mercoledi' non vedeva niente oltre domenica. Chiesto cosi': "la
+             settimana prossima deve mostrare calendario del mese completo". */-->
+        <!--/*
+          ---------- il calendario si sfoglia, e SOLO con le frecce ----------
+
+          "Elimina la possibilita' di scorrere sia la settimana che il mese in attivita' programmate
+          col dito. Scorreranno solo con le frecce. La pagina deve SEMPRE mostrare il mese corrente."
+
+          Qui c'e' stato un carosello: tre mesi in pagina dentro a un contenitore che scorre, lo
+          stesso della striscia della home. Ha portato via tre cose insieme.
+
+          IL DITO AVEVA DUE SIGNIFICATI. Su questa pagina il trascinamento sposta un allenamento di
+          giorno; una pista che scorre sotto lo stesso gesto e' un secondo comando sullo stesso dito,
+          e chi prendeva il cerchio di sbieco faceva scorrere il mese invece di spostare la seduta.
+
+          E LA PAGINA SI APRIVA SUL MESE SCORSO. I tre pannelli arrivano in ordine - scorso, questo,
+          prossimo - quindi un contenitore che scorre nasce sul PRIMO. Lo rimetteva al centro uno
+          script, dopo; se quello script non arrivava in tempo, o misurava una carta ancora chiusa
+          (dentro a un <details> chiuso tutto misura zero), l'atleta si trovava a guardare il mese
+          sbagliato senza che niente lo dicesse. Riferito cosi': "apre la pagina su settimana e mese
+          scorso".
+
+          UN MESE SOLO, dal server, e le frecce sono collegamenti veri a /planned?mese=N. Niente da
+          centrare, niente da misurare, niente che possa nascere nel posto sbagliato: senza
+          JavaScript si sfoglia uguale. Portano con se' anche ?settimana=N, altrimenti cambiare mese
+          rimetterebbe la settimana su oggi - due comandi per il prezzo di uno.
+        */-->
+        <div class="agenda-month" id="mese"
+             th:with="monthAt=${monthBase != null ? monthBase : '/planned'},
+                      monthWeekAt=${monthBase != null ? monthWeek : agendaWeekOffset}">
+
+            <!--/* La stessa riga della settimana qui sotto: freccia, nome, freccia. Non frecce
+                 assolute sopra a una pista come nella home - li' galleggiano su qualcosa che
+                 scorre, qui sono tre elementi di una riga e basta. */-->
+            <div class="agenda-month-nav">
+                <a class="week-nav week-nav-prev"
+                   th:href="@{${monthAt}(mese=${monthOffset - 1},settimana=${monthWeekAt})}"
+                   th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
+                <h3 class="agenda-month-h" th:text="${month.label(#locale)}">August 2026</h3>
+                <a class="week-nav week-nav-next"
+                   th:href="@{${monthAt}(mese=${monthOffset + 1},settimana=${monthWeekAt})}"
+                   th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
+            </div>
+
+            <ol class="agenda-month-grid" th:attr="aria-label=${month.label(#locale)}">
+                <li class="agenda-month-weekday" aria-hidden="true"
+                    th:each="name : ${month.weekdays(#locale)}" th:text="${name}">M</li>
+
+                <!--/* LA CASELLA CON UNA DATA SEGNATA si accende: "anche li' evidenzia dove ho
+                     fissato un evento". Un calendario del mese senza la gara e' un calendario a cui
+                     manca proprio la casella per cui lo si apre - "quali weekend sono liberi, dove
+                     sta la gara", che e' scritto nel commento sopra il metodo che lo costruisce da
+                     prima che le gare esistessero come dato. Il titolo entra nell'etichetta letta
+                     ad alta voce: un puntino colorato, da solo, non dice niente. */-->
+                <li th:each="cell : ${month.cells()}" class="agenda-month-cell"
+                    th:classappend="(${cell.inMonth()} ? '' : 'agenda-month-out ')
+                            + (${cell.isToday()} ? 'agenda-month-today ' : '')
+                            + (${cell.isPast()} ? 'agenda-month-past ' : '')
+                            + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
+                            + (${cell.sessions() > 0} ? 'agenda-month-busy' : '')">
+
+                    <!--/* Il giorno programmabile: un collegamento al foglio «Nuova seduta» di questa
+                         pagina, aperto su quel giorno (?nuova=GIORNO) - lo stesso del + della
+                         settimana. Un collegamento e non uno script: un calendario che si accende solo a
+                         file arrivato non serve a chi ha la rete lenta. Il conto delle sedute si legge ad
+                         alta voce insieme alla data invece che come un numero da solo. I giorni passati
+                         senza una data segnata non sono collegamenti - non si programma all'indietro - e
+                         nemmeno bottoni finti: sono testo. */-->
+                    <!--/*
+                      UNA CASELLA CON UNA DATA SEGNATA PORTA A QUELLA DATA, non al modulo delle
+                      sedute: "anche toccando dal calendario del mese deve aprirmi un form per
+                      modificare o cancellare un evento". Un giorno con una gara sopra, toccato, non
+                      sta chiedendo di programmare un allenamento.
+
+                      Vale anche per i giorni passati, che per le sedute non sono programmabili -
+                      non si programma all'indietro - ma una gara di ieri si corregge eccome: e' il
+                      caso in cui il nome o la data erano sbagliati.
+                    */-->
+                    <a th:if="${cell.hasEvent()}"
+                       th:href="@{/events(edit=${cell.eventId()})} + '#evento'"
+                       th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                        <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
+                    </a>
+
+                    <a th:if="${cell.isPlannable() and !cell.hasEvent()}"
+                       th:href="@{/planned(nuova=${cell.isoDay()},settimana=${agendaWeekOffset},mese=${monthOffset})} + '#new-session'"
+                       th:attr="aria-label=${cell.isoDay()}
+                                + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                    </a>
+
+                    <span th:if="${!cell.isPlannable() and !cell.hasEvent()}">
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                    </span>
+                </li>
+            </ol>
+
+        </div>
+
+    </section>
+
+    <!--/*
       ---------- the week, as seven columns ----------
 
       Asked for by Davide. The agenda had always been a list, which answers "what have I got planned"
@@ -286,7 +407,7 @@
       ONE WEEK, always. This grid used to grow a second week at the weekend, so that somebody
       planning the week ahead had somewhere to drop a session - which meant the page showed a
       fortnight on a Saturday and one week on a Wednesday. That job belongs to the month calendar
-      underneath, which shows the whole month to anybody on any day: "la settimana prossima deve
+      above it (since 06/11; underneath before), which shows the whole month to anybody on any day: "la settimana prossima deve
       mostrare calendario del mese completo". These seven columns are one week and nothing else.
 
       MOVING A SESSION. Drag its circle onto another day, or open its panel and choose a day - both
@@ -1053,130 +1174,6 @@
         </div>
     </dialog>
 
-    <!--/*
-      ---------- la settimana sta SOPRA al calendario del mese ----------
-
-      "Sposta «la tua settimana» sopra al calendario mensile", indicato con una freccia sul
-      rendering: le due carte si sono scambiate di posto.
-
-      Il mese era finito in cima quando era ancora la mappa e la settimana era una lista da leggere.
-      Da quando la settimana e' un editor - sette colonne che si toccano, si trascinano e hanno
-      ognuna il proprio piu' - l'ordine si e' rovesciato: si apre questa pagina per SPOSTARE
-      qualcosa, e il mese e' il contesto in cui si controlla il risultato. Quello che si fa sta
-      sopra, quello che si guarda sta sotto.
-    */-->
-
-    <!--/* UN FRAMMENTO, SENZA PARAMETRI (03/11): la carta la mostra anche la pagina di un piano - Luca: «Dopo aver confermato un
-         piano di allenamento, la schermata che si apre deve mostrarmi anche il calendario del mese». Le frecce sfogliano la
-         pagina dove sta, senza ancore come sull'agenda: l'agenda senza niente nel modello, un'altra pagina con `monthBase` (il
-         suo indirizzo) e `monthWeek` (la sua settimana). Senza parametri perche' una prova rende il blocco #mese da solo. */-->
-    <section class="card agenda-month-card" th:fragment="monthCard">
-        <!--/* Ha preso il posto delle sette righe della "settimana prossima", che comparivano solo
-             il sabato e la domenica: erano sette giorni scelti dal momento in cui uno guardava, e
-             chi apriva la pagina di mercoledi' non vedeva niente oltre domenica. Chiesto cosi': "la
-             settimana prossima deve mostrare calendario del mese completo". */-->
-        <!--/*
-          ---------- il calendario si sfoglia, e SOLO con le frecce ----------
-
-          "Elimina la possibilita' di scorrere sia la settimana che il mese in attivita' programmate
-          col dito. Scorreranno solo con le frecce. La pagina deve SEMPRE mostrare il mese corrente."
-
-          Qui c'e' stato un carosello: tre mesi in pagina dentro a un contenitore che scorre, lo
-          stesso della striscia della home. Ha portato via tre cose insieme.
-
-          IL DITO AVEVA DUE SIGNIFICATI. Su questa pagina il trascinamento sposta un allenamento di
-          giorno; una pista che scorre sotto lo stesso gesto e' un secondo comando sullo stesso dito,
-          e chi prendeva il cerchio di sbieco faceva scorrere il mese invece di spostare la seduta.
-
-          E LA PAGINA SI APRIVA SUL MESE SCORSO. I tre pannelli arrivano in ordine - scorso, questo,
-          prossimo - quindi un contenitore che scorre nasce sul PRIMO. Lo rimetteva al centro uno
-          script, dopo; se quello script non arrivava in tempo, o misurava una carta ancora chiusa
-          (dentro a un <details> chiuso tutto misura zero), l'atleta si trovava a guardare il mese
-          sbagliato senza che niente lo dicesse. Riferito cosi': "apre la pagina su settimana e mese
-          scorso".
-
-          UN MESE SOLO, dal server, e le frecce sono collegamenti veri a /planned?mese=N. Niente da
-          centrare, niente da misurare, niente che possa nascere nel posto sbagliato: senza
-          JavaScript si sfoglia uguale. Portano con se' anche ?settimana=N, altrimenti cambiare mese
-          rimetterebbe la settimana su oggi - due comandi per il prezzo di uno.
-        */-->
-        <div class="agenda-month" id="mese"
-             th:with="monthAt=${monthBase != null ? monthBase : '/planned'},
-                      monthWeekAt=${monthBase != null ? monthWeek : agendaWeekOffset}">
-
-            <!--/* La stessa riga della settimana qui sopra: freccia, nome, freccia. Non frecce
-                 assolute sopra a una pista come nella home - li' galleggiano su qualcosa che
-                 scorre, qui sono tre elementi di una riga e basta. */-->
-            <div class="agenda-month-nav">
-                <a class="week-nav week-nav-prev"
-                   th:href="@{${monthAt}(mese=${monthOffset - 1},settimana=${monthWeekAt})}"
-                   th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
-                <h3 class="agenda-month-h" th:text="${month.label(#locale)}">August 2026</h3>
-                <a class="week-nav week-nav-next"
-                   th:href="@{${monthAt}(mese=${monthOffset + 1},settimana=${monthWeekAt})}"
-                   th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
-            </div>
-
-            <ol class="agenda-month-grid" th:attr="aria-label=${month.label(#locale)}">
-                <li class="agenda-month-weekday" aria-hidden="true"
-                    th:each="name : ${month.weekdays(#locale)}" th:text="${name}">M</li>
-
-                <!--/* LA CASELLA CON UNA DATA SEGNATA si accende: "anche li' evidenzia dove ho
-                     fissato un evento". Un calendario del mese senza la gara e' un calendario a cui
-                     manca proprio la casella per cui lo si apre - "quali weekend sono liberi, dove
-                     sta la gara", che e' scritto nel commento sopra il metodo che lo costruisce da
-                     prima che le gare esistessero come dato. Il titolo entra nell'etichetta letta
-                     ad alta voce: un puntino colorato, da solo, non dice niente. */-->
-                <li th:each="cell : ${month.cells()}" class="agenda-month-cell"
-                    th:classappend="(${cell.inMonth()} ? '' : 'agenda-month-out ')
-                            + (${cell.isToday()} ? 'agenda-month-today ' : '')
-                            + (${cell.isPast()} ? 'agenda-month-past ' : '')
-                            + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
-                            + (${cell.sessions() > 0} ? 'agenda-month-busy' : '')">
-
-                    <!--/* Il giorno programmabile: un collegamento al foglio «Nuova seduta» di questa
-                         pagina, aperto su quel giorno (?nuova=GIORNO) - lo stesso del + della
-                         settimana. Un collegamento e non uno script: un calendario che si accende solo a
-                         file arrivato non serve a chi ha la rete lenta. Il conto delle sedute si legge ad
-                         alta voce insieme alla data invece che come un numero da solo. I giorni passati
-                         senza una data segnata non sono collegamenti - non si programma all'indietro - e
-                         nemmeno bottoni finti: sono testo. */-->
-                    <!--/*
-                      UNA CASELLA CON UNA DATA SEGNATA PORTA A QUELLA DATA, non al modulo delle
-                      sedute: "anche toccando dal calendario del mese deve aprirmi un form per
-                      modificare o cancellare un evento". Un giorno con una gara sopra, toccato, non
-                      sta chiedendo di programmare un allenamento.
-
-                      Vale anche per i giorni passati, che per le sedute non sono programmabili -
-                      non si programma all'indietro - ma una gara di ieri si corregge eccome: e' il
-                      caso in cui il nome o la data erano sbagliati.
-                    */-->
-                    <a th:if="${cell.hasEvent()}"
-                       th:href="@{/events(edit=${cell.eventId()})} + '#evento'"
-                       th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
-                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
-                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                        <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
-                    </a>
-
-                    <a th:if="${cell.isPlannable() and !cell.hasEvent()}"
-                       th:href="@{/planned(nuova=${cell.isoDay()},settimana=${agendaWeekOffset},mese=${monthOffset})} + '#new-session'"
-                       th:attr="aria-label=${cell.isoDay()}
-                                + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
-                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
-                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                    </a>
-
-                    <span th:if="${!cell.isPlannable() and !cell.hasEvent()}">
-                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
-                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                    </span>
-                </li>
-            </ol>
-
-        </div>
-
-    </section>
 
     <!--/*
       ---------- fuori da questa settimana ----------

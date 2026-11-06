@@ -54,10 +54,46 @@ class TheHeroFillsTheRoomWithoutStepsTest {
     @Test
     @DisplayName("senza passi e senza sonno la fila e' larga; con uno dei due, no")
     void theServerSaysWhenThereIsRoom() {
-        assertThat(hero(false, false)).containsPattern("class=\"readiness[^\"]*\\breadiness-roomy\\b");
+        assertThat(hero(false, false)).containsPattern("class=\"condition-numbers[^\"]*\\breadiness-roomy\\b");
         assertThat(hero(true, false)).doesNotContain("readiness-roomy");
         assertThat(hero(false, true)).doesNotContain("readiness-roomy");
         assertThat(hero(true, true)).doesNotContain("readiness-roomy");
+    }
+
+    /**
+     * <b>Larga e con la fila non stanno mai insieme</b> (06/11, Luca, sulla home di un beta tester: <i>«Anello è tagliato e
+     * quei box non dovrebbero esserci se non sincronizzato con salute»</i>). Le caselle vuote di passi e sonno (25/10)
+     * abbassavano le due grandi, e la tessera restava larga perché passi e sonno non c'erano: l'anello da 104 punti in una
+     * tessera bassa. Ora una condizione sola decide le due cose, e la fila vuota c'è solo dopo una sincronizzazione.
+     */
+    @Test
+    @DisplayName("mai sincronizzato: larga e senza fila; sincronizzato senza numeri di oggi: la fila vuota e non larga")
+    void roomyAndThePairNeverTogether() {
+        var neverRead = new app.hybrx.repository.HealthConsentRepository.State(
+                java.util.Set.of("steps", "sleep"), java.util.Map.of());
+        var readOnce = new app.hybrx.repository.HealthConsentRepository.State(
+                java.util.Set.of("steps", "sleep"), java.util.Map.of("steps", java.time.Instant.parse("2026-09-28T07:00:00Z")));
+        for (var state : List.of(app.hybrx.repository.HealthConsentRepository.State.NONE, neverRead, readOnce)) {
+            String page = heroWithHealth(state);
+            boolean roomy = page.contains("readiness-roomy");
+            boolean pair = page.contains("tiles-with-pair");
+            assertThat(roomy).as("larga o con la fila, una delle due: " + state).isNotEqualTo(pair);
+            assertThat(pair).as("la fila solo dopo una lettura: " + state).isEqualTo(state == readOnce);
+        }
+    }
+
+    private static String heroWithHealth(app.hybrx.repository.HealthConsentRepository.State state) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("today", TODAY);
+        model.put("summary", new DashboardSummary(0, 1.0, List.of(),
+                List.of(Mockito.mock(ActivitySummary.class)), List.of(),
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
+        model.put("energy", new DailyEnergy(232, false, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        model.put("healthEnabled", true);
+        model.put("healthConsent", state);
+        model.put("phoneReadsOff", "");
+        return TemplatePages.view("fragments/readiness-hero :: hero", model);
     }
 
     @Test
@@ -66,9 +102,9 @@ class TheHeroFillsTheRoomWithoutStepsTest {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css).as("l'anello e' grande uguale con e senza passi e sonno (30/09)").doesNotContain(".readiness-roomy .gauge-hero")
-                .contains(".readiness-roomy .condition-numbers .tile-value b { font-size: 26px; }")
-                .contains(".readiness-roomy .kcal-row { min-height: 72px; }")
-                .as("«Bruciate in allenamento» a 10,5 usciva dalla tessera").doesNotContain(".readiness-roomy .condition-numbers .tile-label");
+                .contains(".condition-numbers.readiness-roomy .tile-value b { font-size: 26px; }")
+                .contains(".condition-numbers.readiness-roomy .kcal-row { min-height: 72px; }")
+                .as("«Bruciate in allenamento» a 10,5 usciva dalla tessera").doesNotContain(".condition-numbers.readiness-roomy .tile-label");
     }
 
     /**

@@ -10,6 +10,7 @@ import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
+import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.ComingUp;
 
 /**
@@ -68,6 +69,10 @@ public class ComingUpLine {
         if (up.test() != null) {
             parts.add(up.test().isToday() ? say("home.comingUp.testToday", locale)
                     : say("home.comingUp.test", locale, when(up.test().eventOn(), up.today(), locale)));
+        }
+        // E i test dopo il primo, ognuno con la sua carta (06/11): «Oggi il test · il test domani».
+        for (AthleteEventView later : up.laterTests()) {
+            parts.add(say("home.comingUp.test", locale, when(later.eventOn(), up.today(), locale)));
         }
         boolean testToday = up.test() != null && up.test().isToday();
         if (!up.sports().isEmpty() && !(raceToday && up.day().equals(up.today()))) {

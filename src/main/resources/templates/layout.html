@@ -279,6 +279,16 @@
 </div>
 
 <!--/*
+  Scorrere dal bordo sinistro per tornare indietro (06/11, Luca: «Implementiamo anche la funzione di trascinare bordo
+  dello schermo verso dx per tornare indietro»). Il segno esce dal bordo seguendo il dito e, pieno, lasciando si torna
+  dove porta «Indietro» (indietro.js). Solo nell'app: lo script lo accende solo su iPhone, dove la vista web non ha il
+  gesto del sistema; su Android il gesto «indietro» del telefono c'è già, e nel browser è del browser.
+*/-->
+<div class="edge-back" th:if="${nativeApp == true}" aria-hidden="true">
+    <th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block>
+</div>
+
+<!--/*
   Side drawer.
 
   It lives outside <nav class="top"> on purpose. As a child of the sticky bar it

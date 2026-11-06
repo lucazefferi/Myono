@@ -171,9 +171,13 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
      * allungati fino in fondo all'anello: <i>«Perché si vede male a destra?»</i>, e poi <i>«Che ne dici di mostrare sempre
      * tutte le card?»</i>). La combinazione «solo passi e sonno» nessuno l'aveva disegnata: ora la griglia ha una forma sola.
      * Una carta vuota dice «—» e cosa la riempie, e il tocco porta dove si risolve; passi e sonno solo con il pilota acceso.
+     *
+     * <p><b>E passi e sonno vuoti solo a chi ha già sincronizzato con Salute</b> (06/11, Luca, sulla home di un beta tester:
+     * <i>«quei box non dovrebbero esserci se non sincronizzato con salute»</i>): a chi non ha mai letto niente dal telefono -
+     * dal browser, o con l'app senza aver mai dato Salute - due caselle «—» non dicono niente, e abbassavano le due grandi.
      */
     @Test
-    @DisplayName("senza allenamenti e senza letture le quattro carte ci sono, e ognuna dice cosa la riempie")
+    @DisplayName("senza allenamenti le due carte grandi ci sono e dicono cosa le riempie; passi e sonno vuoti solo dopo una sincronizzazione")
     void everyCardIsAlwaysThere() {
         var noConsent = app.hybrx.repository.HealthConsentRepository.State.NONE;
         String empty = render("numbers", context -> {
@@ -185,14 +189,26 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("healthConsent", noConsent);
             context.setVariable("phoneReadsOff", "");
         });
-        assertThat(empty).containsPattern("class=\"tiles tiles-twin tiles-with-pair\"")
-                .contains("tile-week is-empty").contains("tile-burn")
+        assertThat(empty).contains("tile-week is-empty").contains("tile-burn")
                 .contains(">si riempie con la prima seduta<").contains("href=\"/allenamento\"");
-        assertThat(empty.split("tile tile-small is-empty", -1)).as("passi e sonno, vuoti").hasSize(3);
-        assertThat(empty).contains(">attiva il consenso<").contains("href=\"/consensi\"");
+        assertThat(empty).as("mai sincronizzato con Salute: niente passi e sonno vuoti, e le due grandi restano alte")
+                .doesNotContain("tile-small").doesNotContain("tiles-with-pair");
+
+        var givenNeverRead = new app.hybrx.repository.HealthConsentRepository.State(
+                java.util.Set.of("steps", "sleep"), java.util.Map.of());
+        String neverRead = render("numbers", context -> {
+            context.setVariable("today", LocalDate.of(2026, 10, 25));
+            context.setVariable("summary", new DashboardSummary(0, null, List.of(), List.of(), List.of(),
+                    DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none()));
+            context.setVariable("energy", new DailyEnergy(0, false));
+            context.setVariable("healthEnabled", true);
+            context.setVariable("healthConsent", givenNeverRead);
+            context.setVariable("phoneReadsOff", "");
+        });
+        assertThat(neverRead).as("concessi ma mai letti: ancora nessuna casella").doesNotContain("tile-small");
 
         var given = new app.hybrx.repository.HealthConsentRepository.State(
-                java.util.Set.of("steps", "sleep"), java.util.Map.of());
+                java.util.Set.of("steps", "sleep"), java.util.Map.of("steps", java.time.Instant.parse("2026-10-24T08:00:00Z")));
         String waiting = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 10, 25));
             context.setVariable("summary", new DashboardSummary(0, null, List.of(), List.of(), List.of(),
@@ -202,7 +218,9 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("healthConsent", given);
             context.setVariable("phoneReadsOff", "sleep");
         });
-        assertThat(waiting).as("i passi concessi e mai letti: si sincronizza dalla carta Salute")
+        assertThat(waiting).containsPattern("class=\"tiles tiles-twin tiles-with-pair\"");
+        assertThat(waiting.split("tile tile-small is-empty", -1)).as("passi e sonno, vuoti").hasSize(3);
+        assertThat(waiting).as("già sincronizzato, e oggi niente passi: si sincronizza dalla carta Salute")
                 .contains(">sincronizza dal telefono<").contains("href=\"/connections#salute\"")
                 .as("il sonno spento: si riaccende da «I tuoi consensi»").contains(">spento<");
 

@@ -1510,7 +1510,7 @@ window.hybrxDito = (function () {
    * - Dove sta il dito lo dice elementFromPoint: la tessera sotto si ingrandisce (`is-chosen`, 1,5 in app.css) con un tic
    *   (hybrxTic).
    * - Alzato su una tessera, la tessera si tocca (click). Il microfono no: si tiene premuto per parlare - comincia ad
-   *   ascoltare dopo un secondo di dito fermo (MICROFONO_MS: passandoci sopra partiva), alzato li' manda, spostato via
+   *   ascoltare dopo mezzo secondo di dito fermo (MICROFONO_MS: passandoci sopra partiva; un secondo fino al 06/11), alzato li' manda, spostato via
    *   lascia perdere (hybrxMicrofono), e le altre due si possono ancora scegliere: finche' il dito e' giu' la barra non si
    *   chiude da sola (chiudi guarda il gesto). Dove la dettatura non c'e' (Firefox), il microfono e' un collegamento alla
    *   chat come le altre tessere.
@@ -1524,9 +1524,11 @@ window.hybrxDito = (function () {
   const barra = document.getElementById('actions-bar');
   const TOCCO_MS = 350;
   const MANGIA_MS = 600;
-  // Un secondo di dito fermo sul microfono prima di ascoltare (Luca, 02/11: «metti in ritardo di un secondo di tocco prima di
+  // Il dito fermo sul microfono prima di ascoltare (Luca, 02/11: «metti in ritardo di un secondo di tocco prima di
   // avviare il microfono sennò anche solo passandoci sopra il dito si attiva»): sta fra le altre due, e il dito ci passa.
-  const MICROFONO_MS = 1000;
+  // Dal 06/11 mezzo secondo (Luca: «è necessario tenere il dito fermo sul microfono per quasi un secondo per attivarlo.
+  // Abbassalo a 0,5 secondi»): passandoci sopra il dito ci resta meno di cosi'.
+  const MICROFONO_MS = 500;
   let mangiaClick = 0;    // fino a quando il click sulla <label> va mangiato
   if (piu && barra) {
     const tessere = () => barra.querySelectorAll(':scope > .mic-fab');
@@ -1602,6 +1604,13 @@ window.hybrxDito = (function () {
         return { icona };
       }
       return { sopra: event.clientY < piu.getBoundingClientRect().top };
+    }
+
+    /* Il tic del dito, dove il click che arriva non e' quello del dito (sintetico, o mangiato). */
+    function tic() {
+      if (typeof window.hybrxTic === 'function') {
+        window.hybrxTic();
+      }
     }
 
     function puntaIcona(icona) {
@@ -1792,13 +1801,20 @@ window.hybrxDito = (function () {
         return;
       }
       if (qui.icona) {
-        // Alzato su un'icona della barra: la si tocca, come un tocco. La seconda barra, se c'era, si chiude.
+        // Alzato su un'icona della barra: la si tocca, come un tocco. La seconda barra, se c'era, si chiude. Col tocco
+        // veloce l'icona non era salita e non aveva vibrato, e il click che parte da qui e' sintetico: il tic di ogni tocco
+        // lo salta (06/11, Luca: «Se premo le icone della barra senza trascinare non c'è feedback aptico»).
+        if (qui.icona !== g.icona) {
+          tic();
+        }
         metti(false);
         clicca(qui.icona);
         return;
       }
       if (qui.piu && g.daPiu && !g.mossa && Date.now() - g.inizio < TOCCO_MS) {
-        // Il tocco veloce sul «+»: apre e resta aperta; con la barra gia' aperta, la chiude.
+        // Il tocco veloce sul «+»: apre e resta aperta; con la barra gia' aperta, la chiude. Il click del «+» si mangia, e
+        // con lui il tic di ogni tocco: lo si da' qui.
+        tic();
         metti(!g.eraAperta);
         return;
       }
@@ -7910,7 +7926,7 @@ window.hybrxDito = (function () {
  *  - LA VIBRAZIONE, in ordine: nell'app, il comando `haptic` del plugin di casa con lo stile "tap", su iPhone e su
  *    Android (02/11, Luca: «implementa tutte le vibrazioni nelle app che avevamo messo (ora non va)»: nell'app su iPhone
  *    il tic passava dal trucco dell'interruttore, che in WKWebView non vibra, e su Android da navigator.vibrate(8), che su
- *    molti telefoni non muove il motore); nel browser `navigator.vibrate` (Android, 15 ms); e su iPhone, dove quella API
+ *    molti telefoni non muove il motore); nel browser `navigator.vibrate` (Android, 25 ms dal 06/11, prima 15: «un po' più intensa»); e su iPhone, dove quella API
  *    non esiste, il tick di un `<input type="checkbox" switch>` (iOS 17.4+) come fa la libreria ios-haptics. Il plugin
  *    Haptics di Capacitor non c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`). Va sul `click` e non sul
  *    `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto dell'utente. Un'app installata
@@ -8066,7 +8082,7 @@ window.hybrxDito = (function () {
 
   function browserTick() {
     if (navigator.vibrate) {
-      navigator.vibrate(15);
+      navigator.vibrate(25);
     } else if (iPhoneBrowser()) {
       iosTick();
     }
@@ -8076,7 +8092,7 @@ window.hybrxDito = (function () {
     var app = nativo();
     if (app) {
       app.haptic({ style: 'tap' }).catch(function () {
-        try { if (navigator.vibrate) navigator.vibrate(15); } catch (ignored) { /* niente */ }
+        try { if (navigator.vibrate) navigator.vibrate(25); } catch (ignored) { /* niente */ }
       });
       return;
     }

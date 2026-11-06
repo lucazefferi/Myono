@@ -55,16 +55,16 @@ class TheHoldOnThePlusTest {
     }
 
     @Test
-    @DisplayName("il microfono si tiene premuto: ascolta dopo un secondo di dito fermo, manda al rilascio, lascia perdere spostandosi")
+    @DisplayName("il microfono si tiene premuto: ascolta dopo mezzo secondo di dito fermo, manda al rilascio, lascia perdere spostandosi")
     void theMicIsHoldToTalk() throws IOException {
         String g = gesture();
         String choose = ScriptSource.function(g, "scegli");
-        // Passandoci sopra partiva: ora un secondo di dito fermo, poi ascolta.
+        // Passandoci sopra partiva: un secondo di dito fermo, poi ascolta; dal 06/11 mezzo secondo (Luca).
         int wait = choose.indexOf("window.setTimeout(");
         assertThat(wait).as("l'attesa prima di ascoltare").isPositive();
         assertThat(choose.indexOf("window.hybrxMicrofono.parla();")).isGreaterThan(wait);
         assertThat(choose.substring(wait)).contains("}, MICROFONO_MS);");
-        assertThat(ScriptSource.code(ScriptSource.APP)).contains("const MICROFONO_MS = 1000;");
+        assertThat(ScriptSource.code(ScriptSource.APP)).contains("const MICROFONO_MS = 500;");
         assertThat(choose).contains("window.clearTimeout(gesto.attesa);").contains("window.hybrxMicrofono.lascia();");
         String end = ScriptSource.function(g, "fine");
         assertThat(end).contains("window.clearTimeout(g.attesa);").contains("if (g.parla) {")

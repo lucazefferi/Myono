@@ -24,6 +24,14 @@
  * dieci esami «Indietro» torna alla voce. Su quella pagina niente si trascina e niente scorre di lato, quindi il gesto
  * non litiga con un altro (src/main/resources/static/CLAUDE.md, «Due gesti su un dito solo»); e non parte dai bordi,
  * dove il telefono ha il suo «indietro».
+ *
+ * E DAL BORDO SINISTRO, VERSO DESTRA, SI TORNA INDIETRO (06/11, Luca: «Implementiamo anche la funzione di trascinare
+ * bordo dello schermo verso dx per tornare indietro»). Dove porta lo decide «Indietro»: il collegamento della pagina se
+ * c'e', che segue la pila; senza, la pagina sotto la cima della pila; senza nemmeno quella, il gesto non parte. Solo
+ * nell'app su iPhone: la vista web di iOS non ha il gesto del sistema, Android lo ha già (il tasto indietro del telefono
+ * torna nella storia), e nel browser il gesto è del browser - due sarebbero due passi indietro. Il segno (.edge-back, nel
+ * layout) esce dal bordo seguendo il dito; non parte in un foglio aperto, su un elemento che si trascina (touch-action:
+ * none) o sulla barra in basso, che ha il suo gesto. Ascolti passivi: lo scorrimento della pagina non si ferma mai.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -73,6 +81,20 @@
     return dx < 0 ? 'next' : 'prev';
   }
 
+  /** Da quanto vicino al bordo sinistro parte il gesto «indietro»: il pollice lo prende di sbieco. */
+  var BORDO_INDIETRO = 24;
+  /** Quanto deve scorrere il dito verso destra perché, lasciato, torni indietro. */
+  var CORSA_INDIETRO = 80;
+
+  /**
+   * Quanto del gesto «indietro» è fatto, da 0 a 1, o nullo se non è quel gesto: partito oltre il bordo sinistro, o più
+   * in verticale che di lato (allora è la pagina che scorre). A 1, lasciato, si torna indietro.
+   */
+  function dalBordo(x0, dx, dy) {
+    if (x0 > BORDO_INDIETRO || dx <= 0 || dx < 1.5 * Math.abs(dy)) return null;
+    return Math.min(1, dx / CORSA_INDIETRO);
+  }
+
   /** La pagina vista prima di questa, o nullo: allora «Indietro» segue il suo collegamento. */
   function precedente(pila, pagina) {
     var n = pila.length;
@@ -81,7 +103,7 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { chiave: chiave, arriva: arriva, precedente: precedente, sostituisci: sostituisci, gesto: gesto,
-      TETTO: TETTO };
+      dalBordo: dalBordo, TETTO: TETTO };
     return;
   }
 
@@ -188,6 +210,74 @@
     var passo = verso ? document.querySelector('[data-lab-step="' + verso + '"]') : null;
     if (passo) passo.click();
   }, { passive: true });
+
+  // Dal bordo sinistro verso destra: si torna dove porta «Indietro» (06/11). Solo nell'app su iPhone (in testa al file).
+  function suIPhone() {
+    var capacitor = window.Capacitor;
+    return !!(capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform()
+      && typeof capacitor.getPlatform === 'function' && capacitor.getPlatform() === 'ios');
+  }
+
+  /** Dove si torna: il collegamento «Indietro» della pagina, o la pagina sotto la cima della pila, o niente. */
+  function versoDove() {
+    var link = document.querySelector('a.back-link');
+    if (link) return function () { link.click(); };
+    var prima = precedente(leggi(), qui());
+    return prima ? function () { window.location.assign(prima); } : null;
+  }
+
+  /** Un elemento che il dito trascina (touch-action: none: le sedute dell'agenda, il microfono) ha già il suo gesto. */
+  function siTrascina(elemento) {
+    for (var el = elemento, n = 0; el instanceof Element && n < 8; el = el.parentElement, n++) {
+      if (window.getComputedStyle(el).touchAction === 'none') return true;
+    }
+    return false;
+  }
+
+  var bordo = null;
+  var segnoIndietro = null;
+  function lasciaIlBordo() {
+    if (segnoIndietro) {
+      segnoIndietro.classList.remove('is-pulling', 'is-ready');
+      segnoIndietro.style.setProperty('--corsa', '0');
+    }
+    bordo = null;
+  }
+  document.addEventListener('touchstart', function (event) {
+    bordo = null;
+    var dito = event.touches && event.touches.length === 1 ? event.touches[0] : null;
+    if (!dito || dito.clientX > BORDO_INDIETRO || !suIPhone()) return;
+    var target = event.target instanceof Element ? event.target : null;
+    if (document.querySelector('dialog[open]') || (target && target.closest('.bottom-bar, .actions-bar'))
+        || siTrascina(target)) return;
+    var vai = versoDove();
+    segnoIndietro = segnoIndietro || document.querySelector('.edge-back');
+    if (!vai || !segnoIndietro) return;
+    bordo = { x: dito.clientX, y: dito.clientY, vai: vai, corsa: 0 };
+    segnoIndietro.style.setProperty('--dove', dito.clientY + 'px');
+  }, { passive: true });
+  document.addEventListener('touchmove', function (event) {
+    var dito = event.touches && event.touches[0];
+    if (!bordo || !dito) return;
+    if (event.touches.length > 1) { lasciaIlBordo(); return; }
+    var corsa = dalBordo(bordo.x, dito.clientX - bordo.x, dito.clientY - bordo.y);
+    if (corsa === null) {
+      // Il dito è andato più in giù che di lato: è la pagina che scorre. Il segno rientra, il gesto è finito.
+      if (Math.abs(dito.clientY - bordo.y) > 12) lasciaIlBordo();
+      return;
+    }
+    if (corsa >= 1 && bordo.corsa < 1 && typeof window.hybrxTic === 'function') window.hybrxTic();
+    bordo.corsa = corsa;
+    segnoIndietro.classList.add('is-pulling');
+    segnoIndietro.classList.toggle('is-ready', corsa >= 1);
+    segnoIndietro.style.setProperty('--corsa', String(corsa));
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    var vai = bordo && bordo.corsa >= 1 ? bordo.vai : null;
+    lasciaIlBordo();
+    if (vai) vai();
+  }, { passive: true });
+  document.addEventListener('touchcancel', lasciaIlBordo, { passive: true });
 
   document.addEventListener('click', function (event) {
     var link = event.target instanceof Element ? event.target.closest('a.back-link') : null;

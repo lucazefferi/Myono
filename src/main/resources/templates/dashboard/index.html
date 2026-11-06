@@ -277,12 +277,18 @@
          gara. Fatto il check-up, la seduta va prima. */-->
     <!--/* Il test (03/11) al posto della sua seduta: in cima quando viene prima delle sedute da fare (o non ce ne sono), sotto
          di loro quando viene dopo. */-->
-    <th:block th:if="${testCard != null and (programmeDay == null or !testCard.eventOn().isAfter(programmeDay))}">
-        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+    <!--/* Dal 06/11 ogni test della settimana ha la sua carta (testCards): con il test di forza oggi, il test di corsa di domani
+         non ne aveva, e il suo giorno era tolto dalle sedute. La seduta di ognuno sta in testSessions. */-->
+    <th:block th:each="testCard : ${testCards}" th:with="testSession=${testSessions.get(testCard.id())}">
+        <th:block th:if="${programmeDay == null or !testCard.eventOn().isAfter(programmeDay)}">
+            <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+        </th:block>
     </th:block>
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
-    <th:block th:if="${testCard != null and programmeDay != null and testCard.eventOn().isAfter(programmeDay)}">
-        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+    <th:block th:each="testCard : ${testCards}" th:with="testSession=${testSessions.get(testCard.id())}">
+        <th:block th:if="${programmeDay != null and testCard.eventOn().isAfter(programmeDay)}">
+            <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+        </th:block>
     </th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>

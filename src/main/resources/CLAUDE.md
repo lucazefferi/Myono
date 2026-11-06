@@ -531,8 +531,9 @@ e' stato premuto e' peggio che non dire niente. (`ARecordOpensInASheetTest`,
 **I segni sono tre e non hanno niente dietro: `+`, `×`, la penna.** Puliti, nel colore dell'accento,
 **mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. Venti pixel e
 non quindici: sotto, sono segni che si indovinano. Le sagome delle discipline prendono l'accento
-ovunque, **tranne nel calendario mensile**, dove tengono i loro colori distintivi perche' li' la
-sagoma e' sola dentro a una casella da quaranta pixel (`TheDisciplineWearsItsColourTest`).
+ovunque, **tranne nel calendario mensile, dove sono bianche** (06/11, Luca: «icone nel calendario tutte bianche»;
+fino ad allora una tinta per disciplina): la regola ha due classi, `.sport-ink.agenda-month-sport`, perche' con una
+sola vince l'accento scritto dopo (`TheDisciplineWearsItsColourTest`, sulla cascata).
 
 **Il «?» della testata ha due forme, e una sola si usa d'ora in poi.** Gli import (taglio 5) mettono il titolo
 dentro al `summary` con il «?» accanto; dal taglio 7 il check-up, il coach e le note lo mettono nell'angolo in
@@ -572,7 +573,7 @@ transform. Un box scuro senza bordo (il fondo e il raggio della barra in basso),
 basso (il suo gradiente, steso sulle tre). **E si
 apre anche tenendo premuto il «+»** (02/11): la pagina non scorre (`touch-action: none` sul «+»), il dito sceglie una tessera
 (`elementFromPoint`, ingrandita a 1,5 con un tic; le tre dritte, in fila, su un box scuro senza bordo) e rilasciando la tocca; il microfono si tiene premuto per parlare,
-e ascolta solo dopo un secondo di dito fermo (`MICROFONO_MS`: passandoci sopra partiva); finché il dito è giù la barra non si chiude da
+e ascolta solo dopo mezzo secondo di dito fermo (`MICROFONO_MS`: passandoci sopra partiva; un secondo fino al 06/11); finché il dito è giù la barra non si chiude da
 sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
 `<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). **Dal 04/11 il gesto è
 di tutta la barra in basso**: il dito parte da qualunque icona e la barra lo cattura; l'icona sotto il dito si ingrandisce (il segno a

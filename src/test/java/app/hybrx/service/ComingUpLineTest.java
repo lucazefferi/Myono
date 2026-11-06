@@ -106,6 +106,22 @@ class ComingUpLineTest {
                 .as("«oggi» una volta sola").isEqualTo("Oggi il test · la palestra");
     }
 
+    /**
+     * Due test nella settimana (06/11, Luca: «Test di corsa domani sta nella settimana rapida ma non nelle card delle prossime
+     * sedute, perché? Risolvere»): il test di forza oggi e quello di corsa domani. Ogni test ha la sua carta, e la riga li dice.
+     */
+    @Test
+    @DisplayName("due test vicini: «Oggi il test · il test domani»")
+    void twoTests() {
+        AthleteEventView today = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test di forza", null,
+                SportType.STRENGTH, 0, null, null, null, false);
+        AthleteEventView tomorrow = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(1), EventKind.TEST,
+                "Test dei 5 km", null, SportType.RUNNING, 1, null, null, null, false);
+        assertThat(it(new ComingUp(TODAY, false, 0, null, TODAY.plusDays(3), true, List.of("running"), today,
+                List.of(tomorrow)))).isEqualTo("Oggi il test · il test domani");
+        assertThat(AthleteEventView.testCardsOf(List.of(today, tomorrow))).containsExactly(today, tomorrow);
+    }
+
     @Test
     @DisplayName("la gara domani, i risultati contati, il check-up: al piu' due pezzi, nell'ordine")
     void theRest() {
