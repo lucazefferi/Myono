@@ -724,6 +724,8 @@ informativo senza vendor lock-in.
 > risultato di quel test; prima portava a «Gare e test», e il test saltato non aveva bottoni (`docs/DECISIONI.md`, 2026-11-06 (11)).
 > **[v4.453] (2026-11-06)** **I messaggi nuovi del coach in chat** hanno il fondo e un bordino nel colore di dettaglio, oltre
 > a «Nuovo» (`docs/DECISIONI.md`, 2026-11-06 (9)).
+> **[v4.452] (2026-11-06)** **Il menu laterale ha un ordine nuovo**: Home, Piani allenamento, Organizza, Le tue schede (era
+> «Allenamento»), Corpo e nutrizione, Analisi, Obiettivi e gare, Coach, Dispositivi, Account (`docs/DECISIONI.md`, 2026-11-06 (8)).
 > **[v4.451] (2026-11-06)** **Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati**
 > (`docs/DECISIONI.md`, 2026-11-06 (5)).
 > **[v4.450] (2026-11-06)** **La chat preparata in sottofondo non segna più i messaggi come visti**: lo fa solo quando si

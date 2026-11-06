@@ -415,7 +415,9 @@
     */-->
     <!--/*
       LA HOME E SEI GRUPPI, DAL 25/10 (DA-FARE §45; Luca, dalla mappatura delle funzioni e dai mock, la B: «gruppi piegati»): quello che
-      si fa, in ordine. «Allenamento» (iniziare, il calendario, lo storico, i piani), «Obiettivi e gare», «Corpo e
+      si fa, in ordine. Dal 06/11 l'ordine e' di Davide: Home, «Piani allenamento», «Organizza», «Le tue schede» (era
+      «Allenamento»), «Corpo e nutrizione», «Analisi», «Obiettivi e gare», «Coach», «Dispositivi», «Account». Quello che segue e'
+      la storia dei gruppi. «Allenamento» (iniziare, il calendario, lo storico, i piani), «Obiettivi e gare», «Corpo e
       nutrizione» (il check-up compreso: «Azioni rapide» aveva una voce sola), «Coach», «Dispositivi», «Account». Lo
       storico degli allenamenti torna una voce sua (si apriva solo dal calendario); le gare stanno in un gruppo solo (erano
       in «I miei piani» e in «Analisi»); «Stile di vita e orari» va nell'account (in «Organizza» dal 30/10); le tre voci piccole di sistema
@@ -427,6 +429,26 @@
         <span th:replace="~{fragments/icons :: icon('home')}"></span>
         <span class="menu-label" th:text="#{nav.home}">Home</span>
     </a>
+
+    <!--/* «Piani allenamento» (03/11, Luca: «Crea una voce nel menu laterale chiamata piani allenamento, che sottintende la voce
+         piani di allenamento e l'altra voce sottolineata»): il calendario delle attività e i piani, che erano in «Allenamento». Dal
+         06/11 il primo gruppo dopo la home (Davide: «Nuovo ordine menu laterale "home", "piano di allenamento" poi "organizza" e
+         poi "le tue schede" poi "corpo e nutrizione" poi "analisi" "obiettivi e gare" "coach" "dispositivi" "account"»). */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath != null and (currentPath == '/planned'
+                             or #strings.startsWith(currentPath, '/piani'))} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
+            <span class="menu-label" th:text="#{menu.group.plans}">Training plans</span>
+        </summary>
+        <a th:href="@{/planned}"
+           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
+           th:text="#{menu.scheduled}">Activity calendar</a>
+        <!--/* Accesa anche sul piano e sul modulo «Nuovo piano», che stanno sotto lo stesso indirizzo. */-->
+        <a th:href="@{/piani}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/piani')} ? 'page' : null"
+           th:text="#{menu.plans.training}">Training plans</a>
+    </details>
 
     <!--/* «Organizza» (30/10, Luca: «Nel menu laterale non è ancora presente la voce "organizza" con le voci per gestire
          organizzazione settimanale, preferenze nei piani e negli stili di allenamento»): gli orari, che erano in «Account», e
@@ -448,8 +470,9 @@
         <a th:href="@{/planned(ripianifica='')}" th:text="#{menu.organize.replan}">Rearrange the week</a>
     </details>
 
-    <!--/* Allenarsi: iniziare (la pagina del bottone della home) e cosa si e' fatto. Si apre anche sulla libreria delle schede e
-         su un'attivita', che si raggiungono da qui dentro. */-->
+    <!--/* «Le tue schede» (era «Allenamento» fino al 06/11, Davide: «Chiamalo "le tue schede"»): iniziare (la pagina del bottone
+         della home, con le schede) e cosa si e' fatto. Si apre anche sulla libreria delle schede e su un'attivita', che si
+         raggiungono da qui dentro. */-->
     <details class="menu-group"
              th:attr="open=${currentPath != null and (#strings.startsWith(currentPath, '/allenamento')
                              or #strings.startsWith(currentPath, '/sessions') or #strings.startsWith(currentPath, '/plans')
@@ -464,46 +487,6 @@
         <a th:href="@{/sessions}"
            th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
            th:text="#{menu.history}">Workout history</a>
-    </details>
-
-    <!--/* «Piani allenamento» (03/11, Luca: «Crea una voce nel menu laterale chiamata piani allenamento, che sottintende la voce
-         piani di allenamento e l'altra voce sottolineata»): il calendario delle attività e i piani, che erano in «Allenamento». */-->
-    <details class="menu-group"
-             th:attr="open=${currentPath != null and (currentPath == '/planned'
-                             or #strings.startsWith(currentPath, '/piani'))} ? 'open' : null">
-        <summary class="menu-top">
-            <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
-            <span class="menu-label" th:text="#{menu.group.plans}">Training plans</span>
-        </summary>
-        <a th:href="@{/planned}"
-           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
-           th:text="#{menu.scheduled}">Activity calendar</a>
-        <!--/* Accesa anche sul piano e sul modulo «Nuovo piano», che stanno sotto lo stesso indirizzo. */-->
-        <a th:href="@{/piani}"
-           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/piani')} ? 'page' : null"
-           th:text="#{menu.plans.training}">Training plans</a>
-    </details>
-
-    <!--/* Per cosa ci si allena e com'e' andata: gli obiettivi, le gare da fare e quelle fatte, i record. */-->
-    <details class="menu-group"
-             th:attr="open=${currentPath == '/goals' or currentPath == '/programma'
-                             or currentPath == '/storico/gare' or currentPath == '/storico/record'} ? 'open' : null">
-        <summary class="menu-top">
-            <span th:replace="~{fragments/icons :: icon('record')}"></span>
-            <span class="menu-label" th:text="#{menu.group.goals}">Goals and races</span>
-        </summary>
-        <a th:href="@{/goals}"
-           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
-           th:text="#{menu.goals}">Goals</a>
-        <a th:href="@{/programma}"
-           th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
-           th:text="#{programme.link}">Races and events</a>
-        <a th:href="@{/storico/gare}"
-           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"
-           th:text="#{menu.history.races}">Races and tests</a>
-        <a th:href="@{/storico/record}"
-           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"
-           th:text="#{menu.history.records}">Personal records</a>
     </details>
 
     <!--/* Il corpo: come sta oggi, quello che mangia, quanto pesa, dove fa male. */-->
@@ -540,6 +523,28 @@
         <span th:replace="~{fragments/icons :: icon('drop')}"></span>
         <span class="menu-label" th:text="#{menu.labs}">Lab results</span>
     </a>
+
+    <!--/* Per cosa ci si allena e com'e' andata: gli obiettivi, le gare da fare e quelle fatte, i record. */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/goals' or currentPath == '/programma'
+                             or currentPath == '/storico/gare' or currentPath == '/storico/record'} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('record')}"></span>
+            <span class="menu-label" th:text="#{menu.group.goals}">Goals and races</span>
+        </summary>
+        <a th:href="@{/goals}"
+           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
+           th:text="#{menu.goals}">Goals</a>
+        <a th:href="@{/programma}"
+           th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
+           th:text="#{programme.link}">Races and events</a>
+        <a th:href="@{/storico/gare}"
+           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"
+           th:text="#{menu.history.races}">Races and tests</a>
+        <a th:href="@{/storico/record}"
+           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"
+           th:text="#{menu.history.records}">Personal records</a>
+    </details>
 
     <!--/* Il coach: parlargli, cosa ha capito, come parla. */-->
     <details class="menu-group"

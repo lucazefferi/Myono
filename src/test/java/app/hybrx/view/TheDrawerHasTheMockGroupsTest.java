@@ -70,13 +70,16 @@ class TheDrawerHasTheMockGroupsTest {
         // «Organizza» sotto la home dal 30/10 (Luca: «Nel menu laterale non è ancora presente la voce "organizza"»).
         // «Piani allenamento» sotto «Allenamento» dal 03/11 (Luca: «Crea una voce nel menu laterale chiamata piani allenamento,
         // che sottintende la voce piani di allenamento e l'altra voce sottolineata», il calendario delle attività).
-        assertThat(groups.keySet()).containsExactly("singole-0", "Organizza", "Allenamento", "Piani allenamento",
-                "Obiettivi e gare", "Corpo e nutrizione", "singole-5", "Coach", "Dispositivi", "Account");
-        assertThat(groups.get("singole-5")).containsExactly("/analisi");
+        // L'ordine del 06/11 (Davide: «Nuovo ordine menu laterale "home", "piano di allenamento" poi "organizza" e poi "le tue
+        // schede" poi "corpo e nutrizione" poi "analisi" "obiettivi e gare" "coach" "dispositivi" "account"»), e «Allenamento»
+        // si chiama «Le tue schede».
+        assertThat(groups.keySet()).containsExactly("singole-0", "Piani allenamento", "Organizza", "Le tue schede",
+                "Corpo e nutrizione", "singole-4", "Obiettivi e gare", "Coach", "Dispositivi", "Account");
+        assertThat(groups.get("singole-4")).containsExactly("/analisi");
         assertThat(groups.get("Organizza")).as("gli orari e le regole della settimana, che era un foglio del calendario")
                 .containsExactly("/orari", "/organizza", "/planned?ripianifica=");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        assertThat(groups.get("Allenamento")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
+        assertThat(groups.get("Le tue schede")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
                 .containsExactly("/allenamento", "/sessions");
         assertThat(groups.get("Piani allenamento")).as("il calendario delle attività e i piani, che erano in «Allenamento»")
                 .containsExactly("/planned", "/piani");
@@ -109,8 +112,8 @@ class TheDrawerHasTheMockGroupsTest {
     @DisplayName("un gruppo si apre da solo sulle sue pagine, anche su quelle che si raggiungono da dentro")
     void theGroupOpensOnItsPages() {
         assertThat(openGroup(drawer("/plans"))).as("la libreria delle schede si apre da «Inizia un allenamento»")
-                .isEqualTo("Allenamento");
-        assertThat(openGroup(drawer("/sessions"))).isEqualTo("Allenamento");
+                .isEqualTo("Le tue schede");
+        assertThat(openGroup(drawer("/sessions"))).isEqualTo("Le tue schede");
         assertThat(openGroup(drawer("/piani/nuovo"))).isEqualTo("Piani allenamento");
         assertThat(openGroup(drawer("/planned"))).isEqualTo("Piani allenamento");
         assertThat(openGroup(drawer("/storico/gare"))).isEqualTo("Obiettivi e gare");

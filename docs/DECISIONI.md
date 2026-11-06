@@ -830,6 +830,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 - 2026-11-06 (3) — Nella striscia della settimana il segno di un test è giallo come l'angolo della sua carta
 - 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
+- 2026-11-06 (8) — Il menu laterale in un ordine nuovo, e «Allenamento» si chiama «Le tue schede»
 - 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
 
 ### Mobile e integrazioni
@@ -42158,6 +42159,25 @@ l'apertura, e mai sulla risposta a una domanda), `ANewMessageWearsTheDetailTest`
 della chat). Sul banco a 390 e 360: due messaggi nuovi con il fondo (57, 205, 254) al 12% e il bordo celeste di un punto, gli altri
 rosati.
 
+## 2026-11-06 (8) — Il menu laterale in un ordine nuovo, e «Allenamento» si chiama «Le tue schede»
+
+Davide, il 06/11, con il menu aperto e «Allenamento» sottolineato: *«Chiamalo "le tue schede" e spostalo sotto a "piani
+allenamento". Nuovo ordine menu laterale "home", "piano di allenamento" poi "organizza" e poi "le tue schede" poi "corpo e
+nutrizione" poi "analisi" "obiettivi e gare" "coach" "dispositivi" "account"»*.
+
+**Prima** (2026-10-25, poi 30/10 e 03/11). Home, Organizza, Allenamento, Piani allenamento, Obiettivi e gare, Corpo e nutrizione,
+Analisi, Coach, Dispositivi, Account.
+
+**Ora.** Home, **Piani allenamento**, Organizza, **Le tue schede** (le stesse due voci: «Inizia un allenamento» e lo storico),
+Corpo e nutrizione, Analisi, **Obiettivi e gare**, Coach, Dispositivi, Account. In inglese «Your workouts». Le voci dentro ai
+gruppi e quando un gruppo si apre da solo non cambiano.
+
+**Deliberatamente non fatto.** «Le tue schede» non è subito sotto «Piani allenamento», come diceva la prima frase: fra le due c'è
+«Organizza», come nell'ordine scritto per intero. Il nome «Piani allenamento» resta com'è.
+
+Provato, vista rossa: `TheDrawerHasTheMockGroupsTest` (l'ordine dei gruppi e il nome, e il gruppo che si apre sulle sue pagine).
+Sul banco a 390 e 360: il menu aperto con le dieci voci in quest'ordine, nessuno scorrimento di lato.
+
 ## 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
 
 Davide, il 06/11, al messaggio di prova: *«No dovrebbero essere segnati come letti visto che non ho aperto le chat apposta»*.
@@ -42196,6 +42216,7 @@ toglie con i motivi dell'annuncio a dicembre.
 Provato, vista rossa: `TheCoachWritesFirstTest.theAnnouncementAgain` (la frase di prova, non l'annuncio). Sul banco a 390, con
 l'account nella lista e il database letto a ogni passo: il pallino sulla Home appena entrati, ancora acceso dopo sei secondi con la
 chat preparata, sul calendario, «Nuovo» sul messaggio in chat, vista solo all'apertura, la Home senza pallino al ritorno.
+
 
 ## 2026-11-06 (5) — Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati
 
