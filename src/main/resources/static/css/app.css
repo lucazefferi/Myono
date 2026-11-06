@@ -19672,3 +19672,13 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 /* Le regole che uno spostamento a mano rompe (M2, 01/11): la frase e una riga per regola, nell'avviso di sempre. */
 .move-warnings p { margin: 0; }
 .move-warnings ul { margin: 8px 0 0; padding-left: 16px; }
+
+/* La proposta del piano (06/11): le palestre di fila dette in un riquadro col filo del giallo che avverte, sopra ai due comandi. */
+.plan-proposal-alike {
+  margin: 16px 0;
+  padding: 8px 16px;
+  border: 1px solid var(--corner-test);
+  border-radius: 12px;
+}
+.plan-proposal-alike-head { margin: 8px 0 4px; }
+.plan-proposal-alike-days { margin: 0 0 8px; padding-left: 16px; }

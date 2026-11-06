@@ -182,6 +182,42 @@ class TheCoachWritesFirstTest {
                 + "registrarlo, il foglio del risultato è sotto").isEqualTo(skipped.eventId());
     }
 
+    /**
+     * Il test di oggi senza la sua attività (06/11, Davide: <i>«oggi era previsto un test, registra o importa l'attività se l'hai
+     * fatta e inserisci il risultato, se non l'hai fatta scrivimelo qua e la riprogrammiamo»</i>): la sera di quel giorno, con
+     * «Oggi»; uno con la sua attività no; e un test passato una volta sola, anche se è fra quelli di stasera.
+     */
+    @Test
+    @DisplayName("la sera del test senza attività: «Oggi era previsto», registra o riprogramma; con l'attività no")
+    void tonightTheTestIsAsked() {
+        ResultPrompt today = new ResultPrompt(UUID.randomUUID(), "Test di forza", THURSDAY, 0, EventKind.TEST,
+                SportType.STRENGTH);
+        ResultPrompt done = new ResultPrompt(UUID.randomUUID(), "Test dei 5 km", THURSDAY, 0, EventKind.TEST,
+                SportType.RUNNING);
+        ResultPrompt yesterday = new ResultPrompt(UUID.randomUUID(), "Test del nuoto", THURSDAY.minusDays(1), 1,
+                EventKind.TEST, SportType.SWIMMING);
+
+        List<ResultPrompt> missed = CoachNudges.missed(List.of(yesterday), List.of(today, done),
+                java.util.Set.of(done.eventId()), THURSDAY);
+        assertThat(missed).extracting(ResultPrompt::eventId).containsExactly(yesterday.eventId(), today.eventId());
+
+        CoachNudges.Facts facts = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(20, 0)), null, null,
+                null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(), null, missed);
+        List<CoachNudges.Nudge> due = CoachNudges.due(facts);
+        assertThat(due).extracting(CoachNudges.Nudge::key).containsExactly("nudge.testMissed", "nudge.testMissed.today");
+        assertThat(due.get(1).args()).containsExactly("Test di forza");
+        assertThat(due.get(1).result()).isEqualTo(today.eventId());
+
+        org.springframework.context.support.ResourceBundleMessageSource words =
+                new org.springframework.context.support.ResourceBundleMessageSource();
+        words.setBasename("messages");
+        words.setDefaultEncoding("UTF-8");
+        words.setFallbackToSystemLocale(false);
+        assertThat(words.getMessage("nudge.testMissed.today", new Object[] {"Test di forza"}, Locale.ITALIAN))
+                .isEqualTo("Oggi era previsto «Test di forza»: se l'hai fatto, registra o importa l'attività e inserisci il "
+                        + "risultato; se non l'hai fatto, scrivimelo qui e lo riprogrammiamo.");
+    }
+
     @Test
     @DisplayName("il test di ieri senza il suo allenamento: in chat la domanda del perché, non «Hai fatto»")
     void theSkippedTestIsAskedWhy() {
@@ -212,9 +248,9 @@ class TheCoachWritesFirstTest {
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isEqualTo(1);
 
         verify(claims, never()).claim(ATHLETE, "TEST_RESULT", strength.eventId().toString());
-        verify(chat).fromTheCoach(eq(ATHLETE), eq("Non vedo un allenamento per «Test di forza» di mercoledì 4: se "
-                + "l'hai saltato, dimmi perché, così ne tengo conto per organizzare le prossime settimane. Se invece l'hai "
-                + "fatto senza registrarlo, scrivimi com'è andata."), eq(List.of()), eq(strength.eventId()));
+        verify(chat).fromTheCoach(eq(ATHLETE), eq("Per mercoledì 4 era previsto «Test di forza»: se l'hai fatto, registra "
+                + "o importa l'attività e inserisci il risultato; se non l'hai fatto, scrivimelo qui e lo riprogrammiamo."),
+                eq(List.of()), eq(strength.eventId()));
     }
 
     @Test

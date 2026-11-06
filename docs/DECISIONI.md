@@ -836,6 +836,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (8) — Il menu laterale in un ordine nuovo, e «Allenamento» si chiama «Le tue schede»
 - 2026-11-06 (9) — I messaggi nuovi in chat hanno lo sfondo e il bordino nel colore di dettaglio
 - 2026-11-06 (15) — Nel giorno del test la settimana della Home mostra solo il test, al posto della seduta; la gara ha il rosso del suo triangolo
+- 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
 
 ### Mobile e integrazioni
 
@@ -42074,6 +42075,24 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
+
+Davide, il 06/11: *«La campana deve spostarsi sul + e rimanerci centrata anche quando apro le icone secondarie con tocco»*.
+
+**Prima** (2026-11-05 (7)). La campana stava sotto il «+» solo col dito giù (`hybrxOnda.sotto`): al dito alzato `lascia` la
+riportava sotto la pagina, anche con le tre tessere rimaste aperte. Con un tocco veloce sul «+» quindi la campana andava al
+«+» e tornava indietro subito, e restava sotto la Home con le tessere aperte sopra il «+».
+
+**Ora.** Il posto di riposo della campana (`bersaglio`) è il centro del «+» finché la seconda barra è aperta
+(`centroDelPiu`), alta come sotto la pagina; chiusa, torna sotto la pagina. Il modulo della barra delle azioni lo dice alla
+campana a ogni apertura e chiusura (`metti`, `hybrxOnda.barra`): quelle dello script (il gesto, il tocco fuori, Esc, il
+cambio di pagina, il microfono) passano tutte da `metti`, perché una casella cambiata dallo script non manda `change`; il
+tocco sulla `<label>` arriva dal `change`. Col dito giù comanda ancora il dito, e `lascia` porta la campana al «+» se la barra
+resta aperta. Lo stesso bersaglio vale per l'osservatore che la ridisegna quando la barra cambia misura.
+
+Provato, vista rossa: `TheBellFollowsTheFingerTest.theBellStaysUnderThePlusWhileTheBarIsOpen` (rossa con il bersaglio di
+prima; chiede anche che nessuna apertura o chiusura del modulo scavalchi `metti`). Col dito vero (CDP) a 390 e 360: aperta con
+un tocco la campana a 0 punti dal centro del «+» (195 e 180), chiusa col tocco o con Esc di nuovo sotto la Home.
 ## 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
 
 Davide, il 06/11, sul calendario delle attività: *«non funziona più lo spostamento delle icone dalla settimana per spostare le
@@ -42121,6 +42140,10 @@ disciplina resta sotto, come prima. Il puntino e la sagoma della gara prendono i
 Provato, vista rossa: `TheDatesTheyMarkedTest.theTestTakesTheSessionsPlace` (rossa senza il nascondere sotto, senza il giallo
 nel cerchio e senza il rosso della gara, chiesti alla cascata).
 
+**Lo stesso giorno, anche senza seduta.** Davide: *«Anche le icone dei test devono sostituire i numeri dei giorni»*. Un
+giorno con un test e senza sedute disegnava il numero nel cerchio e il test sotto: ora il cerchio disegna il test, in giallo
+(`WeekAtAGlance.Day.soloTest`; `TheDatesTheyMarkedTest`, rossa senza).
+
 ## 2026-11-06 (14) — Con il «no» dell'atleta due palestre uguali di fila restano solo quando non c'è un'altra disposizione, anche fra domenica e lunedì
 
 Davide, il 06/11, con «Quando approvo io» spuntato e un piano con quattro schede total body: *«ha inserito due palestre consecutive
@@ -42149,6 +42172,10 @@ Luca, 02/11). Pesa più delle gambe fresche anche per chi ha detto no: lo ha dec
 Provato, viste rosse: `AMixedPlanFitsTogetherTest.noTwoGymsInARowWithoutTheYes` (corsa 3, 4 o 2 e palestra 3 con schede total
 body, ogni giorno libero: nessuna coppia, nemmeno fra domenica e lunedì; rossa con il peso di prima e senza la domenica contro il
 lunedì).
+
+**Lo stesso giorno, segnalate.** Davide: *«Anche palestre di fila deve essere segnalato»*. Le coppie che restano la proposta
+del piano le dice in un riquadro sopra ai comandi («mer 11 – gio 12 nov»), con *«Confermando le approvi»*
+(`PlanProposals.gymsInARow`, `TheProposalSaysTheGymsInARowTest`, rossa senza il conto delle coppie).
 
 ## 2026-11-06 (13) — «Nuovo piano» propone prima di scrivere: «Visiona proposta del piano», poi «Conferma e metti a calendario»; la scheda del test non è una palestra del piano
 
@@ -42453,6 +42480,13 @@ arriva anche la domanda, alla prima apertura.
 Provato, viste rosse: `TheCoachWritesFirstTest.aTestIsAWorkout` e `theSkippedTestIsAskedWhy` (la frase italiana, e nessun
 «Hai fatto»: rossa senza il controllo dell'allenamento), `EveryStoredEnumFitsItsCheckIT` (rossa senza la V209). Sul banco: il
 test di mercoledì senza corsa dà la domanda, non il risultato.
+
+**Riscritto lo stesso giorno.** Davide: *«Se non ci sono attività della stessa disciplina registrate deve chiedere in chat
+qualcosa tipo "oggi era previsto un test, registra o importa l'attività se l'hai fatta e inserisci il risultato, se non l'hai
+fatta scrivimelo qua e la riprogrammiamo"»*. La frase è la sua (`nudge.testMissed.today`, e per un giorno passato «Per mercoledì
+4 era previsto…»), e il coach la scrive già la sera del test, dalle 19 (`TrainingWeekPosition.EVENING_BEGINS`: prima l'orologio
+può ancora arrivare), non solo il giorno dopo (`CoachNudges.missed`, `RacesWaitingForAResult.todaysTests`). Una query in più,
+solo la sera. Sotto resta «Scrivi il risultato». Provato, vista rossa: `TheCoachWritesFirstTest.tonightTheTestIsAsked`.
 
 ## 2026-11-05 (19) — «Questa settimana»: i giorni passati nel colore di dettaglio, oggi nell'accento e più alto, la riga sotto la cifra
 

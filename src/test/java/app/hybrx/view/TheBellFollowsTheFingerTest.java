@@ -87,7 +87,31 @@ class TheBellFollowsTheFingerTest {
                 .contains("if (a.sotto) {").contains("a.sotto.getBoundingClientRect()");
         assertThat(ScriptSource.function(g, "fine")).contains("window.hybrxOnda.lascia()");
         // La logica del «+» e delle tessere non cambia.
-        assertThat(follow).contains("casella.checked = true;").contains("(qui.icona || !qui.sopra)");
+        assertThat(follow).contains("metti(true);").contains("(qui.icona || !qui.sopra)");
+    }
+
+    /**
+     * Aperte le tessere, la campana resta sotto il «+», anche aperte con un tocco e a dito alzato (06/11, Davide: «La
+     * campana deve spostarsi sul + e rimanerci centrata anche quando apro le icone secondarie con tocco»). Fino ad allora ci
+     * stava solo col dito giu': al tocco tornava sotto la pagina con le tessere ancora aperte. Col dito vero a 390 il centro
+     * della campana e quello del «+» coincidono, e chiusa la barra torna sotto la pagina.
+     */
+    @Test
+    @DisplayName("con la seconda barra aperta la campana sta sotto il «+», e chiusa torna sotto la pagina")
+    void theBellStaysUnderThePlusWhileTheBarIsOpen() throws IOException {
+        String code = code();
+        String w = wave(code);
+        assertThat(ScriptSource.function(w, "bersaglio")).contains("var piu = centroDelPiu();")
+                .contains("cx: piu === null ? riposo.cx : piu");
+        assertThat(ScriptSource.function(w, "centroDelPiu")).contains("getElementById('actions-toggle')")
+                .contains("!casella.checked").contains("querySelector('.actions-fab')");
+        assertThat(w).contains("barra: function () {");
+        // Ogni apertura e chiusura lo dice alla campana: lo script da metti, il tocco sulla <label> dal change.
+        int from = code.indexOf("  const casella = document.getElementById('actions-toggle');");
+        String bar = code.substring(from, code.indexOf("})();", from));
+        assertThat(ScriptSource.function(bar, "metti")).contains("casella.checked = aperta;").contains("avvisaLaCampana();");
+        assertThat(bar).contains("casella.addEventListener('change', avvisaLaCampana);")
+                .as("nessuna apertura o chiusura che la campana non sa").doesNotContainPattern("casella\\.checked = (?!aperta;)");
     }
 
     /**

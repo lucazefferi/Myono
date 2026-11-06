@@ -72,6 +72,18 @@ public class RacesWaitingForAResult {
     }
 
     /**
+     * I test di oggi ancora senza risultato, finiti o no (06/11): la sera il coach chiede di quelli senza la loro attività,
+     * prima che il giorno finisca (Davide: «oggi era previsto un test, registra o importa l'attività se l'hai fatta»). Una
+     * query, e solo la sera.
+     */
+    @Transactional(readOnly = true)
+    public List<ResultPrompt> todaysTests(UUID userId, AthleteNow now) {
+        return results.finishedWithoutAResult(userId, now.today(), now.today()).stream()
+                .filter(event -> event.getKind() == app.hybrx.model.EventKind.TEST && now.today().equals(event.getEventOn()))
+                .map(event -> ResultPrompt.of(event, now.today())).toList();
+    }
+
+    /**
      * Dei test finiti e senza risultato, quelli con l'allenamento della loro disciplina nel loro giorno (06/11, Davide: «i
      * test vanno trattati come allenamenti, se non entra nessun allenamento di stessa disciplina deve contare come non
      * fatto»): con la stessa regola che apre il foglio del risultato ({@link RaceRuns#forRaces}). Il coach chiede il

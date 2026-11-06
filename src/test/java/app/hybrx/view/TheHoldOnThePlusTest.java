@@ -41,14 +41,14 @@ class TheHoldOnThePlusTest {
         // Dal 04/11 il gesto è di tutta la barra: il dito catturato dalla barra, il «+» che apre subito.
         String down = g.substring(g.indexOf("barraSotto.addEventListener('pointerdown'"),
                 g.indexOf("barraSotto.addEventListener('pointermove'"));
-        assertThat(down).contains("casella.checked = true;").contains("barraSotto.setPointerCapture(event.pointerId);");
+        assertThat(down).contains("metti(true);").contains("barraSotto.setPointerCapture(event.pointerId);");
         assertThat(ScriptSource.function(g, "dove")).contains("document.elementFromPoint(event.clientX, event.clientY)");
         assertThat(ScriptSource.function(g, "scegli")).contains("tessera.classList.add('is-chosen');")
                 .contains("window.hybrxTic();");
         // Il rilascio su una tessera la tocca; altrove chiude; il tocco veloce resta com'era.
         String end = ScriptSource.function(g, "fine");
-        assertThat(end).contains("clicca(tessera);").contains("casella.checked = !g.eraAperta;")
-                .contains("casella.checked = false;");
+        assertThat(end).contains("clicca(tessera);").contains("metti(!g.eraAperta);")
+                .contains("metti(false);");
         assertThat(g).contains("barraSotto.addEventListener('pointercancel', (event) => fine(event, true));");
         // Il click della <label> dopo il gesto si mangia, e l'ascolto si disarma (src/main/resources/static/CLAUDE.md).
         assertThat(g).contains("event.preventDefault();").contains("mangiaClick = 0;");
@@ -120,7 +120,7 @@ class TheHoldOnThePlusTest {
         assertThat(ScriptSource.function(g, "puntaIcona")).contains("icona.classList.add('is-chosen');")
                 .contains("window.hybrxTic();");
         String follow = ScriptSource.function(g, "segui");
-        assertThat(follow).contains("casella.checked = true;").contains("casella.checked = false;")
+        assertThat(follow).contains("metti(true);").contains("metti(false);")
                 .contains("(qui.icona || !qui.sopra)");
         assertThat(ScriptSource.function(g, "fine")).contains("clicca(qui.icona);");
     }

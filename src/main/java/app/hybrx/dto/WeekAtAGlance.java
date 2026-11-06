@@ -176,8 +176,22 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
          * perché la seduta è il test (06/11).
          */
         public boolean coveredByTest(AthleteEventView event) {
-            return event.kind() == app.hybrx.model.EventKind.TEST && event.sportSuffix() != null
-                    && sports.stream().anyMatch(sport -> sport.name().equals(event.sportSuffix()));
+            if (event.kind() != app.hybrx.model.EventKind.TEST || event.sportSuffix() == null) {
+                return false;
+            }
+            AthleteEventView alone = soloTest();
+            return sports.stream().anyMatch(sport -> sport.name().equals(event.sportSuffix()))
+                    || alone != null && alone.id().equals(event.id());
+        }
+
+        /**
+         * Il test di un giorno senza sedute, con la sua disciplina, o null: il cerchio lo disegna al posto del numero del giorno
+         * (06/11, Davide: «Anche le icone dei test devono sostituire i numeri dei giorni»). Il primo, se sono due.
+         */
+        public AthleteEventView soloTest() {
+            return !sports.isEmpty() ? null : events.stream()
+                    .filter(event -> event.kind() == app.hybrx.model.EventKind.TEST && event.sportSuffix() != null)
+                    .findFirst().orElse(null);
         }
 
         /** Se fra le date del giorno c'è una gara: il suo segno ha il rosso del triangolo della carta della gara (06/11). */

@@ -714,6 +714,16 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.464] (2026-11-06)** **Con le tessere del «+» aperte la campana della barra resta sotto il «+»**, anche aperte con un
+> tocco veloce e a dito alzato; chiusa la seconda barra torna sotto la pagina. Sostituisce, di [v4.434], il ritorno sotto la
+> pagina al dito alzato con le tessere aperte (`docs/DECISIONI.md`, 2026-11-06 (17)).
+> **[v4.463] (2026-11-06)** **Nella settimana della Home un giorno con un test e senza sedute ha il test nel cerchio**, in giallo, al
+> posto del numero (`docs/DECISIONI.md`, 2026-11-06 (15)).
+> **[v4.462] (2026-11-06)** **Un test senza la sua attività: il coach scrive la sera stessa** «Oggi era previsto «…»: se l'hai fatto,
+> registra o importa l'attività e inserisci il risultato; se non l'hai fatto, scrivimelo qui e lo riprogrammiamo»
+> (`docs/DECISIONI.md`, 2026-11-06 (1)).
+> **[v4.461] (2026-11-06)** **La proposta del piano segnala le palestre in giorni di fila**, e confermando le si approva
+> (`docs/DECISIONI.md`, 2026-11-06 (14)).
 > **[v4.460] (2026-11-06)** **Nel calendario delle attività il test è la sua seduta**: nel giorno di un test la seduta della sua
 > disciplina si disegna come test, in giallo, senza la sagoma fissa accanto, e trascinandola la data del test va con lei
 > (`docs/DECISIONI.md`, 2026-11-06 (16)).

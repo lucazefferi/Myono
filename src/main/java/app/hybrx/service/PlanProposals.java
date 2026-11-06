@@ -41,8 +41,15 @@ public class PlanProposals {
      * @param outcome il risultato della creazione: un rifiuto o una domanda tornano al modulo come prima
      * @param plan    il piano come lo mostrerebbe la sua pagina (titolo, date), o null se non è nato
      * @param weeks   le sue settimane, dalla prima, al più {@link #MOST_WEEKS}
+     * @param gymsInARow le coppie di giorni di fila con due palestre («mer 11 e gio 12 nov»), che la proposta segnala
+     *                (06/11, Davide: «Anche palestre di fila deve essere segnalato»)
      */
-    public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
+    public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
+            List<String> gymsInARow) {
+
+        public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
+            this(outcome, plan, weeks, List.of());
+        }
 
         public boolean created() {
             return outcome.created();
@@ -53,13 +60,37 @@ public class PlanProposals {
     private final PlanCalendar calendar;
     private final TransactionTemplate transactions;
     private final EntityManager entities;
+    private final app.hybrx.repository.PlannedSessionRepository sessions;
 
     public PlanProposals(PlanBookService book, PlanCalendar calendar, PlatformTransactionManager transactionManager,
-            EntityManager entities) {
+            EntityManager entities, app.hybrx.repository.PlannedSessionRepository sessions) {
+        this.sessions = sessions;
         this.book = book;
         this.calendar = calendar;
         this.transactions = new TransactionTemplate(transactionManager);
         this.entities = entities;
+    }
+
+    /**
+     * Le coppie di giorni di fila con una palestra ciascuno (06/11): «mer 11 e gio 12 nov». Con il no dell'atleta il piano le
+     * evita dove può (2026-11-06 (14)); quelle che restano la proposta le dice, e confermando l'atleta le approva.
+     */
+    static List<String> gymsInARow(List<app.hybrx.model.PlannedSession> rows, Locale locale) {
+        java.util.TreeSet<java.time.LocalDate> gyms = rows.stream()
+                .filter(row -> row.getSport() == app.hybrx.model.SportType.STRENGTH && row.getPlannedOn() != null)
+                .map(app.hybrx.model.PlannedSession::getPlannedOn)
+                .collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new));
+        java.time.format.DateTimeFormatter day = java.time.format.DateTimeFormatter.ofPattern("EEE d", locale);
+        java.time.format.DateTimeFormatter dayMonth = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", locale);
+        List<String> pairs = new ArrayList<>();
+        for (java.time.LocalDate one : gyms) {
+            if (gyms.contains(one.plusDays(1))) {
+                java.time.LocalDate next = one.plusDays(1);
+                pairs.add((one.getMonth() == next.getMonth() ? day.format(one) : dayMonth.format(one)) + " – "
+                        + dayMonth.format(next));
+            }
+        }
+        return List.copyOf(pairs);
     }
 
     /** Il piano di questa richiesta, scritto e letto in una transazione che si annulla. */
@@ -79,7 +110,9 @@ public class PlanProposals {
             for (int n = 2; n <= Math.min(total, MOST_WEEKS); n++) {
                 calendar.week(userId, outcome.planId(), n, locale).ifPresent(weeks::add);
             }
-            return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks));
+            return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
+                    gymsInARow(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, outcome.planId(),
+                            java.time.LocalDate.of(2000, 1, 1)), locale));
         });
     }
 }

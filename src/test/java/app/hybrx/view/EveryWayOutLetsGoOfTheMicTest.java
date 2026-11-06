@@ -184,7 +184,7 @@ class EveryWayOutLetsGoOfTheMicTest {
         int box = code.indexOf("const casella = document.getElementById('actions-toggle');");
         int observer = code.indexOf("new MutationObserver(", box);
         String guarda = ScriptSource.block(code, code.indexOf('{', observer));
-        assertThat(guarda).contains("if (!eraInAscolto && ora) {").contains("casella.checked = true;");
+        assertThat(guarda).contains("if (!eraInAscolto && ora) {").contains("metti(true);");
     }
 
     @Test

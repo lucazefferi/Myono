@@ -1433,6 +1433,18 @@ window.hybrxDito = (function () {
   // Il gesto sul «+» in corso (sotto): finche' il dito e' giu' la barra non si chiude da sola - la dettatura annullata
   // spostando il dito la chiudeva sotto al dito, e le altre due tessere non si potevano piu' scegliere (Luca, 02/11).
   let gesto = null;       // { id, inizio, eraAperta, scelta, mossa, attesa, parla }
+  // Ogni apertura e chiusura lo dice alla campana, che con la barra aperta sta sotto il «+» (06/11, hybrxOnda.barra): quelle
+  // dello script passano da qui, il tocco sulla <label> dal `change`. Una casella cambiata dallo script non manda `change`.
+  function avvisaLaCampana() {
+    if (window.hybrxOnda && window.hybrxOnda.barra) {
+      window.hybrxOnda.barra();
+    }
+  }
+  function metti(aperta) {
+    casella.checked = aperta;
+    avvisaLaCampana();
+  }
+  casella.addEventListener('change', avvisaLaCampana);
   function chiudi(perLaPagina) {
     if (!casella.checked || ascolta() || gesto) {
       return;
@@ -1441,7 +1453,7 @@ window.hybrxDito = (function () {
       versoLaChat = false;
       return;
     }
-    casella.checked = false;
+    metti(false);
   }
   // Dal 02/11 il microfono comincia al dito giu' (hybrxDito), e la chat puo' arrivare prima del click: si guarda anche li'.
   ['pointerdown', 'click'].forEach((tipo) => document.addEventListener(tipo, (event) => {
@@ -1481,7 +1493,7 @@ window.hybrxDito = (function () {
       // arrivata ricaricando (?detta=1, fino al 02/11) ascoltava con la barra chiusa, e niente diceva che il microfono era
       // acceso; resta per ogni ascolto che parte con la barra chiusa.
       if (!eraInAscolto && ora) {
-        casella.checked = true;
+        metti(true);
       }
       eraInAscolto = ora;
     }).observe(mic, { attributes: true, attributeFilter: ['class'] });
@@ -1664,7 +1676,7 @@ window.hybrxDito = (function () {
       if (qui.piu) {
         puntaIcona(null);
         if (!casella.checked) {
-          casella.checked = true;
+          metti(true);
           gesto.aperta = true;
           if (typeof window.hybrxTic === 'function') {
             window.hybrxTic();
@@ -1680,7 +1692,7 @@ window.hybrxDito = (function () {
       // Uscito dal «+» di lato, o sulle altre icone: le tre si richiudono, se le aveva aperte questo gesto. Verso l'alto
       // restano: e' la strada per le tessere.
       if (gesto.suPiu && gesto.aperta && (qui.icona || !qui.sopra)) {
-        casella.checked = false;
+        metti(false);
         gesto.aperta = false;
       }
       if (qui.icona || !qui.sopra) {
@@ -1702,7 +1714,7 @@ window.hybrxDito = (function () {
         icona: null, partenza: icona, aperta: false, suPiu: sulPiu, daPiu: sulPiu };
       if (sulPiu) {
         gesto.aperta = !casella.checked;
-        casella.checked = true;
+        metti(true);
         gesto.alzata = true;
         campana(event, { piu: true });
       } else {
@@ -1757,7 +1769,8 @@ window.hybrxDito = (function () {
       window.clearTimeout(g.alza);
       gesto = null;
       mangiaClick = Date.now() + MANGIA_MS;
-      // La campana torna sotto la pagina in cui si e'; se il rilascio apre un'altra pagina, la porta li' hybrxOnda.vai.
+      // La campana torna sotto la pagina in cui si e', o resta sotto il «+» se la barra resta aperta (metti); se il rilascio
+      // apre un'altra pagina, la porta li' hybrxOnda.vai.
       if (window.hybrxOnda && window.hybrxOnda.lascia) {
         window.hybrxOnda.lascia();
       }
@@ -1770,27 +1783,27 @@ window.hybrxDito = (function () {
           return; // la barra si chiude da se' quando smette di ascoltare
         }
         // Alzato prima del secondo: non ha detto niente, e la barra si chiude.
-        casella.checked = false;
+        metti(false);
         return;
       }
       if (tessera) {
-        casella.checked = false;
+        metti(false);
         clicca(tessera);
         return;
       }
       if (qui.icona) {
         // Alzato su un'icona della barra: la si tocca, come un tocco. La seconda barra, se c'era, si chiude.
-        casella.checked = false;
+        metti(false);
         clicca(qui.icona);
         return;
       }
       if (qui.piu && g.daPiu && !g.mossa && Date.now() - g.inizio < TOCCO_MS) {
         // Il tocco veloce sul «+»: apre e resta aperta; con la barra gia' aperta, la chiude.
-        casella.checked = !g.eraAperta;
+        metti(!g.eraAperta);
         return;
       }
       // Alzato altrove - fuori dalla barra, o sul «+» dopo un giro: niente si attiva, e la seconda barra si chiude.
-      casella.checked = false;
+      metti(false);
     }
     barraSotto.addEventListener('pointerup', (event) => fine(event, false));
     barraSotto.addEventListener('pointercancel', (event) => fine(event, true));
@@ -8718,7 +8731,22 @@ window.hybrxDito = (function () {
     var m = misure();
     if (!attiva) return { cx: ora.cx || m.w / 2, h: 0, k: 1 };
     var riposo = misuraIcona(attiva);
-    return { cx: riposo.cx, h: riposo.h, k: 1 };
+    var piu = centroDelPiu();
+    return { cx: piu === null ? riposo.cx : piu, h: riposo.h, k: 1 };
+  }
+
+  /**
+   * Il centro del «+» quando la seconda barra e' aperta, o null. Con le tessere aperte la campana sta sotto il «+», alta come
+   * sotto la pagina, anche aperte con un tocco e a dito alzato (06/11, Davide: «La campana deve spostarsi sul + e rimanerci
+   * centrata anche quando apro le icone secondarie con tocco»): fino ad allora ci stava solo col dito giu' (sotto), e al
+   * tocco tornava sotto la pagina. Il «+» non sale mai, quindi il suo disegno e' gia' quello a riposo.
+   */
+  function centroDelPiu() {
+    var casella = document.getElementById('actions-toggle');
+    var piu = bar.querySelector('.actions-fab');
+    if (!casella || !casella.checked || !piu || !piu.getClientRects().length) return null;
+    var p = piu.getBoundingClientRect();
+    return p.left - bar.getBoundingClientRect().left + p.width / 2;
   }
 
   /*
@@ -9039,12 +9067,23 @@ window.hybrxDito = (function () {
         requestAnimationFrame(insegui);
       }
     },
-    /** Il dito alzato: la campana torna dritta, con la sua corsa, sotto la pagina in cui si e'. */
+    /**
+     * Il dito alzato: la campana torna dritta, con la sua corsa, sotto la pagina in cui si e' - o sotto il «+», se la seconda
+     * barra e' rimasta aperta (bersaglio).
+     */
     lascia: function () {
       tiro = null;
       velocita = 0;
       if (!meta_) return;
       meta_ = null;
+      scorri(ora, bersaglio());
+    },
+    /**
+     * La seconda barra si e' aperta o chiusa: la campana va sotto il «+» o torna sotto la pagina. Col dito giu' comanda il
+     * dito, e ci pensa lascia quando si alza.
+     */
+    barra: function () {
+      if (meta_) return;
       scorri(ora, bersaglio());
     }
   };

@@ -29,6 +29,16 @@
         <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet: read it, change it, or confirm it.</p>
         <p class="muted" th:if="${hybrxCards > 0}"
            th:text="#{trainingPlan.proposal.hybrxCards(${hybrxCards})}">The gym sessions become cards written by Hybrx.</p>
+        <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io»
+             il piano le evita dove può, e quelle che restano si approvano confermando, o si cambiano dal modulo. */-->
+        <div class="plan-proposal-alike" th:unless="${proposal.gymsInARow().isEmpty()}">
+            <p class="plan-proposal-alike-head" th:text="#{trainingPlan.proposal.alike(${proposal.gymsInARow().size()})}">Two gyms
+                on consecutive days:</p>
+            <ul class="plan-proposal-alike-days">
+                <li th:each="pair : ${proposal.gymsInARow()}" th:text="${pair}">Wed 11 – Thu 12 Nov</li>
+            </ul>
+            <p class="muted" th:text="#{trainingPlan.proposal.alike.help}">Confirming approves them.</p>
+        </div>
         <th:block th:replace="~{training/plan-proposal :: proposalCommands}"></th:block>
     </section>
 

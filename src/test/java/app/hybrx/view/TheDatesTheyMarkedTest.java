@@ -831,8 +831,9 @@ class TheDatesTheyMarkedTest {
     void aTestWearsTheColourOfItsCard() throws Exception {
         AthleteEventView test = event(TODAY.plusDays(2), EventKind.TEST, "Test dei 5 km", app.hybrx.model.SportType.RUNNING);
         String withTest = renderStrip(week(test), test);
+        // Senza una seduta il test sta nel cerchio, giallo (06/11), e non più sotto.
         assertThat(withTest).containsPattern("class=\"week-event is-test\"")
-                .containsPattern("class=\"week-event-sport is-test\"");
+                .containsPattern("class=\"week-disc-icon is-test\"");
         AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "10k", app.hybrx.model.SportType.RUNNING);
         assertThat(renderStrip(week(race), race)).doesNotContain("is-test");
 
@@ -863,6 +864,12 @@ class TheDatesTheyMarkedTest {
         String strip = renderStrip(gymDay, test);
         assertThat(strip).containsPattern("class=\"week-disc-icon is-test\"")
                 .doesNotContain("week-event-sport");
+
+        // Senza la seduta il test prende il posto del numero del giorno (06/11, Davide: «Anche le icone dei test devono
+        // sostituire i numeri dei giorni»).
+        String alone = renderStrip(week(test), test);
+        assertThat(alone).containsPattern("class=\"week-disc-icon is-test\"").doesNotContain("week-event-sport")
+                .doesNotContainPattern("class=\"week-daynum\">\\s*" + TODAY.plusDays(2).getDayOfMonth() + "\\s*<");
 
         AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "10k", app.hybrx.model.SportType.RUNNING);
         assertThat(renderStrip(week(race), race)).containsPattern("class=\"week-event is-race\"")

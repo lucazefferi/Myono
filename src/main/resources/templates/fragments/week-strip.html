@@ -929,8 +929,24 @@
 
             <!--/* Il giorno del mese, dove il cerchio sarebbe vuoto: e' il posto libero, ed e' la
                  cifra che alle sette lettere in cima mancava. */-->
-            <span class="week-daynum" th:if="${col.primary() == null}"
+            <span class="week-daynum" th:if="${col.primary() == null and col.soloTest() == null}"
                   th:text="${col.dayNumber()}">11</span>
+            <!--/* Un giorno con un test e senza sedute (06/11, Davide: «Anche le icone dei test devono sostituire i numeri dei
+                 giorni»): il cerchio disegna il test, nel giallo della sua carta, come quando il test e' la seduta. */-->
+            <th:block th:if="${col.primary() == null and col.soloTest() != null}">
+                <span class="week-disc-icon is-test" th:switch="${col.soloTest().sportSuffix()}">
+                    <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                    <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                    <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                    <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                    <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
+                    <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                    <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                    <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                    <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                    <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+                </span>
+            </th:block>
 
             <!--/*
               LA SPUNTA DI CIO' CHE E' STATO ESEGUITO. "Tutte le attivita' eseguite devono avere

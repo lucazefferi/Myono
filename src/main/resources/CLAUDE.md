@@ -578,7 +578,9 @@ si scelgono. Un'icona nuova nella barra è una `.bar-icon` figlia della barra, e
 (04/11): il gesto la muove con `hybrxOnda.dito` e la rilascia con `hybrxOnda.lascia`, e sull'icona scelta si allarga
 (`ALLARGATA`, 1,5); l'icona scelta sale sopra il dito (`--icona-alzata`) e la campana la segue fuori dalla barra; sul «+», e
 salendo verso le tessere, sta centrata sotto il «+» (`hybrxOnda.sotto`, 05/11: *«la barra deve sempre centrarsi bene su icona +»*),
-e il centro si rimisura a ogni fotogramma, perché la barra ridotta si allarga sotto il dito. **E fuori dalla barra fa l'elastico**
+e il centro si rimisura a ogni fotogramma, perché la barra ridotta si allarga sotto il dito. **E con le tessere aperte resta sotto il «+»** anche a dito alzato e aperte con un tocco (06/11, Davide): il
+bersaglio di riposo è il «+» finché la casella è spuntata, e il modulo della barra cambia la casella solo con `metti`, che lo
+dice alla campana (`hybrxOnda.barra`) - una casella cambiata dallo script non manda `change`. **E fuori dalla barra fa l'elastico**
 (04/11): partito da un'icona e con le tessere chiuse, il gesto chiama `hybrxOnda.tira` e la cima ruota verso il dito con la base
 ferma (`tracciato(cx, h, k, a)`, `ELASTICO_MAX`, una molla); tornando sulla barra e alzando il dito torna dritta. **Un'icona sale
 solo col dito tenuto** (`TOCCO_MS`, 04/11) o spostato su un'altra icona; **e da alzata la campana torna giù a gelatina**

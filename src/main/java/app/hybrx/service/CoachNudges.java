@@ -165,7 +165,7 @@ public class CoachNudges {
      * @param announcements i soggetti degli annunci da scrivere a questo atleta ({@link #announces},
      *                     {@link #announcesAgain})
      * @param name         il nome dell'account, come lo saluta la Home, o null
-     * @param missedTests  i test dei giorni passati senza l'allenamento della loro disciplina
+     * @param missedTests  i test senza l'attività della loro disciplina: dei giorni passati, e dalla sera di oggi
      */
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
@@ -244,8 +244,10 @@ public class CoachNudges {
         for (ResultPrompt test : facts.missedTests()) {
             // Se l'ha fatto senza registrarlo, il risultato si scrive da qui (06/11, Davide: «Collegamento e inserimento
             // risultati test»).
-            due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(), "nudge.testMissed",
-                    List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
+            boolean ofToday = today.equals(test.eventOn());
+            due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(),
+                    ofToday ? "nudge.testMissed.today" : "nudge.testMissed",
+                    ofToday ? List.of(test.title()) : List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
         }
         boolean shortNight = facts.nightMinutes() != null && facts.nightMinutes() > 0
                 && facts.nightMinutes() < SHORT_NIGHT_MINUTES;
@@ -302,6 +304,19 @@ public class CoachNudges {
         return userId != null && homeCaughtUp.asMap().putIfAbsent(userId, Boolean.TRUE) == null;
     }
 
+    /**
+     * I test senza l'attività della loro disciplina, di cui il coach chiede (06/11): quelli dei giorni passati ancora senza
+     * risultato, e quelli di oggi che la sera ({@code tonight}) non hanno ancora la loro attività. Uno per test.
+     */
+    static List<ResultPrompt> missed(List<ResultPrompt> waiting, List<ResultPrompt> tonight, java.util.Set<UUID> run,
+            LocalDate today) {
+        java.util.Map<UUID, ResultPrompt> missing = new java.util.LinkedHashMap<>();
+        waiting.stream().filter(one -> one.isTest() && !run.contains(one.eventId())
+                && one.eventOn() != null && one.eventOn().isBefore(today)).forEach(one -> missing.put(one.eventId(), one));
+        tonight.stream().filter(one -> !run.contains(one.eventId())).forEach(one -> missing.putIfAbsent(one.eventId(), one));
+        return List.copyOf(missing.values());
+    }
+
     /** Gli argomenti della frase: un giorno si dice con il giorno della settimana e del mese («mercoledì 4»). */
     private static Object[] wordsFor(List<Object> args, Locale locale) {
         return args.stream().map(arg -> arg instanceof LocalDate day
@@ -325,13 +340,16 @@ public class CoachNudges {
         var painAdded = pains.addedFor(userId, pains.open(userId), now, locale).orElse(null);
         String doms = pains.domsLine(userId, now, locale).orElse(null);
         List<ResultPrompt> waiting = results.waitingFor(userId, now);
-        // Un test vale come un allenamento: «Hai fatto» solo con l'allenamento della sua disciplina, e un giorno passato
-        // senza è un test saltato. Lo stesso giorno, dopo la sua ora, non si dice ancora niente: l'orologio può arrivare dopo.
-        java.util.Set<UUID> run = waiting.stream().anyMatch(ResultPrompt::isTest)
+        // Un test vale come un allenamento: «Hai fatto» solo con l'allenamento della sua disciplina, e senza la sua attività
+        // il coach chiede di registrarla o di riprogrammarlo (06/11, Davide: «oggi era previsto un test, registra o importa
+        // l'attività se l'hai fatta e inserisci il risultato, se non l'hai fatta scrivimelo qua e la riprogrammiamo»): il giorno
+        // stesso dalla sera (TrainingWeekPosition.EVENING_BEGINS: prima l'orologio può ancora arrivare), o un giorno dopo.
+        List<ResultPrompt> tonight = now.time().getHour() >= TrainingWeekPosition.EVENING_BEGINS
+                ? results.todaysTests(userId, now) : List.of();
+        java.util.Set<UUID> run = waiting.stream().anyMatch(ResultPrompt::isTest) || !tonight.isEmpty()
                 ? results.testsWithTheirWorkout(userId, now) : java.util.Set.of();
         List<ResultPrompt> asked = waiting.stream().filter(one -> !one.isTest() || run.contains(one.eventId())).toList();
-        List<ResultPrompt> missed = waiting.stream().filter(one -> one.isTest() && !run.contains(one.eventId())
-                && one.eventOn() != null && one.eventOn().isBefore(today)).toList();
+        List<ResultPrompt> missed = missed(waiting, tonight, run, today);
         Integer night = sleep.nightForTheCondition(userId, today).orElse(null);
         Integer quality = checkIns.today(userId).map(DailyCheckInView::sleepQuality).orElse(null);
         List<PlannedSession> planned = sessions.between(userId, today, today.plusDays(1));

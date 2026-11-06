@@ -1,0 +1,42 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.SportType;
+
+/**
+ * La proposta del piano dice le palestre in giorni di fila (06/11, Davide: <i>«Anche palestre di fila deve essere
+ * segnalato»</i>): ogni coppia una volta, anche a cavallo di due mesi; una palestra fra due corse no.
+ */
+class TheProposalSaysTheGymsInARowTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+
+    private static PlannedSession one(SportType sport, LocalDate day) {
+        PlannedSession session = new PlannedSession(ATHLETE);
+        session.describe(sport, day, null, null, (short) 60, null, "Seduta");
+        return session;
+    }
+
+    @Test
+    @DisplayName("mer 11 e gio 12 sono una coppia, ven 30 e sab 1 anche, con il mese; palestra, corsa, palestra no")
+    void thePairsAreSaid() {
+        LocalDate wednesday = LocalDate.of(2026, 11, 11);
+        List<String> pairs = PlanProposals.gymsInARow(List.of(
+                one(SportType.STRENGTH, wednesday), one(SportType.STRENGTH, wednesday.plusDays(1)),
+                one(SportType.STRENGTH, wednesday.plusDays(3)), one(SportType.RUNNING, wednesday.plusDays(4)),
+                one(SportType.STRENGTH, wednesday.plusDays(5)),
+                one(SportType.STRENGTH, LocalDate.of(2026, 11, 30)), one(SportType.STRENGTH, LocalDate.of(2026, 12, 1))),
+                Locale.ITALIAN);
+        assertThat(pairs).containsExactly("mer 11 – gio 12 nov", "lun 30 nov – mar 1 dic");
+    }
+}
