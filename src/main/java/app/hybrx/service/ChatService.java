@@ -815,12 +815,15 @@ public class ChatService {
      * Un messaggio che il coach scrive da solo, con le parole di Java (05/11, {@link CoachNudges}): una riga del coach nella
      * conversazione dell'atleta, con i bottoni delle sezioni sotto, e nessuna domanda prima. Nessuna chiamata al modello; se
      * l'atleta risponde con un testo, risponde il modello come a ogni domanda, con questa riga nella storia.
+     *
+     * @param resultFor il test di cui il bottone sotto apre il foglio del risultato (06/11), o null
      */
-    public void fromTheCoach(UUID userId, String text, List<app.hybrx.model.AppSection> links) {
+    public void fromTheCoach(UUID userId, String text, List<app.hybrx.model.AppSection> links, UUID resultFor) {
         ChatConversation conversation = conversationOf(userId, null);
         ChatMessage message = new ChatMessage(idGenerator.newId(), conversation.getId(), userId,
                 ChatMessage.Role.ASSISTANT, text);
         message.offerSections(links);
+        message.offerResultFor(resultFor);
         messages.save(message);
     }
 

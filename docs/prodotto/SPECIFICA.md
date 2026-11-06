@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.454] (2026-11-06)** **Sotto i messaggi del coach su un test c'è «Scrivi il risultato»**, che apre il foglio del
+> risultato di quel test; prima portava a «Gare e test», e il test saltato non aveva bottoni (`docs/DECISIONI.md`, 2026-11-06 (11)).
 > **[v4.453] (2026-11-06)** **I messaggi nuovi del coach in chat** hanno il fondo e un bordino nel colore di dettaglio, oltre
 > a «Nuovo» (`docs/DECISIONI.md`, 2026-11-06 (9)).
 > **[v4.451] (2026-11-06)** **Il pallino del fumetto, ogni cinque secondi, fa un salto grande e uno piccolo attaccati**

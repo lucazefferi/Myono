@@ -18,13 +18,22 @@ import app.hybrx.model.AppSection;
  *                  null on every message the model did not write
  * @param context   what the model was given for this reply, shown in a fold above it; null on a question,
  *                  for every athlete not in {@code AI_CONTEXT_ACCOUNTS}, and after fourteen days (04/10)
+ * @param eventToEdit la data che il bottone «Correggi la data» apre, o null
+ * @param resultFor   il test di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
-        List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit) {
+        List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit,
+        java.util.UUID resultFor) {
+
+    /** Senza il test di cui scrivere il risultato: la forma di prima del 06/11. */
+    public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
+            String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit) {
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, null);
+    }
 
     /** Senza la data da correggere: la forma di prima del 04/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
             String lookedAt, ChatTurnContext context) {
-        this(fromCoach, content, createdAt, links, lookedAt, context, null);
+        this(fromCoach, content, createdAt, links, lookedAt, context, null, null);
     }
 }

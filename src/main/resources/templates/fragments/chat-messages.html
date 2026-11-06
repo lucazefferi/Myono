@@ -144,8 +144,13 @@
             */-->
             <!--/* E il foglio di una data appena segnata o cambiata dal coach (04/11, Luca: «dopo conferma utente aprirgli il
                  form per poterle modificare in caso di errore»): l'id l'ha scritto il server, con il «sì» dell'atleta. */-->
+            <!--/* E il foglio del risultato di un test, sotto i messaggi del coach su un test (06/11, Davide: «Collegamento e
+                 inserimento risultati test»): lo stesso indirizzo della carta della home, con l'id scritto dal server. */-->
             <p class="bubble-links" th:if="${message.fromCoach() and (!#lists.isEmpty(message.links())
-                                             or message.eventToEdit() != null)}">
+                                             or message.eventToEdit() != null or message.resultFor() != null)}">
+                <a th:if="${message.resultFor() != null}" class="bubble-link"
+                   th:href="@{/programma(risultato=${message.resultFor()})} + '#gare'"
+                   th:text="#{chat.link.results}">Write the result</a>
                 <a th:if="${message.eventToEdit() != null}" class="bubble-link"
                    th:href="@{/events(edit=${message.eventToEdit()}, from='programma')} + '#evento'"
                    th:text="#{chat.link.editDate}">Correct the date</a>

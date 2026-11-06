@@ -106,6 +106,20 @@ class TheCoachSaysWhatIsNewTest {
     }
 
     @Test
+    @DisplayName("sotto il messaggio di un test, «Scrivi il risultato» apre il foglio del risultato di quel test")
+    void theTestMessageOpensItsResult() {
+        UUID test = UUID.fromString("7f0c1a2b-1111-2222-3333-444455556666");
+        List<ChatMessageView> shown = List.of(new ChatMessageView(true, "Non vedo un allenamento per «Test di forza»",
+                BEFORE, List.of(), null, null, null, test));
+        String html = render("fragments/chat-messages", Set.of("thread"), model -> {
+            model.setVariable("messages", shown);
+            model.setVariable("chatDays", ChatDay.group(shown));
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+        assertThat(html).contains("href=\"/programma?risultato=" + test + "#gare\"").contains(">Scrivi il risultato<");
+    }
+
+    @Test
     @DisplayName("la risposta arrivata nella chat aperta è vista: tornando alla Home il pallino non si accende per lei")
     void theAnswerReadInTheChatIsSeen() {
         UUID athlete = UUID.randomUUID();

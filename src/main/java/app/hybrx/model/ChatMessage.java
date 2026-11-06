@@ -124,15 +124,40 @@ public class ChatMessage {
         this.links = links == null || links.isBlank() ? mark : links + "," + mark;
     }
 
+    /** Il segno del test di cui scrivere il risultato, accanto alle sezioni: lo scrive solo il server. */
+    private static final String RESULT_LINK = "RESULT:";
+
+    /**
+     * Mette sotto questo messaggio il bottone che apre il foglio del risultato di un test (06/11, Davide, sotto «Non vedo un
+     * allenamento per «Test di forza»»: «Collegamento e inserimento risultati test»). Come la data da correggere: un id che il
+     * server ha letto per questo atleta, mai un indirizzo.
+     */
+    public void offerResultFor(UUID eventId) {
+        if (eventId == null) {
+            return;
+        }
+        String mark = RESULT_LINK + eventId;
+        this.links = links == null || links.isBlank() ? mark : links + "," + mark;
+    }
+
+    /** Il test di cui il bottone sotto questo messaggio apre il risultato, o null. */
+    public UUID resultFor() {
+        return marked(RESULT_LINK);
+    }
+
     /** La data che il bottone sotto questa risposta apre, o null. */
     public UUID eventToEdit() {
+        return marked(EVENT_LINK);
+    }
+
+    private UUID marked(String prefix) {
         if (links == null) {
             return null;
         }
-        return Arrays.stream(links.split(",")).map(String::strip).filter(part -> part.startsWith(EVENT_LINK))
+        return Arrays.stream(links.split(",")).map(String::strip).filter(part -> part.startsWith(prefix))
                 .map(part -> {
                     try {
-                        return UUID.fromString(part.substring(EVENT_LINK.length()));
+                        return UUID.fromString(part.substring(prefix.length()));
                     } catch (IllegalArgumentException unreadable) {
                         return null;
                     }

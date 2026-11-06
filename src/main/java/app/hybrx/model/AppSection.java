@@ -29,7 +29,9 @@ public enum AppSection {
     WEIGH_IN("/weight?pesa=true#pesa", "chat.link.weighIn"),
     WORKOUT_LOG("/sessions?inserisci#manual-sheet", "chat.link.workoutLog"),
     // I messaggi che il coach scrive da solo (05/11, CoachNudges): la carta «Hybrx propone» della home, dove aspetta la
-    // proposta di cui il messaggio parla, e lo storico di gare e test, dove si scrive il risultato di un test.
+    // proposta di cui il messaggio parla, e lo storico di gare e test, dove si scriveva il risultato di un test. Dal 06/11 un
+    // messaggio su un test apre il foglio di quel test (ChatMessage.offerResultFor); RESULTS resta per i messaggi già scritti,
+    // che lo nominano nella loro colonna, come AI_PLAN.
     PROPOSALS("/dashboard#proposte", "chat.link.proposals"),
     RESULTS("/storico/gare", "chat.link.results");
 

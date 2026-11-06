@@ -177,6 +177,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (6) — Un messaggio di prova del pallino a Davide e Luca, perché l'annuncio di nuovo era già stato segnato visto
 - 2026-11-06 (7) — I messaggi segnati visti dalla chat preparata tornano nuovi: chi non ha aperto la chat non li ha letti
 - 2026-11-06 (10) — Le frasi del coach senza argomenti non escono più con l'apostrofo doppio
+- 2026-11-06 (11) — Sotto i messaggi del coach su un test, «Scrivi il risultato» apre il foglio di quel test
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42067,6 +42068,26 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (11) — Sotto i messaggi del coach su un test, «Scrivi il risultato» apre il foglio di quel test
+
+Davide, il 06/11, con la cattura di *«Non vedo un allenamento per «Test di forza» di giovedì 5: [...] Se invece l'hai fatto senza
+registrarlo, scrivimi com'è andata»*: *«Collegamento e inserimento risultati test»*.
+
+**Prima.** Il messaggio del test saltato non aveva bottoni: il risultato si poteva solo raccontare al coach. Quello del test fatto
+portava a «Gare e test» (`AppSection.RESULTS`), dove il test va ancora cercato.
+
+**Ora.** Tutti e due hanno sotto «Scrivi il risultato», che apre il foglio «Com'è andata?» di quel test
+(`/programma?risultato=<id>#gare`, lo stesso indirizzo della carta della home). L'id lo scrive il server accanto alle sezioni,
+come la data da correggere (`ChatMessage.offerResultFor`, `CoachNudges.Nudge.result`): mai un indirizzo scelto dal modello.
+
+**Deliberatamente non fatto.** I messaggi già scritti restano come sono: quello di stamattina sul «Test di forza» non ha il bottone,
+e il risultato si scrive dalla home o da «Gare e test». `AppSection.RESULTS` resta per i messaggi «Hai fatto» già scritti, che lo
+nominano nella loro colonna.
+
+Provato, viste rosse: `TheCoachWritesFirstTest` (l'id del test sotto i due messaggi, e passato a `fromTheCoach`),
+`TheCoachSaysWhatIsNewTest.theTestMessageOpensItsResult` (il bottone reso con l'indirizzo del test). Sul banco a 390 e 360: il
+messaggio nuovo con il bottone, e il tocco apre «Com'è andata?» del test con le caselle del tempo.
+
 ## 2026-11-06 (10) — Le frasi del coach senza argomenti non escono più con l'apostrofo doppio
 
 Visto nella cattura del messaggio di prova: *«se l''hai visto acceso»*.

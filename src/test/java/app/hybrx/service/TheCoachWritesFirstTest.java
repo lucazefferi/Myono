@@ -78,7 +78,8 @@ class TheCoachWritesFirstTest {
         assertThat(due.get(0).links()).containsExactly(AppSection.PROPOSALS);
         assertThat(due.get(0).subject()).isEqualTo("2026-11-05:KNEE:RIGHT");
         assertThat(due.get(2).subject()).as("una volta per test, non per giorno").isEqualTo(test.eventId().toString());
-        assertThat(due.get(2).links()).containsExactly(AppSection.RESULTS);
+        assertThat(due.get(2).links()).as("il bottone è quello del test, non la pagina delle gare").isEmpty();
+        assertThat(due.get(2).result()).as("il foglio del risultato di quel test").isEqualTo(test.eventId());
     }
 
     @Test
@@ -176,7 +177,9 @@ class TheCoachWritesFirstTest {
         assertThat(due.get(1).subject()).as("una volta per test").isEqualTo(skipped.eventId().toString());
         assertThat(due.get(1).key()).isEqualTo("nudge.testMissed");
         assertThat(due.get(1).args()).containsExactly("Test di forza", THURSDAY.minusDays(1));
-        assertThat(due.get(1).links()).as("si risponde in chat").isEmpty();
+        assertThat(due.get(1).links()).isEmpty();
+        assertThat(due.get(1).result()).as("06/11, Davide: «Collegamento e inserimento risultati test»: se l'ha fatto senza "
+                + "registrarlo, il foglio del risultato è sotto").isEqualTo(skipped.eventId());
     }
 
     @Test
@@ -211,7 +214,7 @@ class TheCoachWritesFirstTest {
         verify(claims, never()).claim(ATHLETE, "TEST_RESULT", strength.eventId().toString());
         verify(chat).fromTheCoach(eq(ATHLETE), eq("Non vedo un allenamento per «Test di forza» di mercoledì 4: se "
                 + "l'hai saltato, dimmi perché, così ne tengo conto per organizzare le prossime settimane. Se invece l'hai "
-                + "fatto senza registrarlo, scrivimi com'è andata."), eq(List.of()));
+                + "fatto senza registrarlo, scrivimi com'è andata."), eq(List.of()), eq(strength.eventId()));
     }
 
     @Test
@@ -313,7 +316,8 @@ class TheCoachWritesFirstTest {
         assertThat(nudges.catchUp(ATHLETE, Locale.ITALIAN)).isZero();
 
         verify(chat, times(1)).fromTheCoach(eq(ATHLETE), eq("Oggi hai in programma Ripetute. Ricordati di assumere i "
-                + "macronutrienti e le calorie sufficienti a supportare il tuo allenamento."), eq(List.of(AppSection.DIET)));
-        verify(chat, never()).fromTheCoach(eq(ATHLETE), anyString(), eq(List.of(AppSection.PROPOSALS)));
+                + "macronutrienti e le calorie sufficienti a supportare il tuo allenamento."), eq(List.of(AppSection.DIET)),
+                org.mockito.ArgumentMatchers.isNull());
+        verify(chat, never()).fromTheCoach(eq(ATHLETE), anyString(), eq(List.of(AppSection.PROPOSALS)), any());
     }
 }

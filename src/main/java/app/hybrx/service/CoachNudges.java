@@ -138,8 +138,16 @@ public class CoachNudges {
      */
     static final java.time.Duration HOME_EVERY = java.time.Duration.ofMinutes(10);
 
-    /** Un messaggio da scrivere: il motivo, il soggetto, la chiave della frase con i suoi argomenti, i bottoni sotto. */
-    public record Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links) {
+    /**
+     * Un messaggio da scrivere: il motivo, il soggetto, la chiave della frase con i suoi argomenti, i bottoni sotto, e il test
+     * di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null.
+     */
+    public record Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links, UUID result) {
+
+        /** Senza un test sotto. */
+        public Nudge(Kind kind, String subject, String key, List<Object> args, List<AppSection> links) {
+            this(kind, subject, key, args, links, null);
+        }
     }
 
     /**
@@ -228,13 +236,16 @@ public class CoachNudges {
         }
         for (ResultPrompt test : facts.tests()) {
             if (test.isTest()) {
+                // Il foglio del risultato di quel test, non la pagina delle gare (06/11).
                 due.add(new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult",
-                        List.of(test.title()), List.of(AppSection.RESULTS)));
+                        List.of(test.title()), List.of(), test.eventId()));
             }
         }
         for (ResultPrompt test : facts.missedTests()) {
+            // Se l'ha fatto senza registrarlo, il risultato si scrive da qui (06/11, Davide: «Collegamento e inserimento
+            // risultati test»).
             due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(), "nudge.testMissed",
-                    List.of(test.title(), test.eventOn()), List.of()));
+                    List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
         }
         boolean shortNight = facts.nightMinutes() != null && facts.nightMinutes() > 0
                 && facts.nightMinutes() < SHORT_NIGHT_MINUTES;
@@ -277,7 +288,7 @@ public class CoachNudges {
         for (Nudge nudge : due(factsOf(userId, locale))) {
             if (claims.claim(userId, nudge.kind().name(), nudge.subject())) {
                 chat.fromTheCoach(userId, messages.getMessage(nudge.key(), wordsFor(nudge.args(), locale), nudge.key(),
-                        locale), nudge.links());
+                        locale), nudge.links(), nudge.result());
                 written++;
             }
         }
