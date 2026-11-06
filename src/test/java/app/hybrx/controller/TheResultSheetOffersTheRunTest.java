@@ -132,6 +132,34 @@ class TheResultSheetOffersTheRunTest {
                 .doesNotContain("I campi che non hai scritto li riempie lei");
     }
 
+    /**
+     * Il test di forza fatto con la sua scheda (06/11, Davide: il risultato «dalla serie da 5»): i chili e le ripetizioni della
+     * serie più pesante di ogni alzata arrivano nei campi, e l'atleta conferma. Quello che ha già scritto vince.
+     */
+    @Test
+    @DisplayName("un test di forza: i chili e le ripetizioni arrivano dalla seduta della sua scheda, lo scritto vince")
+    void aStrengthTestIsFilledFromItsCard() {
+        LocaleContextHolder.setLocale(Locale.ITALIAN);
+        AthleteEventView test = new AthleteEventView(UUID.randomUUID(), LocalDate.of(2026, 11, 9), EventKind.TEST,
+                "Test di forza", null, SportType.STRENGTH, 0, null, null, null, false);
+        ResultView.Test lifts = new ResultView.Test(null, new BigDecimal("85"), (short) 5, new BigDecimal("62.5"), (short) 4,
+                null, null);
+        RaceRun run = new RaceRun(List.of(), null, lifts);
+
+        String filled = TheGymCardAlwaysHasFourTilesTest.process("fragments/athlete-events", "resultForm", context -> {
+            context.setVariable("event", test);
+            context.setVariable("result", null);
+            context.setVariable("from", "programma");
+            context.setVariable("raceRuns", Map.of(test.id(), run));
+            context.setVariable("when", new AthleteTimeFormat(ROME));
+        });
+
+        assertThat(filled).containsPattern("name=\"squatKg\"[^>]*value=\"85\"")
+                .containsPattern("name=\"squatReps\"[^>]*value=\"5\"")
+                .containsPattern("name=\"benchKg\"[^>]*value=\"62,5\"")
+                .doesNotContainPattern("name=\"deadliftKg\"[^>]*value=\"[^\"]");
+    }
+
     // ---------- il salvataggio ----------
 
     private final UUID athlete = UUID.randomUUID();

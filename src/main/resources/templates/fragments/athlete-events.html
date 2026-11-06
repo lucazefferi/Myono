@@ -596,11 +596,14 @@
 <!--/* UN TEST NON SI RIEMPIE DALL'OROLOGIO (03/11, Luca: «nello sport nulla deve restare ambiguo, sopratutto in un test che
      deve dare valori misurabili»): l'attivita' collegata e' tutta la seduta, riscaldamento e defaticamento compresi, e il suo
      tempo sui suoi chilometri non e' la prova. Il risultato di un test si scrive a mano, solo la prova. */-->
+<!--/* TRANNE LA SCHEDA DEL TEST DI FORZA (06/11, Davide: il risultato «dalla serie da 5»): li' la serie spuntata piu' pesante
+     di ogni alzata e' la prova, non la seduta intera, e i suoi chili e le sue ripetizioni arrivano nei campi
+     (runs.lifts(), StrengthTestCard.liftsOf). L'atleta conferma o corregge. */-->
 <th:block th:with="aTest=${event.kind() != null and event.kind().name() == 'TEST'},
                    shown=${result != null and result.saysAnything()} ? ${result} : (${runs != null and runs.prefill() != null and !aTest} ? ${runs.prefill()} : ${result}),
                    gymTest=${event.kind() != null and event.kind().name() == 'TEST' and event.sport() != null and event.sport().name() == 'STRENGTH'},
                    swimTest=${event.kind() != null and event.kind().name() == 'TEST' and event.sport() != null and event.sport().name() == 'SWIMMING'},
-                   shownTest=${result != null and result.test() != null} ? ${result.test()} : null">
+                   shownTest=${result != null and result.test() != null} ? ${result.test()} : (${runs != null} ? ${runs.lifts()} : null)">
     <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
        th:text="#{${resultTyped.error()}}">A number does not read.</p>
 

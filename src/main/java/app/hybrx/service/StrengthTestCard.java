@@ -1,0 +1,189 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.ResultView;
+import app.hybrx.dto.ScannedSchedule.ScannedExercise;
+import app.hybrx.dto.ScannedSchedule.ScannedSet;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.WorkoutExerciseLog;
+import app.hybrx.model.WorkoutSession;
+import app.hybrx.model.WorkoutSetLog;
+import app.hybrx.repository.TrainingPlanRepository;
+import app.hybrx.repository.WorkoutSessionRepository;
+
+/**
+ * <b>La scheda del test di forza</b> (06/11, Davide: <i>«Quando programma un test di forza deve anche creare la scheda
+ * eseguibile corrispondente»</i>; e le sue scelte: «2 a salire + 1 da 5», «Stacco da terra», il risultato «dalla serie da 5»).
+ * Il protocollo è quello scritto nella nota del test ({@code planWorkout.gym_test}): squat, panca e stacco, due serie leggere a
+ * salire e una al carico più alto che si solleva 5 volte pulite, 3′ di recupero. Qui diventa una scheda vera, eseguibile con
+ * «Esegui».
+ *
+ * <p><b>Una per atleta, riusata a ogni test</b>, riconosciuta dal segno di V211 e non dal nome: la scrive la prima seduta del
+ * test di un piano ({@code PlanCalendar}) con la strada delle schede scritte da Hybrx
+ * ({@link TrainingPlanService#createBuilderPlans}, che mette i chili dell'ultima volta), e i test dopo la ritrovano. Nessuna
+ * chiamata al modello.
+ *
+ * <p><b>Il risultato dalla serie da 5.</b> Finita la seduta della scheda nel giorno di un test, il foglio «Com'è andata?»
+ * arriva con chili e ripetizioni della serie spuntata più pesante di ogni alzata ({@link #liftsOf}); l'atleta conferma, e da
+ * lì {@link StrengthTestLoads} propone i carichi nuovi come per un risultato scritto a mano.
+ */
+@Service
+public class StrengthTestCard {
+
+    /** Le tre alzate del test, dal catalogo: squat, panca piana e stacco da terra con il bilanciere. */
+    static final List<String> CATALOG = List.of("Barbell_Squat", "Barbell_Bench_Press_-_Medium_Grip", "Barbell_Deadlift");
+
+    /** Le ripetizioni delle tre serie: due leggere a salire, poi la serie del test. */
+    static final List<String> SETS = List.of("8", "5", "5");
+
+    /** Il recupero fra le serie, quello della nota del test. */
+    static final short REST_SECONDS = 180;
+
+    private static final List<String> NAME_KEYS = List.of("strengthTest.card.squat", "strengthTest.card.bench",
+            "strengthTest.card.deadlift");
+
+    private final TrainingPlanRepository plans;
+    private final TrainingPlanService cards;
+    private final WorkoutSessionRepository sessions;
+    private final AthleteClock clock;
+    private final MessageSource messages;
+
+    public StrengthTestCard(TrainingPlanRepository plans, TrainingPlanService cards, WorkoutSessionRepository sessions,
+            AthleteClock clock, MessageSource messages) {
+        this.plans = plans;
+        this.cards = cards;
+        this.sessions = sessions;
+        this.clock = clock;
+        this.messages = messages;
+    }
+
+    /**
+     * La scheda del test dell'atleta: quella che c'è, o una nuova. Vuoto se non si può scrivere (la libreria piena): la seduta
+     * del test resta senza scheda, come prima.
+     */
+    @Transactional
+    public Optional<UUID> idFor(UUID userId, Locale locale) {
+        if (userId == null) {
+            return Optional.empty();
+        }
+        Optional<TrainingPlan> mine = plans.findFirstByUserIdAndStrengthTestTrue(userId);
+        if (mine.isPresent()) {
+            return mine.map(TrainingPlan::getId);
+        }
+        return cards.createBuilderPlans(userId, List.of(draft(messages, locale)))
+                .map(TrainingPlanService.CoachPlansWritten::ids).filter(ids -> !ids.isEmpty())
+                .flatMap(ids -> plans.findByIdAndUserId(ids.get(0), userId))
+                .map(card -> {
+                    card.markAsStrengthTest();
+                    return plans.save(card).getId();
+                });
+    }
+
+    /** La scheda come la scrive Hybrx: il nome del test, la spiegazione, e le tre alzate con le loro tre serie. */
+    static TrainingPlanService.CoachPlanDraft draft(MessageSource messages, Locale locale) {
+        String notes = say(messages, "strengthTest.card.notes", locale);
+        List<ScannedExercise> lifts = new java.util.ArrayList<>();
+        for (int i = 0; i < CATALOG.size(); i++) {
+            List<ScannedSet> sets = SETS.stream().map(reps -> new ScannedSet(reps, null, REST_SECONDS)).toList();
+            lifts.add(new ScannedExercise(say(messages, NAME_KEYS.get(i), locale), sets, notes, CATALOG.get(i)));
+        }
+        return new TrainingPlanService.CoachPlanDraft(say(messages, "planTest.title.gym", locale),
+                say(messages, "strengthTest.card.summary", locale), lifts);
+    }
+
+    /**
+     * Il risultato di ogni test di forza finito della lista, dalla seduta della sua scheda finita quel giorno: per evento, le
+     * alzate lette ({@link #liftsOf}). Due query per la lista - la scheda e le sue sedute fra il primo e l'ultimo giorno - e
+     * nessuna senza un test di forza.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, ResultView.Test> liftsFor(UUID userId, List<AthleteEventView> events) {
+        List<AthleteEventView> tests = events == null ? List.of() : events.stream()
+                .filter(event -> event.kind() == EventKind.TEST && event.sport() == SportType.STRENGTH).toList();
+        if (userId == null || tests.isEmpty()) {
+            return Map.of();
+        }
+        Optional<TrainingPlan> card = plans.findFirstByUserIdAndStrengthTestTrue(userId);
+        if (card.isEmpty()) {
+            return Map.of();
+        }
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate first = tests.stream().map(AthleteEventView::eventOn).min(LocalDate::compareTo).orElseThrow();
+        LocalDate last = tests.stream().map(AthleteEventView::eventOn).max(LocalDate::compareTo).orElseThrow();
+        List<WorkoutSession> done = sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtDesc(
+                userId, card.get().getId(), first.atStartOfDay(zone).toInstant(),
+                last.plusDays(1).atStartOfDay(zone).toInstant());
+        Map<UUID, ResultView.Test> lifts = new HashMap<>();
+        for (AthleteEventView test : tests) {
+            done.stream().filter(one -> test.eventOn().equals(one.getStartedAt().atZone(zone).toLocalDate())).findFirst()
+                    .map(StrengthTestCard::liftsOf).filter(StrengthTestCard::saysAnything)
+                    .ifPresent(read -> lifts.put(test.id(), read));
+        }
+        return lifts;
+    }
+
+    /**
+     * Le alzate di una seduta: per squat, panca e stacco la serie spuntata più pesante, con i suoi chili e le sue ripetizioni
+     * (le fatte, o le previste se non sono state scritte). Una serie non spuntata o senza chili non è un risultato.
+     */
+    static ResultView.Test liftsOf(WorkoutSession session) {
+        Map<StrengthTestLoads.Lift, WorkoutSetLog> best = new java.util.EnumMap<>(StrengthTestLoads.Lift.class);
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            StrengthTestLoads.Lift lift = exercise.isLeftOut() || exercise.getReplacedFrom() != null ? null
+                    : StrengthTestLoads.liftOf(exercise.getExerciseName());
+            if (lift == null) {
+                continue;
+            }
+            for (WorkoutSetLog set : exercise.getSets()) {
+                if (!set.isCompleted() || set.getWeightKg() == null || repsOf(set) == null) {
+                    continue;
+                }
+                WorkoutSetLog held = best.get(lift);
+                if (held == null || set.getWeightKg().compareTo(held.getWeightKg()) > 0) {
+                    best.put(lift, set);
+                }
+            }
+        }
+        return new ResultView.Test(null, kg(best.get(StrengthTestLoads.Lift.SQUAT)), reps(best.get(StrengthTestLoads.Lift.SQUAT)),
+                kg(best.get(StrengthTestLoads.Lift.BENCH)), reps(best.get(StrengthTestLoads.Lift.BENCH)),
+                kg(best.get(StrengthTestLoads.Lift.DEADLIFT)), reps(best.get(StrengthTestLoads.Lift.DEADLIFT)));
+    }
+
+    private static boolean saysAnything(ResultView.Test lifts) {
+        return lifts.squatKg() != null || lifts.benchKg() != null || lifts.deadliftKg() != null;
+    }
+
+    private static Integer repsOf(WorkoutSetLog set) {
+        Integer done = StrengthTestLoads.repsOf(set.getReps());
+        return done != null ? done : StrengthTestLoads.repsOf(set.getPlannedReps());
+    }
+
+    private static BigDecimal kg(WorkoutSetLog set) {
+        return set == null ? null : set.getWeightKg();
+    }
+
+    private static Short reps(WorkoutSetLog set) {
+        Integer reps = set == null ? null : repsOf(set);
+        return reps == null || reps > 30 ? null : reps.shortValue();
+    }
+
+    private static String say(MessageSource messages, String key, Locale locale) {
+        return messages.getMessage(key, null, key, locale);
+    }
+}

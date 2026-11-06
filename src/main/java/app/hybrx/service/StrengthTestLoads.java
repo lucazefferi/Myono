@@ -120,7 +120,10 @@ public class StrengthTestLoads {
         return found.find() ? Integer.valueOf(found.group(1)) : null;
     }
 
-    /** La proposta per la seduta in corso di una scheda, o vuoto: senza un test di forza fresco, o già risposta. */
+    /**
+     * La proposta per la seduta in corso di una scheda, o vuoto: senza un test di forza fresco, già risposta, o sulla scheda
+     * del test stesso ({@link StrengthTestCard}).
+     */
     @Transactional(readOnly = true)
     public Optional<Proposal> forSession(UUID userId, UUID sessionId, LocalDate today) {
         Optional<WorkoutSession> found = sessions.findByIdAndUserId(sessionId, userId)
@@ -129,6 +132,10 @@ public class StrengthTestLoads {
             return Optional.empty();
         }
         WorkoutSession session = found.get();
+        // La scheda del test di forza misura i massimali, non li riceve (06/11): proporle carichi dal test è un giro a vuoto.
+        if (plans.findByIdAndUserId(session.getPlanId(), userId).map(TrainingPlan::isStrengthTest).orElse(false)) {
+            return Optional.empty();
+        }
         Optional<AthleteResult> test = results.testsSince(userId, today.minusDays(FRESH_DAYS)).stream()
                 .filter(one -> one.getSport() == SportType.STRENGTH
                         && (one.getSquatKg() != null || one.getBenchKg() != null || one.getDeadliftKg() != null))

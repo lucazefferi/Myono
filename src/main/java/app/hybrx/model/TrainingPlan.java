@@ -94,6 +94,13 @@ public class TrainingPlan {
     private SportType sport = SportType.STRENGTH;
 
     /**
+     * La scheda del test di forza dell'atleta (06/11, V211): una per atleta, scritta da {@code StrengthTestCard}. La
+     * riconosce questo segno, non il nome.
+     */
+    @Column(name = "strength_test", nullable = false)
+    private boolean strengthTest;
+
+    /**
      * Cascade and orphan removal, so deleting a plan takes its exercises with it without a second
      * statement anyone could forget. Eager because a plan is never useful without its exercises and
      * is always rendered whole — a lazy list here would only produce a lazy-loading error the
@@ -136,6 +143,16 @@ public class TrainingPlan {
 
     protected TrainingPlan() {
         // for JPA
+    }
+
+    /** Segna questa scheda come quella del test di forza dell'atleta (06/11). */
+    public void markAsStrengthTest() {
+        this.strengthTest = true;
+    }
+
+    /** Se è la scheda del test di forza dell'atleta. */
+    public boolean isStrengthTest() {
+        return strengthTest;
     }
 
     public TrainingPlan(UUID id, UUID userId, String name) {

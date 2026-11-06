@@ -10,8 +10,14 @@ import app.hybrx.service.Durations;
  *
  * @param candidates le attività del giorno della gara, dalla più vecchia: quelle fra cui l'atleta sceglie
  * @param linked quella collegata - scelta dall'atleta, o trovata dalla regola automatica - o null
+ * @param lifts per un test di forza, le alzate lette dalla seduta della sua scheda finita quel giorno (06/11, Davide: il
+ *     risultato «dalla serie da 5»), o null
  */
-public record RaceRun(List<ActivitySummary> candidates, ActivitySummary linked) {
+public record RaceRun(List<ActivitySummary> candidates, ActivitySummary linked, ResultView.Test lifts) {
+
+    public RaceRun(List<ActivitySummary> candidates, ActivitySummary linked) {
+        this(candidates, linked, null);
+    }
 
     /**
      * Il risultato come l'orologio l'ha registrato, per riempire il foglio quando l'atleta non l'ha

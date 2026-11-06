@@ -21,6 +21,9 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 
     Optional<TrainingPlan> findByIdAndUserId(UUID id, UUID userId);
 
+    /** La scheda del test di forza dell'atleta (V211), se c'è: una sola, per l'indice unico. */
+    Optional<TrainingPlan> findFirstByUserIdAndStrengthTestTrue(UUID userId);
+
     /** Le schede di questi id che sono dell'atleta, in una query: chi le controlla confronta quante ne tornano. */
     List<TrainingPlan> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
 

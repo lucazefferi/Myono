@@ -305,6 +305,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         return lighter;
     }
 
+    /**
+     * La seduta si esegue con questa scheda (06/11): la seduta del test di forza di un piano, che nasce senza scheda dal
+     * generatore, prende quella del test ({@code StrengthTestCard}). Solo su una riga nuova, prima di salvarla.
+     */
+    public void openWith(UUID cardId) {
+        this.planId = cardId;
+    }
+
     /** Segna da quale blocco viene. Solo alla scrittura: una seduta non cambia origine. */
     public void writtenBy(UUID cycleId) {
         this.macroCycleId = cycleId;

@@ -50,8 +50,17 @@ public class RaceRuns {
     private final ActivityQueryRepository activities;
     private final AthleteEventRepository events;
     private final AthleteClock clock;
+    /** Le alzate di un test di forza dalla seduta della sua scheda (06/11); nulla nelle prove che non le chiedono. */
+    private final StrengthTestCard strengthTestCard;
 
     public RaceRuns(ActivityQueryRepository activities, AthleteEventRepository events, AthleteClock clock) {
+        this(activities, events, clock, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public RaceRuns(ActivityQueryRepository activities, AthleteEventRepository events, AthleteClock clock,
+            StrengthTestCard strengthTestCard) {
+        this.strengthTestCard = strengthTestCard;
         this.activities = activities;
         this.events = events;
         this.clock = clock;
@@ -122,7 +131,8 @@ public class RaceRuns {
 
     /**
      * Le corse delle gare che una pagina disegna con il loro foglio del risultato: per ognuna le attività del
-     * suo giorno e quella collegata. Una query sola per tutte.
+     * suo giorno e quella collegata, e per un test di forza le alzate della seduta della sua scheda
+     * ({@link StrengthTestCard#liftsFor}). Una query sola per tutte, e due in più solo con un test di forza.
      */
     @Transactional(readOnly = true)
     public Map<UUID, RaceRun> forRaces(UUID userId, List<AthleteEventView> races) {
@@ -132,12 +142,14 @@ public class RaceRuns {
         ZoneId zone = clock.zoneOf(userId);
         List<ActivitySummary> onTheirDays = activities.findOnDays(userId,
                 races.stream().map(AthleteEventView::eventOn).toList(), zone, MOST_ROWS);
+        Map<UUID, app.hybrx.dto.ResultView.Test> lifts = strengthTestCard == null ? Map.of()
+                : strengthTestCard.liftsFor(userId, races);
         Map<UUID, RaceRun> runs = new LinkedHashMap<>();
         for (AthleteEventView race : races) {
             List<ActivitySummary> sameDay = onTheirDays.stream()
                     .filter(run -> race.eventOn().equals(run.startTime().atZone(zone).toLocalDate()))
                     .toList();
-            runs.put(race.id(), new RaceRun(sameDay, linkedFrom(race, sameDay, zone)));
+            runs.put(race.id(), new RaceRun(sameDay, linkedFrom(race, sameDay, zone), lifts.get(race.id())));
         }
         return runs;
     }

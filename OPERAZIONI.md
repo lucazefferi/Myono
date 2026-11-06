@@ -1252,6 +1252,13 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V211: la scheda del test di forza** (06/11, DECISIONI 2026-11-06 (12)). Aggiunge `training_plans.strength_test` (booleano,
+falso per tutte le righe che ci sono: con il default è solo il catalogo, istantaneo) e un indice unico parziale sulle righe vere,
+che sono zero al rilascio. Niente da fare su Railway, nessuna chiamata al modello: la scheda la scrive Java la prima volta che
+un piano mette un test di forza. Da guardare: `SELECT count(*) FROM training_plans WHERE strength_test;` dice quanti atleti
+hanno la scheda. Si annulla senza danni: un'immagine di prima non legge la colonna, e le schede scritte restano schede normali
+nella libreria.
+
 **V210: i messaggi che la chat preparata aveva segnato visti** (06/11, DECISIONI 2026-11-06 (7)). Un `UPDATE` su
 `chat_conversations`: chi risulta visto fra le 22:00 UTC del 05/11 e le 6:50 UTC del 06/11 torna a «visto fino alle 22:00 del 05/11».
 Qualche decina di righe, istantaneo. Niente da fare su Railway. Non si annulla del tutto: l'ora di prima di quelle righe non si

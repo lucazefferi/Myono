@@ -93,6 +93,13 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     List<app.hybrx.dto.PlanLastDone> lastDoneByPlan(@Param("userId") UUID userId);
 
     /**
+     * Le sedute finite di una scheda cominciate fra due istanti, la più recente prima: quelle della scheda del test di forza
+     * nei giorni dei test, per il loro risultato (06/11, {@code StrengthTestCard}).
+     */
+    List<WorkoutSession> findByUserIdAndPlanIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtDesc(UUID userId,
+            UUID planId, java.time.Instant from, java.time.Instant to);
+
+    /**
      * The workouts this athlete started and has not finished, newest first.
      *
      * <p>What the home page's reminder is drawn from.

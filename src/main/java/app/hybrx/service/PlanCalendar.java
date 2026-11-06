@@ -99,11 +99,24 @@ public class PlanCalendar {
     private final MacroCycleCardRepository planCards;
     /** Le date dei test del piano (03/11): la seduta di test diventa anche una data «Test», come una gara. */
     private final PlanTests tests;
+    /** La scheda del test di forza (06/11): la seduta del test la apre con «Esegui». Nulla nelle prove che non la chiedono. */
+    private final StrengthTestCard strengthTestCard;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
             TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
             SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests) {
+        this(plans, cycles, sessions, agenda, disciplines, days, schedules, orari, clock, messages, loads, users, planCards,
+                tests, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
+            PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
+            TrainingPlanService schedules, WeekAvailabilityService orari, AthleteClock clock, MessageSource messages,
+            SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests,
+            StrengthTestCard strengthTestCard) {
+        this.strengthTestCard = strengthTestCard;
         this.tests = tests;
         this.planCards = planCards;
         this.loads = loads;
@@ -350,6 +363,10 @@ public class PlanCalendar {
                 dropped = Math.max(0, count(PlanWriter.write(withoutTaken(spec))) - rows.size());
             }
         }
+        // La seduta del test di forza apre la sua scheda (06/11): una per atleta, scritta la prima volta che serve.
+        if (strengthTestCard != null && testDays.stream().anyMatch(PlanCalendar::isGymTest)) {
+            strengthTestCard.idFor(userId, locale).ifPresent(card -> giveTheTestItsCard(rows, testDays, card));
+        }
         sessions.saveAll(rows);
         // I test del piano anche come date «Test», come una gara (03/11): le sue da oggi senza risultato si rimettono.
         tests.mark(userId, planId, today, testDays, locale);
@@ -451,6 +468,25 @@ public class PlanCalendar {
             SessionLoads.Card card = read.get(id);
             return new MixedWeeks.Card(id, card.load(), card.heavy(), card.heavyOn().size(), card.sets());
         }).toList();
+    }
+
+    /**
+     * La scheda del test di forza sulla seduta di palestra del giorno di un test di forza, perché «Esegui» la apra (06/11,
+     * Davide: <i>«Quando programma un test di forza deve anche creare la scheda eseguibile corrispondente»</i>). Solo una
+     * seduta del generatore, senza una scheda sua: quella di una scheda dell'atleta resta com'è.
+     */
+    static void giveTheTestItsCard(List<PlannedSession> rows, List<PlanTests.Test> testDays, UUID cardId) {
+        Set<LocalDate> gymTests = testDays.stream().filter(PlanCalendar::isGymTest).map(PlanTests.Test::day)
+                .collect(Collectors.toSet());
+        for (PlannedSession row : rows) {
+            if (row.getSport() == SportType.STRENGTH && row.getPlanId() == null && gymTests.contains(row.getPlannedOn())) {
+                row.openWith(cardId);
+            }
+        }
+    }
+
+    private static boolean isGymTest(PlanTests.Test test) {
+        return test.workout() == PlanWriter.Workout.GYM_TEST;
     }
 
     /**

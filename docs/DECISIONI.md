@@ -498,6 +498,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-03 (20) — Un test dice esattamente cosa fare, e il suo risultato non si prende dall'allenamento intero
 - 2026-11-04 (4) — Una scheda scritta a mano sa cosa carica: il catalogo per nome, le zone lette dal nome, e i nomi che restano detti
 - 2026-11-04 (19) — Una seduta passata si cambia per tre giorni, poi è definitiva; «Elimina» resta
+- 2026-11-06 (12) — Il test di forza ha la sua scheda: «Esegui» la apre, e il risultato arriva dalla serie da 5
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42068,6 +42069,41 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-06 (12) — Il test di forza ha la sua scheda: «Esegui» la apre, e il risultato arriva dalla serie da 5
+
+Davide, il 06/11: *«Quando programma un test di forza deve anche creare la scheda eseguibile corrispondente»*. E le sue scelte,
+fra tre proposte: le serie *«2 a salire + 1 da 5»*, *«Stacco da terra»* come terza alzata, e il risultato *«Sì, dalla serie
+da 5»*.
+
+**Prima.** La seduta del test di forza di un piano era una riga di testo: la nota di `planWorkout.gym_test` diceva squat, panca e
+stacco, serie a salire e una da 5, ma non c'era una scheda da aprire con «Esegui», e i chili si scrivevano a mano nel foglio
+«Com'è andata?».
+
+**Ora.**
+- **Una scheda per atleta, riusata a ogni test** (`StrengthTestCard`, V211): «Test di forza», con squat con bilanciere, panca
+  piana con bilanciere e stacco da terra dal catalogo, tre serie ciascuno (8, 5, 5) con 3′ di recupero. La scrive la prima seduta
+  di test di un piano con la strada delle schede scritte da Hybrx (`TrainingPlanService.createBuilderPlans`, che mette i chili
+  dell'ultima volta), e la riconosce il segno `training_plans.strength_test`, non il nome: un indice unico ne tiene una sola. Non
+  chiama il modello. Con la libreria piena non si scrive, e la seduta resta senza scheda come prima.
+- **Il calendario la lega** (`PlanCalendar.giveTheTestItsCard`): la palestra del giorno di un test di forza del piano apre quella
+  scheda, nella pagina del piano e con «Esegui». Le altre palestre restano delle loro schede.
+- **Il risultato dalla serie da 5** (`StrengthTestCard.liftsOf`, `RaceRuns.forRaces`): finita la seduta della scheda il giorno del
+  test, il foglio «Com'è andata?» arriva con i chili e le ripetizioni della serie spuntata più pesante di ogni alzata (le
+  ripetizioni fatte, o le previste se non sono state scritte). L'atleta conferma o corregge, e quello che ha scritto vince. È
+  l'eccezione scritta al «un test non si riempie dall'orologio» del 03/11 (2026-11-03 (20)): lì l'attività è tutta la seduta,
+  qui la serie da 5 è la prova.
+- **La scheda del test non riceve la proposta dei carichi nuovi dal test** (`StrengthTestLoads.forSession`): è lei a misurarli.
+
+**Fuori, di proposito.** Un test di forza segnato a mano, fuori da un piano, non ha la seduta e quindi nemmeno la scheda: lo si
+esegue aprendo la scheda dalla libreria. Le trazioni, che la nota del test nomina come alternativa allo stacco, non sono nella
+scheda (scelta di Davide). Le schede «Test di forza» già scritte a mano dagli atleti non si riconoscono: non portano il segno.
+
+Provato, viste rosse: `TheStrengthTestHasItsCardTest` (la scheda, le alzate lette, il giorno del test, l'esclusione),
+`TheResultSheetOffersTheRunTest.aStrengthTestIsFilledFromItsCard`, `TheStrengthTestCardIT` sul database (una sola per atleta,
+l'indice, le sedute del giorno). Sul banco: un piano di palestra nuovo mette le due sedute di test (09/11 e 21/12) sulla stessa
+scheda; dalla pagina del piano la riga apre la scheda, «Esegui», serie scritte e spuntate, «Termina», e il foglio del risultato
+arriva con 100 × 5 e 70 × 4, salvato com'era. A 390 e 360.
+
 ## 2026-11-06 (11) — Sotto i messaggi del coach su un test, «Scrivi il risultato» apre il foglio di quel test
 
 Davide, il 06/11, con la cattura di *«Non vedo un allenamento per «Test di forza» di giovedì 5: [...] Se invece l'hai fatto senza

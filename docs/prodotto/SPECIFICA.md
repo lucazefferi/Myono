@@ -714,6 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.455] (2026-11-06)** **Il test di forza di un piano ha la sua scheda**, «Test di forza»: squat con bilanciere, panca
+> piana con bilanciere e stacco da terra, tre serie ciascuno (8 e 5 leggere a salire, 5 al carico più alto pulito), 3′ di
+> recupero. Una per atleta, scritta la prima volta e riusata a ogni test; la seduta del test la apre dalla pagina del piano e con
+> «Esegui». Finita la seduta il giorno del test, «Com'è andata?» arriva con chili e ripetizioni della serie spuntata più pesante
+> di ogni alzata, e l'atleta conferma; la scheda del test non riceve la proposta dei carichi nuovi (`docs/DECISIONI.md`,
+> 2026-11-06 (12)).
 > **[v4.454] (2026-11-06)** **Sotto i messaggi del coach su un test c'è «Scrivi il risultato»**, che apre il foglio del
 > risultato di quel test; prima portava a «Gare e test», e il test saltato non aveva bottoni (`docs/DECISIONI.md`, 2026-11-06 (11)).
 > **[v4.453] (2026-11-06)** **I messaggi nuovi del coach in chat** hanno il fondo e un bordino nel colore di dettaglio, oltre
@@ -847,14 +853,14 @@ informativo senza vendor lock-in.
 > **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
 > cronometro, a che ritmo, e che nel risultato va solo la prova (il tempo dei 5 km, non tutta la seduta). Il nuoto è 400 e
 > 200 m per tutti. Il risultato di un test non si riempie dall'allenamento dell'orologio; quello di una gara sì
-> (`docs/DECISIONI.md`, 2026-11-03 (20)).
+> (`docs/DECISIONI.md`, 2026-11-03 (20)); *dal 06/11, v4.455, il test di forza sì, dalla serie da 5 della sua scheda*.
 > **[v4.399] (2026-11-03)** **Ogni piano comincia con un test, ed è la prima seduta di ogni disciplina**: nei piani per
 > migliorare, per una gara di un'altra distanza, nel rientro dopo una pausa e nei blocchi verso maratona, mezza e Hyrox; non nel
 > rientro da un infortunio, né quando la prima settimana è già lo scarico verso la gara. In un piano con le schede dell'atleta il
 > test di forza resta. «Applica» sotto la proposta del passo nuovo riscrive il piano con quel passo, anche quando il passo l'aveva
 > scritto il modulo, e il test fatto non torna nella stessa settimana (`docs/DECISIONI.md`, 2026-11-03 (19)).
 > **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
-> o stacco: sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
+> o stacco (*dal 06/11, v4.455, non la scheda del test*): sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
 > seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
 > **[v4.397] (2026-11-03)** **Il risultato di un test di corsa o di nuoto propone il passo nuovo**, in «Oggi»: entro il 2%
 > conferma, meglio alza del 2% al più, peggio di oltre il 3% chiede di rifare il test e abbassa solo dopo un secondo test

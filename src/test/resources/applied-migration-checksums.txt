@@ -211,3 +211,4 @@ V207__the_athlete_has_seen_the_coach.sql 1221521613
 V208__the_coach_announces.sql 1838441800
 V209__a_skipped_test_is_asked_why.sql 1564391402
 V210__what_the_athlete_did_not_see.sql -829335071
+V211__the_strength_test_has_its_card.sql -2123295032
