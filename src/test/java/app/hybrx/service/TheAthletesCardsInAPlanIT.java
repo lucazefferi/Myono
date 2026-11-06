@@ -160,20 +160,23 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
 
         assertThat(written).hasSize(1);
         assertThat(again).isPresent();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ? AND sport = 'STRENGTH'",
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM training_plans WHERE user_id = ? AND sport = 'STRENGTH' AND NOT strength_test",
                 Long.class, athlete)).as("la scheda è nella libreria dell'atleta").isEqualTo(2L);
+        UUID testCard = jdbc.queryForObject("SELECT id FROM training_plans WHERE user_id = ? AND strength_test", UUID.class,
+                athlete);
         assertThat(jdbc.queryForObject("SELECT hybrx_wrote FROM macro_cycle_cards WHERE cycle_id = ? AND position = 1",
                 Boolean.class, outcome.planId())).isTrue();
-        // Il test di forza resta del piano (03/11, «la prima seduta di ogni disciplina dovrebbe essere un test»): le altre
-        // palestre sono tutte schede.
+        // Il test di forza resta del piano (03/11, «la prima seduta di ogni disciplina dovrebbe essere un test»), e dal 06/11
+        // apre la scheda del test (StrengthTestCard): le altre palestre sono tutte schede dell'atleta o di Hybrx.
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
                 AND note NOT LIKE 'Test%'
                 """, Long.class, outcome.planId())).as("le palestre sono tutte schede, fuori che i test").isZero();
         assertThat(jdbc.queryForObject("""
-                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
+                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id = ?
                 AND note LIKE 'Test%'
-                """, Long.class, outcome.planId())).as("il test di forza c'è").isPositive();
+                """, Long.class, outcome.planId(), testCard)).as("il test di forza c'è, con la sua scheda").isPositive();
         LocalDate first = jdbc.queryForObject("""
                 SELECT min(planned_on) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ?
                 """, LocalDate.class, outcome.planId(), written.get(0));
