@@ -27,7 +27,8 @@ altre»*. Quindi:
 
 **`List.of(...).contains(null)` throws.** The JDK's immutable collections raise
 `NullPointerException` rather than returning `false`. Any optional request parameter checked against
-one is a 500.
+one is a 500. **E ogni id che può mancare**: il `planExerciseId` di un esercizio aggiunto durante la seduta, cercato nel
+`Set.of` delle voci sotto un dolore, fermava «Termina» con un 500 (06/11, `AnExerciseEasedForAPainTest`).
 
 **Un campo ripetuto letto come `List<String>` si spezza sulla virgola quando arriva una volta sola.** Con un valore solo
 Spring converte la stringa in elenco dividendola alle virgole: «14,2» diventa «14» e «2», due righe (25/10, il foglio delle

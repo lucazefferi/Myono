@@ -1303,8 +1303,11 @@ public class WorkoutSessionService {
         plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
             boolean changed = false;
             // Fatto più leggero per un dolore senza premere «Usa» (06/11): vale per oggi, non per la scheda.
+            // Un esercizio aggiunto durante la seduta non ha voce di scheda, e il Set immutabile solleva su null.
             java.util.Set<UUID> underPain = gymPain.linesUnderPain(userId, plan.getExercises(), Instant.now());
-            session.getExercises().stream().filter(exercise -> underPain.contains(exercise.getPlanExerciseId()))
+            session.getExercises().stream()
+                    .filter(exercise -> exercise.getPlanExerciseId() != null
+                            && underPain.contains(exercise.getPlanExerciseId()))
                     .forEach(WorkoutExerciseLog::closeUnderPain);
             for (WorkoutExerciseLog exercise : session.getExercises()) {
                 // Un esercizio sostituito per oggi non riscrive la voce: i suoi pesi sono di un

@@ -160,6 +160,22 @@ class AnExerciseEasedForAPainTest {
         assertThat(bench.getSets().get(0).getWeightKg()).isNull();
     }
 
+    /**
+     * Un esercizio aggiunto durante la seduta non ha voce di scheda: a «Termina» sotto un dolore il controllo chiedeva al
+     * {@code Set} immutabile se conteneva {@code null}, e la seduta non si chiudeva (500 in produzione, 06/11).
+     */
+    @Test
+    @DisplayName("sotto un dolore, un esercizio aggiunto durante la seduta non impedisce «Termina»")
+    void anAddedExerciseDoesNotStopTheFinish() {
+        WorkoutExerciseLog added = todaySquat.getSession().addExercise(UUID.randomUUID(), null, "Plank");
+        added.addSet(UUID.randomUUID(), "30", null, (short) 60);
+        when(gymPain.linesUnderPain(any(), anyCollection(), any())).thenReturn(Set.of(squat.getId()));
+
+        service.finish(athlete, sessionId);
+
+        assertThat(added.getPainEased()).isNull();
+    }
+
     @Test
     @DisplayName("«Rimetti» torna a 62,5 sulle serie da fare, e l'esercizio resta fuori dalla scheda")
     void restoringPutsTheLoadBackButNotThePlan() {
