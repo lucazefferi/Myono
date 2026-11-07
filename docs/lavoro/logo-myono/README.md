@@ -7,10 +7,22 @@ altre sessioni li possano vedere e partire da loro. Non sono serviti dal sito: n
 Su altre versioni (con l'anello, con la riga «TRAIN / NUTRITION / HEALTH / AI», i nomi «myoto», «myoko», «monvo», «myondo») si è
 ragionato e sono state mostrate a Luca nella sessione, ma **non sono qui**: la scelta fatta è questa.
 
+## Il logo ufficiale (07/11)
+
+**Il logo è la 1b nei colori delle tavolozze dell'app**, in `ufficiale/` (Luca, 07/11 sera, visto l'ultimo giro: *«Oh finalmente,
+caricali come loghi ufficiali in modo che possano essere visti da tutte le sessioni»*):
+- `ufficiale/myono-rosa.svg`, magenta e ciano: **quello principale**, e `ufficiale/myono-rosa-4000.png`, 4000 per 821 punti con
+  lo sfondo trasparente, da condividere;
+- `ufficiale/myono-atomic.svg`, `myono-chrome.svg`, `myono-neon.svg`: le altre tre tavolozze.
+
+Come sono fatti (i colori, dove cade la sfumatura) è nella sezione «La 1b nei gradienti delle tavolozze dell'app», più giù.
+Prende il posto della versione 7 scelta il 04/11 qui sotto. L'icona dell'app e la favicon restano quelle del 04/11 finché Luca
+non sceglie fra le versioni nelle tavolozze (`icona/palette/`).
+
 ## Le versioni per il rebranding (04/11)
 
 Luca, 04/11: *«Metti versione C dell'app e favicon nel documento e versione 7 del logo come versioni per il rebranding»*. Sono:
-- **il logo**: `angoli/myono-angoli-7.svg`;
+- **il logo**: `angoli/myono-angoli-7.svg` (dal 07/11 il logo ufficiale è la 1b in `ufficiale/`, sopra);
 - **l'icona dell'app**: `icona/myono-icona.svg`, la versione C;
 - **la favicon**: `icona/favicon-16`, `-32`, `-48` e `-64`.
 
@@ -83,6 +95,32 @@ Luca. Così il ciano più chiaro cade sull'angolo retto.
 
 Non è un'icona pronta per gli store: iOS e Android vogliono il quadrato pieno, senza gli angoli della tessera, che li taglia il
 telefono, e in più misure. Le icone di oggi sono quelle di Hybrx (`mobile/`, `static/`).
+
+## La 1b nei gradienti delle tavolozze dell'app (07/11)
+
+Il 07/11 Luca ha mandato la 1b in quattro gradienti su fondo nero (*«Fai questa versione del logo con questi gradienti»*), e
+subito dopo: *«Prendi i colori dall'app devono essere identici e fammi vedere anche favicon coi gradienti»* e *«il passaggio da
+colore sx a colore dx fallo al 75% della lunghezza totale»*, precisato con un segno sulla tavola: *«deve cadere più o meno tra
+la O e la N»*, e infine: *«No, è troppo sfumato. Voglio che M, Y e O siano del colore accento. Tra il bordo della prima O e
+l'inizio della N ci sia la sfumatura e poi dall'inizio della N fino all'ultima O il colore accento»* (il secondo, cioè il colore
+di dettaglio). Lo spazio fra le due lettere è stretto, e il cambio si leggeva netto (*«Fai una sfumatura tra i colori»*); poi
+Luca ha segnato con due righe dove la vuole: *«Fai la sfumatura esattamente dove ti ho indicato qua»*. Quindi ogni versione usa
+i due colori della sua tavolozza (`--accent-base` e `--accent-2` di `app.css`): «m» e «y» piene nell'accento, la sfumatura dal
+bordo sinistro della prima «o» a metà della «n» (0,4938 → 0,7294, cioè da 781,4 a 991,3 su una parola da 341,75 a 1232,25,
+misurati sulle sue righe), e il resto della «n» e l'ultima «o» pieni nel colore di dettaglio. La forma è la 1b di prima,
+invariata.
+
+| Tavolozza | Da → a | Logo | Favicon (16, 32, 48, 64) | Icona dell'app |
+|---|---|---|---|---|
+| rosa | `#ff009f` → `#39cdfe` | `ufficiale/myono-rosa.svg` | `icona/palette/favicon-rosa-*.svg` e `.png` | `icona/palette/icona-rosa.svg` |
+| atomic | `#ff5c23` → `#c8f3ff` | `ufficiale/myono-atomic.svg` | `icona/palette/favicon-atomic-*` | `icona/palette/icona-atomic.svg` |
+| chrome | `#5f2cff` → `#dff6ff` | `ufficiale/myono-chrome.svg` | `icona/palette/favicon-chrome-*` | `icona/palette/icona-chrome.svg` |
+| neon | `#39ff14` → `#2d7bff` | `ufficiale/myono-neon.svg` | `icona/palette/favicon-neon-*` | `icona/palette/icona-neon.svg` |
+
+Le favicon e l'icona sono quelle di `icona/` (la «o» sulla tessera; le favicon disegnate sulla griglia dei pixel) con il
+gradiente del giro prima (pieno nel dettaglio da 0,65), non ancora con la regola a due colori della parola, in diagonale dal basso a sinistra all'alto a destra; nelle favicon l'alone dietro la «o» è
+nel colore a metà fra i due, nell'icona il rilievo della «o» è lo stesso gradiente scurito al 42%, come quello rosa di prima. Tiffany non c'è: Luca ne
+ha chieste quattro. Il PNG da 4000 punti della versione rosa è in `ufficiale/`; gli altri si rifanno dalle SVG.
 
 ## Cosa non è fatto
 

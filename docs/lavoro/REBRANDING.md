@@ -14,7 +14,7 @@ processo di rebranding cosa comporterà, dove dovremo intervenire, dove dovremo 
 
 | Cosa | File | Com'è |
 |---|---|---|
-| **Il logo** (la parola) | [`logo-myono/angoli/myono-angoli-7.svg`](logo-myono/angoli/myono-angoli-7.svg) | la parola «myono» con le regole di [`logo-myono/`](logo-myono/README.md); solo l'ultima «o» ha l'angolo in alto a destra retto fuori e curvo dentro. Gradiente rosa-ciano |
+| **Il logo** (la parola), dal 07/11 | [`logo-myono/ufficiale/myono-rosa.svg`](logo-myono/ufficiale/myono-rosa.svg), e `myono-rosa-4000.png` da condividere; le altre tavolozze accanto (`myono-atomic`, `-chrome`, `-neon`) | la 1b: gli angoli retti in alto a sinistra della «m» e in alto a destra dell'ultima «o». Nei due colori della tavolozza dell'app: «m» e «y» nell'accento, la sfumatura dal bordo della prima «o» a metà della «n», poi il colore di dettaglio ([`logo-myono/README.md`](logo-myono/README.md)). Prende il posto della versione 7 del 04/11 |
 | **L'icona dell'app** | [`logo-myono/icona/myono-icona.svg`](logo-myono/icona/myono-icona.svg) | la versione C: l'ultima «o» della 7 sulla tessera scura, con il gradiente in diagonale (rosa, viola, ciano), l'alone largo, i bordi chiari in alto e nel vuoto in basso, nessuna patina sulla faccia e un'ombra netta sotto, che la fa sembrare appena sollevata |
 | **La favicon** | [`logo-myono/icona/favicon-16.svg`](logo-myono/icona/favicon-16.svg), `-32`, `-48`, `-64` (`.svg` e `.png`) | la stessa «o» sulla tessera, una per misura, disegnata sulla griglia dei pixel, piatta, con un alone viola leggerissimo |
 
