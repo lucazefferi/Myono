@@ -8665,7 +8665,11 @@ window.hybrxDito = (function () {
   var CHIAVE = 'hybrxBarWave';
   var RAGGIO = 18;      // il border-radius della barra (`.bottom-bar::before`)
   var FILO = 2;         // lo spessore del filo (04/11: da 1,5 a 2, solo in basso e con il bagliore)
-  var DURATA = 420;
+  // Il doppio della velocità dal 07/11 (Luca: «raddoppia la velocità delle animazioni della linea sulla barra, sia di rimbalzo
+  // che di tutto, di quando torna a posto»): la corsa in 210 ms (era 420), la gelatina in 500 (GELATINA_MS, era 1000), e
+  // l'inseguimento e la molla fanno PASSI passi per fotogramma (insegui): la stessa curva, in metà del tempo.
+  var DURATA = 210;
+  var PASSI = 2;
 
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'bar-wave');
@@ -8837,9 +8841,10 @@ window.hybrxDito = (function () {
    * IL RITORNO A GELATINA (04/11, Luca: «quando stacco il dito e lei torna alla dimensione base nella barra, fa un po' come
    * una gelatina, fa qualche fluttuazione, qualche rimbalzo e poi torna normale»). Da alzata (piu' alta, allargata o piegata
    * dall'elastico) la campana scende con una molla smorzata: passa sotto la misura di riposo, risale, e si ferma in
-   * GELATINA_MS. Il centro scorre come sempre. Con «riduci movimento» e' gia' al suo posto.
+   * GELATINA_MS (1000 fino al 07/11, poi la metà con tutto il resto della campana). Il centro scorre come sempre. Con «riduci
+   * movimento» e' gia' al suo posto.
    */
-  var GELATINA_MS = 1000;
+  var GELATINA_MS = 500;
   function gelatina(p) {
     return p >= 1 ? 1 : 1 - Math.exp(-4.2 * p) * Math.cos(4.4 * Math.PI * p);
   }
@@ -8986,15 +8991,20 @@ window.hybrxDito = (function () {
       verso = Math.atan2(tiro.x - baseX, baseY - tiro.y);
       verso = Math.max(-ELASTICO_MAX, Math.min(ELASTICO_MAX, verso));
     }
-    var angolo;
+    var angolo = da.a;
     if (lento) {
       angolo = verso;
       velocita = 0;
-    } else {
-      velocita = (velocita + (verso - da.a) * MOLLA) * ATTRITO;
-      angolo = da.a + velocita;
     }
-    disegna({ cx: da.cx + (a.cx - da.cx) * f, h: da.h + (a.h - da.h) * f, k: da.k + (a.k - da.k) * f, a: angolo });
+    // PASSI passi per fotogramma (07/11): la molla e l'inseguimento arrivano nella metà del tempo, con la stessa curva.
+    for (var passo = 0; passo < PASSI; passo++) {
+      if (!lento) {
+        velocita = (velocita + (verso - angolo) * MOLLA) * ATTRITO;
+        angolo += velocita;
+      }
+      da = { cx: da.cx + (a.cx - da.cx) * f, h: da.h + (a.h - da.h) * f, k: da.k + (a.k - da.k) * f, a: angolo };
+    }
+    disegna(da);
     requestAnimationFrame(insegui);
   }
 

@@ -157,8 +157,23 @@ class TheBellFollowsTheFingerTest {
         assertThat(ScriptSource.function(g, "segui")).as("fermo sulla sua icona prima del tocco prolungato: niente sale")
                 .contains("if (dove(event).icona === gesto.partenza) {");
         String w = wave(code);
-        assertThat(w).contains("var GELATINA_MS = 1000;").contains("1 - Math.exp(-4.2 * p) * Math.cos(4.4 * Math.PI * p)");
+        assertThat(w).contains("var GELATINA_MS = 500;").contains("1 - Math.exp(-4.2 * p) * Math.cos(4.4 * Math.PI * p)");
         assertThat(ScriptSource.function(w, "scorri")).as("da alzata scende a gelatina").contains("var e = scende ? gelatina(p) : liscia;");
+    }
+
+    /**
+     * La campana va al doppio della velocità (07/11, Luca: «raddoppia la velocità delle animazioni della linea sulla barra, sia
+     * di rimbalzo che di tutto, di quando torna a posto»): la corsa da un'icona all'altra in 210 ms invece di 420, la gelatina
+     * in 500 invece di 1000, e l'inseguimento del dito e la molla dell'elastico fanno due passi per fotogramma invece di uno -
+     * la stessa curva, in metà del tempo.
+     */
+    @Test
+    @DisplayName("la campana va al doppio della velocità: corsa, gelatina, inseguimento ed elastico")
+    void theBellIsTwiceAsFast() throws IOException {
+        String w = wave(code());
+        assertThat(w).contains("var DURATA = 210;").contains("var GELATINA_MS = 500;").contains("var PASSI = 2;");
+        assertThat(ScriptSource.function(w, "insegui")).as("due passi della molla e dell'inseguimento per fotogramma")
+                .contains("for (var passo = 0; passo < PASSI; passo++) {");
     }
 }
 

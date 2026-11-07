@@ -132,23 +132,9 @@
            th:maxlength="${T(app.hybrx.dto.TextLimits).STORY_NAME}"
            th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
 
-    <fieldset class="story-masks">
-        <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
-        <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
-            <label class="story-mask">
-                <input type="radio" name="story-mask" data-story-mask
-                       th:value="${posto}" th:checked="${posto == 'destra'}">
-                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                    <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
-                          fill="none" stroke="currentColor" stroke-width="1.2"/>
-                    <circle cy="4" r="1.8" fill="currentColor"
-                            th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
-                </svg>
-                <span th:text="#{'story.mask.' + ${posto}}">Right</span>
-            </label>
-        </th:block>
-    </fieldset>
-
+    <!--/* L'ORDINE DELLE SCELTE (07/11, Luca: «La scelta del carattere mettila per prima, poi colore e posizione del logo e
+         delle informazioni sotto»): il carattere, che vale per tutte le scritte; poi il logo, colore e posto, che sta in
+         cima alla cartolina; poi le scritte, colore e disposizione, che stanno in fondo. */-->
     <fieldset class="story-masks">
         <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
         <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
@@ -184,6 +170,23 @@
     </fieldset>
 
     <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
+        <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-mask" data-story-mask
+                       th:value="${posto}" th:checked="${posto == 'destra'}">
+                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                    <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                          fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <circle cy="4" r="1.8" fill="currentColor"
+                            th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
+                </svg>
+                <span th:text="#{'story.mask.' + ${posto}}">Right</span>
+            </label>
+        </th:block>
+    </fieldset>
+
+    <fieldset class="story-masks">
         <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
         <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente', 'verde'} }">
             <label class="story-mask">
@@ -191,6 +194,35 @@
                        th:value="${tinta}" th:checked="${tinta == 'bianco'}">
                 <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
                 <span th:text="#{'story.ink.' + ${tinta}}">Light</span>
+            </label>
+        </th:block>
+    </fieldset>
+
+    <!--/* LE INFORMAZIONI IN RIGA O IN COLONNA (07/11, Luca: «aggiungi una voce, informazioni orizzontali o verticali e
+         implementa una maschera stile Strava con le informazioni elencate verticalmente»). In riga, le tre colonne di sempre in
+         fondo; in colonna, una sotto l'altra sul lato destro, l'etichetta sopra la cifra, come le schede di Strava. Si
+         trascinano come prima. */-->
+    <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.layouts}">Stats</legend>
+        <th:block th:each="disposizione : ${ {'orizzontali', 'verticali'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-layout" data-story-layout
+                       th:value="${disposizione}" th:checked="${disposizione == 'orizzontali'}">
+                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                    <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                          fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <th:block th:if="${disposizione == 'orizzontali'}">
+                        <rect x="4" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                        <rect x="10" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                        <rect x="16" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                    </th:block>
+                    <th:block th:if="${disposizione == 'verticali'}">
+                        <rect x="14" y="3" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                        <rect x="14" y="6.1" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                        <rect x="14" y="9.2" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                    </th:block>
+                </svg>
+                <span th:text="#{'story.layout.' + ${disposizione}}">Across</span>
             </label>
         </th:block>
     </fieldset>

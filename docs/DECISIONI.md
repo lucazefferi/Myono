@@ -868,6 +868,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (19) — «Pasto» della barra delle azioni apre la casella con la tastiera già aperta
 - 2026-11-07 (20) — La casella che risponde al coach ha il microfono dentro
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
+- 2026-11-07 (22) — La cartolina: prima il carattere, e le informazioni anche in colonna, come le schede di Strava
+- 2026-11-07 (23) — La campana della barra va al doppio della velocità
 
 ### Mobile e integrazioni
 
@@ -42128,6 +42130,39 @@ dimenticata in uno sarebbe di nuovo una IT rossa per una ragione che non ha nien
 
 Provato: `TheHomeCountsItsQueriesIT` e `HowHardItWasIT` rosse in locale come sulla CI, verdi con il cancello spento; poi
 tutte le IT.
+
+## 2026-11-07 (23) — La campana della barra va al doppio della velocità
+
+**Riferito.** Luca, 07/11: *«accelera, raddoppia la velocità delle animazioni della linea sulla barra, sia di rimbalzo che di
+tutto, di quando torna a posto»*.
+
+**Ora.** La corsa da un'icona all'altra in 210 ms (era 420), il ritorno a gelatina in 500 (era 1000), e l'inseguimento del
+dito e la molla dell'elastico fanno due passi per fotogramma (`PASSI`): la stessa curva e gli stessi rimbalzi, in metà del
+tempo. Con «riduci movimento» resta tutto al suo posto, come prima.
+
+Provato: `TheBellFollowsTheFingerTest.theBellIsTwiceAsFast` (vista rossa). **Da guardare su Android e su iPhone**: il
+movimento si misura sul telefono prima di `main` (static/CLAUDE.md, il vocabolario del movimento).
+
+## 2026-11-07 (22) — La cartolina: prima il carattere, e le informazioni anche in colonna, come le schede di Strava
+
+**Riferito.** Luca, 07/11, con le frecce sulla cattura del foglio «Condividi questo allenamento» e tre segni sul lato destro
+della foto: *«La scelta del carattere mettila per prima, poi colore e posizione del logo e delle informazioni sotto, in più
+aggiungi una voce, informazioni orizzontali o verticali e implementa una maschera stile Strava con le informazioni elencate
+verticalmente»*; e poi *«le informazioni devono essere sempre modificabili in dimensione e posizione»*.
+
+**Ora.**
+- Le scelte nell'ordine in cui si legge la cartolina, dopo il carattere che vale per tutte le scritte: Carattere, Colore del
+  logo, Dove sta il logo, Colore delle scritte, **Le informazioni** (Orizzontali / Verticali).
+- **Verticali**: una voce sotto l'altra, l'etichetta sopra la cifra, allineate al margine destro (`numeriInColonna`), gli
+  stessi corpi della riga; l'ultima cifra sta dove stava la riga, cosi' il nome e la coppa restano sotto. Se la voce più
+  larga non ci sta nei margini, si stringono tutte insieme.
+- Il blocco si trascina, si ingrandisce col pizzico e si butta nel cestino come prima: la scatola del pezzo è quella della
+  colonna. Provato nel banco: trascinato in alto a sinistra e ingrandito con la rotella.
+
+**Non fatto.** Una colonna a sinistra o al centro: la colonna nasce a destra, come nel disegno di Luca, e si sposta col dito.
+
+Provato: `SharingAWorkoutTest.theChoicesComeInOrder` (vista rossa); nel banco a 390 la colonna, lo spostamento e
+l'ingrandimento, e le scelte nel nuovo ordine. **Interfaccia nuova: aspetta il via di Luca sulle catture prima di `main`.**
 
 ## 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 

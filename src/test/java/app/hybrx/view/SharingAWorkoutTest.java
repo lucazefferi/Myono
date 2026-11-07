@@ -392,6 +392,33 @@ class SharingAWorkoutTest {
      * margine. La misura è stata fatta rendendo la tela; qui resta il fatto sul sorgente, che la
      * riga si restringe invece di uscire.
      */
+    /**
+     * <b>Prima il carattere, poi il logo, poi le scritte, e le informazioni in riga o in colonna</b> (07/11, Luca, con le
+     * frecce sulla cattura del foglio: <i>«La scelta del carattere mettila per prima, poi colore e posizione del logo e delle
+     * informazioni sotto, in più aggiungi una voce, informazioni orizzontali o verticali e implementa una maschera stile
+     * Strava con le informazioni elencate verticalmente»</i>). Le scelte nell'ordine in cui si legge la cartolina, dall'alto,
+     * dopo il carattere che vale per tutte; la voce nuova porta due parole che lo script confronta.
+     */
+    @Test
+    @DisplayName("le scelte: carattere, colore e posto del logo, colore delle scritte, informazioni in riga o in colonna")
+    void theChoicesComeInOrder() throws IOException {
+        String sheet = render();
+        int font = sheet.indexOf("name=\"story-font\"");
+        int logoInk = sheet.indexOf("name=\"story-logo-ink\"");
+        int mask = sheet.indexOf("name=\"story-mask\"");
+        int ink = sheet.indexOf("name=\"story-ink\"");
+        int layout = sheet.indexOf("name=\"story-layout\"");
+        assertThat(font).as("il carattere c'e'").isPositive();
+        assertThat(java.util.List.of(font, logoInk, mask, ink, layout)).as("in quest'ordine").isSorted()
+                .doesNotContain(-1);
+        assertThat(sheet).contains("value=\"orizzontali\"").contains("value=\"verticali\"")
+                .containsPattern("value=\"orizzontali\"[^>]*checked");
+
+        String script = Files.readString(Path.of("src/main/resources/static/js/story.js"), StandardCharsets.UTF_8);
+        assertThat(script).contains("[data-story-layout]:checked").contains("disposizione === \"verticali\"")
+                .contains("function numeriInColonna(");
+    }
+
     @Test
     @DisplayName("il carattere e l'inchiostro si chiamano allo stesso modo nel foglio e nello script")
     void theChoicesAgree() throws IOException {

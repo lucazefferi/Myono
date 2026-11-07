@@ -77,6 +77,9 @@
     // I tre centri cadono a 213/471/746 su 941: non sono terzi uguali, e' una riga centrata con
     // le colonne larghe quanto il loro contenuto e 88 px fra l'una e l'altra (104 qui).
     COL_GAP: 104,
+    // In colonna (numeriInColonna, 07/11): da una cifra alla cifra della voce sotto. 82 vanno all'etichetta sopra la cifra,
+    // e restano 68 fra la cifra e l'etichetta dopo: le voci si leggono una per una, e non come due righe di testo.
+    STACK_STEP: 150,
 
     // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato sotto alle cifre,
     // dove stava la frequenza media. Una riga sola: il campo ha un tetto di caratteri, e se la riga
@@ -255,6 +258,12 @@
    * marchio com'e'; bianco e nero sono tinte fatte qui, per tutti e due i marchi.
    */
   var inchiostroMarchio = "gradiente";
+  /*
+   * E come stanno le informazioni (07/11, Luca: «informazioni orizzontali o verticali [...] una maschera stile Strava con le
+   * informazioni elencate verticalmente»): «orizzontali», le colonne di sempre in fondo; «verticali», una sotto l'altra sul
+   * lato destro (numeriInColonna).
+   */
+  var disposizione = "orizzontali";
 
   /*
    * Il foglio arriva da HTMX, quindi si aggancia a ogni scambio dentro il suo contenitore e non
@@ -290,6 +299,8 @@
     inchiostro = tinta ? tinta.value : "bianco";
     var tintaMarchio = sheet.querySelector("[data-story-logo-ink]:checked");
     inchiostroMarchio = tintaMarchio ? tintaMarchio.value : "gradiente";
+    var comeStanno = sheet.querySelector("[data-story-layout]:checked");
+    disposizione = comeStanno ? comeStanno.value : "orizzontali";
 
     sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
       input.addEventListener("change", function () {
@@ -312,6 +323,12 @@
     sheet.querySelectorAll("[data-story-logo-ink]").forEach(function (input) {
       input.addEventListener("change", function () {
         inchiostroMarchio = input.value;
+        disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-layout]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        disposizione = input.value;
         disegna();
       });
     });
@@ -1360,6 +1377,10 @@
       scatole.info = null;
       return;
     }
+    if (disposizione === "verticali") {
+      numeriInColonna(voci);
+      return;
+    }
 
     /*
      * LA RIGA STA NEI MARGINI, qualunque cosa ci sia scritto.
@@ -1426,10 +1447,14 @@
    * e ripartito da capo su due lettere sembrerebbe un'altra parola.
    */
   function valore(testo, centro, scala) {
+    valoreDa(testo, centro - larghezzaValore(testo, scala) / 2, q.value, scala);
+  }
+
+  /* Le cifre e l'unita', dal loro inizio a sinistra, su una riga di base qualsiasi: la riga in fondo e la colonna. */
+  function valoreDa(testo, inizio, base, scala) {
     var d = divisa(testo);
     var largheCifre = misura(d.cifre, G.VALUE_SIZE * scala, 700, 0, "numero");
-    var inizio = centro - larghezzaValore(testo, scala) / 2;
-    scritta(d.cifre, inizio, q.value, {
+    scritta(d.cifre, inizio, base, {
       size: G.VALUE_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "left", ombra: 18,
       ruolo: "numero", sfuma: true
     });
@@ -1438,9 +1463,42 @@
     }
     var tappe = tappeDi(inchiostro);
     var gradiente = sfumata(inchiostro);
-    scritta(d.unita, inizio + largheCifre, q.value, {
+    scritta(d.unita, inizio + largheCifre, base, {
       size: G.UNIT_SIZE * scala, weight: 700, track: 0, allinea: "left", ombra: 18, ruolo: "numero",
       colore: gradiente ? "rgb(" + tappe[tappe.length - 1] + ")" : "#fff", sfuma: !gradiente
+    });
+  }
+
+  /*
+   * LE INFORMAZIONI IN COLONNA, come le schede di Strava (07/11, Luca, con tre segni sul lato destro della foto: «una maschera
+   * stile Strava con le informazioni elencate verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, allineate
+   * al margine destro; l'ultima cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto
+   * come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
+   * Il pezzo si trascina e si ingrandisce col dito come l'altro (scatole.info).
+   */
+  function numeriInColonna(voci) {
+    var destra = G.W - G.MARGIN;
+    function piuLarga(scala) {
+      return Math.max.apply(null, voci.map(function (v) {
+        return Math.max(
+          misura(v.label, G.LABEL_SIZE * scala, 500, G.LABEL_TRACK, "etichetta"),
+          larghezzaValore(v.value, scala));
+      }));
+    }
+    var scala = Math.min(1, (G.W - 2 * G.MARGIN) / piuLarga(1));
+    var largo = piuLarga(scala);
+    var sopra = (G.VALUE_BASE - G.LABEL_BASE) * scala;   // dalla riga dell'etichetta a quella della cifra
+    var passo = G.STACK_STEP * scala;                    // da una cifra alla cifra sotto
+    var primo = q.value - (voci.length - 1) * passo;
+    var cima = primo - sopra - G.LABEL_SIZE * scala - 14;
+    scatole.info = { x: destra - largo, y: cima, w: largo, h: q.value + 16 - cima };
+    voci.forEach(function (v, i) {
+      var base = primo + i * passo;
+      scritta(v.label, destra, base - sopra, {
+        size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
+        colore: "rgba(255,255,255,.82)", allinea: "right", ruolo: "etichetta", sfuma: true
+      });
+      valoreDa(v.value, destra - larghezzaValore(v.value, scala), base, scala);
     });
   }
 
