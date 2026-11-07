@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  «Quanto hai spinto?» (07/11, Luca: «Aggiungi il tocco alla fine degli allenamenti e gare, tutti [...] con 10 livelli come
+  dolori»; dal mock 2, «Metti solo [...] nella media e ho dato tutto per ingrandire fasce»). Dieci gradini in orizzontale,
+  dal secondo colore all'accento, e tre fasce scritte sotto, grandi: Tranquillo (1-3), Nella media (4-6), Ho dato tutto
+  (7-10). Un tocco è la risposta, come la scala del dolore; il numero parte nel valore e si legge nell'aria-label.
+
+  Un frammento senza parametri, letto dal modello (effortAsk: EffortAsk.Card; effortBack: dove torna senza script, «home» o
+  l'id della seduta): lo includono la carta della Home e la pagina di una seduta finita, e lo rende da solo EffortController,
+  per l'allenamento dopo. «Dopo» la toglie per questa visita. `effortDone` è la riga che resta dopo il tocco, `effortGone`
+  niente: tutti e due prendono il posto della carta.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<section th:fragment="effortAsk" class="effort-ask" id="sforzo" aria-labelledby="sforzo-titolo">
+    <p class="card-eyebrow" th:text="#{effort.eyebrow}">Effort</p>
+    <h3 class="effort-ask-title" id="sforzo-titolo" th:text="#{effort.title}">How hard did you push?</h3>
+    <p class="muted effort-ask-about" th:text="#{effort.about(${effortAsk.title()}, ${effortAsk.when()})}">Run · today</p>
+    <form class="effort-form" th:action="@{/sforzo}" method="post"
+          th:hx-post="@{/sforzo}" hx-target="closest .effort-ask" hx-swap="outerHTML">
+        <input type="hidden" name="activity" th:value="${effortAsk.activityId()}">
+        <input type="hidden" name="back" th:value="${effortBack}">
+        <fieldset class="effort-rating" th:attr="aria-label=#{effort.choice}">
+            <div class="effort-bar">
+                <button th:each="n : ${#numbers.sequence(1, 10)}" type="submit" name="decision" th:value="${n}"
+                        th:class="'effort-step effort-step-' + ${n}"
+                        th:attr="aria-label=#{effort.step(${n})}"></button>
+            </div>
+            <div class="effort-bands" aria-hidden="true">
+                <span th:text="${effortAsk.female()} ? #{effort.band.easy.female} : #{effort.band.easy}">Easy</span>
+                <span th:text="#{effort.band.fair}">Average</span>
+                <span th:text="#{effort.band.all}">Gave it all</span>
+            </div>
+        </fieldset>
+    </form>
+    <form class="effort-later" th:action="@{/sforzo/dopo}" method="post"
+          th:hx-post="@{/sforzo/dopo}" hx-target="closest .effort-ask" hx-swap="outerHTML">
+        <input type="hidden" name="activity" th:value="${effortAsk.activityId()}">
+        <input type="hidden" name="back" th:value="${effortBack}">
+        <button type="submit" class="btn btn-secondary btn-small effort-later-button"
+                th:text="#{effort.later}">Later</button>
+    </form>
+</section>
+
+<p th:fragment="effortDone" class="effort-ask effort-done" id="sforzo" role="status"
+   th:text="#{effort.done(${effortSaid})}">Saved: gave it all. Your condition counts it.</p>
+
+<th:block th:fragment="effortGone"></th:block>
+</body>
+</html>

@@ -271,6 +271,14 @@
          carichi e il totale dei kg sollevati in ogni carta). Sostituisce le righe di «Cosa hai fatto», che erano nate il
          25/09 dalla richiesta opposta: «non deve ripetere lo stesso form che è presente durante l'esecuzione». Qui resta
          il titolo; le carte sono le stesse dell'esecuzione, piu' giu', chiuse e in sola lettura (exerciseCard, locked). */-->
+    <!--/* «Quanto hai spinto?» (07/11, fragments/effort-ask): a seduta finita, prima del riepilogo, finché non lo dice.
+         Lo mette il controller (effortAsk) solo per l'allenamento di questa seduta; arriva anche con lo scambio di
+         «Termina». */-->
+    <th:block th:if="${workout.isFinished() and effortAsk != null}">
+        <div class="card effort-card">
+            <section th:replace="~{fragments/effort-ask :: effortAsk}"></section>
+        </div>
+    </th:block>
     <h2 class="home-section-title session-done-title" th:if="${workout.isFinished() and !workout.usesBlocks()}"
         th:text="#{session.recap.heading}">What you did</h2>
 

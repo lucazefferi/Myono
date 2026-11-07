@@ -327,6 +327,12 @@
         </p>
     </th:block>
 
+    <!--/* «Quanto hai spinto?» (07/11, fragments/effort-ask): l'ultimo allenamento delle 48 ore che non lo dice, sotto al
+         commento del coach. Dopo i dolori: una domanda alla volta, e «Come va?» chiede per prima. */-->
+    <th:block th:if="${painAsk == null and effortAsk != null}">
+        <section th:replace="~{fragments/effort-ask :: effortAsk}"></section>
+    </th:block>
+
 </section>
 </th:block>
 

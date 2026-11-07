@@ -33,7 +33,9 @@ public enum AppSection {
     // messaggio su un test apre il foglio di quel test (ChatMessage.offerResultFor); RESULTS resta per i messaggi già scritti,
     // che lo nominano nella loro colonna, come AI_PLAN.
     PROPOSALS("/dashboard#proposte", "chat.link.proposals"),
-    RESULTS("/storico/gare", "chat.link.results");
+    RESULTS("/storico/gare", "chat.link.results"),
+    // «Quanto hai spinto?» (07/11, EffortAsk): la barra sulla Home, sotto al commento del coach.
+    EFFORT("/dashboard#sforzo", "chat.link.effort");
 
     private final String path;
     private final String labelKey;

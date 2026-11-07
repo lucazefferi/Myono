@@ -110,10 +110,21 @@ public class WorkoutSessionController {
     /** La scheda, per «per sempre nella scheda» sopra un esercizio ripreso (19/10). */
     private final app.hybrx.service.TrainingPlanService plans;
     private final app.hybrx.service.ActivityService activities;
+    /** «Quanto hai spinto?» a seduta finita (07/11). */
+    private final app.hybrx.service.EffortAsk efforts;
 
+    /** Senza la domanda dello sforzo: le prove che costruiscono il controller a mano. */
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
             CurrentUserProvider currentUser, WatchLaps watchLaps, app.hybrx.service.TrainingPlanService plans,
             app.hybrx.service.ActivityService activities) {
+        this(sessions, history, currentUser, watchLaps, plans, activities, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
+            CurrentUserProvider currentUser, WatchLaps watchLaps, app.hybrx.service.TrainingPlanService plans,
+            app.hybrx.service.ActivityService activities, app.hybrx.service.EffortAsk efforts) {
+        this.efforts = efforts;
         this.sessions = sessions;
         this.history = history;
         this.currentUser = currentUser;
@@ -229,6 +240,7 @@ public class WorkoutSessionController {
                         activities.activityOfSession(userId, sessionId).ifPresent(activity -> {
                             model.addAttribute("loadOnto", activity);
                             model.addAttribute("openSheet", DashboardController.addDataSheet(dati));
+                            addEffort(model, userId, activity, sessionId);
                         });
                     }
                     return "session/index";
@@ -1001,11 +1013,27 @@ public class WorkoutSessionController {
         return null;
     }
 
+    /** La carta «Quanto hai spinto?» di questa seduta finita, se il suo allenamento non lo dice ancora (07/11). */
+    private void addEffort(Model model, UUID userId, UUID activity, UUID sessionId) {
+        if (efforts == null) {
+            return;
+        }
+        efforts.forActivity(userId, activity, LocaleContextHolder.getLocale()).ifPresent(card -> {
+            model.addAttribute("effortAsk", card);
+            model.addAttribute("effortBack", sessionId.toString());
+        });
+    }
+
     /** What the whole tracker reads, for the swap and the retarget alike. */
     private void fill(Model model, WorkoutSessionView workout, String errorKey) {
         UUID reader = currentUser.get().id();
         model.addAttribute("workout", workout);
         model.addAttribute("gymError", errorKey);
+        // «Quanto hai spinto?» con lo scambio di «Termina» (07/11): la riga di activities la seduta la scrive lì.
+        if (workout.isFinished()) {
+            activities.activityOfSession(reader, workout.id())
+                    .ifPresent(activity -> addEffort(model, reader, activity, workout.id()));
+        }
         if (workout.usesBlocks()) {
             // Una seduta a blocchi non ha miniature dei carichi, gambe pesanti o avvisi sugli esercizi (09/10).
             model.addAttribute("trends", Map.of());

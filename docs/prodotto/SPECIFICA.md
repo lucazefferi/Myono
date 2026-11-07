@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.484] (2026-11-07)** **«Quanto hai spinto?» dopo ogni allenamento e gara**: dieci gradini in orizzontale e tre fasce,
+> Tranquillo (1-3), Nella media (4-6), Ho dato tutto (7-10). A seduta finita nell'app sulla sua pagina; sulla Home, sotto al
+> commento del coach, per l'ultimo allenamento delle 48 ore che non lo dice, anche arrivato dall'orologio o scritto a mano, una
+> gara compresa; e una volta in chat, con il collegamento alla barra. «Dopo» lo rimanda alla prossima visita
+> (`docs/DECISIONI.md`, 2026-11-07 (8)).
 > **[v4.483] (2026-11-07)** **Il test di forza si legge da ogni seduta di palestra finita quel giorno**, qualunque scheda; **il coach
 > dice le alzate lette** («ho letto le alzate: Squat 80×5, …: confermale») e il foglio del risultato arriva riempito; e **il coach sa
 > gli ultimi test** di ogni disciplina, con il massimale stimato o il passo (`docs/DECISIONI.md`, 2026-11-07 (7)).

@@ -45,7 +45,7 @@ tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 
 **Dal 05/11 il coach scrive anche da solo, ma non con il modello** (`CoachNudges`): la proposta di un dolore o dei DOMS che
 aspetta in «Hybrx propone», il risultato di un test fatto (con il suo allenamento), la domanda del perché per un test saltato
 (dal 06/11), una notte corta, il cibo del mattino di un giorno con una seduta, il pasto
-non registrato dopo le 13, e fino al 30/11 l'annuncio che da oggi il coach scrive in chat, sono frasi di Java (`nudge.*`), scritte come righe del coach nella conversazione, una volta per
+non registrato dopo le 13, dal 07/11 «Quanto hai spinto?» per un allenamento delle 48 ore che non lo dice, e fino al 30/11 l'annuncio che da oggi il coach scrive in chat, sono frasi di Java (`nudge.*`), scritte come righe del coach nella conversazione, una volta per
 motivo. Non costano niente e non passano dai controlli delle risposte, perché non le scrive il modello; se l'atleta risponde,
 la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
 

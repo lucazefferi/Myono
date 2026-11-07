@@ -79,7 +79,13 @@ public class CoachNudges {
          * risposte»): non «Hai fatto», ma perché è saltato. La risposta va al modello come ogni altra, e la lettura delle note
          * la impara.
          */
-        TEST_MISSED
+        TEST_MISSED,
+        /**
+         * Un allenamento delle ultime 48 ore senza lo sforzo (07/11, Luca: «Le richieste oltre alla home devono anche mandare
+         * notifiche in chat»): «Quanto hai spinto?», con il collegamento alla barra della Home ({@link EffortAsk}). Una volta
+         * per allenamento.
+         */
+        EFFORT
     }
 
     /** Dal mattino: il promemoria del cibo non parte di notte (Luca: «Al mattino gli ricorda: oggi hai previsto una seduta»). */
@@ -169,11 +175,12 @@ public class CoachNudges {
      * @param missedTests  i test senza l'attività della loro disciplina: dei giorni passati, e dalla sera di oggi
      * @param liftsRead    per test di forza, le alzate lette dalle sedute del suo giorno, in una riga (07/11): il messaggio le
      *                     dice e chiede di confermarle, invece di chiedere di scriverle
+     * @param effort       l'ultimo allenamento delle 48 ore senza lo sforzo, o null (07/11)
      */
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
             boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
-            Map<UUID, String> liftsRead) {
+            Map<UUID, String> liftsRead, EffortAsk.Card effort) {
 
         public Facts {
             liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
@@ -184,7 +191,16 @@ public class CoachNudges {
                 Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
                 boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests) {
             this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
-                    logsMeals, announcements, name, missedTests, Map.of());
+                    logsMeals, announcements, name, missedTests, Map.of(), null);
+        }
+
+        /** Senza un allenamento che aspetta lo sforzo. */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+                Map<UUID, String> liftsRead) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, liftsRead, null);
         }
     }
 
@@ -202,6 +218,8 @@ public class CoachNudges {
     private final ChatTurnContexts contexts;
     /** Le alzate del test di forza lette dalle sedute del giorno (07/11): un provider, perché il messaggio viene dopo la chat. */
     private final org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest;
+    /** L'allenamento che aspetta «Quanto hai spinto?» (07/11), o null nelle prove che costruiscono la classe a mano. */
+    private final EffortAsk efforts;
     /** Gli atleti per cui la home ha fatto il giro negli ultimi {@link #HOME_EVERY}: un tetto e una scadenza, come ogni cache. */
     private final com.github.benmanes.caffeine.cache.Cache<UUID, Boolean> homeCaughtUp =
             com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(HOME_EVERY).build();
@@ -213,12 +231,22 @@ public class CoachNudges {
         this(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions, messages, accounts, contexts, null);
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
     public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
             RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
             NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
             UserAccountRepository accounts, ChatTurnContexts contexts,
             org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest) {
+        this(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions, messages, accounts, contexts,
+                strengthTest, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
+            RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
+            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
+            UserAccountRepository accounts, ChatTurnContexts contexts,
+            org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest, EffortAsk efforts) {
+        this.efforts = efforts;
         this.strengthTest = strengthTest;
         this.accounts = accounts;
         this.contexts = contexts;
@@ -282,6 +310,11 @@ public class CoachNudges {
             due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(),
                     ofToday ? "nudge.testMissed.today" : "nudge.testMissed",
                     ofToday ? List.of(test.title()) : List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
+        }
+        if (facts.effort() != null) {
+            // «Quanto hai spinto?» anche in chat (07/11): il nome dell'allenamento e il giorno, e la barra sulla Home.
+            due.add(new Nudge(Kind.EFFORT, facts.effort().activityId().toString(), "nudge.effort",
+                    List.of(facts.effort().title(), facts.effort().when()), List.of(AppSection.EFFORT)));
         }
         boolean shortNight = facts.nightMinutes() != null && facts.nightMinutes() > 0
                 && facts.nightMinutes() < SHORT_NIGHT_MINUTES;
@@ -404,7 +437,8 @@ public class CoachNudges {
                 painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, asked,
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
                 logs, announcements, account == null ? null : account.getDisplayName(), missed,
-                liftsRead(userId, asked, locale));
+                liftsRead(userId, asked, locale),
+                efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null));
     }
 
     /** Le alzate lette dei test di forza che aspettano il risultato, in una riga per test (07/11); nessuna lettura senza. */

@@ -515,6 +515,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
 - 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
+- 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42094,6 +42095,43 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
+
+Luca, il 07/11: *«Aggiungi il tocco alla fine degli allenamenti e gare, tutti (gare si può chiedere dopo) con 10 livelli come
+dolori, "quanto hai spinto?" 0/3 sono stato/a tranquillo/a, 3/6 onesto, nella media, 6/10 ho dato tutto. Valuta come impaginare
+al meglio la schermata se verticale o orizzontale»*; poi, sul mock, *«Metti solo onesto nella media e ho dato tutto per ingrandire
+fasce»* e *«Nella media è fascia di mezzo sforzo»*; e *«Le richieste oltre alla home devono anche mandare notifiche in chat»*.
+
+**Prima.** L'app sapeva quanto era costato un allenamento solo dal cardiofrequenzimetro (il carico TRIMP) o dalla durata: chi
+si allena senza orologio, o con un orologio senza fascia, aveva una palestra pesante e una passeggiata con lo stesso peso.
+
+**Ora.**
+- **Una domanda per allenamento, su ogni riga di `activities`** (V213: `effort` da 1 a 10 con il suo `CHECK`, ed `effort_at`):
+  quelli fatti nell'app, quelli arrivati da un dispositivo, quelli scritti a mano, e le gare, che arrivano come l'allenamento
+  del loro giorno. Per questo la colonna sta sull'allenamento e non sul risultato della gara: una gara si chiede «dopo»,
+  quando il suo allenamento arriva, come ogni altro.
+- **Orizzontale, come la scala del dolore** (`fragments/effort-ask`): dieci gradini attaccati, dal secondo colore all'accento -
+  il verde-ambra-rosso del dolore direbbe un allarme - e sotto tre fasce grandi, Tranquillo (1-3), Nella media (4-6), Ho dato
+  tutto (7-10). «Tranquilla» al femminile dal sesso del profilo. Un tocco è la risposta; il numero è nel valore e
+  nell'`aria-label`, non scritto sul gradino. In verticale dieci righe da 48 punti erano mezza pagina per una risposta.
+- **Dove si chiede.** A seduta finita nell'app, sulla sua pagina prima del riepilogo, anche con lo scambio di «Termina»; e sulla
+  Home, nella carta di «Oggi» sotto al commento del coach, per l'ultimo allenamento delle 48 ore che non ce l'ha (`EffortAsk`):
+  uno alla volta, come i dolori, e dopo «Come va?», che chiede per primo. «Dopo» lo toglie per questa visita.
+- **E in chat** (`CoachNudges`, `Kind.EFFORT`): «Com'è andato «Corsa lenta» oggi? Dimmi quanto hai spinto: un tocco sulla barra,
+  e la condizione lo conta.», una volta per allenamento, con il collegamento alla barra (`AppSection.EFFORT`,
+  `/dashboard#sforzo`). La risposta non passa dal modello: la chat non ha bottoni per questo, perché la barra è una sola
+  (le due copie dello stesso bottone si allontanano).
+- **Il numero lo scrive un `UPDATE` suo** (`EffortRepository.rate`, con l'atleta nella query): `Activity` non ha
+  `@DynamicUpdate`, e un salvataggio dell'allenamento che riscrive la riga intera rimetterebbe lo sforzo com'era.
+
+**Cosa non si fa.** Il numero ancora non cambia la condizione: lo legge la condizione nuova, nel lotto dopo. Non si chiede di
+nuovo per un allenamento più vecchio di 48 ore, e non si modifica una volta detto (la pagina non lo mostra ancora): se serve,
+è un'aggiunta alla pagina dell'allenamento.
+
+Provato, viste rosse: `HowHardDidYouPushTest.theCardAsks` (senza la carta in «Oggi»), `TheCoachWritesFirstTest.theEffortInTheChat`
+(senza la regola); su PostgreSQL `HowHardItWasIT` (lo sforzo solo sul proprio allenamento, il `CHECK`, l'ultimo delle 48 ore e
+«Dopo», il tocco vero su `/sforzo`) ed `EveryStoredEnumFitsItsCheckIT` per il motivo nuovo.
+
 ## 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
 
 Luca, il 07/11, sulle correzioni proposte dopo il test di forza del 06/11 (il coach gli aveva scritto «scrivi il risultato» e in chat

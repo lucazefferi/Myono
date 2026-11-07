@@ -1252,6 +1252,12 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V213: lo sforzo di un allenamento** (07/11, DECISIONI 2026-11-07 (8)). Due colonne vuote su `activities` (`effort` con il
+suo `CHECK` da 1 a 10, `effort_at`) e il `CHECK` di `coach_nudges.kind` riscritto con `EFFORT`: istantaneo anche su una tabella
+grande, perché le colonne nascono senza valore. Niente da fare su Railway. Si annulla senza danni: un'immagine di prima non legge
+le colonne, e un messaggio `EFFORT` già scritto resta in chat come gli altri. In sola lettura, dopo: `SELECT count(*) FILTER (WHERE
+effort IS NOT NULL), count(*) FROM activities WHERE start_time > now() - interval '7 days';`.
+
 **V212: la scheda del test non è una palestra del piano** (06/11, DECISIONI 2026-11-06 (13)). Un `DELETE` su `macro_cycle_cards`
 delle righe che puntano alla scheda del test di forza (`training_plans.strength_test`): le poche spuntate in «Uso le mie» fra la V211
 e questo rilascio. Istantaneo, niente da fare su Railway. Si annulla senza danni: un'immagine di prima offrirebbe di nuovo la scheda

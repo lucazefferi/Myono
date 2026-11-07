@@ -18369,6 +18369,59 @@ h2.home-section-title {
 .home-pain-ask-injury { margin: 16px 0 8px; }
 .home-pain-ask-wide { width: 100%; }
 
+/* «Quanto hai spinto?» (07/11, dal mock 2): dieci gradini in orizzontale come la scala del dolore, ma dal secondo colore
+   all'accento - lo sforzo non è un allarme, e il verde-ambra-rosso del dolore direbbe il contrario - e tre fasce sotto,
+   grandi (Luca: «per ingrandire fasce»), con il filo sopra a dire dove comincia e finisce ognuna: 1-3, 4-6, 7-10. Sulla
+   Home dentro alla carta di «Oggi», sotto al commento; a seduta finita in una carta sua. «Dopo» piccolo, a destra. */
+.effort-ask { margin: 16px 0 0; }
+.effort-card .effort-ask { margin: 0; }
+.effort-ask-title { margin: 4px 0 4px; font-size: 19px; }
+.effort-ask-about { margin: 0 0 16px; }
+fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-width: 0; }
+.effort-bar {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+.effort-rating .effort-step {
+  height: 48px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background-image: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+.effort-rating .effort-step:first-child { border-radius: 16px 6px 6px 16px; }
+.effort-rating .effort-step:last-child { border-radius: 6px 16px 16px 6px; }
+.effort-rating .effort-step-1 { background-color: color-mix(in srgb, var(--accent-2) 30%, var(--surface)); }
+.effort-rating .effort-step-2 { background-color: color-mix(in srgb, var(--accent-2) 42%, var(--surface)); }
+.effort-rating .effort-step-3 { background-color: color-mix(in srgb, var(--accent-2) 56%, var(--surface)); }
+.effort-rating .effort-step-4 { background-color: color-mix(in srgb, var(--accent) 34%, var(--accent-2)); }
+.effort-rating .effort-step-5 { background-color: color-mix(in srgb, var(--accent) 46%, var(--accent-2)); }
+.effort-rating .effort-step-6 { background-color: color-mix(in srgb, var(--accent) 58%, var(--accent-2)); }
+.effort-rating .effort-step-7 { background-color: color-mix(in srgb, var(--accent) 70%, var(--accent-2)); }
+.effort-rating .effort-step-8 { background-color: color-mix(in srgb, var(--accent) 80%, var(--accent-2)); }
+.effort-rating .effort-step-9 { background-color: color-mix(in srgb, var(--accent) 90%, var(--accent-2)); }
+.effort-rating .effort-step-10 { background-color: var(--accent); }
+.effort-bands {
+  display: grid;
+  grid-template-columns: 3fr 3fr 4fr;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.effort-bands span {
+  padding-top: 8px;
+  border-top: 2px solid var(--line);
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink);
+}
+.effort-later { display: flex; justify-content: flex-end; margin: 16px 0 0; }
+.effort-done { margin: 16px 0 0; color: var(--ink-2); }
+
 /* ---------- «Stile di vita e orari», a sette giorni (29/10, docs/lavoro/SETTIMANA-ADATTIVA.md §4) ----------
 
    Il mock approvato da Luca: la settimana in una fila di sette caselle piatte con il filo (non bottoni di metallo: sono i giorni

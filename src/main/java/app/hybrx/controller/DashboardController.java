@@ -123,6 +123,8 @@ public class DashboardController {
     private final app.hybrx.service.ComingUpLine comingUpLine;
     /** I messaggi che il coach scrive da solo in chat (05/11): li scrive all'apertura della home, in sottofondo. */
     private final app.hybrx.service.CoachNudges nudges;
+    /** «Quanto hai spinto?» sull'ultimo allenamento che non lo dice (07/11). */
+    private final app.hybrx.service.EffortAsk efforts;
 
     @org.springframework.beans.factory.annotation.Autowired
     public DashboardController(
@@ -154,7 +156,9 @@ public class DashboardController {
             app.hybrx.service.AdaptedWeekService adaptedWeeks,
             app.hybrx.service.PlanNudge planNudge,
             app.hybrx.service.ComingUpLine comingUpLine,
-            app.hybrx.service.CoachNudges nudges) {
+            app.hybrx.service.CoachNudges nudges,
+            app.hybrx.service.EffortAsk efforts) {
+        this.efforts = efforts;
         this.nudges = nudges;
         this.planNudge = planNudge;
         this.comingUpLine = comingUpLine;
@@ -216,7 +220,7 @@ public class DashboardController {
             app.hybrx.service.AdaptedWeekService adaptedWeeks,
             app.hybrx.service.PlanNudge planNudge,
             app.hybrx.service.ComingUpLine comingUpLine) {
-        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null);
+        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null, null);
     }
 
     /**
@@ -605,6 +609,15 @@ public class DashboardController {
         var painAsk = painFollowUp.dueFor(openPains, athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null);
         model.addAttribute("painAsk", painAsk);
+        // «Quanto hai spinto?» (07/11): l'ultimo allenamento delle 48 ore che non lo dice, uno alla volta; una riga
+        // dall'indice degli allenamenti. Dopo i dolori, che chiedono per primi.
+        if (efforts != null) {
+            EffortController.forTheHome(efforts, user.id(), athlete.now(), request.getSession(false))
+                    .ifPresent(card -> {
+                        model.addAttribute("effortAsk", card);
+                        model.addAttribute("effortBack", EffortController.HOME);
+                    });
+        }
         if (painAsk != null) {
             // «Dolore 2 di 3» (15/10): quelli già detti nel giro di oggi, e quelli che aspettano ancora.
             int answered = PainRoundController.answeredToday(request.getSession(false), athlete.now().today());

@@ -55,6 +55,27 @@ class TheCoachWritesFirstTest {
     }
 
     @Test
+    @DisplayName("«Quanto hai spinto?» in chat una volta per allenamento, con il nome, il giorno e la barra della Home")
+    void theEffortInTheChat() {
+        UUID run = UUID.randomUUID();
+        CoachNudges.Facts facts = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(19, 0)), null, null,
+                null, List.of(), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of(), java.util.Map.of(),
+                new EffortAsk.Card(run, "Corsa lenta", "oggi", false));
+
+        List<CoachNudges.Nudge> due = CoachNudges.due(facts);
+
+        assertThat(due).extracting(CoachNudges.Nudge::kind).containsExactly(Kind.EFFORT);
+        assertThat(due.get(0).subject()).as("una volta per allenamento").isEqualTo(run.toString());
+        assertThat(due.get(0).key()).isEqualTo("nudge.effort");
+        assertThat(due.get(0).args()).containsExactly("Corsa lenta", "oggi");
+        assertThat(due.get(0).links()).containsExactly(AppSection.EFFORT);
+        assertThat(AppSection.EFFORT.path()).as("la carta ha quell'id").isEqualTo("/dashboard#sforzo");
+        assertThat(words().getMessage("nudge.effort", new Object[] {"Corsa lenta", "oggi"}, Locale.ITALIAN))
+                .isEqualTo("Com'è andato «Corsa lenta» oggi? Dimmi quanto hai spinto: un tocco sulla barra, e la condizione"
+                        + " lo conta.");
+    }
+
+    @Test
     @DisplayName("una giornata senza niente: nessun messaggio")
     void nothingToSay() {
         assertThat(CoachNudges.due(quiet(LocalTime.of(14, 0)))).isEmpty();
