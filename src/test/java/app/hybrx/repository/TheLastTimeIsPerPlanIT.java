@@ -64,6 +64,29 @@ class TheLastTimeIsPerPlanIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, neighbour);
     }
 
+    /**
+     * Le sedute finite di un giorno, per «un giorno letto da dentro» del coach (07/11): quelle cominciate fra i due istanti,
+     * la prima prima; non l'aperta, non quella del giorno prima, non quella del vicino.
+     */
+    @Test
+    @DisplayName("le sedute finite fra due istanti, la prima prima: non l'aperta, non fuori, non del vicino")
+    void theFinishedOnesOfADay() {
+        UUID athlete = ItUsers.insert(jdbc, "giorno-dentro");
+        UUID neighbour = ItUsers.insert(jdbc, "giorno-dentro-vicino");
+        Instant morning = Instant.parse("2026-10-15T06:00:00Z");
+        session(athlete, null, morning.plus(Duration.ofHours(10)), true);
+        session(athlete, null, morning.plus(Duration.ofHours(2)), true);
+        session(athlete, null, morning.plus(Duration.ofHours(12)), false);
+        session(athlete, null, morning.minus(Duration.ofHours(10)), true);
+        session(neighbour, null, morning.plus(Duration.ofHours(3)), true);
+
+        assertThat(sessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(athlete, morning,
+                morning.plus(Duration.ofDays(1)))).extracting(s -> s.getStartedAt())
+                .containsExactly(morning.plus(Duration.ofHours(2)), morning.plus(Duration.ofHours(10)));
+
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, neighbour);
+    }
+
     private UUID plan(UUID athlete, String name) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO training_plans (id, user_id, name) VALUES (?, ?, ?)", id, athlete, name);

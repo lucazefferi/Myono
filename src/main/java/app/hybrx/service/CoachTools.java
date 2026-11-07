@@ -26,6 +26,7 @@ import app.hybrx.model.AppSection;
 import app.hybrx.model.SportType;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
+import app.hybrx.model.WorkoutSetLog;
 import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
 
@@ -384,7 +385,59 @@ public class CoachTools {
             }
             read.add(shape);
         }
-        return Map.of("date", day.toString(), "workouts", read);
+        // E le sedute di palestra dell'app di quel giorno lette per intero (07/11, Luca: «Il coach deve leggere anche contenuto
+        // allenamento del passato» e «allarga un giorno letto da dentro a 6 mesi»): ogni esercizio con le serie fatte, chili per
+        // ripetizioni, e il recupero. Fino ad allora una palestra arrivava con le sole cifre dell'attività, e in chat il coach
+        // diceva di non poter leggere i carichi del test di forza. Entro i sei mesi della memoria lunga; più indietro no.
+        List<Map<String, Object>> gym = List.of();
+        if (workoutSessions != null && !day.isBefore(clock.today(userId).minusDays(LongMemory.DAYS))) {
+            gym = workoutSessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(userId,
+                    day.atStartOfDay(zone).toInstant(), day.plusDays(1).atStartOfDay(zone).toInstant()).stream()
+                    .limit(MOST_READ_INSIDE).map(CoachTools::gymInside).toList();
+        }
+        return gym.isEmpty() ? Map.of("date", day.toString(), "workouts", read)
+                : Map.of("date", day.toString(), "workouts", read, "gymSessions", gym);
+    }
+
+    /**
+     * Una seduta di palestra dell'app letta da dentro (07/11): la scheda, e ogni esercizio con le serie fatte come le legge un
+     * allenatore - «80×5», il recupero, la nota. Le serie non fatte non ci sono, e un esercizio senza serie fatte nemmeno. Corta
+     * apposta: un esercizio è una riga, non un oggetto per serie, perché sei mesi di domande non devono pagare il formato.
+     */
+    static Map<String, Object> gymInside(WorkoutSession session) {
+        List<String> exercises = new ArrayList<>();
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            List<String> done = exercise.getSets().stream().filter(WorkoutSetLog::isCompleted)
+                    .map(CoachTools::setOf).toList();
+            if (done.isEmpty()) {
+                continue;
+            }
+            Short rest = exercise.getSets().stream().map(WorkoutSetLog::getRestSeconds).filter(java.util.Objects::nonNull)
+                    .findFirst().orElse(exercise.getSets().stream().map(WorkoutSetLog::getPlannedRestSeconds)
+                            .filter(java.util.Objects::nonNull).findFirst().orElse(null));
+            String note = trim(exercise.getNote());
+            exercises.add(exercise.getExerciseName() + ": " + String.join(", ", done)
+                    + (rest == null ? "" : " · rest " + rest + "s") + (note.isEmpty() ? "" : " · note: " + note));
+        }
+        Map<String, Object> shape = new LinkedHashMap<>();
+        shape.put("schedule", session.getPlanName());
+        shape.put("exercises", exercises);
+        String note = trim(session.getNotes());
+        if (!note.isEmpty()) {
+            shape.put("sessionNote", note);
+        }
+        return shape;
+    }
+
+    /** Una serie fatta: «80×5», «×12» a corpo libero, «80 kg» senza ripetizioni scritte. */
+    private static String setOf(WorkoutSetLog set) {
+        String kg = set.getWeightKg() == null || set.getWeightKg().signum() == 0 ? ""
+                : set.getWeightKg().stripTrailingZeros().toPlainString();
+        String reps = set.getReps() == null ? "" : set.getReps().strip();
+        if (reps.isEmpty()) {
+            return kg.isEmpty() ? "done" : kg + " kg";
+        }
+        return kg + "×" + reps;
     }
 
     public Map<String, Object> comparePeriods(

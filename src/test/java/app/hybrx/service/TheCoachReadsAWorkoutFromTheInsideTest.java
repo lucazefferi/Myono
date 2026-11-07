@@ -155,6 +155,34 @@ class TheCoachReadsAWorkoutFromTheInsideTest {
         assertThat(tools(aRun()).getWorkoutAnalysis("giovedì", context())).containsKey("error");
     }
 
+    /**
+     * <b>Anche la palestra si legge da dentro, fino a sei mesi</b> (07/11, Luca: «Il coach deve leggere anche contenuto
+     * allenamento del passato» e «allarga un giorno letto da dentro a 6 mesi»): ogni esercizio con le serie fatte, chili per
+     * ripetizioni, e il recupero; una serie non spuntata no. Prima di sei mesi fa la palestra non si legge.
+     */
+    @Test
+    @DisplayName("lo strumento del giorno legge anche la palestra: «Squat: 80×5, 80×5 · rest 120s», fino a sei mesi")
+    void theDayReadsTheGymToo() {
+        app.hybrx.model.WorkoutSession gym = new app.hybrx.model.WorkoutSession(UUID.randomUUID(), ATHLETE, null,
+                "Test di forza");
+        app.hybrx.model.WorkoutExerciseLog squat = gym.addExercise(UUID.randomUUID(), null, "Squat");
+        squat.addSet(UUID.randomUUID(), "5", new BigDecimal("80"), (short) 120).toggle();
+        squat.addSet(UUID.randomUUID(), "5", new BigDecimal("80"), (short) 120).toggle();
+        squat.addSet(UUID.randomUUID(), "5", new BigDecimal("85"), (short) 120);
+        app.hybrx.repository.WorkoutSessionRepository sessions = mock(app.hybrx.repository.WorkoutSessionRepository.class);
+        when(sessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(gym));
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
+        when(clock.today(ATHLETE)).thenReturn(LocalDate.of(2026, 10, 15));
+        CoachTools tools = new CoachTools(aRun(), null, null, sessions, clock);
+
+        Map<String, Object> day = tools.getWorkoutAnalysis("2026-10-15", context());
+        assertThat(day.get("gymSessions")).isEqualTo(List.of(Map.of("schedule", "Test di forza",
+                "exercises", List.of("Squat: 80×5, 80×5 · rest 120s"))));
+        assertThat(tools.getWorkoutAnalysis("2026-04-01", context())).as("più di sei mesi fa").doesNotContainKey("gymSessions");
+    }
+
     /** Il confronto che spiega una corsa è fra corse: 280 millisecondi al passo lento, 230 a quello veloce. */
     @Test
     @DisplayName("ogni corsa recente porta il suo tempo di contatto, l'oscillazione e il rapporto")

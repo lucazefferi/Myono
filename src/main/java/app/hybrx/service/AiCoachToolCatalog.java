@@ -81,7 +81,9 @@ public class AiCoachToolCatalog {
             + "the time in each heart-rate zone, the running form averages (ground contact, vertical "
             + "oscillation and ratio), and the workout cut into equal stretches of time with the pace, heart "
             + "rate, cadence and form of each, the first half against the second and the aerobic decoupling. "
-            + "Everything is computed: read it all before answering, and quote it.")
+            + "And gymSessions: the gym workouts logged in this app that day, every exercise with the sets done as "
+            + "kg×reps and the rest, up to six months back - use it for 'com'è andata la palestra di martedì?' or "
+            + "a strength test's loads. Everything is computed: read it all before answering, and quote it.")
     public Map<String, Object> getWorkoutAnalysis(
             @ToolParam(description = "The day, as yyyy-MM-dd") String date,
             ToolContext context) {

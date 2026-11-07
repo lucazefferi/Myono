@@ -1130,6 +1130,10 @@ domanda vera sono quattro-settecento parole, una corsa letta in dettaglio fino a
 chat è 3000 token (era 1400). **Il confine resta**: più a fondo nei dati e nel meccanismo del movimento, mai una diagnosi -
 dove c'è un dolore il coach dice cosa del movimento carica quella zona, non cosa sia. Il ragionamento resta spento (DA-FARE
 §34). `docs/DECISIONI.md` 2026-10-15 (3).
+**E dal 07/11 anche la palestra** (Luca: *«Il coach deve leggere anche contenuto allenamento del passato»*, *«allarga un giorno
+letto da dentro a 6 mesi»*): `getWorkoutAnalysis` dà anche `gymSessions`, le sedute di palestra dell'app di quel giorno, ogni
+esercizio su una riga con le serie fatte («Squat: 80×5, 80×5 · rest 120s», la nota se c'è), fino a sei mesi indietro
+(`LongMemory.DAYS`). Una seduta di otto esercizi costa circa 250 token. `docs/DECISIONI.md` 2026-11-07 (5).
 
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
