@@ -714,6 +714,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.480] (2026-11-07)** **«Riorganizza» lo stesso giorno propone di rimettere una seduta tolta per un dolore**, se il dolore
+> non la carica più: nell'anteprima «1 torna», barrata dov'era e nella settimana dove torna, e «Applica» la riapre. Vale anche per la
+> seduta saltata dal controllo del mattino, che ora porta il nome del dolore e torna quando passa (`docs/DECISIONI.md`, 2026-11-07 (4)).
 > **[v4.479] (2026-11-07)** **Un test conta nel programma della settimana** come una seduta della sua disciplina, anche senza una
 > seduta sua in calendario, e **la percentuale del programma è sedute fatte su sedute programmate** (di uno sport al più le sue
 > programmate). Sostituisce «la media degli sport in calendario» (`docs/DECISIONI.md`, 2026-11-07 (3)).

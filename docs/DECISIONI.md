@@ -512,6 +512,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (28) — Nel calendario il mese sta sopra alla settimana, e le icone del mese sono bianche
 - 2026-11-07 (2) — Andare oltre il piano non abbassa più la condizione: conta il carico rispetto alle proprie settimane
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
+- 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42090,6 +42091,40 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
+
+Luca, il 07/11: *«Seduta saltata per dolore, riorganizza, deve proporre di rimetterla. Dipende quando. L'organizza stesso giorno?
+Sì, deve proporre di rimetterla.»* E alle due domande: la si propone **solo se il dolore non la carica più**, e vale **anche per
+quella saltata dal controllo del mattino**.
+
+**Prima.** «Riorganizza» toglieva dalla ricerca ogni seduta saltata (`WeekRearrangementService.arrange`): una seduta tolta per un
+dolore tornava solo quando il dolore passava o scendeva a 1 o 2 (`restoreAfterPain`), sul suo giorno. Le corse di un piano tolte
+così finivano anzi fra i km da riprendere sui lenti, o in «Il piano non torna». E il controllo del mattino, quando saltava la seduta
+di oggi per un dolore, non scriveva il nome del dolore: per il resto dell'app era un «non la faccio» qualunque, e non tornava
+nemmeno a dolore passato.
+
+**Ora.**
+- **Le sedute di questa settimana tolte oggi per un dolore** (`planned_session_drops` nata oggi nell'ora dell'atleta,
+  `PlannedSessionEaseRepository.droppedSince`) **che nessun dolore aperto da 3 in su carica ancora** (`PainAdaptation.stillLoadedBy`,
+  la regola di quando un dolore passa) entrano in «Riorganizza» come sedute da fare, e la ricerca le mette dove stanno meglio, con le
+  regole di sempre (`WeekRearrangementService.backToday`, `ForTheWeek.back`). Solo con una richiesta: la settimana degli orari non le
+  tocca. La lettura parte solo se la settimana ha una seduta saltata.
+- **Nell'anteprima** la seduta è barrata nel piano, dov'era, e nella settimana dove torna, con la sua linea se cambia giorno; il
+  riassunto dice «1 torna», e il perché «Tolta oggi per il dolore, che non la carica più: torna giovedì» (`AdaptedWeek.Op.BACK`). Se
+  non sta in nessun giorno resta tolta, senza una riga «salta». Non entra fra i km da riprendere né in «Il piano non torna».
+- **«Applica» la riapre** (`REOPEN`, con il giorno nuovo se cambia), ricontrollata come ogni passo: ancora saltata, sul suo giorno.
+- **Il controllo del mattino, approvato, scrive il nome del dolore** sulla seduta di oggi che toglie per un dolore
+  (`MorningCheck.approve`, `WeekRearrangementService.rememberDrop`): il dolore più forte fra le zone che hanno deciso, come «Toglile».
+  Così torna anche quando il dolore passa.
+
+Non fatto, di proposito: una seduta saltata con «Salta» e il perché scritto («Dolore o infortunio», `explainSkip`) non torna: non ha
+il nome di un dolore, e il riquadro è per il giorno dopo.
+
+Provato, viste rosse: `ThePlanFitsTheHoursTest.aSessionDroppedTodayForAPainComesBack` (torna, «1 torna», niente «Il piano non torna»,
+«Applica» la riapre) e `aSessionThePainStillLoadsStaysOff` (polpaccio a 5: resta tolta); `AnEaseRemembersItsPainIT.
+theSessionsDroppedTodayAreReadByWhenTheirRowWasBorn` su PostgreSQL (conta la nascita della riga, non l'ultimo nome);
+`TheMorningCheckTest.aSessionSkippedForAPainRemembersIt`; `TheReplanSheetRendersTest.aSessionComesBack`.
+
 ## 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 
 Luca, il 07/11, sulla Home di Davide con «100% programma», «2 / 1 Palestra» e il test dei 5 km di oggi ancora da correre: *«il

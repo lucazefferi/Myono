@@ -58,6 +58,9 @@ class ThePlanFitsTheHoursTest {
     private final UserService users = mock(UserService.class);
     private AdaptedWeekService adapted;
     private WeekRearrangementService rearrangement;
+    private final app.hybrx.repository.PlannedSessionEaseRepository eases =
+            mock(app.hybrx.repository.PlannedSessionEaseRepository.class);
+    private final app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
     private PlannedSession quality;
     private PlannedSession walk;
 
@@ -104,10 +107,10 @@ class ThePlanFitsTheHoursTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         WeekAvailabilityService availability = new WeekAvailabilityService(hours);
+        when(clock.zoneOf(ATHLETE)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
         rearrangement = new WeekRearrangementService(repository, users, clock,
                 mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class), mock(GymPain.class),
-                events, mock(app.hybrx.repository.DailyCheckInRepository.class),
-                mock(app.hybrx.repository.PlannedSessionEaseRepository.class), availability);
+                events, mock(app.hybrx.repository.DailyCheckInRepository.class), eases, availability, pains);
         adapted = new AdaptedWeekService(rearrangement, availability, calendar, AStaleYesNeverReachesTheModelTest.bundle(),
                 repository);
     }
@@ -313,6 +316,52 @@ class ThePlanFitsTheHoursTest {
         assertThat(adapted.confirm(ATHLETE, TODAY, MON, true, week.fingerprint(), "move", Locale.ITALIAN)).isNull();
         assertThat(quality.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.PLANNED);
         assertThat(quality.getPlannedOn()).isNotEqualTo(MON.plusDays(1));
+    }
+
+    /**
+     * <b>Tolta oggi per un dolore, «Riorganizza» propone di rimetterla</b> (07/11, Luca: <i>«Seduta saltata per dolore,
+     * riorganizza, deve proporre di rimetterla. Dipende quando. Riorganizza stesso giorno? Sì»</i>, e alla domanda: solo se il
+     * dolore non la carica più). Le ripetute tolte oggi tornano, con la loro riga «torna», e «Applica» le riapre; non c'è «Il
+     * piano non torna», perché tornano. Con il polpaccio ancora a 5 restano tolte, e si chiede come prima.
+     */
+    @Test
+    @DisplayName("tolta oggi per un dolore che non la carica più: «Riorganizza» la rimette, e «Applica» la riapre")
+    void aSessionDroppedTodayForAPainComesBack() {
+        quality.skip(app.hybrx.model.SkipReason.CHOSE_NOT_TO);
+        when(eases.droppedSince(eq(ATHLETE), any(), any())).thenReturn(Set.of(quality.getId()));
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), java.util.Map.of(), java.util.Map.of());
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+        assertThat(week.changes()).filteredOn(c -> c.op() == AdaptedWeek.Op.BACK).singleElement()
+                .satisfies(back -> {
+                    assertThat(back.title()).startsWith("Le ripetute");
+                    assertThat(back.why()).startsWith("Tolta oggi per il dolore, che non la carica più: torna ");
+                });
+        assertThat(week.back()).isEqualTo(1);
+        assertThat(week.conflict()).as("tornano: niente «Il piano non torna»").isNull();
+        assertThat(week.plan().get(1).items()).as("nel piano barrate, dov'erano").singleElement()
+                .satisfies(item -> assertThat(item.dropped()).isTrue());
+        assertThat(week.adapted().stream().flatMap(d -> d.items().stream()))
+                .as("nella settimana ci sono").anyMatch(item -> item.sport() == SportType.RUNNING && item.km() != null
+                        && item.km().compareTo(new BigDecimal("8")) == 0);
+
+        assertThat(adapted.applyRequest(ATHLETE, MON, request, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(quality.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.PLANNED);
+    }
+
+    @Test
+    @DisplayName("tolta oggi, ma il dolore la carica ancora: resta tolta, e si chiede come prima")
+    void aSessionThePainStillLoadsStaysOff() {
+        quality.skip(app.hybrx.model.SkipReason.CHOSE_NOT_TO);
+        when(eases.droppedSince(eq(ATHLETE), any(), any())).thenReturn(Set.of(quality.getId()));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.LEFT, 5, TODAY, null, null)));
+        app.hybrx.dto.WeekRequest request = new app.hybrx.dto.WeekRequest(Set.of(), java.util.Map.of(), java.util.Map.of());
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, request, Locale.ITALIAN).orElseThrow().week();
+        assertThat(week.back()).isZero();
+        assertThat(week.conflict()).as("le ripetute saltate: si chiede come prima").isNotNull();
+        assertThat(quality.getStatus()).isEqualTo(app.hybrx.model.PlannedStatus.SKIPPED);
     }
 
     @Test

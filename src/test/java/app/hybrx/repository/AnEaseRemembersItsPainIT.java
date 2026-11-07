@@ -182,6 +182,34 @@ class AnEaseRemembersItsPainIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
     }
 
+    /**
+     * Le sedute tolte da un momento in poi (07/11): quelle che «Riorganizza» dello stesso giorno propone di rimettere. Conta
+     * quando la riga è nata: una tolta ieri no, anche se oggi un altro dolore le ha dato il suo nome; una riaperta no; una di
+     * un altro atleta no; e di un giorno passato no.
+     */
+    @Test
+    @DisplayName("le sedute tolte da oggi: solo quelle nate oggi, ancora tolte, sue, da oggi in avanti")
+    void theSessionsDroppedTodayAreReadByWhenTheirRowWasBorn() {
+        UUID athlete = ItUsers.insert(jdbc, "dolore-tolta-oggi");
+        UUID other = ItUsers.insert(jdbc, "dolore-tolta-oggi-altrui");
+        LocalDate today = LocalDate.now();
+        java.time.Instant morning = java.time.Instant.now().minusSeconds(3600);
+        UUID fresh = skipped(athlete, today.plusDays(2), "CHOSE_NOT_TO");
+        UUID yesterday = skipped(athlete, today.plusDays(3), "CHOSE_NOT_TO");
+        UUID past = skipped(athlete, today.minusDays(1), "CHOSE_NOT_TO");
+        UUID reopened = session(athlete, today.plusDays(4), "7", "PLANNED");
+        UUID theirs = skipped(other, today.plusDays(2), "CHOSE_NOT_TO");
+        for (UUID id : List.of(fresh, yesterday, past, reopened)) {
+            eases.rememberDrop(athlete, id, KNEE);
+        }
+        eases.rememberDrop(other, theirs, KNEE);
+        jdbc.update("UPDATE planned_session_drops SET created_at = now() - interval '1 day' WHERE session_id = ?", yesterday);
+        eases.blameDrop(athlete, yesterday, new ForPain(BodyArea.CALF, BodyArea.Side.LEFT));
+
+        assertThat(eases.droppedSince(athlete, today, morning)).containsExactly(fresh);
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
+    }
+
     private int count(UUID session) {
         return jdbc.queryForObject("SELECT count(*) FROM planned_session_drops WHERE session_id = ?", Integer.class,
                 session);

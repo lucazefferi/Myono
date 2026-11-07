@@ -282,6 +282,21 @@ public class MorningCheck {
         if (rearrangement.apply(userId, steps).problem() != null) {
             return "morning.error.changed";
         }
+        // La seduta di oggi tolta per un dolore porta il suo nome (07/11), come con «Toglile»: torna quando il dolore passa, e
+        // «Riorganizza» dello stesso giorno propone di rimetterla. Fino ad allora il controllo del mattino la toglieva senza
+        // nome, e per il resto dell'app era un «non la faccio» qualunque.
+        java.util.Set<UUID> applied = steps.stream().filter(step -> "DROP".equals(step.op()))
+                .map(WeekRearrangementService.Step::sessionId).collect(java.util.stream.Collectors.toSet());
+        List<PainReportRepository.PainReport> open = pains.openFor(userId);
+        for (Decision decision : facts.decisions()) {
+            if (!decision.fromPain() || !applied.contains(decision.session().id())) {
+                continue;
+            }
+            open.stream().filter(pain -> decision.zones().contains(pain.area()))
+                    .max(java.util.Comparator.comparingInt(PainReportRepository.PainReport::intensity))
+                    .ifPresent(pain -> rearrangement.rememberDrop(userId, decision.session().id(),
+                            new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(pain.area(), pain.side())));
+        }
         // Applicati e chiusa insieme, o niente: una proposta che non è più quella in tabella (un altro tocco, un'altra
         // scheda) rimette a posto anche i passi appena scritti.
         if (!store.close(userId, facts.today(), seen, MorningCheckState.APPROVED)) {

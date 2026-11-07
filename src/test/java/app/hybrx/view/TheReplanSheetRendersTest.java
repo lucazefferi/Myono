@@ -192,6 +192,35 @@ class TheReplanSheetRendersTest {
         assertThat(card).contains("is-dropped").contains("1 salta").doesNotContain("adapt-arc");
     }
 
+    /**
+     * <b>Una seduta tolta oggi per un dolore torna</b> (07/11, Luca: «Riorganizza stesso giorno? Sì, deve proporre di
+     * rimetterla»): nel piano barrata dov'era, nella settimana dove torna, con la sua linea se cambia giorno, «1 torna» e il
+     * perché.
+     */
+    @Test
+    @DisplayName("una seduta che torna: barrata nel piano, nella settimana dove torna, la linea, «1 torna» e il perché")
+    void aSessionComesBack() {
+        AdaptedWeek.Item struck = new AdaptedWeek.Item(SportType.RUNNING, new BigDecimal("8"), 50, "c0", false, true);
+        AdaptedWeek.Item back = new AdaptedWeek.Item(SportType.RUNNING, new BigDecimal("8"), 50, "c0", false, false);
+        List<AdaptedWeek.Day> plan = new ArrayList<>();
+        List<AdaptedWeek.Day> adapted = new ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            LocalDate date = MONDAY.plusDays(col);
+            plan.add(new AdaptedWeek.Day(col, date, col == 1 ? List.of(struck) : List.of(), col == 1 ? "c0" : null,
+                    col == 1 ? "0" : ""));
+            adapted.add(new AdaptedWeek.Day(col, date, col == 3 ? List.of(back) : List.of(), col == 3 ? "c0" : null,
+                    col == 1 || col == 3 ? "0" : ""));
+        }
+        AdaptedWeek week = new AdaptedWeek(MONDAY, plan, adapted, List.of(new AdaptedWeek.Change(0, AdaptedWeek.Op.BACK, 1, 3,
+                "c0", "Le ripetute · 8 km", "Tolta oggi per il dolore, che non la carica più: torna giovedì.")), "abc123");
+        String sheet = sheet(Map.of("replanText", "", "replanRequest", new WeekRequest(Set.of(), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(week, true)));
+        String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
+
+        assertThat(card).contains("is-dropped").contains("1 torna").contains("adapt-arc")
+                .contains("Tolta oggi per il dolore, che non la carica più: torna giovedì.");
+    }
+
     @Test
     @DisplayName("un compromesso che la settimana migliore non evita: detto sotto i perché, con la frase della chat")
     void theCompromiseIsSaid() {

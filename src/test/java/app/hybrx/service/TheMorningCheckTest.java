@@ -224,6 +224,38 @@ class TheMorningCheckTest {
     }
 
     /**
+     * Le ripetute di oggi saltate per il polpaccio a 8 (07/11): approvate, portano il nome del dolore, come con «Toglile».
+     * Così tornano quando passa, e «Riorganizza» dello stesso giorno propone di rimetterle. Fino ad allora il controllo del
+     * mattino le toglieva senza nome.
+     */
+    @Test
+    @DisplayName("saltata per un dolore: approvata, la seduta porta il nome del dolore")
+    void aSessionSkippedForAPainRemembersIt() {
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT, 8, TODAY.minusDays(1),
+                TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
+        // La settimana, con le ripetute scritte a mano: senza un piano non c'è «Il piano non torna».
+        app.hybrx.model.PlannedSession row = new app.hybrx.model.PlannedSession(ATHLETE);
+        org.springframework.test.util.ReflectionTestUtils.setField(row, "id", quality.id());
+        row.describe(SportType.RUNNING, TODAY, null, new BigDecimal("8"), (short) 50, null, null);
+        WeekRearranger.Session session = new WeekRearranger.Session(quality.id(), SportType.RUNNING, SessionKind.QUALITY,
+                TODAY, new BigDecimal("8"), true, null, 50);
+        when(rearrangement.forTheWeek(eq(ATHLETE), any())).thenReturn(new WeekRearrangementService.ForTheWeek(
+                List.of(row), new WeekRearranger.Plan(List.of(), Set.of(), true), null, List.of(session), TODAY,
+                java.util.Map.of(), Set.of()));
+        String fingerprint = card().fingerprint();
+        when(store.close(ATHLETE, TODAY, fingerprint, MorningCheckState.APPROVED)).thenReturn(true);
+
+        assertThat(morning.approve(ATHLETE, NOW, fingerprint, null, Locale.ITALIAN)).isNull();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<WeekRearrangementService.Step>> steps = ArgumentCaptor.forClass(List.class);
+        verify(rearrangement).apply(eq(ATHLETE), steps.capture());
+        assertThat(steps.getValue()).singleElement().satisfies(step -> assertThat(step.op()).isEqualTo("DROP"));
+        verify(rearrangement).rememberDrop(ATHLETE, quality.id(), new app.hybrx.repository.PlannedSessionEaseRepository.ForPain(
+                app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT));
+    }
+
+    /**
      * Condizione 30 con le gambe di ieri: le ripetute di oggi saltano, e sono una seduta chiave. La settimana: venerdì un'ora,
      * sabato due, domenica riposo, e nient'altro.
      */

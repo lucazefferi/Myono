@@ -16,7 +16,8 @@
 
 <th:block th:fragment="rows(adapted, same)"
           th:with="moved=${adapted.moved()}, shortened=${adapted.shortened()}, dropped=${adapted.dropped()},
-                   longer=${adapted.longer()}, twoRows=${!adapted.changesNothing() or alwaysTwoRows == true}">
+                   longer=${adapted.longer()}, back=${adapted.back()},
+                   twoRows=${!adapted.changesNothing() or alwaysTwoRows == true}">
         <th:block th:if="${twoRows}">
             <p class="adapt-row-name" th:text="#{adapted.plan}">The plan</p>
             <!--/* Le lettere dei giorni anche sopra il piano (04/11, Luca, sull'anteprima con lo spostamento: «Qua sopra metti
@@ -89,7 +90,9 @@
                 th:if="${shortened > 0 and dropped > 0}">, </th:block><th:block
                 th:if="${dropped > 0}" th:text="#{adapted.summary.dropped(${dropped})}">1 dropped</th:block><th:block
                 th:if="${longer > 0 and moved + shortened + dropped > 0}">, </th:block><th:block
-                th:if="${longer > 0}" th:text="#{adapted.summary.longer(${longer})}">1 longer</th:block></b>
+                th:if="${longer > 0}" th:text="#{adapted.summary.longer(${longer})}">1 longer</th:block><th:block
+                th:if="${back > 0 and moved + shortened + dropped + longer > 0}">, </th:block><th:block
+                th:if="${back > 0}" th:text="#{adapted.summary.back(${back})}">1 comes back</th:block></b>
             · <span th:text="#{adapted.summary.tap}">tap a day to see why.</span></p>
 
         <ul class="adapt-whys" th:unless="${adapted.changesNothing()}">

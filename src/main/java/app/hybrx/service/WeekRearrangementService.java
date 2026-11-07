@@ -68,11 +68,24 @@ public class WeekRearrangementService {
     /** I sette giorni di «Stile di vita e orari»: i riposi e i minuti di ogni giorno (29/10). */
     private final WeekAvailabilityService availability;
 
+    /** I dolori aperti (07/11): una seduta tolta oggi torna in «Riorganizza» solo se nessuno di loro la carica ancora. */
+    private final PainReportRepository pains;
+
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.hybrx.repository.AthleteEventRepository events,
             app.hybrx.repository.DailyCheckInRepository checkIns,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability) {
+        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
+            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
+            GymPain gymPain, app.hybrx.repository.AthleteEventRepository events,
+            app.hybrx.repository.DailyCheckInRepository checkIns,
+            PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains) {
+        this.pains = pains;
         this.availability = availability;
         this.eases = eases;
         this.gymPain = gymPain;
@@ -337,10 +350,28 @@ public class WeekRearrangementService {
     public record ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
             List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
             Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep, List<MarkedTest> tests,
-            long alikeWouldKeep) {
+            long alikeWouldKeep, Set<UUID> back) {
 
         public ForTheWeek {
             tests = tests == null ? List.of() : List.copyOf(tests);
+            back = back == null ? Set.of() : Set.copyOf(back);
+        }
+
+        /**
+         * Senza sedute tolte oggi per un dolore che tornano ({@link #back}): tutte le settimane tranne quella di
+         * «Riorganizza» del giorno in cui una seduta è stata tolta.
+         */
+        public ForTheWeek(List<PlannedSession> rows, WeekRearranger.Plan plan, app.hybrx.dto.AvailableWeek days,
+                List<WeekRearranger.Session> sessions, LocalDate firstDay, Map<LocalDate, Integer> minutes,
+                Set<LocalDate> races, List<WeekRearranger.Session> skipped, long doublesWouldKeep, List<MarkedTest> tests,
+                long alikeWouldKeep) {
+            this(rows, plan, days, sessions, firstDay, minutes, races, skipped, doublesWouldKeep, tests, alikeWouldKeep,
+                    Set.of());
+        }
+
+        /** Se la seduta è una tolta oggi per un dolore che «Riorganizza» propone di rimettere (07/11). */
+        public boolean comesBack(UUID id) {
+            return back.contains(id);
         }
 
         /** Senza la domanda sulle attività uguali di fila. */
@@ -469,7 +500,7 @@ public class WeekRearrangementService {
         ForTheWeek computed = arrange(userId, monday, asked);
         return new ForTheWeek(computed.rows(), computed.plan(), computed.days(), computed.sessions(), computed.firstDay(),
                 computed.minutes(), computed.races(), computed.skipped(), computed.doublesWouldKeep(), tests,
-                computed.alikeWouldKeep());
+                computed.alikeWouldKeep(), computed.back());
     }
 
     private ForTheWeek arrange(UUID userId, LocalDate monday, app.hybrx.dto.WeekRequest request) {
@@ -492,10 +523,12 @@ public class WeekRearrangementService {
         if (alikeThisTime) {
             habits = habits.alikeApart(false);
         }
+        // Le sedute tolte oggi per un dolore che non le carica più (07/11): con una richiesta tornano fra quelle da sistemare.
+        Set<UUID> back = request == null ? Set.of() : backToday(userId, rows, firstDay, week.sunday(), today);
         // Il giorno prima del lunedì resta fermo e conta come vicino: la domenica del lungo e il lunedì delle ripetute.
         List<PlannedSession> around = rows.stream()
                 .filter(s -> !s.getPlannedOn().isBefore(week.monday().minusDays(1))
-                        && s.getStatus() != PlannedStatus.SKIPPED)
+                        && (s.getStatus() != PlannedStatus.SKIPPED || back.contains(s.getId())))
                 .toList();
         Map<UUID, SessionLoads.Load> heavy = heavyLegs.loadsOf(userId, around.stream()
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull).collect(Collectors.toSet()));
@@ -504,6 +537,13 @@ public class WeekRearrangementService {
         for (int i = 0; i < around.size(); i++) {
             PlannedSession row = around.get(i);
             WeekRearranger.Session session = read.get(i);
+            if (back.contains(row.getId())) {
+                // Tolta, ma da rimettere: per la ricerca è una seduta da fare come le altre, e si può spostare. Se non sta da
+                // nessuna parte la ricerca la toglie, e resta tolta.
+                asked.add(new WeekRearranger.Session(session.id(), session.sport(), session.kind(), session.day(),
+                        session.km(), true, session.heavyLegs(), session.minutes(), session.heavyUpper()));
+                continue;
+            }
             // «Lasciale così» (30/10): una seduta spostata a mano resta dove l'atleta l'ha messa, se la richiesta non la nomina.
             boolean kept = request != null && request.keepsTheHandMoved() && row.isMovedByHand()
                     && !request.asksToMove(row.getId());
@@ -561,7 +601,8 @@ public class WeekRearrangementService {
         // Le corse di un piano saltate in settimana, da riprendere (M1, 30/10, DA-FARE §49): fino a qui un lento saltato martedì
         // era perso in silenzio, perché la riconciliazione riprendeva solo i km che toglieva lei.
         List<WeekRearranger.Session> skipped = rows.stream()
-                .filter(s -> s.getStatus() == PlannedStatus.SKIPPED && s.getMacroCycleId() != null && !s.isVolumeRecovered()
+                .filter(s -> s.getStatus() == PlannedStatus.SKIPPED && !back.contains(s.getId())
+                        && s.getMacroCycleId() != null && !s.isVolumeRecovered()
                         && s.getSport() == SportType.RUNNING && s.getDistanceKm() != null
                         && !s.getPlannedOn().isBefore(week.monday()) && !s.getPlannedOn().isAfter(week.sunday()))
                 .map(s -> new WeekRearranger.Session(s.getId(), SportType.RUNNING, s.getSessionKind(), s.getPlannedOn(),
@@ -569,7 +610,45 @@ public class WeekRearrangementService {
                 .toList();
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
                 plan, limits.days(), asked, firstDay, Map.copyOf(minutes), Set.copyOf(races), skipped,
-                Math.max(0, doublesWouldKeep), List.of(), Math.max(0, alikeWouldKeep));
+                Math.max(0, doublesWouldKeep), List.of(), Math.max(0, alikeWouldKeep), back);
+    }
+
+    /**
+     * Una seduta tolta per un dolore fuori da {@link #apply(UUID, List, PlannedSessionEaseRepository.ForPain)}: il controllo del mattino, che toglie per il
+     * dolore che ha deciso (07/11). La riga che fa tornare la seduta quando il dolore passa.
+     */
+    public void rememberDrop(UUID userId, UUID sessionId, PlannedSessionEaseRepository.ForPain pain) {
+        eases.rememberDrop(userId, sessionId, pain);
+    }
+
+    /**
+     * Le sedute di questa settimana tolte oggi per un dolore, che «Riorganizza» propone di rimettere (07/11, Luca: <i>«Seduta
+     * saltata per dolore, riorganizza, deve proporre di rimetterla. Dipende quando. Riorganizza stesso giorno? Sì, deve
+     * proporre di rimetterla»</i>). Tolte vuol dire con il nome del dolore ({@code planned_session_drops}), scritto oggi
+     * nell'ora dell'atleta: da «Toglile» e dal controllo del mattino. E solo quelle che nessun dolore aperto, da 3 in su,
+     * carica ancora (Luca: «solo se non la carica»): la regola di {@link PainAdaptation#stillLoadedBy}, come quando un dolore
+     * passa.
+     */
+    private Set<UUID> backToday(UUID userId, List<PlannedSession> rows, LocalDate firstDay, LocalDate sunday,
+            LocalDate today) {
+        // Prima le righe già lette: senza una seduta saltata da qui a domenica non c'è niente da chiedere al database.
+        List<PlannedSession> skipped = rows.stream()
+                .filter(row -> row.getStatus() == PlannedStatus.SKIPPED
+                        && !row.getPlannedOn().isBefore(firstDay) && !row.getPlannedOn().isAfter(sunday))
+                .toList();
+        if (skipped.isEmpty()) {
+            return Set.of();
+        }
+        Set<UUID> droppedToday = eases.droppedSince(userId, firstDay,
+                today.atStartOfDay(clock.zoneOf(userId)).toInstant());
+        List<PlannedSession> candidates = skipped.stream().filter(row -> droppedToday.contains(row.getId())).toList();
+        if (candidates.isEmpty()) {
+            return Set.of();
+        }
+        List<PainReportRepository.PainReport> open = pains == null ? List.of() : pains.openFor(userId);
+        return plannedFrom(userId, candidates).stream()
+                .filter(session -> PainAdaptation.stillLoadedBy(session, open).isEmpty())
+                .map(PainAdaptation.Planned::id).collect(Collectors.toSet());
     }
 
     /**

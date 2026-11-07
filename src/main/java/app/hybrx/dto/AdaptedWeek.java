@@ -59,7 +59,12 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         /** Salta: nessun giorno ha il tempo o il posto. */
         DROP,
         /** Più lunga: un lento che riprende i chilometri persi altrove nella settimana (fase B2, seconda parte). */
-        EXTEND
+        EXTEND,
+        /**
+         * Torna: una seduta tolta oggi per un dolore che non la carica più, rimessa nel suo giorno o in un altro (07/11). Nel
+         * piano si vede barrata, nella settimana dove torna; con un altro giorno ha la sua linea, come uno spostamento.
+         */
+        BACK
     }
 
     /**
@@ -180,8 +185,9 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
     /** L'altezza della banda dei collegamenti, in punti: quella della scatola del tracciato, e quella del foglio di stile. */
     public static final int LINK_HEIGHT = 48;
 
+    /** I cambiamenti con una linea: gli spostamenti, e le sedute che tornano in un altro giorno. */
     public List<Change> moves() {
-        return changes.stream().filter(c -> c.op() == Op.MOVE).toList();
+        return changes.stream().filter(c -> c.op() == Op.MOVE || (c.op() == Op.BACK && c.from() != c.to())).toList();
     }
 
     /** Quante sedute spostate, accorciate, saltate: la riga sotto le due file. */
@@ -199,6 +205,11 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
 
     public long longer() {
         return count(Op.EXTEND);
+    }
+
+    /** Quante sedute tolte oggi per un dolore tornano (07/11). */
+    public long back() {
+        return count(Op.BACK);
     }
 
     private long count(Op op) {

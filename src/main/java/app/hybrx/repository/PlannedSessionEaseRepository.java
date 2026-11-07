@@ -185,6 +185,20 @@ public class PlannedSessionEaseRepository {
                 """, UUID.class, userId, java.sql.Date.valueOf(from), pain.area().name(), pain.side().name()));
     }
 
+    /**
+     * Le sedute dell'atleta tolte per un dolore qualunque da {@code since} in poi, e ancora tolte, da {@code from} in avanti
+     * (07/11): quelle che «Riorganizza» lo stesso giorno propone di rimettere. Conta l'ora in cui la riga è nata
+     * ({@code created_at}): un dolore che passa al nome di un altro ({@link #blameDrop}) la riscrive, ma non la toglie oggi.
+     */
+    public java.util.Set<UUID> droppedSince(UUID userId, java.time.LocalDate from, java.time.Instant since) {
+        return new java.util.HashSet<>(jdbc.queryForList("""
+                SELECT d.session_id
+                FROM planned_sessions s JOIN planned_session_drops d ON d.session_id = s.id
+                WHERE s.user_id = ? AND s.status = 'SKIPPED' AND s.skip_reason = 'CHOSE_NOT_TO' AND s.planned_on >= ?
+                  AND d.created_at >= ?
+                """, UUID.class, userId, java.sql.Date.valueOf(from), java.sql.Timestamp.from(since)));
+    }
+
     /** Resta tolta per un altro dolore che la carica ancora: passa al suo nome. Una seduta non dell'atleta non cambia. */
     public void blameDrop(UUID userId, UUID sessionId, ForPain pain) {
         jdbc.update("""
