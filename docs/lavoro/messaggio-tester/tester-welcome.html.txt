@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  Il messaggio del test, dopo l'onboarding (04/11, DA-FARE §67; il testo deciso il 03/11, il mock del 04/11).
+
+  Luca: «deve essere un messaggio che c'è solo quello, nessuna barra, e deve essere immediatamente dopo aver finito
+  l'onboarding [...] si legge tutto, metti una spunta alla fine con scritto ho letto e accetto le condizioni. A quel punto poi si
+  apre l'app». A schermo intero (fullScreen: niente barra in alto, cassetto, barra in basso né piè di pagina); ci porta il
+  cancello dell'ingresso (OnboardingGate) finché la spunta non c'è. Riletto dal menu, al posto della spunta c'è la data
+  dell'accettazione e il ritorno all'app. Le righe con un valore dell'ambiente (dove scrivere, Instagram, la fine, la firma)
+  ci sono solo se il valore c'è.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{tester.title}">The test</title>
+</head>
+<body>
+<main class="app-shell tester-welcome">
+    <p class="eyebrow" th:text="#{tester.eyebrow}">The Hybrx test</p>
+    <h1 class="page-title" th:text="#{tester.heading}">Welcome to the test 👋</h1>
+    <p class="muted tester-intro" th:text="#{tester.intro}">Thank you for trying Hybrx before anyone else.</p>
+
+    <section class="card tester-card">
+        <h2 th:text="#{tester.daily}">Every day, 2 minutes</h2>
+        <ol class="tester-steps">
+            <li><b th:text="#{tester.daily.1}">Do the check-up</b><span th:text="#{tester.daily.1.how}">30 seconds.</span></li>
+            <li><b th:text="#{tester.daily.2}">Look at the morning check</b><span th:text="#{tester.daily.2.how}">Apply or keep.</span></li>
+            <li><b th:text="#{tester.daily.3}">Train and record</b><span th:text="#{tester.daily.3.how}">Connect your phone.</span></li>
+            <li><b th:text="#{tester.daily.4}">A pain? Tell the coach</b><span th:text="#{tester.daily.4.how}">It adapts the week.</span></li>
+        </ol>
+    </section>
+
+    <section class="card tester-card">
+        <h2 th:text="#{tester.try}">Try at least once</h2>
+        <ul class="tester-list">
+            <li th:text="#{tester.try.1}">Create a card and train with it</li>
+            <li th:text="#{tester.try.2}">Upload a photo</li>
+            <li th:text="#{tester.try.3}">Ask the coach to rearrange the week</li>
+            <li th:text="#{tester.try.4}">Share a workout</li>
+        </ul>
+    </section>
+
+    <section class="card tester-card">
+        <h2 th:text="#{tester.report}">What to tell us</h2>
+        <ul class="tester-list">
+            <li><b th:text="#{tester.report.1}">Something broken:</b> <span th:text="#{tester.report.1.how}">a screenshot.</span></li>
+            <li><b th:text="#{tester.report.2}">The coach says something odd:</b> <span th:text="#{tester.report.2.how}">a screenshot.</span></li>
+            <li><b th:text="#{tester.report.3}">You disagree with a proposal:</b> <span th:text="#{tester.report.3.how}">tell us why.</span></li>
+            <li><b th:text="#{tester.report.4}">Something unclear:</b> <span th:text="#{tester.report.4.how}">that is a defect too.</span></li>
+        </ul>
+        <p class="tester-more" th:if="${!#strings.isEmpty(testerContact)}" th:text="#{tester.report.where(${testerContact})}">Write to us.</p>
+    </section>
+
+    <section class="card tester-card">
+        <h2 th:text="#{tester.share}">Share your workouts 📸</h2>
+        <p th:text="#{tester.share.how}">After a workout tap Share.</p>
+        <p class="tester-more" th:if="${!#strings.isEmpty(testerInstagram)}"
+           th:text="${#strings.isEmpty(testerHashtag)} ? #{tester.share.tag(${testerInstagram})}
+                    : #{tester.share.tagAndHash(${testerInstagram}, ${testerHashtag})}">Tag us.</p>
+    </section>
+
+    <section class="card tester-card">
+        <h2 th:text="#{tester.know}">Good to know</h2>
+        <ul class="tester-list">
+            <li th:if="${!#strings.isEmpty(testerEndsOn)}" th:text="#{tester.know.ends(${testerEndsOn})}">The test ends on…</li>
+            <li th:text="#{tester.know.doctor}">Hybrx does not diagnose.</li>
+            <li th:text="#{tester.know.data}">Your data stays yours.</li>
+        </ul>
+        <p class="tester-more" th:text="#{tester.bye}">Enjoy your training!</p>
+        <p class="tester-signed" th:if="${!#strings.isEmpty(testerSigned)}" th:text="${testerSigned}">Luca and Davide</p>
+    </section>
+
+    <!--/* La spunta in fondo, dopo tutto il testo, e il bottone che apre l'app. Riletto dal menu: la data, e il ritorno. */-->
+    <form class="tester-accept" th:if="${acceptedOn == null}" th:action="@{/il-test}" method="post" id="accetto">
+        <div class="checkbox-row">
+            <input type="checkbox" id="tester-accept" name="accetto" value="si" required
+                   th:attr="data-missing-message=#{tester.accept.missing}">
+            <label for="tester-accept" th:text="#{tester.accept}">I have read and accept the conditions</label>
+        </div>
+        <p class="field-error" data-arrive-here th:if="${testerError}" th:text="#{${testerError}}">Tick the box.</p>
+        <button class="btn btn-primary tester-go" type="submit" th:text="#{tester.go}">Open Hybrx</button>
+    </form>
+    <th:block th:unless="${acceptedOn == null}">
+        <p class="muted tester-accepted" th:text="#{tester.accepted(${when.formatDate(acceptedOn, 'd MMMM yyyy')})}">Accepted on…</p>
+        <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Hybrx</a>
+    </th:block>
+</main>
+</body>
+</html>
