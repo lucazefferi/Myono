@@ -45,6 +45,21 @@
                   th:action="@{'/il-test/' + ${card.id()}}">
                 <!--/* L'NDA: l'accordo, e l'approvazione specifica delle clausole che la legge vuole approvate a parte. */-->
                 <th:block th:if="${card.name() == 'NDA'}">
+                    <!--/* Chi accetta (Luca, 07/11: «nome, cognome e data di nascita [...] se no noi abbiamo solo una mail che
+                         può essere di chiunque»): dopo il testo, prima delle caselle; la data parte da quella del profilo. Il
+                         bottone resta grigio finché non sono scritti (app.js, data-needed); li controlla comunque il server. */-->
+                    <fieldset class="tester-who">
+                        <legend th:text="#{tester.nda.who}">Your details for the agreement</legend>
+                        <label for="tester-nda-first" th:text="#{tester.nda.first}">First name</label>
+                        <input type="text" id="tester-nda-first" name="nome" autocomplete="given-name" data-needed
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).PERSON_NAME}" th:value="${ndaFirst}">
+                        <label for="tester-nda-last" th:text="#{tester.nda.last}">Last name</label>
+                        <input type="text" id="tester-nda-last" name="cognome" autocomplete="family-name" data-needed
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).PERSON_NAME}" th:value="${ndaLast}">
+                        <label for="tester-nda-birth" th:text="#{tester.nda.birth}">Date of birth</label>
+                        <input type="date" id="tester-nda-birth" name="nascita" autocomplete="bday" data-needed
+                               th:value="${ndaBirth}">
+                    </fieldset>
                     <div class="checkbox-row">
                         <input type="checkbox" id="tester-nda-accept" name="accetto" value="si">
                         <label for="tester-nda-accept" th:text="#{tester.nda.accept}">I accept the agreement</label>
@@ -70,6 +85,9 @@
     <th:block th:if="${shown == null}">
         <section class="card tester-card" th:each="seen : ${cards}">
             <th:block th:replace="~{user/tester-welcome :: cardBody(${seen.card().id()})}"></th:block>
+            <p class="muted tester-accepted" th:if="${seen.card().name() == 'NDA' and ndaIdentity != null}"
+               th:text="#{tester.nda.signedBy(${ndaIdentity.firstName()}, ${ndaIdentity.lastName()}, ${ndaBorn})}">
+                Accepted by…</p>
             <p class="muted tester-accepted" th:if="${seen.isAccepted()}"
                th:text="#{tester.acceptedCard(${when.format(seen.accepted().at(), 'd MMMM yyyy')}, ${when.format(seen.accepted().at(), 'HH:mm')})}">
                 Accepted on…</p>

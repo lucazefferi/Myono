@@ -717,7 +717,8 @@ informativo senza vendor lock-in.
 > **[v4.487] (2026-11-07)** **Al primo accesso, e al primo dopo il rilascio per chi c'è già, quattro card prima di tutto**:
 > l'accordo di riservatezza, con le due spunte in fondo che si accendono solo dopo averlo fatto scorrere tutto e il bottone grigio
 > finché non sono spuntate, poi il benvenuto con cosa fare ogni giorno, cosa segnalarci, e la condivisione con «Da
-> sapere» e «Accetto le condizioni». Una alla volta, «Accetta e continua», le frecce per rileggere; ogni accettazione è salvata
+> sapere» e «Accetto le condizioni». Nell'accordo si scrivono nome, cognome e data di nascita, e la prova dell'accettazione resta
+> dieci anni anche se l'account si cancella (informativa privacy 1.26). Una alla volta, «Accetta e continua», le frecce per rileggere; ogni accettazione è salvata
 > con la data, l'ora e la versione del testo, e si rilegge in Account, «Il test». Un testo cambiato arriva come nota in Home
 > (`docs/DECISIONI.md`, 2026-11-07 (11)).
 > **[v4.486] (2026-11-07)** **Ogni consiglio del coach è scritto sull'atleta**: età, sesso, peso, altezza e quanto si allena

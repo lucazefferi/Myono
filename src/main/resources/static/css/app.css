@@ -19771,6 +19771,9 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
    fondo e forza a scorrere tutto fino in fondo»): si accendono quando la fine del testo passa sullo schermo, e il bottone
    resta grigio finché non sono spuntate (app.js). */
 .tester-nda-end { display: block; height: 1px; }
+.tester-who { margin: 24px 0 0; padding: 0; border: 0; min-width: 0; }
+.tester-who legend { margin: 0 0 8px; padding: 0; font-size: 17px; }
+.tester-who input { width: 100%; }
 .tester-welcome .tester-card .tester-read-hint { margin: 0 0 16px; color: var(--accent-text); }
 .tester-nav {
   display: flex;

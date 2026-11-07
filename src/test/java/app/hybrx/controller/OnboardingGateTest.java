@@ -206,4 +206,27 @@ class OnboardingGateTest {
         when(agreements.firstMissing(ATHLETE)).thenReturn(Optional.empty());
         assertThat(allowed("/dashboard")).as("con tutte le card si apre l'app").isTrue();
     }
+
+    /**
+     * Chi è già dentro, con la porta dell'onboarding già ricordata in sessione, passa lo stesso dalle card (07/11: «Anche
+     * utenti già dentro devono vedere e spuntare tutto alla prossima riapertura compresi io e Luca»).
+     */
+    @Test
+    @DisplayName("una sessione con l'onboarding già finito passa lo stesso dalle card che mancano")
+    void anOldSessionIsNotLetThrough() throws Exception {
+        when(onboarding.isOpen(ATHLETE)).thenReturn(false);
+        MockHttpServletRequest first = new MockHttpServletRequest("GET", "/dashboard");
+        first.setRequestURI("/dashboard");
+        assertThat(gate.preHandle(first, new MockHttpServletResponse(), new Object())).as("tutto fatto, si entra").isTrue();
+        org.springframework.mock.web.MockHttpSession session = (org.springframework.mock.web.MockHttpSession) first.getSession();
+        session.removeAttribute(OnboardingGate.TESTER_DONE);
+
+        when(agreements.firstMissing(ATHLETE)).thenReturn(Optional.of(app.hybrx.service.TesterAgreements.Card.NDA));
+        MockHttpServletRequest again = new MockHttpServletRequest("GET", "/chat");
+        again.setRequestURI("/chat");
+        again.setSession(session);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        assertThat(gate.preHandle(again, response, new Object())).isFalse();
+        assertThat(response.getHeader("Location")).isEqualTo("/il-test");
+    }
 }

@@ -63,6 +63,9 @@ public class OnboardingGate implements HandlerInterceptor {
     /** Session key: the setup is over for this athlete, so stop asking the database. */
     private static final String SETUP_FINISHED = "hybrx.setupFinished";
 
+    /** Le card del test accettate tutte, ricordato per la sessione come l'onboarding finito (07/11). */
+    static final String TESTER_DONE = "hybrx.testerDone";
+
     /**
      * Il percorso del test, prima dell'onboarding e di ogni altra pagina (DA-FARE §67b; Luca, 04/11: «Prima dell'onboarding
      * non dopo. Subito dopo primo accesso o al primo riaccesso ogni utente»; 07/11: «L'NDA va per prima»). La sua pagina e i
@@ -110,19 +113,28 @@ public class OnboardingGate implements HandlerInterceptor {
         // the setup is let through on the very next request; somebody who logs in afterwards pays one
         // read and no more.
         HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute(SETUP_FINISHED) != null) {
-            return true;
-        }
 
         try {
-            // Prima le card del test, anche prima dell'onboarding (le sue pagine restano chiuse finché mancano): finché ne
-            // manca una, ogni pagina porta lì, e la porta aperta non si ricorda.
-            if (agreements != null && agreements.firstMissing(user.get().id()).isPresent()) {
-                if (path.equals(TESTER_PAGE) || path.startsWith(TESTER_PAGE + "/")) {
-                    return true;
+            // Prima le card del test, anche prima dell'onboarding (le sue pagine restano chiuse finché mancano), e prima della
+            // porta dell'onboarding ricordata in sessione: chi ce l'aveva già aperta da prima del rilascio che porta le card -
+            // Luca e Davide compresi (07/11: «Anche utenti già dentro devono vedere e spuntare tutto alla prossima
+            // riapertura») - ci passa lo stesso. Finché ne manca una, ogni pagina porta lì; accettate tutte, si ricorda anche
+            // questo, e il database non si chiede più per la sessione.
+            if (agreements != null && (session == null || session.getAttribute(TESTER_DONE) == null)) {
+                if (agreements.firstMissing(user.get().id()).isPresent()) {
+                    if (path.equals(TESTER_PAGE) || path.startsWith(TESTER_PAGE + "/")) {
+                        return true;
+                    }
+                    send(response, request, request.getContextPath() + TESTER_PAGE);
+                    return false;
                 }
-                send(response, request, request.getContextPath() + TESTER_PAGE);
-                return false;
+                if (session == null) {
+                    session = request.getSession();
+                }
+                session.setAttribute(TESTER_DONE, Boolean.TRUE);
+            }
+            if (session != null && session.getAttribute(SETUP_FINISHED) != null) {
+                return true;
             }
             if (setupPage) {
                 return true;

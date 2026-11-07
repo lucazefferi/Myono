@@ -26,6 +26,9 @@ import app.hybrx.service.TesterAgreements.Outcome;
 class TheTesterPathIT extends DatabaseIntegrationTestBase {
 
     private static final Instant MORNING = Instant.parse("2026-11-07T09:42:00Z");
+    private static final java.time.LocalDate TODAY = java.time.LocalDate.of(2026, 11, 7);
+    private static final TesterAgreements.Identity WHO = new TesterAgreements.Identity("Davide", "Rossi",
+            java.time.LocalDate.of(1991, 2, 3));
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TesterAgreements path;
@@ -38,13 +41,14 @@ class TheTesterPathIT extends DatabaseIntegrationTestBase {
         UUID other = ItUsers.insert(jdbc, "percorso-altro");
 
         assertThat(path.firstMissing(athlete)).contains(Card.NDA);
-        assertThat(path.accept(athlete, Card.NDA, true, true, MORNING)).isEqualTo(Outcome.NEXT);
-        agreements.accept(athlete, "NDA", 1, MORNING.plusSeconds(60));
+        assertThat(path.accept(athlete, Card.NDA, true, true, WHO, TODAY, MORNING)).isEqualTo(Outcome.NEXT);
+        agreements.accept(athlete, "NDA", 1, MORNING.plusSeconds(60),
+                new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM agreements WHERE user_id = ?", Integer.class, athlete))
                 .as("il doppio tocco scrive una riga").isEqualTo(1);
-        assertThat(path.accept(athlete, Card.DAILY, false, false, MORNING)).isEqualTo(Outcome.NEXT);
-        assertThat(path.accept(athlete, Card.REPORT, false, false, MORNING)).isEqualTo(Outcome.NEXT);
-        assertThat(path.accept(athlete, Card.SHARE, true, false, MORNING)).isEqualTo(Outcome.DONE);
+        assertThat(path.accept(athlete, Card.DAILY, false, false, WHO, TODAY, MORNING)).isEqualTo(Outcome.NEXT);
+        assertThat(path.accept(athlete, Card.REPORT, false, false, WHO, TODAY, MORNING)).isEqualTo(Outcome.NEXT);
+        assertThat(path.accept(athlete, Card.SHARE, true, false, WHO, TODAY, MORNING)).isEqualTo(Outcome.DONE);
 
         assertThat(path.firstMissing(athlete)).isEmpty();
         assertThat(path.finishedAt(athlete)).contains(MORNING);
@@ -53,8 +57,29 @@ class TheTesterPathIT extends DatabaseIntegrationTestBase {
         agreements.finish(athlete, "v2", MORNING.plusSeconds(3600));
         assertThat(path.finishedAt(athlete)).as("la prima volta resta").contains(MORNING);
 
-        agreements.accept(athlete, "NDA", 2, MORNING.plusSeconds(7200));
+        agreements.accept(athlete, "NDA", 2, MORNING.plusSeconds(7200),
+                new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
         assertThat(agreements.accepted(athlete).get("NDA").version()).as("l'ultima versione").isEqualTo(2);
         assertThat(path.firstMissing(other)).as("l'altro atleta non ha accettato niente").contains(Card.NDA);
+        assertThat(path.identity(athlete)).get().extracting(TesterAgreements.Identity::lastName).isEqualTo("Rossi");
+    }
+
+    @Test
+    @DisplayName("cancellato l'account, la prova resta con email, nome e data; dieci anni dopo la toglie la pulizia")
+    void theProofOutlivesTheAccount() {
+        UUID athlete = ItUsers.insert(jdbc, "prova-resta");
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
+        path.accept(athlete, Card.NDA, true, true, WHO, TODAY, MORNING);
+
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+
+        var kept = jdbc.queryForMap("SELECT user_id, email, first_name, last_name, birth_date, version FROM agreements"
+                + " WHERE email = ?", email);
+        assertThat(kept.get("user_id")).as("l'account non c'è più").isNull();
+        assertThat(kept.get("first_name")).isEqualTo("Davide");
+        assertThat(kept.get("birth_date").toString()).isEqualTo("1991-02-03");
+
+        assertThat(agreements.deleteOrphansAcceptedBefore(MORNING, 100)).as("prima dei dieci anni resta").isZero();
+        assertThat(agreements.deleteOrphansAcceptedBefore(MORNING.plusSeconds(1), 100)).isEqualTo(1);
     }
 }

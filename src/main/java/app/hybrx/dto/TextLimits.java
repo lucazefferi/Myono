@@ -28,6 +28,8 @@ public final class TextLimits {
     public static final int EMAIL = 320;
     /** {@code users.display_name VARCHAR(80)}. */
     public static final int DISPLAY_NAME = 80;
+    /** Nome e cognome di chi accetta l'NDA (V214): {@code agreements.first_name} e {@code last_name VARCHAR(60)}. */
+    public static final int PERSON_NAME = 60;
     /**
      * Il massimo di BCrypt, che legge i primi 72 <b>byte</b> e ignora il resto. La pagina conta
      * caratteri e il server byte: una password con lettere accentate puo' passare la pagina ed essere

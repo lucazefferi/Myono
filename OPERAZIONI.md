@@ -1253,10 +1253,11 @@ lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY 
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
 **V214: il percorso del test, accettato** (07/11, DECISIONI 2026-11-07 (11)). Crea `agreements` (una riga per card accettata,
-con la versione del testo e il momento) e aggiunge a `users` `tester_terms_accepted_at` e `tester_terms_version`, vuote:
+con la versione del testo, il momento, l'email dell'account e sull'NDA nome, cognome e data di nascita; **resta dopo la
+cancellazione dell'account**, con `user_id` vuoto, per dieci anni dall'accettazione, poi la pulizia notturna alle 03:50) e aggiunge a `users` `tester_terms_accepted_at` e `tester_terms_version`, vuote:
 istantanea. **Dopo il rilascio ogni account, anche chi ha finito l'onboarding da settimane, alla prossima pagina trova le
-quattro card** (l'NDA per prima), e non entra finché non le accetta. In sola lettura: `SELECT kind, version, count(*) FROM
-agreements GROUP BY 1, 2;` e `SELECT count(*) FROM users WHERE tester_terms_accepted_at IS NOT NULL;`. **Le variabili**, tutte
+quattro card** (l'NDA per prima), e non entra finché non le accetta. In sola lettura: `SELECT kind, version, count(*), count(*) FILTER (WHERE
+user_id IS NULL) AS di_account_cancellati FROM agreements GROUP BY 1, 2;` e `SELECT count(*) FROM users WHERE tester_terms_accepted_at IS NOT NULL;`. **Le variabili**, tutte
 facoltative: `TESTER_INSTAGRAM` (l'account da taggare; «@hybrx» se non c'è, e scritta vuota toglie la riga di Instagram), `TESTER_HASHTAG`
 («#betatester» se vuota), `TESTER_CONTACT` (vuota: «Scrivici sul gruppo WhatsApp»), `TESTER_SIGNED` (vuota: «Il team di
 Hybrx»). `TESTER_ENDS_ON` non c'è più. **Un testo che cambia** è un rilascio con la versione della sua card alzata

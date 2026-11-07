@@ -42127,9 +42127,23 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
   spunta le caselle in fondo per poter continuare»*). **Il bottone di ogni
   card con caselle resta grigio** (`.btn:disabled`) finché non sono spuntate tutte. Senza script caselle e bottone sono accesi,
   e le spunte le chiede comunque il server: lo scorrere non lo può sapere.
-- **Il registro**: `agreements` (V214), una riga per card e per versione del testo, con il momento; `users` tiene il momento del
-  percorso finito e la sua versione (`tester_terms_version`, «v1»). Riletto dal menu: ogni card con «Accettata il … alle …», e
-  in fondo «Hai accettato tutto il … alle …, versione v1». L'export dei dati dell'atleta porta anche `agreements`.
+- **Chi accetta l'NDA scrive nome, cognome e data di nascita** (Luca: *«Non può aver senso fargli inserire anche nome, cognome e
+  data di nascita nell'NDA, se no noi abbiamo solo una mail che può essere di chiunque»*): tre campi dopo il testo e prima delle
+  caselle, la data già riempita da quella del profilo; il bottone resta grigio finché non sono scritti, e il server rifiuta un
+  nome vuoto o più lungo della colonna e una data di nascita sotto i 14 anni (`TesterAgreements.isWhole`), tornando con quanto
+  scritto. L'NDA lo dice nelle parti («identificata dal nome, dal cognome e dalla data di nascita [...] dichiara che i dati
+  indicati sono veri»). Il codice fiscale non si chiede.
+- **Il registro**: `agreements` (V214), una riga per card e per versione del testo, con il momento, l'email dell'account copiata
+  e, sulla riga dell'NDA, nome, cognome e data di nascita (un `CHECK` li pretende); `users` tiene il momento del percorso finito e
+  la sua versione (`tester_terms_version`, «v1»). Riletto dal menu: ogni card con «Accettata il … alle …», l'NDA con «Accettato
+  da … , data di nascita …», e in fondo «Hai accettato tutto il … alle …, versione v1». L'export dei dati dell'atleta porta anche
+  `agreements`.
+- **La prova resta dopo l'account** (Luca: *«i dati di chi ha accettato e quando devono rimanere anche a noi disponibili per
+  tutelarci»*): `ON DELETE SET NULL`, e la riga resta con l'email, il nome, la data di nascita, la versione e il momento; la toglie
+  la pulizia notturna **dieci anni** dopo l'accettazione (`TesterAgreements.purgeOld`, la prescrizione ordinaria, art. 2946 c.c.).
+  La base è l'art. 17.3.e del GDPR (la difesa di un diritto). **L'informativa privacy lo dice** (versione 1.26, §7, e la
+  cancellazione dell'account «resta solo la prova degli accordi del test»), e lo dicono «Elimina l'account» e l'articolo 8
+  dell'NDA. «Ricomincia da capo» non tocca le righe.
 - **Un testo che cambia** alza la versione della sua card in `TesterAgreements.Card`, con una frase `tester.changed.<card>.<n>`
   che dice cosa è cambiato: chi aveva accettato la versione di prima non rifà il percorso, trova in Home una carta «Abbiamo
   aggiornato …» con il dettaglio, «Rileggi» e «Ho letto», che scrive la riga della versione nuova.
@@ -42151,7 +42165,8 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
   6. **Art. 7 nuovo, accettazione e modifiche**: la spunta nell'app con data, ora e versione registrate tiene luogo della firma; il
      testo si rilegge in «Account», «Il test»; le modifiche si comunicano con una nota in Home che ne dice il dettaglio, e chi non
      le accetta può smettere e chiedere la cancellazione, fermi gli obblighi già assunti.
-  7. **Art. 8 nuovo, dati personali**: i dati dell'accettazione si trattano secondo l'informativa.
+  7. **Art. 8 nuovo, dati personali**: i dati dell'accettazione (nome, cognome, data di nascita, email, data, ora e versione) si
+     trattano secondo l'informativa e restano dieci anni dall'accettazione, anche dopo la cancellazione dell'account.
   8. **L'approvazione specifica** degli articoli 2-bis, 5.3 e 6 (artt. 1341-1342 c.c.), con una spunta sua.
   Restano com'erano il perimetro, l'estensione alle versioni future e al cambio di nome (Myono), i divieti, la non concorrenza
   di 24 mesi nell'Unione Europea, la proprietà intellettuale e la penale di 10.000 euro.
@@ -42160,13 +42175,16 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
 lo è. I punti da fargli guardare: se il «team» senza un nome e una sede regge come parte di un contratto (meglio i nomi delle
 persone, o la società quando ci sarà); se la spunta separata basta come approvazione specifica (la giurisprudenza non è
 concorde, e c'è chi chiede la firma digitale); se un patto di non concorrenza di 24 mesi con una penale di 10.000 euro regge
-verso un tester che non riceve un compenso (un giudice può ridurre la penale, art. 1384 c.c.). Il testo è solo in italiano: è
+verso un tester che non riceve un compenso (un giudice può ridurre la penale, art. 1384 c.c.); e se i dieci anni di
+conservazione dopo la cancellazione sono la durata giusta. Il testo è solo in italiano: è
 regolato dalla legge italiana.
 
 Provato, viste rosse: `TheTesterPathTest` (l'NDA prima e con due spunte, fuori ordine niente, l'ultima chiude con la versione, il
 testo cambiato che diventa nota), `TheTesterMessageTest` (la pagina di ogni card, le frecce, WhatsApp, Instagram e firma, niente
 fine né offerta, la rilettura con le date), `OnboardingGateTest.theTesterPathComesFirst` (prima dell'onboarding, anche dalle sue
-pagine). Nell'app locale a 390 e 360 con il dito: le quattro card, le spunte mancanti, la freccia indietro, la rilettura.
+pagine) e `anOldSessionIsNotLetThrough` (chi ha già una sessione con l'onboarding finito passa lo stesso dalle card: il segno
+delle card accettate è suo, `TESTER_DONE`); su PostgreSQL `TheTesterPathIT` (anche la prova che resta dopo l'account e la
+pulizia dopo dieci anni) e `ThePasswordDeletesEverythingIT` (dopo la cancellazione resta solo la prova degli accordi). Nell'app locale a 390 e 360 con il dito: le quattro card, le spunte mancanti, la freccia indietro, la rilettura.
 
 ## 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 

@@ -33,6 +33,9 @@ class TheTesterPathTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2026-11-07T09:42:00Z");
+    private static final java.time.LocalDate TODAY = java.time.LocalDate.of(2026, 11, 7);
+    private static final TesterAgreements.Identity DAVIDE = new TesterAgreements.Identity(" Davide ", "Rossi",
+            java.time.LocalDate.of(1991, 2, 3));
 
     private final AgreementRepository repository = mock(AgreementRepository.class);
     private final TesterAgreements path = new TesterAgreements(repository);
@@ -50,22 +53,41 @@ class TheTesterPathTest {
     void theNdaFirstWithTwoTicks() {
         accepted();
         assertThat(path.firstMissing(ATHLETE)).contains(Card.NDA);
-        assertThat(path.accept(ATHLETE, Card.NDA, true, false, NOW)).isEqualTo(Outcome.NEEDS_TICK);
-        assertThat(path.accept(ATHLETE, Card.DAILY, true, true, NOW)).as("fuori ordine").isEqualTo(Outcome.OUT_OF_ORDER);
-        verify(repository, never()).accept(any(), anyString(), anyInt(), any());
+        assertThat(path.accept(ATHLETE, Card.NDA, true, false, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.NEEDS_TICK);
+        assertThat(path.accept(ATHLETE, Card.DAILY, true, true, DAVIDE, TODAY, NOW)).as("fuori ordine").isEqualTo(Outcome.OUT_OF_ORDER);
+        verify(repository, never()).accept(any(), anyString(), anyInt(), any(), any());
 
-        assertThat(path.accept(ATHLETE, Card.NDA, true, true, NOW)).isEqualTo(Outcome.NEXT);
-        verify(repository).accept(ATHLETE, "NDA", 1, NOW);
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.NEXT);
+        verify(repository).accept(ATHLETE, "NDA", 1, NOW,
+                new AgreementRepository.Identity("Davide", "Rossi", java.time.LocalDate.of(1991, 2, 3)));
+    }
+
+    @Test
+    @DisplayName("l'NDA chiede nome, cognome e una data di nascita che regge, o non si scrive niente")
+    void theNdaSaysWho() {
+        accepted();
+        java.time.LocalDate born = java.time.LocalDate.of(1991, 2, 3);
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true, new TesterAgreements.Identity(" ", "Rossi", born), TODAY, NOW))
+                .isEqualTo(Outcome.NEEDS_IDENTITY);
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true, new TesterAgreements.Identity("Davide", "Rossi", null), TODAY,
+                NOW)).isEqualTo(Outcome.NEEDS_IDENTITY);
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true,
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(5)), TODAY, NOW))
+                .as("cinque anni non è un tester").isEqualTo(Outcome.NEEDS_IDENTITY);
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true,
+                new TesterAgreements.Identity("D".repeat(61), "Rossi", born), TODAY, NOW))
+                .as("più lungo della colonna").isEqualTo(Outcome.NEEDS_IDENTITY);
+        verify(repository, never()).accept(any(), anyString(), anyInt(), any(), any());
     }
 
     @Test
     @DisplayName("l'ultima chiede «Accetto le condizioni», e chiude il percorso con la versione")
     void theLastClosesThePath() {
         accepted(Card.NDA, Card.DAILY, Card.REPORT);
-        assertThat(path.accept(ATHLETE, Card.SHARE, false, false, NOW)).isEqualTo(Outcome.NEEDS_TICK);
+        assertThat(path.accept(ATHLETE, Card.SHARE, false, false, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.NEEDS_TICK);
         verify(repository, never()).finish(any(), anyString(), any());
 
-        assertThat(path.accept(ATHLETE, Card.SHARE, true, false, NOW)).isEqualTo(Outcome.DONE);
+        assertThat(path.accept(ATHLETE, Card.SHARE, true, false, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.DONE);
         verify(repository).finish(ATHLETE, TesterAgreements.VERSION, NOW);
     }
 
@@ -74,7 +96,7 @@ class TheTesterPathTest {
     void allDone() {
         accepted(Card.values());
         assertThat(path.firstMissing(ATHLETE)).isEmpty();
-        assertThat(path.accept(ATHLETE, Card.REPORT, true, true, NOW)).isEqualTo(Outcome.OUT_OF_ORDER);
+        assertThat(path.accept(ATHLETE, Card.REPORT, true, true, DAVIDE, TODAY, NOW)).isEqualTo(Outcome.OUT_OF_ORDER);
     }
 
     @Test
@@ -97,6 +119,6 @@ class TheTesterPathTest {
     void readingANoteThatIsNotThere() {
         accepted(Card.values());
         path.readTheChange(ATHLETE, Card.NDA, NOW);
-        verify(repository, never()).accept(eq(ATHLETE), anyString(), anyInt(), any());
+        verify(repository, never()).accept(eq(ATHLETE), anyString(), anyInt(), any(), any());
     }
 }

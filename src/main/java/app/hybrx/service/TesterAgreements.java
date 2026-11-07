@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -96,7 +97,37 @@ public class TesterAgreements {
         /** Non è la card che manca (fuori ordine, o già accettata): niente di scritto. */
         OUT_OF_ORDER,
         /** Manca una spunta che la card chiede: niente di scritto. */
-        NEEDS_TICK
+        NEEDS_TICK,
+        /** L'NDA senza nome, cognome o una data di nascita che regge: niente di scritto. */
+        NEEDS_IDENTITY
+    }
+
+    /** Il nome e il cognome si scrivono fino a qui, come la colonna. */
+    public static final int NAME_MOST = app.hybrx.dto.TextLimits.PERSON_NAME;
+
+    /** Una data di nascita regge da qui all'età minima per l'account. */
+    static final int OLDEST_YEARS = 110;
+    static final int YOUNGEST_YEARS = 14;
+
+    /**
+     * Per quanto si tengono le righe di un account che non c'è più (Luca, 07/11: «devono rimanere anche a noi disponibili per
+     * tutelarci»): dieci anni dall'accettazione, la prescrizione ordinaria (art. 2946 c.c.). Una proposta, da confermare con
+     * il legale; l'informativa privacy la dice.
+     */
+    public static final int KEPT_YEARS = 10;
+
+    /** Chi accetta l'NDA, come l'ha scritto nella card: nome, cognome e data di nascita. */
+    public record Identity(String firstName, String lastName, LocalDate birthDate) {
+
+        /** Senza spazi in testa e in coda, e mai null. */
+        Identity trimmed() {
+            return new Identity(firstName == null ? "" : firstName.strip(), lastName == null ? "" : lastName.strip(),
+                    birthDate);
+        }
+
+        AgreementRepository.Identity forTheRegister() {
+            return new AgreementRepository.Identity(firstName, lastName, birthDate);
+        }
     }
 
     /** Una card come la si mostra: accettata o no, in che versione, e quando. */
@@ -144,20 +175,58 @@ public class TesterAgreements {
      * l'approvazione specifica, l'ultima «Accetto le condizioni». Con l'ultima, il percorso finito in {@code users}.
      */
     @Transactional
-    public Outcome accept(UUID userId, Card card, boolean accepted, boolean clausesApproved, Instant now) {
+    public Outcome accept(UUID userId, Card card, boolean accepted, boolean clausesApproved, Identity identity,
+            LocalDate today, Instant now) {
         Optional<Card> missing = firstMissing(userId);
         if (missing.isEmpty() || missing.get() != card) {
             return Outcome.OUT_OF_ORDER;
         }
+        if (card == Card.NDA && !isWhole(identity, today)) {
+            return Outcome.NEEDS_IDENTITY;
+        }
         if ((card == Card.NDA && !(accepted && clausesApproved)) || (card.isLast() && !accepted)) {
             return Outcome.NEEDS_TICK;
         }
-        agreements.accept(userId, card.name(), card.version(), now);
+        agreements.accept(userId, card.name(), card.version(), now,
+                card == Card.NDA ? identity.trimmed().forTheRegister() : null);
         if (card.isLast()) {
             agreements.finish(userId, VERSION, now);
             return Outcome.DONE;
         }
         return Outcome.NEXT;
+    }
+
+    /**
+     * Chi accetta l'NDA, come l'ha scritto: nome e cognome non vuoti e non più lunghi della colonna, e una data di nascita
+     * fra {@link #OLDEST_YEARS} e {@link #YOUNGEST_YEARS} anni fa.
+     */
+    static boolean isWhole(Identity identity, LocalDate today) {
+        if (identity == null || identity.birthDate() == null || today == null) {
+            return false;
+        }
+        Identity trimmed = identity.trimmed();
+        return !trimmed.firstName().isEmpty() && trimmed.firstName().length() <= NAME_MOST
+                && !trimmed.lastName().isEmpty() && trimmed.lastName().length() <= NAME_MOST
+                && !identity.birthDate().isAfter(today.minusYears(YOUNGEST_YEARS))
+                && identity.birthDate().isAfter(today.minusYears(OLDEST_YEARS));
+    }
+
+    /** Chi ha accettato l'NDA, per la rilettura; vuoto se non l'ha ancora accettato. */
+    @Transactional(readOnly = true)
+    public Optional<Identity> identity(UUID userId) {
+        return agreements.identity(userId).map(found -> new Identity(found.firstName(), found.lastName(),
+                found.birthDate()));
+    }
+
+    /**
+     * Toglie le righe di account che non ci sono più, accettate più di {@link #KEPT_YEARS} anni fa: di notte, a fette. Quelle
+     * di un account che c'è restano con lui.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(cron = "${app.agreements.purge-cron:0 50 3 * * *}",
+            zone = "Europe/Rome")
+    public void purgeOld() {
+        Instant before = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).minusYears(KEPT_YEARS).toInstant();
+        app.hybrx.util.SlicedPurge.run(limit -> agreements.deleteOrphansAcceptedBefore(before, limit));
     }
 
     /** Il momento in cui il percorso è stato accettato tutto, o vuoto. */
@@ -187,7 +256,8 @@ public class TesterAgreements {
     @Transactional
     public void readTheChange(UUID userId, Card card, Instant now) {
         if (changed(userId).contains(card)) {
-            agreements.accept(userId, card.name(), card.version(), now);
+            agreements.accept(userId, card.name(), card.version(), now,
+                    card == Card.NDA ? agreements.identity(userId).orElse(null) : null);
         }
     }
 

@@ -37,16 +37,23 @@ public class TesterWelcomeController {
 
     private final TesterAgreements agreements;
     private final CurrentUserProvider currentUser;
+    /** Il giorno dell'atleta, per l'età di chi accetta l'NDA. */
+    private final app.hybrx.service.AthleteClock clock;
+    /** La data di nascita del profilo, per riempire la casella dell'NDA. */
+    private final app.hybrx.service.UserService users;
     private final String contact;
     private final String instagram;
     private final String hashtag;
     private final String signed;
 
     public TesterWelcomeController(TesterAgreements agreements, CurrentUserProvider currentUser,
+            app.hybrx.service.AthleteClock clock, app.hybrx.service.UserService users,
             @Value("${app.tester.contact:}") String contact, @Value("${app.tester.instagram:}") String instagram,
             @Value("${app.tester.hashtag:}") String hashtag, @Value("${app.tester.signed:}") String signed) {
         this.agreements = agreements;
         this.currentUser = currentUser;
+        this.clock = clock;
+        this.users = users;
         this.contact = contact;
         this.instagram = instagram;
         this.hashtag = hashtag;
@@ -71,8 +78,14 @@ public class TesterWelcomeController {
         model.addAttribute("termsVersion", TesterAgreements.VERSION);
         if (missing.isEmpty()) {
             model.addAttribute("shown", null);
-            // Il percorso intero, con la versione accanto alla data (Luca, 07/11).
+            // Il percorso intero, con la versione accanto alla data (Luca, 07/11), e chi ha accettato l'NDA.
             model.addAttribute("finishedAt", agreements.finishedAt(userId).orElse(null));
+            agreements.identity(userId).ifPresent(who -> {
+                model.addAttribute("ndaIdentity", who);
+                // Una data senza ora né zona: la scrive Java, perché #temporals nei template è vietato (TemplateTimeZoneTest).
+                model.addAttribute("ndaBorn", who.birthDate() == null ? ""
+                        : who.birthDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+            });
             return "user/tester-welcome";
         }
         // Una card già accettata si rilegge; un'altra, o niente, è la card che manca.
@@ -80,6 +93,11 @@ public class TesterWelcomeController {
                         .filter(one -> one.card() == asked && one.isAccepted()).findFirst())
                 .orElse(seen.get(missing.get().ordinal()));
         model.addAttribute("shown", shown);
+        // I dati dell'NDA: quelli scritti, se l'invio è tornato indietro (dal flash), o la data di nascita del profilo.
+        if (shown.card() == Card.NDA && !shown.isAccepted() && !model.containsAttribute("ndaBirth")) {
+            java.time.LocalDate born = profileBirthDate(userId);
+            model.addAttribute("ndaBirth", born == null ? "" : born.toString());
+        }
         model.addAttribute("previous", shown.card().ordinal() == 0 ? null : Card.values()[shown.card().ordinal() - 1]);
         model.addAttribute("next", shown.isAccepted() ? Card.values()[shown.card().ordinal() + 1] : null);
         return "user/tester-welcome";
@@ -91,15 +109,29 @@ public class TesterWelcomeController {
      */
     @PostMapping("/il-test/{card}")
     public String accept(@PathVariable String card, @RequestParam(required = false) String accetto,
-            @RequestParam(required = false) String approvo, RedirectAttributes redirect) {
+            @RequestParam(required = false) String approvo, @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String cognome, @RequestParam(required = false) String nascita,
+            RedirectAttributes redirect) {
         Optional<Card> which = Card.of(card);
         if (which.isEmpty()) {
             return "redirect:" + OnboardingGate.TESTER_PAGE;
         }
-        TesterAgreements.Outcome outcome = agreements.accept(currentUser.get().id(), which.get(), "si".equals(accetto),
-                "si".equals(approvo), Instant.now());
+        UUID userId = currentUser.get().id();
+        TesterAgreements.Identity identity = new TesterAgreements.Identity(nome, cognome, dateOf(nascita));
+        TesterAgreements.Outcome outcome = agreements.accept(userId, which.get(), "si".equals(accetto),
+                "si".equals(approvo), identity, clock.today(userId), Instant.now());
+        if (outcome == TesterAgreements.Outcome.NEEDS_IDENTITY || outcome == TesterAgreements.Outcome.NEEDS_TICK) {
+            // Torna com'era scritto (la regola dei moduli respinti), con la frase.
+            redirect.addFlashAttribute("ndaFirst", nome == null ? "" : nome);
+            redirect.addFlashAttribute("ndaLast", cognome == null ? "" : cognome);
+            redirect.addFlashAttribute("ndaBirth", nascita == null ? "" : nascita);
+        }
         return switch (outcome) {
             case DONE -> "redirect:/dashboard";
+            case NEEDS_IDENTITY -> {
+                redirect.addFlashAttribute("testerError", "tester.nda.identity");
+                yield "redirect:" + OnboardingGate.TESTER_PAGE + "#accetto";
+            }
             case NEEDS_TICK -> {
                 redirect.addFlashAttribute("testerError",
                         which.get() == Card.NDA ? "tester.nda.missing" : "tester.accept.missing");
@@ -107,6 +139,26 @@ public class TesterWelcomeController {
             }
             default -> "redirect:" + OnboardingGate.TESTER_PAGE;
         };
+    }
+
+    /** La data della casella, come la manda il calendario del telefono (aaaa-mm-gg); null se non si legge. */
+    private static java.time.LocalDate dateOf(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(text.strip());
+        } catch (java.time.format.DateTimeParseException unreadable) {
+            return null;
+        }
+    }
+
+    private java.time.LocalDate profileBirthDate(UUID userId) {
+        try {
+            return users == null ? null : users.getProfile(userId).birthDate();
+        } catch (RuntimeException noProfile) {
+            return null;
+        }
     }
 
     /** La nota in Home su un testo cambiato, letta: la versione nuova è segnata, e la nota non c'è più. */

@@ -149,6 +149,14 @@ class TheResetSaysWhatItErasesTest {
             assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(GOES.get(table).get(1));
         }
         for (String table : AccountResetTest.DELIBERATELY_KEPT) {
+            if (table.equals("agreements")) {
+                // La prova degli accordi del test resta anche dopo l'account (V214, 07/11, Luca: «devono rimanere anche a
+                // noi disponibili per tutelarci»): la dice quello che resta, non quello che se ne va.
+                assertThat(it.getProperty("privacy.delete.stays")).contains("accordo del test").contains("dieci anni");
+                assertThat(en.getProperty("privacy.delete.stays")).contains("test agreement").contains("ten years");
+                assertThat(goesIt).doesNotContain("accordo del test");
+                continue;
+            }
             assertThat(goesIt).as("privacy.delete.goes in italiano, per %s", table).contains(STAYS.get(table).get(0));
             assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(STAYS.get(table).get(1));
         }

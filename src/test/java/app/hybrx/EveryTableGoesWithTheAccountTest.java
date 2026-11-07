@@ -56,7 +56,10 @@ public class EveryTableGoesWithTheAccountTest {
             // Il catalogo degli esercizi (V138): lo stesso per tutti, lo riempie l'avvio, e non si cancella mai.
             "exercise_catalog", "niente di personale: il catalogo degli esercizi, uguale per tutti",
             // Il numero della versione accanto al logo (V202, 04/11): una riga per rilascio del sito, di nessun atleta.
-            "app_releases", "niente di personale: una riga per ogni versione del sito che parte");
+            "app_releases", "niente di personale: una riga per ogni versione del sito che parte",
+            // La prova degli accordi del test (V214, 07/11): ON DELETE SET NULL di proposito, perché resti dopo l'account
+            // (Luca: «devono rimanere anche a noi disponibili per tutelarci»); la toglie la pulizia dieci anni dopo.
+            "agreements", "TesterAgreements.purgeOld, dieci anni dopo l'accettazione");
 
     @Test
     @DisplayName("ogni tabella cade con l'account, o è nell'elenco di chi la cancella a mano")

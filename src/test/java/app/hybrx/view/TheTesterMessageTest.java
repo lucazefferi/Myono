@@ -44,7 +44,10 @@ class TheTesterMessageTest {
     private TesterWelcomeController controller(String contact, String instagram) {
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
-        return new TesterWelcomeController(agreements, current, contact, instagram, "#betatester", "");
+        app.hybrx.service.AthleteClock clock = mock(app.hybrx.service.AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(java.time.LocalDate.of(2026, 11, 7));
+        app.hybrx.service.UserService users = mock(app.hybrx.service.UserService.class);
+        return new TesterWelcomeController(agreements, current, clock, users, contact, instagram, "#betatester", "");
     }
 
     /** Le prime {@code accepted} card accettate stamattina, le altre no. */
@@ -81,7 +84,9 @@ class TheTesterMessageTest {
         // Le caselle in fondo, dopo tutto l'accordo, e la fine del testo segnata per lo script (Luca, 07/11: «forza a scorrere
         // tutto fino in fondo prima di poter spuntare»).
         assertThat(page.indexOf("data-read-to-end")).as("la fine del testo, dopo l'ultimo articolo")
-                .isGreaterThan(page.indexOf("Articolo 8")).isLessThan(page.indexOf("name=\"accetto\""));
+                .isGreaterThan(page.indexOf("Articolo 8")).isLessThan(page.indexOf("name=\"nome\""));
+        assertThat(page.indexOf("name=\"nome\"")).as("chi accetta, prima delle caselle").isLessThan(page.indexOf("name=\"accetto\""));
+        assertThat(page).contains("name=\"cognome\"").contains("type=\"date\" id=\"tester-nda-birth\" name=\"nascita\"");
         assertThat(page.indexOf("spunta le caselle in fondo per poter continuare")).as("in cima, prima del testo")
                 .isPositive().isLessThan(page.indexOf("Articolo 1"));
         assertThat(page).as("le altre card non si vedono durante il percorso").doesNotContain("Ogni giorno, 2 minuti")
@@ -126,6 +131,8 @@ class TheTesterMessageTest {
     void readAgainFromTheMenu() {
         acceptedFirst(4);
         when(agreements.finishedAt(ATHLETE)).thenReturn(java.util.Optional.of(MORNING));
+        when(agreements.identity(ATHLETE)).thenReturn(java.util.Optional.of(new TesterAgreements.Identity("Davide", "Rossi",
+                java.time.LocalDate.of(1991, 2, 3))));
         TesterWelcomeController controller = controller("", "@hybrx");
         org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
         controller.page(null, model);
@@ -134,7 +141,8 @@ class TheTesterMessageTest {
         String page = page(controller, null);
         assertThat(page).contains("Accordo di riservatezza").contains("Ogni giorno, 2 minuti").contains("Cosa segnalarci")
                 .contains("Da sapere").contains(">Torna a Hybrx<").doesNotContain("Accetta e continua")
-                .containsPattern("Hai accettato tutto il 7 \\S+ 2026 alle 10:42, versione v1\\.");
+                .containsPattern("Hai accettato tutto il 7 \\S+ 2026 alle 10:42, versione v1\\.")
+                .contains("Accettato da Davide Rossi, data di nascita 03/02/1991.");
         assertThat(page.split("Accettata il 7 \\S+ 2026 alle 10:42", -1)).as("una data per card").hasSize(5);
     }
 
@@ -142,16 +150,26 @@ class TheTesterMessageTest {
     @DisplayName("senza le spunte non si va avanti, con la frase giusta; l'ultima apre l'app")
     void theTicksAreChecked() {
         TesterWelcomeController controller = controller("", "");
-        when(agreements.accept(eq(ATHLETE), eq(Card.NDA), anyBoolean(), anyBoolean(), any()))
+        when(agreements.accept(eq(ATHLETE), eq(Card.NDA), anyBoolean(), anyBoolean(), any(), any(), any()))
                 .thenReturn(TesterAgreements.Outcome.NEEDS_TICK);
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(controller.accept("nda", "si", null, refused)).isEqualTo("redirect:/il-test#accetto");
+        assertThat(controller.accept("nda", "si", null, "Davide", "Rossi", "1991-02-03", refused))
+                .isEqualTo("redirect:/il-test#accetto");
         assertThat(refused.getFlashAttributes().get("testerError")).isEqualTo("tester.nda.missing");
+        assertThat(refused.getFlashAttributes().get("ndaFirst")).as("torna com'era scritto").isEqualTo("Davide");
+        assertThat(refused.getFlashAttributes().get("ndaBirth")).isEqualTo("1991-02-03");
 
-        when(agreements.accept(eq(ATHLETE), eq(Card.SHARE), anyBoolean(), anyBoolean(), any()))
+        when(agreements.accept(eq(ATHLETE), eq(Card.NDA), anyBoolean(), anyBoolean(), any(), any(), any()))
+                .thenReturn(TesterAgreements.Outcome.NEEDS_IDENTITY);
+        RedirectAttributesModelMap who = new RedirectAttributesModelMap();
+        controller.accept("nda", "si", "si", "", "Rossi", "non è una data", who);
+        assertThat(who.getFlashAttributes().get("testerError")).isEqualTo("tester.nda.identity");
+
+        when(agreements.accept(eq(ATHLETE), eq(Card.SHARE), anyBoolean(), anyBoolean(), any(), any(), any()))
                 .thenReturn(TesterAgreements.Outcome.DONE);
-        assertThat(controller.accept("share", "si", null, new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard");
-        assertThat(controller.accept("altro", "si", "si", new RedirectAttributesModelMap()))
+        assertThat(controller.accept("share", "si", null, null, null, null, new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/dashboard");
+        assertThat(controller.accept("altro", "si", "si", null, null, null, new RedirectAttributesModelMap()))
                 .as("una card che non c'è").isEqualTo("redirect:/il-test");
     }
 }

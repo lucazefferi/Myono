@@ -10474,7 +10474,7 @@ document.addEventListener('toggle', function (event) {
  * spuntare e avanzare, bottone avanzamento grigio finché non soddisfatte tutte le condizioni». Quindi: dove la card ha la
  * fine del testo segnata (data-read-to-end, dopo l'ultimo articolo dell'NDA) le caselle restano spente finché quella fine
  * non è passata sullo schermo (in cima alla card una riga lo dice); e il bottone di ogni card con caselle resta spento (grigio, `.btn:disabled`) finché non sono
- * spuntate tutte. Senza script le caselle e il bottone sono accesi: le spunte le chiede comunque il server
+ * spuntate tutte e scritti i campi che lo chiedono (data-needed: nome, cognome e data di nascita dell'NDA). Senza script le caselle e il bottone sono accesi: le spunte le chiede comunque il server
  * (TesterAgreements.accept), che lo scorrere non lo può sapere.
  * ------------------------------------------------------------------------- */
 (function () {
@@ -10483,6 +10483,8 @@ document.addEventListener('toggle', function (event) {
   var modulo = document.querySelector('form.tester-accept');
   if (!modulo) return;
   var caselle = Array.prototype.slice.call(modulo.querySelectorAll('input[type="checkbox"]'));
+  // I campi che devono essere scritti per continuare: nome, cognome e data di nascita dell'NDA.
+  var campi = Array.prototype.slice.call(modulo.querySelectorAll('[data-needed]'));
   var bottone = modulo.querySelector('.tester-go');
   if (!bottone || !caselle.length) return;
   var fine = document.querySelector('[data-read-to-end]');
@@ -10493,7 +10495,8 @@ document.addEventListener('toggle', function (event) {
       casella.disabled = !letto;
       if (!letto) casella.checked = false;
     });
-    bottone.disabled = !letto || caselle.some(function (casella) { return !casella.checked; });
+    bottone.disabled = !letto || caselle.some(function (casella) { return !casella.checked; })
+        || campi.some(function (campo) { return !campo.value.trim(); });
   }
 
   if (!letto) {
@@ -10507,5 +10510,9 @@ document.addEventListener('toggle', function (event) {
     osserva.observe(fine);
   }
   caselle.forEach(function (casella) { casella.addEventListener('change', aggiorna); });
+  campi.forEach(function (campo) {
+    campo.addEventListener('input', aggiorna);
+    campo.addEventListener('change', aggiorna);
+  });
   aggiorna();
 })();

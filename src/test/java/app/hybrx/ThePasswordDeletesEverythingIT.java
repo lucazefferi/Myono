@@ -49,6 +49,14 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
             // Il numero della versione accanto al logo (V202): una riga per rilascio, di nessun atleta; la scrive l'avvio.
             "app_releases");
 
+    /**
+     * Il testo che resta di proposito, con il perché: la prova degli accordi del test (V214, 07/11, Luca: «i dati di chi ha
+     * accettato e quando devono rimanere anche a noi disponibili per tutelarci»), con l'email e il nome di chi li ha
+     * accettati e lo {@code user_id} vuoto. Dieci anni, poi la pulizia notturna (TesterAgreements.purgeOld); l'informativa
+     * privacy lo dice.
+     */
+    private static final Set<String> KEPT_ON_PURPOSE = Set.of("agreements.email", "agreements.first_name");
+
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
@@ -105,7 +113,11 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
                 left.add(table + "." + name);
             }
         }
+        assertThat(left).as("la prova degli accordi resta, e solo lei").containsAll(KEPT_ON_PURPOSE);
+        left.removeAll(KEPT_ON_PURPOSE);
         assertThat(left).as("righe o testo dell'atleta cancellato").isEmpty();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM agreements WHERE first_name = ? AND user_id IS NULL",
+                Integer.class, mark)).as("la prova dell'accordo, senza l'account").isEqualTo(1);
         assertThat(countOf("activities", b)).as("lo spettatore non perde niente").isEqualTo(bActivities)
                 .isPositive();
         jdbc.update("DELETE FROM users WHERE id = ?", b);
