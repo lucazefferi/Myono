@@ -41,9 +41,9 @@ in quella di `.coming-up-box`. **Una carta nuova sotto la testata** sta dentro a
 di quella regola e un posto in `ComingUp` e in `ComingUpLine`: la scheda c'è solo se dentro c'è una carta, e la riga della
 testata dice quello che le carte mostrano, dagli stessi valori. Quello che deve esserci anche senza carte (la festa di una
 seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda. **Dal 03/11 (mock C) le carte in cima dicono solo il giorno**, senza
-«In programma» e senza la data (`dayCards(plan, lead)`), e sotto la seduta in cima c'e' «Seduta successiva» con il giorno dopo
+«In programma» e senza la data (`dayCards(plan, lead)`), e sotto la seduta in cima c'e' il giorno dopo, senza scritte sopra («Seduta successiva» tolta il 07/11)
 (`DayPlan.after`): le sedute stanno sempre sopra i risultati e la gara. **Dal 07/11 un test è una seduta della stessa fila**
-(`ComingUp.order`): in cima la cosa più vicina, sotto «Seduta successiva» quella dopo, test o sedute, e nient'altro - Luca: *«i
+(`ComingUp.order`): in cima la cosa più vicina, sotto quella dopo, test o sedute, e nient'altro - Luca: *«i
 test devono valere come un allenamento normale»*.
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle

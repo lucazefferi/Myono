@@ -74,7 +74,9 @@ class TheAdviceWaitsForTheAthleteTest {
         model.addAttribute("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
         String markup = AWithheldAnswerLeavesTheBoxEmptyTest.render(model);
         assertThat(markup).contains("Oggi corsa facile.").doesNotContain("is-superseded")
-                .containsPattern("hx-trigger=\"load delay:2[0-9]{5}ms\"").contains("dashboard.comment.settling");
+                .containsPattern("hx-trigger=\"load delay:2[0-9]{5}ms\"")
+                // E in silenzio (07/11, Luca: «Elimina questa scritta orribile!»): niente «Si aggiorna fra poco».
+                .doesNotContain("dashboard.comment.settling").doesNotContain("Si aggiorna fra poco");
     }
 
     @Test

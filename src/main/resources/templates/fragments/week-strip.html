@@ -433,12 +433,11 @@
             <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
         </div>
     </th:block>
-    <!--/* LA SEDUTA SUCCESSIVA (03/11, Luca, mock C: «metti sotto una scritta bianca [...] allineata a sinistra alle schede, con
-         scritto [...] seduta successiva e la seduta che viene dopo, quella programmata»): il primo giorno dopo con una seduta da
-         fare (DayPlan.after), con le carte del giorno come quelle sopra. Sopra i risultati e la gara: «Le schede delle
+    <!--/* LA SEDUTA SUCCESSIVA (03/11, Luca, mock C): il primo giorno dopo con una seduta da fare (DayPlan.after), con le carte
+         del giorno come quelle sopra. La scritta «Seduta successiva» sopra le carte è tolta il 07/11 (Luca: «Elimina anche
+         questo»). Sopra i risultati e la gara: «Le schede delle
          discipline vanno sempre sopra a quelle delle gare e dei risultati delle gare». */-->
     <th:block th:each="plan : ${comingPlans}" th:if="${nextDay != null and nextDay.equals(plan.day())}">
-        <p class="week-next-label" th:text="#{home.comingUp.next}">Next session</p>
         <div class="week-plan-day">
             <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
         </div>

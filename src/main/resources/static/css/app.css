@@ -17391,16 +17391,10 @@ label.error-page-menu {
 .week-plan .next-planned-when::before { content: "\00b7\00a0"; }
 /* In cima a «In programma» l'occhiello e' il solo giorno (03/11, mock C), e il punto non separa niente. */
 .week-plan .next-planned-head.is-day-only .next-planned-when::before { content: none; }
-/* «Seduta successiva» (03/11, mock C): bianca, come il titolo di «Piano di allenamento», a filo delle carte in programma, 24 sotto la
-   seduta in cima e 16 sopra la seduta dopo. */
-.week-today > .week-next-label {
-  margin: 24px 0 16px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
+/* Quanto manca a un test o a una gara, bianco per ogni data (07/11, Luca: «"tra 3 giorni" falla in bianco sempre per qualsiasi
+   data»): era il grigio dell'occhiello, accanto a «TEST» nel suo colore. Il punto davanti resta del grigio dell'occhiello. */
+.week-plan.race-card .next-planned-when { color: var(--ink); }
+.week-plan.race-card .next-planned-when::before { color: var(--mut2); }
 .week-plan .next-planned-title {
   margin: 0;
   font-size: 21px;

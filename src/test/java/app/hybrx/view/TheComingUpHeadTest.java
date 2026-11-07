@@ -68,7 +68,7 @@ class TheComingUpHeadTest {
      * risultati delle gare»</i>. La seduta dopo e' quella del primo giorno programmato dopo il giorno in cima.
      */
     @Test
-    @DisplayName("in cima la prossima seduta col solo giorno, poi «Seduta successiva» e la seduta dopo, sopra i risultati e la gara")
+    @DisplayName("in cima la prossima seduta col solo giorno, poi la seduta dopo, senza scritte sopra, sopra i risultati e la gara")
     void theNextSessionFollows() throws Exception {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         HomePages home = new HomePages();
@@ -85,11 +85,12 @@ class TheComingUpHeadTest {
         String top = TemplatePages.element(main, "class=\"week-today\"");
         assertThat(top).as("niente «In programma» blu nelle carte in cima").doesNotContain("next-planned-eyebrow");
         assertThat(top).contains(">oggi<").contains("Corsa");
-        assertThat(top).as("la seduta dopo").contains("Seduta successiva").contains(">domani<").contains("Palestra");
-        assertThat(top.indexOf("Corsa")).isLessThan(top.indexOf("Seduta successiva"));
-        assertThat(top.indexOf("Seduta successiva")).isLessThan(top.indexOf("Palestra"));
+        assertThat(top).as("la seduta dopo").contains(">domani<").contains("Palestra");
+        assertThat(top.indexOf("Corsa")).isLessThan(top.indexOf("Palestra"));
+        // La scritta sopra la seduta dopo e' tolta il 07/11 (Luca, cerchiandola: «Elimina anche questo»).
         String box = TemplatePages.element(main, "class=\"card coming-up-box\"");
-        assertThat(box).as("dentro la scheda unica").contains("Seduta successiva");
+        assertThat(box).as("dentro la scheda unica").contains("Palestra").doesNotContain("Seduta successiva")
+                .doesNotContain("week-next-label");
     }
 
     @Test
@@ -141,6 +142,20 @@ class TheComingUpHeadTest {
     private static String afterOf(List<Cascade.El> chain, String property) throws IOException {
         Cascade.Winner winner = Cascade.app().winner(chain, property, Cascade.Context.PHONE, "::after");
         return winner == null ? null : winner.value();
+    }
+
+    /** Quanto manca a un test o a una gara, bianco per ogni data (07/11, Luca: «"tra 3 giorni" falla in bianco sempre»). */
+    @Test
+    @DisplayName("«fra 3 giorni» su un test e su una gara e' bianco, il punto davanti resta grigio")
+    void howFarIsWhite() throws IOException {
+        for (String kind : List.of("div.card.next-planned.week-plan.race-card.test-card", "div.card.next-planned.week-plan.race-card")) {
+            List<Cascade.El> when = new java.util.ArrayList<>(card(kind));
+            when.addAll(Cascade.chain("div.card-head", "span.card-eyebrow.next-planned-head", "span.next-planned-when"));
+            Cascade.Winner colour = Cascade.app().winner(when, "color", Cascade.Context.PHONE);
+            assertThat(colour == null ? null : colour.value()).as(kind).isEqualTo("var(--ink)");
+            Cascade.Winner dot = Cascade.app().winner(when, "color", Cascade.Context.PHONE, "::before");
+            assertThat(dot == null ? null : dot.value()).as(kind + " il punto").isEqualTo("var(--mut2)");
+        }
     }
 
     @Test
