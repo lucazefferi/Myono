@@ -983,6 +983,9 @@ class CoachOperationsTest {
         assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT, 0)).isPresent();
         verify(pains).forget(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT);
+        // E le note su quel dolore si chiudono (07/11, Luca: «se nel checkup mattutino sui dolori segna è passato»).
+        verify(memory).closeNotesAboutAPainGone(athlete, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT);
 
         assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.HIP,
                 app.hybrx.model.BodyArea.Side.LEFT, 4)).as("nessun dolore all'anca").isEmpty();

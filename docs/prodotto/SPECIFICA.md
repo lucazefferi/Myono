@@ -1382,6 +1382,13 @@ informativo senza vendor lock-in.
   di tutte (vale quella nuova dove non sono d'accordo), e le vecchie si chiudono fra le «non più vere»
   (`NoteMerger`). **[v4.503]** Anche una nota che l'atleta aveva chiesto di ricordare, e la nota che la sostituisce
   resta fuori dalla potatura come lei. Una nota non dice quanto è forte un dolore («4/10»): il numero sta nel check-up.
+- **[v4.506]** Un dolore detto passato chiude le note su di lui: il check-up o il giro dei dolori con «0», la X di un
+  dolore, il sì al coach, un infortunio guarito, e le parole dell'atleta in chat, nel check-up o nella nota di un
+  allenamento («il ginocchio non mi fa più male»; «va meglio» no). Solo una nota su quella zona sola, che nomina un
+  dolore, non del lato opposto e non su un intervento o una lesione; chiusa con `pain_gone`, in «Non più vere».
+  > **[v4.506] (2026-11-07)** Luca: *«chiuderle [...] ogni volta che un'azione dell'utente le smentisce (ad esempio, se
+  > nel checkup mattutino sui dolori segna è passato, oppure se in chat scrive che non ha più quel dolore)»*. Prima il
+  > dolore passato toglieva la sua riga e rimetteva le sedute, e la nota restava aperta. `docs/DECISIONI.md` 2026-11-07 (29).
   > **[v4.503] (2026-11-07)** Luca, con la pagina della memoria: *«tiene a memoria delle note vecchissime e superate
   > da altre note o da messaggi miei»*. Due cause. Le copie di una data scritte prima del 03/10 («Ha in programma un
   > test il 25/12/2026: …», «… (walking previsto il 2026-09-22)») avevano smesso di nascere ma nessuno le aveva chiuse:

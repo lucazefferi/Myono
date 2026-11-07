@@ -135,6 +135,15 @@ public class SelfReportNotes {
 
     private void read(UUID userId, String wrote, String where, int shortest) {
         String text = wrote == null ? "" : wrote.strip();
+        // Prima di tutto, e senza il modello: un dolore che le parole dicono passato chiude le sue note (07/11, Luca: «se in
+        // chat scrive che non ha più quel dolore»). Anche sotto il minimo della chat: «il ginocchio è passato» è corto.
+        if (!text.isEmpty()) {
+            try {
+                memory.closeNotesTheWordsSayPassed(userId, text.length() > MOST_READ ? text.substring(0, MOST_READ) : text);
+            } catch (RuntimeException e) {
+                log.warn("Could not close the notes the {} of user {} says have passed: {}", where, userId, e.toString());
+            }
+        }
         if (text.isEmpty() || text.length() < shortest) {
             return;
         }

@@ -72,6 +72,19 @@ class SelfReportNotesTest {
         notes = new SelfReportNotes(coach, memory, budget, language, org.mockito.Mockito.mock(NoteMerger.class));
     }
 
+    /**
+     * «Ginocchio passato», scritto in chat (07/11, Luca: «se in chat scrive che non ha più quel dolore»): le note su quel
+     * dolore si chiudono subito, con Java e senza il modello, anche sotto il minimo di lunghezza della chat.
+     */
+    @Test
+    @DisplayName("le parole che dicono passato un dolore chiudono le sue note, anche corte e senza chiamare il modello")
+    void theWordsCloseTheNotesFirst() {
+        notes.readAndRemember(ATHLETE, "Ginocchio passato", "chat");
+
+        org.mockito.Mockito.verify(memory).closeNotesTheWordsSayPassed(ATHLETE, "Ginocchio passato");
+        org.mockito.Mockito.verifyNoInteractions(client);
+    }
+
     private void modelAnswers(String answer) {
         when(client.prompt().advisors(any(Consumer.class)).system(anyString()).user(anyString())
                 .call().chatResponse().getResult().getOutput().getText()).thenReturn(answer);
