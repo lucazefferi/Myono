@@ -381,6 +381,9 @@ public class CoachActionTurns {
                     result.get("eventId") instanceof UUID id ? id : null);
             case "event_removed" -> new ResolvedAction(
                     message(userId, "chat.action.eventRemoved"), List.of(AppSection.DATES));
+            // Dei test sostituiti con le sedute normali (07/11): il calendario, dove si vedono.
+            case "tests_replaced" -> new ResolvedAction(
+                    message(userId, "chat.action.testsReplaced"), List.of(AppSection.SCHEDULED));
             case "session_reopened" -> new ResolvedAction(
                     message(userId, "chat.action.sessionReopened"), List.of(AppSection.SCHEDULED));
             case "session_updated" -> new ResolvedAction(

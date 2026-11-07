@@ -523,6 +523,15 @@ public class AiCoachToolCatalog {
         return gestures.proposeEventChange(eventId, isoDate, title, remove, context);
     }
 
+    @Tool(description = "Propose replacing one or more upcoming tests with the normal session of their discipline, in ONE "
+            + "proposal and one confirmation. An unknown eventId returns the tests with ids.")
+    public Map<String, Object> proposeTestReplacement(
+            @ToolParam(description = "The eventIds of the tests") List<String> eventIds,
+            ToolContext context) {
+        requireAthlete(context);
+        return gestures.proposeTestReplacement(eventIds, context);
+    }
+
     @Tool(description = "Propose REOPEN of a session they skipped, or UPDATE of an open one (km, minutes, time; a day "
             + "only after next week), for the athlete to confirm. Null keeps a field. An unknown sessionId returns ids.")
     public Map<String, Object> proposeSessionChange(

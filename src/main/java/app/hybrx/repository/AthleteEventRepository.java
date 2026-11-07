@@ -77,6 +77,17 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
             @org.springframework.data.repository.query.Param("activityId") UUID activityId);
 
     /**
+     * Una data «Test» dell'atleta da {@code from} in poi e ancora senza risultato: quella che si può sostituire con una seduta
+     * normale (07/11, PlanCalendar#replaceTests). Un test fatto, o passato, resta com'è.
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT e FROM AthleteEvent e WHERE e.userId = :userId AND e.id = :id "
+            + "AND e.kind = app.hybrx.model.EventKind.TEST AND e.eventOn >= :from "
+            + "AND NOT EXISTS (SELECT r.id FROM AthleteResult r WHERE r.eventId = e.id)")
+    Optional<AthleteEvent> openTest(@org.springframework.data.repository.query.Param("userId") UUID userId,
+            @org.springframework.data.repository.query.Param("id") UUID id,
+            @org.springframework.data.repository.query.Param("from") LocalDate from);
+
+    /**
      * Le date che se ne andrebbero con un piano, se l'atleta lo chiede eliminandolo (05/11): legate a quel piano e a nessun altro,
      * da {@code from} in poi, e senza un risultato. Una gara già corsa o un test con il suo risultato restano nello storico; una
      * data che prepara anche un altro piano resta per lui.

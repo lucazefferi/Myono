@@ -955,6 +955,10 @@ come le altre, applicata al «sì» con il servizio della pagina e ricontrollata
   durata; solo una data di oggi o futura, e mai nel passato (`date_already_past`: del passato si scrive il risultato, con
   `proposeRaceResult`). Dopo il «sì» di una data segnata o cambiata, sotto «Fatto» il server mette «Correggi la data», che
   apre il suo foglio (2026-11-04 (8));
+- `proposeTestReplacement` (07/11) sostituisce uno o più test di oggi o dei giorni dopo, senza risultato, con le sedute normali
+  della loro disciplina, in una proposta sola e con un «sì»: il test di un piano fa riscrivere il piano da oggi con quel test
+  già fatto, uno segnato a mano se ne va e lascia una seduta della stessa disciplina (`PlanCalendar.replaceTests`, tutti o
+  nessuno; 2026-11-07 (15));
 - `proposeSessionChange` rimette in programma una seduta saltata di oggi (REOPEN, dal 04/11 non quelle dei giorni scorsi) o cambia km, minuti, ora di una da fare (UPDATE), e
   il giorno solo oltre la settimana dopo: dentro le due settimane si sposta con `proposePlannedSessionChange`, che non annulla
   né sposta una seduta di più di tre giorni fa (`session_already_final`: è definitiva, 2026-11-04 (19));

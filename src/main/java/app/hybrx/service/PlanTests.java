@@ -108,6 +108,27 @@ public class PlanTests {
         return weeks;
     }
 
+    /** Un test che si può sostituire con una seduta normale: il suo giorno, la disciplina, e il piano che l'ha scritto, o null. */
+    public record Replaceable(UUID eventId, LocalDate day, SportType sport, UUID planId) {
+    }
+
+    /** La data «Test» dell'atleta da oggi in poi e senza risultato, con il suo piano; vuoto per tutto il resto. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Replaceable> replaceable(UUID userId, UUID eventId, LocalDate today) {
+        if (userId == null || eventId == null || today == null) {
+            return java.util.Optional.empty();
+        }
+        return dates.openTest(userId, eventId, today).map(test -> new Replaceable(test.getId(), test.getEventOn(),
+                test.getSport(), links.findByUserIdAndEventId(userId, test.getId()).stream().findFirst()
+                        .map(PlanEvent::getCycleId).orElse(null)));
+    }
+
+    /** Toglie una data «Test» segnata a mano, che nessun piano riscrive. */
+    @Transactional
+    public void forget(UUID userId, UUID eventId) {
+        events.remove(userId, eventId);
+    }
+
     /**
      * Quanto indietro un test fatto basta a un piano nuovo (Luca, 07/11: «Se c'è un test già fatto negli ultimi 2 mesi, non deve
      * rimettere i test, ma deve partire da quello»).

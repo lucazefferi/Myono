@@ -509,9 +509,16 @@ public class DashboardController {
         testCards.forEach(test -> app.hybrx.dto.DayPlan.testSessionOf(weekPlans, test)
                 .ifPresent(session -> testSessions.put(test.id(), session)));
         model.addAttribute("testSessions", testSessions);
-        model.addAttribute("programmeDay", programmeDay);
-        // La seduta dopo quella in cima a «In programma» (03/11, mock C): il primo giorno dopo con una seduta da fare.
-        model.addAttribute("nextDay", app.hybrx.dto.DayPlan.after(programmePlans, programmeDay));
+        /*
+          LA FILA (07/11, Luca: «i test devono valere come un allenamento normale [...] Se oggi c'è un test, mi dice oggi c'è il
+          test, prossima seduta, o l'allenamento che c'è dopo, o l'eventuale test che c'è dopo»): in cima la cosa più vicina,
+          test o sedute, e sotto «Seduta successiva» quella dopo. Gli altri test non hanno una carta: fino a qui ce l'avevano
+          tutti, e sotto la palestra e la corsa c'erano altri due test.
+        */
+        app.hybrx.dto.ComingUp.Order queue = app.hybrx.dto.ComingUp.order(testCards, programmePlans, programmeDay);
+        model.addAttribute("queue", queue);
+        model.addAttribute("programmeDay", queue.leadDay());
+        model.addAttribute("nextDay", queue.nextDay());
         /*
           LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): sopra il check-up, i risultati, la gara e le sedute del giorno, con
           una riga che dice cosa c'e' sotto. Dagli stessi valori che le carte leggono - il check-up di oggi, le gare che
@@ -519,7 +526,7 @@ public class DashboardController {
           testata c'e' solo quando sotto c'e' una carta (null), e la riga la scrive ComingUpLine.
         */
         model.addAttribute("comingUp", comingUpLine.of(app.hybrx.dto.ComingUp.ofTests(athlete.now().today(),
-                dailyCheckIn == null, waiting, raceCard, testCards, programmeDay, programmePlans),
+                dailyCheckIn == null, waiting, raceCard, queue.tests(), queue.dayForTheLine(), programmePlans),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // Le pillole di «Questa settimana» (05/11): una per giorno, i passati, oggi e i futuri; e l'archetto sui giorni con un
         // allenamento fatto o in programma (07/11), dalla settimana della striscia già letta. Solo se la striscia è stata

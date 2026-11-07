@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -57,8 +58,12 @@ public class CoachGestures {
     /** Un esercizio di una scheda aggiunto, sostituito per sempre o tolto. */
     static final String CARD_EXERCISE = "CARD_EXERCISE";
 
+    /** Uno o più test sostituiti con la seduta normale della loro disciplina (07/11). */
+    static final String TEST_REPLACE = "TEST_REPLACE";
+
     /** I tipi di questa classe, che la conferma le passa. */
-    static final Set<String> TYPES = Set.of(EVENT_CHANGE, SESSION_CHANGE, PLAN_CHANGE, MANUAL_WORKOUT, CARD_EXERCISE);
+    static final Set<String> TYPES = Set.of(EVENT_CHANGE, SESSION_CHANGE, PLAN_CHANGE, MANUAL_WORKOUT, CARD_EXERCISE,
+            TEST_REPLACE);
 
     /** Quante serie al più il coach propone per un esercizio nuovo: oltre è un'altra scheda, non un'aggiunta. */
     static final int MOST_SETS = 6;
@@ -77,11 +82,22 @@ public class CoachGestures {
     /** I piani: provider, perché sotto gli strumenti del coach non si dipende da chi sta sopra (il cerchio di {@code a3a3f44}). */
     private final ObjectProvider<PlanBookService> book;
     private final ObjectProvider<SchedulePlanService> schedulePlans;
+    /** Chi riscrive un piano senza un test: provider, come i piani qui sopra. */
+    private final ObjectProvider<PlanCalendar> calendar;
 
     public CoachGestures(CoachPendingActions pending, ObjectMapper json, AthleteLanguage language, MessageSource messages,
             AthleteClock clock, AthleteEventService events, PlannedSessionService planned, TrainingPlanService cards,
             ManualActivityService manual, ObjectProvider<PlanBookService> book,
             ObjectProvider<SchedulePlanService> schedulePlans) {
+        this(pending, json, language, messages, clock, events, planned, cards, manual, book, schedulePlans, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CoachGestures(CoachPendingActions pending, ObjectMapper json, AthleteLanguage language, MessageSource messages,
+            AthleteClock clock, AthleteEventService events, PlannedSessionService planned, TrainingPlanService cards,
+            ManualActivityService manual, ObjectProvider<PlanBookService> book,
+            ObjectProvider<SchedulePlanService> schedulePlans, ObjectProvider<PlanCalendar> calendar) {
+        this.calendar = calendar;
         this.pending = pending;
         this.json = json;
         this.language = language;
@@ -192,6 +208,61 @@ public class CoachGestures {
                 event.startsAt(), event.expectedMinutes()) == AthleteEventService.Change.CHANGED
                         ? Map.of("status", "applied", "action", "event_changed", "eventId", event.id())
                         : notApplied("date_changed");
+    }
+
+    // ---------- dei test, sostituiti ----------
+
+    /**
+     * Propone di sostituire uno o più test - di un piano o segnati a mano - con le sedute normali della loro disciplina, con un
+     * solo sì (Luca, 07/11: per «sostituisci le due sedute con allenamento normale della stessa disciplina» la chat ha chiesto
+     * cinque messaggi, e il test dei 5 km non lo sapeva cambiare affatto). Al sì, {@link PlanCalendar#replaceTests}: tutti o
+     * nessuno.
+     *
+     * @param eventIds gli id delle date «Test»; uno sbagliato fa tornare i test dei prossimi mesi con il loro id
+     */
+    public Map<String, Object> proposeTestReplacement(List<String> eventIds, ToolContext context) {
+        UUID userId = CoachOperations.userIdFrom(context);
+        Locale locale = localeFor(userId);
+        LocalDate today = clock.today(userId);
+        List<UUID> ids = new ArrayList<>();
+        List<String> lines = new ArrayList<>();
+        for (String raw : eventIds == null ? List.<String>of() : eventIds) {
+            UUID id = parseId(raw);
+            AthleteEventView test = id == null ? null : events.view(userId, id, today).orElse(null);
+            if (test == null || test.kind() != app.hybrx.model.EventKind.TEST || test.eventOn().isBefore(today)) {
+                return Map.of("status", "rejected", "reason", "unknown_test",
+                        "tests", events.between(userId, today, today.plusYears(1)).stream()
+                                .filter(one -> one.kind() == app.hybrx.model.EventKind.TEST)
+                                .map(one -> Map.of("eventId", one.id().toString(), "date", one.eventOn().toString(),
+                                        "title", one.title()))
+                                .toList());
+            }
+            if (!ids.contains(id)) {
+                ids.add(id);
+                String sport = test.sport() == null ? message(locale, "chat.action.summary.testReplace.same")
+                        : message(locale, "sport." + test.sport().name().toLowerCase(Locale.ROOT));
+                lines.add(message(locale, "chat.action.summary.testReplace", test.title(),
+                        CoachOperations.fullDay(test.eventOn(), locale), sport));
+            }
+        }
+        if (ids.isEmpty()) {
+            return Map.of("status", "rejected", "reason", "no_test");
+        }
+        return store(userId, context, TEST_REPLACE, new TestReplacePayload(ids), String.join(" ", lines));
+    }
+
+    /** I test da sostituire, come restano mentre l'atleta decide. */
+    public record TestReplacePayload(List<UUID> eventIds) {
+    }
+
+    private Map<String, Object> applyTests(UUID userId, String document) throws JacksonException {
+        TestReplacePayload payload = json.readValue(document, TestReplacePayload.class);
+        PlanCalendar plans = calendar == null ? null : calendar.getIfAvailable();
+        if (plans == null || payload.eventIds() == null || payload.eventIds().isEmpty()) {
+            return notApplied("invalid_stored_proposal");
+        }
+        return plans.replaceTests(userId, payload.eventIds(), localeFor(userId)) > 0 ? applied("tests_replaced")
+                : notApplied("test_changed");
     }
 
     // ---------- una seduta ----------
@@ -564,6 +635,7 @@ public class CoachGestures {
             case PLAN_CHANGE -> applyPlan(userId, document);
             case MANUAL_WORKOUT -> applyManual(userId, document);
             case CARD_EXERCISE -> applyExercise(userId, document);
+            case TEST_REPLACE -> applyTests(userId, document);
             default -> notApplied("unknown_action");
         };
     }

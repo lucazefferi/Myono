@@ -103,5 +103,29 @@ class APlanForgetsItsTestsIT extends DatabaseIntegrationTestBase {
 
         assertThat(behind).containsExactlyInAnyOrder(past, answered);
     }
+
+    /** Il test che si può sostituire con una seduta normale (07/11): suo, «Test», da oggi in poi, senza risultato. */
+    @Test
+    @DisplayName("un test si sostituisce se è dell'atleta, da oggi in poi e senza risultato; nient'altro")
+    void anOpenTestIsTheirsAheadAndUnanswered() {
+        UUID athlete = ItUsers.insert(jdbc, "test-da-sostituire");
+        UUID other = ItUsers.insert(jdbc, "test-da-sostituire-altro");
+        LocalDate today = LocalDate.now();
+        UUID open = date(athlete, plan(athlete), today.plusDays(2), "TEST");
+        UUID todays = date(athlete, null, today, "TEST");
+        UUID past = date(athlete, null, today.minusDays(1), "TEST");
+        UUID answered = date(athlete, null, today.plusDays(1), "TEST");
+        jdbc.update("INSERT INTO athlete_results (id, user_id, event_id, happened_on, duration_s) VALUES (?, ?, ?, ?, ?)",
+                UUID.randomUUID(), athlete, answered, today, 1400);
+        UUID race = date(athlete, null, today.plusDays(5), "RACE");
+        UUID theirs = date(other, null, today.plusDays(2), "TEST");
+
+        assertThat(events.openTest(athlete, open, today)).isPresent();
+        assertThat(events.openTest(athlete, todays, today)).as("anche quello di oggi").isPresent();
+        assertThat(events.openTest(athlete, past, today)).isEmpty();
+        assertThat(events.openTest(athlete, answered, today)).isEmpty();
+        assertThat(events.openTest(athlete, race, today)).isEmpty();
+        assertThat(events.openTest(athlete, theirs, today)).as("di un altro atleta").isEmpty();
+    }
 }
 

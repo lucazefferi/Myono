@@ -122,6 +122,42 @@ class ComingUpLineTest {
         assertThat(AthleteEventView.testCardsOf(List.of(today, tomorrow))).containsExactly(today, tomorrow);
     }
 
+    /**
+     * I test valgono come un allenamento (Luca, 07/11: «Se oggi c'è un test, mi dice oggi c'è il test, prossima seduta, o
+     * l'allenamento che c'è dopo, o l'eventuale test che c'è dopo»): in cima la cosa più vicina, sotto la cosa dopo, e basta.
+     */
+    @Test
+    @DisplayName("la fila: il test di oggi, poi la seduta o il test che viene dopo, e niente altro")
+    void testsAreSessionsInTheQueue() {
+        AthleteEventView today = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test dei 5 km", null,
+                SportType.RUNNING, 0, null, null, null, false);
+        AthleteEventView inThree = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(3), EventKind.TEST,
+                "Test dei 5 km", null, SportType.RUNNING, 3, null, null, null, false);
+        AthleteEventView inFive = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(5), EventKind.TEST,
+                "Test di forza", null, SportType.STRENGTH, 5, null, null, null, false);
+        LocalDate gym = TODAY.plusDays(2);
+        LocalDate run = TODAY.plusDays(4);
+        List<DayPlan> days = List.of(new DayPlan(gym, List.of(session(gym, SportType.STRENGTH, PlannedStatus.PLANNED))),
+                new DayPlan(run, List.of(session(run, SportType.RUNNING, PlannedStatus.PLANNED))));
+
+        ComingUp.Order order = ComingUp.order(List.of(inFive, today, inThree), days, gym);
+        assertThat(order.leadTest()).isEqualTo(today);
+        assertThat(order.leadDay()).isNull();
+        assertThat(order.nextDay()).as("la palestra fra due giorni viene prima del test fra tre").isEqualTo(gym);
+        assertThat(order.nextTest()).isNull();
+        assertThat(order.tests()).as("gli altri test non hanno una carta").containsExactly(today);
+
+        ComingUp.Order fromTheGym = ComingUp.order(List.of(inThree, inFive), days, gym);
+        assertThat(fromTheGym.leadDay()).isEqualTo(gym);
+        assertThat(fromTheGym.nextTest()).as("dopo la palestra, il test").isEqualTo(inThree);
+        assertThat(fromTheGym.nextDay()).isNull();
+
+        ComingUp.Order sameDay = ComingUp.order(List.of(inThree), List.of(new DayPlan(inThree.eventOn(),
+                List.of(session(inThree.eventOn(), SportType.STRENGTH, PlannedStatus.PLANNED)))), inThree.eventOn());
+        assertThat(sameDay.leadTest()).isEqualTo(inThree);
+        assertThat(sameDay.leadDay()).as("lo stesso giorno, in cima tutti e due").isEqualTo(inThree.eventOn());
+    }
+
     @Test
     @DisplayName("la gara domani, i risultati contati, il check-up: al piu' due pezzi, nell'ordine")
     void theRest() {

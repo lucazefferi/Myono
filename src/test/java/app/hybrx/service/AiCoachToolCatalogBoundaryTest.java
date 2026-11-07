@@ -123,6 +123,8 @@ class AiCoachToolCatalogBoundaryTest {
                 "proposePlanChange",
                 "proposeManualWorkout",
                 "proposeCardExercise",
+                // 07/11: dei test sostituiti con le sedute normali, con un sì.
+                "proposeTestReplacement",
                 "suggestSections");
     }
 

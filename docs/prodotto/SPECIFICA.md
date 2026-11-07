@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.493] (2026-11-07)** **In «In programma» un test è una seduta come le altre**: in cima la cosa più vicina, sotto «Seduta
+> successiva» quella dopo, test o seduta; gli altri test non hanno una carta (`docs/DECISIONI.md`, 2026-11-07 (16)). Supera le
+> carte di tutti i test del 06/11.
+> **[v4.492] (2026-11-07)** **Il coach sostituisce uno o più test con le sedute normali della loro disciplina**, con una proposta
+> e un «sì» (`docs/DECISIONI.md`, 2026-11-07 (15)).
 > **[v4.491] (2026-11-07)** **Un minorenne non accetta l'NDA**: con meno di 18 anni la card dice che serve la maggiore età e
 > non si va avanti (`docs/DECISIONI.md`, 2026-11-07 (11)).
 > **[v4.490] (2026-11-07)** **Un piano nuovo non rifà un test degli ultimi 60 giorni**, di qualunque piano: parte da quello. **Il

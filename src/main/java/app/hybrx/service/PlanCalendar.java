@@ -283,8 +283,60 @@ public class PlanCalendar {
         return block.stream().filter(week -> week.phase() == phase).count();
     }
 
+    /**
+     * Sostituisce dei test con le sedute normali della loro disciplina (Luca, 07/11: «sostituisci le sedute previste [...] con
+     * delle sedute di allenamento classico di forza e corsa», dopo cinque messaggi in chat per farlo). Il test di un piano: il
+     * piano si riscrive da oggi con quel test già fatto nella sua settimana, e al suo posto c'è la seduta che il piano ci avrebbe
+     * messo - per la palestra la sua scheda, non quella del test. Un test segnato a mano: la data se ne va e nel suo giorno
+     * entra una seduta della stessa disciplina. Tutti o nessuno: un test che non c'è più, fatto o passato, ferma tutto.
+     *
+     * @return quanti test sono stati sostituiti: zero quando uno degli id non si può
+     */
+    @Transactional
+    public int replaceTests(UUID userId, List<UUID> eventIds, Locale locale) {
+        if (eventIds == null || eventIds.isEmpty()) {
+            return 0;
+        }
+        LocalDate today = clock.now(userId).today();
+        List<PlanTests.Replaceable> found = new ArrayList<>();
+        for (UUID id : new java.util.LinkedHashSet<>(eventIds)) {
+            Optional<PlanTests.Replaceable> one = tests.replaceable(userId, id, today);
+            if (one.isEmpty()) {
+                return 0;
+            }
+            found.add(one.get());
+        }
+        Map<UUID, Map<SportType, Set<LocalDate>>> byPlan = new java.util.LinkedHashMap<>();
+        for (PlanTests.Replaceable test : found) {
+            Optional<MacroCycle> plan = test.planId() == null ? Optional.empty()
+                    : plans.findByIdAndUserId(test.planId(), userId).filter(one -> one.getStatus() == CycleStatus.ACTIVE
+                            && !one.isOfSchedules());
+            if (plan.isPresent() && test.sport() != null && cycles.isAvailable()) {
+                byPlan.computeIfAbsent(plan.get().getId(), id -> new java.util.EnumMap<>(SportType.class))
+                        .computeIfAbsent(test.sport(), sport -> new HashSet<>())
+                        .add(test.day().with(java.time.DayOfWeek.MONDAY));
+                continue;
+            }
+            tests.forget(userId, test.eventId());
+            boolean already = test.sport() != null && !sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId,
+                    test.day(), test.sport(), PlannedStatus.PLANNED).isEmpty();
+            if (test.sport() != null && !already) {
+                agenda.adopt(userId, test.sport(), test.day(), null, null, null, null);
+            }
+        }
+        byPlan.forEach((planId, done) -> plans.findByIdAndUserId(planId, userId)
+                .ifPresent(plan -> writeFrom(userId, plan, today, locale, done)));
+        return found.size();
+    }
+
     /** Le settimane di un piano del generatore, da {@code from} in avanti: quelle che c'erano da lì se ne vanno. */
     private Written writeFrom(UUID userId, MacroCycle plan, LocalDate from, Locale locale) {
+        return writeFrom(userId, plan, from, locale, Map.of());
+    }
+
+    /** Lo stesso, con dei test da considerare fatti nella loro settimana ({@link #replaceTests}). */
+    private Written writeFrom(UUID userId, MacroCycle plan, LocalDate from, Locale locale,
+            Map<SportType, Set<LocalDate>> alsoTested) {
         UUID planId = plan.getId();
         LocalDate today = from;
         sessions.deleteAll(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
@@ -309,6 +361,8 @@ public class PlanCalendar {
             tests.recentlyDone(userId, plan.getStartedOn()).forEach(sport -> tested
                     .computeIfAbsent(sport, one -> new HashSet<>()).add(firstWeek));
         }
+        // E i test che l'atleta ha chiesto di sostituire con una seduta normale (07/11): la loro settimana è già testata.
+        alsoTested.forEach((sport, weeks) -> tested.computeIfAbsent(sport, one -> new HashSet<>()).addAll(weeks));
         int dropped;
         int counted = 0;
         if (plan.isRaceBlock()) {

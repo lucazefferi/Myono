@@ -142,7 +142,7 @@ class TapADayOnTheHomeTest {
         // programmato piu' vicino sta gia' in alto, in «In programma» (week-strip :: today), sempre aperto.
         assertThat(page).as("sotto la settimana nessun giorno parte aperto").doesNotContain("th:checked=\"${openDay");
         assertThat(page).as("in alto il giorno programmato più vicino")
-                .contains("th:if=\"${comingDay.equals(plan.day())}\"");
+                .contains("th:if=\"${comingDay != null and comingDay.equals(plan.day())}\"");
 
         String css = withoutCodeComments(read(CSS));
         assertThat(css)

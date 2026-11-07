@@ -65,20 +65,29 @@ public class ComingUpLine {
         if (raceToday) {
             parts.add(say("home.comingUp.raceToday", locale));
         }
+        boolean testToday = up.test() != null && up.test().isToday();
+        String dayPart = null;
+        if (!up.sports().isEmpty() && !(raceToday && up.day().equals(up.today()))) {
+            // Con il test di oggi davanti, «oggi» una volta sola: «Oggi il test · la palestra».
+            dayPart = testToday && up.day().equals(up.today()) ? what(up.sports(), locale)
+                    : say("home.comingUp.day", locale, when(up.day(), up.today(), locale), what(up.sports(), locale));
+        }
+        // I test e le sedute nell'ordine dei giorni (07/11: un test vale come un allenamento): la corsa di oggi prima del test
+        // di giovedì, il test di oggi prima della palestra di lunedì.
+        boolean dayFirst = dayPart != null && up.test() != null && up.test().eventOn().isAfter(up.day());
+        if (dayFirst) {
+            parts.add(dayPart);
+        }
         // Il test come la gara (03/11): «oggi il test», o «il test giovedì».
         if (up.test() != null) {
             parts.add(up.test().isToday() ? say("home.comingUp.testToday", locale)
                     : say("home.comingUp.test", locale, when(up.test().eventOn(), up.today(), locale)));
         }
-        // E i test dopo il primo, ognuno con la sua carta (06/11): «Oggi il test · il test domani».
         for (AthleteEventView later : up.laterTests()) {
             parts.add(say("home.comingUp.test", locale, when(later.eventOn(), up.today(), locale)));
         }
-        boolean testToday = up.test() != null && up.test().isToday();
-        if (!up.sports().isEmpty() && !(raceToday && up.day().equals(up.today()))) {
-            // Con il test di oggi davanti, «oggi» una volta sola: «Oggi il test · la palestra».
-            parts.add(testToday && up.day().equals(up.today()) ? what(up.sports(), locale)
-                    : say("home.comingUp.day", locale, when(up.day(), up.today(), locale), what(up.sports(), locale)));
+        if (dayPart != null && !dayFirst) {
+            parts.add(dayPart);
         }
         if (up.race() != null && !raceToday) {
             long days = up.race().days();

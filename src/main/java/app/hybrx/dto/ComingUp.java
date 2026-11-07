@@ -82,6 +82,66 @@ public record ComingUp(LocalDate today, boolean checkUpToDo, int resultsToWrite,
                 cards ? openDay : null, cards, sports, test, later);
     }
 
+    /**
+     * La fila di «In programma»: la cosa più vicina e quella dopo, e niente altro (Luca, 07/11: <i>«i test devono valere come un
+     * allenamento normale [...] Se oggi c'è un test, mi dice oggi c'è il test, prossima seduta, o l'allenamento che c'è dopo, o
+     * l'eventuale test che c'è dopo»</i>). Un test e un giorno di sedute sono due cose della stessa fila, ordinate per data:
+     * fino ad allora i test avevano una carta ciascuno, e oggi c'erano il test, la palestra di lunedì, «Seduta successiva» con la
+     * corsa di mercoledì, e poi altri due test.
+     *
+     * @param leadTest il test in cima, o null; con {@code leadDay} quando cadono nello stesso giorno
+     * @param leadDay  il giorno delle sedute in cima, o null
+     * @param nextTest il test sotto «Seduta successiva», o null
+     * @param nextDay  il giorno delle sedute sotto «Seduta successiva», o null
+     */
+    public record Order(AthleteEventView leadTest, LocalDate leadDay, AthleteEventView nextTest, LocalDate nextDay) {
+
+        /** I test da mostrare, in ordine: al più due. */
+        public List<AthleteEventView> tests() {
+            List<AthleteEventView> shown = new java.util.ArrayList<>();
+            if (leadTest != null) {
+                shown.add(leadTest);
+            }
+            if (nextTest != null) {
+                shown.add(nextTest);
+            }
+            return shown;
+        }
+
+        /** Il giorno delle sedute che la riga in testa nomina: quello in cima, o quello dopo un test. */
+        public LocalDate dayForTheLine() {
+            return leadDay != null ? leadDay : nextDay;
+        }
+    }
+
+    /**
+     * La fila dai test (in ordine di giorno) e dalle giornate senza le sedute di test.
+     *
+     * @param firstDay il primo giorno con sedute da fare, o null
+     */
+    public static Order order(List<AthleteEventView> tests, List<DayPlan> days, LocalDate firstDay) {
+        List<AthleteEventView> sorted = tests == null ? List.of()
+                : tests.stream().sorted(java.util.Comparator.comparing(AthleteEventView::eventOn)).toList();
+        AthleteEventView first = sorted.isEmpty() ? null : sorted.get(0);
+        // In cima: la cosa più vicina; un test e delle sedute nello stesso giorno stanno in cima tutti e due.
+        LocalDate leadOn = first == null ? firstDay
+                : firstDay == null || first.eventOn().isBefore(firstDay) ? first.eventOn() : firstDay;
+        if (leadOn == null) {
+            return new Order(null, null, null, null);
+        }
+        AthleteEventView leadTest = first != null && first.eventOn().equals(leadOn) ? first : null;
+        LocalDate leadDay = firstDay != null && firstDay.equals(leadOn) ? firstDay : null;
+        // Sotto «Seduta successiva»: la cosa dopo, test o sedute, e se cadono nello stesso giorno tutte e due.
+        AthleteEventView laterTest = sorted.stream().filter(one -> one.eventOn().isAfter(leadOn)).findFirst().orElse(null);
+        LocalDate laterDay = leadDay != null ? DayPlan.after(days, leadDay)
+                : firstDay != null && firstDay.isAfter(leadOn) ? firstDay : DayPlan.after(days, leadOn);
+        LocalDate nextOn = laterTest == null ? laterDay
+                : laterDay == null || laterTest.eventOn().isBefore(laterDay) ? laterTest.eventOn() : laterDay;
+        AthleteEventView nextTest = laterTest != null && laterTest.eventOn().equals(nextOn) ? laterTest : null;
+        LocalDate nextDay = laterDay != null && laterDay.equals(nextOn) ? laterDay : null;
+        return new Order(leadTest, leadDay, nextTest, nextDay);
+    }
+
     /** Almeno una carta sotto la testata: senza, la testata non c'e'. */
     public boolean shows() {
         return checkUpToDo || resultsToWrite > 0 || race != null || test != null || dayCards;

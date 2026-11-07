@@ -293,18 +293,21 @@
          gara. Fatto il check-up, la seduta va prima. */-->
     <!--/* Il test (03/11) al posto della sua seduta: in cima quando viene prima delle sedute da fare (o non ce ne sono), sotto
          di loro quando viene dopo. */-->
-    <!--/* Dal 06/11 ogni test della settimana ha la sua carta (testCards): con il test di forza oggi, il test di corsa di domani
-         non ne aveva, e il suo giorno era tolto dalle sedute. La seduta di ognuno sta in testSessions. */-->
-    <th:block th:each="testCard : ${testCards}" th:with="testSession=${testSessions.get(testCard.id())}">
-        <th:block th:if="${programmeDay == null or !testCard.eventOn().isAfter(programmeDay)}">
-            <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
-        </th:block>
+    <!--/* Dal 06/11 al 07/11 ogni test della settimana aveva la sua carta (testCards): con il test di forza oggi, il test di
+         corsa di domani non ne aveva. Dal 07/11 vale la fila qui sotto, e il test di domani è la «Seduta successiva». La seduta
+         di ogni test sta in testSessions. */-->
+    <!--/* Dal 07/11 una fila (ComingUp.Order, «queue»): un test vale come un allenamento. In cima la cosa più vicina - il test,
+         le sedute del giorno, o tutti e due nello stesso giorno - e sotto «Seduta successiva» quella dopo, test o sedute.
+         Gli altri test aspettano il loro turno, come le altre sedute. */-->
+    <th:block th:if="${queue != null and queue.leadTest() != null}"
+              th:with="testCard=${queue.leadTest()}, testSession=${testSessions.get(queue.leadTest().id())}">
+        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
     </th:block>
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
-    <th:block th:each="testCard : ${testCards}" th:with="testSession=${testSessions.get(testCard.id())}">
-        <th:block th:if="${programmeDay != null and testCard.eventOn().isAfter(programmeDay)}">
-            <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
-        </th:block>
+    <th:block th:if="${queue != null and queue.nextTest() != null}"
+              th:with="testCard=${queue.nextTest()}, testSession=${testSessions.get(queue.nextTest().id())}">
+        <p class="week-next-label" th:if="${nextDay == null}" th:text="#{home.comingUp.next}">Next session</p>
+        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
     </th:block>
     <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>

@@ -427,8 +427,8 @@
      lei. Senza, quelle di sempre. */-->
 <th:block th:with="comingPlans=${programmePlans != null ? programmePlans : weekPlans},
                    comingDay=${programmePlans != null ? programmeDay : openDay}">
-<div class="week-today" th:if="${comingPlans != null and comingDay != null}">
-    <th:block th:each="plan : ${comingPlans}" th:if="${comingDay.equals(plan.day())}">
+<div class="week-today" th:if="${comingPlans != null and (comingDay != null or nextDay != null)}">
+    <th:block th:each="plan : ${comingPlans}" th:if="${comingDay != null and comingDay.equals(plan.day())}">
         <div class="week-plan-day">
             <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
         </div>

@@ -126,8 +126,10 @@ class CoachOperationsTest {
         when(books.getObject()).thenReturn(book);
         ObjectProvider<SchedulePlanService> schedules = mock(ObjectProvider.class);
         when(schedules.getObject()).thenReturn(schedulePlans);
+        ObjectProvider<PlanCalendar> calendars = mock(ObjectProvider.class);
+        when(calendars.getIfAvailable()).thenReturn(calendar);
         gestures = new CoachGestures(pending, app.hybrx.TestJson.mapper(), language, source, clock, events,
-                planned, trainingPlans, manual, books, schedules);
+                planned, trainingPlans, manual, books, schedules, calendars);
         ObjectProvider<CoachGestures> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(gestures);
         return provider;
@@ -1643,6 +1645,39 @@ class CoachOperationsTest {
     }
 
     // ---------- il secondo giro (04/11, DA-FARE §54): CoachGestures ----------
+
+    private final PlanCalendar calendar = mock(PlanCalendar.class);
+
+    /**
+     * Due test sostituiti con le sedute normali della loro disciplina, con una proposta e un sì (Luca, 07/11: per farlo la chat
+     * aveva chiesto cinque messaggi, e il test dei 5 km non lo sapeva cambiare).
+     */
+    @Test
+    @DisplayName("due test in una proposta sola, una riga per test, e al sì li sostituisce tutti insieme")
+    void twoTestsBecomeNormalSessionsWithOneYes() {
+        UUID strength = UUID.randomUUID();
+        UUID run = UUID.randomUUID();
+        when(events.view(athlete, strength, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
+                new app.hybrx.dto.AthleteEventView(strength, LocalDate.of(2026, 8, 31), app.hybrx.model.EventKind.TEST,
+                        "Test di forza", null, SportType.STRENGTH, 5, null, null, null, false)));
+        when(events.view(athlete, run, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
+                new app.hybrx.dto.AthleteEventView(run, LocalDate.of(2026, 9, 1), app.hybrx.model.EventKind.TEST,
+                        "Test dei 5 km", null, SportType.RUNNING, 6, null, null, null, false)));
+        when(calendar.replaceTests(eq(athlete), eq(List.of(strength, run)), any())).thenReturn(2);
+
+        Map<String, Object> proposed = gestures.proposeTestReplacement(List.of(strength.toString(), run.toString()),
+                context("sostituisci i due test con allenamenti normali della stessa disciplina"));
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString()).contains("Test di forza", "31 agosto 2026", "Test dei 5 km",
+                "1 settembre 2026");
+        verify(calendar, never()).replaceTests(any(), any(), any());
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "tests_replaced");
+        verify(calendar).replaceTests(eq(athlete), eq(List.of(strength, run)), any());
+
+        assertThat(gestures.proposeTestReplacement(List.of(UUID.randomUUID().toString()), context("e questo")))
+                .as("un test che non c'è: tornano quelli veri con il loro id").containsEntry("reason", "unknown_test");
+    }
 
     /**
      * Una data spostata dalla chat tiene tutto quello che il coach non cambia - lo sport, la nota, l'ora, la durata - perché

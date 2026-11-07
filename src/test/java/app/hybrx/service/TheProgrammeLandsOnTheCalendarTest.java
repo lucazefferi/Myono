@@ -407,8 +407,10 @@ class TheProgrammeLandsOnTheCalendarTest {
 
     private PlanTests tests = mock(PlanTests.class);
 
+    private final PlannedSessionService planned = mock(PlannedSessionService.class);
+
     private PlanCalendar withTests() {
-        return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, true), agenda, mock(PlannedSessionService.class),
+        return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, true), agenda, planned,
                 mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
                 mock(TrainingPlanService.class), new WeekAvailabilityService(orari), clock, words, mock(SessionLoads.class),
                 mock(app.hybrx.repository.UserAccountRepository.class),
@@ -473,6 +475,49 @@ class TheProgrammeLandsOnTheCalendarTest {
 
         assertThat(firstWeek()).noneMatch(one -> one.getNote() != null && one.getNote().startsWith("planWorkout.run_test"));
         verify(tests).recentlyDone(ATHLETE, TODAY);
+    }
+
+    @Test
+    @DisplayName("un test del piano sostituito: il piano si riscrive da oggi senza, e al suo posto c'è la seduta normale")
+    void aTestBecomesTheSessionThePlanWouldHaveWritten() {
+        // Luca, 07/11: «sostituisci le sedute previste [...] con delle sedute di allenamento classico di forza e corsa».
+        MacroCycle cycle = open();
+        java.util.UUID test = java.util.UUID.randomUUID();
+        when(tests.replaceable(ATHLETE, test, TODAY)).thenReturn(Optional.of(
+                new PlanTests.Replaceable(test, TODAY, app.hybrx.model.SportType.RUNNING, cycle.getId())));
+
+        assertThat(withTests().replaceTests(ATHLETE, List.of(test), Locale.ITALIAN)).isEqualTo(1);
+        assertThat(firstWeek()).as("la prima settimana senza il test").isNotEmpty()
+                .noneMatch(one -> one.getNote() != null && one.getNote().startsWith("planWorkout.run_test"));
+        verify(tests, org.mockito.Mockito.never()).forget(any(), any());
+    }
+
+    @Test
+    @DisplayName("un test segnato a mano sostituito: la data se ne va, e nel suo giorno entra una seduta della stessa disciplina")
+    void aMarkedTestBecomesASession() {
+        java.util.UUID test = java.util.UUID.randomUUID();
+        LocalDate monday = TODAY.plusDays(2);
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
+        when(tests.replaceable(ATHLETE, test, TODAY)).thenReturn(Optional.of(
+                new PlanTests.Replaceable(test, monday, app.hybrx.model.SportType.STRENGTH, null)));
+
+        assertThat(withTests().replaceTests(ATHLETE, List.of(test), Locale.ITALIAN)).isEqualTo(1);
+        verify(tests).forget(ATHLETE, test);
+        verify(planned).adopt(ATHLETE, app.hybrx.model.SportType.STRENGTH, monday, null, null, null, null);
+    }
+
+    @Test
+    @DisplayName("tutti o nessuno: un test fatto o passato fra quelli chiesti, e non si sostituisce niente")
+    void allOrNothing() {
+        java.util.UUID good = java.util.UUID.randomUUID();
+        java.util.UUID gone = java.util.UUID.randomUUID();
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
+        when(tests.replaceable(ATHLETE, good, TODAY)).thenReturn(Optional.of(
+                new PlanTests.Replaceable(good, TODAY.plusDays(2), app.hybrx.model.SportType.STRENGTH, null)));
+
+        assertThat(withTests().replaceTests(ATHLETE, List.of(good, gone), Locale.ITALIAN)).isZero();
+        verify(tests, org.mockito.Mockito.never()).forget(any(), any());
+        verify(planned, org.mockito.Mockito.never()).adopt(any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test

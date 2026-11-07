@@ -514,6 +514,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (2) — Andare oltre il piano non abbassa più la condizione: conta il carico rispetto alle proprie settimane
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
+- 2026-11-07 (16) — In «In programma» un test è una seduta come le altre: la cosa di oggi, poi solo quella dopo
+- 2026-11-07 (15) — Un test si sostituisce con la seduta normale della sua disciplina, dalla chat, con un sì solo
 - 2026-11-07 (13) — Un piano nuovo non rifà un test degli ultimi due mesi, e il «Mai» di due attività uguali di fila vale per ogni disciplina
 - 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
 - 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
@@ -42101,6 +42103,47 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (16) — In «In programma» un test è una seduta come le altre: la cosa di oggi, poi solo quella dopo
+
+**Riferito.** Luca, 07/11, con la Home: test dei 5 km oggi, palestra lunedì, «Seduta successiva» con la corsa di mercoledì, poi
+il test dei 5 km martedì e il test di forza giovedì, ognuno con la sua carta. *«I test devono valere come un allenamento normale
+[...] Se oggi c'è un test, mi dice oggi c'è il test, prossima seduta, o l'allenamento che c'è dopo, o l'eventuale test che c'è
+dopo.»* Dal 06/11 (2026-11-06 (25)) ogni test dei giorni dopo aveva la sua carta, e le sedute la loro coda a parte.
+
+**Ora.** Una fila sola (`ComingUp.order`): i test e i giorni con sedute da fare, per data. In cima la cosa più vicina - un test,
+le sedute del giorno, o tutti e due quando cadono lo stesso giorno - e sotto «Seduta successiva» la cosa dopo, test o sedute.
+Gli altri test non hanno una carta, come le altre sedute. La riga in testa dice le stesse due cose nell'ordine dei giorni
+(«Oggi il test · domani la corsa», «Oggi la corsa · il test giovedì»: `ComingUpLine`). Il check-up, i risultati e la gara restano
+le loro carte, come prima.
+
+Provato: `ComingUpLineTest.testsAreSessionsInTheQueue` (il caso della cattura, la seduta prima del test, lo stesso giorno);
+nell'app locale con un test oggi e due nei giorni dopo, a 390.
+
+## 2026-11-07 (15) — Un test si sostituisce con la seduta normale della sua disciplina, dalla chat, con un sì solo
+
+**Riferito.** Luca, 07/11, con cinque catture della chat: chiesto di sostituire il test di forza del 9 e quello dei 5 km del 10
+con sedute normali della stessa disciplina, il coach ha spiegato, chiesto due volte, poi proposto di togliere solo la data del
+test di forza; la palestra del lunedì l'ha dovuta chiedere a parte, e il test dei 5 km non l'ha cambiato affatto. *«Verifica
+perché in chat ho dovuto fare tutto quel giro strano per modificare delle cose che dovrebbe poterlo fare.»*
+
+**Perché.** Uno strumento per farlo non c'era: un test è due righe, la seduta del piano e la data «Test», e il coach sapeva
+togliere la data (`proposeEventChange`) e aggiungere una seduta senza tipo (`proposePlannedSessionChange`), non cambiare che cosa è
+una seduta; e la chat tiene una proposta per volta, quindi ogni pezzo era un sì.
+
+**Ora.** `proposeTestReplacement` prende uno o più test (le date «Test» di oggi o dei giorni dopo, senza risultato) e fa una
+proposta sola, una riga per test («Test di forza del lunedì 9 novembre 2026 → una seduta normale di Palestra.»). Al sì,
+`PlanCalendar.replaceTests`, tutti o nessuno: il test di un piano fa riscrivere il piano da oggi con quel test già fatto nella sua
+settimana - al suo posto c'è la seduta che il piano ci avrebbe messo, per la palestra la sua scheda e non quella del test, e la data
+«Test» se ne va con la riscrittura; un test segnato a mano se ne va e lascia una seduta della stessa disciplina in quel giorno, se
+non ce n'è già una. Un test fatto, passato o cambiato nel frattempo ferma tutto.
+
+**Ancora da fare.** «Riorganizza» non legge ancora «togli il test e mettici una seduta normale»: il suo elenco chiuso sposta i test
+ma non li sostituisce, e la sostituzione va mostrata nell'anteprima prima di «Applica». Una riscrittura successiva del piano rimette
+un test sostituito che non è quello d'inizio (lo scarico): il piano non tiene memoria della scelta.
+
+Provato, viste rosse: `TheProgrammeLandsOnTheCalendarTest.aTestBecomesTheSessionThePlanWouldHaveWritten`, `aMarkedTestBecomesASession`,
+`allOrNothing`; `CoachOperationsTest.twoTestsBecomeNormalSessionsWithOneYes`.
+
 ## 2026-11-07 (14) — Le curve di «Il tuo storico» si disegnano da sinistra, come i grafici del telefono
 
 **Riferito.** Luca, 07/11: *«la carta dei dettagli alimentazione non carica più il grafico con l'animazione nel tempo»*, e alla mia
