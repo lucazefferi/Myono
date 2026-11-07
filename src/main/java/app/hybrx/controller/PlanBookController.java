@@ -58,6 +58,14 @@ import app.hybrx.service.ProgrammeService;
 public class PlanBookController {
 
     private final PlanBookService book;
+
+    /** La carta di benvenuto della home (07/11): un piano creato la spegne. Null nelle prove che non la guardano. */
+    private app.hybrx.service.Welcome welcome;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWelcome(app.hybrx.service.Welcome welcome) {
+        this.welcome = welcome;
+    }
     private final ProgrammeService programme;
     private final AthleteEventService events;
     private final PlannedSessionService planned;
@@ -476,6 +484,9 @@ public class PlanBookController {
             return refused(outcome.error(), draft, redirect);
         }
         redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        if (welcome != null) {
+            welcome.done(userId);
+        }
         // Cosa il piano ha preso dal riquadro, detto sotto la frase: o che non l'ha potuto leggere (05/11).
         if (note.failed()) {
             redirect.addFlashAttribute("planNoteKey", note.errorKey());

@@ -17490,6 +17490,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .plan-adapts .plan-adapts-p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .plan-adapts .plan-adapts-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .plan-adapts .plan-adapts-ways .btn { width: 100%; margin: 0; }
+/* Il benvenuto (07/11): i due comandi uno sotto l'altro, a tutta riga («Crea il primo piano» a mezza riga andava a capo), e
+   «Lo faccio dopo» da solo a tutta riga quando «L'ho già fatto» non c'è. */
+.plan-adapts .plan-adapts-ways.welcome-one { grid-template-columns: minmax(0, 1fr); }
 .plan-adapts .plan-adapts-now { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .plan-adapts .plan-adapts-sub { margin: 4px 0 8px; font-size: 19px; font-weight: 500; }
 .plan-adapts .plan-adapts-now .avail-week { margin-top: 16px; }
@@ -18632,12 +18635,25 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-weeks .replan-week { flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 4px; justify-content: center;
   color: var(--ink); text-decoration: none; }
 .replan-weeks .replan-week[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-/* La settimana dietro al foglio si legge (Luca, 30/10: «Deve vedersi in chiaro la settimana»): si scrive cosa cambia
-   guardando i giorni, e il velo da 72% dei fogli la spegneva. Il foglio resta modale - fuori non si tocca niente - e lo
-   stacca dalla pagina la sua ombra. Due classi: checkin.css viene dopo, e con una sola il suo velo vinceva. E il fondo
-   del foglio e' pieno: --panel e' al 99%, e senza il velo i giorni sotto trasparivano nella testata. */
-.checkin-dialog.replan-sheet::backdrop { background: transparent; }
+/* A SCHERMO INTERO (07/11, Luca: «Questa schermata deve aprirsi tutta e coprire tutto lo schermo, non che ci scorre dietro
+   l'altra schermata»). Dal 30/10 al 07/11 stava sotto la settimana della pagina, senza velo, perché si scrivesse guardando i
+   giorni (*«Deve vedersi in chiaro la settimana»*): la settimana ora è dentro al foglio (.replan-week-strip), e dietro non
+   si vede niente. Solo aperto come foglio (:modal): senza script resta il pannello nel flusso. Due classi: checkin.css viene
+   dopo. Il fondo è pieno, e la testata scende sotto la tacca. */
+.checkin-dialog.replan-sheet::backdrop { background: var(--bg); }
 .checkin-dialog.replan-sheet { background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
+.checkin-dialog.replan-sheet:modal { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; }
+.checkin-dialog.replan-sheet:modal .checkin-form { height: 100%; max-height: none; }
+.checkin-dialog.replan-sheet:modal .checkin-dialog-head { padding-top: calc(24px + var(--safe-top)); }
+/* La settimana che cambia, sopra ai giorni (07/11): sette caselle con le sagome del calendario del mese, l'iniziale del
+   giorno dove non c'è niente. Oggi ha il bordo dell'accento. */
+.replan-week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 16px; padding: 0;
+  list-style: none; }
+.replan-week-day { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--mut); }
+.replan-week-day.is-today { border-color: var(--accent-line); }
+.replan-week-l { font-family: var(--cond); font-size: 13px; letter-spacing: 1px; }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
 /* «Riorganizza» (30/10): sotto la casella, a tutta larghezza, con il segno del giro davanti. */
 .btn.replan-again { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 0; }

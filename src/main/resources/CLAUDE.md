@@ -423,8 +423,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   barra in alto**: l'indirizzo porta all'ancora del foglio, e senza lo scarto (`dialog[id]` nel gruppo di
   `section[id]`, 90 punti) l'occhiello, il titolo e la X - l'unico modo di chiuderlo - stavano dietro la barra
   appiccicata, 16 casi su 16 col dito (26/09, `ASheetOpenedByTheServerStartsBelowTheBarTest`). **L'eccezione e'
-  «Ripianifica la settimana»** (30/10): si scrive guardando i giorni, quindi l'indirizzo porta a `#settimana`, il foglio
-  sta dopo la carta e non ha velo (*«Deve vedersi in chiaro la settimana»*).
+  «Riorganizza la settimana»**, e dal 07/11 e' l'opposta: **a schermo intero**, con il fondo della pagina dietro e la settimana
+  con le sagome dentro al foglio, sopra ai giorni (Luca: *«deve aprirsi tutta e coprire tutto lo schermo»*). Dal 30/10 stava
+  sotto la carta della settimana, senza velo (*«Deve vedersi in chiaro la settimana»*); l'indirizzo porta ancora a `#settimana`.
 - **Un invio respinto torna com'era scritto, e la frase si vede.** Nel foglio o nel pannello che l'ha
   fatto, con i valori scritti (in flash) e sul passo del campo sbagliato; la frase porta
   `data-arrive-here`, e `app.js` la porta in vista invece di rimettere la pagina al pixel di prima.

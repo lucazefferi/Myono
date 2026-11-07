@@ -683,6 +683,23 @@ public class PlannedSessionService {
                 .previousOrSame(java.time.DayOfWeek.MONDAY));
         LocalDate last = month.atEndOfMonth()
                 .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+        return new MonthGrid(month, cells(userId, first, last, month, today));
+    }
+
+    /**
+     * La settimana che «Riorganizza la settimana» sta cambiando, con le sagome delle sedute di ogni giorno (07/11, Luca:
+     * <i>«sopra ai giorni che posso selezionare [...] deve farmi vedere la settimana [...] dove ho gli allenamenti programmati e
+     * quali [...] I giorni in cui non ci sono icone, ci metti l'iniziale del giorno»</i>). Le caselle del mese, sette: la
+     * stessa lettura e lo stesso disegno.
+     */
+    @Transactional(readOnly = true)
+    public List<MonthCell> week(UUID userId, LocalDate monday) {
+        LocalDate today = clock.today(userId);
+        return cells(userId, monday, monday.plusDays(6), null, today);
+    }
+
+    /** Le caselle da {@code first} a {@code last}; {@code month} null le vuole tutte «del mese». */
+    private List<MonthCell> cells(UUID userId, LocalDate first, LocalDate last, java.time.YearMonth month, LocalDate today) {
 
         // One read for the whole grid, counted by day. The cells only ever show a count, so the
         // views are never built: this is the one place on the page that touches six weeks of rows,
@@ -737,12 +754,12 @@ public class PlannedSessionService {
         List<MonthCell> cells = new ArrayList<>();
         for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
             cells.add(new MonthCell(day,
-                    java.time.YearMonth.from(day).equals(month),
+                    month == null || java.time.YearMonth.from(day).equals(month),
                     day.equals(today),
                     day.isBefore(today),
                     List.copyOf(byDay.getOrDefault(day, java.util.Set.of()))));
         }
-        return new MonthGrid(month, cells);
+        return cells;
     }
 
     /**

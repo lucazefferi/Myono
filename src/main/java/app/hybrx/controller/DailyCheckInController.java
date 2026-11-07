@@ -32,6 +32,14 @@ public class DailyCheckInController {
     /** L'anello toglie la fatica e il sonno del check-up (29/10): salvato uno, si ricalcola subito. */
     private final app.hybrx.service.DashboardService dashboard;
 
+    /** La carta di benvenuto della home (07/11): un check-up fatto la spegne. Null nelle prove che non la guardano. */
+    private app.hybrx.service.Welcome welcome;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWelcome(app.hybrx.service.Welcome welcome) {
+        this.welcome = welcome;
+    }
+
     /**
      * @param checkInsPerHour how many check-ups one athlete may post in an hour. The audit of
      *     September 2026 (C-1) found this controller had no limiter at all while every save could
@@ -156,6 +164,9 @@ public class DailyCheckInController {
             CheckUpTalkController.wordsSaved(session, userId, day);
             dashboard.invalidate(userId);
             redirect.addFlashAttribute("checkUpSaved", true);
+            if (welcome != null) {
+                welcome.done(userId);
+            }
         } catch (IllegalArgumentException invalid) {
             // Fail closed for tampered values without reflecting the submitted value into a log.
             carryValidationFailure(form, redirect);

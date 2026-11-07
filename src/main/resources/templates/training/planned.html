@@ -996,9 +996,10 @@
       «Applica» rimanda l'elenco nei campi nascosti: il server ricalcola tutto da lì, senza il modello, e applica solo se
       l'anteprima e' ancora quella vista (visto). Senza script il foglio e' un pannello nel flusso, e la X un collegamento.
 
-      Sta DOPO la carta della settimana, e l'indirizzo porta a lei (#settimana), non al foglio: si scrive cosa cambia
-      guardando i giorni (Luca, 30/10: «Deve vedersi in chiaro la settimana»). Con lo script la settimana resta in cima,
-      senza velo (app.css, .replan-sheet::backdrop); senza, il pannello arriva subito sotto i giorni.
+      Sta DOPO la carta della settimana, e l'indirizzo porta a lei (#settimana): senza script il pannello arriva subito sotto i
+      giorni. Con lo script, dal 07/11, e' a schermo intero e dietro non si vede la pagina (Luca: «deve aprirsi tutta e coprire
+      tutto lo schermo, non che ci scorre dietro l'altra schermata»); la settimana, che dal 30/10 si leggeva dietro al foglio
+      senza velo, e' dentro, sopra ai giorni (.replan-week-strip).
     */-->
     <dialog class="checkin-dialog replan-sheet" id="ripianifica"
             th:with="apre=${openSheet == 'replan'}, anteprima=${replanPreview}"
@@ -1029,6 +1030,19 @@
                     <a class="programme-pill replan-week" th:href="@{/planned(ripianifica='', settimana=1)}"
                        th:attr="aria-current=${replanNext == true} ? 'page' : null" th:text="#{replan.week.next}">Next week</a>
                 </nav>
+                <!--/* LA SETTIMANA CHE CAMBIA (07/11, Luca: «sopra ai giorni che posso selezionare [...] deve farmi vedere la
+                     settimana [...] dove ho gli allenamenti programmati e quali [...] I giorni in cui non ci sono icone, ci metti
+                     l'iniziale del giorno»). Le sagome delle sedute come nel calendario del mese (monthSports), sette caselle;
+                     si guarda, non si tocca. Era dietro al foglio, nella pagina (30/10): con il foglio a schermo intero sta qui. */-->
+                <ol class="replan-week-strip" th:if="${replanWeek != null}" th:attr="aria-label=#{replan.weekStrip}">
+                    <li class="replan-week-day" th:each="cell : ${replanWeek}" th:classappend="${cell.isToday()} ? 'is-today'"
+                        th:attr="aria-label=#{replan.weekStrip.day(${when.formatDate(cell.day(), 'EEEE d')}, ${cell.sessions()})}">
+                        <th:block th:if="${cell.sessions() > 0}"
+                                  th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                        <span class="replan-week-l" th:unless="${cell.sessions() > 0}" aria-hidden="true"
+                              th:text="${#strings.toUpperCase(when.formatDate(cell.day(), 'EEEEE'))}">L</span>
+                    </li>
+                </ol>
                 <p class="alert alert-error" role="alert" data-arrive-here th:if="${replanError}"
                    th:text="#{${replanError}}">I could not tell what to change.</p>
                 <!--/* «Applica» ha trovato sedute spostate a mano (Luca, 30/10): la domanda, e i due bottoni in fondo. */-->

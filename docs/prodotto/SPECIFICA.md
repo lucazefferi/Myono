@@ -714,6 +714,17 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.508] (2026-11-07)** **Il benvenuto sulla Home, per tutti** (Luca, mock approvato): sotto il saluto «Da dove
+> cominci?», con «Crea il primo piano» e «Fai il check-up», poi «Lo faccio dopo»; chi era iscritto prima del rilascio ha anche
+> «L'ho già fatto». Ogni tocco la spegne per sempre e porta alla sezione giusta; la spengono anche un piano creato e un check-up
+> fatto. Finché c'è, «Imposta il tuo piano» non si vede (V217, `Welcome`). `docs/DECISIONI.md`, 2026-11-07 (31).
+> **[v4.507] (2026-11-07)** **«Riorganizza la settimana» copre tutto lo schermo, e ha la settimana dentro** (Luca: *«deve aprirsi
+> tutta e coprire tutto lo schermo, non che ci scorre dietro l'altra schermata»*, *«deve farmi vedere la settimana [...] dove ho
+> gli allenamenti programmati e quali»*): sopra ai giorni da spuntare le sette caselle della settimana scelta, con le sagome delle
+> sedute come nel calendario del mese e l'iniziale del giorno dove non c'è niente. Dietro il foglio non si vede più la pagina
+> (sostituisce il foglio senza velo del 30/10). **E nell'anteprima le linee sono tutte uguali**, tinta e tratto: cambiano solo
+> quelle che si incrociano (*«Quando le linee non si intersecano devono essere uguali»*; prima ogni spostamento aveva il suo
+> aspetto). `docs/DECISIONI.md`, 2026-11-07 (30).
 > **[v4.505] (2026-11-07)** **Due scritte tolte dalla Home, e quanto manca a un test in bianco** (Luca, con due catture:
 > *«Elimina questa scritta orribile!»*, *«Elimina anche questo»*): sotto il consiglio del coach non c'è più «Si aggiorna fra
 > poco, quando hai finito di cambiare» (il consiglio si riscrive da sé, in silenzio), e in «In programma» non c'è più

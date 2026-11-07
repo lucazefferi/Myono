@@ -40,8 +40,52 @@ public record AdaptedWeek(LocalDate monday, List<Day> plan, List<Day> adapted, L
         this(monday, plan, adapted, changes, fingerprint, null);
     }
 
-    /** Gli aspetti degli spostamenti, in ordine: oltre il quarto si ricomincia, e il tocco distingue. */
+    /**
+     * Gli aspetti delle linee: {@code c0} quello di base, gli altri per le linee che si incrociano ({@link #looksFor}).
+     */
     public static final List<String> LOOKS = List.of("c0", "c1", "c2", "c3");
+
+    /**
+     * L'aspetto di ogni linea (07/11, Luca: <i>«Quando le linee non si intersecano devono essere uguali, solo quelle che
+     * incrociano cambiano colore e pattern»</i>). Fino ad allora ogni spostamento prendeva il suo in ordine, e mercoledì →
+     * sabato e sabato → domenica, che non si toccano, avevano tinta e tratto diversi.
+     *
+     * <p>Una linea che non incrocia nessuna ha {@code c0}. Una che ne incrocia prende il primo fra {@code c1}..{@code c3} che
+     * nessuna delle linee che incrocia ha già; oltre tre incroci a vicenda si ricomincia, e il tocco distingue. Due linee si
+     * incrociano quando partono e arrivano in ordine opposto; due che partono o arrivano nello stesso giorno si toccano lì, e
+     * non si incrociano.
+     *
+     * @param lines da quale colonna a quale, nell'ordine in cui la pagina le disegna
+     * @return gli aspetti, nello stesso ordine
+     */
+    public static List<String> looksFor(List<int[]> lines) {
+        int n = lines.size();
+        String[] looks = new String[n];
+        for (int i = 0; i < n; i++) {
+            java.util.Set<String> taken = new java.util.HashSet<>();
+            boolean crosses = false;
+            for (int j = 0; j < n; j++) {
+                if (j != i && crossing(lines.get(i), lines.get(j))) {
+                    crosses = true;
+                    if (looks[j] != null) {
+                        taken.add(looks[j]);
+                    }
+                }
+            }
+            if (!crosses) {
+                looks[i] = LOOKS.get(0);
+                continue;
+            }
+            String free = LOOKS.subList(1, LOOKS.size()).stream().filter(look -> !taken.contains(look)).findFirst()
+                    .orElse(LOOKS.get(1 + i % (LOOKS.size() - 1)));
+            looks[i] = free;
+        }
+        return List.of(looks);
+    }
+
+    private static boolean crossing(int[] a, int[] b) {
+        return (long) (a[0] - b[0]) * (a[1] - b[1]) < 0;
+    }
 
     public AdaptedWeek {
         plan = List.copyOf(plan);

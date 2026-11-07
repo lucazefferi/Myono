@@ -128,6 +128,14 @@ public class DashboardController {
     /** Il percorso del test: un testo accettato che ha una versione nuova è una nota in cima (07/11). */
     private final app.hybrx.service.TesterAgreements agreements;
 
+    /** La carta di benvenuto (07/11); null nelle prove che costruiscono la home senza, e allora la carta non c'è. */
+    private app.hybrx.service.Welcome welcome;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWelcome(app.hybrx.service.Welcome welcome) {
+        this.welcome = welcome;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public DashboardController(
             DashboardService dashboard,
@@ -284,7 +292,10 @@ public class DashboardController {
         // «Imposta il tuo piano» (Luca, 02/11): la carta grande sotto il saluto, a chi non ha un piano aperto né una seduta
         // scritta a mano ancora davanti, finché non la tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è
         // ancora (PlanNudge). Una query: la riga dell'account e un EXISTS sui piani e uno sulle sedute. Letto solo dal template.
-        model.addAttribute("planNudge", planNudge.showsFor(user.id(), athlete.now()));
+        // Il benvenuto (07/11, Welcome): finché c'è, «Imposta il tuo piano» no - due carte grandi per la stessa cosa.
+        app.hybrx.service.Welcome.Card welcomeCard = welcome == null ? null : welcome.showsFor(user.id()).orElse(null);
+        model.addAttribute("welcome", welcomeCard);
+        model.addAttribute("planNudge", welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
         // Un testo del percorso del test cambiato (07/11): una riga dall'indice delle accettazioni, nessuna nota quasi sempre.
         model.addAttribute("agreementChanges", agreements == null ? java.util.List.of() : agreements.changed(user.id()));
         // La data dell'atleta, in cima alla pagina (l'ora c'e' stata fino al 04/11). Chiesta dopo una sera in cui i coach
@@ -835,6 +846,19 @@ public class DashboardController {
     public String planNudgeTapped() {
         planNudge.tapped(currentUserProvider.get().id(), athlete.now());
         return "redirect:" + PLAN_EDITOR;
+    }
+
+    /**
+     * Un comando della carta di benvenuto (07/11): la spegne per sempre e porta dove dice - «Nuovo piano», il check-up, o la
+     * home. Un valore che la carta non manda torna alla home senza toccare niente. L'atleta è quello della sessione.
+     */
+    @PostMapping("/benvenuto")
+    public String welcomeTapped(@org.springframework.web.bind.annotation.RequestParam(name = "vai", required = false) String vai) {
+        var go = app.hybrx.service.Welcome.Go.of(vai);
+        if (welcome == null || go.isEmpty()) {
+            return "redirect:/dashboard";
+        }
+        return "redirect:" + welcome.tapped(currentUserProvider.get().id(), go.get());
     }
 
     /**
