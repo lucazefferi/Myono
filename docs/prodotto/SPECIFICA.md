@@ -3190,7 +3190,8 @@ informativo senza vendor lock-in.
   produzione dal 19/10; **[v4.252]** scritto in `application-prod.properties`, era la variabile `HEALTH_SYNC_ENABLED`). Il consenso si
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
   cancella la relativa sorgente; **[v4.253]** ogni lettura, e il GPS della corsa, si spegne da sola da «I tuoi consensi». La lettura riparte da sé a ogni apertura dell'applicazione [v4.242] (era: se l'ultima
-  era più vecchia di quindici minuti; resta un minuto di margine), sempre in primo piano; il comando manuale non guarda l'orologio.
+  era più vecchia di quindici minuti; resta un minuto di margine), sempre in primo piano; il comando manuale non guarda l'orologio. **[v4.504]** Quando la lettura all'apertura porta qualcosa, la Home si ridisegna da sola dov'è, senza ricaricare, e aspetta se l'atleta sta scrivendo o ha un foglio aperto.
+  > **[v4.504] (2026-11-07)** Prima la lettura portava passi, sonno e allenamenti al server e la Home restava quella di prima: Luca, *«refreshare l'app per vedere i dati aggiornati»*. La lettura ad app chiusa è in `docs/lavoro/DA-FARE.md` §82. `docs/DECISIONI.md` 2026-11-07 (27).
   Legge anche il **sonno**, un numero per notte, nella finestra 18:00–12:00 etichettata con il
   giorno del risveglio. Passi e sonno entrano nel coach (`RecoveryFacts`, v2.4), e quindi arrivano
   al fornitore del modello; non entrano nella prontezza né nel carico. Il consenso ricorda a quale

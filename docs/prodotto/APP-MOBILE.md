@@ -389,7 +389,11 @@ recent read (`health_consents.last_read_at`, V92) is older than a minute - that 
 fifteen minutes, and the minute is only the margin against two reads of the same opening and the server's twelve
 requests a minute); it also re-checks on
 `visibilitychange`, which is what returning from the background looks like to a WebView. The manual
-button ignores the window. **Nothing is read while the application is closed**: no `WorkManager`, no
+button ignores the window. **And the Home shows what it read** (07/11, Luca: *«refreshare l'app per vedere i dati
+aggiornati»*): an automatic read that brought steps, sleep or workouts asks `window.hybrxRidisegnaQui()` (`app.js`) to
+fetch the page again and swap it in place, like a command that stays on the page - no animation, the scroll where it was,
+and never over a sheet, a field being typed in or a request in flight (`hybrxLavoroInCorso`, the pull-to-refresh check:
+it retries every two seconds for a minute). The redrawn Home carries the new last read, so it does not read again. **Nothing is read while the application is closed**: no `WorkManager`, no
 `BGTaskScheduler`, no silent notification, no polling.
 
 ### Steps

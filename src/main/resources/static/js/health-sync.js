@@ -589,6 +589,13 @@
       }
       await refreshRead();
       touch(Date.now());
+      // La lettura all'apertura ha portato qualcosa: la pagina lo mostra senza ricaricare a mano (07/11, Luca: «se no
+      // adesso bisogna [...] refreshare l'app per vedere i dati aggiornati»). Il bottone di Connessioni no: li' il blocco
+      // di quello che e' stato letto lo riscrive gia' refreshRead. La pagina ridisegnata ha l'ultima lettura di adesso,
+      // quindi non rilegge.
+      if (automatic && (days.length || nights || workouts) && typeof root.hybrxRidisegnaQui === 'function') {
+        root.hybrxRidisegnaQui();
+      }
       detail(days.length, nights, workouts, failed, unfinished);
       // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha
       // trovato niente: prima di quella sarebbe un consiglio dato a caso, e dopo una che ha trovato
