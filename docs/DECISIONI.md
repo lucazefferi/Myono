@@ -923,7 +923,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (11) — Il trail dal vivo e la «Corsa» di Apple Salute sono un allenamento solo
 - 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 - 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
-- 2026-11-07 (27) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
+- 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 
 ### Sicurezza, dati e produzione
 
@@ -42223,7 +42223,7 @@ programma»).
 `TheComingUpHeadTest.howFarIsWhite` chiede il colore alla cascata (vista rossa senza la regola); la stessa classe e
 `TheAdviceWaitsForTheAthleteTest` chiedono che le due scritte non ci siano. Guardata a 390 sulla Home di qui.
 
-## 2026-11-07 (27) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
+## 2026-11-07 (32) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 
 Luca, 07/11: *«quando le apri, devono richiamare i dispositivi a cui sono sincronizzate [...] se no adesso bisogna
 aspettare, bisogna manualmente andare a cercare, a refreshare Garmin, poi refreshare salute e poi a sua volta refreshare

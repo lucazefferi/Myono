@@ -4232,7 +4232,7 @@ torna lì. **Fatta** la sera, dopo il via sul mock: i mesi dal mese d'inizio del
 **Chiesto** (07/11): *«quando le apri, devono richiamare i dispositivi a cui sono sincronizzate [...] se no adesso bisogna
 aspettare, bisogna manualmente andare [...] a refreshare Garmin, poi refreshare salute e poi a sua volta refreshare l'app per
 vedere i dati aggiornati»*. L'app legge già Salute e Health Connect a ogni apertura e a ogni ritorno in primo piano; da quel
-giorno la Home mostra subito quello che ha letto (DECISIONI 2026-11-07 (27)). Resta il ritardo che nessuna app toglie: i dati
+giorno la Home mostra subito quello che ha letto (DECISIONI 2026-11-07 (32)). Resta il ritardo che nessuna app toglie: i dati
 entrano in Salute quando Garmin Connect si sincronizza con l'orologio, e Garmin Connect non si può svegliare da fuori.
 
 **Cosa si farebbe.** Su iPhone la consegna in sottofondo di HealthKit: iOS sveglia l'app quando un'altra scrive un allenamento
