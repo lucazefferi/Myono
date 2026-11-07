@@ -64,7 +64,7 @@ class TheStrengthTestCardIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("il risultato del test dalla seduta della scheda finita quel giorno: la serie spuntata più pesante")
+    @DisplayName("il risultato del test dalle sedute finite quel giorno, qualunque scheda: la serie spuntata più pesante")
     void theResultComesFromTheSession() {
         UUID athlete = app.hybrx.ItUsers.insert(jdbc, "strength-card-result");
         UUID card = testCard.idFor(athlete, Locale.ITALIAN).orElseThrow();
@@ -87,6 +87,18 @@ class TheStrengthTestCardIT extends DatabaseIntegrationTestBase {
                 Timestamp.from(testDay.atTime(18, 0).atZone(zone).toInstant()),
                 Timestamp.from(testDay.atTime(19, 0).atZone(zone).toInstant()), session);
 
+        // E lo stacco fatto lo stesso giorno in un'altra seduta, senza la scheda del test (07/11, «Correzione 1 ok»): si legge.
+        UUID other = UUID.randomUUID();
+        jdbc.update("INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at) VALUES (?, ?, 'Gambe', ?, ?)",
+                other, athlete, Timestamp.from(testDay.atTime(20, 0).atZone(zone).toInstant()),
+                Timestamp.from(testDay.atTime(21, 0).atZone(zone).toInstant()));
+        UUID deadlift = UUID.randomUUID();
+        jdbc.update("INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name) VALUES (?, ?, 1, 'Stacco da terra')",
+                deadlift, other);
+        jdbc.update("""
+                INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, completed)
+                VALUES (?, ?, 1, '5', 100, true)""", UUID.randomUUID(), deadlift);
+
         AthleteEventView test = new AthleteEventView(UUID.randomUUID(), testDay, EventKind.TEST, "Test di forza", null,
                 SportType.STRENGTH, -1, null, null, null, false);
         AthleteEventView dayAfter = new AthleteEventView(UUID.randomUUID(), testDay.plusDays(1), EventKind.TEST,
@@ -100,6 +112,7 @@ class TheStrengthTestCardIT extends DatabaseIntegrationTestBase {
         assertThat(read.squatReps()).isEqualTo((short) 5);
         assertThat(read.benchKg()).as("la serie da 90 non è spuntata").isEqualByComparingTo("60");
         assertThat(read.benchReps()).isEqualTo((short) 8);
-        assertThat(read.deadliftKg()).isNull();
+        assertThat(read.deadliftKg()).as("dall'altra seduta del giorno").isEqualByComparingTo("100");
+        assertThat(read.deadliftReps()).isEqualTo((short) 5);
     }
 }

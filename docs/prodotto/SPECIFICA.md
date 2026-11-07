@@ -714,6 +714,9 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.483] (2026-11-07)** **Il test di forza si legge da ogni seduta di palestra finita quel giorno**, qualunque scheda; **il coach
+> dice le alzate lette** («ho letto le alzate: Squat 80×5, …: confermale») e il foglio del risultato arriva riempito; e **il coach sa
+> gli ultimi test** di ogni disciplina, con il massimale stimato o il passo (`docs/DECISIONI.md`, 2026-11-07 (7)).
 > **[v4.482] (2026-11-07)** **L'avviso «più del previsto» sulla Home non c'è più, per ora**: oltre il piano la casella dice la
 > percentuale, senza riquadro rosso (`docs/DECISIONI.md`, 2026-11-07 (6)).
 > **[v4.481] (2026-11-07)** **Il coach legge da dentro anche le sedute di palestra**, esercizio per esercizio con chili e

@@ -118,43 +118,92 @@ public class StrengthTestCard {
     }
 
     /**
-     * Il risultato di ogni test di forza finito della lista, dalla seduta della sua scheda finita quel giorno: per evento, le
-     * alzate lette ({@link #liftsOf}). Due query per la lista - la scheda e le sue sedute fra il primo e l'ultimo giorno - e
-     * nessuna senza un test di forza.
+     * Il risultato di ogni test di forza finito della lista, dalle sedute di palestra finite quel giorno: per evento, le alzate
+     * lette ({@link #liftsOf}). Una query per la lista - le sedute fra il primo e l'ultimo giorno - e nessuna senza un test di
+     * forza.
+     *
+     * <p><b>Da ogni seduta finita del giorno, non solo da quella della scheda del test</b> (07/11, Luca: «Correzione 1 ok»).
+     * Fino ad allora contava solo la seduta della scheda segnata come test, che c'è solo nei piani scritti dal 06/11: chi faceva
+     * il test con un'altra scheda, con una scheda di un piano di prima o con «Inizia un allenamento» non aveva niente da leggere,
+     * e il coach chiedeva di scrivere il risultato. Se nel giorno ci sono più sedute, per ogni alzata vale la serie spuntata più
+     * pesante fra tutte.
      */
     @Transactional(readOnly = true)
     public Map<UUID, ResultView.Test> liftsFor(UUID userId, List<AthleteEventView> events) {
-        List<AthleteEventView> tests = events == null ? List.of() : events.stream()
-                .filter(event -> event.kind() == EventKind.TEST && event.sport() == SportType.STRENGTH).toList();
-        if (userId == null || tests.isEmpty()) {
-            return Map.of();
+        Map<UUID, LocalDate> tests = new java.util.LinkedHashMap<>();
+        if (events != null) {
+            events.stream().filter(event -> event.kind() == EventKind.TEST && event.sport() == SportType.STRENGTH)
+                    .forEach(event -> tests.put(event.id(), event.eventOn()));
         }
-        Optional<TrainingPlan> card = plans.findFirstByUserIdAndStrengthTestTrue(userId);
-        if (card.isEmpty()) {
+        return liftsOn(userId, tests);
+    }
+
+    /**
+     * Le alzate lette per ogni test di forza, dato per id con il suo giorno: per chi ha i test come righe e non come eventi della
+     * pagina (il messaggio del coach, 07/11). Una query per tutti.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, ResultView.Test> liftsOn(UUID userId, Map<UUID, LocalDate> tests) {
+        if (userId == null || tests == null || tests.isEmpty()) {
             return Map.of();
         }
         ZoneId zone = clock.zoneOf(userId);
-        LocalDate first = tests.stream().map(AthleteEventView::eventOn).min(LocalDate::compareTo).orElseThrow();
-        LocalDate last = tests.stream().map(AthleteEventView::eventOn).max(LocalDate::compareTo).orElseThrow();
-        List<WorkoutSession> done = sessions.findByUserIdAndPlanIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtDesc(
-                userId, card.get().getId(), first.atStartOfDay(zone).toInstant(),
-                last.plusDays(1).atStartOfDay(zone).toInstant());
+        LocalDate first = tests.values().stream().min(LocalDate::compareTo).orElseThrow();
+        LocalDate last = tests.values().stream().max(LocalDate::compareTo).orElseThrow();
+        List<WorkoutSession> done = sessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(
+                userId, first.atStartOfDay(zone).toInstant(), last.plusDays(1).atStartOfDay(zone).toInstant());
         Map<UUID, ResultView.Test> lifts = new HashMap<>();
-        for (AthleteEventView test : tests) {
-            done.stream().filter(one -> test.eventOn().equals(one.getStartedAt().atZone(zone).toLocalDate())).findFirst()
-                    .map(StrengthTestCard::liftsOf).filter(StrengthTestCard::saysAnything)
-                    .ifPresent(read -> lifts.put(test.id(), read));
-        }
+        tests.forEach((id, day) -> {
+            List<WorkoutSession> thatDay = done.stream()
+                    .filter(one -> day.equals(one.getStartedAt().atZone(zone).toLocalDate())).toList();
+            ResultView.Test read = liftsOf(thatDay);
+            if (saysAnything(read)) {
+                lifts.put(id, read);
+            }
+        });
         return lifts;
     }
 
     /**
-     * Le alzate di una seduta: per squat, panca e stacco la serie spuntata più pesante, con i suoi chili e le sue ripetizioni
+     * Le alzate lette in una riga, come le dice il coach: «Squat 80×5, Panca piana 90×5, Stacco da terra 100×5» (07/11). Solo
+     * quelle lette; le ripetizioni quando ci sono.
+     */
+    public String said(ResultView.Test lifts, Locale locale) {
+        return said(messages, lifts, locale);
+    }
+
+    static String said(MessageSource messages, ResultView.Test lifts, Locale locale) {
+        List<String> parts = new java.util.ArrayList<>();
+        addLift(messages, parts, "result.test.lift.squat", lifts.squatKg(), lifts.squatReps(), locale);
+        addLift(messages, parts, "result.test.lift.bench", lifts.benchKg(), lifts.benchReps(), locale);
+        addLift(messages, parts, "result.test.lift.deadlift", lifts.deadliftKg(), lifts.deadliftReps(), locale);
+        return String.join(", ", parts);
+    }
+
+    private static void addLift(MessageSource messages, List<String> parts, String key, BigDecimal kg, Short reps,
+            Locale locale) {
+        if (kg == null) {
+            return;
+        }
+        String load = kg.stripTrailingZeros().toPlainString();
+        if ("it".equals(locale.getLanguage())) {
+            load = load.replace('.', ',');
+        }
+        parts.add(say(messages, key, locale) + " " + load + (reps == null ? " kg" : "×" + reps));
+    }
+
+    /** Le alzate di una seduta sola. */
+    static ResultView.Test liftsOf(WorkoutSession session) {
+        return liftsOf(List.of(session));
+    }
+
+    /**
+     * Le alzate delle sedute di un giorno: per squat, panca e stacco la serie spuntata più pesante, con i suoi chili e le sue ripetizioni
      * (le fatte, o le previste se non sono state scritte). Una serie non spuntata o senza chili non è un risultato.
      */
-    static ResultView.Test liftsOf(WorkoutSession session) {
+    static ResultView.Test liftsOf(List<WorkoutSession> sessions) {
         Map<StrengthTestLoads.Lift, WorkoutSetLog> best = new java.util.EnumMap<>(StrengthTestLoads.Lift.class);
-        for (WorkoutExerciseLog exercise : session.getExercises()) {
+        for (WorkoutExerciseLog exercise : sessions.stream().flatMap(one -> one.getExercises().stream()).toList()) {
             StrengthTestLoads.Lift lift = exercise.isLeftOut() || exercise.getReplacedFrom() != null ? null
                     : StrengthTestLoads.liftOf(exercise.getExerciseName());
             if (lift == null) {

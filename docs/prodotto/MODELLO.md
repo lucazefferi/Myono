@@ -1134,6 +1134,10 @@ dove c'è un dolore il coach dice cosa del movimento carica quella zona, non cos
 letto da dentro a 6 mesi»*): `getWorkoutAnalysis` dà anche `gymSessions`, le sedute di palestra dell'app di quel giorno, ogni
 esercizio su una riga con le serie fatte («Squat: 80×5, 80×5 · rest 120s», la nota se c'è), fino a sei mesi indietro
 (`LongMemory.DAYS`). Una seduta di otto esercizi costa circa 250 token. `docs/DECISIONI.md` 2026-11-07 (5).
+**E gli ultimi test** (07/11, «LATEST TESTS», `TestFacts`): nella chat e per chi scrive un piano o una scheda, per ogni disciplina il
+test più recente dei sei mesi, con il massimale stimato da Java o il tempo e il passo: il riferimento dei carichi e dei passi, che il
+modello non ricalcola. Il messaggio del coach dopo un test di forza, scritto da Java, dice le alzate lette e chiede di confermarle
+(`nudge.testResult.read`). `docs/DECISIONI.md` 2026-11-07 (7).
 
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo

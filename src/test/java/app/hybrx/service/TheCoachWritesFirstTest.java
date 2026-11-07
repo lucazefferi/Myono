@@ -161,6 +161,30 @@ class TheCoachWritesFirstTest {
                 .isFalse();
     }
 
+    /**
+     * <b>Le alzate lette si dicono e si confermano</b> (07/11, Luca: «Correzione 2 ok»): con squat, panca e stacco letti dalle
+     * sedute del giorno il messaggio li nomina e chiede di confermarli, invece di «scrivi il risultato». Senza alzate lette resta
+     * la frase di prima.
+     */
+    @Test
+    @DisplayName("un test di forza con le alzate lette: il messaggio le dice e chiede di confermarle")
+    void theLiftsReadAreSaid() {
+        ResultPrompt strength = new ResultPrompt(UUID.randomUUID(), "Test di forza", THURSDAY.minusDays(1), 1, EventKind.TEST,
+                SportType.STRENGTH);
+        CoachNudges.Facts read = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(9, 0)), null, null, null,
+                List.of(strength), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of(),
+                java.util.Map.of(strength.eventId(), "Squat 80×5, Panca piana 90×5, Stacco da terra 100×5"));
+
+        CoachNudges.Nudge nudge = CoachNudges.due(read).get(0);
+        assertThat(nudge.key()).isEqualTo("nudge.testResult.read");
+        assertThat(nudge.args()).containsExactly("Test di forza", "Squat 80×5, Panca piana 90×5, Stacco da terra 100×5");
+        assertThat(nudge.subject()).as("lo stesso soggetto: un messaggio per test").isEqualTo(strength.eventId().toString());
+
+        CoachNudges.Facts unread = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(9, 0)), null, null, null,
+                List.of(strength), null, null, List.of(), List.of(), 0, false, List.of(), null, List.of());
+        assertThat(CoachNudges.due(unread).get(0).key()).isEqualTo("nudge.testResult");
+    }
+
     @Test
     @DisplayName("un test con il suo allenamento chiede il risultato; passato senza, chiede perché è saltato")
     void aTestIsAWorkout() {

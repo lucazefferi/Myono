@@ -514,6 +514,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (2) — Andare oltre il piano non abbassa più la condizione: conta il carico rispetto alle proprie settimane
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
+- 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42093,6 +42094,33 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
+
+Luca, il 07/11, sulle correzioni proposte dopo il test di forza del 06/11 (il coach gli aveva scritto «scrivi il risultato» e in chat
+diceva di non poter leggere carichi e ripetizioni): *«Correzione 1 ok, 2 ok, 4 ok»*. La 3 (chili e ripetizioni al coach in chat) è
+2026-11-07 (5).
+
+**Prima.** Le alzate del test si leggevano solo dalla seduta fatta sulla scheda segnata come test (V211), che c'è solo nei piani
+scritti dal 06/11: con un'altra scheda, un piano di prima o «Inizia un allenamento» non c'era niente da leggere. Il messaggio del coach
+dopo un test diceva sempre «scrivi il risultato», anche quando le alzate erano lette. E i risultati dei test non li vedeva il coach,
+né in chat né scrivendo un piano: li usavano solo i carichi proposti nelle altre schede e il passo dopo un test di corsa.
+
+**Ora.**
+- **1. Da ogni seduta finita del giorno** (`StrengthTestCard.liftsOn`): per squat, panca e stacco la serie spuntata più pesante fra
+  tutte le sedute di palestra finite quel giorno, qualunque scheda. Una query per tutti i test. La lettura per scheda
+  (`findByUserIdAndPlanIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtDesc`) è uscita.
+- **2. Il messaggio dice le alzate e chiede di confermarle** (`nudge.testResult.read`): «Hai fatto «Test di forza» e ho letto le
+  alzate: Squat 80×5, Panca piana 90×5, Stacco da terra 100×5. Confermale nel risultato, così l'app ricalibra i tuoi carichi.» Il
+  collegamento apre il foglio del risultato già riempito con quelle. Senza alzate lette resta «scrivi il risultato». Il risultato lo
+  salva sempre l'atleta: la regola «l'atleta conferma» resta.
+- **4. Gli ultimi test nel prompt** (`TestFacts`, «LATEST TESTS»): per ogni disciplina il test più recente degli ultimi sei mesi, le
+  alzate con il massimale stimato calcolato da Java (Brzycki, `StrengthTestLoads.oneRepMax`), o il tempo, la distanza e il passo; i
+  giorni contati da Java. In chat e per chi scrive un piano o una scheda (`AthletePortrait`), come le analisi.
+
+Provato, viste rosse: `TheStrengthTestCardIT.theResultComesFromTheSession` su PostgreSQL (lo stacco da un'altra seduta del giorno),
+`TheCoachWritesFirstTest.theLiftsReadAreSaid`, `TheStrengthTestHasItsCardTest.theLiftsAreSaidInALine`,
+`TheCoachKnowsTheLatestTestsTest`.
+
 ## 2026-11-07 (6) — L'avviso «più del previsto» sulla Home, tolto per ora
 
 Luca, il 07/11: *«avviso più del previsto toglilo per ora»*.

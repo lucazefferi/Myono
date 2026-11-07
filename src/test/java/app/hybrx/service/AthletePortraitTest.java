@@ -69,7 +69,8 @@ class AthletePortraitTest {
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),
                 mock(HealthStepsService.class), checkIns, plans, byName,
                 new LifestyleHours(new app.hybrx.service.WeekAvailabilityService(mock(app.hybrx.repository.WeekAvailabilityRepository.class))), sixMonths,
-                new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)));
+                new LabFacts(org.mockito.Mockito.mock(app.hybrx.repository.LabRepository.class)),
+                new TestFacts(org.mockito.Mockito.mock(app.hybrx.repository.AthleteResultRepository.class)));
     }
 
     @Test

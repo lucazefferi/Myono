@@ -146,6 +146,8 @@ public class ChatService {
     private final LookedAt lookedAt;
     private final ChatTurnContexts turnContexts;
     private final LabFacts labFacts;
+    /** Gli ultimi test (07/11): null solo nelle prove che costruiscono la chat a mano. */
+    private final TestFacts testFacts;
     private final SecondCheck secondCheck;
     private final SafeRewrite safeRewrite;
     private final PlannedSessionService planned;
@@ -181,6 +183,10 @@ public class ChatService {
     private String labResults(java.util.UUID userId, java.time.LocalDate today) {
         StringBuilder text = new StringBuilder();
         labFacts.appendTo(text, userId, today);
+        // E gli ultimi test (07/11, Luca: «Correzione 4 ok»): i massimali e i passi dei test, come li legge chi scrive un piano.
+        if (testFacts != null) {
+            testFacts.appendTo(text, userId, today);
+        }
         return text.toString();
     }
 
@@ -247,6 +253,47 @@ public class ChatService {
             ChatTurnContexts turnContexts,
             LabFacts labFacts,
             ScheduledSessions scheduled) {
+        this(coach, conversations, messages, memory, prompt, renderer, budget, users, nutrition, dashboard, body, idGenerator, language, topicPolicy, energy, clock, weights, sleepReadings, stepReadings, checkIns, actionTurns, selfReports, athleteEvents, planned, toolRounds, injuries, secondCheck, safeRewrite, hours, sixMonths, lookedAt, turnContexts, labFacts, scheduled, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ChatService(
+            CoachClient coach,
+            ChatRepository conversations,
+            ChatMessageRepository messages,
+            MemoryService memory,
+            CoachPrompt prompt,
+            CoachReplyRenderer renderer,
+            AiBudgetGuard budget,
+            UserService users,
+            NutritionService nutrition,
+            DashboardService dashboard,
+            BodyComposition body,
+            IdGenerator idGenerator,
+            AthleteLanguage language,
+            CoachTopicPolicy topicPolicy,
+            DailyEnergyService energy,
+            AthleteClock clock,
+            WeightLogService weights,
+            HealthSleepService sleepReadings,
+            HealthStepsService stepReadings,
+            DailyCheckInService checkIns,
+            CoachActionTurns actionTurns,
+            SelfReportNotes selfReports,
+            AthleteEventService athleteEvents,
+            PlannedSessionService planned,
+            BoundedToolRounds toolRounds,
+            OpenInjuries injuries,
+            SecondCheck secondCheck,
+            SafeRewrite safeRewrite,
+            LifestyleHours hours,
+            SixMonths sixMonths,
+            LookedAt lookedAt,
+            ChatTurnContexts turnContexts,
+            LabFacts labFacts,
+            ScheduledSessions scheduled,
+            TestFacts testFacts) {
+        this.testFacts = testFacts;
         this.scheduled = scheduled;
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.lookedAt = lookedAt;

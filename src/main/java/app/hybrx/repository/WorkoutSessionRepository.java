@@ -94,17 +94,10 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     /**
      * Le sedute finite dell'atleta cominciate fra due istanti, la prima prima: quelle di un giorno, per «un giorno letto da
-     * dentro» del coach (07/11), con i loro esercizi e le loro serie.
+     * dentro» del coach e per le alzate di un test di forza (07/11), con i loro esercizi e le loro serie.
      */
     List<WorkoutSession> findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(UUID userId,
             java.time.Instant from, java.time.Instant to);
-
-    /**
-     * Le sedute finite di una scheda cominciate fra due istanti, la più recente prima: quelle della scheda del test di forza
-     * nei giorni dei test, per il loro risultato (06/11, {@code StrengthTestCard}).
-     */
-    List<WorkoutSession> findByUserIdAndPlanIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtDesc(UUID userId,
-            UUID planId, java.time.Instant from, java.time.Instant to);
 
     /**
      * The workouts this athlete started and has not finished, newest first.

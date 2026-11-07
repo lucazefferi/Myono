@@ -128,4 +128,14 @@ class TheStrengthTestHasItsCardTest {
         assertThat(loads.forSession(ATHLETE, running.getId(), LocalDate.of(2026, 11, 6))).isEmpty();
         verify(results, never()).testsSince(any(), any());
     }
+
+    /** Le alzate lette come le dice il coach (07/11): con la virgola dei decimali, e solo quelle lette. */
+    @Test
+    @org.junit.jupiter.api.DisplayName("la riga delle alzate: «Squat 82,5×5, Stacco da terra 100×5»")
+    void theLiftsAreSaidInALine() {
+        var lifts = new app.hybrx.dto.ResultView.Test(null, new java.math.BigDecimal("82.5"), (short) 5, null, null,
+                new java.math.BigDecimal("100.0"), (short) 5);
+        assertThat(StrengthTestCard.said(AStaleYesNeverReachesTheModelTest.bundle(), lifts, java.util.Locale.ITALIAN))
+                .isEqualTo("Squat 82,5×5, Stacco da terra 100×5");
+    }
 }

@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -166,10 +167,25 @@ public class CoachNudges {
      *                     {@link #announcesAgain})
      * @param name         il nome dell'account, come lo saluta la Home, o null
      * @param missedTests  i test senza l'attività della loro disciplina: dei giorni passati, e dalla sera di oggi
+     * @param liftsRead    per test di forza, le alzate lette dalle sedute del suo giorno, in una riga (07/11): il messaggio le
+     *                     dice e chiede di confermarle, invece di chiedere di scriverle
      */
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
-            boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests) {
+            boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+            Map<UUID, String> liftsRead) {
+
+        public Facts {
+            liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
+        }
+
+        /** Senza alzate lette. */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, Map.of());
+        }
     }
 
     private final CoachNudgeRepository claims;
@@ -184,6 +200,8 @@ public class CoachNudges {
     private final MessageSource messages;
     private final UserAccountRepository accounts;
     private final ChatTurnContexts contexts;
+    /** Le alzate del test di forza lette dalle sedute del giorno (07/11): un provider, perché il messaggio viene dopo la chat. */
+    private final org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest;
     /** Gli atleti per cui la home ha fatto il giro negli ultimi {@link #HOME_EVERY}: un tetto e una scadenza, come ogni cache. */
     private final com.github.benmanes.caffeine.cache.Cache<UUID, Boolean> homeCaughtUp =
             com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(HOME_EVERY).build();
@@ -192,6 +210,16 @@ public class CoachNudges {
             RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
             NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
             UserAccountRepository accounts, ChatTurnContexts contexts) {
+        this(claims, chat, clock, pains, results, sleep, checkIns, meals, sessions, messages, accounts, contexts, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CoachNudges(CoachNudgeRepository claims, ChatService chat, AthleteClock clock, PainFollowUp pains,
+            RacesWaitingForAResult results, HealthSleepService sleep, DailyCheckInService checkIns,
+            NutritionEntryRepository meals, PlannedSessionRepository sessions, MessageSource messages,
+            UserAccountRepository accounts, ChatTurnContexts contexts,
+            org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTest) {
+        this.strengthTest = strengthTest;
         this.accounts = accounts;
         this.contexts = contexts;
         this.claims = claims;
@@ -236,9 +264,15 @@ public class CoachNudges {
         }
         for (ResultPrompt test : facts.tests()) {
             if (test.isTest()) {
-                // Il foglio del risultato di quel test, non la pagina delle gare (06/11).
-                due.add(new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult",
-                        List.of(test.title()), List.of(), test.eventId()));
+                // Il foglio del risultato di quel test, non la pagina delle gare (06/11). Con le alzate lette dalle sedute del
+                // giorno il coach le dice e chiede di confermarle (07/11, Luca: «Correzione 2 ok»): il foglio arriva già
+                // riempito con quelle.
+                String lifts = facts.liftsRead().get(test.eventId());
+                due.add(lifts == null
+                        ? new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult",
+                                List.of(test.title()), List.of(), test.eventId())
+                        : new Nudge(Kind.TEST_RESULT, test.eventId().toString(), "nudge.testResult.read",
+                                List.of(test.title(), lifts), List.of(), test.eventId()));
             }
         }
         for (ResultPrompt test : facts.missedTests()) {
@@ -369,7 +403,22 @@ public class CoachNudges {
         return new Facts(now, painAdded == null ? null : painAdded.line(),
                 painAdded == null ? null : painAdded.area().name() + ":" + painAdded.side().name(), doms, asked,
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
-                logs, announcements, account == null ? null : account.getDisplayName(), missed);
+                logs, announcements, account == null ? null : account.getDisplayName(), missed,
+                liftsRead(userId, asked, locale));
+    }
+
+    /** Le alzate lette dei test di forza che aspettano il risultato, in una riga per test (07/11); nessuna lettura senza. */
+    private Map<UUID, String> liftsRead(UUID userId, List<ResultPrompt> asked, Locale locale) {
+        StrengthTestCard card = strengthTest == null ? null : strengthTest.getIfAvailable();
+        Map<UUID, LocalDate> strength = new java.util.LinkedHashMap<>();
+        asked.stream().filter(one -> one.isTest() && one.sport() == app.hybrx.model.SportType.STRENGTH
+                && one.eventOn() != null).forEach(one -> strength.put(one.eventId(), one.eventOn()));
+        if (card == null || strength.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, String> said = new java.util.HashMap<>();
+        card.liftsOn(userId, strength).forEach((id, lifts) -> said.put(id, card.said(lifts, locale)));
+        return said;
     }
 
     /** I titoli delle sedute da fare di un giorno, come li dice la riga del piano: la nota fino al primo « · ». */
