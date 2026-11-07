@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.489] (2026-11-07)** **Le card del test sono quattro schermate anche rilette**, una per volta con le frecce, e
+> scorrono da destra verso sinistra: la lasciata esce a sinistra, la nuova entra da destra e comincia dall'alto
+> (`docs/DECISIONI.md`, 2026-11-07 (11)).
+> **[v4.488] (2026-11-07)** **Il numero della versione ha tre cifre**: «v18.9» si legge «v1.8.9»; una modifica piccola sale
+> l'ultima cifra, una grande quella in mezzo, una maggiore la prima (`docs/DECISIONI.md`, 2026-11-07 (12)). Supera la v4.431.
 > **[v4.487] (2026-11-07)** **Al primo accesso, e al primo dopo il rilascio per chi c'è già, quattro card prima di tutto**:
 > l'accordo di riservatezza, con le due spunte in fondo che si accendono solo dopo averlo fatto scorrere tutto e il bottone grigio
 > finché non sono spuntate, poi il benvenuto con cosa fare ogni giorno, cosa segnalarci, e la condivisione con «Da

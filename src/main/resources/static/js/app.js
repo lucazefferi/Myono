@@ -3772,7 +3772,12 @@ window.hybrxDito = (function () {
     }
   }
 
-  var era = leggi();
+  /*
+    E UNA PAGINA FATTA DI SCHERMATE IN FILA COMINCIA DALL'ALTO (07/11). Le card del test sono tutte /il-test, e dopo
+    «Accetta e continua» la card nuova si apriva all'altezza dove era stata lasciata la vecchia - in fondo, sul bottone,
+    sotto un testo mai visto. Lo stesso percorso li' non e' la stessa schermata: la pagina lo dice con data-starts-at-top.
+  */
+  var era = document.querySelector('[data-starts-at-top]') ? null : leggi();
   if (!daVedere && !ancora && era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
     meta = era.y;
     var radice = document.documentElement;
@@ -10515,4 +10520,51 @@ document.addEventListener('toggle', function (event) {
     campo.addEventListener('change', aggiorna);
   });
   aggiorna();
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il percorso del test: la card lasciata esce a sinistra (Luca, 07/11: «In totale devono essere 4 e devono scorrere tutte da
+ * destra verso sinistra»). Ogni card è una pagina sua, quindi l'uscita è qui e l'entrata della nuova nel foglio di stile
+ * (tester-card-enter): toccate le frecce o inviata la card, la card prende is-leaving e solo dopo si va avanti. Un invio
+ * fermato da un altro (una validazione) non esce. Con «riduci movimento», o senza script, si va avanti subito; tornando
+ * indietro dalla cronologia (bfcache) la card si rimette dov'era.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var card = document.querySelector('.tester-welcome .tester-card');
+  if (!card) return;
+  var fermo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var USCITA_MS = 220;
+  var partito = false;
+
+  function esci(poi) {
+    if (fermo) { poi(); return; }
+    partito = true;
+    card.classList.add('is-leaving');
+    window.setTimeout(poi, USCITA_MS);
+  }
+
+  document.addEventListener('click', function (evento) {
+    var freccia = evento.target.closest && evento.target.closest('a.tester-arrow[href]');
+    if (!freccia || evento.defaultPrevented || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+    evento.preventDefault();
+    if (partito) return;
+    esci(function () { window.location.href = freccia.href; });
+  });
+
+  document.addEventListener('submit', function (evento) {
+    var modulo = evento.target;
+    if (!modulo.matches || !modulo.matches('form.tester-accept') || evento.defaultPrevented) return;
+    evento.preventDefault();
+    if (partito) return;
+    esci(function () { HTMLFormElement.prototype.submit.call(modulo); });
+  });
+
+  window.addEventListener('pageshow', function (evento) {
+    if (evento.persisted) {
+      partito = false;
+      card.classList.remove('is-leaving');
+    }
+  });
 })();

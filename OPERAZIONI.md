@@ -1252,6 +1252,14 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V215: tre cifre** (07/11, DECISIONI 2026-11-07 (12)). Aggiunge `patch` ad `app_releases` e riscrive le righe che ci sono con i
+punti in mezzo: il numero prima del punto si divide in due e la cifra dopo il punto diventa l'ultima, `v18.9` → `v1.8.9`
+(qualche decina di righe: istantaneo). Da qui una versione piccola sale l'ultima cifra (→ v1.8.10), `Versione: grande` quella in
+mezzo (→ v1.9.0), `Versione: maggiore` la prima (→ v2.0.0). All'avvio il numero è nel log, `Release v1.8.10 running`: è da lì
+che si legge dopo un rilascio. In sola lettura: `SELECT major, minor, patch, build_key, created_at FROM app_releases ORDER BY
+number DESC LIMIT 3;`. **Non si torna indietro a un'immagine di prima di V215**: legge `major` e `minor` già riscritti e il
+logo direbbe «v1.8» invece di «v18.9», senza altri danni.
+
 **V214: il percorso del test, accettato** (07/11, DECISIONI 2026-11-07 (11)). Crea `agreements` (una riga per card accettata,
 con la versione del testo, il momento, l'email dell'account e sull'NDA nome, cognome e data di nascita; **resta dopo la
 cancellazione dell'account**, con `user_id` vuoto, per dieci anni dall'accettazione, poi la pulizia notturna alle 03:50) e aggiunge a `users` `tester_terms_accepted_at` e `tester_terms_version`, vuote:

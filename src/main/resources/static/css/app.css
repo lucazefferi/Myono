@@ -19811,13 +19811,24 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .tester-nda ol { margin: 8px 0 0; padding-left: 24px; display: grid; gap: 8px; }
 .tester-accept .checkbox-row { margin-top: 16px; }
 .tester-accept .checkbox-row label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14.5px; line-height: 1.45; }
-.tester-card-enter { animation: tester-card-in var(--motion-in) var(--ease-snap) both; }
+/* Le card scorrono da destra verso sinistra (Luca, 07/11: «devono scorrere tutte da destra verso sinistra»): la nuova entra
+   da fuori dallo schermo a destra, e quella lasciata esce tutta a sinistra (is-leaving, app.js, prima di andare alla
+   pagina dopo). Fino al 07/11 entrava di 32 punti, e non si vedeva. Un movimento lungo quanto lo schermo non rimbalza:
+   niente --ease-snap, che a quella distanza passerebbe oltre di un dito. La pagina taglia di lato, o durante lo scorrimento
+   la card farebbe una barra orizzontale. */
+.tester-welcome { overflow-x: clip; }
+.tester-card-enter { animation: tester-card-in 320ms cubic-bezier(.2, .8, .2, 1) both; }
+.tester-welcome .tester-card.is-leaving { animation: tester-card-out 220ms cubic-bezier(.4, 0, 1, 1) both; }
 @keyframes tester-card-in {
-  from { transform: translateX(32px); }
+  from { transform: translateX(calc(100% + 32px)); }
   to { transform: none; }
 }
+@keyframes tester-card-out {
+  from { transform: none; }
+  to { transform: translateX(calc(-100% - 32px)); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tester-card-enter { animation: none; }
+  .tester-card-enter, .tester-welcome .tester-card.is-leaving { animation: none; }
 }
 .tester-welcome .tester-intro { margin: 8px 0 24px; line-height: 1.5; }
 .tester-welcome .tester-card h2 { margin: 0 0 16px; font-size: 20px; }

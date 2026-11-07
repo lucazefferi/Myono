@@ -832,6 +832,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-05 (2) — Fra Home, Calendario e Chat niente più schermo nero, e la campana non salta
 - 2026-11-05 (3) — Il numero della versione finisce sempre con la cifra dopo il punto: «v15.0»
 - 2026-11-05 (4) — Le modifiche piccole salgono dopo il punto, le grandi prima: la riga «Versione: grande» nel commit
+- 2026-11-07 (12) — La versione ha tre cifre, «v1.8.9», e dopo ogni rilascio si dice qual è
 - 2026-11-05 (5) — «Due attività uguali di fila» ha una terza risposta, «Quando approvo io»: separate, e si chiede quando costerebbe una seduta
 - 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
 - 2026-11-05 (7) — Scegliendo le azioni del «+» la campana sta centrata sotto il «+»
@@ -42098,6 +42099,28 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (12) — La versione ha tre cifre, «v1.8.9», e dopo ogni rilascio si dice qual è
+
+**Chiesto.** Luca, 07/11: *«Alla fine di ogni push devi dirmi che numero di versione corrisponde inoltre ora la versione è v18.9
+portiamolo formato a es: v1.8.9»*.
+
+**Ora.** Il numero accanto al logo ha tre cifre (V215, colonna `patch` di `app_releases`). Le righe che c'erano si leggono come
+prima con i punti in mezzo: «v18.9» diventa «v1.8.9», cioè il numero prima del punto si divide in due (18 → 1.8) e la cifra dopo
+il punto è l'ultima. Una versione piccola sale l'ultima cifra (v1.8.9 → v1.8.10), una grande (`Versione: grande`) quella in mezzo
+e azzera l'ultima (→ v1.9.0), una maggiore (`Versione: maggiore`, riga nuova, solo quando Luca lo dice) la prima e azzera le
+altre (→ v2.0.0). La prima versione di un database vuoto è v1.0.0.
+
+**E il numero si dice.** `ReleaseNumber` lo scrive nel log all'avvio, `Release v1.8.10 running`, e la skill `rilascio` (passo 8)
+lo vuole nella risposta dopo ogni push su `main`, letto dai log di Railway: da qui il sito non si raggiunge, e un push con più
+commit sale una volta sola, quindi a mente si sbaglierebbe.
+
+**Deliberatamente no.** Le cifre non «riportano» a dieci: dopo v1.9.x una grande è v1.10.0, non v2.0.0 (come fanno le app);
+la prima cifra la muove solo la riga `Versione: maggiore`. Un'immagine di prima di V215 rimessa in produzione leggerebbe «v1.8»:
+scritto in `OPERAZIONI.md`, nessun altro danno.
+
+Provato: `ReleaseNumberTest` (l'etichetta a tre cifre e la riga «Versione: maggiore», vista rossa sul codice di prima),
+`EveryReleaseHasANumberIT` (le tre salite e lo stesso commit sul PostgreSQL vero, e l'istruzione di V215 che fa di 18.9 1.8.9).
+
 ## 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
 
 Luca, il 07/11, sul messaggio dei tester (DA-FARE §67, §67b, §68): *«per ora mettici, scrivici sul gruppo WhatsApp»*, *«devi
@@ -42127,6 +42150,17 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
   spunta le caselle in fondo per poter continuare»*). **Il bottone di ogni
   card con caselle resta grigio** (`.btn:disabled`) finché non sono spuntate tutte. Senza script caselle e bottone sono accesi,
   e le spunte le chiede comunque il server: lo scorrere non lo può sapere.
+- **Quattro schermate, sempre, e scorrono da destra verso sinistra** (Luca: *«Non deve essere una scheda unica lunghissima,
+  deve esserci prima solo l'NDA da firmare, poi accetto avanti, benvenuto nel test, via dicendo, accetto avanti e le altre
+  schermate. In totale devono essere 4 e devono scorrere tutte da destra verso sinistra»*). Il percorso era già a una card per
+  volta; **la rilettura** da «Account», «Il test» metteva invece le quattro una sotto l'altra, ed è quella che Luca ha visto
+  nella cattura: ora è uguale al percorso, «1 di 4» con le frecce, l'NDA per prima, e sull'ultima il giorno con la versione e
+  «Torna a Hybrx». **Lo scorrimento**: la card lasciata esce tutta a sinistra (`is-leaving`, `app.js`, 220 ms) e la nuova
+  entra tutta da destra (`tester-card-enter`, 320 ms); fino a qui entrava di 32 punti, e non si vedeva. Anche la freccia «‹»
+  scorre verso sinistra, come chiesto: «tutte». Con «riduci movimento» niente movimento. **E ogni card comincia dall'alto**:
+  sono tutte `/il-test`, e il modulo che rimette la pagina dov'era riapriva la card nuova all'altezza di quella vecchia, sul
+  bottone in fondo; la pagina porta `data-starts-at-top`, e quel modulo la lascia stare. Riletto, l'NDA non dice più «spunta le
+  caselle in fondo», perché lì caselle non ce ne sono.
 - **Chi accetta l'NDA scrive nome, cognome e data di nascita** (Luca: *«Non può aver senso fargli inserire anche nome, cognome e
   data di nascita nell'NDA, se no noi abbiamo solo una mail che può essere di chiunque»*): tre campi dopo il testo e prima delle
   caselle, la data già riempita da quella del profilo; il bottone resta grigio finché non sono scritti, e il server rifiuta un
@@ -42181,7 +42215,7 @@ regolato dalla legge italiana.
 
 Provato, viste rosse: `TheTesterPathTest` (l'NDA prima e con due spunte, fuori ordine niente, l'ultima chiude con la versione, il
 testo cambiato che diventa nota), `TheTesterMessageTest` (la pagina di ogni card, le frecce, WhatsApp, Instagram e firma, niente
-fine né offerta, la rilettura con le date), `OnboardingGateTest.theTesterPathComesFirst` (prima dell'onboarding, anche dalle sue
+fine né offerta, la rilettura una card per volta con le date, l'inizio dall'alto), `OnboardingGateTest.theTesterPathComesFirst` (prima dell'onboarding, anche dalle sue
 pagine) e `anOldSessionIsNotLetThrough` (chi ha già una sessione con l'onboarding finito passa lo stesso dalle card: il segno
 delle card accettate è suo, `TESTER_DONE`); su PostgreSQL `TheTesterPathIT` (anche la prova che resta dopo l'account e la
 pulizia dopo dieci anni) e `ThePasswordDeletesEverythingIT` (dopo la cancellazione resta solo la prova degli accordi). Nell'app locale a 390 e 360 con il dito: le quattro card, le spunte mancanti, la freccia indietro, la rilettura.

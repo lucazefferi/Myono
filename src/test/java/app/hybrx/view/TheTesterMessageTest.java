@@ -127,7 +127,7 @@ class TheTesterMessageTest {
     }
 
     @Test
-    @DisplayName("riletto dal menu: tutte le card, ognuna con la data e l'ora, e il ritorno all'app")
+    @DisplayName("riletto dal menu: una card per volta come nel percorso, ognuna con la data e l'ora, e il ritorno dall'ultima")
     void readAgainFromTheMenu() {
         acceptedFirst(4);
         when(agreements.finishedAt(ATHLETE)).thenReturn(java.util.Optional.of(MORNING));
@@ -138,12 +138,22 @@ class TheTesterMessageTest {
         controller.page(null, model);
         assertThat(model.getAttribute("fullScreen")).as("con le barre").isEqualTo(false);
 
-        String page = page(controller, null);
-        assertThat(page).contains("Accordo di riservatezza").contains("Ogni giorno, 2 minuti").contains("Cosa segnalarci")
-                .contains("Da sapere").contains(">Torna a Hybrx<").doesNotContain("Accetta e continua")
+        // Luca, 07/11: «Non deve essere una scheda unica lunghissima [...] In totale devono essere 4».
+        String nda = page(controller, null);
+        assertThat(nda).as("si comincia dall'NDA, sola").contains("1 di 4").contains("Accordo di riservatezza")
+                .doesNotContain("Ogni giorno, 2 minuti").doesNotContain("Accetta e continua")
+                .contains("Accettato da Davide Rossi, data di nascita 03/02/1991.")
+                .contains("href=\"/il-test?card=daily\"").doesNotContain(">Torna a Hybrx<");
+        assertThat(nda.split("Accettata il 7 \\S+ 2026 alle 10:42", -1)).as("la sua data").hasSize(2);
+        assertThat(nda).as("ogni card comincia dall'alto ed entra da destra, anche dopo l'invio allo stesso indirizzo")
+                .contains("data-starts-at-top").contains("tester-card tester-card-enter");
+        assertThat(nda).as("riletta non chiede di spuntare caselle che non ci sono")
+                .doesNotContain("spunta le caselle in fondo");
+
+        String last = page(controller, "share");
+        assertThat(last).contains("4 di 4").contains("Da sapere").doesNotContain("Accordo di riservatezza")
                 .containsPattern("Hai accettato tutto il 7 \\S+ 2026 alle 10:42, versione v1\\.")
-                .contains("Accettato da Davide Rossi, data di nascita 03/02/1991.");
-        assertThat(page.split("Accettata il 7 \\S+ 2026 alle 10:42", -1)).as("una data per card").hasSize(5);
+                .contains(">Torna a Hybrx<").contains("href=\"/il-test?card=report\"");
     }
 
     @Test

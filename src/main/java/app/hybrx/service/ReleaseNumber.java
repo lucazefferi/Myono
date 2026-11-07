@@ -25,11 +25,15 @@ import org.springframework.stereotype.Component;
  * a ogni push, e niente file riscritto a ogni commit (un conflitto a ogni rebase); la build su Railway non vede la storia di
  * git, e il numero dei commit non c'e'.
  *
- * <p><b>E la cifra dopo il punto</b> (V203; Luca, 05/11: «Si implementa i numeri dopo il . Per piccole modifiche»): una
- * versione piccola sale dopo il punto, una grande sale prima e torna a .0. Grande e' il commit con la riga «Versione: grande»
- * nel messaggio ({@code RAILWAY_GIT_COMMIT_MESSAGE}, {@link #isBig}); senza, piccola, perche' la gran parte dei rilasci sono
- * correzioni. Il numero di una versione nuova si calcola da quella piu' alta gia' partita, nella stessa istruzione che la
- * scrive.
+ * <p><b>Tre cifre</b> (V215; Luca, 07/11: «ora la versione è v18.9 portiamolo formato a es: v1.8.9»; prima, dal 05/11, due,
+ * V203). Una versione piccola sale l'ultima cifra (v1.8.9 → v1.8.10), una grande quella in mezzo e azzera l'ultima (→ v1.9.0),
+ * una maggiore la prima e azzera le altre (→ v2.0.0). Lo dice il messaggio del commit ({@code RAILWAY_GIT_COMMIT_MESSAGE}): la
+ * riga «Versione: grande» ({@link #isBig}) o «Versione: maggiore» ({@link #isMajor}); senza, piccola, perche' la gran parte
+ * dei rilasci sono correzioni. Il numero di una versione nuova si calcola da quella piu' alta gia' partita, nella stessa
+ * istruzione che la scrive.
+ *
+ * <p><b>E il numero si scrive nel registro all'avvio</b> (Luca, 07/11: «Alla fine di ogni push devi dirmi che numero di
+ * versione corrisponde»): chi rilascia lo legge nei log del deploy, senza aprire il sito.
  *
  * <p>Se il database non risponde all'avvio il numero non c'e', e il logo resta com'era: e' un'informazione, non qualcosa da
  * cui dipende la pagina.
@@ -46,9 +50,14 @@ public class ReleaseNumber {
     private static final java.util.regex.Pattern BIG =
             java.util.regex.Pattern.compile("(?im)^\\s*versione:\\s*grande\\s*$");
 
+    /** La riga che fa di un commit una versione maggiore, la prima cifra. */
+    private static final java.util.regex.Pattern MAJOR =
+            java.util.regex.Pattern.compile("(?im)^\\s*versione:\\s*maggiore\\s*$");
+
     private final JdbcTemplate jdbc;
     private final String buildKey;
     private final boolean big;
+    private final boolean major;
     private volatile String label;
 
     public ReleaseNumber(JdbcTemplate jdbc, @Value("${RAILWAY_GIT_COMMIT_SHA:}") String commit,
@@ -56,11 +65,17 @@ public class ReleaseNumber {
         this.jdbc = jdbc;
         this.buildKey = keyOf(commit, build.getIfAvailable());
         this.big = isBig(message);
+        this.major = isMajor(message);
     }
 
     /** Se il messaggio del commit dice «Versione: grande», in una riga sua. */
     static boolean isBig(String message) {
         return message != null && BIG.matcher(message).find();
+    }
+
+    /** Se il messaggio del commit dice «Versione: maggiore», in una riga sua. */
+    static boolean isMajor(String message) {
+        return message != null && MAJOR.matcher(message).find();
     }
 
     /** Il commit se c'e', altrimenti l'ora della build, altrimenti una chiave sola per chi non ha nessuna delle due. */
@@ -74,21 +89,25 @@ public class ReleaseNumber {
     @EventListener(ApplicationReadyEvent.class)
     public void register() {
         try {
-            // La versione dopo la piu' alta gia' partita: grande, il numero dopo e .0; piccola, lo stesso numero e la cifra
-            // dopo. Lo stesso commit ridistribuito non scrive niente e ritrova la sua riga.
+            // La versione dopo la piu' alta gia' partita: maggiore, la prima cifra dopo e .0.0; grande, quella in mezzo dopo e
+            // .0; piccola, l'ultima dopo. La prima di tutte e' v1.0.0. Lo stesso commit ridistribuito non scrive niente e
+            // ritrova la sua riga.
             jdbc.update("""
-                    INSERT INTO app_releases (build_key, major, minor)
-                    SELECT ?, CASE WHEN ? THEN COALESCE(top.major, 0) + 1 ELSE COALESCE(top.major, 1) END,
-                              CASE WHEN ? OR top.major IS NULL THEN 0 ELSE top.minor + 1 END
+                    INSERT INTO app_releases (build_key, major, minor, patch)
+                    SELECT ?,
+                           CASE WHEN top.major IS NULL THEN 1 WHEN ? THEN top.major + 1 ELSE top.major END,
+                           CASE WHEN top.major IS NULL OR ? THEN 0 WHEN ? THEN top.minor + 1 ELSE top.minor END,
+                           CASE WHEN top.major IS NULL OR ? OR ? THEN 0 ELSE top.patch + 1 END
                     FROM (SELECT 1) AS one
-                    LEFT JOIN (SELECT major, minor FROM app_releases WHERE major IS NOT NULL
-                               ORDER BY major DESC, minor DESC LIMIT 1) AS top ON true
+                    LEFT JOIN (SELECT major, minor, patch FROM app_releases WHERE major IS NOT NULL AND patch IS NOT NULL
+                               ORDER BY major DESC, minor DESC, patch DESC LIMIT 1) AS top ON true
                     ON CONFLICT (build_key) DO NOTHING
-                    """, buildKey, big, big);
+                    """, buildKey, major, major, big, major, big);
             List<Map<String, Object>> mine = jdbc.queryForList(
-                    "SELECT major, minor FROM app_releases WHERE build_key = ?", buildKey);
-            if (!mine.isEmpty() && mine.get(0).get("major") != null) {
-                label = "v" + mine.get(0).get("major") + "." + mine.get(0).get("minor");
+                    "SELECT major, minor, patch FROM app_releases WHERE build_key = ?", buildKey);
+            if (!mine.isEmpty() && mine.get(0).get("major") != null && mine.get(0).get("patch") != null) {
+                label = "v" + mine.get(0).get("major") + "." + mine.get(0).get("minor") + "." + mine.get(0).get("patch");
+                log.info("Release {} running", label);
             }
         } catch (DataAccessException unreadable) {
             log.warn("Release number not read: the logo goes without it");
@@ -96,8 +115,8 @@ public class ReleaseNumber {
     }
 
     /**
-     * «v15.0», «v15.1», o null finché non c'e' un numero. Sempre con la cifra dopo il punto (Luca, 05/11: «Versione deve sempre
-     * finire con un .cifra, in questo caso V15 diventa V15.0»).
+     * «v1.8.9», o null finché non c'e' un numero. Sempre con tre cifre (Luca, 07/11; prima «v15.0», 05/11: «Versione deve
+     * sempre finire con un .cifra»).
      */
     public String label() {
         return label;

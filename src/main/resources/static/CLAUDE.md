@@ -253,7 +253,9 @@ pagina; altrimenti torna la pagina intera.
 dov'era (app.js, «la pagina si ricorda dov'era») lo fa a ogni caricamento dello stesso percorso, ancora o no: e' voluto per i
 rimandi dell'agenda, che portano un'ancora e vogliono il pixel di prima. «Pasto» della barra delle azioni, toccato dalla home,
 tornava al punto di prima invece che alle caselle di oggi. Un indirizzo che e' una destinazione segna il suo elemento, e lo
-script ce lo tiene fino al primo tocco (`TheMealArrivesAndWaitsInTheOpenTest`).
+script ce lo tiene fino al primo tocco (`TheMealArrivesAndWaitsInTheOpenTest`). **E una pagina fatta di schermate in fila
+sullo stesso percorso porta `data-starts-at-top`** (07/11): le card del test sono tutte `/il-test`, e la card nuova si apriva
+all'altezza della vecchia, sul bottone in fondo; con il segno il modulo non rimette niente (`TheTesterMessageTest`).
 
 **Un `:has()` che non è l'ultimo pezzo del selettore costa caro, su una pagina che si anima.** `.box-comment:has(.advice-more[open])
 .ai-feedback` faceva ricalcolare al browser lo stile di ~870 elementi della Home a ogni fotogramma delle animazioni d'arrivo, 25 ms

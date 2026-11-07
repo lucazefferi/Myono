@@ -29,7 +29,7 @@ class ReleaseNumberTest {
     }
 
     @Test
-    @DisplayName("il numero finisce sempre con la cifra dopo il punto: «v15.0» (Luca, 05/11)")
+    @DisplayName("il numero ha tre cifre: «v1.8.9» (Luca, 07/11)")
     void theNumberEndsWithAPoint() {
         org.springframework.jdbc.core.JdbcTemplate jdbc = org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class);
         org.mockito.Mockito.when(jdbc.queryForObject(org.mockito.ArgumentMatchers.anyString(),
@@ -39,11 +39,13 @@ class ReleaseNumberTest {
                 org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
         org.mockito.Mockito.when(jdbc.queryForList(org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.any(Object[].class)))
-                .thenReturn(java.util.List.of(java.util.Map.of("major", 15, "minor", 0)));
+                .thenReturn(java.util.List.of(java.util.Map.of("major", 1, "minor", 8, "patch", 9)));
         ReleaseNumber release = new ReleaseNumber(jdbc, "730ea7608bf2b6f5945a5df69eaa7d5018eefe0e", "", noBuild);
         release.register();
 
-        assertThat(release.label()).isEqualTo("v15.0");
+        assertThat(release.label()).isEqualTo("v1.8.9");
+        assertThat(ReleaseNumber.isMajor("Hybrx 2\n\nVersione: maggiore\n")).isTrue();
+        assertThat(ReleaseNumber.isMajor("Nuova pagina\n\nVersione: grande\n")).isFalse();
         assertThat(ReleaseNumber.isBig("Nuova pagina\n\nVersione: grande\nCo-Authored-By: x")).isTrue();
         assertThat(ReleaseNumber.isBig("Una correzione, non grande")).as("solo la riga apposta").isFalse();
         assertThat(ReleaseNumber.isBig(null)).isFalse();

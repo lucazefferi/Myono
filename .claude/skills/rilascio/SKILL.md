@@ -16,8 +16,9 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
 3. **Il commit**: un lotto per commit. Messaggio in italiano: la prima riga dice cosa cambia, il resto
    il perché e come è stato provato. In fondo le righe di attribuzione che l'ambiente indica. Niente
    dati personali, segreti o nomi di modelli. **Solo una funzionalità nuova vera, o un cambio grosso delle logiche, porta la
-   riga `Versione: grande`** prima delle attribuzioni, nel commit in cima al push: il numero accanto al logo sale prima del
-   punto (v18.1 → v19.0). Tutto il resto è piccolo e sale dopo il punto - una correzione, una rifinitura, un'opzione in più a
+   riga `Versione: grande`** prima delle attribuzioni, nel commit in cima al push: il numero accanto al logo sale la cifra in
+   mezzo (v1.8.9 → v1.9.0; tre cifre dal 07/11, V215). `Versione: maggiore` sale la prima (→ v2.0.0), e solo quando Luca lo
+   dice. Tutto il resto è piccolo e sale l'ultima cifra (→ v1.8.10) - una correzione, una rifinitura, un'opzione in più a
    una scelta, un bottone spostato, una regola sistemata, un documento - e **nel dubbio è piccolo**. Luca, 05/11: *«I piccoli
    update e modifiche incrementano numero dopo . Non possiamo creare 4 versione principali al giorno. Il numero principale
    cresce solo quando si fanno grossi update su logiche o si aggiungono funzionalità nuove»*: quel giorno la riga l'avevano
@@ -56,4 +57,7 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
    (`docs/prodotto/APP-MOBILE.md`), e nella risposta si dice che serve. Un'interfaccia si guarda alla larghezza del telefono più
    piccolo (360) e a quella di un iPhone di oggi (402, l'iPhone 17), con `nativeApp` dove la pagina cambia nell'app (skill
    `controllo-ui`).
-8. **Dirlo** nella risposta: cosa è in produzione da adesso, e cosa l'utente può provare, sul sito e nelle app.
+8. **Dirlo** nella risposta: cosa è in produzione da adesso, cosa l'utente può provare, sul sito e nelle app, e **il numero
+   della versione** che gli corrisponde (Luca, 07/11: *«Alla fine di ogni push devi dirmi che numero di versione
+   corrisponde»*). Lo scrive `ReleaseNumber` nei log del deploy all'avvio, `Release v1.8.10 running`: si legge in sola lettura
+   dai log di Railway del deploy `SUCCESS`, e non si calcola a mente (un push con più commit sale una volta sola).

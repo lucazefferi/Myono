@@ -10,8 +10,10 @@
   Quattro card (TesterAgreements.Card): l'NDA con due spunte, «Ogni giorno» e «Prova almeno una volta», «Cosa segnalarci»,
   «Condividi» e «Da sapere» con «Accetto le condizioni». A schermo intero finché il percorso non è finito (fullScreen); ci porta
   il cancello dell'ingresso. Ogni card è un modulo suo, e senza script funziona uguale: la risposta è la pagina con la card dopo.
-  Con lo script la card nuova entra da destra (tester-card-enter, il movimento di casa). Finito, dal menu si rileggono tutte, con
-  la data e l'ora di ognuna. Il corpo delle card è un frammento solo per i due modi (cardBody, dopo </main>).
+  Con lo script la card nuova entra da destra (tester-card-enter, il movimento di casa). Finito, dal menu si rileggono allo
+  stesso modo, una per volta con le frecce, ognuna con la data e l'ora, e l'ultima con il ritorno all'app (Luca, 07/11: «Non
+  deve essere una scheda unica lunghissima [...] In totale devono essere 4»). Il corpo delle card è un frammento (cardBody,
+  dopo </main>).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -19,10 +21,10 @@
     <title th:text="#{tester.title}">The test</title>
 </head>
 <body>
-<main class="app-shell tester-welcome">
+<main class="app-shell tester-welcome" data-starts-at-top>
     <h1 class="sr-only" th:text="#{tester.title}">The Hybrx test</h1>
 
-    <!--/* Il percorso: la card che manca, o una già accettata da rileggere, con le frecce. */-->
+    <!--/* La card che manca, o una già accettata da rileggere, con le frecce: nel percorso e nella rilettura. */-->
     <th:block th:if="${shown != null}">
         <nav class="tester-nav" th:attr="aria-label=#{tester.title}">
             <a class="tester-arrow" th:if="${previous != null}" th:href="@{/il-test(card=${previous.id()})}"
@@ -37,9 +39,19 @@
         <section class="card tester-card tester-card-enter" th:with="card=${shown.card()}">
             <th:block th:replace="~{user/tester-welcome :: cardBody(${card.id()})}"></th:block>
 
+            <p class="muted tester-accepted" th:if="${ndaIdentity != null}"
+               th:text="#{tester.nda.signedBy(${ndaIdentity.firstName()}, ${ndaIdentity.lastName()}, ${ndaBorn})}">
+                Accepted by…</p>
             <p class="muted tester-accepted" th:if="${shown.isAccepted()}"
                th:text="#{tester.acceptedCard(${when.format(shown.accepted().at(), 'd MMMM yyyy')}, ${when.format(shown.accepted().at(), 'HH:mm')})}">
                 Accepted on…</p>
+            <!--/* Finito il percorso, l'ultima dice quando e in che versione, e riporta all'app. */-->
+            <th:block th:if="${finished == true and card.isLast()}">
+                <p class="muted tester-accepted" th:if="${finishedAt != null}"
+                   th:text="#{tester.acceptedAll(${when.format(finishedAt, 'd MMMM yyyy')}, ${when.format(finishedAt, 'HH:mm')}, ${termsVersion})}">
+                    You accepted everything.</p>
+                <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Hybrx</a>
+            </th:block>
 
             <form class="tester-accept" th:unless="${shown.isAccepted()}" method="post" id="accetto"
                   th:action="@{'/il-test/' + ${card.id()}}">
@@ -81,22 +93,6 @@
         </section>
     </th:block>
 
-    <!--/* Finito: tutte le card, una sotto l'altra, ognuna con la sua data, e il ritorno all'app. */-->
-    <th:block th:if="${shown == null}">
-        <section class="card tester-card" th:each="seen : ${cards}">
-            <th:block th:replace="~{user/tester-welcome :: cardBody(${seen.card().id()})}"></th:block>
-            <p class="muted tester-accepted" th:if="${seen.card().name() == 'NDA' and ndaIdentity != null}"
-               th:text="#{tester.nda.signedBy(${ndaIdentity.firstName()}, ${ndaIdentity.lastName()}, ${ndaBorn})}">
-                Accepted by…</p>
-            <p class="muted tester-accepted" th:if="${seen.isAccepted()}"
-               th:text="#{tester.acceptedCard(${when.format(seen.accepted().at(), 'd MMMM yyyy')}, ${when.format(seen.accepted().at(), 'HH:mm')})}">
-                Accepted on…</p>
-        </section>
-        <p class="muted tester-accepted" th:if="${finishedAt != null}"
-           th:text="#{tester.acceptedAll(${when.format(finishedAt, 'd MMMM yyyy')}, ${when.format(finishedAt, 'HH:mm')}, ${termsVersion})}">
-            You accepted everything.</p>
-        <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Hybrx</a>
-    </th:block>
 </main>
 
 <!--/* Il corpo di una card, per il percorso e per la rilettura. Dopo </main>: un frammento con parametri dentro al <main>
@@ -106,8 +102,9 @@
     <th:block th:if="${id == 'nda'}">
         <p class="eyebrow" th:text="#{tester.nda.eyebrow}">First of all</p>
         <h2 class="page-title tester-title" th:text="#{tester.nda.title}">Confidentiality agreement</h2>
-        <!--/* In cima, prima del testo (Luca, 07/11): cosa fare per continuare, detto prima di cominciare a leggere. */-->
-        <p class="tester-read-hint" th:text="#{tester.nda.scroll}">Read the whole agreement and tick the boxes at the end to continue.</p>
+        <!--/* In cima, prima del testo (Luca, 07/11): cosa fare per continuare, detto prima di cominciare a leggere. Non
+             nella rilettura, che non ha caselle. */-->
+        <p class="tester-read-hint" th:unless="${shown != null and shown.isAccepted()}" th:text="#{tester.nda.scroll}">Read the whole agreement and tick the boxes at the end to continue.</p>
         <p class="muted tester-intro" th:text="#{tester.nda.lead}">Read and accept.</p>
         <div class="tester-nda-box">
             <div th:replace="~{fragments/tester-nda :: v1}"></div>

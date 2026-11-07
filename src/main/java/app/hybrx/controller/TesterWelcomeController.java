@@ -61,7 +61,9 @@ public class TesterWelcomeController {
     }
 
     /**
-     * La card che manca, o una già accettata da rileggere ({@code ?card=}); finito il percorso, tutte.
+     * La card che manca, o una già accettata da rileggere ({@code ?card=}). Finito il percorso si rilegge allo stesso modo, una
+     * card per volta dall'NDA, e l'ultima dice il giorno e la versione e riporta all'app (Luca, 07/11: «Non deve essere una
+     * scheda unica lunghissima [...] In totale devono essere 4 e devono scorrere tutte da destra verso sinistra»).
      */
     @GetMapping("/il-test")
     public String page(@RequestParam(required = false) String card, Model model) {
@@ -76,30 +78,32 @@ public class TesterWelcomeController {
         model.addAttribute("testerHashtag", hashtag);
         model.addAttribute("testerSigned", signed);
         model.addAttribute("termsVersion", TesterAgreements.VERSION);
+        // Una card già accettata si rilegge; un'altra, o niente, è la card che manca, o finito il percorso l'NDA.
+        Seen shown = Card.of(card).flatMap(asked -> seen.stream()
+                        .filter(one -> one.card() == asked && one.isAccepted()).findFirst())
+                .orElse(seen.get(missing.map(Card::ordinal).orElse(0)));
+        model.addAttribute("shown", shown);
+        model.addAttribute("finished", missing.isEmpty());
         if (missing.isEmpty()) {
-            model.addAttribute("shown", null);
             // Il percorso intero, con la versione accanto alla data (Luca, 07/11), e chi ha accettato l'NDA.
             model.addAttribute("finishedAt", agreements.finishedAt(userId).orElse(null));
+        }
+        if (shown.card() == Card.NDA && shown.isAccepted()) {
             agreements.identity(userId).ifPresent(who -> {
                 model.addAttribute("ndaIdentity", who);
                 // Una data senza ora né zona: la scrive Java, perché #temporals nei template è vietato (TemplateTimeZoneTest).
                 model.addAttribute("ndaBorn", who.birthDate() == null ? ""
                         : who.birthDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
             });
-            return "user/tester-welcome";
         }
-        // Una card già accettata si rilegge; un'altra, o niente, è la card che manca.
-        Seen shown = Card.of(card).flatMap(asked -> seen.stream()
-                        .filter(one -> one.card() == asked && one.isAccepted()).findFirst())
-                .orElse(seen.get(missing.get().ordinal()));
-        model.addAttribute("shown", shown);
         // I dati dell'NDA: quelli scritti, se l'invio è tornato indietro (dal flash), o la data di nascita del profilo.
         if (shown.card() == Card.NDA && !shown.isAccepted() && !model.containsAttribute("ndaBirth")) {
             java.time.LocalDate born = profileBirthDate(userId);
             model.addAttribute("ndaBirth", born == null ? "" : born.toString());
         }
         model.addAttribute("previous", shown.card().ordinal() == 0 ? null : Card.values()[shown.card().ordinal() - 1]);
-        model.addAttribute("next", shown.isAccepted() ? Card.values()[shown.card().ordinal() + 1] : null);
+        model.addAttribute("next", shown.isAccepted() && !shown.card().isLast()
+                ? Card.values()[shown.card().ordinal() + 1] : null);
         return "user/tester-welcome";
     }
 
