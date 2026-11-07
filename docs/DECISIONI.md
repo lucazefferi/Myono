@@ -181,6 +181,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (26) — Il coach scrive «domenica» e «domani», non «il domenica» e «il domani»
 - 2026-11-07 (5) — Il coach legge da dentro anche le sedute di palestra, fino a sei mesi
 - 2026-11-07 (26) — Le note superate si chiudono: le copie delle date scritte prima del 03/10, e le note chieste dall'atleta che quello che dice dopo sostituisce
+- 2026-11-07 (29) — Un dolore detto passato chiude le note su di lui: dal check-up, dalla X, dal coach, da un infortunio guarito e dalle parole in chat
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42116,6 +42117,37 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (29) — Un dolore detto passato chiude le note su di lui: dal check-up, dalla X, dal coach, da un infortunio guarito e dalle parole in chat
+
+Luca, 07/11, dopo le note vecchie (2026-11-07 (26)): *«Le note chiuderle di notte e ogni volta che un'azione dell'utente le
+smentisce (ad esempio, se nel checkup mattutino sui dolori segna è passato, oppure se in chat scrive che non ha più quel
+dolore)»*.
+
+**Prima.** Un dolore passato toglieva la riga del dolore e rimetteva le sedute che aveva cambiato; la nota «dolore al
+ginocchio destro durante la corsa» restava aperta, e il coach la leggeva fra le cose che l'atleta ha detto. Chiuderla
+voleva dire il coach che la proponeva, e un sì.
+
+**Adesso.** `MemoryService.closeNotesAboutAPainGone` chiude, con il perché `pain_gone`, le note aperte su quel dolore:
+- dai gesti: il «0» del check-up e del giro dei dolori in Home (`ratePain`, `recordPainNumber`), la X di un dolore e il sì a
+  «è passato» del coach (`forgetPain`), un infortunio guarito o tolto (`onInjuryHealed`);
+- dalle parole: `SelfReportNotes`, prima del modello e anche sotto il minimo di lunghezza della chat, legge ogni cosa scritta
+  in chat, nel check-up e nella nota di un allenamento (`closeNotesTheWordsSayPassed`): una zona chiude solo se le parole la
+  dicono passata («non mi fa più male», «è guarito») e non in una frase che dice che migliora o fa ancora male - le regole
+  con cui il coach già propone una chiusura (`NoteCloseEvidence`). «Il ginocchio non mi fa più male, la spalla ancora sì»
+  chiude il ginocchio.
+
+**Quale nota** (`NotesAPainCloses`, Java): quella che nomina **quella zona sola**, **un dolore** (le parole del dolore di
+`DurableNote`, ora una costante sola per i due usi), **non il lato opposto**, e **non un intervento o una lesione**. Una nota
+con due zone non si chiude per una sola (2026-11-04 (6)); «ha operato il crociato nel 2009» è la storia del ginocchio, e
+resta vera dopo il dolore di oggi. Le note dette o lette dall'atleta e i riassunti; non l'obiettivo né le abitudini, che
+hanno le loro regole. Chiuse e non cancellate: in «Non più vere», e si riaprono.
+
+**Non ancora fatto**: la riunione di notte delle note già superate, con dentro le note chieste dall'atleta (Luca: *«chiuderle
+di notte»*). Va ricostruita (la tabella che segnava gli atleti è uscita con V173): è la prossima, in un commit suo.
+
+Provato, viste rosse: `ANoteClosesWhenThePainHasGoneTest` (quale nota, il dolore passato, le parole), e le chiamate in
+`CoachOperationsTest.theHomeRecordsTheNumber` e `SelfReportNotesTest.theWordsCloseTheNotesFirst` (rosse togliendole).
+
 ## 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 
 Luca, 07/11, con due catture della Home in produzione (v1.9.7), le scritte cerchiate: *«Elimina questa scritta orribile!»*

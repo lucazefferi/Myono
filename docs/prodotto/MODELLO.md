@@ -1207,6 +1207,8 @@ del riassunto e dell'unione, e il server lo toglie comunque prima di salvare (`D
 da 0 a 10 su dieci, mai dentro una data, e solo se nella stessa frase c'è una parola del dolore); la
 riunione di notte lo toglie anche dalle note scritte dall'applicazione che restano, non da quelle chieste dall'atleta.
 `docs/DECISIONI.md` 2026-10-22 (2) e 2026-11-07 (26).
+**E un dolore passato chiude le sue note, senza il modello** (07/11): lo decide Java (`NotesAPainCloses`, con le parole
+di `NoteCloseEvidence` per quello che l'atleta scrive), non una risposta del modello. `docs/DECISIONI.md` 2026-11-07 (29).
 
 ## 8. Quanto costa, e chi lo ferma
 

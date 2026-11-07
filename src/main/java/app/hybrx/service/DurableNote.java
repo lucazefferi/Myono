@@ -37,12 +37,17 @@ final class DurableNote {
     };
 
     /**
+     * The words that say a sentence is about a pain: here before a score, and in {@link NotesAPainCloses} to tell a note
+     * about a pain from one about a knee (07/11). One list, so the two cannot drift.
+     */
+    static final String PAIN_WORDS = "(?:dolor|fastidi|\\bmale\\b|dolent|indolenz|fitt|pain|ache|sore|discomfort)";
+
+    /**
      * A pain word before a score, in the same sentence and at most 160 characters back: only then is «4/10» a pain and not a date (il 5/10) or a
      * count (3 su 10 sedute). Revisione del 22/10, prima del rilascio: senza, il filtro cancellava «il 19/10/2026» e
      * «3 su 10 sedute», e la prima notte la riunione l'avrebbe passato su tutte le note scritte dall'applicazione.
      */
-    private static final String AFTER_A_PAIN =
-            "(?<=(?:dolor|fastidi|\\bmale\\b|dolent|indolenz|fitt|pain|ache|sore|discomfort)[^.;!?\\n]{0,160})";
+    private static final String AFTER_A_PAIN = "(?<=" + PAIN_WORDS + "[^.;!?\\n]{0,160})";
 
     /**
      * The score itself: a number from 0 to 10, never the inside of a date («19/10», «5/10/2026»).

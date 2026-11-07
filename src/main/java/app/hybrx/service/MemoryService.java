@@ -267,6 +267,62 @@ public class MemoryService {
     /** Il perché scritto su una nota chiusa da una più recente: la pagina la mostra in «Non più vere». */
     static final String SUPERSEDED = "superseded";
 
+    /** Il perché scritto su una nota chiusa da un dolore passato (07/11): in «Non più vere» anche lei. */
+    static final String PAIN_GONE = "pain_gone";
+
+    /** Le note che un dolore passato può chiudere: quelle dette dall'atleta o lette dalle sue parole, non l'obiettivo. */
+    private static final java.util.Set<MemorySource> SAID = java.util.EnumSet.of(MemorySource.SELF_REPORT,
+            MemorySource.CHAT_SUMMARY, MemorySource.CHAT_NOTE);
+
+    /**
+     * Chiude le note aperte su un dolore che l'atleta ha detto passato (07/11, Luca: <i>«ogni volta che un'azione
+     * dell'utente le smentisce»</i>): il check-up o il giro dei dolori con «0», la X di un dolore, il sì al coach, un
+     * infortunio guarito. Prima toglievano la riga del dolore e rimettevano le sedute, e la nota «dolore al ginocchio
+     * destro» restava aperta, letta dal coach come vera. Quale nota lo decide {@link NotesAPainCloses}; si chiude e non si
+     * cancella.
+     *
+     * @return quante note ha chiuso
+     */
+    public int closeNotesAboutAPainGone(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
+        if (userId == null || area == null) {
+            return 0;
+        }
+        app.hybrx.model.BodyArea.Side which = side == null ? app.hybrx.model.BodyArea.Side.NONE : side;
+        int closed = 0;
+        for (MemoryEntry note : memories.findOpen(userId, MAX_MEMORIES_PER_USER)) {
+            if (!note.isHabit() && SAID.contains(note.source()) && NotesAPainCloses.closes(note.content(), area, which)
+                    && memories.closeNote(note.id(), userId, PAIN_GONE)) {
+                closed++;
+            }
+        }
+        if (closed > 0) {
+            log.info("Closed {} notes of user {} about a pain that has passed", closed, userId);
+        }
+        return closed;
+    }
+
+    /**
+     * Lo stesso, da quello che l'atleta ha scritto (07/11, Luca: <i>«se in chat scrive che non ha più quel dolore»</i>):
+     * per ogni zona che le parole dicono passata - «non mi fa più male», «è guarito» - e non in una frase che dice che
+     * migliora o fa ancora male, con le regole che il coach già usa per proporre una chiusura ({@link NoteCloseEvidence}).
+     * «Il ginocchio va meglio» non chiude niente; «il ginocchio non mi fa più male, la spalla ancora sì» chiude il ginocchio.
+     *
+     * @return quante note ha chiuso
+     */
+    public int closeNotesTheWordsSayPassed(UUID userId, String words) {
+        if (userId == null || words == null || words.isBlank()) {
+            return 0;
+        }
+        int closed = 0;
+        for (app.hybrx.model.BodyArea zone : app.hybrx.model.BodyArea.namedIn(words)) {
+            java.util.Set<app.hybrx.model.BodyArea> one = java.util.EnumSet.of(zone);
+            if (NoteCloseEvidence.saysItPassed(one, words) && NoteCloseEvidence.refusal(one, words).isEmpty()) {
+                closed += closeNotesAboutAPainGone(userId, zone, app.hybrx.model.BodyArea.Side.namedIn(words));
+            }
+        }
+        return closed;
+    }
+
     /**
      * La riga: la nota com'è, o quella che riunisce le vecchie al loro posto. Le vecchie si chiudono e non si cancellano:
      * restano in «Non più vere», e si riaprono. Una nota unita al posto di una che l'atleta aveva chiesto di ricordare è

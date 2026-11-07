@@ -1331,6 +1331,7 @@ public class CoachOperations {
         LocalDate today = clock.today(userId);
         if (rating == 0) {
             pains.forget(userId, area, side);
+            memory.closeNotesAboutAPainGone(userId, area, side);
             return rated(message(locale, "pain.passed", where) + back(userId, area, side, 0, today, locale));
         }
         pains.save(userId, area, side, rating, today);
@@ -1380,6 +1381,7 @@ public class CoachOperations {
         LocalDate today = clock.today(userId);
         if (rating == 0) {
             pains.forget(userId, area, side);
+            memory.closeNotesAboutAPainGone(userId, area, side);
         } else {
             pains.save(userId, area, side, rating, today);
         }
@@ -1462,6 +1464,7 @@ public class CoachOperations {
      * stesse regole ({@link WeekRearrangementService#restoreAfterPain}). Fino al 03/11 la X lo toglieva e basta (deciso il
      * 06/10: una cancellazione non è «è passato»). La frase la mostra la pagina; vuota quando non torna niente, o quando il
      * dolore non c'è più o non è suo. Dal 04/11 la chiama anche il sì a {@link #proposePainGone}, e la frase va in chat.
+     * Dal 07/11 chiude anche le note su quel dolore ({@link MemoryService#closeNotesAboutAPainGone}).
      */
     @Transactional
     public java.util.Optional<SessionsBack> forgetPain(UUID userId, BodyArea area, BodyArea.Side side) {
@@ -1469,6 +1472,7 @@ public class CoachOperations {
             return java.util.Optional.empty();
         }
         pains.forget(userId, area, side);
+        memory.closeNotesAboutAPainGone(userId, area, side);
         return sessionsBack(userId, area, side, 0, clock.today(userId), localeFor(userId), "pain.forgotten.head");
     }
 
@@ -1485,6 +1489,8 @@ public class CoachOperations {
     @org.springframework.context.event.EventListener
     @Transactional
     public void onInjuryHealed(app.hybrx.event.InjuryHealed healed) {
+        // E le note su quel dolore, come per un dolore passato (07/11).
+        memory.closeNotesAboutAPainGone(healed.userId(), healed.area(), healed.side());
         rearrangements.restoreAfterPain(healed.userId(), new ForPain(healed.area(), healed.side()), 0,
                 clock.today(healed.userId()), pains.openFor(healed.userId()));
     }
