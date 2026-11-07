@@ -928,6 +928,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-08-31 — L'accesso è su invito, e lo dice una colonna sola
 - 2026-09-02 (3) — Scan di sicurezza su main: il reset lasciava in piedi lo storico del peso
 - 2026-09-06 — Chi paga e chi no, prima dei piani
+- 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -45555,3 +45556,47 @@ schede): la proposta con «Mettile anche in calendario, nel tuo piano «Migliora
 sue palestre.», «Crea le 3 schede», la pagina del piano con la frase e nella settimana «Total body A · Scritta da Hybrx» che si
 apre; poi, con i piani di palestra chiusi, la casella con «Nuovo piano», l'arrivo su «Nuovo piano» con l'avviso, Palestra, 3 volte
 e le tre schede nuove spuntate in cima all'elenco.
+
+## 2026-11-07 (27) — I prezzi: si vende l'annuale. Pro 99 € e Premium 149 € all'anno, il mensile fa da àncora
+
+Luca, 07/11, sul mock della landing nuova: *«non devi mettere il costo del mensile e sotto piccolo il costo dell'annuale. Il
+nostro obiettivo è vendere l'annuale»*; poi, sui numeri, *«va bene proposta del pricing tua»*. Prima di oggi i prezzi non
+erano scritti in nessun documento: c'era solo la landing, con il Pro a 7,99 € al mese e 59,99 € all'anno, e un Pro con
+«Sincronizzazione Garmin», che l'app non ha.
+
+**I prezzi.**
+
+| | Mensile | Annuale | L'annuale al mese | Risparmio |
+|---|---|---|---|---|
+| Gratuito | 0 € | 0 € | | |
+| Pro | 12,99 € | 99 € | 8,25 € | 36% |
+| Premium | 19,99 € | 149 € | 12,42 € | 38% |
+
+I primi 200 hanno il Premium a 99 € all'anno; i primi 14 giorni sono Premium per tutti.
+
+**Come si scrivono.** In grande l'annuale diviso per dodici; sotto, in grassetto, il totale dell'anno con il risparmio; più
+piccolo, il mensile («oppure 12,99 € con il mensile»). Il totale dell'anno resta leggibile accanto al prezzo grande: chi compra
+deve vedere quanto paga davvero. Il prezzo al mese è quello vero (99 / 12 = 8,25), non arrotondato a un ,99 che non torna con il
+totale.
+
+**Cosa dà ogni piano** (il copy del mock, da portare nella landing):
+- **Gratuito**: schede, piani e calendario per tutti gli sport; l'allenamento dal vivo e lo storico; l'alimentazione a parole;
+  3 foto per provare; qualche domanda al coach.
+- **Pro**: la giornata che si adatta ogni mattina; Salute e Health Connect nel piano; il coach, 15 domande al giorno; 3 foto al
+  giorno (schede, piani alimentari, piatti, referti); l'alimentazione inclusa.
+- **Premium**: tutto il Pro; i piani gara con avvicinamento e scarico; spiegazioni più approfondite; 50 domande e 15 foto al
+  giorno.
+
+**Scartate.** 9,99 € e 12,99 € come prezzo al mese dell'annuale (119,88 € e 155,88 € all'anno): il risparmio del Pro scendeva al
+23%. E 9,99 € al mese con 109 € all'anno per il Pro, 12,99 € con 149 € per il Premium: risparmi del 9% e del 4%, con cui
+l'annuale non si vende, e il prezzo grande (9,08 €) quasi uguale al mensile scritto sotto. Il mensile basso si poteva tenere solo
+abbassando anche l'annuale (69 € e 99 €), con meno incasso per atleta e l'offerta dei primi 200 che diventava il prezzo normale.
+
+**Cosa non è fatto.**
+- **La landing** ha ancora i prezzi di prima: il copy nuovo, con questi piani, è un mock della sessione del 07/11 e aspetta il
+  via di Luca.
+- **I pagamenti** restano un segnaposto: la frase «I pagamenti non sono ancora attivi» resta sotto i piani, e nessuno paga
+  niente (2026-09-06, «Chi paga e chi no»).
+- **I tetti dei piani** (15 domande e 3 foto al giorno nel Pro, 50 e 15 nel Premium) non sono configurati: le due terne di
+  `AiBudgetGuard` sono ancora uguali, e il Premium nel codice non esiste (`AthletePlan` ha `FREE` e `PAID`).
+- **Le funzioni per piano** (Salute nel Pro, i piani gara nel Premium) sono scritte nel copy, non nel codice: oggi le ha chiunque.
