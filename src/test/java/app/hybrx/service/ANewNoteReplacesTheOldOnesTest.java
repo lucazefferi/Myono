@@ -112,21 +112,28 @@ class ANewNoteReplacesTheOldOnesTest {
     }
 
     /**
-     * Una nota che l'atleta ha chiesto di ricordare non si riunisce mai (revisione del 22/10): sono parole sue, la
-     * potatura non le tocca, e al loro posto resterebbe un testo del modello che la potatura può cancellare.
+     * Una nota che l'atleta aveva chiesto di ricordare si sostituisce anche lei (07/11, Luca, con la pagina della
+     * memoria: <i>«tiene a memoria delle note vecchissime e superate da altre note o da messaggi miei»</i>). Fino ad
+     * allora non era offerta alla riunione (revisione del 22/10), e quello che l'atleta diceva dopo sullo stesso
+     * argomento le stava accanto senza chiuderla. Si chiude e non si cancella, come le altre: in «Non più vere», e si
+     * riapre. E la nota che la sostituisce resta fuori dalla potatura come lei ({@code CHAT_NOTE}): al posto delle
+     * parole dell'atleta non resta un testo che la potatura può cancellare.
      */
     @Test
-    @DisplayName("una nota chiesta dall'atleta non viene offerta per la riunione, e non si chiude")
-    void aNoteTheAthleteAskedForIsNeverMerged() {
+    @DisplayName("una nota chiesta dall'atleta si offre alla riunione, si chiude, e la nota unita resta fuori dalla potatura")
+    void aNoteTheAthleteAskedForIsReplacedToo() {
         MemoryEntry asked = note("Non può correre il martedì per lavoro.", MemorySource.CHAT_NOTE);
         neighbours(asked);
         java.util.List<java.util.List<MemoryEntry>> offered = new java.util.ArrayList<>();
-        memory.rememberIfNew(athlete, "Il martedì lavora fino a tardi.", MemorySource.SELF_REPORT, (text, near) -> {
-            offered.add(near);
-            return Optional.of(new MemoryService.Merge("Il martedì non corre: lavora.", List.of(asked.id())));
-        });
-        assertThat(offered).as("niente da offrire: il modello non e' nemmeno chiamato").isEmpty();
-        verify(memories, never()).saveReplacing(any(), any(), any(), any(), any(), any(), any());
+        memory.rememberIfNew(athlete, "Da novembre il martedì è libero e può correre.", MemorySource.SELF_REPORT,
+                (text, near) -> {
+                    offered.add(near);
+                    return Optional.of(new MemoryService.Merge("Da novembre il martedì può correre.",
+                            List.of(asked.id())));
+                });
+        assertThat(offered).as("la nota chiesta e' fra quelle vicine date al modello").containsExactly(List.of(asked));
+        verify(memories).saveReplacing(any(), eq(athlete), eq("Da novembre il martedì può correre."), any(),
+                eq(MemorySource.CHAT_NOTE), eq(List.of(asked.id())), anyString());
     }
 }
 

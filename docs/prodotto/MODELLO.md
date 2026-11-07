@@ -1197,7 +1197,7 @@ d'accordo vale la nuova; quello che una vecchia dice e la nuova non smentisce re
 stessa nota; niente di aggiunto, niente diagnosi, nessuna parola come «oggi», al più 60 parole. Il server tiene la
 risposta solo se i numeri sono fra quelli dati, il testo non è legato a un giorno e passa il controllo di ogni testo
 che l'atleta legge (`CoachTopicPolicy`, con il confine sulla salute nel prompt); le vecchie si **chiudono** in «Non più
-vere», non si cancellano; una nota chiesta dall'atleta non entra mai nella riunione. Ogni altra risposta è «niente da unire», e la nota nuova si salva com'è: mai una nota persa
+vere», non si cancellano; **dal 07/11 entra nella riunione anche una nota che l'atleta aveva chiesto di ricordare** (`CHAT_NOTE`, scritte fino al 03/10: fuori, restavano aperte accanto a quello che diceva dopo - Luca: *«note vecchissime e superate da altre note o da messaggi miei»*), e la nota che la sostituisce è `CHAT_NOTE` anche lei, fuori dalla potatura. Ogni altra risposta è «niente da unire», e la nota nuova si salva com'è: mai una nota persa
 per colpa dell'unione. Il budget: la corsia della lettura delle note di giorno, quella del lavoro di notte per il
 riassunto. **Le note di prima del 22/10** le ha riunite una volta per atleta un lavoro di notte (`NotesSaidTwice`), che
 ha finito la notte del 23/10 ed è stato tolto lo stesso giorno (`docs/DECISIONI.md` 2026-10-23 (13)).
@@ -1206,7 +1206,7 @@ bottoni e sta nel check-up; in una nota restava vero per un giorno e poi mentiva
 del riassunto e dell'unione, e il server lo toglie comunque prima di salvare (`DurableNote.withoutPainScores`: un numero
 da 0 a 10 su dieci, mai dentro una data, e solo se nella stessa frase c'è una parola del dolore); la
 riunione di notte lo toglie anche dalle note scritte dall'applicazione che restano, non da quelle chieste dall'atleta.
-`docs/DECISIONI.md` 2026-10-22 (2).
+`docs/DECISIONI.md` 2026-10-22 (2) e 2026-11-07 (26).
 
 ## 8. Quanto costa, e chi lo ferma
 

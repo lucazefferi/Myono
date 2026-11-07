@@ -1375,7 +1375,14 @@ informativo senza vendor lock-in.
 - **[v4.246]** Una nota nuova sullo stesso argomento di note aperte le sostituisce: il server cerca le più
   vicine per significato, il modello dice quali parlano della stessa cosa e scrive la nota che prende il posto
   di tutte (vale quella nuova dove non sono d'accordo), e le vecchie si chiudono fra le «non più vere»
-  (`NoteMerger`). Una nota non dice quanto è forte un dolore («4/10»): il numero sta nel check-up.
+  (`NoteMerger`). **[v4.503]** Anche una nota che l'atleta aveva chiesto di ricordare, e la nota che la sostituisce
+  resta fuori dalla potatura come lei. Una nota non dice quanto è forte un dolore («4/10»): il numero sta nel check-up.
+  > **[v4.503] (2026-11-07)** Luca, con la pagina della memoria: *«tiene a memoria delle note vecchissime e superate
+  > da altre note o da messaggi miei»*. Due cause. Le copie di una data scritte prima del 03/10 («Ha in programma un
+  > test il 25/12/2026: …», «… (walking previsto il 2026-09-22)») avevano smesso di nascere ma nessuno le aveva chiuse:
+  > V216 le chiude, in «Non più vere». E le note chieste dall'atleta non entravano nella riunione (revisione del
+  > 22/10), quindi quello che l'atleta diceva dopo sullo stesso argomento non le chiudeva: ora entrano.
+  > `docs/DECISIONI.md` 2026-11-07 (26).
   > **[v4.253] (2026-10-23)** Qui c'era anche il lavoro di notte che riuniva una volta per atleta le note di prima
   > (`NotesSaidTwice`, V170): ha finito la notte del 23/10 ed è tolto (DECISIONI 2026-10-23 (13)).
 - **[v4.246]** Le abitudini comprendono lo stile di vita: il sonno medio e i passi medi letti dal telefono

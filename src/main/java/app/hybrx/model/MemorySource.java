@@ -22,7 +22,11 @@ public enum MemorySource {
      * essere aggiunte dallo user, ma può solo toglierle»</i>): «Ricorda questo», the coach's
      * {@code saveAthleteNote} and the setup's lines are gone, and what the athlete says reaches the
      * coach by being read ({@link #SELF_REPORT}). The rows already written stay theirs: readable,
-     * correctable, closable, deletable, and still the only ones searched by similarity.
+     * correctable, closable, deletable, and still the only ones searched by similarity. And since
+     * 07/11 replaceable: a later note on the same subject closes one (Luca: <i>«note vecchissime e
+     * superate da altre note o da messaggi miei»</i>), and the note that takes its place is a
+     * {@code CHAT_NOTE} too, outside the pruning like the words it replaces
+     * ({@code MemoryService.mergeWithNeighbours}).
      */
     CHAT_NOTE,
 

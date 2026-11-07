@@ -269,48 +269,61 @@ public class MemoryService {
 
     /**
      * La riga: la nota com'è, o quella che riunisce le vecchie al loro posto. Le vecchie si chiudono e non si cancellano:
-     * restano in «Non più vere», e si riaprono.
+     * restano in «Non più vere», e si riaprono. Una nota unita al posto di una che l'atleta aveva chiesto di ricordare è
+     * {@link MemorySource#CHAT_NOTE} anche lei (07/11): fuori dalla potatura come le parole che sostituisce.
      */
     private void store(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
             NoteMerging merging) {
-        Optional<Merge> merge = merging == NoteMerging.NONE ? Optional.empty()
+        Optional<Merged> merge = merging == NoteMerging.NONE ? Optional.empty()
                 : mergeWithNeighbours(userId, cleaned, embedding, merging);
         if (merge.isPresent()) {
-            String merged = written(merge.get().note());
+            String merged = written(merge.get().merge().note());
             budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged), source,
-                    merge.get().replaces(), SUPERSEDED);
+            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged),
+                    merge.get().replacesAnAskedNote() ? MemorySource.CHAT_NOTE : source,
+                    merge.get().merge().replaces(), SUPERSEDED);
             log.info("Memory for user {} stored in place of {} older on the same subject", userId,
-                    merge.get().replaces().size());
+                    merge.get().merge().replaces().size());
         } else {
             memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
         }
         pruneIfNeeded(userId);
     }
 
+    /** Un'unione tenuta, e se fra le note che chiude ce n'è una che l'atleta aveva chiesto di ricordare. */
+    private record Merged(Merge merge, boolean replacesAnAskedNote) {
+    }
+
     /**
      * Le note aperte vicine, e quello che il modello ne fa. Si tiene solo una risposta che sostituisce note fra quelle
      * date, con un testo che si può salvare: il resto è «niente da unire».
+     *
+     * <p>Fra le vicine anche le note che l'atleta aveva chiesto di ricordare ({@link MemorySource#CHAT_NOTE}, scritte
+     * fino al 03/10). Dal 22/10 al 07/11 restavano fuori, perché parole sue; e restavano aperte accanto a quello che
+     * l'atleta diceva dopo sullo stesso argomento - Luca, 07/11: <i>«tiene a memoria delle note vecchissime e superate
+     * da altre note o da messaggi miei»</i>. Si chiudono come le altre, non si cancellano, e la nota che le sostituisce
+     * resta fuori dalla potatura come loro ({@link #store}).
      */
-    private Optional<Merge> mergeWithNeighbours(UUID userId, String cleaned, float[] embedding, NoteMerging merging) {
+    private Optional<Merged> mergeWithNeighbours(UUID userId, String cleaned, float[] embedding, NoteMerging merging) {
         List<MemoryEntry> near = memories
                 .findSimilar(userId, embedding, SAME_SUBJECT_DISTANCE, SAME_SUBJECT_LOOKED_AT).stream()
-                // Non l'obiettivo e le abitudini, che hanno la loro regola, e mai una nota chiesta dall'atleta: sono parole
-                // sue, la potatura non le tocca, e al loro posto resterebbe un testo del modello (revisione del 22/10).
-                .filter(entry -> entry.source() != MemorySource.PROFILE && entry.source() != MemorySource.INSIGHT
-                        && entry.source() != MemorySource.CHAT_NOTE)
+                // Non l'obiettivo e le abitudini, che hanno la loro regola.
+                .filter(entry -> entry.source() != MemorySource.PROFILE && entry.source() != MemorySource.INSIGHT)
                 .toList();
         if (near.isEmpty()) {
             return Optional.empty();
         }
         java.util.Set<UUID> offered = near.stream().map(MemoryEntry::id).collect(java.util.stream.Collectors.toSet());
+        java.util.Set<UUID> asked = near.stream().filter(entry -> entry.source() == MemorySource.CHAT_NOTE)
+                .map(MemoryEntry::id).collect(java.util.stream.Collectors.toSet());
         return merging.merge(cleaned, near)
                 .filter(merge -> merge.note() != null && merge.replaces() != null && !merge.replaces().isEmpty())
                 .filter(merge -> offered.containsAll(merge.replaces()))
                 .filter(merge -> {
                     String text = written(merge.note());
                     return !text.isBlank() && text.length() <= MAX_CONTENT_LENGTH;
-                });
+                })
+                .map(merge -> new Merged(merge, merge.replaces().stream().anyMatch(asked::contains)));
     }
 
     /**

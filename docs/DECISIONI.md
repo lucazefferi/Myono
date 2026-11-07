@@ -180,6 +180,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (11) — Sotto i messaggi del coach su un test, «Scrivi il risultato» apre il foglio di quel test
 - 2026-11-06 (26) — Il coach scrive «domenica» e «domani», non «il domenica» e «il domani»
 - 2026-11-07 (5) — Il coach legge da dentro anche le sedute di palestra, fino a sei mesi
+- 2026-11-07 (26) — Le note superate si chiudono: le copie delle date scritte prima del 03/10, e le note chieste dall'atleta che quello che dice dopo sostituisce
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42112,6 +42113,47 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (26) — Le note superate si chiudono: le copie delle date scritte prima del 03/10, e le note chieste dall'atleta che quello che dice dopo sostituisce
+
+Luca, 07/11, con la pagina della memoria: *«Tiene a memoria delle note vecchissime e superate da altre note o da messaggi
+miei»*. In cima, tutte con «Hai scritto»: «Ha in programma un test il 25/12/2026: Test palestra» (29/09), «Ha scelto di
+non allenarsi: Domani ho sessione di corsa e volevo preservare le gambe (walking previsto il 2026-09-22)» (23/09), «Ha in
+programma il rientro all'attività il 19/11/2026: …» (19/09).
+
+**Perché restavano.** Due cause, nessuna nuova.
+- **Le copie di una data.** Fino al 03/10 segnare una data e saltare una seduta scrivevano anche una nota, copia di una
+  riga di `athlete_events` o di `planned_sessions`. Il 03/10 (26) le copie hanno smesso di nascere, ma quelle già nate
+  sono rimaste aperte: nessuna migrazione le ha chiuse, e la riunione delle note vicine non le prende, perché una data
+  passata non ha un argomento. Il coach le leggeva ancora fra «cosa l'atleta ha detto», una seduta di settembre compresa,
+  e la pagina le dava all'atleta come parole sue.
+- **Le note chieste dall'atleta** (`CHAT_NOTE`, «Ricorda questo» e lo strumento del coach, scritte fino al 03/10) non
+  entravano nella riunione: era la scelta della revisione del 22/10 (2) - parole sue, fuori dalla potatura. Quindi quello
+  che l'atleta diceva dopo sullo stesso argomento diventava una nota nuova **accanto** alla vecchia, e la vecchia restava
+  vera per il coach.
+
+**Adesso.**
+- **V216 chiude le copie**: `resolved_at` e `resolved_because = 'copy'`, solo `SELF_REPORT`, solo note aperte, e solo le
+  due forme che il codice di allora scriveva, ancorate - «Ha in programma … il gg/mm/aaaa» e «… (<sport>
+  previsto/prevista il aaaa-mm-gg)». Chiuse e non cancellate: stanno in «Non più vere», e si riaprono.
+- **Una nota chiesta dall'atleta entra nella riunione** come le altre (`MemoryService.mergeWithNeighbours`): il modello
+  dice se la nota nuova parla della stessa cosa, e la vecchia si chiude con `superseded`. La nota che la sostituisce è
+  `CHAT_NOTE` anche lei, così resta fuori dalla potatura come le parole che sostituisce: la ragione del 22/10 era quella,
+  e così regge senza tenere aperte le note superate.
+
+**Non fatto, di proposito.**
+- Le frasi inglesi delle copie di allora non si conoscono più (la storia del codice comincia il 20/10): non si
+  indovinano in una migrazione che non si annulla. Chi le trova le chiude dalla pagina.
+- Le note chieste dall'atleta e già superate **oggi** si chiudono alla prossima nota sullo stesso argomento, non subito:
+  rifare la riunione di notte una volta (come `NotesSaidTwice` il 22/10) costa una chiamata per coppia vicina, e la
+  decide Luca.
+- Una nota smentita da un messaggio che non diventa nota (una domanda, un «ok») non si chiude da sola: resta la
+  proposta del coach a 56 e 84 giorni, e «Non è più vera» sulla pagina.
+
+`TheCopiesOfADateAreClosedIT` rifà il SQL di V216 sulle due forme e su tre note che restano (una vera sui test, una
+chiesta dall'atleta, un riassunto), vista rossa con la seconda forma sbagliata; `ANewNoteReplacesTheOldOnesTest.
+aNoteTheAthleteAskedForIsReplacedToo` (era `aNoteTheAthleteAskedForIsNeverMerged`, che chiedeva il contrario) vista rossa
+prima del codice.
+
 ## 2026-11-07 (25) — La proposta del piano è il calendario del mese: «ti va bene?», sì o le parole che la rifanno
 
 **Riferito.** Luca, 07/11: *«la prima schermata del piano, dove c'è scritto prove, metti a calendario, deve mostrarmi il calendario
