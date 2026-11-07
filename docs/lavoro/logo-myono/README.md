@@ -16,8 +16,15 @@ caricali come loghi ufficiali in modo che possano essere visti da tutte le sessi
 - `ufficiale/myono-atomic.svg`, `myono-chrome.svg`, `myono-neon.svg`: le altre tre tavolozze.
 
 Come sono fatti (i colori, dove cade la sfumatura) è nella sezione «La 1b nei gradienti delle tavolozze dell'app», più giù.
-Prende il posto della versione 7 scelta il 04/11 qui sotto. L'icona dell'app e la favicon restano quelle del 04/11 finché Luca
-non sceglie fra le versioni nelle tavolozze (`icona/palette/`).
+Prende il posto della versione 7 scelta il 04/11 qui sotto.
+
+**E l'icona dell'app e la favicon**, sempre in `ufficiale/` (Luca, la stessa sera: *«Fai con uguale a quella che già hai»*):
+quelle nelle tavolozze che gli erano state mostrate, cioè la «o» sulla tessera con la sfumatura in diagonale dall'accento al
+dettaglio, piena nel dettaglio da 0,65 - non la regola a due colori della parola.
+- `ufficiale/icona-rosa.svg` (e `icona-rosa-1024.png`), `icona-atomic.svg`, `icona-chrome.svg`, `icona-neon.svg`;
+- `ufficiale/favicon-<tavolozza>-16`, `-32`, `-48`, `-64`, in `.svg` e `.png`.
+
+Prendono il posto della versione C e della favicon rosa del 04/11.
 
 ## Le versioni per il rebranding (04/11)
 
@@ -112,10 +119,10 @@ invariata.
 
 | Tavolozza | Da → a | Logo | Favicon (16, 32, 48, 64) | Icona dell'app |
 |---|---|---|---|---|
-| rosa | `#ff009f` → `#39cdfe` | `ufficiale/myono-rosa.svg` | `icona/palette/favicon-rosa-*.svg` e `.png` | `icona/palette/icona-rosa.svg` |
-| atomic | `#ff5c23` → `#c8f3ff` | `ufficiale/myono-atomic.svg` | `icona/palette/favicon-atomic-*` | `icona/palette/icona-atomic.svg` |
-| chrome | `#5f2cff` → `#dff6ff` | `ufficiale/myono-chrome.svg` | `icona/palette/favicon-chrome-*` | `icona/palette/icona-chrome.svg` |
-| neon | `#39ff14` → `#2d7bff` | `ufficiale/myono-neon.svg` | `icona/palette/favicon-neon-*` | `icona/palette/icona-neon.svg` |
+| rosa | `#ff009f` → `#39cdfe` | `ufficiale/myono-rosa.svg` | `ufficiale/favicon-rosa-*.svg` e `.png` | `ufficiale/icona-rosa.svg` |
+| atomic | `#ff5c23` → `#c8f3ff` | `ufficiale/myono-atomic.svg` | `ufficiale/favicon-atomic-*` | `ufficiale/icona-atomic.svg` |
+| chrome | `#5f2cff` → `#dff6ff` | `ufficiale/myono-chrome.svg` | `ufficiale/favicon-chrome-*` | `ufficiale/icona-chrome.svg` |
+| neon | `#39ff14` → `#2d7bff` | `ufficiale/myono-neon.svg` | `ufficiale/favicon-neon-*` | `ufficiale/icona-neon.svg` |
 
 Le favicon e l'icona sono quelle di `icona/` (la «o» sulla tessera; le favicon disegnate sulla griglia dei pixel) con il
 gradiente del giro prima (pieno nel dettaglio da 0,65), non ancora con la regola a due colori della parola, in diagonale dal basso a sinistra all'alto a destra; nelle favicon l'alone dietro la «o» è
