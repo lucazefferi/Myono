@@ -219,9 +219,9 @@
       and the controller answering that request has none of the caller's locals, so a rule passed in
       from outside would vanish the moment the comment did.
     */-->
-    <!--/* Due righe grigie, mai un avviso rosso (Luca, 04/11): il consiglio che aspetta che l'atleta smetta di toccare, e
-         quello che resta al tetto del giorno. */-->
-    <p class="muted box-comment-note" th:if="${settling}" th:text="#{dashboard.comment.settling}">Updating shortly.</p>
+    <!--/* Una riga grigia, mai un avviso rosso (Luca, 04/11): il consiglio che resta al tetto del giorno. Quella del consiglio
+         che aspetta che l'atleta smetta di toccare («Si aggiorna fra poco») e' tolta il 07/11 (Luca: «Elimina questa scritta
+         orribile!»): il consiglio si riscrive da se', e non serve dirlo. */-->
     <p class="muted box-comment-note" th:if="${boxCommentCapped == true}" th:text="#{dashboard.comment.capped}">Daily
         limit reached, please wait.</p>
     <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"

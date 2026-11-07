@@ -872,6 +872,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
+- 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 
 ### Mobile e integrazioni
 
@@ -42115,6 +42116,26 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
+
+Luca, 07/11, con due catture della Home in produzione (v1.9.7), le scritte cerchiate: *«Elimina questa scritta orribile!»*
+(«Si aggiorna fra poco, quando hai finito di cambiare», sotto il consiglio del coach) e *«Elimina anche questo e la card
+sotto "tra 3 giorni" falla in bianco sempre per qualsiasi data»* («Seduta successiva», sopra la seduta dopo in «In
+programma»).
+
+**Adesso.**
+- **«Si aggiorna fra poco» non c'è più**, né la sua chiave. Il consiglio che aspetta che l'atleta smetta di toccare (2026-11-04
+  (9)) resta com'è: si riscrive da sé dopo qualche minuto, e non lo annuncia. Resta l'altra riga grigia, quella del tetto del
+  giorno.
+- **«Seduta successiva» non c'è più**, né la sua chiave né la sua regola: la seduta dopo sta sotto quella in cima, nella stessa
+  scheda e nello stesso ordine (2026-11-03 (11), 2026-11-07 (16)), senza scritta sopra.
+- **Quanto manca è bianco** (`--ink`) su tutte le carte con una data - test, gara, risultato da scrivere - per ogni distanza:
+  «oggi», «fra 3 giorni», «2 giorni fa». Era il grigio dell'occhiello. Il punto che lo separa da «TEST» resta grigio. Le carte
+  delle sedute non cambiano: lì il giorno è già nell'accento.
+
+`TheComingUpHeadTest.howFarIsWhite` chiede il colore alla cascata (vista rossa senza la regola); la stessa classe e
+`TheAdviceWaitsForTheAthleteTest` chiedono che le due scritte non ci siano. Guardata a 390 sulla Home di qui.
+
 ## 2026-11-07 (27) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 
 Luca, 07/11: *«quando le apri, devono richiamare i dispositivi a cui sono sincronizzate [...] se no adesso bisogna

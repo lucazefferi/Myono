@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.505] (2026-11-07)** **Due scritte tolte dalla Home, e quanto manca a un test in bianco** (Luca, con due catture:
+> *«Elimina questa scritta orribile!»*, *«Elimina anche questo»*): sotto il consiglio del coach non c'è più «Si aggiorna fra
+> poco, quando hai finito di cambiare» (il consiglio si riscrive da sé, in silenzio), e in «In programma» non c'è più
+> «Seduta successiva» sopra la seduta dopo (sostituisce quello che dice la [v4.385]). «Fra 3 giorni», «oggi», «2 giorni fa»
+> sulle carte dei test, delle gare e dei risultati sono bianchi per ogni data (`docs/DECISIONI.md`, 2026-11-07 (28)).
 > **[v4.502] (2026-11-07)** **La proposta di un piano nuovo è il calendario del mese**: «Per ora l'ho fatto così: ti va bene?», i
 > mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
 > qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
@@ -1051,7 +1056,7 @@ informativo senza vendor lock-in.
 > «Calendario attività» e «Piani di allenamento», che erano in «Allenamento» (`docs/DECISIONI.md`, 2026-11-03 (12)).
 > **[v4.385] (2026-11-03)** **In «In programma» la prossima seduta dice solo il giorno, e sotto c'è «Seduta successiva»**
 > (Luca, mock C): l'occhiello delle carte in cima è «Oggi», «Domani» o il nome del giorno, senza la data e senza «In programma»;
-> sotto, la scritta bianca «Seduta successiva» e le carte del primo giorno dopo con una seduta da fare. Tutto dentro la scheda,
+> sotto, la scritta bianca «Seduta successiva» (tolta il 07/11, **[v4.505]**) e le carte del primo giorno dopo con una seduta da fare. Tutto dentro la scheda,
 > sopra i risultati e la gara (`docs/DECISIONI.md`, 2026-11-03 (11)).
 > **[v4.384] (2026-11-03)** **La prossima gara di corsa ha la sua foto**, la volata in pista con la tribuna; le gare delle
 > altre discipline e tutti i risultati da scrivere restano con le medaglie. E in «Che attività aggiungi?» la voce delle date
