@@ -54,6 +54,30 @@ class TheReplanSheetRendersTest {
         return page.substring(start, page.indexOf("</dialog>", start));
     }
 
+    /**
+     * La settimana che cambia, sopra ai giorni (07/11, Luca: <i>«deve farmi vedere la settimana [...] dove ho gli allenamenti
+     * programmati e quali [...] I giorni in cui non ci sono icone, ci metti l'iniziale del giorno»</i>); e il foglio a schermo
+     * intero (<i>«deve aprirsi tutta e coprire tutto lo schermo»</i>), chiesto alla cascata.
+     */
+    @Test
+    @DisplayName("sopra ai giorni la settimana: le sagome delle sedute, l'iniziale dove non c'è niente; il foglio a schermo intero")
+    void theWeekIsAboveTheDays() {
+        List<app.hybrx.service.PlannedSessionService.MonthCell> week = new ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            LocalDate day = MONDAY.plusDays(col);
+            week.add(new app.hybrx.service.PlannedSessionService.MonthCell(day, true, false, false,
+                    col == 0 ? List.of("strength") : col == 1 ? List.of("running") : List.of()));
+        }
+        String sheet = sheet(Map.of("replanWeek", week));
+        String strip = sheet.substring(sheet.indexOf("<ol class=\"replan-week-strip\""), sheet.indexOf("</ol>",
+                sheet.indexOf("<ol class=\"replan-week-strip\"")));
+        assertThat(strip).containsPattern("data-sport=\"strength\"").containsPattern("data-sport=\"running\"")
+                .as("mercoledì vuoto: la sua iniziale").containsPattern("class=\"replan-week-l\"[^>]*>M<")
+                .as("niente collegamenti: si guarda").doesNotContain("<a ").doesNotContain("<button");
+        assertThat(sheet.indexOf("replan-week-strip")).as("sopra ai giorni e alle parole")
+                .isPositive().isLessThan(sheet.indexOf("name=\"testo\""));
+    }
+
     @Test
     @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, e solo «Riorganizza»")
     void theEmptySheet() {
@@ -416,21 +440,27 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("aperto, la settimana dietro si legge: niente velo scuro, e il foglio resta modale")
-    void theWeekBehindStaysClear() throws Exception {
-        // Luca, 30/10, con la settimana cerchiata dietro al velo: «Deve vedersi in chiaro la settimana». Si scrive cosa
-        // cambia guardando i giorni; il velo da 72% dei fogli la spegneva. Nell'ordine della pagina: app.css, checkin.css.
+    @DisplayName("aperto, il foglio copre tutto lo schermo: dietro non si vede la pagina, e senza script resta il pannello")
+    void theSheetCoversTheScreen() throws Exception {
+        // Luca, 07/11: «Questa schermata deve aprirsi tutta e coprire tutto lo schermo, non che ci scorre dietro l'altra
+        // schermata». Dal 30/10 il velo era trasparente perché si leggesse la settimana dietro («Deve vedersi in chiaro la
+        // settimana»): la settimana ora è nel foglio (theWeekIsAboveTheDays). Nell'ordine della pagina: app.css, checkin.css.
         java.nio.file.Path dir = java.nio.file.Path.of("src/main/resources/static/css");
         Cascade css = Cascade.ofText(java.nio.file.Files.readString(dir.resolve("app.css")) + "\n"
                 + java.nio.file.Files.readString(dir.resolve("checkin.css")));
         List<Cascade.El> sheet = Cascade.chain("html", "body", "dialog.checkin-dialog.replan-sheet");
-        List<Cascade.El> another = Cascade.chain("html", "body", "dialog.checkin-dialog");
+        List<Cascade.El> modal = Cascade.chain("html", "body", "dialog.checkin-dialog.replan-sheet[modal]");
+        List<Cascade.El> another = Cascade.chain("html", "body", "dialog.checkin-dialog[modal]");
 
-        assertThat(css.winner(sheet, "background", Cascade.Context.PHONE, "::backdrop").value()).isEqualTo("transparent");
-        assertThat(css.winner(another, "background", Cascade.Context.PHONE, "::backdrop").value())
-                .as("gli altri fogli tengono il loro velo").isNotEqualTo("transparent");
+        assertThat(css.winner(sheet, "background", Cascade.Context.PHONE, "::backdrop").value())
+                .as("dietro, il fondo della pagina pieno").isEqualTo("var(--bg)");
+        assertThat(css.winner(modal, "height", Cascade.Context.PHONE).value()).isEqualTo("100dvh");
+        assertThat(css.winner(modal, "max-height", Cascade.Context.PHONE).value()).isEqualTo("none");
+        assertThat(css.winner(modal, "border-radius", Cascade.Context.PHONE).value()).isEqualTo("0");
+        assertThat(css.winner(another, "height", Cascade.Context.PHONE)).as("gli altri fogli restano fogli dal basso")
+                .isNull();
         assertThat(css.winner(sheet, "background", Cascade.Context.PHONE).value())
-                .as("senza velo il 99% di --panel lascia trasparire i giorni: sotto, il fondo pieno").contains("var(--bg)");
+                .as("il 99% di --panel sul fondo pieno").contains("var(--bg)");
     }
 
     @Test

@@ -1252,6 +1252,15 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V217: il benvenuto** (07/11, DECISIONI 2026-11-07 (31)). Due colonne su `users`: `welcome_done_at` (vuota: la carta di
+benvenuto si vede) e `welcome_was_member` (falsa di default), e un `UPDATE` che segna «già iscritti» gli account del giorno del
+rilascio, che hanno anche «L'ho già fatto». Istantanea. In sola lettura: `SELECT count(*) FILTER (WHERE welcome_done_at IS NULL),
+count(*) FILTER (WHERE welcome_was_member) FROM users;`. Si annulla senza danni: un'immagine di prima non legge le colonne.
+
+**V216: le copie delle date chiuse** (07/11, DECISIONI 2026-11-07 (26)). Un `UPDATE` su `ai_memory`: le note copiate da una data
+segnata o da una seduta saltata prima del 03/10 vanno in «Non più vere» (`resolved_because = 'copy'`); niente si cancella, e
+dalla pagina delle note si riaprono. In sola lettura: `SELECT count(*) FROM ai_memory WHERE resolved_because = 'copy';`.
+
 **V215: tre cifre** (07/11, DECISIONI 2026-11-07 (12)). Aggiunge `patch` ad `app_releases` e riscrive le righe che ci sono con i
 punti in mezzo: il numero prima del punto si divide in due e la cifra dopo il punto diventa l'ultima, `v18.9` → `v1.8.9`
 (qualche decina di righe: istantaneo). Da qui una versione piccola sale l'ultima cifra (→ v1.8.10), `Versione: grande` quella in

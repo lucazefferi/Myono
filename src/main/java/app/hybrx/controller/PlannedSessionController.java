@@ -426,6 +426,7 @@ public class PlannedSessionController {
         model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
         app.hybrx.dto.AvailableWeek days = availability.week(userId, monday);
         model.addAttribute("replanDays", days);
+        model.addAttribute("replanWeek", planned.week(userId, monday));
         java.time.DayOfWeek open = dayOf(giorno);
         model.addAttribute("replanOpenDay", open == null ? null : open.name());
         model.addAttribute("replanChosenDay", open == null ? null

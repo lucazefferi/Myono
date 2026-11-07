@@ -874,6 +874,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
+- 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
+- 2026-11-07 (31) — Il benvenuto sulla Home, per tutti: «Crea il primo piano» o «Fai il check-up», e «L'ho già fatto» solo a chi c'era prima
 
 ### Mobile e integrazioni
 
@@ -42117,6 +42119,59 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (31) — Il benvenuto sulla Home, per tutti: «Crea il primo piano» o «Fai il check-up», e «L'ho già fatto» solo a chi c'era prima
+
+Luca, 07/11. Prima: *«Primo passo per chi non è tester. Ah no, anzi, per tutti. [...] Chi si iscrive d'ora in poi e anche chi è
+già iscritto deve vedere il messaggio di benvenuto. Crea il primo piano o fa il check-up. E chi è già iscritto [...] deve avere
+l'opzione di spuntare "l'ho già fatto", ma solo chi è già iscritto. Chi accederà d'ora in poi non deve poter mettere "l'ho già
+fatto", ma anzi metti a tutti "lo faccio dopo"»*. Poi: *«Le carte spariscono quando crei un piano, fai il check-up, oppure con
+l'ho già fatto, oppure anche solo toccandolo sopra, venendo rimandati alla sezione corretta. Poi l'utente può decidere dopo se
+farlo.»* E sul mock: *«Mock ok»*.
+
+**Com'è.** Una carta sotto il saluto, con le classi della carta grande del piano nuovo (`plan-adapts`): «Benvenuto in Hybrx»,
+«Da dove cominci?», una riga, «Crea il primo piano» e «Fai il check-up» uno sotto l'altro, poi «Lo faccio dopo» e, a chi c'era,
+«L'ho già fatto». Un modulo verso `/benvenuto`: ogni bottone spegne la carta per sempre (`users.welcome_done_at`, V217) e porta a
+«Nuovo piano», al foglio del check-up o alla Home. La spengono anche un piano creato (`PlanBookController.createNow`) e un check-up
+salvato (`DailyCheckInController`). «Già iscritto» è chi aveva l'account il giorno del rilascio (`welcome_was_member`, scritto
+dalla migrazione); a un account nuovo un «fatto» mandato a mano vale «Lo faccio dopo». Finché c'è, «Imposta il tuo piano» non si
+vede: due carte grandi per la stessa cosa.
+
+**Deciso senza chiedere**: «Lo faccio dopo» la spegne per sempre come gli altri (*«anche solo toccandolo sopra»*), e la carta non
+torna; chi vuole il piano dopo ha «Imposta il tuo piano», che torna da sé ogni sette giorni a chi non ne ha uno.
+
+`TheWelcomeCardTest` (la carta per un account nuovo e per uno di prima, sparita; vista rossa senza la condizione su «L'ho già
+fatto»; ogni comando la spegne e porta dove dice), `TheWelcomeIsShownOnceIT` (le due query e la migrazione, sul PostgreSQL di
+qui). Guardata a 390 sulla Home di qui: uguale al mock, e «Lo faccio dopo» la toglie.
+
+## 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
+
+Luca, 07/11, con due catture del foglio aperto sulla prossima settimana. La prima: *«Questa schermata deve aprirsi tutta e
+coprire tutto lo schermo, non che ci scorre dietro l'altra schermata. [...] sopra, ai giorni che posso selezionare o spuntare,
+se sto riorganizzando una settimana, deve farmi vedere la settimana [...] dove ho gli allenamenti programmati e quali. Quindi, le
+varie icone sui vari giorni. I giorni in cui non ci sono icone, ci metti l'iniziale del giorno»*. La seconda, con l'anteprima
+(mercoledì → sabato chiaro e pieno, sabato → domenica azzurro e tratteggiato): *«Quando le linee non si intersecano devono essere
+uguali, solo quelle che incrociano cambiano colore e pattern»*.
+
+**Prima.** Dal 30/10 il foglio stava sotto la carta della settimana, senza velo, perché si scrivesse guardando i giorni
+(*«Deve vedersi in chiaro la settimana»*): dietro scorreva la pagina. E ogni linea dell'anteprima prendeva il suo aspetto in
+ordine (`c0`, `c1`, `c2`, `c3`), che si incrociasse o no.
+
+**Adesso.**
+- **A schermo intero** quando è aperto come foglio (`:modal`): alto quanto lo schermo, senza angoli, con il fondo della pagina
+  dietro e la testata sotto la tacca. Senza script resta il pannello nel flusso. Gli altri fogli non cambiano.
+- **La settimana è nel foglio**, sotto «Questa settimana / La prossima» e sopra ai giorni: sette caselle con le sagome delle sedute
+  del calendario del mese (`PlannedSessionService.week`, le stesse caselle di `month`, divise in un metodo solo, e il frammento
+  `monthSports`), l'iniziale dove non c'è niente, oggi con il bordo dell'accento. Si guarda, non si tocca.
+- **Le linee** (`AdaptedWeek.looksFor`): una linea che non ne incrocia nessuna ha l'aspetto di base; una che ne incrocia prende
+  il primo degli altri tre che nessuna di quelle che incrocia ha già. Due linee si incrociano quando partono e arrivano in ordine
+  opposto; due che partono o arrivano nello stesso giorno si toccano lì, e restano uguali. Vale nel foglio, negli orari e in chat.
+
+**Provato**, viste rosse: `OnlyCrossingLinesLookDifferentTest` (con l'assegnazione di prima), `TheReplanSheetRendersTest.
+theSheetCoversTheScreen` (al posto di `theWeekBehindStaysClear`, che chiedeva il velo trasparente, senza la regola) e
+`theWeekIsAboveTheDays`. `Cascade` legge `:modal` da `[modal]` nella catena, come `:disabled`. Guardato a 390 sull'app di qui:
+il foglio alto 844 su 844, la settimana con le sagome e le iniziali. Le linee non le ho viste nel browser: l'anteprima di prova
+non spostava niente.
+
 ## 2026-11-07 (29) — Un dolore detto passato chiude le note su di lui: dal check-up, dalla X, dal coach, da un infortunio guarito e dalle parole in chat
 
 Luca, 07/11, dopo le note vecchie (2026-11-07 (26)): *«Le note chiuderle di notte e ogni volta che un'azione dell'utente le

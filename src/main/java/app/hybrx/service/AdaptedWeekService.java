@@ -481,9 +481,15 @@ public class AdaptedWeekService {
                 .toList();
         Map<UUID, String> lookOf = new HashMap<>();
         Map<UUID, LocalDate> dayOf = new HashMap<>();
+        List<int[]> lines = new ArrayList<>();
+        for (WeekRearrangementService.Step move : moves) {
+            dayOf.put(move.sessionId(), LocalDate.parse(move.toDay()));
+            lines.add(new int[] {col(monday, LocalDate.parse(move.expectedDay())), col(monday, LocalDate.parse(move.toDay()))});
+        }
+        // Uguali, tranne le linee che si incrociano (07/11, AdaptedWeek.looksFor).
+        List<String> looks = AdaptedWeek.looksFor(lines);
         for (int n = 0; n < moves.size(); n++) {
-            lookOf.put(moves.get(n).sessionId(), AdaptedWeek.LOOKS.get(n % AdaptedWeek.LOOKS.size()));
-            dayOf.put(moves.get(n).sessionId(), LocalDate.parse(moves.get(n).toDay()));
+            lookOf.put(moves.get(n).sessionId(), looks.get(n));
         }
         Map<UUID, BigDecimal> kmOf = new HashMap<>();
         Map<UUID, Integer> minOf = new HashMap<>();
@@ -593,25 +599,30 @@ public class AdaptedWeekService {
         // Gli spostamenti nell'ordine dei giorni di partenza: il primo ha la tinta più chiara.
         List<Change> moves = changes.stream().filter(c -> c.op() == Op.MOVE)
                 .sorted(Comparator.comparing((Change c) -> c.session().day()).thenComparing(Change::to)).toList();
-        Map<UUID, String> lookOf = new HashMap<>();
-        for (int n = 0; n < moves.size(); n++) {
-            lookOf.put(moves.get(n).session().id(), AdaptedWeek.LOOKS.get(n % AdaptedWeek.LOOKS.size()));
-        }
-        // Le sedute che tornano in un altro giorno (07/11) hanno la loro tinta, dopo quelle degli spostamenti.
+        // Le sedute che tornano in un altro giorno (07/11), e i test segnati che la richiesta sposta (04/11): dopo le sedute.
         List<Back> backElsewhere = reconciled.back().stream().filter(b -> !b.to().equals(b.session().day())).toList();
-        for (Back returning : backElsewhere) {
-            lookOf.put(returning.session().id(), AdaptedWeek.LOOKS.get(lookOf.size() % AdaptedWeek.LOOKS.size()));
-        }
         java.util.Set<UUID> returning = reconciled.back().stream().map(b -> b.session().id())
                 .collect(Collectors.toSet());
-        // I test segnati che la richiesta sposta (04/11): dopo le sedute, con le tinte che seguono le loro.
         Map<UUID, LocalDate> testTo = week.testMoves(request);
+        List<WeekRearrangementService.MarkedTest> testsMoved = week.tests().stream()
+                .filter(test -> testTo.containsKey(test.id())).toList();
+        // Ogni linea, nell'ordine in cui si disegna: uguali, tranne quelle che si incrociano (07/11, AdaptedWeek.looksFor).
+        List<int[]> lines = new ArrayList<>();
+        moves.forEach(move -> lines.add(new int[] {col(monday, move.session().day()), col(monday, move.to())}));
+        backElsewhere.forEach(back -> lines.add(new int[] {col(monday, back.session().day()), col(monday, back.to())}));
+        testsMoved.forEach(test -> lines.add(new int[] {col(monday, test.day()), col(monday, testTo.get(test.id()))}));
+        List<String> looks = AdaptedWeek.looksFor(lines);
+        Map<UUID, String> lookOf = new HashMap<>();
+        int n = 0;
+        for (Change move : moves) {
+            lookOf.put(move.session().id(), looks.get(n++));
+        }
+        for (Back back : backElsewhere) {
+            lookOf.put(back.session().id(), looks.get(n++));
+        }
         Map<UUID, String> testLook = new HashMap<>();
-        int n = moves.size() + backElsewhere.size();
-        for (WeekRearrangementService.MarkedTest test : week.tests()) {
-            if (testTo.containsKey(test.id())) {
-                testLook.put(test.id(), AdaptedWeek.LOOKS.get(n++ % AdaptedWeek.LOOKS.size()));
-            }
+        for (WeekRearrangementService.MarkedTest test : testsMoved) {
+            testLook.put(test.id(), looks.get(n++));
         }
         Map<UUID, LocalDate> dayOf = new HashMap<>();
         reconciled.back().forEach(b -> dayOf.put(b.session().id(), b.to()));

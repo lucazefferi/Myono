@@ -464,8 +464,14 @@ final class Cascade {
                 if (!el.attributes().contains("disabled")) {
                     return false;
                 }
+            } else if (piece.equals(":modal")) {
+                // Un foglio aperto con showModal (07/11, «Riorganizza» a schermo intero): nella catena lo dice «[modal]»,
+                // come lo spento lo dice «[disabled]». Senza, il foglio è a riposo e la regola non vale.
+                if (!el.attributes().contains("modal")) {
+                    return false;
+                }
             } else if (piece.matches(":(active|focus|focus-visible|focus-within|visited|checked|"
-                    + "placeholder-shown|invalid|target|open|popover-open|modal|empty|user-invalid)")) {
+                    + "placeholder-shown|invalid|target|open|popover-open|empty|user-invalid)")) {
                 return false;
             } else if (piece.equals(":link") || piece.equals(":any-link")) {
                 if (!el.tag().equals("a")) {

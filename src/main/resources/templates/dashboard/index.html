@@ -78,6 +78,27 @@
 
       Dal 02/11 gli avvisi in cima alle pagine sono carte come questa (layout.html): le regole sono le stesse, .nudge-card.
     */-->
+    <!--/* IL BENVENUTO (07/11, mock approvato da Luca: «Mock ok»): «Da dove cominci?», con «Crea il primo piano» e «Fai il
+         check-up» uno sotto l'altro, poi «Lo faccio dopo» a tutti e «L'ho già fatto» solo a chi era iscritto prima (Welcome).
+         Ogni bottone spegne la carta per sempre e porta dove dice; la spengono anche un piano creato e un check-up fatto.
+         Un modulo: il tocco si scrive sul server. Le classi della carta grande del piano nuovo (plan-adapts), non un disegno
+         suo. Finché c'è, «Imposta il tuo piano» qui sotto non si vede. */-->
+    <form class="card plan-adapts welcome-card" id="benvenuto" th:if="${welcome != null}" th:action="@{/benvenuto}"
+          method="post" aria-labelledby="benvenuto-h">
+        <p class="card-eyebrow" th:text="#{home.welcome.eyebrow}">Welcome to Hybrx</p>
+        <h2 class="plan-adapts-h" id="benvenuto-h" th:text="#{home.welcome.title}">Where do you start?</h2>
+        <p class="plan-adapts-p" th:text="#{home.welcome.text}">The coach learns from how you train and how you feel.</p>
+        <div class="plan-adapts-ways welcome-one">
+            <button class="btn btn-primary" type="submit" name="vai" value="piano" th:text="#{home.welcome.plan}">Create your first plan</button>
+            <button class="btn btn-secondary" type="submit" name="vai" value="checkup" th:text="#{home.welcome.checkUp}">Do the check-up</button>
+        </div>
+        <div class="plan-adapts-ways" th:classappend="${welcome.wasMember()} ? '' : 'welcome-one'">
+            <button class="btn btn-secondary" type="submit" name="vai" value="dopo" th:text="#{home.welcome.later}">Later</button>
+            <button class="btn btn-secondary" type="submit" name="vai" value="fatto" th:if="${welcome.wasMember()}"
+                    th:text="#{home.welcome.done}">I've done it already</button>
+        </div>
+    </form>
+
     <form class="card nudge-card" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
           method="post" aria-labelledby="imposta-piano-titolo">
         <h2 class="nudge-card-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
