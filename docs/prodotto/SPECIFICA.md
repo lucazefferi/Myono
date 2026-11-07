@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.502] (2026-11-07)** **La proposta di un piano nuovo è il calendario del mese**: «Per ora l'ho fatto così: ti va bene?», i
+> mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
+> qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
+> Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
 > **[v4.501] (2026-11-07)** **La cartolina allinea le informazioni a scelta**: «Allineamento», Sinistra / Centro / Destra. In
 > colonna sposta il blocco; in riga allinea l'etichetta al numero di ogni colonna. Il nome dell'allenamento resta un pezzo a
 > sé, che si sposta col dito; al centro di partenza (`docs/DECISIONI.md`, 2026-11-07 (22)).

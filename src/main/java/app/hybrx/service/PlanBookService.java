@@ -158,6 +158,19 @@ public class PlanBookService {
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.hybrx.dto.DisciplineMix mix,
             Gym gym, app.hybrx.dto.PlanWishes wishes) {
 
+        /**
+         * La stessa richiesta con le parole lette di nuovo (07/11, «No, cambio qualcosa» sotto la proposta): i desideri al
+         * posto di quelli di prima, i giorni «no» aggiunti a quelli spuntati, e «parto dalla prossima settimana» che si
+         * aggiunge e non si toglie - le parole nuove si leggono insieme a quelle di prima, quindi dicono anche quelle.
+         */
+        public Request withWishes(app.hybrx.dto.PlanWishes said) {
+            java.util.Set<DayOfWeek> off = java.util.EnumSet.noneOf(DayOfWeek.class);
+            off.addAll(daysOff);
+            off.addAll(said.off());
+            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, pace, fromNextWeek || said.nextWeek(), Set.copyOf(off), choice, mix, gym, said);
+        }
+
         /** Senza il riquadro di «Nuovo piano» (05/11): com'era la richiesta fino ad allora. */
         public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
                 LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,

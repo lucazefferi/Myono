@@ -3,10 +3,9 @@
   La proposta del piano (06/11, Davide: «in questa fase lui ha già creato e inserito il piano, no, nella schermata prima crea il
   piano diventa "visiona proposta del piano" e in questa diventa effettivamente "conferma e metti a calendario"»).
 
-  Le settimane sono quelle che la conferma scriverà: le calcola la creazione vera, in una transazione che si annulla
-  (PlanProposals). Niente è ancora nel calendario. Le righe non sono collegamenti: una scheda che nasce con il piano - quella
-  del test, quelle di Hybrx - qui non esiste ancora. «Modifica» torna al modulo com'era scritto; «Conferma e metti a calendario»
-  scrive il piano e porta alla sua pagina, come faceva «Crea il piano».
+  I mesi sono quelli che la conferma scriverà: li calcola la creazione vera, in una transazione che si annulla (PlanProposals).
+  Niente è ancora nel calendario. «Indietro» torna al modulo com'era scritto; «Sì, metti a calendario» scrive il piano e porta
+  alla sua pagina, come faceva «Crea il piano»; «No, cambio qualcosa» rifà la proposta con le parole (07/11).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -25,55 +24,99 @@
             From 9 Nov to 3 Jan</p>
     </header>
 
+    <!--/*
+      LA PROPOSTA È IL CALENDARIO DEL MESE (07/11, Luca: «la prima schermata del piano, dove c'è scritto prove, metti a calendario,
+      deve mostrarmi il calendario mensile, non la lista delle sedute col numero scritto a parole. [...] Deve mostrarmi subito il
+      piano mensile, mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche»). Fino
+      ad allora era una lista di settimane. I mesi sono quelli di «Attività programmate», letti nella transazione che si annulla
+      (PlanProposals): le sedute della proposta, quelle che c'erano già e le date segnate, test del piano compresi. Le caselle non
+      portano da nessuna parte, perché niente è ancora scritto.
+    */-->
     <section class="card plan-proposal-head">
-        <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet: read it, change it, or confirm it.</p>
+        <h2 class="card-h" th:text="#{trainingPlan.proposal.ask}">This is how I've made it for now: does it work for you?</h2>
+        <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet.</p>
+        <!--/* Cosa la proposta ha preso dalle parole di «No, cambio qualcosa», o che non le ha potute leggere. */-->
+        <div class="alert alert-success plan-note-said" role="status" th:if="${planNoteSaid != null and !planNoteSaid.isEmpty()}">
+            <span th:text="#{trainingPlan.note.kept}">From what you wrote, the plan keeps:</span>
+            <th:block th:each="rule, it : ${planNoteSaid}"
+                      th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())}">
+                <span th:text="${#messages.msg(rule.key(), rule.day(), sportName)} + (${it.last} ? '.' : ' ·')">Sunday: Running.</span>
+            </th:block>
+        </div>
+        <div class="alert alert-notice" role="status" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">
+            What you wrote could not be read.</div>
         <p class="muted" th:if="${hybrxCards > 0}"
            th:text="#{trainingPlan.proposal.hybrxCards(${hybrxCards})}">The gym sessions become cards written by Hybrx.</p>
         <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io»
-             il piano le evita dove può, e quelle che restano si approvano confermando, o si cambiano dal modulo. */-->
+             il piano le evita dove può, e quelle che restano si approvano con il sì, o si tolgono con le parole. */-->
         <div class="plan-proposal-alike" th:unless="${proposal.gymsInARow().isEmpty()}">
             <p class="plan-proposal-alike-head" th:text="#{trainingPlan.proposal.alike(${proposal.gymsInARow().size()})}">Two gyms
                 on consecutive days:</p>
             <ul class="plan-proposal-alike-days">
                 <li th:each="pair : ${proposal.gymsInARow()}" th:text="${pair}">Wed 11 – Thu 12 Nov</li>
             </ul>
-            <p class="muted" th:text="#{trainingPlan.proposal.alike.help}">Confirming approves them.</p>
+            <p class="muted" th:text="#{trainingPlan.proposal.alike.help}">Saying yes approves them.</p>
         </div>
-        <th:block th:replace="~{training/plan-proposal :: proposalCommands}"></th:block>
     </section>
 
-    <section class="card plan-weeks" th:if="${generatorOn == true}">
-        <div class="card-head">
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{trainingPlan.weeks.heading}">The weeks</h2>
-            </div>
-        </div>
-        <th:block th:each="week : ${proposal.weeks()}">
-            <p class="plan-weeks-label"
-               th:text="#{trainingPlan.weeks.label(${week.number()}, ${week.total()}, ${week.fromLabel()}, ${week.toLabel()})}">
-                Week 1 of 8 · 9 Nov – 15 Nov</p>
-            <ul class="record-list" th:unless="${week.isEmpty()}">
-                <li class="record-tile plan-session-row" th:each="row : ${week.rows()}">
-                    <th:block th:replace="~{training/plan :: planSessionBody(${row})}"></th:block>
-                </li>
-            </ul>
-            <p class="muted" th:if="${week.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
-        </th:block>
-        <p class="muted" th:if="${proposal.weeks().size() < (proposal.weeks().isEmpty() ? 0 : proposal.weeks().get(0).total())}"
-           th:text="#{trainingPlan.proposal.more}">The rest of the weeks are on the plan's page once confirmed.</p>
-        <th:block th:replace="~{training/plan-proposal :: proposalCommands}"></th:block>
+    <th:block th:each="month : ${proposal.months()}">
+        <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
+    </th:block>
+    <p class="muted plan-proposal-more" th:if="${proposal.moreMonths() > 0}"
+       th:text="#{trainingPlan.proposal.moreMonths(${proposal.moreMonths()})}">The other months are on the plan's page.</p>
+
+    <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» apre il riquadro, e le parole rifanno la proposta, che torna
+         qui (PlanBookController.change). Una piega e non uno script: senza JavaScript si apre uguale. */-->
+    <section class="card plan-proposal-answer" id="risposta">
+        <h2 class="card-h" th:text="#{trainingPlan.proposal.again}">Does it work for you?</h2>
+        <form method="post" th:action="@{/piani/conferma}" data-send-once>
+            <button class="btn btn-primary plan-proposal-yes" type="submit" th:text="#{trainingPlan.proposal.confirm}">Yes,
+                put it on the calendar</button>
+        </form>
+        <details class="plan-proposal-change" th:attr="open=${planNoteKey != null} ? 'open' : null">
+            <summary class="btn btn-secondary" th:text="#{trainingPlan.proposal.no}">No, I'll change something</summary>
+            <form method="post" th:action="@{/piani/proposta/cambia}" data-send-once>
+                <label for="plan-proposal-words" th:text="#{trainingPlan.proposal.change.label}">What should I change?</label>
+                <textarea id="plan-proposal-words" name="parole" rows="4" required
+                          th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NOTE}"
+                          th:placeholder="#{trainingPlan.proposal.change.placeholder}"></textarea>
+                <button class="btn btn-primary" type="submit" th:text="#{trainingPlan.proposal.change.send}">Redo the
+                    proposal</button>
+                <p class="muted" th:text="#{trainingPlan.proposal.change.help}">Nothing goes on the calendar until you say yes.</p>
+            </form>
+        </details>
     </section>
 </main>
 
-<!--/* I due comandi, in cima e in fondo: la proposta è lunga quanto il piano, e il comando sta sotto a quello che decide. */-->
-<th:block th:fragment="proposalCommands">
-    <div class="plan-form-foot">
-        <form method="post" th:action="@{/piani/conferma}" data-send-once>
-            <button class="btn btn-primary" type="submit" th:text="#{trainingPlan.proposal.confirm}">Confirm and put it on
-                the calendar</button>
-        </form>
-        <a class="btn btn-secondary" th:href="@{/piani/nuovo(riprendi='')}" th:text="#{trainingPlan.proposal.edit}">Change it</a>
+<!--/*
+  Un mese della proposta: la griglia di «Attività programmate» (training/planned :: monthCard), senza le frecce e senza i
+  collegamenti delle caselle - qui si guarda, non si programma. Le sagome delle discipline sono le stesse (monthSports), e la
+  stella dove c'è una data segnata.
+*/-->
+<section th:fragment="proposalMonth(month)" class="card agenda-month-card plan-proposal-month">
+    <div class="agenda-month">
+        <div class="agenda-month-nav">
+            <h3 class="agenda-month-h" th:text="${month.label(#locale)}">November 2026</h3>
+        </div>
+        <ol class="agenda-month-grid" th:attr="aria-label=${month.label(#locale)}">
+            <li class="agenda-month-weekday" aria-hidden="true"
+                th:each="name : ${month.weekdays(#locale)}" th:text="${name}">M</li>
+            <li th:each="cell : ${month.cells()}" class="agenda-month-cell"
+                th:classappend="(${cell.inMonth()} ? '' : 'agenda-month-out ')
+                        + (${cell.isToday()} ? 'agenda-month-today ' : '')
+                        + (${cell.isPast()} ? 'agenda-month-past ' : '')
+                        + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
+                        + (${cell.sessions() > 0} ? 'agenda-month-busy' : '')">
+                <span th:attr="aria-label=${cell.isoDay()} + (${cell.hasEvent()} ? ' - ' + ${cell.eventTitles()} : '')">
+                    <span class="agenda-month-num" th:text="${cell.number()}">22</span>
+                    <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                    <th:block th:if="${cell.hasEvent()}">
+                        <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
+                    </th:block>
+                </span>
+            </li>
+        </ol>
     </div>
-</th:block>
+</section>
 </body>
 </html>

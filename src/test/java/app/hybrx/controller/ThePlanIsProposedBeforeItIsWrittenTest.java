@@ -95,6 +95,71 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
                 .as("una seconda conferma non crea un altro piano").isEqualTo("redirect:/piani/nuovo");
     }
 
+    /**
+     * «No, cambio qualcosa» (07/11, Luca: «Deve mostrarmi subito il piano mensile, mi dice: io per ora l'ho fatto così, ti va
+     * bene? Sì, l'utente lo approva, no, scrivi delle modifiche»): le parole si aggiungono a quelle del riquadro di «Nuovo
+     * piano», si leggono con lo stesso elenco chiuso, e la proposta si rifà con quello che dicono. Niente si scrive.
+     */
+    @Test
+    @DisplayName("«No, cambio qualcosa»: le parole rifanno la proposta, e niente si scrive")
+    void theWordsRemakeTheProposal() {
+        app.hybrx.service.PlanNoteReader reader = mock(app.hybrx.service.PlanNoteReader.class);
+        PlanBookController listening = withReader(reader);
+        listening.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
+                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null, Map.of(),
+                Locale.ITALIAN, new RedirectAttributesModelMap());
+        app.hybrx.dto.PlanWishes said = new app.hybrx.dto.PlanWishes(java.util.Set.of(java.time.DayOfWeek.THURSDAY),
+                Map.of(java.time.DayOfWeek.SUNDAY, app.hybrx.model.SportType.RUNNING), java.util.Set.of());
+        when(reader.read(any(), any(), org.mockito.ArgumentMatchers.contains("giovedì")))
+                .thenReturn(new app.hybrx.service.PlanNoteReader.Read(said, null));
+
+        assertThat(listening.change("Il giovedì niente palestra, e la corsa lunga la domenica", session, Locale.ITALIAN,
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
+
+        org.mockito.ArgumentCaptor<PlanBookService.Request> asked = org.mockito.ArgumentCaptor.forClass(
+                PlanBookService.Request.class);
+        verify(proposals, org.mockito.Mockito.times(2)).propose(any(), asked.capture(), any());
+        PlanBookService.Request remade = asked.getAllValues().get(1);
+        assertThat(remade.daysOff()).as("il giovedì libero").contains(java.time.DayOfWeek.THURSDAY);
+        assertThat(remade.wishes().sports()).as("la domenica di corsa")
+                .containsEntry(java.time.DayOfWeek.SUNDAY, app.hybrx.model.SportType.RUNNING);
+        verify(book, never()).create(any(), any());
+        var pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
+        assertThat(pending.request()).isEqualTo(remade);
+        assertThat(pending.draft().note()).as("le parole restano scritte, per un altro giro o per il modulo")
+                .contains("giovedì");
+    }
+
+    @Test
+    @DisplayName("«No, cambio qualcosa» senza parole, o con parole che non si leggono: la proposta resta com'era")
+    void unreadWordsLeaveTheProposal() {
+        app.hybrx.service.PlanNoteReader reader = mock(app.hybrx.service.PlanNoteReader.class);
+        PlanBookController listening = withReader(reader);
+        listening.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
+                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null, Map.of(),
+                Locale.ITALIAN, new RedirectAttributesModelMap());
+        Object before = session.getAttribute(PlanBookController.PENDING);
+
+        assertThat(listening.change("   ", session, Locale.ITALIAN, new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/piani/proposta");
+        verify(reader, never()).read(any(), any(), any());
+
+        when(reader.read(any(), any(), any())).thenReturn(
+                new app.hybrx.service.PlanNoteReader.Read(app.hybrx.dto.PlanWishes.NONE, "trainingPlan.note.unread"));
+        var flash = new RedirectAttributesModelMap();
+        assertThat(listening.change("boh", session, Locale.ITALIAN, flash)).isEqualTo("redirect:/piani/proposta");
+        assertThat(flash.getFlashAttributes().get("planNoteKey")).isEqualTo("trainingPlan.note.unread");
+        assertThat(session.getAttribute(PlanBookController.PENDING)).as("la proposta di prima").isSameAs(before);
+        verify(proposals, org.mockito.Mockito.times(1)).propose(any(), any(), any());
+    }
+
+    private PlanBookController withReader(app.hybrx.service.PlanNoteReader reader) {
+        return new PlanBookController(book, programme, mock(AthleteEventService.class),
+                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
+                mock(app.hybrx.service.OnboardingService.class), mock(GymBuilder.class),
+                mock(app.hybrx.service.WeekAvailabilityService.class), reader, proposals);
+    }
+
     @Test
     @DisplayName("la proposta di un altro atleta, nella stessa sessione, non si conferma")
     void anotherAthletesProposalIsNotConfirmed() {

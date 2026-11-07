@@ -90,7 +90,8 @@ public class PlanBookController {
      * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
      */
     record PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
-            app.hybrx.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent) implements Serializable {
+            app.hybrx.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, List<SportType> sports)
+            implements Serializable {
     }
 
     /** Senza la lettura del riquadro di «Nuovo piano»: le prove che non la guardano, e il piano nasce senza. */
@@ -361,7 +362,8 @@ public class PlanBookController {
         // La sessione dalla richiesta, non dalla firma: le prove chiamano questo metodo a mano, e senza proposta non serve.
         ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request
                 .RequestContextHolder.currentRequestAttributes()).getRequest().getSession()
-                .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent));
+                .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent,
+                        List.copyOf(planSports)));
         return "redirect:/piani/proposta";
     }
 
@@ -403,6 +405,47 @@ public class PlanBookController {
         session.removeAttribute(PENDING);
         return createNow(userId, pending.request(), pending.draft(), pending.note(), pending.cards(), pending.fromEvent(),
                 locale, redirect);
+    }
+
+    /**
+     * «No, cambio qualcosa» (07/11, Luca: «ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche»): le parole si
+     * aggiungono a quelle del riquadro di «Nuovo piano» e si leggono insieme, con lo stesso elenco chiuso (giorni liberi, una
+     * disciplina in un giorno, giorni leggeri, mai due uguali di fila, la prossima settimana); la proposta si rifà e torna lì.
+     * Niente si scrive finché non arriva il sì. Parole che non si leggono lasciano la proposta com'era, e lo dicono.
+     */
+    @PostMapping("/piani/proposta/cambia")
+    public String change(@RequestParam(name = "parole", required = false) String parole,
+            jakarta.servlet.http.HttpSession session, Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        String words = parole == null ? "" : parole.strip();
+        if (words.isEmpty() || noteReader == null) {
+            return "redirect:/piani/proposta";
+        }
+        String before = pending.draft().note() == null ? "" : pending.draft().note().strip();
+        String together = before.isEmpty() ? words : before + "\n" + words;
+        if (together.length() > TextLimits.PLAN_NOTE) {
+            together = together.substring(together.length() - TextLimits.PLAN_NOTE);
+        }
+        var read = noteReader.read(userId, pending.sports(), together);
+        if (read.failed()) {
+            redirect.addFlashAttribute("planNoteKey", read.errorKey());
+            return "redirect:/piani/proposta";
+        }
+        PlanBookService.Request remade = pending.request().withWishes(read.wishes());
+        PlanDraft draft = pending.draft().withNote(together);
+        var outcome = proposals.propose(userId, remade, locale).outcome();
+        if (!outcome.created()) {
+            session.removeAttribute(PENDING);
+            return refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), draft, redirect);
+        }
+        session.setAttribute(PENDING, new PendingPlan(userId, remade, draft, read, pending.cards(), pending.fromEvent(),
+                pending.sports()));
+        redirect.addFlashAttribute("planNoteSaid", PlanNoteSaid.of(read.wishes(), locale));
+        return "redirect:/piani/proposta";
     }
 
     /** La proposta in attesa di questo atleta, o null: una della sessione di un altro non vale. */
@@ -796,6 +839,12 @@ public class PlanBookController {
                 String baselineKm, String paceMin, String paceSec, String start) {
             this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
                     baselineKm, paceMin, paceSec, start, List.of(), Map.of(), null, null, null, List.of());
+        }
+
+        /** Lo stesso modulo con un altro testo nel riquadro: le parole di «No, cambio qualcosa» aggiunte (07/11). */
+        PlanDraft withNote(String words) {
+            return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words);
         }
 
         /** Se il giorno ({@code MONDAY}...) è fra quelli in cui l'atleta non può allenarsi: com'era spuntato. */

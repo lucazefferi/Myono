@@ -4218,13 +4218,14 @@ in chat con la richiesta di applicare o no la modifica, sia in home sia dalla ch
 «Hybrx propone» per le proposte nate in chat, che chiama `ChatService.decide`. Applicata da una parte, si chiude anche dall'altra.
 E la regola 8e dice la proposta solo quando il server ne ha una.
 
-## 81. La proposta del piano come calendario del mese — *chiesta da Luca il 07/11, mock mandato*
+## 81. La proposta del piano come calendario del mese — *fatta il 07/11 (DECISIONI 2026-11-07 (25)), aspetta il via per `main`*
 
 **Chiesto.** *«La prima schermata del piano [...] deve mostrarmi il calendario mensile, non la lista delle sedute col numero
 scritto a parole [...] mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche.»*
 **Mock** (07/11): in cima «Per ora l'ho fatto così: ti va bene?», i mesi del piano con il calendario di «Attività programmate»,
 in fondo «Sì, metti a calendario» o «No, cambio qualcosa» con il riquadro per scrivere cosa: le parole rifanno la proposta, che
-torna lì. **Aspetta** il via sul mock.
+torna lì. **Fatta** la sera, dopo il via sul mock: i mesi dal mese d'inizio del piano, al più tre; le parole lette con
+`PlanNoteReader` insieme a quelle del riquadro.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4273,7 +4274,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§75** | Le notifiche del telefono per i messaggi del coach | i messaggi in chat ci sono (`CoachNudges`); la notifica sugli stessi motivi, con un giro a ore fisse | Luca: quali motivi, le ore di silenzio; un'app nuova | decise (05/11), aspettano |
 | **§79** | Il coach scrive schede per Hyrox e CrossFit | i formati degli esempi di Luca (a tempo, AMRAP, EMOM, a giri, a scalare), Java imposta e il modello sceglie dal catalogo | Davide: durate e volumi per livello | approvata (07/11), da fare |
 | **§80** | Ogni proposta di modifica in Home e in chat | lo specchio di ogni proposta dall'altra parte, applicabile dalle due; un dolore da solo propone; la regola 8e solo quando c'è | — | decisa (07/11), da fare |
-| **§81** | La proposta del piano come calendario del mese | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | Luca: il via sul mock | mock (07/11) |
+| **§81** | La proposta del piano come calendario del mese | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | Luca: il via per `main` | fatta (07/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

@@ -36,6 +36,12 @@ public class PlanProposals {
     static final int MOST_WEEKS = 26;
 
     /**
+     * Quanti mesi di calendario si mostrano al più (07/11): i primi tre, che sono quelli che l'atleta guarda per dire «sì»; il
+     * resto lo mostra la pagina del piano, dopo la conferma.
+     */
+    static final int MOST_MONTHS = 3;
+
+    /**
      * Quello che la proposta mostra.
      *
      * @param outcome il risultato della creazione: un rifiuto o una domanda tornano al modulo come prima
@@ -43,12 +49,16 @@ public class PlanProposals {
      * @param weeks   le sue settimane, dalla prima, al più {@link #MOST_WEEKS}
      * @param gymsInARow le coppie di giorni di fila con due palestre («mer 11 e gio 12 nov»), che la proposta segnala
      *                (06/11, Davide: «Anche palestre di fila deve essere segnalato»)
+     * @param months  i mesi del piano come il calendario di «Attività programmate», al più {@link #MOST_MONTHS}, con le date
+     *                segnate (07/11, Luca: «la prima schermata del piano [...] deve mostrarmi il calendario mensile»); vuoto
+     *                se il piano non è nato
+     * @param moreMonths quanti mesi del piano restano fuori dai {@link #MOST_MONTHS}
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
-            List<String> gymsInARow) {
+            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int moreMonths) {
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
-            this(outcome, plan, weeks, List.of());
+            this(outcome, plan, weeks, List.of(), List.of(), 0);
         }
 
         public boolean created() {
@@ -61,10 +71,15 @@ public class PlanProposals {
     private final TransactionTemplate transactions;
     private final EntityManager entities;
     private final app.hybrx.repository.PlannedSessionRepository sessions;
+    private final PlannedSessionService planned;
+    private final AthleteEventService events;
 
     public PlanProposals(PlanBookService book, PlanCalendar calendar, PlatformTransactionManager transactionManager,
-            EntityManager entities, app.hybrx.repository.PlannedSessionRepository sessions) {
+            EntityManager entities, app.hybrx.repository.PlannedSessionRepository sessions, PlannedSessionService planned,
+            AthleteEventService events) {
         this.sessions = sessions;
+        this.planned = planned;
+        this.events = events;
         this.book = book;
         this.calendar = calendar;
         this.transactions = new TransactionTemplate(transactionManager);
@@ -110,9 +125,35 @@ public class PlanProposals {
             for (int n = 2; n <= Math.min(total, MOST_WEEKS); n++) {
                 calendar.week(userId, outcome.planId(), n, locale).ifPresent(weeks::add);
             }
+            List<app.hybrx.model.PlannedSession> rows = sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
+                    userId, outcome.planId(), java.time.LocalDate.of(2000, 1, 1));
+            // I mesi del piano, letti anche loro prima di annullare: il calendario di «Attività programmate» con le sedute
+            // della proposta, quelle che c'erano già e le date segnate - i test del piano compresi (07/11).
+            List<PlannedSessionService.MonthGrid> months = new ArrayList<>();
+            int more = 0;
+            // Dall'inizio del piano, non dalla sua prima seduta: un mese che comincia già pieno di sedute d'altro (un altro
+            // piano, scritte a mano) è quello che l'atleta deve vedere per dire sì, anche se il piano lì non scrive niente.
+            var days = rows.stream().map(app.hybrx.model.PlannedSession::getPlannedOn)
+                    .filter(java.util.Objects::nonNull).sorted().toList();
+            var cycle = entities.find(app.hybrx.model.MacroCycle.class, outcome.planId());
+            java.time.LocalDate starts = cycle != null && cycle.getStartedOn() != null ? cycle.getStartedOn()
+                    : days.isEmpty() ? null : days.get(0);
+            if (starts != null) {
+                java.time.YearMonth from = java.time.YearMonth.from(starts);
+                java.time.YearMonth to = days.isEmpty() ? from
+                        : java.time.YearMonth.from(days.get(days.size() - 1));
+                for (java.time.YearMonth month = from; !month.isAfter(to); month = month.plusMonths(1)) {
+                    if (months.size() == MOST_MONTHS) {
+                        more++;
+                        continue;
+                    }
+                    var grid = planned.month(userId, month);
+                    months.add(grid.withEvents(events.between(userId, grid.cells().get(0).day(),
+                            grid.cells().get(grid.cells().size() - 1).day())));
+                }
+            }
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
-                    gymsInARow(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, outcome.planId(),
-                            java.time.LocalDate.of(2000, 1, 1)), locale));
+                    gymsInARow(rows, locale), List.copyOf(months), more);
         });
     }
 }

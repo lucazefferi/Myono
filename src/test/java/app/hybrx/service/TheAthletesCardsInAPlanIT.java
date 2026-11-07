@@ -96,6 +96,16 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         long shown = proposal.weeks().stream().mapToLong(week -> week.rows().size()).sum();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ?", Long.class,
                 confirmed.planId())).as("le sedute della proposta").isEqualTo(shown);
+
+        // I mesi del calendario (07/11): dal mese d'inizio del piano, con le sedute che la conferma ha scritto, lette prima di
+        // annullare - sulla stessa griglia del calendario di «Attività programmate».
+        java.time.LocalDate starts = jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?",
+                java.time.LocalDate.class, confirmed.planId());
+        assertThat(proposal.months()).isNotEmpty();
+        assertThat(proposal.months().get(0).month()).as("dal mese d'inizio").isEqualTo(java.time.YearMonth.from(starts));
+        long drawn = proposal.months().stream().flatMap(m -> m.cells().stream()).filter(c -> c.inMonth())
+                .mapToLong(c -> c.sessions()).sum();
+        assertThat(drawn).as("le sedute della proposta, disegnate nei mesi").isPositive();
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 

@@ -39,7 +39,8 @@ sta nella settimana o fra le sedute elencate si butta. **Dal 04/11 anche i test 
 non è una seduta e fino ad allora restava ferma (`docs/DECISIONI.md`, 2026-11-04 (29)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
 (`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
 sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 anche «mai due sedute uguali di fila» e «parto
-dalla prossima settimana» (`apart`, `nextWeek`); le settimane le dispone Java (`MixedWeeks`, e per maratona,
+dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 anche le parole di «No, cambio qualcosa» sotto la proposta, lette
+insieme a quelle del riquadro, una chiamata per «Rifai la proposta» (`docs/DECISIONI.md`, 2026-11-07 (25)); le settimane le dispone Java (`MixedWeeks`, e per maratona,
 mezza e Hyrox `ProgrammeWriter.wished`, con le discipline corsa e palestra e, per l'Hyrox, le stazioni), le parole non si
 tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)).
 

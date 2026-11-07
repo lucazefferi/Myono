@@ -668,8 +668,17 @@ public class PlannedSessionService {
      */
     @Transactional(readOnly = true)
     public MonthGrid month(UUID userId, int offset) {
+        return month(userId, java.time.YearMonth.from(clock.today(userId)).plusMonths(offset));
+    }
+
+    /**
+     * Un mese preciso come calendario (07/11): la proposta di un piano mostra i suoi mesi, che non si contano da oggi. Senza
+     * {@code readOnly}: la proposta lo chiama dentro alla sua transazione, che scrive il piano e poi si annulla, e le sedute
+     * appena scritte si leggono da lì.
+     */
+    @Transactional
+    public MonthGrid month(UUID userId, java.time.YearMonth month) {
         LocalDate today = clock.today(userId);
-        java.time.YearMonth month = java.time.YearMonth.from(today).plusMonths(offset);
         LocalDate first = month.atDay(1).with(java.time.temporal.TemporalAdjusters
                 .previousOrSame(java.time.DayOfWeek.MONDAY));
         LocalDate last = month.atEndOfMonth()

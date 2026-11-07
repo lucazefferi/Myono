@@ -515,6 +515,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
 - 2026-11-07 (16) — In «In programma» un test è una seduta come le altre: la cosa di oggi, poi solo quella dopo
+- 2026-11-07 (25) — La proposta del piano è il calendario del mese: «ti va bene?», sì o le parole che la rifanno
 - 2026-11-07 (17) — Con una gara fissata, la riga delle date sotto la settimana mostra la gara
 - 2026-11-07 (15) — Un test si sostituisce con la seduta normale della sua disciplina, dalla chat, con un sì solo
 - 2026-11-07 (13) — Un piano nuovo non rifà un test degli ultimi due mesi, e il «Mai» di due attività uguali di fila vale per ogni disciplina
@@ -42111,6 +42112,37 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (25) — La proposta del piano è il calendario del mese: «ti va bene?», sì o le parole che la rifanno
+
+**Riferito.** Luca, 07/11: *«la prima schermata del piano, dove c'è scritto prove, metti a calendario, deve mostrarmi il calendario
+mensile, non la lista delle sedute col numero scritto a parole. Non si capisce un cazzo. Deve mostrarmi subito il piano mensile,
+mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche»*. Il mock del 07/11 ha avuto
+il via la sera (*«sì, lo facciamo ora»*). La proposta (2026-11-06) era una lista di settimane, e per cambiarla si tornava al modulo.
+
+**Ora.**
+- **In cima** «Per ora l'ho fatto così: ti va bene?», con le palestre di fila e le schede che Hybrx scriverà, come prima.
+- **I mesi del piano** come il calendario di «Attività programmate», al più tre (`PlanProposals.MOST_MONTHS`), dal mese
+  d'inizio del piano: le sedute della proposta, quelle che c'erano già e le date segnate (i test del piano compresi). Li legge
+  `PlannedSessionService.month(userId, YearMonth)` dentro la transazione che si annulla, quindi sono la stessa disposizione che
+  il sì scriverà. Le caselle non portano da nessuna parte: niente è ancora scritto. La lista delle settimane non c'è più.
+- **In fondo** «Sì, metti a calendario» (la conferma di prima) e «No, cambio qualcosa»: una piega con il riquadro «Cosa cambio?».
+  Le parole si aggiungono a quelle del riquadro di «Nuovo piano» e si leggono insieme con `PlanNoteReader` (lo stesso elenco
+  chiuso: giorni liberi, una disciplina in un giorno, giorni leggeri, mai due uguali di fila, la prossima settimana), la
+  richiesta prende i desideri nuovi (`Request.withWishes`: i giorni «no» si aggiungono) e la proposta si rifà e torna lì, con la
+  riga di quello che il piano ha preso. Niente va nel calendario finché non arriva il sì. Parole che non si leggono lasciano la
+  proposta com'era, e lo dicono.
+
+**Il primo mese parte dall'inizio del piano, non dalla sua prima seduta.** Nel banco i giorni di novembre erano già pieni d'altro e
+la proposta cominciava da dicembre, per un piano dal 9 novembre: il mese che l'atleta deve vedere per dire sì è quello in cui il
+piano comincia, anche se lì scrive poco.
+
+**Non fatto.** Parole fuori dall'elenco chiuso («più corsa lunga», «meno palestra») non cambiano il piano: lo dice la riga di
+quello che è stato preso, che resta vuota. Si allarga l'elenco di `PlanNoteReader`, non questa pagina.
+
+Provato: `ThePlanIsProposedBeforeItIsWrittenTest.theWordsRemakeTheProposal` e `unreadWordsLeaveTheProposal` (viste rosse: il
+metodo non c'era), `TheProposalIsTheMonthTest` (la pagina resa), `TheAthletesCardsInAPlanIT` (i mesi dal mese d'inizio, sulle sedute
+scritte e annullate); nel banco a 360 e 390 con un piano di corsa di otto settimane: novembre, dicembre e gennaio, il sì e la piega.
+
 ## 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
 
 **Riferito.** La CI di `main` era rossa dal rilascio delle card del test (v1.9.1, e la v1.9.2 sopra di lei): 32 IT su 390,
