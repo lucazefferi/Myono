@@ -89,6 +89,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("week_adaptations.state", ids(app.hybrx.model.MorningCheckState.values(), Enum::name)),
             // I motivi dei messaggi del coach (V206): scritti da JDBC con name().
             Map.entry("coach_nudges.kind", ids(app.hybrx.service.CoachNudges.Kind.values(), Enum::name)),
+            // Le card del percorso del test (V214): le scrive AgreementRepository con name().
+            Map.entry("agreements.kind", ids(app.hybrx.service.TesterAgreements.Card.values(), Enum::name)),
             Map.entry("users.lifestyle", ids(Lifestyle.values(), Lifestyle::id)),
             // Il livello di CrossFit e OCR (V190): lo scrive UserDisciplineRepository con name().
             Map.entry("user_disciplines.skill_level", ids(app.hybrx.model.SkillLevel.values(), Enum::name)),
