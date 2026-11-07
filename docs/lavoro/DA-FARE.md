@@ -4177,6 +4177,55 @@ lo trattano come un test del piano). Prova sul modulo reso e sul rifiuto di un n
 
 **Se non si fa.** Un test scritto a mano ha un nome qualunque, e la sua disciplina si indovina dal testo.
 
+## 79. Il coach scrive schede anche per Hyrox e CrossFit — *approvata da Luca il 07/11, da fare*
+
+**Chiesto.** Luca, 07/11: *«approviamo il lavoro che il coach può creare schede anche per Hyrox e CrossFit»*, con otto esempi
+di schede base, *«da cui prendere spunto, non da copiare uno a uno»*.
+
+**Cosa prendo dagli esempi** (le forme, non i testi):
+- **I formati**: a tempo («nel minor tempo possibile», AFAP / For Time), AMRAP con una durata (20′, 50′), EMOM con una durata,
+  a giri («5 giri, 3′ di pausa»), a scalare (21-15-9, 50-40-30-20-10, 9-7-5) e a salire e tornare (2-4-6-8-10 e ritorno).
+- **I tre livelli del CrossFit**: solo corpo libero; corpo libero con attrezzi leggeri (kettlebell, wall ball, box, corda); il
+  bilanciere pesante. Il carico «Rx» per uomo e donna accanto all'esercizio.
+- **L'Hyrox**: le otto stazioni nell'ordine della gara con le loro misure per categoria (SkiErg 1000 m, sled push e pull, burpee
+  broad jump, remoergometro, farmer carry, sandbag lunges, wall ball) e la corsa fra una e l'altra; in allenamento frazioni più
+  corte (300 m di corsa, 50 m di slitta, 30 calorie) in AMRAP o a giri, e la forza in superserie (1A/1B, 4×6 e 2×10) con il
+  circuito e la corsa nella stessa settimana.
+
+**Come.** Come per la palestra (`GymSkeleton`, `GymCandidates`): Java imposta il formato, la durata e gli spazi per schema di
+movimento dal livello e dallo scopo; il modello sceglie gli esercizi fra i candidati del catalogo (che ha già le 35 voci Hyrox e
+CrossFit del 10/10); il server tiene il formato e i numeri. La scheda si esegue con il modulo dal vivo del suo sport (§40).
+
+**Da decidere con Davide**: le durate e i volumi per livello, e quando un WOD conta come seduta dura.
+
+## 80. Ogni proposta di modifica degli allenamenti in Home e in chat, applicabile dalle due — *decisa da Luca il 07/11, da fare*
+
+**Chiesto.** Luca, 07/11, con il «Hybrx dice» che prometteva *«il check mattutino dell'app ti proporrà la modifica con i suoi
+pulsanti»* e nessuna proposta in giro: *«D'ora in poi tutti i consigli di modifica degli allenamenti, ad esclusione della modifica
+dei carichi e degli esercizi interni a una scheda avviata, deve accadere con un messaggio in home e contestualmente un messaggio
+in chat con la richiesta di applicare o no la modifica, sia in home sia dalla chat.»*
+
+**Perché oggi non succede** (letto nel codice il 07/11):
+- il controllo del mattino (`MorningCheck`, `WeekAdaptation`) propone solo per la stanchezza dei giorni prima: un dolore da
+  solo non entra, e un dolore detto in chat diventa una riga solo quando l'atleta ne dà il numero da 1 a 10;
+- nessuna proposta sa fare «il test di oggi non massimale»;
+- la regola 8e del commento della Home (`DashboardCommentService`) fa promettere al modello la proposta del mattino ogni volta, che
+  ci sia o no;
+- il mattino e il passo nuovo di un test stanno solo in Home, le proposte del dolore e degli strumenti del coach solo in chat.
+
+**Come.** Ogni proposta tiene il suo posto dove sta oggi, e se ne fa lo specchio dall'altra parte: un messaggio di Java in chat
+(`CoachNudges`, un motivo per tipo) con «Applica» e «Lascia com'è» che chiamano gli stessi indirizzi della Home; e una riga in
+«Hybrx propone» per le proposte nate in chat, che chiama `ChatService.decide`. Applicata da una parte, si chiude anche dall'altra.
+E la regola 8e dice la proposta solo quando il server ne ha una.
+
+## 81. La proposta del piano come calendario del mese — *chiesta da Luca il 07/11, mock mandato*
+
+**Chiesto.** *«La prima schermata del piano [...] deve mostrarmi il calendario mensile, non la lista delle sedute col numero
+scritto a parole [...] mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche.»*
+**Mock** (07/11): in cima «Per ora l'ho fatto così: ti va bene?», i mesi del piano con il calendario di «Attività programmate»,
+in fondo «Sì, metti a calendario» o «No, cambio qualcosa» con il riquadro per scrivere cosa: le parole rifanno la proposta, che
+torna lì. **Aspetta** il via sul mock.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4222,6 +4271,9 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
 | ~~**§74**~~ | ~~Il numero di versione conta solo l'ultimo commit~~ | non si corregge: basta che cambi e abbia la cifra dopo il punto (Luca, 05/11) | — | chiusa (05/11) |
 | **§75** | Le notifiche del telefono per i messaggi del coach | i messaggi in chat ci sono (`CoachNudges`); la notifica sugli stessi motivi, con un giro a ore fisse | Luca: quali motivi, le ore di silenzio; un'app nuova | decise (05/11), aspettano |
+| **§79** | Il coach scrive schede per Hyrox e CrossFit | i formati degli esempi di Luca (a tempo, AMRAP, EMOM, a giri, a scalare), Java imposta e il modello sceglie dal catalogo | Davide: durate e volumi per livello | approvata (07/11), da fare |
+| **§80** | Ogni proposta di modifica in Home e in chat | lo specchio di ogni proposta dall'altra parte, applicabile dalle due; un dolore da solo propone; la regola 8e solo quando c'è | — | decisa (07/11), da fare |
+| **§81** | La proposta del piano come calendario del mese | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | Luca: il via sul mock | mock (07/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |
