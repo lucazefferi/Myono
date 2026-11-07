@@ -227,6 +227,28 @@
         </th:block>
     </fieldset>
 
+    <!--/* L'ALLINEAMENTO DEI TESTI (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come allinearli.
+         Allineate a sinistra, al centro o a destra»). In colonna sposta il blocco al margine o al centro; in riga allinea
+         l'etichetta al numero di ogni colonna («che non fa altro che allineare il titolo delle informazioni al numero
+         sotto»). Il nome dell'allenamento no: è un pezzo a sé, che si sposta col dito. Al centro, come sono sempre state. */-->
+    <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.aligns}">Alignment</legend>
+        <th:block th:each="lato, riga : ${ {'sinistra', 'centro', 'destra'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-align" data-story-align
+                       th:value="${lato}" th:checked="${lato == 'centro'}">
+                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                    <th:block th:with="corto=${riga.index == 0 ? 2 : (riga.index == 1 ? 6 : 10)}">
+                        <rect x="2" y="2" width="20" height="2" rx="1" fill="currentColor"/>
+                        <rect y="6" width="12" height="2" rx="1" fill="currentColor" th:attr="x=${corto}"/>
+                        <rect x="2" y="10" width="20" height="2" rx="1" fill="currentColor"/>
+                    </th:block>
+                </svg>
+                <span th:text="#{'story.align.' + ${lato}}">Centre</span>
+            </label>
+        </th:block>
+    </fieldset>
+
     <div class="story-actions">
         <!--/*
           Il campo file sta qui, uno solo, e due etichette lo aprono: questa e il piu' dentro al

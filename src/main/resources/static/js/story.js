@@ -264,6 +264,12 @@
    * lato destro (numeriInColonna).
    */
   var disposizione = "orizzontali";
+  /*
+   * E da che parte stanno le informazioni (07/11 sera, Luca: «la possibilità di scegliere come centrare i testi, cioè come
+   * allinearli. Allineate a sinistra, al centro o a destra»): in colonna il blocco va al margine o al centro (inizioDi), in
+   * riga l'etichetta si allinea alla cifra di ogni colonna. Il nome e la coppa no: sono un pezzo a se'.
+   */
+  var allineamento = "centro";
 
   /*
    * Il foglio arriva da HTMX, quindi si aggancia a ogni scambio dentro il suo contenitore e non
@@ -301,6 +307,8 @@
     inchiostroMarchio = tintaMarchio ? tintaMarchio.value : "gradiente";
     var comeStanno = sheet.querySelector("[data-story-layout]:checked");
     disposizione = comeStanno ? comeStanno.value : "orizzontali";
+    var daCheParte = sheet.querySelector("[data-story-align]:checked");
+    allineamento = daCheParte ? daCheParte.value : "centro";
 
     sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
       input.addEventListener("change", function () {
@@ -329,6 +337,12 @@
     sheet.querySelectorAll("[data-story-layout]").forEach(function (input) {
       input.addEventListener("change", function () {
         disposizione = input.value;
+        disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-align]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        allineamento = input.value;
         disegna();
       });
     });
@@ -1408,16 +1422,18 @@
     }
     var totale = somma(larghezze) + gap;
 
+    // La riga resta al centro; l'allineamento mette in fila l'etichetta e la cifra di ogni colonna (la sera, Luca: «che non
+    // fa altro che allineare il titolo delle informazioni al numero sotto, a sinistra, al centro o a destra»).
     var x = (G.W - totale) / 2;
     var cima = q.label - G.LABEL_SIZE * scala - 14;
     scatole.info = { x: x, y: cima, w: totale, h: q.value + 16 - cima };
     voci.forEach(function (v, i) {
-      var centro = x + larghezze[i] / 2;
-      scritta(v.label, centro, q.label, {
+      var punto = puntoDi(x, larghezze[i]);
+      scritta(v.label, punto, q.label, {
         size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
-        colore: "rgba(255,255,255,.82)", allinea: "center", ruolo: "etichetta", sfuma: true
+        colore: "rgba(255,255,255,.82)", allinea: comeCanvas(), ruolo: "etichetta", sfuma: true
       });
-      valore(v.value, centro, scala);
+      valoreDa(v.value, inizioValore(v.value, punto, scala), q.value, scala);
       x += larghezze[i] + G.COL_GAP;
       if (i < voci.length - 1) {
         filettoVerticale(x - G.COL_GAP / 2, q.label - G.LABEL_SIZE * scala - 12, q.value + 10);
@@ -1441,16 +1457,12 @@
   }
 
   /*
-   * Le cifre, e l'unita' piu' piccola sulla stessa riga di base.
+   * Le cifre, e l'unita' piu' piccola sulla stessa riga di base, dal loro inizio a sinistra (inizioValore lo calcola
+   * dall'allineamento): la riga in fondo e la colonna.
    *
    * L'unita' prende il colore con cui finiscono le cifre: il gradiente si calcola su ogni scritta,
    * e ripartito da capo su due lettere sembrerebbe un'altra parola.
    */
-  function valore(testo, centro, scala) {
-    valoreDa(testo, centro - larghezzaValore(testo, scala) / 2, q.value, scala);
-  }
-
-  /* Le cifre e l'unita', dal loro inizio a sinistra, su una riga di base qualsiasi: la riga in fondo e la colonna. */
   function valoreDa(testo, inizio, base, scala) {
     var d = divisa(testo);
     var largheCifre = misura(d.cifre, G.VALUE_SIZE * scala, 700, 0, "numero");
@@ -1471,13 +1483,12 @@
 
   /*
    * LE INFORMAZIONI IN COLONNA, come le schede di Strava (07/11, Luca, con tre segni sul lato destro della foto: «una maschera
-   * stile Strava con le informazioni elencate verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, allineate
-   * al margine destro; l'ultima cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto
+   * stile Strava con le informazioni elencate verticalmente»). Una voce sotto l'altra, l'etichetta sopra la cifra, dalla
+   * parte scelta in «Allineamento» (al margine sinistro, al centro, al margine destro); l'ultima cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto
    * come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
    * Il pezzo si trascina e si ingrandisce col dito come l'altro (scatole.info).
    */
   function numeriInColonna(voci) {
-    var destra = G.W - G.MARGIN;
     function piuLarga(scala) {
       return Math.max.apply(null, voci.map(function (v) {
         return Math.max(
@@ -1491,15 +1502,46 @@
     var passo = G.STACK_STEP * scala;                    // da una cifra alla cifra sotto
     var primo = q.value - (voci.length - 1) * passo;
     var cima = primo - sopra - G.LABEL_SIZE * scala - 14;
-    scatole.info = { x: destra - largo, y: cima, w: largo, h: q.value + 16 - cima };
+    // La colonna al margine o al centro, secondo l'allineamento (07/11 sera); a destra, come nel disegno di Luca, quando
+    // l'allineamento è a destra.
+    var x = inizioDi(largo);
+    var punto = puntoDi(x, largo);
+    scatole.info = { x: x, y: cima, w: largo, h: q.value + 16 - cima };
     voci.forEach(function (v, i) {
       var base = primo + i * passo;
-      scritta(v.label, destra, base - sopra, {
+      scritta(v.label, punto, base - sopra, {
         size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
-        colore: "rgba(255,255,255,.82)", allinea: "right", ruolo: "etichetta", sfuma: true
+        colore: "rgba(255,255,255,.82)", allinea: comeCanvas(), ruolo: "etichetta", sfuma: true
       });
-      valoreDa(v.value, destra - larghezzaValore(v.value, scala), base, scala);
+      valoreDa(v.value, inizioValore(v.value, punto, scala), base, scala);
     });
+  }
+
+  /* Dove comincia la colonna, larga «largo», secondo l'allineamento scelto: al margine sinistro, al centro, al margine destro. */
+  function inizioDi(largo) {
+    if (allineamento === "sinistra") {
+      return G.MARGIN;
+    }
+    if (allineamento === "destra") {
+      return G.W - G.MARGIN - largo;
+    }
+    return (G.W - largo) / 2;
+  }
+
+  /* Il punto a cui si appoggia una scritta dentro a un blocco: il suo bordo sinistro, il centro o il bordo destro. */
+  function puntoDi(x, largo) {
+    return allineamento === "sinistra" ? x : (allineamento === "destra" ? x + largo : x + largo / 2);
+  }
+
+  /* L'allineamento come lo chiede scritta(). */
+  function comeCanvas() {
+    return allineamento === "sinistra" ? "left" : (allineamento === "destra" ? "right" : "center");
+  }
+
+  /* Dove comincia una cifra con la sua unita', appoggiata al punto come le etichette. */
+  function inizioValore(testo, punto, scala) {
+    var largo = larghezzaValore(testo, scala);
+    return allineamento === "sinistra" ? punto : (allineamento === "destra" ? punto - largo : punto - largo / 2);
   }
 
   /** Un filetto verticale fra due colonne, che sfuma in alto e in basso come quelli del piede. */
@@ -1586,6 +1628,8 @@
     var corpo = G.NAME_SIZE * q.scalaNome * (carattereScelto === "pennello" ? G.PENNELLO_SCALA : 1);
     var largo = misura(nome, G.NAME_SIZE * q.scalaNome, 700, 0, "titolo");
     var cima = q.nome - corpo * 0.78;
+    // Al centro, e l'allineamento non lo tocca: il nome e' slegato dalle informazioni, e si sposta col dito per conto suo
+    // (07/11 sera, Luca: «devo poterlo spostare, metterlo, toglierlo dove voglio»).
     scatole.titolo = {
       x: G.W / 2 - largo / 2, y: cima, w: largo,
       h: (pb ? q.coppa + G.PB_ICON / 2 : q.nome + corpo * 0.24) - cima

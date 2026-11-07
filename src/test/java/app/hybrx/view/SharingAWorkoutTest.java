@@ -419,6 +419,43 @@ class SharingAWorkoutTest {
                 .contains("function numeriInColonna(");
     }
 
+    /**
+     * <b>I testi si allineano a sinistra, al centro o a destra</b> (07/11 sera, Luca: <i>«per la scheda di condivisione voglio
+     * che ci sia anche la possibilità di scegliere come centrare i testi, cioè come allinearli. Allineate a sinistra, al centro
+     * o a destra»</i>). Una scelta sola, dopo «Le informazioni»: in colonna sposta il blocco al margine o al centro, in riga
+     * allinea l'etichetta al numero di ogni colonna. Il nome dell'allenamento no: e' un pezzo a se', che si sposta col dito.
+     */
+    @Test
+    @DisplayName("l'allineamento delle informazioni: sinistra, centro, destra; il nome resta slegato")
+    void theTextsAlign() throws IOException {
+        String sheet = render();
+        int layout = sheet.indexOf("name=\"story-layout\"");
+        int align = sheet.indexOf("name=\"story-align\"");
+        assertThat(align).as("la scelta c'e', dopo «Le informazioni»").isGreaterThan(layout);
+        assertThat(sheet.substring(align)).contains("value=\"sinistra\"").contains("value=\"destra\"")
+                .containsPattern("name=\"story-align\"[^>]*value=\"centro\"[^>]*checked");
+
+        String script = withoutJsComments(Files.readString(Path.of("src/main/resources/static/js/story.js"),
+                StandardCharsets.UTF_8));
+        assertThat(script).contains("[data-story-align]:checked");
+        int inizio = script.indexOf("function inizioDi(largo)");
+        assertThat(script.substring(inizio, script.indexOf("\n  }\n", inizio))).as("il punto solo che legge la scelta")
+                .contains("allineamento === \"sinistra\"").contains("allineamento === \"destra\"");
+        int colonna = script.indexOf("function numeriInColonna(");
+        assertThat(script.substring(colonna, script.indexOf("\n  }\n", colonna))).as("la colonna dalla parte scelta")
+                .contains("inizioDi(");
+        // In riga l'allineamento mette in fila l'etichetta e il numero di ogni colonna, e nient'altro (la sera, Luca: «che non
+        // fa altro che allineare il titolo delle informazioni al numero sotto»): la riga resta al centro.
+        int riga = script.indexOf("function numeri(");
+        assertThat(script.substring(riga, script.indexOf("\n  }\n", riga))).as("la riga al centro, le colonne allineate")
+                .contains("var x = (G.W - totale) / 2;").contains("puntoDi(x, larghezze[i])");
+        // E il nome dell'allenamento e' slegato dalle informazioni («devo poterlo spostare, metterlo, toglierlo dove voglio»):
+        // l'allineamento non lo tocca, parte al centro e si muove col dito per conto suo.
+        int titolo = script.indexOf("function titoloECoppa(");
+        assertThat(script.substring(titolo, script.indexOf("\n  }\n", titolo))).as("il nome non segue l'allineamento")
+                .doesNotContain("inizioDi(").doesNotContain("puntoDi(").contains("scritta(nome, G.W / 2, q.nome");
+    }
+
     @Test
     @DisplayName("il carattere e l'inchiostro si chiamano allo stesso modo nel foglio e nello script")
     void theChoicesAgree() throws IOException {

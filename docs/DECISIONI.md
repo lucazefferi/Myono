@@ -868,7 +868,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (19) — «Pasto» della barra delle azioni apre la casella con la tastiera già aperta
 - 2026-11-07 (20) — La casella che risponde al coach ha il microfono dentro
 - 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
-- 2026-11-07 (22) — La cartolina: prima il carattere, e le informazioni anche in colonna, come le schede di Strava
+- 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 - 2026-11-07 (23) — La campana della barra va al doppio della velocità
 
 ### Mobile e integrazioni
@@ -42143,7 +42143,7 @@ tempo. Con «riduci movimento» resta tutto al suo posto, come prima.
 Provato: `TheBellFollowsTheFingerTest.theBellIsTwiceAsFast` (vista rossa). **Da guardare su Android e su iPhone**: il
 movimento si misura sul telefono prima di `main` (static/CLAUDE.md, il vocabolario del movimento).
 
-## 2026-11-07 (22) — La cartolina: prima il carattere, e le informazioni anche in colonna, come le schede di Strava
+## 2026-11-07 (22) — La cartolina: prima il carattere, le informazioni anche in colonna come le schede di Strava, e i testi allineati a scelta
 
 **Riferito.** Luca, 07/11, con le frecce sulla cattura del foglio «Condividi questo allenamento» e tre segni sul lato destro
 della foto: *«La scelta del carattere mettila per prima, poi colore e posizione del logo e delle informazioni sotto, in più
@@ -42153,16 +42153,25 @@ verticalmente»*; e poi *«le informazioni devono essere sempre modificabili in 
 **Ora.**
 - Le scelte nell'ordine in cui si legge la cartolina, dopo il carattere che vale per tutte le scritte: Carattere, Colore del
   logo, Dove sta il logo, Colore delle scritte, **Le informazioni** (Orizzontali / Verticali).
-- **Verticali**: una voce sotto l'altra, l'etichetta sopra la cifra, allineate al margine destro (`numeriInColonna`), gli
-  stessi corpi della riga; l'ultima cifra sta dove stava la riga, cosi' il nome e la coppa restano sotto. Se la voce più
-  larga non ci sta nei margini, si stringono tutte insieme.
+- **Verticali**: una voce sotto l'altra, l'etichetta sopra la cifra (`numeriInColonna`), gli stessi corpi della riga;
+  l'ultima cifra sta dove stava la riga, cosi' il nome e la coppa restano sotto. Se la voce più larga non ci sta nei
+  margini, si stringono tutte insieme.
+- **Allineamento** (la sera, Luca: *«voglio che ci sia anche la possibilità di scegliere come centrare i testi, cioè come
+  allinearli. Allineate a sinistra, al centro o a destra»*): una scelta sola, dopo «Le informazioni». **In colonna** sposta
+  il blocco al margine o al centro (`inizioDi`): la colonna a destra del disegno di Luca è «Verticali» con «Destra». **In
+  riga** la riga resta al centro, e allinea l'etichetta al numero di ogni colonna (*«che non fa altro che allineare il
+  titolo delle informazioni al numero sotto, a sinistra, al centro o a destra»*). **Il nome dell'allenamento e la coppa no**
+  (*«Il titolo dell'allenamento ovviamente è sempre slegato dalle informazioni, devo poterlo spostare, metterlo, toglierlo
+  dove voglio»*): partono al centro e si spostano, si ingrandiscono e si buttano col dito, per conto loro, come prima.
 - Il blocco si trascina, si ingrandisce col pizzico e si butta nel cestino come prima: la scatola del pezzo è quella della
   colonna. Provato nel banco: trascinato in alto a sinistra e ingrandito con la rotella.
 
-**Non fatto.** Una colonna a sinistra o al centro: la colonna nasce a destra, come nel disegno di Luca, e si sposta col dito.
+**Lo sfondo delle carte resta com'è** (la sera, Luca, visto il mock delle carte nere OLED: *«lo sfondo delle card lascialo come
+adesso, perché non mi piace tutto nero»*, e *«il bordino uguale per tutte»*): il nero non è entrato nel codice, e il bordo di
+«Alimentazione» è già quello delle altre (2026-11-07 (21)).
 
-Provato: `SharingAWorkoutTest.theChoicesComeInOrder` (vista rossa); nel banco a 390 la colonna, lo spostamento e
-l'ingrandimento, e le scelte nel nuovo ordine. **Interfaccia nuova: aspetta il via di Luca sulle catture prima di `main`.**
+Provato: `SharingAWorkoutTest.theChoicesComeInOrder` e `theTextsAlign` (viste rosse); nel banco a 390 la colonna, lo
+spostamento e l'ingrandimento, le scelte nel nuovo ordine, e i sei casi - riga e colonna, a sinistra, al centro, a destra. **Interfaccia nuova: aspetta il via di Luca sulle catture prima di `main`.**
 
 ## 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 

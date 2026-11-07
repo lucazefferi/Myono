@@ -714,12 +714,15 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.501] (2026-11-07)** **La cartolina allinea le informazioni a scelta**: «Allineamento», Sinistra / Centro / Destra. In
+> colonna sposta il blocco; in riga allinea l'etichetta al numero di ogni colonna. Il nome dell'allenamento resta un pezzo a
+> sé, che si sposta col dito; al centro di partenza (`docs/DECISIONI.md`, 2026-11-07 (22)).
 > **[v4.500] (2026-11-07)** **La linea della barra in basso va al doppio della velocità**: la corsa fra due icone, il ritorno a
 > gelatina, l'inseguimento del dito e l'elastico (`docs/DECISIONI.md`, 2026-11-07 (23)).
 > **[v4.499] (2026-11-07)** **La cartolina ha le scelte in un ordine nuovo e le informazioni anche in colonna**: Carattere,
 > Colore del logo, Dove sta il logo, Colore delle scritte, Le informazioni (Orizzontali / Verticali). In colonna le voci stanno
-> una sotto l'altra sul lato destro, l'etichetta sopra la cifra, e si spostano e ingrandiscono col dito come la riga
-> (`docs/DECISIONI.md`, 2026-11-07 (22)).
+> una sotto l'altra, l'etichetta sopra la cifra (sul lato scelto dal **[v4.501]**), e si spostano e ingrandiscono col dito
+> come la riga (`docs/DECISIONI.md`, 2026-11-07 (22)).
 > **[v4.498] (2026-11-07)** **La carta «Alimentazione» della Home ha il bordo delle altre carte**: il grigio chiaro del 05/11 non
 > c'è più (`docs/DECISIONI.md`, 2026-11-07 (21)).
 > **[v4.497] (2026-11-07)** **La casella che risponde al coach ha il microfono dentro**, sulla Home sotto il consiglio e in fondo
