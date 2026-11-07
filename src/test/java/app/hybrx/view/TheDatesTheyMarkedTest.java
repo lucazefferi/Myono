@@ -349,19 +349,20 @@ class TheDatesTheyMarkedTest {
      *
      * <p>Il giorno della gara e' il giorno in cui il promemoria serve di piu': farlo sparire la
      * mattina stessa sarebbe la stessa perdita del verso del tempo da cui nasce tutto questo, presa
-     * dall'altro lato.
+     * dall'altro lato. Una gara davanti vince sulla data piu' vicina (07/11): qui le date che arrivano sono due test, e la
+     * gara passata non conta.
      */
     @Test
     @DisplayName("la prossima data e' la prima non ancora passata, oggi compreso")
     void theNextOneIsTheFirstStillToCome() {
         AthleteEventView past = event(TODAY.minusDays(3), EventKind.RACE, "Gara 5 km");
         AthleteEventView today = event(TODAY, EventKind.TEST, "Test 5000");
-        AthleteEventView later = event(TODAY.plusDays(23), EventKind.RACE, "Mezza di Verona");
+        AthleteEventView later = event(TODAY.plusDays(23), EventKind.TEST, "Test di forza");
 
         assertThat(AthleteEventView.nextOf(List.of(past, today, later)).title())
                 .isEqualTo("Test 5000");
         assertThat(AthleteEventView.nextOf(List.of(past, later)).title())
-                .isEqualTo("Mezza di Verona");
+                .isEqualTo("Test di forza");
         assertThat(AthleteEventView.nextOf(List.of(past)))
                 .as("niente da ricordare, e il promemoria semplicemente non c'e'")
                 .isNull();

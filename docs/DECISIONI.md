@@ -515,6 +515,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
 - 2026-11-07 (16) — In «In programma» un test è una seduta come le altre: la cosa di oggi, poi solo quella dopo
+- 2026-11-07 (17) — Con una gara fissata, la riga delle date sotto la settimana mostra la gara
 - 2026-11-07 (15) — Un test si sostituisce con la seduta normale della sua disciplina, dalla chat, con un sì solo
 - 2026-11-07 (13) — Un piano nuovo non rifà un test degli ultimi due mesi, e il «Mai» di due attività uguali di fila vale per ogni disciplina
 - 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
@@ -863,6 +864,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (27) — Passi e sonno vuoti solo a chi ha già sincronizzato con Salute, e l'anello delle calorie non è più tagliato
 - 2026-11-07 (1) — Sotto le pillole di «Questa settimana» l'archetto dei giorni con un allenamento
 - 2026-11-07 (6) — L'avviso «più del previsto» sulla Home, tolto per ora
+- 2026-11-07 (18) — «Inizia un allenamento» esce dalla Home
+- 2026-11-07 (19) — «Pasto» della barra delle azioni apre la casella con la tastiera già aperta
 
 ### Mobile e integrazioni
 
@@ -42103,6 +42106,54 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (19) — «Pasto» della barra delle azioni apre la casella con la tastiera già aperta
+
+**Riferito.** Luca, 07/11, con la cattura della piega «Registra un pasto» aperta e la tastiera su: *«Quando premo il comando
+rapido per inserire un pasto, deve aprirmi la schermata così con la tastiera già aperta, pronta per scrivere.»* La tessera
+portava alle caselle di oggi (2026-11-02, `data-anchor-wins`), con la piega aperta, e per scrivere si toccava la casella.
+
+**Ora.** Su iPhone la tastiera si apre solo per un fuoco dato **dentro al tocco**: una pagina che arriva dopo non la apre più.
+Quindi il fuoco parte nel tocco (`app.js`, il modulo dopo `hybrxVersoLaHome`):
+- **sulla Home** la piega si apre e la casella prende il fuoco subito, senza cambiare pagina, e la barra delle azioni si chiude;
+- **dal Calendario e dalla Chat** il fuoco va a una casella di passaggio fuori dallo schermo (`.keyboard-bridge`: la tastiera si
+  apre e resta), la Home arriva senza ricaricare (`hybrxVersoLaHome`, gemello di `hybrxVersoLaChat`), e il fuoco passa alla
+  casella del pasto appena c'è;
+- **da ogni altra pagina** la Home si carica intera e la casella prende il fuoco all'arrivo: su Android la tastiera si apre, su
+  iPhone no, ed è il limite del telefono, non qualcosa che uno script può aggirare.
+
+**Il fuoco perso a pagina caricata.** Misurato nel banco: dato il fuoco all'arrivo, usciva un millisecondo prima di «load».
+L'indirizzo porta l'ancora `#macro-oggi`, e a caricamento finito Chromium porta il fuoco all'ancora - che non lo prende - e lo
+toglie alla casella. Il fuoco si ridà dopo «load».
+
+Provato: `TheMealArrivesAndWaitsInTheOpenTest.theMealTileOpensTheKeyboard` (vista rossa senza il fuoco ridato dopo «load»). Nel
+banco col dito, a 360 e 390, da Home, Calendario, Chat e Profilo: il fuoco sulla casella, la piega aperta, la barra delle azioni
+chiusa, nessuna casella di passaggio rimasta. **Non provato su un iPhone vero**: va guardato dopo il rilascio.
+
+## 2026-11-07 (18) — «Inizia un allenamento» esce dalla Home
+
+**Riferito.** Luca, 07/11, con la Home: *«Elimina quel bottone»*. Era sotto «In programma» dall'11/10, di vetro dal 04/11
+(2026-11-04 (1)).
+
+**Ora.** Non c'è più, con le sue regole nel foglio di stile e la sua chiave nei messaggi. Un allenamento si avvia dal «+» della
+barra, dalla carta della seduta in «In programma» e da «Le tue schede» del menu; «In programma» prende lo stacco della sezione
+che il bottone teneva sopra di sé. Le prove che lo usavano come segno di dove finisce «In programma» guardano la carta stessa.
+
+Provato: `TheRunStartsFromTheHomeTest.theHomeHasNoBigStart`; la Home nell'app locale, a 390.
+
+## 2026-11-07 (17) — Con una gara fissata, la riga delle date sotto la settimana mostra la gara
+
+**Riferito.** Luca, 07/11, con la riga «Test dei 5 km · + altre 4» sotto la settimana: *«se c'è una gara nel calendario
+fissata, quella pastiglia deve sempre mostrare la gara, il test è sotto a parte quando clicca altri.»* La riga mostrava la data
+più vicina, di qualunque tipo: con i test del piano, la gara spariva dietro «+ altre».
+
+**Ora.** La prima della riga è la prima gara che deve arrivare, se ce n'è una; le altre date, test compresi, stanno sotto «+ altre
+N» in ordine di giorno. Senza gare resta la più vicina. È una regola sola (`AthleteEventView.upcomingOf`, e `nextOf` è la sua
+prima), così la riga e l'elenco sotto non possono dire due cose diverse; la carta della gara e quelle dei test, che cercano un
+tipo solo, non cambiano.
+
+Provato: `MoreDatesOnTheCalendarTest.aRaceComesFirst` (vista rossa); `TheDatesTheyMarkedTest.theNextOneIsTheFirstStillToCome`
+cambiata: i suoi due eventi futuri erano un test e una gara, e chiedeva il test.
+
 ## 2026-11-07 (16) — In «In programma» un test è una seduta come le altre: la cosa di oggi, poi solo quella dopo
 
 **Riferito.** Luca, 07/11, con la Home: test dei 5 km oggi, palestra lunedì, «Seduta successiva» con la corsa di mercoledì, poi

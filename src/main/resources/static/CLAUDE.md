@@ -255,7 +255,11 @@ rimandi dell'agenda, che portano un'ancora e vogliono il pixel di prima. «Pasto
 tornava al punto di prima invece che alle caselle di oggi. Un indirizzo che e' una destinazione segna il suo elemento, e lo
 script ce lo tiene fino al primo tocco (`TheMealArrivesAndWaitsInTheOpenTest`). **E una pagina fatta di schermate in fila
 sullo stesso percorso porta `data-starts-at-top`** (07/11): le card del test sono tutte `/il-test`, e la card nuova si apriva
-all'altezza della vecchia, sul bottone in fondo; con il segno il modulo non rimette niente (`TheTesterMessageTest`).
+all'altezza della vecchia, sul bottone in fondo; con il segno il modulo non rimette niente (`TheTesterMessageTest`). **E un'ancora toglie il fuoco** (07/11): a
+caricamento finito Chromium porta il fuoco all'elemento dell'ancora e, se non lo prende, lo toglie a chi l'aveva - la casella del
+pasto data all'arrivo lo perdeva un millisecondo prima di «load». Un fuoco su una pagina con l'ancora si ridà dopo «load». E su
+iPhone la tastiera si apre solo per un fuoco dato dentro al tocco: chi la vuole aperta su un'altra pagina la apre nel tocco, su
+una casella di passaggio (`.keyboard-bridge`, DECISIONI 2026-11-07 (19)).
 
 **Un `:has()` che non è l'ultimo pezzo del selettore costa caro, su una pagina che si anima.** `.box-comment:has(.advice-more[open])
 .ai-feedback` faceva ricalcolare al browser lo stile di ~870 elementi della Home a ogni fotogramma delle animazioni d'arrivo, 25 ms

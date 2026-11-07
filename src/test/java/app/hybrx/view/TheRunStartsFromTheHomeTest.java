@@ -79,16 +79,12 @@ class TheRunStartsFromTheHomeTest {
     }
 
     @Test
-    @DisplayName("«Inizia un allenamento» fra la carta di oggi e «In programma», verso la scelta")
-    void theHomeStartsAWorkout() throws Exception {
-        // Luca, 11/10, cerchiando il posto sulla home: «un bottone qua di collegamenti rapidi a inizia un allenamento».
+    @DisplayName("niente «Inizia un allenamento» grande fra la carta di oggi e «In programma»")
+    void theHomeHasNoBigStart() throws Exception {
+        // C'era dall'11/10; Luca, 07/11, cerchiandolo: «Elimina quel bottone». Un allenamento libero parte dalla barra.
         String main = home();
 
-        String start = TemplatePages.element(main, "class=\"home-start-workout\"");
-        assertThat(start).contains("href=\"/allenamento\"").contains(">Inizia un allenamento<");
-        assertThat(main.indexOf("class=\"home-start-workout\"")).as("sotto la carta di oggi")
-                .isGreaterThan(main.indexOf("id=\"sezione-oggi\""))
-                .isLessThan(main.indexOf("id=\"sezione-programma\""));
+        assertThat(main).doesNotContain("home-start-workout");
     }
 
     @Test

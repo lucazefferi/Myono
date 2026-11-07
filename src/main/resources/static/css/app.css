@@ -17522,7 +17522,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    andata il 03/11 sera (Luca, cerchiandola: «Togli questa riga»). Le carte
    sotto restano carte (la faccia torna con `.week-plans .week-plan`, sopra), rientrate di 16, a 16 l'una dall'altra, e 16
    sotto l'ultima. `.card .card` spoglierebbe tutte e due: qui si rimette quello che serve, dichiarato. */
-.coming-up-box { padding: 0 0 16px; }
+/* Lo stacco delle sezioni sopra la testata «In programma»: dal 07/11, tolto «Inizia un allenamento» che lo portava sotto di sé. */
+.coming-up-box { padding: 0 0 16px; margin-top: var(--stacco-sezione); }
 .coming-up-box > .coming-up {
   margin: 0;
   padding: 16px;
@@ -17637,41 +17638,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan .test-card-commands form { margin: 0; }
 .week-plan .test-card-start { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .week-plan .test-card-start .ico { width: 14px; height: 14px; }
-/* «Inizia un allenamento», il grande della home, fra la carta «Oggi» e «In programma» (11/10): a tutta riga. */
-/* Sotto, lo stacco fra le sezioni (02/11): era il titolo «In programma», che non c'e' piu' (Luca: «lascia invariati gli spazi
-   tra le card»). */
-/* «Inizia un allenamento» e' una tessera di vetro come «Avvia, registra o programma un'attività» (04/11, Luca: «L'effetto
-   Liquid Glass è molto bello potremmo espanderlo alle altre pillole di azione rapida come "inizia un allenamento" [...] che ora
-   è tonda e fa schifo», poi «Centrato e card larga come quella di avvia registra o programma un'attività» e «Fai i bordi color
-   dettaglio»): il fondo velato, il filo di luce, il fianco e l'ombra delle tessere, il raggio 16, il bordo nel colore di
-   dettaglio, il segno in un quadrato pieno da 32. Larga come la tessera, che sta dentro alla sua carta: 16 di rientro per lato.
-   Il vetro e' il fondo velato, non una sfocatura di quello che c'e' dietro (`NothingBlursWhatIsBehindItTest`). */
-.home-start-workout { margin: 0 16px var(--stacco-sezione); }
-.home-start-workout .btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  width: 100%;
-  min-height: 0;
-  padding: 8px 16px 8px 8px;
-  border: 1px solid var(--accent-2);
-  border-radius: 16px;
-  --solid: var(--surface-2);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
-  font-weight: 400;
-}
-.home-start-workout .btn .ico {
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  padding: 8px;
-  border-radius: 8px;
-  color: var(--on-accent);
-  background: var(--accent);
-}
 .week-plan .next-planned-plan {
   margin-top: 4px;
   padding: 8px 16px;
@@ -19883,3 +19849,6 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 .tester-welcome .tester-go { display: block; width: 100%; margin-top: 16px; text-align: center; }
 .tester-welcome .tester-accepted { margin-top: 24px; text-align: center; }
 
+/* La casella di passaggio di «Pasto» (app.js, 07/11): tiene aperta la tastiera mentre la Home arriva, fuori dallo schermo e
+   senza disegnare niente. A 16 punti, o iPhone ingrandisce la pagina al fuoco. */
+.keyboard-bridge { position: fixed; top: 0; left: -100vw; width: 1px; height: 1px; opacity: 0; font-size: 16px; }

@@ -28,7 +28,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         assertThat(TemplatePages.element(main, "class=\"card next-planned week-plan coming-up\""))
                 .contains(">In programma</h2>");
 
-        int start = main.indexOf("class=\"home-start-workout\"");
+        int start = main.indexOf("class=\"card coming-up-box\"");
         int plan = main.indexOf("id=\"sezione-programma\"");
         int food = main.indexOf("<div id=\"nutrition\"");
         // Le carte del giorno programmato piu' vicino stanno fra «Inizia un allenamento» e il piano (week-strip :: today).
@@ -89,11 +89,13 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
      * programma sopra di lui, come loro fra di loro (Luca: «accorcia quella distanza»): un gruppo solo con la settimana.
      */
     @Test
-    @DisplayName("lo stacco resta sotto «Inizia un allenamento»; il piano sta a sedici dalle carte in programma, come loro")
+    @DisplayName("lo stacco resta sopra «In programma»; il piano sta a sedici dalle carte in programma, come loro")
     void theGapsStay() throws Exception {
         Cascade css = Cascade.app();
-        assertThat(css.winner(Cascade.chain("html", "body", "main", "div.home-start-workout"), "margin-bottom",
-                Cascade.Context.PHONE).value()).isEqualTo("var(--stacco-sezione)");
+        // Lo stacco sopra «In programma» dal 07/11 lo porta la carta: prima stava sotto «Inizia un allenamento», tolto. La
+        // cascata qui non si puo' chiedere (la regola con un fratello sulle carte, sotto): si guarda la regola.
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css")))
+                .contains(".coming-up-box { padding: 0 0 16px; margin-top: var(--stacco-sezione); }");
         // Sopra la carta del piano la cascata non si puo' chiedere: una regola con un fratello («.card h3 + ul») nomina ogni
         // carta, e Cascade non la sa valutare. Si guarda la regola: il 69 l'ha misurato il browser, prima e dopo.
         String foglio = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));

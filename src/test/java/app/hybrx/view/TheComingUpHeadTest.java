@@ -57,7 +57,7 @@ class TheComingUpHeadTest {
         int at = main.indexOf("coming-up\"");
         assertThat(at).as("sopra il check-up e le sedute di oggi")
                 .isLessThan(main.indexOf("checkup-card")).isLessThan(main.indexOf("class=\"week-today\""))
-                .isGreaterThan(main.indexOf("home-start-workout"));
+                .isGreaterThan(main.indexOf("coming-up-box"));
     }
 
     /**

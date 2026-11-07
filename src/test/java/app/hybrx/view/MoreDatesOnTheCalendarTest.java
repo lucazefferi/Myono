@@ -73,6 +73,27 @@ class MoreDatesOnTheCalendarTest {
         assertThat(upcoming).allMatch(event -> !event.isPast());
     }
 
+    /**
+     * Una gara fissata vince sulla data piu' vicina (07/11, Luca, con «Test dei 5 km · + altre 4» sulla Home: <i>«se c'è una
+     * gara nel calendario fissata, quella pastiglia deve sempre mostrare la gara, il test è sotto a parte quando clicca
+     * altri»</i>). Il test fra tre giorni va sotto «+ altre», dopo la gara; senza gare resta la data piu' vicina.
+     */
+    @Test
+    @DisplayName("con una gara fissata la riga mostra la gara, e il test va sotto le altre")
+    void aRaceComesFirst() {
+        AthleteEventView test = AthleteEventView.of(new AthleteEvent(UUID.randomUUID(), TODAY.plusDays(3),
+                EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING), TODAY);
+        AthleteEventView race = on(TODAY.plusDays(20));
+        AthleteEventView later = AthleteEventView.of(new AthleteEvent(UUID.randomUUID(), TODAY.plusDays(30),
+                EventKind.TEST, "Test di forza", null, SportType.STRENGTH), TODAY);
+        List<AthleteEventView> marked = List.of(test, race, later);
+
+        assertThat(AthleteEventView.nextOf(marked)).isEqualTo(race);
+        assertThat(AthleteEventView.upcomingOf(marked)).containsExactly(race, test, later);
+        assertThat(AthleteEventView.nextOf(List.of(test, later)))
+                .as("senza gare, la piu' vicina").isEqualTo(test);
+    }
+
     /** Nessuna data segnata: nessuna lista e nessun errore. */
     @Test
     @DisplayName("senza date segnate la lista è vuota, non nulla")

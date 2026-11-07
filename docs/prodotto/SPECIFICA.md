@@ -591,7 +591,7 @@ informativo senza vendor lock-in.
 > campo, e fra i due l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in
 > allenamento, passi, sonno); ~~«Oggi» («Com'è andata?» per la gara appena corsa~~ (**[v4.328]** dal 01/11 la carta
 > «Risultati» in «In programma», e «Oggi» non c'è più); il check-up da fare è una carta di «In programma» [v4.162]);
-> la settimana, con sotto la prossima data segnata e «+ altre N», e il giorno aperto; e poi, come
+> la settimana, con sotto la prossima data segnata (**[v4.494]** dal 07/11 la prima gara, se ce n'è una) e «+ altre N», e il giorno aperto; e poi, come
 > prima, «Perché hai
 > saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, ~~i sette giorni~~ (**[v4.338]** dal 02/11 nello storico allenamenti), il
 > volume, le note e le righe dei collegamenti. Le ultime 5 attività stanno nella carta dell'ultima
@@ -714,6 +714,14 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.496] (2026-11-07)** **«Pasto» della barra delle azioni apre la casella del pasto con la tastiera già aperta**: dalla
+> Home, dal Calendario e dalla Chat il fuoco va alla casella nel tocco stesso, e la piega «Registra un pasto» è aperta; da una
+> pagina che ricarica la Home la casella ha il fuoco all'arrivo, e su iPhone la si tocca (`docs/DECISIONI.md`, 2026-11-07 (19)).
+> **[v4.495] (2026-11-07)** **Sulla Home non c'è più «Inizia un allenamento»**: un allenamento si avvia dal «+» della barra, da
+> «In programma» e da «Le tue schede» del menu (`docs/DECISIONI.md`, 2026-11-07 (18)). Supera la tessera del [v4.401].
+> **[v4.494] (2026-11-07)** **Sotto la settimana, la riga delle date segnate mostra la gara** quando ce n'è una fissata, anche se
+> un test o un'altra data vengono prima; quelle stanno sotto «+ altre N», in ordine di giorno. Senza gare resta la più vicina
+> (`docs/DECISIONI.md`, 2026-11-07 (17)).
 > **[v4.493] (2026-11-07)** **In «In programma» un test è una seduta come le altre**: in cima la cosa più vicina, sotto «Seduta
 > successiva» quella dopo, test o seduta; gli altri test non hanno una carta (`docs/DECISIONI.md`, 2026-11-07 (16)). Supera le
 > carte di tutti i test del 06/11.
@@ -969,8 +977,8 @@ informativo senza vendor lock-in.
 > numero (`docs/DECISIONI.md`, 2026-11-04 (2)).
 > **[v4.401] (2026-11-04)** **Sulla home:** la settimana di oggi è una tessera scura con il bordo nell'accento, alta come le
 > frecce accanto, con la data sotto più staccata; «Alimentazione» è una carta sola con il fondo della pagina, la testata che sfuma
-> in basso e il bordo nel colore di dettaglio; «Inizia un allenamento» è una tessera di vetro con il bordo di dettaglio, centrata e
-> larga come «Avvia, registra o programma un'attività», che sta su una riga sola (`docs/DECISIONI.md`, 2026-11-04 (1)).
+> in basso e il bordo nel colore di dettaglio; ~~«Inizia un allenamento» è una tessera di vetro con il bordo di dettaglio, centrata e
+> larga come «Avvia, registra o programma un'attività»~~ (**[v4.495]** dal 07/11 non c'è più), che sta su una riga sola (`docs/DECISIONI.md`, 2026-11-04 (1)).
 > **[v4.400] (2026-11-03)** **Ogni test dice riscaldamento, prova e cosa scrivere**: dove parte e dove si ferma il
 > cronometro, a che ritmo, e che nel risultato va solo la prova (il tempo dei 5 km, non tutta la seduta). Il nuoto è 400 e
 > 200 m per tutti. Il risultato di un test non si riempie dall'allenamento dell'orologio; quello di una gara sì

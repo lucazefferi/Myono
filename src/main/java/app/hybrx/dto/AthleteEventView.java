@@ -191,15 +191,19 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * piu', e farlo sparire la mattina stessa sarebbe la stessa perdita del verso del tempo che
      * questa funzione e' nata per chiudere, dall'altro lato.
      *
+     * <p><b>Una gara fissata vince sulla data piu' vicina</b> (07/11, Luca, con «Test dei 5 km · + altre 4» sulla Home: <i>«se
+     * c'è una gara nel calendario fissata, quella pastiglia deve sempre mostrare la gara, il test è sotto a parte quando clicca
+     * altri»</i>): la prossima e' la prima gara che deve arrivare, e solo senza gare la data piu' vicina.
+     *
      * @param marked le date dell'atleta in ordine di giorno, come le restituisce il servizio
      */
     public static AthleteEventView nextOf(List<AthleteEventView> marked) {
-        return marked == null ? null
-                : marked.stream().filter(event -> !event.isPast()).findFirst().orElse(null);
+        List<AthleteEventView> upcoming = upcomingOf(marked);
+        return upcoming.isEmpty() ? null : upcoming.get(0);
     }
 
     /**
-     * Tutte quelle che devono ancora arrivare, in ordine di giorno.
+     * Tutte quelle che devono ancora arrivare: prima la gara piu' vicina, se c'e', poi le altre in ordine di giorno.
      *
      * <p><b>Chiesto cosi':</b> <i>"+ altre X in caso ci siano piu' eventi o gare programmati;
      * cliccando il + apre tutti gli eventi fissati uno sopra l'altro con lo stesso formato di quello
@@ -210,10 +214,23 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * <p>Lo stesso filtro di {@link #nextOf}, e sta accanto a lui apposta: sono la stessa domanda -
      * "quali devono ancora arrivare" - e scritta due volte e' una domanda che un giorno da' due
      * risposte. {@code nextOf} e' la prima di questa lista, e lo dice un test.
+     *
+     * <p>La gara davanti (07/11, vedi {@link #nextOf}) sposta solo lei: le altre restano in ordine di giorno, cosi' la
+     * prima gara e il primo test fra quelle di un tipo solo ({@link #raceCardOf}, {@link #testCardsOf}) non cambiano.
      */
     public static List<AthleteEventView> upcomingOf(List<AthleteEventView> marked) {
-        return marked == null ? List.of()
-                : marked.stream().filter(event -> !event.isPast()).toList();
+        if (marked == null) {
+            return List.of();
+        }
+        List<AthleteEventView> ahead = marked.stream().filter(event -> !event.isPast()).toList();
+        AthleteEventView race = ahead.stream().filter(event -> event.kind() == EventKind.RACE).findFirst().orElse(null);
+        if (race == null || ahead.get(0) == race) {
+            return ahead;
+        }
+        List<AthleteEventView> raceFirst = new java.util.ArrayList<>(ahead.size());
+        raceFirst.add(race);
+        ahead.stream().filter(event -> event != race).forEach(raceFirst::add);
+        return List.copyOf(raceFirst);
     }
 
     /** Da quanti giorni prima la gara ha la sua carta sulla home (Luca, 03/10: «a partire da 7 giorni prima della gara»). */

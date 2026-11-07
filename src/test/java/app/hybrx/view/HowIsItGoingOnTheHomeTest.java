@@ -48,7 +48,7 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(card.split("name=\"decision\"", -1)).as("1-10 e «È passato»").hasSize(12);
         assertThat(card).as("il 5 di sabato, segnato sulla barra (06/10)").containsPattern("value=\"5\"[^>]*aria-current=\"true\"");
         assertThat(page.indexOf("home-pain-ask")).as("in «Oggi», prima di «Inizia un allenamento»")
-                .isGreaterThan(page.indexOf("id=\"sezione-oggi\"")).isLessThan(page.indexOf("home-start-workout"));
+                .isGreaterThan(page.indexOf("id=\"sezione-oggi\"")).isLessThan(page.indexOf("coming-up-box"));
         // Nella carta di «Oggi»: le altre carte della home hanno il loro «Hybrx dice», e restano.
         String today = TemplatePages.element(page, "<section class=\"card home-section\" id=\"sezione-oggi\"");
         assertThat(today).as("al posto di «Hybrx dice» (o della sua frase fissa), che non si chiede nemmeno")
@@ -97,7 +97,7 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(card).contains("id=\"mattino\"").contains(">Hybrx propone<").contains(">Le altre<")
                 .contains("action=\"/chat/doms\"").contains(">DOMS: più leggere<")
                 .contains("aria-label=\"Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe).\"");
-        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"home-start-workout\""));
+        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"card coming-up-box\""));
         assertThat(page).as("il posto del mattino una volta sola").containsOnlyOnce("id=\"mattino\"");
 
         CoachPages.Chat chat = new CoachPages.Chat();
@@ -120,7 +120,7 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(card).contains("hai aggiunto una seduta che carica la zona").contains("action=\"/chat/pain/added\"")
                 .contains("name=\"area\" value=\"KNEE\"").contains("name=\"side\" value=\"RIGHT\"")
                 .contains(">Dolore: più leggere<");
-        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"home-start-workout\""));
+        assertThat(page.indexOf("class=\"card proposals\"")).isLessThan(page.indexOf("class=\"card coming-up-box\""));
         when(home.painFollowUp.addedFor(any(), any(), any(), any())).thenReturn(Optional.empty());
         assertThat(home.render(Map.of())).as("senza righe il mattino è la carta da solo").doesNotContain("card proposals")
                 .containsOnlyOnce("id=\"mattino\"");

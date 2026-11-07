@@ -9476,6 +9476,13 @@ document.addEventListener('toggle', function (event) {
     return true;
   };
 
+  // E la Home con un indirizzo suo (07/11, «Pasto» con la tastiera aperta): senza ricaricare, dalle tre pagine.
+  window.hybrxVersoLaHome = function (url) {
+    if (!qui()) return false;
+    vai(new URL(url, window.location.href).href, true);
+    return true;
+  };
+
   // Al primo contatto del dito: la richiesta parte mentre il dito e' ancora giu'.
   document.addEventListener('pointerdown', function (event) {
     var link = event.target.closest && event.target.closest('.bottom-bar a[href]');
@@ -9525,6 +9532,93 @@ document.addEventListener('toggle', function (event) {
       window.location.reload();
     }
   });
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * «Pasto» della barra delle azioni apre la casella del pasto con la tastiera già aperta (Luca, 07/11: «deve aprirmi la
+ * schermata così con la tastiera già aperta, pronta per scrivere»).
+ *
+ * Su iPhone la tastiera si apre solo per un fuoco dato dentro al tocco: una pagina che arriva dopo non la apre più. Quindi,
+ * nel tocco: sulla Home la piega del pasto si apre e la casella prende il fuoco subito; dalle altre due pagine della barra il
+ * fuoco va a una casella di passaggio fuori dallo schermo - la tastiera si apre - e la Home arriva senza ricaricare
+ * (hybrxVersoLaHome), poi il fuoco passa alla casella del pasto. Da ogni altra pagina la Home si carica intera, e la casella
+ * prende il fuoco all'arrivo: su Android la tastiera si apre, su iPhone si tocca la casella.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var ATTESA_MS = 4000;
+
+  function casella() {
+    return document.querySelector('#pasto input[name="meal"]');
+  }
+
+  function apri(campo) {
+    var piega = document.getElementById('pasto');
+    if (piega && piega.tagName === 'DETAILS') piega.open = true;
+    var caselle = document.getElementById('macro-oggi');
+    if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
+    campo.focus({ preventScroll: true });
+  }
+
+  function chiudiLaBarra() {
+    var barra = document.getElementById('actions-toggle');
+    if (barra && barra.checked) {
+      barra.checked = false;
+      if (window.hybrxOnda && window.hybrxOnda.barra) window.hybrxOnda.barra();
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented) return;
+    var tessera = event.target.closest && event.target.closest('a.actions-tile[href*="pasto"]');
+    if (!tessera) return;
+    var subito = casella();
+    if (subito) {
+      event.preventDefault();
+      chiudiLaBarra();
+      apri(subito);
+      return;
+    }
+    if (typeof window.hybrxVersoLaHome !== 'function') return;
+    var passaggio = document.createElement('input');
+    passaggio.type = 'text';
+    passaggio.setAttribute('aria-hidden', 'true');
+    passaggio.tabIndex = -1;
+    passaggio.className = 'keyboard-bridge';
+    document.body.appendChild(passaggio);
+    passaggio.focus({ preventScroll: true });
+    if (!window.hybrxVersoLaHome(tessera.getAttribute('href'))) {
+      passaggio.remove();
+      return;
+    }
+    event.preventDefault();
+    chiudiLaBarra();
+    var partito = Date.now();
+    var giro = window.setInterval(function () {
+      var campo = casella();
+      if (campo || Date.now() - partito > ATTESA_MS) {
+        window.clearInterval(giro);
+        if (campo) apri(campo);
+        passaggio.remove();
+      }
+    }, 50);
+  });
+
+  // Arrivati con una pagina intera da «Pasto»: il fuoco alla casella. E di nuovo a pagina caricata: l'indirizzo porta
+  // l'ancora #macro-oggi, e quando la pagina finisce di caricare Chromium porta il fuoco all'ancora - che non lo prende -
+  // e lo toglie alla casella (misurato: il fuoco usciva un millisecondo prima di «load»).
+  function allArrivo() {
+    if (!/[?&]pasto(=|&|$)/.test(window.location.search)) return;
+    var campo = casella();
+    if (campo) apri(campo);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', allArrivo);
+  else allArrivo();
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', function () { window.setTimeout(allArrivo, 0); });
+  }
 })();
 
 
