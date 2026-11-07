@@ -919,6 +919,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (11) — Il trail dal vivo e la «Corsa» di Apple Salute sono un allenamento solo
 - 2026-11-04 (15) — iOS parla italiano: i menu di sistema e le frasi dei permessi
 - 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
+- 2026-11-07 (27) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
 
 ### Sicurezza, dati e produzione
 
@@ -42113,6 +42114,39 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (27) — Dopo la lettura di Salute all'apertura la Home si ridisegna da sola; la lettura ad app chiusa resta a Luca, Garmin diretto è scartato
+
+Luca, 07/11: *«quando le apri, devono richiamare i dispositivi a cui sono sincronizzate [...] se no adesso bisogna
+aspettare, bisogna manualmente andare a cercare, a refreshare Garmin, poi refreshare salute e poi a sua volta refreshare
+l'app per vedere i dati aggiornati»*. Alle tre strade proposte: *«A fallo, B tienilo da fare per Luca, C garmin non da
+più le api quindi è scartata»*.
+
+**Cosa c'era già, e cosa mancava.** L'app legge Salute e Health Connect a ogni apertura e a ogni ritorno in primo piano
+(dal 20/10, un minuto di margine). Ma la lettura riscriveva solo il blocco «ultima lettura» di Connessioni: sulla Home i
+passi, il sonno e gli allenamenti arrivavano al server e le carte restavano quelle di prima, finché l'atleta non
+ricaricava. Il «refresh di Salute» a mano non serve a niente: Salute non va a prendere i dati da Garmin, è Garmin Connect
+che ce li scrive quando si sincronizza con l'orologio, e nessuna app può svegliare Garmin Connect.
+
+**A, fatta.** `health-sync.js`, dopo una lettura automatica che ha portato qualcosa, chiama `window.hybrxRidisegnaQui()`;
+`app.js` richiede la pagina di adesso e la mette al posto del contenuto come un comando che resta qui (`scambia`, fermo:
+niente animazione, la vista dov'era). Mai sopra a un lavoro: con un foglio aperto, un campo in cui si scrive o una
+richiesta in volo (`hybrxLavoroInCorso`, lo stesso controllo del tiro per ricaricare, esposto e non copiato) riprova ogni
+due secondi per un minuto, poi lascia. Una pagina che non si sa scambiare non si ricarica intera: chi legge non ha chiesto
+niente. La Home ridisegnata porta l'ultima lettura di adesso, quindi non rilegge. Il bottone di Connessioni no: lì il
+blocco lo riscrive già la lettura.
+
+**B, a Luca** (`docs/lavoro/DA-FARE.md` §82): la consegna in sottofondo di HealthKit su iPhone, un lavoro ogni quindici
+minuti su Android. Cambia la regola «niente si legge ad app chiusa», chiede un permesso nuovo, un gettone del dispositivo
+e un consenso nuovo.
+
+**C, scartata**: Garmin collegato direttamente, l'unica strada che valeva anche per la web app. Garmin non dà più le API.
+
+Provato nel browser sull'app di qui, con un finto ponte di Salute e l'indirizzo dell'app: una sola apertura di pagina, la
+lettura, la Home richiesta di nuovo in sottofondo con i passi nuovi; senza la chiamata i passi arrivano al server e la
+Home resta quella di prima (vista rossa); con un campo aperto la Home aspetta, e si ridisegna quando il campo si chiude.
+`TheBarPagesArriveWithoutReloadingTest.theHomeShowsWhatHealthBrought` tiene il legame fra i due file (vista rossa senza la
+chiamata).
+
 ## 2026-11-07 (26) — Le note superate si chiudono: le copie delle date scritte prima del 03/10, e le note chieste dall'atleta che quello che dice dopo sostituisce
 
 Luca, 07/11, con la pagina della memoria: *«Tiene a memoria delle note vecchissime e superate da altre note o da messaggi

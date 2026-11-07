@@ -103,6 +103,30 @@ class TheBarPagesArriveWithoutReloadingTest {
                 .contains("slot = event.target;");
     }
 
+    /**
+     * Dopo la lettura di Salute all'apertura la Home si ridisegna da sola (07/11, Luca: <i>«se no adesso bisogna [...]
+     * refreshare l'app per vedere i dati aggiornati»</i>): i passi arrivavano al server e la Home restava quella di prima.
+     * Il comportamento l'ha visto il browser, con un finto ponte di Salute (una sola apertura, la Home con i passi nuovi; e
+     * con un campo aperto aspetta che si chiuda); qui si tiene il legame fra i due file.
+     */
+    @Test
+    @DisplayName("la lettura all'apertura ridisegna la pagina dov'e', mai sopra a un lavoro e mai dal bottone")
+    void theHomeShowsWhatHealthBrought() throws IOException {
+        String salute = withoutCodeComments(read(HEALTH));
+        assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare")
+                .containsPattern("if \\(automatic && \\(days\\.length \\|\\| nights \\|\\| workouts\\)"
+                        + " && typeof root\\.hybrxRidisegnaQui === 'function'\\) \\{\\s*root\\.hybrxRidisegnaQui\\(\\);");
+        String js = withoutCodeComments(read(JS));
+        int da = js.indexOf("window.hybrxRidisegnaQui = function");
+        assertThat(da).as("app.js sa ridisegnare la pagina dov'e'").isPositive();
+        String ridisegna = js.substring(da, js.indexOf("prova();\n  };", da));
+        assertThat(ridisegna).as("sul posto, senza animazione e con la vista dov'era").contains("scambia(doc, indirizzo, false, true);")
+                .as("mai sopra a un foglio, un campo o una richiesta in volo: lo stesso controllo del tiro per ricaricare")
+                .contains("window.hybrxLavoroInCorso()")
+                .as("e mai una pagina intera al posto di chi sta leggendo").doesNotContain("interaPagina(");
+        assertThat(js).contains("window.hybrxLavoroInCorso = lavoroInCorso;");
+    }
+
     @Test
     @DisplayName("hybrxPagina esiste prima che un modulo lo usi, e la barra e' fuori dallo scambio")
     void thePageRegistryComesFirst() throws IOException {

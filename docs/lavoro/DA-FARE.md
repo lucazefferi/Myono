@@ -4218,7 +4218,7 @@ in chat con la richiesta di applicare o no la modifica, sia in home sia dalla ch
 «Hybrx propone» per le proposte nate in chat, che chiama `ChatService.decide`. Applicata da una parte, si chiude anche dall'altra.
 E la regola 8e dice la proposta solo quando il server ne ha una.
 
-## 81. La proposta del piano come calendario del mese — *fatta il 07/11 (DECISIONI 2026-11-07 (25)), aspetta il via per `main`*
+## 81. La proposta del piano come calendario del mese — *fatta il 07/11 (DECISIONI 2026-11-07 (25)), su `main` dalla v1.9.5*
 
 **Chiesto.** *«La prima schermata del piano [...] deve mostrarmi il calendario mensile, non la lista delle sedute col numero
 scritto a parole [...] mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche.»*
@@ -4226,6 +4226,26 @@ scritto a parole [...] mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'
 in fondo «Sì, metti a calendario» o «No, cambio qualcosa» con il riquadro per scrivere cosa: le parole rifanno la proposta, che
 torna lì. **Fatta** la sera, dopo il via sul mock: i mesi dal mese d'inizio del piano, al più tre; le parole lette con
 `PlanNoteReader` insieme a quelle del riquadro.
+
+## 82. Salute letta anche ad app chiusa — *per Luca (07/11)*
+
+**Chiesto** (07/11): *«quando le apri, devono richiamare i dispositivi a cui sono sincronizzate [...] se no adesso bisogna
+aspettare, bisogna manualmente andare [...] a refreshare Garmin, poi refreshare salute e poi a sua volta refreshare l'app per
+vedere i dati aggiornati»*. L'app legge già Salute e Health Connect a ogni apertura e a ogni ritorno in primo piano; da quel
+giorno la Home mostra subito quello che ha letto (DECISIONI 2026-11-07 (27)). Resta il ritardo che nessuna app toglie: i dati
+entrano in Salute quando Garmin Connect si sincronizza con l'orologio, e Garmin Connect non si può svegliare da fuori.
+
+**Cosa si farebbe.** Su iPhone la consegna in sottofondo di HealthKit: iOS sveglia l'app quando un'altra scrive un allenamento
+in Salute, e l'app lo manda al server anche chiusa. Su Android Health Connect non avvisa: un lavoro ogni quindici minuti al
+più, con il permesso di lettura in sottofondo delle versioni recenti. **Costa**: un permesso nuovo (su iPhone un profilo di
+firma nuovo; oggi `native-projects.test.mjs` chiede che manchi), un modo per il telefono di parlare col server senza la pagina
+aperta (un gettone del dispositivo: lavoro di sicurezza), la regola «niente si legge ad app chiusa» di `APP-MOBILE.md` da
+cambiare, e il testo del consenso in una versione nuova.
+
+**Scartata la strada di Garmin diretto** (la Health API di Garmin, che manderebbe gli allenamenti al server anche per la web
+app): Luca, 07/11, *«garmin non dà più le API»*. La web app quindi non legge niente da un telefono.
+
+**Chi.** Luca: *«tienilo da fare per Luca»*.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4272,9 +4292,10 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
 | ~~**§74**~~ | ~~Il numero di versione conta solo l'ultimo commit~~ | non si corregge: basta che cambi e abbia la cifra dopo il punto (Luca, 05/11) | — | chiusa (05/11) |
 | **§75** | Le notifiche del telefono per i messaggi del coach | i messaggi in chat ci sono (`CoachNudges`); la notifica sugli stessi motivi, con un giro a ore fisse | Luca: quali motivi, le ore di silenzio; un'app nuova | decise (05/11), aspettano |
-| **§79** | Il coach scrive schede per Hyrox e CrossFit | i formati degli esempi di Luca (a tempo, AMRAP, EMOM, a giri, a scalare), Java imposta e il modello sceglie dal catalogo | Davide: durate e volumi per livello | approvata (07/11), da fare |
+| **§79** | Il coach scrive schede per Hyrox e CrossFit | i formati degli esempi di Luca (a tempo, AMRAP, EMOM, a giri, a scalare), Java imposta e il modello sceglie dal catalogo | durate e volumi per livello: li sceglie Claude, Luca li rivede (07/11) | approvata (07/11), da fare |
 | **§80** | Ogni proposta di modifica in Home e in chat | lo specchio di ogni proposta dall'altra parte, applicabile dalle due; un dolore da solo propone; la regola 8e solo quando c'è | — | decisa (07/11), da fare |
-| **§81** | La proposta del piano come calendario del mese | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | Luca: il via per `main` | fatta (07/11) |
+| ~~**§81**~~ | ~~La proposta del piano come calendario del mese~~ | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | — | **fatta (07/11)**, v1.9.5 |
+| **§82** | Salute letta anche ad app chiusa | iPhone: la consegna in sottofondo di HealthKit; Android: un lavoro ogni quindici minuti; un gettone del dispositivo e un consenso nuovo. Garmin diretto scartato (le API non ci sono più) | Luca | per Luca (07/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

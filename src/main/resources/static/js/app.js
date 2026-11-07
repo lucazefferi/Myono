@@ -7819,6 +7819,9 @@ window.hybrxDito = (function () {
         || document.querySelector('.htmx-request') || document.querySelector('[data-rest-timer]:not([hidden])'));
   }
 
+  // Lo stesso controllo per chi ridisegna la pagina senza un dito (la lettura di Salute all'apertura, 07/11): una regola sola.
+  window.hybrxLavoroInCorso = lavoroInCorso;
+
   /**
    * Se il dito e' su qualcosa che il gesto non deve rubare: un campo, il menu, un contenitore che scorre e non e' in cima,
    * un elemento che non scorre in verticale. Misura gli stili di tutta la catena, quindi si chiede una volta sola, al
@@ -9484,6 +9487,46 @@ document.addEventListener('toggle', function (event) {
     if (!document.querySelector('main.app-shell')) return false;
     vai(new URL('/chat', window.location.href).href, true);
     return true;
+  };
+
+  /*
+   * LA PAGINA DI ADESSO, RIDISEGNATA DOV'E' (07/11, Luca: «se no adesso bisogna [...] refreshare l'app per vedere i dati
+   * aggiornati»). La lettura di Salute all'apertura portava al server passi, sonno e allenamenti, e la Home restava quella
+   * di prima: per vederli si ricaricava a mano. Chi ha appena scritto qualcosa che la pagina mostra la richiede e la mette
+   * al posto del contenuto come un comando che resta qui (scambia, fermo): niente animazione, la vista dov'era. Mai sopra
+   * a un lavoro: con un foglio aperto, un campo in cui si scrive o una richiesta in volo si riprova ogni due secondi, per un
+   * minuto; poi si lascia, e i dati li mostra la prossima apertura. Fuori dalle tre pagine non fa niente.
+   */
+  var RIDISEGNA_OGNI_MS = 2000;
+  var RIDISEGNA_ENTRO_MS = 60000;
+  window.hybrxRidisegnaQui = function () {
+    var dal = Date.now();
+    var prova = function () {
+      if (!qui()) return;
+      var occupata = typeof window.hybrxLavoroInCorso === 'function' && window.hybrxLavoroInCorso();
+      if (occupata || document.hidden) {
+        if (Date.now() - dal < RIDISEGNA_ENTRO_MS) window.setTimeout(prova, RIDISEGNA_OGNI_MS);
+        return;
+      }
+      var indirizzo = window.location.href;
+      chiedi(indirizzo).then(function (testo) {
+        // Nel frattempo l'atleta e' andato altrove, o si e' messo a scrivere: la pagina richiesta non e' piu' quella.
+        if (window.location.href !== indirizzo || !qui()) return;
+        if (typeof window.hybrxLavoroInCorso === 'function' && window.hybrxLavoroInCorso()) {
+          if (Date.now() - dal < RIDISEGNA_ENTRO_MS) window.setTimeout(prova, RIDISEGNA_OGNI_MS);
+          return;
+        }
+        var doc = new DOMParser().parseFromString(testo, 'text/html');
+        var nuovo = doc.querySelector('main.app-shell');
+        var ignoti = nuovo ? Array.prototype.filter.call(nuovo.querySelectorAll('script'), function (tag) {
+          return !tag.getAttribute('src') || !noto(tag.getAttribute('src'));
+        }) : [];
+        // Una pagina che non si sa scambiare non si ricarica intera: chi legge non ha chiesto niente.
+        if (!nuovo || ignoti.length) return;
+        scambia(doc, indirizzo, false, true);
+      }).catch(function () { /* Resta la pagina di prima: i dati sono salvati, li mostra la prossima apertura. */ });
+    };
+    prova();
   };
 
   // E la Home con un indirizzo suo (07/11, «Pasto» con la tastiera aperta): senza ricaricare, dalle tre pagine.
