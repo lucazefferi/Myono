@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.477] (2026-11-07)** **Sotto le pillole di «Questa settimana» un archetto sui giorni con un allenamento** fatto o in
+> programma, sopra al bordo basso della pillola, nel colore dell'accento (sulla pillola di oggi non si vede); il riposo e la
+> seduta saltata no
+> (`docs/DECISIONI.md`, 2026-11-07 (1)).
 > **[v4.476] (2026-11-06)** **Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro**: un segno «‹» esce dal
 > bordo seguendo il dito e, pieno, lasciato porta dove porta «Indietro»; lasciato prima non succede niente (`docs/DECISIONI.md`,
 > 2026-11-06 (29)).

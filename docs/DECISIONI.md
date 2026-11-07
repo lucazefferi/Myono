@@ -848,6 +848,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
 - 2026-11-06 (24) — Le icone della barra vibrano anche al tocco veloce, la vibrazione è più forte, e il microfono dal «+» parte a mezzo secondo
 - 2026-11-06 (27) — Passi e sonno vuoti solo a chi ha già sincronizzato con Salute, e l'anello delle calorie non è più tagliato
+- 2026-11-07 (1) — Sotto le pillole di «Questa settimana» l'archetto dei giorni con un allenamento
 
 ### Mobile e integrazioni
 
@@ -42087,6 +42088,29 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (1) — Sotto le pillole di «Questa settimana» l'archetto dei giorni con un allenamento
+
+Luca, il 06/11: *«nei pallini equivalente a giorni in cui è stato fatto o sarà previsto un allenamento, voglio che fai un piccolo
+archetto sotto, tipo spessore, color dettaglio, con un po' di bagliore. Fai mock prima.»* Poi, sui mock del 07/11: *«Archetti color
+accento e devono essere sovrapposti al bordo inferiore della pastiglia»*, *«devono essere sfumati nel passaggio tra accento e
+dettaglio»* e infine *«Archetti sempre color accento quindi sulla pastiglia color accento sparisce»*.
+
+**Prima.** Le sette pillole dicevano solo quando (passato, oggi, futuro): un giorno di riposo e uno di allenamento erano uguali.
+
+**Ora.** Un giorno con un allenamento fatto, o in programma e non ancora mancato, porta un archetto: un tratto di 3 punti che segue
+la curva del fondo della pillola, sopra al suo bordo, sempre nell'accento: sulla pillola di oggi, già nell'accento, sparisce, ed
+è voluto. Il riposo e la seduta saltata no. Il dato è quello della striscia della settimana già letta (`WeekAtAGlance.State`: `DONE` e `AHEAD`; `WeekColumns.trainingDaysOf`),
+quindi nessuna lettura in più; solo con la striscia sfogliata lontano da questa settimana si legge questa. Il tratto è il bordo
+basso di un `::after` alto mezza pillola. Per qualche minuto è stato sfumato dall'accento al dettaglio, poi Luca l'ha voluto a
+tinta unita.
+
+Non fatto, di proposito: il bagliore. È il primo mock (06/11), e i due dopo non lo chiedono più; senza, resta la regola del 28/10
+(«elimina tutti gli effetti glow», `NoGlowTest`).
+
+Provato: `WeekColumnsTest.theArcIsOnTheTrainingDays` (fatti e in programma sì, riposo e saltato no), `LoadTilesTest` (la classe
+`has-training` sulle pillole giuste della tessera resa). Sul banco a 390, con i dati dell'utente di prova: lunedì, sabato e
+domenica con l'archetto.
+
 ## 2026-11-06 (29) — Nell'app su iPhone, dal bordo sinistro verso destra si torna indietro
 
 Luca, il 06/11, su una cattura della pagina delle calorie con una freccia dal bordo sinistro: *«Implementiamo anche la funzione

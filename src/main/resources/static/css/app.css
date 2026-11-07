@@ -17269,6 +17269,13 @@ label.error-page-menu {
 .condition-numbers .tile-week .week-col { height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 .condition-numbers .tile-week .week-col.is-past { background: var(--accent-2); }
 .condition-numbers .tile-week .week-col.is-today { height: 27px; background: var(--accent); }
+/* L'archetto (07/11, Luca: «un piccolo archetto sotto, tipo spessore», poi «color accento e devono essere sovrapposti al bordo
+   inferiore della pastiglia», e «sempre color accento, quindi sulla pastiglia color accento sparisce»): sui giorni con un
+   allenamento fatto o in programma (WeekColumns), un tratto nell'accento che segue la curva del fondo della pastiglia, sopra al
+   suo bordo. Mezza pastiglia d'altezza, cosi' la curva e' quella del fondo. Su oggi, gia' nell'accento, sparisce: voluto. */
+.condition-numbers .tile-week .week-col { position: relative; }
+.condition-numbers .tile-week .week-col.has-training::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 50%; border-bottom: 3px solid var(--accent); border-radius: 0 0 999px 999px; pointer-events: none; }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto

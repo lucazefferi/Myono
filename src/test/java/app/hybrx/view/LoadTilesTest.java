@@ -92,6 +92,13 @@ class LoadTilesTest {
         assertThat(tile).contains(">50%<").contains("programma").doesNotContain("carico totale").doesNotContain("macro-track");
         assertThat(java.util.regex.Pattern.compile("class=\"week-col is-(\\w+)\"").matcher(tile).results()
                 .map(m -> m.group(1)).toList()).containsExactly("past", "past", "today", "future", "future", "future", "future");
+
+        // L'archetto (07/11) sui giorni con un allenamento fatto o in programma, e sugli altri no.
+        model.put("weekColumns", new app.hybrx.dto.WeekColumns(java.util.List.of("past", "past", "today", "future", "future",
+                "future", "future"), java.util.List.of(true, false, true, false, false, true, false)));
+        String arcs = TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "tile-week");
+        assertThat(java.util.regex.Pattern.compile("class=\"week-col is-\\w+( has-training)?\"").matcher(arcs).results()
+                .map(m -> m.group(1) != null).toList()).containsExactly(true, false, true, false, false, true, false);
     }
 
     /**
