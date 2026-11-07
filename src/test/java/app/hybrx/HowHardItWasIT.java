@@ -30,7 +30,9 @@ import app.hybrx.security.CurrentUserPrincipal;
 
 /**
  * «Quanto hai spinto?» su PostgreSQL (07/11, V213): lo sforzo si scrive solo sull'allenamento dell'atleta e solo da 1 a 10
- * (il {@code CHECK}), la carta chiede dell'ultimo delle 48 ore che non ce l'ha, e «Dopo» passa a quello prima.
+ * (il {@code CHECK}), la carta chiede dell'ultimo delle 48 ore che non ce l'ha, e «Dopo» passa a quello prima. E quello che
+ * la condizione nuova legge per il costo di un allenamento ({@code WorkoutCosts}): gli allenamenti recenti con la seduta
+ * dietro, le serie spuntate di quella seduta, i test e le gare di corsa con un tempo.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -103,6 +105,44 @@ class HowHardItWasIT extends DatabaseIntegrationTestBase {
         assertThat(efforts.unrated(athlete, morning, since)).isPresent();
         efforts.rate(athlete, morning, 9);
         assertThat(efforts.waiting(athlete, since, List.of())).as("quella di 60 ore fa non si chiede").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la condizione legge gli allenamenti recenti con lo sforzo e la seduta dietro, e le serie spuntate")
+    void whatTheConditionReads() {
+        Instant start = Instant.now().minus(5, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+        UUID session = UUID.randomUUID();
+        jdbc.update("INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at) VALUES (?, ?, 'Gambe', ?, ?)",
+                session, athlete, Timestamp.from(start), Timestamp.from(start.plus(1, ChronoUnit.HOURS)));
+        UUID exercise = UUID.randomUUID();
+        jdbc.update("INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name) VALUES (?, ?, 1, 'Squat')",
+                exercise, session);
+        for (int i = 0; i < 3; i++) {
+            jdbc.update("""
+                    INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, rest_seconds, completed)
+                    VALUES (?, ?, ?, '5', 80, 120, ?)
+                    """, UUID.randomUUID(), exercise, i + 1, i < 2);
+        }
+        UUID gym = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, start_time, sport_type, title, source, external_id, duration_s)
+                VALUES (?, ?, ?, 'STRENGTH', 'Gambe', 'IN_APP', ?, 3600)
+                """, gym, athlete, Timestamp.from(start), session.toString());
+        UUID run = workout(athlete, start.minus(1, ChronoUnit.DAYS), "Corsa");
+        efforts.rate(athlete, run, 6);
+        workout(someoneElse, start, "Di un altro");
+
+        List<EffortRepository.Recent> recent = efforts.recentSince(athlete, start.minus(2, ChronoUnit.DAYS));
+
+        assertThat(recent).extracting(EffortRepository.Recent::activityId).as("dal più vecchio, solo i suoi")
+                .containsExactly(run, gym);
+        assertThat(recent.get(0).effort()).isEqualTo(6);
+        assertThat(recent.get(1).session()).as("la seduta dietro, da external_id").isEqualTo(session);
+        assertThat(recent.get(1).seconds()).isEqualTo(3600);
+        assertThat(recent.get(1).end()).isEqualTo(start.plus(1, ChronoUnit.HOURS));
+        assertThat(efforts.doneSets(athlete, Set.of(session))).as("solo le spuntate").hasSize(2)
+                .allSatisfy(set -> assertThat(set.kg()).isEqualByComparingTo("80"));
+        assertThat(efforts.doneSets(someoneElse, Set.of(session))).as("la seduta di un altro").isEmpty();
     }
 
     @Test

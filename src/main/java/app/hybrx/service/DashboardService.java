@@ -74,15 +74,32 @@ public class DashboardService {
     private final app.hybrx.repository.WeekProgressRepository weekProgress;
 
     /**
-     * Il sonno, il check-up, i passi e i pasti di ieri, che l'anello sottrae dal 29/10. Un fornitore e non la classe: i
-     * pasti chiedono il profilo a {@code UserService}, che svuota questa cache - un cerchio fra bean, e senza il fornitore
-     * l'applicazione non parte ({@code src/main/java/CLAUDE.md}).
+     * Il sonno, il check-up, i passi, e dal 07/11 i dolori e gli infortuni, che l'anello sottrae dal 29/10. Un fornitore e
+     * non la classe: le sue letture passano da servizi che svuotano questa cache, e un cerchio fra bean non fa partire
+     * l'applicazione ({@code src/main/java/CLAUDE.md}).
      */
     private final ObjectProvider<Condition> condition;
 
+    /** Quanto è costato ogni allenamento degli ultimi giorni (07/11, la condizione nuova), o null nelle prove. */
+    private final WorkoutCosts costs;
+
+    /** L'età e lo stile di vita, per il ritmo del recupero (07/11), o null nelle prove. */
+    private final app.hybrx.repository.UserAccountRepository accounts;
+
+    /** Senza i costi letti né il profilo: le prove che costruiscono il servizio a mano. */
     public DashboardService(ActivityQueryRepository activities,
             UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock,
             app.hybrx.repository.WeekProgressRepository weekProgress, ObjectProvider<Condition> condition) {
+        this(activities, disciplines, calendar, clock, weekProgress, condition, null, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DashboardService(ActivityQueryRepository activities,
+            UserDisciplineRepository disciplines, PlannedSessionRepository calendar, AthleteClock clock,
+            app.hybrx.repository.WeekProgressRepository weekProgress, ObjectProvider<Condition> condition,
+            WorkoutCosts costs, app.hybrx.repository.UserAccountRepository accounts) {
+        this.costs = costs;
+        this.accounts = accounts;
         this.condition = condition;
         this.activities = activities;
         this.weekProgress = weekProgress;
@@ -161,13 +178,15 @@ public class DashboardService {
         var recent = activities.findNewest(userId, ActivityFilter.none(), RECENT_ACTIVITIES);
 
         List<DashboardSummary.DayPoint> days = lastSevenDays(userId, weekZone, coloursFor(declared));
-        // Ieri e' il penultimo dei sette: i carboidrati sotto contano solo dopo un giorno con allenamento.
-        boolean trainedYesterday = days.size() >= 2 && !days.get(days.size() - 2).isRest();
-        // Se prima di questi sette giorni c'era allenamento (07/11): senza, la media delle quattro settimane è fatta solo di
-        // questa, e il rapporto direbbe 400% a chiunque abbia appena cominciato (DashboardSummary.fatigueRatio).
-        boolean usualWeekKnown = chronicTotal - acute > 0;
+        // La condizione nuova (07/11): il costo di ogni allenamento degli ultimi giorni e il ritmo di recupero di questo
+        // atleta, dall'età e dallo stile di vita. Né il piano né il rapporto fra le settimane.
+        List<app.hybrx.dto.WorkoutCost> spent = costs == null ? null : costs.recent(userId, Instant.now());
+        app.hybrx.dto.RecoveryPace pace = accounts == null ? null : accounts.findById(userId)
+                .map(account -> app.hybrx.dto.RecoveryPace.of(account.getBirthDate(), account.getLifestyle(),
+                        clock.today(userId)))
+                .orElse(null);
         return new DashboardSummary(acute, ratio, volumes, recent, days, plannedWeek(userId),
-                condition.getObject().today(userId, trainedYesterday), usualWeekKnown);
+                condition.getObject().today(userId), spent, pace);
     }
 
     /**

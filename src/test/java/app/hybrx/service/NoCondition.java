@@ -17,7 +17,8 @@ final class NoCondition {
     @SuppressWarnings("unchecked")
     static ObjectProvider<Condition> provider() {
         Condition nothing = new Condition(mock(HealthSleepService.class), mock(HealthStepsService.class),
-                mock(DailyCheckInService.class), mock(NutritionService.class), mock(AthleteClock.class));
+                mock(DailyCheckInService.class), mock(app.hybrx.repository.PainReportRepository.class),
+                mock(app.hybrx.repository.AthleteInjuryRepository.class), mock(AthleteClock.class));
         ObjectProvider<Condition> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(nothing);
         return provider;

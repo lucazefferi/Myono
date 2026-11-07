@@ -66,42 +66,17 @@ class DashboardSummaryTest {
         assertThat(withLoad(25, 25).readinessLabel()).isEqualTo("ready");
     }
 
-    @Test
-    @DisplayName("the score and the spike warning never contradict each other")
-    void warningLineIsNotLabelledReady() {
-        // 1.5 is where isLoadSpiking() starts warning. The ring must not still say "ready" there,
-        // or the page tells the athlete two opposite things at once.
-        DashboardSummary atTheLine = withLoad(37.5, 25);
-        assertThat(atTheLine.acuteChronicRatio()).isEqualTo(1.5);
-        assertThat(atTheLine.readinessLabel()).isNotEqualTo("ready");
-
-        DashboardSummary spiking = withLoad(40, 25);
-        assertThat(spiking.isLoadSpiking()).isTrue();
-        assertThat(spiking.readinessLabel()).isNotEqualTo("ready");
-    }
-
-    @ParameterizedTest(name = "ratio {0} -> {1}")
-    @DisplayName("the curve is flat up to 1.3 and falls only above it")
-    @CsvSource({
-        "0.0,  100",
-        "0.4,  100",
-        "0.8,  100",
-        "1.0,  100",
-        "1.3,  100",
-        "1.5,   70",
-        "1.7,   40",
-        "2.0,   10",
-        "5.0,   10",
-    })
-    void curveShape(double ratio, int expected) {
-        assertThat(withLoad(ratio * 100, 100).readiness()).isEqualTo(expected);
-    }
-
-    @Test
-    @DisplayName("the score never leaves 10-100, however extreme the ratio")
-    void scoreStaysInRange() {
-        assertThat(withLoad(10_000, 1).readiness()).isEqualTo(10);
-        assertThat(withLoad(0, 1).readiness()).isEqualTo(100);
+    /**
+     * Dal 07/11 il rapporto fra le settimane non muove l'anello (Luca: «La condizione non deve essere legata al piano!», e
+     * gli allenamenti in più per conto proprio): lo muovono gli allenamenti degli ultimi giorni e il recupero
+     * ({@code ReadinessFatigueTest}). La casella della settimana dice ancora la percentuale.
+     */
+    @ParameterizedTest(name = "ratio {0}")
+    @DisplayName("la settimana, leggera o pesante, non sposta l'anello: senza allenamenti recenti è 100")
+    @CsvSource({"0.0", "0.8", "1.3", "1.5", "2.0", "5.0"})
+    void theWeekDoesNotMoveTheRing(double ratio) {
+        assertThat(withLoad(ratio * 100, 100).readiness()).isEqualTo(100);
+        assertThat(withLoad(ratio * 100, 100).isLoadSpiking()).isEqualTo(ratio > 1.5);
     }
 
     @Test
@@ -121,8 +96,12 @@ class DashboardSummaryTest {
 
         assertThat(withLoad(120, 0).readinessDashOffset(circumference)).isEqualTo(400);
         assertThat(withLoad(0, 25).readinessDashOffset(circumference)).isEqualTo(0);
-        // 1.7 scores 40, so 60% of the ring is left unfilled.
-        assertThat(withLoad(170, 100).readinessDashOffset(circumference)).isEqualTo(240);
+        // Sessanta punti appena tolti: 40, e il 60% dell'anello resta vuoto.
+        DashboardSummary forty = new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none(),
+                List.of(new WorkoutCost(java.util.UUID.randomUUID(), java.time.Instant.now(), 60, WorkoutCost.Basis.EFFORT)),
+                null);
+        assertThat(forty.readinessDashOffset(circumference)).isEqualTo(240);
     }
 
     // ---------- the plan beats the history ----------
@@ -155,8 +134,6 @@ class DashboardSummaryTest {
         // Two runs on a chronic baseline flattened by the layoff: the old basis said 162%.
         DashboardSummary historyOnly = withLoad(162, 100);
         assertThat(historyOnly.weekPercent()).isEqualTo(162);
-        assertThat(historyOnly.readiness()).isEqualTo(52);
-        assertThat(historyOnly.readinessLabel()).isEqualTo("caution");
         assertThat(historyOnly.isLoadSpiking()).isTrue();
 
         // The same athlete, with "3 gym + 3 running" on file and two sessions done.
@@ -198,11 +175,11 @@ class DashboardSummaryTest {
     /**
      * <b>Andare oltre il piano non è essere stanchi</b> (07/11, Luca, sull'anello di Davide a 10 per due giorni con «2 / 1
      * Palestra»: <i>«se anche io avevo in programma solamente due palestre ma ne riesco a fare tre per i fatti miei, non vuol
-     * dire che la condizione deve stare a zero [...] non esiste che gli venga data la condizione al minimo sempre»</i>). Il
-     * tetto della settimana scende solo se il carico è sopra le settimane dell'atleta, e il piano può solo tenerlo su.
+     * dire che la condizione deve stare a zero [...] non esiste che gli venga data la condizione al minimo sempre»</i>). Dal
+     * 07/11 né il piano né le settimane dell'atleta muovono l'anello: lo muovono gli allenamenti degli ultimi giorni.
      */
     @Test
-    @DisplayName("oltre il piano ma nel solito carico: l'anello non scende; oltre il solito sì")
+    @DisplayName("oltre il piano, e anche oltre il solito: l'anello non scende per la settimana")
     void exceedingThePlanIsNotFatigue() {
         DashboardSummary davide = withPlan(110, 100, 1, 2);
         assertThat(davide.weekPercent()).as("la casella dice il 200%").isEqualTo(200);
@@ -210,28 +187,25 @@ class DashboardSummaryTest {
         assertThat(davide.readinessNote()).as("e la frase non dice «oltre le sedute che ti eri dato»").isEqualTo("ready");
 
         DashboardSummary reallyMore = withPlan(200, 100, 1, 2);
-        assertThat(reallyMore.readiness()).as("il doppio del solito, e oltre il piano: scende").isLessThan(75);
-        assertThat(reallyMore.readinessNote()).doesNotStartWith("plan.");
+        assertThat(reallyMore.readiness()).as("dal 07/11 nemmeno il doppio del solito: contano gli allenamenti").isEqualTo(100);
 
         DashboardSummary comingBack = withPlan(162, 100, 6, 2);
-        assertThat(comingBack.readiness()).as("il ritorno da un infortunio: il piano lo tiene su").isEqualTo(100);
-        assertThat(comingBack.readinessNote()).as("dentro al piano, la frase del piano").isEqualTo("plan.ready");
+        assertThat(comingBack.readiness()).isEqualTo(100);
+        assertThat(comingBack.readinessNote()).as("nessuna frase del piano: la condizione non è legata al piano")
+                .isEqualTo("ready");
     }
 
     /**
      * Senza piano, il primo mese (07/11, Luca: <i>«un utente [che] usa l'app solo per allenarsi e registrare gli
      * allenamenti»</i>): le quattro settimane contengono solo questa, il rapporto è il 400% per chiunque cominci, e l'anello
-     * era al minimo. Senza allenamenti prima di questa settimana il tetto non scende.
+     * era al minimo. Dal 07/11 il rapporto non entra nell'anello affatto.
      */
     @Test
     @DisplayName("senza piano e senza settimane prima: l'anello non è al minimo")
     void aFirstWeekIsNotFatigue() {
         DashboardSummary first = new DashboardSummary(400, 4.0, List.of(), List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none(), false);
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
         assertThat(first.readiness()).isEqualTo(100);
-        DashboardSummary later = new DashboardSummary(400, 4.0, List.of(), List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none(), true);
-        assertThat(later.readiness()).as("con le settimane prima, quattro volte il solito è troppo").isEqualTo(10);
     }
 
     /**

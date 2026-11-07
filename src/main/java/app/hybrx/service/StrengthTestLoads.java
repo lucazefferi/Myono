@@ -165,7 +165,8 @@ public class StrengthTestLoads {
                 : Optional.of(new Proposal(sessionId, test.get().getId(), session.getPlanId(), session.getPlanName(), rows));
     }
 
-    private static BigDecimal maxOf(AthleteResult test, Lift lift) {
+    /** Il massimale stimato di un'alzata da un test, o null se il test non la dice (anche per la condizione, 07/11). */
+    static BigDecimal maxOf(AthleteResult test, Lift lift) {
         return switch (lift) {
             case SQUAT -> test.getSquatKg() == null || test.getSquatReps() == null ? null
                     : oneRepMax(test.getSquatKg(), test.getSquatReps());

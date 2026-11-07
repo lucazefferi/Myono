@@ -1,6 +1,5 @@
 package app.hybrx.service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -16,7 +15,6 @@ import app.hybrx.dto.ConditionToday;
 import app.hybrx.dto.ConditionToday.Reason;
 import app.hybrx.dto.ConditionToday.Source;
 import app.hybrx.dto.DailyCheckInView;
-import app.hybrx.dto.NutritionDay;
 import app.hybrx.repository.HealthStepsRepository.StepsAverage;
 
 /**
@@ -24,8 +22,8 @@ import app.hybrx.repository.HealthStepsRepository.StepsAverage;
  *
  * <p>Luca, 29/10: <i>«Condizione deve sempre considerare anche sonno, check-up, trend passi e macro assunti»</i>. Il
  * carico ({@code DashboardSummary.readiness}) resta la base; qui si decide quanto gli tolgono la notte, il check-up, i
- * passi e i pasti di ieri, con i numeri approvati lo stesso giorno ({@code docs/lavoro/SETTIMANA-ADATTIVA.md} §3.0, i
- * punti in {@link Reason}). Un dato che manca non toglie niente: si dice mancante.
+ * passi, e dal 07/11 i dolori e gli infortuni aperti al posto dei pasti di ieri (Luca: <i>«le calorie lasciamole
+ * fuori»</i>), con i punti in {@link Reason}. Un dato che manca non toglie niente: si dice mancante.
  *
  * <p>Il sonno e i passi sono quelli che l'atleta ha detto di mandare al coach (le letture {@code ...ForTheCoach}): il
  * numero dell'anello arriva nel prompt, e un numero fatto con il sonno non deve portarcelo dove il consenso non c'è.
@@ -47,41 +45,42 @@ public class Condition {
     private static final int STEPS_RECENT_ENOUGH = 2;
     private static final int STEPS_USUAL_ENOUGH = 7;
 
-    /** I pasti di ieri contro l'obiettivo di oggi: le calorie e le proteine al 70%, i carboidrati al 60%. */
-    private static final double KCAL_SHARE = 0.7;
-    private static final double CARBS_SHARE = 0.6;
-    private static final double PROTEIN_SHARE = 0.7;
+    /** Da qui un dolore toglie di più: la fascia forte di {@code PainAdaptation.Band} (6-10); la media parte dal 3. */
+    static final int PAIN_STRONG_FROM = 6;
+    static final int PAIN_MODERATE_FROM = 3;
 
     private final HealthSleepService sleep;
     private final HealthStepsService steps;
     private final DailyCheckInService checkIns;
-    private final NutritionService nutrition;
+    private final app.hybrx.repository.PainReportRepository pains;
+    private final app.hybrx.repository.AthleteInjuryRepository injuries;
     private final AthleteClock clock;
 
     public Condition(HealthSleepService sleep, HealthStepsService steps, DailyCheckInService checkIns,
-            NutritionService nutrition, AthleteClock clock) {
+            app.hybrx.repository.PainReportRepository pains, app.hybrx.repository.AthleteInjuryRepository injuries,
+            AthleteClock clock) {
         this.sleep = sleep;
         this.steps = steps;
         this.checkIns = checkIns;
-        this.nutrition = nutrition;
+        this.pains = pains;
+        this.injuries = injuries;
         this.clock = clock;
     }
 
     /**
      * La condizione di oggi per l'anello. Poche letture, una per fonte (i passi due): la chiama il riepilogo della home,
      * che sta in cache, e non chi lo legge.
-     *
-     * @param trainedYesterday se ieri c'è stato un allenamento: i carboidrati sotto contano solo allora
      */
     @Transactional(readOnly = true)
-    public ConditionToday today(UUID userId, boolean trainedYesterday) {
+    public ConditionToday today(UUID userId) {
         LocalDate today = clock.today(userId);
+        int worstPain = pains.openFor(userId).stream()
+                .mapToInt(app.hybrx.repository.PainReportRepository.PainReport::intensity).max().orElse(0);
         return of(sleep.nightForTheCondition(userId, today).orElse(null),
                 checkIns.recent(userId).orElse(null),
                 steps.averageForTheCondition(userId, today, STEPS_RECENT_DAYS).orElse(null),
                 steps.averageForTheCondition(userId, today, STEPS_USUAL_DAYS).orElse(null),
-                nutrition.yesterday(userId),
-                trainedYesterday);
+                worstPain, injuries.countByUserIdAndResolvedOnIsNull(userId) > 0);
     }
 
     /**
@@ -91,10 +90,11 @@ public class Condition {
      * @param checkUp      l'ultimo check-up entro 48 ore, o null
      * @param lastThree    i passi medi dei tre giorni finiti ieri, o null
      * @param usual        i passi medi dei ventotto giorni finiti ieri, o null
-     * @param yesterday    il giorno del cibo di ieri con gli obiettivi di oggi, o null
+     * @param worstPain    l'ultimo numero del dolore aperto più forte, 0 senza dolori
+     * @param injured      se c'è un infortunio aperto
      */
     static ConditionToday of(Integer sleepMinutes, DailyCheckInView checkUp, StepsAverage lastThree,
-            StepsAverage usual, NutritionDay yesterday, boolean trainedYesterday) {
+            StepsAverage usual, int worstPain, boolean injured) {
         List<Reason> reasons = new ArrayList<>();
         Set<Source> missing = EnumSet.noneOf(Source.class);
 
@@ -128,21 +128,14 @@ public class Condition {
             reasons.add(Reason.STEPS_SPIKE);
         }
 
-        // Un giorno senza pasti non è un giorno senza cibo: non si registra sempre, e togliere per un diario vuoto
-        // punirebbe chi non lo tiene.
-        if (yesterday == null || yesterday.entries().isEmpty() || !yesterday.targets().exist()) {
-            missing.add(Source.EATING);
-        } else {
-            NutritionDay.Targets targets = yesterday.targets();
-            if (yesterday.totalKcal() < targets.kcal() * KCAL_SHARE) {
-                reasons.add(Reason.KCAL_LOW);
-            }
-            if (trainedYesterday && below(yesterday.totalCarbsG(), targets.carbsG(), CARBS_SHARE)) {
-                reasons.add(Reason.CARBS_LOW);
-            }
-            if (below(yesterday.totalProteinG(), targets.proteinG(), PROTEIN_SHARE)) {
-                reasons.add(Reason.PROTEIN_LOW);
-            }
+        // Il dolore più forte, uno solo: due dolori non sono due motivi, come una notte non è tre righe. E l'infortunio.
+        if (worstPain >= PAIN_STRONG_FROM) {
+            reasons.add(Reason.PAIN_STRONG);
+        } else if (worstPain >= PAIN_MODERATE_FROM) {
+            reasons.add(Reason.PAIN_MODERATE);
+        }
+        if (injured) {
+            reasons.add(Reason.INJURY);
         }
         return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt());
     }
@@ -180,9 +173,9 @@ public class Condition {
             case FATIGUE_5 -> "check-up fatigue 5/5 (-10)";
             case SORENESS -> "check-up soreness 4 or 5/5 (-5)";
             case STEPS_SPIKE -> "three days of steps over 150% of usual and over 15,000 a day (-5)";
-            case KCAL_LOW -> "yesterday's logged calories under 70% of target (-5)";
-            case CARBS_LOW -> "yesterday's logged carbs under 60% of target after a training day (-5)";
-            case PROTEIN_LOW -> "yesterday's logged protein under 70% of target (-5)";
+            case PAIN_MODERATE -> "an open pain, moderate (-5)";
+            case PAIN_STRONG -> "an open pain, strong (-10)";
+            case INJURY -> "an open injury (-10)";
         };
     }
 
@@ -201,10 +194,5 @@ public class Condition {
             return Optional.of(Reason.SLEEP_QUALITY_1);
         }
         return quality == 2 ? Optional.of(Reason.SLEEP_QUALITY_2) : Optional.empty();
-    }
-
-    /** Sotto la quota dell'obiettivo; senza un obiettivo, niente da confrontare. */
-    private static boolean below(BigDecimal eaten, Integer target, double share) {
-        return target != null && eaten != null && eaten.doubleValue() < target * share;
     }
 }

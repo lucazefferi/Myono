@@ -1,0 +1,103 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.WorkoutCost;
+import app.hybrx.repository.EffortRepository.DoneSet;
+import app.hybrx.repository.EffortRepository.Recent;
+
+/**
+ * Quanto costa un allenamento alla condizione (07/11), dal dato più fidato: lo sforzo detto, il cardiofrequenzimetro, il
+ * contenuto contro i test dell'atleta (Luca: «I coefficienti si basano sui risultati dei test a inizio piano e periodici,
+ * sono lì apposta»), la durata per sport.
+ */
+class WhatAWorkoutCostsTest {
+
+    private static final Instant START = Instant.parse("2026-11-06T17:00:00Z");
+    private static final UUID SESSION = UUID.randomUUID();
+    private static final Map<StrengthTestLoads.Lift, BigDecimal> SQUAT_100 = Map.of(StrengthTestLoads.Lift.SQUAT,
+            new BigDecimal("100"));
+
+    private static Recent gym(Integer effort, Double trimp) {
+        return new Recent(UUID.randomUUID(), START, 3600, "STRENGTH", trimp, effort, null, SESSION);
+    }
+
+    private static Recent run(int seconds, double metres) {
+        return new Recent(UUID.randomUUID(), START, seconds, "RUNNING", null, null, metres, null);
+    }
+
+    private static List<DoneSet> squats(String kg, int sets, int rest) {
+        return java.util.stream.IntStream.range(0, sets)
+                .mapToObj(i -> new DoneSet(SESSION, "Back squat", new BigDecimal(kg), "5", rest)).toList();
+    }
+
+    @Test
+    @DisplayName("lo sforzo detto vince sul cardiofrequenzimetro, che vince sul contenuto")
+    void theMostTrustedFirst() {
+        assertThat(WorkoutCosts.costOf(gym(9, 120.0), squats("85", 5, 120), SQUAT_100, null).basis())
+                .isEqualTo(WorkoutCost.Basis.EFFORT);
+        assertThat(WorkoutCosts.costOf(gym(null, 120.0), squats("85", 5, 120), SQUAT_100, null).basis())
+                .isEqualTo(WorkoutCost.Basis.HEART_RATE);
+        assertThat(WorkoutCosts.costOf(gym(null, null), squats("85", 5, 120), SQUAT_100, null).basis())
+                .isEqualTo(WorkoutCost.Basis.CONTENT);
+        assertThat(WorkoutCosts.costOf(gym(null, null), List.of(), Map.of(), null).basis())
+                .isEqualTo(WorkoutCost.Basis.DURATION);
+    }
+
+    @Test
+    @DisplayName("in palestra il carico contro il massimale del test: vicino al massimale pesa di più")
+    void theLoadAgainstTheTest() {
+        // 80×5 con Brzycki è un massimale di 90: il 90% di quello del test.
+        double heavy = WorkoutCosts.gymIntensity(squats("80", 5, 120), SQUAT_100, 3600).orElseThrow();
+        double light = WorkoutCosts.gymIntensity(squats("55", 5, 120), SQUAT_100, 3600).orElseThrow();
+
+        assertThat(heavy).isCloseTo(1.1, within(0.05));
+        assertThat(light).isLessThan(0.6);
+        assertThat(WorkoutCosts.gymIntensity(squats("80", 5, 45), SQUAT_100, 3600).orElseThrow())
+                .as("con meno di un minuto di riposo pesa di più").isGreaterThan(heavy);
+    }
+
+    @Test
+    @DisplayName("senza un test di forza conta il ritmo delle serie")
+    void withoutATestTheRhythm() {
+        double dense = WorkoutCosts.gymIntensity(squats("60", 24, 90), Map.of(), 3600).orElseThrow();
+        double sparse = WorkoutCosts.gymIntensity(squats("60", 8, 90), Map.of(), 3600).orElseThrow();
+
+        assertThat(dense).isCloseTo(1.0, within(0.01));
+        assertThat(sparse).isLessThan(dense);
+    }
+
+    @Test
+    @DisplayName("nella corsa il passo contro il migliore dei test e delle gare: al passo di gara un'ora è dura")
+    void thePaceAgainstTheReference() {
+        double atRace = WorkoutCosts.runIntensity(run(3000, 10_000), 300.0).orElseThrow();
+        double easy = WorkoutCosts.runIntensity(run(3600, 10_000), 300.0).orElseThrow();
+
+        assertThat(atRace).isCloseTo(1.0, within(0.01));
+        assertThat(easy).isLessThan(0.6);
+        assertThat(WorkoutCosts.runIntensity(run(3600, 10_000), null)).as("senza riferimento, la durata").isEmpty();
+    }
+
+    @Test
+    @DisplayName("il passo di riferimento è il migliore da almeno tre chilometri")
+    void theReferencePace() {
+        var fiveK = org.mockito.Mockito.mock(app.hybrx.model.AthleteResult.class);
+        org.mockito.Mockito.when(fiveK.getDurationSeconds()).thenReturn(1350);
+        org.mockito.Mockito.when(fiveK.getDistanceMetres()).thenReturn(new BigDecimal("5000"));
+        var oneK = org.mockito.Mockito.mock(app.hybrx.model.AthleteResult.class);
+        org.mockito.Mockito.when(oneK.getDurationSeconds()).thenReturn(200);
+        org.mockito.Mockito.when(oneK.getDistanceMetres()).thenReturn(new BigDecimal("1000"));
+
+        assertThat(WorkoutCosts.referencePace(List.of(fiveK, oneK))).as("4:30 al km, il chilometro no").isEqualTo(270.0);
+    }
+}

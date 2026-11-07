@@ -23,6 +23,9 @@ ramo `backup_pre_adattivita` (`main` a `79591c5a`).
 - **La condizione considera sempre anche sonno, check-up, andamento dei passi e macro assunti** (Luca, 29/10: *«Condizione
   deve sempre considerare anche sonno, check-up, trend passi e macro assunti»*). Sempre: è il numero dell'anello sulla home,
   quello che leggono i coach e quello delle soglie qui sotto. Come, nella §3.0.
+  **Dal 07/11 senza i pasti, e con i dolori e gli infortuni** (Luca: *«le calorie lasciamole fuori»*); e il carico non è più
+  la settimana contro il piano o le settimane solite, ma il costo di ogni allenamento e il recupero dell'atleta
+  (`docs/DECISIONI.md` 2026-11-07 (9)).
 - **La settimana si riconcilia sempre con i piani a lungo termine** (Luca, 29/10: *«La settimana deve sempre rapportarsi coi
   piani di allenamento a lungo termine e cercare di riconciliare tutto, se qualcosa lo impedisce deve comunicarlo a utente e
   proporre soluzioni»*). Come, nella §3.8.

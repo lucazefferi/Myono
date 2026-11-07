@@ -48,15 +48,34 @@ class TheConditionSaysWhatItTakesTest {
     @DisplayName("la «?» dice cosa pesa oggi, a parole, e cosa non sa")
     void theQuestionMarkSaysWhy() {
         String text = explanation(new ConditionToday(List.of(Reason.SLEEP_UNDER_6, Reason.FATIGUE_4),
-                Set.of(Source.STEPS, Source.EATING)));
+                Set.of(Source.STEPS)));
 
         assertThat(text).as("oggi per primo: il resto e' la spiegazione di sempre")
                 .startsWith("Cosa pesa oggi: molto poco sonno stanotte, stanco secondo il check-up."
-                        + " Non ho: i passi dei giorni scorsi, i pasti di ieri. Quanto sei pronto");
+                        + " Non ho: i passi dei giorni scorsi. Quanto sei pronto");
         // Luca, 02/11: le fasce, i punti tolti e le soglie sono segreti industriali. Era «da 80 pronto a spingere [...] toglie
         // fino a 30 punti», e ogni motivo con la sua soglia e i suoi punti: «sonno sotto le 6 ore (−10)».
         assertThat(text).as("nessuna cifra: ne' fasce, ne' punti, ne' soglie").doesNotContainPattern("[0-9]")
                 .doesNotContain("punti").doesNotContain("−").doesNotContain("%");
+    }
+
+    @Test
+    @DisplayName("il recupero è il suo: l'età e lo stile di vita detti, e come recupera rispetto alla media (07/11)")
+    void theRecoveryIsTheirs() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), ConditionToday.none(), null,
+                app.hybrx.dto.RecoveryPace.of(java.time.LocalDate.of(1996, 3, 1), app.hybrx.model.Lifestyle.ATHLETE,
+                        java.time.LocalDate.of(2026, 11, 7))));
+        model.put("energy", new app.hybrx.dto.DailyEnergy(232, false, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        String text = textOf(TemplatePages.view("fragments/readiness-hero :: hero", model),
+                "(?s)<details class=\"explain readiness-state\">.*?<p class=\"explain-body\">(.*?)</p>");
+
+        assertThat(text).endsWith("Il recupero lo calcolo su di te (30 anni, più di cinque allenamenti a settimana):"
+                + " recuperi un po' più in fretta della media.");
+        assertThat(explanation(ConditionToday.none())).as("senza profilo, chiede di completarlo")
+                .endsWith("aggiungi età e stile di vita nel profilo, e lo calcolo su di te.");
     }
 
     @Test

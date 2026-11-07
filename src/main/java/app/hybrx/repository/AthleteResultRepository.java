@@ -96,4 +96,16 @@ public interface AthleteResultRepository extends JpaRepository<AthleteResult, UU
             ORDER BY r.happenedOn DESC, r.createdAt DESC
             """)
     List<AthleteResult> testsSince(@Param("userId") UUID userId, @Param("from") java.time.LocalDate from);
+
+    /**
+     * I risultati con un tempo e una distanza di corsa da {@code from} in poi, test e gare (07/11, la condizione nuova): il
+     * passo di riferimento con cui si legge quanto è stata dura una corsa. Pochi, una finestra di mesi.
+     */
+    @Query("""
+            SELECT r FROM AthleteResult r WHERE r.userId = :userId AND r.happenedOn >= :from
+              AND r.sport IN (app.hybrx.model.SportType.RUNNING, app.hybrx.model.SportType.TRAIL)
+              AND r.durationSeconds IS NOT NULL AND r.distanceMetres IS NOT NULL
+            ORDER BY r.happenedOn DESC, r.createdAt DESC
+            """)
+    List<AthleteResult> timedRunsSince(@Param("userId") UUID userId, @Param("from") java.time.LocalDate from);
 }

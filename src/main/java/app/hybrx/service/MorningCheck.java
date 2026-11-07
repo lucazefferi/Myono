@@ -375,9 +375,9 @@ public class MorningCheck {
             case FATIGUE_5 -> "very tired, says the check-up";
             case SORENESS -> "very sore, says the check-up";
             case STEPS_SPIKE -> "many more steps than usual";
-            case KCAL_LOW -> "ate less than their target yesterday";
-            case CARBS_LOW -> "few carbohydrates yesterday, a training day";
-            case PROTEIN_LOW -> "little protein yesterday";
+            case PAIN_MODERATE -> "an open pain";
+            case PAIN_STRONG -> "a strong open pain";
+            case INJURY -> "an open injury";
         };
     }
 
@@ -414,7 +414,10 @@ public class MorningCheck {
         return new MorningCard(facts.condition(), heading, why, changes, looked(facts, locale), fingerprint);
     }
 
-    /** «Cosa ho guardato»: carico, condizione, sonno, check-up, dolori, pasti, passi, sempre in quest'ordine. */
+    /**
+     * «Cosa ho guardato»: carico, condizione, sonno, check-up, dolori, passi, sempre in quest'ordine. I pasti no dal 07/11:
+     * la condizione non li conta più.
+     */
     private List<MorningCard.Looked> looked(Facts facts, Locale locale) {
         ConditionToday condition = facts.conditionToday();
         List<MorningCard.Looked> rows = new ArrayList<>();
@@ -428,8 +431,6 @@ public class MorningCheck {
         rows.add(fromCondition("checkup", Source.CHECK_UP, EnumSet.of(Reason.FATIGUE_4, Reason.FATIGUE_5,
                 Reason.SORENESS), condition, locale));
         rows.add(painRow(facts, locale));
-        rows.add(fromCondition("meals", Source.EATING, EnumSet.of(Reason.KCAL_LOW, Reason.CARBS_LOW,
-                Reason.PROTEIN_LOW), condition, locale));
         rows.add(fromCondition("steps", Source.STEPS, EnumSet.of(Reason.STEPS_SPIKE), condition, locale));
         return rows;
     }

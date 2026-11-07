@@ -27,7 +27,7 @@ import app.hybrx.repository.UserAccountRepository;
  * così anche una gara o un allenamento arrivato dall'orologio la sera si chiede dopo. E in chat, una volta, da
  * {@link CoachNudges} ({@code Kind.EFFORT}), con il collegamento alla carta.
  *
- * <p>Il numero lo legge la condizione fisica ({@code DashboardService}): è il modo di sapere quanto è costato un allenamento
+ * <p>Il numero lo legge la condizione fisica ({@link WorkoutCosts}): è il modo di sapere quanto è costato un allenamento
  * anche senza orologio né cardiofrequenzimetro. «Dopo» la toglie per questa visita: la domanda torna alla prossima,
  * finché l'allenamento è nella finestra.
  */
@@ -51,9 +51,12 @@ public class EffortAsk {
     private final UserAccountRepository accounts;
     private final MessageSource messages;
     private final AthleteClock clock;
+    /** Il riepilogo della Home, da rifare quando lo sforzo cambia la condizione; null nelle prove. */
+    private final DashboardService dashboard;
 
     public EffortAsk(EffortRepository efforts, UserAccountRepository accounts, MessageSource messages,
-            AthleteClock clock) {
+            AthleteClock clock, DashboardService dashboard) {
+        this.dashboard = dashboard;
         this.clock = clock;
         this.efforts = efforts;
         this.accounts = accounts;
@@ -85,7 +88,12 @@ public class EffortAsk {
      * @return se è stato segnato: un numero fuori scala o un allenamento d'altri non scrive niente
      */
     public boolean rate(UUID userId, UUID activityId, int effort) {
-        return activityId != null && effort >= 1 && effort <= MOST && efforts.rate(userId, activityId, effort);
+        boolean rated = activityId != null && effort >= 1 && effort <= MOST && efforts.rate(userId, activityId, effort);
+        if (rated && dashboard != null) {
+            // La condizione lo legge (WorkoutCosts): il riepilogo in cache si rifà alla prossima apertura della Home.
+            dashboard.invalidate(userId);
+        }
+        return rated;
     }
 
     /** La fascia di un numero: 1-3 tranquillo, 4-6 nella media, 7-10 ho dato tutto. */

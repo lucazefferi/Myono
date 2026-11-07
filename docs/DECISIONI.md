@@ -516,6 +516,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
 - 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
 - 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
+- 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42095,6 +42096,61 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
+
+Luca, il 07/11, dopo l'anello di Davide fermo a 10 per due giorni con «2 / 1 Palestra»: *«La condizione non deve essere legata
+al piano!»*; poi *«Utenti usano app anche senza orologio o monitor di FC [...] Sonno buono. Nessun allenamento eseguito nelle
+scorse 48 o 72 ore, condizione 100%. In assenza di dolori, infortuni [...] No, le calorie lasciamole fuori. [...] Eseguo una
+scheda di palestra [...] evidenzia carichi, ripetizioni, riposi e stima, così come ora stima il consumo calorico, stima la
+pesantezza dell'esercizio e si sottrae alla condizione di 100%. Quando l'utente poi sta fermo, gradualmente, ogni tot tempo, la
+condizione risale piano piano, fino a tornare al 100%. Se nell'arco di 48-72 ore arrivano altri allenamenti, la ritira giù. La
+condizione massima si raggiunge partendo da un minimo di 10% in 48 ore»*; *«I coefficienti si basano sui risultati dei test a
+inizio piano e periodici, sono lì apposta»*; *«può basarsi anche sui record dell'utente e il passo»*; *«Implementa condizione
+nuova»*. E durante il lavoro: *«Il modello deve sempre considerare anche età, sesso, stile di vita, quanto è attivo utente ecc
+deve essere iper personalizzato e l'utente deve percepire lo sia»*.
+
+**Prima.** L'anello era un tetto della settimana - il rapporto fra questa settimana e il piano, o le quattro settimane solite -
+meno la fatica degli ultimi tre giorni (TRIMP o durata, che calava in linea retta per ogni seduta), meno il corpo. La seduta in
+più del previsto era il 200% del piano, e il tetto andava sotto a 10; chi non ha un orologio aveva la palestra pesante e la
+passeggiata con lo stesso peso, la durata; e i pasti di ieri toglievano punti.
+
+**Ora** (`DashboardSummary.readiness`, `WorkoutCosts`, `WorkoutCost`, `RecoveryPace`).
+- **100 a riposo, meno quello che manca adesso.** Ogni allenamento degli ultimi quattro giorni, in ordine, toglie il suo costo, e
+  fra uno e l'altro, e fino a adesso, il riposo ne rende una quota ogni ora. Un allenamento nuovo la riporta giù da dove era
+  risalita, non da 100. Mai sotto 10. **Né il piano né la settimana tipo**: la casella «Questa settimana» dice ancora la
+  percentuale, l'anello no.
+- **Il costo di un allenamento**, dal dato più fidato: lo **sforzo detto** («Quanto hai spinto?», 2026-11-07 (8)) sulla durata;
+  il **cardiofrequenzimetro** (TRIMP); il **contenuto** - in palestra le serie spuntate, con il carico e le ripetizioni contro il
+  massimale stimato del test di forza per squat, panca e stacco (Brzycki), il ritmo delle serie per gli altri esercizi, e i
+  riposi; nella corsa il passo contro il migliore dei test e delle gare di corsa da almeno 3 km degli ultimi sei mesi -; e
+  altrimenti la **durata con l'intensità tipica dello sport** (una camminata non è un Hyrox). Un'ora dura vale 55 punti, come
+  prima; un allenamento da solo ne toglie al più 80.
+- **Il recupero è dell'atleta**: da 10 a 100 in 48 ore per il riferimento (fra 35 e 44 anni, attivo), più svelto sotto i 35 e
+  con più di cinque allenamenti a settimana, più lento dopo i 45 e da sedentario, dal profilo. **E l'atleta lo vede**: la «?»
+  della condizione dice «Il recupero lo calcolo su di te (34 anni, stile di vita attivo): recuperi come la media», o chiede età e
+  stile di vita se mancano. Senza le ore e senza i punti all'ora: sono le regole che restano dentro (2026-11-02, «segreti
+  industriali»). Il coach dei riquadri lo legge nella stessa forma.
+- **Il corpo**: il sonno, il check-up e i passi come prima; **i pasti di ieri non più**; e **un dolore aperto** (dal 3 toglie 5,
+  dal 6 toglie 10, le fasce di `PainAdaptation.Band`) **e un infortunio aperto** (10). Il controllo del mattino non mostra più la
+  riga dei pasti in «Cosa ho guardato».
+- **Lo sforzo detto rifà subito il riepilogo** della Home in cache (`EffortAsk.rate` → `DashboardService.invalidate`).
+- **Le frasi sotto l'anello** dicono gli allenamenti degli ultimi giorni o il corpo; quelle sulla settimana oltre il solito e
+  quella «sei dentro le sedute che ti sei dato» sono uscite con la causa.
+
+**Cosa non si fa, e cosa aspetta.** Il sesso non cambia il ritmo del recupero: non c'è una regola solida che lo faccia, e una
+inventata sarebbe peggio di nessuna. **Tutti i numeri sono una proposta da far rivedere a Davide** (regole di allenamento): il
+costo di un'ora dura, le intensità per sport, le quote del massimale, il ritmo delle serie, i riposi, l'esponente del passo, i
+coefficienti di età e di stile di vita, i punti di dolori e infortuni; stanno uno per riga in `WorkoutCost`, `WorkoutCosts`,
+`RecoveryPace` e `ConditionToday`. Il passo dei piani («il passo sul km secco che chiede nei piani») non è ancora un
+riferimento: oggi lo sono i test e le gare con un tempo. Gli esercizi di palestra fuori dalle tre alzate del test si leggono dal
+ritmo delle serie, non da un massimale loro.
+
+Provato, viste rosse: `ReadinessFatigueTest` (da 10 a 100 in 48 ore, un allenamento nuovo che riporta giù, il caso di Davide a
+93 invece di 10, il recupero a 58 anni da sedentario più lento che a 28 da atleta; rossa senza il recupero),
+`WhatAWorkoutCostsTest` (sforzo, poi cardio, poi contenuto, poi durata; il carico contro il test, i riposi, il ritmo delle
+serie, il passo contro la gara; rossa senza la lettura del carico), `TheConditionSeesWhatTheLoadCannotTest.painsAndInjuries`,
+`TheConditionSaysWhatItTakesTest.theRecoveryIsTheirs`; su PostgreSQL `HowHardItWasIT.whatTheConditionReads`.
+
 ## 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
 
 Luca, il 07/11: *«Aggiungi il tocco alla fine degli allenamenti e gare, tutti (gare si può chiedere dopo) con 10 livelli come

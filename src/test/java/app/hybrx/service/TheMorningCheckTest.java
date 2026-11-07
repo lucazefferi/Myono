@@ -65,7 +65,7 @@ class TheMorningCheckTest {
         when(dashboard.summaryFor(ATHLETE)).thenReturn(summary);
         when(summary.readiness()).thenReturn(42);
         when(summary.condition()).thenReturn(new ConditionToday(List.of(ConditionToday.Reason.SLEEP_UNDER_6,
-                ConditionToday.Reason.FATIGUE_4), Set.of(ConditionToday.Source.EATING)));
+                ConditionToday.Reason.FATIGUE_4), Set.of(ConditionToday.Source.STEPS)));
         // Ieri una corsa: gambe; oggi le ripetute di un piano.
         when(recent.workouts(eq(ATHLETE), any(), any(), any()))
                 .thenReturn(List.of(new RecentTrainingRepository.Done("RUNNING", TODAY.minusDays(1))));
@@ -127,18 +127,17 @@ class TheMorningCheckTest {
     }
 
     @Test
-    @DisplayName("«Cosa ho guardato»: sette fonti in ordine, a parole, e nessuna soglia né regola")
+    @DisplayName("«Cosa ho guardato»: sei fonti in ordine, a parole, e nessuna soglia né regola (i pasti no, dal 07/11)")
     void whatItLookedAt() {
         List<MorningCard.Looked> looked = card().looked();
 
         assertThat(looked).extracting(MorningCard.Looked::key)
-                .containsExactly("load", "condition", "sleep", "checkup", "pain", "meals", "steps");
+                .containsExactly("load", "condition", "sleep", "checkup", "pain", "steps");
         assertThat(looked).extracting(MorningCard.Looked::state).containsExactly(MorningCard.State.WEIGHS,
                 MorningCard.State.WEIGHS, MorningCard.State.WEIGHS, MorningCard.State.WEIGHS, MorningCard.State.OK,
-                MorningCard.State.MISSING, MorningCard.State.OK);
+                MorningCard.State.MISSING);
         assertThat(looked.get(0).text()).isEqualTo("ieri corsa");
         assertThat(looked.get(2).text()).as("le ore erano la soglia (02/11)").isEqualTo("molto poco sonno stanotte");
-        assertThat(looked.get(5).text()).isEqualTo("ieri non registrati");
         assertThat(looked).extracting(MorningCard.Looked::text)
                 .noneMatch(text -> text.contains("vale come") || text.contains("soglia") || text.contains("%")
                         || text.contains("(−") || text.contains(" ore") || text.contains("su 5"));
@@ -313,7 +312,7 @@ class TheMorningCheckTest {
         String facts = morning.forTheModel(morning.facts(ATHLETE, NOW).orElseThrow(), Locale.ITALIAN);
 
         assertThat(facts).contains("Condition today: 42 out of 100.").contains("Trained yesterday: running.")
-                .contains("slept very little last night, tired, says the check-up").contains("Not known today: eating.")
+                .contains("slept very little last night, tired, says the check-up").contains("Not known today: steps.")
                 .contains("already decided").contains("shorter (8 km -> 6 km)");
         assertThat(facts).as("i punti tolti, il tetto, le soglie e la percentuale sono la regola, e al modello non arrivano")
                 .doesNotContain("takes off").doesNotContain("(-10)").doesNotContain("at most 30")

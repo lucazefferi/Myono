@@ -16,9 +16,10 @@ import app.hybrx.model.SportType;
  * @param weeklyVolumes  the last weeks of training, oldest first
  * @param recentActivities the five most recent sessions
  * @param plannedWeek      what the athlete said their week would be, and how much of it is done
- * @param condition        what sleep, the check-up, the steps and yesterday's meals take off the ring (29/10)
- * @param usualWeekKnown   whether there was training before the last seven days, so the acute:chronic ratio compares this
- *     week with the athlete's own weeks and not with itself (07/11, {@link #fatigueRatio()})
+ * @param condition        what sleep, the check-up, the steps, pains and injuries take off the ring (29/10, 07/11)
+ * @param costs            what each workout of the last days cost the ring, from {@code WorkoutCosts} (07/11); null to
+ *     estimate them from {@code recentActivities}, as the tests that build a summary by hand do
+ * @param pace             how fast this athlete recovers, from age and lifestyle (07/11)
  */
 public record DashboardSummary(
         double acuteLoad,
@@ -35,43 +36,38 @@ public record DashboardSummary(
         List<DayPoint> lastSevenDays,
         PlannedWeek plannedWeek,
         ConditionToday condition,
-        boolean usualWeekKnown) {
+        List<WorkoutCost> costs,
+        RecoveryPace pace) {
 
-    /** Senza sapere se c'è storia prima della settimana: le prove che danno un rapporto lo danno come vero. */
+    public DashboardSummary {
+        costs = costs == null ? null : List.copyOf(costs);
+        pace = pace == null ? RecoveryPace.usual() : pace;
+    }
+
+    /** Senza i costi letti né il profilo: le prove che costruiscono il riepilogo a mano, con il ritmo di riferimento. */
     public DashboardSummary(double acuteLoad, Double acuteChronicRatio, List<WeeklyVolumePoint> weeklyVolumes,
             List<ActivitySummary> recentActivities, List<DayPoint> lastSevenDays, PlannedWeek plannedWeek,
             ConditionToday condition) {
-        this(acuteLoad, acuteChronicRatio, weeklyVolumes, recentActivities, lastSevenDays, plannedWeek, condition, true);
+        this(acuteLoad, acuteChronicRatio, weeklyVolumes, recentActivities, lastSevenDays, plannedWeek, condition, null,
+                null);
     }
 
     /**
-     * A single 0-100 figure for "how ready does your training load suggest you are?".
+     * La condizione fisica, da 10 a 100: quanto l'atleta è pronto ad allenarsi adesso.
      *
-     * <p>Derived from the acute:chronic ratio — the last 7 days of load against the athlete's usual
-     * week — which is the one recovery signal this MVP can compute from uploaded files alone.
-     * Sports science treats roughly 0.8–1.3 as the range where training matches what the body has
-     * adapted to, and above about 1.5 as where injuries start to cluster.
+     * <p><b>Dal 07/11 sono gli allenamenti e il recupero</b> ({@link #deficitAt}): 100 a riposo, ogni allenamento degli
+     * ultimi giorni toglie quello che è costato ({@link WorkoutCost}), e il riposo lo rende ora per ora al ritmo di questo
+     * atleta ({@link RecoveryPace}). Fino ad allora era il rapporto fra questa settimana e quelle solite, o il piano, con la
+     * fatica degli ultimi tre giorni sopra: una seduta in più del previsto portava l'anello a 10.
      *
-     * <p>Below that range the score stays at 100, and that is a deliberate correction. The first
-     * version treated "trained less than usual" as reduced readiness, so an athlete who had rested
-     * all week — ratio 0.00 — was told 64/100, "caution". That is backwards: someone who has not
-     * trained is the most ready to train, not the least. The curve now only falls in the direction
-     * that actually costs readiness, which is accumulating fatigue faster than the body adapts.
+     * <p><b>E dal 29/10 non è il carico da solo</b> (Luca: <i>«Condizione deve sempre considerare anche sonno,
+     * check-up, trend passi e macro assunti»</i>; dal 07/11 senza i pasti, con i dolori e gli infortuni): {@link #condition}
+     * toglie fino a {@link ConditionToday#MOST} punti, e mai sotto 10. Senza niente da cui partire resta {@code null}. La
+     * frequenza a riposo e l'HRV non ci sono ancora (fase E del piano).
      *
-     * <p>Resting for a long time does have a cost, but it is lost fitness, not lost readiness.
-     * That is a different message, and {@link #readinessLabel()} carries it rather than hiding it
-     * inside this number.
+     * <p>Una stima spiegabile, non una misura medica, e l'interfaccia lo dice.
      *
-     * <p>Deliberately a rough, explainable curve rather than a precise-looking number. It is not a
-     * medical assessment, and the interface says so.
-     *
-     * <p><b>E dal 29/10 non è più il carico da solo</b> (Luca: <i>«Condizione deve sempre considerare anche sonno,
-     * check-up, trend passi e macro assunti»</i>). Il carico fa la base; {@link #condition} le toglie fino a
-     * {@link ConditionToday#MOST} punti per una notte corta, la fatica e l'indolenzimento del check-up, i passi molto sopra
-     * il solito e i pasti di ieri sotto l'obiettivo, e mai sotto 10. Senza storia di allenamento resta {@code null}: senza
-     * la base non c'è niente da cui togliere. La frequenza a riposo e l'HRV non ci sono ancora (fase E del piano).
-     *
-     * @return 0-100, or {@code null} when there is not enough history to say anything honest
+     * @return 10-100, or {@code null} when there is nothing to start from
      */
     public Integer readiness() {
         return readinessAt(Instant.now());
@@ -79,199 +75,114 @@ public record DashboardSummary(
 
     /** {@link #readiness()} a un'ora data: le prove guardano lo stesso atleta un'ora dopo l'altra. */
     Integer readinessAt(Instant now) {
-        // Il carico della settimana come lo regge il corpo, non come lo aveva previsto il piano (07/11): fatigueRatio.
-        Double effective = fatigueRatio();
-        if (effective == null) {
+        // Senza niente da cui partire - nessun allenamento, nessuna settimana, nessun piano - l'anello non ha un numero:
+        // il primo giorno di un account nuovo non è «100, pronto».
+        if (acuteChronicRatio == null && (plannedWeek == null || !plannedWeek.exists()) && recentActivities.isEmpty()
+                && (costs == null || costs.isEmpty())) {
             return null;
         }
-        double ceiling = ceilingOf(effective, hoursOfRest(now));
-
-        // And then the last three days, which the week could not see.
-        //
-        // This is what was reported: the ring read 100/100 PRONTO the evening after a run and a leg
-        // session on consecutive days. Nothing was broken — the figure was the acute:chronic ratio
-        // alone, a seven-day average, and an average is precisely the instrument that cannot tell
-        // "two hard days back to back" from "two hard days spread over a week". Both are the same
-        // seven-day total. They are not remotely the same thing to train on top of.
-        //
-        // So the week sets the ceiling and recent fatigue pulls it down. An athlete who ran two days
-        // ago and has rested since keeps a high number, which is correct and is what the old curve
-        // got right. One who trained yesterday, and again the day before, does not.
-        double load = Math.max(10, Math.min(100, ceiling - recentFatigue(now)));
+        double load = 100 - deficitAt(now);
         // Poi quello che il carico non vede, col suo tetto, e lo stesso pavimento.
-        return (int) Math.round(Math.max(10, load - condition.points()));
+        return (int) Math.round(Math.max(FLOOR, load - condition.points()));
     }
 
     /**
-     * The week's ceiling. Anything at or below the top of the adapted range leaves it at 100: rested and
-     * well-matched weeks are both states in which an athlete can train hard. Past it the ceiling falls
-     * steeply, so the conventional warning line (1.5) lands clearly inside "caution" rather than still
-     * reading as "ready".
+     * <b>La condizione nuova</b> (07/11, Luca: <i>«Sonno buono. Nessun allenamento eseguito nelle scorse 48 o 72 ore,
+     * condizione 100%. [...] stima la pesantezza dell'esercizio e si sottrae alla condizione di 100%. Quando l'utente poi
+     * sta fermo, gradualmente, ogni tot tempo, la condizione risale piano piano, fino a tornare al 100%. Se nell'arco di
+     * 48-72 ore arrivano altri allenamenti, la ritira giù. La condizione massima si raggiunge partendo da un minimo di 10%
+     * in 48 ore»</i>; e prima <i>«La condizione non deve essere legata al piano!»</i>).
      *
-     * <p><b>E il riposo lo rialza, ora per ora</b> (Davide, 11/10: <i>«la condizione fisica è ferma a 10 da ieri,
-     * dovrebbe salire gradualmente»</i>, e poi <i>«deve salire ogni ora»</i>). La settimana del calendario non perde le
-     * sedute fatte finché non finisce: al 175% il tetto restava a 33 tutta la domenica di riposo, la fatica che calava
-     * finiva sotto al 10, e lunedì l'anello saltava a 100 di colpo. Ora quello che la settimana ha sopra il 130% si
-     * dimezza ogni {@link #REST_HALF_LIFE_HOURS} ore dalla fine dell'ultima seduta, senza scalini.
-     */
-    private static double ceilingOf(double ratio, double hoursOfRest) {
-        if (ratio <= ADAPTED_MAX) {
-            return 100;
-        }
-        double excess = (ratio - ADAPTED_MAX) * Math.pow(0.5, hoursOfRest / REST_HALF_LIFE_HOURS);
-        return 100 - excess * FALL_PER_UNIT_OVER;
-    }
-
-    /**
-     * Le ore dalla fine dell'ultima seduta: l'inizio più la durata. Zero senza sedute recenti, che lascia il tetto della
-     * settimana com'è - senza una seduta da cui contare, il riposo non si sa.
-     */
-    private double hoursOfRest(Instant now) {
-        Instant lastEnd = null;
-        for (ActivitySummary workout : recentActivities()) {
-            if (workout.startTime() == null) {
-                continue;
-            }
-            Instant end = workout.durationSeconds() == null ? workout.startTime()
-                    : workout.startTime().plusSeconds(workout.durationSeconds());
-            if (lastEnd == null || end.isAfter(lastEnd)) {
-                lastEnd = end;
-            }
-        }
-        return lastEnd == null ? 0 : Math.max(0, Duration.between(lastEnd, now).toMinutes() / 60.0);
-    }
-
-    /** In quante ore di riposo si dimezza quello che la settimana ha sopra il 130% (Davide, 11/10: un giorno). */
-    private static final double REST_HALF_LIFE_HOURS = 24;
-
-    /**
-     * The two halves of {@link #readiness()}, rounded, for whoever has to say why: the week's ceiling and
-     * what the last three days take off it. Null with no readiness.
+     * <p>Quello che manca ai 100, adesso: ogni allenamento, in ordine, toglie il suo costo ({@link WorkoutCost}), e fra uno
+     * e l'altro, e fino a adesso, ne tornano {@link RecoveryPace#pointsPerHour()} all'ora, il ritmo di questo atleta. Mai
+     * oltre 90: il pavimento è 10. Il piano, la settimana tipo e il rapporto fra le settimane non entrano: chi si allena
+     * senza piano, o fa una seduta in più, ha la condizione dei suoi allenamenti e del suo recupero.
      *
-     * <p>Reported on 02/10: the ring read 54 with the week at 61% - no penalty from the week at all, 46
-     * points from a run on Thursday and a walk that afternoon - and the sentence under it said «Hai già
-     * fatto più sedute di quelle che ti eri dato», which was false. The sentence was chosen from the label
-     * alone, and the coach writing the card above was handed "54/100" with nothing to say where it came
-     * from. Both read these now.
+     * <p>Fino al 07/11 l'anello era il tetto della settimana contro il piano o le settimane solite, meno la fatica degli
+     * ultimi tre giorni (un peso che calava in linea retta per ogni seduta), meno il corpo: Davide è rimasto a 10 per due
+     * giorni con «2 / 1 Palestra», perché la seduta in più valeva il 200% del piano.
+     */
+    private double deficitAt(Instant now) {
+        double perHour = pace.pointsPerHour();
+        double deficit = 0;
+        Instant clock = null;
+        for (WorkoutCost cost : costsInOrder(now)) {
+            Instant end = cost.end().isAfter(now) ? now : cost.end();
+            if (clock != null) {
+                deficit = Math.max(0, deficit - perHour * hoursBetween(clock, end));
+            }
+            deficit = Math.min(100 - FLOOR, deficit + cost.points());
+            clock = end;
+        }
+        if (clock != null) {
+            deficit = Math.max(0, deficit - perHour * hoursBetween(clock, now));
+        }
+        return deficit;
+    }
+
+    /** I costi da contare, dal più vecchio: quelli letti, o stimati dagli ultimi allenamenti del riepilogo. */
+    private List<WorkoutCost> costsInOrder(Instant now) {
+        List<WorkoutCost> all = costs != null ? costs
+                : recentActivities.stream().filter(one -> one.startTime() != null).map(WorkoutCost::ofSummary).toList();
+        return all.stream().filter(cost -> cost.end() != null && !cost.end().isBefore(now.minus(COUNTED)))
+                .sorted(java.util.Comparator.comparing(WorkoutCost::end)).toList();
+    }
+
+    private static double hoursBetween(Instant from, Instant to) {
+        return Math.max(0, Duration.between(from, to).toMinutes() / 60.0);
+    }
+
+    /** Il pavimento dell'anello: anche la settimana peggiore lascia qualcosa. */
+    private static final int FLOOR = 10;
+
+    /**
+     * Fin dove indietro un allenamento si conta: quattro giorni, il tempo in cui chi recupera più piano torna da 10 a 100.
+     * Oltre, quello che resta è zero per tutti.
+     */
+    public static final Duration COUNTED = Duration.ofHours(96);
+
+    /**
+     * The two halves of {@link #readiness()}, rounded, for whoever has to say why: what the workouts of the last days
+     * still take off, and what the body takes. Null with no readiness.
+     *
+     * <p>Reported on 02/10: the ring read 54 and the sentence under it blamed the week, which was false. The sentence and
+     * the coach writing the card above both read these now.
      */
     public ReadinessParts readinessParts() {
-        Double effective = fatigueRatio();
-        if (effective == null) {
+        if (readiness() == null) {
             return null;
         }
-        Instant now = Instant.now();
-        return new ReadinessParts((int) Math.round(ceilingOf(effective, hoursOfRest(now))),
-                (int) Math.round(recentFatigue(now)), condition.points());
+        return new ReadinessParts((int) Math.round(deficitAt(Instant.now())), condition.points());
     }
 
     /**
-     * @param ceiling the week's ceiling, 100 unless the week is past the adapted range
-     * @param fatigue what the last three days take off it
-     * @param body    what sleep, the check-up, the steps and yesterday's meals take off it ({@link ConditionToday})
+     * @param fatigue what the workouts of the last days still take off it
+     * @param body    what sleep, the check-up, the steps, pains and injuries take off it ({@link ConditionToday})
      */
-    public record ReadinessParts(int ceiling, int fatigue, int body) {
+    public record ReadinessParts(int fatigue, int body) {
 
-        /** Whether the last three days, and not the week, are what keeps the ring down. */
-        public boolean fatigueDecides() {
-            return !bodyDecides() && fatigue >= 100 - ceiling;
-        }
-
-        /** Whether the body - sleep, check-up, steps, meals - takes more than the week and the last three days. */
+        /** Whether the body - sleep, check-up, steps, pains, injuries - takes more than training. */
         public boolean bodyDecides() {
-            return body > fatigue && body > 100 - ceiling;
+            return body > fatigue;
         }
     }
 
     /**
      * The sentence under the ring, as a key suffix: the label, said for the cause that decides it.
      *
-     * <p>Every label under «ready» has three causes - a week past the adapted range, the last three days, or since
-     * 29/10 the body (sleep, check-up, steps, yesterday's meals) - and they need three sentences: one about sessions or
-     * the usual week, one about the days just behind (see {@link #readinessParts()} for the day it read the wrong one),
-     * one about what the load cannot see. The largest of the three decides. «Ready» and «unknown» have one cause.
+     * <p>Every label under «ready» has two causes since 07/11 - the workouts of the last days, or the body (sleep, the
+     * check-up, steps, a pain, an injury) - and a sentence each (see {@link #readinessParts()} for the day it read the
+     * wrong one). The larger decides. «Ready» and «unknown» have one cause. The week and the plan are not causes any more:
+     * the sentences that said «you are past the sessions you set yourself» left with them.
      */
     public String readinessNote() {
         String label = readinessLabel();
         if (List.of("good", "caution", "easeOff", "rest").contains(label)) {
             ReadinessParts parts = readinessParts();
-            if (parts != null && parts.bodyDecides()) {
-                return "body." + label;
-            }
-            if (parts != null && parts.fatigueDecides()) {
-                return "fatigue." + label;
-            }
+            return (parts != null && parts.bodyDecides() ? "body." : "fatigue.") + label;
         }
-        // Il piano dà la frase solo quando dice il vero: dentro alle sedute previste (07/11). Oltre il piano l'anello non
-        // scende più per il piano (fatigueRatio), quindi le frasi «sei oltre le sedute che ti eri dato» non ci sono più.
-        return "ready".equals(label) && isAgainstPlan() && plannedWeek.ratio() <= ADAPTED_MAX ? "plan.ready" : label;
+        return label;
     }
-
-    /**
-     * How much the last three days cost, in readiness points.
-     *
-     * <p>Two ideas, both deliberately crude and both explainable to an athlete in one sentence.
-     *
-     * <p><b>Recency.</b> Yesterday's session is still in the legs; the one three days ago mostly is
-     * not. The weights fall away rather than cutting off at a boundary, so nothing changes character
-     * because a clock passed midnight.
-     *
-     * <p><b>Intensity.</b> The training load (TRIMP) when a heart rate was recorded, because that is
-     * the honest measure. When there is none — every gym session tracked here has no heart rate —
-     * duration stands in for it. An hour of weights and an hour of easy running are not identical,
-     * and this does not pretend otherwise; it says both cost something and a longer session costs
-     * more, which is enough for a number the interface openly calls rough.
-     *
-     * <p>Calibrated so one hard session yesterday takes roughly a third off, and two on consecutive
-     * days take enough to put the ring into the range where the label says recover. That is the
-     * behaviour that was asked for, and the two constants below are where to change it.
-     */
-    private double recentFatigue(Instant now) {
-        double fatigue = 0;
-        for (ActivitySummary workout : recentActivities()) {
-            if (workout.startTime() == null) {
-                continue;
-            }
-            double hoursAgo = Duration.between(workout.startTime(), now).toMinutes() / 60.0;
-            if (hoursAgo < 0 || hoursAgo > FATIGUE_WINDOW_HOURS) {
-                continue;
-            }
-            // 1.0 for something finished in the last day, tailing to 0 at the edge of the window.
-            double recency = 1.0 - (hoursAgo / FATIGUE_WINDOW_HOURS);
-            fatigue += recency * costOf(workout);
-        }
-        return fatigue;
-    }
-
-    /**
-     * What one session costs before recency is applied.
-     *
-     * <p>A TRIMP of 100 is a demanding hour; dividing by that and capping at one session's worth
-     * keeps a single monstrous outing from driving the whole ring to its floor on its own. Without a
-     * heart rate, ninety minutes is treated as that same demanding session.
-     */
-    private static double costOf(ActivitySummary workout) {
-        double share = workout.trainingLoad() != null
-                ? workout.trainingLoad() / 100.0
-                : (workout.durationSeconds() == null ? 0 : workout.durationSeconds() / 5400.0);
-        return Math.min(1.0, share) * FATIGUE_PER_HARD_SESSION;
-    }
-
-    /** How far back a session still costs readiness. Three days, tailing off across them. */
-    private static final double FATIGUE_WINDOW_HOURS = 72;
-
-    /**
-     * What a hard session done in the last day takes off the ring.
-     *
-     * <p>Fifty-five, arrived at by working the two cases backwards rather than by taste. One hard
-     * session yesterday leaves about 57: trained, not wrecked, and the label reads caution. A run two
-     * days ago and legs yesterday leaves about 34, which is inside the range where the label tells
-     * them to ease off — the state the athlete described as the one they want to be warned about.
-     *
-     * <p>Forty-five was tried first and put that second case at 46, one point the wrong side of the
-     * boundary, reading "caution" for an athlete who had trained hard on two consecutive days. A
-     * threshold that a real scenario lands on by a single point is not calibrated, it is lucky.
-     */
-    private static final double FATIGUE_PER_HARD_SESSION = 55;
 
     /**
      * One declared discipline, what was planned for it this week and what has been done.
@@ -476,36 +387,6 @@ public record DashboardSummary(
             return plannedWeek.ratio();
         }
         return acuteChronicRatio;
-    }
-
-    /**
-     * Il rapporto da cui l'anello prende il tetto della settimana: quanto questa settimana pesa rispetto a quello che il
-     * corpo regge, non rispetto a quello che il piano aveva previsto.
-     *
-     * <p><b>Andare oltre il piano non è essere stanchi</b> (07/11, Luca, sull'anello di Davide a 10 per due giorni, con
-     * «2 / 1 Palestra» e otto ore e tre quarti di sonno: <i>«se anche io avevo in programma solamente due palestre ma ne
-     * riesco a fare tre per i fatti miei, non vuol dire che la condizione deve stare a zero, perché nella condizione in cui
-     * un utente non avesse fatto piani per la settimana ma usa l'app solo per allenarsi e registrare gli allenamenti, non
-     * esiste che gli venga data la condizione al minimo sempre»</i>). Fino ad allora il tetto era il rapporto col piano
-     * ({@link #effectiveRatio()}): una palestra in più su una prevista era il 200%, e il tetto andava sotto a 10. E senza
-     * piano il primo mese era peggio: la media delle quattro settimane conteneva solo questa, e ogni settimana era il 400%.
-     *
-     * <p>Quindi: con il piano e con una storia prima di questa settimana, il minore dei due - si è carichi solo se lo dicono
-     * sia il piano sia le settimane dell'atleta, e il ritorno da un infortunio (due corse su sei previste, il 162% di
-     * settimane vuote) resta al 33%. Senza storia prima di questa settimana, quello che si fa in più non abbassa il tetto
-     * ({@link #ADAPTED_MAX} al più). Le sedute degli ultimi tre giorni e il corpo tolgono punti come sempre: quella è la
-     * stanchezza vera.
-     *
-     * @return the ratio, or null when there is neither a plan nor any history
-     */
-    public Double fatigueRatio() {
-        Double usual = acuteChronicRatio == null ? null
-                : usualWeekKnown ? acuteChronicRatio : Math.min(acuteChronicRatio, ADAPTED_MAX);
-        if (plannedWeek != null && plannedWeek.exists()) {
-            double plan = plannedWeek.ratio();
-            return usual == null ? Math.min(plan, ADAPTED_MAX) : Math.min(plan, usual);
-        }
-        return usual;
     }
 
     /**
@@ -717,16 +598,6 @@ public record DashboardSummary(
     public Integer weekProgrammePercent() {
         return isAgainstPlan() ? (int) Math.round(plannedWeek.programmeRatio() * 100) : null;
     }
-
-    /** Top of the range where load matches what the body has adapted to. */
-    private static final double ADAPTED_MAX = 1.3;
-
-    /**
-     * How fast the score falls once past {@link #ADAPTED_MAX}. Chosen so that 1.5 — the ratio at
-     * which {@link #isLoadSpiking()} raises a warning — scores 70, i.e. "good" and not "ready".
-     * The two signals must not contradict each other on screen.
-     */
-    private static final double FALL_PER_UNIT_OVER = 150;
 
     /**
      * A one-word reading of the state, for the label under the ring: the band of the score.

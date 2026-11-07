@@ -5,12 +5,16 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Quello che il carico non vede, e che la condizione toglie: il sonno, il check-up, i passi e i pasti di ieri.
+ * Quello che il carico non vede, e che la condizione toglie: il sonno, il check-up, i passi, i dolori e gli infortuni.
  *
  * <p>Luca, 29/10: <i>«Condizione deve sempre considerare anche sonno, check-up, trend passi e macro assunti»</i>. Fino ad
  * allora l'anello era il carico da solo (la settimana e la fatica degli ultimi tre giorni), e una notte da cinque ore non
  * lo muoveva di un punto. I numeri li ha proposti Claude e li ha approvati Luca lo stesso giorno
  * ({@code docs/lavoro/SETTIMANA-ADATTIVA.md} §3.0); li può rivedere Davide, e stanno qui, uno per motivo.
+ *
+ * <p><b>Dal 07/11 senza i pasti, e con i dolori e gli infortuni</b> (Luca, sulla condizione nuova: <i>«In assenza di
+ * dolori, infortuni [...] No, le calorie lasciamole fuori»</i>): i pasti di ieri non tolgono più niente, un dolore aperto
+ * di fascia media o forte e un infortunio aperto sì.
  *
  * <p>Li calcola {@code Condition}; li sottrae {@link DashboardSummary#readiness()}, così l'anello, la frase sotto, la «?»
  * e i coach dicono la stessa cifra.
@@ -31,8 +35,11 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         missing = missing.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(missing));
     }
 
-    /** Le quattro fonti. La motivazione del check-up non c'è: non è un dato del corpo (§3.0). */
-    public enum Source { SLEEP, CHECK_UP, STEPS, EATING }
+    /**
+     * Le fonti che possono mancare. La motivazione del check-up non c'è: non è un dato del corpo (§3.0). I dolori e gli
+     * infortuni non mancano mai: o ci sono, o no.
+     */
+    public enum Source { SLEEP, CHECK_UP, STEPS }
 
     /** Un motivo e quanto toglie. Di una fonte vale un motivo solo, il più grave: cinque ore sono «sotto le 5», non tre righe. */
     public enum Reason {
@@ -44,10 +51,10 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         SORENESS(5),
         /** Tre giorni oltre il 150% dei passi soliti e sopra i 15.000: carico che l'allenamento non registra. */
         STEPS_SPIKE(5),
-        KCAL_LOW(5),
-        /** Solo dopo un giorno con allenamento: in un giorno di riposo pochi carboidrati non tolgono niente. */
-        CARBS_LOW(5),
-        PROTEIN_LOW(5);
+        /** Il dolore aperto più forte, nella fascia media (3-5) e in quella forte (6-10) di {@code PainAdaptation.Band}. */
+        PAIN_MODERATE(5), PAIN_STRONG(10),
+        /** Un infortunio aperto. */
+        INJURY(10);
 
         private final int points;
 

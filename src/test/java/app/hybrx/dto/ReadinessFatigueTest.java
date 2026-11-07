@@ -4,217 +4,149 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.hybrx.model.Lifestyle;
+
 /**
- * The readiness ring, and the three days the week could not see.
+ * La condizione nuova (07/11), con i casi di Luca: <i>«Sonno buono. Nessun allenamento eseguito nelle scorse 48 o 72 ore,
+ * condizione 100%. [...] stima la pesantezza dell'esercizio e si sottrae alla condizione di 100%. Quando l'utente poi sta
+ * fermo, gradualmente, ogni tot tempo, la condizione risale piano piano, fino a tornare al 100%. Se nell'arco di 48-72 ore
+ * arrivano altri allenamenti, la ritira giù. La condizione massima si raggiunge partendo da un minimo di 10% in 48 ore»</i>;
+ * <i>«La condizione non deve essere legata al piano!»</i>; e <i>«deve essere iper personalizzato»</i>.
  *
- * <p>Reported from a live screen: 100/100, PRONTO, on an evening whose athlete had run two days
- * earlier and trained legs the day before. Nothing was broken. The figure was the acute:chronic ratio
- * alone — a seven-day average — and an average is exactly the instrument that cannot tell two hard
- * days back to back from the same two spread across a week. The totals are identical; what it is like
- * to train on top of them is not.
- *
- * <p>So the week now sets a ceiling and the last three days pull it down. These are the two examples
- * the athlete gave, as assertions, plus the case a naive version would break.
+ * <p>Il caso da cui è partito: l'anello di Davide a 10 per due giorni con «2 / 1 Palestra» e otto ore e tre quarti di sonno.
  */
 class ReadinessFatigueTest {
 
-    /** A week matching what the athlete is adapted to, so the ceiling stays at 100. */
-    private static DashboardSummary withRecent(List<ActivitySummary> recent) {
-        return new DashboardSummary(100, 1.0, List.of(),
-                recent, List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
+    private static final Instant NOW = Instant.parse("2026-11-07T18:00:00Z");
+
+    private static DashboardSummary with(List<WorkoutCost> costs, RecoveryPace pace) {
+        return new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(), DashboardSummary.PlannedWeek.none(),
+                ConditionToday.none(), costs, pace);
     }
 
-    private static ActivitySummary session(Duration ago, Double trainingLoad, Integer seconds) {
-        return new ActivitySummary(UUID.randomUUID(), Instant.now().minus(ago), "RUNNING", null,
-                seconds, null, null, null, null, trainingLoad, null, null, null, null, null, null, null, null);
-    }
-
-    @Test
-    @DisplayName("nothing in three days: fully ready to train")
-    void nothingRecentIsFullyReady() {
-        DashboardSummary summary = withRecent(List.of());
-
-        assertThat(summary.readiness()).isEqualTo(100);
-        // "Ready": this athlete has a full week of load behind them, they simply have not trained in the last three
-        // days. Dal 03/10 non c'e' piu' «Riposato» come stato a se' («Riposato nelle fasce»).
-        assertThat(summary.readinessLabel()).isEqualTo("ready");
-    }
-
-    /**
-     * The athlete's first example: ran, then two days off. This is the case the previous curve got
-     * right, and the one a naive "recent training lowers readiness" rule would get wrong.
-     */
-    @Test
-    @DisplayName("a hard run two days ago, rested since: still ready to train")
-    void twoDaysAfterARun() {
-        DashboardSummary summary = withRecent(List.of(session(Duration.ofHours(50), 100.0, 3600)));
-
-        assertThat(summary.readiness())
-                .as("some residue, nowhere near enough to hold them back")
-                .isBetween(80, 96);
-        assertThat(summary.readinessLabel()).isEqualTo("ready");
-    }
-
-    /**
-     * The second example, and the one that read 100/100 on a real phone: trained the day before
-     * yesterday and again yesterday.
-     */
-    @Test
-    @DisplayName("ran two days ago and trained legs yesterday: low, and told to ease off")
-    void twoHardDaysBackToBack() {
-        DashboardSummary summary = withRecent(List.of(
-                session(Duration.ofHours(14), null, 5400),      // legs yesterday evening
-                session(Duration.ofHours(44), 100.0, 3600)));   // the run before that
-
-        assertThat(summary.readiness()).isLessThan(45);
-        assertThat(summary.readinessLabel())
-                .as("the state the athlete described as wanting to be told to rest")
-                .isEqualTo("easeOff");
+    private static WorkoutCost endedAgo(Duration ago, double points) {
+        return new WorkoutCost(UUID.randomUUID(), NOW.minus(ago), points, WorkoutCost.Basis.EFFORT);
     }
 
     @Test
-    @DisplayName("one hard session yesterday leaves them trained, not wrecked")
-    void oneHardSessionYesterday() {
-        DashboardSummary summary = withRecent(List.of(session(Duration.ofHours(16), 100.0, 3600)));
-
-        assertThat(summary.readiness()).isBetween(45, 74);
-        assertThat(summary.readinessLabel()).isEqualTo("caution");
-    }
-
-    /**
-     * A gym session has no heart rate and so no training load, and duration stands in. It has to cost
-     * something: a leg day counting for nothing is the whole complaint.
-     */
-    @Test
-    @DisplayName("a session with no heart rate still costs readiness")
-    void durationStandsInForLoad() {
-        DashboardSummary gymOnly = withRecent(List.of(session(Duration.ofHours(12), null, 5400)));
-
-        assertThat(gymOnly.readiness()).isLessThan(70);
-        assertThat(gymOnly.readinessLabel()).isNotEqualTo("ready");
+    @DisplayName("niente negli ultimi giorni: 100")
+    void restedIsAHundred() {
+        assertThat(with(List.of(), null).readinessAt(NOW)).isEqualTo(100);
+        assertThat(with(List.of(), null).readinessLabel()).isEqualTo("ready");
     }
 
     @Test
-    @DisplayName("a session four days ago no longer counts against readiness")
-    void beyondTheWindow() {
-        assertThat(withRecent(List.of(session(Duration.ofHours(96), 100.0, 3600))).readiness())
-                .isEqualTo(100);
-    }
+    @DisplayName("da 10 a 100 in 48 ore per l'atleta di riferimento, salendo ogni ora")
+    void fromTenToAHundredInTwoDays() {
+        DashboardSummary floored = with(List.of(endedAgo(Duration.ZERO, 120)), RecoveryPace.usual());
 
-    /**
-     * The ceiling still applies. A week far above the athlete's usual load caps the figure however
-     * long ago the training was — the original signal is added to, not replaced.
-     */
-    @Test
-    @DisplayName("an overloaded week caps the ring even with nothing in the last three days")
-    void theWeeksCeilingStillApplies() {
-        DashboardSummary overloaded = new DashboardSummary(200, 2.0, List.of(),
-                List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
-
-        assertThat(overloaded.readiness()).isLessThan(100);
-    }
-
-    @Test
-    @DisplayName("with no history at all there is no figure, rather than a made-up one")
-    void nothingToSay() {
-        DashboardSummary empty = new DashboardSummary(0, null, List.of(),
-                List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
-
-        assertThat(empty.readiness()).isNull();
-    }
-
-    /**
-     * La frase sotto l'anello dice la causa vera. Il 02/10 l'anello faceva 54 con la settimana al 61%: niente
-     * dalla settimana, 46 dalla fatica degli ultimi tre giorni. La frase, scelta dalla sola etichetta, diceva
-     * «Hai già fatto più sedute di quelle che ti eri dato», che era falso.
-     */
-    @Test
-    @DisplayName("«attenzione» per la fatica dei tre giorni dice la fatica, non le troppe sedute")
-    void theNoteSaysTheFatigue() {
-        DashboardSummary summary = withRecent(List.of(session(Duration.ofHours(16), 100.0, 3600)));
-
-        assertThat(summary.readinessLabel()).isEqualTo("caution");
-        assertThat(summary.readinessParts().ceiling()).as("la settimana non toglie niente").isEqualTo(100);
-        assertThat(summary.readinessNote()).isEqualTo("fatigue.caution");
-    }
-
-    @Test
-    @DisplayName("«attenzione» per una settimana oltre il solito dice la settimana")
-    void theNoteSaysTheWeek() {
-        DashboardSummary summary = new DashboardSummary(160, 1.6, List.of(),
-                List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
-
-        assertThat(summary.readinessLabel()).isEqualTo("caution");
-        assertThat(summary.readinessParts().fatigue()).isZero();
-        assertThat(summary.readinessNote()).isEqualTo("caution");
-    }
-
-    /**
-     * Davide, 11/10, con l'anello a 10 da sabato a domenica sera dopo una settimana al 175%: <i>«La condizione fisica è
-     * ferma a 10 da ieri, perché? Dovrebbe salire gradualmente»</i>, e scelta la strada: <i>«A ma la condizione deve
-     * salire ogni ora»</i>. Il tetto della settimana non scendeva col riposo, e la fatica che calava stava sotto al 10.
-     */
-    @Test
-    @DisplayName("una settimana al 175% e poi riposo: l'anello sale ogni ora, e non resta fermo a 10")
-    void restRaisesTheRingEveryHour() {
+        assertThat(floored.readinessAt(NOW)).as("appena finito, al pavimento").isEqualTo(10);
+        assertThat(floored.readinessAt(NOW.plus(Duration.ofHours(24)))).isEqualTo(55);
+        assertThat(floored.readinessAt(NOW.plus(Duration.ofHours(48)))).isEqualTo(100);
         Integer before = null;
-        for (int hour = 0; hour <= 12; hour++) {
-            DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
-                    List.of(session(Duration.ofHours(30 + hour), 100.0, 3600),
-                            session(Duration.ofHours(54 + hour), 100.0, 3600)),
-                    List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
-            Integer now = summary.readiness();
-            assertThat(now).as("ora %d", hour).isGreaterThan(10);
+        for (int hour = 0; hour <= 48; hour += 4) {
+            Integer now = floored.readinessAt(NOW.plus(Duration.ofHours(hour)));
             if (before != null) {
-                assertThat(now).as("ora %d dopo %d", hour, before).isGreaterThan(before);
+                assertThat(now).as("ora %d", hour).isGreaterThan(before);
             }
             before = now;
         }
     }
 
-    /** Appena finito, la settimana pesa tutta: il riposo si conta dalla fine dell'ultima seduta. */
     @Test
-    @DisplayName("appena finita una seduta il tetto della settimana è intero")
-    void justAfterASessionTheWeekWeighsInFull() {
-        DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
-                List.of(session(Duration.ofHours(1), 100.0, 3600)), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
+    @DisplayName("un allenamento nuovo la ritira giù da dove era risalita, non da 100")
+    void anotherWorkoutPullsItDownAgain() {
+        // Ieri sera 60 punti, risaliti per 24 ore di 45: oggi ne mancano 15; un'ora fa altri 40.
+        DashboardSummary twoDays = with(List.of(endedAgo(Duration.ofHours(25), 60), endedAgo(Duration.ofHours(1), 40)),
+                RecoveryPace.usual());
 
-        assertThat(summary.readinessParts().ceiling()).isEqualTo(33);
+        assertThat(twoDays.readinessAt(NOW)).isEqualTo(47);
+        assertThat(twoDays.readinessParts()).isNotNull();
     }
 
-    /** Un giorno intero di riposo dimezza quello che la settimana ha sopra il 130%. */
     @Test
-    @DisplayName("un giorno di riposo dimezza il di più della settimana")
-    void aDayOfRestHalvesTheExcess() {
-        DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
-                List.of(session(Duration.ofHours(25), 100.0, 3600)), List.of(),
-                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
+    @DisplayName("il piano non c'entra: una seduta in più del previsto non porta l'anello a 10 (il caso di Davide)")
+    void thePlanDoesNotDecide() {
+        DashboardSummary.PlannedWeek twoForOne = new DashboardSummary.PlannedWeek(List.of(
+                new DashboardSummary.DisciplineProgress(app.hybrx.model.SportType.STRENGTH,
+                        DashboardSummary.DisciplineProgress.Unit.SESSIONS, 2, 1)));
+        DashboardSummary davide = new DashboardSummary(400, 4.0, List.of(), List.of(), List.of(), twoForOne,
+                ConditionToday.none(), List.of(endedAgo(Duration.ofHours(20), 45)), RecoveryPace.usual());
 
-        assertThat(summary.readinessParts().ceiling()).as("100 - 67,5 / 2").isEqualTo(66);
+        assertThat(davide.readinessAt(NOW)).as("100 - 45 + 20 × 1,875").isEqualTo(93);
+    }
+
+    @Test
+    @DisplayName("un allenamento di cinque giorni fa non conta più")
+    void beyondTheWindow() {
+        assertThat(with(List.of(endedAgo(Duration.ofHours(120), 80)), null).readinessAt(NOW)).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("il recupero è suo: a 58 anni e sedentario risale più piano che a 28 e da atleta")
+    void theRecoveryIsTheirs() {
+        LocalDate today = LocalDate.of(2026, 11, 7);
+        RecoveryPace older = RecoveryPace.of(LocalDate.of(1968, 5, 1), Lifestyle.SEDENTARY, today);
+        RecoveryPace younger = RecoveryPace.of(LocalDate.of(1998, 5, 1), Lifestyle.ATHLETE, today);
+        List<WorkoutCost> sameDay = List.of(endedAgo(Duration.ofHours(24), 80));
+
+        assertThat(older.said()).isEqualTo("slower");
+        assertThat(younger.said()).isEqualTo("faster");
+        assertThat(RecoveryPace.usual().said()).isEqualTo("usual");
+        assertThat(with(sameDay, older).readinessAt(NOW)).isLessThan(with(sameDay, RecoveryPace.usual()).readinessAt(NOW))
+                .isLessThan(with(sameDay, younger).readinessAt(NOW));
+    }
+
+    @Test
+    @DisplayName("lo sforzo detto vince sul cardio, e un «ho dato tutto» costa più di un «tranquillo»")
+    void whatTheAthleteSaidDecides() {
+        WorkoutCost easy = WorkoutCost.ofEffort(UUID.randomUUID(), NOW, 3600, 2);
+        WorkoutCost hard = WorkoutCost.ofEffort(UUID.randomUUID(), NOW, 3600, 10);
+
+        assertThat(easy.points()).isLessThan(20);
+        assertThat(hard.points()).isGreaterThan(WorkoutCost.HARD_HOUR).isLessThanOrEqualTo(WorkoutCost.MOST_PER_WORKOUT);
+        assertThat(WorkoutCost.ofDuration(UUID.randomUUID(), NOW, 3600, "WALKING").points())
+                .as("un'ora di camminata").isLessThan(WorkoutCost.ofDuration(UUID.randomUUID(), NOW, 3600, "HYROX")
+                        .points());
+    }
+
+    @Test
+    @DisplayName("la frase sotto l'anello dice gli allenamenti, o il corpo quando toglie di più")
+    void theNoteSaysTheCause() {
+        DashboardSummary afterAHardHour = new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), ConditionToday.none(),
+                List.of(new WorkoutCost(UUID.randomUUID(), Instant.now().minus(Duration.ofHours(1)), 50,
+                        WorkoutCost.Basis.EFFORT)), null);
+
+        assertThat(afterAHardHour.readinessLabel()).isEqualTo("caution");
+        assertThat(afterAHardHour.readinessNote()).isEqualTo("fatigue.caution");
+    }
+
+    @Test
+    @DisplayName("senza niente da cui partire non c'è un numero, invece di uno inventato")
+    void nothingToSay() {
+        DashboardSummary empty = new DashboardSummary(0, null, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), ConditionToday.none());
+
+        assertThat(empty.readiness()).isNull();
     }
 
     /** Un anello che sale ogni ora non fa riscrivere il commento del coach ogni ora: l'impronta lo prende a decine. */
     @Test
     @DisplayName("un'ora di riposo in più, nella stessa decina: il commento del coach non si riscrive")
     void theCoachIsNotRewrittenEveryHour() {
-        DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
-                List.of(session(Duration.ofHours(30), 100.0, 3600)), List.of(), DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none());
-        Instant now = Instant.now();
+        DashboardSummary summary = with(List.of(endedAgo(Duration.ZERO, 90)), RecoveryPace.usual());
         int same = 0;
         int moved = 0;
         for (int hour = 0; hour < 12; hour++) {
-            Instant one = now.plus(Duration.ofHours(hour));
+            Instant one = NOW.plus(Duration.ofHours(hour));
             Instant next = one.plus(Duration.ofHours(1));
             assertThat(summary.readinessAt(next)).isGreaterThan(summary.readinessAt(one));
             boolean sameTen = summary.readinessAt(one) / 10 == summary.readinessAt(next) / 10;

@@ -786,8 +786,13 @@ pesata, l'andamento di 7 e 30 giorni e l'obiettivo, con la distanza scritta dal 
 oggi è un giorno ancora in corso: niente totali e obiettivi ricopiati, nessun giudizio di deficit o surplus e nessun «non
 posso dirlo»; solo cosa mangiare dopo per il recupero.
 
-**La condizione che i coach leggono è quella completa (29/10).** L'anello toglie al carico fino a 30 punti per il sonno, il
-check-up, i passi e i pasti di ieri (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
+**La condizione che i coach leggono è quella nuova (07/11).** 100 meno quello che gli allenamenti degli ultimi giorni
+costano ancora - ognuno per lo sforzo detto, il cardiofrequenzimetro o il contenuto contro i test dell'atleta, e il riposo lo
+rende ora per ora al suo ritmo, dall'età e dallo stile di vita -; né il piano né la settimana tipo. Il commento della home lo
+riceve così, con il ritmo detto a parole («faster than most», «like most», «slower than most») e mai le ore o i punti all'ora,
+e la frase che non deve spiegare il numero con le sedute in programma (`docs/DECISIONI.md` 2026-11-07 (9)). Prima, dal 29/10,
+era la condizione completa: l'anello toglie al carico fino a 30 punti per il sonno, il check-up, i passi, e dal 07/11 i dolori
+e gli infortuni al posto dei pasti di ieri (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
 (`AthletePortrait`) e il commento della home ricevono una riga sola, `Condition.forThePrompt`: quanto è stato tolto e per
 cosa («slept under 6 hours last night (-10)»), quello che oggi non si sapeva, e *«already inside the readiness score: do not
 subtract it again, and do not build a score of your own»*. Il commento della home ha anche la terza causa: quando il corpo

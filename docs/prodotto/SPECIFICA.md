@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.485] (2026-11-07)** **La condizione fisica è nuova**: 100 a riposo; ogni allenamento degli ultimi giorni la abbassa per
+> quanto è stato duro - lo sforzo detto, il cardiofrequenzimetro, o i carichi e il passo contro i propri test, e altrimenti la
+> durata e lo sport - e il riposo la rialza ora dopo ora, da 10 a 100 in circa due giorni, più svelto o più piano secondo l'età e
+> lo stile di vita del profilo, come la «?» dice. Il piano e la settimana tipo non la muovono più; i pasti di ieri non contano, un
+> dolore o un infortunio aperti sì (`docs/DECISIONI.md`, 2026-11-07 (9)).
 > **[v4.484] (2026-11-07)** **«Quanto hai spinto?» dopo ogni allenamento e gara**: dieci gradini in orizzontale e tre fasce,
 > Tranquillo (1-3), Nella media (4-6), Ho dato tutto (7-10). A seduta finita nell'app sulla sua pagina; sulla Home, sotto al
 > commento del coach, per l'ultimo allenamento delle 48 ore che non lo dice, anche arrivato dall'orologio o scritto a mano, una

@@ -1206,20 +1206,22 @@ public class DashboardCommentService {
                 }
                 DashboardSummary.ReadinessParts parts = summary.readiness() == null ? null : summary.readinessParts();
                 if (parts != null) {
-                    text.append("  It is the week's ceiling, ").append(parts.ceiling())
-                            .append(" (100 unless the week is past 130% of what was planned or usual),")
-                            .append(" minus ").append(parts.fatigue())
-                            .append(" for the sessions of the last three days, the most recent weighing")
-                            .append(" most.\n")
+                    text.append("  It is 100 minus ").append(parts.fatigue())
+                            .append(" still owed to the workouts of the last days (each costs by the effort the athlete")
+                            .append(" declared, the heart rate, or what was done against their own tests, and the ring")
+                            .append(" climbs back every hour at this athlete's own recovery pace, from age and lifestyle:")
+                            .append(switch (summary.pace().said()) {
+                                case "faster" -> " faster than most";
+                                case "slower" -> " slower than most";
+                                default -> " like most";
+                            }).append("), never the plan or the usual week.\n")
                             .append(Condition.forThePrompt(summary.condition()))
                             .append("  ")
                             .append(parts.bodyDecides()
-                                    ? "So it is SLEEP, THE CHECK-UP, THE STEPS OR YESTERDAY'S MEALS that keep it down,"
+                                    ? "So it is SLEEP, THE CHECK-UP, THE STEPS, A PAIN OR AN INJURY that keep it down,"
                                             + " not training: never explain it as too many sessions or too much volume."
-                                    : parts.fatigueDecides()
-                                    ? "So it is the LAST THREE DAYS that keep it down, not the week:"
-                                            + " never explain it as too many sessions or too much volume."
-                                    : "So it is THE WEEK that keeps it down.")
+                                    : "So it is the WORKOUTS OF THE LAST DAYS that keep it down, not the week or the"
+                                            + " plan: never explain it as too many sessions planned.")
                             .append('\n');
                 }
                 // Training only, and the prompt says so. It used to read "energy out today" over
