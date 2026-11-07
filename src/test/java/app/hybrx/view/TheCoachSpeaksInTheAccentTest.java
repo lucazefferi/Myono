@@ -1,22 +1,13 @@
 package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import app.hybrx.dto.DashboardSummary;
 
 /**
  * Luca, 11/10, con il mock accanto alla home: <i>«i box del commento del coach falli color accento»</i>, e sull'avviso del
@@ -60,24 +51,5 @@ class TheCoachSpeaksInTheAccentTest {
         assertThat(value(css, with(ask, "button.box-chat-ask-send"), "color")).isEqualTo("var(--on-accent)");
         assertThat(value(css, with(ask, "input.box-chat-ask-input"), "color"))
                 .as("la scritta della casella, sull'accento").isEqualTo("var(--on-accent)");
-    }
-
-    @Test
-    @DisplayName("l'avviso del carico resta rosso, con «Ho capito» nascosto per lo script e la chiave della settimana")
-    void theWarningHasGotIt() throws IOException {
-        DashboardSummary summary = mock(DashboardSummary.class);
-        when(summary.isLoadSpiking()).thenReturn(true);
-        when(summary.isAgainstPlan()).thenReturn(true);
-        Map<String, Object> model = new HashMap<>();
-        model.put("summary", summary);
-        model.put("today", LocalDate.of(2026, 10, 11));
-        String hero = TemplatePages.view("fragments/readiness-hero :: loadSpike", model);
-
-        assertThat(hero).contains("alert alert-error load-spike").contains("data-dismiss-key=\"carico-2026-10-05\"")
-                .contains("Hai già superato le sedute che ti eri dato per questa settimana")
-                .contains("data-dismiss hidden").contains(">Ho capito<");
-        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
-        assertThat(js).contains("'hybrxDismiss:' + avviso.getAttribute('data-dismiss-key')")
-                .contains("if (bottone) bottone.hidden = false;");
     }
 }

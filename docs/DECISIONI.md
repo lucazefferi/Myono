@@ -179,6 +179,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (10) — Le frasi del coach senza argomenti non escono più con l'apostrofo doppio
 - 2026-11-06 (11) — Sotto i messaggi del coach su un test, «Scrivi il risultato» apre il foglio di quel test
 - 2026-11-06 (26) — Il coach scrive «domenica» e «domani», non «il domenica» e «il domani»
+- 2026-11-07 (5) — Il coach legge da dentro anche le sedute di palestra, fino a sei mesi
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -852,6 +853,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (24) — Le icone della barra vibrano anche al tocco veloce, la vibrazione è più forte, e il microfono dal «+» parte a mezzo secondo
 - 2026-11-06 (27) — Passi e sonno vuoti solo a chi ha già sincronizzato con Salute, e l'anello delle calorie non è più tagliato
 - 2026-11-07 (1) — Sotto le pillole di «Questa settimana» l'archetto dei giorni con un allenamento
+- 2026-11-07 (6) — L'avviso «più del previsto» sulla Home, tolto per ora
 
 ### Mobile e integrazioni
 
@@ -42091,6 +42093,38 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (6) — L'avviso «più del previsto» sulla Home, tolto per ora
+
+Luca, il 07/11: *«avviso più del previsto toglilo per ora»*.
+
+**Prima.** Con la settimana oltre il 150% del piano (o del solito, senza piano) la Home mostrava un riquadro rosso «Hai già
+superato le sedute che ti eri dato per questa settimana. Valuta se ha senso continuare o fermarti qui», con «Ho capito» che lo
+chiudeva per la settimana, e la tessera «Questa settimana» prendeva il bordo d'avviso (`tile-warn`).
+
+**Ora.** Il riquadro non c'è, e la tessera non cambia bordo. Sono usciti il frammento (`readiness-hero :: loadSpike`), le sue
+regole di stile, le frasi `dashboard.load.spikeWarning*` e il modulo di `app.js` «Un avviso che si chiude», che serviva solo a lui
+(stanno nella storia di git, se l'avviso torna). Il coach sa ancora che la settimana è oltre il previsto (`isLoadSpiking`, nei
+dati del prompt e degli strumenti): non è un avviso all'atleta.
+
+Provato, vista rossa: `LoadTilesTest.noWarningPastThePlan` (dieci sedute su sei: il 167% sì, il riquadro no).
+
+## 2026-11-07 (5) — Il coach legge da dentro anche le sedute di palestra, fino a sei mesi
+
+Luca, il 07/11: *«Il coach deve leggere anche contenuto allenamento del passato, ai adattiva dava un tetto di 6 mesi indietro mi
+pare»*, e poi *«Allarga un giorno letto da dentro a 6 mesi (purché non così token sennò valutiamo)»*.
+
+**Prima.** «Un giorno letto da dentro» (`getWorkoutAnalysis`) dava di una palestra solo le cifre dell'attività; le serie con chili e
+ripetizioni non arrivavano al coach in nessuno strumento, se non le ultime due sedute di un esercizio per nome. Per questo in chat il
+coach diceva di non poter leggere i carichi del test di forza.
+
+**Ora.** Lo strumento dà anche `gymSessions`: le sedute di palestra dell'app finite quel giorno (al più tre), ogni esercizio su una
+riga con le serie fatte come «80×5», il recupero e la nota, fino a sei mesi indietro (`LongMemory.DAYS`, la finestra lunga del
+coach). Una serie non spuntata non c'è. Una riga per esercizio e non un oggetto per serie: una seduta di otto esercizi costa circa
+250 token.
+
+Provato: `TheCoachReadsAWorkoutFromTheInsideTest.theDayReadsTheGymToo` (la riga dello squat, niente prima di sei mesi);
+`TheLastTimeIsPerPlanIT.theFinishedOnesOfADay` su PostgreSQL (la lettura delle sedute finite di un giorno).
+
 ## 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
 
 Luca, il 07/11: *«Seduta saltata per dolore, riorganizza, deve proporre di rimetterla. Dipende quando. L'organizza stesso giorno?

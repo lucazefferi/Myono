@@ -102,6 +102,29 @@ class LoadTilesTest {
     }
 
     /**
+     * <b>L'avviso «più del previsto» non c'è più, per ora</b> (07/11, Luca: «avviso più del previsto toglilo per ora»): con dieci
+     * sedute su sei la casella dice il 167%, e niente riquadro rosso né bordo di avviso sulla tessera.
+     */
+    @Test
+    @DisplayName("oltre il piano: la percentuale sì, l'avviso rosso no")
+    void noWarningPastThePlan() {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("today", java.time.LocalDate.of(2026, 11, 7));
+        model.put("summary", new app.hybrx.dto.DashboardSummary(0, 1.0, java.util.List.of(),
+                java.util.List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)), java.util.List.of(),
+                new app.hybrx.dto.DashboardSummary.PlannedWeek(java.util.List.of(new app.hybrx.dto.DashboardSummary.DisciplineProgress(
+                        app.hybrx.model.SportType.STRENGTH, app.hybrx.dto.DashboardSummary.DisciplineProgress.Unit.SESSIONS, 10, 6))),
+                app.hybrx.dto.ConditionToday.none()));
+        model.put("checkInForm", new app.hybrx.dto.DailyCheckInForm());
+        model.put("energy", new app.hybrx.dto.DailyEnergy(0, false, 0));
+        model.put("healthEnabled", false);
+        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+
+        assertThat(page).doesNotContain("load-spike").doesNotContain("tile-warn")
+                .doesNotContain("Hai già superato le sedute che ti eri dato");
+    }
+
+    /**
      * <b>Aperta, la tessera del cibo non si allunga</b> (Luca, 08/10): le righe della griglia seguono il contenuto e la tessera delle
      * calorie tiene l'altezza di prima, che app.js scrive quando si tocca la «V».
      */

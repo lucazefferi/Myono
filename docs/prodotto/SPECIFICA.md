@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.482] (2026-11-07)** **L'avviso «più del previsto» sulla Home non c'è più, per ora**: oltre il piano la casella dice la
+> percentuale, senza riquadro rosso (`docs/DECISIONI.md`, 2026-11-07 (6)).
+> **[v4.481] (2026-11-07)** **Il coach legge da dentro anche le sedute di palestra**, esercizio per esercizio con chili e
+> ripetizioni, fino a sei mesi indietro (`docs/DECISIONI.md`, 2026-11-07 (5)).
 > **[v4.480] (2026-11-07)** **«Riorganizza» lo stesso giorno propone di rimettere una seduta tolta per un dolore**, se il dolore
 > non la carica più: nell'anteprima «1 torna», barrata dov'era e nella settimana dove torna, e «Applica» la riapre. Vale anche per la
 > seduta saltata dal controllo del mattino, che ora porta il nome del dolore e torna quando passa (`docs/DECISIONI.md`, 2026-11-07 (4)).

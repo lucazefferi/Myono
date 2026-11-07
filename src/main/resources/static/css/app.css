@@ -3368,10 +3368,6 @@ label.session-keep {
 .ai-feedback-box .box-advice-when { color: color-mix(in srgb, var(--on-accent) 72%, transparent); }
 /* Un collegamento nel testo del coach e' nell'accento per la regola di casa: sul fondo pieno sparirebbe. */
 .ai-feedback-box a { color: var(--on-accent); text-decoration: underline; }
-/* L'avviso del carico con «Ho capito» in basso a destra (11/10): il rosso di sempre, il bottone di casa. */
-.load-spike { display: flex; flex-direction: column; gap: 16px; }
-.load-spike > .load-spike-text { margin: 0; }
-.load-spike > .load-spike-ok { align-self: flex-end; }
 .ai-feedback-box > .ai-feedback-body {
   margin-top: 0;
   padding: 0;
@@ -3633,7 +3629,6 @@ label.session-keep {
   flex-direction: column;
   align-items: flex-start;
 }
-.tile-warn { border-color: var(--accent-line); }
 /*
   A tile reads as three lines: what it measures, the figure with its unit, then a
   plain-language hint. The figure and the unit sit on one baseline - the unit at

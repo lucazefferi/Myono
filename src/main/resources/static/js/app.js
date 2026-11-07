@@ -8606,43 +8606,6 @@ window.hybrxDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Un avviso che si chiude (Luca, 11/10: «metti un comando "ho capito" che lo chiude»).
- *
- * Un avviso con data-dismiss-key ha un bottone [data-dismiss], nato nascosto: qui si scopre, e toccato chiude l'avviso e
- * ricorda la chiave su questo telefono (localStorage), come le feste. La chiave dice fin quando: quella del carico porta il
- * lunedi' della settimana, e la settimana dopo l'avviso torna se c'e' ancora motivo. Senza memoria l'avviso resta.
- * ------------------------------------------------------------------------- */
-(function () {
-  "use strict";
-
-  function chiave(avviso) {
-    return 'hybrxDismiss:' + avviso.getAttribute('data-dismiss-key');
-  }
-
-  function inizia(radice) {
-    (radice || document).querySelectorAll('[data-dismiss-key]').forEach(function (avviso) {
-      var chiuso = false;
-      try { chiuso = localStorage.getItem(chiave(avviso)) === '1'; } catch (e) { chiuso = false; }
-      if (chiuso) { avviso.remove(); return; }
-      var bottone = avviso.querySelector('[data-dismiss]');
-      if (bottone) bottone.hidden = false;
-    });
-  }
-
-  document.addEventListener('click', function (event) {
-    var bottone = event.target.closest ? event.target.closest('[data-dismiss]') : null;
-    if (!bottone) return;
-    var avviso = bottone.closest('[data-dismiss-key]');
-    if (!avviso) return;
-    try { localStorage.setItem(chiave(avviso), '1'); } catch (e) { /* senza memoria si chiude solo per ora */ }
-    avviso.remove();
-  });
-
-  inizia(document);
-  window.hybrxPagina.quando(inizia);
-})();
-
-/* ---------------------------------------------------------------------------
  * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Hybrx in movimento»).
  *
  * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda
