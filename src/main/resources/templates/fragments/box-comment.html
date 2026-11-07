@@ -240,8 +240,22 @@
           thread as the coach's turn would let a browser put words in the coach's mouth.
         */-->
         <input type="hidden" name="box" th:value="${box.name()}">
-        <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.hybrx.dto.TextLimits).QUICK_QUESTION}"
-               th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
+        <!--/* IL MICROFONO NELLA CASELLA (07/11, Luca: «La casella per rispondere ai consigli del coach deve sempre avere
+             l'iconcina del microfono [...] se ho la tastiera aperta il microfono non riesco a attivarlo»): con la tastiera
+             su, quello della barra in basso è coperto. È il microfono del pasto - «Dettare in una casella» di app.js detta
+             nel campo che ha accanto, e lo accende solo dove il browser sa trascrivere -, e la risposta parte con la freccia. */-->
+        <span class="box-chat-field">
+            <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.hybrx.dto.TextLimits).QUICK_QUESTION}"
+                   th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
+            <button type="button" class="box-chat-mic" data-dictate hidden
+                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                </svg>
+            </button>
+        </span>
         <button class="box-chat-ask-send" type="submit"
                 th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
             <span aria-hidden="true">&#8593;</span>

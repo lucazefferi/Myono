@@ -866,6 +866,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (6) — L'avviso «più del previsto» sulla Home, tolto per ora
 - 2026-11-07 (18) — «Inizia un allenamento» esce dalla Home
 - 2026-11-07 (19) — «Pasto» della barra delle azioni apre la casella con la tastiera già aperta
+- 2026-11-07 (20) — La casella che risponde al coach ha il microfono dentro
+- 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 
 ### Mobile e integrazioni
 
@@ -42106,6 +42108,33 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
+
+**Riferito.** Luca, 07/11, con la Home: *«il bordo della card alimentazione rendilo identico al bordo delle altre card»*. Dal 05/11
+era un grigio chiaro suo, `--food-frame` (2026-11-05: *«Contorno del Box nutrizione fallo grigio chiaro per tutte le palette»*),
+e si staccava da «In programma» e dalle altre carte, che hanno il filo `--line`.
+
+**Ora.** `1px solid var(--line)`, il bordo di `.card`; il gettone `--food-frame` è tolto. La faccia, il fianco e l'ombra erano già
+quelli delle altre carte.
+
+Provato: `TheFoodBoxHasTheCardFrameTest` (era `TheFoodBoxHasAGreyFrameTest`, vista rossa: chiede alla cascata che il bordo
+vincente sia quello di «In programma»); nell'app locale a 390.
+
+## 2026-11-07 (20) — La casella che risponde al coach ha il microfono dentro
+
+**Riferito.** Luca, 07/11, con la tastiera aperta sulla risposta al consiglio della Home: *«La casella per rispondere ai consigli
+del coach deve sempre avere l'iconcina del microfono per far partire la registrazione, perché se ho la tastiera aperta il
+microfono non riesco a attivarlo.»* L'unico microfono per il coach era quello della barra in basso, che la tastiera copre.
+
+**Ora.** Il microfono sta dentro alla casella, all'estremo destro, come quello del pasto: è lo stesso modulo di `app.js`
+(«Dettare in una casella»), che detta nel campo accanto al bottone, si accende solo dove il telefono sa trascrivere, aggiunge a
+quello che c'è scritto e non manda niente da solo - la risposta parte con la freccia. Vale per le due righe che portano alla
+chat: sotto il consiglio della Home e in fondo all'allenamento. Sul consiglio aperto, che ha il fondo nell'accento, il segno e
+l'anello dell'ascolto prendono l'inchiostro sopra l'accento.
+
+Provato: `DashboardBoxesTest.theAnswerCanBeDictated` (vista rossa); nell'app locale a 390, con un riconoscimento finto: il
+microfono dentro la casella (44 punti, il testo gli lascia 48 punti), il tocco lo mette in ascolto.
+
 ## 2026-11-07 (19) — «Pasto» della barra delle azioni apre la casella con la tastiera già aperta
 
 **Riferito.** Luca, 07/11, con la cattura della piega «Registra un pasto» aperta e la tastiera su: *«Quando premo il comando

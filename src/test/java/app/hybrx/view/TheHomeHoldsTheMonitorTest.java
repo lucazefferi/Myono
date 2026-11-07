@@ -88,13 +88,13 @@ class TheHomeHoldsTheMonitorTest {
             assertThat(monitor).as("il contenitore non e' una carta").doesNotContain("class=\"card nutrition-today");
         }
         // Sulla home la cornice della carta sola (04/11: «una card unica che racchiude le altre come "in programma"»), con il
-        // bordo nel colore di dettaglio; su /diet no.
+        // bordo delle altre carte dal 07/11; su /diet no.
         assertThat(home).contains("<div id=\"nutrition\" class=\"nutrition-page\" data-on-home=\"si\"");
         assertThat(diet).doesNotContain("data-on-home");
         List<Cascade.El> framed = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page[data-on-home]",
                 "section.nutrition-today");
-        // Il bordo grigio chiaro in ogni tavolozza dal 05/11 (era il colore di dettaglio): TheFoodBoxHasAGreyFrameTest.
-        assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--food-frame)");
+        // Il bordo delle altre carte dal 07/11 (era grigio chiaro, e prima il colore di dettaglio): TheFoodBoxHasTheCardFrameTest.
+        assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--line)");
         // Dentro alla cornice le caselle hanno 32 punti in meno: a 360 «Carboidrati» toccava la percentuale.
         List<Cascade.El> macro = new java.util.ArrayList<>(framed);
         macro.addAll(Cascade.chain("ul.macro-list", "li.macro.macro-carbs"));

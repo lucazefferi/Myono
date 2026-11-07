@@ -714,6 +714,10 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.498] (2026-11-07)** **La carta «Alimentazione» della Home ha il bordo delle altre carte**: il grigio chiaro del 05/11 non
+> c'è più (`docs/DECISIONI.md`, 2026-11-07 (21)).
+> **[v4.497] (2026-11-07)** **La casella che risponde al coach ha il microfono dentro**, sulla Home sotto il consiglio e in fondo
+> all'allenamento: detta nella casella, e la risposta parte con la freccia (`docs/DECISIONI.md`, 2026-11-07 (20)).
 > **[v4.496] (2026-11-07)** **«Pasto» della barra delle azioni apre la casella del pasto con la tastiera già aperta**: dalla
 > Home, dal Calendario e dalla Chat il fuoco va alla casella nel tocco stesso, e la piega «Registra un pasto» è aperta; da una
 > pagina che ricarica la Home la casella ha il fuoco all'arrivo, e su iPhone la si tocca (`docs/DECISIONI.md`, 2026-11-07 (19)).
@@ -894,8 +898,8 @@ informativo senza vendor lock-in.
 > sono già di un altro piano (`docs/DECISIONI.md`, 2026-11-05 (11)).
 > **[v4.437] (2026-11-05)** **Eliminare una data dalla Home non ricarica la pagina**: dopo la conferma la riga se ne va e
 > la Home resta dov'era, senza lo schermo nero né lo scorrimento fino all'elenco (`docs/DECISIONI.md`, 2026-11-05 (10)).
-> **[v4.436] (2026-11-05)** **Il riquadro «Alimentazione» della home ha il bordo grigio chiaro in ogni tavolozza**: era del
-> colore di dettaglio, che cambia con la tavolozza (`docs/DECISIONI.md`, 2026-11-05 (9)).
+> **[v4.436] (2026-11-05)** ~~**Il riquadro «Alimentazione» della home ha il bordo grigio chiaro in ogni tavolozza**~~ (**[v4.498]**
+> dal 07/11 il bordo delle altre carte): era del colore di dettaglio, che cambia con la tavolozza (`docs/DECISIONI.md`, 2026-11-05 (9)).
 > **[v4.435] (2026-11-05)** **«Nuovo piano» ha un riquadro di testo** («Qualcos'altro per il piano?»): il piano tiene i giorni
 > che nomina - quelli in cui non ci si allena, una disciplina in un giorno, i giorni senza sedute dure - e la pagina del piano
 > dice cosa ha tenuto. Per maratona, mezza e Hyrox solo i giorni «no» (`docs/DECISIONI.md`, 2026-11-05 (8)).

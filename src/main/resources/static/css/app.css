@@ -173,10 +173,6 @@
   --corner-checkup: #4fc3f7;
   /* Il test (03/11, Luca: «triangolo giallo»): fisso come gli altri, in ogni tavolozza. */
   --corner-test: #f5c518;
-  /* Il bordo del riquadro «Alimentazione» della home (05/11, Luca: «Contorno del Box nutrizione fallo grigio chiaro per tutte
-     le palette»): era il colore di dettaglio, che cambia con la tavolozza. Un grigio un po' più scuro di quello dell'angolo delle
-     sedute («Bordo un po' meno chiaro», lo stesso giorno). */
-  --food-frame: #a3a8b0;
 
   /* ---------- il fondo scuro e' blu navy, per tutte le tavolozze ----------
 
@@ -10935,6 +10931,49 @@ body.is-dragging-session * {
   font-size: 16px;
 }
 .box-chat-ask-input::placeholder { color: var(--mut2); opacity: 1; }
+/* Il microfono dentro alla casella (07/11, Luca: con la tastiera aperta quello della barra in basso è coperto): lo stesso
+   del pasto, all'estremo destro, e il testo gli lascia il posto quando app.js lo accende (has-dictate). La casella prende
+   il resto della riga come prima: flex-basis 0, o un segnaposto lungo spinge fuori la freccia. Sull'accento pieno del
+   consiglio aperto il segno e l'anello prendono l'inchiostro sopra l'accento, o sparirebbero. */
+.box-chat-field { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: center; }
+.box-chat-field .box-chat-ask-input { flex: 1 1 0; width: 100%; }
+.box-chat-field.has-dictate .box-chat-ask-input { padding-right: 48px; }
+.box-chat-field .box-chat-mic {
+  position: absolute;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.box-chat-field .box-chat-mic svg { display: block; }
+.box-chat-field .box-chat-mic.is-listening::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: mic-ring 1.4s ease-out infinite;
+}
+.box-comment.is-advice-open .box-chat-field .box-chat-mic { color: var(--on-accent); }
+.box-comment.is-advice-open .box-chat-field .box-chat-mic.is-listening::after { border-color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .box-chat-field .box-chat-mic.is-listening::after { animation: none; }
+}
 .box-chat-ask-send {
   /* 44px, like every other tap target in this application. */
   flex: 0 0 auto;
@@ -17467,7 +17506,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    altre come "in programma", ridimensiona le card dentro per rispettare proporzione bordi», «rendi lo sfondo della card dello
    stesso colore dello sfondo generale e metti un bordino», «card sfumata sotto» e «Fai i bordi color dettaglio»; nel pomeriggio
    «fallo con colore chiaro come le altre»). Non e' una `.card` - dentro ci sono le tessere del monitor, che `.card .card`
-   spoglierebbe - ma ne ha la faccia, il fianco e l'ombra, con il bordo nel colore di dettaglio. La testata con la padella sta a
+   spoglierebbe - ma ne ha la faccia, il fianco, l'ombra e, dal 07/11, il bordo. La testata con la padella sta a
    filo in cima e sfuma in basso nella faccia; le tessere sotto rientrano di 16. Su `/diet` il contenitore resta una pila di
    tessere senza cornice (`data-on-home` lo mette il frammento solo sulla home). */
 #nutrition[data-on-home] > .nutrition-today {
@@ -17476,10 +17515,12 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
      alimentazione e allenamento»): stava sulla testata, che qui non ha margine. */
   margin-top: var(--stacco-sezione);
   padding: 0 0 16px;
-  border: 1px solid var(--food-frame);
+  /* Il bordo delle altre carte (07/11, Luca: «il bordo della card alimentazione rendilo identico al bordo delle altre card»):
+     dal 05/11 era un grigio chiaro suo, e prima il colore di dettaglio. */
+  border: 1px solid var(--line);
   border-radius: var(--r);
   /* La faccia chiara delle altre carte (Luca, 04/11 pomeriggio: «fallo con colore chiaro come le altre»): la stessa di
-     `.card`, con la luce dell'accento nell'angolo e il fianco; il bordo è grigio chiaro (--food-frame, 05/11). */
+     `.card`, con la luce dell'accento nell'angolo e il fianco. */
   --solid: var(--surface);
   background:
     radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),

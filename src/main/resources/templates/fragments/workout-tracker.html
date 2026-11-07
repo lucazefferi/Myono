@@ -608,10 +608,21 @@
               th:with="question=#{session.askCoach.question(${workout.planName()})}">
             <span class="microlbl" th:text="#{session.askCoach.label}">Ask the coach</span>
             <div class="box-chat-ask">
-                <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.hybrx.dto.TextLimits).QUICK_QUESTION}"
-                       th:value="${question}"
-                       th:attr="aria-label=#{session.askCoach.link},
-                                placeholder=#{session.askCoach.link}">
+                <!--/* Il microfono nella casella, come sulla Home (07/11). */-->
+                <span class="box-chat-field">
+                    <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.hybrx.dto.TextLimits).QUICK_QUESTION}"
+                           th:value="${question}"
+                           th:attr="aria-label=#{session.askCoach.link},
+                                    placeholder=#{session.askCoach.link}">
+                    <button type="button" class="box-chat-mic" data-dictate hidden
+                            th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="3" width="6" height="11" rx="3"/>
+                            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                        </svg>
+                    </button>
+                </span>
                 <button class="box-chat-ask-send" type="submit"
                         th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
                     <span aria-hidden="true">&#8593;</span>
