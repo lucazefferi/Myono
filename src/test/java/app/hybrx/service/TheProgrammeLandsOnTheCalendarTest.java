@@ -464,6 +464,18 @@ class TheProgrammeLandsOnTheCalendarTest {
     }
 
     @Test
+    @DisplayName("un test della disciplina negli ultimi due mesi, anche di un altro piano, e il piano nuovo non comincia con un altro")
+    void aRecentTestIsNotRepeated() {
+        // Luca, 07/11: «Se c'è un test già fatto negli ultimi 2 mesi, non deve rimettere i test, ma deve partire da quello».
+        open();
+        when(tests.recentlyDone(any(), any())).thenReturn(java.util.Set.of(app.hybrx.model.SportType.RUNNING));
+        withTests().writeTheBlock(ATHLETE, Locale.ITALIAN);
+
+        assertThat(firstWeek()).noneMatch(one -> one.getNote() != null && one.getNote().startsWith("planWorkout.run_test"));
+        verify(tests).recentlyDone(ATHLETE, TODAY);
+    }
+
+    @Test
     @DisplayName("«Applica» dopo un test: il blocco prende il passo nuovo, e le sedute riscritte corrono con lui")
     void aTestRecalibratesTheBlock() {
         MacroCycle cycle = open();

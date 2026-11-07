@@ -103,7 +103,8 @@ final class MixedWeeks {
 
         /** Quanto costano due palestre uguali in giorni di fila: niente con il sì, la regola dell'atleta con il no. */
         double alikeWeight() {
-            return alikeInARow ? 0 : alikeSaidNo ? ALIKE_SAID_NO : ALIKE_REGION_AGAIN;
+            // «Mai due sedute uguali di fila» scritto nel riquadro (07/11) vale come il no della domanda, e vince sul sì.
+            return wishes.apart() ? ALIKE_SAID_NO : alikeInARow ? 0 : alikeSaidNo ? ALIKE_SAID_NO : ALIKE_REGION_AGAIN;
         }
 
         Extras {
@@ -615,7 +616,7 @@ final class MixedWeeks {
             }
             // Senza il sì dell'atleta prima la sua regola (06/11): anche fra due palestre pesanti, dove fino ad allora
             // contava solo lo stesso distretto pesante, e con il suo no quel costo perdeva contro le gambe fresche.
-            if (alike > 0 && alikeAgain(before, today)) {
+            if (alike > 0 && alikeAgain(before, today, alike)) {
                 cost += alike;
             } else if ((legsHeavy(before) && legsHeavy(today)) || (upperHeavy(before) && upperHeavy(today))) {
                 cost += SAME_REGION_HEAVY_AGAIN;
@@ -630,7 +631,7 @@ final class MixedWeeks {
         // Con il no dell'atleta anche la domenica e il lunedì dopo (06/11): le settimane si dispongono una alla volta e si
         // somigliano, quindi la domenica si guarda contro il lunedì della stessa settimana. Senza, con i giorni scelti lunedì,
         // mercoledì, giovedì, sabato e domenica, ogni settimana chiudeva con una palestra la domenica e apriva con un'altra.
-        if (alike >= ALIKE_SAID_NO && onDay[7] != null && onDay[1] != null && alikeAgain(onDay[7], onDay[1])) {
+        if (alike >= ALIKE_SAID_NO && onDay[7] != null && onDay[1] != null && alikeAgain(onDay[7], onDay[1], alike)) {
             cost += alike;
         }
         return cost;
@@ -692,7 +693,7 @@ final class MixedWeeks {
             if (hard(sunday) && hard(monday)) {
                 cost += HARD_AFTER_HARD;
             }
-            if (alike > 0 && alikeAgain(sunday, monday)) {
+            if (alike > 0 && alikeAgain(sunday, monday, alike)) {
                 cost += alike;
             }
             if (legsHeavy(sunday) && WANTS_FRESH_LEGS.contains(monday.workout())) {
@@ -723,6 +724,20 @@ final class MixedWeeks {
     /** Una seduta dura: dal tipo, o per una palestra con il suo carico, pesante su un distretto. */
     private static boolean hard(PlanWriter.Session one) {
         return one.load() == null ? one.workout().hard() : legsHeavy(one) || upperHeavy(one);
+    }
+
+    /**
+     * Due sedute «uguali» in giorni di fila, per la regola che pesa {@code alike}: due palestre sullo stesso distretto
+     * ({@link #alikeAgain(PlanWriter.Session, PlanWriter.Session)}), e con il no dell'atleta ({@link #ALIKE_SAID_NO}, o «mai
+     * due sedute uguali di fila» scritto nel riquadro) anche due sedute della stessa disciplina qualunque (Luca, 07/11, con
+     * il test dei 5 km e la corsa del giorno dopo: «non deve mettere sedute vicine»). Fino ad allora il no valeva per la sola
+     * palestra, e due corse di fila costavano {@link #SAME_SPORT_IN_A_ROW}, meno di quasi ogni altra regola.
+     */
+    static boolean alikeAgain(PlanWriter.Session before, PlanWriter.Session today, double alike) {
+        if (alike >= ALIKE_SAID_NO && before.sport() == today.sport()) {
+            return true;
+        }
+        return alikeAgain(before, today);
     }
 
     /** Due palestre almeno medie sullo stesso distretto, gambe o busto. */

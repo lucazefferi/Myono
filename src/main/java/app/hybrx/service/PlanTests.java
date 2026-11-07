@@ -108,6 +108,34 @@ public class PlanTests {
         return weeks;
     }
 
+    /**
+     * Quanto indietro un test fatto basta a un piano nuovo (Luca, 07/11: «Se c'è un test già fatto negli ultimi 2 mesi, non deve
+     * rimettere i test, ma deve partire da quello»).
+     */
+    public static final int STILL_FRESH_DAYS = 60;
+
+    /**
+     * Le discipline con un test fatto nei {@link #STILL_FRESH_DAYS} giorni prima di {@code start}, di qualunque piano o segnato a
+     * mano: il piano che comincia lì non apre con il suo test. Fino al 07/11 contavano solo i test del piano stesso, e un piano
+     * nuovo non ne ha: creato il sabato dopo il test di forza del venerdì e la corsa del sabato, rimetteva tutti e due il lunedì.
+     * Da quello il piano parte davvero: il passo e i carichi di un test confermato con «Applica» sono già dell'atleta.
+     */
+    @Transactional(readOnly = true)
+    public Set<SportType> recentlyDone(UUID userId, LocalDate start) {
+        if (userId == null || start == null) {
+            return Set.of();
+        }
+        Set<SportType> sports = java.util.EnumSet.noneOf(SportType.class);
+        // Una finestra di due mesi: poche righe, lette per data e non intere.
+        for (AthleteEvent one : dates.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
+                start.minusDays(STILL_FRESH_DAYS), start.minusDays(1))) {
+            if (one.getKind() == EventKind.TEST && one.getSport() != null) {
+                sports.add(one.getSport());
+            }
+        }
+        return sports;
+    }
+
     /** Una data «Test» o «Gara» che non è di questo piano: il giorno, che cos'è, e lo sport (null quando non si sa). */
     public record Marked(LocalDate day, EventKind kind, SportType sport) {
 

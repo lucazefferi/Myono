@@ -343,7 +343,9 @@ dall'agenda la seduta della sua disciplina, la data «Test» va con lei (`Athlet
 un modo nuovo decide se il test le segue. **E le settimane non si
 dispongono da sole** (05/11): le sedute dure stanno ad almeno `ProgrammeWriter.HARD_DAYS_APART` giorni anche fra la domenica e
 il lunedì (`ProgrammeWriter.spacedFrom`, `MixedWeeks.acrossTheWeek`), e il test d'inizio è la prima seduta che il piano scrive
-davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `MixedWeeks.withTests`). Una regola nuova di allenamento è una costante in `PlanWriter` con il
+davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `MixedWeeks.withTests`). **E un test della disciplina nei
+60 giorni prima dell'inizio, di qualunque piano, vale come il test d'inizio** (07/11, `PlanTests.recentlyDone`): chi legge i test
+fatti per un piano nuovo non li filtra sul piano. Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150; dal 02/11 non se ne crea uno nuovo, una strada sola: restano quelli che ci sono) non ha generatore: le sue righe le scrive

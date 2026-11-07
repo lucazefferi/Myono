@@ -989,7 +989,11 @@
                     <span class="w" th:text="${when.formatDate(lo.from(), t.rowPattern())}">Sat 24/10</span></li>
             </ul>
 
-            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img"
+            <!--/* Le curve si disegnano da sinistra e accendono i pallini che incontrano, ogni volta che il foglio si apre o cambia
+                 vista (Luca, 23/10: «I grafici e i valori devono sempre presentare animazione di crescita»; 07/11: «non carica
+                 più il grafico con l'animazione nel tempo»): data-when-seen senza data-seen-once, il disegno del grafico del
+                 telefono. Da ferme sono intere. */-->
+            <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img" data-when-seen
                  th:attr="aria-label=${t.isMacro()} ? #{nutrition.trend.chartMacro} : #{nutrition.trend.chartKcal}">
                 <g th:each="rule : ${t.grid()}">
                     <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
@@ -998,15 +1002,19 @@
                 </g>
                 <th:block th:if="${t.isMacro()}">
                     <g th:each="m : ${ {'carbs', 'protein', 'fat'} }" th:class="'macro-' + ${m}">
-                        <path class="macro-line" th:if="${t.hasCurve()}" th:attr="d=${t.path(m)}"/>
+                        <path class="macro-line" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                              th:if="${t.hasCurve()}" th:attr="d=${t.path(m)}"/>
                         <circle class="macro-dot" r="3.5" th:each="dot, it : ${t.dots(m)}"
-                                th:classappend="${it.last} ? 'is-last'" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+                                th:classappend="${t.lightsAt(dot)} + (${it.last} ? ' is-last' : '')"
+                                th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
                     </g>
                 </th:block>
                 <th:block th:unless="${t.isMacro()}">
-                    <path class="trend-line" fill="none" th:if="${t.hasCurve()}" th:attr="d=${t.path('kcal')}"/>
+                    <path class="trend-line" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                          th:if="${t.hasCurve()}" th:attr="d=${t.path('kcal')}"/>
                     <circle class="trend-dot" r="4" th:each="dot, it : ${t.dots('kcal')}"
-                            th:classappend="${it.last} ? 'is-last'" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+                            th:classappend="${t.lightsAt(dot)} + (${it.last} ? ' is-last' : '')"
+                            th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
                 </th:block>
                 <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${t.ticks()}"
                       th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), t.tickPattern()))}">VEN</text>

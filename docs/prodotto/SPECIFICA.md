@@ -714,6 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.491] (2026-11-07)** **Un minorenne non accetta l'NDA**: con meno di 18 anni la card dice che serve la maggiore età e
+> non si va avanti (`docs/DECISIONI.md`, 2026-11-07 (11)).
+> **[v4.490] (2026-11-07)** **Un piano nuovo non rifà un test degli ultimi 60 giorni**, di qualunque piano: parte da quello. **Il
+> «Mai» di due attività uguali di fila vale per ogni disciplina**, corsa compresa, e il riquadro di «Nuovo piano» capisce anche
+> «mai due sedute uguali di fila» e «parto dalla prossima settimana». Le curve di «Il tuo storico» si disegnano da sinistra
+> (`docs/DECISIONI.md`, 2026-11-07 (13) e (14)).
 > **[v4.489] (2026-11-07)** **Le card del test sono quattro schermate anche rilette**, una per volta con le frecce, e
 > scorrono da destra verso sinistra: la lasciata esce a sinistra, la nuova entra da destra e comincia dall'alto
 > (`docs/DECISIONI.md`, 2026-11-07 (11)).

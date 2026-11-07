@@ -63,6 +63,20 @@ class TheNutritionHistoryIsDrawnTest {
     }
 
     @Test
+    @DisplayName("le curve si disegnano da sinistra e accendono i pallini, ogni volta che il foglio si apre (regola del 23/10)")
+    void theCurvesGrow() {
+        // Luca, 07/11: «la carta dei dettagli alimentazione non carica più il grafico con l'animazione nel tempo».
+        String macro = sheet(week(Figure.MACRO), "/dashboard");
+        assertThat(macro).containsPattern("<svg class=\"trend-chart nutrition-chart\"[^>]*data-when-seen")
+                .doesNotContain("data-seen-once")
+                .containsPattern("class=\"macro-line\" pathLength=\"100\" stroke-dasharray=\"100\" stroke-dashoffset=\"0\"")
+                .containsPattern("class=\"macro-dot[^\"]*lights-\\d+");
+        assertThat(sheet(week(Figure.KCAL), "/diet"))
+                .containsPattern("class=\"trend-line\" fill=\"none\" pathLength=\"100\" stroke-dasharray=\"100\"")
+                .containsPattern("class=\"trend-dot[^\"]*lights-\\d+");
+    }
+
+    @Test
     @DisplayName("Kcal, M, su /diet: «Più alta» e «Più bassa», una curva sola, le settimane in media, niente grammi")
     void kcalOfTheMonth() {
         NutritionTrendView month = new NutritionTrendView(Figure.KCAL, Range.MONTH, Unit.WEEK, LocalDate.of(2026, 10, 5),

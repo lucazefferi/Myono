@@ -9249,7 +9249,10 @@ body.is-dragging-session * {
      volevi essere, e due andature diverse le farebbero leggere come due grafici sovrapposti. */
   .weight-chart.is-visible .weight-line,
   .weight-chart.is-visible .weight-target-line,
-  .phone-trend .trend-chart.is-visible .trend-line { animation: weight-draw 2s linear; }
+  .phone-trend .trend-chart.is-visible .trend-line,
+  /* E le curve di «Il tuo storico» dell'alimentazione (07/11): la stessa corsa, le tre dei macro insieme. */
+  .nutrition-chart.is-visible .macro-line,
+  .nutrition-chart.is-visible .trend-line { animation: weight-draw 2s linear; }
 }
 @keyframes weight-draw { from { stroke-dashoffset: 100; } }
 
@@ -9266,49 +9269,72 @@ body.is-dragging-session * {
 */
 @media (prefers-reduced-motion: no-preference) {
   .weight-chart.is-visible .weight-dot,
-  .phone-trend .trend-chart.is-visible .trend-dot { animation: weight-dot-in .25s ease-out backwards; }
+  .phone-trend .trend-chart.is-visible .trend-dot,
+  .nutrition-chart.is-visible .macro-dot,
+  .nutrition-chart.is-visible .trend-dot { animation: weight-dot-in .25s ease-out backwards; }
   .weight-chart.is-visible .lights-0,
-  .phone-trend .trend-chart.is-visible .lights-0 { animation-delay: 0s; }
+  .phone-trend .trend-chart.is-visible .lights-0,
+  .nutrition-chart.is-visible .lights-0 { animation-delay: 0s; }
   .weight-chart.is-visible .lights-5,
-  .phone-trend .trend-chart.is-visible .lights-5 { animation-delay: .1s; }
+  .phone-trend .trend-chart.is-visible .lights-5,
+  .nutrition-chart.is-visible .lights-5 { animation-delay: .1s; }
   .weight-chart.is-visible .lights-10,
-  .phone-trend .trend-chart.is-visible .lights-10 { animation-delay: .2s; }
+  .phone-trend .trend-chart.is-visible .lights-10,
+  .nutrition-chart.is-visible .lights-10 { animation-delay: .2s; }
   .weight-chart.is-visible .lights-15,
-  .phone-trend .trend-chart.is-visible .lights-15 { animation-delay: .3s; }
+  .phone-trend .trend-chart.is-visible .lights-15,
+  .nutrition-chart.is-visible .lights-15 { animation-delay: .3s; }
   .weight-chart.is-visible .lights-20,
-  .phone-trend .trend-chart.is-visible .lights-20 { animation-delay: .4s; }
+  .phone-trend .trend-chart.is-visible .lights-20,
+  .nutrition-chart.is-visible .lights-20 { animation-delay: .4s; }
   .weight-chart.is-visible .lights-25,
-  .phone-trend .trend-chart.is-visible .lights-25 { animation-delay: .5s; }
+  .phone-trend .trend-chart.is-visible .lights-25,
+  .nutrition-chart.is-visible .lights-25 { animation-delay: .5s; }
   .weight-chart.is-visible .lights-30,
-  .phone-trend .trend-chart.is-visible .lights-30 { animation-delay: .6s; }
+  .phone-trend .trend-chart.is-visible .lights-30,
+  .nutrition-chart.is-visible .lights-30 { animation-delay: .6s; }
   .weight-chart.is-visible .lights-35,
-  .phone-trend .trend-chart.is-visible .lights-35 { animation-delay: .7s; }
+  .phone-trend .trend-chart.is-visible .lights-35,
+  .nutrition-chart.is-visible .lights-35 { animation-delay: .7s; }
   .weight-chart.is-visible .lights-40,
-  .phone-trend .trend-chart.is-visible .lights-40 { animation-delay: .8s; }
+  .phone-trend .trend-chart.is-visible .lights-40,
+  .nutrition-chart.is-visible .lights-40 { animation-delay: .8s; }
   .weight-chart.is-visible .lights-45,
-  .phone-trend .trend-chart.is-visible .lights-45 { animation-delay: .9s; }
+  .phone-trend .trend-chart.is-visible .lights-45,
+  .nutrition-chart.is-visible .lights-45 { animation-delay: .9s; }
   .weight-chart.is-visible .lights-50,
-  .phone-trend .trend-chart.is-visible .lights-50 { animation-delay: 1s; }
+  .phone-trend .trend-chart.is-visible .lights-50,
+  .nutrition-chart.is-visible .lights-50 { animation-delay: 1s; }
   .weight-chart.is-visible .lights-55,
-  .phone-trend .trend-chart.is-visible .lights-55 { animation-delay: 1.1s; }
+  .phone-trend .trend-chart.is-visible .lights-55,
+  .nutrition-chart.is-visible .lights-55 { animation-delay: 1.1s; }
   .weight-chart.is-visible .lights-60,
-  .phone-trend .trend-chart.is-visible .lights-60 { animation-delay: 1.2s; }
+  .phone-trend .trend-chart.is-visible .lights-60,
+  .nutrition-chart.is-visible .lights-60 { animation-delay: 1.2s; }
   .weight-chart.is-visible .lights-65,
-  .phone-trend .trend-chart.is-visible .lights-65 { animation-delay: 1.3s; }
+  .phone-trend .trend-chart.is-visible .lights-65,
+  .nutrition-chart.is-visible .lights-65 { animation-delay: 1.3s; }
   .weight-chart.is-visible .lights-70,
-  .phone-trend .trend-chart.is-visible .lights-70 { animation-delay: 1.4s; }
+  .phone-trend .trend-chart.is-visible .lights-70,
+  .nutrition-chart.is-visible .lights-70 { animation-delay: 1.4s; }
   .weight-chart.is-visible .lights-75,
-  .phone-trend .trend-chart.is-visible .lights-75 { animation-delay: 1.5s; }
+  .phone-trend .trend-chart.is-visible .lights-75,
+  .nutrition-chart.is-visible .lights-75 { animation-delay: 1.5s; }
   .weight-chart.is-visible .lights-80,
-  .phone-trend .trend-chart.is-visible .lights-80 { animation-delay: 1.6s; }
+  .phone-trend .trend-chart.is-visible .lights-80,
+  .nutrition-chart.is-visible .lights-80 { animation-delay: 1.6s; }
   .weight-chart.is-visible .lights-85,
-  .phone-trend .trend-chart.is-visible .lights-85 { animation-delay: 1.7s; }
+  .phone-trend .trend-chart.is-visible .lights-85,
+  .nutrition-chart.is-visible .lights-85 { animation-delay: 1.7s; }
   .weight-chart.is-visible .lights-90,
-  .phone-trend .trend-chart.is-visible .lights-90 { animation-delay: 1.8s; }
+  .phone-trend .trend-chart.is-visible .lights-90,
+  .nutrition-chart.is-visible .lights-90 { animation-delay: 1.8s; }
   .weight-chart.is-visible .lights-95,
-  .phone-trend .trend-chart.is-visible .lights-95 { animation-delay: 1.9s; }
+  .phone-trend .trend-chart.is-visible .lights-95,
+  .nutrition-chart.is-visible .lights-95 { animation-delay: 1.9s; }
   .weight-chart.is-visible .lights-100,
-  .phone-trend .trend-chart.is-visible .lights-100 { animation-delay: 2s; }
+  .phone-trend .trend-chart.is-visible .lights-100,
+  .nutrition-chart.is-visible .lights-100 { animation-delay: 2s; }
 }
 /* Un soffio piu' grande nell'istante in cui la linea lo tocca, e poi la sua misura: e' cio' che fa
    leggere il punto come acceso dalla linea invece che comparso li' per conto suo. */

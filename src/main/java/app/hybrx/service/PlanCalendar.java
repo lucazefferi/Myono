@@ -302,6 +302,13 @@ public class PlanCalendar {
         tests.behind(userId, planId, today).forEach((sport, weeks) -> tested.put(sport, new HashSet<>(weeks)));
         marked.stream().filter(one -> one.isTest() && one.sport() != null).forEach(one -> tested
                 .computeIfAbsent(one.sport(), sport -> new HashSet<>()).add(one.day().with(java.time.DayOfWeek.MONDAY)));
+        // E un test fatto nei due mesi prima che il piano cominciasse, anche di un altro piano (07/11): il test d'inizio è
+        // nella prima settimana, e quella settimana conta come già testata - il piano parte da lì.
+        if (plan.getStartedOn() != null) {
+            LocalDate firstWeek = plan.getStartedOn().with(java.time.DayOfWeek.MONDAY);
+            tests.recentlyDone(userId, plan.getStartedOn()).forEach(sport -> tested
+                    .computeIfAbsent(sport, one -> new HashSet<>()).add(firstWeek));
+        }
         int dropped;
         int counted = 0;
         if (plan.isRaceBlock()) {

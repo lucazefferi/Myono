@@ -72,12 +72,31 @@ class TheTesterPathTest {
         assertThat(path.accept(ATHLETE, Card.NDA, true, true, new TesterAgreements.Identity("Davide", "Rossi", null), TODAY,
                 NOW)).isEqualTo(Outcome.NEEDS_IDENTITY);
         assertThat(path.accept(ATHLETE, Card.NDA, true, true,
-                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(5)), TODAY, NOW))
-                .as("cinque anni non è un tester").isEqualTo(Outcome.NEEDS_IDENTITY);
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.plusDays(1)), TODAY, NOW))
+                .as("nato domani non è una data che regge").isEqualTo(Outcome.NEEDS_IDENTITY);
         assertThat(path.accept(ATHLETE, Card.NDA, true, true,
                 new TesterAgreements.Identity("D".repeat(61), "Rossi", born), TODAY, NOW))
                 .as("più lungo della colonna").isEqualTo(Outcome.NEEDS_IDENTITY);
         verify(repository, never()).accept(any(), anyString(), anyInt(), any(), any());
+    }
+
+    @Test
+    @DisplayName("un minorenne non accetta l'NDA: un accordo firmato da un minore è nullo, e non si scrive niente")
+    void aMinorCannotSign() {
+        // Luca, 07/11: «se risulta che è minorenne l'iscritto, non può andare avanti [...] l'NDA firmato da un minorenne
+        // sarebbe nullo».
+        accepted();
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true,
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(18).plusDays(1)), TODAY, NOW))
+                .as("diciott'anni domani").isEqualTo(Outcome.NEEDS_ADULT);
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true,
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(15)), TODAY, NOW))
+                .isEqualTo(Outcome.NEEDS_ADULT);
+        verify(repository, never()).accept(any(), anyString(), anyInt(), any(), any());
+
+        assertThat(path.accept(ATHLETE, Card.NDA, true, true,
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(18)), TODAY, NOW))
+                .as("diciott'anni oggi").isEqualTo(Outcome.NEXT);
     }
 
     @Test

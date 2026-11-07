@@ -19,10 +19,23 @@ import app.hybrx.model.SportType;
  *               allenarti», e si salvano lì
  * @param sports la disciplina che vuole in un giorno, fra quelle del piano
  * @param easy   i giorni senza sedute dure
+ * @param apart  «mai due sedute uguali di fila» (07/11): la stessa disciplina mai in due giorni consecutivi, come il «Mai» di
+ *               «Due attività uguali di fila»; si salva con il piano
+ * @param nextWeek «parto dalla prossima settimana» (07/11): il piano comincia il lunedì dopo, come «Inizia lunedì» del modulo;
+ *               vale alla creazione e non si salva
  */
-public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy) {
+public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
+        boolean nextWeek) {
 
     public static final PlanWishes NONE = new PlanWishes(Set.of(), Map.of(), Set.of());
+
+    /** La parola della colonna per «mai due uguali di fila»: un pezzo senza giorno. */
+    private static final String APART = "APART";
+
+    /** Senza le due regole del 07/11: i giorni soltanto, com'era dal 05/11. */
+    public PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy) {
+        this(off, sports, easy, false, false);
+    }
 
     /** Al più sette regole per tipo, e la colonna (V205) le tiene tutte: «SUNDAY=RUNNING;THURSDAY=EASY» sono 30 caratteri. */
     public static final int COLUMN = 200;
@@ -36,12 +49,12 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
     }
 
     public boolean isEmpty() {
-        return off.isEmpty() && sports.isEmpty() && easy.isEmpty();
+        return off.isEmpty() && sports.isEmpty() && easy.isEmpty() && !apart && !nextWeek;
     }
 
     /** Senza i giorni «no», che stanno nella colonna di sempre: quello che le settimane rileggono dal piano. */
     public PlanWishes withoutOff() {
-        return new PlanWishes(Set.of(), sports, easy);
+        return new PlanWishes(Set.of(), sports, easy, apart, nextWeek);
     }
 
     /** La forma della colonna: «SUNDAY=RUNNING;THURSDAY=EASY», nell'ordine dei giorni; null quando non c'è niente. */
@@ -55,6 +68,9 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
                 text.append(text.isEmpty() ? "" : ";").append(day.name()).append('=').append(EASY);
             }
         }
+        if (apart) {
+            text.append(text.isEmpty() ? "" : ";").append(APART);
+        }
         return text.isEmpty() ? null : text.toString();
     }
 
@@ -65,7 +81,12 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         }
         Map<DayOfWeek, SportType> sports = new EnumMap<>(DayOfWeek.class);
         Set<DayOfWeek> easy = EnumSet.noneOf(DayOfWeek.class);
+        boolean apart = false;
         for (String piece : stored.split(";")) {
+            if (APART.equals(piece.strip())) {
+                apart = true;
+                continue;
+            }
             String[] pair = piece.split("=", 2);
             if (pair.length != 2) {
                 continue;
@@ -85,7 +106,7 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
                 // una disciplina che non c'è più: la regola se ne va
             }
         }
-        return new PlanWishes(Set.of(), sports, easy);
+        return new PlanWishes(Set.of(), sports, easy, apart, false);
     }
 
     private static DayOfWeek day(String raw) {

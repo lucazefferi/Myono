@@ -336,7 +336,9 @@ public class PlanBookController {
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
-                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), java.util.Set.copyOf(allOff),
+                        whole(paceSec, TextLimits.TIME_BOX)),
+                // «Parto dalla prossima settimana» detto nel riquadro vale come «Inizia lunedì» (07/11).
+                "next".equals(start) || note.wishes().nextWeek(), java.util.Set.copyOf(allOff),
                 PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike), note.wishes());
         if (proposals == null) {
             return createNow(userId, request, draft, note, cards, fromEvent, locale, redirect);

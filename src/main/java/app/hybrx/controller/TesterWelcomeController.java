@@ -124,7 +124,8 @@ public class TesterWelcomeController {
         TesterAgreements.Identity identity = new TesterAgreements.Identity(nome, cognome, dateOf(nascita));
         TesterAgreements.Outcome outcome = agreements.accept(userId, which.get(), "si".equals(accetto),
                 "si".equals(approvo), identity, clock.today(userId), Instant.now());
-        if (outcome == TesterAgreements.Outcome.NEEDS_IDENTITY || outcome == TesterAgreements.Outcome.NEEDS_TICK) {
+        if (outcome == TesterAgreements.Outcome.NEEDS_IDENTITY || outcome == TesterAgreements.Outcome.NEEDS_ADULT
+                || outcome == TesterAgreements.Outcome.NEEDS_TICK) {
             // Torna com'era scritto (la regola dei moduli respinti), con la frase.
             redirect.addFlashAttribute("ndaFirst", nome == null ? "" : nome);
             redirect.addFlashAttribute("ndaLast", cognome == null ? "" : cognome);
@@ -134,6 +135,10 @@ public class TesterWelcomeController {
             case DONE -> "redirect:/dashboard";
             case NEEDS_IDENTITY -> {
                 redirect.addFlashAttribute("testerError", "tester.nda.identity");
+                yield "redirect:" + OnboardingGate.TESTER_PAGE + "#accetto";
+            }
+            case NEEDS_ADULT -> {
+                redirect.addFlashAttribute("testerError", "tester.nda.minor");
                 yield "redirect:" + OnboardingGate.TESTER_PAGE + "#accetto";
             }
             case NEEDS_TICK -> {

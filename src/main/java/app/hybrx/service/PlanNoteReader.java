@@ -131,17 +131,22 @@ public class PlanNoteReader {
                 You read what an athlete wrote while creating a training plan - anything they want the plan to take
                 into account - and turn the parts about the days of the week into constraints. The application writes
                 the plan by itself, with its own rules; you only say which weekdays they cannot train, which discipline
-                they want on a given weekday, and which weekdays must have no hard session.
+                they want on a given weekday, which weekdays must have no hard session, whether two sessions of the
+                same discipline may never be on consecutive days, and whether the plan should start next week.
 
                 ANSWER WITH JSON AND NOTHING ELSE. No prose, no code fences:
 
-                {"off":["monday"],"sports":[{"day":"sunday","sport":"running"}],"easy":["thursday"]}
+                {"off":["monday"],"sports":[{"day":"sunday","sport":"running"}],"easy":["thursday"],"apart":false,"nextWeek":false}
 
                 - "off": the weekdays they say they never train. "I can't on Mondays" is monday.
                 - "sports": each weekday they want a given discipline on, with a discipline from THE PLAN'S
                   DISCIPLINES. "Sunday always a run" is sunday with running; "gym on Mondays" is monday with strength.
                 - "easy": the weekdays with nothing hard. "Never heavy sessions on Thursday", "Thursday I'm wrecked
                   from work" are thursday.
+                - "apart": true when they say the same kind of session must never be on two days in a row: "never two
+                  runs in a row", "mai due sedute uguali di fila", "don't put the same thing on consecutive days".
+                - "nextWeek": true when they say the plan should start next week or from next Monday: "parto dalla
+                  prossima settimana", "start on Monday".
                 - Weekdays in English, lower case: monday tuesday wednesday thursday friday saturday sunday. Only
                   disciplines from THE PLAN'S DISCIPLINES. Empty lists when nothing applies, and for everything that is
                   not about the days of the week. Never add a constraint they did not ask for.
@@ -182,7 +187,8 @@ public class PlanNoteReader {
                 easy.add(one);
             }
         }
-        return new PlanWishes(off, wanted, easy);
+        return new PlanWishes(off, wanted, easy, root.path("apart").asBoolean(false),
+                root.path("nextWeek").asBoolean(false));
     }
 
     private static DayOfWeek day(String raw) {

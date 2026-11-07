@@ -514,6 +514,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (2) — Andare oltre il piano non abbassa più la condizione: conta il carico rispetto alle proprie settimane
 - 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 - 2026-11-07 (4) — «Riorganizza» lo stesso giorno propone di rimettere la seduta tolta per un dolore
+- 2026-11-07 (13) — Un piano nuovo non rifà un test degli ultimi due mesi, e il «Mai» di due attività uguali di fila vale per ogni disciplina
 - 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
 - 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
 - 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
@@ -575,6 +576,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-26 (13) — Sotto «Bruciate oggi» niente «Collega un account»: con Apple Salute la frase non c'è, senza porta ai consensi
 - 2026-10-29 (3) — La condizione fisica considera sempre sonno, check-up, passi e pasti di ieri: fino a 30 punti tolti al carico, e la «?» dice quali
 - 2026-10-30 (6) — «Il tuo storico»: i macro e le calorie dei giorni passati in un grafico, S · M · All, Macro / Kcal
+- 2026-11-07 (14) — Le curve di «Il tuo storico» si disegnano da sinistra, come i grafici del telefono
 - 2026-10-30 (8) — Le tre bilirubine, ognuna sulla sua curva: il modello non mette un esame su una voce che lo esclude
 - 2026-11-03 (8) — Il check-up si apre con «Come stai oggi?»: una chat in cima al foglio, che legge in Java dolori e cambi di programma
 - 2026-11-03 (18) — Gli alimenti di un pasto, ognuno con calorie e macro
@@ -42099,6 +42101,58 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (14) — Le curve di «Il tuo storico» si disegnano da sinistra, come i grafici del telefono
+
+**Riferito.** Luca, 07/11: *«la carta dei dettagli alimentazione non carica più il grafico con l'animazione nel tempo»*, e alla mia
+prima risposta, che diceva che quel grafico un'animazione non l'aveva mai avuta: *«I grafici dell'alimentazione avevano
+l'animazione, sono sicuro»*. Guardato nel browser con pasti veri: le barre dei macro della carta (Home e `/diet`) crescono; il
+grafico del foglio «Il tuo storico» no, e nella storia del codice, da quando è nato (30/10, dea0563e), non aveva né il segno che
+le fa partire (`data-when-seen`) né le regole. Da chi lo usa si legge come un'animazione che non arriva più, ed è quella la cosa da
+sistemare.
+
+**Ora.** Il grafico ha `data-when-seen` senza `data-seen-once`, come quello del telefono (regola del 23/10: *«I grafici e i valori
+devono sempre presentare animazione di crescita»*): ogni volta che il foglio si apre, o cambia fra S · M · All e Macro / Kcal, le
+curve - le tre dei macro insieme, o quella delle calorie - corrono da sinistra in due secondi (`weight-draw`, `pathLength="100"`)
+e i pallini si accendono quando la curva li raggiunge (`NutritionTrendView.lightsAt`, le classi `lights-N` dei grafici del peso e
+del telefono). Da ferme, e con «riduci movimento», sono intere.
+
+Provato: `TheNutritionHistoryIsDrawnTest.theCurvesGrow`, vista rossa; le barre della carta nel browser, con pasti di prova.
+
+## 2026-11-07 (13) — Un piano nuovo non rifà un test degli ultimi due mesi, e il «Mai» di due attività uguali di fila vale per ogni disciplina
+
+**Riferito.** Luca, 07/11, con il calendario del piano nuovo (test di forza il 9, test dei 5 km il 10 e corsa l'11): *«se io ho già
+fatto dei test di forza e di corsa, non deve farmeli rifare. E non deve mettere sedute vicine, invece mette corsa al test e il
+giorno dopo corsa»*, *«Se c'è un test già fatto negli ultimi 2 mesi, non deve rimettere i test, ma deve partire da quello»*, e
+*«basta implementare una logica del tipo if test sì entro 60 giorni dal piano, not insert test»*.
+
+**Le cause, tre.**
+- **I test fatti contavano solo se del piano stesso** (`PlanTests.behind`, filtrato sul piano), e quelli di altri piani o segnati
+  a mano solo da oggi in avanti (`ofOthers`). Un piano nuovo non ha test suoi: il test di forza del 6 e la corsa del 7, del piano
+  di prima, per lui non esistevano.
+- **Il «Mai» di «Due attività uguali di fila» valeva solo per due palestre** (`MixedWeeks.alikeAgain`): due corse in giorni di
+  fila costavano `SAME_SPORT_IN_A_ROW`, 4, meno di quasi ogni altra regola.
+- **Il riquadro di «Nuovo piano» non capiva** «mai due sedute uguali di fila» né «parto dalla prossima settimana»: il suo elenco
+  chiuso aveva solo i giorni «no», una disciplina in un giorno e i giorni senza sedute dure.
+
+**Ora.**
+- **Un test della disciplina nei 60 giorni prima dell'inizio del piano**, di qualunque piano o segnato a mano
+  (`PlanTests.recentlyDone`, `STILL_FRESH_DAYS`), **e il piano non apre con il suo test**: la prima settimana conta come già
+  testata (`PlanCalendar.writeFrom`), per il blocco di una gara (`StartTest`) e per ogni altro piano (`PlanWriter.testDue`). Il
+  test dello scarico, più avanti nel piano, resta. Si parte da quel test: il passo e i carichi confermati con «Applica» sono già
+  dell'atleta, e il piano li legge da lì.
+- **Con il «Mai» due sedute della stessa disciplina non stanno in giorni di fila, qualunque sia la disciplina**
+  (`MixedWeeks.alikeAgain(…, alike)`, che pesa `ALIKE_SAID_NO`), anche fra la domenica e il lunedì. Senza risposta resta com'era.
+- **Il riquadro legge anche `"apart"` e `"nextWeek"`** (`PlanNoteReader`, `PlanWishes`): «mai due sedute uguali di fila» vale come
+  il «Mai», per quel piano, e si salva con lui (`APART` nella colonna di V205); «parto dalla prossima settimana» vale come
+  «Inizia lunedì» del modulo, alla creazione.
+
+**Deliberatamente no.** Un test segnato e non fatto conta lo stesso come fatto: il calendario non sa se è stato saltato, e
+rimetterlo a ogni piano è il difetto riferito. Il blocco di maratona, mezza e Hyrox dispone le sue settimane con `ProgrammeWriter`,
+che non legge il «Mai»: lì le sedute dure stanno già a tre giorni, e le corse facili di fila restano; da guardare se torna.
+
+Provato, viste rosse: `TheProgrammeLandsOnTheCalendarTest.aRecentTestIsNotRepeated`,
+`TheNoteShapesThePlanWeeksTest.neverTwoRunsInARow` e `theBoxSaysNeverTwoInARow`; `apartAndNextWeekAreRead`.
+
 ## 2026-11-07 (12) — La versione ha tre cifre, «v1.8.9», e dopo ogni rilascio si dice qual è
 
 **Chiesto.** Luca, 07/11: *«Alla fine di ogni push devi dirmi che numero di versione corrisponde inoltre ora la versione è v18.9
@@ -42161,6 +42215,12 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
   sono tutte `/il-test`, e il modulo che rimette la pagina dov'era riapriva la card nuova all'altezza di quella vecchia, sul
   bottone in fondo; la pagina porta `data-starts-at-top`, e quel modulo la lascia stare. Riletto, l'NDA non dice più «spunta le
   caselle in fondo», perché lì caselle non ce ne sono.
+- **Un minorenne non accetta l'NDA** (Luca, 07/11: *«se risulta che è minorenne l'iscritto, non può andare avanti, non può
+  procedere, perché in tal caso l'NDA firmato da un minorenne sarebbe nullo»*): con una data di nascita di meno di 18 anni fa
+  (`TesterAgreements.ADULT_YEARS`, art. 2 c.c.) non si scrive niente e la card torna com'era scritta, con «Per accettare
+  l'accordo devi essere maggiorenne…» (`NEEDS_ADULT`, `tester.nda.minor`); il giorno del diciottesimo compleanno si accetta. Il
+  percorso resta lì: senza l'NDA non si entra. Fino ad allora la data reggeva dai 14 anni, l'età dell'account. Il testo v1 dell'NDA
+  non dice «dichiaro di essere maggiorenne»: è già accettato in produzione, e una frase in più è una versione nuova.
 - **Chi accetta l'NDA scrive nome, cognome e data di nascita** (Luca: *«Non può aver senso fargli inserire anche nome, cognome e
   data di nascita nell'NDA, se no noi abbiamo solo una mail che può essere di chiunque»*): tre campi dopo il testo e prima delle
   caselle, la data già riempita da quella del profilo; il bottone resta grigio finché non sono scritti, e il server rifiuta un

@@ -208,6 +208,15 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
         return points.stream().map(p -> new SmoothPath.Point(x(p.from()), y(value.apply(p).doubleValue()))).toList();
     }
 
+    /**
+     * Quando si accende un pallino mentre la curva si disegna: «lights-0» … «lights-100», a passi di cinque, dalla sua posizione
+     * sull'asse - le classi del grafico del peso e di quello del telefono, perché la CSP non lascia scrivere un ritardo nello stile.
+     */
+    public String lightsAt(SmoothPath.Point dot) {
+        long step = Math.round((dot.x() - LEFT) / (RIGHT - LEFT) * 20);
+        return "lights-" + Math.max(0, Math.min(20, step)) * 5;
+    }
+
     /** La curva: {@code carbs}, {@code protein}, {@code fat} o {@code kcal}. */
     public String path(String which) {
         return SmoothPath.through(dots(which));

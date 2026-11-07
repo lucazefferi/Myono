@@ -99,15 +99,22 @@ public class TesterAgreements {
         /** Manca una spunta che la card chiede: niente di scritto. */
         NEEDS_TICK,
         /** L'NDA senza nome, cognome o una data di nascita che regge: niente di scritto. */
-        NEEDS_IDENTITY
+        NEEDS_IDENTITY,
+        /** L'NDA con la data di nascita di un minorenne: un accordo firmato da un minore è nullo, niente di scritto. */
+        NEEDS_ADULT
     }
 
     /** Il nome e il cognome si scrivono fino a qui, come la colonna. */
     public static final int NAME_MOST = app.hybrx.dto.TextLimits.PERSON_NAME;
 
-    /** Una data di nascita regge da qui all'età minima per l'account. */
+    /** Una data di nascita regge fino a qui, e non è nel futuro. */
     static final int OLDEST_YEARS = 110;
-    static final int YOUNGEST_YEARS = 14;
+
+    /**
+     * L'età per accettare l'NDA (Luca, 07/11: «se risulta che è minorenne l'iscritto, non può andare avanti [...] l'NDA firmato
+     * da un minorenne sarebbe nullo»): la maggiore età, art. 2 c.c. Il giorno del diciottesimo compleanno si accetta.
+     */
+    static final int ADULT_YEARS = 18;
 
     /**
      * Per quanto si tengono le righe di un account che non c'è più (Luca, 07/11: «devono rimanere anche a noi disponibili per
@@ -184,6 +191,9 @@ public class TesterAgreements {
         if (card == Card.NDA && !isWhole(identity, today)) {
             return Outcome.NEEDS_IDENTITY;
         }
+        if (card == Card.NDA && identity.birthDate().isAfter(today.minusYears(ADULT_YEARS))) {
+            return Outcome.NEEDS_ADULT;
+        }
         if ((card == Card.NDA && !(accepted && clausesApproved)) || (card.isLast() && !accepted)) {
             return Outcome.NEEDS_TICK;
         }
@@ -198,7 +208,7 @@ public class TesterAgreements {
 
     /**
      * Chi accetta l'NDA, come l'ha scritto: nome e cognome non vuoti e non più lunghi della colonna, e una data di nascita
-     * fra {@link #OLDEST_YEARS} e {@link #YOUNGEST_YEARS} anni fa.
+     * da {@link #OLDEST_YEARS} anni fa a oggi. Che sia maggiorenne lo dice {@link #ADULT_YEARS}, con la sua frase.
      */
     static boolean isWhole(Identity identity, LocalDate today) {
         if (identity == null || identity.birthDate() == null || today == null) {
@@ -207,7 +217,7 @@ public class TesterAgreements {
         Identity trimmed = identity.trimmed();
         return !trimmed.firstName().isEmpty() && trimmed.firstName().length() <= NAME_MOST
                 && !trimmed.lastName().isEmpty() && trimmed.lastName().length() <= NAME_MOST
-                && !identity.birthDate().isAfter(today.minusYears(YOUNGEST_YEARS))
+                && !identity.birthDate().isAfter(today)
                 && identity.birthDate().isAfter(today.minusYears(OLDEST_YEARS));
     }
 

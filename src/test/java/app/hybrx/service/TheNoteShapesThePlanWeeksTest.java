@@ -62,6 +62,44 @@ class TheNoteShapesThePlanWeeksTest {
         }
     }
 
+    /** Corsa e palestra tre volte, la domenica libera: il piano di Luca del 07/11. */
+    private static PlanWriter.Spec sixDays() {
+        return new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, MONDAY,
+                MONDAY.plusWeeks(8).minusDays(1), null, 6, EnumSet.of(DayOfWeek.SUNDAY), Set.of(), new BigDecimal("25"),
+                330, false);
+    }
+
+    private static void noTwoAlikeInARow(List<MixedWeeks.Week> weeks) {
+        for (MixedWeeks.Week week : weeks) {
+            List<PlanWriter.Session> days = week.sessions().stream().map(MixedWeeks.Placed::session)
+                    .sorted(java.util.Comparator.comparing(PlanWriter.Session::day)).toList();
+            for (int i = 1; i < days.size(); i++) {
+                PlanWriter.Session before = days.get(i - 1);
+                PlanWriter.Session today = days.get(i);
+                assertThat(before.day().plusDays(1).equals(today.day()) && before.sport() == today.sport())
+                        .as("settimana " + week.number() + ": " + before.sport() + " il " + before.day() + " e il giorno dopo")
+                        .isFalse();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("«Mai» due attività uguali di fila vale anche per la corsa, non solo per la palestra")
+    void neverTwoRunsInARow() {
+        // Luca, 07/11, con il calendario: «non deve mettere sedute vicine, invece mette corsa al test e il giorno dopo corsa».
+        DisciplineMix mix = DisciplineMix.read("RUNNING:3,STRENGTH:3");
+        noTwoAlikeInARow(MixedWeeks.write(sixDays(), mix, new MixedWeeks.Extras(List.of(), false, List.of(), null, true)));
+    }
+
+    @Test
+    @DisplayName("e lo stesso quando lo scrive nel riquadro: «mai due sedute uguali di fila»")
+    void theBoxSaysNeverTwoInARow() {
+        DisciplineMix mix = DisciplineMix.read("RUNNING:3,STRENGTH:3");
+        PlanWishes apart = new PlanWishes(Set.of(), Map.of(), Set.of(), true, false);
+        noTwoAlikeInARow(MixedWeeks.write(sixDays(), mix, new MixedWeeks.Extras(List.of(), false, List.of(), apart)));
+        assertThat(PlanWishes.read(apart.column()).apart()).as("si salva con il piano").isTrue();
+    }
+
     @Test
     @DisplayName("senza le parole le settimane sono un'altra cosa: la regola non è verde per caso")
     void withoutTheWordsTheWeeksDiffer() {
@@ -92,6 +130,21 @@ class TheNoteShapesThePlanWeeksTest {
                 .isEqualTo(Map.of(DayOfWeek.SUNDAY, SportType.RUNNING, DayOfWeek.FRIDAY, SportType.STRENGTH));
         assertThat(read.easy()).containsExactly(DayOfWeek.THURSDAY);
         assertThat(reader.parse("non è JSON", List.of(SportType.RUNNING)).isEmpty()).isTrue();
+    }
+
+    @Test
+    @DisplayName("«mai due sedute uguali di fila» e «parto dalla prossima settimana» si leggono anche loro")
+    void apartAndNextWeekAreRead() {
+        PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
+                mock(AiMetrics.class), TestJson.mapper());
+
+        PlanWishes read = reader.parse("""
+                {"off":[],"sports":[],"easy":[],"apart":true,"nextWeek":true}""", List.of(SportType.RUNNING));
+        assertThat(read.apart()).isTrue();
+        assertThat(read.nextWeek()).isTrue();
+        assertThat(read.isEmpty()).isFalse();
+        assertThat(PlanNoteReader.instructions()).contains("\"apart\"").contains("\"nextWeek\"");
+        assertThat(PlanWishes.read(read.column()).nextWeek()).as("la partenza vale alla creazione, non si salva").isFalse();
     }
 
     @Test
