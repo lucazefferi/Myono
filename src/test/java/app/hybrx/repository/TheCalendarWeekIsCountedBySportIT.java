@@ -61,6 +61,38 @@ class TheCalendarWeekIsCountedBySportIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
     }
 
+    /**
+     * I test della settimana senza una seduta loro (07/11, Luca: «un test va considerato come un allenamento qualsiasi»):
+     * quello dei 5 km di sabato senza corsa quel giorno conta, quello di forza con la sua palestra no (è già fra le sedute),
+     * una gara no, un test fuori dalla settimana no, e quelli di un altro atleta no.
+     */
+    @Test
+    @DisplayName("i test senza la seduta della loro disciplina, sport per sport, dentro la settimana")
+    void countsTheTestsWithoutTheirSession() {
+        UUID athlete = ItUsers.insert(jdbc, "settimana-test");
+        UUID other = ItUsers.insert(jdbc, "settimana-test-altro");
+        session(athlete, "STRENGTH", MONDAY.plusDays(4), "DONE", null);       // la palestra del test di forza
+        event(athlete, MONDAY.plusDays(4), "TEST", "STRENGTH");               // con la sua seduta: non conta qui
+        event(athlete, MONDAY.plusDays(5), "TEST", "RUNNING");                // senza: conta
+        event(athlete, MONDAY.plusDays(2), "TEST", "STRENGTH");               // una corsa quel giorno non è la sua: conta
+        session(athlete, "RUNNING", MONDAY.plusDays(2), "PLANNED", null);
+        event(athlete, MONDAY.plusDays(6), "RACE", "RUNNING");                // una gara: no
+        event(athlete, MONDAY.plusDays(7), "TEST", "RUNNING");                // il lunedì dopo: fuori
+        event(other, MONDAY.plusDays(5), "TEST", "RUNNING");                  // un altro atleta: fuori
+
+        List<PlannedWeekCount> read = sessions.testsWithoutTheirSessionBetween(athlete, MONDAY, MONDAY.plusDays(6));
+
+        assertThat(read)
+                .extracting(count -> count.sport().id() + " " + count.done() + "/" + count.total())
+                .containsExactlyInAnyOrder("RUNNING 0/1", "STRENGTH 0/1");
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
+    }
+
+    private void event(UUID athlete, LocalDate day, String kind, String sport) {
+        jdbc.update("INSERT INTO athlete_events (id, user_id, event_on, kind, title, sport) VALUES (?, ?, ?, ?, 'Test', ?)",
+                UUID.randomUUID(), athlete, day, kind, sport);
+    }
+
     private void session(UUID athlete, String sport, LocalDate day, String status, UUID cycle) {
         jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, status, macro_cycle_id) "
                 + "VALUES (?, ?, ?, ?, ?, ?)", UUID.randomUUID(), athlete, sport, day, status, cycle);

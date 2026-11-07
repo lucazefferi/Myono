@@ -91,8 +91,8 @@ class TheWeekCountsTheCalendarTest {
                 .as("in sedute: il calendario conta sedute")
                 .allMatch(row -> row.unit() == DashboardSummary.DisciplineProgress.Unit.SESSIONS);
         assertThat(Math.round(week.ratio() * 100))
-                .as("la media fra gli sport, come prima: (0 + 50 + 67) / 3")
-                .isEqualTo(39);
+                .as("sedute fatte su programmate (07/11; era la media fra gli sport, il 39%): 3 su 6")
+                .isEqualTo(50);
         assertThat(week.counters())
                 .as("l'obiettivo delle tre camminate non vale piu' quando il calendario c'e'")
                 .noneMatch(row -> row.sport() == SportType.WALKING && row.planned() == 3);
@@ -247,6 +247,31 @@ class TheWeekCountsTheCalendarTest {
                 SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 0)));
 
         assertThat(Math.round(settimana().ratio() * 100)).isEqualTo(133);
+    }
+
+    /**
+     * <b>Un test è una seduta del programma</b> (07/11, Luca, sulla Home di Davide con «100% programma» e il test dei 5 km di
+     * oggi ancora da correre: <i>«il test di corsa non viene conteggiato nel programma, un test va considerato come un
+     * allenamento qualsiasi solo con inserimento dei risultati»</i>). Una palestra in calendario, il test di forza di venerdì
+     * fatto e il test dei 5 km di sabato, senza sedute loro: palestra 2/2 e corsa 0/1, due sedute su tre, il 67%. Era «2 / 1
+     * Palestra», il 100% del programma con la corsa del test fuori.
+     */
+    @Test
+    @DisplayName("i test senza una seduta loro contano fra le programmate: 2/2 palestra e 0/1 corsa, non 2/1 palestra")
+    void aTestIsASessionOfTheWeek() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.STRENGTH, 1, 1)));
+        when(calendar.testsWithoutTheirSessionBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.STRENGTH, 1, 0), new PlannedWeekCount(SportType.RUNNING, 1, 0)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(2, 0)));
+
+        var week = settimana();
+        assertThat(week.disciplines()).extracting(row -> row.sport() + " " + Math.round(row.done()) + "/" + Math.round(row.planned()))
+                .containsExactlyInAnyOrder("STRENGTH 2/2", "RUNNING 0/1");
+        // Sedute fatte su programmate (07/11, Luca: «(100/n sedute programmate)*n sedute effettuate»): due su tre.
+        assertThat(Math.round(week.ratio() * 100)).isEqualTo(67);
     }
 
     /**

@@ -191,7 +191,47 @@ class DashboardSummaryTest {
         DashboardSummary overreaching = withPlan(0, 0, 6, 10);
         assertThat(overreaching.weekPercent()).isEqualTo(167);
         assertThat(overreaching.isLoadSpiking()).isTrue();
-        assertThat(overreaching.readiness()).isLessThan(75);
+        // Ma l'anello no, dal 07/11: andare oltre il piano non è essere stanchi (ExceedingThePlanIsNotFatigue, qui sotto).
+        assertThat(overreaching.readiness()).isEqualTo(100);
+    }
+
+    /**
+     * <b>Andare oltre il piano non è essere stanchi</b> (07/11, Luca, sull'anello di Davide a 10 per due giorni con «2 / 1
+     * Palestra»: <i>«se anche io avevo in programma solamente due palestre ma ne riesco a fare tre per i fatti miei, non vuol
+     * dire che la condizione deve stare a zero [...] non esiste che gli venga data la condizione al minimo sempre»</i>). Il
+     * tetto della settimana scende solo se il carico è sopra le settimane dell'atleta, e il piano può solo tenerlo su.
+     */
+    @Test
+    @DisplayName("oltre il piano ma nel solito carico: l'anello non scende; oltre il solito sì")
+    void exceedingThePlanIsNotFatigue() {
+        DashboardSummary davide = withPlan(110, 100, 1, 2);
+        assertThat(davide.weekPercent()).as("la casella dice il 200%").isEqualTo(200);
+        assertThat(davide.readiness()).as("ma il carico è il solito: l'anello è pieno").isEqualTo(100);
+        assertThat(davide.readinessNote()).as("e la frase non dice «oltre le sedute che ti eri dato»").isEqualTo("ready");
+
+        DashboardSummary reallyMore = withPlan(200, 100, 1, 2);
+        assertThat(reallyMore.readiness()).as("il doppio del solito, e oltre il piano: scende").isLessThan(75);
+        assertThat(reallyMore.readinessNote()).doesNotStartWith("plan.");
+
+        DashboardSummary comingBack = withPlan(162, 100, 6, 2);
+        assertThat(comingBack.readiness()).as("il ritorno da un infortunio: il piano lo tiene su").isEqualTo(100);
+        assertThat(comingBack.readinessNote()).as("dentro al piano, la frase del piano").isEqualTo("plan.ready");
+    }
+
+    /**
+     * Senza piano, il primo mese (07/11, Luca: <i>«un utente [che] usa l'app solo per allenarsi e registrare gli
+     * allenamenti»</i>): le quattro settimane contengono solo questa, il rapporto è il 400% per chiunque cominci, e l'anello
+     * era al minimo. Senza allenamenti prima di questa settimana il tetto non scende.
+     */
+    @Test
+    @DisplayName("senza piano e senza settimane prima: l'anello non è al minimo")
+    void aFirstWeekIsNotFatigue() {
+        DashboardSummary first = new DashboardSummary(400, 4.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none(), false);
+        assertThat(first.readiness()).isEqualTo(100);
+        DashboardSummary later = new DashboardSummary(400, 4.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), app.hybrx.dto.ConditionToday.none(), true);
+        assertThat(later.readiness()).as("con le settimane prima, quattro volte il solito è troppo").isEqualTo(10);
     }
 
     /**

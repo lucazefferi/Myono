@@ -17,6 +17,8 @@ import app.hybrx.model.SportType;
  * @param recentActivities the five most recent sessions
  * @param plannedWeek      what the athlete said their week would be, and how much of it is done
  * @param condition        what sleep, the check-up, the steps and yesterday's meals take off the ring (29/10)
+ * @param usualWeekKnown   whether there was training before the last seven days, so the acute:chronic ratio compares this
+ *     week with the athlete's own weeks and not with itself (07/11, {@link #fatigueRatio()})
  */
 public record DashboardSummary(
         double acuteLoad,
@@ -32,7 +34,15 @@ public record DashboardSummary(
          */
         List<DayPoint> lastSevenDays,
         PlannedWeek plannedWeek,
-        ConditionToday condition) {
+        ConditionToday condition,
+        boolean usualWeekKnown) {
+
+    /** Senza sapere se c'è storia prima della settimana: le prove che danno un rapporto lo danno come vero. */
+    public DashboardSummary(double acuteLoad, Double acuteChronicRatio, List<WeeklyVolumePoint> weeklyVolumes,
+            List<ActivitySummary> recentActivities, List<DayPoint> lastSevenDays, PlannedWeek plannedWeek,
+            ConditionToday condition) {
+        this(acuteLoad, acuteChronicRatio, weeklyVolumes, recentActivities, lastSevenDays, plannedWeek, condition, true);
+    }
 
     /**
      * A single 0-100 figure for "how ready does your training load suggest you are?".
@@ -69,10 +79,8 @@ public record DashboardSummary(
 
     /** {@link #readiness()} a un'ora data: le prove guardano lo stesso atleta un'ora dopo l'altra. */
     Integer readinessAt(Instant now) {
-        // The same ratio the tile prints, so the ring and the percentage under it cannot disagree.
-        // When the athlete has a plan that is progress against the plan, which is also the reading
-        // that stops a return from injury being scored 10/100 for having trained twice.
-        Double effective = effectiveRatio();
+        // Il carico della settimana come lo regge il corpo, non come lo aveva previsto il piano (07/11): fatigueRatio.
+        Double effective = fatigueRatio();
         if (effective == null) {
             return null;
         }
@@ -147,7 +155,7 @@ public record DashboardSummary(
      * from. Both read these now.
      */
     public ReadinessParts readinessParts() {
-        Double effective = effectiveRatio();
+        Double effective = fatigueRatio();
         if (effective == null) {
             return null;
         }
@@ -193,7 +201,9 @@ public record DashboardSummary(
                 return "fatigue." + label;
             }
         }
-        return (isAgainstPlan() ? "plan." : "") + label;
+        // Il piano dà la frase solo quando dice il vero: dentro alle sedute previste (07/11). Oltre il piano l'anello non
+        // scende più per il piano (fatigueRatio), quindi le frasi «sei oltre le sedute che ti eri dato» non ci sono più.
+        return "ready".equals(label) && isAgainstPlan() && plannedWeek.ratio() <= ADAPTED_MAX ? "plan.ready" : label;
     }
 
     /**
@@ -373,7 +383,7 @@ public record DashboardSummary(
          * Ogni sport in programma pesa al più il suo 100% nella media, e quello che si fa in più - uno sport che il calendario non ha,
          * o più sedute del previsto - <b>non copre un buco di un altro sport</b>. Il «di più» alza la settimana solo quando tutto il
          * programma è fatto: due corse su due, due palestre su due e una nuotata fanno 100% + 1/4 = 125%; con una corsa su due, le
-         * stesse due palestre e due camminate la settimana è al 75%, la media delle sedute programmate (50% e 100%). Prima di questo
+         * stesse due palestre e due camminate la settimana è al 75%, tre sedute programmate fatte su quattro. Prima di questo
          * giro il «di più» si sommava alla media comunque, e il 75% diventava 125%.
          *
          * <p>Per il calendario ({@code pooled}) il «di più» è sulle sedute programmate: quelle fatte fuori calendario e quelle oltre
@@ -387,13 +397,24 @@ public record DashboardSummary(
         }
 
         /**
-         * Quanto del programma è fatto, e solo del programma: la media degli sport in calendario, ognuno al più il suo 100%
-         * (Luca, 08/10, la tessera sdoppiata: «una percentuale del programma»). Quello che si fa in più non c'entra.
+         * Quanto del programma è fatto, e solo del programma (Luca, 08/10, la tessera sdoppiata: «una percentuale del
+         * programma»). Quello che si fa in più non c'entra.
+         *
+         * <p><b>Per il calendario, sedute fatte su sedute programmate</b> (07/11, Luca: <i>«La percentuale del programma deve
+         * fare (100/n sedute programmate)*n sedute effettuate. Molto più semplice»</i>): ogni seduta in programma vale uguale,
+         * e di uno sport contano al più le sue programmate. Fino ad allora era la media degli sport, e una palestra su una
+         * con un test di corsa da fare era il 50%, come una palestra su una con dieci corse da fare. Per gli obiettivi, che
+         * non sommano (sedute e chilometri), resta la media degli sport, ognuno al più il suo 100%.
          */
         public double programmeRatio() {
             var counted = disciplines.stream().filter(row -> row.planned() > 0).toList();
             if (counted.isEmpty()) {
                 return 0;
+            }
+            if (pooled) {
+                double planned = counted.stream().mapToDouble(DisciplineProgress::planned).sum();
+                double done = counted.stream().mapToDouble(row -> Math.min(row.done(), row.planned())).sum();
+                return done / planned;
             }
             return counted.stream().mapToDouble(row -> Math.min(1.0, row.ratio())).sum() / counted.size();
         }
@@ -455,6 +476,36 @@ public record DashboardSummary(
             return plannedWeek.ratio();
         }
         return acuteChronicRatio;
+    }
+
+    /**
+     * Il rapporto da cui l'anello prende il tetto della settimana: quanto questa settimana pesa rispetto a quello che il
+     * corpo regge, non rispetto a quello che il piano aveva previsto.
+     *
+     * <p><b>Andare oltre il piano non è essere stanchi</b> (07/11, Luca, sull'anello di Davide a 10 per due giorni, con
+     * «2 / 1 Palestra» e otto ore e tre quarti di sonno: <i>«se anche io avevo in programma solamente due palestre ma ne
+     * riesco a fare tre per i fatti miei, non vuol dire che la condizione deve stare a zero, perché nella condizione in cui
+     * un utente non avesse fatto piani per la settimana ma usa l'app solo per allenarsi e registrare gli allenamenti, non
+     * esiste che gli venga data la condizione al minimo sempre»</i>). Fino ad allora il tetto era il rapporto col piano
+     * ({@link #effectiveRatio()}): una palestra in più su una prevista era il 200%, e il tetto andava sotto a 10. E senza
+     * piano il primo mese era peggio: la media delle quattro settimane conteneva solo questa, e ogni settimana era il 400%.
+     *
+     * <p>Quindi: con il piano e con una storia prima di questa settimana, il minore dei due - si è carichi solo se lo dicono
+     * sia il piano sia le settimane dell'atleta, e il ritorno da un infortunio (due corse su sei previste, il 162% di
+     * settimane vuote) resta al 33%. Senza storia prima di questa settimana, quello che si fa in più non abbassa il tetto
+     * ({@link #ADAPTED_MAX} al più). Le sedute degli ultimi tre giorni e il corpo tolgono punti come sempre: quella è la
+     * stanchezza vera.
+     *
+     * @return the ratio, or null when there is neither a plan nor any history
+     */
+    public Double fatigueRatio() {
+        Double usual = acuteChronicRatio == null ? null
+                : usualWeekKnown ? acuteChronicRatio : Math.min(acuteChronicRatio, ADAPTED_MAX);
+        if (plannedWeek != null && plannedWeek.exists()) {
+            double plan = plannedWeek.ratio();
+            return usual == null ? Math.min(plan, ADAPTED_MAX) : Math.min(plan, usual);
+        }
+        return usual;
     }
 
     /**

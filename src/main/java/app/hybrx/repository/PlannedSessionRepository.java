@@ -250,6 +250,24 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             """)
     List<app.hybrx.dto.PlannedWeekCount> countBySportBetween(UUID userId, LocalDate from, LocalDate to);
 
+    /**
+     * I test segnati fra due giorni che in calendario non hanno una seduta della loro disciplina quel giorno, sport per
+     * sport: per la casella «Questa settimana», che li conta fra le programmate (07/11, Luca: <i>«il test di corsa non viene
+     * conteggiato nel programma, un test va considerato come un allenamento qualsiasi solo con inserimento dei
+     * risultati»</i>). Un test con la sua seduta (i piani dal 05/11) è già contato da {@link #countBySportBetween}; uno
+     * segnato da solo, o da un piano di prima, no. Le fatte restano zero qui: le conta l'allenamento di quel giorno.
+     */
+    @Query("""
+            select new app.hybrx.dto.PlannedWeekCount(e.sport, count(e), 0L)
+            from AthleteEvent e
+            where e.userId = :userId and e.kind = app.hybrx.model.EventKind.TEST and e.sport is not null
+              and e.eventOn between :from and :to
+              and not exists (select 1 from PlannedSession p
+                              where p.userId = e.userId and p.sport = e.sport and p.plannedOn = e.eventOn)
+            group by e.sport
+            """)
+    List<app.hybrx.dto.PlannedWeekCount> testsWithoutTheirSessionBetween(UUID userId, LocalDate from, LocalDate to);
+
     /** How many are still open, for the per-athlete ceiling. Counted rather than fetched and sized. */
     long countByUserIdAndStatus(UUID userId, PlannedStatus status);
 }

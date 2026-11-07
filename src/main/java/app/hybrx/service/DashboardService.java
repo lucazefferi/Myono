@@ -163,8 +163,11 @@ public class DashboardService {
         List<DashboardSummary.DayPoint> days = lastSevenDays(userId, weekZone, coloursFor(declared));
         // Ieri e' il penultimo dei sette: i carboidrati sotto contano solo dopo un giorno con allenamento.
         boolean trainedYesterday = days.size() >= 2 && !days.get(days.size() - 2).isRest();
+        // Se prima di questi sette giorni c'era allenamento (07/11): senza, la media delle quattro settimane è fatta solo di
+        // questa, e il rapporto direbbe 400% a chiunque abbia appena cominciato (DashboardSummary.fatigueRatio).
+        boolean usualWeekKnown = chronicTotal - acute > 0;
         return new DashboardSummary(acute, ratio, volumes, recent, days, plannedWeek(userId),
-                condition.getObject().today(userId, trainedYesterday));
+                condition.getObject().today(userId, trainedYesterday), usualWeekKnown);
     }
 
     /**
@@ -326,7 +329,9 @@ public class DashboardService {
         ZoneId zone = clock.zoneOf(userId);
         LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
 
-        var programmed = calendar.countBySportBetween(userId, monday, monday.plusDays(6));
+        // E i test della settimana senza una seduta loro (07/11): un test è una seduta del programma come le altre.
+        var programmed = withTheTests(calendar.countBySportBetween(userId, monday, monday.plusDays(6)),
+                calendar.testsWithoutTheirSessionBetween(userId, monday, monday.plusDays(6)));
         if (!programmed.isEmpty()) {
             return calendarWeek(userId, monday, zone, programmed);
         }
@@ -380,6 +385,28 @@ public class DashboardService {
             }
         }
         return new DashboardSummary.PlannedWeek(rows);
+    }
+
+    /**
+     * Le sedute in calendario con i test che non ne hanno una, sport per sport (07/11): un test dei 5 km segnato per sabato è
+     * una corsa in programma, e la settimana non è al 100% finché non si corre.
+     */
+    static List<app.hybrx.dto.PlannedWeekCount> withTheTests(List<app.hybrx.dto.PlannedWeekCount> sessions,
+            List<app.hybrx.dto.PlannedWeekCount> tests) {
+        if (tests == null || tests.isEmpty()) {
+            return sessions;
+        }
+        java.util.Map<SportType, long[]> bySport = new java.util.LinkedHashMap<>();
+        for (var list : List.of(sessions, tests)) {
+            for (var count : list) {
+                long[] sum = bySport.computeIfAbsent(count.sport(), sport -> new long[2]);
+                sum[0] += count.total();
+                sum[1] += count.done();
+            }
+        }
+        return bySport.entrySet().stream()
+                .map(entry -> new app.hybrx.dto.PlannedWeekCount(entry.getKey(), entry.getValue()[0], entry.getValue()[1]))
+                .toList();
     }
 
     /**

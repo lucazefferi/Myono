@@ -510,6 +510,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-06 (23) — L'avviso del dolore dice a che carico scendere, e dopo la scelta non c'è più
 - 2026-11-06 (25) — Ogni test dei prossimi giorni ha la sua carta in «In programma», anche con un altro test oggi
 - 2026-11-06 (28) — Nel calendario il mese sta sopra alla settimana, e le icone del mese sono bianche
+- 2026-11-07 (2) — Andare oltre il piano non abbassa più la condizione: conta il carico rispetto alle proprie settimane
+- 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42088,6 +42090,64 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (3) — Un test conta nel programma della settimana, e il programma è sedute fatte su sedute programmate
+
+Luca, il 07/11, sulla Home di Davide con «100% programma», «2 / 1 Palestra» e il test dei 5 km di oggi ancora da correre: *«il
+test di corsa non viene conteggiato nel programma, un test va considerato come un allenamento qualsiasi solo con inserimento dei
+risultati»*, *«Lo vedo qua che non la mette nel programma la corsa»*, e poi: *«La percentuale del programma deve fare (100/n
+sedute programmate)*n sedute effettuate. Molto più semplice»*.
+
+**Prima.** La casella contava le sedute in calendario (`countBySportBetween`). Un test segnato da solo, o da un piano di prima
+del 05/11, non ha una seduta sua: la corsa del test non era in programma, e l'allenamento del test di forza contava come una
+palestra in più («2 / 1»). E la percentuale del programma era la media degli sport, ognuno al più il suo 100%.
+
+**Ora.**
+- **Un test della settimana senza la seduta della sua disciplina quel giorno è una seduta in programma**
+  (`PlannedSessionRepository.testsWithoutTheirSessionBetween`, sommato in `DashboardService.withTheTests`). Un test con la sua
+  seduta (i piani dal 05/11) era già contato, e non si conta due volte. Fatto lo dice l'allenamento di quel giorno, come per ogni
+  seduta; il risultato si scrive a parte.
+- **La percentuale del programma è sedute fatte su sedute programmate** (`PlannedWeek.programmeRatio`, per il calendario): ogni
+  seduta vale uguale, e di uno sport contano al più le sue programmate, così quello che si fa in più non copre una seduta che manca.
+  La settimana di Davide: palestra 2/2, corsa 0/1, il 67%. Per gli obiettivi della pagina Discipline (sedute e chilometri, che non
+  si sommano) resta la media degli sport.
+
+Provato, viste rosse: `TheWeekCountsTheCalendarTest.aTestIsASessionOfTheWeek` (2/2 palestra, 0/1 corsa, 67%) e
+`theRacePlansRunsCount` (3 su 6: 50%, era il 39% della media); `TheCalendarWeekIsCountedBySportIT.countsTheTestsWithoutTheirSession`
+su PostgreSQL (con la sua seduta no, senza sì, una gara no, fuori settimana no, un altro atleta no).
+
+## 2026-11-07 (2) — Andare oltre il piano non abbassa più la condizione: conta il carico rispetto alle proprie settimane
+
+Luca, il 07/11, sull'anello di Davide a 10, «Riposo assoluto», da due giorni, con otto ore e tre quarti di sonno: *«Ma non c'entra
+niente, se anche io avevo in programma solamente due palestre ma ne riesco a fare tre per i fatti miei, non vuol dire che la
+condizione deve stare a zero, perché nella condizione in cui un utente non avesse fatto piani per la settimana ma usa l'app solo per
+allenarsi e registrare gli allenamenti, non esiste che gli venga data la condizione al minimo sempre.»*
+
+**Prima.** Il tetto dell'anello veniva dal rapporto col piano (`effectiveRatio`): «2 / 1 Palestra» era il 200%, e sopra il 130% il
+tetto cadeva di 150 punti per ogni unità in più, risalendo solo con le ore di riposo (dimezzato ogni 24, 2026-10-11). Con le sedute
+dei tre giorni prima l'anello stava al pavimento, 10. Senza piano era il rapporto fra i sette giorni e le quattro settimane, e nel
+primo mese, con le quattro settimane fatte solo di questa, era il 400% per chiunque avesse appena cominciato.
+
+**Ora** (`DashboardSummary.fatigueRatio`, solo per l'anello):
+- **con il piano e con allenamenti prima di questa settimana, il minore fra il piano e le settimane dell'atleta**: l'anello scende
+  per la settimana solo se si è oltre tutti e due. Il ritorno da un infortunio (due corse su sei, il 162% di settimane vuote) resta
+  al 33%, com'era la ragione del piano (2026-09).
+- **senza allenamenti prima di questa settimana** (`usualWeekKnown`: il carico dei 28 giorni non è solo quello dei 7), quello che si
+  fa in più non abbassa il tetto.
+- Le sedute degli ultimi tre giorni e il corpo (sonno, check-up, passi, pasti) tolgono punti come prima: quella è la stanchezza.
+- La frase sotto l'anello non dice più «sei oltre le sedute che ti eri dato»: le quattro chiavi `plan.*` sono uscite, resta
+  `plan.ready` quando si è dentro al piano.
+
+La casella «Questa settimana», l'avviso «più del previsto» (`isLoadSpiking`) e quello che il coach legge restano sul piano: dicono
+quanto del programma è fatto, e quella è un'altra domanda.
+
+Non fatto, e da decidere: il check-up di ieri vale ancora per 48 ore nell'anello mentre il bollino dice «Check-up da fare». I dati
+di Davide in produzione non li ho letti (il permesso è stato negato dal controllo automatico): la causa è quella che dice la sua
+cattura, il 200% del piano.
+
+Provato, viste rosse: `DashboardSummaryTest.exceedingThePlanIsNotFatigue` (200% del piano nel solito carico: 100; il doppio del
+solito: sotto 75; il ritorno: 100 e `plan.ready`) e `aFirstWeekIsNotFatigue`; `thePlanCanStillBeExceeded` ora dice l'avviso sì,
+l'anello no.
+
 ## 2026-11-07 (1) — Sotto le pillole di «Questa settimana» l'archetto dei giorni con un allenamento
 
 Luca, il 06/11: *«nei pallini equivalente a giorni in cui è stato fatto o sarà previsto un allenamento, voglio che fai un piccolo

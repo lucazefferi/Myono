@@ -714,6 +714,13 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.479] (2026-11-07)** **Un test conta nel programma della settimana** come una seduta della sua disciplina, anche senza una
+> seduta sua in calendario, e **la percentuale del programma è sedute fatte su sedute programmate** (di uno sport al più le sue
+> programmate). Sostituisce «la media degli sport in calendario» (`docs/DECISIONI.md`, 2026-11-07 (3)).
+> **[v4.478] (2026-11-07)** **La condizione fisica non scende più perché si è andati oltre il piano**: scende per la settimana solo
+> se il carico è sopra le proprie settimane, e nel primo mese, senza settimane prima, non scende per la settimana; le sedute dei tre
+> giorni prima e il corpo tolgono punti come prima. Sostituisce il tetto dell'anello dal rapporto col piano (`docs/DECISIONI.md`,
+> 2026-11-07 (2)).
 > **[v4.477] (2026-11-07)** **Sotto le pillole di «Questa settimana» un archetto sui giorni con un allenamento** fatto o in
 > programma, sopra al bordo basso della pillola, nel colore dell'accento (sulla pillola di oggi non si vede); il riposo e la
 > seduta saltata no
