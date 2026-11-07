@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -75,12 +77,25 @@ public class OnboardingGate implements HandlerInterceptor {
 
     private final OnboardingService onboarding;
     private final CurrentUserProvider currentUser;
+    /** Null quando il percorso del test è spento: allora il cancello guarda solo l'onboarding. */
     private final TesterAgreements agreements;
 
     public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser, TesterAgreements agreements) {
+        this(onboarding, currentUser, agreements, true);
+    }
+
+    /**
+     * @param testerPath {@code app.tester.gate}: acceso in produzione, dove ogni atleta passa dalle card del test. Spento
+     *     solo nel profilo delle prove d'integrazione (07/11): i loro atleti nascono a mano, nessuno firma le card, e dal
+     *     rilascio delle card ogni pagina rispondeva con il rimando a {@value #TESTER_PAGE} - 32 IT rosse sulla CI di
+     *     {@code main}. Il percorso ha le sue prove ({@code OnboardingGateTest}, {@code TheTesterPathIT}).
+     */
+    @Autowired
+    public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser, TesterAgreements agreements,
+            @Value("${app.tester.gate:true}") boolean testerPath) {
         this.onboarding = onboarding;
         this.currentUser = currentUser;
-        this.agreements = agreements;
+        this.agreements = testerPath ? agreements : null;
     }
 
     @Override

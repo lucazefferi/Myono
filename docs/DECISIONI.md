@@ -965,6 +965,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
 - 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
 - 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
+- 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -42108,6 +42109,26 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
+
+**Riferito.** La CI di `main` era rossa dal rilascio delle card del test (v1.9.1, e la v1.9.2 sopra di lei): 32 IT su 390,
+quasi tutte con un 302 dove si aspettavano un 200. Il deploy non aspetta la CI, quindi la produzione è andata avanti; il
+difetto era nelle prove, non nel codice.
+
+**La causa.** `OnboardingGate` manda alla prima card mancante ogni atleta che non le ha accettate tutte, e gli atleti delle
+IT nascono a mano (`ItUsers.insert`, `users.saveAndFlush`): nessuno firma le card, e ogni pagina rimandava a `/il-test`.
+
+**Ora.** `app.tester.gate`, acceso in `application.properties`, spento in `application-test.properties`; con il cancello
+spento `OnboardingGate` guarda solo l'onboarding. Non è una manopola per la produzione, e non è una variabile d'ambiente. Il
+percorso delle card resta provato dove lo era: `OnboardingGateTest` (il cancello, costruito acceso) e `TheTesterPathIT` (il
+servizio sul database vero).
+
+**Non fatto, di proposito.** Far firmare le card agli atleti di ogni IT: nascono in quattro modi diversi, e una firma
+dimenticata in uno sarebbe di nuovo una IT rossa per una ragione che non ha niente a che fare con quello che prova.
+
+Provato: `TheHomeCountsItsQueriesIT` e `HowHardItWasIT` rosse in locale come sulla CI, verdi con il cancello spento; poi
+tutte le IT.
+
 ## 2026-11-07 (21) — Il bordo della carta «Alimentazione» è quello delle altre carte
 
 **Riferito.** Luca, 07/11, con la Home: *«il bordo della card alimentazione rendilo identico al bordo delle altre card»*. Dal 05/11
