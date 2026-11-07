@@ -3819,7 +3819,7 @@ segno `moved`, senza quando).
 **Se non si fa.** Il pilota si giudica a sensazione e con quello che i tester raccontano: i numeri che dicono se il servizio
 crea l'abitudine (check-up, proposte approvate, attivi alla quarta settimana) non li vede nessuno.
 
-## 67. Il messaggio per i tester, al primo accesso — *testo deciso il 03/11; una prima versione con una spunta sola è sul ramo `messaggio-tester`, fuori da `main` per decisione di Luca (04/11); da fare in tre card (§67b)*
+## 67. Il messaggio per i tester, al primo accesso — *testo completo, catture e spiegazione in `docs/lavoro/messaggio-tester/` (07/11)* — *fatto il 04/11 con una spunta sola (ramo `messaggio-tester`), da rifare a card con «Accetta e continua»: deciso il 04/11, non ancora scritto*
 
 **Cos'è.** Luca, 03/11: un messaggio al primo accesso, o alla prima riapertura dell'app dopo l'aggiornamento, che spieghi ai
 tester cosa vogliamo che facciano, cosa provare e segnalare, e di condividere gli allenamenti nelle storie taggandoci.
@@ -3874,18 +3874,13 @@ segnalazioni arrivano a caso.
 
 ### 67b. La versione a card, con «Accetta e continua» su ognuna — *decisa il 04/11, da implementare*
 
-**Prima del merge, la migrazione del ramo si rinumera** (05/11): sul ramo `messaggio-tester` è V203, e su `main` la V203 è già
-la cifra dopo il punto della versione, la V204 «Quando approvo io» e la V205 il riquadro di «Nuovo piano». Due migrazioni con lo
-stesso numero fermano l'avvio: quella del ramo diventa la prima libera (V209 o dopo: la V206 è dei messaggi del coach, la V207 del pallino sul fumetto, la V208 dell'annuncio in chat), con la sua riga in
-`applied-migration-checksums.txt` e il suo controllo in `OPERAZIONI.md`.
-
 **Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni
 card di quelle che hai mostrato metti un bottone "accetta e continua" che apre la card successiva. Come detto, deve essere la
 prima cosa che si trovano davanti dopo l'onboarding e non possono fare nessun'altra operazione finché non hanno completato
 tutte le card e spuntate tutte le card con accetta e continua»*, e *«non scrivere ancora niente a codice, mettilo solo con
 tutti i dettagli nel documento pronto da richiamare e implementare quando sarà»*.
 
-**Da dove si parte.** Il ramo `messaggio-tester` (la sua voce DECISIONI 2026-11-04 (23) sta sul ramo), **tenuto fuori da `main` finché Luca non dice di spingerlo** (04/11), ha già:
+**Da dove si parte.** Il ramo `messaggio-tester` (DECISIONI 2026-11-04 (23)), non ancora su `main`, ha già:
 - la pagina `/il-test` a schermo intero (`fullScreen`), `user/tester-welcome.html`, `TesterWelcomeController`;
 - il cancello in `OnboardingGate`: finito l'onboarding, finché manca l'accettazione, ogni pagina (anche htmx, con
   `HX-Redirect`) porta lì, e la porta aperta si ricorda in sessione solo dopo;
