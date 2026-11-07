@@ -96,7 +96,9 @@ class TheResetSaysWhatItErasesTest {
             "athlete_weeks", List.of("orari", "hours"),
             "athlete_week_days", List.of("orari", "hours"),
             // Le letture spente da «I tuoi consensi» (V172): una scelta, come gli orari.
-            "phone_reads_off", List.of("letture spente", "readings switched off"));
+            "phone_reads_off", List.of("letture spente", "readings switched off"),
+            // Quello che ha accettato entrando (V214, 07/11): un accordo detto resta detto.
+            "agreements", List.of("accordo del test", "test agreement"));
 
     @Test
     @DisplayName("ogni tabella che il reset svuota ha la sua parola in «cosa se ne va», nei due pacchetti")

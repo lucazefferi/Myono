@@ -19764,3 +19764,82 @@ a.workout-load { display: flex; align-items: center; justify-content: center; ga
 }
 .plan-proposal-alike-head { margin: 8px 0 4px; }
 .plan-proposal-alike-days { margin: 0 0 8px; padding-left: 16px; }
+/* ---------- Il percorso del test (04/11, DA-FARE §67; a card dal 07/11, §67b) ----------
+   A schermo intero, prima dell'onboarding: una card alla volta, in cima le frecce e «1 di 4», dentro i titoli, i passi numerati
+   nell'accento, e in fondo le spunte e «Accetta e continua». La card nuova entra da destra con il movimento di casa (niente con
+   «riduci movimento»). L'NDA intero nella pagina e le caselle dopo l'ultimo articolo (Luca, 07/11: «le caselle mettile in
+   fondo e forza a scorrere tutto fino in fondo»): si accendono quando la fine del testo passa sullo schermo, e il bottone
+   resta grigio finché non sono spuntate (app.js). */
+.tester-nda-end { display: block; height: 1px; }
+.tester-welcome .tester-card .tester-read-hint { margin: 0 0 16px; color: var(--accent-text); }
+.tester-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 16px;
+}
+.tester-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.tester-arrow.is-off { color: transparent; }
+.tester-step {
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.tester-welcome .tester-card .tester-title { margin: 4px 0 8px; font-size: 24px; }
+.tester-nda-box {
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.tester-nda h3 { margin: 0 0 4px; font-size: 17px; }
+.tester-nda h4 { margin: 16px 0 8px; font-size: 15px; }
+.tester-nda p, .tester-nda li { font-size: 14.5px; line-height: 1.5; }
+.tester-nda p + p { margin-top: 8px; }
+.tester-nda ol { margin: 8px 0 0; padding-left: 24px; display: grid; gap: 8px; }
+.tester-accept .checkbox-row { margin-top: 16px; }
+.tester-accept .checkbox-row label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14.5px; line-height: 1.45; }
+.tester-card-enter { animation: tester-card-in var(--motion-in) var(--ease-snap) both; }
+@keyframes tester-card-in {
+  from { transform: translateX(32px); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tester-card-enter { animation: none; }
+}
+.tester-welcome .tester-intro { margin: 8px 0 24px; line-height: 1.5; }
+.tester-welcome .tester-card h2 { margin: 0 0 16px; font-size: 20px; }
+/* Un secondo titolo nella stessa card («Prova almeno una volta», «Da sapere») ha l'aria sopra: è un'altra parte. */
+.tester-welcome .tester-card * + h2 { margin-top: 32px; }
+.tester-welcome .tester-card p { margin: 0; line-height: 1.5; }
+.tester-welcome .tester-card .tester-more { margin-top: 16px; }
+.tester-welcome .tester-card .tester-signed { margin-top: 4px; }
+.tester-steps { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: grid; gap: 16px; }
+.tester-steps li { counter-increment: passo; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 16px; }
+.tester-steps li::before {
+  content: counter(passo);
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+}
+.tester-steps span { margin-top: 4px; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
+.tester-list { margin: 0; padding-left: 24px; display: grid; gap: 8px; line-height: 1.45; }
+.tester-accept { margin-top: 24px; }
+.tester-welcome .tester-go { display: block; width: 100%; margin-top: 16px; text-align: center; }
+.tester-welcome .tester-accepted { margin-top: 24px; text-align: center; }
+

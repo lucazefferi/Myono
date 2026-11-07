@@ -10466,3 +10466,46 @@ document.addEventListener('toggle', function (event) {
     }, function () { row.hidden = true; });
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Il percorso del test (07/11, DA-FARE §67b): le caselle e il bottone di una card.
+ *
+ * Luca, 07/11: «Accordo di riservatezza le caselle mettile in fondo e forza a scorrere tutto fino in fondo prima di poter
+ * spuntare e avanzare, bottone avanzamento grigio finché non soddisfatte tutte le condizioni». Quindi: dove la card ha la
+ * fine del testo segnata (data-read-to-end, dopo l'ultimo articolo dell'NDA) le caselle restano spente finché quella fine
+ * non è passata sullo schermo (in cima alla card una riga lo dice); e il bottone di ogni card con caselle resta spento (grigio, `.btn:disabled`) finché non sono
+ * spuntate tutte. Senza script le caselle e il bottone sono accesi: le spunte le chiede comunque il server
+ * (TesterAgreements.accept), che lo scorrere non lo può sapere.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var modulo = document.querySelector('form.tester-accept');
+  if (!modulo) return;
+  var caselle = Array.prototype.slice.call(modulo.querySelectorAll('input[type="checkbox"]'));
+  var bottone = modulo.querySelector('.tester-go');
+  if (!bottone || !caselle.length) return;
+  var fine = document.querySelector('[data-read-to-end]');
+  var letto = !fine || !('IntersectionObserver' in window);
+
+  function aggiorna() {
+    caselle.forEach(function (casella) {
+      casella.disabled = !letto;
+      if (!letto) casella.checked = false;
+    });
+    bottone.disabled = !letto || caselle.some(function (casella) { return !casella.checked; });
+  }
+
+  if (!letto) {
+    var osserva = new IntersectionObserver(function (voci) {
+      if (voci.some(function (voce) { return voce.isIntersecting; })) {
+        letto = true;
+        osserva.disconnect();
+        aggiorna();
+      }
+    });
+    osserva.observe(fine);
+  }
+  caselle.forEach(function (casella) { casella.addEventListener('change', aggiorna); });
+  aggiorna();
+})();

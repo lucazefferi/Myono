@@ -1,0 +1,118 @@
+package app.hybrx.controller;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.TesterAgreements;
+import app.hybrx.service.TesterAgreements.Card;
+import app.hybrx.service.TesterAgreements.Seen;
+
+/**
+ * Il percorso del test, una card alla volta (07/11, DA-FARE §67b; prima versione del 04/11 con una spunta sola).
+ *
+ * <p>Ci porta {@link OnboardingGate} finché manca una card, prima dell'onboarding. Si vede la prima card che manca, con «1 di
+ * 4» e le frecce per tornare a rileggere quelle già accettate (Luca, 04/11: «metti le frecce per tornare indietro e
+ * rileggere»), che si rileggono con la loro data e non si disaccettano. «Accetta e continua» è un modulo per card, e il
+ * server accetta solo la card che manca ({@link TesterAgreements#accept}): senza script funziona uguale. Finito il percorso,
+ * dal menu («Account» → «Il test») si rileggono tutte, una sotto l'altra, con la data e l'ora di ognuna.
+ *
+ * <p>Le parti che cambiano con il test vengono dall'ambiente, e una riga senza il suo valore non si scrive: l'account
+ * Instagram ({@code TESTER_INSTAGRAM}), l'hashtag ({@code TESTER_HASHTAG}, «#betatester» se vuoto), dove scrivere
+ * ({@code TESTER_CONTACT}, «sul gruppo WhatsApp» se vuoto) e la firma ({@code TESTER_SIGNED}, «Il team di Hybrx» se vuoto).
+ */
+@Controller
+public class TesterWelcomeController {
+
+    private final TesterAgreements agreements;
+    private final CurrentUserProvider currentUser;
+    private final String contact;
+    private final String instagram;
+    private final String hashtag;
+    private final String signed;
+
+    public TesterWelcomeController(TesterAgreements agreements, CurrentUserProvider currentUser,
+            @Value("${app.tester.contact:}") String contact, @Value("${app.tester.instagram:}") String instagram,
+            @Value("${app.tester.hashtag:}") String hashtag, @Value("${app.tester.signed:}") String signed) {
+        this.agreements = agreements;
+        this.currentUser = currentUser;
+        this.contact = contact;
+        this.instagram = instagram;
+        this.hashtag = hashtag;
+        this.signed = signed;
+    }
+
+    /**
+     * La card che manca, o una già accettata da rileggere ({@code ?card=}); finito il percorso, tutte.
+     */
+    @GetMapping("/il-test")
+    public String page(@RequestParam(required = false) String card, Model model) {
+        UUID userId = currentUser.get().id();
+        List<Seen> seen = agreements.seen(userId);
+        Optional<Card> missing = seen.stream().filter(one -> !one.isAccepted()).map(Seen::card).findFirst();
+        model.addAttribute("fullScreen", missing.isPresent());
+        model.addAttribute("cards", seen);
+        model.addAttribute("cardCount", Card.values().length);
+        model.addAttribute("testerContact", contact);
+        model.addAttribute("testerInstagram", instagram);
+        model.addAttribute("testerHashtag", hashtag);
+        model.addAttribute("testerSigned", signed);
+        model.addAttribute("termsVersion", TesterAgreements.VERSION);
+        if (missing.isEmpty()) {
+            model.addAttribute("shown", null);
+            // Il percorso intero, con la versione accanto alla data (Luca, 07/11).
+            model.addAttribute("finishedAt", agreements.finishedAt(userId).orElse(null));
+            return "user/tester-welcome";
+        }
+        // Una card già accettata si rilegge; un'altra, o niente, è la card che manca.
+        Seen shown = Card.of(card).flatMap(asked -> seen.stream()
+                        .filter(one -> one.card() == asked && one.isAccepted()).findFirst())
+                .orElse(seen.get(missing.get().ordinal()));
+        model.addAttribute("shown", shown);
+        model.addAttribute("previous", shown.card().ordinal() == 0 ? null : Card.values()[shown.card().ordinal() - 1]);
+        model.addAttribute("next", shown.isAccepted() ? Card.values()[shown.card().ordinal() + 1] : null);
+        return "user/tester-welcome";
+    }
+
+    /**
+     * «Accetta e continua». Fuori ordine non scrive niente e torna alla card giusta; senza la spunta che la card chiede torna
+     * sulla card con la frase; l'ultima apre l'app, che passa dall'onboarding se non è finito.
+     */
+    @PostMapping("/il-test/{card}")
+    public String accept(@PathVariable String card, @RequestParam(required = false) String accetto,
+            @RequestParam(required = false) String approvo, RedirectAttributes redirect) {
+        Optional<Card> which = Card.of(card);
+        if (which.isEmpty()) {
+            return "redirect:" + OnboardingGate.TESTER_PAGE;
+        }
+        TesterAgreements.Outcome outcome = agreements.accept(currentUser.get().id(), which.get(), "si".equals(accetto),
+                "si".equals(approvo), Instant.now());
+        return switch (outcome) {
+            case DONE -> "redirect:/dashboard";
+            case NEEDS_TICK -> {
+                redirect.addFlashAttribute("testerError",
+                        which.get() == Card.NDA ? "tester.nda.missing" : "tester.accept.missing");
+                yield "redirect:" + OnboardingGate.TESTER_PAGE + "#accetto";
+            }
+            default -> "redirect:" + OnboardingGate.TESTER_PAGE;
+        };
+    }
+
+    /** La nota in Home su un testo cambiato, letta: la versione nuova è segnata, e la nota non c'è più. */
+    @PostMapping("/il-test/{card}/letto")
+    public String readTheChange(@PathVariable String card) {
+        Card.of(card).ifPresent(which -> agreements.readTheChange(currentUser.get().id(), which, Instant.now()));
+        return "redirect:/dashboard";
+    }
+}

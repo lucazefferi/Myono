@@ -1,5 +1,9 @@
 # Il messaggio per i tester, al primo accesso
 
+> **Fatto il 07/11** sul ramo `messaggio-tester-card`, a quattro card con l'NDA per prima, la tabella `agreements` (V214, al
+> posto della V203 qui sotto) e le scelte di Luca del 07/11 (WhatsApp, `#betatester`, niente fine del test né offerta, firma
+> «Il team di Hybrx»): `docs/DECISIONI.md` 2026-11-07 (11). Quello che segue è il materiale da cui è partito.
+
 Materiale per la sessione che lo implementa (Davide, 07/11: *«il testo completo e gli screen della schermata di accesso con
 spiegazione di cosa deve fare il tester, così lo implemento con un'altra sessione»*).
 

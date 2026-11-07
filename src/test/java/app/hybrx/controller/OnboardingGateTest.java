@@ -37,12 +37,16 @@ class OnboardingGateTest {
     private OnboardingService onboarding;
     private CurrentUserProvider currentUser;
     private OnboardingGate gate;
+    private app.hybrx.service.TesterAgreements agreements;
 
     @BeforeEach
     void setUp() {
         onboarding = mock(OnboardingService.class);
         currentUser = mock(CurrentUserProvider.class);
-        gate = new OnboardingGate(onboarding, currentUser);
+        agreements = mock(app.hybrx.service.TesterAgreements.class);
+        // Chi ha già accettato il percorso del test: le prove di prima parlano dell'onboarding.
+        when(agreements.firstMissing(ATHLETE)).thenReturn(Optional.empty());
+        gate = new OnboardingGate(onboarding, currentUser, agreements);
 
         signedIn();
         when(onboarding.isOpen(ATHLETE)).thenReturn(true);
@@ -171,5 +175,35 @@ class OnboardingGateTest {
         assertThat(gate.preHandle(request, response, new Object())).isFalse();
         assertThat(response.getHeader("HX-Redirect")).isEqualTo("/welcome/body");
         assertThat(response.getStatus()).isEqualTo(204);
+    }
+
+    /**
+     * Il percorso del test, prima dell'onboarding (DA-FARE §67b; Luca, 04/11: «Prima dell'onboarding non dopo», e 07/11:
+     * «L'NDA va per prima»): finché manca una card, ogni pagina porta lì - anche quelle dell'onboarding, e anche a chi
+     * l'onboarding l'ha finito da settimane -, e la sua pagina resta aperta.
+     */
+    @Test
+    @DisplayName("finché manca una card del test ogni pagina porta lì, prima dell'onboarding; con tutte si va avanti")
+    void theTesterPathComesFirst() throws Exception {
+        when(agreements.firstMissing(ATHLETE)).thenReturn(Optional.of(app.hybrx.service.TesterAgreements.Card.NDA));
+
+        MockHttpServletResponse setup = visit("/welcome/body");
+        assertThat(setup.getStatus()).as("anche l'onboarding aspetta").isEqualTo(302);
+        assertThat(setup.getHeader("Location")).isEqualTo("/il-test");
+        when(onboarding.isOpen(ATHLETE)).thenReturn(false);
+        assertThat(visit("/dashboard").getHeader("Location")).as("e chi l'ha finito").isEqualTo("/il-test");
+        assertThat(allowed("/il-test")).as("la pagina del percorso").isTrue();
+        assertThat(allowed("/il-test/nda")).as("e il suo «Accetta e continua»").isTrue();
+        assertThat(allowed("/css/app.css")).as("e il suo foglio di stile").isTrue();
+
+        MockHttpServletRequest swap = new MockHttpServletRequest("GET", "/chat");
+        swap.setRequestURI("/chat");
+        swap.addHeader("HX-Request", "true");
+        MockHttpServletResponse htmx = new MockHttpServletResponse();
+        gate.preHandle(swap, htmx, new Object());
+        assertThat(htmx.getHeader("HX-Redirect")).as("una richiesta htmx non riceve un redirect").isEqualTo("/il-test");
+
+        when(agreements.firstMissing(ATHLETE)).thenReturn(Optional.empty());
+        assertThat(allowed("/dashboard")).as("con tutte le card si apre l'app").isTrue();
     }
 }

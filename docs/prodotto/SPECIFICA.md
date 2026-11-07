@@ -714,6 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.487] (2026-11-07)** **Al primo accesso, e al primo dopo il rilascio per chi c'è già, quattro card prima di tutto**:
+> l'accordo di riservatezza, con le due spunte in fondo che si accendono solo dopo averlo fatto scorrere tutto e il bottone grigio
+> finché non sono spuntate, poi il benvenuto con cosa fare ogni giorno, cosa segnalarci, e la condivisione con «Da
+> sapere» e «Accetto le condizioni». Una alla volta, «Accetta e continua», le frecce per rileggere; ogni accettazione è salvata
+> con la data, l'ora e la versione del testo, e si rilegge in Account, «Il test». Un testo cambiato arriva come nota in Home
+> (`docs/DECISIONI.md`, 2026-11-07 (11)).
 > **[v4.486] (2026-11-07)** **Ogni consiglio del coach è scritto sull'atleta**: età, sesso, peso, altezza e quanto si allena
 > arrivano a ogni superficie che consiglia - la chat, i piani e le schede, i riquadri della Home, il riepilogo della palestra,
 > il voto di un allenamento, il controllo del mattino, il consiglio sotto un pasto -, e quando uno di loro cambia il consiglio il

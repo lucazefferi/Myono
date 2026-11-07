@@ -10,6 +10,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import app.hybrx.model.OnboardingStep;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.OnboardingService;
+import app.hybrx.service.TesterAgreements;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletResponse;
@@ -62,12 +63,21 @@ public class OnboardingGate implements HandlerInterceptor {
     /** Session key: the setup is over for this athlete, so stop asking the database. */
     private static final String SETUP_FINISHED = "hybrx.setupFinished";
 
+    /**
+     * Il percorso del test, prima dell'onboarding e di ogni altra pagina (DA-FARE §67b; Luca, 04/11: «Prima dell'onboarding
+     * non dopo. Subito dopo primo accesso o al primo riaccesso ogni utente»; 07/11: «L'NDA va per prima»). La sua pagina e i
+     * suoi indirizzi sono aperti; tutto il resto porta alla prima card che manca ({@link TesterAgreements}).
+     */
+    static final String TESTER_PAGE = "/il-test";
+
     private final OnboardingService onboarding;
     private final CurrentUserProvider currentUser;
+    private final TesterAgreements agreements;
 
-    public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser) {
+    public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser, TesterAgreements agreements) {
         this.onboarding = onboarding;
         this.currentUser = currentUser;
+        this.agreements = agreements;
     }
 
     @Override
@@ -75,7 +85,9 @@ public class OnboardingGate implements HandlerInterceptor {
             Object handler) throws Exception {
 
         String path = request.getRequestURI();
-        if (isAlwaysOpen(path)) {
+        // Le pagine dell'onboarding sono aperte, ma dopo le card del test (07/11): passano dal controllo qui sotto.
+        boolean setupPage = path.equals("/welcome") || path.startsWith("/welcome/");
+        if (isAlwaysOpen(path) && !setupPage) {
             return true;
         }
         // find(), not get(): the gate runs on every dispatch, including the ones nobody has signed in
@@ -103,6 +115,18 @@ public class OnboardingGate implements HandlerInterceptor {
         }
 
         try {
+            // Prima le card del test, anche prima dell'onboarding (le sue pagine restano chiuse finché mancano): finché ne
+            // manca una, ogni pagina porta lì, e la porta aperta non si ricorda.
+            if (agreements != null && agreements.firstMissing(user.get().id()).isPresent()) {
+                if (path.equals(TESTER_PAGE) || path.startsWith(TESTER_PAGE + "/")) {
+                    return true;
+                }
+                send(response, request, request.getContextPath() + TESTER_PAGE);
+                return false;
+            }
+            if (setupPage) {
+                return true;
+            }
             if (!onboarding.isOpen(user.get().id())) {
                 if (session == null) {
                     session = request.getSession();
@@ -140,7 +164,10 @@ public class OnboardingGate implements HandlerInterceptor {
      */
     private void redirect(HttpServletResponse response, HttpServletRequest request,
             OnboardingStep step) {
-        String target = request.getContextPath() + "/welcome/" + step.id();
+        send(response, request, request.getContextPath() + "/welcome/" + step.id());
+    }
+
+    private static void send(HttpServletResponse response, HttpServletRequest request, String target) {
         if (request.getHeader("HX-Request") != null) {
             response.setHeader("HX-Redirect", target);
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);

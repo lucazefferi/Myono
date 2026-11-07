@@ -86,6 +86,22 @@
         <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
     </form>
 
+    <!--/* Un testo del percorso del test cambiato (07/11, Luca: «Se un giorno il testo cambia, si manda una nota in home con il
+         dettaglio di ciò che è cambiato»): una carta come «Imposta il tuo piano», per card, con cosa è cambiato
+         (tester.changed.<card>.<versione>, scritta quando la versione si alza), «Rileggi» e «Ho letto», che segna la versione
+         nuova (TesterAgreements.readTheChange). Non si rifà il percorso. */-->
+    <section class="card nudge-card agreement-changed" th:each="changed : ${agreementChanges}"
+             th:with="detailKey=${'tester.changed.' + changed.id() + '.' + changed.version()},
+                      what=#{${'tester.card.' + changed.id()}}">
+        <h2 class="nudge-card-title" th:text="#{tester.changed.title(${what})}">We have updated the agreement</h2>
+        <p class="nudge-card-text" th:if="${#messages.msgOrNull(detailKey) != null}" th:text="${#messages.msg(detailKey)}">
+            What changed.</p>
+        <a class="btn btn-secondary btn-small" th:href="@{/il-test}" th:text="#{tester.reread}">Read it again</a>
+        <form th:action="@{'/il-test/' + ${changed.id()} + '/letto'}" method="post">
+            <button type="submit" class="btn btn-primary nudge-card-go" th:text="#{tester.changed.read}">Got it</button>
+        </form>
+    </section>
+
     <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>

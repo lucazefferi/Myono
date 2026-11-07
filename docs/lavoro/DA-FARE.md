@@ -3819,7 +3819,7 @@ segno `moved`, senza quando).
 **Se non si fa.** Il pilota si giudica a sensazione e con quello che i tester raccontano: i numeri che dicono se il servizio
 crea l'abitudine (check-up, proposte approvate, attivi alla quarta settimana) non li vede nessuno.
 
-## 67. Il messaggio per i tester, al primo accesso — *testo completo, catture e spiegazione in `docs/lavoro/messaggio-tester/` (07/11)* — *fatto il 04/11 con una spunta sola (ramo `messaggio-tester`), da rifare a card con «Accetta e continua»: deciso il 04/11, non ancora scritto*
+## 67. Il messaggio per i tester, al primo accesso — *fatto il 07/11 a card, con l'NDA per prima (ramo `messaggio-tester-card`, DECISIONI 2026-11-07 (11)); aspetta il via di Luca*
 
 **Cos'è.** Luca, 03/11: un messaggio al primo accesso, o alla prima riapertura dell'app dopo l'aggiornamento, che spieghi ai
 tester cosa vogliamo che facciano, cosa provare e segnalare, e di condividere gli allenamenti nelle storie taggandoci.
@@ -3872,7 +3872,7 @@ e scritta nell'informativa.
 **Se non si fa.** I tester aprono l'app senza sapere cosa ci si aspetta da loro: provano due schermate e smettono, e le
 segnalazioni arrivano a caso.
 
-### 67b. La versione a card, con «Accetta e continua» su ognuna — *decisa il 04/11, da implementare*
+### 67b. La versione a card, con «Accetta e continua» su ognuna — *fatta il 07/11: quattro card con l'NDA in testa, la tabella `agreements` (V214) al posto di `tester_acceptances`*
 
 **Cos'è.** Luca, 04/11, visto il messaggio fatto con una spunta sola: *«Anzi il messaggio è diviso in card e in fondo a ogni
 card di quelle che hai mostrato metti un bottone "accetta e continua" che apre la card successiva. Come detto, deve essere la
@@ -3956,7 +3956,7 @@ metà e rientrare riporta alla card giusta.
 **Se non si fa.** Resta la pagina lunga con una spunta sola in fondo: si scorre fino alla spunta senza leggere, e
 l'accettazione vale per un testo che nessuno ha guardato.
 
-## 68. Le spunte di riservatezza e non concorrenza, al primo accesso — *decise il 03/11; i testi li fornisce Luca*
+## 68. Le spunte di riservatezza e non concorrenza, al primo accesso — *fatte il 07/11 con l'NDA di Luca rivisto, la prima card del percorso (§67b); da far rileggere a un legale*
 
 **Cos'è.** Luca, 03/11: *«Possiamo mettere un nda e non concorrenza da firmare/spuntare direttamente in app? Hanno già provato a
 copiarci»*, e poi *«Anche la spunta nda e non concorrenza, il resto lo fornirò io»*.

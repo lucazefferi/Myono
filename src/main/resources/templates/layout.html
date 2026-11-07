@@ -616,6 +616,10 @@
         <a th:href="@{/profile}"
            th:attr="aria-current=${currentPath == '/profile' or currentPath == '/privacy'} ? 'page' : null"
            th:text="#{menu.profile}">Profile and your data</a>
+        <!--/* Il messaggio del test, da rileggere (04/11, DA-FARE §67): la prima volta ci porta il cancello, dopo l'onboarding. */-->
+        <a th:href="@{/il-test}"
+           th:attr="aria-current=${currentPath == '/il-test'} ? 'page' : null"
+           th:text="#{menu.tester}">The test</a>
     </details>
 
     <span class="menu-sep"></span>

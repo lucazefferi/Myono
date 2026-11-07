@@ -125,6 +125,8 @@ public class DashboardController {
     private final app.hybrx.service.CoachNudges nudges;
     /** «Quanto hai spinto?» sull'ultimo allenamento che non lo dice (07/11). */
     private final app.hybrx.service.EffortAsk efforts;
+    /** Il percorso del test: un testo accettato che ha una versione nuova è una nota in cima (07/11). */
+    private final app.hybrx.service.TesterAgreements agreements;
 
     @org.springframework.beans.factory.annotation.Autowired
     public DashboardController(
@@ -157,7 +159,9 @@ public class DashboardController {
             app.hybrx.service.PlanNudge planNudge,
             app.hybrx.service.ComingUpLine comingUpLine,
             app.hybrx.service.CoachNudges nudges,
-            app.hybrx.service.EffortAsk efforts) {
+            app.hybrx.service.EffortAsk efforts,
+            app.hybrx.service.TesterAgreements agreements) {
+        this.agreements = agreements;
         this.efforts = efforts;
         this.nudges = nudges;
         this.planNudge = planNudge;
@@ -220,7 +224,7 @@ public class DashboardController {
             app.hybrx.service.AdaptedWeekService adaptedWeeks,
             app.hybrx.service.PlanNudge planNudge,
             app.hybrx.service.ComingUpLine comingUpLine) {
-        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null, null);
+        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null, null, null);
     }
 
     /**
@@ -281,6 +285,8 @@ public class DashboardController {
         // scritta a mano ancora davanti, finché non la tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è
         // ancora (PlanNudge). Una query: la riga dell'account e un EXISTS sui piani e uno sulle sedute. Letto solo dal template.
         model.addAttribute("planNudge", planNudge.showsFor(user.id(), athlete.now()));
+        // Un testo del percorso del test cambiato (07/11): una riga dall'indice delle accettazioni, nessuna nota quasi sempre.
+        model.addAttribute("agreementChanges", agreements == null ? java.util.List.of() : agreements.changed(user.id()));
         // La data dell'atleta, in cima alla pagina (l'ora c'e' stata fino al 04/11). Chiesta dopo una sera in cui i coach
         // hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
         // corrente". Serve a chi legge - la settimana di allenamento finisce domenica notte, e

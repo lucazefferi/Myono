@@ -70,7 +70,10 @@ public class AccountResetTest {
             "athlete_weeks", "athlete_week_days",
             // Le letture spente da «I tuoi consensi» (V172, 23/10): una scelta su cosa leggere, non un dato registrato. Chi
             // ricomincia da capo non deve ritrovarsi a leggere quello che aveva spento.
-            "phone_reads_off");
+            "phone_reads_off",
+            // Quello che ha accettato entrando (V214, 07/11): l'NDA e il messaggio del test. Un accordo detto resta detto, e
+            // ricominciare da capo non deve riportare al percorso del test.
+            "agreements");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.

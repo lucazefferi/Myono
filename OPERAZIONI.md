@@ -1252,6 +1252,17 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V214: il percorso del test, accettato** (07/11, DECISIONI 2026-11-07 (11)). Crea `agreements` (una riga per card accettata,
+con la versione del testo e il momento) e aggiunge a `users` `tester_terms_accepted_at` e `tester_terms_version`, vuote:
+istantanea. **Dopo il rilascio ogni account, anche chi ha finito l'onboarding da settimane, alla prossima pagina trova le
+quattro card** (l'NDA per prima), e non entra finché non le accetta. In sola lettura: `SELECT kind, version, count(*) FROM
+agreements GROUP BY 1, 2;` e `SELECT count(*) FROM users WHERE tester_terms_accepted_at IS NOT NULL;`. **Le variabili**, tutte
+facoltative: `TESTER_INSTAGRAM` (l'account da taggare; «@hybrx» se non c'è, e scritta vuota toglie la riga di Instagram), `TESTER_HASHTAG`
+(«#betatester» se vuota), `TESTER_CONTACT` (vuota: «Scrivici sul gruppo WhatsApp»), `TESTER_SIGNED` (vuota: «Il team di
+Hybrx»). `TESTER_ENDS_ON` non c'è più. **Un testo che cambia** è un rilascio con la versione della sua card alzata
+(`TesterAgreements.Card`) e la frase che dice cosa è cambiato: chi l'aveva accettato trova la nota in Home. Si annulla senza
+danni: un'immagine di prima non legge né la tabella né le colonne, e lascia entrare tutti.
+
 **V213: lo sforzo di un allenamento** (07/11, DECISIONI 2026-11-07 (8)). Due colonne vuote su `activities` (`effort` con il
 suo `CHECK` da 1 a 10, `effort_at`) e il `CHECK` di `coach_nudges.kind` riscritto con `EFFORT`: istantaneo anche su una tabella
 grande, perché le colonne nascono senza valore. Niente da fare su Railway. Si annulla senza danni: un'immagine di prima non legge

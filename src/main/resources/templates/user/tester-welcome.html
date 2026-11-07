@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+  Il percorso del test, una card alla volta (07/11, DA-FARE §67b; la prima versione del 04/11 era una pagina con una spunta).
+
+  Luca, 04/11: «il messaggio è diviso in card e in fondo a ogni card [...] metti un bottone "accetta e continua" che apre la card
+  successiva [...] non possono fare nessun'altra operazione finché non hanno completato tutte le card», «metti le frecce per
+  tornare indietro e rileggere», «Alla fine dell'ultima card metti accetto le condizioni e ci metti la spunta con la data e
+  l'orario»; 07/11: «L'NDA va per prima».
+
+  Quattro card (TesterAgreements.Card): l'NDA con due spunte, «Ogni giorno» e «Prova almeno una volta», «Cosa segnalarci»,
+  «Condividi» e «Da sapere» con «Accetto le condizioni». A schermo intero finché il percorso non è finito (fullScreen); ci porta
+  il cancello dell'ingresso. Ogni card è un modulo suo, e senza script funziona uguale: la risposta è la pagina con la card dopo.
+  Con lo script la card nuova entra da destra (tester-card-enter, il movimento di casa). Finito, dal menu si rileggono tutte, con
+  la data e l'ora di ognuna. Il corpo delle card è un frammento solo per i due modi (cardBody, dopo </main>).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{tester.title}">The test</title>
+</head>
+<body>
+<main class="app-shell tester-welcome">
+    <h1 class="sr-only" th:text="#{tester.title}">The Hybrx test</h1>
+
+    <!--/* Il percorso: la card che manca, o una già accettata da rileggere, con le frecce. */-->
+    <th:block th:if="${shown != null}">
+        <nav class="tester-nav" th:attr="aria-label=#{tester.title}">
+            <a class="tester-arrow" th:if="${previous != null}" th:href="@{/il-test(card=${previous.id()})}"
+               th:attr="aria-label=#{tester.prev}">&lsaquo;</a>
+            <span class="tester-arrow is-off" th:unless="${previous != null}" aria-hidden="true">&lsaquo;</span>
+            <span class="tester-step" th:text="#{tester.step(${shown.card().number()}, ${cardCount})}">1 of 4</span>
+            <a class="tester-arrow" th:if="${next != null}" th:href="@{/il-test(card=${next.id()})}"
+               th:attr="aria-label=#{tester.next}">&rsaquo;</a>
+            <span class="tester-arrow is-off" th:unless="${next != null}" aria-hidden="true">&rsaquo;</span>
+        </nav>
+
+        <section class="card tester-card tester-card-enter" th:with="card=${shown.card()}">
+            <th:block th:replace="~{user/tester-welcome :: cardBody(${card.id()})}"></th:block>
+
+            <p class="muted tester-accepted" th:if="${shown.isAccepted()}"
+               th:text="#{tester.acceptedCard(${when.format(shown.accepted().at(), 'd MMMM yyyy')}, ${when.format(shown.accepted().at(), 'HH:mm')})}">
+                Accepted on…</p>
+
+            <form class="tester-accept" th:unless="${shown.isAccepted()}" method="post" id="accetto"
+                  th:action="@{'/il-test/' + ${card.id()}}">
+                <!--/* L'NDA: l'accordo, e l'approvazione specifica delle clausole che la legge vuole approvate a parte. */-->
+                <th:block th:if="${card.name() == 'NDA'}">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="tester-nda-accept" name="accetto" value="si">
+                        <label for="tester-nda-accept" th:text="#{tester.nda.accept}">I accept the agreement</label>
+                    </div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="tester-nda-approve" name="approvo" value="si">
+                        <label for="tester-nda-approve" th:text="#{tester.nda.approve}">I approve articles 2-bis, 5.3, 6</label>
+                    </div>
+                </th:block>
+                <!--/* L'ultima: «Accetto le condizioni», con la data e l'ora dopo. */-->
+                <div class="checkbox-row" th:if="${card.isLast()}">
+                    <input type="checkbox" id="tester-accept" name="accetto" value="si">
+                    <label for="tester-accept" th:text="#{tester.accept}">I accept the conditions</label>
+                </div>
+                <p class="field-error" data-arrive-here th:if="${testerError}" th:text="#{${testerError}}">Tick the box.</p>
+                <button class="btn btn-primary tester-go" type="submit"
+                        th:text="${card.isLast()} ? #{tester.go} : #{tester.continue}">Accept and continue</button>
+            </form>
+        </section>
+    </th:block>
+
+    <!--/* Finito: tutte le card, una sotto l'altra, ognuna con la sua data, e il ritorno all'app. */-->
+    <th:block th:if="${shown == null}">
+        <section class="card tester-card" th:each="seen : ${cards}">
+            <th:block th:replace="~{user/tester-welcome :: cardBody(${seen.card().id()})}"></th:block>
+            <p class="muted tester-accepted" th:if="${seen.isAccepted()}"
+               th:text="#{tester.acceptedCard(${when.format(seen.accepted().at(), 'd MMMM yyyy')}, ${when.format(seen.accepted().at(), 'HH:mm')})}">
+                Accepted on…</p>
+        </section>
+        <p class="muted tester-accepted" th:if="${finishedAt != null}"
+           th:text="#{tester.acceptedAll(${when.format(finishedAt, 'd MMMM yyyy')}, ${when.format(finishedAt, 'HH:mm')}, ${termsVersion})}">
+            You accepted everything.</p>
+        <a class="btn btn-primary tester-go" th:href="@{/dashboard}" th:text="#{tester.back}">Back to Hybrx</a>
+    </th:block>
+</main>
+
+<!--/* Il corpo di una card, per il percorso e per la rilettura. Dopo </main>: un frammento con parametri dentro al <main>
+     che la pagina dà al guscio si rende con il parametro vuoto, e la pagina si ferma a metà
+     (src/main/resources/templates/CLAUDE.md). */-->
+<th:block th:fragment="cardBody(id)">
+    <th:block th:if="${id == 'nda'}">
+        <p class="eyebrow" th:text="#{tester.nda.eyebrow}">First of all</p>
+        <h2 class="page-title tester-title" th:text="#{tester.nda.title}">Confidentiality agreement</h2>
+        <!--/* In cima, prima del testo (Luca, 07/11): cosa fare per continuare, detto prima di cominciare a leggere. */-->
+        <p class="tester-read-hint" th:text="#{tester.nda.scroll}">Read the whole agreement and tick the boxes at the end to continue.</p>
+        <p class="muted tester-intro" th:text="#{tester.nda.lead}">Read and accept.</p>
+        <div class="tester-nda-box">
+            <div th:replace="~{fragments/tester-nda :: v1}"></div>
+            <!--/* La fine del testo: le caselle si accendono quando passa sullo schermo (app.js, 07/11). */-->
+            <span class="tester-nda-end" data-read-to-end aria-hidden="true"></span>
+        </div>
+    </th:block>
+
+    <th:block th:if="${id == 'daily'}">
+        <p class="eyebrow" th:text="#{tester.eyebrow}">The Hybrx test</p>
+        <h2 class="page-title tester-title" th:text="#{tester.heading}">Welcome to the test 👋</h2>
+        <p class="muted tester-intro" th:text="#{tester.intro}">Thank you for trying Hybrx before anyone else.</p>
+        <h2 th:text="#{tester.daily}">Every day, 2 minutes</h2>
+        <ol class="tester-steps">
+            <li><b th:text="#{tester.daily.1}">Do the check-up</b><span th:text="#{tester.daily.1.how}">30 seconds.</span></li>
+            <li><b th:text="#{tester.daily.2}">Look at the morning check</b><span th:text="#{tester.daily.2.how}">Apply or keep.</span></li>
+            <li><b th:text="#{tester.daily.3}">Train and record</b><span th:text="#{tester.daily.3.how}">Connect your phone.</span></li>
+            <li><b th:text="#{tester.daily.4}">A pain? Tell the coach</b><span th:text="#{tester.daily.4.how}">It adapts the week.</span></li>
+        </ol>
+        <h2 th:text="#{tester.try}">Try at least once</h2>
+        <ul class="tester-list">
+            <li th:text="#{tester.try.1}">Create a card and train with it</li>
+            <li th:text="#{tester.try.2}">Upload a photo</li>
+            <li th:text="#{tester.try.3}">Ask the coach to rearrange the week</li>
+            <li th:text="#{tester.try.4}">Share a workout</li>
+        </ul>
+    </th:block>
+
+    <th:block th:if="${id == 'report'}">
+        <h2 th:text="#{tester.report}">What to tell us</h2>
+        <ul class="tester-list">
+            <li><b th:text="#{tester.report.1}">Something broken:</b> <span th:text="#{tester.report.1.how}">a screenshot.</span></li>
+            <li><b th:text="#{tester.report.2}">The coach says something odd:</b> <span th:text="#{tester.report.2.how}">a screenshot.</span></li>
+            <li><b th:text="#{tester.report.3}">You disagree with a proposal:</b> <span th:text="#{tester.report.3.how}">tell us why.</span></li>
+            <li><b th:text="#{tester.report.4}">Something unclear:</b> <span th:text="#{tester.report.4.how}">that is a defect too.</span></li>
+        </ul>
+        <p class="tester-more" th:text="${#strings.isEmpty(testerContact)} ? #{tester.report.whatsapp}
+                                        : #{tester.report.where(${testerContact})}">Write to us in the WhatsApp group.</p>
+    </th:block>
+
+    <th:block th:if="${id == 'share'}">
+        <h2 th:text="#{tester.share}">Share your workouts 📸</h2>
+        <p th:text="#{tester.share.how}">After a workout tap Share.</p>
+        <p class="tester-more" th:if="${!#strings.isEmpty(testerInstagram)}"
+           th:text="${#strings.isEmpty(testerHashtag)} ? #{tester.share.tag(${testerInstagram})}
+                    : #{tester.share.tagAndHash(${testerInstagram}, ${testerHashtag})}">Tag us.</p>
+        <h2 th:text="#{tester.know}">Good to know</h2>
+        <ul class="tester-list">
+            <li th:text="#{tester.know.doctor}">Hybrx does not diagnose.</li>
+            <li th:text="#{tester.know.data}">Your data stays yours.</li>
+        </ul>
+        <p class="tester-more" th:text="#{tester.bye}">Enjoy your training!</p>
+        <p class="tester-signed" th:text="${#strings.isEmpty(testerSigned)} ? #{tester.signed} : ${testerSigned}">The Hybrx team</p>
+    </th:block>
+</th:block>
+</body>
+</html>

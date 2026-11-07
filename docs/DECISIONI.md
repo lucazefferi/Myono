@@ -954,6 +954,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
 - 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
 - 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
+- 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -42097,6 +42098,76 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
+
+Luca, il 07/11, sul messaggio dei tester (DA-FARE §67, §67b, §68): *«per ora mettici, scrivici sul gruppo WhatsApp»*, *«devi
+mettere anche l'hashtag beta tester»*, *«Togli la frase su il test dura fino, perché ancora non sappiamo quanto durerà. Togli la
+nominazione di un'offerta riservata per i primi iscritti»*, *«La firma metti il team di Hybrx»*, *«L'NDA va per prima ancora di
+spuntare le richieste che abbiamo per il beta test»*, *«Se un giorno il testo cambia, si manda una nota in home con il dettaglio
+di ciò che è cambiato»*, *«aggiungi la versione accanto alla data [...] e crea anche la tabella agreements»*; e con il PDF
+dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
+
+**Prima.** Il ramo `messaggio-tester` (04/11) aveva una pagina sola, dopo l'onboarding, con una spunta in fondo e il momento in
+`users.tester_terms_accepted_at` (V203, mai partita: il numero era già usato su `main`). Niente NDA, niente versione.
+
+**Ora** (V214, `TesterAgreements`, `AgreementRepository`, `TesterWelcomeController`, `user/tester-welcome.html`).
+- **Quattro card, una alla volta, prima dell'onboarding e di ogni altra pagina**, anche per chi l'onboarding l'ha finito da
+  settimane: l'**NDA**; «Benvenuto nel test» con «Ogni giorno, 2 minuti» e «Prova almeno una volta»; «Cosa segnalarci»;
+  «Condividi i tuoi allenamenti» e «Da sapere». In cima «1 di 4» e la freccia per rileggere quelle già accettate, che si
+  rileggono con la loro data e non si disaccettano. Ogni card ha «Accetta e continua», l'ultima «Accetta ed entra». Il server
+  accetta solo la prima card che manca; il cancello (`OnboardingGate`) porta lì da ogni pagina, anche htmx, e anche dalle
+  pagine dell'onboarding.
+- **L'NDA chiede due spunte**: l'accordo, e l'approvazione specifica degli articoli 2-bis, 5.3 e 6 ai sensi degli articoli 1341 e
+  1342 del codice civile; **l'ultima card** chiede «Accetto le condizioni». Senza, si torna sulla card con la frase.
+- **Le caselle dell'NDA stanno in fondo, dopo l'ultimo articolo, e si accendono solo quando l'accordo è stato fatto scorrere
+  fino in fondo** (Luca: *«le caselle mettile in fondo e forza a scorrere tutto fino in fondo prima di poter spuntare e
+  avanzare, bottone avanzamento grigio finché non soddisfatte tutte le condizioni»*): la fine del testo è segnata
+  (`data-read-to-end`) e `app.js` la guarda passare sullo schermo. In cima alla card, prima del testo, nell'accento: «Leggi tutto
+  l'accordo e spunta le caselle in fondo per poter continuare» (Luca: *«messaggio [in cima] con scritto leggi tutto l'accordo e
+  spunta le caselle in fondo per poter continuare»*). **Il bottone di ogni
+  card con caselle resta grigio** (`.btn:disabled`) finché non sono spuntate tutte. Senza script caselle e bottone sono accesi,
+  e le spunte le chiede comunque il server: lo scorrere non lo può sapere.
+- **Il registro**: `agreements` (V214), una riga per card e per versione del testo, con il momento; `users` tiene il momento del
+  percorso finito e la sua versione (`tester_terms_version`, «v1»). Riletto dal menu: ogni card con «Accettata il … alle …», e
+  in fondo «Hai accettato tutto il … alle …, versione v1». L'export dei dati dell'atleta porta anche `agreements`.
+- **Un testo che cambia** alza la versione della sua card in `TesterAgreements.Card`, con una frase `tester.changed.<card>.<n>`
+  che dice cosa è cambiato: chi aveva accettato la versione di prima non rifà il percorso, trova in Home una carta «Abbiamo
+  aggiornato …» con il dettaglio, «Rileggi» e «Ho letto», che scrive la riga della versione nuova.
+- **Il messaggio** come chiesto: «Scrivici sul gruppo WhatsApp» (finché `TESTER_CONTACT` è vuota), Instagram con l'account
+  (`@hybrx`, Luca: *«Instagram è @hybrx»*) e `#betatester`, firma «Il team di Hybrx»; via la fine del test e l'offerta.
+- **L'NDA rivisto** (`fragments/tester-nda.html`, versione 1) dal PDF mandato da Luca. Le modifiche:
+  1. **Le parti**: il Ricevente non è più nome, cognome, codice fiscale ed email scritti a mano, ma la persona titolare
+     dell'account che accetta nell'app, identificata dall'email dell'account; il Titolare resta «il team» che sviluppa Hybrx,
+     come lo chiama l'informativa privacy, raggiungibile all'indirizzo che l'informativa indica. Il PDF mandato è la copia
+     firmata da un tester, con i suoi dati: quei dati non sono entrati in niente.
+  2. **Art. 2.1, gli screenshot**: il divieto restava in contraddizione con il messaggio del test, che chiede screenshot per le
+     segnalazioni e storie con l'immagine di «Condividi». Ora sono autorizzati fin d'ora gli screenshot mandati al Titolare per
+     segnalare (il gruppo WhatsApp dei tester o la chat) e le immagini di «Condividi» pubblicate come dice il messaggio.
+  3. **Art. 4, la responsabilità**: «sotto la solitaria responsabilità» diventa «nei limiti consentiti dalla legge e fermo
+     l'articolo 1229 c.c.» (una clausola che esclude anche dolo e colpa grave è nulla), con il rinvio a un professionista.
+  4. **Art. 5.1**: i 24 mesi partono dall'accettazione, non dalla «sottoscrizione».
+  5. **Art. 6, il foro**: Genova, salvo che il Ricevente sia un consumatore, per cui il Codice del consumo vuole il foro della
+     sua residenza: scritta senza l'eccezione, la clausola rischiava di cadere per tutti i tester che usano l'app per sé.
+  6. **Art. 7 nuovo, accettazione e modifiche**: la spunta nell'app con data, ora e versione registrate tiene luogo della firma; il
+     testo si rilegge in «Account», «Il test»; le modifiche si comunicano con una nota in Home che ne dice il dettaglio, e chi non
+     le accetta può smettere e chiedere la cancellazione, fermi gli obblighi già assunti.
+  7. **Art. 8 nuovo, dati personali**: i dati dell'accettazione si trattano secondo l'informativa.
+  8. **L'approvazione specifica** degli articoli 2-bis, 5.3 e 6 (artt. 1341-1342 c.c.), con una spunta sua.
+  Restano com'erano il perimetro, l'estensione alle versioni future e al cambio di nome (Myono), i divieti, la non concorrenza
+  di 24 mesi nell'Unione Europea, la proprietà intellettuale e la penale di 10.000 euro.
+
+**Cosa non si fa, e cosa aspetta.** **L'NDA va fatto rileggere a un legale** prima di mandare i tester: chi l'ha rivisto qui non
+lo è. I punti da fargli guardare: se il «team» senza un nome e una sede regge come parte di un contratto (meglio i nomi delle
+persone, o la società quando ci sarà); se la spunta separata basta come approvazione specifica (la giurisprudenza non è
+concorde, e c'è chi chiede la firma digitale); se un patto di non concorrenza di 24 mesi con una penale di 10.000 euro regge
+verso un tester che non riceve un compenso (un giudice può ridurre la penale, art. 1384 c.c.). Il testo è solo in italiano: è
+regolato dalla legge italiana.
+
+Provato, viste rosse: `TheTesterPathTest` (l'NDA prima e con due spunte, fuori ordine niente, l'ultima chiude con la versione, il
+testo cambiato che diventa nota), `TheTesterMessageTest` (la pagina di ogni card, le frecce, WhatsApp, Instagram e firma, niente
+fine né offerta, la rilettura con le date), `OnboardingGateTest.theTesterPathComesFirst` (prima dell'onboarding, anche dalle sue
+pagine). Nell'app locale a 390 e 360 con il dito: le quattro card, le spunte mancanti, la freccia indietro, la rilettura.
+
 ## 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 
 Luca, il 07/11, mentre si scriveva la condizione nuova: *«Il modello deve sempre considerare anche età, sesso, stile di vita,
