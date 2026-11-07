@@ -102,6 +102,9 @@ public class WorkoutEffectivenessService {
     /** Le note aperte: una corsa lenta con la gamba dolorante non è una corsa andata male. */
     private final AthleteNotes notes;
 
+    /** Chi è l'atleta (07/11), o null nelle prove che costruiscono il servizio a mano. */
+    private final AthleteBasics basics;
+
     /**
      * Workouts whose grade came back unreadable or withheld in the last day, by athlete and workout.
      *
@@ -117,9 +120,18 @@ public class WorkoutEffectivenessService {
                     .expireAfterWrite(java.time.Duration.ofDays(1))
                     .build();
 
+    /** Senza il blocco del profilo: le prove che costruiscono il servizio a mano. */
     public WorkoutEffectivenessService(ActivityRepository activities,
             ActivityQueryRepository history, OneShotCoach coach, AthleteClock clock,
             AthleteNotes notes) {
+        this(activities, history, coach, clock, notes, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public WorkoutEffectivenessService(ActivityRepository activities,
+            ActivityQueryRepository history, OneShotCoach coach, AthleteClock clock,
+            AthleteNotes notes, AthleteBasics basics) {
+        this.basics = basics;
         this.notes = notes;
         this.activities = activities;
         this.history = history;
@@ -258,6 +270,10 @@ public class WorkoutEffectivenessService {
         // "Tutti devono leggere tutte le note": il voto e' un giudizio su QUESTO atleta, e «ho mal
         // di gamba» cambia che cosa vuol dire un passo lento. Vedi AthleteNotes.
         notes.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
+        // E chi è (07/11): lo stesso passo è un'altra cosa a 25 e a 55 anni, da sedentario o da atleta.
+        if (basics != null) {
+            basics.appendTo(text, userId, clock.today(userId));
+        }
         return text.toString();
     }
 

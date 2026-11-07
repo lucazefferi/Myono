@@ -535,6 +535,16 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
 
 ## 6. Dati: il modello non inventa
 
+- **Ogni coach che consiglia sa chi è l'atleta, e lo fa sentire** (07/11, Luca: *«Il modello deve sempre considerare anche
+  età, sesso, stile di vita, quanto è attivo utente ecc deve essere iper personalizzato e l'utente deve percepire lo sia»*;
+  *«Deve SEMPRE considerare tutto [...] per qualsiasi cosa»*). Le righe del profilo - età, peso, altezza, frequenza massima,
+  sesso, livello di attività della settimana - le scrive `AthleteBasics`, una volta per tutti: la chat e chi scrive un piano
+  o una scheda (`CoachPrompt.athleteContext`, nel ritratto), i riquadri della home, il riepilogo della palestra, il voto di un
+  allenamento, il controllo del mattino e il consiglio sotto la stima di un pasto. Con l'istruzione di pesare ogni consiglio
+  su questi fatti e, quando uno di loro lo cambia, di dirlo con poche parole sue («alla tua età il recupero chiede un po' più
+  di tempo»), senza inventare quello che non c'è. Niente nome (audit A-3). Prima arrivavano per intero solo alla chat e a
+  chi scrive un piano; i riquadri non avevano il livello di attività, e le altre quattro superfici niente
+  (`EveryCoachKnowsWhoTheAthleteIsTest`, `docs/DECISIONI.md` 2026-11-07 (10)).
 - **Ogni numero viene dai dati.** Un numero, una metrica o un confronto che il modello scrive deve
   venire da uno strumento o da un blocco di contesto; se non ce l'ha, lo dice.
 - **I conti li fa Java.** Fusi orari, giorni che mancano, passo al chilometro, calorie: calcolati nel

@@ -421,37 +421,11 @@ public class CoachPrompt {
         // notice's words, and changing what is transferred under an article 9 consent means asking
         // for it again. The coach loses the vocative and nothing else.
 
-        if (profile.birthDate() != null) {
-            context.append("- Age: ")
-                    .append(Period.between(profile.birthDate(), LocalDate.now()).getYears())
-                    .append('\n');
-        }
-        // Weight and height were collected in the profile and then never sent, so the coach
-        // answered "I do not have your height on record" about a figure the athlete had typed in
-        // themselves. Either they reach the coach or the fields should not exist. Weight in
-        // particular is not cosmetic: power-to-weight and running economy are meaningless without
-        // it, and those are the questions an endurance athlete actually asks.
-        if (profile.weightKg() != null) {
-            context.append("- Weight: ").append(profile.weightKg()).append(" kg\n");
-        }
-        if (profile.heightCm() != null) {
-            context.append("- Height: ").append(profile.heightCm()).append(" cm\n");
-        }
-        if (profile.effectiveMaxHr() != null) {
-            context.append("- Max heart rate: ").append(profile.effectiveMaxHr()).append(" bpm\n");
-        }
-        // Sex and lifestyle, because the coach is asked for plans and every plan depends on them: the
-        // same weekly volume is a taper for one athlete and a jump for another. Body composition when
-        // the athlete supplied the measurements, always with its error margin - a model handed "17.2%"
-        // will reason as if it were measured, and it is a tape estimate.
-        if (profile.sex() != null) {
-            context.append("- Sex: ").append(profile.sex().id()).append('\n');
-        }
-        if (profile.lifestyle() != null) {
-            context.append("- Weekly activity: ").append(profile.lifestyle().id())
-                    .append(" (activity factor ").append(profile.lifestyle().activityFactor())
-                    .append(")\n");
-        }
+        // Età, peso, altezza, frequenza massima, sesso e livello di attività: le righe di AthleteBasics, le stesse di ogni
+        // coach che consiglia (07/11). Il peso e l'altezza non sono cosmetici - il rapporto peso-potenza e l'economia di
+        // corsa senza non hanno senso -, e il sesso e lo stile di vita decidono un piano: lo stesso volume è uno scarico per
+        // uno e un salto per un altro.
+        context.append(AthleteBasics.lines(profile, LocalDate.now()));
         // Come si definisce, quando l'ha detto. Non e' l'elenco delle discipline qui sotto - quelle
         // dicono cosa allena, questa dice cosa si considera - e senza, due atleti con lo stesso
         // calendario si sentono dire la stessa cosa: al powerlifter che corre per il fiato "bene,
@@ -477,6 +451,8 @@ public class CoachPrompt {
                     .append('\n');
         }
 
+        // E di farlo sentire (07/11, Luca: «deve essere iper personalizzato e l'utente deve percepire lo sia»).
+        context.append(AthleteBasics.INSTRUCTIONS);
         // Le note e le abitudini non stanno qui: AthleteNotes le scrive, in due blocchi, uguali per
         // ogni coach (03/10). Qui restava una terza forma, con la data ma senza il segno di eta'.
         return context.toString();

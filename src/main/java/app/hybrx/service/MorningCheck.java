@@ -77,6 +77,8 @@ public class MorningCheck {
             """;
 
     private final DashboardService dashboard;
+    /** Chi è l'atleta (07/11), o null nelle prove che costruiscono il servizio a mano. */
+    private final AthleteBasics basics;
     private final WeekRearrangementService rearrangement;
     /** Le zone lavorate ieri e l'altro ieri: le stesse che legge la seduta in palestra ({@link GymPain}). */
     private final RecentlyTrained recentlyTrained;
@@ -88,10 +90,20 @@ public class MorningCheck {
     private final PlanCalendar calendar;
     private final MessageSource messages;
 
+    /** Senza il blocco del profilo: le prove che costruiscono il servizio a mano. */
     public MorningCheck(DashboardService dashboard, WeekRearrangementService rearrangement,
             RecentlyTrained recentlyTrained, DailyCheckInRepository checkIns,
             PainReportRepository pains, GymPain gymPain, MorningCheckRepository store, OneShotCoach coach,
             PlanCalendar calendar, MessageSource messages) {
+        this(dashboard, rearrangement, recentlyTrained, checkIns, pains, gymPain, store, coach, calendar, messages, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public MorningCheck(DashboardService dashboard, WeekRearrangementService rearrangement,
+            RecentlyTrained recentlyTrained, DailyCheckInRepository checkIns,
+            PainReportRepository pains, GymPain gymPain, MorningCheckRepository store, OneShotCoach coach,
+            PlanCalendar calendar, MessageSource messages, AthleteBasics basics) {
+        this.basics = basics;
         this.calendar = calendar;
         this.dashboard = dashboard;
         this.rearrangement = rearrangement;
@@ -321,7 +333,12 @@ public class MorningCheck {
 
     /** Il perché dal modello, o la frase fissa quando il modello non risponde: la proposta non dipende da lui. */
     private String written(UUID userId, Facts facts, Locale locale) {
-        GymCoachReply reply = coach.askForAdvice(userId, FEATURE, RULES, forTheModel(facts, locale), ERRORS);
+        // Con chi è (07/11, Luca: «Deve SEMPRE considerare tutto»): il perché di un taglio si dice anche con la sua età.
+        StringBuilder context = new StringBuilder(forTheModel(facts, locale));
+        if (basics != null) {
+            basics.appendTo(context, userId, facts.today());
+        }
+        GymCoachReply reply = coach.askForAdvice(userId, FEATURE, RULES, context.toString(), ERRORS);
         return reply.isAnswered() && !reply.safeHtml().isBlank() ? reply.safeHtml() : fallback(facts, locale);
     }
 

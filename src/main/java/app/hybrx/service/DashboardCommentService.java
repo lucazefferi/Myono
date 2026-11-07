@@ -723,7 +723,9 @@ public class DashboardCommentService {
                     // obiettivo» il giorno dopo la gara, e senza queste frasi nell'impronta sarebbe rimasto lì finché
                     // non si muoveva un fatto. Con loro le istruzioni delle date segnate, che prima ne erano fuori.
                     + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
-                    + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED);
+                    + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED
+                    // Chi è, e di farlo sentire (07/11): un commento scritto prima non lo faceva.
+                    + AthleteBasics.INSTRUCTIONS);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -3008,7 +3010,7 @@ public class DashboardCommentService {
         }
     }
 
-    /** Age, sex, size — the difference between advice and a horoscope. */
+    /** Age, sex, size, how active they are — the difference between advice and a horoscope. */
     private void appendAthlete(StringBuilder text, UUID userId, AthleteNow now) {
         AthleteProfile profile;
         try {
@@ -3016,26 +3018,9 @@ public class DashboardCommentService {
         } catch (RuntimeException noProfile) {
             return;
         }
-        text.append("THE ATHLETE\n");
-        if (profile.birthDate() != null) {
-            text.append("- Age: ")
-                    .append(java.time.Period.between(profile.birthDate(), now.today())
-                            .getYears())
-                    .append('\n');
-        }
-        if (profile.sex() != null) {
-            text.append("- Sex: ").append(profile.sex().name().toLowerCase(java.util.Locale.ROOT))
-                    .append('\n');
-        }
-        if (profile.weightKg() != null) {
-            text.append("- Weight: ").append(profile.weightKg()).append(" kg\n");
-        }
-        if (profile.heightCm() != null) {
-            text.append("- Height: ").append(profile.heightCm()).append(" cm\n");
-        }
-        if (profile.effectiveMaxHr() != null) {
-            text.append("- Maximum heart rate: ").append(profile.effectiveMaxHr()).append(" bpm\n");
-        }
+        // Le righe di ogni coach che consiglia (07/11): dal 07/11 anche il livello di attività, e l'istruzione di farlo
+        // sentire.
+        text.append("THE ATHLETE\n").append(AthleteBasics.lines(profile, now.today())).append(AthleteBasics.INSTRUCTIONS);
         appendWeightTrend(text, userId);
         appendMeasuredRecovery(text, userId, now);
     }

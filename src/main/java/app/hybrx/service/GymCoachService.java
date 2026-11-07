@@ -59,9 +59,18 @@ public class GymCoachService {
      */
     static final int LAST_TIME_ROWS = 120;
 
+    /** Senza il blocco del profilo: le prove che costruiscono il servizio a mano. */
     public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
             OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, WorkoutSessionRepository sessions,
             EatingFigures eating, WeightLogService weights) {
+        this(oneShot, prompt, users, injuries, clock, notes, sessions, eating, weights, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
+            OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, WorkoutSessionRepository sessions,
+            EatingFigures eating, WeightLogService weights, AthleteBasics basics) {
+        this.basics = basics;
         this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
@@ -148,8 +157,15 @@ public class GymCoachService {
         // E le note, che non arrivavano: "risolvi il problema del coach palestra". Chi scriveva «ho
         // mal di gamba» se lo sentiva ignorare proprio dal commento allo squat. Vedi AthleteNotes.
         notes.appendTo(withInjuries, userId, clock.today(userId), clock.zoneOf(userId));
+        // E chi è (07/11, Luca: «Deve SEMPRE considerare tutto [...] per qualsiasi cosa»): età, sesso, taglia, quanto si allena.
+        if (basics != null) {
+            basics.appendTo(withInjuries, userId, clock.today(userId));
+        }
         return oneShot.ask(userId, feature, system, withInjuries.toString(), ERRORS);
     }
 
     private static final OneShotCoach.ErrorKeys ERRORS = OneShotCoach.ErrorKeys.under("gym.error");
+
+    /** Chi è l'atleta (07/11), o null nelle prove che costruiscono il servizio a mano. */
+    private final AthleteBasics basics;
 }

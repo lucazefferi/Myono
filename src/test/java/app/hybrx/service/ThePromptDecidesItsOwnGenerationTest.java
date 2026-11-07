@@ -75,7 +75,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + AthleteLanguage.SPOKEN_DAYS
                 // Una gara corsa chiude il suo obiettivo (02/11): le date segnate e gli obiettivi, in due classi loro.
                 + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
-                + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED);
+                + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED
+                // Chi è l'atleta, e di farlo sentire (07/11): in AthleteBasics.
+                + AthleteBasics.INSTRUCTIONS);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

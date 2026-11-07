@@ -188,9 +188,24 @@ public class MealEstimateService {
     private final CoachTopicPolicy topicPolicy;
     private final SafeRewrite safeRewrite;
 
+    /** Chi è l'atleta (07/11), per il consiglio sotto la stima; null nelle prove che costruiscono il servizio a mano. */
+    private final AthleteBasics basics;
+    private final AthleteClock clock;
+
+    /** Senza il blocco del profilo: le prove che costruiscono il servizio a mano. */
     public MealEstimateService(
             CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
             AthleteLanguage language, CoachTopicPolicy topicPolicy, SafeRewrite safeRewrite) {
+        this(coach, budget, metrics, json, language, topicPolicy, safeRewrite, null, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public MealEstimateService(
+            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
+            AthleteLanguage language, CoachTopicPolicy topicPolicy, SafeRewrite safeRewrite, AthleteBasics basics,
+            AthleteClock clock) {
+        this.basics = basics;
+        this.clock = clock;
         this.topicPolicy = topicPolicy;
         this.safeRewrite = safeRewrite;
         this.coach = coach;
@@ -288,7 +303,8 @@ public class MealEstimateService {
                     : asked;
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
-                    .system(language.instructionFor(userId) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
+                    .system(language.instructionFor(userId) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY
+                            + who(userId))
                     .user(message -> {
                         message.text(question);
                         if (!media.isEmpty()) {
@@ -481,5 +497,18 @@ public class MealEstimateService {
                 case PHOTO_CAP_REACHED -> "nutrition.error.photoCap";
             case SYSTEM_BUSY -> "nutrition.error.busy";
         };
+    }
+
+    /**
+     * Chi è l'atleta, dopo il confine della salute (07/11, Luca: «Deve SEMPRE considerare tutto [...] per qualsiasi cosa»): il
+     * consiglio sotto la stima è per un'atleta di 30 anni attiva, non per chiunque. Vuoto nelle prove.
+     */
+    private String who(UUID userId) {
+        if (basics == null || clock == null) {
+            return "";
+        }
+        StringBuilder text = new StringBuilder();
+        basics.appendTo(text, userId, clock.today(userId));
+        return text.toString();
     }
 }

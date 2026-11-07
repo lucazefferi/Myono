@@ -517,6 +517,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (7) — Il test di forza si legge da ogni seduta del giorno, il coach dice le alzate lette, e gli ultimi test sono nel prompt
 - 2026-11-07 (8) — «Quanto hai spinto?» dopo ogni allenamento e gara, sulla Home, a seduta finita e in chat
 - 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
+- 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
 
 ### Nutrizione, peso, check-up e salute
 
@@ -42096,6 +42097,38 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (10) — Ogni coach che consiglia sa chi è l'atleta - età, sesso, taglia, quanto si allena - e lo fa sentire
+
+Luca, il 07/11, mentre si scriveva la condizione nuova: *«Il modello deve sempre considerare anche età, sesso, stile di vita,
+quanto è attivo utente ecc deve essere iper personalizzato e l'utente deve percepire lo sia»*, e subito dopo *«Così. Deve
+SEMPRE considerare tutto non solo per condizione ecc, sempre per qualsiasi cosa»*.
+
+**Prima.** Età, sesso, peso, altezza e livello di attività arrivavano per intero alla chat e a chi scrive un piano o una scheda
+(`CoachPrompt.athleteContext`, nel ritratto); i riquadri della home li avevano senza il livello di attività, in un blocco
+scritto a mano una seconda volta; il riepilogo della palestra, il voto di un allenamento, il controllo del mattino e il
+consiglio sotto la stima di un pasto non li avevano affatto. Nessuna superficie chiedeva di farlo sentire.
+
+**Ora.**
+- **Un blocco, `AthleteBasics`**, per la regola dei blocchi del prompt: le righe (età al giorno dell'atleta, peso, altezza,
+  frequenza massima, sesso, livello di attività) e l'istruzione - pesare ogni consiglio su questi fatti e, quando uno lo
+  cambia, dirlo con poche parole sue, senza inventare e senza fare la predica. Lo chiamano la chat e il ritratto (le righe
+  dentro ad `athleteContext`, che non le scrive più a mano), i riquadri della home (al posto della seconda copia, ora con il
+  livello di attività), il riepilogo della palestra, il voto di un allenamento, il controllo del mattino e la stima di un
+  pasto (dopo il confine della salute, come i dati dell'atleta). Niente nome, come sempre (audit A-3).
+- **L'istruzione è nell'impronta dei riquadri** (`PROMPT_FINGERPRINT`): i commenti scritti prima si riscrivono una volta, alla
+  prossima apertura, con il profilo dentro.
+- **In Java**, oltre a quello che già c'era (metabolismo e calorie per età e sesso, obiettivi per livello di attività, la
+  frequenza massima dall'età), il recupero della condizione nuova va con età e stile di vita, ed è detto nella «?»
+  (2026-11-07 (9)).
+
+**Cosa non si fa, e cosa aspetta.** Il carico del cardiofrequenzimetro (TRIMP) usa il coefficiente di Banister maschile per
+tutti (1,92): per le donne è 1,67. Cambiarlo tocca tre importatori e i carichi già salvati, e rientra fra le regole di
+allenamento: lo decide Davide. Le superfici che leggono e non consigliano (gli esami, le schede fotografate, le parole
+dell'atleta) non hanno il blocco: lì il profilo non cambia la lettura.
+
+Provato, viste rosse: `EveryCoachKnowsWhoTheAthleteIsTest` (il blocco reso, senza profilo niente, il riepilogo della palestra
+che lo manda al modello - rossa senza la chiamata -, e la chiamata in ognuna delle sei superfici).
+
 ## 2026-11-07 (9) — La condizione nuova: 100 a riposo, ogni allenamento toglie quello che è costato, il riposo lo rende al ritmo dell'atleta
 
 Luca, il 07/11, dopo l'anello di Davide fermo a 10 per due giorni con «2 / 1 Palestra»: *«La condizione non deve essere legata
