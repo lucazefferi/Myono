@@ -714,6 +714,8 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.513] (2026-11-08)** **«Scegli la scheda»: «+ Nuova scheda» è la prima voce**, e sotto le schede stanno in due
+> gruppi, «Le tue schede» e «Scritte da Hybrx» (`training_plans.hybrx_wrote`, V220). `docs/DECISIONI.md`, 2026-11-08 (6).
 > **[v4.512] (2026-11-08)** **Una palestra aggiunta dal coach, o nata da un test segnato a mano e sostituito, prende la
 > prossima scheda del piano**: la scheda dopo quella dell'ultima palestra, nell'ordine in cui le schede sono spuntate, senza
 > quella del test di forza. Senza un piano con delle schede resta senza scheda. **E «domenica niente palestra» si dice anche in

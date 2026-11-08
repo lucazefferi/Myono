@@ -691,6 +691,10 @@ public class TrainingPlanService {
         // La spiegazione arriva solo dalla creazione guidata, quando e' stata Hybrx a scrivere la
         // scheda: sulle altre strade il campo non esiste nemmeno nel modulo, e resta null.
         plan.setSummary(clean(form.getSummary(), null, 500));
+        if (plan.getSummary() != null) {
+            // Il perché c'è solo quando l'ha scritta Hybrx (la creazione guidata «Me la scrive Hybrx»): sua (V220).
+            plan.markWrittenByHybrx();
+        }
         int addedExercises = 0;
         // I chili dell'ultima volta della scheda di Hybrx, letti una volta per esercizio (sotto).
         Map<app.hybrx.dto.ExerciseKey, List<BigDecimal>> lastTime = new java.util.HashMap<>();
@@ -867,6 +871,8 @@ public class TrainingPlanService {
         for (CoachPlanDraft draft : drafts) {
             TrainingPlan plan =
                     new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
+            // Ogni bozza qui l'ha scritta Hybrx: l'ingresso, un piano, il test di forza, la chat (V220).
+            plan.markWrittenByHybrx();
             if (keepTheWords) {
                 plan.setSummary(clean(draft.summary(), null, 500));
             }
@@ -1410,7 +1416,7 @@ public class TrainingPlanService {
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.totalSets(), plan.getSport(), List.of());
+                plan.totalSets(), plan.getSport(), List.of(), plan.isHybrxWrote());
     }
 
     /** La scheda con i blocchi, quando e' fatta di blocchi: la pagina della scheda e la libreria. */
@@ -1423,7 +1429,7 @@ public class TrainingPlanService {
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
                                         set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
-                                .toList(), block.getRecoveryMeasure())).toList());
+                                .toList(), block.getRecoveryMeasure())).toList(), plan.isHybrxWrote());
     }
 
     /**

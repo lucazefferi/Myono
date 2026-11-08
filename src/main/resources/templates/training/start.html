@@ -93,6 +93,14 @@
                      th:classappend="${opened} ? 'is-open'" th:attr="data-start-panel=${discipline.sport().id()}">
                 <h2 class="start-panel-name" th:text="#{'live.sport.' + ${sport}}">Gym</h2>
 
+                <!--/* «Nuova scheda» in cima (Luca, 08/11: «Nuova scheda deve essere la prima voce»): era in fondo, sotto tutte le
+                     schede. */-->
+                <a class="start-new" th:if="${discipline.schedulable() and !discipline.isEmpty()}"
+                   th:href="@{/plans/new(sport=${discipline.sport().id()})}">
+                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                    <span th:text="#{'live.choice.new.' + ${sport}}">New gym schedule</span>
+                </a>
+
                 <!--/* L'attivita' libera: la corsa dal vivo di questa disciplina, senza scheda, con la seduta di oggi, che la
                      pagina della corsa tiene solo se e' quella che la corsa chiude. */-->
                 <a class="plan-create-choice-card start-card" th:if="${discipline.gps()}" data-start-free
@@ -111,8 +119,14 @@
                     <span class="start-play" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
                 </a>
 
-                <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. */-->
-                <a class="plan-create-choice-card start-card" th:each="option : ${discipline.plans()}"
+                <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. Prima quelle scritte
+                     dall'atleta, poi quelle di Hybrx, ognuna con il suo titolo (Luca, 08/11: «metti una separazione tra le schede
+                     create dall'utente e le schede create da Hybrx»; V220). */-->
+                <th:block th:each="mine : ${ {true, false} }"
+                          th:with="group=${mine} ? ${discipline.mine()} : ${discipline.hybrx()}">
+                <h3 class="start-group" th:unless="${#lists.isEmpty(group)}"
+                    th:text="${mine} ? #{live.choice.group.mine} : #{live.choice.group.hybrx}">Your schedules</h3>
+                <a class="plan-create-choice-card start-card" th:each="option : ${group}"
                    th:href="@{/plans/{id}(id=${option.plan().id()})}">
                     <span class="start-card-body">
                         <span class="start-card-name"><span class="start-card-title" th:text="${option.plan().name()}">Legs</span><span
@@ -128,6 +142,7 @@
                     </span>
                     <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
                 </a>
+                </th:block>
 
                 <!--/* Niente da far partire (Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»): era una
                      riga grigia, il tratteggio e INIZIA spento, quasi invisibile. Ora una carta: la sagoma della
@@ -144,11 +159,6 @@
                         <span th:text="#{'live.choice.new.' + ${sport}}">New gym schedule</span>
                     </a>
                 </div>
-                <a class="start-new" th:if="${discipline.schedulable() and !discipline.isEmpty()}"
-                   th:href="@{/plans/new(sport=${discipline.sport().id()})}">
-                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                    <span th:text="#{'live.choice.new.' + ${sport}}">New gym schedule</span>
-                </a>
             </section>
         </div>
 

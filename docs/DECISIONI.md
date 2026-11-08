@@ -882,6 +882,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (3) — La scheda letta da una foto arriva da sola: la lettura non resta accesa per sempre
 - 2026-11-08 (4) — Fra due pagine niente nero: la transizione fra documenti su tutta l'app
 - 2026-11-08 (5) — Una palestra aggiunta fuori dal piano prende la prossima scheda; e «domenica niente palestra» anche in chat
+- 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 
 ### Mobile e integrazioni
 
@@ -42125,6 +42126,27 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
+
+Luca, 08/11, con due catture di «Scegli la scheda» della palestra: *«Nuova scheda deve essere la prima voce e metti una
+separazione tra le schede create dall'utente e le schede create da Hybrx»*. «Nuova scheda» era il tratteggio in fondo, sotto
+tutte le schede, e le schede una fila sola nell'ordine della libreria.
+
+**Adesso** «+ Nuova scheda» è la prima voce del pannello di ogni disciplina; sotto, «Le tue schede» e poi «Scritte da Hybrx»,
+ognuna con il suo titolo in condensato (`.start-group`) e solo se ha delle schede; dentro ai gruppi l'ordine della libreria, e
+«Tocca a lei» e «Oggi» come prima. Chi ha scritto una scheda lo dice un segno nuovo, `training_plans.hybrx_wrote` (V220): vero
+per ogni scheda nata da una bozza di Hybrx (`TrainingPlanService.createCoachPlans` e simili: l'ingresso, un piano, il test di
+forza, la chat) e per quella della creazione guidata «Me la scrive Hybrx» (l'unica con il perché); falso per le schede scritte a
+mano, fotografate, copiate. Le schede di oggi le segna la migrazione da quello che già lo diceva: il perché, la scheda del test
+di forza, le schede scritte da Hybrx per un piano.
+
+**Deliberatamente non fatto.** Una scheda scritta da Hybrx dalla chat prima di oggi, senza il perché, resta fra «Le tue schede»:
+non c'è un segno da cui leggerla. Con l'attività libera (la corsa col GPS) «Nuova scheda» sta sopra anche a lei, per avere
+una regola sola in ogni disciplina.
+
+Provato: `TheStartPageTest.newFirstThenMineThenHybrx` (rossa con i gruppi invertiti); la pagina sull'app di qui con la V220
+applicata, catture mandate a Luca.
+
 ## 2026-11-08 (5) — Una palestra aggiunta fuori dal piano prende la prossima scheda; e «domenica niente palestra» anche in chat
 
 **La palestra.** Luca, 08/11, alla domanda del 07/11: *«Palestra aggiunta prende prossima seduta ora»*. Il 07/11 la palestra

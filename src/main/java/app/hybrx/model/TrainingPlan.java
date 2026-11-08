@@ -101,6 +101,15 @@ public class TrainingPlan {
     private boolean strengthTest;
 
     /**
+     * Se l'ha scritta Hybrx (08/11, V220): «Scegli la scheda» mette le schede dell'atleta e quelle di Hybrx in due gruppi
+     * (Luca: <i>«metti una separazione tra le schede create dall'utente e le schede create da Hybrx»</i>). Vero per ogni scheda
+     * nata da una bozza di Hybrx ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Hybrx»);
+     * falso per quelle scritte a mano, fotografate o copiate.
+     */
+    @Column(name = "hybrx_wrote", nullable = false)
+    private boolean hybrxWrote;
+
+    /**
      * Cascade and orphan removal, so deleting a plan takes its exercises with it without a second
      * statement anyone could forget. Eager because a plan is never useful without its exercises and
      * is always rendered whole — a lazy list here would only produce a lazy-loading error the
@@ -153,6 +162,16 @@ public class TrainingPlan {
     /** Se è la scheda del test di forza dell'atleta. */
     public boolean isStrengthTest() {
         return strengthTest;
+    }
+
+    /** Segna la scheda come scritta da Hybrx (V220). */
+    public void markWrittenByHybrx() {
+        this.hybrxWrote = true;
+    }
+
+    /** Se l'ha scritta Hybrx. */
+    public boolean isHybrxWrote() {
+        return hybrxWrote;
     }
 
     public TrainingPlan(UUID id, UUID userId, String name) {

@@ -1252,6 +1252,12 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V220: chi ha scritto una scheda** (08/11, DECISIONI 2026-11-08 (6)). Una colonna su `training_plans`, `hybrx_wrote`
+(falsa di default), e un `UPDATE` che segna quelle già scritte da Hybrx: con il perché, la scheda del test di forza, quelle di
+un piano in `macro_cycle_cards.hybrx_wrote`. Istantanea. In sola lettura: `SELECT hybrx_wrote, count(*) FROM training_plans
+GROUP BY hybrx_wrote;`. Si annulla senza danni: un'immagine di prima non legge la colonna, e le schede nuove nascono false
+finché si torna avanti. Niente da fare su Railway.
+
 **V219: le note già superate, riordinate di notte** (08/11, DECISIONI 2026-11-08 (1)). Una colonna su `users`,
 `notes_tidied_at`: vuota negli account di oggi, che il lavoro delle 03:40 (`app.ai.notes-tidy-cron`) riordina una volta, al più
 40 per notte; il default `now()`, messo dopo, segna gli account nuovi alla nascita. Istantanea. **Da guardare**: nel registro

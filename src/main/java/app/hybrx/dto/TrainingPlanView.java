@@ -22,9 +22,17 @@ import app.hybrx.model.SportType;
  *
  * @param totalSets how many sets this schedule holds in total, for the library card
  * @param blocks    i blocchi in ordine, dove letti; vuoto per la palestra e dove non servono
+ * @param hybrxWrote se l'ha scritta Hybrx (V220): «Scegli la scheda» la mette fra le sue
  */
 public record TrainingPlanView(UUID id, String name, String summary,
-        List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks) {
+        List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks,
+        boolean hybrxWrote) {
+
+    /** Senza sapere chi l'ha scritta: come fino al 08/11, una scheda dell'atleta. */
+    public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets,
+            SportType sport, List<PlanBlockView> blocks) {
+        this(id, name, summary, exercises, totalSets, sport, blocks, false);
+    }
 
     /** Una scheda di palestra, senza blocchi: la forma di prima di V149, per chi scrive una scheda di palestra. */
     public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets) {

@@ -69,6 +69,29 @@ class TheStartPageTest {
         return TemplatePages.main("training/start", model);
     }
 
+    /**
+     * Luca, 08/11, con la pagina delle sue schede: <i>«Nuova scheda deve essere la prima voce e metti una separazione tra le
+     * schede create dall'utente e le schede create da Hybrx»</i>. «Nuova scheda» era in fondo, e le schede tutte in una fila.
+     */
+    @Test
+    @DisplayName("«Nuova scheda» in cima, poi le schede dell'atleta, poi quelle scritte da Hybrx, ognuna con il suo titolo")
+    void newFirstThenMineThenHybrx() {
+        TrainingPlanView shape = GymPages.forzaA();
+        TrainingPlanView mine = gym("Spinta");
+        TrainingPlanView written = new TrainingPlanView(UUID.randomUUID(), "Test di forza", null, shape.exercises(),
+                shape.totalSets(), SportType.STRENGTH, List.of(), true);
+        String gym = TemplatePages.element(page(StartChoice.of(List.of(written, mine), Map.of(), NOW, null, null), null,
+                Map.of()), "data-start-panel=\"STRENGTH\"");
+
+        int nuova = gym.indexOf("href=\"/plans/new?sport=STRENGTH\"");
+        int tue = gym.indexOf(">Le tue schede<");
+        int spinta = gym.indexOf(">Spinta<");
+        int sue = gym.indexOf(">Scritte da Hybrx<");
+        int test = gym.indexOf(">Test di forza<");
+        assertThat(nuova).as("«Nuova scheda» c'è").isPositive();
+        assertThat(List.of(nuova, tue, spinta, sue, test)).as("in quest'ordine").isSorted().doesNotContain(-1);
+    }
+
     @Test
     @DisplayName("la pagina come il mock A: «Indietro», oggi in cima, le pastiglie, le schede che aprono la loro pagina")
     void theChoiceAsInTheMock() {

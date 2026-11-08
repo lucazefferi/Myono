@@ -79,6 +79,19 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
         public boolean isEmpty() {
             return !gps && plans.isEmpty();
         }
+
+        /**
+         * Le schede scritte dall'atleta - a mano, fotografate, copiate - nell'ordine della libreria (08/11, Luca: «metti una
+         * separazione tra le schede create dall'utente e le schede create da Hybrx»).
+         */
+        public List<Option> mine() {
+            return plans.stream().filter(option -> !option.plan().hybrxWrote()).toList();
+        }
+
+        /** Le schede scritte da Hybrx (V220), nell'ordine della libreria, sotto quelle dell'atleta. */
+        public List<Option> hybrx() {
+            return plans.stream().filter(option -> option.plan().hybrxWrote()).toList();
+        }
     }
 
     /**
