@@ -878,6 +878,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
 - 2026-11-07 (31) — Il benvenuto sulla Home, per tutti: «Crea il primo piano» o «Fai il check-up», e «L'ho già fatto» solo a chi c'era prima
 - 2026-11-07 (33) — «Pesati oggi» e «Sistema la settimana» anche in chat, e la barra dei dolori nei colori della tavolozza
+- 2026-11-08 (2) — «Domenica niente palestra»: un giorno senza una disciplina, in «Riorganizza» e in «Sistema la settimana»
 
 ### Mobile e integrazioni
 
@@ -42121,6 +42122,33 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (2) — «Domenica niente palestra»: un giorno senza una disciplina, in «Riorganizza» e in «Sistema la settimana»
+
+Luca, 08/11, con due catture di «Sistema la settimana» per la settimana dal 9 al 15/11: nella casella *«Domenica niente
+palestra»*, e al passo 2 *«Non ho capito cosa cambiare: dimmi un giorno in cui non puoi, una seduta da spostare o un giorno con
+meno tempo.»* Poi: *«Porcoddio!»*.
+
+**La causa.** Le parole passano dal modello in un elenco chiuso (`WeekRequestReader`, 30/10), e l'elenco aveva tre voci più i
+test: un giorno in cui non ci si allena, una seduta da mettere in un giorno, un giorno con meno minuti. «Domenica niente
+palestra» non è nessuna delle tre: la domenica ci si allena, e nessuna seduta va in un giorno detto. Il modello, che deve
+rispondere solo con quelle voci, ha risposto con l'elenco vuoto, e un elenco vuoto è la frase «Non ho capito» (`read`).
+
+**Adesso** c'è la quarta voce, `off`: una data e uno sport fra i nomi di `SportType` (la palestra è `strength`, il prompt lo
+dice con la frase di Luca come esempio). Java la tiene solo dentro la settimana, su un giorno in cui si può, con uno sport che
+esiste. Viaggia nella richiesta (`WeekRequest.off`), nei campi nascosti dell'anteprima fino ad «Applica» (`senza`,
+«giorno:SPORT», ricontrollati dal server come gli altri), e arriva al riorganizzatore (`Ask.off`): una seduta di quello sport
+non arriva su quel giorno, e quella che c'è se ne va, anche se scritta a mano (`WeekRearrangementService.asks`). Il perché
+nell'anteprima: «Domenica non la vuoi, me l'hai detto.».
+
+**Deliberatamente non fatto.** Lo strumento del coach in chat (`proposeWeekRearrangement`) ha ancora le tre voci: «domenica
+niente palestra» scritto in chat non ha la sua strada. E la voce vale per la settimana che si riorganizza, non per sempre: una
+regola fissa («la domenica mai palestra») è un'abitudine di «Organizza», che oggi sa dire corsa e palestra in giorni diversi e
+non uno sport escluso da un giorno.
+
+Provato, viste rosse: `WeekRearrangerTest.aDayWithoutTheGym` (rossa con la palestra che resta la domenica),
+`TheWeekRequestIsReadInAClosedListTest.aDayWithoutOneDiscipline` (rossa senza la voce letta) e
+`TheWeekRequestComesBackToTheSheetTest.theHiddenFieldsAreCheckedAgain` (rossa senza la voce dai campi nascosti).
+
 ## 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
 
 Luca, 07/11, con la pagina delle note: *«Tiene a memoria delle note vecchissime e superate da altre note o da messaggi miei»*;

@@ -609,4 +609,27 @@ class WeekRearrangerTest {
         assertThat(after.values().stream().flatMap(List::stream).map(Session::id))
                 .as("il lungo e le ripetute restano: sono le sedute chiave").contains(qualityTue.id(), longSat.id());
     }
+
+    /**
+     * Luca, 08/11, in «Sistema la settimana»: <i>«Domenica niente palestra»</i>, e la pagina rispondeva «Non ho capito cosa
+     * cambiare». Un giorno senza una disciplina: la palestra se ne va da lì e nessuna ci arriva, e la corsa di quel giorno resta.
+     */
+    @Test
+    @DisplayName("domenica niente palestra: la palestra lascia la domenica, nessuna ci arriva, il lungo resta")
+    void aDayWithoutTheGym() {
+        Session gymSun = open(SportType.STRENGTH, SessionKind.STRENGTH, SUN, null);
+        List<Session> week = List.of(quality, gymThu, easyFri, longSun, gymSun);
+
+        Plan plan = WeekRearranger.rearrange(week, List.of(), Habits.none(),
+                new Ask(MON, SUN, Set.of(), Map.of(), Map.of(), Map.of(), Map.of(), true, Set.of(), Map.of())
+                        .withOff(Map.of(SUN, Set.of(SportType.STRENGTH))));
+
+        assertThat(plan.found()).isTrue();
+        Map<LocalDate, List<Session>> after = after(week, plan);
+        assertThat(after.getOrDefault(SUN, List.of())).extracting(Session::sport)
+                .as("la domenica senza palestra").doesNotContain(SportType.STRENGTH);
+        assertThat(after.getOrDefault(SUN, List.of())).extracting(Session::id).as("il lungo resta").contains(longSun.id());
+        assertThat(plan.changes()).filteredOn(c -> c.op() == Op.DROP).extracting(c -> c.session().id())
+                .as("la palestra trova un altro giorno").doesNotContain(gymSun.id());
+    }
 }

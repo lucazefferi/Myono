@@ -785,6 +785,9 @@ public class AdaptedWeekService {
         if (request != null && request.cannot().contains(day)) {
             return word("adapted.why.asked.cannot", locale, name);
         }
+        if (request != null && request.keepsOff(day, session.sport())) {
+            return word("adapted.why.asked.off", locale, name);
+        }
         if (request != null && request.minutes().containsKey(day) && session.minutes() != null
                 && session.minutes() > request.minutes().get(day)) {
             return word("adapted.why.asked.short", locale, name, DayAvailability.longLabel(request.minutes().get(day)));

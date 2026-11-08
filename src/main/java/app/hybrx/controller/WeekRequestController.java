@@ -196,7 +196,7 @@ public class WeekRequestController {
             @RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
             @RequestParam(required = false) String doppie, @RequestParam(required = false) String difila,
-            @RequestParam(required = false) List<String> test,
+            @RequestParam(required = false) List<String> test, @RequestParam(required = false) List<String> senza,
             @RequestParam(required = false) String da, @RequestParam(required = false) String nulla,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -219,7 +219,7 @@ public class WeekRequestController {
         // nascosto difila.
         Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
                 : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test).answering(moveThem).doubling(together)
+        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test, senza).answering(moveThem).doubling(together)
                 .allowingAlike(inARow);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
@@ -271,9 +271,10 @@ public class WeekRequestController {
      * L'elenco dai campi nascosti, tenuto nella settimana: una data fuori, un id storto, dei minuti fuori misura si buttano.
      * Ogni seduta da mettere in un giorno arriva come «id:giorno», i minuti come «giorno:minuti», e ogni test segnato da
      * spostare come «id:giorno» (04/11). Che il test sia dell'atleta, della settimana e ancora da fare lo ricontrolla il servizio.
+     * E ogni giorno senza una disciplina come «giorno:SPORT» (08/11): uno sport che non c'è non chiede niente.
      */
     static WeekRequest requestOf(LocalDate monday, List<String> cannot, List<String> moves, List<String> minutes,
-            List<String> tests) {
+            List<String> tests, List<String> off) {
         LocalDate sunday = monday.plusDays(6);
         Set<LocalDate> days = new HashSet<>();
         for (String raw : cannot == null ? List.<String>of() : cannot) {
@@ -298,8 +299,24 @@ public class WeekRequestController {
                 // Un numero storto non chiede niente.
             }
         }
+        Map<LocalDate, Set<app.hybrx.model.SportType>> without = new HashMap<>();
+        for (String raw : off == null ? List.<String>of() : off) {
+            int colon = raw == null ? -1 : raw.indexOf(':');
+            if (colon < 0) {
+                continue;
+            }
+            LocalDate day = within(raw.substring(0, colon), monday, sunday);
+            try {
+                app.hybrx.model.SportType sport = app.hybrx.model.SportType.valueOf(raw.substring(colon + 1));
+                if (day != null && !days.contains(day)) {
+                    without.computeIfAbsent(day, d -> new HashSet<>()).add(sport);
+                }
+            } catch (IllegalArgumentException unknown) {
+                // Uno sport che non c'è non chiede niente.
+            }
+        }
         return new WeekRequest(days, idsToDays(moves, monday, sunday, days), room)
-                .movingTests(idsToDays(tests, monday, sunday, days));
+                .movingTests(idsToDays(tests, monday, sunday, days)).keepingOff(without);
     }
 
     /** «id:giorno», uno per voce: un id storto, un giorno fuori dalla settimana o in cui non si può si buttano. */

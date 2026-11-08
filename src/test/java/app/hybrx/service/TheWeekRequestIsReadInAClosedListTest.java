@@ -169,4 +169,22 @@ class TheWeekRequestIsReadInAClosedListTest {
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("S1", "18 km"),
                         org.assertj.core.groups.Tuple.tuple("S2", "60 min"));
     }
+
+    /**
+     * Luca, 08/11: <i>«Domenica niente palestra»</i>, e la pagina rispondeva «Non ho capito cosa cambiare»: l'elenco non
+     * aveva un giorno senza una disciplina, e il modello non poteva dirlo.
+     */
+    @Test
+    @DisplayName("domenica niente palestra: un giorno senza una disciplina; uno sport che non c'e' o un giorno fuori si buttano")
+    void aDayWithoutOneDiscipline() {
+        WeekRequest request = parse("""
+                {"cannot":[],"moves":[],"minutes":[],"off":[{"day":"2026-11-01","sport":"strength"},
+                 {"day":"2026-11-01","sport":"palestra"},{"day":"2026-11-08","sport":"running"}]}
+                """);
+
+        assertThat(request.asksAnything()).isTrue();
+        assertThat(request.off()).containsExactly(java.util.Map.entry(TODAY.plusDays(2), java.util.Set.of(SportType.STRENGTH)));
+        assertThat(WeekRequestReader.instructions()).as("il modello sa che esiste, e con quali nomi")
+                .contains("\"off\"", "domenica niente palestra", "strength");
+    }
 }

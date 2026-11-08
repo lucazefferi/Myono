@@ -465,11 +465,13 @@ public class WeekRearrangementService {
     /**
      * Se la richiesta tocca una seduta: il suo giorno, lei, o il giorno dove la richiesta porta un'altra seduta (30/10, F1:
      * «le ripetute giovedì» con la palestra scritta a mano di giovedì, per chi le tiene separate, non aveva una settimana
-     * possibile - la palestra non si spostava perché nessuno l'aveva nominata).
+     * possibile - la palestra non si spostava perché nessuno l'aveva nominata). E dal 08/11 la seduta di uno sport in un
+     * giorno in cui l'atleta non lo vuole («Domenica niente palestra»), anche se scritta a mano.
      */
     private static boolean asks(app.hybrx.dto.WeekRequest request, WeekRearranger.Session session) {
         return request != null && (request.cannot().contains(session.day()) || request.minutes().containsKey(session.day())
-                || request.asksToMove(session.id()) || request.moves().containsValue(session.day()));
+                || request.asksToMove(session.id()) || request.moves().containsValue(session.day())
+                || request.keepsOff(session.day(), session.sport()));
     }
 
     /**
@@ -579,7 +581,8 @@ public class WeekRearrangementService {
         WeekRearranger.Ask ask = new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(),
                 raceSports).withTired(tiredDays(userId)).withDone(done)
                 .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1),
-                        request == null ? Map.of() : request.tests()));
+                        request == null ? Map.of() : request.tests()))
+                .withOff(request == null ? Map.of() : request.off());
         boolean together = request != null && request.allowsDoubles();
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asked, List.of(), habits, ask.withDoubles(together));
         // La domanda dell'anteprima (Luca, 02/11): se saltano sedute che due nello stesso giorno terrebbero, si chiede. Solo a

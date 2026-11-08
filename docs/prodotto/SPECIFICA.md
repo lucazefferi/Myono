@@ -714,6 +714,12 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.511] (2026-11-08)** **Un giorno senza una disciplina** (Luca, in «Sistema la settimana»: *«Domenica niente
+> palestra»*, e la pagina rispondeva «Non ho capito cosa cambiare»). L'elenco chiuso di «Riorganizza» e di «Sistema la
+> settimana» ha una quarta voce, oltre ai giorni in cui non puoi, alle sedute da mettere in un giorno e ai giorni con meno
+> tempo: un giorno in cui non vuoi uno sport. Le sedute di quello sport lasciano quel giorno, anche quelle scritte a mano, e
+> nessuna ci arriva; le altre restano. L'anteprima dice «Domenica non la vuoi, me l'hai detto.». La chat non la sa ancora
+> dire. `docs/DECISIONI.md`, 2026-11-08 (2).
 > **[v4.509] (2026-11-08)** **«Pesati oggi» e «Sistema la settimana» scrivono anche in chat**, con il pallino sul fumetto
 > e il collegamento della carta (Luca: *«tutti i messaggi che appaiono in home devono allo stesso tempo inviare un messaggio e una
 > notifica in chat»*): una volta al giorno il peso, una volta per settimana gli orari, con le stesse condizioni della Home. **E la
@@ -2288,7 +2294,8 @@ informativo senza vendor lock-in.
 > **[v4.305] (2026-10-30)** **«Ripianifica la settimana».** Sulla home, fra le colonne della settimana e la gara, il comando
 > «Ripianifica la settimana» apre in Attività programmate un foglio con una casella: si scrive perché e come («Sabato sono via
 > per un matrimonio», «venerdì ho solo mezz'ora», «sposta il lungo a domenica»). «Mostra l'anteprima» la fa leggere al modello
-> in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo - e la settimana
+> in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo *(e dal [v4.511] i
+> giorni senza una disciplina)* - e la settimana
 > la calcola Java con le regole di sempre: l'anteprima è la carta del piano negli orari, con le due file, le frecce, il perché
 > di ogni cambiamento («Sabato non puoi, me l'hai detto.») e «Il piano non torna» quando salta una seduta chiave. «Applica»
 > scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Riorganizza», sotto la casella (era «Rileggi», in fondo),
