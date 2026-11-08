@@ -42243,6 +42243,13 @@ due (`.lp-section__cta`), a distanza uguale fra l'apertura e i piani: «Iscrivit
 i tre bottoni dell'apertura sotto «Il prodotto», prima di «Come funziona», così «Scopri come funziona» porta avanti. E i bottoni
 non si sottolineano più dopo il tocco: `a:hover` di app.css batteva la loro regola, e sul telefono il passaggio resta attaccato.
 
+**I bottoni in grassetto e con l'alone neon.** Luca, 08/11: *«Cta grassettate con alone neon»*. Sono due eccezioni, solo della
+vetrina, alle regole dell'app: il grassetto solo ai titoli (2026-10-31, che nominava anche i bottoni pieni) e niente aloni
+(2026-10-28). I bottoni sono a 500, il peso più pieno di Jost; l'alone è dei bottoni pieni e di quelli con il bordo nell'accento,
+non di «Scopri come funziona» (bordo grigio), che è l'invito secondario. Le due prove le nominano: `.lp-btn` fra i titoli di
+`NothingIsBoldButTitlesTest`, e i tre strati dell'alone in `NoGlowTest`, che va rossa anche se un alone dell'elenco sparisce
+dal foglio. L'app resta senza aloni e con i bottoni a 400.
+
 **Angoli smussati, non pillole.** Luca, 08/11: *«tutti i bottoni cta e titoli nello schermo [...] abbiano angoli smussati con
 stesso raggio delle card dell'app e non più pienamente tondi»*. I bottoni hanno il raggio delle carte (`--r`, 18); i due piccoli
 della barra e le pastiglie dei titoli dentro il telefono il raggio piccolo (`--r-sm`, 13), perché sono alti poco più di 30 punti
