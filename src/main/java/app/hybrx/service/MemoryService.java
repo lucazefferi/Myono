@@ -382,6 +382,94 @@ public class MemoryService {
                 .map(merge -> new Merged(merge, merge.replaces().stream().anyMatch(asked::contains)));
     }
 
+    /** Quante note di un atleta il riordino guarda in una notte: tutte quelle di un atleta normale. */
+    static final int TIDY_AT_MOST = 120;
+
+    /** Gli atleti con note già superate ancora da riordinare, al più {@code limit} (V219). */
+    public List<UUID> athletesWithNotesToTidy(int limit) {
+        return memories.athletesWithNotesToTidy(limit);
+    }
+
+    /**
+     * Le note già superate da altre, riunite una volta sola (Luca, 07/11: <i>«tiene a memoria delle note vecchissime e
+     * superate da altre note»</i>, e <i>«le note chiuderle di notte»</i>).
+     *
+     * <p>Dal 07/11 una nota nuova prende da sé il posto delle vecchie sullo stesso argomento, comprese quelle che
+     * l'atleta aveva chiesto di ricordare ({@link #mergeWithNeighbours}); restavano aperte quelle già superate prima. Dalla
+     * più recente: ogni nota con le più vecchie vicine a lei va al modello, e se parlano della stessa cosa la nota che le
+     * unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Non più vere», che si riaprono. Una nota già
+     * riunita non si riusa. La nota unita al posto di una chiesta dall'atleta è {@link MemorySource#CHAT_NOTE} anche lei,
+     * come in {@link #store}. Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano
+     * ({@link DurableNote#withoutPainScores}). Alla fine l'atleta è segnato, anche quando non c'era niente da riunire. Se
+     * la funzione solleva (un no del budget, {@code NoteMerger.Refused}) l'atleta non si segna: quello che è riunito resta
+     * chiuso, e la notte dopo si riprende da quello che resta.
+     *
+     * <p>Lo stesso lavoro del 22/10, tolto il 23/10 a lavoro finito (DECISIONI 2026-10-23 (13)), con le note chieste
+     * dall'atleta in più e il segno su {@code users} invece che in una tabella sua.
+     *
+     * @return quante note riunite sono state scritte
+     */
+    public int tidyOnce(UUID userId, NoteMerging merging) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return 0;
+        }
+        List<MemoryEntry> notes = memories.openNotesToTidy(userId, TIDY_AT_MOST);
+        Map<UUID, MemoryEntry> byId = new LinkedHashMap<>();
+        notes.forEach(note -> byId.put(note.id(), note));
+        Map<UUID, List<MemoryEntry>> olderNear = new LinkedHashMap<>();
+        for (UUID[] pair : memories.nearPairs(userId, SAME_SUBJECT_DISTANCE)) {
+            if (byId.containsKey(pair[0]) && byId.containsKey(pair[1])) {
+                olderNear.computeIfAbsent(pair[0], id -> new java.util.ArrayList<>()).add(byId.get(pair[1]));
+            }
+        }
+        java.util.Set<UUID> used = new java.util.HashSet<>();
+        int written = 0;
+        for (MemoryEntry note : notes) {
+            if (used.contains(note.id())) {
+                continue;
+            }
+            List<MemoryEntry> near = olderNear.getOrDefault(note.id(), List.of()).stream()
+                    .filter(older -> !used.contains(older.id()))
+                    .limit(SAME_SUBJECT_LOOKED_AT)
+                    .toList();
+            if (near.isEmpty()) {
+                continue;
+            }
+            java.util.Set<UUID> offered = near.stream().map(MemoryEntry::id)
+                    .collect(java.util.stream.Collectors.toSet());
+            Optional<Merge> merge = merging.merge(note.content(), near)
+                    .filter(m -> m.note() != null && m.replaces() != null && !m.replaces().isEmpty())
+                    .filter(m -> offered.containsAll(m.replaces()))
+                    .filter(m -> !written(m.note()).isBlank() && written(m.note()).length() <= MAX_CONTENT_LENGTH);
+            if (merge.isEmpty()) {
+                continue;
+            }
+            String merged = written(merge.get().note());
+            List<UUID> replaced = new java.util.ArrayList<>(merge.get().replaces());
+            replaced.add(note.id());
+            boolean asked = replaced.stream().anyMatch(id -> byId.get(id).source() == MemorySource.CHAT_NOTE);
+            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged),
+                    asked ? MemorySource.CHAT_NOTE : note.source(), replaced, SUPERSEDED);
+            used.addAll(replaced);
+            written++;
+        }
+        for (MemoryEntry note : notes) {
+            if (used.contains(note.id()) || !note.source().isGenerated()) {
+                continue;
+            }
+            String without = written(note.content());
+            if (!without.isBlank() && !without.equals(note.content().strip())) {
+                budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+                memories.updateContent(note.id(), userId, without, model.embed(without));
+            }
+        }
+        memories.markTidied(userId);
+        log.info("Notes of user {} tidied: {} merged note(s) written", userId, written);
+        return written;
+    }
+
     /**
      * The same as {@link #rememberIfNew}, once the caller's transaction has committed and on another
      * thread, and under the ceiling on notes from a form.

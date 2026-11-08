@@ -4265,6 +4265,15 @@ chat: il check-up del giorno da fare, «Come va?» dei dolori, il risultato di u
 «Imposta il tuo piano», il benvenuto, il profilo da completare, gli obiettivi da scegliere, le gambe pesanti, il testo del
 percorso del test cambiato. «Notifica» oggi è il pallino sul fumetto; quella del telefono è §75.
 
+## 85. Togliere il riordino di notte delle note quando ha finito — *da fare quando il registro lo dice (08/11)*
+
+**Perché** (DECISIONI 2026-11-08 (1)): `NotesSaidTwice` riunisce una volta per atleta le note già superate, comprese quelle
+chieste dall'atleta, e segna l'atleta in `users.notes_tidied_at` (V219); gli account nuovi nascono segnati. Finiti gli atleti
+di oggi, gira ogni notte su nessuno. **Da fare**: quando il registro di una notte dice `Notes said twice` senza nessun atleta
+da fare (la riga non compare più), togliere il lavoro, `MemoryService.tidyOnce`, le query che leggono solo per lui e la corsia
+`TIDY` di `NoteMerger`, come il 23/10 (DECISIONI 2026-10-23 (13)); la colonna nel rilascio dopo. Se non si fa: una query la
+notte, che non trova niente.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4316,6 +4325,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§82** | Salute letta anche ad app chiusa | iPhone: la consegna in sottofondo di HealthKit; Android: un lavoro ogni quindici minuti; un gettone del dispositivo e un consenso nuovo. Garmin diretto scartato (le API non ci sono più) | Luca | per Luca (07/11) |
 | **§83** | Le letture della Home la domenica | 65 contro le 60 dei giorni feriali; contare quelle nate dal 03/11 e unirle dove si può | — | da fare (08/11) |
 | **§84** | Ogni richiesta della Home anche in chat | fatti peso e settimana; restano check-up, dolori, gara, test, piano, benvenuto, profilo, obiettivi, gambe pesanti, testo cambiato | — | in corso (08/11) |
+| **§85** | Togliere il riordino di notte delle note quando ha finito | quando il registro della notte non ha più atleti da riordinare: il lavoro, le query, la corsia `TIDY`; la colonna nel rilascio dopo | il registro di produzione | da fare (08/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

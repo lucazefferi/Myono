@@ -1402,6 +1402,10 @@ informativo senza vendor lock-in.
   dolore, il sì al coach, un infortunio guarito, e le parole dell'atleta in chat, nel check-up o nella nota di un
   allenamento («il ginocchio non mi fa più male»; «va meglio» no). Solo una nota su quella zona sola, che nomina un
   dolore, non del lato opposto e non su un intervento o una lesione; chiusa con `pain_gone`, in «Non più vere».
+  > **[v4.510] (2026-11-08)** **Di notte, una volta per atleta, le note già superate si riuniscono**, comprese quelle
+  > che l'atleta aveva chiesto di ricordare (`NotesSaidTwice` alle 03:40, `MemoryService.tidyOnce`): la nota unita prende
+  > il posto di tutte, le riunite vanno in «Non più vere». L'atleta si segna in `users.notes_tidied_at` (V219); gli account
+  > nuovi nascono segnati. Sostituisce la nota [v4.253] qui sotto. `docs/DECISIONI.md` 2026-11-08 (1).
   > **[v4.506] (2026-11-07)** Luca: *«chiuderle [...] ogni volta che un'azione dell'utente le smentisce (ad esempio, se
   > nel checkup mattutino sui dolori segna è passato, oppure se in chat scrive che non ha più quel dolore)»*. Prima il
   > dolore passato toglieva la sua riga e rimetteva le sedute, e la nota restava aperta. `docs/DECISIONI.md` 2026-11-07 (29).
@@ -1412,7 +1416,8 @@ informativo senza vendor lock-in.
   > 22/10), quindi quello che l'atleta diceva dopo sullo stesso argomento non le chiudeva: ora entrano.
   > `docs/DECISIONI.md` 2026-11-07 (26).
   > **[v4.253] (2026-10-23)** Qui c'era anche il lavoro di notte che riuniva una volta per atleta le note di prima
-  > (`NotesSaidTwice`, V170): ha finito la notte del 23/10 ed è tolto (DECISIONI 2026-10-23 (13)).
+  > (`NotesSaidTwice`, V170): ha finito la notte del 23/10 ed è tolto (DECISIONI 2026-10-23 (13)). Torna l'08/11, con le note chieste
+  > dall'atleta: [v4.510].
 - **[v4.246]** Le abitudini comprendono lo stile di vita: il sonno medio e i passi medi letti dal telefono
   nelle quattro settimane finite ieri (solo con il consenso che li manda al coach), e le sedute spostate spesso
   per disciplina (`planned_sessions.moved`, V171). Le soglie sono in `PhoneEvidence` e `HabitEvidence`.
@@ -3944,7 +3949,7 @@ Sintesi delle entità:
 | `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte. **[v4.19]** `source` (V121): la fonte che li ha portati, e toglierla li toglie |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
-| `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4). **[v4.246] (2026-10-22)** `notes_tidied` (V170): gli atleti le cui note di prima del 22/10 sono già state riunite, una riga per atleta. **[v4.255] (2026-10-24)** Tolta in V173, finito il lavoro che la usava (DECISIONI 2026-10-23 (13)) |
+| `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4). **[v4.246] (2026-10-22)** `notes_tidied` (V170): gli atleti le cui note di prima del 22/10 sono già state riunite, una riga per atleta. **[v4.255] (2026-10-24)** Tolta in V173, finito il lavoro che la usava (DECISIONI 2026-10-23 (13)). **[v4.510] (2026-11-08)** Il segno torna come colonna, `users.notes_tidied_at` (V219), per il riordino delle note già superate (DECISIONI 2026-11-08 (1)) |
 | `chat_conversations` / `chat_messages` | Cronologia chat e token consumati; **[v4.95]** sotto ogni risposta del modello, cosa il coach ha guardato (`looked_at`, V134), scritto dal server; **[v4.103]** la domanda tiene l'entrata della risposta e la risposta la sua uscita, e non si mostrano (dal [v4.100] al [v4.103], lo stesso 04/10, la risposta teneva tutto il turno e lo mostrava sotto di sé); quello che le chiamate costano si legge nel menu, da `ai_calls` | I token per messaggio rendono il costo una misura, non una stima |
 | `chat_turn_contexts` | **[v4.101]** Il contesto che il modello ha avuto per una risposta della chat (dati dell'atleta come li ha letti, cifre del server, strumenti chiamati con il risultato, messaggio di sistema), mostrato in una piega sopra di lei solo agli account di `AI_CONTEXT_ACCOUNTS`; per gli altri non si scrive. Quattordici giorni (V136) | Serve al debug: si vede cosa il modello aveva davanti, non quello che si pensa gli sia arrivato |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |

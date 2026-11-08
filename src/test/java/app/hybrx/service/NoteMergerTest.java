@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -101,6 +102,29 @@ class NoteMergerTest {
         when(budget.tryAcquireBatchSlot()).thenReturn(false);
         assertThat(merger.merge(ChatClient.builder(model).build(), athlete, "Nota.", older, NoteMerger.Lane.NIGHT))
                 .as("nessun posto libero").isEmpty();
+        verify(model, never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }
+
+    /**
+     * Un no del budget al riordino delle note già superate (08/11) non è «niente da unire»: segnato, l'atleta non si
+     * riguarderebbe più, e le sue note superate resterebbero aperte per sempre.
+     */
+    @Test
+    @DisplayName("un no del budget al riordino di notte, o nessun posto libero: un rifiuto che si vede")
+    void aRefusalOfTheTidyIsSeen() {
+        ChatModel model = mock(ChatModel.class);
+        when(budget.tryAcquireBatchSlot()).thenReturn(true);
+        when(budget.reserveService(any(), anyString()))
+                .thenReturn(new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
+        UUID athlete = UUID.randomUUID();
+
+        assertThatThrownBy(() -> merger.merge(ChatClient.builder(model).build(), athlete, "Nota.", older,
+                NoteMerger.Lane.TIDY)).isInstanceOf(NoteMerger.Refused.class);
+        verify(budget).releaseBatchSlot();
+
+        when(budget.tryAcquireBatchSlot()).thenReturn(false);
+        assertThatThrownBy(() -> merger.merge(ChatClient.builder(model).build(), athlete, "Nota.", older,
+                NoteMerger.Lane.TIDY)).as("nessun posto libero e' un no anche lui").isInstanceOf(NoteMerger.Refused.class);
         verify(model, never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
     }
 

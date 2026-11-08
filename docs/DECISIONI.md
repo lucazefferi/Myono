@@ -182,6 +182,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (5) — Il coach legge da dentro anche le sedute di palestra, fino a sei mesi
 - 2026-11-07 (26) — Le note superate si chiudono: le copie delle date scritte prima del 03/10, e le note chieste dall'atleta che quello che dice dopo sostituisce
 - 2026-11-07 (29) — Un dolore detto passato chiude le note su di lui: dal check-up, dalla X, dal coach, da un infortunio guarito e dalle parole in chat
+- 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -42120,6 +42121,43 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
+
+Luca, 07/11, con la pagina delle note: *«Tiene a memoria delle note vecchissime e superate da altre note o da messaggi miei»*;
+e alla proposta di un passaggio di notte: *«Le note chiuderle di notte e ogni volta che un'azione dell'utente le smentisce»*.
+La seconda metà sono i gesti, in 2026-11-07 (29); questa è la prima.
+
+**Prima.** Dal 07/11 una nota nuova prende il posto delle vecchie sullo stesso argomento, anche di quelle che l'atleta aveva
+chiesto di ricordare (2026-11-07 (26)). Ma lo fa solo quando nasce: le note già superate prima di quel giorno restavano
+aperte, una accanto all'altra, e il coach le leggeva tutte come vere. La riunione di notte del 22/10 (2026-10-22 (2)) le
+note chieste non le guardava, ed era stata tolta il 23/10 a lavoro finito (2026-10-23 (13)), con la sua tabella (V173).
+
+**Adesso.** `NotesSaidTwice` torna alle 03:40, dieci minuti dopo il riassunto della chat: per ogni atleta non ancora
+riordinato (al più 40 per notte) `MemoryService.tidyOnce` prende le note aperte, dalla più recente, e ogni nota con le più
+vecchie vicine (la distanza di una nota nuova, pgvector) va al modello, con il prompt della riunione di sempre
+(`NoteMerger`). Se parlano della stessa cosa, la nota unita prende il posto di tutte, e le riunite vanno in «Non più vere»,
+da dove si riaprono. Le differenze dal 22/10:
+- **ci sono anche le note chieste dall'atleta** (`CHAT_NOTE`), e una nota unita al posto di una di loro resta `CHAT_NOTE`,
+  fuori dalla potatura come le parole che sostituisce: la stessa regola di quando una nota nasce;
+- **le note nascoste non si toccano**;
+- **il segno è una colonna, `users.notes_tidied_at`** (V219), non una tabella: niente da aggiungere al reset, all'export e
+  alla cancellazione dell'account. Gli account di oggi partono vuoti; quelli nuovi nascono segnati (il default `now()`
+  messo dopo l'aggiunta), perché le loro note si riuniscono già quando le scrivono.
+
+Un no del budget ferma la notte e l'atleta non si segna (`NoteMerger.Lane.TIDY`, `NoteMerger.Refused`): quello che è
+riunito resta, e la notte dopo si riprende da lì. Costa una chiamata per ogni nota con vicine, una volta: il 23/10 erano 5
+note riunite su quattro atleti.
+
+**Deliberatamente non fatto.** Una nota smentita da un messaggio che non diventa nota (una domanda, un «ok») non si chiude
+da sola: ci arrivano il riassunto della chat della notte, che scrive note nuove e le riunisce, la proposta del coach e
+«Non è più vera» sulla pagina. E il lavoro non resta per sempre: quando il registro di una notte dice tutti fatti, si toglie
+come il 23/10 (DA-FARE §85).
+
+Provato, viste rosse: `ANewNoteReplacesTheOldOnesTest.theNightTidiesAnAskedNoteToo` (rossa con la nota unita della fonte
+della più recente), `NoteMergerTest.aRefusalOfTheTidyIsSeen` (rossa con il rifiuto letto «niente da unire»), e
+`TheNotesSaidTwiceAreTidiedIT` sul PostgreSQL di qui (rossa senza le note chieste fra quelle guardate; verde con la V219,
+compreso l'account nuovo che nasce segnato).
+
 ## 2026-11-07 (33) — «Pesati oggi» e «Sistema la settimana» anche in chat, e la barra dei dolori nei colori della tavolozza
 
 Luca, l'08/11 dopo mezzanotte, con la Home di Davide («Pesati oggi» in cima, «Sistema la settimana» sotto): *«Perché non mi sono
@@ -42230,6 +42268,8 @@ hanno le loro regole. Chiuse e non cancellate: in «Non più vere», e si riapro
 
 **Non ancora fatto**: la riunione di notte delle note già superate, con dentro le note chieste dall'atleta (Luca: *«chiuderle
 di notte»*). Va ricostruita (la tabella che segnava gli atleti è uscita con V173): è la prossima, in un commit suo.
+
+> **08/11**: fatta, in 2026-11-08 (1), con il segno su `users` (V219) invece che in una tabella.
 
 Provato, viste rosse: `ANoteClosesWhenThePainHasGoneTest` (quale nota, il dolore passato, le parole), e le chiamate in
 `CoachOperationsTest.theHomeRecordsTheNumber` e `SelfReportNotesTest.theWordsCloseTheNotesFirst` (rosse togliendole).

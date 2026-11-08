@@ -1199,8 +1199,10 @@ risposta solo se i numeri sono fra quelli dati, il testo non è legato a un gior
 che l'atleta legge (`CoachTopicPolicy`, con il confine sulla salute nel prompt); le vecchie si **chiudono** in «Non più
 vere», non si cancellano; **dal 07/11 entra nella riunione anche una nota che l'atleta aveva chiesto di ricordare** (`CHAT_NOTE`, scritte fino al 03/10: fuori, restavano aperte accanto a quello che diceva dopo - Luca: *«note vecchissime e superate da altre note o da messaggi miei»*), e la nota che la sostituisce è `CHAT_NOTE` anche lei, fuori dalla potatura. Ogni altra risposta è «niente da unire», e la nota nuova si salva com'è: mai una nota persa
 per colpa dell'unione. Il budget: la corsia della lettura delle note di giorno, quella del lavoro di notte per il
-riassunto. **Le note di prima del 22/10** le ha riunite una volta per atleta un lavoro di notte (`NotesSaidTwice`), che
-ha finito la notte del 23/10 ed è stato tolto lo stesso giorno (`docs/DECISIONI.md` 2026-10-23 (13)).
+riassunto. **Le note già superate prima del 07/11** le riunisce una volta per atleta un lavoro di notte (`NotesSaidTwice`, alle
+03:40, nella corsia `TIDY`: un no del budget ferma la notte e l'atleta non si segna), comprese quelle chieste dall'atleta;
+lo stesso lavoro aveva riunito le note di prima del 22/10 ed era stato tolto il 23/10 a lavoro finito (`docs/DECISIONI.md`
+2026-10-23 (13) e 2026-11-08 (1)).
 **E una nota non dice quanto è forte un dolore**: nessun «4/10» né «6 su 10». Il numero lo chiede il server con i
 bottoni e sta nel check-up; in una nota restava vero per un giorno e poi mentiva. Lo dicono i prompt della lettura,
 del riassunto e dell'unione, e il server lo toglie comunque prima di salvare (`DurableNote.withoutPainScores`: un numero

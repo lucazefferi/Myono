@@ -1252,6 +1252,14 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V219: le note già superate, riordinate di notte** (08/11, DECISIONI 2026-11-08 (1)). Una colonna su `users`,
+`notes_tidied_at`: vuota negli account di oggi, che il lavoro delle 03:40 (`app.ai.notes-tidy-cron`) riordina una volta, al più
+40 per notte; il default `now()`, messo dopo, segna gli account nuovi alla nascita. Istantanea. **Da guardare**: nel registro
+della notte la riga `Notes said twice: N athlete(s) tidied, M merged note(s) written`; quando non compare più, il lavoro ha
+finito e si toglie (DA-FARE §85). Un `Notes said twice stopped for tonight` è il budget della notte finito: riprende la notte
+dopo. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM users;`. Si annulla senza danni:
+un'immagine di prima non legge la colonna. Niente da fare su Railway.
+
 **V218: le richieste della Home anche in chat** (08/11, DECISIONI 2026-11-07 (33)). Riscrive il `CHECK` di
 `coach_nudges.kind` con due motivi nuovi, `WEIGH_TODAY` e `WEEK_SETUP`. Istantanea. Si annulla senza danni: un'immagine di prima
 non scrive quei motivi. In sola lettura: `SELECT kind, count(*) FROM coach_nudges GROUP BY kind;`.
@@ -2170,7 +2178,8 @@ plus four that repeat through the day: scan S-129.)*
 |---|---|---|
 | `app.ai.insight-cron` | `0 0 3 * * *` | Rewrites every habit the athlete's record supports, one row per key, and drops the ones it no longer supports (since 2026-10-03, no call to the model; until then at most one observation, written by the model). Since 2026-10-22 also the phone's average sleep and steps, under the consent that sends them to the coach, and the sessions moved often. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. Since 2026-10-22 the summary takes the place of the open notes on the same subject (`NoteMerger`, the night lane of the budget). |
-| ~~`app.ai.notes-tidy-cron`~~ | — | **Removed on 2026-10-23.** From 22/10, once per athlete, it merged the notes on the same subject written before that day (`NotesSaidTwice`). Its log of the night of 23/10 said every athlete with notes was done (4 athletes, 5 merged notes), and the job left with its code (DECISIONI 2026-10-23 (13)); its table `notes_tidied` leaves in the next release. |
+| `app.ai.notes-tidy-cron` | `0 40 3 * * *` | **Back on 2026-11-08** (DECISIONI 2026-11-08 (1)): once per athlete, merges the open notes already superseded by later ones, the notes the athlete asked to remember included (`NotesSaidTwice`, at most 40 athletes a night, the `TIDY` lane of the budget). The athlete is marked in `users.notes_tidied_at` (V219); accounts created after V219 are born marked. To be removed when its log line no longer appears (DA-FARE §85). |
+| ~~`app.ai.notes-tidy-cron`~~ (first life) | — | **Removed on 2026-10-23.** From 22/10, once per athlete, it merged the notes on the same subject written before that day (`NotesSaidTwice`). Its log of the night of 23/10 said every athlete with notes was done (4 athletes, 5 merged notes), and the job left with its code (DECISIONI 2026-10-23 (13)); its table `notes_tidied` leaves in the next release. |
 | `app.health.readings-purge-cron` | `0 20 3 * * *` | Drops the days of steps older than twelve months, in slices (S-188, since 2026-09-25). Runs with the pilot off too. |
 | `app.health.sleep-purge-cron` | `0 25 3 * * *` | The same for the nights of sleep. |
 | `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |

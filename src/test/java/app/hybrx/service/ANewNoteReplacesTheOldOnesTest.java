@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -135,6 +136,41 @@ class ANewNoteReplacesTheOldOnesTest {
         verify(memories).saveReplacing(any(), eq(athlete), eq("Da novembre il martedì può correre."), any(),
                 eq(MemorySource.CHAT_NOTE), eq(List.of(asked.id())), anyString());
     }
+
+    /**
+     * Il riordino di notte delle note già superate (08/11): una nota chiesta dall'atleta superata da una scritta dopo si
+     * riunisce come le altre, e la nota unita resta {@link MemorySource#CHAT_NOTE}. Fino al 07/11 il riordino guardava
+     * solo le note scritte dall'applicazione, e quelle chieste restavano aperte accanto a quello che l'atleta diceva dopo.
+     */
+    @Test
+    @DisplayName("di notte: la nota chiesta e superata si riunisce, la nota unita resta chiesta, e l'atleta si segna")
+    void theNightTidiesAnAskedNoteToo() {
+        MemoryEntry asked = note("Non può correre il martedì per lavoro.", MemorySource.CHAT_NOTE);
+        MemoryEntry newer = new MemoryEntry(UUID.randomUUID(), "Da novembre il martedì è libero e può correre.",
+                MemorySource.SELF_REPORT, Instant.parse("2026-11-02T08:00:00Z"), null, null, null);
+        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(newer, asked));
+        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.<UUID[]>of(new UUID[] {newer.id(), asked.id()}));
+
+        int written = memory.tidyOnce(athlete, (text, near) -> Optional.of(
+                new MemoryService.Merge("Da novembre il martedì può correre.", List.of(asked.id()))));
+
+        assertThat(written).isEqualTo(1);
+        verify(memories).saveReplacing(any(), eq(athlete), eq("Da novembre il martedì può correre."), any(),
+                eq(MemorySource.CHAT_NOTE), eq(List.of(asked.id(), newer.id())), eq(MemoryService.SUPERSEDED));
+        verify(memories).markTidied(athlete);
+    }
+
+    @Test
+    @DisplayName("un no del budget a meta' del riordino: il riunito resta, e l'atleta non si segna")
+    void aRefusedTidyIsTriedAgain() {
+        MemoryEntry newer = new MemoryEntry(UUID.randomUUID(), "Gonfiore al ginocchio destro risolto.",
+                MemorySource.CHAT_SUMMARY, Instant.parse("2026-10-20T08:00:00Z"), null, null, null);
+        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(newer, knee));
+        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.<UUID[]>of(new UUID[] {newer.id(), knee.id()}));
+
+        assertThatThrownBy(() -> memory.tidyOnce(athlete, (text, near) -> {
+            throw new NoteMerger.Refused("DAILY_CAP_REACHED");
+        })).isInstanceOf(NoteMerger.Refused.class);
+        verify(memories, never()).markTidied(athlete);
+    }
 }
-
-
