@@ -450,4 +450,65 @@ class TheCoachWritesFirstTest {
             }
         }
     }
+
+    /**
+     * Luca, 08/11: <i>«ogni giorno in cui è prevista una seduta di allenamento, di test o di gara, il coach ti manda una notifica
+     * in chat, solo in chat [...] con scritto: ciao, nome utente, oggi hai in programma [...] E mi raccomando, dacci dentro, e
+     * sotto il collegamento vai al tuo programma»</i>.
+     */
+    @Test
+    @DisplayName("il giorno di una seduta: «Ciao Luca, oggi hai in programma…», una volta al giorno, dal mattino, con il collegamento")
+    void theDayOfASessionIsSaid() {
+        CoachNudges.Facts named = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(7, 0)), null, null, null,
+                List.of(), null, null, List.of(), List.of(), 0, false, List.of(), "Luca", List.of())
+                .withHome(CoachNudges.Home.NONE.planning("il test di forza e un allenamento di corsa"));
+        CoachNudges.Nudge today = CoachNudges.due(named).stream().filter(n -> n.kind() == Kind.TODAY_PLAN).findFirst()
+                .orElseThrow();
+        assertThat(today.subject()).as("una volta al giorno").isEqualTo(THURSDAY.toString());
+        assertThat(today.key()).isEqualTo("nudge.today");
+        assertThat(today.args()).containsExactly("Luca", "il test di forza e un allenamento di corsa");
+        assertThat(today.links()).containsExactly(AppSection.TODAY);
+        assertThat(words().getMessage(today.key(), today.args().toArray(), Locale.ITALIAN))
+                .isEqualTo("Ciao Luca, oggi hai in programma il test di forza e un allenamento di corsa. Mi raccomando, dacci"
+                        + " dentro!");
+
+        assertThat(kinds(quiet(LocalTime.of(4, 0)).withHome(CoachNudges.Home.NONE.planning("un allenamento di corsa"))))
+                .as("non di notte").doesNotContain(Kind.TODAY_PLAN);
+        assertThat(kinds(quiet(LocalTime.of(9, 0)))).as("senza niente in programma, niente").doesNotContain(Kind.TODAY_PLAN);
+    }
+
+    @Test
+    @DisplayName("cosa c'è oggi, a parole: la gara con il nome, il test della sua disciplina, un allenamento per le altre")
+    @SuppressWarnings("unchecked")
+    void whatIsPlannedTodayInWords() {
+        CoachNudges nudges = new CoachNudges(mock(CoachNudgeRepository.class), mock(ChatService.class),
+                mock(AthleteClock.class), mock(PainFollowUp.class), mock(RacesWaitingForAResult.class),
+                mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(NutritionEntryRepository.class),
+                mock(PlannedSessionRepository.class), words(), mock(app.hybrx.repository.UserAccountRepository.class),
+                mock(ChatTurnContexts.class));
+        app.hybrx.repository.AthleteEventRepository events = mock(app.hybrx.repository.AthleteEventRepository.class);
+        org.springframework.beans.factory.ObjectProvider<app.hybrx.repository.AthleteEventRepository> provider =
+                mock(org.springframework.beans.factory.ObjectProvider.class);
+        org.mockito.Mockito.when(provider.getIfAvailable()).thenReturn(events);
+        nudges.setEvents(provider);
+        org.mockito.Mockito.when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, THURSDAY, THURSDAY))
+                .thenReturn(List.of(new app.hybrx.model.AthleteEvent(ATHLETE, THURSDAY, app.hybrx.model.EventKind.TEST,
+                        "Test di forza", null, app.hybrx.model.SportType.STRENGTH)));
+        app.hybrx.model.PlannedSession gym = new app.hybrx.model.PlannedSession(ATHLETE);
+        gym.describe(app.hybrx.model.SportType.STRENGTH, THURSDAY, null, null, null, null, "Test di forza");
+        app.hybrx.model.PlannedSession run = new app.hybrx.model.PlannedSession(ATHLETE);
+        run.describe(app.hybrx.model.SportType.RUNNING, THURSDAY, null, null, null, null, "Lento");
+
+        assertThat(nudges.plannedToday(ATHLETE, THURSDAY, List.of(gym, run), Locale.ITALIAN))
+                .as("la palestra del test non è un secondo allenamento").isEqualTo("il test di forza e un allenamento di corsa");
+
+        org.mockito.Mockito.when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, THURSDAY, THURSDAY))
+                .thenReturn(List.of(new app.hybrx.model.AthleteEvent(ATHLETE, THURSDAY, app.hybrx.model.EventKind.RACE,
+                        "Milano 10K", null, app.hybrx.model.SportType.RUNNING)));
+        assertThat(nudges.plannedToday(ATHLETE, THURSDAY, List.of(), Locale.ITALIAN)).isEqualTo("la gara Milano 10K");
+        org.mockito.Mockito.when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, THURSDAY, THURSDAY))
+                .thenReturn(List.of());
+        assertThat(nudges.plannedToday(ATHLETE, THURSDAY, List.of(), Locale.ITALIAN)).as("niente in programma").isNull();
+    }
 }
+

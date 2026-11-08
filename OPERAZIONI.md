@@ -1252,6 +1252,10 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V221: il giorno di una seduta in chat** (08/11, DECISIONI 2026-11-08 (7)). Riscrive il `CHECK` di `coach_nudges.kind` con
+il motivo nuovo `TODAY_PLAN`. Istantanea. Si annulla senza danni: un'immagine di prima non scrive quel motivo. In sola lettura:
+`SELECT count(*) FROM coach_nudges WHERE kind = 'TODAY_PLAN';`.
+
 **V220: chi ha scritto una scheda** (08/11, DECISIONI 2026-11-08 (6)). Una colonna su `training_plans`, `hybrx_wrote`
 (falsa di default), e un `UPDATE` che segna quelle già scritte da Hybrx: con il perché, la scheda del test di forza, quelle di
 un piano in `macro_cycle_cards.hybrx_wrote`. Istantanea. In sola lettura: `SELECT hybrx_wrote, count(*) FROM training_plans

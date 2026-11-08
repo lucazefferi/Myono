@@ -221,3 +221,4 @@ V217__the_welcome.sql -1902970609
 V218__the_home_asks_in_the_chat_too.sql 570388877
 V219__the_notes_already_superseded.sql 403097597
 V220__who_wrote_a_card.sql -1627670541
+V221__the_day_of_a_session_in_the_chat.sql -1113548056

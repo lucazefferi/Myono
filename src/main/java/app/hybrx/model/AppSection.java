@@ -35,7 +35,10 @@ public enum AppSection {
     PROPOSALS("/dashboard#proposte", "chat.link.proposals"),
     RESULTS("/storico/gare", "chat.link.results"),
     // «Quanto hai spinto?» (07/11, EffortAsk): la barra sulla Home, sotto al commento del coach.
-    EFFORT("/dashboard#sforzo", "chat.link.effort");
+    EFFORT("/dashboard#sforzo", "chat.link.effort"),
+    // Il messaggio del giorno di una seduta, di un test o di una gara (08/11, CoachNudges.Kind.TODAY_PLAN): le carte di «In
+    // programma» della Home.
+    TODAY("/dashboard#in-programma", "chat.link.today");
 
     private final String path;
     private final String labelKey;

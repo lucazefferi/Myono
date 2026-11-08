@@ -95,7 +95,14 @@ public class CoachNudges {
          * «Sistema la settimana» della Home (e la carta degli orari, senza un piano), anche in chat (08/11): la domenica la
          * settimana dopo, il lunedì questa, finché non è impostata. Una volta per settimana.
          */
-        WEEK_SETUP
+        WEEK_SETUP,
+        /**
+         * Il giorno di una seduta, di un test o di una gara (08/11, Luca: «ogni giorno in cui è prevista una seduta di
+         * allenamento, di test o di gara, il coach ti manda una notifica in chat, solo in chat, senza messaggio in dashboard»):
+         * «Ciao Luca, oggi hai in programma … Mi raccomando, dacci dentro!», con «Vai al tuo programma» che porta alle carte di
+         * «In programma» della Home. Una volta al giorno, dal mattino.
+         */
+        TODAY_PLAN
     }
 
     /**
@@ -107,11 +114,25 @@ public class CoachNudges {
      * @param weekToSetIsNext se è la settimana dopo (la domenica) e non questa (il lunedì)
      * @param weekSessions    le sedute del piano in quella settimana ({@code AdaptedWeekService.plannedOf}); zero senza un piano
      * @param weekKey         quante di quelle sono chiave
+     * @param plannedToday    quello che oggi è in programma, già detto a parole nella lingua dell'atleta («la gara Milano
+     *                        Marathon e un allenamento di palestra»: la gara con il suo nome, il test della sua disciplina, un
+     *                        allenamento per disciplina), o null senza niente
      */
-    public record Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey) {
+    public record Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey,
+            String plannedToday) {
+
+        /** Senza quello che è in programma oggi: come fino al 08/11. */
+        public Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey) {
+            this(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, null);
+        }
 
         /** Nessuna carta: la Home non chiede niente. */
         public static final Home NONE = new Home(false, null, false, 0, 0);
+
+        /** Le stesse carte, con quello che è in programma oggi. */
+        public Home planning(String today) {
+            return new Home(weighToday, weekToSet, weekToSetIsNext, weekSessions, weekKey, today);
+        }
     }
 
     /** Dal mattino: il promemoria del cibo non parte di notte (Luca: «Al mattino gli ricorda: oggi hai previsto una seduta»). */
@@ -365,6 +386,14 @@ public class CoachNudges {
                     plan ? List.of(facts.home().weekSessions(), facts.home().weekKey()) : List.of(),
                     List.of(AppSection.HOURS)));
         }
+        // Il giorno di una seduta, di un test o di una gara (08/11): solo in chat, una volta al giorno, dal mattino.
+        if (facts.home().plannedToday() != null && !time.isBefore(MORNING)) {
+            due.add(name.isEmpty()
+                    ? new Nudge(Kind.TODAY_PLAN, day, "nudge.today.noName", List.of(facts.home().plannedToday()),
+                            List.of(AppSection.TODAY))
+                    : new Nudge(Kind.TODAY_PLAN, day, "nudge.today", List.of(name, facts.home().plannedToday()),
+                            List.of(AppSection.TODAY)));
+        }
         if (facts.effort() != null) {
             // «Quanto hai spinto?» anche in chat (07/11): il nome dell'allenamento e il giorno, e la barra sulla Home.
             due.add(new Nudge(Kind.EFFORT, facts.effort().activityId().toString(), "nudge.effort",
@@ -492,7 +521,8 @@ public class CoachNudges {
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
                 logs, announcements, account == null ? null : account.getDisplayName(), missed,
                 liftsRead(userId, asked, locale),
-                efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null), homeOf(userId, now));
+                efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null),
+                homeOf(userId, now).planning(plannedToday(userId, today, planned, locale)));
     }
 
     /** Pesata, orari e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */
@@ -525,6 +555,67 @@ public class CoachNudges {
         AdaptedWeekService.PlannedWeek planned = adapted == null ? new AdaptedWeekService.PlannedWeek(0, 0)
                 : adapted.plannedOf(userId, monday);
         return new Home(weigh, monday, monday.isAfter(today), planned.sessions(), planned.key());
+    }
+
+    /** Le date segnate di oggi (08/11), per il messaggio del giorno; senza, solo le sedute. */
+    private org.springframework.beans.factory.ObjectProvider<app.hybrx.repository.AthleteEventRepository> events;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setEvents(org.springframework.beans.factory.ObjectProvider<app.hybrx.repository.AthleteEventRepository> events) {
+        this.events = events;
+    }
+
+    /**
+     * Quello che oggi è in programma, a parole (08/11): prima la gara con il suo nome, poi il test della sua disciplina, poi un
+     * allenamento per ogni disciplina con una seduta ancora da fare - tranne quella che oggi ha già il suo test, che vale come
+     * l'allenamento (05/11). Null senza niente. Le parole sono del bundle ({@code nudge.today.*}), mai del modello.
+     */
+    String plannedToday(UUID userId, LocalDate today, List<PlannedSession> planned, Locale locale) {
+        var repository = events == null ? null : events.getIfAvailable();
+        List<app.hybrx.model.AthleteEvent> marked = repository == null ? List.of()
+                : repository.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, today);
+        List<String> parts = new ArrayList<>();
+        java.util.Set<app.hybrx.model.SportType> tested = java.util.EnumSet.noneOf(app.hybrx.model.SportType.class);
+        for (app.hybrx.model.AthleteEvent race : marked) {
+            if (race.getKind() == app.hybrx.model.EventKind.RACE) {
+                String title = race.getTitle() == null ? "" : race.getTitle().strip();
+                parts.add(title.isEmpty() ? say("nudge.today.race.any", locale) : say("nudge.today.race", locale, title));
+            }
+        }
+        for (app.hybrx.model.AthleteEvent test : marked) {
+            if (test.getKind() == app.hybrx.model.EventKind.TEST) {
+                app.hybrx.model.SportType sport = test.getSport();
+                if (sport != null) {
+                    tested.add(sport);
+                }
+                parts.add(sport == null ? say("nudge.today.test.any", locale)
+                        : sport == app.hybrx.model.SportType.STRENGTH ? say("nudge.today.test.strength", locale)
+                        : say("nudge.today.test", locale, sportWord(sport, locale)));
+            }
+        }
+        planned.stream()
+                .filter(one -> today.equals(one.getPlannedOn()) && one.getStatus() == PlannedStatus.PLANNED
+                        && one.getSport() != null && !tested.contains(one.getSport()))
+                .map(PlannedSession::getSport).distinct()
+                .forEach(sport -> parts.add(say("nudge.today.session", locale, sportWord(sport, locale))));
+        if (parts.isEmpty()) {
+            return null;
+        }
+        if (parts.size() == 1) {
+            return parts.get(0);
+        }
+        return String.join(", ", parts.subList(0, parts.size() - 1)) + " " + say("nudge.today.and", locale) + " "
+                + parts.get(parts.size() - 1);
+    }
+
+    /** Il nome di una disciplina nella frase: minuscolo, come si dice in mezzo a una frase («un allenamento di corsa»). */
+    private String sportWord(app.hybrx.model.SportType sport, Locale locale) {
+        String key = "sport." + sport.name().toLowerCase(Locale.ROOT);
+        return messages.getMessage(key, null, key, locale).toLowerCase(locale);
+    }
+
+    private String say(String key, Locale locale, Object... args) {
+        return messages.getMessage(key, args, key, locale);
     }
 
     /** Le alzate lette dei test di forza che aspettano il risultato, in una riga per test (07/11); nessuna lettura senza. */

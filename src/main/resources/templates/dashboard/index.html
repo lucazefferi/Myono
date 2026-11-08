@@ -289,7 +289,10 @@
          non c'e' niente, ne' la testata ne' la cornice. */-->
     <!--/* La festa di una seduta di oggi fatta (week-strip :: todayFest) sta fuori dalla scheda, che senza carte non c'e'. */-->
     <th:block th:replace="~{fragments/week-strip :: todayFest}"></th:block>
-    <section class="card coming-up-box" th:if="${comingUp != null}" aria-labelledby="in-programma-titolo">
+    <!--/* id e data-anchor-wins (08/11): «Vai al tuo programma» del messaggio del coach porta qui (AppSection.TODAY), e
+         l'ancora vince sulla posizione di prima della Home. */-->
+    <section class="card coming-up-box" id="in-programma" data-anchor-wins th:if="${comingUp != null}"
+             aria-labelledby="in-programma-titolo">
     <div class="card next-planned week-plan coming-up" data-photo="calendar">
         <div class="card-head">
             <span class="card-eyebrow next-planned-head day-lit">

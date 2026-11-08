@@ -883,6 +883,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (4) — Fra due pagine niente nero: la transizione fra documenti su tutta l'app
 - 2026-11-08 (5) — Una palestra aggiunta fuori dal piano prende la prossima scheda; e «domenica niente palestra» anche in chat
 - 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
+- 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 
 ### Mobile e integrazioni
 
@@ -42126,6 +42127,28 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
+
+Luca, 08/11: *«ogni giorno in cui è prevista una seduta di allenamento, di test o di gara, il coach ti manda una notifica in chat,
+solo in chat, senza messaggio in dashboard [...] con scritto: ciao, nome utente, oggi hai in programma un allenamento di la
+disciplina o una gara col nome della gara o un test di forza, test di corsa [...] E mi raccomando, dacci dentro e sotto il
+collegamento vai al tuo programma, che se cliccato ti porta [...] alle card della home»*.
+
+**Adesso** `CoachNudges` ha il motivo `TODAY_PLAN` (V221, nel `CHECK` di `coach_nudges.kind`): una volta al giorno, dalle 5,
+«Ciao Luca, oggi hai in programma il test di forza e un allenamento di corsa. Mi raccomando, dacci dentro!», con il pallino sul
+fumetto e il collegamento «Vai al tuo programma» (`AppSection.TODAY`) alla carta «In programma» della Home, che ha ora l'ancora
+`#in-programma` e `data-anchor-wins`. Cosa c'è oggi lo dice Java, dalle frasi `nudge.today.*` e mai dal modello
+(`CoachNudges.plannedToday`): prima la gara con il suo nome, poi il test della sua disciplina («il test di forza», «il test di
+corsa»), poi un allenamento per ogni disciplina con una seduta ancora da fare - non quella che oggi ha già il suo test, che vale
+come l'allenamento (2026-11-05). Senza il nome dell'account, «Ciao, oggi hai in programma…». Nessuna carta nuova sulla Home.
+
+**Deliberatamente così.** Il messaggio del cibo del mattino (`FUEL_FOR_TODAY`, «Oggi hai in programma … Ricordati di assumere i
+macronutrienti…») resta: dice un'altra cosa. Una seduta fatta prima del giro del mattino non conta più fra quelle da fare, e se
+non resta niente il messaggio non parte.
+
+Provato, viste rosse: `TheCoachWritesFirstTest.theDayOfASessionIsSaid` (rossa senza la regola) e `whatIsPlannedTodayInWords`;
+`EveryStoredEnumFitsItsCheckIT` e `CoachNudgeRepositoryIT` sul PostgreSQL di qui, con la V221.
+
 ## 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 
 Luca, 08/11, con due catture di «Scegli la scheda» della palestra: *«Nuova scheda deve essere la prima voce e metti una
