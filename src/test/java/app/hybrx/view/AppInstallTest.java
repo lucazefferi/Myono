@@ -334,9 +334,9 @@ class AppInstallTest {
      * The button on the public page, and the promise it does not make.
      *
      * <p>It opens three lines rather than starting a download, because there is nothing to
-     * download. Being a {@code <details>} is the load-bearing part: this page has no JavaScript and
-     * {@link LandingPageTest} keeps it that way, so a button that needed a script in order to do
-     * anything would be a button that does nothing.
+     * download. Being a {@code <details>} is the load-bearing part: the page's one script moves the
+     * phone at the top and may not run at all (reduced motion, a slow connection), so a button that
+     * needed a script in order to do anything would be a button that sometimes does nothing.
      */
     @Test
     @DisplayName("the vetrina has the install section, and it still needs no script")
@@ -350,7 +350,11 @@ class AppInstallTest {
         assertThat(page)
                 .as("said once, in the fragment the drawer reads too")
                 .contains("~{fragments/app-install :: steps}");
-        assertThat(page).doesNotContain("<script");
+        int section = page.indexOf("id=\"app\"");
+        assertThat(page.substring(section, page.indexOf("</section>", section)))
+                .as("the install section opens and closes without a script")
+                .doesNotContain("<script")
+                .doesNotContain("data-");
         assertThat(read(LANDING_CSS)).contains("@media (display-mode: standalone)");
     }
 
