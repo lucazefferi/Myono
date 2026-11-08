@@ -196,6 +196,9 @@ section[id] { scroll-margin-top: 88px; }
 }
 .lp-btn--sm { min-height: 38px; padding: 8px 16px; font-size: 14px; }
 .lp-btn--lg { padding: 16px 32px; font-size: 16.5px; }
+/* Mai sottolineati: «a:hover» di app.css (un elemento piu' una pseudo-classe) batte la sola classe, e sul telefono il
+   passaggio resta attaccato dopo il tocco - «Scopri come funziona» restava sottolineato (Luca, 08/11, dalla cattura). */
+.lp-btn:hover { text-decoration: none; }
 .lp-btn--primary:hover { transform: translateY(-2px); }
 .lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .lp-btn--outline { border: 1.5px solid var(--accent); color: var(--accent-text); }
@@ -222,6 +225,16 @@ section[id] { scroll-margin-top: 88px; }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+}
+/* Il marchio nuovo (fragments/brand :: myono): il logo ufficiale, la parola intera nel file, nella tavolozza base.
+   Prende il posto delle due maschere del marchio di prima (app.css, .logo-mark::before e ::after), e la sua
+   proporzione. Con il rebranding passa in app.css, per tutta l'app. */
+.logo-mark--myono { aspect-ratio: 930.5 / 191; }
+.logo-mark--myono::after { display: none; }
+.logo-mark--myono::before {
+  -webkit-mask: none;
+  mask: none;
+  background: url("/img/myono-logo-rosa.svg") center / 100% 100% no-repeat;
 }
 .lp-logo {
   display: inline-flex;
@@ -1090,6 +1103,10 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   text-align: center;
 }
 
+/* Gli inviti in fondo alle sezioni corte: centrati, staccati dal blocco sopra. Su telefono larghi quanto la colonna, come
+   quelli dell'apertura (.lp-hero__actions, sotto i 460). */
+.lp-section__cta { justify-content: center; margin-top: 48px; }
+
 /* ---------- l'invito finale ---------- */
 
 .lp-cta { max-width: 720px; text-align: center; }
@@ -1099,13 +1116,15 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
 /* ---------- l'app da installare ---------- */
 
 /*
-  L'icona vera accanto al testo, e non un disegno che le somiglia: e' lo stesso PNG che
-  /manifest.json consegna al telefono, quindi chi guarda sa gia' cosa comparira' nella schermata
-  Home. Su una pagina che promette un'applicazione, far vedere l'icona costa una <img> e vale
-  quanto un paragrafo.
+  L'icona vera accanto al testo, e non un disegno che le somiglia: quella ufficiale di myono, la «o»
+  sulla sua tessera scura (docs/lavoro/logo-myono/ufficiale/icona-rosa.svg), che il manifest
+  consegnera' al telefono dopo il rebranding, con cui questa pagina va online. Su una pagina che
+  promette un'applicazione, far vedere l'icona costa una <img> e vale quanto un paragrafo.
 
-  drop-shadow e non box-shadow: il file ha gli angoli arrotondati e il resto trasparente, e una
-  box-shadow disegnerebbe l'ombra del riquadro - un quadrato d'ombra attorno a un'icona tonda.
+  La tessera, gli angoli tondi e i bordi chiari sono nel file: la pagina non aggiunge cornici (quella
+  sfumata serviva all'anello di prima, scuro sul fondo scuro). drop-shadow e non box-shadow: il file
+  ha gli angoli arrotondati e il resto trasparente, e una box-shadow disegnerebbe l'ombra del
+  riquadro.
 */
 .lp-install {
   display: grid;
@@ -1113,19 +1132,9 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   align-items: start;
   gap: clamp(20px, 4vw, 40px);
 }
-/* L'icona com'e' sulla schermata Home: dal 22/10 l'anello e' a tutto campo e la forma la mette il telefono, quindi qui
-   gli angoli tondi li mette la pagina (il 22,37% del lato, la curva delle icone di iOS). E un filo di due pixel con la
-   corsa dell'anello, dal colore principale in basso a sinistra al secondo in alto a destra (Luca, 22/10: «un bordino
-   color gradiente per definirlo su fondo nero»): l'icona e' scura sul fondo scuro della vetrina, e senza il filo il
-   riquadro non si vedeva. Il filo e' lo sfondo che resta nel margine interno: l'immagine si ritaglia sulla curva del
-   suo contenuto, quindi il bordo segue gli angoli tondi senza una maschera. */
 .lp-install__icon {
-  box-sizing: border-box;
   width: 112px;
   height: 112px;
-  padding: 4px;
-  border-radius: 25px;
-  background: linear-gradient(45deg, var(--accent), var(--accent-2));
   filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5));
 }
 .lp-install .lp-head { margin-bottom: 24px; }
