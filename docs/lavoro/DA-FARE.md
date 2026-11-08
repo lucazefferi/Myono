@@ -4288,6 +4288,13 @@ quest'ordine:
    il peso, l'alimentazione, il profilo.
 Se non si fa: la pagina non diventa nera, ma si ricarica, e la vista può tornare in cima.
 
+## 87. Una regola fissa per una disciplina in un giorno, in «Organizza» — *mock prima (08/11)*
+
+**Perché** (DECISIONI 2026-11-08 (2) e (5)): «domenica niente palestra» vale oggi per la settimana che si riorganizza, dalla
+casella o dalla chat. Una regola per tutte le settimane («la domenica mai palestra») è un comando nuovo in «Organizza», accanto a
+corsa e palestra in giorni diversi, e diventa un'abitudine del riorganizzatore (`WeekRearranger.Habits`) e un giorno da evitare
+per un piano nuovo. **Da fare**: il mock, il via di Luca, poi il codice. Se non si fa: la regola si ridice ogni settimana.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4341,6 +4348,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§84** | Ogni richiesta della Home anche in chat | fatti peso e settimana; restano check-up, dolori, gara, test, piano, benvenuto, profilo, obiettivi, gambe pesanti, testo cambiato | — | in corso (08/11) |
 | **§85** | Togliere il riordino di notte delle note quando ha finito | quando il registro della notte non ha più atleti da riordinare: il lavoro, le query, la corsia `TIDY`; la colonna nel rilascio dopo | il registro di produzione | da fare (08/11) |
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
+| **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

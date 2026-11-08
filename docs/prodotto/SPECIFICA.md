@@ -714,12 +714,16 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.512] (2026-11-08)** **Una palestra aggiunta dal coach, o nata da un test segnato a mano e sostituito, prende la
+> prossima scheda del piano**: la scheda dopo quella dell'ultima palestra, nell'ordine in cui le schede sono spuntate, senza
+> quella del test di forza. Senza un piano con delle schede resta senza scheda. **E «domenica niente palestra» si dice anche in
+> chat**: il coach lo propone come «Riorganizza». `docs/DECISIONI.md`, 2026-11-08 (5).
 > **[v4.511] (2026-11-08)** **Un giorno senza una disciplina** (Luca, in «Sistema la settimana»: *«Domenica niente
 > palestra»*, e la pagina rispondeva «Non ho capito cosa cambiare»). L'elenco chiuso di «Riorganizza» e di «Sistema la
 > settimana» ha una quarta voce, oltre ai giorni in cui non puoi, alle sedute da mettere in un giorno e ai giorni con meno
 > tempo: un giorno in cui non vuoi uno sport. Le sedute di quello sport lasciano quel giorno, anche quelle scritte a mano, e
 > nessuna ci arriva; le altre restano. L'anteprima dice «Domenica non la vuoi, me l'hai detto.». La chat non la sa ancora
-> dire. `docs/DECISIONI.md`, 2026-11-08 (2).
+> dire *(dal [v4.512] sì)*. `docs/DECISIONI.md`, 2026-11-08 (2).
 > **[v4.509] (2026-11-08)** **«Pesati oggi» e «Sistema la settimana» scrivono anche in chat**, con il pallino sul fumetto
 > e il collegamento della carta (Luca: *«tutti i messaggi che appaiono in home devono allo stesso tempo inviare un messaggio e una
 > notifica in chat»*): una volta al giorno il peso, una volta per settimana gli orari, con le stesse condizioni della Home. **E la

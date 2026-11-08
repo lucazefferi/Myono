@@ -881,6 +881,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (2) — «Domenica niente palestra»: un giorno senza una disciplina, in «Riorganizza» e in «Sistema la settimana»
 - 2026-11-08 (3) — La scheda letta da una foto arriva da sola: la lettura non resta accesa per sempre
 - 2026-11-08 (4) — Fra due pagine niente nero: la transizione fra documenti su tutta l'app
+- 2026-11-08 (5) — Una palestra aggiunta fuori dal piano prende la prossima scheda; e «domenica niente palestra» anche in chat
 
 ### Mobile e integrazioni
 
@@ -42124,6 +42125,28 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (5) — Una palestra aggiunta fuori dal piano prende la prossima scheda; e «domenica niente palestra» anche in chat
+
+**La palestra.** Luca, 08/11, alla domanda del 07/11: *«Palestra aggiunta prende prossima seduta ora»*. Il 07/11 la palestra
+aggiunta dal coach al posto del test di forza era nata con «Scheda: Nessuna» (2026-11-07 (15)), anche con un piano fatto delle
+sue schede. Ora `PlannedSessionService.adopt` - la strada del coach che aggiunge una seduta e della sostituzione di un test
+segnato a mano - chiede a `NextCard` quale scheda: dal piano aperto le schede spuntate (V193), in ordine e senza quella del
+test di forza; l'ultima palestra con una di loro nelle otto settimane prima di quel giorno, e la scheda dopo, ricominciando dalla
+prima in fondo alla fila; senza palestre prima, la prima. Senza un piano aperto con delle schede la seduta resta senza scheda,
+come prima. Una classe sua perché il servizio delle sedute non può chiedere al piano (`PlanCalendar` dipende da lui). Non
+cambia una palestra scritta a mano dal foglio «Nuova seduta», dove la scheda la sceglie l'atleta.
+
+**La chat.** Nella sezione (2) la chat era restata fuori: lo strumento `proposeWeekRearrangement` ha ora `disciplineOffDays`,
+ognuno «YYYY-MM-DD:sport», lo stesso elenco di sport della casella. I giorni contano per sapere di quale settimana si parla,
+non come giorni in cui non si allena; la richiesta li porta al calcolo come in «Riorganizza». Uno sport che non c'è è un
+rifiuto che dice come scriverlo.
+
+**Deliberatamente non fatto.** Una regola fissa, «la domenica mai palestra» per tutte le settimane, sarebbe un comando nuovo in
+«Organizza»: prima il mock.
+
+Provato, viste rosse: `AnAddedGymTakesTheNextCardTest` (rossa con la palestra scritta senza scheda),
+`TheWeekIsRearrangedAsAWholeTest.aDayWithoutTheGymInTheChat` (rossa senza i giorni nella richiesta della chat).
+
 ## 2026-11-08 (4) — Fra due pagine niente nero: la transizione fra documenti su tutta l'app
 
 Luca, 08/11: *«Ci sono ancora troppe azioni che ricaricano la pagina o la ricaricano in una vista diversa, elimina tutti i
@@ -42191,7 +42214,7 @@ non arriva su quel giorno, e quella che c'è se ne va, anche se scritta a mano (
 nell'anteprima: «Domenica non la vuoi, me l'hai detto.».
 
 **Deliberatamente non fatto.** Lo strumento del coach in chat (`proposeWeekRearrangement`) ha ancora le tre voci: «domenica
-niente palestra» scritto in chat non ha la sua strada. E la voce vale per la settimana che si riorganizza, non per sempre: una
+niente palestra» scritto in chat non ha la sua strada. *(Fatto lo stesso giorno, in (5).)* E la voce vale per la settimana che si riorganizza, non per sempre: una
 regola fissa («la domenica mai palestra») è un'abitudine di «Organizza», che oggi sa dire corsa e palestra in giorni diversi e
 non uno sport escluso da un giorno.
 

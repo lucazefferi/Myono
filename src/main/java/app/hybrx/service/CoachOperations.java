@@ -915,7 +915,39 @@ public class CoachOperations {
      */
     public Map<String, Object> proposeWeekRearrangement(List<String> unavailableDates,
             String pinnedSessionId, String pinnedDate, Boolean alikeInARow, ToolContext context) {
+        return proposeWeekRearrangement(unavailableDates, pinnedSessionId, pinnedDate, alikeInARow, null, context);
+    }
+
+    /**
+     * Come sopra, con i giorni in cui l'atleta non vuole una disciplina (08/11: «domenica niente palestra», che «Riorganizza»
+     * e «Sistema la settimana» leggono dalla stessa mattina, DECISIONI 2026-11-08 (2)): ognuno «YYYY-MM-DD:sport», lo sport
+     * fra i nomi di {@link SportType}. Le sedute di quello sport lasciano quel giorno e nessuna ci arriva; le altre restano.
+     *
+     * @param disciplineOffDays i giorni senza una disciplina, o null
+     */
+    public Map<String, Object> proposeWeekRearrangement(List<String> unavailableDates,
+            String pinnedSessionId, String pinnedDate, Boolean alikeInARow, List<String> disciplineOffDays,
+            ToolContext context) {
         UUID userId = userIdFrom(context);
+        Map<LocalDate, Set<SportType>> off = new java.util.HashMap<>();
+        for (String raw : disciplineOffDays == null ? List.<String>of() : disciplineOffDays) {
+            int colon = raw == null ? -1 : raw.indexOf(':');
+            LocalDate day = colon < 0 ? null : parseDate(raw.substring(0, colon).strip());
+            SportType sport = null;
+            if (colon >= 0) {
+                try {
+                    sport = SportType.valueOf(raw.substring(colon + 1).strip().toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException unknown) {
+                    sport = null;
+                }
+            }
+            if (day == null || sport == null) {
+                return Map.of("status", "rejected", "reason", "invalid_discipline_off_day",
+                        "instead", "write each as YYYY-MM-DD:sport, the sport one of " + WeekRequestReader.SPORTS
+                                + " The gym is strength.");
+            }
+            off.computeIfAbsent(day, d -> new java.util.HashSet<>()).add(sport);
+        }
         UUID conversationId = conversationIdFrom(context);
         Set<LocalDate> unavailable = new java.util.HashSet<>();
         for (String raw : unavailableDates == null ? List.<String>of() : unavailableDates) {
@@ -932,12 +964,12 @@ public class CoachOperations {
                 || (pinned == null) != (pinnedDay == null)) {
             return Map.of("status", "rejected", "reason", "pinned_session_needs_id_and_date");
         }
-        if (unavailable.isEmpty() && pinned == null) {
+        if (unavailable.isEmpty() && pinned == null && off.isEmpty()) {
             return Map.of("status", "rejected", "reason", "nothing_to_rearrange");
         }
 
         WeekRearrangementService.Proposal proposal =
-                rearrangements.propose(userId, unavailable, pinned, pinnedDay);
+                rearrangements.propose(userId, unavailable, pinned, pinnedDay, off.keySet());
         if (proposal.refusal() != null) {
             return WeekRearrangementService.ONE_WEEK_AT_A_TIME.equals(proposal.refusal())
                     ? Map.of("status", "rejected", "reason", proposal.refusal(),
@@ -957,7 +989,8 @@ public class CoachOperations {
         LocalDate monday = proposal.nextWeek() != null ? proposal.nextWeek()
                 : TrainingWeek.containing(clock.today(userId)).monday();
         AdaptedWeekService.ForChat week = adaptedWeeks.getObject().forChat(userId, monday, new app.hybrx.dto.WeekRequest(
-                unavailable, pinned == null ? Map.of() : Map.of(pinned, pinnedDay), Map.of()).allowingAlike(alikeInARow));
+                unavailable, pinned == null ? Map.of() : Map.of(pinned, pinnedDay), Map.of()).allowingAlike(alikeInARow)
+                .keepingOff(off));
         // «Quando approvo io» (05/11): tenerle separate farebbe saltare delle sedute, e prima si chiede.
         if (week.alikeWouldKeep() > 0) {
             return Map.of("status", "asks_first",

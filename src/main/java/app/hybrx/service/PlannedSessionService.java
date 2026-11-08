@@ -1529,6 +1529,9 @@ public class PlannedSessionService {
      * <p><b>Il tetto delle sedute aperte vale anche qui</b> (04/11, DA-FARE §54): {@link #schedule} lo controllava e questo
      * no, e dalla chat se ne aggiungevano oltre le {@value #MOST_OPEN_SESSIONS}, una per sì.
      *
+     * <p><b>E una palestra prende la prossima scheda del piano</b> (08/11, {@link NextCard}): la usano il coach che aggiunge
+     * una seduta e la sostituzione di un test segnato a mano ({@code PlanCalendar.replaceTests}).
+     *
      * @return null quando è scritta, o {@code planned.error.tooMany} con il tetto già pieno
      */
     @Transactional
@@ -1538,11 +1541,23 @@ public class PlannedSessionService {
             return "planned.error.tooMany";
         }
         PlannedSession session = new PlannedSession(userId);
-        session.describe(sport, day, time, distanceKm, durationMin, null, note);
+        // Una palestra prende la prossima scheda del piano (Luca, 08/11: «Palestra aggiunta prende prossima seduta ora»):
+        // nasceva con «Scheda: Nessuna», anche con un piano fatto delle schede dell'atleta.
+        UUID card = sport == SportType.STRENGTH && nextCard != null
+                ? nextCard.forGymOn(userId, day).map(NextCard.Card::id).orElse(null) : null;
+        session.describe(sport, day, time, distanceKm, durationMin, card, note);
         sessions.save(session);
         closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
         return null;
+    }
+
+    /** Chi sceglie la scheda di una palestra nata fuori dal piano ({@link #adopt}); senza, nasce senza scheda. */
+    private NextCard nextCard;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setNextCard(NextCard nextCard) {
+        this.nextCard = nextCard;
     }
 
     /**

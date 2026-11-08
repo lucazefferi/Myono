@@ -38,7 +38,9 @@ sta nella settimana o fra le sedute elencate si butta. **Dal 04/11 anche i test 
 (T1, T2…), il giorno e la disciplina e mai il nome che l'atleta gli ha dato: «test corsa sabato» sposta la data del test, che
 non è una seduta e fino ad allora restava ferma (`docs/DECISIONI.md`, 2026-11-04 (29)). **Dal 08/11 anche i giorni senza una
 disciplina** («domenica niente palestra»): una data e uno sport fra i nomi di `SportType`, e Java toglie quello sport da quel
-giorno; senza, la risposta era vuota e la pagina diceva «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-08 (2)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
+giorno; senza, la risposta era vuota e la pagina diceva «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-08 (2)). E lo
+strumento del coach in chat che riorganizza la settimana (`proposeWeekRearrangement`) ha la stessa voce, `disciplineOffDays`
+(2026-11-08 (5)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
 (`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
 sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 anche «mai due sedute uguali di fila» e «parto
 dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 anche le parole di «No, cambio qualcosa» sotto la proposta, lette

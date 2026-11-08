@@ -344,8 +344,10 @@ public class AiCoachToolCatalog {
     @Tool(description = "Rearrange THE REST OF THIS WEEK, or THE WHOLE OF NEXT WEEK, in one "
             + "proposal, for the athlete to confirm - never applied by this call. Use it when they "
             + "cannot train on a day ('oggi non riesco', 'giovedi' lavoro fino a tardi'), when they "
+            + "do not want one discipline on a day ('domenica niente palestra': disciplineOffDays), when they "
             + "ask to move a session onto a day that already has one, or when they ask you to "
-            + "reshuffle the week. Pass only what happened: the days they cannot train, and - if "
+            + "reshuffle the week. Pass only what happened: the days they cannot train, the days without a "
+            + "discipline, and - if "
             + "they asked for a session on a precise day - that session's id from getPlannedTraining "
             + "and the day. The days you pass say which week: all of them in this week, or all of "
             + "them in next week (Monday to Sunday), never both in one call. "
@@ -372,10 +374,14 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "Only after an asks_first reply, with their answer: true if two sessions of the same"
                     + " kind may go on consecutive days this time, false if not; null otherwise", required = false)
             Boolean alikeInARow,
+            @ToolParam(description = "Days they do not want one discipline but can train otherwise, each"
+                    + " YYYY-MM-DD:sport ('Sunday no gym' is 2026-11-15:strength), in the same week as the other days;"
+                    + " empty if none", required = false)
+            List<String> disciplineOffDays,
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeWeekRearrangement(unavailableDates, pinnedSessionId, pinnedDate, alikeInARow,
-                context);
+                disciplineOffDays, context);
     }
 
     @Tool(description = "Propose putting the week back as it was before the last rearrangement "

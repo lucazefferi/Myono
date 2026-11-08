@@ -197,10 +197,23 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     public Proposal propose(UUID userId, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay) {
+        return propose(userId, unavailable, pinned, pinnedDay, Set.of());
+    }
+
+    /**
+     * Come sopra, con i giorni in cui l'atleta non vuole una disciplina (08/11): contano solo per sapere di quale settimana
+     * si parla, non come giorni in cui non si allena - le loro sedute le sposta il calcolo della chat
+     * ({@code AdaptedWeekService.forChat}, con la richiesta che li porta).
+     */
+    public Proposal propose(UUID userId, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay,
+            Set<LocalDate> offDays) {
         LocalDate today = clock.today(userId);
         TrainingWeek thisWeek = TrainingWeek.containing(today);
         LocalDate lastDay = TrainingWeek.lastDayTheCoachChanges(today);
         Set<LocalDate> named = new java.util.HashSet<>(unavailable);
+        if (offDays != null) {
+            named.addAll(offDays);
+        }
         if (pinnedDay != null) {
             named.add(pinnedDay);
         }

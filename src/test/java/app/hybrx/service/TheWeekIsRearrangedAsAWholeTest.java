@@ -903,4 +903,25 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(back.reopened()).extracting(PainAdaptation.Planned::id).containsExactly(easyFri.getId());
         assertThat(easyFri.getStatus()).isEqualTo(PlannedStatus.PLANNED);
     }
+
+    /**
+     * «Domenica niente palestra» scritto al coach in chat (08/11): lo strumento lo dice con disciplineOffDays, come la casella di
+     * «Riorganizza» (DECISIONI 2026-11-08 (2)). Qui «giovedì niente palestra»: la palestra lascia giovedì, e il resto resta.
+     */
+    @Test
+    @DisplayName("in chat «giovedì niente palestra»: la palestra lascia il giovedì, e uno sport che non c'è si rifiuta")
+    void aDayWithoutTheGymInTheChat() {
+        Map<String, Object> proposed = operations.proposeWeekRearrangement(List.of(), null, null, null,
+                List.of(THU + ":strength"), context("giovedì niente palestra"));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        operations.confirmPendingChange(context("Sì"));
+        boolean gymStillThursday = gymThu.getStatus() == PlannedStatus.PLANNED && gymThu.getPlannedOn().equals(THU);
+        assertThat(gymStillThursday).as("la palestra non resta il giovedì").isFalse();
+        assertThat(quality.getPlannedOn()).as("le ripetute restano").isEqualTo(WED);
+
+        assertThat(operations.proposeWeekRearrangement(List.of(), null, null, null, List.of(THU + ":palestra"),
+                context("giovedì niente palestra"))).containsEntry("reason", "invalid_discipline_off_day");
+    }
 }
+
