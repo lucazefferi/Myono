@@ -28,6 +28,24 @@
  */
 [hidden] { display: none !important; }
 
+/*
+  FRA DUE PAGINE NIENTE NERO (08/11, Luca: «Ci sono ancora troppe azioni che ricaricano la pagina [...] deve essere tutto
+  immediato e fluido senza scatto o schermate nere»). Home, Calendario e Chat cambiano senza ricaricare (app.js, «Le tre
+  pagine della barra»); ogni altro collegamento e ogni modulo che finisce su una pagina la caricano intera, e fra le due il
+  telefono mostrava il fondo della vista: nero. Con la transizione fra documenti la pagina di prima resta a schermo finche'
+  la nuova non e' pronta, e si passa in un attimo dall'una all'altra; le due barre hanno un nome e restano ferme. Dove il
+  browser non la conosce (iPhone prima di iOS 18.2) non succede niente di diverso da prima. Con «riduci movimento» il
+  passaggio e' secco, ma sempre senza nero. I nomi delle due barre stanno nelle loro regole (nav.top, .bottom-bar).
+*/
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--motion-tap); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none; }
+}
+
 /* ---------- self-hosted fonts ---------- */
 
 /*
@@ -5038,6 +5056,8 @@ body.no-chrome { padding-top: var(--safe-top); }
 /* E ogni ancora arriva sotto la barra anche nell'app: lo scarto di ciascuna (90 punti) piu' questo, una volta sola. */
 html { scroll-padding-top: var(--safe-top); }
 nav.top {
+  /* Ferma fra due pagine (la transizione fra documenti in cima al foglio, 08/11). */
+  view-transition-name: hybrx-top;
   position: sticky;
   top: 0;
   padding-top: var(--safe-top);
@@ -5738,6 +5758,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    ("piu' raffinata e meno AI generated, inclinata cosi' /"): quella richiesta e' superata dal mock, e con lei l'inclinazione
    delle icone e del tasto. La tinta viene dalla palette (l'accento e il celeste della tavolozza), non da un rosa scritto a mano. */
 .bottom-bar {
+  /* Ferma fra due pagine (la transizione fra documenti in cima al foglio, 08/11). */
+  view-transition-name: hybrx-bar;
   position: fixed;
   left: 0;
   right: 0;

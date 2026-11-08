@@ -231,6 +231,11 @@ della barra a telefono fermo, e la chat chiesta così segnava visti i messaggi d
 secondi dopo l'apertura della Home. La preparazione manda `X-Hybrx-Ahead`, e il server non fa lì quello che vale solo per chi
 guarda; quando la pagina preparata si mostra, lo script lo dice (`/chat/vista`) e butta le altre pagine pronte.
 
+**Ogni pagina intera arriva con la transizione fra documenti** (08/11): `@view-transition { navigation: auto; }` in cima ad
+`app.css`, con le due barre che hanno un nome e restano ferme; fra due pagine il telefono mostrava il nero (`NoPageGoesBlackTest`).
+Un elemento nuovo con `view-transition-name` deve essere unico nella pagina: due con lo stesso nome e il browser salta la
+transizione, senza un errore. Non toglie un ricaricamento: per quello c'è lo scambio qui sotto (DA-FARE §86).
+
 **Home, Calendario e Chat cambiano senza ricaricare la pagina (01/10), quindi un modulo di `app.js` non vede il caricamento una volta
 sola.** La pagina nuova sostituisce il `<main>` e basta. Un modulo che prepara il contenuto (cerca un elemento all'avvio, ci appende
 un ascolto sul documento, accende un intervallo) si registra in `hybrxPagina` - `quando(inizia)`, ascolti con `pagina.ascolta`,

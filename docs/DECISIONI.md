@@ -880,6 +880,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (33) — «Pesati oggi» e «Sistema la settimana» anche in chat, e la barra dei dolori nei colori della tavolozza
 - 2026-11-08 (2) — «Domenica niente palestra»: un giorno senza una disciplina, in «Riorganizza» e in «Sistema la settimana»
 - 2026-11-08 (3) — La scheda letta da una foto arriva da sola: la lettura non resta accesa per sempre
+- 2026-11-08 (4) — Fra due pagine niente nero: la transizione fra documenti su tutta l'app
 
 ### Mobile e integrazioni
 
@@ -42123,6 +42124,30 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-08 (4) — Fra due pagine niente nero: la transizione fra documenti su tutta l'app
+
+Luca, 08/11: *«Ci sono ancora troppe azioni che ricaricano la pagina o la ricaricano in una vista diversa, elimina tutti i
+ricaricamenti [...] deve essere tutto immediato e fluido senza scatto o schermate nere»*.
+
+**Misurato.** Home, Calendario e Chat cambiano fra loro senza ricaricare dal 01/10 (app.js, «Le tre pagine della barra»);
+tutto il resto no. Nei template 196 moduli mandano un POST: 58 con htmx, 1 con `data-stay` (la X di una data sulla Home), **137
+caricano la pagina intera**, e così ogni collegamento fra due pagine che non sono le tre. Fra la pagina vecchia e la nuova il
+telefono mostrava il fondo della vista, nero.
+
+**Primo passo, per tutte le pagine insieme:** `@view-transition { navigation: auto; }` in `app.css`. Il browser tiene a schermo
+la pagina di prima finché la nuova non è pronta, poi passa all'altra in 120 ms; la barra in alto e quella in basso hanno un nome
+(`hybrx-top`, `hybrx-bar`) e restano ferme. Visto in Chromium sull'app di qui: da «Profilo» a «Obiettivi» con il menu, e un
+modulo di «Obiettivi» che salva e torna, arrivano tutti e due con la transizione (`pagereveal` con la sua `viewTransition`);
+togliendo la regola dal foglio mentre arriva, nessuno dei due. Con «riduci movimento» il passaggio è secco, sempre senza nero.
+
+**Quello che questo passo non fa.** La pagina si ricarica ancora: non c'è più il nero, ma il server la rifà e gli script
+ripartono. E dove il browser non conosce la transizione (iPhone prima di iOS 18.2, Android con un WebView più vecchio di
+Chrome 126) resta com'era. Togliere i ricaricamenti uno per uno è DA-FARE §86: prima i moduli di Home, Calendario e Chat, che
+hanno già lo scambio, poi le altre pagine, una alla volta, perché ogni modulo di `app.js` che prepara una pagina va rifatto per
+uno scambio o la pagina si rompe in silenzio.
+
+Provato: `NoPageGoesBlackTest` (rossa senza la regola), e la prova nel browser con e senza.
+
 ## 2026-11-08 (3) — La scheda letta da una foto arriva da sola: la lettura non resta accesa per sempre
 
 Luca, 08/11: *«Quando creo una scheda con foto o upload la lettura è buggata e va al infinito, devo ricaricare la pagina per
