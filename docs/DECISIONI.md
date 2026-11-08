@@ -876,6 +876,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-07 (28) — Via «Si aggiorna fra poco» e «Seduta successiva» dalla Home; quanto manca a un test è bianco
 - 2026-11-07 (30) — «Riorganizza la settimana» a schermo intero con la settimana dentro, e linee uguali tranne quelle che si incrociano
 - 2026-11-07 (31) — Il benvenuto sulla Home, per tutti: «Crea il primo piano» o «Fai il check-up», e «L'ho già fatto» solo a chi c'era prima
+- 2026-11-07 (33) — «Pesati oggi» e «Sistema la settimana» anche in chat, e la barra dei dolori nei colori della tavolozza
 
 ### Mobile e integrazioni
 
@@ -42119,6 +42120,36 @@ test (gare, interventi, altro).
 Provato, viste rosse: `TheWeekRequestIsReadInAClosedListTest.aTestIsMovedToo` e `TheReplanSheetRendersTest.aTestMoves`
 (rosse senza la lettura dei test e senza il campo nascosto). Sul banco, con il modello finto che risponde «T1 a sabato»: il
 test di giovedì passa a sabato nell'anteprima, «Applica» scrive sabato 7 nel database, e la carta del test in Home dice «7 NOV».
+## 2026-11-07 (33) — «Pesati oggi» e «Sistema la settimana» anche in chat, e la barra dei dolori nei colori della tavolozza
+
+Luca, l'08/11 dopo mezzanotte, con la Home di Davide («Pesati oggi» in cima, «Sistema la settimana» sotto): *«Perché non mi sono
+arrivate le notifiche e i messaggi in chat che mi ricordassero sia del peso che di riprogrammare la settimana? Ti ho detto che
+tutti i messaggi che appaiono in home devono allo stesso tempo inviare un messaggio e una notifica in chat.»* E con la cattura di
+«Quanto hai spinto?»: *«voglio che anche la barra dei dolori prenda i colori della palette come qua dal più chiaro al più scuro»*.
+
+**Perché mancavano.** La regola l'aveva detta il 07/11 lavorando a «Quanto hai spinto?» (*«Le richieste oltre alla home devono
+anche mandare notifiche in chat»*), ed era stata applicata a quella domanda sola (2026-11-07 (8), `Kind.EFFORT`). Le altre carte
+della Home non avevano un motivo in `CoachNudges`.
+
+**Adesso.**
+- **Due motivi nuovi** in `CoachNudges`: `WEIGH_TODAY` (un giorno scelto per il peso senza la pesata: *«Oggi è uno dei giorni che
+  hai scelto per pesarti…»*, con «Segna il peso»), una volta al giorno; `WEEK_SETUP` (la domenica la settimana dopo, il lunedì
+  questa, finché non è impostata: con un piano quante sedute e quante chiave, senza un piano la domanda degli orari), una volta per
+  settimana, con «Orari», che apre da sé la settimana giusta. **Le stesse condizioni della Home**, lette dagli stessi metodi
+  (`WeightLogService.reminderDue`, `WeekAvailabilityService.toAskOnTheHome`, `AdaptedWeekService.plannedOf`), in un record
+  `Home` accanto ai fatti di sempre: le regole restano in `due`, che non legge niente. I servizi arrivano con dei provider, perché
+  stanno accanto alla chat e non sotto. Il `CHECK` di `coach_nudges.kind` li elenca (V218): senza, il primo messaggio sarebbe
+  stato rifiutato dal database (`EveryStoredEnumFitsItsCheckIT`).
+- **La barra dei dolori** ha le dieci tinte di «Quanto hai spinto?», dal secondo colore all'accento: le stesse regole, con un
+  selettore in più su ciascuna, non una copia. Il verde-ambra-rosso del 06/10 non c'è più.
+
+**Non ancora**: le altre carte della Home che chiedono qualcosa (DA-FARE §84, elencate una per una). «Notifica» oggi vuol dire il
+pallino sul fumetto; quelle del telefono sono §75.
+
+`TheCoachWritesFirstTest.theHomeCardsWriteToo` (vista rossa senza le due regole) e `theirSentencesExist`; la prova
+dell'apostrofo doppio passa numeri alle frasi che contano. `ThePainIsAnsweredWithButtonsTest` chiede le tinte nuove alla cascata
+(vista rossa con le vecchie).
+
 ## 2026-11-07 (31) — Il benvenuto sulla Home, per tutti: «Crea il primo piano» o «Fai il check-up», e «L'ho già fatto» solo a chi c'era prima
 
 Luca, 07/11. Prima: *«Primo passo per chi non è tester. Ah no, anzi, per tutti. [...] Chi si iscrive d'ora in poi e anche chi è

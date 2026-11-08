@@ -134,8 +134,11 @@ class ThePainIsAnsweredWithButtonsTest {
             assertThat(css.winner(bar, "grid-template-columns", context).value())
                     .isEqualTo("repeat(10, minmax(0, 1fr))");
             assertThat(Cascade.px(css.winner(mild, "height", context))).isGreaterThanOrEqualTo(44);
-            assertThat(css.winner(mild, "background-color", context).value()).contains("var(--ok)");
-            assertThat(css.winner(severe, "background-color", context).value()).contains("var(--danger)");
+            // Dall'08/11 i colori della tavolozza, dal più chiaro al più scuro, come «Quanto hai spinto?» (Luca: «voglio che
+            // anche la barra dei dolori prenda i colori della palette come qua»): dal secondo colore all'accento.
+            assertThat(css.winner(mild, "background-color", context).value()).contains("var(--accent-2)")
+                    .doesNotContain("var(--ok)");
+            assertThat(css.winner(severe, "background-color", context).value()).isEqualTo("var(--accent)");
             assertThat(css.winner(mild, "background-image", context).value()).isEqualTo("none");
             assertThat(Cascade.px(css.winner(gone, "min-height", context))).isGreaterThanOrEqualTo(44);
             assertThat(css.winner(gone, "width", context).value()).isEqualTo("100%");

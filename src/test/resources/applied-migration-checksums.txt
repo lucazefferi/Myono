@@ -218,3 +218,4 @@ V214__what_the_tester_accepts.sql -1866913731
 V215__three_numbers_in_the_version.sql -2085536690
 V216__the_copies_of_a_date_are_closed.sql 503596339
 V217__the_welcome.sql -1902970609
+V218__the_home_asks_in_the_chat_too.sql 570388877

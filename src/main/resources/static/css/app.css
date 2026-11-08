@@ -4407,7 +4407,9 @@ strong.coach-head { font-weight: 500; }
 }
 /* Il dolore: le risposte di «quanto fa male?» e le due strade di un dolore forte. Dal 06/10 la barra a gradini al posto
    delle pillole (Luca: «non mi fanno impazzire le pillole»; dal mock, «A · barra a gradini»): dieci gradini attaccati
-   che si scaldano dentro la loro fascia, lieve verde, medio ambra, forte rosso, mescolati alla superficie. Dal 03/11 senza
+   che si scaldano dentro la loro fascia, lieve verde, medio ambra, forte rosso, mescolati alla superficie (fino all'08/11:
+   ora i colori della tavolozza, dal più chiaro al più scuro, come «Quanto hai spinto?» - Luca: «voglio che anche la barra dei
+   dolori prenda i colori della palette come qua»; le dieci tinte sono una regola sola, sotto). Dal 03/11 senza
    numero (Luca: «togli i numeri ovunque e lascia solo i livelli colorati e la scritta sotto»): il gradino è il suo
    colore, e il numero lo dice l'aria-label. Le regole stanno su .pain-rating .pain-step, e non su un bottone della
    casa: i gradini non sono .btn, e la loro tinta non deve perdere contro la trama dei bottoni. «È passato» sotto, a
@@ -4441,16 +4443,7 @@ fieldset.pain-rating {
 }
 .pain-rating .pain-step:first-child { border-radius: 16px 6px 6px 16px; }
 .pain-rating .pain-step:last-child { border-radius: 6px 16px 16px 6px; }
-.pain-rating .pain-step-1 { background-color: color-mix(in srgb, var(--ok) 26%, var(--surface)); }
-.pain-rating .pain-step-2 { background-color: color-mix(in srgb, var(--ok) 40%, var(--surface)); }
-.pain-rating .pain-step-3 { background-color: color-mix(in srgb, var(--warn) 28%, var(--surface)); }
-.pain-rating .pain-step-4 { background-color: color-mix(in srgb, var(--warn) 40%, var(--surface)); }
-.pain-rating .pain-step-5 { background-color: color-mix(in srgb, var(--warn) 54%, var(--surface)); }
-.pain-rating .pain-step-6 { background-color: color-mix(in srgb, var(--danger) 32%, var(--surface)); }
-.pain-rating .pain-step-7 { background-color: color-mix(in srgb, var(--danger) 42%, var(--surface)); }
-.pain-rating .pain-step-8 { background-color: color-mix(in srgb, var(--danger) 52%, var(--surface)); }
-.pain-rating .pain-step-9 { background-color: color-mix(in srgb, var(--danger) 62%, var(--surface)); }
-.pain-rating .pain-step-10 { background-color: color-mix(in srgb, var(--danger) 74%, var(--surface)); }
+/* Le tinte dei dieci gradini sono quelle di «Quanto hai spinto?», più sotto (.effort-rating .effort-step-N). */
 /* Il numero di prima: un bordo e un punto sotto, che si vedono anche senza colori. */
 .pain-rating .pain-step[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
 .pain-rating .pain-step[aria-current="true"]::after {
@@ -18399,8 +18392,9 @@ h2.home-section-title {
 .home-pain-ask-injury { margin: 16px 0 8px; }
 .home-pain-ask-wide { width: 100%; }
 
-/* «Quanto hai spinto?» (07/11, dal mock 2): dieci gradini in orizzontale come la scala del dolore, ma dal secondo colore
-   all'accento - lo sforzo non è un allarme, e il verde-ambra-rosso del dolore direbbe il contrario - e tre fasce sotto,
+/* «Quanto hai spinto?» (07/11, dal mock 2): dieci gradini in orizzontale come la scala del dolore, dal secondo colore
+   all'accento - e dall'08/11 anche il dolore li prende, le stesse dieci regole (Luca: «anche la barra dei dolori prenda i
+   colori della palette come qua dal più chiaro al più scuro») - e tre fasce sotto,
    grandi (Luca: «per ingrandire fasce»), con il filo sopra a dire dove comincia e finisce ognuna: 1-3, 4-6, 7-10. Sulla
    Home dentro alla carta di «Oggi», sotto al commento; a seduta finita in una carta sua. «Dopo» piccolo, a destra. */
 .effort-ask { margin: 16px 0 0; }
@@ -18425,16 +18419,26 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 }
 .effort-rating .effort-step:first-child { border-radius: 16px 6px 6px 16px; }
 .effort-rating .effort-step:last-child { border-radius: 6px 16px 16px 6px; }
-.effort-rating .effort-step-1 { background-color: color-mix(in srgb, var(--accent-2) 30%, var(--surface)); }
-.effort-rating .effort-step-2 { background-color: color-mix(in srgb, var(--accent-2) 42%, var(--surface)); }
-.effort-rating .effort-step-3 { background-color: color-mix(in srgb, var(--accent-2) 56%, var(--surface)); }
-.effort-rating .effort-step-4 { background-color: color-mix(in srgb, var(--accent) 34%, var(--accent-2)); }
-.effort-rating .effort-step-5 { background-color: color-mix(in srgb, var(--accent) 46%, var(--accent-2)); }
-.effort-rating .effort-step-6 { background-color: color-mix(in srgb, var(--accent) 58%, var(--accent-2)); }
-.effort-rating .effort-step-7 { background-color: color-mix(in srgb, var(--accent) 70%, var(--accent-2)); }
-.effort-rating .effort-step-8 { background-color: color-mix(in srgb, var(--accent) 80%, var(--accent-2)); }
-.effort-rating .effort-step-9 { background-color: color-mix(in srgb, var(--accent) 90%, var(--accent-2)); }
-.effort-rating .effort-step-10 { background-color: var(--accent); }
+.effort-rating .effort-step-1,
+.pain-rating .pain-step-1 { background-color: color-mix(in srgb, var(--accent-2) 30%, var(--surface)); }
+.effort-rating .effort-step-2,
+.pain-rating .pain-step-2 { background-color: color-mix(in srgb, var(--accent-2) 42%, var(--surface)); }
+.effort-rating .effort-step-3,
+.pain-rating .pain-step-3 { background-color: color-mix(in srgb, var(--accent-2) 56%, var(--surface)); }
+.effort-rating .effort-step-4,
+.pain-rating .pain-step-4 { background-color: color-mix(in srgb, var(--accent) 34%, var(--accent-2)); }
+.effort-rating .effort-step-5,
+.pain-rating .pain-step-5 { background-color: color-mix(in srgb, var(--accent) 46%, var(--accent-2)); }
+.effort-rating .effort-step-6,
+.pain-rating .pain-step-6 { background-color: color-mix(in srgb, var(--accent) 58%, var(--accent-2)); }
+.effort-rating .effort-step-7,
+.pain-rating .pain-step-7 { background-color: color-mix(in srgb, var(--accent) 70%, var(--accent-2)); }
+.effort-rating .effort-step-8,
+.pain-rating .pain-step-8 { background-color: color-mix(in srgb, var(--accent) 80%, var(--accent-2)); }
+.effort-rating .effort-step-9,
+.pain-rating .pain-step-9 { background-color: color-mix(in srgb, var(--accent) 90%, var(--accent-2)); }
+.effort-rating .effort-step-10,
+.pain-rating .pain-step-10 { background-color: var(--accent); }
 .effort-bands {
   display: grid;
   grid-template-columns: 3fr 3fr 4fr;

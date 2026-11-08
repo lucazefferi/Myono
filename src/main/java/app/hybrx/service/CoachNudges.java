@@ -85,7 +85,33 @@ public class CoachNudges {
          * notifiche in chat»): «Quanto hai spinto?», con il collegamento alla barra della Home ({@link EffortAsk}). Una volta
          * per allenamento.
          */
-        EFFORT
+        EFFORT,
+        /**
+         * «Pesati oggi» della Home, anche in chat (08/11, Luca: «tutti i messaggi che appaiono in home devono allo stesso tempo
+         * inviare un messaggio e una notifica in chat»): un giorno scelto per il peso, senza la pesata. Una volta al giorno.
+         */
+        WEIGH_TODAY,
+        /**
+         * «Sistema la settimana» della Home (e la carta degli orari, senza un piano), anche in chat (08/11): la domenica la
+         * settimana dopo, il lunedì questa, finché non è impostata. Una volta per settimana.
+         */
+        WEEK_SETUP
+    }
+
+    /**
+     * Le carte della Home che chiedono qualcosa, con le stesse condizioni della Home (08/11): la chat scrive quello che la Home
+     * mostra, letto dagli stessi metodi, così non possono separarsi.
+     *
+     * @param weighToday      «Pesati oggi» ({@code WeightLogService.reminderDue})
+     * @param weekToSet       il lunedì della settimana da impostare ({@code WeekAvailabilityService.toAskOnTheHome}), o null
+     * @param weekToSetIsNext se è la settimana dopo (la domenica) e non questa (il lunedì)
+     * @param weekSessions    le sedute del piano in quella settimana ({@code AdaptedWeekService.plannedOf}); zero senza un piano
+     * @param weekKey         quante di quelle sono chiave
+     */
+    public record Home(boolean weighToday, LocalDate weekToSet, boolean weekToSetIsNext, int weekSessions, int weekKey) {
+
+        /** Nessuna carta: la Home non chiede niente. */
+        public static final Home NONE = new Home(false, null, false, 0, 0);
     }
 
     /** Dal mattino: il promemoria del cibo non parte di notte (Luca: «Al mattino gli ricorda: oggi hai previsto una seduta»). */
@@ -180,10 +206,26 @@ public class CoachNudges {
     public record Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
             Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
             boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
-            Map<UUID, String> liftsRead, EffortAsk.Card effort) {
+            Map<UUID, String> liftsRead, EffortAsk.Card effort, Home home) {
 
         public Facts {
             liftsRead = liftsRead == null ? Map.of() : Map.copyOf(liftsRead);
+            home = home == null ? Home.NONE : home;
+        }
+
+        /** Senza le carte della Home (le prove che non le guardano). */
+        public Facts(AthleteNow now, String painLine, String painSubject, String domsLine, List<ResultPrompt> tests,
+                Integer nightMinutes, Integer sleepQuality, List<String> today, List<String> tomorrow, long mealsToday,
+                boolean logsMeals, List<String> announcements, String name, List<ResultPrompt> missedTests,
+                Map<UUID, String> liftsRead, EffortAsk.Card effort) {
+            this(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow, mealsToday,
+                    logsMeals, announcements, name, missedTests, liftsRead, effort, Home.NONE);
+        }
+
+        /** Gli stessi fatti, con le carte della Home. */
+        public Facts withHome(Home cards) {
+            return new Facts(now, painLine, painSubject, domsLine, tests, nightMinutes, sleepQuality, today, tomorrow,
+                    mealsToday, logsMeals, announcements, name, missedTests, liftsRead, effort, cards);
         }
 
         /** Senza alzate lette. */
@@ -310,6 +352,18 @@ public class CoachNudges {
             due.add(new Nudge(Kind.TEST_MISSED, test.eventId().toString(),
                     ofToday ? "nudge.testMissed.today" : "nudge.testMissed",
                     ofToday ? List.of(test.title()) : List.of(test.title(), test.eventOn()), List.of(), test.eventId()));
+        }
+        // Le richieste della Home anche in chat (08/11): «Pesati oggi», e la settimana da impostare con il suo collegamento.
+        if (facts.home().weighToday()) {
+            due.add(new Nudge(Kind.WEIGH_TODAY, day, "nudge.weighToday", List.of(), List.of(AppSection.WEIGH_IN)));
+        }
+        if (facts.home().weekToSet() != null) {
+            String which = facts.home().weekToSetIsNext() ? "next" : "this";
+            boolean plan = facts.home().weekSessions() > 0;
+            due.add(new Nudge(Kind.WEEK_SETUP, facts.home().weekToSet().toString(),
+                    plan ? "nudge.weekSetup." + which : "nudge.weekSetup.noPlan." + which,
+                    plan ? List.of(facts.home().weekSessions(), facts.home().weekKey()) : List.of(),
+                    List.of(AppSection.HOURS)));
         }
         if (facts.effort() != null) {
             // «Quanto hai spinto?» anche in chat (07/11): il nome dell'allenamento e il giorno, e la barra sulla Home.
@@ -438,7 +492,39 @@ public class CoachNudges {
                 night, quality, titles(planned, today, locale), titles(planned, today.plusDays(1), locale), mealsToday,
                 logs, announcements, account == null ? null : account.getDisplayName(), missed,
                 liftsRead(userId, asked, locale),
-                efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null));
+                efforts == null ? null : efforts.waiting(userId, now, List.of(), locale).orElse(null), homeOf(userId, now));
+    }
+
+    /** Pesata, orari e sedute del piano: le stesse letture della Home (08/11). Senza i servizi, nessuna carta. */
+    private org.springframework.beans.factory.ObjectProvider<WeightLogService> weights;
+    private org.springframework.beans.factory.ObjectProvider<WeekAvailabilityService> weeks;
+    private org.springframework.beans.factory.ObjectProvider<AdaptedWeekService> adaptedWeeks;
+
+    /** Da dove leggere le carte della Home (08/11): provider, perché questi servizi stanno accanto alla chat e non sotto. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHomeCards(org.springframework.beans.factory.ObjectProvider<WeightLogService> weights,
+            org.springframework.beans.factory.ObjectProvider<WeekAvailabilityService> weeks,
+            org.springframework.beans.factory.ObjectProvider<AdaptedWeekService> adaptedWeeks) {
+        this.weights = weights;
+        this.weeks = weeks;
+        this.adaptedWeeks = adaptedWeeks;
+    }
+
+    /** Le carte della Home di adesso, con le sue condizioni. Una lettura per carta; la settimana solo domenica e lunedì. */
+    private Home homeOf(UUID userId, AthleteNow now) {
+        WeightLogService weight = weights == null ? null : weights.getIfAvailable();
+        WeekAvailabilityService week = weeks == null ? null : weeks.getIfAvailable();
+        AdaptedWeekService adapted = adaptedWeeks == null ? null : adaptedWeeks.getIfAvailable();
+        boolean weigh = weight != null && weight.reminderDue(userId);
+        LocalDate today = now.today();
+        var toSet = week == null ? java.util.Optional.<app.hybrx.dto.AvailableWeek>empty() : week.toAskOnTheHome(userId, today);
+        if (toSet.isEmpty()) {
+            return new Home(weigh, null, false, 0, 0);
+        }
+        LocalDate monday = toSet.get().monday();
+        AdaptedWeekService.PlannedWeek planned = adapted == null ? new AdaptedWeekService.PlannedWeek(0, 0)
+                : adapted.plannedOf(userId, monday);
+        return new Home(weigh, monday, monday.isAfter(today), planned.sessions(), planned.key());
     }
 
     /** Le alzate lette dei test di forza che aspettano il risultato, in una riga per test (07/11); nessuna lettura senza. */

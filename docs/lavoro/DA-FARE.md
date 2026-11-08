@@ -4255,6 +4255,16 @@ lunedì la Home propone la settimana dopo e legge di più, e quello che ha impar
 con la misura scritta nella prova. **Da fare**: contare quali letture la domenica sono nate dal 03/11 (lo sforzo, i test, la
 condizione nuova, i messaggi del coach) e togliere quelle che si possono fare in una; poi riabbassare il tetto.
 
+## 84. Ogni richiesta della Home anche in chat — *in corso (08/11)*
+
+**Chiesto** (Luca, 08/11): *«Ti ho detto che tutti i messaggi che appaiono in home devono allo stesso tempo inviare un messaggio
+e una notifica in chat.»* La regola era nata il 07/11 con «Quanto hai spinto?» ed era stata applicata solo lì. **Fatto
+l'08/11**: «Pesati oggi» e «Sistema la settimana» (anche la carta degli orari senza un piano), `CoachNudges.Kind.WEIGH_TODAY` e
+`WEEK_SETUP` (DECISIONI 2026-11-07 (33)). **Restano**, una per una, le carte che chiedono qualcosa e non scrivono ancora in
+chat: il check-up del giorno da fare, «Come va?» dei dolori, il risultato di una gara da scrivere, la proposta di un test,
+«Imposta il tuo piano», il benvenuto, il profilo da completare, gli obiettivi da scegliere, le gambe pesanti, il testo del
+percorso del test cambiato. «Notifica» oggi è il pallino sul fumetto; quella del telefono è §75.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4305,6 +4315,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**§81**~~ | ~~La proposta del piano come calendario del mese~~ | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | — | **fatta (07/11)**, v1.9.5 |
 | **§82** | Salute letta anche ad app chiusa | iPhone: la consegna in sottofondo di HealthKit; Android: un lavoro ogni quindici minuti; un gettone del dispositivo e un consenso nuovo. Garmin diretto scartato (le API non ci sono più) | Luca | per Luca (07/11) |
 | **§83** | Le letture della Home la domenica | 65 contro le 60 dei giorni feriali; contare quelle nate dal 03/11 e unirle dove si può | — | da fare (08/11) |
+| **§84** | Ogni richiesta della Home anche in chat | fatti peso e settimana; restano check-up, dolori, gara, test, piano, benvenuto, profilo, obiettivi, gambe pesanti, testo cambiato | — | in corso (08/11) |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
 | **§52** | Rifinitura motore Ada | il banco delle settimane di Davide, gli errori dell'uso dentro il banco, il motore dove sbaglia, il criterio di uscita | Luca per gli errori e il criterio; Davide per le settimane | deciso il 31/10, in lista: condizione per l'uscita |

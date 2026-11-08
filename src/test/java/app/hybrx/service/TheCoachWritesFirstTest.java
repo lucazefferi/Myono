@@ -347,7 +347,10 @@ class TheCoachWritesFirstTest {
                     continue;
                 }
                 boolean hasArgs = keys.getProperty(key).matches("(?s).*\\{\\d.*");
-                String said = words().getMessage(key, hasArgs ? new Object[] {"x", "y", "z"} : new Object[0], locale);
+                // Una frase che conta (le sedute della settimana, 08/11) vuole numeri: «x» non è una quantità.
+                boolean counts = keys.getProperty(key).contains(",choice,");
+                Object[] args = !hasArgs ? new Object[0] : counts ? new Object[] {2, 1, 0} : new Object[] {"x", "y", "z"};
+                String said = words().getMessage(key, args, locale);
                 assertThat(said).as("%s in %s", key, bundle).doesNotContain("''");
             }
         }
@@ -400,5 +403,51 @@ class TheCoachWritesFirstTest {
                 + "macronutrienti e le calorie sufficienti a supportare il tuo allenamento."), eq(List.of(AppSection.DIET)),
                 org.mockito.ArgumentMatchers.isNull());
         verify(chat, never()).fromTheCoach(eq(ATHLETE), anyString(), eq(List.of(AppSection.PROPOSALS)), any());
+    }
+
+    /**
+     * Le richieste della Home anche in chat (08/11, Luca: «Ti ho detto che tutti i messaggi che appaiono in home devono allo
+     * stesso tempo inviare un messaggio e una notifica in chat»): «Pesati oggi» e «Sistema la settimana» comparivano solo in
+     * Home. Le stesse condizioni delle due carte, una volta per giorno e per settimana.
+     */
+    @Test
+    @DisplayName("«Pesati oggi» e «Sistema la settimana» anche in chat, con il collegamento della carta")
+    void theHomeCardsWriteToo() {
+        LocalDate nextMonday = THURSDAY.plusDays(4);
+        CoachNudges.Facts facts = quiet(LocalTime.of(9, 0)).withHome(
+                new CoachNudges.Home(true, nextMonday, true, 5, 2));
+        List<CoachNudges.Nudge> due = CoachNudges.due(facts);
+
+        CoachNudges.Nudge weigh = due.stream().filter(n -> n.kind() == Kind.WEIGH_TODAY).findFirst().orElseThrow();
+        assertThat(weigh.subject()).isEqualTo(THURSDAY.toString());
+        assertThat(weigh.links()).containsExactly(AppSection.WEIGH_IN);
+
+        CoachNudges.Nudge week = due.stream().filter(n -> n.kind() == Kind.WEEK_SETUP).findFirst().orElseThrow();
+        assertThat(week.subject()).as("una volta per settimana").isEqualTo(nextMonday.toString());
+        assertThat(week.key()).isEqualTo("nudge.weekSetup.next");
+        assertThat(week.args()).containsExactly(5, 2);
+        assertThat(week.links()).containsExactly(AppSection.HOURS);
+
+        assertThat(kinds(quiet(LocalTime.of(9, 0)))).as("senza le carte, niente").doesNotContain(Kind.WEIGH_TODAY,
+                Kind.WEEK_SETUP);
+        assertThat(CoachNudges.due(quiet(LocalTime.of(9, 0)).withHome(new CoachNudges.Home(false, nextMonday, false, 0, 0)))
+                .stream().filter(n -> n.kind() == Kind.WEEK_SETUP).map(CoachNudges.Nudge::key))
+                .as("senza un piano: la settimana da dire, come la carta degli orari").containsExactly("nudge.weekSetup.noPlan.this");
+    }
+
+    /** Ogni chiave dei messaggi nuovi c'è nelle due lingue, e si scrive. */
+    @Test
+    @DisplayName("le frasi dei messaggi della Home esistono in italiano e in inglese")
+    void theirSentencesExist() {
+        ResourceBundleMessageSource bundle = new ResourceBundleMessageSource();
+        bundle.setBasenames("messages");
+        bundle.setDefaultEncoding("UTF-8");
+        bundle.setFallbackToSystemLocale(false);
+        for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+            for (String key : List.of("nudge.weighToday", "nudge.weekSetup.next", "nudge.weekSetup.this",
+                    "nudge.weekSetup.noPlan.next", "nudge.weekSetup.noPlan.this")) {
+                assertThat(bundle.getMessage(key, new Object[] {5, 2}, locale)).as(key + " " + locale).doesNotContain("{");
+            }
+        }
     }
 }

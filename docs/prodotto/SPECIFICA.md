@@ -714,6 +714,11 @@ informativo senza vendor lock-in.
 > **[v4.427] (2026-11-04)** **«Riorganizza la settimana» sposta anche i test segnati** che la richiesta nomina («test corsa
 > sabato»): l'anteprima li mostra con l'orologio dei test, e «Applica» sposta la data, con la seduta del test se c'è. Fino ad
 > allora si spostavano solo le sedute, e il test restava dov'era in Home e nel calendario (`docs/DECISIONI.md`, 2026-11-04 (29)).
+> **[v4.509] (2026-11-08)** **«Pesati oggi» e «Sistema la settimana» scrivono anche in chat**, con il pallino sul fumetto
+> e il collegamento della carta (Luca: *«tutti i messaggi che appaiono in home devono allo stesso tempo inviare un messaggio e una
+> notifica in chat»*): una volta al giorno il peso, una volta per settimana gli orari, con le stesse condizioni della Home. **E la
+> barra dei dolori ha i colori della tavolozza**, dal più chiaro al più scuro come «Quanto hai spinto?», al posto del
+> verde-ambra-rosso. `docs/DECISIONI.md`, 2026-11-07 (33).
 > **[v4.508] (2026-11-07)** **Il benvenuto sulla Home, per tutti** (Luca, mock approvato): sotto il saluto «Da dove
 > cominci?», con «Crea il primo piano» e «Fai il check-up», poi «Lo faccio dopo»; chi era iscritto prima del rilascio ha anche
 > «L'ho già fatto». Ogni tocco la spegne per sempre e porta alla sezione giusta; la spengono anche un piano creato e un check-up

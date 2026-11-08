@@ -1252,6 +1252,10 @@ la variabile ogni versione è piccola. Con più commit in un push conta quello i
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**V218: le richieste della Home anche in chat** (08/11, DECISIONI 2026-11-07 (33)). Riscrive il `CHECK` di
+`coach_nudges.kind` con due motivi nuovi, `WEIGH_TODAY` e `WEEK_SETUP`. Istantanea. Si annulla senza danni: un'immagine di prima
+non scrive quei motivi. In sola lettura: `SELECT kind, count(*) FROM coach_nudges GROUP BY kind;`.
+
 **V217: il benvenuto** (07/11, DECISIONI 2026-11-07 (31)). Due colonne su `users`: `welcome_done_at` (vuota: la carta di
 benvenuto si vede) e `welcome_was_member` (falsa di default), e un `UPDATE` che segna «già iscritti» gli account del giorno del
 rilascio, che hanno anche «L'ho già fatto». Istantanea. In sola lettura: `SELECT count(*) FILTER (WHERE welcome_done_at IS NULL),
