@@ -47,7 +47,10 @@ class SpacingIsOnTheScaleTest {
             // e condividi che tiene il posto della X che manca (44).
             "padding-right: 52px", "padding-right: 36px", "padding-right: 44px",
             // La scatola del carico a 360: «102,5» ci sta solo con 2 per lato.
-            "padding-inline: 2px");
+            "padding-inline: 2px",
+            // La cornice del telefono della vetrina (08/11): quella di un iPhone, in proporzione allo schermo. A 8 e' un filo,
+            // a 16 un telefono di dieci anni fa.
+            "padding: 12px");
 
     private static final Pattern DECLARATION = Pattern.compile(
             "(?<![-\\w])((?:margin|padding)(?:-[a-z-]+)?|(?:row-|column-)?gap)\\s*:\\s*([^;{}]+?)\\s*(?:!important)?\\s*(?=[;}])");

@@ -76,8 +76,8 @@
 
         <!--/*
           Un contenitore attorno al menu, e non piu' il <nav> da solo: su telefono questa scatola
-          diventa il pannello che scende, e dentro ci sta anche la scelta del colore. Un gruppo di
-          radio non e' navigazione e nel <nav> non ci deve stare.
+          diventa il pannello che scende, con il menu e le due porte. Due bottoni per entrare non
+          sono navigazione e nel <nav> non ci devono stare.
         */-->
         <div class="lp-nav__links">
             <nav class="lp-nav__menu" th:attr="aria-label=#{nav.menu}">
@@ -91,9 +91,9 @@
             <!--/*
               Le due porte, in fondo al pannello.
 
-              Su telefono non stanno nella barra: li' ci sono il marchio, i colori e l'hamburger, e
-              un quarto elemento le stringerebbe tutte. Qui sono due bottoni larghi quanto il
-              pannello, che e' anche il posto dove uno le cerca dopo aver aperto il menu. Su computer
+              Su telefono non stanno nella barra: li' ci sono il marchio e l'hamburger. Qui sono due
+              bottoni larghi quanto il pannello, che e' anche il posto dove uno le cerca dopo aver
+              aperto il menu. Su computer
               questa riga non c'e': le stesse due porte sono gia' nella barra, a destra.
             */-->
             <span class="lp-nav__doors">
@@ -105,41 +105,11 @@
         </div>
 
         <!--/*
-          Il colore, sempre in vista - e nella stessa pastiglia che ha l'applicazione.
-
-          Stava dentro al pannello del menu e su telefono lo trovava solo chi apriva l'hamburger:
-          "altrimenti gli utenti se la perdono". Quindi e' fuori dal pannello e dentro la barra, a
-          ogni larghezza - e per fargli spazio sono i due bottoni a scendere nel menu, che su un
-          telefono e' la loro sede naturale comunque.
-
-          Sei pallini in fila pero' erano sei pallini in fila, e nell'applicazione lo stesso comando
-          e' una cosa sola: "i pallini nella vetrina devono essere sotto l'icona, con il pallino di
-          fianco, come succede quando entri". Quindi qui c'e' la stessa pastiglia - chiusa mostra il
-          colore in uso, aperta lascia cadere sotto di se' la fila - e riusa .appearance dell'app
-          invece di rifarla, cosi' la vetrina e il prodotto non possono divergere di un pixel.
-
-          Non si salva da nessuna parte e al ricaricamento torna rosa: qui non c'e' un account su cui
-          scriverlo. Serve a due cose - far vedere che l'applicazione il colore lo lascia scegliere,
-          e lasciare che uno arrivi alla registrazione avendo gia' deciso quale vuole, perche' li' la
-          stessa fila di pallini e' un campo del form e quella scelta resta.
+          Niente scelta del colore (Luca, 08/11: «Landing limitata ai colori base ciano magenta»). La
+          pastiglia con i pallini c'era dal 15/09; senza, i :has() di app.css non trovano un pallino
+          scelto e la pagina resta sulla tavolozza base, il magenta e il ciano del marchio, anche per
+          chi nell'app ne ha scelta un'altra. Il colore si sceglie nella registrazione.
         */-->
-        <details class="appearance lp-accent">
-            <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
-                <!--/* Il pallino dice quale colore e' in uso adesso, come nella barra
-                     dell'applicazione. Li' lo scrive il server perche' c'e' un profilo; qui non c'e'
-                     nessuno, quindi si dipinge da var(--accent) - che e' esattamente cio' che il
-                     :has() del foglio ha appena cambiato scegliendo un pallino qui sotto. */-->
-                <span class="swatch is-current" aria-hidden="true"></span>
-            </summary>
-            <span class="appearance-panel">
-                <span class="accent-choice appearance-row" role="group"
-                      th:attr="aria-label=#{landing.accent.label}">
-                    <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', ${accent})}"></th:block>
-                </span>
-
-
-            </span>
-        </details>
 
         <div class="lp-nav__cta">
             <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/login}"
@@ -157,268 +127,399 @@
 <main>
 
     <!-- ====================== APERTURA ====================== -->
-    <section class="lp-hero">
+    <section class="lp-hero" id="inizio">
         <!--/*
-          "Sei uscito", per chi e' appena uscito.
+          ---------- l'apertura con il telefono vero (08/11) ----------
 
-          L'uscita porta qui invece che al modulo di accesso: chi preme "esci" non sta cercando di
-          rientrare, e rispondergli con una casella per la password e' l'unica pagina che non
-          risponde alla cosa appena chiesta. Ma senza una riga di conferma l'uscita diventa muta -
-          si preme un bottone e si finisce su una pagina di presentazione, senza sapere se ha
-          funzionato - quindi la conferma viaggia nel parametro e si legge qui, sopra tutto il resto.
+          A sinistra il testo, a destra un telefono con le schermate vere dell'app: dodici, una sotto
+          l'altra, dalla home alle analisi. Il telefono entra di sbieco e si raddrizza quando e' tutto in
+          vista; dritto, il dito sullo schermo passa le schermate e il dito fuori scorre la pagina
+          (Luca, 08/11). Il disegno che c'era prima - un SVG animato dal solo foglio di stile - e' in
+          docs/lavoro/telefono-disegnato/: mostrava tre segni della home, questo mostra il prodotto.
 
-          Solo con il parametro: chi arriva dal motore di ricerca non ha nessuna sessione da cui
-          essere uscito, e non deve leggere niente.
+          Lo script (/js/landing.js) fa solo il movimento: senza, la pagina e' intera e ferma, con il
+          telefono di sbieco sulla home - e' lo stato scritto nel foglio di stile, non uno stato da
+          raggiungere. Nessuna libreria, e l'unico file e' nostro: la policy ammette solo 'self'.
         */-->
-        <div class="lp-wrap" th:if="${param.loggedOut}">
-            <p class="lp-signout" th:text="#{auth.loggedOut}">You have been signed out.</p>
-        </div>
+        <div class="lp-film">
+            <div class="lp-wrap lp-film__pin">
+                <div class="lp-film__copy">
+                    <!--/*
+                      "Sei uscito", per chi e' appena uscito.
 
-        <div class="lp-wrap lp-hero__grid">
-            <div>
-                <span class="lp-badge">
-                    <b th:text="#{landing.badge.tag}">Beta</b>
-                    <span th:text="#{landing.badge.text}">Private beta, already in production</span>
-                </span>
+                      L'uscita porta qui invece che al modulo di accesso: chi preme "esci" non sta cercando di
+                      rientrare, e rispondergli con una casella per la password e' l'unica pagina che non
+                      risponde alla cosa appena chiesta. Ma senza una riga di conferma l'uscita diventa muta -
+                      si preme un bottone e si finisce su una pagina di presentazione, senza sapere se ha
+                      funzionato - quindi la conferma viaggia nel parametro e si legge qui, sopra tutto il resto.
 
-                <!--/*
-                  ---------- il marchio, e perche' e' tornato a essere il frammento ----------
-
-                  Per un giorno qui c'e' stato un PNG ritagliato dall'artwork, ed era la scelta
-                  sbagliata per due ragioni che il vettoriale toglie tutte e due: una immagine non
-                  cambia colore con l'accento, e a 420 px di larghezza su uno schermo denso si vede
-                  che e' un raster.
-
-                  Adesso l'anello del frammento e' ricalcato sull'artwork - due archi e le sue due
-                  tacche, misurati sull'immagine - quindi il marchio disegnato e quello consegnato
-                  sono lo stesso disegno, e resta un logo solo su tutte le pagine.
-                */-->
-                <h1 class="lp-hero__brand">
-                    <span th:replace="~{fragments/brand :: mark}"></span>
-                </h1>
-                <!--/*
-                  La riga del lockup, scritta e non disegnata. Nell'artwork e' bianca: dentro
-                  un'immagine sarebbe invisibile in tema chiaro e non si potrebbe tradurre, e questa
-                  pagina esiste in due lingue.
-                */-->
-                <p class="lp-hero__tagline" th:text="#{landing.tagline}">
-                    Train / Nutrition / Lifestyle / AI
-                </p>
-
-                <p class="lp-hero__claim" th:text="#{landing.hero.claim}">
-                    The coach that has read every one of your workouts.
-                </p>
-                <p class="lp-hero__text" th:text="#{landing.hero.text}">
-                    Runs, gym sessions, weight, meals.
-                </p>
-
-                <div class="lp-hero__actions">
-                    <!--/* --scan: la luce che attraversa il bottone, come il vetro dello scanner.
-                         Solo qui e sul piano Pro - i due punti in cui si chiede di iscriversi.
-                         Metterla su ogni bottone pieno della pagina sarebbe stata la pagina intera
-                         che lampeggia, e nessuno dei tre avrebbe piu' detto "premi me". */-->
-                    <a class="lp-btn lp-btn--primary lp-btn--lg lp-btn--scan" th:href="@{/register}"
-                       th:text="#{landing.signUp}">Create an account</a>
-                    <a class="lp-btn lp-btn--ghost lp-btn--lg" href="#come-funziona"
-                       th:text="#{landing.hero.discover}">See how it works</a>
-                    <!--/* «Accedi» anche qui (Luca, 02/10, sulla cattura della landing dal telefono): chi ha gia' un account
-                         lo trovava solo nel menu e in fondo alla pagina. Bordo e scritta nell'accento, senza riempimento:
-                         si legge come la porta di chi torna, e non gareggia con «Crea un account». */-->
-                    <a class="lp-btn lp-btn--outline lp-btn--lg" th:href="@{/login}"
-                       th:text="#{landing.signIn}">Sign in</a>
+                      Solo con il parametro: chi arriva dal motore di ricerca non ha nessuna sessione da cui
+                      essere uscito, e non deve leggere niente.
+                    */-->
+                    <p class="lp-signout" th:if="${param.loggedOut}" th:text="#{auth.loggedOut}">You have been signed out.</p>
+                    <span class="lp-badge">
+                        <b th:text="#{landing.badge.tag}">Beta</b>
+                        <span th:text="#{landing.badge.text}">Private beta, already in production</span>
+                    </span>
+                    <h1 class="lp-hero__brand">
+                        <span th:replace="~{fragments/brand :: mark}"></span>
+                    </h1>
+                    <!--/* La riga del lockup, scritta e non disegnata: si traduce, e questa pagina esiste in due lingue. */-->
+                    <p class="lp-hero__tagline" th:text="#{landing.tagline}">Training / Nutrition / Bloodwork / AI</p>
+                    <h2 class="lp-hero__title" th:text="#{landing.hero.title}">Training that adapts to you every morning.</h2>
+                    <p class="lp-hero__sub" th:text="#{landing.hero.sub}">Sport, nutrition, health and planning in your pocket.</p>
+                    <div class="lp-hero__actions">
+                        <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}"
+                           th:text="#{landing.signUp}">Create an account</a>
+                        <a class="lp-btn lp-btn--ghost lp-btn--lg" href="#come-funziona"
+                           th:text="#{landing.hero.discover}">See how it works</a>
+                        <!--/* «Accedi» anche qui (Luca, 02/10, sulla cattura della landing dal telefono): chi ha gia' un account
+                             lo trovava solo nel menu e in fondo alla pagina. Bordo e scritta nell'accento, senza riempimento:
+                             si legge come la porta di chi torna, e non gareggia con «Crea un account». */-->
+                        <a class="lp-btn lp-btn--outline lp-btn--lg" th:href="@{/login}"
+                           th:text="#{landing.signIn}">Sign in</a>
+                    </div>
+                    <p class="lp-hero__note" th:text="#{landing.hero.note}">14 days of Premium free · No card required</p>
                 </div>
 
-                <p class="lp-hero__note" th:text="#{landing.hero.note}">
-                    Free to start · No card required · Your data stays yours.
+                <!--/* L'invito, fuori dal testo: sul computer sta sotto, nella stessa colonna; sul telefono sopra al
+                     telefono, che arriva scorrendo. La parte che conta e' una chiave sua, nel colore del marchio. */-->
+                <p class="lp-film__hint">
+                    <th:block th:text="#{landing.film.hint}">Swipe the phone for</th:block>
+                    <span th:text="#{landing.film.hintWord}">a preview of the features</span>
                 </p>
-            </div>
 
-            <!--/*
-              Il telefono, disegnato invece che fotografato - e che si accende da solo.
-
-              Uno screenshot vero pesa centinaia di kilobyte e invecchia a ogni rilascio: questa è
-              la stessa home ridotta ai suoi tre segni - l'anello della condizione, la settimana in
-              sette caselle, una frase del coach - in un SVG che sta in poche righe e si ridisegna
-              nitido su qualunque schermo. I colori sono quelli veri, presi dai token.
-
-              L'animazione è tutta nel foglio di stile, e la scelta è quella: nessuna libreria, zero
-              kilobyte di JavaScript sulla prima schermata che vede chi arriva, e con
-              "script-src 'self'" non c'è nemmeno un CDN da cui prenderla. Quello che si vede è la
-              sequenza vera dell'applicazione - l'anello che misura, il numero che sale, la
-              settimana che si riempie, il coach che scrive - quindi la vetrina mostra il prodotto
-              che funziona invece di un oggetto che gira.
-
-              Lo stato scritto nel foglio di stile è quello FINALE: senza animazioni - preferenza di
-              movimento ridotto, browser vecchio - questo disegno è esattamente quello di prima.
-            */-->
-            <div class="lp-phone" aria-hidden="true">
-                <svg viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <!--/* Il vetro dello schermo, per tagliarci dentro la luce che passa. */-->
-                        <clipPath id="lp-schermo">
-                            <rect x="18" y="16" width="184" height="368" rx="20"/>
-                        </clipPath>
-                        <!--/* La finestrella del numero: sotto ce ne sono altri quattro, in fila,
-                             e si vedono uno per volta mentre il gruppo scorre. */-->
-                        <clipPath id="lp-finestra">
-                            <rect x="80" y="104" width="60" height="28"/>
-                        </clipPath>
-                        <!--/* Il colore dei tre fermi lo mette il foglio di stile, non l'attributo:
-                             una var() dentro a un attributo di presentazione non e' garantita su
-                             Safari, e una luce che li' esce nera sarebbe peggio di nessuna luce. */-->
-                        <linearGradient id="lp-luce" x1="0" y1="0" x2="0" y2="1">
-                            <stop class="lp-phone__sheen-stop" offset="0" stop-opacity="0"/>
-                            <stop class="lp-phone__sheen-stop" offset="0.5" stop-opacity="0.16"/>
-                            <stop class="lp-phone__sheen-stop" offset="1" stop-opacity="0"/>
-                        </linearGradient>
-                    </defs>
-
-                    <rect class="lp-phone__body" x="10" y="8" width="200" height="384" rx="26"/>
-                    <rect class="lp-phone__screen" x="18" y="16" width="184" height="368" rx="20"/>
-
-                    <!-- barra in alto: marchio e menu -->
-                    <circle class="lp-phone__ring-mark" cx="34" cy="42" r="7"/>
-                    <text class="lp-phone__brand" x="47" y="46">Hybrx</text>
-                    <rect class="lp-phone__line" x="176" y="38" width="14" height="2" rx="1"/>
-                    <rect class="lp-phone__line" x="176" y="43" width="14" height="2" rx="1"/>
-
-                    <!-- l'anello della condizione fisica -->
-                    <circle class="lp-phone__track" cx="110" cy="118" r="38"/>
-                    <circle class="lp-phone__ring" cx="110" cy="118" r="38"
-                            stroke-linecap="round" transform="rotate(-90 110 118)"/>
-                    <!--/* Il rullo del numero. Cinque valori distanziati di 26, e il gruppo sale a
-                         scatti: il conteggio e' un movimento solo, non cinque comparse. La CSS lo
-                         tiene fermo sull'ultimo quando le animazioni non ci sono. */-->
-                    <g clip-path="url(#lp-finestra)">
-                        <g class="lp-phone__roll">
-                            <text class="lp-phone__figure" x="110" y="126" text-anchor="middle">0</text>
-                            <text class="lp-phone__figure" x="110" y="152" text-anchor="middle">31</text>
-                            <text class="lp-phone__figure" x="110" y="178" text-anchor="middle">54</text>
-                            <text class="lp-phone__figure" x="110" y="204" text-anchor="middle">69</text>
-                            <text class="lp-phone__figure" x="110" y="230" text-anchor="middle">78</text>
-                        </g>
-                    </g>
-                    <text class="lp-phone__caption" x="110" y="172" text-anchor="middle">PRONTO</text>
-
-                    <!--/* La settimana: sette caselle uguali, tre fatte e quella di oggi cerchiata.
-                         Larghe 20 con 4 di stacco, da 28 a 192: la settima sta dentro lo schermo
-                         come le altre sei, e una settimana con l'ultimo giorno tagliato sarebbe
-                         l'unica cosa storta del disegno. */-->
-                    <g class="lp-phone__week">
-                        <rect class="lp-phone__day lp-phone__day--done" x="28" y="190" width="20" height="30" rx="6"/>
-                        <rect class="lp-phone__day lp-phone__day--done" x="52" y="190" width="20" height="30" rx="6"/>
-                        <rect class="lp-phone__day" x="76" y="190" width="20" height="30" rx="6"/>
-                        <rect class="lp-phone__day lp-phone__day--done" x="100" y="190" width="20" height="30" rx="6"/>
-                        <rect class="lp-phone__day lp-phone__day--today" x="124" y="190" width="20" height="30" rx="6"/>
-                        <rect class="lp-phone__day" x="148" y="190" width="20" height="30" rx="6"/>
-                        <rect class="lp-phone__day" x="172" y="190" width="20" height="30" rx="6"/>
-                    </g>
-
-                    <!--/* La carta del coach, e le sue righe che si scrivono da sinistra: e' la
-                         frase che compare mentre il modello risponde, ridotta al suo movimento. */-->
-                    <rect class="lp-phone__card lp-phone__card--1" x="26" y="236" width="168" height="72" rx="14"/>
-                    <rect class="lp-phone__line lp-phone__line--accent lp-phone__write lp-phone__write--1" x="38" y="252" width="46" height="4" rx="2"/>
-                    <rect class="lp-phone__line lp-phone__write lp-phone__write--2" x="38" y="266" width="140" height="4" rx="2"/>
-                    <rect class="lp-phone__line lp-phone__write lp-phone__write--3" x="38" y="277" width="122" height="4" rx="2"/>
-                    <rect class="lp-phone__line lp-phone__write lp-phone__write--4" x="38" y="288" width="88" height="4" rx="2"/>
-
-                    <!-- la carta sotto, appena accennata -->
-                    <rect class="lp-phone__card lp-phone__card--2" x="26" y="318" width="168" height="40" rx="14"/>
-                    <rect class="lp-phone__line lp-phone__write lp-phone__write--5" x="38" y="334" width="60" height="4" rx="2"/>
-                    <rect class="lp-phone__line lp-phone__line--accent lp-phone__write lp-phone__write--6" x="150" y="334" width="28" height="4" rx="2"/>
-
-                    <!--/* La luce che scorre sul vetro, tagliata dallo schermo: l'ultimo tocco, ed
-                         e' anche quello che dice che il ciclo sta per ricominciare. */-->
-                    <rect class="lp-phone__sheen" x="18" y="16" width="184" height="70"
-                          fill="url(#lp-luce)" clip-path="url(#lp-schermo)"/>
-                </svg>
+                <div class="lp-film__stage" role="group" th:attr="aria-label=#{landing.film.label}">
+                    <!--/* L'avviso compare quando il telefono e' dritto, cioe' quando lo schermo si puo' toccare. Due
+                         versioni, per il dito e per il puntatore: il foglio di stile mostra quella giusta. */-->
+                    <p class="lp-film__note">
+                        <span class="lp-film__note--touch">
+                            <th:block th:text="#{landing.film.touchStart}">Touch and</th:block>
+                            <i th:text="#{landing.film.swipe}">swipe</i>
+                            <th:block th:text="#{landing.film.preview}">the phone's screen for a preview,</th:block><br>
+                            <th:block th:text="#{landing.film.touch}">touch</th:block>
+                            <i th:text="#{landing.film.outside}">outside</i>
+                            <th:block th:text="#{landing.film.wholePage}">the screen to scroll the whole page</th:block>
+                        </span>
+                        <span class="lp-film__note--mouse">
+                            <i th:text="#{landing.film.scroll}">Scroll</i>
+                            <th:block th:text="#{landing.film.previewOn}">on the phone's screen for a preview,</th:block><br>
+                            <i th:text="#{landing.film.outside}">outside</i>
+                            <th:block th:text="#{landing.film.wholePage}">the screen to scroll the whole page</th:block>
+                        </span>
+                    </p>
+                    <div class="lp-film__tilt">
+                        <div class="lp-device">
+                            <div class="lp-device__screen">
+                                <!--/*
+                                  Le schermate, una per pagina dello schermo. Sono catture dell'app nella tavolozza rosa,
+                                  con dati di prova: il loro fondo e' fisso (--lp-schermo) e non segue il colore scelto.
+                                  La prima si carica subito; le altre con priorita' bassa, perche' non rubino la rete al
+                                  primo schermo - ma non pigre: dentro a un contenitore che scorre, un'immagine pigra si
+                                  carica solo quando entra, e si vedrebbe arrivare vuota.
+                                */-->
+                                <div class="lp-device__view">
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-home.webp}" width="780" height="1473" decoding="async"
+                                                 th:attr="alt=#{landing.film.alt.home}" alt="The home screen">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.plan}">Planning</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-in-programma.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.planned}" alt="Coming up">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.adapt}">Adaptive</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-settimana.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.week}" alt="Rearranging the week">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.food}">Nutrition</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-alimentazione.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.food}" alt="Today's nutrition">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.ai}">Intelligence</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-chat.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.chat}" alt="The chat with the coach">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.ai}">Intelligence</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-chat-giorno-dopo.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.chat2}" alt="The chat the next day">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.training}">Training and progress</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-palestra.webp}" width="780" height="1437" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.gym}" alt="A gym schedule being run">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.training}">Training and progress</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-carichi.webp}" width="780" height="1052" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.loads}" alt="The load trend">
+                                        </div>
+                                    </div>
+                                    <!--/* Le ripetute dal vivo sono a schermo intero su nero, come nell'app: anche i lati della loro schermata. */-->
+                                    <div class="lp-slide lp-slide--nero">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.training}">Training and progress</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-ripetute.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.intervals}" alt="Live intervals">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head"><span class="lp-slide__tag" th:text="#{landing.film.tag.training}">Training and progress</span></div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-ripetute-fine.webp}" width="780" height="1298" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.intervalsDone}" alt="The intervals finished">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head">
+                                            <span class="lp-slide__tag" th:text="#{landing.film.tag.photo}">Snap and import</span>
+                                            <p class="lp-slide__note" th:text="#{landing.film.photoNote}">Photograph charts, blood tests and schedules.</p>
+                                        </div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-scheda-foto.webp}" width="780" height="1327" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.schedulePhoto}" alt="Photograph a schedule">
+                                        </div>
+                                    </div>
+                                    <div class="lp-slide">
+                                        <div class="lp-slide__head">
+                                            <span class="lp-slide__tag" th:text="#{landing.film.tag.photo}">Snap and import</span>
+                                            <p class="lp-slide__note" th:text="#{landing.film.photoNote}">Photograph charts, blood tests and schedules.</p>
+                                        </div>
+                                        <div class="lp-slide__shot">
+                                            <img th:src="@{/img/landing/film-vitamina-d.webp}" width="780" height="876" decoding="async" fetchpriority="low"
+                                                 th:attr="alt=#{landing.film.alt.bloodwork}" alt="Vitamin D across five blood draws">
+                                        </div>
+                                    </div>
+                                </div>
+                                <!--/* La barra in basso dell'app, sopra a tutte le schermate: e' un pezzo del telefono, non di una cattura. */-->
+                                <img class="lp-device__bar" th:src="@{/img/landing/film-barra.png}" width="780" height="200" alt="">
+                                <!--/* Il dito che invita a toccare: la mano e i due archi, dipinti nel colore d'accento. */-->
+                                <div class="lp-touch" aria-hidden="true">
+                                    <span class="lp-touch__part lp-touch__arc lp-touch__arc--1"></span>
+                                    <span class="lp-touch__part lp-touch__arc lp-touch__arc--2"></span>
+                                    <span class="lp-touch__part lp-touch__hand"></span>
+                                </div>
+                                <div class="lp-device__status" aria-hidden="true">
+                                    <span>9:41</span>
+                                    <!--/* Campo, rete e batteria: disegnati una volta qui, e ripresi dal telefono dei piani. */-->
+                                    <svg th:fragment="status-icons" viewBox="0 0 54 12" width="54" height="12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M27 3.2a9 9 0 0 1 11 0l-1.4 1.6a6.8 6.8 0 0 0-8.2 0zM29.4 6a5.4 5.4 0 0 1 6.2 0l-1.5 1.7a3.2 3.2 0 0 0-3.2 0zM32.5 11.5l-1.6-1.8a2.4 2.4 0 0 1 3.2 0z"/><rect x="41" y="1.5" width="11" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="42.5" y="3" width="8" height="6" rx="1.5"/><rect x="52.6" y="4.5" width="1.4" height="3" rx=".7" fill-opacity=".5"/></svg>
+                                </div>
+                                <div class="lp-device__island"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!--/* La striscia dei sei ambiti: dice in sei parole cosa entra nell'applicazione. */-->
+        <!--/* I sette sport e le due cose che vengono con loro: nove parole, nient'altro. */-->
         <div class="lp-wrap">
             <div class="lp-pillars">
                 <span class="lp-pillar" th:text="#{landing.pillar.running}">Running</span>
                 <span class="lp-pillar" th:text="#{landing.pillar.gym}">Gym</span>
-                <span class="lp-pillar" th:text="#{landing.pillar.weight}">Weight</span>
-                <span class="lp-pillar" th:text="#{landing.pillar.food}">Food</span>
-                <span class="lp-pillar" th:text="#{landing.pillar.memory}">Memory</span>
-                <span class="lp-pillar" th:text="#{landing.pillar.coach}">Coach</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.hyrox}">Hyrox</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.crossfit}">CrossFit</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.ocr}">OCR</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.trail}">Trail</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.swim}">Swimming</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.food}">Nutrition</span>
+                <span class="lp-pillar" th:text="#{landing.pillar.labs}">Bloodwork</span>
             </div>
         </div>
     </section>
 
-    <!-- ====================== IL PROBLEMA E LA RISPOSTA ====================== -->
+    <!-- ====================== IL PROBLEMA ====================== -->
     <section class="lp-section" id="problema">
         <div class="lp-wrap">
             <div class="lp-head">
                 <span class="lp-eyebrow" th:text="#{landing.problem.eyebrow}">The problem, and the answer</span>
-                <h2 th:text="#{landing.problem.heading}">People who train have the data. Nobody reads it.</h2>
-                <p class="lp-lead" th:text="#{landing.problem.lead}">
-                    A wearable records every second of every run. Then you open an app and find charts.
-                </p>
-            </div>
-
-            <div class="lp-split">
-                <ul class="lp-ticks">
-                    <li class="lp-tick" th:text="#{landing.problem.1}">Apps measure, and say nothing.</li>
-                    <li class="lp-tick" th:text="#{landing.problem.2}">Coaches cost 100-200 € a month.</li>
-                    <li class="lp-tick" th:text="#{landing.problem.3}">Generic assistants guess.</li>
-                    <li class="lp-tick lp-tick--alert" th:text="#{landing.problem.4}">
-                        And confident bad advice is what gets you injured.
-                    </li>
-                </ul>
-
-                <div class="lp-rows">
-                    <div class="lp-row">
-                        <h3 th:text="#{landing.answer.1.title}">It starts from your numbers</h3>
-                        <p th:text="#{landing.answer.1.text}">It reads the workouts you actually did.</p>
-                    </div>
-                    <div class="lp-row">
-                        <h3 th:text="#{landing.answer.2.title}">No data, no sentence</h3>
-                        <p th:text="#{landing.answer.2.text}">If a measurement is missing, it says so.</p>
-                    </div>
-                    <div class="lp-row">
-                        <h3 th:text="#{landing.answer.3.title}">Everything in one place</h3>
-                        <p th:text="#{landing.answer.3.text}">Running and the gym, in the same head.</p>
-                    </div>
+                <div class="lp-title-row">
+                    <h2 th:text="#{landing.problem.heading}">The perfect plan lasts until Wednesday.</h2>
+                    <!--/* Un calendario, nel colore d'accento: la settimana che il titolo dice che si rompe. */-->
+                    <svg class="lp-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.4" rx="2.2"/><path d="M3.2 9.6h17.6M8 3.2v3.6M16 3.2v3.6"/><path d="M11.4 13.4h1.2v1.2h-1.2z"/></svg>
                 </div>
+                <p class="lp-lead" th:text="#{landing.problem.lead}">Then you sleep five hours, or Thursday is out.</p>
+            </div>
+            <!--/* Tre coppie: il giorno che rompe il piano, e cosa fa l'app quel giorno. */-->
+            <div class="lp-cards lp-cards--3">
+                <article class="lp-card">
+                    <span class="lp-card__if" th:text="#{landing.problem.1.if}">Short on sleep</span>
+                    <h3 th:text="#{landing.problem.1.title}">It adapts every morning</h3>
+                    <p th:text="#{landing.problem.1.text}">A thirty-second check-up, and the session gets lighter.</p>
+                </article>
+                <article class="lp-card">
+                    <span class="lp-card__if" th:text="#{landing.problem.2.if}">Thursday is out</span>
+                    <h3 th:text="#{landing.problem.2.title}">The week sorts itself out</h3>
+                    <p th:text="#{landing.problem.2.text}">You say so, and the sessions move.</p>
+                </article>
+                <article class="lp-card">
+                    <span class="lp-card__if" th:text="#{landing.problem.3.if}">You run and lift</span>
+                    <h3 th:text="#{landing.problem.3.title}">One plan for everything</h3>
+                    <p th:text="#{landing.problem.3.text}">Thursday's run knows about Wednesday's gym.</p>
+                </article>
             </div>
         </div>
     </section>
 
-    <!-- ====================== COSA FA ====================== -->
-    <section class="lp-section lp-section--soft" id="prodotto">
+    <!-- ====================== IL TELEFONO ====================== -->
+    <section class="lp-section lp-section--soft" id="telefono">
+        <div class="lp-wrap">
+            <div class="lp-head lp-head--center">
+                <span class="lp-eyebrow" th:text="#{landing.phone.eyebrow}">Connected to your phone</span>
+                <h2 th:text="#{landing.phone.heading}">Connect Apple Health or Health Connect.</h2>
+                <!--/* I due marchi da Simple Icons (CC0): chi legge «Salute» deve riconoscere la mela prima della parola. */-->
+                <div class="lp-platforms">
+                    <span class="lp-platform">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+                        <span><b th:text="#{landing.phone.apple}">Apple Health</b><small th:text="#{landing.phone.iphone}">iPhone</small></span>
+                    </span>
+                    <span class="lp-platform">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>
+                        <span><b th:text="#{landing.phone.google}">Health Connect</b><small th:text="#{landing.phone.android}">Android</small></span>
+                    </span>
+                </div>
+                <p class="lp-lead" th:text="#{landing.phone.lead}">It brings in what your phone reads.</p>
+            </div>
+            <div class="lp-cards lp-cards--2 lp-cards--fitte">
+                <article class="lp-card">
+                    <h3 th:text="#{landing.phone.workouts.title}">Workouts</h3>
+                    <p th:text="#{landing.phone.workouts.text}">The ones from your watch go into your history.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.phone.sleep.title}">Sleep</h3>
+                    <p th:text="#{landing.phone.sleep.text}">Slept badly? The day knows.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.phone.steps.title}">Steps</h3>
+                    <p th:text="#{landing.phone.steps.text}">A day on your feet counts too.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.phone.energy.title}">Calories burned</h3>
+                    <p th:text="#{landing.phone.energy.text}">What you really burn, every day.</p>
+                </article>
+            </div>
+            <p class="lp-fineprint" th:text="#{landing.phone.fineprint}">Apple Health on iPhone, Health Connect on Android.</p>
+        </div>
+    </section>
+
+    <!-- ====================== LE FOTO ====================== -->
+    <section class="lp-section" id="foto">
+        <div class="lp-wrap">
+            <div class="lp-head lp-head--center">
+                <span class="lp-eyebrow" th:text="#{landing.photo.eyebrow}">Nothing to type in</span>
+                <h2 th:text="#{landing.photo.heading}">One photo, and the app does the rest.</h2>
+                <p class="lp-lead" th:text="#{landing.photo.lead}">You photograph your schedules and your meal plan.</p>
+            </div>
+            <div class="lp-cards lp-cards--2 lp-cards--fitte">
+                <article class="lp-card">
+                    <h3 th:text="#{landing.photo.schedules.title}">Training schedules</h3>
+                    <p th:text="#{landing.photo.schedules.text}">They become schedules you can run.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.photo.mealPlans.title}">Meal plans</h3>
+                    <p th:text="#{landing.photo.mealPlans.text}">Every day the app reminds you what to eat.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.photo.meals.title}">Meals</h3>
+                    <p th:text="#{landing.photo.meals.text}">A photographed plate becomes calories and macros.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.photo.reports.title}">Lab reports</h3>
+                    <p th:text="#{landing.photo.reports.text}">Every value becomes a chart over time.</p>
+                </article>
+            </div>
+            <p class="lp-fineprint" th:text="#{landing.photo.fineprint}">Photos are read and thrown away.</p>
+        </div>
+    </section>
+
+    <!-- ====================== L'ALIMENTAZIONE ====================== -->
+    <section class="lp-section lp-section--soft" id="alimentazione">
+        <div class="lp-wrap">
+            <div class="lp-head lp-head--center">
+                <span class="lp-eyebrow" th:text="#{landing.food.eyebrow}">Nutrition, included</span>
+                <h2 th:text="#{landing.food.heading}">What you eat, too.</h2>
+                <p class="lp-lead" th:text="#{landing.food.lead}">On the same home screen as your training.</p>
+            </div>
+            <div class="lp-cards lp-cards--3">
+                <article class="lp-card">
+                    <h3 th:text="#{landing.food.today.title}">Today you eat</h3>
+                    <p th:text="#{landing.food.today.text}">From your plan, with the next meal up front.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.food.log.title}">In words or in a photo</h3>
+                    <p th:text="#{landing.food.log.text}">Calories and macros for every meal.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.food.balance.title}">Eaten and burned</h3>
+                    <p th:text="#{landing.food.balance.text}">Today's calories, in and out.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================== LE ANALISI ====================== -->
+    <section class="lp-section lp-section--dark lp-section--breve" id="analisi">
+        <div class="lp-wrap">
+            <div class="lp-head lp-head--center">
+                <span class="lp-eyebrow" th:text="#{landing.labs.eyebrow}">Blood tests</span>
+                <h2 th:text="#{landing.labs.heading}">Your blood tests, readable.</h2>
+                <p class="lp-lead" th:text="#{landing.labs.lead}">You photograph the report.</p>
+            </div>
+            <p class="lp-fineprint" th:text="#{landing.labs.fineprint}">It is not a diagnosis.</p>
+        </div>
+    </section>
+
+    <!-- ====================== IL PRODOTTO ====================== -->
+    <section class="lp-section" id="prodotto">
         <div class="lp-wrap">
             <div class="lp-head lp-head--center">
                 <span class="lp-eyebrow" th:text="#{landing.product.eyebrow}">The product today</span>
-                <h2 th:text="#{landing.product.heading}">Six things it already does</h2>
+                <h2 th:text="#{landing.product.heading}">Everything it already does</h2>
             </div>
-
-            <div class="lp-cards lp-cards--3">
+            <div class="lp-cards lp-cards--3 lp-cards--fitte">
                 <article class="lp-card">
-                    <h3 th:text="#{landing.product.import.title}">Imports</h3>
-                    <p th:text="#{landing.product.import.text}">.FIT files from your wearable.</p>
+                    <h3 th:text="#{landing.product.live.title}">Coaches you live</h3>
+                    <p th:text="#{landing.product.live.text}">Runs with GPS, intervals, the gym set by set.</p>
                 </article>
                 <article class="lp-card">
                     <h3 th:text="#{landing.product.plan.title}">Plans</h3>
-                    <p th:text="#{landing.product.plan.text}">A plan made of your own schedules.</p>
+                    <p th:text="#{landing.product.plan.text}">A plan for every sport.</p>
                 </article>
                 <article class="lp-card">
-                    <h3 th:text="#{landing.product.track.title}">Tracks</h3>
-                    <p th:text="#{landing.product.track.text}">Sets, loads, rests.</p>
+                    <h3 th:text="#{landing.product.reshuffle.title}">Rearranges</h3>
+                    <p th:text="#{landing.product.reshuffle.text}">Thursday is out? You say so.</p>
                 </article>
                 <article class="lp-card">
-                    <h3 th:text="#{landing.product.food.title}">Feeds</h3>
-                    <p th:text="#{landing.product.food.text}">Meals in words or in a photo.</p>
-                </article>
-                <article class="lp-card">
-                    <h3 th:text="#{landing.product.comment.title}">Explains</h3>
-                    <p th:text="#{landing.product.comment.text}">Every box explains itself.</p>
+                    <h3 th:text="#{landing.product.explain.title}">Explains</h3>
+                    <p th:text="#{landing.product.explain.text}">Every suggestion comes with its reason.</p>
                 </article>
                 <article class="lp-card">
                     <h3 th:text="#{landing.product.memory.title}">Remembers</h3>
-                    <p th:text="#{landing.product.memory.text}">Notes come back weeks later.</p>
+                    <p th:text="#{landing.product.memory.text}">Your notes come back in the answers.</p>
+                </article>
+                <article class="lp-card">
+                    <h3 th:text="#{landing.product.share.title}">Shares</h3>
+                    <p th:text="#{landing.product.share.text}">The postcard for your stories.</p>
                 </article>
             </div>
         </div>
@@ -429,44 +530,42 @@
         <div class="lp-wrap">
             <div class="lp-head lp-head--center">
                 <span class="lp-eyebrow" th:text="#{landing.how.eyebrow}">How it works</span>
-                <h2 th:text="#{landing.how.heading}">Four steps, and then you just train</h2>
+                <h2 th:text="#{landing.how.heading}">Four steps, then you just train</h2>
             </div>
-
             <div class="lp-steps">
                 <article class="lp-step">
                     <span class="lp-step__n">1</span>
-                    <h3 th:text="#{landing.how.step1.title}">Connect your wearable</h3>
-                    <p th:text="#{landing.how.step1.text}">.FIT files, or a workout logged here.</p>
+                    <h3 th:text="#{landing.how.step1.title}">You say who you are</h3>
+                    <p th:text="#{landing.how.step1.text}">Sport, goal, injuries, the time you have.</p>
                 </article>
                 <article class="lp-step">
                     <span class="lp-step__n">2</span>
-                    <h3 th:text="#{landing.how.step2.title}">Say what you want</h3>
-                    <p th:text="#{landing.how.step2.text}">Goal, injuries, allergies.</p>
+                    <h3 th:text="#{landing.how.step2.title}">You connect and photograph</h3>
+                    <p th:text="#{landing.how.step2.text}">Apple Health or Health Connect, your schedules.</p>
                 </article>
                 <article class="lp-step">
                     <span class="lp-step__n">3</span>
-                    <h3 th:text="#{landing.how.step3.title}">Train</h3>
-                    <p th:text="#{landing.how.step3.text}">Tick your sets, photograph your plate.</p>
+                    <h3 th:text="#{landing.how.step3.title}">Morning check-up</h3>
+                    <p th:text="#{landing.how.step3.text}">Thirty seconds, and the day adapts.</p>
                 </article>
                 <article class="lp-step">
                     <span class="lp-step__n">4</span>
-                    <h3 th:text="#{landing.how.step4.title}">Ask</h3>
-                    <p th:text="#{landing.how.step4.text}">It answers with your own numbers.</p>
+                    <h3 th:text="#{landing.how.step4.title}">You train and ask</h3>
+                    <p th:text="#{landing.how.step4.text}">You record live, and ask the coach.</p>
                 </article>
             </div>
-
             <div class="lp-facts">
                 <div class="lp-fact">
-                    <b th:text="#{landing.how.fact1.value}">3</b>
-                    <span th:text="#{landing.how.fact1.text}">free scans to try the photo reading</span>
+                    <b th:text="#{landing.how.fact1.value}">7</b>
+                    <span th:text="#{landing.how.fact1.text}">sports in the same plan</span>
                 </div>
                 <div class="lp-fact">
-                    <b th:text="#{landing.how.fact2.value}">0</b>
-                    <span th:text="#{landing.how.fact2.text}">photos kept in the database</span>
+                    <b th:text="#{landing.how.fact2.value}">30″</b>
+                    <span th:text="#{landing.how.fact2.text}">of check-up in the morning</span>
                 </div>
                 <div class="lp-fact">
-                    <b th:text="#{landing.how.fact3.value}">2</b>
-                    <span th:text="#{landing.how.fact3.text}">languages, Italian and English</span>
+                    <b th:text="#{landing.how.fact3.value}">0</b>
+                    <span th:text="#{landing.how.fact3.text}">photos kept</span>
                 </div>
             </div>
         </div>
@@ -478,103 +577,148 @@
             <div class="lp-head lp-head--center">
                 <span class="lp-eyebrow" th:text="#{landing.limits.eyebrow}">Where we stop</span>
                 <h2 th:text="#{landing.limits.heading}">The things this app refuses to do</h2>
-                <p class="lp-lead" th:text="#{landing.limits.lead}">
-                    In a product that touches health, the limits are a feature.
-                </p>
+                <p class="lp-lead" th:text="#{landing.limits.lead}">In a product that touches health, the limits are a feature.</p>
             </div>
-
-            <div class="lp-cards lp-cards--2">
+            <div class="lp-cards lp-cards--2 lp-cards--fitte">
                 <article class="lp-card lp-card--line">
                     <h3 th:text="#{landing.limits.diet.title}">No AI-written diets</h3>
-                    <p th:text="#{landing.limits.diet.text}">It reads a nutritionist's plan; it does not replace one.</p>
+                    <p th:text="#{landing.limits.diet.text}">Your meal plan belongs to your nutritionist.</p>
                 </article>
                 <article class="lp-card lp-card--line">
-                    <h3 th:text="#{landing.limits.questions.title}">Three compulsory questions</h3>
-                    <p th:text="#{landing.limits.questions.text}">Goal, injuries, allergies, before any plan.</p>
+                    <h3 th:text="#{landing.limits.diagnosis.title}">No diagnosis</h3>
+                    <p th:text="#{landing.limits.diagnosis.text}">The doctor interprets the values.</p>
                 </article>
                 <article class="lp-card lp-card--line">
                     <h3 th:text="#{landing.limits.photos.title}">Photos are not kept</h3>
-                    <p th:text="#{landing.limits.photos.text}">Read once, then thrown away.</p>
+                    <p th:text="#{landing.limits.photos.text}">They are read once and thrown away.</p>
                 </article>
                 <article class="lp-card lp-card--line">
                     <h3 th:text="#{landing.limits.data.title}">The data is yours</h3>
-                    <p th:text="#{landing.limits.data.text}">Export and deletion are in the product.</p>
+                    <p th:text="#{landing.limits.data.text}">Only you see it.</p>
                 </article>
             </div>
         </div>
     </section>
 
     <!-- ====================== I PIANI ====================== -->
+    <!--/*
+      Tre piani, e una riga onesta sotto.
+
+      I pagamenti sono un segnaposto (CLAUDE.md in radice): i prezzi sono la proposta da provare, e la riga
+      landing.plans.payments lo dice sotto alle tre carte. I bottoni portano alla registrazione e basta.
+    */-->
     <section class="lp-section lp-section--soft" id="piani">
         <div class="lp-wrap">
-            <div class="lp-head lp-head--center">
-                <span class="lp-eyebrow" th:text="#{landing.plans.eyebrow}">Plans</span>
-                <h2 th:text="#{landing.plans.heading}">Try everything. Pay for what costs us.</h2>
-                <p class="lp-lead" th:text="#{landing.plans.lead}">
-                    The free plan is the whole application, with the expensive parts rationed.
-                </p>
+            <div class="lp-plans-top">
+                <div class="lp-head">
+                    <span class="lp-eyebrow" th:text="#{landing.plans.eyebrow}">The plans</span>
+                    <h2 th:text="#{landing.plans.heading}">Try everything. Pay for the part that costs.</h2>
+                    <p class="lp-lead" th:text="#{landing.plans.lead}">Pro for training that adapts, Premium for a race.</p>
+                </div>
+                <!--/* La home vera in un telefono di sbieco, accanto al titolo: e' un ornamento, e lo screen reader lo salta. */-->
+                <div class="lp-iphone-stage" aria-hidden="true">
+                    <div class="lp-iphone">
+                        <div class="lp-iphone__screen">
+                            <img th:src="@{/img/landing/piani-home.webp}" width="780" height="1691" loading="lazy" decoding="async" alt="">
+                            <div class="lp-iphone__status"><span>9:41</span><svg th:replace="~{this :: status-icons}"></svg></div>
+                            <div class="lp-iphone__island"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-
-            <div class="lp-cards lp-cards--2">
-                <article class="lp-plan">
-                    <h3 th:text="#{landing.plans.free.name}">Free</h3>
-                    <p class="lp-plan__price" th:text="#{landing.plans.free.price}">0 €</p>
-                    <p class="lp-plan__note" th:text="#{landing.plans.free.note}">To get started.</p>
-                    <ul class="lp-plan__list">
-                        <li th:text="#{landing.plans.free.1}">Plans, loads, calendar and food: unlimited</li>
-                        <li th:text="#{landing.plans.free.2}">3 photo scans in total</li>
-                        <li th:text="#{landing.plans.free.3}">A few coach messages a day</li>
-                        <li th:text="#{landing.plans.free.4}">Assessments you can read</li>
-                        <li th:text="#{landing.plans.free.5}">Readiness, calculated</li>
-                    </ul>
-                    <a class="lp-btn lp-btn--ghost" th:href="@{/register}"
-                       th:text="#{landing.signUp}">Create an account</a>
-                </article>
-
-                <article class="lp-plan lp-plan--featured">
-                    <span class="lp-plan__tag" th:text="#{landing.plans.pro.tag}">Coming with the beta</span>
-                    <h3 th:text="#{landing.plans.pro.name}">Pro</h3>
-                    <p class="lp-plan__price">
-                        <span th:text="#{landing.plans.pro.price}">7,99 €</span>
-                        <small th:text="#{landing.plans.pro.period}">a month</small>
-                    </p>
-                    <p class="lp-plan__note" th:text="#{landing.plans.pro.note}">59,99 € a year.</p>
-                    <ul class="lp-plan__list">
-                        <li th:text="#{landing.plans.pro.1}">Unlimited scans</li>
-                        <li th:text="#{landing.plans.pro.2}">Unlimited chat, and the coach tones</li>
-                        <li th:text="#{landing.plans.pro.3}">Garmin sync</li>
-                        <li th:text="#{landing.plans.pro.4}">The day's session adapts to your readiness</li>
-                        <li th:text="#{landing.plans.pro.5}">Assessments you can question</li>
-                    </ul>
-                    <a class="lp-btn lp-btn--primary lp-btn--scan" th:href="@{/register}"
-                       th:text="#{landing.plans.pro.cta}">Start free</a>
-                </article>
+            <!--/* Il nastro rosso di sbieco sopra i tre piani (Luca, 08/11: «una riga rossa 45 gradi sopra e scrivi GRATIS DURANTE LA
+                 BETA»): i prezzi sono la proposta, e oggi non si paga. Prima delle carte, cosi' lo screen reader lo legge per primo. */-->
+            <div class="lp-plans">
+                <p class="lp-plans__beta" th:text="#{landing.plans.betaFree}">Free during the beta</p>
+                <div class="lp-cards lp-cards--3">
+                    <article class="lp-plan">
+                        <h3 th:text="#{landing.plans.free.name}">Free</h3>
+                        <p class="lp-plan__price" th:text="#{landing.plans.free.price}">0 €</p>
+                        <p class="lp-plan__note" th:text="#{landing.plans.free.note}">To get started, and to stay on if it is enough.</p>
+                        <ul class="lp-plan__list">
+                            <li th:text="#{landing.plans.free.1}">Schedules, plans and calendar for all your sports</li>
+                            <li th:text="#{landing.plans.free.2}">Live training and history</li>
+                            <li th:text="#{landing.plans.free.3}">Nutrition in words</li>
+                            <li th:text="#{landing.plans.free.4}">3 photos to try it</li>
+                            <li th:text="#{landing.plans.free.5}">A few questions to the coach</li>
+                        </ul>
+                        <a class="lp-btn lp-btn--ghost" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
+                    </article>
+                    <article class="lp-plan lp-plan--featured">
+                        <h3 th:text="#{landing.plans.pro.name}">Pro</h3>
+                        <p class="lp-plan__price">
+                            <span th:text="#{landing.plans.pro.price}">8.25 €</span>
+                            <small th:text="#{landing.plans.perMonth}">a month</small>
+                        </p>
+                        <p class="lp-plan__note"><b th:text="#{landing.plans.pro.year}">99 € a year</b> · <th:block th:text="#{landing.plans.pro.saving}">you save 36%</th:block></p>
+                        <p class="lp-plan__note lp-plan__note--minor" th:text="#{landing.plans.pro.monthly}">or 12.99 € paying monthly</p>
+                        <ul class="lp-plan__list">
+                            <li th:text="#{landing.plans.pro.1}">The day that adapts every morning</li>
+                            <li th:text="#{landing.plans.pro.2}">Apple Health and Health Connect in the plan</li>
+                            <li th:text="#{landing.plans.pro.3}">The coach: 15 questions a day</li>
+                            <li th:text="#{landing.plans.pro.4}">3 photos a day</li>
+                            <li th:text="#{landing.plans.pro.5}">Nutrition included</li>
+                        </ul>
+                        <a class="lp-btn lp-btn--primary" th:href="@{/register}" th:text="#{landing.plans.trial}">Start with 14 days of Premium free</a>
+                    </article>
+                    <article class="lp-plan">
+                        <span class="lp-plan__tag" th:text="#{landing.plans.premium.tag}">First 200: 99 € a year</span>
+                        <h3 th:text="#{landing.plans.premium.name}">Premium</h3>
+                        <p class="lp-plan__price">
+                            <span th:text="#{landing.plans.premium.price}">12.42 €</span>
+                            <small th:text="#{landing.plans.perMonth}">a month</small>
+                        </p>
+                        <p class="lp-plan__note"><b th:text="#{landing.plans.premium.year}">149 € a year</b> · <th:block th:text="#{landing.plans.premium.saving}">you save 38%</th:block></p>
+                        <p class="lp-plan__note lp-plan__note--minor" th:text="#{landing.plans.premium.monthly}">or 19.99 € paying monthly</p>
+                        <ul class="lp-plan__list">
+                            <li th:text="#{landing.plans.premium.1}">Everything in Pro</li>
+                            <li th:text="#{landing.plans.premium.2}">Race plans, with build-up and taper</li>
+                            <li th:text="#{landing.plans.premium.3}">Deeper explanations</li>
+                            <li th:text="#{landing.plans.premium.4}">50 questions and 15 photos a day</li>
+                        </ul>
+                        <a class="lp-btn lp-btn--ghost" th:href="@{/register}" th:text="#{landing.plans.trial}">Start with 14 days of Premium free</a>
+                    </article>
+                </div>
             </div>
-
-            <!--/*
-              La riga onesta. I pagamenti sono predisposti come segnaposto e non c'è ancora un
-              fornitore collegato: dirlo qui costa una frase e vale più di qualunque altra su questa
-              pagina, perché chi si iscrive oggi non deve scoprirlo dopo.
-            */-->
             <p class="lp-fineprint" th:text="#{landing.plans.payments}">
-                Payments are not switched on yet: today you join the beta on the free plan.
+                Payments are not switched on yet.
+            </p>
+        </div>
+    </section>
+
+    <!-- ====================== ENTRA ====================== -->
+    <section class="lp-section lp-section--dark lp-section--breve" id="accedi">
+        <div class="lp-wrap lp-cta">
+            <span class="lp-eyebrow" th:text="#{landing.cta.eyebrow}">Get started</span>
+            <h2 th:text="#{landing.cta.heading}">Start today. Tomorrow morning it adapts to you.</h2>
+            <p class="lp-lead" th:text="#{landing.cta.text}">
+                You create the account, connect your phone or photograph your schedule.
+            </p>
+            <div class="lp-hero__actions">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}"
+                   th:text="#{landing.signUp}">Create an account</a>
+                <a class="lp-btn lp-btn--ghost lp-btn--lg" th:href="@{/login}"
+                   th:text="#{landing.cta.haveAccount}">I already have an account</a>
+            </div>
+            <p class="lp-hero__note" th:text="#{landing.cta.note}">
+                It takes an email and a password.
             </p>
         </div>
     </section>
 
     <!-- ====================== L'APP ====================== -->
     <!--/*
-      La sezione da cui si installa, e il bottone che il sito non aveva.
+      La sezione da cui si installa, per ultima (Luca, 08/11: sopra deve esserci l'invito a iscriversi).
 
       "Scarica l'app" non scarica niente, e la pagina non finge il contrario: non c'e' un pacchetto
       e non c'e' uno store, c'e' /manifest.json - un file che dice al browser come si chiama questa
       cosa e con quale icona va messa nella schermata Home. Quindi il bottone apre le tre righe che
       dicono dove premere, tre perche' tre sono i browser che lo sanno fare.
 
-      E' un <details>, come la pastiglia dei colori nella barra qui sopra: si apre e si chiude senza
-      una riga di JavaScript, che su questa pagina non c'e' e non deve arrivare. L'alternativa - il
-      bottone che installa con un tocco solo, tramite beforeinstallprompt - esiste su Chrome e su
-      nessun altro browser, quindi su Safari e su Firefox sarebbe un bottone che non fa niente.
+      E' un <details>: si apre e si chiude senza una riga di JavaScript, e lo script della pagina
+      muove solo il telefono. L'alternativa - il bottone che installa con un tocco solo, tramite
+      beforeinstallprompt - esiste su Chrome e su nessun altro browser, quindi su Safari e su Firefox
+      sarebbe un bottone che non fa niente.
 
       L'icona qui accanto e' il file vero, lo stesso PNG che il manifest consegna al telefono: chi
       guarda vede cosa si porta a casa prima di premere, invece di doverselo immaginare.
@@ -608,26 +752,6 @@
         </div>
     </section>
 
-    <!-- ====================== ENTRA ====================== -->
-    <section class="lp-section lp-section--dark lp-section--cta" id="accedi">
-        <div class="lp-wrap lp-cta">
-            <span class="lp-eyebrow" th:text="#{landing.cta.eyebrow}">Get started</span>
-            <h2 th:text="#{landing.cta.heading}">Start from your next workout.</h2>
-            <p class="lp-lead" th:text="#{landing.cta.text}">
-                Create an account, bring in your workouts, and ask the first question.
-            </p>
-            <div class="lp-hero__actions">
-                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}"
-                   th:text="#{landing.signUp}">Create an account</a>
-                <a class="lp-btn lp-btn--ghost lp-btn--lg" th:href="@{/login}"
-                   th:text="#{landing.cta.haveAccount}">I already have an account</a>
-            </div>
-            <p class="lp-hero__note" th:text="#{landing.cta.note}">
-                It takes an email and a password.
-            </p>
-        </div>
-    </section>
-
 </main>
 
 <footer class="lp-footer">
@@ -637,7 +761,7 @@
                 <span th:replace="~{fragments/brand :: mark}"></span>
             </a>
             <p th:text="#{landing.footer.about}">
-                An AI training coach that reads your real workouts and never invents a number.
+                The coach that adapts your training to how you are, every morning.
             </p>
         </div>
         <div>
@@ -673,5 +797,7 @@
     </div>
 </footer>
 
+<!--/* Il movimento del telefono e delle carte. defer: la pagina si disegna intera prima, e senza il file resta ferma e giusta. */-->
+<script th:src="@{/js/landing.js}" defer></script>
 </body>
 </html>

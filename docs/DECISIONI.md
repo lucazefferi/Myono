@@ -886,6 +886,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 - 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
+- 2026-11-08 (9) — La landing nuova nel codice, su un ramo: il telefono con le schermate vere, in italiano e in inglese, aspetta il nome nuovo
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 
 ### Mobile e integrazioni
@@ -42189,6 +42190,84 @@ Provato: `TheMealArrivesAndWaitsInTheOpenTest.theOpenFoldsStayOpenAndStill`, vis
 senza il gesto azzerato. Nel browser, a 390: «Dettagli alimentazione» aperta e un pasto tolto, aperta dopo e la pagina a 4160
 prima e dopo; con anche la piega del pasto aperta, aperte tutte e due, ferma a 4097. Il pasto mandato con il modello finto
 finisce rifiutato (non sa stimare), quindi la sua strada riuscita l'ha vista solo lo scambio del pasto tolto, che è lo stesso.
+
+## 2026-11-08 (9) — La landing nuova nel codice, su un ramo: il telefono con le schermate vere, in italiano e in inglese, aspetta il nome nuovo
+
+Luca, 08/11: *«Spingi la nuova landing page che abbiamo creato al posto dell'attuale»*. Alle tre domande: il nome aspetta il
+rebranding, l'inglese lo scrive Claude, e prima del merge le catture della versione vera. Quindi la landing è nel codice **sul
+ramo `ccr-e5fa2578-qp56a9`, non su `main`**: va in produzione insieme al nome nuovo, quando Luca dà il via.
+
+**Adesso**, sul ramo, `landing.html` è il mock approvato (l'artifact della landing, versione 37):
+- **l'apertura con il telefono vero**: dodici catture dell'app in `static/img/landing/` (la home, «In programma», «Riorganizza
+  la settimana», l'alimentazione, due volte la chat, la palestra e il trend dei carichi, le ripetute dal vivo e finite, la scheda
+  fotografata, la vitamina D), con il nome della funzione in una pastiglia sopra ognuna. Il telefono entra di sbieco e si
+  raddrizza; dritto, il dito sullo schermo passa le schermate e il dito fuori scorre la pagina, che lì si ferma mezzo secondo;
+- poi il problema in tre coppie («Hai dormito poco» → «Si adatta ogni mattina»), Salute e Health Connect, le foto,
+  l'alimentazione, le analisi, il prodotto, i quattro passi, i limiti, i tre piani (Gratuito, Pro e Premium, con i prezzi del
+  2026-11-07 (27)), l'invito a iscriversi, e per ultima l'installazione;
+- tutti i testi nei due dizionari: il blocco `landing.*` è riscritto, in italiano e in inglese, e le chiavi della landing di
+  prima sono uscite.
+
+**Il primo script della vetrina**, `/js/landing.js`, e la regola di agosto che lo vietava («The landing page animates in CSS
+alone, because it must work before any script does») cambia così: il movimento lo fa lo script, la pagina no. Senza lo
+script (movimento ridotto, un file che non arriva) la pagina è intera e ferma, ed è quella scritta nel foglio di stile: il
+telefono di sbieco sulla home, lo schermo che non scorre, l'avviso «tocca e scorri» nascosto perché direbbe il falso. Tutto quello che
+esiste solo con lo script sta sotto `html.lp-js`, la classe che lo script mette per prima cosa. Le carte entrano da destra di
+`--lp-arrivo`, un valore solo, letto dal foglio (dove lo script non c'è) e dallo script.
+
+**Solo i colori base.** Luca, 08/11, a lavoro in corso: *«Landing limitata ai colori base ciano magenta»*. Via la pastiglia con
+i pallini dalla barra, che c'era dal 15/09 («The colour can be picked before there is an account», «The colour dots are in the
+landing bar itself»): le tavolozze di app.css scattano su `:root:has(.accent-pick[value=…]:checked)`, e senza un pallino da
+spuntare la pagina resta sul magenta e sul ciano del marchio per tutti, anche per chi nell'app ha scelto un altro colore e ha il
+cookie che lo ricorda. Il colore si sceglie nella registrazione. Le due porte restano nel menu su telefono.
+
+**Ogni sezione su uno schermo suo.** Luca, 08/11, guardando le catture del ramo: *«ora è troppo un susseguirsi di testo. Ogni
+sezione differente è attaccata alle altre [...] l'ideale è che ogni sezione che racconta delle informazioni sia su una
+schermata a parte»*. `.lp-section` è alta almeno uno schermo (`100svh`), con il contenuto al centro e da 80 a 128 px sopra e
+sotto; le due brevi (le analisi, l'invito finale) due terzi di schermo (`.lp-section--breve`: *«le più piccole non devono per
+forza»*); fra un titolo e le sue carte 48 px. Una sezione più lunga di uno schermo resta lunga quanto il suo contenuto.
+
+**«Gratis durante la beta», di sbieco sopra i piani.** Luca, 08/11: *«mettici una riga rossa 45 gradi sopra e scrivi GRATIS
+DURANTE LA BETA»*. Un nastro intero nel rosso degli avvisi (`--danger`), con l'inchiostro scuro dei bottoni pieni, che
+attraversa la carta Pro senza coprire i nomi delle altre due e non prende il dito (`landing.plans.betaFree`). Rosso e non
+nell'accento: sul magenta dei bottoni si confonderebbe con loro. La riga sotto i piani resta: dice il perché.
+
+**I collegamenti della pagina passano il fermo.** Nel mock il fermo del telefono prendeva anche i salti: chi toccava «Piani»
+nel menu, «Scopri come funziona» o un collegamento del piede restava sul telefono, a metà strada. Un clic su un'ancora della
+pagina (o un cambio di `#`) ora è un salto che il fermo lascia passare finché la pagina scorre: lo scorrimento è morbido
+(`scroll-behavior: smooth` in app.css) e su un telefono dura quanto la strada.
+
+**Via con la landing di prima**: il telefono disegnato (la copia resta in `docs/lavoro/telefono-disegnato/`), la lama dello
+scanner sui due bottoni (il mock l'aveva spenta), il vetro sfocato della barra (ricalcolato a ogni passo dello scorrimento faceva
+scattare la pagina sull'iPhone, 07/11).
+
+**Deliberatamente così.**
+- **Il nome.** Dove la landing dice il nome lo prende dai pezzi che il rebranding cambia una volta per tutta l'app
+  (`fragments/brand :: mark`, le chiavi `install.*`, `footer.copyright`, l'icona `icon-anello-192.png`) e da `landing.title`,
+  `landing.description`, `landing.homeLabel`: oggi dicono «Hybrx». Le catture dentro il telefono dicono già «myono».
+- **I pesi.** Le pastiglie delle schermate e l'invito sopra il telefono sono titoli, a 500: Jost ha due pesi
+  (`TwoWeightsPerFontTest`), e il 700 del mock era un grassetto finto del browser. Le parole evidenziate («tocca e *scorri*»),
+  i nomi delle piattaforme e il prezzo all'anno sono senza grassetto (2026-10-31, il grassetto solo ai titoli); il calendario
+  accanto al titolo del problema senza alone (28/10).
+- **Un colore scritto.** Il fondo attorno alle catture (`--lp-schermo`, `--lp-schermo-barra`) è l'unico colore del foglio che
+  non viene da un token: le catture sono fotografie, e il giorno in cui il fondo dell'app cambia loro restano come sono. `LandingPageTest.noColoursOfItsOwn` lascia passare solo quei due e le ombre nere. La scocca del telefono è mescolata dal
+  nero e dall'inchiostro, come la fascia scura.
+- **Le misure** sono sulla scala degli 8; la cornice del telefono (12 px) è una misura ricavata in `SpacingIsOnTheScaleTest`.
+- **I piani** restano copy: i pagamenti non ci sono e la riga sotto le tre carte lo dice; i tetti e le funzioni per piano non
+  sono nel codice (2026-11-07 (27)).
+- **Le immagini delle schermate non sono pigre**: dentro a un contenitore che scorre un'immagine pigra si carica solo quando
+  entra, e si vedrebbe arrivare vuota. La prima si carica subito, le altre con priorità bassa; quella del telefono dei piani,
+  fuori dal carosello, è pigra. Sono in webp, come le altre foto della cartella (il jpg non è fra i tipi che `static/` porta,
+  `NoPageIsPublishedFromTheStaticFolderTest`): 780 KB in tutto, la metà dei jpg del mock.
+- **Le catture** sono dell'app di prova, con i nomi sulle due home: «Ciao, Luca» nel telefono dell'apertura, «Ciao, Davide»
+  in quello dei piani (*«Sono dati miei»*).
+
+Provato: `LandingPageTest.theFilmIsOurOwnScriptAndThePageStandsWithoutIt` chiede alla cascata (`Cascade`), con e senza la
+classe dello script, se lo schermo scorre e se l'avviso c'è - rossa togliendo `html.lp-js` dalle due regole, e togliendo
+`defer`; `theLandingKeepsTheBaseColours`; `AppInstallTest` (la sezione dell'app senza script); la pagina dall'app del ramo a
+393 e a 1280, in italiano e in inglese; un dito vero (`Input.dispatchTouchEvent`) sul mock e sul ramo, con la stessa sequenza
+di schermate e lo stesso fermo; tre collegamenti (il menu e «Scopri come funziona», a 1280 e a 393) che con lo script del
+mock si fermavano sul telefono e con questo arrivano alla loro sezione.
 
 ## 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
 

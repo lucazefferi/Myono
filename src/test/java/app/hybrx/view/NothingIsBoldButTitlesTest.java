@@ -35,7 +35,7 @@ class NothingIsBoldButTitlesTest {
             ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2",
             ".week-plan .next-planned-title", ".week-head .week-head-title",
             "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".checkin-today-title",
-            ".lp h1, .lp h2", ".lp h3", ".lp-phone__brand", ".live-draft-title", ".live-today-title", ".start-card-name",
+            ".lp h1, .lp h2", ".lp h3", ".live-draft-title", ".live-today-title", ".start-card-name",
             ".live-run-title", ".live-iv-notice-title",
             // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
@@ -43,7 +43,12 @@ class NothingIsBoldButTitlesTest {
             // I titoletti del coach (03/11, Luca: «dovrebbero essere un titoletto del testo, in grassetto»).
             "strong.coach-head",
             // Il titolo grande della carta del piano appena nato e quello dei giorni di questa settimana (04/11, mock B).
-            ".plan-adapts .plan-adapts-h", ".plan-adapts .plan-adapts-sub");
+            ".plan-adapts .plan-adapts-h", ".plan-adapts .plan-adapts-sub",
+            // La vetrina dell'08/11: l'invito sopra il telefono, che fa da titolo alle schermate, e il nome di ogni schermata
+            // (Luca, 08/11: «I titoli delle slide in grassetto»).
+            ".lp-film__hint", ".lp-slide__tag",
+            // E il nastro sopra i piani, un avviso importante (Luca, 08/11: «GRATIS DURANTE LA BETA»).
+            ".lp-plans .lp-plans__beta");
 
     // Anche la scorciatoia `font:`, dove il peso viene prima della misura: il 1846 dentro l'anello di «Bruciate oggi» era
     // `font: 700 10px` e la pulizia del 31/10, che cercava solo `font-weight`, l'ha lasciato in grassetto (Luca, 02/11).

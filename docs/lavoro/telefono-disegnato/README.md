@@ -11,6 +11,6 @@ già del telefono, tienila da parte per poterla riutilizzare se servisse»*.
   `lp-compare`, `lp-giorno`, `lp-carta`, `lp-scrive`, `lp-luce`, `lp-galleggia`), copiati come sono, con le variabili
   della tavolozza rosa scritte per esteso.
 
-**Oggi è ancora nella landing.** La landing in produzione non è cambiata: il mock nuovo non è nel codice. Questo file
-serve per quando lo sarà, cioè quando `landing.html` e `landing.css` perderanno il disegno: da qui lo si rimette uguale.
-Se nel frattempo il disegno nella landing cambia, questa copia resta quella del 07/11.
+**Dall'08/11 è l'unica copia.** La landing nuova è nel codice sul ramo `ccr-e5fa2578-qp56a9` (DECISIONI 2026-11-08 (8)), e
+`landing.html` e `landing.css` lì non hanno più il disegno; su `main`, e quindi in produzione, il disegno resta finché il ramo
+non viene unito, insieme al nome nuovo. Per rimetterlo, si riparte da qui: la copia è quella del 07/11.
