@@ -34,6 +34,7 @@ class TheSessionStartsTodayIT extends DatabaseIntegrationTestBase {
     @Autowired private AthleteEventService events;
     @Autowired private PlannedSessionRepository sessions;
     @Autowired private AthleteEventRepository marked;
+    @Autowired private AthleteClock clock;
 
     private UUID run(UUID athlete, LocalDate day) {
         PlannedSession session = new PlannedSession(athlete);
@@ -50,7 +51,9 @@ class TheSessionStartsTodayIT extends DatabaseIntegrationTestBase {
     void theSessionComesToToday() {
         UUID athlete = app.hybrx.ItUsers.insert(jdbc, "starts-today");
         UUID stranger = app.hybrx.ItUsers.insert(jdbc, "starts-today-other");
-        LocalDate today = LocalDate.now();
+        // Il giorno dell'atleta, non quello del server (08/11: fra mezzanotte e l'una di Roma LocalDate.now() era ancora
+        // domenica, «Inizia» rifiutava di spostare su un giorno passato, e main era rosso su un commit che non toccava niente).
+        LocalDate today = clock.today(athlete);
         LocalDate later = today.plusDays(2);
         UUID ahead = run(athlete, later);
         UUID test = marked.save(new AthleteEvent(athlete, later, EventKind.TEST, "Test dei 5 km", null,

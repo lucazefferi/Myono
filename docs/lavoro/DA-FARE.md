@@ -4254,6 +4254,9 @@ di 60, sullo stesso numero prima e dopo il commit spinto. Il tetto era stato mis
 lunedì la Home propone la settimana dopo e legge di più, e quello che ha imparato dal 03/11 la porta oltre. Il tetto ora è 65,
 con la misura scritta nella prova. **Da fare**: contare quali letture la domenica sono nate dal 03/11 (lo sforzo, i test, la
 condizione nuova, i messaggi del coach) e togliere quelle che si possono fare in una; poi riabbassare il tetto.
+**E il 09/11**, lunedì a mezzanotte e mezza di Roma, 66: rossa la CI della v1.10.0, e rosso uguale il commit di prima. Il
+lunedì, con la settimana proposta e il messaggio del giorno in chat (V221), costa una lettura in più della domenica: il tetto
+è 66, con la misura scritta nella prova.
 
 ## 84. Ogni richiesta della Home anche in chat — *in corso (08/11)*
 

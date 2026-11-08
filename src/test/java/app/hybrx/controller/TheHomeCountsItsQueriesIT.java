@@ -138,7 +138,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // domenica, quando propone la settimana dopo, lo supera. Il benvenuto (V217) non aggiunge: la sua lettura prende il
         // posto di quella di «Imposta il tuo piano», che con il benvenuto non si chiede. Quali letture della domenica sono
         // cresciute, e se una si può togliere, è in DA-FARE §83.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(65);
+        // Il 09/11, lunedì a mezzanotte e mezza di Roma (domenica sera in UTC), 66: rossa la CI della v1.10.0, e rosso uguale il
+        // commit di prima (0674f219, verde alle 23:51 della domenica). Il lunedì, con la settimana proposta e il messaggio del
+        // giorno in chat (V221, che il giro di CoachNudges legge prima di disegnare la home), è il giorno più caro: 66. Quale
+        // lettura si può togliere resta in DA-FARE §83.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(66);
     }
 
     /**
