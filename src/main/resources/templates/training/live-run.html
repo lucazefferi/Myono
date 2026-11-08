@@ -31,7 +31,8 @@
                           : (${targetSeconds != null} ? ${runSession.durationMin() + ' min'} : null)"
       th:attr="data-sport=${runSport.name()}, data-bike=${bike} ? 'yes' : null,
                data-target-m=${targetMeters}, data-target-s=${targetSeconds},
-               data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/corsa},
+               data-draft-owner=${draftOwner},
+               data-save-url=${timeOnly == true and runSession != null} ? @{/api/allenamento/corsa(seduta=${runSession.id()})} : @{/api/allenamento/corsa},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
                data-gps-off=${gpsOff} ? 'yes' : null, data-time-only=${timeOnly == true} ? 'yes' : null,
                data-own-name=${runSession != null} ? ${runSession.ownName()} : null">

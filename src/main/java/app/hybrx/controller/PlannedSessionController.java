@@ -590,7 +590,7 @@ public class PlannedSessionController {
             "planned.error.day", "quando", "planned.error.dayRange", "quando", "planned.error.time", "quando",
             "planned.error.sport", "allenamento", "planned.error.distance", "allenamento",
             "planned.error.duration", "allenamento", "planned.error.plan", "allenamento",
-            "planned.error.stations", "allenamento");
+            "planned.error.stations", "allenamento", "planned.error.sportName", "allenamento");
 
     /**
      * Moves or re-describes one: the three sheets of the cells, in the panel of a session of the week,
@@ -611,12 +611,14 @@ public class PlannedSessionController {
             @RequestParam(required = false) String planId,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String stations,
+            @RequestParam(required = false) String sportName,
             @RequestParam(required = false) String back,
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
+        // Il nome di «Altro» (08/11): il foglio «Allenamento» lo manda, gli altri no, e allora resta quello che c'era.
         PlannedSessionForm written =
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
+                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName);
         String errorKey = planned.update(user.id(), sessionId, written);
         if (errorKey != null) {
             // Quello che era stato scritto torna nel foglio, aperto: i campi tornavano ai valori del

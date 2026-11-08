@@ -585,8 +585,9 @@ modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
   cosa c'è scritto»*). Una seduta di «Altro» arriva come `OTHER: "Motocross"` nel blocco di oggi e domani
   (`ScheduledSessions.ownSport`), con la consegna di giudicarla per lo sport che è - quanto carica, quanto è dura - con quello
   che si sa del settore, e di chiedere cos'è se il nome non dice uno sport; e nella riga della seduta dei commenti della Home.
-  Nessuna chiamata in più: il nome viaggia nelle chiamate che ci sono. Il carico che Java le dà resta quello di durata e
-  fatica (`docs/DECISIONI.md`, 2026-11-08 (8)).
+  Nessuna chiamata in più: il nome viaggia nelle chiamate che ci sono. Il nome arriva ripulito, al più 40 caratteri fra
+  lettere, cifre, spazi e `- ' . & / +` (`PlannedSession.cleanSportName`): niente virgolette né a capo. Il carico che Java le
+  dà resta quello di durata e fatica (`docs/DECISIONI.md`, 2026-11-08 (8)).
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il

@@ -302,7 +302,7 @@ class TheSessionPanelIsTheSheetTest {
                     .filter(name -> !name.equals("_csrf"))
                     .sorted().toList();
             assertThat(sent).as("%s: ogni campo di edit, una volta", which).containsExactly(
-                    "day", "distanceKm", "durationMin", "note", "planId", "sport", "stations", "time");
+                    "day", "distanceKm", "durationMin", "note", "planId", "sport", "sportName", "stations", "time");
         }
         String nota = sheet(page, "nota", GIOVEDI);
         assertThat(nota).as("nascosti, con i valori della seduta")

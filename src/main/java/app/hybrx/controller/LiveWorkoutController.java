@@ -230,9 +230,15 @@ public class LiveWorkoutController {
         UUID userId = currentUser.get().id();
         SportType chosen = LiveWorkoutService.LIVE_SPORTS.stream().filter(live -> live.id().equals(sport)).findFirst()
                 .orElse(SportType.RUNNING);
+        // «Altro sport» (08/11): la seduta dell'indirizzo, fra quelle di oggi ancora da fare di «Altro» - due nello stesso
+        // giorno («Motocross» e «Vela») sono due sport diversi, e la prima non e' l'altra.
         Optional<PlannedSessionView> session = seduta == null ? Optional.empty()
-                : PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), chosen)
-                        .filter(candidate -> candidate.id().equals(seduta));
+                : LiveWorkoutService.TIME_ONLY.contains(chosen)
+                        ? planned.plannedFor(userId, athlete.now().today()).stream()
+                                .filter(candidate -> candidate.isOpen() && candidate.sport() == chosen
+                                        && candidate.id().equals(seduta)).findFirst()
+                        : PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), chosen)
+                                .filter(candidate -> candidate.id().equals(seduta));
         model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard" : "/allenamento");
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
@@ -319,20 +325,30 @@ public class LiveWorkoutController {
         return saveFrom(request, MOST_BYTES, (userId, body) -> parse(body)
                 .map(parsed -> new Sent(parsed.owner(), () -> runOf(parsed)
                         .map(run -> {
-                            String ownName = ownNameOf(userId, run.sport());
+                            String ownName = ownNameOf(userId, run.sport(), request.getParameter("seduta"));
                             return ownName == null ? live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale())
                                     : live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName);
                         }))));
     }
 
     /**
-     * Il nome di «Altro sport» per la seduta che si salva (08/11): quello della seduta di oggi che la corsa chiude, scritto
-     * dall'atleta in «Nuova seduta» o in «Scegli la scheda». Mai dal corpo del telefono, che resta quello di sempre; null per
-     * ogni altro sport, e senza una seduta di oggi («Altro sport», come si chiama la pastiglia).
+     * Il nome di «Altro sport» per la seduta che si salva (08/11), scritto dall'atleta in «Nuova seduta» o in «Scegli la
+     * scheda»: quello della seduta che la pagina porta nell'indirizzo di salvataggio ({@code ?seduta=}), cercata per id fra
+     * quelle dell'atleta - anche dopo mezzanotte -, o senza di lei quello della prima di oggi. Mai dal corpo del telefono,
+     * che resta quello di sempre; null per ogni altro sport, e senza una seduta («Altro sport», come la pastiglia).
      */
-    private String ownNameOf(UUID userId, SportType sport) {
+    private String ownNameOf(UUID userId, SportType sport, String seduta) {
         if (!LiveWorkoutService.TIME_ONLY.contains(sport)) {
             return null;
+        }
+        UUID id = null;
+        try {
+            id = seduta == null ? null : UUID.fromString(seduta);
+        } catch (IllegalArgumentException notAnId) {
+            // Un indirizzo che una pagina vera non scrive: come senza seduta.
+        }
+        if (id != null) {
+            return planned.ownNameOf(userId, id);
         }
         return PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), sport)
                 .map(PlannedSessionView::ownName).orElse(null);

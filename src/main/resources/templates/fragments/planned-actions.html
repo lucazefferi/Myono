@@ -350,6 +350,7 @@
         <input type="hidden" name="distanceKm" th:value="${entry.distanceLabel(#locale)}">
         <input type="hidden" name="durationMin" th:value="${entry.durationMin()}">
         <input type="hidden" name="stations" th:value="${entry.stations()}">
+        <input type="hidden" name="sportName" th:value="${entry.sportName()}">
         <input type="hidden" name="planId" th:value="${entry.planId()}">
     </th:block>
     <th:block th:unless="${sheet == 'nota'}">
@@ -526,7 +527,19 @@
                     <option th:each="choice : ${sports}" th:value="${choice.id()}"
                             th:selected="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${choice == entry.sport()}"
                             th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
+                    <!--/* «Altro», lo sport scritto col suo nome (08/11): anche una corsa si cambia in motocross. Una seduta che e'
+                         gia' «Altro» ha la sua voce qui sopra, la riga della disciplina che c'e'. */-->
+                    <option th:if="${entry.sport().name() != 'OTHER'}" value="OTHER"
+                            th:selected="${scritto != null and 'OTHER'.equals(scritto.sport())}"
+                            th:text="#{sport.other}">Other</option>
                 </select>
+            </span>
+            <!--/* Il nome di «Altro», solo per lei (app.js, «I campi della disciplina»): si corregge dove si sceglie lo sport. */-->
+            <span class="planned-field asked-field" data-asked-by="OTHER">
+                <label th:for="'sport-name-' + ${entry.id()}" th:text="#{planned.field.sportName}">Which sport is it?</label>
+                <input type="text" th:id="'sport-name-' + ${entry.id()}" name="sportName"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).OTHER_SPORT_NAME}"
+                       th:value="${scritto != null} ? ${scritto.sportName()} : ${entry.sportName()}">
             </span>
             <span class="planned-field asked-field"
                   th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">

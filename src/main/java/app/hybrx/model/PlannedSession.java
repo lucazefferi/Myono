@@ -558,7 +558,25 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     /** Il nome dello sport, solo per una seduta {@link SportType#OTHER}: per le altre resta null. */
     public void nameTheSport(String name) {
-        this.sportName = sport == SportType.OTHER && name != null && !name.isBlank() ? name.strip() : null;
+        String clean = cleanSportName(name);
+        this.sportName = sport == SportType.OTHER ? clean : null;
+    }
+
+    /**
+     * Il nome di uno sport come lo tiene l'app (08/11): lettere di ogni alfabeto, cifre, spazi e {@code - ' . & / +},
+     * gli spazi ripetuti in uno, al più {@link app.hybrx.dto.TextLimits#OTHER_SPORT_NAME} caratteri; null se non resta
+     * niente. Il nome arriva al coach dentro i dati dell'atleta: virgolette, a capo e simboli lì non servono a nessuno
+     * sport, e sono la forma di un testo che prova a parlare al modello.
+     */
+    public static String cleanSportName(String name) {
+        if (name == null) {
+            return null;
+        }
+        String kept = name.replaceAll("[^\\p{L}\\p{M}\\p{N} \\-'.&/+]", " ").replaceAll("\\s+", " ").strip();
+        if (kept.length() > app.hybrx.dto.TextLimits.OTHER_SPORT_NAME) {
+            kept = kept.substring(0, app.hybrx.dto.TextLimits.OTHER_SPORT_NAME).strip();
+        }
+        return kept.isEmpty() ? null : kept;
     }
 
     public String getNote() {

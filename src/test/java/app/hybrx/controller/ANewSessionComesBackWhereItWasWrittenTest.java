@@ -140,18 +140,18 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void aSheetOfTheHomeComesBackToTheHome() {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn(null);
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, "dashboard",
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "dashboard",
                 new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard#sezione-programma");
 
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "900", null, null, null, null, "dashboard",
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "900", null, null, null, null, null, "dashboard",
                 refused)).isEqualTo("redirect:/dashboard?seduta=" + session + "&foglio=allenamento#allenamento-" + session);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                 .containsEntry("sessionError", "planned.error.distance").containsKey("sessionEdit");
 
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.notFound");
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, "dashboard",
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "dashboard",
                 new RedirectAttributesModelMap())).startsWith("redirect:/planned?seduta=" + session);
     }
 
@@ -309,7 +309,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
 
         String to = controller.edit(session, "2026-10-08", "07:15", "WALKING", "900", "50", null,
-                "lungo lento", null, null, redirect);
+                "lungo lento", null, null, null, redirect);
 
         assertThat(to)
                 .as("alla settimana della seduta (?seduta=, che weekOffsetOf cerca fra le sue), e senza"
@@ -395,7 +395,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         sheets.forEach((key, sheet) -> {
             when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn(key);
             RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-            assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, refused))
+            assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, null, refused))
                     .as(key).isEqualTo("redirect:/planned?seduta=" + session + sheet + "#seduta-" + session);
             assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                     .containsEntry("openSession", session).containsEntry("sessionError", key)
@@ -433,7 +433,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.gone");
 
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", null, null, null, null, null, null, redirect))
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", null, null, null, null, null, null, null, redirect))
                 .isEqualTo("redirect:/planned?seduta=" + session + "&mese=2#seduta-" + session);
     }
 

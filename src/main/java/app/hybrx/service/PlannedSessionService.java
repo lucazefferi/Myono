@@ -1459,11 +1459,10 @@ public class PlannedSessionService {
      */
     @Transactional
     public OtherStart startOther(UUID userId, String name) {
-        String wanted = name == null ? "" : name.strip();
-        if (wanted.isEmpty()) {
+        String kept = PlannedSession.cleanSportName(name);
+        if (kept == null) {
             return new OtherStart(null, "planned.error.sportName");
         }
-        String kept = wanted.length() > TextLimits.OTHER_SPORT_NAME ? wanted.substring(0, TextLimits.OTHER_SPORT_NAME) : wanted;
         LocalDate today = clock.today(userId);
         Optional<UUID> same = plannedFor(userId, today).stream()
                 .filter(one -> one.isOpen() && !one.hasPlan() && kept.equalsIgnoreCase(one.ownName()))
@@ -1773,7 +1772,7 @@ public class PlannedSessionService {
             }
             ZoneId zone = clock.zoneOf(event.userId());
             LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
-            openSessionClosedBy(event.userId(), day, SportType.normalize(activity.getSportType()))
+            openSessionClosedBy(event.userId(), day, SportType.normalize(activity.getSportType()), activity.getTitle())
                     .ifPresent(open -> open.fulfilledBy(activity.getId()));
             // No dashboard eviction here: the event that brought us in already evicts it, and the
             // advice fingerprint is read fresh on the next page load.
@@ -1830,7 +1829,7 @@ public class PlannedSessionService {
                     || !sessions.findByUserIdAndDoneActivityId(userId, activity.getId()).isEmpty()) {
                 continue;
             }
-            openSessionClosedBy(userId, day, SportType.normalize(activity.getSportType()))
+            openSessionClosedBy(userId, day, SportType.normalize(activity.getSportType()), activity.getTitle())
                     .ifPresent(open -> open.fulfilledBy(activity.getId()));
         }
     }
@@ -1854,7 +1853,7 @@ public class PlannedSessionService {
             List<PlannedSession> closed = sessions.findByUserIdAndDoneActivityId(event.userId(), activity.getId());
             PlannedSession kept = closed.stream().filter(session -> sport.closes(session.getSport()))
                     .findFirst().orElse(null);
-            Optional<PlannedSession> better = openSessionClosedBy(event.userId(), day, sport)
+            Optional<PlannedSession> better = openSessionClosedBy(event.userId(), day, sport, activity.getTitle())
                     .filter(open -> kept == null
                             || sport.closes().indexOf(open.getSport()) < sport.closes().indexOf(kept.getSport()));
             closed.stream().filter(session -> session != kept || better.isPresent()).forEach(session -> {
@@ -1873,15 +1872,33 @@ public class PlannedSessionService {
      * after it, so they cannot disagree about what counts. Its twin on the screen is
      * {@link #closedByALiveRun}, right below: who changes the order here changes it there.
      */
-    private Optional<PlannedSession> openSessionClosedBy(UUID userId, LocalDate day, SportType sport) {
+    private Optional<PlannedSession> openSessionClosedBy(UUID userId, LocalDate day, SportType sport, String title) {
         for (SportType planned : sport.closes()) {
             List<PlannedSession> open = sessions.findByUserIdAndPlannedOnAndSportAndStatus(
                     userId, day, planned, PlannedStatus.PLANNED);
             if (!open.isEmpty()) {
-                return Optional.of(open.get(0));
+                // Due sedute di «Altro» lo stesso giorno («Motocross» e «Vela», 08/11): chiude quella con il nome
+                // dell'allenamento, che dal vivo e da «Registra» si chiama come lo sport scritto; senza, la prima.
+                return open.stream().filter(one -> one.getSportName() != null && title != null
+                        && one.getSportName().equalsIgnoreCase(title.strip())).findFirst()
+                        .or(() -> Optional.of(open.get(0)));
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Il nome di «Altro sport» di una seduta dell'atleta, o null (08/11): quello che la pagina dal vivo porta nel suo
+     * indirizzo di salvataggio. Per id e non per giorno: un allenamento cominciato prima di mezzanotte e salvato dopo
+     * tiene il nome della sua seduta.
+     */
+    @Transactional(readOnly = true)
+    public String ownNameOf(UUID userId, UUID sessionId) {
+        if (sessionId == null) {
+            return null;
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getSport() == SportType.OTHER).map(PlannedSession::getSportName).orElse(null);
     }
 
     /**
@@ -2091,12 +2108,9 @@ public class PlannedSessionService {
         // il nome non è una seduta che si possa dire, nemmeno al coach.
         String sportName = null;
         if (sport == SportType.OTHER) {
-            sportName = isFilled(form.sportName()) ? form.sportName().strip() : null;
+            sportName = PlannedSession.cleanSportName(form.sportName());
             if (sportName == null && alreadyStored != SportType.OTHER) {
                 return Parsed.rejected("planned.error.sportName");
-            }
-            if (sportName != null && sportName.length() > TextLimits.OTHER_SPORT_NAME) {
-                sportName = sportName.substring(0, TextLimits.OTHER_SPORT_NAME);
             }
         }
         if (!SportType.plannable().contains(sport) && sport != SportType.OTHER && sport != alreadyStored) {

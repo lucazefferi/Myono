@@ -42164,12 +42164,27 @@ sapeva.
 
 **Deliberatamente non fatto.** Quanto carica uno sport sconosciuto non lo calcola Java: `SessionLoads` non sa cosa carica il
 motocross, e il carico resta quello di durata e fatica, come per ogni allenamento senza scheda; una tabella dei nomi la decide
-Davide, se serve. Una seduta di «Altro» la chiude qualunque attività «altro» di quel giorno, anche un'importazione che un orologio chiama
-«altro» per un altro sport: il nome non si confronta. Il nome non si scrive nel corpo della corsa dal vivo: una corsa
-libera di «Altro» senza seduta di oggi si chiamerebbe «Altro sport», e la strada da «Scegli la scheda» la seduta la crea sempre.
+Davide, se serve. Il nome non si scrive nel corpo della corsa dal vivo: una corsa libera di «Altro» senza una seduta si
+chiamerebbe «Altro sport», e la strada da «Scegli la scheda» la seduta la crea sempre. Le attività «altro» che arrivano da un
+orologio hanno anche loro l'omino che corre: sono attività che l'app non conosce, come quelle scritte dall'atleta, ed è
+l'icona neutra che Luca ha chiesto «in attività».
+
+**Dopo la revisione del codice** (Luca, la sera stessa: *«Correggi tutti i dubbi [...] nel modo più intuitivo»*; da qui la
+regola della revisione prima di ogni push, skill `rilascio` passo 3b):
+- **Due «Altro» lo stesso giorno** («Motocross» e «Vela»): la pagina dal vivo prende la seduta dal suo indirizzo, e un
+  allenamento chiude la seduta di «Altro» con il suo nome (`openSessionClosedBy`, col titolo dell'attività); prima avviando
+  la seconda si chiudeva la prima, col suo nome.
+- **Il nome si corregge** nel foglio «Allenamento» di una seduta, e una corsa si cambia in «Altro» con il suo nome: prima il
+  nome restava quello di «Nuova seduta».
+- **Il nome è ripulito** prima di essere tenuto (`PlannedSession.cleanSportName`): lettere di ogni alfabeto, cifre, spazi e
+  `- ' . & / +`. Arriva al coach dentro i dati dell'atleta: virgolette e a capo sono la forma di un testo che prova a parlare
+  al modello, e nessuno sport ne ha bisogno.
+- **Dopo mezzanotte**: il salvataggio dal vivo cerca il nome per id (`?seduta=` nell'indirizzo di salvataggio della pagina,
+  `PlannedSessionService.ownNameOf`), non fra le sedute di oggi.
 
 Provato, viste rosse: `AnotherSportHasItsNameTest` (il nome chiesto e tenuto, rosso senza `nameTheSport`; la corsa a tempo
-senza metri, rossa senza il controllo di `TIME_ONLY`) e `TheRunCardHasItsPhotoTest.anotherSportSaysItsName` (rossa con la
+senza metri, rossa senza il controllo di `TIME_ONLY`; dopo la revisione il nome ripulito e le due «Altro» dello stesso
+giorno, rosse senza le correzioni, l'avvio da «Scegli la scheda» e il nome per id) e `TheRunCardHasItsPhotoTest.anotherSportSaysItsName` (rossa con la
 carta che diceva «Altro»). Sul banco: «Nuova seduta» con «Altro» e «Motocross» per oggi, la carta della Home con la foto, «Scegli
 la scheda» con INIZIA, la pagina dal vivo «Motocross · 90 min» con il solo tempo.
 
