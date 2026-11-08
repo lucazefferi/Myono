@@ -886,7 +886,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-08 (6) — «Scegli la scheda»: «Nuova scheda» in cima, poi le schede dell'atleta e quelle scritte da Hybrx
 - 2026-11-08 (7) — Il giorno di una seduta, di un test o di una gara, il coach lo dice in chat
 - 2026-11-08 (8) — «Altro sport»: lo sport che l'app non ha si scrive col suo nome, si programma, si avvia a tempo e il coach lo legge
-- 2026-11-08 (9) — La landing nuova nel codice, su un ramo: il telefono con le schermate vere, in italiano e in inglese, aspetta il nome nuovo
+- 2026-11-08 (9) — La landing nuova nel codice, su un ramo e già con il nome myono: il telefono con le schermate vere, in italiano e in inglese
 - 2026-11-09 (1) — La carta dell'alimentazione si aggiorna sul posto: dopo un pasto mandato o tolto le pieghe restano aperte e la pagina ferma
 - 2026-11-09 (3) — Da Hybrx a Myono: il nome che si legge, il marchio, le icone, una favicon per tavolozza e l'accordo da rifirmare
 
@@ -42280,11 +42280,15 @@ senza il gesto azzerato. Nel browser, a 390: «Dettagli alimentazione» aperta e
 prima e dopo; con anche la piega del pasto aperta, aperte tutte e due, ferma a 4097. Il pasto mandato con il modello finto
 finisce rifiutato (non sa stimare), quindi la sua strada riuscita l'ha vista solo lo scambio del pasto tolto, che è lo stesso.
 
-## 2026-11-08 (9) — La landing nuova nel codice, su un ramo: il telefono con le schermate vere, in italiano e in inglese, aspetta il nome nuovo
+## 2026-11-08 (9) — La landing nuova nel codice, su un ramo e già con il nome myono: il telefono con le schermate vere, in italiano e in inglese
 
-Luca, 08/11: *«Spingi la nuova landing page che abbiamo creato al posto dell'attuale»*. Alle tre domande: il nome aspetta il
-rebranding, l'inglese lo scrive Claude, e prima del merge le catture della versione vera. Quindi la landing è nel codice **sul
-ramo `ccr-e5fa2578-qp56a9`, non su `main`**: va in produzione insieme al nome nuovo, quando Luca dà il via.
+Luca, 08/11: *«Spingi la nuova landing page che abbiamo creato al posto dell'attuale»*. Alle tre domande: la pubblicazione
+aspetta il rebranding, l'inglese lo scrive Claude, e prima del merge le catture della versione vera. Quindi la landing è nel
+codice **sul ramo `ccr-e5fa2578-qp56a9`, non su `main`**, ed è **già con il nome nuovo**: *«Questa deve essere la landing già
+con il rebranding, in modo che poi con un'altra sessione faccio cambiare tutti i loghi e le scritte dall'applicazione e poi le
+spingiamo tutte e due contemporaneamente»*. La prima versione del ramo diceva Hybrx dove il nome viene dai pezzi dell'app, e la
+risposta alle catture è stata *«Ma sei idiota? Se ancora Hybrx!»* e *«Tutti i loghi devono essere myono»*: la domanda diceva
+«la landing nuova dice myono», e «aspetto il rebranding» voleva dire uscire insieme, non tornare al nome di prima.
 
 **Adesso**, sul ramo, `landing.html` è il mock approvato (l'artifact della landing, versione 37):
 - **l'apertura con il telefono vero**: dodici catture dell'app in `static/img/landing/` (la home, «In programma», «Riorganizza
@@ -42321,6 +42325,13 @@ DURANTE LA BETA»*. Un nastro intero nel rosso degli avvisi (`--danger`), con l'
 attraversa la carta Pro senza coprire i nomi delle altre due e non prende il dito (`landing.plans.betaFree`). Rosso e non
 nell'accento: sul magenta dei bottoni si confonderebbe con loro. La riga sotto i piani resta: dice il perché.
 
+**Gli inviti nelle sezioni corte.** Luca, 08/11: *«Nelle sezioni più corte aggiungi delle call to action, iscriviti gratis,
+oppure le call to action tripla»*, sulle catture dello spazio vuoto sotto «Dove ci fermiamo» e «Le analisi». Misurato sul
+telefono, lo spazio vuoto è in cinque: «Una foto», «Alimentazione», «Le analisi», «Il prodotto», «Dove ci fermiamo». In fondo a
+ognuna un invito (`.lp-section__cta`), alternato: «Iscriviti gratis» (`landing.cta.free`) da solo, o i tre bottoni
+dell'apertura; i tre solo prima di «Come funziona», così «Scopri come funziona» porta avanti. E i bottoni non si sottolineano più
+dopo il tocco: `a:hover` di app.css batteva la loro regola, e sul telefono il passaggio resta attaccato.
+
 **I collegamenti della pagina passano il fermo.** Nel mock il fermo del telefono prendeva anche i salti: chi toccava «Piani»
 nel menu, «Scopri come funziona» o un collegamento del piede restava sul telefono, a metà strada. Un clic su un'ancora della
 pagina (o un cambio di `#`) ora è un salto che il fermo lascia passare finché la pagina scorre: lo scorrimento è morbido
@@ -42331,9 +42342,13 @@ scanner sui due bottoni (il mock l'aveva spenta), il vetro sfocato della barra (
 scattare la pagina sull'iPhone, 07/11).
 
 **Deliberatamente così.**
-- **Il nome.** Dove la landing dice il nome lo prende dai pezzi che il rebranding cambia una volta per tutta l'app
-  (`fragments/brand :: mark`, le chiavi `install.*`, `footer.copyright`, l'icona `icon-anello-192.png`) e da `landing.title`,
-  `landing.description`, `landing.homeLabel`: oggi dicono «Hybrx». Le catture dentro il telefono dicono già «myono».
+- **Il nome, myono, solo nella landing.** Il marchio è `fragments/brand :: myono` (il logo ufficiale,
+  `img/myono-logo-rosa.svg`, disegnato da `.logo-mark--myono` in landing.css), nella barra, nell'apertura e nel piede; l'icona
+  dell'installazione è `img/myono-icona-rosa.svg`, le favicon `myono-favicon-rosa-32.png` e `myono-icona-rosa-192.png`; i testi
+  `landing.title`, `landing.description`, `landing.homeLabel`, `landing.footer.copyright` e i quattro `install.*` della sezione
+  (che usa solo la landing) dicono myono. Il passo di Chrome («Installa …») è condiviso con il menu dell'app: il nome gli
+  arriva da fuori, `steps(installAs='myono')` sulla landing e `install.appName` (Hybrx) nel menu. Il resto dell'app, il
+  manifest e `/favicon.ico` restano Hybrx: li cambia il rebranding (`docs/lavoro/REBRANDING.md`).
 - **I pesi.** Le pastiglie delle schermate e l'invito sopra il telefono sono titoli, a 500: Jost ha due pesi
   (`TwoWeightsPerFontTest`), e il 700 del mock era un grassetto finto del browser. Le parole evidenziate («tocca e *scorri*»),
   i nomi delle piattaforme e il prezzo all'anno sono senza grassetto (2026-10-31, il grassetto solo ai titoli); il calendario

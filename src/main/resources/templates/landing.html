@@ -1,19 +1,25 @@
 <!DOCTYPE html>
-<!--
+<!--/*
   La vetrina pubblica: la prima pagina di chi non ha ancora un account.
 
   Non usa layout.html di proposito. Quel guscio è l'applicazione - barra in alto, barra in basso,
   drawer, tema dell'atleta - e qui non c'è nessun atleta: c'è una persona che non sa ancora cosa
-  sia Hybrx e che deve poterlo capire prima che le si chieda una password. Quindi questa pagina ha
+  sia myono e che deve poterlo capire prima che le si chieda una password. Quindi questa pagina ha
   il suo scheletro, la sua navigazione e i suoi due bottoni: accedi, oppure crea un account.
 
-  Prende però i colori, i caratteri e il marchio dall'applicazione vera, caricando app.css prima
-  del proprio foglio: una vetrina che non somiglia al prodotto racconta un prodotto che non esiste.
-  landing.css aggiunge solo l'impaginazione da pagina larga, che nell'app non serve.
+  Prende però i colori e i caratteri dall'applicazione vera, caricando app.css prima del proprio
+  foglio: una vetrina che non somiglia al prodotto racconta un prodotto che non esiste. landing.css
+  aggiunge solo l'impaginazione da pagina larga, che nell'app non serve.
+
+  Il nome è già quello nuovo, myono, con il suo logo, la sua icona e la sua favicon (Luca, 08/11:
+  «Questa deve essere la landing già con il rebranding»): questa pagina va online insieme
+  all'applicazione rinominata, nello stesso rilascio. Fino ad allora il resto dell'app dice Hybrx.
 
   L'attributo data-theme resta "dark" e non lo scrive il server. Chi arriva per la prima volta vede
   il nero con il rosa, che è il marchio.
--->
+
+  Un commento di Thymeleaf e non di HTML: questo si legge qui, e non arriva nel sorgente della pagina di chi la visita.
+*/-->
 <html xmlns:th="http://www.thymeleaf.org"
       data-theme="dark"
       th:attr="lang=${#locale.language}"
@@ -32,7 +38,7 @@
     */-->
     <meta name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title th:text="#{landing.title}">Hybrx — the coach that has read every one of your workouts</title>
+    <title th:text="#{landing.title}">myono — training that adapts to you every morning</title>
     <meta name="description" th:attr="content=#{landing.description}"
           content="An AI training coach that reads your real workouts.">
     <!--/*
@@ -44,10 +50,11 @@
     */-->
     <meta name="barrion-site-verification"
           content="barrion-site-verification=a1b52ba6d39676ea32352c8a90332eb5">
-    <!--/* L'anello del 22/10 (tools/build-icons.py). Nomi nuovi sotto /img: un'immagine resta in cache un anno, e con
-         il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->
-    <link rel="icon" href="/img/favicon-anello-32.png" type="image/png" sizes="32x32">
-    <link rel="icon" href="/img/icon-anello-192.png" type="image/png" sizes="192x192">
+    <!--/* La favicon e l'icona ufficiali di myono (docs/lavoro/logo-myono/ufficiale, nella tavolozza base). Nomi nuovi
+         sotto /img: un'immagine resta in cache un anno, e con il nome di prima la scheda del browser terrebbe la favicon
+         vecchia. /favicon.ico e il manifest restano dell'app, e li cambia il rebranding. */-->
+    <link rel="icon" href="/img/myono-favicon-rosa-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/myono-icona-rosa-192.png" type="image/png" sizes="192x192">
     <!--/* Cio' che rende il sito installabile. Sta anche qui e non solo nel guscio
          dell'applicazione perche' questa e' la pagina da cui si installa: senza il manifest in
          questa <head> Chrome, su questo indirizzo, offre solo "Crea scorciatoia". */-->
@@ -70,7 +77,7 @@
 <header class="lp-nav">
     <div class="lp-wrap lp-nav__inner">
         <a class="lp-logo" th:href="@{/}" th:attr="aria-label=#{landing.homeLabel}">
-            <span th:replace="~{fragments/brand :: mark}"></span>
+            <span th:replace="~{fragments/brand :: myono}"></span>
             <span th:replace="~{fragments/brand :: beta}"></span>
         </a>
 
@@ -162,7 +169,7 @@
                         <span th:text="#{landing.badge.text}">Private beta, already in production</span>
                     </span>
                     <h1 class="lp-hero__brand">
-                        <span th:replace="~{fragments/brand :: mark}"></span>
+                        <span th:replace="~{fragments/brand :: myono}"></span>
                     </h1>
                     <!--/* La riga del lockup, scritta e non disegnata: si traduce, e questa pagina esiste in due lingue. */-->
                     <p class="lp-hero__tagline" th:text="#{landing.tagline}">Training / Nutrition / Bloodwork / AI</p>
@@ -423,6 +430,12 @@
     </section>
 
     <!-- ====================== LE FOTO ====================== -->
+    <!--/*
+      Gli inviti in fondo alle sezioni corte (Luca, 08/11: «Nelle sezioni più corte aggiungi delle call to action, iscriviti
+      gratis, oppure le call to action tripla»): dove una sezione lascia spazio vuoto nel suo schermo, un invito lo riempie.
+      Alternati: «Iscriviti gratis» da solo, o i tre bottoni dell'apertura - questi solo prima di «Come funziona», cosi'
+      «Scopri come funziona» porta avanti e non indietro.
+    */-->
     <section class="lp-section" id="foto">
         <div class="lp-wrap">
             <div class="lp-head lp-head--center">
@@ -449,6 +462,9 @@
                 </article>
             </div>
             <p class="lp-fineprint" th:text="#{landing.photo.fineprint}">Photos are read and thrown away.</p>
+            <div class="lp-hero__actions lp-section__cta">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}" th:text="#{landing.cta.free}">Sign up free</a>
+            </div>
         </div>
     </section>
 
@@ -474,6 +490,11 @@
                     <p th:text="#{landing.food.balance.text}">Today's calories, in and out.</p>
                 </article>
             </div>
+            <div class="lp-hero__actions lp-section__cta">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
+                <a class="lp-btn lp-btn--ghost lp-btn--lg" href="#come-funziona" th:text="#{landing.hero.discover}">See how it works</a>
+                <a class="lp-btn lp-btn--outline lp-btn--lg" th:href="@{/login}" th:text="#{landing.signIn}">Sign in</a>
+            </div>
         </div>
     </section>
 
@@ -486,6 +507,9 @@
                 <p class="lp-lead" th:text="#{landing.labs.lead}">You photograph the report.</p>
             </div>
             <p class="lp-fineprint" th:text="#{landing.labs.fineprint}">It is not a diagnosis.</p>
+            <div class="lp-hero__actions lp-section__cta">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}" th:text="#{landing.cta.free}">Sign up free</a>
+            </div>
         </div>
     </section>
 
@@ -521,6 +545,11 @@
                     <h3 th:text="#{landing.product.share.title}">Shares</h3>
                     <p th:text="#{landing.product.share.text}">The postcard for your stories.</p>
                 </article>
+            </div>
+            <div class="lp-hero__actions lp-section__cta">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
+                <a class="lp-btn lp-btn--ghost lp-btn--lg" href="#come-funziona" th:text="#{landing.hero.discover}">See how it works</a>
+                <a class="lp-btn lp-btn--outline lp-btn--lg" th:href="@{/login}" th:text="#{landing.signIn}">Sign in</a>
             </div>
         </div>
     </section>
@@ -596,6 +625,9 @@
                     <h3 th:text="#{landing.limits.data.title}">The data is yours</h3>
                     <p th:text="#{landing.limits.data.text}">Only you see it.</p>
                 </article>
+            </div>
+            <div class="lp-hero__actions lp-section__cta">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}" th:text="#{landing.cta.free}">Sign up free</a>
             </div>
         </div>
     </section>
@@ -720,18 +752,18 @@
       beforeinstallprompt - esiste su Chrome e su nessun altro browser, quindi su Safari e su Firefox
       sarebbe un bottone che non fa niente.
 
-      L'icona qui accanto e' il file vero, lo stesso PNG che il manifest consegna al telefono: chi
-      guarda vede cosa si porta a casa prima di premere, invece di doverselo immaginare.
+      L'icona qui accanto e' quella che il manifest consegnera' al telefono dopo il rebranding, con cui
+      questa pagina va online: chi guarda vede cosa si porta a casa prima di premere.
     */-->
     <section class="lp-section" id="app">
         <div class="lp-wrap lp-install">
-            <img class="lp-install__icon" th:src="@{/img/icon-anello-192.png}" width="112" height="112"
-                 th:attr="alt=#{install.iconAlt}" alt="The Hybrx icon on a home screen">
+            <img class="lp-install__icon" th:src="@{/img/myono-icona-rosa.svg}" width="112" height="112"
+                 th:attr="alt=#{install.iconAlt}" alt="The myono icon on a home screen">
 
             <div class="lp-install__body">
                 <div class="lp-head">
                     <span class="lp-eyebrow" th:text="#{install.eyebrow}">On your phone</span>
-                    <h2 th:text="#{install.heading}">Hybrx installs from this page</h2>
+                    <h2 th:text="#{install.heading}">myono installs from this page</h2>
                     <p class="lp-lead" th:text="#{install.lead}">
                         No store to go through and nothing to download.
                     </p>
@@ -741,12 +773,12 @@
                     <summary class="lp-btn lp-btn--primary lp-btn--lg"
                              th:text="#{install.cta}">Download the app</summary>
                     <ul class="lp-install__steps">
-                        <th:block th:replace="~{fragments/app-install :: steps}"></th:block>
+                        <th:block th:replace="~{fragments/app-install :: steps(installAs='myono')}"></th:block>
                     </ul>
                 </details>
 
                 <p class="lp-install__note" th:text="#{install.note}">
-                    It installs as Hybrx, with the ring for an icon.
+                    It installs as myono, with its “o” as the icon.
                 </p>
             </div>
         </div>
@@ -758,7 +790,7 @@
     <div class="lp-wrap lp-footer__grid">
         <div>
             <a class="lp-logo" th:href="@{/}" th:attr="aria-label=#{landing.homeLabel}">
-                <span th:replace="~{fragments/brand :: mark}"></span>
+                <span th:replace="~{fragments/brand :: myono}"></span>
             </a>
             <p th:text="#{landing.footer.about}">
                 The coach that adapts your training to how you are, every morning.
@@ -788,7 +820,7 @@
     </div>
 
     <div class="lp-wrap lp-footer__bottom">
-        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Hybrx.</span>
+        <span th:text="#{landing.footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 myono.</span>
         <span th:text="#{footer.dataNotice}">Your training data stays yours.</span>
         <!--/* L'informativa nel piede, che e' il posto dove la si cerca - e sulla vetrina, che e' la
              pagina che si legge prima di consegnare qualcosa. */-->
