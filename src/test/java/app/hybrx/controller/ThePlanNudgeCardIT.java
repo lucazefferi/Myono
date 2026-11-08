@@ -50,6 +50,13 @@ class ThePlanNudgeCardIT extends DatabaseIntegrationTestBase {
         CurrentUserPrincipal who = new CurrentUserPrincipal(new CurrentUser(athlete, email, "Atleta", Role.USER), "x",
                 app.hybrx.model.AccountStatus.ACTIVE);
 
+        // Il benvenuto prima (07/11, Welcome): finché c'è, «Imposta il tuo piano» non si vede - due carte grandi per la
+        // stessa cosa. Spento il benvenuto, la carta del piano torna con le sue regole.
+        String first = home(who);
+        assertThat(first).as("il benvenuto a un account nuovo").contains("id=\"benvenuto\"");
+        assertThat(theCard(first)).as("con il benvenuto, niente «Imposta il tuo piano»").isEmpty();
+        jdbc.update("UPDATE users SET welcome_done_at = now() WHERE id = ?", athlete);
+
         String form = theCard(home(who)).orElseThrow(() -> new AssertionError("la carta a chi non ha un piano"));
         assertThat(form).contains("action=\"/dashboard/imposta-piano\"").contains("method=\"post\"")
                 .containsPattern("<input type=\"hidden\" name=\"_csrf\" value=\"[^\"]+\"");

@@ -132,7 +132,13 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Il 03/11 una in più, 60: gli alimenti dei pasti di oggi per il foglio «Correggi il pasto» (V198, DECISIONI
         // 2026-11-03 (18)), una query per tutti i pasti del giorno (NutritionItemRepository.of), e nessuna senza pasti. Il
         // fixture ne ha tre oggi. Misurato un martedì: 53 con, 52 senza.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(60);
+        // L'08/11, domenica, 65: la CI di main è diventata rossa a mezzanotte e un minuto di Roma, su un commit che non
+        // toccava le letture. Misurato sul main di prima (1d139cf6) e su quello dopo: 65 tutti e due, e il giorno prima,
+        // sabato, verde - il tetto era stato fissato in giorni feriali, e quello che la home ha imparato a leggere dal 03/11 la
+        // domenica, quando propone la settimana dopo, lo supera. Il benvenuto (V217) non aggiunge: la sua lettura prende il
+        // posto di quella di «Imposta il tuo piano», che con il benvenuto non si chiede. Quali letture della domenica sono
+        // cresciute, e se una si può togliere, è in DA-FARE §83.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(65);
     }
 
     /**
